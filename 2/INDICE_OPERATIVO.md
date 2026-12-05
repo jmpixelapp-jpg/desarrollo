@@ -438,3 +438,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ### DATA-201 — fuente candidata indonesio
 - Objetivo en catálogo de proyecto: `id` / `id-ID`; código bibliográfico `ind` no sustituye al código base esperado.
 - `Azab dan Sengsara` 1920/1921 aún no adquirido: reimpresión 2011 bloqueada por reserva editorial; falta scan original o transcripción independiente abierta verificable.
+
+
+### DATA-202 — candidato Indonesian Kan Po
+- Gaceta oficial del Gunseikanbu (1942–1945), catálogo identifica texto Indonesian `ind`, objetivo DATA-30 `id`/ `id-ID`.
+- Scan disponible: Commons 640 pages, PD-scan/PDM; catalogado como reimpresión de Ryukei Shyosha de 1989; no admitido hasta verificar facsímil y material editorial.
+- Ficha: `docs/DATA_202_KAN_PO_INDONESIAN_GOVERNMENT_GAZETTE_SOURCE_REVIEW.md`.
+
+### DATA-200 — resultado real
+- Run #47509345265 success; 1.320/1.320 suite; holdout 80/20 same-work 5/5 top-1, 201.936 puntos, 0 exclusiones. No es generalización independiente.

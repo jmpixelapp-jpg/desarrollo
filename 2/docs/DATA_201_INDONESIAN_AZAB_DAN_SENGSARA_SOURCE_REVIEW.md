@@ -45,3 +45,7 @@ El candidato queda en cola de investigación, no en allowlist ni en DATA-197. No
 - Consultar la colección de microfilm John M. Echols / Cornell y la posibilidad de obtener un derivado digital.
 - Consultar Perpusnas, Balai Pustaka y repositorios universitarios para el ejemplar 1920/1921.
 - Buscar un segundo candidato Indonesian de autor fallecido antes de 1956 con una edición digital y licencia verificables.
+
+## Candidato indonesio adicional
+
+DATA-202 documenta *Kan Po (Berita Pemerintah)*, un boletín oficial del Gunseikanbu de 1942–1945 cuya copia digital de 640 páginas aparece como dominio público en Wikimedia Commons. La ficha bibliográfica confirma que la copia consultada es una reimpresión de Ryukei Shyosha de 1989; por esa razón no se usa aún. Debe revisarse si las páginas son facsímiles mecánicos sin añadidos editoriales protegidos y completarse la verificación de idioma/estructura antes de permitir adquisición. Véase [DATA-202](DATA_202_KAN_PO_INDONESIAN_GOVERNMENT_GAZETTE_SOURCE_REVIEW.md).

@@ -140,3 +140,26 @@ La ejecución pasó **1.318/1.318** pruebas de la suite Área 2 y siete regresio
 Se añadió un evaluador que, después de reauditar DATA-197, divide cada fuente entrenada por párrafo/línea/oración. Entrena un perfil temporal solo con el prefijo de cada documento, puntúa el sufijo en memoria, y elimina los segmentos temporales y el segundo perfil. Los sufijos largos se procesan en bloques Unicode de hasta 200.000 puntos y sus puntuaciones se agregan ponderando las ventanas n-grama.
 
 **Advertencia metodológica:** este holdout es del mismo documento/autor, no independiente de obra/autor, no gold, no validación nativa y no demuestra generalización. El CI siguiente comprobará que el procedimiento se ejecuta y no filtra texto. Véase [DATA-200](DATA_200_WITHIN_DOCUMENT_HOLDOUT_EVALUATION.md).
+
+
+
+## Resultado real DATA-200 (5 de diciembre de 2026)
+
+Run [#47509345265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47509345265): **success**. Build y 9 regresiones específicas DATA-197/199/200 pasaron; la suite completa de Área 2 terminó con **1.320/1.320 pruebas, 0 fallos**. Las adquisiciones de DATA-185 (5 fuentes), DATA-196 (1) y DATA-199 (1) se repitieron; el perfil principal se reconstruyó y volvió a auditar, y DATA-200 se ejecutó antes de eliminar los workspaces temporales.
+
+| Métrica interna | Resultado |
+|---|---:|
+| Fuentes evaluadas | 5 |
+| Idiomas | da, en, fr, pt, ro |
+| Puntos de código reservados | 201.936 |
+| Fuentes excluidas del holdout | 0 |
+| Advertencias agregadas en ambos segmentos | 288 |
+| Top-1 esperado | 5/5 |
+| Exactitud top-1 interna | 100% |
+| Rango esperado medio | 1 |
+| MRR | 1 |
+| Auditoría del perfil temporal | `profile-audit-passed` |
+
+SHA-256 del perfil temporal: `57804c8aa747c192a716052286cf7f6ccf571b0beca4a060a8f1e8284ea0f249`.
+
+**Interpretación obligatoria:** una muestra por idioma y cada sufijo procede de la misma obra/autor cuyo prefijo entrenó el perfil temporal. El 100% top-1 es solamente una señal de continuidad dentro de los cinco documentos usados; no demuestra generalización a otra obra, autor o variante. El run declara `independentWorkHoldout=false`, `independentAuthorHoldout=false`, `goldEvaluation=false` y `nativeValidation=false`. Ningún sufijo se guardó, imprimió ni devolvió, y el perfil/prefijos temporales se eliminaron.

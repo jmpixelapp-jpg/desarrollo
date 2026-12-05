@@ -54,3 +54,8 @@ Las dos pruebas DATA-198 confirmaron: (a) comparación de entrada después de re
 ## Evaluación interna DATA-200
 
 El pipeline DATA-197 añadirá una prueba estructural 80/20 de los mismos documentos. El evaluador reaudita los hashes, vuelve a observar ambos segmentos, entrena solo con el prefijo y puntúa el sufijo en memoria. Los sufijos largos se procesan por bloques Unicode. Esta prueba no es independiente de obra/autor ni gold; el resultado no se presenta como generalización lingüística. Véase [DATA-200](DATA_200_WITHIN_DOCUMENT_HOLDOUT_EVALUATION.md).
+
+
+## DATA-200 validado dentro de obra
+
+El run [#47509345265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47509345265) pasó build, 9 regresiones y 1.320/1.320 tests. El holdout interno obtuvo top-1 5/5 y MRR 1 con 201.936 puntos reservados en cinco obras (una muestra por idioma). Como sufijo y prefijo son de la misma obra/autor, esta cifra no es generalización independiente ni validación gold/nativa.

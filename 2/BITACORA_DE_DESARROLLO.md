@@ -3964,3 +3964,13 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - DATA-201 se completó con URLs de Badan Bahasa, Biblioteca de Jakarta, Open Library/Harvard MARC, Wikisource, WIPO Lex y la ley brasileña. Se mantiene bloqueado hasta localizar un scan original 1920/1921 o transcripción abierta verificable.
 - El workflow DATA-197 ahora ejecuta DATA-200 después del entrenamiento combinado, reportando solo métricas agregadas, y limpia los workspaces al final.
 - Estado: implementación/test añadidos; el run real DATA-200 aún debe pasar CI en el nuevo commit.
+
+
+## 2026-12-05 — DATA-200 validado en CI y DATA-202 documenta candidato Kan Po
+
+- Run push [#47509345265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47509345265): success. Build y 9 regresiones DATA-197/199/200 correctas; suite Área 2 **1.320/1.320**, 0 fallos; re-adquisición de DATA-185/196/199, entrenamiento combinado, DATA-200 y limpieza de workspaces completados.
+- DATA-200 evaluó 5 fuentes/5 idiomas (da/en/fr/pt/ro), 201.936 puntos de sufijo, 0 exclusiones, 288 advertencias agregadas. Top-1 5/5; exactitud interna 100%; rango esperado medio 1; MRR 1; perfil temporal SHA-256 `57804c8aa747c192a716052286cf7f6ccf571b0beca4a060a8f1e8284ea0f249`. Una muestra por idioma; sufijo y prefijo son de la misma obra/autor: no es holdout independiente, gold ni validación nativa. Texto reservado no se guardó/expuso; workspaces temporales eliminados.
+- DATA-202 identifica `Kan Po (Berita Pemerintah)`, gaceta oficial del Gunseikanbu, original 1942–1945, lengua catalogada Indonesian (`ind`); DATA-30 emplea base `id`/tag `id-ID`. Commons marca el scan de 640 páginas PD-scan/PDM, pero los catálogos de Tokai/CiNii identifican la copia disponible como reimpresión de 1989 por Ryukei Shyosha. Por ello permanece bloqueada a la espera de verificar que las páginas extraíbles sean facsímiles mecánicos sin añadidos editoriales protegibles y comprobar idioma/segmentos.
+- DATA-201 Azab dan Sengsara también sigue bloqueado: la edición de 2011 conserva una reserva editorial de derechos; el original 1920/1921 aún no está disponible en una digitalización reutilizable verificada.
+
+**Próximos pasos:** conseguir un conjunto de evaluación realmente independiente (otra obra/autor por idioma); auditar facsímil y contenido de Kan Po con derechos claros; localizar Indonesian original 1920/1921 o alternativa CC0; mantener ambos candidatos fuera de entrenamiento hasta la revisión completa.

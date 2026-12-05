@@ -18,7 +18,11 @@ on:
       - "2/docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md"
       - "2/docs/DATA_199_RODRACOR_ROMANIAN_FARMAZONUL_1840.md"
       - "2/docs/DATA_201_INDONESIAN_AZAB_DAN_SENGSARA_SOURCE_REVIEW.md"
+      - "2/INDICE_OPERATIVO.md"
+      - "2/docs/DATA_203_PANDJI_POESTAKA_TRANSLATION_RIGHTS_REVIEW.md"
+      - "2/docs/DATA_202_INDONESIAN_GOVERNMENT_GAZETTE_SOURCE_REVIEW.md"
       - "2/docs/DATA_200_WITHIN_DOCUMENT_HOLDOUT_EVALUATION.md"
+      - "2/BITACORA_DE_DESARROLLO.md"
       - ".github/workflows/area2-data197-combined-authorized-training.yml"
   push:
     branches:
@@ -37,7 +41,11 @@ on:
       - "2/docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md"
       - "2/docs/DATA_199_RODRACOR_ROMANIAN_FARMAZONUL_1840.md"
       - "2/docs/DATA_201_INDONESIAN_AZAB_DAN_SENGSARA_SOURCE_REVIEW.md"
+      - "2/INDICE_OPERATIVO.md"
+      - "2/docs/DATA_203_PANDJI_POESTAKA_TRANSLATION_RIGHTS_REVIEW.md"
+      - "2/docs/DATA_202_INDONESIAN_GOVERNMENT_GAZETTE_SOURCE_REVIEW.md"
       - "2/docs/DATA_200_WITHIN_DOCUMENT_HOLDOUT_EVALUATION.md"
+      - "2/BITACORA_DE_DESARROLLO.md"
       - ".github/workflows/area2-data197-combined-authorized-training.yml"
   workflow_dispatch:
 

@@ -1,3 +1,14 @@
+## DATA-193 — huella de clave pública del creador Ed25519 (5 de diciembre de 2026)
+
+- Rama aislada: `area2/data193-ed25519-public-key-fingerprint-20261205`, basada en el HEAD de `main` observado al iniciar el trabajo.
+- CLI nuevo: `scripts/inspect-human-creator-public-key.mjs`; comando `npm --prefix 2 run inspect:creator-public-key -- --public-key ./creator-ed25519-public.pem`.
+- Calcula SHA-256 sobre DER/SPKI y entrega formato Base64 `SHA256:` y hexadecimal. Rechaza clave privada, PEM múltiple/malformado, no Ed25519, archivo no regular, enlace simbólico y tamaño superior a 16 KiB.
+- La salida declara `trusted=false`, `identityVerified=false`, `trustStoreModified=false`; no verifica personas ni inscribe claves.
+- Prueba: `tests/inspect-human-creator-public-key.test.mjs` (seis escenarios). Documento: `docs/DATA_193_ED25519_CREATOR_PUBLIC_KEY_FINGERPRINT.md`.
+- Estado del corte: implementación y pruebas incorporadas; CI pendiente. Cobertura humana no cambia (0/194 conocidos); no se modifican gates ni permisos de fuentes.
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

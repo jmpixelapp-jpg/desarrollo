@@ -151,6 +151,26 @@ test("component coverage separates all RUNTIME-30 linguistic fronts by status",(
  assert.equal(coverage.componentCoverage.culturalNotes.statusCounts["no-note-in-observed-candidates"],1);
 });
 
+test("unknown or malformed layer states never inflate executed coverage",()=>{
+ const unknown=summarizeRuntimeLayerCoverage([
+  {languageBase:"en",layersByChunk:[{
+   morphosyntax:{status:"partial",components:{morphology:"missing-status"}},
+   contextualMeaning:{status:"not-executed-no-reviewed-resource"},
+   grammaticalSemanticRelations:{status:"not-executed-no-reviewed-resource"},
+   ambiguityIdiomsPragmaticsCulturalNuance:{status:"not-executed-no-reviewed-resource",culturalNotes:{status:"not-executed-no-reviewed-resource"}}
+  }]}
+ ]);
+ const morphology=unknown.componentCoverage.morphology;
+ assert.equal(morphology.executedLanguages,0);
+ assert.equal(morphology.unknownLanguages,1);
+ assert.equal(morphology.notExecutedLanguages,0);
+ assert.equal(morphology.statusCounts["missing-status"],1);
+ const syntax=unknown.componentCoverage.syntax;
+ assert.equal(syntax.executedLanguages,0);
+ assert.equal(syntax.notExecutedLanguages,1);
+ assert.equal(syntax.unknownLanguages,0);
+});
+
 test("real-text validation exercises every allowlisted language without training or persistence",async()=>{
  const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
  const sourceTextByLanguage=new Map();

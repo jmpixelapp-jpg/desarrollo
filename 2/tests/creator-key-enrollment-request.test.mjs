@@ -221,4 +221,12 @@ test("no sobrescribe solicitudes existentes y valida argumentos CLI duplicados",
     "--private-key", f.privateKeyPath,
     "--output", join(f.root, "request.json")
   ]), /referencia interna válida/u);
+  assert.deepEqual(
+    parseCreatorKeyEnrollmentArguments(["--verify-request", join(f.root, "request.json")]),
+    { help: false, mode: "verify", requestPath: join(f.root, "request.json") }
+  );
+  assert.throws(
+    () => parseCreatorKeyEnrollmentArguments(["--verify-request", "request.json", "--output", "other.json"]),
+    /no se combina/u
+  );
 });

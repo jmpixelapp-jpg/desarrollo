@@ -462,3 +462,5 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - DATA-192 añade un candidato danés individual con facsímil de la edición original de 1886 (`Stille Eksistenser`), cuatro relatos y declaración PDM explícita de la Biblioteca Real. `Ved Vejen` se sitúa bibliográficamente en pp. 167–403. PDF no descargado; inspección visual aún pendiente por fallo del visor de capturas. No aprobado ni incorporado.
 
+- El intento de descarga del PDF de `Stille Eksistenser` falló por DNS del entorno (`www.kb.dk` no resolvió); cero bytes recibidos, cero texto descargado y cero ingreso al corpus.
+

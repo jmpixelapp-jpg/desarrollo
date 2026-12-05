@@ -23,7 +23,7 @@ const speakerReport={
 const reference={
  findingId:"pronoun-1",role:"speaker",pronoun:"Yo",pronounEvidence:evidence("Yo"),
  candidates:[{entityId:"marta",entityKind:"character",matchedForm:"Marta",matchType:"canonical-name",
-  matchTypeVerification:"upstream-unverified",mentionEvidence:evidence("Marta"),distanceInUtf16:0,
+  matchTypeVerification:"upstream-unverified",mentionEvidence:evidence("Marta"),distanceInUtf16:evidence("Yo").start-evidence("Marta").end,
   grammaticalCompatibility:"not-assessed"}],
  candidateStatus:"single-candidate",resolutionStatus:"not-confirmed",reviewStatus:"candidate"
 };

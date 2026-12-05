@@ -1,4 +1,4 @@
-name: RUNTIME-30 — authorized external corpus linguistic training
+name: RUNTIME-30 — license-verified Tatoeba linguistic profile training
 
 on:
   workflow_dispatch:
@@ -46,7 +46,7 @@ concurrency:
 jobs:
   train-linguistic-profiles:
     if: false # Disabled by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03; external training is not authorized.
-    name: Acquire, audit and train private linguistic profiles for 30 languages
+    name: Acquire, audit and train private profiles from per-sentence licensed Tatoeba data for 30 languages
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

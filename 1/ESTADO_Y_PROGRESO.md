@@ -1,3 +1,7 @@
+## Aclaración de vigencia — permiso de entrenamiento RUNTIME-30
+
+El bloque histórico que sigue fue escrito bajo la restricción anterior de uso exclusivamente test-only. Quedó supersedido por la autorización expresa vigente en `PROJECT_PERMISSIONS.md` y `AGENTS.md`, política `OWNER-CC0-PD-TRAINING-2026-12-05`: entrenamiento estadístico privado permitido solo con las 30 fuentes exactas de la allowlist. El pipeline dedicado puede adquirirlas temporalmente, crear un perfil privado de n-gramas Unicode hasheados, probarlo en el runtime y eliminar los temporales. No autoriza corpus genéricos ni extiende el permiso a otras áreas. El entrenamiento no es gold ni aceptación lingüística.
+
 ## 2026-12-05 — separación de entrenamiento y holdout por idioma
 
 - El pipeline usa el 75% inicial de cada muestra autorizada para entrenamiento y reserva el 25% final sin solapamiento.
@@ -24,7 +28,7 @@
 - CI dirigido #47499543420: **296/296 pruebas PASS, 0 fallidas; 9/9 controles PASS; type-check/build PASS**.
 - Commits funcionales y de pruebas: `60d8948`, `3db178f`, `a3ad45f`, `a04a1a0`, `1b9be38`, `e947a14`; pruebas/fixtures: `5c41917`, `5bf275b`, `3303434`, `acfdd8f`, `d02be73`, `b1635cc`. Reporte: [RUNTIME30_CROSS_LAYER_INTERPRETATION_2026-12-05.md](docs/RUNTIME30_CROSS_LAYER_INTERPRETATION_2026-12-05.md).
 - Suite integral Área 1 #47499544639 seguía en ejecución al corte. No se declara PASS hasta su cierre. La CI de literatura real sigue separada y tampoco equivale a gold lingüístico.
-- No se usaron ni descargaron textos externos; sin entrenamiento, perfiles, n-gramas ni datasets derivados. No se modificaron Carpetas 2/3.
+- Al corte de ese commit todavía no se habían usado ni descargado textos externos. Esta observación es histórica y precede al permiso posterior de entrenamiento estadístico acotado para RUNTIME-30.
 - Aceptación lingüística acreditada: **0/30 idiomas y 0/97 variantes**, sin cambio.
 - Siguiente: cerrar la suite integral, ampliar el parsing sintáctico composicional más allá de plantillas exactas y preparar recursos originales revisados por idioma/variante para que las cinco capas se ejecuten sobre texto real.
 
@@ -61,7 +65,7 @@
 
 Registro acumulativo. No borrar entradas anteriores.
 
-## Estado operativo vigente — 2026-12-05
+## Estado operativo anterior — 2026-12-05 (supersedido por el permiso de entrenamiento)
 
 - **Prioridad activa:** RUNTIME-30 propio, con foco en ejecución integrada, revisión de brechas por idioma/variante y validación sin promover datos sintéticos a producción.
 - **HEAD de main del último cambio funcional RUNTIME-30:** `e68338ab33909334c1b3ec9fb64d292614930c06`. Corrige la comparación bibliográfica (tokens completos antes que iniciales, sin reutilización) y sincroniza la prueba documental con la prohibición explícita de entrenamiento/perfiles. La validación de literatura sigue siendo temporal y test-only. Revalidar HEAD antes de cada escritura porque otras áreas trabajan en paralelo.

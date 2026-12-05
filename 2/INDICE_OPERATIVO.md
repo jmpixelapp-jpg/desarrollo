@@ -363,3 +363,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Área 2→3 #47459014560: SUCCESS; build Área 2, suite completa Área 2 y controles permitidos aprobados.
 - La prueba de política permite hyparquet 1.34.1 solo en devDependencies y mantiene cero dependencias runtime/optional/peer. Adquisición/exportación de corpus permaneció skipped.
 - Detalle en BITACORA_DE_DESARROLLO.md.
+
+## DATA-184 — preflight de escritura fuente para los 30 idiomas
+
+- [Ficha DATA-184](docs/DATA_184_MULTISCRIPT_SOURCE_SCRIPT_PREFLIGHT_30_LANGUAGES.md): sustituye el filtro latino único del adaptador privado por perfiles explícitos de escritura para 30 códigos base; japonés combina Han/kana y coreano exige Hangul.
+- El preflight requiere `max(100, 1 %)` de puntos de código de escritura esperada y solo aporta evidencia de escritura, no validación de idioma nativo o variante regional.
+- Pruebas sintéticas añadidas para los 30 idiomas y controles negativos. No se adquirieron textos nuevos ni cambian DATA-30/gates.
+- Rama: `data30/area2-multiscript-source-script-guard`; CI pendiente.

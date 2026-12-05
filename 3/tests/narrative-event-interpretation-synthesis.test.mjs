@@ -544,3 +544,59 @@ test("rejects duplicate dialogue utterance identifiers before building event con
   /utteranceId duplicados/
  );
 });
+
+
+test("rejects broken event-graph endpoints and temporal reference candidates",()=>{
+ const brokenTemporal={...work,temporalEdges:[{
+  ...work.temporalEdges[0],toEventId:"missing-event"
+ }]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work:brokenTemporal}),
+  /relación temporal referencia un acontecimiento ausente/
+ );
+ const brokenCandidate={...work,temporalEdges:[{
+  ...work.temporalEdges[0],referenceEventCandidateIds:["missing-event"]
+ }]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work:brokenCandidate}),
+  /relación temporal referencia un acontecimiento ausente/
+ );
+ const brokenCausal={...work,causalEdges:[{
+  ...work.causalEdges[0],causeEventId:"missing-event"
+ }]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work:brokenCausal}),
+  /vínculo causal interno referencia un acontecimiento ausente/
+ );
+ const brokenImpact={...work,characterImpacts:[{
+  ...work.characterImpacts[0],eventId:"missing-event"
+ }]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work:brokenImpact}),
+  /impacto de personaje referencia un acontecimiento ausente/
+ );
+});
+
+test("rejects duplicate identifiers in temporal, causal and character-impact edges",()=>{
+ const duplicateTemporal={...work,temporalEdges:[
+  ...work.temporalEdges,{...work.temporalEdges[0],fromEventId:"e2"}
+ ]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work:duplicateTemporal}),
+  /relaciones temporales contiene identificadores duplicados/
+ );
+ const duplicateCausal={...work,causalEdges:[
+  ...work.causalEdges,{...work.causalEdges[0],causeEventId:"e2"}
+ ]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work:duplicateCausal}),
+  /vínculos causales contiene identificadores duplicados/
+ );
+ const duplicateImpact={...work,characterImpacts:[
+  ...work.characterImpacts,{...work.characterImpacts[0],targetCharacterId:"ana"}
+ ]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work:duplicateImpact}),
+  /impactos de personajes contiene identificadores duplicados/
+ );
+});

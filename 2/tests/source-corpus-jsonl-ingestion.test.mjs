@@ -106,6 +106,72 @@ test("verifica hash y longitud exacta del recurso original",()=>{
   assert.equal(sha256Bytes(input.rawBytes),createHash("sha256").update(input.rawBytes).digest("hex"));
 });
 
+test("rechaza duplicados de texto con distinta composición Unicode y espaciado en el mismo tag",()=>{
+  const rows=validRows();
+  rows[0].text="Ｃafé   abre\r\nhoy.";
+  rows[1].text="Cafe\u0301 abre hoy.";
+  const input=makeResource(jsonl(rows));
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource(input),
+    /Texto duplicado tras normalización Unicode\/espacios en variante es-ES/u
+  );
+  assert.equal(input.jsonlText.includes("Ｃafé   abre"),true,
+    "el texto original se conserva en el payload firmado; la vista normalizada es temporal");
+  assert.equal(input.jsonlText.includes("Cafe\u0301"),true);
+});
+
+test("la deduplicación Unicode conserva diferencias de mayúsculas",()=>{
+  const rows=validRows();
+  rows[0].text="CAFÉ abre hoy.";
+  rows[1].text="Café abre hoy.";
+  const result=ingestSourceCorpusJsonlResource(makeResource(jsonl(rows)));
+  assert.equal(result.documentCount,3);
+  assert.deepEqual(result.documents.slice(0,2).map(item=>item.textSha256),[
+    sha256Utf8(rows[0].text),
+    sha256Utf8(rows[1].text)
+  ]);
+});
+
+test("rechaza BOM UTF-8 en el recurso JSONL incluso cuando el hash coincide",()=>{
+  const text="\uFEFF"+jsonl(validRows());
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource(makeResource(text)),
+    /JSON inválido en la línea 1/u
+  );
+});
+
+test("rechaza bytes UTF-8 inválidos aunque el manifiesto coincida con los bytes brutos",()=>{
+  const validText=jsonl(validRows());
+  const invalidBytes=Buffer.from(validText,"utf8");
+  const marker=invalidBytes.indexOf(Buffer.from("primera","utf8"));
+  assert.ok(marker>=0);
+  invalidBytes[marker]=0xff;
+  const replacementDecodedText=invalidBytes.toString("utf8");
+  const input=makeResource(replacementDecodedText);
+  const invalidInput={
+    ...input,
+    rawBytes:invalidBytes,
+    resource:{
+      ...input.resource,
+      byteLength:invalidBytes.byteLength,
+      sha256:sha256Bytes(invalidBytes)
+    }
+  };
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource(invalidInput),
+    /La decodificación UTF-8 del JSONL no representa exactamente sus bytes originales/u
+  );
+});
+
+test("rechaza sustitutos Unicode aislados dentro del texto de un documento",()=>{
+  const rows=validRows();
+  rows[0].text="Texto con sustituto aislado: \uD800";
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),
+    /text vacío, mal formado o fuera del límite/u
+  );
+});
+
 test("rechaza traducciones, adaptaciones y origen desconocido",()=>{
   const rows=validRows();rows[0].sourceOrigin="translated";
   assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/origen original monolingüe/);

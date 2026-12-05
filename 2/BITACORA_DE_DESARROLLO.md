@@ -3711,3 +3711,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El auditor #47454435655 success verificó el aviso MIT, los bytes/hashes y la estructura del CSV. 18 conceptos aparecen literalmente; uno usa forma canónica que no coincide literalmente, se conserva y se marca como límite de alineación.
 - Se añadió integración con Área 3 para cargar historia completa por concatenación de 9 secciones y 19 QA con conocimiento externo.
 - No se entrenó ni se evaluaron predicciones. La muestra es benchmark candidato, no gold interno adjudicado.
+
+### DATA-184 — preparar adquisición privada checa de *Babička* (2026-12-05)
+
+- Rama de implementación: `data30/cs-private-human-acquisition-2026-12-04`.
+- Catálogo: se añadió el registro exacto `cs-babicka-1924-pd-cc0` (cs base, obra 1855, edición 1924, autora fallecida 1862, fuente upstream fijada).
+- Pruebas: se añadió fixture checo a `acquire-human-pd-cc0-github-test-corpus.test.mjs`; conserva el patrón de seis adquisiciones de GitHub y salida agregada sin texto.
+- Workflow: step checo separado, informe agregado propio y limpieza de su workspace en el bloque `if: always()`.
+- Evidencia: la ficha de Wikisource identifica 7.ª edición de 1924; el registro de autoridad del PNP registra a la autora 1820–1862; el Ministerio de Cultura checo y la ley brasileña proporcionan el marco de plazo revisado.
+- Límite: el cambio no se cuenta como adquisición confirmada hasta CI real; la prueba de fixture no acredita red ni contenido recibido.
+- Siguiente: crear PR, observar CI, registrar bytes/puntos/adverten cias/estado SHA y limpieza; corregir regresiones sin relajar licencias ni garantías de privacidad.

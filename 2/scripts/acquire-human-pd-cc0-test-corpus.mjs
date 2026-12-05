@@ -416,7 +416,7 @@ export async function acquireHumanPdCc0TestSample({
   const catalogBytes = await readFile(resolve(catalogPath));
   const catalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(catalogBytes));
   if (catalog?.schemaVersion !== "1.0.0" ||
-      catalog?.catalogId !== "AREA2-DATA163-VERIFIED-PD-CC0-HUMAN-TEST-SOURCES" ||
+      catalog?.catalogId !== "AREA2-DATA163-VERIFIED-HUMAN-LICENSED-TEST-SOURCES" ||
       !Array.isArray(catalog.sources)) {
     fail("el catálogo de fuentes no cumple el esquema registrado.");
   }
@@ -476,7 +476,7 @@ export async function acquireHumanPdCc0TestSample({
 
   const manifest = {
     schemaVersion: "1.0.0",
-    corpusId: "AREA2-HUMAN-PD-CC0-TEST-CORPUS",
+    corpusId: "AREA2-HUMAN-AUTHORIZED-TEST-CORPUS",
     purpose: "internal-tests-only",
     rightsScope: "per-work-edition-transcription-and-jurisdiction",
     usage: {

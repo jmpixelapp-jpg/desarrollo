@@ -88,3 +88,10 @@ La rama incluye pruebas para:
 - [DATA-178 — procedimiento DATA-30](DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md)
 - [DATA-179 — declaración de autoría humana](DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)
 - [DATA-180 — firma Ed25519 y trust store](DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
+
+
+## 9. Mandato de desarrollo práctico DATA-30 — 5 de diciembre de 2026
+
+La corrección de permisos no constituye por sí sola la entrega de DATA-30. La directiva vinculante [DATA-185](DATA_185_PRACTICAL_DATA30_DELIVERY_MANDATE_2026-12-05.md) exige desarrollar y ejecutar: corpus original en 30 idiomas/97 variantes; adquisición ejecutable; preparación UTF-8/Unicode, estructura, párrafos, diálogos, puntuación y segmentación; calidad e integridad; trazabilidad completa; y validación real con pruebas/build/workflows que ejerciten material y procesos reales. No cuenta como avance una tanda dedicada únicamente a repetir comprobaciones sin recibir o procesar documentos.
+
+Se añadió el comando ejecutable `acquire:human-test-batch`, que recorre las seis muestras actualmente allowlisted y usa adaptadores reales. La existencia del comando no significa que el lote ya se haya descargado: la ejecución debe registrarse separadamente. El catálogo actual cubre seis idiomas base y ningún tag regional acreditado por este lote. Los documentos externos son material de prueba/validación; no son corpus original propio.

@@ -128,7 +128,7 @@ test("links a dialogue turn to later character knowledge only with explicit tran
  const dialogueBridge={projectId:"synthesis-project",matches:[
   {utteranceId:"u-transfer",utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"luis",recipientId:"ana",timelineId:"main",eventKind:"disclosure",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"}
  ]};
- const entry=(entryId,overrides={})=>({entryId,domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:3,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",sourceEventId:"e1",sourceRelation:"transmitted",evidence:evidence("chapter-1","Ana abrió la puerta.",7),...overrides});
+ const entry=(entryId,overrides={})=>({entryId,domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:3,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",sourceEventId:"e1",sourceRelation:"transmitted",evidence:evidence("chapter-1","Dato.",2),...overrides});
  const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[entry("valid-transfer"),entry("wrong-source",{sourceEventId:"elsewhere"}),entry("ambiguous-transfer",{entryId:"ambiguous-transfer",sourceStatus:"ambiguous"}),entry("other-timeline",{entryId:"other-timeline",timelineId:"alternate"})]}]}};
  const report=synthesizeNarrativeEventInterpretation({work:contextualWork,characterArcs,dialogueBridge,characterKnowledgeContext});
  const decision=report.dossiers[0].characterArcEntries[0];
@@ -139,15 +139,15 @@ test("links a dialogue turn to later character knowledge only with explicit tran
 });
 
 test("carries an explicitly transmitted fact from an earlier event into a later decision",()=>{
- const contextualWork={...work,events:[event("e-disclosure","chapter-1","Luis avisó a Ana.",0),event("e-decision","chapter-1","Ana cerró la puerta.",30,"e-disclosure")]};
+ const contextualWork={...work,events:[event("e-disclosure","chapter-1","Luis avisó a Ana.",0),event("e-decision","chapter-1","Ana cerró la puerta.",50,"e-disclosure")]};
  const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
-  {annotationId:"decision-later-event",kind:"decision",eventId:"e-decision",chronologyOrder:8,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana cerró la puerta.",30)}
+  {annotationId:"decision-later-event",kind:"decision",eventId:"e-decision",chronologyOrder:8,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana cerró la puerta.",50)}
  ]}]};
  const dialogueBridge={projectId:"synthesis-project",matches:[
   {utteranceId:"u-earlier-event",utteranceEvidence:evidence("chapter-1","Luis avisó a Ana.",0),speakerId:"luis",recipientId:"ana",timelineId:"main",eventKind:"disclosure",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e-disclosure"],matchStatus:"unique-containing-event"}
  ]};
- const knowledgeEntry={entryId:"knowledge-between-events",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"alarm-code",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:5,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",sourceEventId:"e-disclosure",sourceRelation:"transmitted",evidence:evidence("chapter-1","Ana cerró la puerta.",20)};
- const tooLate={...knowledgeEntry,entryId:"knowledge-after-decision",chronologyOrder:9,evidence:evidence("chapter-1","Ana cerró la puerta.",30)};
+ const knowledgeEntry={entryId:"knowledge-between-events",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"alarm-code",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:5,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",sourceEventId:"e-disclosure",sourceRelation:"transmitted",evidence:evidence("chapter-1","Ana recibió el código.",20)};
+ const tooLate={...knowledgeEntry,entryId:"knowledge-after-decision",chronologyOrder:9,evidence:evidence("chapter-1","Ana cerró la puerta.",50)};
  const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[knowledgeEntry,tooLate]}]}};
  const report=synthesizeNarrativeEventInterpretation({work:contextualWork,characterArcs,dialogueBridge,characterKnowledgeContext});
  const decision=report.dossiers.find(x=>x.eventId==="e-decision").characterArcEntries[0];

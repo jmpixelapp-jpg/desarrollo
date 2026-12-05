@@ -235,7 +235,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   const eventsById=new Map(work.events.map(event=>[event.eventId,event]));
   const causalByEventPair=new Map<string,typeof work.causalEdges[number]>();
   for(const edge of work.causalEdges)causalByEventPair.set(edge.causeEventId+"\u0000"+edge.effectEventId,edge);
-  const exchangesByDocumentRevision=new Map<string,NonNullable<typeof input.dialogueExchanges>["findings"]>();
+  const exchangesByDocumentRevision=new Map<string,Array<NonNullable<typeof input.dialogueExchanges>["findings"][number]>>();
   for(const finding of input.dialogueExchanges?.findings??[]){
     const keys=new Set([finding.answerEvidence.documentId+"\u0000"+finding.answerEvidence.revision,...(finding.questionEvidence?[finding.questionEvidence.documentId+"\u0000"+finding.questionEvidence.revision]:[])]);
     for(const key of keys){const bucket=exchangesByDocumentRevision.get(key);if(bucket){if(!bucket.includes(finding))bucket.push(finding);}else exchangesByDocumentRevision.set(key,[finding]);}

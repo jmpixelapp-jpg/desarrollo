@@ -1,3 +1,5 @@
+> **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30 (Carpeta 1), DATA-30 (Carpeta 2) y COMPRENSIÓN-30 (Carpeta 3) se desarrollan simultáneamente. Ninguna área espera el cierre de otra para implementar, probar, documentar, preparar datos o evaluar tareas independientes. Los gates son criterios separados de aceptación, no fases de autorización. Las dependencias técnicas reales condicionan únicamente la integración que las necesita; mientras tanto se continúa el resto del trabajo. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 - **Quorum de identidad interdocumental:** `src/narrative-cross-document-identity-review.ts` exige dos revisores declarados, mantiene desacuerdos para adjudicación y nunca fusiona personajes. Orden determinista independiente del locale del host; pruebas en `tests/narrative-cross-document-identity-review.test.mjs`; contrato en `docs/NARRATIVE_CROSS_DOCUMENT_IDENTITY_QUORUM.md`.
 
 ## Coherencia global — optimización de componentes (2026-12-04)

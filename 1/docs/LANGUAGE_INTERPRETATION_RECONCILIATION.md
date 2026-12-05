@@ -41,6 +41,7 @@ La salida contiene cobertura por dimensión, decisiones de sentido, papeles sem�
 - Las relaciones gramaticales se separan en consistentes, ambiguas, no verificadas y conflictivas; los chequeos explícitos de rasgos llevan los mismos estados.
 - Los roles semánticos se separan en soportados, ambiguos, no verificados y conflictivos. Cuando un mismo arco sintáctico admite más de un mapeo de rol compatible por UPOS, se conservan todas las lecturas como `mapping-ambiguous`; la capa informa `ambiguousRelationCount` y no selecciona la primera regla.
 - La búsqueda de expresiones pragmáticas agrupa formas equivalentes por plegado Unicode sensible al locale antes de elegir coincidencias. Dos entradas con la misma expresión plegada permanecen juntas y pueden producir una ambigüedad explícita; el orden del recurso no elimina una lectura rival.
+- Las pistas contextuales positivas y negativas de cada patrón también se validan por su clave plegada. Una repetición que solo cambia mayúsculas/minúsculas se rechaza al cargar el paquete y no puede inflar el número de aciertos ni superar artificialmente el mínimo de evidencia.
 - Una expresión pragmática sin contexto suficiente permanece como candidata; no se le atribuye intención al hablante.
 - Si una relación o rasgo es ambiguo/no verificable, la dimensión se marca parcial aunque el módulo de origen haya completado su recorrido técnico.
 - Un span o locale desalineado rechaza la reconciliación en vez de unir fragmentos distintos.
@@ -69,7 +70,7 @@ Las capas de una oración no se cruzan por proximidad, lema aproximado ni coinci
 
 `tests/language-document-multilayer-30-integration.test.mjs` también pasa por la API pública del runtime para cada uno de los 30 códigos base y verifica el nuevo perfil unificado, alineación morfológica/sintáctica, flujo de significado contextual/roles/pragmática y conservación de procedencia.
 
-Las regresiones de `language-pragmatics.test.mjs` cubren expresiones con diferencia solo de mayúsculas/minúsculas que deben agruparse como una misma búsqueda plegada. Las de `language-semantic-relations.test.mjs` cubren más de un rol compatible para un mismo arco y exigen estado parcial/ambiguo, y las de reconciliación exigen que ese estado llegue hasta `interpretationProfiles`. El contrato de resultados semánticos es 1.1.0 (entradas JSONL siguen en 1.0.0), motor 0.2.0; el runtime documental es 0.6.34.
+Las regresiones de `language-pragmatics.test.mjs` cubren expresiones con diferencia solo de mayúsculas/minúsculas que deben agruparse como una misma búsqueda plegada y el rechazo de pistas positivas duplicadas tras el plegado. Las de `language-semantic-relations.test.mjs` cubren más de un rol compatible para un mismo arco y exigen estado parcial/ambiguo, y las de reconciliación exigen que ese estado llegue hasta `interpretationProfiles`. El contrato de resultados semánticos es 1.1.0 (entradas JSONL siguen en 1.0.0), motor 0.2.0; el runtime documental es 0.6.34.
 
 Los registros usados por estas suites son **fixtures sintéticos propios**. Demuestran el contrato, los spans y el transporte entre capas; no demuestran que las expresiones sean idiomáticas ni que los análisis sean correctos en cualquiera de los 30 idiomas.
 

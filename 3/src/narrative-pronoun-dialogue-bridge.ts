@@ -136,6 +136,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
         utteranceIds.has(event.utteranceId) ||
         typeof event.speakerId !== "string" || !event.speakerId.trim() ||
         typeof event.recipientId !== "string" || !event.recipientId.trim() ||
+        event.speakerId === event.recipientId ||
         (event.status !== "supported" && event.status !== "ambiguous") ||
         !validEvidence(event.evidence, snapshot)) {
       throw new RangeError("El turno " + index + " tiene identidad duplicada, participantes inválidos o evidencia ajena al snapshot.");

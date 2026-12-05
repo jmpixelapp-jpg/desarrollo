@@ -2462,3 +2462,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Añadida prueba sintética con transmisión válida, origen discordante, estado ambiguo y timeline ajeno.
 - Validación de ejecución/build/TypeScript pendiente; el cambio no se considera aprobado hasta CI.
 - Próximo paso: propagar estas relaciones a la reconstrucción de decisiones y consecuencias, conservando las mismas condiciones de procedencia y cronología.
+
+- Ajuste final: el contador agregado `explicitDialogueKnowledgeTransferLinks` quedó declarado en el tipo público y las transferencias ambiguas generan `dialogue-knowledge-transfer-review-required`; commit `eba7470`.

@@ -436,3 +436,6 @@ COMPRENSIÓN-30: la recuperación de conocimiento histórico entre capítulos ex
 
 
 COMPRENSIÓN-30 incorpora estado temporal del ítem al momento de una decisión. La síntesis identifica la última observación previa por personaje/dominio/ítem/timeline y registra si fue olvidado, rechazado, corregido, observado o requiere revisión. Empates y evidencia ambigua no se fuerzan a una conclusión. Cada estado apunta a `itemStateEvidenceEntryId`. Commits `8e7d47a`, `4add8b0`, `9154af3`, `9a5a6ab`; CI pendiente.
+
+
+COMPRENSIÓN-30: la síntesis ahora separa estado del ítem (`observed`/`forgotten`/`rejected`/`corrected`) de su naturaleza epistemológica (`fact`/`rumor`/`suspicion`/`deception`/`unknown`). Evidencia ambigua o no clasificada requiere revisión. `questioned` no se eleva a conocimiento adquirido. Commits `7c42ac0`, `78ce1ec`; CI pendiente.

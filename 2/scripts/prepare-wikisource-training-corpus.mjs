@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * DATA-148 — adquisición auxiliar de obras Wikisource con licencia por obra.
@@ -593,6 +594,7 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  assertExternalCorpusOperationDisabled("prepare-wikisource-training-corpus.mjs");
   main().catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\n");
     process.exitCode = 1;

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
+import { mkdtemp, mkdir, rm, writeFile, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import {
   DATA30_PREPARATION_VERSION,
+  prepareHumanTestCorpusWorkspace,
   derivePreparedText,
   splitGraphemeSafeChunks,
   splitParagraphs,
@@ -62,4 +67,70 @@ test("DATA-30 finds exact duplicate paragraphs and preserves their ordinals", ()
   assert.deepEqual(groups[0].paragraphOrdinals, [0, 2]);
   assert.equal(groups[0].duplicateOccurrenceCount, 1);
   assert.match(groups[0].textSha256, /^[a-f0-9]{64}$/u);
+});
+
+test("DATA-30 preserves CC BY-SA attribution and flags an incomplete transcription", async t => {
+  const workspace = await mkdtemp(join(tmpdir(),"data30-prepared-cc-by-sa-"));
+  t.after(() => rm(workspace,{recursive:true,force:true}));
+  await mkdir(join(workspace,"texts","id"),{recursive:true});
+  const source = [
+    "Bab pertama. Hidjo membaca surat di rumah.",
+    "",
+    "Bab kedua. Mereka berbicara tentang perjalanan dan sekolah."
+  ].join("\\n");
+  const bytes = Buffer.from(source,"utf8");
+  const sourcePath = "texts/id/student-hidjo.txt";
+  await writeFile(join(workspace,sourcePath),bytes,{flag:"wx",mode:0o600});
+  const attribution = "Marco Kartodikromo, Student Hidjo (1919), Indonesian Wikisource revision 197237, CC BY-SA 4.0; normalized for private DATA-30 testing.";
+  const manifest = {
+    schemaVersion:"1.0.0",
+    corpusId:"AREA2-HUMAN-PD-CC0-TEST-CORPUS",
+    purpose:"internal-tests-only",
+    rightsScope:"per-work-edition-transcription-and-jurisdiction",
+    usage:{testOnly:true,product:false,training:false,gold:false,redistribution:false},
+    resources:[{
+      documentId:"DATA163-ID-STUDENT-HIDJO",
+      sourceWorkId:"STUDENT-HIDJO-1919",
+      author:"Marco Kartodikromo",
+      title:"Student Hidjo",
+      sourceProvider:"Indonesian Wikisource",
+      baseLanguage:"id",
+      languageTag:"id",
+      originalLanguageTag:"id",
+      family:"literary-corpus",
+      sourcePageUrl:"https://id.wikisource.org/wiki/Student_Hidjo",
+      sourceWorkUrl:"https://id.wikisource.org/wiki/Student_Hidjo",
+      license:"CC-BY-SA-4.0",
+      attribution,
+      sourceQuality:"known-incomplete-5-chapter-transcription",
+      sourceQualityNote:"Five chapter entries currently visible; incomplete source.",
+      expectedCompleteness:"known-incomplete-transcription",
+      rights:{
+        status:"approved",workStatus:"approved",editionStatus:"approved",transcriptionStatus:"approved",
+        workBasis:"public-domain",editionBasis:"public-domain",transcriptionBasis:"CC-BY-SA-4.0",
+        license:"CC-BY-SA-4.0",attribution,reviewerReference:"TEST-BY-SA",
+        jurisdictionCode:"BR",
+        legalBasis:"Synthetic fixture only; work PD in BR, transcription CC BY-SA 4.0.",
+        evidenceUrl:"https://id.wikisource.org/wiki/Student_Hidjo",
+        reviewedAt:"2026-12-05T00:00:00Z"
+      },
+      usage:{testOnly:true,product:false,training:false,gold:false,redistribution:false},
+      retrieval:{retrievedAt:"2026-12-05T00:00:00Z",relativePath:sourcePath,byteLength:bytes.length,
+        sha256:createHash("sha256").update(bytes).digest("hex")}
+    }]
+  };
+  await writeFile(join(workspace,"manifest.json"),JSON.stringify(manifest)+"\\n",{flag:"wx",mode:0o600});
+  const result = await prepareHumanTestCorpusWorkspace({workspace});
+  assert.equal(result.status,"prepared");
+  assert.equal(result.preparedDocumentCount,1);
+  assert.equal(result.qualityWarningDocumentCount,1);
+  const jsonl = await readFile(join(workspace,"prepared","data30-prepared-v1.jsonl"),"utf8");
+  const record = JSON.parse(jsonl.trim());
+  assert.equal(record.document.license,"CC-BY-SA-4.0");
+  assert.equal(record.document.attribution,attribution);
+  assert.equal(record.document.expectedCompleteness,"known-incomplete-transcription");
+  assert.equal(record.diagnostics.sourceCompletenessStatus,"known-incomplete");
+  assert.equal(record.diagnostics.qualityStatus,"review-recommended");
+  assert.ok(record.diagnostics.qualityWarnings.some(x=>/transcripción incompleta/u.test(x)));
+  assert.equal(record.source.sha256,createHash("sha256").update(bytes).digest("hex"));
 });

@@ -3361,3 +3361,12 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Rechazar proyectos, documentos y posiciones duplicados o inconsistentes.
 - [ ] Ejecutar typecheck, build y pruebas automatizadas; corregir cualquier fallo observado.
 - [ ] Conectar el índice cronológico global con trayectorias de conocimiento y evolución de personajes.
+
+
+## 2026-12-05 — puente entre cronología y conocimiento
+
+- [x] Vincular observaciones de conocimiento a eventos solo con `sourceEventId` explícito.
+- [x] Exponer relaciones temporales del evento y marcar participación en ciclos.
+- [x] Enumerar entradas sin vínculo y preservar separación conocimiento/memoria.
+- [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
+- [ ] Integrar las alertas temporales con la revisión de referencias, causalidad y consecuencias de personajes.

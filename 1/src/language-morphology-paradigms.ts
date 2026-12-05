@@ -303,6 +303,8 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
             !validLabel(row.ruleId, 128) || !IDENTIFIER.test(row.ruleId) ||
             !validLabel(row.variantTag, 128) || !resource.variantTags.includes(row.variantTag) ||
             typeof row.upos !== "string" || !UPOS.has(row.upos) ||
+            typeof row.sourceFeatureBundle !== "string" ||
+            typeof row.targetFeatureBundle !== "string" ||
             !parseFeatureBundle(row.sourceFeatureBundle) || !parseFeatureBundle(row.targetFeatureBundle) ||
             row.sourceFeatureBundle === row.targetFeatureBundle ||
             !validSuffix(row.removeSuffix) || !validSuffix(row.appendSuffix) ||

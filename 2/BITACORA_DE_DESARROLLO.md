@@ -1,3 +1,10 @@
+## 2026-12-05 — refinar diagnóstico cuando coexisten hash inválido y duplicados
+
+- CI detectó que un slot con SHA-256 declarado incorrecto y, simultáneamente, `sourceId`/texto repetidos debía conservar su causa local específica, mientras el segundo slot debía identificarse como conflicto global.
+- El auditor ahora clasifica la discrepancia criptográfica como `resource-hash-mismatch`; el slot relacionado sin error específico recibe `cross-variant-identity-conflict`. Ambos requieren preservar archivos y revisión manual.
+- Regresión actualizada para comprobar ambos códigos diferenciados.
+- CI del nuevo HEAD pendiente.
+
 ## 2026-12-05 — correcciones de CI para DATA-190/DATA-191
 
 - CI del HEAD anterior encontró dos fallos en Área 2: (1) la prueba de duplicación de `resourceId` mostraba que el diagnóstico genérico `slot-validation-failed` prevalecía; (2) la prueba de cola buscaba la subcadena `documentId` en todo JSON y colisionaba con el flag permitido `documentIdsIncluded`.

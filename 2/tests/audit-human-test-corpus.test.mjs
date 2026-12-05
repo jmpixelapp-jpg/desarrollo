@@ -351,3 +351,48 @@ test("DATA-163 refuses CC BY-SA 4.0 records without an attribution statement", a
   await writeManifest(workspace,manifest([item]));
   await assert.rejects(auditHumanTestCorpus({workspace}),/requiere licencia y atribución explícitas/u);
 });
+
+test("DATA-163 audits original source artifacts separately from prepared text and verifies Git blob identity", async t => {
+  const workspace = await createWorkspace(t);
+  const item = resource({ documentId:"doc-en-tei-trace", sourceWorkId:"work-en-tei-trace" });
+  const sourceRelativePath = "sources/en/original.xml";
+  const sourceBytes = Buffer.from('<?xml version="1.0"?><TEI><body><p>Original source.</p></body></TEI>',"utf8");
+  await mkdir(join(workspace,"sources","en"),{recursive:true});
+  await writeFile(join(workspace,sourceRelativePath),sourceBytes,{flag:"wx"});
+  const header = Buffer.from("blob "+String(sourceBytes.length)+"\\0","utf8");
+  const gitBlobSha1 = createHash("sha1").update(header).update(sourceBytes).digest("hex");
+  item.acquisitionTrace = {
+    sourceRelativePath,
+    sourceByteLength:sourceBytes.length,
+    sourceRelativeSha256:sha256(sourceBytes.toString("utf8")),
+    sourceGitBlobSha1:gitBlobSha1,
+    expectedGitBlobSha1:gitBlobSha1
+  };
+  await writeSource(workspace,item,EN_TEXT);
+  await writeManifest(workspace,manifest([item]));
+  const report = await auditHumanTestCorpus({workspace});
+  assert.equal(report.auditStatus,"passed");
+  assert.equal(report.resourceCount,1);
+  assert.equal(report.sourceArtifactCount,1);
+  assert.equal(report.sourceArtifactBytes,sourceBytes.length);
+  assert.equal(report.sourceArtifactIntegrityPolicy,
+    "original-artifacts-read-and-checked-by-byte-length-sha256-and-optional-git-blob-sha1");
+});
+
+test("DATA-163 refuses an original source artifact whose SHA-256 no longer matches its manifest", async t => {
+  const workspace = await createWorkspace(t);
+  const item = resource({ documentId:"doc-en-tei-trace-corrupt", sourceWorkId:"work-en-tei-trace-corrupt" });
+  const sourceRelativePath = "sources/en/original.xml";
+  const expected = Buffer.from("<TEI>original</TEI>","utf8");
+  const tampered = Buffer.from("<TEI>tampered</TEI>","utf8");
+  await mkdir(join(workspace,"sources","en"),{recursive:true});
+  await writeFile(join(workspace,sourceRelativePath),tampered,{flag:"wx"});
+  item.acquisitionTrace = {
+    sourceRelativePath,
+    sourceByteLength:expected.length,
+    sourceRelativeSha256:sha256(expected.toString("utf8"))
+  };
+  await writeSource(workspace,item,EN_TEXT);
+  await writeManifest(workspace,manifest([item]));
+  await assert.rejects(auditHumanTestCorpus({workspace}),/SHA-256 no coincide para el artefacto original/u);
+});

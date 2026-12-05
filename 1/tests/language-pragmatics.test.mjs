@@ -102,7 +102,7 @@ test("idiom requires contextual evidence and preserves literal and figurative re
   const result = analyzeLanguagePragmatics({
     languageTag: "en", startUtf16: 100, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.coverage.recognizedCount, 1);
   const occurrence = result.occurrences[0];
   assert.equal(occurrence.decision, "recognized");
@@ -119,7 +119,7 @@ test("pragmatic pattern identifies an indirect request but not a private intenti
   const result = analyzeLanguagePragmatics({
     languageTag: "en", startUtf16: 0, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   const request = result.occurrences.find(item => item.expression === "could you");
   assert.ok(request);
   assert.equal(request.decision, "recognized");
@@ -216,7 +216,7 @@ test("Turkic case folding matches dotted/dotless I and keeps original offsets", 
   const result = analyzeLanguagePragmatics({
     languageTag: "tr", startUtf16: 0, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.occurrences[0].decision, "recognized");
   assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "IŞIK");
   assert.equal(text.slice(
@@ -246,8 +246,8 @@ test("same expression with equal evidence remains ambiguous", async () => {
     text: "You know, I should explain the obvious.", entries: loaded.entries
   });
   assert.equal(result.status, "partial");
-  assert.equal(result.coverage.ambiguousCount, 1);
-  assert.equal(result.occurrences[0].decision, "ambiguous");
+  assert.equal(result.coverage.ambiguousCount, 1, JSON.stringify(result));
+  assert.equal(result.occurrences[0].decision, "ambiguous", JSON.stringify(result));
   assert.equal(result.occurrences[0].selectedEntryId, null);
 });
 
@@ -256,7 +256,7 @@ test("a longer word does not match a shorter idiom substring", async () => {
   const result = analyzeLanguagePragmatics({
     languageTag: "en", startUtf16: 0, text: "The beansprout grew quickly.", entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.coverage.occurrenceCount, 0);
 });
 
@@ -383,7 +383,7 @@ test("full Unicode case folding maps expansions back to exact source grapheme of
   const result = analyzeLanguagePragmatics({
     languageTag: "de", startUtf16: 37, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.occurrences.length, 1);
   const occurrence = result.occurrences[0];
   assert.equal(occurrence.decision, "recognized");

@@ -167,7 +167,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const profileSha256=sha256(profileJson);
  const profileBytes=Buffer.byteLength(profileJson,"utf8");
  const perLanguageHoldout=[];
- let holdoutTop1Correct=0,holdoutTop3Correct=0,holdoutRecordsScored=0;
+ const confusionCounts=new Map();
+ let holdoutTop1Correct=0,holdoutTop3Correct=0,holdoutRecordsScored=0,top1MarginTotal=0;
  for(const languageBase of EXPECTED_LANGUAGES){
   const heldOut=holdoutSamples.get(languageBase);
   if(typeof heldOut!=="string"||heldOut.length===0)fail("Missing same-work holdout sample for "+languageBase,"RUNTIME_HOLDOUT_SAMPLE_MISSING");
@@ -175,22 +176,48 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    .filter(candidate=>Number.isFinite(candidate.score))
    .sort((left,right)=>right.score-left.score||left.languageBase.localeCompare(right.languageBase));
   if(ranked.length!==30)fail("Holdout scorer did not rank all 30 language profiles for "+languageBase,"RUNTIME_HOLDOUT_SCORING_INCOMPLETE");
-  const top1=ranked[0]?.languageBase===languageBase;
+  const top=ranked[0],runnerUp=ranked[1],expected=ranked.find(candidate=>candidate.languageBase===languageBase);
+  if(!top||!runnerUp||!expected)fail("Holdout ranking omitted a required language score for "+languageBase,"RUNTIME_HOLDOUT_SCORING_INCOMPLETE");
+  const top1=top.languageBase===languageBase;
   const top3=ranked.slice(0,3).some(candidate=>candidate.languageBase===languageBase);
+  const top1Margin=top.score-runnerUp.score;
+  const expectedScoreGap=top.score-expected.score;
+  if(!Number.isFinite(top1Margin)||top1Margin<0||!Number.isFinite(expectedScoreGap)||expectedScoreGap<0)
+    fail("Holdout ranking margins are invalid for "+languageBase,"RUNTIME_HOLDOUT_MARGIN_INVALID");
   if(top1)holdoutTop1Correct++;
   if(top3)holdoutTop3Correct++;
   holdoutRecordsScored++;
-  perLanguageHoldout.push({languageBase,rankedTop1:ranked[0]?.languageBase??null,correctTop1:top1,correctTop3:top3,rankOfExpectedLanguage:ranked.findIndex(candidate=>candidate.languageBase===languageBase)+1});
+  top1MarginTotal+=top1Margin;
+  const confusionKey=languageBase+"->"+top.languageBase;
+  confusionCounts.set(confusionKey,(confusionCounts.get(confusionKey)??0)+1);
+  perLanguageHoldout.push({
+   languageBase,
+   rankedTop1:top.languageBase,
+   correctTop1:top1,
+   correctTop3:top3,
+   rankOfExpectedLanguage:ranked.findIndex(candidate=>candidate.languageBase===languageBase)+1,
+   top1Score:Number(top.score.toFixed(8)),
+   runnerUpScore:Number(runnerUp.score.toFixed(8)),
+   top1ScoreMargin:Number(top1Margin.toFixed(8)),
+   expectedLanguageScore:Number(expected.score.toFixed(8)),
+   expectedLanguageScoreGap:Number(expectedScoreGap.toFixed(8))
+  });
   holdoutSamples.delete(languageBase);
  }
  const withinWorkHoldoutEvaluation={
   status:holdoutRecordsScored===30?"complete":"partial",
   method:"non-overlapping-final-25-percent-of-each-source-sample",
   scope:"same-source internal holdout; not independent external gold",
+  scoreInterpretation:"unnormalized ranking diagnostics; score margins are not calibrated probabilities or confidence",
   recordsEvaluated:holdoutRecordsScored,
   languagesEvaluated:perLanguageHoldout.length,
   top1Accuracy:Number((holdoutTop1Correct/Math.max(1,holdoutRecordsScored)).toFixed(6)),
   top3Recall:Number((holdoutTop3Correct/Math.max(1,holdoutRecordsScored)).toFixed(6)),
+  meanTop1ScoreMargin:Number((top1MarginTotal/Math.max(1,holdoutRecordsScored)).toFixed(8)),
+  confusionPairs:[...confusionCounts.entries()].map(([pair,count])=>{
+   const [expectedLanguage,predictedLanguage]=pair.split("->");
+   return {expectedLanguage,predictedLanguage,count};
+  }).sort((left,right)=>left.expectedLanguage.localeCompare(right.expectedLanguage)||left.predictedLanguage.localeCompare(right.predictedLanguage)),
   perLanguage:perLanguageHoldout,
   independentGoldValidation:false,
   languageAssignmentCount:0,

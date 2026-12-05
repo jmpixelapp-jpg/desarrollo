@@ -61,7 +61,7 @@ test("los scripts del paquete conservan entrypoints bloqueados para operaciones 
   const area1 = JSON.parse(await read("../package.json"));
   assert.match(area1.scripts["acquire:tatoeba"], /acquire-tatoeba-corpus\\.mjs/u);
   assert.match(area1.scripts["prepare:external-training-data"], /prepare-private-external-training-data\\.mjs/u);
-  assert.match(area1.scripts["train:character-ngram-profiles"], /train-character-ngram-profiles\\.mjs/u);
+  assert.match(area1.scripts["train:authorized-external-corpus"], /prepare-and-train-external-corpus-profiles\\.mjs/u);
   assert.match(area1.scripts["acquire:cldr-reference"], /external-corpus-policy-block\\.mjs/u);
   assert.match(area1.scripts["import:common-voice"], /external-corpus-policy-block\\.mjs/u);
 });

@@ -2353,3 +2353,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **CI:** aún no se observa ningún workflow asociado al HEAD de la PR; type-check, build y suite completa permanecen **pendientes**, no aprobados.
 - **Alcance y límites:** optimización de escalado del índice narrativo, no validación de comprensión humana ni aceptación lingüística. No se utilizaron corpus externos.
 - **Próximo paso:** confirmar ejecución completa de CI; corregir fallos sin debilitar contratos y volver a validar el HEAD final. Después medir el comportamiento con documentos más extensos y revisar los recorridos aún no indexados (contexto de conocimiento, cadenas de referencia y anotaciones de arcos).
+
+
+### Ampliación de indexación — conocimiento, arcos de personaje e intercambios (2026-12-04)
+
+- Se eliminó el aplanado repetido de todas las entradas de conocimiento/memoria dentro del bucle de acontecimientos; ahora se construye una vez y se consulta por documento y revisión.
+- Los arcos de personaje se indexan una vez por acontecimiento y por ID de anotación/personaje, reduciendo búsquedas repetidas al proyectar decisiones y consecuencias.
+- Los acontecimientos se consultan por ID y los enlaces causales por par causa/efecto, en vez de recorrer las listas completas para cada decisión.
+- Los intercambios de diálogo se indexan por documento/revisión antes de comprobar la contención exacta de evidencia.
+- Corrección inmediata tras revisar el diff: se ajustó el destructuring de las entradas indexadas para mantener el filtro de evidencia y la atribución de personaje. La CI se ejecuta sobre el HEAD correctivo.
+- Commit principal de esta ampliación: `c8c3b59032b8f996ffb2497758686a8a4522f64b`; corrección: `080316611c241e94c10d5a1b0cc3d60b8dd3967c`.
+- Validación observada al registrar: ejecución Área 3 #47462084929 en curso; integraciones #47462084940 y #47462084921 pendientes. No declarar éxito hasta su conclusión.

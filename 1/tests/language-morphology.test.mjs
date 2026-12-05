@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import {
   LANGUAGE_CATALOG,
   analyzeLanguageMorphology,
+  combineApprovedLanguageMorphologyEntryCollections,
+  combineApprovedLanguageMorphologyParadigmRuleCollections,
   loadApprovedLanguageMorphologyFromPackage,
   loadApprovedLanguageMorphologyParadigmsFromPackage,
   processLanguageDocument
@@ -534,5 +536,106 @@ test("paradigm loader preserves supplementary-plane Unicode suffixes", async () 
   ]);
   assert.equal(loaded.status, "loaded");
   assert.equal(loaded.rules[0].appendSuffix, suffix);
+});
+
+test("verified morphology and paradigm collections combine for mixed-language blocks", async () => {
+  const englishMorphology = await loadRows("en", [
+    makeRow("en", "cat", {
+      entryId: "en-mixed-cat",
+      lemma: "cat",
+      upos: "NOUN",
+      featureBundle: "Number=Sing"
+    })
+  ]);
+  const spanishMorphology = await loadRows("es", [
+    makeRow("es", "perro", {
+      entryId: "es-mixed-perro",
+      lemma: "perro",
+      upos: "NOUN",
+      featureBundle: "Number=Sing"
+    })
+  ]);
+  const englishParadigms = await loadParadigms("en", [
+    makeParadigmRule("en", { ruleId: "en-mixed-plural-s", appendSuffix: "s" })
+  ]);
+  const spanishParadigms = await loadParadigms("es", [
+    makeParadigmRule("es", { ruleId: "es-mixed-plural-s", appendSuffix: "s" })
+  ]);
+  assert.equal(englishMorphology.status, "loaded");
+  assert.equal(spanishMorphology.status, "loaded");
+  assert.equal(englishParadigms.status, "loaded");
+  assert.equal(spanishParadigms.status, "loaded");
+
+  const combinedMorphology = combineApprovedLanguageMorphologyEntryCollections([
+    englishMorphology.entries,
+    spanishMorphology.entries
+  ]);
+  const combinedParadigms = combineApprovedLanguageMorphologyParadigmRuleCollections([
+    englishParadigms.rules,
+    spanishParadigms.rules
+  ]);
+  assert.equal(combinedMorphology.status, "combined");
+  assert.equal(combinedMorphology.localeCount, 2);
+  assert.equal(combinedMorphology.entryCount, 2);
+  assert.equal(combinedParadigms.status, "combined");
+  assert.equal(combinedParadigms.localeCount, 2);
+  assert.equal(combinedParadigms.ruleCount, 2);
+
+  const text = "cats\n\nperros";
+  const result = processLanguageDocument({
+    projectId: "runtime-mixed-morphology",
+    documentId: "en-es-plurals",
+    revision: 1,
+    fileName: "mixed-morphology.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en",
+    blockLanguageOverrides: [{ blockIndex: 1, languageTag: "es" }],
+    approvedMorphologyEntries: combinedMorphology.entries,
+    approvedMorphologyParadigmRules: combinedParadigms.rules
+  });
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  assert.equal(result.document.text, text);
+  assert.equal(result.language.scope, "multiple-locales");
+  assert.deepEqual(result.language.blockLanguages.map(item => item.canonicalTag), ["en", "es"]);
+  assert.equal(result.morphologyProfiles.length, 2);
+
+  const english = result.morphologyProfiles.find(item => item.analysis.language.tag === "en");
+  const spanish = result.morphologyProfiles.find(item => item.analysis.language.tag === "es");
+  assert.ok(english);
+  assert.ok(spanish);
+  assert.equal(english.analysis.status, "complete");
+  assert.equal(spanish.analysis.status, "complete");
+  assert.equal(english.analysis.tokens[0].surfaceForm, "cats");
+  assert.equal(spanish.analysis.tokens[0].surfaceForm, "perros");
+  assert.equal(english.analysis.tokens[0].candidates[0].lemma, "cat");
+  assert.equal(spanish.analysis.tokens[0].candidates[0].lemma, "perro");
+  assert.deepEqual(english.analysis.tokens[0].candidates[0].features, { Number: ["Plur"] });
+  assert.deepEqual(spanish.analysis.tokens[0].candidates[0].features, { Number: ["Plur"] });
+  assert.equal(english.analysis.tokens[0].candidates[0].derivations[0].ruleId, "en-mixed-plural-s");
+  assert.equal(spanish.analysis.tokens[0].candidates[0].derivations[0].ruleId, "es-mixed-plural-s");
+});
+
+test("mixed-locale morphology combiners reject copied and duplicate collections", async () => {
+  const enEntries = await loadRows("en", [makeRow("en", "cat")]);
+  const esEntries = await loadRows("es", [makeRow("es", "perro")]);
+  const enRules = await loadParadigms("en", [makeParadigmRule("en")]);
+  const esRules = await loadParadigms("es", [makeParadigmRule("es")]);
+
+  assert.equal(
+    combineApprovedLanguageMorphologyEntryCollections([[...enEntries.entries], esEntries.entries]).status,
+    "rejected"
+  );
+  assert.equal(
+    combineApprovedLanguageMorphologyParadigmRuleCollections([enRules.rules, [...esRules.rules]]).status,
+    "rejected"
+  );
+  assert.equal(
+    combineApprovedLanguageMorphologyEntryCollections([enEntries.entries, enEntries.entries]).error.code,
+    "morphology-combined-entry-duplicate"
+  );
+  assert.equal(
+    combineApprovedLanguageMorphologyParadigmRuleCollections([enRules.rules, enRules.rules]).error.code,
+    "paradigm-combined-rule-duplicate"
+  );
 });
 

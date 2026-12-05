@@ -3800,3 +3800,9 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Interpretación pendiente: probable OCR residual en los glifos árabes/hebreos de Tomóchic (cotejar edición 1911); citas griegas potencialmente legítimas en I Canti y dos caracteres cirílicos que requieren cotejo con edición Hoepli 1920. No borrar, transliterar ni corregir automáticamente.
 - En/fr/pt mantienen `scriptFit=consistent` y `directionFit=consistent`. Ninguna fuente presentó omisiones; los cinco archivos se procesaron completos y con SHA-256 verificado.
 - Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md). Próximos pasos: cotejar ambas fuentes contra sus ediciones escaneadas, conservar evidencia y registrar una decisión por corrección; después ampliar fuentes exactas para otros idiomas.
+
+## DATA-186 — cola estructurada de revisión manual
+
+- Se añadió `data/development-corpus/source-fit-review-queue.json` con expedientes pendientes para Tomóchic (es) e I Canti (it). Se guardan métricas, referencias y líneas del Markdown upstream; no texto ni excerpts.
+- Se incorporó una regresión de privacidad: la cola no puede incluir superficies ni excerpts, no permite borrar caracteres automáticamente y no abre gates.
+- Próximo trabajo práctico: cotejar candidatos con folios de 1911 y la edición Hoepli 1920, registrar decisión individual y mantener original/hash/diff en workspace privado.

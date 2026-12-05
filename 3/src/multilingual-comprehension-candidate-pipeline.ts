@@ -32,6 +32,7 @@ export type CandidatePipelineModuleStatus = "executed" | "skipped-no-source-draf
 
 export interface MultilingualComprehensionCandidatePipelineInput {
   readonly snapshot: DocumentSnapshot;
+  readonly baseUnderstanding?: MultilingualDocumentUnderstandingReport;
   readonly morphosyntaxDrafts?: readonly unknown[];
   readonly pragmaticFigurativeDrafts?: readonly unknown[];
   readonly contextualLexiconDrafts?: readonly unknown[];
@@ -119,6 +120,14 @@ function validateInput(input: MultilingualComprehensionCandidatePipelineInput): 
       throw new TypeError(name + " debe ser una lista.");
     }
   }
+  if (input.baseUnderstanding !== undefined) {
+    const base = input.baseUnderstanding;
+    if (!base || base.version !== "0.1.0" || base.projectId !== snapshot.projectId ||
+        base.documentId !== snapshot.documentId || base.revision !== snapshot.revision ||
+        base.language !== snapshot.language) {
+      throw new RangeError("baseUnderstanding no corresponde al proyecto, documento, revisión e idioma del snapshot.");
+    }
+  }
   const hasSourceDrafts = Boolean(
     input.morphosyntaxDrafts?.length ||
     input.pragmaticFigurativeDrafts?.length ||
@@ -150,7 +159,7 @@ export function analyzeMultilingualComprehensionCandidates(
   const polysemyDrafts = input.polysemyDrafts ?? [];
   const lexicalRelationDrafts = input.lexicalRelationDrafts ?? [];
 
-  const baseUnderstanding = understandMultilingualDocument(snapshot);
+  const baseUnderstanding = input.baseUnderstanding ?? understandMultilingualDocument(snapshot);
 
   const morphosyntax = morphosyntaxDrafts.length > 0
     ? analyzeMultilingualMorphosyntaxCandidates({ snapshot, drafts: morphosyntaxDrafts })

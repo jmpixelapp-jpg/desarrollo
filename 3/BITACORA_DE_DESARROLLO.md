@@ -2341,3 +2341,15 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Integración Área 2→3 workflow #47459014560: SUCCESS; builds independientes de Área 2 y Área 3, suite completa de Área 2, auditorías de intake/originales, suite completa de Área 3 e integración real 2→3 aprobadas.
 - Pasos de adquisición DATA-101/DATA-110, exportación DATA-149 y auditoría de corpus externo permanecieron skipped conforme a la política vigente; no se adquirió ni incorporó corpus externo.
 - La corrección DATA-30 de la aserción hyparquet quedó validada por la suite Área 2 en el workflow de integración. Los cambios de comprensión conservan el estado not-confirmed y no elevan candidatos a identidades confirmadas.
+
+## 2026-12-04 — COMPRENSIÓN-30: indexación de relaciones en expedientes narrativos
+
+- **Problema abordado:** `synthesizeNarrativeEventInterpretation` recorría repetidamente las listas completas de relaciones temporales, causales, impactos de personaje, candidatos de diálogo, grupos de perspectiva, revisiones retrospectivas y causalidad externa para cada acontecimiento.
+- **Implementación:** índices `Map<eventId, ...>` construidos una vez por llamada para esas colecciones; candidatos de diálogo y grupos de perspectiva se registran una vez por ID de acontecimiento, evitando duplicados de un mismo informe dentro del mismo expediente.
+- **Comportamiento preservado:** mismos identificadores, evidencia, estados de ambigüedad, orden final y límites de interpretación. No se promueven relaciones candidatas a hechos ni se infiere causalidad.
+- **Prueba:** se añadió una regresión sintética con 300 acontecimientos y 299 enlaces temporales + 299 enlaces causales, verificando relaciones entrantes/salientes en los extremos y el contador global.
+- **Commits:** implementación `55155c102d4435fac0ac212dbfb81ac4a6ae204b`; prueba `4781daaaa33bbd2277454260cc19f244d0949a5b`.
+- **Pull request:** [#347](https://github.com/jmpixelapp-jpg/desarrollo/pull/347), abierta contra `main`; no fusionada.
+- **CI:** aún no se observa ningún workflow asociado al HEAD de la PR; type-check, build y suite completa permanecen **pendientes**, no aprobados.
+- **Alcance y límites:** optimización de escalado del índice narrativo, no validación de comprensión humana ni aceptación lingüística. No se utilizaron corpus externos.
+- **Próximo paso:** confirmar ejecución completa de CI; corregir fallos sin debilitar contratos y volver a validar el HEAD final. Después medir el comportamiento con documentos más extensos y revisar los recorridos aún no indexados (contexto de conocimiento, cadenas de referencia y anotaciones de arcos).

@@ -1,6 +1,7 @@
 ## RUNTIME-30 — reconciliación con evidencia contextual ligada a la fuente (2026-12-05)
 
 - Reconciliador 0.4.0: 007e50e15c4674fc37c0b11066d322262e9ddbd8. Verifica spans de pistas de significado y pragmática dentro de la ventana documental original, compara contenido por Unicode Full Case Folding y rechaza texto citado que no coincida con la fuente.
+- Entrenamiento estadístico privado con corpus real autorizado #47502984183: 30/30 idiomas entrenados y 30/30 perfiles consumidos por runtime; 90 registros, 120.000 puntos de código, temporales borrados. El segundo entrenamiento #47503713294 continúa en curso sobre el código 0.6.37/0.4.0.
 - API pública: 68c40ff097633539cbf854b531f1ca441d197059. Pasa el párrafo/bloque exacto y su offset UTF-16 cuando está dentro del límite de contexto.
 - Regresiones: fe6543e65e48d600610f13827abce0755ddf3dfb. Incluye evidencia encontrada fuera de la oración pero dentro del párrafo, pista adulterada y ventana con oración desalineada.
 - Especificación y estado: docs/LANGUAGE_INTERPRETATION_RECONCILIATION.md y ESTADO_FASE_1_30_IDIOMAS.md.

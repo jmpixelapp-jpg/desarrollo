@@ -376,7 +376,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
 ,
         dialogueKnowledgeTransferContext:Object.freeze(entry.kind==="decision"?(dialogueByDocumentTimelineParticipant.get(
           dialogueDocumentParticipantKey(entry.evidence.documentId,entry.evidence.revision,entry.timelineId,characterId))??[])
-          .filter(match=>match.recipientId===characterId&&match.matchStatus==="unique-containing-event"&&
+          .filter(match=>entry.status==="supported"&&match.recipientId===characterId&&match.matchStatus==="unique-containing-event"&&
             match.sourceStatus==="supported"&&match.utteranceEvidence.projectId===projectId&&
             match.utteranceEvidence.documentId===entry.evidence.documentId&&
             match.utteranceEvidence.revision===entry.evidence.revision&&match.utteranceEvidence.start<entry.evidence.start)

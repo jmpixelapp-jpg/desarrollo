@@ -70,11 +70,15 @@ export async function readRegularFile(root,relativePath,label,maxBytes){
       throw new Error(label+" cambió de destino durante la apertura y requiere una nueva auditoría.");
     }
     if(!before.isFile()||before.size>BigInt(maxBytes))throw new Error(label+" debe ser archivo regular dentro del límite.");
-    const buffer=Buffer.alloc(maxBytes+1);
+    // Read in bounded chunks: maxBytes is a policy ceiling, not an allocation
+    // request. A small metadata file must not reserve the full 256 MiB resource cap.
+    const chunks=[];
     let bytesRead=0;
-    while(bytesRead<buffer.length){
-      const result=await handle.read(buffer,bytesRead,buffer.length-bytesRead,bytesRead);
+    while(bytesRead<=maxBytes){
+      const chunk=Buffer.alloc(Math.min(64*1024,maxBytes-bytesRead+1));
+      const result=await handle.read(chunk,0,chunk.length,bytesRead);
       if(result.bytesRead===0)break;
+      chunks.push(chunk.subarray(0,result.bytesRead));
       bytesRead+=result.bytesRead;
     }
     if(bytesRead>maxBytes)throw new Error(label+" supera el límite durante la lectura.");

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeMultilingualComprehensionCandidates } from "../dist/multilingual-comprehension-candidate-pipeline.js";
+import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SOURCES = {
@@ -129,4 +130,15 @@ test("rejects missing source families and snapshots outside the 30-language cata
     snapshot: { ...snapshot("Text."), language: "und" },
     morphosyntaxDrafts: [{}]
   }), /30 idiomas/u);
+});
+
+test("reuses only a base understanding report bound to the exact snapshot",async()=>{
+ const rows=await load(SOURCES.morphosyntax);
+ const morph=rows.find(row=>row.entryId==="own-ms-en-001");
+ const s=snapshot("The books are on the table.","base-reuse");
+ const base=understandMultilingualDocument(s);
+ const report=analyzeMultilingualComprehensionCandidates({snapshot:s,baseUnderstanding:base,morphosyntaxDrafts:[morph]});
+ assert.equal(report.baseUnderstanding,base);
+ const stale=understandMultilingualDocument({...s,revision:s.revision+1});
+ assert.throws(()=>analyzeMultilingualComprehensionCandidates({snapshot:s,baseUnderstanding:stale,morphosyntaxDrafts:[morph]}),/no corresponde/u);
 });

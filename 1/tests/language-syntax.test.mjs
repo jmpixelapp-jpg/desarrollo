@@ -365,3 +365,96 @@ test("syntax loader rejects crossing constituent spans that cannot form a nested
   assert.equal(loaded.status, "rejected");
   assert.equal(loaded.error.code, "syntax-entry-invalid");
 });
+
+test("syntax template matches capitalization variants and returns original source token text", async () => {
+  const loaded = await loadRows("en", [makeRow("en")]);
+  assert.equal(loaded.status, "loaded");
+  const text = "a LAMP SHINES.";
+  const syntax = runDocument("en", text, loaded.entries).syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "complete");
+  assert.equal(
+    syntax.method,
+    "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold"
+  );
+  const candidate = syntax.sentences[0].candidates[0];
+  assert.deepEqual(candidate.tokens.map(token => token.text), ["a", "LAMP", "SHINES", "."]);
+  assert.equal(text.slice(candidate.tokens[1].startUtf16, candidate.tokens[1].endUtf16), "LAMP");
+});
+
+test("syntax remaps token offsets when Unicode full case folding expands German sharp s", async () => {
+  const sentence = "Die Straße ist breit.";
+  const tokens = [
+    { id: 1, startUtf16: 0, endUtf16: 3, text: "Die", lemma: "die", upos: "DET" },
+    { id: 2, startUtf16: 4, endUtf16: 10, text: "Straße", lemma: "Straße", upos: "NOUN" },
+    { id: 3, startUtf16: 11, endUtf16: 14, text: "ist", lemma: "sein", upos: "AUX" },
+    { id: 4, startUtf16: 15, endUtf16: 20, text: "breit", lemma: "breit", upos: "ADJ" },
+    { id: 5, startUtf16: 20, endUtf16: 21, text: ".", lemma: ".", upos: "PUNCT" }
+  ];
+  const dependencies = [
+    { dependentId: 1, headId: 2, relation: "det" },
+    { dependentId: 2, headId: 3, relation: "nsubj" },
+    { dependentId: 3, headId: 0, relation: "root" },
+    { dependentId: 4, headId: 3, relation: "xcomp" },
+    { dependentId: 5, headId: 3, relation: "punct" }
+  ];
+  const loaded = await loadRows("de", [
+    makeRow("de", { entryId: "de-sharp-s", sentence, tokens, dependencies })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const text = "DIE STRASSE IST BREIT.";
+  const syntax = runDocument("de", text, loaded.entries).syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "complete");
+  const candidate = syntax.sentences[0].candidates[0];
+  assert.deepEqual(candidate.tokens.map(token => token.text),
+    ["DIE", "STRASSE", "IST", "BREIT", "."]);
+  assert.equal(candidate.tokens[1].startUtf16, 4);
+  assert.equal(candidate.tokens[1].endUtf16, 11);
+  assert.equal(text.slice(candidate.tokens[1].startUtf16, candidate.tokens[1].endUtf16), "STRASSE");
+  assert.equal(candidate.tokens[2].startUtf16, 12);
+  assert.equal(candidate.tokens[2].endUtf16, 15);
+});
+
+test("syntax template uses Turkic case folding for dotless I", async () => {
+  const sentence = "ışık parlar.";
+  const tokens = [
+    { id: 1, startUtf16: 0, endUtf16: 4, text: "ışık", lemma: "ışık", upos: "NOUN" },
+    { id: 2, startUtf16: 5, endUtf16: 11, text: "parlar", lemma: "parlamak", upos: "VERB" },
+    { id: 3, startUtf16: 11, endUtf16: 12, text: ".", lemma: ".", upos: "PUNCT" }
+  ];
+  const dependencies = [
+    { dependentId: 1, headId: 2, relation: "nsubj" },
+    { dependentId: 2, headId: 0, relation: "root" },
+    { dependentId: 3, headId: 2, relation: "punct" }
+  ];
+  const loaded = await loadRows("tr", [
+    makeRow("tr", { entryId: "tr-dotless-i", sentence, tokens, dependencies })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const text = "IŞIK PARLAR.";
+  const syntax = runDocument("tr", text, loaded.entries).syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "complete");
+  assert.equal(syntax.sentences[0].candidates[0].tokens[0].text, "IŞIK");
+});
+
+test("syntax does not force a token span through the middle of an expanded grapheme", async () => {
+  const sentence = "ss.";
+  const tokens = [
+    { id: 1, startUtf16: 0, endUtf16: 1, text: "s", lemma: "s", upos: "NOUN" },
+    { id: 2, startUtf16: 1, endUtf16: 2, text: "s", lemma: "s", upos: "NOUN" },
+    { id: 3, startUtf16: 2, endUtf16: 3, text: ".", lemma: ".", upos: "PUNCT" }
+  ];
+  const dependencies = [
+    { dependentId: 1, headId: 2, relation: "compound" },
+    { dependentId: 2, headId: 0, relation: "root" },
+    { dependentId: 3, headId: 2, relation: "punct" }
+  ];
+  const loaded = await loadRows("de", [
+    makeRow("de", { entryId: "split-ss", sentence, tokens, dependencies })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const syntax = runDocument("de", "ß.", loaded.entries).syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "partial");
+  assert.equal(syntax.coverage.unmatchedSentenceCount, 1);
+  assert.equal(syntax.sentences[0].status, "unmatched");
+});
+

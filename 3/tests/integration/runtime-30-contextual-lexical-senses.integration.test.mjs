@@ -86,10 +86,14 @@ test("RUNTIME-30 canonical text feeds contextual lexical sense analysis for all 
     assert.equal(candidate.sourceEntryId, row.entryId);
     assert.equal(candidate.lemma, row.lemma);
     assert.equal(handoff.snapshot.text.slice(candidate.evidence.start, candidate.evidence.end), candidate.evidence.excerpt);
+    const beforeMatch = Array.from(handoff.snapshot.text.slice(0, candidate.evidence.start)).at(-1);
+    const afterMatch = Array.from(handoff.snapshot.text.slice(candidate.evidence.end))[0];
+    const wholeTokenBoundary = !(beforeMatch && WORD.test(beforeMatch)) &&
+      !(afterMatch && WORD.test(afterMatch));
     assert.equal(candidate.boundaryStatus,
-      SUBSTRING_LANGUAGES.has(language)
-        ? "unsegmented-substring-context-required"
-        : "whole-token-boundary-observed",
+      wholeTokenBoundary
+        ? "whole-token-boundary-observed"
+        : "unsegmented-substring-context-required",
       language);
     assert.equal(candidate.reviewStatus, "pending-independent-native-review");
     assert.ok(report.humanReviewQueue.length >= 1);

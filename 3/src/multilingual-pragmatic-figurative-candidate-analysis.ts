@@ -174,11 +174,15 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
 }
 
-function targetLiteralMatches(snapshot: DocumentSnapshot, form: string): readonly Readonly<{start:number;end:number}>[] {
+function targetLiteralMatches(
+  snapshot: DocumentSnapshot,
+  form: string,
+  sentenceUnits: readonly TextEvidence[]
+): readonly Readonly<{start:number;end:number}>[] {
   if (!form) return Object.freeze([]);
   const language = snapshot.language as Language;
   const expression = new RegExp(escapeRegExp(form.normalize("NFC")), "giu");
-  const matches: Array<{start:number;end:number}> = [];
+  const matches: Array<{start:number;end:number;wholeToken:boolean;unitIndex:number}> = [];
   let match: RegExpExecArray | null;
   while ((match = expression.exec(snapshot.text)) !== null) {
     const start = match.index;
@@ -187,12 +191,21 @@ function targetLiteralMatches(snapshot: DocumentSnapshot, form: string): readonl
     const after = end < snapshot.text.length ? Array.from(snapshot.text.slice(end))[0] : undefined;
     const wholeToken = !(before && WORD_CHARACTER.test(before)) && !(after && WORD_CHARACTER.test(after));
     if (wholeToken || UNSEGMENTED_LANGUAGES.has(language) || ATTACHED_MORPHEME_LANGUAGES.has(language)) {
-      matches.push(Object.freeze({start,end}));
+      const unitIndex = sentenceUnits.findIndex(unit => unit.start <= start && unit.end >= end);
+      matches.push({start,end,wholeToken,unitIndex});
     }
     if (matches.length > 20_000) throw new RangeError("Demasiadas coincidencias de marcadores pragmáticos/figurativos.");
     if (match[0].length === 0) expression.lastIndex++;
   }
-  return Object.freeze(matches);
+
+  // Prefer observed whole-token evidence within each sentence. This prevents
+  // short markers such as Indonesian "Ya" matching inside words such as "saya".
+  const wholeTokenUnits = new Set(matches
+    .filter(item => item.wholeToken && item.unitIndex >= 0)
+    .map(item => item.unitIndex));
+  return Object.freeze(matches
+    .filter(item => item.wholeToken || item.unitIndex < 0 || !wholeTokenUnits.has(item.unitIndex))
+    .map(({start,end}) => Object.freeze({start,end})));
 }
 
 function targetSpansInUnit(
@@ -203,7 +216,7 @@ function targetSpansInUnit(
 ): readonly PragmaticFigurativeSpanEvidence[] | null {
   const output: PragmaticFigurativeSpanEvidence[] = [];
   for (const sourceSpan of sourceSpans) {
-    const matches = targetLiteralMatches(snapshot, sourceSpan.text)
+    const matches = targetLiteralMatches(snapshot, sourceSpan.text, [unit])
       .filter(match => match.start >= unit.start && match.end <= unit.end);
     const match = matches[0];
     if (!match) {
@@ -297,6 +310,7 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
   const figurative: FigurativeInterpretationCandidate[] = [];
   const tasks: PragmaticFigurativeHumanReviewTask[] = [];
   const sentenceUnits = segmentMultilingualSentenceUnits(snapshot).units;
+  const sentenceUnitEvidence = sentenceUnits.map(unit => unit.evidence);
 
   for (const draft of input.drafts) {
     validateDraft(draft, snapshot, seenIds);
@@ -332,7 +346,7 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
         throw new TypeError("La figura debe incluir figurativeSpan, tenorSpan y vehicleSpan verificables.");
       }
       const comparisonMarker = byName.get("comparisonMarkerSpan");
-      const targetMatches = targetLiteralMatches(snapshot, referenceFigure.text);
+      const targetMatches = targetLiteralMatches(snapshot, referenceFigure.text, sentenceUnitEvidence);
       for (const match of targetMatches) {
         const unit = sentenceUnits.find(item =>
           item.evidence.start <= match.start && item.evidence.end >= match.end
@@ -391,7 +405,7 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
         : "El acto de habla necesita actMarkerSpan.");
     }
 
-    for (const match of targetLiteralMatches(snapshot, primarySpan.text)) {
+    for (const match of targetLiteralMatches(snapshot, primarySpan.text, sentenceUnitEvidence)) {
       const unit = sentenceUnits.find(item =>
         item.evidence.start <= match.start && item.evidence.end >= match.end
       )?.evidence ?? makeEvidence(snapshot, match.start, match.end);

@@ -101,6 +101,11 @@ test("RUNTIME-30 feeds all 240 original speech-act, register and figurative draf
       assert.equal(report.figurativeCandidates.length, 1, row.entryId);
     } else {
       assert.equal(report.pragmaticCandidates.length, 1, row.entryId);
+      if (row.entryId === "own-20261202-pragmatics-acceptance-commitment-id-001") {
+        const actMarker = report.pragmaticCandidates[0]?.markedSpans
+          .find(span => span.spanName === "actMarkerSpan");
+        assert.equal(actMarker?.evidence.excerpt, "Ya", row.entryId);
+      }
       if (row.family === "literary-pragmatics-register-and-politeness") counts.register++;
       else counts.speechAct++;
     }

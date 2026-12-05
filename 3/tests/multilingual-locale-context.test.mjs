@@ -32,7 +32,7 @@ test("does not silently accept a locale whose base language conflicts", () => {
 });
 
 test("abstains on malformed tags and unsupported extensions", () => {
-  for (const localeTag of ["pt_BR", "zh-Hans-CN-u-nu-hanidec", "en-x-private", "pt-", " pt-BR"]) {
+  for (const localeTag of ["", "pt_BR", "zh-Hans-CN-u-nu-hanidec", "en-x-private", "pt-", " pt-BR"]) {
     assert.equal(resolveMultilingualLocaleContext({ language: "pt", localeTag }).status, "malformed");
   }
 });

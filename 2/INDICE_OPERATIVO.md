@@ -1,3 +1,10 @@
+## DATA-185 — alinear reporte de cobertura con intake privado v2 (4 de diciembre de 2026)
+
+- DATA-51 ahora comparte el `DEFAULT_WORKSPACE` exportado por el auditor de intake v2.
+- Se añadió regresión para impedir que el CLI use de nuevo `2/.private-source-intake` heredado.
+- Build/suite y workflows de PR #350 pendientes de resultado observado.
+- Ficha: [DATA-185](docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md).
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

@@ -7,3 +7,6 @@
 
 # Corpus humano PD/CC0 privado de pruebas; nunca versionar contenido fuente.
 .private-human-test-corpus/
+
+# Licensed third-party linguistic development corpus; local private storage only.
+.private-development-corpus/

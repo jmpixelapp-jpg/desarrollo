@@ -447,10 +447,16 @@ export async function acquireHumanGithubPdCc0Sample({
   }
 
   const workspaceRoot = await createPrivateWorkspace(workspacePath);
+  const relativeSourcePath = "sources/" + record.languageTag + "/" + record.sampleId + ".md";
   const relativeTextPath = "texts/" + record.languageTag + "/" + record.sampleId + ".txt";
+  const absoluteSourcePath = resolve(workspaceRoot, relativeSourcePath);
   const absoluteTextPath = resolve(workspaceRoot, relativeTextPath);
-  if (!isWithin(workspaceRoot, absoluteTextPath)) fail("la ruta de staging sale del workspace privado.");
+  if (!isWithin(workspaceRoot, absoluteSourcePath) || !isWithin(workspaceRoot, absoluteTextPath)) fail("la ruta de staging sale del workspace privado.");
+  await mkdir(dirname(absoluteSourcePath), { recursive: true, mode: 0o700 });
   await mkdir(dirname(absoluteTextPath), { recursive: true, mode: 0o700 });
+  const sourceBytes = contentFile.bytes;
+  const sourceDigest = sha256(sourceBytes);
+  await writeFile(absoluteSourcePath, sourceBytes, { flag: "wx", mode: 0o600 });
   const textBytes = Buffer.from(text, "utf8");
   const digest = sha256(textBytes);
   await writeFile(absoluteTextPath, textBytes, { flag: "wx", mode: 0o600 });
@@ -480,6 +486,9 @@ export async function acquireHumanGithubPdCc0Sample({
       sourceLocale: record.sourceLocale,
       family: record.family,
       variantReview: record.variantReview ?? null,
+      sourceQuality: record.sourceQuality,
+      sourceQualityNote: record.sourceQualityNote,
+      expectedCompleteness: record.expectedCompleteness ?? "complete",
       publicationYear: record.publicationYear,
       authorDeathYear: record.authorDeathYear,
       sourcePageUrl,
@@ -516,6 +525,29 @@ export async function acquireHumanGithubPdCc0Sample({
         training: false,
         gold: false,
         redistribution: false
+      },
+      acquisitionTrace: {
+        adapter: "DATA163-pinned-GitHub-CC0-Markdown",
+        repository: REPOSITORY,
+        pinnedCommit: record.pinnedCommit,
+        manifestPath: record.manifestPath,
+        manifestSha256: manifestFile.sha256,
+        licensePath: record.licensePath,
+        licenseSha256: licenseFile.sha256,
+        sourcePath: record.sourcePath,
+        sourceRawUrl: contentFile.url,
+        sourceFileSha256: contentFile.sha256,
+        sourceLocale: record.sourceLocale,
+        sourceRelativePath: relativeSourcePath,
+        sourceByteLength: sourceBytes.byteLength,
+        sourceRelativeSha256: sourceDigest,
+        targetCoverageLevel: record.languageTag === record.baseLanguage
+          ? "base-language-only" : "regional-source-locale-match-pending-human-review",
+        sourceEditionYear: record.sourceEditionYear,
+        sourceQuality: record.sourceQuality,
+        sourceQualityNote: record.sourceQualityNote,
+        variantReviewStatus: record.variantReview?.status ?? "not-applicable",
+        markdownPreparation: "frontmatter-removed-and-limited-markdown-markup-cleanup-v1"
       },
       retrieval: {
         retrievedAt: new Date().toISOString(),
@@ -565,7 +597,9 @@ export async function acquireHumanGithubPdCc0Sample({
     variantReviewStatus: record.variantReview?.status ?? "not-applicable",
     sourceEditionYear: record.sourceEditionYear,
     sourceQuality: record.sourceQuality,
-    sourceBytes: textBytes.byteLength,
+    sourceBytes: sourceBytes.byteLength,
+    preparedBytes: textBytes.byteLength,
+    sourceArtifactBytes: sourceBytes.byteLength,
     observedCodePoints: codePoints,
     minimumCodePoints: record.minimumCodePoints ?? MIN_TEXT_CODE_POINTS,
     sha256Verified: true,

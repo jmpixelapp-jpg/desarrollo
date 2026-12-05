@@ -223,3 +223,27 @@ test("DATA-185 source selection accepts only catalog IDs and no duplicate IDs", 
     /Opción no reconocida/u
   );
 });
+
+
+test("DATA-186 records mixed-script source reviews without source text or excerpts", async () => {
+  const queue = JSON.parse(await readFile(
+    new URL("../data/development-corpus/source-fit-review-queue.json", import.meta.url),
+    "utf8"
+  ));
+  assert.equal(queue.schemaVersion, "1.0.0");
+  assert.equal(queue.queueId, "AREA2-DATA186-SOURCE-FIT-MANUAL-REVIEW");
+  assert.equal(queue.safety.sourceTextEmbedded, false);
+  assert.equal(queue.safety.excerptsEmbedded, false);
+  assert.equal(queue.safety.correctionsApplied, false);
+  assert.equal(queue.safety.automaticCharacterRemovalAllowed, false);
+  assert.equal(queue.safety.gatePromotionAllowed, false);
+  assert.deepEqual(
+    queue.entries.map(item => item.sourceId).sort(),
+    ["es-tomochic-1911-pd-cc0", "it-i-canti-leopardi-1920-pd-cc0"]
+  );
+  assert.equal(queue.entries.every(item => item.status.startsWith("pending-")), true);
+  assert.equal(queue.entries.every(item => item.observed.mixedScriptUnitCount === 0), true);
+  assert.equal(queue.entries.every(item => item.observed.complete && item.observed.sha256Verified), true);
+  const serialized = JSON.stringify(queue);
+  assert.equal(/"excerpt"|"surface"|"sourceText"|"textBody"/u.test(serialized), false);
+});

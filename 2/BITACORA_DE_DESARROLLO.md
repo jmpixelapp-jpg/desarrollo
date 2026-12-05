@@ -3815,3 +3815,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La salida publica pares por combinación de idiomas base y contadores por tag implicado; no publica el texto ni la huella SHA-256.
 - Archivos: scripts/audit-original-written-quality.mjs, tests/audit-original-written-quality.test.mjs, docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md.
 - CI pendiente para esta rama. El cambio está aislado en data30/cross-language-exact-duplicate-audit; no modifica los gates de DATA-30.
+
+## DATA-30 — validación de detección de duplicados ampliada (2026-12-05)
+
+- Área 2 CI del HEAD validado en PR #363: build/typecheck PASS; suite DATA-30 PASS; auditoría del corpus QA (30 idiomas/97 variantes) PASS; intake privado 30/97/194 slots PASS; auditoría de calidad original PASS; integración real Área 2 → Área 3 PASS.
+- Los tests nuevos de DATA-119 verifican tanto duplicados normalizados breves intraidioma/entre variantes como coincidencias exactas largas entre idiomas base, excluyendo fórmulas triviales por el umbral predeterminado de 40 puntos de código.
+- El workflow Area 2-3 no terminó completamente verde porque la suite independiente de Área 3 tiene cuatro pruebas de política obsoletas (esperan OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03 y mensajes reference-only, mientras el root policy actual usa OWNER-CC0-PD-TEST-VALIDATION-2026-12-05). No se modificó Área 3 ni se relajaron los guards. La integración real 2→3 sí quedó PASS.
+- La integración transversal mantiene un fallo ajeno a DATA-30: test RUNTIME-30 de evidencia de autoría Project Gutenberg. No modificar Área 1 desde este frente.
+- Los textos externos de Internet siguen sin descargarse ni procesarse por DATA-30: el root policy vigente limita esa excepción a RUNTIME-30. DATA-187 conserva solo el descubrimiento documental de fuentes candidatas.
+- Validación de referencia: PR #363, run Área 2-3 #47493765305; run transversal #47493765330 en curso al documentar.

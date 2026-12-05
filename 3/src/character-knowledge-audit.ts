@@ -86,7 +86,7 @@ const USE_MODES: readonly KnowledgeUseMode[] = [
 ];
 
 function requireIdentifier(value: unknown, label: string): asserts value is string {
-  if (typeof value !== "string" || !value.trim() || value.length > 256) {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
     throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
   }
 }

@@ -2289,3 +2289,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Auditor `2/scripts/audit-storysparkqa-sample.mjs` verifica licencia, aviso MIT, procedencia, revisión de derechos, CSV, conteos y Git blob SHA; workflow Área 2 #47454435655 SUCCESS.
 - Área 3 ya consume los 19 casos como contexto de historia completa y dispone de scorer EM/token-F1/evidencia/triple. No hay predicciones del motor todavía; no se declara precisión ni gold interno adjudicado.
 - El README del repositorio fuente declara 5.868 pares QA y 278 cuentos, pero solo se incorporó esta obra. No importar otros cuentos sin revisión de derechos por obra/edición y jurisdicción.
+
+## DATA-184 — checo preparado para adquisición privada verificable (2026-12-05)
+
+- Se añadió *Babička* (Božena Němcová, 1820–1862), primera publicación declarada 1855 y edición 1924 identificada por la ficha fuente.
+- Se fijó la revisión del repositorio y la ruta exacta; se registraron derechos separados de obra/edición/transcripción y la evidencia de autoridad/autora.
+- Se amplió el allowlist DATA-163, la prueba del adaptador y el workflow con staging temporal y eliminación en `if: always()`.
+- **Sin CI aún:** no registrar como adquirida ni sumar como muestra aprobada hasta que el workflow real devuelva success y su salida agregada confirme un documento completo sin omisiones.
+- No cambia la cobertura de escritos humanos propios: G-DATA-30 y G-EXTRACT-30 permanecen en sus estados previos; COMPRENSIÓN-30 no se habilita.

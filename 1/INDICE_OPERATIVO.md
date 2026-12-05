@@ -1,3 +1,14 @@
+## 2026-12-05 — RUNTIME-30: conservación integral de FEATS y diagnóstico de confusión del entrenamiento
+
+- Relaciones morfosintácticas: schema **1.6.0**, motor **0.7.0**. Cada extremo de dependencia conserva todas las lecturas morfológicas FEATS revisadas en `morphologyAnalyses`, incluidos rasgos de verbos (Tense, Aspect, Mood, VerbForm, Voice) y rasgos nominales/específicos. La capa no interpreta esos rasgos como reglas universales: los cruces de compatibilidad se mantienen limitados a reglas conservadoras ya declaradas.
+- Prueba ampliada de sujeto, predicado y objeto con Animacy, Case, Number, Definite, Tense, Aspect, Mood, VerbForm y Voice. CI focalizada [#47506235240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47506235240): build/type-check PASS, **325/325 pruebas PASS**, 0 fallos; **9/9 controles de autorización/licencia PASS**.
+- Trainer privado: informe 1.1.0 incorpora márgenes top-1, puntuación del idioma esperado y pares de confusión por idioma. Son puntuaciones de ranking, no probabilidades ni confianza calibrada. Cambios `2b97ce5c`, `f6884fad`, prueba `b23ee88d`, aserción de esquema `e5f3f0e` y política `d20c0ac2`.
+- Entrenamiento ampliado hasta 6.000 puntos por idioma: workflow [#47506337643](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47506337643) está en cola con el alcance de disparadores ya restringido al entrenador/perfil y módulos de consumo. El workflow ya no vuelve a adquirir obras cuando solo cambian morfología, sintaxis, semántica o pragmática.
+- La ejecución anterior #47505526021 seguía en adquisición/entrenamiento, sin limpieza final al último control. No se cuenta como segundo entrenamiento terminado. Primer entrenamiento confirmado #47502984183 continúa siendo el único resultado repetido completado: 30/30, 90 registros, 120.000 puntos, 30/30 runtime-consumidos.
+- Aceptación independiente: **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## Actualización RUNTIME-30 — 2026-12-05: diagnóstico estadístico del holdout
 
 - El entrenador genera ahora un informe privado 1.1.0 con puntuación top-1, segundo perfil, margen top-1, puntuación del idioma esperado y pares idioma esperado → perfil top-1 confundido. Estos datos permiten orientar las siguientes mejoras de perfiles lingüísticos. No son probabilidades ni confianza calibrada.

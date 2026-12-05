@@ -124,11 +124,13 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(referenceChainContext){
   const findingIds=new Set<string>(),claimIds=new Set<string>();
   const scopedCharacterGroups=new Map<string,string>();
-  if(characterEvolution)for(const group of characterEvolution.groups)for(const scopedId of group.memberScopedCharacterIds??[]){
-   if(typeof scopedId!=="string"||!scopedId.trim())throw new RangeError("La evolución de identidad contiene scopedCharacterId inválido.");
-   const prior=scopedCharacterGroups.get(scopedId);
-   if(prior&&prior!==group.continuityGroupId)throw new RangeError("Un scopedCharacterId pertenece a varios grupos de evolución.");
-   scopedCharacterGroups.set(scopedId,group.continuityGroupId);
+  if(characterEvolution)for(const group of characterEvolution.groups){
+   if(group.memberScopedCharacterIds!==undefined&&!Array.isArray(group.memberScopedCharacterIds))throw new TypeError("memberScopedCharacterIds debe ser una lista.");
+   for(const scopedId of group.memberScopedCharacterIds??[]){
+    if(typeof scopedId!=="string"||!scopedId.trim())throw new RangeError("La evolución de identidad contiene scopedCharacterId inválido.");
+    if(scopedCharacterGroups.has(scopedId))throw new RangeError("Un scopedCharacterId aparece duplicado en los grupos de evolución.");
+    scopedCharacterGroups.set(scopedId,group.continuityGroupId);
+   }
   }
   for(const context of referenceChainContext.items){
    if(!context||typeof context.findingId!=="string"||!context.findingId.trim()||findingIds.has(context.findingId)||context.resolutionStatus!=="not-confirmed"||!Array.isArray(context.linkedIndirectClaims))throw new RangeError("Contexto de cadena de referencia inválido o duplicado.");

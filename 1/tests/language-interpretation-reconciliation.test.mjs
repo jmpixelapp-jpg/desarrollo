@@ -309,6 +309,12 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   const fixture = buildCase("en");
   fixture.contextualMeaning.occurrences[0].decision = "ambiguous";
   fixture.contextualMeaning.occurrences[0].selectedSenseId = null;
+  fixture.contextualMeaning.occurrences[0].candidates.push({
+    ...fixture.contextualMeaning.occurrences[0].candidates[0],
+    entryId: "sense-entry-competing-" + "en",
+    senseId: "competing-sense-x",
+    senseLabel: "synthetic competing sense"
+  });
   fixture.pragmatics.occurrences[0].decision = "candidate";
   fixture.pragmatics.occurrences[0].interpretationStatus = "undetermined";
   fixture.pragmatics.occurrences[0].selectedEntryId = null;

@@ -587,3 +587,17 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+## DATA-184 — resultado real de adquisición privada checa (4 de diciembre de 2026)
+
+El workflow DATA-163 [#47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519) terminó **SUCCESS** para `cs-babicka-1924-pd-cc0`.
+
+- Fuente: *Babička*, Božena Němcová; edición identificada 1924, rendition Markdown CC0 de la colección fijada.
+- Tag probado: checo base `cs`; no se acredita `cs-CZ`.
+- Texto preparado: **477.114 bytes**; **424.530 puntos de código/unidades** procesadas.
+- Auditoría `passed`; SHA-256 verificado; evidencia CC0 coincidente; **1 documento completo, 0 parciales y 0 omisiones**.
+- Segmentación observacional: 2 fragmentos y 1 frontera; **52 advertencias** conservadas para triage.
+- Build Área 2, pruebas de guardas, descarga, resumen agregado y limpieza del staging: success.
+- Alcance: solo test privado DATA-163. No autoría propia, entrenamiento, gold, runtime, producto ni redistribución. La ejecución refleja 1/30 idiomas y 1/97 tags de esta muestra individual, no cobertura de DATA-30.
+- La revisión nativa y el cotejo integral de la transcripción siguen pendientes; la revisión de derechos es documental, no dictamen jurídico. G-DATA-30/G-EXTRACT-30 no cambian; COMPRENSIÓN-30 permanece bloqueada.
+- Detalle: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.

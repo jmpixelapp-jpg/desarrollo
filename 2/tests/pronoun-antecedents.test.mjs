@@ -351,3 +351,13 @@ test("rejects object clitics as dialogue participant pronoun references", () => 
   const english = snapshot("Ana spoke. Bruno saw her.", "en");
   assert.throws(() => run(english, [entity("ana", "Ana")], [reference(english, "her")]), /idioma|pronombre/u);
 });
+
+
+test("treats Unicode line and paragraph separators as blank-line boundaries",()=>{
+ for (const separator of ["\u2028\u2028","\u2029\u2029","\n\u00a0\u2028"]) {
+  const source=snapshot("Ana llegó."+separator+"Él se sentó.");
+  const result=run(source,[entity("ana","Ana")],[reference(source,"Él")]);
+  assert.equal(result.findings[0].status,"insufficient-evidence",JSON.stringify(separator));
+  assert.equal(result.findings[0].value.candidateStatus,"unresolved");
+ }
+});

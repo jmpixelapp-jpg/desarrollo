@@ -38,7 +38,16 @@ function safeRelative(value,label){
 async function readRegularFile(root,relativePath,label,maxBytes){
   safeRelative(relativePath,label);
   const rootReal=await realpath(root);
-  const path=resolve(rootReal,relativePath);
+  const segments=relativePath.split("/");
+  let parent=rootReal;
+  for(const segment of segments.slice(0,-1)){
+    parent=resolve(parent,segment);
+    const parentInfo=await lstat(parent,{bigint:true});
+    if(parentInfo.isSymbolicLink()||!parentInfo.isDirectory()){
+      throw new Error(label+" requiere directorios padre reales dentro de la raíz permitida.");
+    }
+  }
+  const path=resolve(parent,segments.at(-1));
   if(!within(rootReal,path))throw new Error(label+" sale de la raíz permitida.");
   const info=await lstat(path,{bigint:true});
   if(info.isSymbolicLink()||!info.isFile()||info.size>BigInt(maxBytes))throw new Error(label+" debe ser archivo regular dentro del límite.");

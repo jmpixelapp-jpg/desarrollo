@@ -2357,3 +2357,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 2026-12-05 — CI independiente de Área 3 #47479062799 en commit f7e785e: type-check, build y suite automática success. Incluye el fix de knowledge-transmission y las dos regresiones de identidad en conflicto. Integración transversal posterior pendiente.
 
 2026-12-05 — COMPRENSIÓN-30: synthesizeNarrativeEventInterpretation incorpora contexto de conocimiento/memoria previo entre documentos cuando se aportan documentOrders editoriales exactos y characterContinuityBindings con estado reviewed-continuity. Sin ambos requisitos, no fusiona identidades ni proyecta observaciones de otros documentos. Distingue earlier-ordered-cross-document-observation de contexto del mismo documento, conserva ambigüedad/empates como review-required, expone continuityGroupId y contabiliza crossDocumentPrecedingKnowledgeContextEntries. Se añadieron regresiones para orden, identidad conflictiva, observaciones posteriores y contexto ambiguo. Área 3 CI #47480803152: SUCCESS. Integración Área 2→3 #47480803122 y transversal #47480803157: SUCCESS, incluidas las suites completas y pruebas reales de integración.
+
+## 2026-12-05 — evolución epistemológica, rechazo y aislamiento de identidades
+
+- `character-knowledge-audit.ts`: se añadió la señal `relied-on-after-rejection`. Detecta uso relied-on posterior a un rechazo explícito cuando no existe readquisición/corrección posterior y no hay un empate intermedio que impida ordenar la secuencia.
+- `character-knowledge-finding-adapter.ts`: convierte esa señal en hallazgo editorial candidato de continuidad, severidad moderate, conservando evidencia del uso y del rechazo.
+- Se añadieron regresiones para rechazo seguido de uso, readquisición, corrección y barreras de cronología ambigua; además, prueba de conversión al hallazgo editorial.
+- `narrative-character-knowledge-evolution.ts`: las secuencias de conocimiento y memoria en grupos `identity-conflict` se particionan por personaje documental exacto, evitando mezclar conocimiento de identidades no resueltas.
+- Se añadió prueba con dos personajes de un mismo grupo en conflicto que comparten knowledgeId, timeline y orden: deben producir tracks separados.
+- Commits: `93952611`, `50422f2a`, `2e79d8d8`, `f0caeed2`, `40c13f29`, `71938b91`.
+- CI de Área 3 y DATA-30→COMPRENSIÓN-30 para `71938b91`: en ejecución al registrar esta entrada; el type-check del cambio previo ya había pasado, pero no se atribuye todavía PASS a la nueva suite.
+- Límite: las señales siguen basadas en anotaciones explícitas y evidencia exacta; no se afirma que el motor infiera estados mentales directamente del texto ni que alcance comprensión humana completa.

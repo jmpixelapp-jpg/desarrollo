@@ -47,3 +47,9 @@ El reconciliador comprueba que el análisis morfológico del argumento semántic
 
 La consecuencia es intencional: un rol puede seguir respaldado por la sintaxis cuando la morfología no se suministró o no pudo analizarse, pero esa limitación queda explícita en cada decisión y en los contadores separados. En cambio, un conflicto morfológico o varios mapeos compatibles conservan su estado ambiguo/conflictivo y no se presentan como rol confirmado.
 
+
+## Contrato integrado 2026-12-05 — ledger de interpretación 1.3.0 / 0.7.0
+
+La integración pública que consume los roles semánticos expone un campo `morphologyStatus` independiente de `supported`. El primero expresa certeza de la morfología del argumento (`confirmed`, `ambiguous`, `conflict`, `unmatched`, `not-supplied`); el segundo expresa compatibilidad del mapeo revisado con la dependencia sintáctica. Cinco contadores separados hacen visible esta diferencia. El ledger vuelve a verificar los campos morfológicos originales y rechaza los cambios de FEATS/IDs o decisiones incoherentes.
+
+CI: [#47515713593](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47515713593), **343/343 pruebas PASS**, 9/9 guardas de licencia y autorización PASS. La aceptación gold independiente continúa en 0/30 idiomas y 0/97 variantes.

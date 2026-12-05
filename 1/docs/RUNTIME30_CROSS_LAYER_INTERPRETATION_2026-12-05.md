@@ -127,3 +127,9 @@ La ruta `loadApprovedLanguageMorphologyFromPackage` → `processLanguageDocument
 - Estos cambios de código y sus fixtures sintéticos no adquirieron ni entrenaron corpus. La política de adquisición sigue limitada a `OWNER-CC0-PD-TRAINING-2026-12-05`.
 - La aceptación independiente sigue en **0/30 idiomas y 0/97 variantes**.
 
+
+## Actualización de contrato — RUNTIME-30 1.3.0 / 0.7.0 y runtime 1.13.0 / 0.6.40
+
+El ledger de interpretación ahora separa explícitamente el respaldo sintáctico del rol y la certeza morfológica de su argumento. La decisión publica `morphologyStatus` (`confirmed`, `ambiguous`, `conflict`, `unmatched`, `not-supplied`) y la cobertura agrega un contador por estado. La reconciliación verifica las FEATS, lema, UPOS, feature bundle, IDs de entrada y recursos del argumento contra el token morfológico original del mismo span, y recalcula el estado y la bandera `supported` a partir de UPOS esperados, mapeos competidores y morfología.
+
+CI de esta versión: [#47515713593](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47515713593), build/type-check PASS, **343/343 pruebas PASS**, **9/9 guardas PASS**. La suite completa de Área 1 #47515713606 sigue en ejecución; gold independiente permanece 0/30 y 0/97.

@@ -610,8 +610,20 @@ function morphologyStatus(
 function analyzeFrameCandidate(
   entry: LanguageSemanticRelationEntry,
   syntaxCandidate: LanguageSyntaxCandidate,
-  morphology: LanguageMorphologyResult | undefined
+  morphology: LanguageMorphologyResult | undefined,
+  sentence: LanguageSyntaxSentenceResult
 ): LanguageSemanticRelationFrameCandidate | null {
+  const tokenIds = new Set<number>();
+  for (const token of syntaxCandidate.tokens) {
+    const localStart = token.startUtf16 - sentence.startUtf16;
+    const localEnd = token.endUtf16 - sentence.startUtf16;
+    if (!Number.isSafeInteger(token.id) || tokenIds.has(token.id) ||
+        !Number.isSafeInteger(token.startUtf16) || !Number.isSafeInteger(token.endUtf16) ||
+        token.startUtf16 < sentence.startUtf16 || token.endUtf16 > sentence.endUtf16 ||
+        token.endUtf16 <= token.startUtf16 ||
+        sentence.text.slice(localStart, localEnd) !== token.text) return null;
+    tokenIds.add(token.id);
+  }
   const predicateTokens = syntaxCandidate.tokens.filter(token => token.lemma === entry.predicateLemma);
   if (predicateTokens.length === 0) return null;
   const relations: LanguageSemanticRelationEvidence[] = [];
@@ -714,7 +726,7 @@ export function analyzeLanguageSemanticRelations(input: unknown): LanguageSemant
     if (!isRecord(syntaxCandidate) || !Array.isArray(syntaxCandidate.tokens) ||
         !Array.isArray(syntaxCandidate.dependencies)) continue;
     for (const entry of localeEntries) {
-      const matched = analyzeFrameCandidate(entry, syntaxCandidate, morphology);
+      const matched = analyzeFrameCandidate(entry, syntaxCandidate, morphology, sentence);
       if (matched !== null) candidates.push(matched);
     }
   }

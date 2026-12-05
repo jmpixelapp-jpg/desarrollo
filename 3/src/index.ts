@@ -279,3 +279,5 @@ export * from "./multilingual-lexical-relation-candidate-analysis.js";
 export * from "./multilingual-comprehension-candidate-pipeline.js";
 
 export * from "./narrative-work-document-order.js";
+
+export * from "./narrative-cross-document-temporal-audit.js";

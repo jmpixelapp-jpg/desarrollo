@@ -1,3 +1,10 @@
+## 2026-12-05 — segmentación estructural con separadores Unicode
+
+- `structural-segmenter.ts` reconoce ahora U+2028 LINE SEPARATOR y U+2029 PARAGRAPH SEPARATOR como finales de línea físicos, además de LF, CRLF y CR.
+- Se amplió el tipo `StructuralLineEnding` para conservar la identidad del separador sin normalizar ni modificar el texto original.
+- Se añadieron pruebas de offsets, numeración de líneas, reconstrucción exacta y separación de párrafos mediante U+2028.
+- La segmentación conserva el contrato de evidencia: los offsets siguen siendo UTF-16 y el texto reconstruido debe coincidir exactamente con el texto de origen.
+
 > **REGLA TRANSVERSAL VIGENTE — 2026-12-04:** las carpetas 1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) trabajan simultáneamente. Ninguna espera el cierre de otra para desarrollar componentes, pruebas, datos, análisis o documentación independientes. Los gates son criterios separados de aceptación; las dependencias técnicas solo condicionan la integración que realmente las necesita. Los registros históricos de este documento no reactivan reglas secuenciales. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 # Estado y progreso — Área 1

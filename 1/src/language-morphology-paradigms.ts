@@ -396,7 +396,8 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
         const hasStemOverride = sourceLemma !== undefined || replaceStem !== undefined;
         const validStemOverride = !hasStemOverride ||
           (sourceLemma !== undefined && replaceStem !== undefined &&
-            validSuffix(sourceLemma) && validSuffix(replaceStem) &&
+            validSuffix(sourceLemma) && sourceLemma.length > 0 &&
+            validSuffix(replaceStem) && replaceStem.length > 0 &&
             removePrefix === "" && rowRecord !== undefined && rowRecord.removeSuffix === "");
         const affixesChangeForm = removePrefix !== null && appendPrefix !== null &&
           validSuffix(rowRecord?.removeSuffix) &&

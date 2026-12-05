@@ -567,6 +567,78 @@ test("irregular stem replacement rejects missing lemma scope or missing replacem
   assert.equal(missingReplacement.error.code, "paradigm-row-invalid");
 });
 
+test("irregular replacement rejects empty lemma and empty replacement strings", async () => {
+  const emptySourceLemma = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "empty-source-lemma",
+      upos: "VERB",
+      sourceFeatureBundle: "VerbForm=Inf",
+      targetFeatureBundle: "Tense=Past|VerbForm=Fin",
+      sourceLemma: "",
+      replaceStem: "went",
+      appendSuffix: ""
+    })
+  ]);
+  assert.equal(emptySourceLemma.status, "rejected");
+  assert.equal(emptySourceLemma.error.code, "paradigm-row-invalid");
+
+  const emptyReplacement = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "empty-replacement-stem",
+      upos: "VERB",
+      sourceFeatureBundle: "VerbForm=Inf",
+      targetFeatureBundle: "Tense=Past|VerbForm=Fin",
+      sourceLemma: "go",
+      replaceStem: "",
+      appendSuffix: ""
+    })
+  ]);
+  assert.equal(emptyReplacement.status, "rejected");
+  assert.equal(emptyReplacement.error.code, "paradigm-row-invalid");
+});
+
+test("German umlaut stem replacement composes with a suffix without leaking to another lemma", async () => {
+  const morphology = await loadRows("de", [
+    makeRow("de", "Maus", {
+      entryId: "de-maus-singular",
+      lemma: "Maus",
+      upos: "NOUN",
+      featureBundle: "Number=Sing"
+    }),
+    makeRow("de", "Haus", {
+      entryId: "de-haus-singular",
+      lemma: "Haus",
+      upos: "NOUN",
+      featureBundle: "Number=Sing"
+    })
+  ]);
+  const paradigms = await loadParadigms("de", [
+    makeParadigmRule("de", {
+      ruleId: "maus-to-maeuse-umlaut",
+      upos: "NOUN",
+      sourceFeatureBundle: "Number=Sing",
+      targetFeatureBundle: "Number=Plur",
+      sourceLemma: "Maus",
+      replaceStem: "Mäus",
+      appendSuffix: "e"
+    })
+  ]);
+  assert.equal(morphology.status, "loaded");
+  assert.equal(paradigms.status, "loaded", paradigms.error?.message);
+
+  const result = runDocument("de", "Mäuse", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const analysis = result.morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "complete");
+  assert.equal(analysis.tokens[0].candidates.length, 1);
+  const candidate = analysis.tokens[0].candidates[0];
+  assert.equal(candidate.lemma, "Maus");
+  assert.deepEqual(candidate.features, { Number: ["Plur"] });
+  assert.equal(candidate.derivations[0].sourceLemma, "Maus");
+  assert.equal(candidate.derivations[0].replaceStem, "Mäus");
+  assert.equal(candidate.derivations[0].appendSuffix, "e");
+});
+
 test("legacy suffix-only paradigm rows load with empty prefix operations", async () => {
   const { removePrefix, appendPrefix, ...legacyRule } = makeParadigmRule("en");
   void removePrefix;

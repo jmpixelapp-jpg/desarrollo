@@ -108,16 +108,16 @@ test("verifica hash y longitud exacta del recurso original",()=>{
 
 test("rechaza duplicados de texto con distinta composición Unicode y espaciado en el mismo tag",()=>{
   const rows=validRows();
-  rows[0].text="Ｃafé   abre\\r\\nhoy.";
-  rows[1].text="Cafe\\u0301 abre hoy.";
+  rows[0].text="Ｃafé   abre\r\nhoy.";
+  rows[1].text="Cafe\u0301 abre hoy.";
   const input=makeResource(jsonl(rows));
   assert.throws(
     ()=>ingestSourceCorpusJsonlResource(input),
-    /Texto duplicado tras normalización Unicode\\/espacios en variante es-ES/u
+    /Texto duplicado tras normalización Unicode\/espacios en variante es-ES/u
   );
   assert.equal(input.jsonlText.includes("Ｃafé   abre"),true,
     "el texto original se conserva en el payload firmado; la vista normalizada es temporal");
-  assert.equal(input.jsonlText.includes("Cafe\\u0301"),true);
+  assert.equal(input.jsonlText.includes("Cafe\u0301"),true);
 });
 
 test("la deduplicación Unicode conserva diferencias de mayúsculas",()=>{

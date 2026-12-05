@@ -166,7 +166,7 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.metadataSample.sampleRowCount, 3);
   assert.equal(report.metadataSample.requestedRowCount, 500);
   assert.equal(report.metadataSample.sampleRowEndExclusive, 500);
-  assert.equal(report.metadataSample.physicalRowIndex.count, 3);
+  assert.equal(report.metadataSample.sourceDataFrameIndex.count, 3);
   assert.equal(report.metadataSample.physicalRowIndex.uniqueCount, 3);
   assert.equal(report.metadataSample.physicalRowIndex.contiguousZeroBased, true);
   assert.equal(report.metadataSample.physicalRowIndex.monotonic, true);

@@ -105,3 +105,16 @@ test("produce la misma secuencia de conocimiento al permutar eventos con IDs Uni
  assert.deepEqual(first.tracks.map(x=>x.trackId),second.tracks.map(x=>x.trackId));
  assert.deepEqual(first.tracks.map(x=>x.entries.map(e=>e.entryId)),second.tracks.map(x=>x.entries.map(e=>e.entryId)));
 });
+
+
+test("produce la misma secuencia al permutar eventos con IDs Unicode",()=>{
+ const events=[
+  {eventId:"event-a",characterId:"ana",knowledgeId:"item-a",timelineId:"main",chronologyOrder:4,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot,"Ana descubre la clave.")},
+  {eventId:"event-Z",characterId:"ana",knowledgeId:"item-Z",timelineId:"main",chronologyOrder:4,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot,"Ana descubre la clave.")},
+  {eventId:"event-ä",characterId:"ana",knowledgeId:"item-ä",timelineId:"main",chronologyOrder:4,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot,"Ana descubre la clave.")}
+ ];
+ const first=build({knowledgeEvents:events,memoryEvents:[]});
+ const second=build({knowledgeEvents:[...events].reverse(),memoryEvents:[]});
+ assert.deepEqual(first.tracks.map(x=>x.trackId),second.tracks.map(x=>x.trackId));
+ assert.deepEqual(first.tracks.map(x=>x.entries.map(e=>e.entryId)),second.tracks.map(x=>x.entries.map(e=>e.entryId)));
+});

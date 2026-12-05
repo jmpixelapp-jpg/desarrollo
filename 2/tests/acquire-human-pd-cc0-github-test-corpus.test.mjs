@@ -151,7 +151,7 @@ test("DATA-163 GitHub adapter parses only frontmatter and preserves original-lan
     assert.ok(parsed.body.length > 0);
     const prepared = prepareMarkdownBody(parsed.body);
     assert.equal(prepared.startsWith("#"), false);
-    assert.ok(Array.from(prepared).length > 10_000);
+    assert.ok(Array.from(prepared).length >= (record.minimumCodePoints ?? 10_000));
   }
 });
 

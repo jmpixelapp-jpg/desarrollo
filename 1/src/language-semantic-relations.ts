@@ -15,8 +15,8 @@ import { foldUnicodeCase } from "./unicode-case-fold.js";
 import type { LanguageSyntaxSentenceResult, LanguageSyntaxCandidate } from "./language-syntax.js";
 import type { LanguageMorphologyResult } from "./language-morphology.js";
 
-export const LANGUAGE_SEMANTIC_RELATIONS_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEMANTIC_RELATIONS_ENGINE_VERSION = "0.1.0" as const;
+export const LANGUAGE_SEMANTIC_RELATIONS_SCHEMA_VERSION = "1.1.0" as const;
+export const LANGUAGE_SEMANTIC_RELATIONS_ENGINE_VERSION = "0.2.0" as const;
 export const MAX_LANGUAGE_SEMANTIC_RELATIONS_ENTRIES = 100_000;
 export const MAX_LANGUAGE_SEMANTIC_RELATIONS_RESOURCE_BYTES = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_SEMANTIC_RELATIONS_PACKAGE_BYTES = 32 * 1024 * 1024;
@@ -90,6 +90,7 @@ export type LanguageSemanticRelationEvidenceStatus =
   | "morphology-ambiguous"
   | "morphology-conflict"
   | "morphology-unmatched"
+  | "mapping-ambiguous"
   | "syntax-conflict";
 
 export interface LanguageSemanticRelationMorphologyAnalysis {
@@ -169,6 +170,7 @@ export interface LanguageSemanticRelationsSuccess {
     readonly matchedFrameCount: number;
     readonly relationCount: number;
     readonly supportedRelationCount: number;
+    readonly ambiguousRelationCount: number;
     readonly conflictCount: number;
     readonly complete: boolean;
   };
@@ -197,6 +199,7 @@ export interface LanguageSemanticRelationsUnavailable {
     readonly matchedFrameCount: 0;
     readonly relationCount: 0;
     readonly supportedRelationCount: 0;
+    readonly ambiguousRelationCount: 0;
     readonly conflictCount: 0;
     readonly complete: false;
   };
@@ -217,6 +220,7 @@ export interface LanguageSemanticRelationsFailure {
     readonly matchedFrameCount: 0;
     readonly relationCount: 0;
     readonly supportedRelationCount: 0;
+    readonly ambiguousRelationCount: 0;
     readonly conflictCount: 0;
     readonly complete: false;
   };
@@ -292,7 +296,7 @@ function failure(code: string, message: string): LanguageSemanticRelationsFailur
     source: null,
     coverage: Object.freeze({
       syntaxCandidateCount: 0, matchedFrameCount: 0, relationCount: 0,
-      supportedRelationCount: 0, conflictCount: 0, complete: false
+      supportedRelationCount: 0, ambiguousRelationCount: 0, conflictCount: 0, complete: false
     }),
     candidates: Object.freeze([]) as readonly [],
     error: Object.freeze({ code, message })
@@ -320,7 +324,7 @@ function unavailable(
     }),
     coverage: Object.freeze({
       syntaxCandidateCount: 0, matchedFrameCount: 0, relationCount: 0,
-      supportedRelationCount: 0, conflictCount: 0, complete: false
+      supportedRelationCount: 0, ambiguousRelationCount: 0, conflictCount: 0, complete: false
     }),
     candidates: Object.freeze([]) as readonly [],
     warning: "no-approved-semantic-frame-for-exact-variant",
@@ -650,37 +654,52 @@ function analyzeFrameCandidate(
       if (dependency.headId !== predicate.id) continue;
       const dependent = syntaxCandidate.tokens.find(token => token.id === dependency.dependentId);
       if (dependent === undefined) continue;
-      const mapping = entry.mappings.find(item => item.dependencyRelation === dependency.relation);
-      if (mapping === undefined) continue;
-      const syntaxCompatible = mapping.expectedArgumentUpos.includes(dependent.upos);
-      const morphologyEvidence = morphologyStatus(morphology, dependent, mapping.expectedArgumentUpos);
-      const status = syntaxCompatible ? morphologyEvidence.relationStatus : "syntax-conflict";
-      relations.push(Object.freeze({
-        dependencyRelation: dependency.relation,
-        semanticRole: mapping.semanticRole,
-        predicate: Object.freeze({
-          tokenId: predicate.id,
-          text: predicate.text,
-          lemma: predicate.lemma,
-          upos: predicate.upos,
-          startUtf16: predicate.startUtf16,
-          endUtf16: predicate.endUtf16
-        }),
-        argument: Object.freeze({
-          tokenId: dependent.id,
-          text: dependent.text,
-          lemma: dependent.lemma,
-          upos: dependent.upos,
-          startUtf16: dependent.startUtf16,
-          endUtf16: dependent.endUtf16,
-          morphologyStatus: morphologyEvidence.status,
-          morphologyAnalyses: morphologyEvidence.analyses
-        }),
-        expectedArgumentUpos: mapping.expectedArgumentUpos,
-        status,
-        supported: status === "syntax-supported" || status === "morphology-confirmed" ||
-          status === "morphology-ambiguous" || status === "morphology-unmatched"
-      }));
+      const matchingMappings = entry.mappings.filter(item =>
+        item.dependencyRelation === dependency.relation
+      );
+      if (matchingMappings.length === 0) continue;
+      const compatibleMappings = matchingMappings.filter(mapping =>
+        mapping.expectedArgumentUpos.includes(dependent.upos)
+      );
+      // Keep every compatible role mapping. A dependency such as "obl" may
+      // have more than one reviewed interpretation; choosing the first would
+      // silently erase semantic ambiguity.
+      const mappingsToReport = compatibleMappings.length > 0 ? compatibleMappings : matchingMappings;
+      const mappingAmbiguous = compatibleMappings.length > 1;
+      for (const mapping of mappingsToReport) {
+        const syntaxCompatible = mapping.expectedArgumentUpos.includes(dependent.upos);
+        const morphologyEvidence = morphologyStatus(morphology, dependent, mapping.expectedArgumentUpos);
+        const status: LanguageSemanticRelationEvidenceStatus = mappingAmbiguous
+          ? "mapping-ambiguous"
+          : syntaxCompatible ? morphologyEvidence.relationStatus : "syntax-conflict";
+        relations.push(Object.freeze({
+          dependencyRelation: dependency.relation,
+          semanticRole: mapping.semanticRole,
+          predicate: Object.freeze({
+            tokenId: predicate.id,
+            text: predicate.text,
+            lemma: predicate.lemma,
+            upos: predicate.upos,
+            startUtf16: predicate.startUtf16,
+            endUtf16: predicate.endUtf16
+          }),
+          argument: Object.freeze({
+            tokenId: dependent.id,
+            text: dependent.text,
+            lemma: dependent.lemma,
+            upos: dependent.upos,
+            startUtf16: dependent.startUtf16,
+            endUtf16: dependent.endUtf16,
+            morphologyStatus: morphologyEvidence.status,
+            morphologyAnalyses: morphologyEvidence.analyses
+          }),
+          expectedArgumentUpos: mapping.expectedArgumentUpos,
+          status,
+          supported: !mappingAmbiguous && (status === "syntax-supported" ||
+            status === "morphology-confirmed" || status === "morphology-ambiguous" ||
+            status === "morphology-unmatched")
+        }));
+      }
     }
   }
   if (relations.length === 0) return null;
@@ -753,11 +772,14 @@ export function analyzeLanguageSemanticRelations(input: unknown): LanguageSemant
   }
   const relations = candidates.flatMap(candidate => candidate.relations);
   const supportedRelationCount = relations.filter(item => item.supported).length;
+  const ambiguousRelationCount = relations.filter(item =>
+    item.status === "mapping-ambiguous" || item.status === "morphology-ambiguous"
+  ).length;
   const conflictCount = relations.filter(item =>
     item.status === "syntax-conflict" || item.status === "morphology-conflict"
   ).length;
   const complete = candidates.length > 0 && supportedRelationCount === relations.length &&
-    sentence.status === "analyzed" && candidates.length === 1 &&
+    ambiguousRelationCount === 0 && sentence.status === "analyzed" && candidates.length === 1 &&
     candidates.every(candidate => candidate.relations.length > 0);
   return Object.freeze({
     schemaVersion: LANGUAGE_SEMANTIC_RELATIONS_SCHEMA_VERSION,
@@ -780,6 +802,7 @@ export function analyzeLanguageSemanticRelations(input: unknown): LanguageSemant
       matchedFrameCount: candidates.length,
       relationCount: relations.length,
       supportedRelationCount,
+      ambiguousRelationCount,
       conflictCount,
       complete
     }),

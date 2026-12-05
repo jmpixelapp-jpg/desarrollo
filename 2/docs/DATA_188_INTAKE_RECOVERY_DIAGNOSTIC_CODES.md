@@ -48,3 +48,8 @@ Los códigos son diagnósticos, no instrucciones de borrado. El auditor no elimi
 1. Validar la nueva suite en CI.
 2. Conectar `diagnosticCode` y `recommendedAction` a la cola/panel de revisión sin exponer texto fuente, IDs o hashes.
 3. Diseñar un comando de recuperación solo después de definir pruebas de bloqueo obsoleto, propiedad y preservación no destructiva.
+
+
+## Regresión adicional de seguridad
+
+La suite incluye un `documents.jsonl` que es un enlace simbólico hacia un archivo temporal externo al workspace. El auditor debe bloquearlo antes de leer el destino, devolver `slot-validation-failed` y `manual-review-preserve-files`, y no incluir el contenido marcador ni la ruta externa en el reporte. La prueba no incorpora corpus ni material de terceros.

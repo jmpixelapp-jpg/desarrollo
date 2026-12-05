@@ -643,7 +643,7 @@ function analyzeFrameCandidate(
           upos: dependent.upos,
           startUtf16: dependent.startUtf16,
           endUtf16: dependent.endUtf16,
-          morphologyStatus: morphology.status
+          morphologyStatus: morphologyEvidence.status
         }),
         expectedArgumentUpos: mapping.expectedArgumentUpos,
         status,

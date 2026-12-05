@@ -6,6 +6,15 @@
 
 El bloque histórico que sigue fue escrito bajo la restricción anterior de uso exclusivamente test-only. Quedó supersedido por la autorización expresa vigente en `PROJECT_PERMISSIONS.md` y `AGENTS.md`, política `OWNER-CC0-PD-TRAINING-2026-12-05`: entrenamiento estadístico privado permitido solo con las 30 fuentes exactas de la allowlist. El pipeline dedicado puede adquirirlas temporalmente, crear un perfil privado de n-gramas Unicode hasheados, probarlo en el runtime y eliminar los temporales. No autoriza corpus genéricos ni extiende el permiso a otras áreas. El entrenamiento no es gold ni aceptación lingüística.
 
+## 2026-12-05 — primer entrenamiento real RUNTIME-30 completado
+
+- **Resultado:** [workflow de entrenamiento autorizado #47502984183](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47502984183) terminó en `success` sobre el commit `97fcf67b`.
+- Se adquirieron y procesaron las 30 fuentes exactas de la allowlist; se entrenaron **30/30 idiomas** con **90 registros de entrenamiento** y se verificó la carga/ejecución del perfil en **30/30 idiomas**.
+- Salida: perfil estadístico privado de n-gramas de caracteres Unicode; **5.454.126 bytes**, SHA-256 `38d100360dc468610bba7f03be0fb6ebe0fdb54547d1f49fb9a3d109926b38f5`.
+- El reporte confirmó `trained-and-runtime-verified`, `neuralModelTrained: false` e `independentGoldValidation: false`.
+- Las **28/28 pruebas** del pipeline de adquisición/entrenamiento pasaron. La etapa de limpieza eliminó el perfil privado y el reporte temporal del runner; no se subió ni versionó el perfil ni el texto fuente.
+- Esto acredita entrenamiento estadístico y consumo técnico por el runtime, no comprensión lingüística, modelo neuronal, gold independiente ni aceptación humana. La aceptación lingüística permanece en **0/30 bases y 0/97 variantes**.
+
 ## 2026-12-05 — separación de entrenamiento y holdout por idioma
 
 - El pipeline usa el 75% inicial de cada muestra autorizada para entrenamiento y reserva el 25% final sin solapamiento.

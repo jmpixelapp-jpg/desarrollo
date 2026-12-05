@@ -2710,3 +2710,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Se estrecharon los offsets de oración validados como enteros antes de restarlos, eliminando el error `unknown` sin relajar la validación de rangos.
 - Commits: `98a1dc1`, `1a2dfff`, `b032e1c` en la rama de integración DATA-30.
 - El type-check/build y la suite aún deben ejecutarse por CI sobre el nuevo HEAD; no se declara que estén aprobados.
+
+
+### RUNTIME-30 — checkpoint serializado demasiado próximo
+
+- El validador rechaza checkpoints intermedios con separación menor que `checkpointIntervalBytes`; el último checkpoint puede quedar más cerca del anterior cuando representa el final real de un documento corto.
+- Se añadió una regresión explícita para un checkpoint intermedio insertado a byte 100 dentro de un mapa cuyo intervalo es 256 bytes, además del caso previo de separación excesiva.
+- Commits: `a1335bd`/`425ac80` en la rama COMPRENSIÓN-30 y `d0ddc8f` en la rama de integración DATA-30 (la regla y la regresión quedan replicadas para validar juntas las áreas).

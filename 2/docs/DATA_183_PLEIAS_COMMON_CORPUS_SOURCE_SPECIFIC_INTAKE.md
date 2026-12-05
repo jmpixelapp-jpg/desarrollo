@@ -1,48 +1,55 @@
-# DATA-183 — adquisición específica de PleIAs Common Corpus
+# DATA-183 — PleIAs Common Corpus: revisión de fuente y límites de adquisición
 
-**Fecha:** 4 de diciembre de 2026. **Área:** 2 — DATA-30. **Estado:** adaptador y pruebas implementados; adquisición real pendiente de un workflow conectado exitoso.
+**Fecha:** 4 de diciembre de 2026. **Área:** 2 — DATA-30. **Estado:** filtro y pruebas locales implementados; inspección de layout de solo metadatos en CI. **No hay documentos PleIAs adquiridos todavía.**
 
-## Alcance
-
-Este adaptador introduce una ruta específica para PleIAs Common Corpus sin reactivar el importador general antiguo ni desbloquear Common Voice o Tatoeba. Solo selecciona la colección OpenCulture para trabajar con libros, patrimonio cultural y textos largos. No ingiere código, ciencia, gobierno, web ni datos semánticos.
-
-## Snapshot y límites de la API
+## 1. Fuente y derechos
 
 - Dataset: https://huggingface.co/datasets/PleIAs/common_corpus
-- Revisión fijada: 307910e4c5d040d6f318e6edf2a2b97849155771.
-- Snapshot del Hub: 2026-05-06.
-- Lectura por Dataset Viewer /rows, config default, split train, hasta 100 filas por página.
-- El adaptador verifica el SHA del Hub antes y después de descargar filas; aborta si no coincide con el pin.
-- La API /rows no expone una revisión por fila ni acepta un parámetro de revisión. El recibo dice hub-metadata-matched-before-and-after y no lo presenta como atestación criptográfica de cada fila.
-- Se rechaza cualquier respuesta marcada partial.
+- Revisión fijada: `307910e4c5d040d6f318e6edf2a2b97849155771`.
+- Dataset card: declara 2,27 billones de tokens en el dataset completo y 967.018.390.906 tokens para OpenCulture; identifica seis colecciones distintas. Solo OpenCulture interesa para la primera vía literaria/cultural. Esos datos descriptivos no reemplazan la revisión por documento.
+- La fuente declara campos de licencia, URL/identificador original, título, creador, idioma y texto por registro. Eso permite construir un filtro por fila, no aceptar automáticamente todo el dataset.
 
-El visor admite páginas de hasta 100 filas y documenta que /rows devuelve las celdas sin truncamiento. Referencia: https://huggingface.co/docs/dataset-viewer/en/rows
+## 2. Ruta de filas del Dataset Viewer: bloqueada
 
-## Puerta por documento
+La primera prueba conectada de adquisición consultó la API oficial `/rows` y recibió HTTP 422: un row group exigía leer 808.219.040 bytes, por encima del límite de 300.000.000 bytes del servicio. Reducir el tamaño de página no evita que el visor tenga que escanear ese row group. Por seguridad, el workflow ya no intenta adquirir texto por `/rows`.
 
-Se exige collection=OpenCulture, licencia por documento admitida, identifier único, URL HTTPS original, idioma/tag compatible con el catálogo 30/97, texto de al menos 1.000 puntos de código y no más de 2 MiB. Se rechazan los registros que activen detectores básicos de email/teléfono. Estos detectores son preliminares y no sustituyen una auditoría de privacidad.
+El filtro local de filas permanece como código experimental y pruebas unitarias: colección OpenCulture; Public Domain/CC0 por defecto; CC-BY-4.0 y ODC-By-1.0 únicamente con permiso de atribución explícito; NC/ND/SA/no reconocidas excluidas; identificador único; URL HTTPS; idioma/tag del catálogo; tamaño limitado; descarte preliminar de posibles emails/teléfonos; atribución conservada cuando aplica. Las pruebas unitarias usan fixtures y **no** son prueba de adquisición.
 
-Por defecto solo pasan Public Domain y CC0. CC-BY-4.0 y ODC-By-1.0 requieren el flag explícito --allow-attribution y conservan creador, título, fuente y licencia. NC, ND, SA, desconocidas y no reconocidas quedan fuera. Un alias de idioma solo puede mapear al tag base; nunca genera una variante regional.
+## 3. Inspección de layout Parquet
 
-## Separación y salida
+El workflow `Area 2 — PleIAs Common Corpus source layout inspection` verifica build y pruebas y luego consulta solo metadatos:
 
-El JSONL se escribe en 2/.private-training-corpus/pleias-common-corpus/{datasetVersion}/{runId}/prepared-training.jsonl. El recibo agregado omite texto, IDs de filas, URLs individuales y hashes por documento. El staging de CI se elimina al terminar.
+- Hub API: el SHA de la revisión del repositorio se comprueba antes y después.
+- Dataset Viewer `/parquet`: metadatos de shards si el endpoint está disponible.
+- Hub tree API: se inspecciona la revisión exacta con `recursive=true` y `expand=true`.
+- La API tree pagina con encabezado HTTP `Link` y cursor; con `expand=true` el tamaño de página documentado es 50 elementos. El inspector sigue `rel=next`, impone un máximo de 256 páginas/16.000 entradas, detecta cursores repetidos y falla en vez de devolver totales parciales.
+- El reporte agrega número total de ficheros Parquet, bytes conocidos y resumen por carpeta. Solo muestra los 12 ficheros más pequeños como candidatos; no descarga archivos Parquet ni textos.
 
-Los datos son externos y conservan sus derechos/atribución. No se incorporan al inventario de escritos propios, intake humano, gold ni cobertura DATA-30 propia. Reporte: data30InventoryEffect=none, productRuntimeIntake=false, coverageStatus=incomplete.
+**Corrección del primer reporte:** el resultado anterior de 35 ficheros y 15.177.721.188 bytes correspondía a una sola página (50 entradas del árbol), no al inventario completo. Está supersedido y no debe citarse como tamaño total. La paginación completa fue implementada después; el resultado actual solo se considera completo si `treePaginationComplete=true` y el número de páginas termina sin cursor siguiente.
 
-## Comandos
+## 4. Estado de adquisición y privacidad
+
+- No se ha descargado ningún shard Parquet ni documento PleIAs mediante esta ruta.
+- No existe todavía `prepared-training.jsonl` real para PleIAs.
+- No se ha medido cobertura de idiomas/tag 30/97 con registros adquiridos.
+- No cambia la cobertura DATA-30 propia, ni G-DATA-30/G-EXTRACT-30, ni COMPRENSIÓN-30.
+- Los materiales futuros seguirán fuera del inventario de escritos propios, del intake de originales humanos, de gold y del runtime del producto.
+
+## 5. Comandos
 
 ```bash
 npm --prefix 2 run verify:pleias-common-corpus
-npm --prefix 2 run acquire:pleias-common-corpus -- --dataset-version 2026-05-06 --max-pages 1 --page-size 100 --min-accepted 1 --run-id manual-01
+npm --prefix 2 run inspect:pleias-layout
 ```
 
-Para permitir las dos licencias con atribución: añadir --allow-attribution.
+El comando `acquire:pleias-common-corpus` permanece experimental y no debe ejecutarse para este snapshot hasta resolver el bloqueo del visor y disponer de un lector de shards verificable.
 
-## Pruebas y límites
+## 6. Criterios para el siguiente avance
 
-El test usa respuestas controladas para revisar licencias, idiomas, PII básica, duplicados, revisión discordante, respuestas parciales y privacidad. El workflow de inspección no acredita adquisición: solo informa layout. La suite unitaria valida el filtro local, no descarga real.
+1. Obtener el inventario completo y verificado por paginación, con tamaños/ETags o LFS hashes y resumen por directorio.
+2. Comprobar si existen particiones de OpenCulture separables antes de descargar un shard mixto; un nombre `subset_*` por sí solo no prueba colección ni licencia.
+3. Si hay un shard manejable, descargar solo ese archivo a staging privado, verificar hash exacto, leer Parquet por batches acotados y filtrar `collection`/`license` antes de persistir texto. No tratar el SHA del Hub como hash del contenido del shard.
+4. Comprobar consumo máximo de memoria, cobertura y calidad lingüística. El informe público/CI debe seguir excluyendo texto, IDs, URLs individuales y hashes por documento.
+5. Si no hay un recorrido pequeño y seguro, dejar PleIAs en estado bloqueado y priorizar otra fuente con mejor endpoint de acceso.
 
-Próximos pasos: (1) validar el workflow conectado y sus recuentos; (2) revisar calidad, bibliografía y derechos de las primeras filas; (3) ampliar offsets para medir cobertura real por idioma/tag; (4) continuar en paralelo con los originales humanos DATA-178/179/180.
-
-DATA-183 no modifica G-DATA-30/G-EXTRACT-30 ni sustituye los originales humanos propios. No reactiva el importador común heredado, Common Voice ni Tatoeba.
+El workflow actual es una **inspección metadata-only**, no una descarga ni una adquisición real. DATA-183 no reactiva el importador común heredado, Common Voice ni Tatoeba.

@@ -58,3 +58,9 @@ Mantener contadores independientes para:
 6. aceptación independiente por idioma base y variante.
 
 El éxito del entrenamiento no equivale a comprensión profunda. Una obra sin anotación lingüística no puede demostrar análisis correcto. La aceptación exige casos gold pertinentes, dos revisores competentes independientes por unidad (incluida la variante exacta cuando aplique), adjudicación de desacuerdos y autenticación externa de credenciales. Mantener **0/30 idiomas y 0/97 variantes** hasta que esas condiciones se cumplan.
+
+## Integridad de los fragmentos de prueba sobre texto real
+
+El validador RUNTIME-30 corta cada muestra transitoria con el locale exacto de la obra cuando está disponible. Primero agrupa segmentos de oración mediante `Intl.Segmenter`; si una oración supera el límite de 12.000 puntos de código, la divide por límites de grafema Unicode. Solo una secuencia patológica cuyo grafema individual supere el límite utiliza el último recurso de corte por punto de código. Se exige que la concatenación de fragmentos reconstruya exactamente la muestra y que ningún fragmento exceda el máximo.
+
+Esto evita, en la medida que permite la segmentación ICU de la plataforma, cortar arbitrariamente los contextos que reciben morfología, sintaxis, sentido contextual, relaciones semánticas y pragmática. Es una mejora del arnés de validación con texto literario real, no una afirmación de que ICU haya resuelto la segmentación lingüística de los 30 idiomas. Los textos siguen sin anotación gold; el resultado no valida por sí solo árboles sintácticos, sentidos, modismos ni matices culturales.

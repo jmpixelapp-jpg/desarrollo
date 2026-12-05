@@ -17,9 +17,11 @@ export const PLEIAS_SHARD_RESOLVE_BASE =
 export const MAX_RANGE_BYTES = 8 * 1024 * 1024;
 export const MAX_TOTAL_RANGE_BYTES = 32 * 1024 * 1024;
 export const MAX_RANGE_REQUESTS = 128;
-export const MAX_METADATA_SAMPLE_ROWS = 500;
+export const MAX_METADATA_SCAN_ROWS = 46374;
+export const DEFAULT_METADATA_SAMPLE_ROWS = 500;
 export const PLEIAS_METADATA_SAMPLE_COLUMNS = Object.freeze([
-  "collection", "open_type", "license", "language"
+  "identifier", "collection", "open_type", "license", "date",
+  "title", "creator", "language", "language_type", "word_count", "token_count"
 ]);
 const USER_AGENT = "MotorLiterario-DATA-183-ParquetRangeProbe/0.1.0";
 const ALLOWED_HOST = host =>
@@ -215,6 +217,12 @@ export function summarizePleiasMetadataRows(rows) {
   const openCultureLicenses = Object.create(null);
   const openCultureLanguages = Object.create(null);
   const openCultureSubcollectionLicensePairs = Object.create(null);
+  let sourceIdentifierCount = 0;
+  let identifierLooksLikeUrlCount = 0;
+  let identifierNonUrlCount = 0;
+  let identifierMissingCount = 0;
+  let titleMissingCount = 0;
+  let creatorMissingCount = 0;
   let openCultureRows = 0;
   let openCulturePublicDomainOrCc0Rows = 0;
   let openCultureAttributionLicenseRows = 0;
@@ -238,6 +246,18 @@ export function summarizePleiasMetadataRows(rows) {
     const collection = typeof row.collection === "string" ? row.collection.trim() : "";
     const licenseText = typeof row.license === "string" ? row.license.trim() : "";
     const language = typeof row.language === "string" ? row.language.trim() : "";
+    const identifier = typeof row.identifier === "string" ? row.identifier.trim() : "";
+    const title = typeof row.title === "string" ? row.title.trim() : "";
+    const creator = typeof row.creator === "string" ? row.creator.trim() : "";
+    if (identifier) {
+      sourceIdentifierCount += 1;
+      if (/^https:\/\//iu.test(identifier)) identifierLooksLikeUrlCount += 1;
+      else identifierNonUrlCount += 1;
+    } else {
+      identifierMissingCount += 1;
+    }
+    if (!title) titleMissingCount += 1;
+    if (!creator) creatorMissingCount += 1;
     count(openTypes, openType);
     count(collections, collection);
     count(licenses, licenseText);
@@ -272,8 +292,16 @@ export function summarizePleiasMetadataRows(rows) {
   return {
     sampleRowCount: rows.length,
     sampleRowStart: 0,
-    samplingStrategy: "first-contiguous-rows-only; not statistically representative",
+    samplingStrategy: rows.length === 46374
+      ? "complete-pinned-shard-metadata-scan"
+      : "first-contiguous-rows-only; not statistically representative",
     columnsRead: [...PLEIAS_METADATA_SAMPLE_COLUMNS],
+    sourceIdentifierCount,
+    identifierLooksLikeUrlCount,
+    identifierNonUrlCount,
+    identifierMissingCount,
+    titleMissingCount,
+    creatorMissingCount,
     sourceTextColumnRead: false,
     openCultureRows,
     openCulturePublicDomainOrCc0Rows,
@@ -297,11 +325,11 @@ export async function inspectPinnedPleiasParquetShard({
   fetchImpl = globalThis.fetch,
   metadataReader,
   rowReader,
-  sampleRowsLimit = MAX_METADATA_SAMPLE_ROWS
+  sampleRowsLimit = DEFAULT_METADATA_SAMPLE_ROWS
 } = {}) {
   if (!Number.isSafeInteger(sampleRowsLimit) || sampleRowsLimit < 1 ||
-      sampleRowsLimit > MAX_METADATA_SAMPLE_ROWS) {
-    throw new RangeError("sampleRowsLimit debe estar entre 1 y " + MAX_METADATA_SAMPLE_ROWS + ".");
+      sampleRowsLimit > MAX_METADATA_SCAN_ROWS) {
+    throw new RangeError("sampleRowsLimit debe estar entre 1 y " + MAX_METADATA_SCAN_ROWS + ".");
   }
   const hubUrl = PLEIAS_DATASET_API_URL;
   const hub = await getJson(fetchImpl, hubUrl, "huggingface.co", 2 * 1024 * 1024);
@@ -407,8 +435,11 @@ export async function inspectPinnedPleiasParquetShard({
   };
 }
 
-export async function main() {
-  const report = await inspectPinnedPleiasParquetShard();
+export async function main(argv = process.argv.slice(2)) {
+  const allMetadataRows = argv.includes("--all-metadata-rows");
+  const report = await inspectPinnedPleiasParquetShard({
+    sampleRowsLimit: allMetadataRows ? MAX_METADATA_SCAN_ROWS : DEFAULT_METADATA_SAMPLE_ROWS
+  });
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   return 0;
 }

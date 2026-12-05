@@ -367,3 +367,10 @@ test("keeps locale variants separate instead of pooling their scores by language
  assert.deepEqual(report.metrics.map(metric=>metric.variantTag),["en-GB","en-US"]);
  assert.deepEqual(report.metrics.map(metric=>metric.testDocumentCount),[1,1]);
 });
+
+test("rejects evaluation unit lists beyond the configured safety limit",()=>{
+ const oversized=Array.from({length:500_001},()=>null);
+ assert.throws(()=>evaluateMultilingualInterpretation({
+  records:[record("es-unit-limit")],goldAnnotations:[],systemFindings:[],units:oversized
+ }),/listas dentro del límite/u);
+});

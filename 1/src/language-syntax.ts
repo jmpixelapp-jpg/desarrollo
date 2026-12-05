@@ -15,7 +15,7 @@ import type { UnicodeCaseFoldMode } from "./unicode-case-fold.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 
 export const LANGUAGE_SYNTAX_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SYNTAX_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_SYNTAX_ENGINE_VERSION = "0.3.0" as const;
 export const MAX_LANGUAGE_SYNTAX_ENTRIES = 50_000;
 export const MAX_LANGUAGE_SYNTAX_TOKENS_PER_SENTENCE = 512;
 export const MAX_LANGUAGE_SYNTAX_SENTENCE_UNITS = 16_384;
@@ -52,7 +52,11 @@ function foldSentenceWithBoundaries(
     const originalStart = boundaries[index]!;
     const originalEnd = boundaries[index + 1]!;
     const sourceGrapheme = value.slice(originalStart, originalEnd);
-    const foldedGrapheme = foldUnicodeCase(sourceGrapheme, mode) || sourceGrapheme;
+    // Tabs, non-breaking spaces and line-break graphemes use the same
+    // separator key as an ordinary space; the boundary maps retain source offsets.
+    const foldedGrapheme = /^\\p{White_Space}+$/u.test(sourceGrapheme)
+      ? " "
+      : foldUnicodeCase(sourceGrapheme, mode) || sourceGrapheme;
     foldedText += foldedGrapheme;
     originalToFoldedBoundary.set(originalEnd, foldedText.length);
     foldedToOriginalBoundary.set(foldedText.length, originalEnd);
@@ -184,7 +188,9 @@ export interface LanguageSyntaxSuccess {
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
   };
-  readonly method: "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold" | "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold";
+  readonly method:
+    | "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
+    | "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization";
   readonly coverage: {
     readonly sentenceCount: number;
     readonly analyzedSentenceCount: number;
@@ -829,8 +835,8 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     language: Object.freeze({ tag: locale.canonicalTag, baseLanguage: locale.baseLanguage, resolution: "exact-variant" }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
     method: candidates.every(candidate => candidate.annotationKind === "dependency-tree")
-      ? "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold"
-      : "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold",
+      ? "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
+      : "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization",
     coverage: Object.freeze({
       sentenceCount: 1,
       analyzedSentenceCount: status === "analyzed" ? 1 : 0,

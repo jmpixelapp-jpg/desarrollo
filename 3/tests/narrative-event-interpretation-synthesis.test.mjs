@@ -107,6 +107,7 @@ test("adds earlier same-document knowledge and memory as candidate context for c
  const decision=report.dossiers.find(x=>x.eventId==="e1").characterArcEntries[0];
  assert.deepEqual(decision.precedingKnowledgeContext.map(x=>x.entryId),["prior-chapter-knowledge","memory-baseline","baseline-knowledge","midpoint-knowledge","same-time-knowledge","prior-knowledge","ambiguous-memory","ambiguous-contradiction"]);
  assert.equal(decision.precedingKnowledgeContext[0].contextStatus,"earlier-ordered-observation");
+ assert.equal(decision.precedingKnowledgeContext[0].continuityStatus,"reviewed-continuity");
  assert.equal(decision.precedingKnowledgeContext[0].declaredContradictionStatus,"no-declared-contradiction");
  assert.equal(decision.precedingKnowledgeContext[5].declaredContradictionStatus,"declared-against-prior-observation");
  assert.deepEqual(decision.precedingKnowledgeContext[5].relatedPriorEntryIds,["baseline-knowledge","midpoint-knowledge","prior-chapter-knowledge"]);

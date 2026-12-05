@@ -49,3 +49,15 @@ test("rejects character index references to impacts outside its document report"
  r2.characters[0]={...r2.characters[0],sourceImpactIds:["impact-one"]};
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto uno"),snap("c2","Texto dos")],reports:[r1,r2]}),/impacto fuente inexistente/u);
 });
+
+test("orders chapters only from explicit editorial documentOrder metadata", () => {
+ const first=snap("chapter-a","Ana recuerda la promesa.");
+ const second=snap("chapter-b","Ana toma una decisión.");
+ const result=buildNarrativeWorkContext({
+  snapshots:[first,second],
+  reports:[report("chapter-a",first.text,"event-a","ana"),report("chapter-b",second.text,"event-b","ana")],
+  documentOrderByDocument:{"chapter-b":1,"chapter-a":0}
+ });
+ assert.deepEqual(result.documents.map(item=>item.documentId),["chapter-a","chapter-b"]);
+ assert.deepEqual(result.documents.map(item=>item.documentOrder),[0,1]);
+});

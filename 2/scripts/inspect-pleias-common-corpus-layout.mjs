@@ -34,9 +34,9 @@ async function getJson(fetchImpl, url, host, maxBytes = 16 * 1024 * 1024) {
   let parsed;
   try { parsed = JSON.parse(body); } catch { fail('el endpoint no devolvió JSON válido.'); }
   const linkHeader = response.headers?.get?.('link') ?? response.headers?.get?.('Link') ?? '';
-  const nextMatch = linkHeader.split(/,(?=\\s*<)/u).map(part =>
-    part.match(/<([^>]+)>\\s*;\\s*rel=["']?next["']?/iu)
-  ).find(Boolean);
+  const nextLinkPart = linkHeader.split(/,\\s*(?=<)/u)
+    .find(part => /\\brel\\s*=\\s*["']?next["']?/iu.test(part));
+  const nextMatch = nextLinkPart?.match(/<([^>]+)>/u) ?? null;
   let nextPage = null;
   if (nextMatch) {
     const candidate = new URL(nextMatch[1], response.url || url);
@@ -47,7 +47,12 @@ async function getJson(fetchImpl, url, host, maxBytes = 16 * 1024 * 1024) {
     }
     nextPage = candidate.href;
   }
-  return { parsed, sha256: createHash('sha256').update(body).digest('hex'), nextPage };
+  return {
+    parsed,
+    sha256: createHash('sha256').update(body).digest('hex'),
+    nextPage,
+    paginationLinkHeaderPresent: linkHeader.length > 0
+  };
 }
 
 export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.fetch } = {}) {
@@ -133,6 +138,7 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
     treePaginationComplete: true,
     treePageCount,
     treeEntryCount: treeEntries.length,
+    paginationLinkHeaderObserved: true,
     parquetFileCount: parquetFiles.length,
     knownSizeFileCount: knownSizes.length,
     totalParquetBytes: knownSizes.length === parquetFiles.length ? totalBytes : null,

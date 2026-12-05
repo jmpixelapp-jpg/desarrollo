@@ -416,3 +416,6 @@ La regresión de directorio padre simbólico usa ahora JSONL válido para asegur
 
 
 DATA-30 lee ahora los archivos mediante un descriptor abierto con `O_NOFOLLOW` (cuando existe), valida el archivo real abierto, limita bytes y detecta cambios de metadatos durante la lectura. Reduce el riesgo de sustitución del archivo final; no elimina carreras sobre directorios padre y requiere workspace sin mutación concurrente. Commit `4b73f7c`; CI pendiente.
+
+
+DATA-30 compara la identidad `dev`/`ino` del descriptor abierto con la ruta canónica previamente resuelta, como segunda barrera cuando `O_NOFOLLOW` no está disponible. Rechaza sustituciones de destino detectadas y verifica estabilidad durante la lectura. No elimina carreras de directorios padre: el workspace no debe mutar concurrentemente. Commit `303dd32`; CI pendiente.

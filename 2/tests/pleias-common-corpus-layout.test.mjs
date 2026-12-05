@@ -29,6 +29,8 @@ test('DATA-183 inspects only Parquet metadata pinned to the approved Hub revisio
           { type: 'folder', path: 'common_corpus_2' }
         ], 200, {
           link: '<https://huggingface.co/api/datasets/PleIAs/common_corpus/tree/' +
+            PLEIAS_DATASET_REVISION + '?recursive=true&expand=true&cursor=old-page>; rel="prev", ' +
+            '<https://huggingface.co/api/datasets/PleIAs/common_corpus/tree/' +
             PLEIAS_DATASET_REVISION + '?recursive=true&expand=true&cursor=next-page>; rel="next"'
         });
       }

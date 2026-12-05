@@ -1,5 +1,12 @@
 # ÍNDICE VIGENTE — 2026-12-05
 
+## RUNTIME-30 — indexación de líneas para validación estructural (2026-12-05)
+
+- `canonical-document-model.ts` ahora construye una sola tabla de inicios de línea (CRLF, CR y LF) y valida cada rango con búsqueda binaria. Se elimina el reescaneo del prefijo del documento por cada bloque, separador e ítem de lista.
+- Prueba de regresión añadida con un documento sintético que mezcla los tres finales de línea y comprueba tanto aceptación como rechazo de un número de línea incorrecto.
+- Commits: implementación `448504f`, ajuste de validación de separadores `9f4f91d`, regresión `e703a6a`.
+- CI del cambio: runs `47484095057` y `47484095133` iniciados para el commit de prueba; pendientes de resultado al registrar esta entrada.
+
 ## Estado de desarrollo RUNTIME-30 — 2026-12-05
 
 - Rama `main`, commit `41c38598dca4b389221a0077ef6a8085fc23d040`: motores morfológicos `0.7.0` y paradigmas `0.4.0`; incorpora plantillas explícitas de raíz por grafemas (`radicalTemplate`) y pruebas sintéticas de patrones árabes trilíteros y de radical duplicado.

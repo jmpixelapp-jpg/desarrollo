@@ -422,3 +422,6 @@ DATA-30 compara la identidad `dev`/`ino` del descriptor abierto con la ruta can�
 
 
 DATA-30 vuelve a resolver la ruta después de abrir el descriptor, exige que siga dentro de la raíz y compara la identidad del archivo abierto con el destino canónico posterior a la apertura. Es una mitigación adicional, no una garantía contra todas las carreras de directorios padre. Commit `e35995d`; CI pendiente.
+
+
+DATA-30 valida que el límite de lectura sea un entero positivo seguro antes de reservar memoria. La validación complementa el máximo de bytes leído y el control posterior del descriptor. Commit `eb2e3c6`; CI pendiente.

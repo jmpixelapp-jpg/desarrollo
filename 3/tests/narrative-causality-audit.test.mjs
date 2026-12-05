@@ -92,8 +92,9 @@ test("does not flag correlational temporal inversions as causal links", () => {
     event("effect", "El pueblo quedó aislado.", 1),
     event("cause", "La tormenta destruyó el puente.", 2)
   ], [link("corr", "cause", "effect", "correlates-with")]);
-  assert.ok(result.signals.some(item => item.reason === "causal-link-points-forward-in-time"));
+  assert.equal(result.signals.some(item => item.reason === "causal-link-points-forward-in-time"), false);
   assert.equal(result.causalLinkCount, 0);
+  assert.equal(result.correlationLinkCount, 1);
 });
 
 test("excludes ambiguous events and links", () => {

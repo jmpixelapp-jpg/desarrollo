@@ -160,7 +160,7 @@ function createReadme() {
     "5. El documento declara sourceOrigin=original, recordKind=single-language y goldBaseLanguages=[idioma base].",
     "6. Cada fila debe acreditar rightsBasis=author-owned, rightsStatus=approved, privacyStatus=approved y sus referencias internas.",
     "7. Para cada tag/familia se exigen como mínimo tres documentos, tres fuentes, dos titulares internos, dos géneros y las particiones development, validation y test.",
-    "8. Una misma sourceId no puede cruzar particiones. No se permite duplicar el texto dentro del mismo tag.",
+    "8. Cada documentId debe ser único globalmente en los 194 slots. Una misma sourceId no puede cruzar particiones. No se permite duplicar el texto dentro del mismo tag ni entre literatura y diálogo.",
     "",
     "## Campos JSONL comunes",
     "",

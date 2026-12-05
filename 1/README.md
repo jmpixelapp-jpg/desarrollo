@@ -1,4 +1,4 @@
-## 2026-12-05 — Segundo entrenamiento real autorizado RUNTIME-30 completado
+## 2026-12-05 — RUNTIME-30: ampliación sintáctica y ventanas de contexto\n\n- Runtime documental: schema **1.14.0**, engine **0.6.41**; sintaxis: schema **1.1.0**, engine **0.4.0**.\n- Se conectó la evidencia morfológica verificada con las plantillas sintácticas revisadas para reutilizar estructuras solo cuando la secuencia de lemas/UPOS y las fronteras de puntuación coinciden.\n- Las lecturas morfológicas alternativas permanecen visibles y mantienen la oración en estado `ambiguous`; no se fuerzan decisiones.\n- La desambiguación contextual y la pragmática usan la oración objetivo y sus vecinas inmediatas, evitando señales remotas de otros pasajes.\n- CI focal [#47517467423](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47517467423): build/type-check, **346/346 pruebas** y **9/9 controles de política/licencia PASS**.\n- La matriz multiplataforma completa aún no se acredita: una ejecución posterior se canceló antes de cerrar Windows y la suite extensa.\n- Alcance pendiente: parser general, cobertura profunda real por idioma/variante, datos semánticos/pragmáticos aprobados y revisión independiente. Gold sigue en **0/30 idiomas y 0/97 variantes**.\n\n---\n## 2026-12-05 — Segundo entrenamiento real autorizado RUNTIME-30 completado
 
 - Workflow [#47513452761](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47513452761): **success**. La adquisición, el entrenamiento estadístico, las pruebas de consumo por runtime y la etapa final de limpieza del runner terminaron correctamente.
 - Cobertura procesada: **30/30 idiomas**, **150 registros** de las 30 fuentes exactas de la allowlist y **180.000 puntos de código muestreados** (máximo configurado: 6.000 por idioma).
@@ -7,7 +7,7 @@
 - Esto es un perfil estadístico privado de n-gramas de caracteres Unicode 1–3; no es modelo neuronal, parser morfológico/sintáctico, modelo semántico ni demostración de comprensión abierta.
 - La CI focal del contrato semántico versionado [#47515713593](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47515713593): build/type-check PASS, **343/343 regresiones PASS**, 0 fallos; **9/9 controles de licencia/autorización PASS**.
 - La suite completa de Área 1 [#47515713606](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47515713606) sigue en ejecución al registrar esta entrada; no se le atribuye resultado final aún.
-- El contrato semántico/morfológico vigente: reconciliación schema **1.3.0**, engine **0.7.0**; runtime documental schema **1.13.0**, engine **0.6.40**.
+- El contrato semántico/morfológico vigente: reconciliación schema **1.3.0**, engine **0.7.0**; runtime documental schema **1.14.0**, engine **0.6.41**.
 - La aceptación independiente sigue en **0/30 idiomas y 0/97 variantes**. El entrenamiento y la CI no se cuentan como validación gold ni como evaluación por hablantes competentes.
 
 ---

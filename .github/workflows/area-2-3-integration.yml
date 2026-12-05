@@ -101,7 +101,7 @@ jobs:
           retention-days: 30
           compression-level: 6
 
-      - name: Audit original-written corpus quality and same-language near-duplicates
+      - name: Audit original-written corpus quality and normalized intra/inter-language duplicates
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |
           node 2/scripts/audit-original-written-quality.mjs --write-report --report "$RUNNER_TEMP/area2-original-writing-quality.json" > "$RUNNER_TEMP/area2-original-writing-quality-cli.json"
@@ -117,6 +117,11 @@ jobs:
             lowLexicalDiversityDocuments: report.qualityFindings.lowLexicalDiversityDocuments,
             repeatedParagraphDocuments: report.qualityFindings.repeatedParagraphDocuments,
             pairComparisons: report.similarity.pairComparisons,
+            normalizedExactDuplicatePairs: report.similarity.normalizedExactDuplicatePairs,
+            crossVariantNormalizedExactDuplicatePairs: report.similarity.crossVariantNormalizedExactDuplicatePairs,
+            crossBaseLanguageExactDuplicateGroups: report.similarity.crossBaseLanguageExactDuplicateGroups,
+            crossBaseLanguageExactDuplicatePairs: report.similarity.crossBaseLanguageExactDuplicatePairs,
+            minimumCodePointsForCrossBaseExactDuplicate: report.similarity.minimumCodePointsForCrossBaseExactDuplicate,
             nearDuplicatePairs: report.similarity.nearDuplicatePairs,
             strongSimilarityPairs: report.similarity.strongSimilarityPairs,
             crossVariantNearDuplicatePairs: report.similarity.crossVariantNearDuplicatePairs,

@@ -172,6 +172,19 @@ function auditTrack(samples,text,track){
 export function auditMorphologySyntaxReviews({baseText,regionalText,nativeReviewsText="",regionalReviewsText="",rightsReviewsText=""}){
  const kit=buildMorphologySyntaxReviewKit({baseText,regionalText}),samples=new Map(kit.templates.map(x=>[x.reviewItemId,x]));
  const native=auditTrack(samples,nativeReviewsText,"native"),regional=auditTrack(samples,regionalReviewsText,"regional"),rights=auditTrack(samples,rightsReviewsText,"rights");
+ // A single reviewer reference cannot occupy two review tracks for the same
+ // source item. This prevents one declared identity from satisfying both a
+ // linguistic/variant decision and the formal rights check.
+ for(const sample of kit.templates){
+  const reviewerTracks=new Map();
+  for(const [track,audit] of [["native",native],["regional",regional],["rights",rights]]){
+   for(const review of audit.groups.get(sample.reviewItemId)??[]){
+    const previous=reviewerTracks.get(review.reviewerReference);
+    if(previous!==undefined&&previous!==track)fail("El mismo revisor no puede cubrir dos carriles para la misma muestra ("+previous+" y "+track+"): "+sample.reviewItemId);
+    reviewerTracks.set(review.reviewerReference,track);
+   }
+  }
+ }
  const details=kit.templates.map(s=>Object.freeze({reviewItemId:s.reviewItemId,sourceFileId:s.sourceFileId,languageCode:s.languageCode,variantTag:s.variantTag,family:s.family,
   nativeStatus:native.statuses.get(s.reviewItemId),regionalStatus:s.sourceFileId==="regional"?regional.statuses.get(s.reviewItemId):"not-required",rightsStatus:rights.statuses.get(s.reviewItemId)}));
  const coverageByLanguage=kit.coverageByLanguage.map(item=>{

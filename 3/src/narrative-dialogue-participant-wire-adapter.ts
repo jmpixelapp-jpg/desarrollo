@@ -59,7 +59,8 @@ export function adaptNarrativeDialogueParticipantWire(input:{
   const snapshot=snapshots.get(documentId);
   if(!snapshot||snapshot.revision!==revision||seenDocuments.has(documentId))throw new RangeError("El documento del productor no coincide con un snapshot único y vigente.");
   seenDocuments.add(documentId);
-  if((doc.status!=="complete"&&doc.status!=="limit-reached")||!Array.isArray(doc.assignments)||integer(doc.processedInterventions,"processedInterventions")!==doc.assignments.length)throw new TypeError("Resultado de asignaciones del productor inválido.");
+  const processedInterventions=integer(doc.processedInterventions,"processedInterventions");
+  if((doc.status!=="complete"&&doc.status!=="limit-reached")||!Array.isArray(doc.assignments)||processedInterventions!==doc.assignments.length)throw new TypeError("Resultado de asignaciones del productor inválido.");
   assignments+=doc.assignments.length;
   if(assignments>MAX_DIALOGUE_PARTICIPANT_WIRE_ASSIGNMENTS)throw new RangeError("Demasiadas asignaciones.");
   const refs:NarrativePronounReference[]=[];
@@ -84,7 +85,7 @@ export function adaptNarrativeDialogueParticipantWire(input:{
     refs.push(Object.freeze({findingId:"area2-dialogue-participant:"+assignmentId+":"+referenceIndex,role,pronoun,pronounEvidence,candidates:Object.freeze([]),candidateStatus:"unresolved",resolutionStatus:"not-confirmed",reviewStatus:"candidate"}));
    }
   }
-  output.push(Object.freeze({documentId,revision,status:doc.status,processedInterventions:doc.processedInterventions,references:Object.freeze(refs)}));
+  output.push(Object.freeze({documentId,revision,status:doc.status,processedInterventions,references:Object.freeze(refs)}));
  }
  return Object.freeze({version:NARRATIVE_DIALOGUE_PARTICIPANT_WIRE_ADAPTER_VERSION,contractVersion:NARRATIVE_DIALOGUE_PARTICIPANT_WIRE_CONTRACT_VERSION,status:output.some(item=>item.status==="limit-reached")?"partial":"complete",documents:Object.freeze(output),counts:Object.freeze({documents:output.length,assignments,unresolvedPronounReferences:references}),limitations:Object.freeze(["Solo se importan referencias explícitas que Área 2 dejó unresolved; no se crean antecedentes ni candidatos.","Las referencias se vinculan a snapshots exactos mediante documento, revisión, offsets UTF-16 y excerpt literal.","El estado limit-reached del productor se conserva y marca el informe importado como partial; los datos omitidos no se interpretan como ausentes.","Las referencias importadas permanecen not-confirmed y candidate; la ausencia de candidato no demuestra ausencia de referente.","El adaptador consume el contrato serializado 1.0.0 y no importa código fuente de Área 2."])});
 }

@@ -1,3 +1,13 @@
+## 2026-12-04 — DATA-185: corregir workspace predeterminado del informe de cobertura
+
+- Se detectó una deriva real entre `report-original-source-coverage.mjs` (workspace heredado v1) y el auditor/preparador/cola actuales (workspace v2).
+- El auditor exporta ahora la constante canónica; DATA-51 la importa en vez de mantener una segunda ruta. La ruta explícita `--workspace` continúa disponible.
+- Se añadió una prueba de regresión que compara los defaults del auditor y del informe, verifica el directorio v2 y comprueba el valor usado por los argumentos del CLI.
+- Cambios en `2/scripts/audit-original-source-intake.mjs`, `2/scripts/report-original-source-coverage.mjs` y `2/tests/report-original-source-coverage.test.mjs`.
+- PR #350: https://github.com/jmpixelapp-jpg/desarrollo/pull/350. CI todavía pendiente al registrar esta entrada; no se declara validación aprobada.
+- No se modificaron workspaces privados, corpus, manuscritos, hashes ni puertas DATA-30. Los workspaces v1 existentes se preservan.
+- Ficha: `2/docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md`.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

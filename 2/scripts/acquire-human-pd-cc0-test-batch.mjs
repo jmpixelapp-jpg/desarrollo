@@ -76,7 +76,7 @@ export async function loadApprovedBatchPlan() {
   }
 
   const wikiSources = requireCatalog(
-    wikiCatalog, "AREA2-DATA163-VERIFIED-PD-CC0-HUMAN-TEST-SOURCES", "Wikisource"
+    wikiCatalog, "AREA2-DATA163-VERIFIED-HUMAN-LICENSED-TEST-SOURCES", "Wikisource"
   );
   const githubSources = requireCatalog(
     githubCatalog, "AREA2-DATA163-VERIFIED-PD-CC0-GITHUB-TEST-SOURCES", "GitHub CC0"

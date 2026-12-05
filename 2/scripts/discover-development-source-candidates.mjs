@@ -4,7 +4,7 @@
  * This tool never downloads manuscript bodies and never approves acquisition.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, mkdir, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readResponseBodyBounded } from "./acquire-authorized-development-corpus.mjs";
@@ -293,16 +293,49 @@ async function persistInventory(outputPath, inventory) {
   }
 }
 
-export async function main({ outputPath = DEFAULT_INVENTORY_PATH, fetchImpl = fetch } = {}) {
+function canonicalize(value) {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (!isRecord(value)) return value;
+  const result = {};
+  for (const key of Object.keys(value).sort()) result[key] = canonicalize(value[key]);
+  return result;
+}
+
+export async function main({
+  outputPath = DEFAULT_INVENTORY_PATH,
+  fetchImpl = fetch,
+  checkOnly = false
+} = {}) {
   const { manifest, manifestSha256 } = await fetchPinnedManifest(fetchImpl);
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
+  let generatedAt;
+  if (checkOnly) {
+    const existingBytes = await readFile(resolve(outputPath));
+    let existing;
+    try {
+      existing = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(existingBytes));
+    } catch {
+      throw new Error("El inventario existente no contiene JSON UTF-8 válido para verificar.");
+    }
+    generatedAt = requiredText(existing.generatedAt, "existing.generatedAt", 64);
+  }
   const inventory = buildDevelopmentSourceCandidateInventory(manifest, targetCatalog, {
-    manifestSha256
+    manifestSha256,
+    ...(generatedAt === undefined ? {} : { generatedAt })
   });
-  await persistInventory(outputPath, inventory);
+  if (checkOnly) {
+    const existingBytes = await readFile(resolve(outputPath));
+    const existing = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(existingBytes));
+    if (JSON.stringify(canonicalize(existing)) !== JSON.stringify(canonicalize(inventory))) {
+      throw new Error("El inventario versionado no coincide con el manifiesto upstream fijado y el catálogo 30/97. Regenera y revisa el diff.");
+    }
+  } else {
+    await persistInventory(outputPath, inventory);
+  }
   process.stdout.write(JSON.stringify({
     inventoryId: inventory.inventoryId,
     outputFile: outputPath,
+    verification: checkOnly ? "pinned-manifest-match" : "regenerated",
     scannedBookCount: inventory.upstream.scannedBookCount,
     availableBaseLanguageCount: inventory.projectTargets.availableBaseLanguageCount,
     candidateRecordCount: inventory.projectTargets.candidateRecordCount,
@@ -311,9 +344,13 @@ export async function main({ outputPath = DEFAULT_INVENTORY_PATH, fetchImpl = fe
   }, null, 2) + "\n");
   return inventory;
 }
-
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main().catch(error => {
+  const args = process.argv.slice(2);
+  const checkOnly = args.length === 1 && args[0] === "--check";
+  if (args.length > 0 && !checkOnly) {
+    process.stderr.write("Uso: node scripts/discover-development-source-candidates.mjs [--check]\\n");
+    process.exitCode = 2;
+  } else main({ checkOnly }).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error DATA-191 desconocido.") + "\n");
     process.exitCode = 1;
   });

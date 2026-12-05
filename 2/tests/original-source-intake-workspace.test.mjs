@@ -473,6 +473,32 @@ test("bloquea texto exacto duplicado entre tags aunque los sourceId sean distint
 });
 
 
+test("bloquea texto duplicado entre tags tras NFKC y normalización de saltos/espacios",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const first=await stageEnglishLiterary(f.workspace);
+  const normalizedEquivalent=first.rows[0].text
+    .replace("An original","Ａn   original")
+    .replace("account begins","account\r\nbegins");
+  assert.notEqual(normalizedEquivalent,first.rows[0].text);
+  await stageLiterary(f.workspace,"en-x-1",{sharedText:normalizedEquivalent});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(report.crossVariantDuplicateTextGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  assert.equal(base.crossVariantDuplicateTextCount,1);
+  assert.equal(regional.crossVariantDuplicateTextCount,1);
+  assert.equal(base.status,"blocked");
+  assert.equal(regional.status,"blocked");
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(first.rows[0].text),false);
+  assert.equal(serialized.includes(normalizedEquivalent),false);
+});
+
 test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean distintos",async t=>{
   const f=await fixture(t);
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});

@@ -1323,6 +1323,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
 
   const interpretationProfiles: LanguageDocumentRuntimeBlockInterpretationProfile[] = [];
   for (const syntaxProfile of syntaxProfiles) {
+    if (syntaxProfile.analysis.status === "rejected") continue;
     const syntaxSentences: LanguageSyntaxSentenceResult[] =
       syntaxProfile.analysis.status === "complete" || syntaxProfile.analysis.status === "partial"
         ? [...syntaxProfile.analysis.sentences]

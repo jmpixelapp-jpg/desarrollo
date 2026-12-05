@@ -1,0 +1,45 @@
+# RUNTIME-30 — búsqueda morfológica por formas revisadas
+
+**Módulo:** `src/language-morphology.ts`  
+**Integración:** `processLanguageDocument(input)`  
+**Contrato del recurso:** `1.0.0` · **Motor:** `0.1.0`  
+**Estado:** lookup exacto integrado como capacidad opcional; no es todavía un analizador morfológico productivo completo.
+
+## Qué ejecuta
+
+La API opcional `approvedMorphologyEntries` recibe formas flexionadas que han sido revisadas y aprobadas para un tag BCP 47 exacto. Para cada token o forma de superficie coincidente devuelve la forma original y su span UTF-16 absoluto, lema, UPOS, rasgos morfológicos, IDs y procedencia del recurso, y estado `analyzed`, `ambiguous` o `unmatched`.
+
+No elige arbitrariamente entre análisis homógrafos. Si una forma tiene lecturas distintas, conserva todos los candidatos. Una forma ausente en el recurso queda sin analizar; no se deduce un lema por semejanza ni se inventa una flexión.
+
+En zh/ja/th/vi el recurso exacto también puede aportar límites de palabras mediante coincidencia máxima de las formas aprobadas. Los fragmentos no cubiertos se conservan como desconocidos; esta ruta no declara una segmentación universal.
+
+## Contrato mínimo por entrada
+
+Cada fila de `LanguageMorphologyEntry` debe incluir:
+
+- `languageTag` (idioma base) y `variantTag` (variante exacta);
+- `surfaceForm`, `lemma`, `upos` y `featureBundle` en sintaxis CoNLL-U FEATS;
+- `resourceId` y `resourceSha256`;
+- `sourceType`, `sourceReference`, licencia y URL de licencia;
+- operaciones permitidas que incluyan `runtime-analysis`;
+- aprobación de derechos y evidencia para el texto subyacente;
+- estado de revisión aprobado, dos referencias de revisores distintas, evidencia y fecha UTC.
+
+Las entradas de terceros solo se admiten cuando los derechos del dataset, las anotaciones y los textos subyacentes están verificados para uso en runtime. La autorización del propietario no reemplaza licencias ni derechos de terceros. Las entradas propias usan el identificador interno de licencia del proyecto.
+
+El runtime valida los metadatos declarados; la verificación criptográfica de los bytes del recurso debe efectuarse en la capa de carga/manifiesto antes de suministrarlos a la API. No considerar un SHA declarado por sí solo como verificación de contenido.
+
+## Estados
+
+- `complete`: todas las unidades léxicas identificadas tienen exactamente un análisis.
+- `partial`: hay unidades desconocidas, formas ambiguas o no se pudieron identificar unidades léxicas.
+- `unavailable`: no se suministró un recurso aprobado para la variante exacta.
+- `rejected`: forma malformada, span inválido, derechos sin aprobación, falta de doble revisión o contrato inválido.
+
+La ausencia de recurso para `en-US`, por ejemplo, no se resuelve usando automáticamente `en-GB`.
+
+## Pruebas y límites de aceptación
+
+La nueva suite `tests/language-morphology.test.mjs` comprueba el recorrido por la API pública para los 30 códigos base, la preservación de spans, rasgos, ambigüedad, formas desconocidas, doble revisión, derechos y variante exacta. Sus textos son fixtures sintéticos de contrato: demuestran la ruta de ejecución, **no** la corrección lingüística de las formas ni aprobación gold.
+
+Esta capacidad cubre lookup de formas revisadas. No genera paradigmas productivos, no resuelve clíticos no presentes en el recurso, no ejecuta análisis sintáctico de dependencias, no desambigua por contexto y no sustituye la validación independiente por hablantes competentes.

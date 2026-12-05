@@ -2,13 +2,21 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)` · `processLanguageDocumentBatch(documents, options?)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.18 · **Schema del lote:** 1.2.0
+**Versión de contrato:** 1.1.0 · **Motor:** 0.6.19 · **Schema del lote:** 1.2.0
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
 La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 idiomas base. Cada entrada debe pertenecer a una variante exacta declarada en al menos un bloque (incluido el locale predeterminado) y coincidir con su idioma base; en documentos mixtos el motor agrupa el léxico por variante y lo aplica solo a los bloques que declaran ese tag. Cada entrada debe demostrar dos revisores nativos distintos, evidencia, fecha UTC y procedencia propia. La coincidencia máxima evita subcadenas accidentales y compara claves mediante Unicode Full Case Folding 18.0.0 fijado en el repositorio: usa los mapeos completos C/F y los overrides oficiales T para turco, sin depender de ICU/CLDR para la comparación; por ejemplo, Straße/STRASSE, las ligaduras y sigma griega comparten claves cuando corresponde. El plegado puede expandir un grafema a varias unidades internas del trie, pero el motor solo acepta coincidencias en límites de grafemas fuente. Las palabras emitidas conservan la grafía y los offsets originales. Con léxico propio aprobado, en chino/japonés/tailandés resuelve texto sin espacios; en vietnamita permite lemas con espacios internos (por ejemplo, sinh viên); en las demás lenguas reconoce solo palabras ortográficas completas. Las entradas no cubiertas quedan como `other` y se advierten. Sin un léxico propio aprobado, zh/ja/th/vi conservan las corridas léxicas desconocidas como other y devuelven partial; nunca delegan en Intl.Segmenter ni ICU/CLDR. Con un léxico aprobado y revisado para la variante exacta, se aplica la coincidencia máxima del motor propio. En las demás bases se mantiene el tokenizador ortográfico propio.
+
+## Capa morfológica opcional — motor 0.1.0
+
+La API acepta `approvedMorphologyEntries` para ejecutar búsqueda conservadora de formas flexionadas revisadas por variante exacta. La salida declara lema, UPOS, FEATS, procedencia y spans UTF-16. Las formas homógrafas conservan varios análisis; las desconocidas quedan sin analizar.
+
+En zh/ja/th/vi las entradas aprobadas pueden aportar límites de palabra por coincidencia máxima. Para las demás bases, la capa analiza los tokens ortográficos emitidos por el segmentador. Los recursos exigen dos referencias de revisión distintas, permiso de uso en runtime, licencia/procedencia y evidencia de derechos del texto subyacente. Los bytes del recurso deben verificarse por SHA-256 en el cargador/manifiesto antes de suministrarlos.
+
+Esta función es un primer lookup integrado, no un analizador morfológico productivo completo, no genera paradigmas y no ejecuta dependencias sintácticas. Las pruebas sintéticas 30/30 validan el contrato de ejecución, no la calidad lingüística ni gold. Ver [LANGUAGE_MORPHOLOGY_RUNTIME.md](LANGUAGE_MORPHOLOGY_RUNTIME.md).
 
 ## Objetivo
 

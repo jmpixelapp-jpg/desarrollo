@@ -7,6 +7,12 @@
  */
 import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 import {
+  analyzeLanguageMorphology,
+  MAX_LANGUAGE_MORPHOLOGY_ENTRIES,
+  type LanguageMorphologyEntry,
+  type LanguageMorphologyResult
+} from "./language-morphology.js";
+import {
   createCharacterNgramProfileJsonScorer,
   type CharacterNgramProfileEvidenceOutcome,
   type CharacterNgramProfileScorerSession
@@ -28,8 +34,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.18" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.1.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.19" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -60,6 +66,8 @@ export interface LanguageDocumentRuntimeInput {
   readonly blockLanguageOverrides?: readonly LanguageDocumentRuntimeBlockLanguageOverride[];
   readonly limits?: LanguageDocumentRuntimeLimits;
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
+  /** Optional double-reviewed inflected-form analyses for exact BCP 47 variants. */
+  readonly approvedMorphologyEntries?: readonly LanguageMorphologyEntry[];
   /** Optional exact private profile JSON plus SHA-256 from the training receipt. */
   readonly characterNgramProfileJson?: string;
   readonly characterNgramProfileSha256?: string;
@@ -97,7 +105,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
   readonly characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
-  readonly morphology: "not-implemented";
+  readonly morphology: "optional-reviewed-exact-inflected-form-lookup";
   readonly syntax: "not-implemented";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
@@ -131,6 +139,14 @@ export interface LanguageDocumentRuntimeBlockPunctuationProfile {
   readonly startUtf16: number;
   readonly endUtf16: number;
   readonly analysis: LanguagePunctuationAnalysisResult;
+}
+
+export interface LanguageDocumentRuntimeBlockMorphologyProfile {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly analysis: LanguageMorphologyResult;
 }
 
 export interface LanguageDocumentRuntimeBlockLanguageDeclaration {
@@ -181,6 +197,7 @@ export interface LanguageDocumentRuntimeComplete {
   readonly scriptProfiles: readonly LanguageDocumentRuntimeBlockScriptProfile[];
   readonly punctuationProfiles: readonly LanguageDocumentRuntimeBlockPunctuationProfile[];
   readonly characterNgramEvidenceProfiles: readonly LanguageDocumentRuntimeBlockCharacterNgramEvidence[];
+  readonly morphologyProfiles: readonly LanguageDocumentRuntimeBlockMorphologyProfile[];
   readonly segmentation: {
     readonly grapheme: CanonicalDocumentLanguageSegmentationResult;
     readonly word: CanonicalDocumentLanguageSegmentationResult;
@@ -201,7 +218,7 @@ export interface LanguageDocumentRuntimeFailure {
   readonly error: {
     readonly code: string;
     readonly message: string;
-    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "internal";
+    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "internal";
     readonly granularity?: LanguageDocumentRuntimeGranularity;
   };
 }
@@ -217,6 +234,7 @@ interface ParsedRuntimeInput {
   readonly languageTag: string;
   readonly blockLanguageOverrides?: readonly LanguageDocumentRuntimeBlockLanguageOverride[];
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
+  readonly approvedMorphologyEntries?: readonly LanguageMorphologyEntry[];
   readonly characterNgramProfileScorer?: CharacterNgramProfileScorerSession;
   readonly limits: {
     readonly maxBytes: number;
@@ -241,7 +259,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
   characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated",
   automaticLanguageDetection: "not-implemented",
-  morphology: "not-implemented",
+  morphology: "optional-reviewed-exact-inflected-form-lookup",
   syntax: "not-implemented",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
@@ -254,12 +272,13 @@ const LIMITATIONS = Object.freeze([
   "El runtime recopila indicios léxicos y de escritura por bloque, pero no asigna ni detecta automáticamente el idioma; los candidatos siguen en und y requieren revisión/calibración.",
   "El idioma/variante se declara explícitamente por documento y, cuando hace falta, por bloque terminal; este runtime no los detecta ni los reasigna desde el texto.",
   "Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0; un léxico propio con revisión nativa puede usarse opcionalmente en cualquiera de las 30 lenguas, con idioma y variante exactos.",
-  "En chino, japonés y tailandés la coincidencia máxima resuelve texto sin espacios; en vietnamita el léxico puede unir términos multisilábicos con espacios internos. En las demás lenguas solo se clasifican tokens ortográficos completos, no fragmentos de palabras. Sin léxico aprobado se conserva el motor base; vietnamita divide por espacios ortográficos, que no siempre representan palabras léxicas compuestas. No se infieren morfología, clíticos ni lemas.",
+  "En chino, japonés y tailandés la coincidencia máxima resuelve texto sin espacios; en vietnamita el léxico puede unir términos multisilábicos con espacios internos. En las demás lenguas solo se clasifican tokens ortográficos completos, no fragmentos de palabras.",
+  "La capa morfológica opcional busca formas flexionadas exactas en recursos con doble revisión, derechos verificados y variante exacta. Devuelve lema, UPOS y FEATS; no genera paradigmas ni infiere formas ausentes. En zh/ja/th/vi puede usar las formas aprobadas como diccionario de segmentación conservador.",
   "El perfil de escritura usa tablas propias Unicode 18.0.0 para General_Category Letter y las 13 escrituras seleccionadas; las letras de otras escrituras se conservan como no clasificadas y nunca asignan un idioma.",
   "La auditoría de pares de puntuación solo evalúa pares direccionales declarados por la política; no resuelve comillas simétricas ni sustituye UAX #9.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
   "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente.",
-  "No se ejecutan análisis morfológico, sintáctico, semántico, literario, traducción ni transliteración."
+  "No se ejecutan análisis sintáctico de dependencias, semántico, literario, traducción ni transliteración. La búsqueda morfológica es exacta y limitada a recursos aprobados; no equivale a un analizador productivo completo."
 ]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -297,7 +316,7 @@ function failure(
 
 function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
   if (!isRecord(value) || !onlyKeys(value, [
-    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
   ])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
   }
@@ -333,6 +352,12 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
        value.approvedLexiconEntries.length > MAX_CANONICAL_APPROVED_LEXICON_ENTRIES)) {
     return failure("rejected", "invalid-approved-lexicon",
       "El léxico debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
+  }
+  if (value.approvedMorphologyEntries !== undefined &&
+      (!Array.isArray(value.approvedMorphologyEntries) || value.approvedMorphologyEntries.length === 0 ||
+       value.approvedMorphologyEntries.length > MAX_LANGUAGE_MORPHOLOGY_ENTRIES)) {
+    return failure("rejected", "invalid-approved-morphology",
+      "El recurso morfológico debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
   }
   const supportedEncodings = new Set(["utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be", "windows-1252"]);
   if (value.encoding !== undefined && (typeof value.encoding !== "string" || !supportedEncodings.has(value.encoding))) {
@@ -397,6 +422,8 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
     }),
     ...(value.approvedLexiconEntries === undefined ? {} :
       { approvedLexiconEntries: value.approvedLexiconEntries as readonly LanguageLexiconJsonlEntry[] }),
+    ...(value.approvedMorphologyEntries === undefined ? {} :
+      { approvedMorphologyEntries: value.approvedMorphologyEntries as readonly LanguageMorphologyEntry[] }),
     ...(characterNgramProfileScorer === undefined ? {} : { characterNgramProfileScorer }),
     limits: {
       maxBytes: maxBytes as number,
@@ -694,6 +721,23 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       }
     }
   }
+  if (parsed.approvedMorphologyEntries !== undefined) {
+    for (const rawEntry of parsed.approvedMorphologyEntries as readonly unknown[]) {
+      if (!isRecord(rawEntry) || typeof rawEntry.variantTag !== "string" ||
+          typeof rawEntry.languageTag !== "string") {
+        return failure("rejected", "invalid-approved-morphology-entry",
+          "Cada entrada morfológica requiere idioma y variante explícitos.", "input", languageResolution.canonicalTag);
+      }
+      const entryLocale = resolveLanguageTag(rawEntry.variantTag);
+      if (entryLocale.status !== "catalogued" ||
+          entryLocale.canonicalTag !== rawEntry.variantTag ||
+          entryLocale.baseLanguage !== rawEntry.languageTag ||
+          !declaredBlockResolutions.has(entryLocale.canonicalTag)) {
+        return failure("rejected", "approved-morphology-language-mismatch",
+          "Cada entrada morfológica debe corresponder a un tag exacto declarado en el documento.", "input", languageResolution.canonicalTag);
+      }
+    }
+  }
   const blockLanguageScope = declaredBlockResolutions.size > 1 ? "multiple-locales" as const : "single-locale" as const;
   const blockLanguageSpans = blockLanguageScope === "multiple-locales"
     ? Object.freeze(blockDeclarations.map(item => Object.freeze({
@@ -873,6 +917,44 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     for (const warning of result.warnings) warnings.add(granularity + ":" + warning);
   }
 
+  const morphologyProfiles: LanguageDocumentRuntimeBlockMorphologyProfile[] = [];
+  if (parsed.approvedMorphologyEntries !== undefined) {
+    for (const { node, resolution: blockLanguageResolution } of blockDeclarations) {
+      const wordBlock = word.blocks.find(block => block.nodeId === node.id);
+      const wordSegments = wordBlock === undefined ? [] : word.segments
+        .slice(wordBlock.segmentStartIndex, wordBlock.segmentStartIndex + wordBlock.segmentCount)
+        .filter(segment => segment.kind === "word")
+        .map(segment => Object.freeze({
+          startUtf16: segment.startUtf16,
+          endUtf16: segment.endUtf16,
+          text: segment.text
+        }));
+      const analysis = analyzeLanguageMorphology({
+        languageTag: blockLanguageResolution.canonicalTag,
+        startUtf16: node.sourceRange.startUtf16,
+        text: document.text.slice(node.sourceRange.startUtf16, node.sourceRange.endUtf16),
+        tokens: wordSegments,
+        entries: parsed.approvedMorphologyEntries
+      });
+      if (analysis.status === "rejected") {
+        return failure("rejected", "runtime-morphology-" + analysis.error.code,
+          analysis.error.message, "morphology", blockLanguageResolution.canonicalTag);
+      }
+      if (analysis.status === "unavailable") {
+        warnings.add("morphology-resource-unavailable:" + node.id);
+      } else if (analysis.status === "partial") {
+        warnings.add("morphology-analysis-partial:" + node.id);
+      }
+      morphologyProfiles.push(Object.freeze({
+        nodeId: node.id,
+        kind: node.kind,
+        startUtf16: node.sourceRange.startUtf16,
+        endUtf16: node.sourceRange.endUtf16,
+        analysis
+      }));
+    }
+  }
+
   const results = [grapheme, word, sentence] as const;
   const partial = built.status === "partial" || structural.status === "partial" ||
     !document.integrity.reconstructionExact || results.some((result) => result.status === "partial") ||
@@ -882,7 +964,8 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     ) ||
     punctuationProfiles.some((item) => item.analysis.status !== "complete") ||
     characterNgramOmittedBlocks > 0 ||
-    characterNgramEvidenceProfiles.some((item) => item.evidence.status !== "complete");
+    characterNgramEvidenceProfiles.some((item) => item.evidence.status !== "complete") ||
+    morphologyProfiles.some(item => item.analysis.status !== "complete");
   return Object.freeze({
     schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
     engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -931,6 +1014,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     scriptProfiles: Object.freeze(scriptProfiles),
     punctuationProfiles: Object.freeze(punctuationProfiles),
     characterNgramEvidenceProfiles: Object.freeze(characterNgramEvidenceProfiles),
+    morphologyProfiles: Object.freeze(morphologyProfiles),
     segmentation: Object.freeze({
       grapheme: grapheme as CanonicalDocumentLanguageSegmentationResult,
       word: word as CanonicalDocumentLanguageSegmentationResult,

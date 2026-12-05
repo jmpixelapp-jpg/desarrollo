@@ -30,7 +30,7 @@ La salida de estas capas debe conservar el texto fuente y sus offsets UTF-16, de
 
 | Frente | Base existente comprobada | Brecha que sigue abierta |
 |---|---|---|
-| 1. Morfología y sintaxis | Hay borradores originales de 120 muestras para 30 idiomas y 134 muestras candidatas para 67 tags regionales. Existe un kit de recepción/auditoría de revisiones. | No se acredita todavía un analizador morfosintáctico completo integrado en `processLanguageDocument`. Los ejemplos y anotaciones siguen siendo candidatos; falta validación independiente y adjudicación. |
+| 1. Morfología y sintaxis | Hay borradores originales de 120 muestras base y 134 regionales, más un kit de revisión. Se añadió lookup morfológico opcional de formas exactas aprobadas, integrado en `processLanguageDocument`. | El lookup no genera paradigmas ni analiza formas ausentes; faltan recursos lingüísticos reales aprobados, cobertura por variante, inferencia morfológica productiva, análisis sintáctico completo, revisión independiente y adjudicación. |
 | 2. Significado contextual | Existe un lote de 180 entradas contextuales originales, seis por idioma base. | Las entradas están en `drafts/`, fuera de manifiestos activos. No acreditan desambiguación automática de sentidos ni interpretación contextual end-to-end. |
 | 3. Relaciones gramaticales y semánticas | Hay muestras sintácticas anotadas con cláusulas, nexos, constituyentes y relaciones candidatas; existen pruebas de artefactos de revisión. | Falta demostrar extracción integrada y validada de dependencias, funciones/roles gramaticales y relaciones semánticas en contexto. |
 | 4. Ambigüedad, idioms, pragmática y cultura | Existen borradores originales de actos pragmáticos (aceptación/rechazo y advertencia/tranquilización, entre otros) con anotaciones y spans. | Los lotes son candidatos, no reglas del runtime. Falta cobertura probada de ambigüedad léxica/estructural, expresiones idiomáticas, intención, registro, cortesía, implicaturas y variación cultural/regional. |
@@ -45,6 +45,7 @@ La salida de estas capas debe conservar el texto fuente y sus offsets UTF-16, de
 - [Pragmática: aceptación y rechazo — 60](OWN_ORIGINAL_PRAGMATICS_ACCEPTANCE_REFUSAL_60.md)
 - [Pragmática: advertencia y tranquilización — 60](OWN_ORIGINAL_PRAGMATICS_WARNING_REASSURANCE_60.md)
 - [Runtime público de documentos](LANGUAGE_DOCUMENT_RUNTIME.md)
+- [Lookup morfológico de formas revisadas](LANGUAGE_MORPHOLOGY_RUNTIME.md)
 - [Estado maestro por idioma](../ESTADO_FASE_1_30_IDIOMAS.md)
 
 ## Plan de desarrollo práctico por frente
@@ -154,4 +155,4 @@ El estado debe expresarse en tres niveles separados:
 - **Candidato/documentado:** existen borradores, anotaciones, contratos o herramientas de revisión, pero todavía no capacidad aceptada del runtime.
 - **Pendiente:** falta integración, evidencia, revisión humana, variante, gold o validación multiplataforma.
 
-A fecha de este documento, los frentes 1–5 están incorporados explícitamente al plan de trabajo; las bases de datos/borradores y el intake son candidatos documentados; la integración lingüística completa y la aceptación humana siguen pendientes. No publicar un porcentaje global sin una matriz de medición por fenómeno e idioma.
+A fecha de esta actualización, el frente 1 tiene un primer lookup morfológico exacto opcional conectado a la API; no equivale a análisis morfosintáctico completo. Los frentes 2–5 y la sintaxis integrada siguen pendientes de implementación/aceptación. Los borradores e intake continúan siendo candidatos hasta la revisión independiente. La aceptación lingüística gold no se eleva por pruebas sintéticas. No publicar un porcentaje global sin una matriz de medición por fenómeno e idioma.

@@ -1,0 +1,603 @@
+/**
+ * RUNTIME-30 morphology layer: reviewed exact-form lookup.
+ *
+ * This is a conservative finite lexicon lookup, not a productive morphological
+ * generator or a statistical parser. Unknown forms remain unknown and homographs
+ * retain every distinct approved analysis.
+ */
+import { resolveLanguageTag } from "./language-catalog.js";
+import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
+import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
+
+export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.1.0" as const;
+export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
+export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
+export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
+export const MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES = 2_048;
+
+const UPOS = new Set([
+  "ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM",
+  "PART", "PRON", "PROPN", "PUNCT", "SCONJ", "SYM", "VERB", "X"
+]);
+const FEATURE_NAME = /^[A-Z][A-Za-z0-9]*$/u;
+const FEATURE_VALUE = /^[A-Za-z0-9][A-Za-z0-9,_-]*$/u;
+const RESOURCE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
+const SHA256 = /^[a-f0-9]{64}$/u;
+const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
+const DICTIONARY_SEGMENTATION_LANGUAGES = new Set(["zh", "ja", "th", "vi"]);
+
+export interface LanguageMorphologyEntry {
+  readonly schemaVersion: typeof LANGUAGE_MORPHOLOGY_SCHEMA_VERSION;
+  readonly entryId: string;
+  readonly languageTag: string;
+  readonly variantTag: string;
+  readonly surfaceForm: string;
+  readonly lemma: string;
+  readonly upos: string;
+  /** CoNLL-U FEATS notation, e.g. Case=Nom|Number=Sing; use "_" for no features. */
+  readonly featureBundle: string;
+  readonly resourceId: string;
+  readonly resourceSha256: string;
+  readonly sourceType: "project-original" | "licensed-external";
+  readonly sourceReference: string;
+  readonly license: string;
+  readonly licenseUrl: string;
+  readonly allowedOperations: readonly string[];
+  readonly rightsStatus: "approved";
+  readonly rightsEvidenceReference: string;
+  readonly underlyingTextRightsStatus: "approved";
+  readonly underlyingTextRightsReference: string;
+  readonly reviewStatus: "approved";
+  readonly reviewerReferences: readonly string[];
+  readonly reviewEvidenceReference: string;
+  readonly reviewedAt: string;
+}
+
+export interface LanguageMorphologyTokenInput {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly text: string;
+}
+
+export interface LanguageMorphologyCandidate {
+  readonly lemma: string;
+  readonly upos: string;
+  readonly featureBundle: string;
+  readonly features: Readonly<Record<string, readonly string[]>>;
+  readonly entryIds: readonly string[];
+  readonly resourceIds: readonly string[];
+  readonly provenance: readonly {
+    readonly sourceType: "project-original" | "licensed-external";
+    readonly sourceReference: string;
+    readonly license: string;
+    readonly licenseUrl: string;
+    readonly rightsEvidenceReference: string;
+    readonly underlyingTextRightsReference: string;
+    readonly resourceSha256: string;
+  }[];
+}
+
+export interface LanguageMorphologyTokenResult {
+  readonly index: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly surfaceForm: string;
+  readonly status: "analyzed" | "ambiguous" | "unmatched";
+  readonly candidates: readonly LanguageMorphologyCandidate[];
+}
+
+export interface LanguageMorphologySuccess {
+  readonly schemaVersion: typeof LANGUAGE_MORPHOLOGY_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_MORPHOLOGY_ENGINE_VERSION;
+  readonly operation: "analyze-language-morphology";
+  readonly status: "complete" | "partial";
+  readonly language: {
+    readonly tag: string;
+    readonly baseLanguage: string;
+    readonly resolution: "exact-variant";
+  };
+  readonly source: {
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly textLengthUtf16: number;
+  };
+  readonly method: "reviewed-exact-form-lookup";
+  readonly coverage: {
+    readonly lexicalUnitCount: number;
+    readonly analyzedTokenCount: number;
+    readonly ambiguousTokenCount: number;
+    readonly unmatchedTokenCount: number;
+    readonly complete: boolean;
+  };
+  readonly tokens: readonly LanguageMorphologyTokenResult[];
+  readonly warnings: readonly string[];
+  readonly limitations: readonly string[];
+}
+
+export interface LanguageMorphologyUnavailable {
+  readonly schemaVersion: typeof LANGUAGE_MORPHOLOGY_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_MORPHOLOGY_ENGINE_VERSION;
+  readonly operation: "analyze-language-morphology";
+  readonly status: "unavailable";
+  readonly language: {
+    readonly tag: string;
+    readonly baseLanguage: string;
+    readonly resolution: "exact-variant";
+  };
+  readonly source: {
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly textLengthUtf16: number;
+  };
+  readonly tokens: readonly [];
+  readonly warning: "no-approved-resource-for-exact-variant";
+  readonly limitations: readonly string[];
+}
+
+export interface LanguageMorphologyFailure {
+  readonly schemaVersion: typeof LANGUAGE_MORPHOLOGY_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_MORPHOLOGY_ENGINE_VERSION;
+  readonly operation: "analyze-language-morphology";
+  readonly status: "rejected";
+  readonly language: null;
+  readonly source: null;
+  readonly tokens: readonly [];
+  readonly error: { readonly code: string; readonly message: string; readonly tokenIndex?: number };
+}
+
+export type LanguageMorphologyResult =
+  | LanguageMorphologySuccess
+  | LanguageMorphologyUnavailable
+  | LanguageMorphologyFailure;
+
+interface TrieNode {
+  readonly children: Map<string, TrieNode>;
+  readonly entries: LanguageMorphologyEntry[];
+}
+
+interface PreparedEntry {
+  readonly entry: LanguageMorphologyEntry;
+  readonly normalizedSurface: string;
+  readonly features: Readonly<Record<string, readonly string[]>>;
+}
+
+interface RawToken {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly text: string;
+}
+
+const LIMITATIONS = Object.freeze([
+  "La capa solo analiza formas de superficie exactas presentes en recursos aprobados para el tag BCP 47 exacto.",
+  "No genera formas flexionadas, no deduce paradigmas productivos y no sustituye un analizador morfológico neuronal o basado en reglas completas.",
+  "Las formas desconocidas permanecen sin analizar; las homografías conservan análisis alternativos y no se elige uno sin contexto/evidencia.",
+  "La calidad depende de la cobertura, licencia, procedencia y doble revisión humana del recurso suministrado.",
+  "Las relaciones sintácticas entre palabras, cláusulas y dependencias no se infieren en esta capa."
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function onlyKeys(value: Record<string, unknown>, allowed: readonly string[]): boolean {
+  return Object.keys(value).every(key => allowed.includes(key));
+}
+
+function validLabel(value: unknown, maxUnits = 512): value is string {
+  if (typeof value !== "string" || value.length === 0 || value.length > maxUnits ||
+      value.trim() !== value) return false;
+  for (let index = 0; index < value.length; index++) {
+    const unit = value.charCodeAt(index);
+    if (unit < 0x20 || unit === 0x7f) return false;
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      index++;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return false;
+  }
+  return true;
+}
+
+function validTimestamp(value: unknown): value is string {
+  if (typeof value !== "string" || !UTC.test(value)) return false;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) && new Date(parsed).toISOString() === value;
+}
+
+function parseFeatureBundle(value: unknown): Readonly<Record<string, readonly string[]>> | null {
+  if (value === "_") return Object.freeze({});
+  if (!validLabel(value, 2_048)) return null;
+  const output: Record<string, readonly string[]> = {};
+  for (const part of value.split("|")) {
+    const equals = part.indexOf("=");
+    if (equals <= 0 || equals === part.length - 1) return null;
+    const name = part.slice(0, equals);
+    const rawValues = part.slice(equals + 1);
+    if (!FEATURE_NAME.test(name) || !FEATURE_VALUE.test(rawValues) ||
+        Object.prototype.hasOwnProperty.call(output, name)) return null;
+    const values = rawValues.split(",");
+    if (values.length === 0 || new Set(values).size !== values.length) return null;
+    output[name] = Object.freeze(values);
+  }
+  return Object.freeze(output);
+}
+
+function reject(code: string, message: string, tokenIndex?: number): LanguageMorphologyFailure {
+  return Object.freeze({
+    schemaVersion: LANGUAGE_MORPHOLOGY_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_MORPHOLOGY_ENGINE_VERSION,
+    operation: "analyze-language-morphology",
+    status: "rejected",
+    language: null,
+    source: null,
+    tokens: Object.freeze([]) as readonly [],
+    error: Object.freeze({ code, message, ...(tokenIndex === undefined ? {} : { tokenIndex }) })
+  });
+}
+
+function validateEntry(value: unknown): PreparedEntry | LanguageMorphologyFailure {
+  if (!isRecord(value) || !onlyKeys(value, [
+    "schemaVersion", "entryId", "languageTag", "variantTag", "surfaceForm", "lemma", "upos",
+    "featureBundle", "resourceId", "resourceSha256", "sourceType", "sourceReference", "license",
+    "licenseUrl", "allowedOperations", "rightsStatus", "rightsEvidenceReference",
+    "underlyingTextRightsStatus", "underlyingTextRightsReference", "reviewStatus",
+    "reviewerReferences", "reviewEvidenceReference", "reviewedAt"
+  ])) return reject("invalid-morphology-entry-shape", "La entrada morfológica contiene campos no admitidos.");
+
+  if (value.schemaVersion !== LANGUAGE_MORPHOLOGY_SCHEMA_VERSION ||
+      !validLabel(value.entryId, 128) || !validLabel(value.languageTag, 128) ||
+      !validLabel(value.variantTag, 128) || !validLabel(value.surfaceForm, 512) ||
+      !validLabel(value.lemma, 512) || typeof value.upos !== "string" || !UPOS.has(value.upos) ||
+      !validLabel(value.resourceId, 128) || !RESOURCE_ID.test(value.resourceId) ||
+      typeof value.resourceSha256 !== "string" || !SHA256.test(value.resourceSha256)) {
+    return reject("invalid-morphology-entry-identity", "La identidad, forma, lema, UPOS o huella del recurso no es válida.");
+  }
+
+  const locale = resolveLanguageTag(value.variantTag);
+  if (locale.status !== "catalogued" || locale.canonicalTag !== value.variantTag ||
+      locale.baseLanguage !== value.languageTag) {
+    return reject("morphology-entry-locale-mismatch",
+      "Cada entrada debe declarar el idioma base y la variante exacta incluidos en el catálogo.");
+  }
+
+  const features = parseFeatureBundle(value.featureBundle);
+  if (features === null) {
+    return reject("invalid-morphology-feature-bundle", "El conjunto de rasgos no cumple la sintaxis UD FEATS.");
+  }
+
+  if (value.sourceType !== "project-original" && value.sourceType !== "licensed-external") {
+    return reject("invalid-morphology-source-type", "La procedencia debe ser original del proyecto o externa licenciada.");
+  }
+  if (!validLabel(value.sourceReference) || !validLabel(value.license, 256) ||
+      !validLabel(value.licenseUrl, 2_048) || !validLabel(value.rightsEvidenceReference) ||
+      !validLabel(value.underlyingTextRightsReference) ||
+      value.rightsStatus !== "approved" || value.underlyingTextRightsStatus !== "approved" ||
+      !Array.isArray(value.allowedOperations) ||
+      !value.allowedOperations.includes("runtime-analysis") ||
+      !value.allowedOperations.every(item =>
+        item === "runtime-analysis" || item === "training" || item === "evaluation" || item === "redistribution") ||
+      new Set(value.allowedOperations).size !== value.allowedOperations.length) {
+    return reject("morphology-rights-not-approved",
+      "La fuente necesita derechos aprobados y permiso explícito para runtime-analysis.");
+  }
+  if (value.sourceType === "project-original") {
+    if (value.license !== "project-owned" || value.licenseUrl !== "urn:motor-literario:project-owned") {
+      return reject("invalid-project-original-license", "La procedencia propia debe usar el identificador de licencia del proyecto.");
+    }
+  } else if (!/^https:\/\/[^\s]+$/u.test(value.licenseUrl)) {
+    return reject("external-morphology-license-url-required", "La fuente externa requiere URL HTTPS de licencia verificable.");
+  }
+
+  if (value.reviewStatus !== "approved" || !Array.isArray(value.reviewerReferences) ||
+      value.reviewerReferences.length !== 2 ||
+      !value.reviewerReferences.every(item => validLabel(item, 128)) ||
+      new Set(value.reviewerReferences).size !== 2 ||
+      !validLabel(value.reviewEvidenceReference, 512) || !validTimestamp(value.reviewedAt)) {
+    return reject("morphology-double-review-required",
+      "Cada forma requiere dos revisiones independientes, evidencia y fecha UTC.");
+  }
+
+  return Object.freeze({
+    entry: value as unknown as LanguageMorphologyEntry,
+    normalizedSurface: normalizeUnicodeCanonical(value.surfaceForm, "NFC"),
+    features
+  });
+}
+
+function analysisSignature(entry: LanguageMorphologyEntry): string {
+  return entry.lemma + "\u0000" + entry.upos + "\u0000" + entry.featureBundle;
+}
+
+function groupCandidates(entries: readonly PreparedEntry[]): readonly LanguageMorphologyCandidate[] {
+  const groups = new Map<string, PreparedEntry[]>();
+  for (const prepared of entries) {
+    const signature = analysisSignature(prepared.entry);
+    const group = groups.get(signature);
+    if (group === undefined) groups.set(signature, [prepared]);
+    else group.push(prepared);
+  }
+  return Object.freeze([...groups.values()].map(group => {
+    const first = group[0]!;
+    const resources = new Map<string, LanguageMorphologyCandidate["provenance"][number]>();
+    for (const item of group) {
+      const entry = item.entry;
+      resources.set(entry.resourceId, Object.freeze({
+        sourceType: entry.sourceType,
+        sourceReference: entry.sourceReference,
+        license: entry.license,
+        licenseUrl: entry.licenseUrl,
+        rightsEvidenceReference: entry.rightsEvidenceReference,
+        underlyingTextRightsReference: entry.underlyingTextRightsReference,
+        resourceSha256: entry.resourceSha256
+      }));
+    }
+    return Object.freeze({
+      lemma: first.entry.lemma,
+      upos: first.entry.upos,
+      featureBundle: first.entry.featureBundle,
+      features: first.features,
+      entryIds: Object.freeze([...new Set(group.map(item => item.entry.entryId))].sort()),
+      resourceIds: Object.freeze([...resources.keys()].sort()),
+      provenance: Object.freeze([...resources.values()])
+    });
+  }));
+}
+
+function makeTokenResult(
+  index: number,
+  startUtf16: number,
+  endUtf16: number,
+  surfaceForm: string,
+  entries: readonly PreparedEntry[]
+): LanguageMorphologyTokenResult {
+  const candidates = groupCandidates(entries);
+  return Object.freeze({
+    index,
+    startUtf16,
+    endUtf16,
+    surfaceForm,
+    status: candidates.length === 0 ? "unmatched" : candidates.length === 1 ? "analyzed" : "ambiguous",
+    candidates
+  });
+}
+
+function isLetterOrMark(value: string): boolean {
+  return /[\p{Letter}\p{Mark}]/u.test(value);
+}
+
+function isSeparator(value: string): boolean {
+  return /^[\p{White_Space}\p{Punctuation}\p{Symbol}]+$/u.test(value);
+}
+
+function dictionaryScan(
+  text: string,
+  blockStartUtf16: number,
+  entries: readonly PreparedEntry[]
+): readonly Omit<LanguageMorphologyTokenResult, "index">[] | null {
+  const segmented = segmentExtendedGraphemes(text, MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS);
+  if (segmented === null) return null;
+  const boundaries = segmented.boundariesUtf16;
+  const clusters: string[] = [];
+  for (let index = 0; index + 1 < boundaries.length; index++) {
+    clusters.push(normalizeUnicodeCanonical(text.slice(boundaries[index]!, boundaries[index + 1]!), "NFC"));
+  }
+
+  const root: TrieNode = { children: new Map(), entries: [] };
+  for (const prepared of entries) {
+    const surface = segmentExtendedGraphemes(prepared.normalizedSurface, MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES);
+    if (surface === null || surface.graphemeCount === 0) continue;
+    let node = root;
+    const surfaceClusters: string[] = [];
+    for (let index = 0; index + 1 < surface.boundariesUtf16.length; index++) {
+      surfaceClusters.push(prepared.normalizedSurface.slice(
+        surface.boundariesUtf16[index]!, surface.boundariesUtf16[index + 1]!
+      ));
+    }
+    for (const cluster of surfaceClusters) {
+      let next = node.children.get(cluster);
+      if (next === undefined) {
+        next = { children: new Map(), entries: [] };
+        node.children.set(cluster, next);
+      }
+      node = next;
+    }
+    node.entries.push(prepared.entry);
+  }
+
+  const findLongest = (start: number): { readonly end: number; readonly entries: readonly LanguageMorphologyEntry[] } | null => {
+    let node = root;
+    let bestEnd = -1;
+    let bestEntries: readonly LanguageMorphologyEntry[] = [];
+    for (let cursor = start; cursor < clusters.length; cursor++) {
+      const next = node.children.get(clusters[cursor]!);
+      if (next === undefined) break;
+      node = next;
+      if (node.entries.length > 0) {
+        bestEnd = cursor + 1;
+        bestEntries = node.entries;
+      }
+    }
+    return bestEnd > start ? { end: bestEnd, entries: bestEntries } : null;
+  };
+
+  const output: Omit<LanguageMorphologyTokenResult, "index">[] = [];
+  let cursor = 0;
+  while (cursor < clusters.length) {
+    if (!isLetterOrMark(clusters[cursor]!)) {
+      cursor++;
+      continue;
+    }
+    const matched = findLongest(cursor);
+    if (matched !== null) {
+      const start = boundaries[cursor]!;
+      const end = boundaries[matched.end]!;
+      output.push(makeTokenResult(
+        output.length, blockStartUtf16 + start, blockStartUtf16 + end,
+        text.slice(start, end),
+        matched.entries.map(entry => ({
+          entry,
+          normalizedSurface: normalizeUnicodeCanonical(entry.surfaceForm, "NFC"),
+          features: parseFeatureBundle(entry.featureBundle)!
+        }))
+      ));
+      cursor = matched.end;
+      continue;
+    }
+
+    const unmatchedStart = cursor;
+    cursor++;
+    while (cursor < clusters.length && isLetterOrMark(clusters[cursor]!) && findLongest(cursor) === null) {
+      cursor++;
+    }
+    const start = boundaries[unmatchedStart]!;
+    const end = boundaries[cursor]!;
+    output.push(makeTokenResult(
+      output.length, blockStartUtf16 + start, blockStartUtf16 + end,
+      text.slice(start, end), []
+    ));
+  }
+  return Object.freeze(output);
+}
+
+export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyResult {
+  if (!isRecord(input) || !onlyKeys(input, [
+    "languageTag", "startUtf16", "text", "tokens", "entries"
+  ]) || typeof input.languageTag !== "string" || !Number.isSafeInteger(input.startUtf16) ||
+      (input.startUtf16 as number) < 0 || typeof input.text !== "string" ||
+      input.text.length > MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS ||
+      !Array.isArray(input.entries) || input.entries.length === 0 ||
+      input.entries.length > MAX_LANGUAGE_MORPHOLOGY_ENTRIES ||
+      (input.tokens !== undefined && !Array.isArray(input.tokens))) {
+    return reject("invalid-morphology-input", "Se requieren locale, bloque, offsets, entradas aprobadas y tokens opcionales dentro de los límites.");
+  }
+
+  const language = resolveLanguageTag(input.languageTag);
+  if (language.status !== "catalogued") {
+    return reject("unsupported-morphology-locale", "El tag lingüístico no está aprobado en el catálogo RUNTIME-30.");
+  }
+  const text = input.text;
+  const startUtf16 = input.startUtf16 as number;
+  const endUtf16 = startUtf16 + text.length;
+  const entries: PreparedEntry[] = [];
+  const entryIds = new Set<string>();
+  const resourceHashes = new Map<string, string>();
+
+  for (let index = 0; index < input.entries.length; index++) {
+    const prepared = validateEntry(input.entries[index]);
+    if ("status" in prepared) return reject(prepared.error.code, prepared.error.message);
+    const entry = prepared.entry;
+    if (entryIds.has(entry.entryId)) return reject("duplicate-morphology-entry-id", "entryId morfológico duplicado.");
+    entryIds.add(entry.entryId);
+    const priorHash = resourceHashes.get(entry.resourceId);
+    if (priorHash !== undefined && priorHash !== entry.resourceSha256) {
+      return reject("morphology-resource-hash-conflict", "Un resourceId declara varias huellas SHA-256.");
+    }
+    resourceHashes.set(entry.resourceId, entry.resourceSha256);
+    if (entry.variantTag === language.canonicalTag) {
+      if (entry.languageTag !== language.baseLanguage) {
+        return reject("morphology-entry-language-mismatch", "La entrada no pertenece al idioma base del bloque.");
+      }
+      entries.push(prepared);
+    }
+  }
+
+  if (entries.length === 0) {
+    return Object.freeze({
+      schemaVersion: LANGUAGE_MORPHOLOGY_SCHEMA_VERSION,
+      engineVersion: LANGUAGE_MORPHOLOGY_ENGINE_VERSION,
+      operation: "analyze-language-morphology",
+      status: "unavailable",
+      language: Object.freeze({
+        tag: language.canonicalTag,
+        baseLanguage: language.baseLanguage,
+        resolution: "exact-variant"
+      }),
+      source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
+      tokens: Object.freeze([]) as readonly [],
+      warning: "no-approved-resource-for-exact-variant",
+      limitations: LIMITATIONS
+    });
+  }
+
+  const dictionaryMode = DICTIONARY_SEGMENTATION_LANGUAGES.has(language.baseLanguage);
+  let output: readonly Omit<LanguageMorphologyTokenResult, "index">[];
+  if (dictionaryMode) {
+    const scanned = dictionaryScan(text, startUtf16, entries);
+    if (scanned === null) return reject("morphology-grapheme-budget-exceeded", "El bloque excede el presupuesto de grafemas morfológicos.");
+    output = scanned;
+  } else {
+    const rawTokens = (input.tokens ?? []) as unknown[];
+    if (rawTokens.length > MAX_LANGUAGE_MORPHOLOGY_TOKENS) {
+      return reject("morphology-token-budget-exceeded", "El bloque supera el máximo de tokens morfológicos.");
+    }
+    const tokenResults: Omit<LanguageMorphologyTokenResult, "index">[] = [];
+    let previousEnd = startUtf16;
+    const entriesBySurface = new Map<string, PreparedEntry[]>();
+    for (const prepared of entries) {
+      const group = entriesBySurface.get(prepared.normalizedSurface);
+      if (group === undefined) entriesBySurface.set(prepared.normalizedSurface, [prepared]);
+      else group.push(prepared);
+    }
+    for (let index = 0; index < rawTokens.length; index++) {
+      const token = rawTokens[index];
+      if (!isRecord(token) || !onlyKeys(token, ["startUtf16", "endUtf16", "text"]) ||
+          !Number.isSafeInteger(token.startUtf16) || !Number.isSafeInteger(token.endUtf16) ||
+          typeof token.text !== "string" || token.text.length === 0 ||
+          (token.startUtf16 as number) < startUtf16 || (token.endUtf16 as number) > endUtf16 ||
+          (token.endUtf16 as number) <= (token.startUtf16 as number) ||
+          (token.endUtf16 as number) - (token.startUtf16 as number) !== token.text.length ||
+          (token.startUtf16 as number) < previousEnd) {
+        return reject("invalid-morphology-token-span", "Los tokens deben tener spans UTF-16 absolutos, ordenados y contiguos a su texto.", index);
+      }
+      const localStart = (token.startUtf16 as number) - startUtf16;
+      const localEnd = (token.endUtf16 as number) - startUtf16;
+      if (text.slice(localStart, localEnd) !== token.text) {
+        return reject("morphology-token-source-mismatch", "El span del token no coincide con el texto fuente.", index);
+      }
+      previousEnd = token.endUtf16 as number;
+      const surface = normalizeUnicodeCanonical(token.text, "NFC");
+      const matched = entriesBySurface.get(surface) ?? [];
+      tokenResults.push(makeTokenResult(
+        index, token.startUtf16 as number, token.endUtf16 as number, token.text, matched
+      ));
+    }
+    output = Object.freeze(tokenResults);
+  }
+
+  const tokens = Object.freeze(output.map((token, index) => Object.freeze({ ...token, index })));
+  const analyzedTokenCount = tokens.filter(token => token.status === "analyzed").length;
+  const ambiguousTokenCount = tokens.filter(token => token.status === "ambiguous").length;
+  const unmatchedTokenCount = tokens.filter(token => token.status === "unmatched").length;
+  const hasLetters = /[\p{Letter}\p{Mark}]/u.test(text);
+  const complete = ambiguousTokenCount === 0 && unmatchedTokenCount === 0 &&
+    (tokens.length > 0 || !hasLetters);
+
+  return Object.freeze({
+    schemaVersion: LANGUAGE_MORPHOLOGY_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_MORPHOLOGY_ENGINE_VERSION,
+    operation: "analyze-language-morphology",
+    status: complete ? "complete" : "partial",
+    language: Object.freeze({
+      tag: language.canonicalTag,
+      baseLanguage: language.baseLanguage,
+      resolution: "exact-variant"
+    }),
+    source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
+    method: "reviewed-exact-form-lookup",
+    coverage: Object.freeze({
+      lexicalUnitCount: tokens.length,
+      analyzedTokenCount,
+      ambiguousTokenCount,
+      unmatchedTokenCount,
+      complete
+    }),
+    tokens,
+    warnings: Object.freeze([
+      ...(ambiguousTokenCount > 0 ? ["ambiguous-surface-forms-retain-all-approved-analyses"] : []),
+      ...(unmatchedTokenCount > 0 ? ["unknown-surface-forms-left-unanalysed"] : []),
+      ...(tokens.length === 0 && hasLetters ? ["no-lexical-units-could-be-segmented-from-approved-entries"] : [])
+    ]),
+    limitations: LIMITATIONS
+  });
+}

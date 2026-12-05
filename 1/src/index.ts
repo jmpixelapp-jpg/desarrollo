@@ -715,6 +715,25 @@ export type {
 } from "./character-ngram-profile-evidence.js";
 
 export {
+  analyzeLanguageMorphology,
+  LANGUAGE_MORPHOLOGY_SCHEMA_VERSION,
+  LANGUAGE_MORPHOLOGY_ENGINE_VERSION,
+  MAX_LANGUAGE_MORPHOLOGY_ENTRIES,
+  MAX_LANGUAGE_MORPHOLOGY_TOKENS,
+  MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS
+} from "./language-morphology.js";
+export type {
+  LanguageMorphologyEntry,
+  LanguageMorphologyTokenInput,
+  LanguageMorphologyCandidate,
+  LanguageMorphologyTokenResult,
+  LanguageMorphologySuccess,
+  LanguageMorphologyUnavailable,
+  LanguageMorphologyFailure,
+  LanguageMorphologyResult
+} from "./language-morphology.js";
+
+export {
   processLanguageDocumentWithApprovedLexiconPackages,
   LANGUAGE_DOCUMENT_LEXICON_PACKAGE_RUNTIME_SCHEMA_VERSION,
   MAX_LANGUAGE_DOCUMENT_LEXICON_PACKAGE_VARIANTS,
@@ -767,6 +786,7 @@ export type {
   LanguageDocumentRuntimeBlockScriptProfile,
   LanguageDocumentRuntimeBlockLanguageEvidence,
   LanguageDocumentRuntimeBlockPunctuationProfile,
+  LanguageDocumentRuntimeBlockMorphologyProfile,
   LanguageDocumentRuntimeBlockLanguageDeclaration,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,

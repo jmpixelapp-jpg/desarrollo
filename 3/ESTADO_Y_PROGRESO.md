@@ -1,3 +1,11 @@
+## 2026-12-04 — resumen de trayectorias epistemológicas con orden cronológico exacto
+
+- Se detectó que los checkpoints ya conservaban el orden cronológico intradocumental, pero los campos `firstComparableDifference` y `firstComparableAgreement` resumían el resultado usando únicamente `documentOrder`.
+- Se añadieron `firstComparableDifferenceChronologyOrder` y `firstComparableAgreementChronologyOrder`; los campos anteriores se mantienen para compatibilidad.
+- Se amplió la regresión con dos acontecimientos dentro del mismo documento para verificar que el resumen identifica el punto cronológico exacto y no solo el capítulo.
+- Alcance: Carpeta 3, módulo de trayectorias epistemológicas. No se promueve ninguna anotación ambigua, no se infiere conocimiento real de personajes y no se cambia el estado de aceptación humana/multilingüe.
+- Validación CI pendiente tras el commit; no se declara la suite aprobada todavía.
+
 ## 2026-12-04 — precisión cronológica en trayectorias epistemológicas
 
 - Se detectó pérdida de precisión en los puntos de comparación: cada checkpoint conservaba el orden editorial del documento, pero omitía el orden cronológico dentro de ese documento.

@@ -1175,3 +1175,32 @@ test("morphology token lookup covers all 30 base languages with automatic or dic
   assert.equal(automaticCount, 26);
   assert.equal(dictionaryCount, 4);
 });
+
+test("dictionary segmentation chooses a globally complete path instead of a locally longer dead end", async () => {
+  const loaded = await loadRows("zh", [
+    makeRow("zh", "研究", { lemma: "研究", entryId: "zh-research" }),
+    makeRow("zh", "生命", { lemma: "生命", entryId: "zh-life" }),
+    makeRow("zh", "研究生", { lemma: "研究生", entryId: "zh-graduate-student" })
+  ]);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const analysis = runDocument("zh", "研究生命", loaded.entries).morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "complete", JSON.stringify(analysis));
+  assert.deepEqual(analysis.tokens.map(token => token.surfaceForm), ["研究", "生命"]);
+  assert.equal(analysis.coverage.unmatchedTokenCount, 0);
+  assert.equal(analysis.coverage.ambiguousSegmentationCount, 0);
+});
+
+test("equally optimal dictionary boundary paths remain explicitly ambiguous", async () => {
+  const loaded = await loadRows("zh", [
+    makeRow("zh", "研究", { lemma: "研究", entryId: "zh-research" }),
+    makeRow("zh", "生命", { lemma: "生命", entryId: "zh-life" }),
+    makeRow("zh", "研究生", { lemma: "研究生", entryId: "zh-graduate-student" }),
+    makeRow("zh", "命", { lemma: "命", entryId: "zh-fate" })
+  ]);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const analysis = runDocument("zh", "研究生命", loaded.entries).morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "partial");
+  assert.equal(analysis.coverage.ambiguousSegmentationCount, 1);
+  assert.ok(analysis.warnings.includes("dictionary-segmentation-has-equally-optimal-boundary-paths"));
+  assert.deepEqual(analysis.tokens.map(token => token.surfaceForm), ["研究生", "命"]);
+});

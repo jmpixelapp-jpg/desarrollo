@@ -2364,3 +2364,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Corrección inmediata tras revisar el diff: se ajustó el destructuring de las entradas indexadas para mantener el filtro de evidencia y la atribución de personaje. La CI se ejecuta sobre el HEAD correctivo.
 - Commit principal de esta ampliación: `c8c3b59032b8f996ffb2497758686a8a4522f64b`; corrección: `080316611c241e94c10d5a1b0cc3d60b8dd3967c`.
 - Validación observada al registrar: ejecución Área 3 #47462084929 en curso; integraciones #47462084940 y #47462084921 pendientes. No declarar éxito hasta su conclusión.
+
+
+### Corrección de sintaxis detectada por CI (2026-12-04)
+
+- La ejecución Área 3 #47462084929 detectó un error de sintaxis TypeScript en el cierre de la expresión que proyecta arcos de personaje después de cambiar la colección a entradas indexadas. Type-check falló y build/tests fueron omitidos.
+- Se corrigió el cierre de la expresión sin alterar el filtro de evidencia ni la lógica semántica.
+- Commit correctivo: `8fceb4124343400d61d3c74660b8156b62205cbb`.
+- La ejecución fallida queda registrada; la corrección no se considera validada hasta que una nueva CI complete type-check, build y suite.

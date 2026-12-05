@@ -416,7 +416,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
           });})():[])
 ,
         dialogueKnowledgeTransferContext:Object.freeze(entry.kind==="decision"?(dialogueByDocumentTimelineParticipant.get(
-          dialogueDocumentParticipantKey(entry.evidence.documentId,entry.evidence.revision,entry.timelineId,characterId))??[])
+          dialogueDocumentParticipantKey(projectId,entry.evidence.documentId,entry.evidence.revision,entry.timelineId,characterId))??[])
           .filter(match=>entry.status==="supported"&&match.recipientId===characterId&&match.matchStatus==="unique-containing-event"&&
             match.sourceStatus==="supported"&&match.utteranceEvidence.projectId===projectId&&
             match.utteranceEvidence.documentId===entry.evidence.documentId&&

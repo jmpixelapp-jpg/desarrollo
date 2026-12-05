@@ -17,6 +17,10 @@ test("preserves within-document chronology for every comparison checkpoint",()=>
  assert.equal(checkpoints[1].rightChronologyOrder,2);
  assert.equal(checkpoints[2].leftChronologyOrder,3);
  assert.equal(checkpoints[2].rightChronologyOrder,2);
+ assert.equal(r.findings[0].firstComparableDifference,1);
+ assert.equal(r.findings[0].firstComparableDifferenceChronologyOrder,2);
+ assert.equal(r.findings[0].firstComparableAgreement,1);
+ assert.equal(r.findings[0].firstComparableAgreementChronologyOrder,1);
 });
 
 test("marca convergencia cuando ambas anotaciones terminan iguales",()=>{const r=run([entry("a1","ana","d1","acquired","rumor"),entry("a2","ana","d2","corrected","fact"),entry("l1","luis","d1","acquired","suspicion"),entry("l2","luis","d2","corrected","fact")]);assert.equal(r.findings[0].status,"annotation-states-converge");});

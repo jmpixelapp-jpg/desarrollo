@@ -271,3 +271,37 @@ test("package and runtime contract is callable for all 30 catalogued base langua
     assert.equal(result.occurrences[0].interpretationStatus, "figurative", language.tag);
   }
 });
+
+test("full Unicode case folding maps expansions back to exact source grapheme offsets", async () => {
+  const rows = [{
+    schemaVersion: "1.0.0",
+    entryId: "de:strasse:figurative",
+    variantTag: "de",
+    expression: "STRASSE",
+    patternType: "figurative-expression",
+    interpretation: "synthetic figurative reading of Straße",
+    literalInterpretation: "street",
+    register: "neutral",
+    contextCues: ["Haus"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }];
+  const resource = makePackage("de", rows);
+  const loaded = await loadApprovedLanguagePragmaticsFromPackage({
+    languageTag: "de",
+    manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+  });
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Die Straße führte zum Haus.";
+  const result = analyzeLanguagePragmatics({
+    languageTag: "de", startUtf16: 37, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.occurrences.length, 1);
+  const occurrence = result.occurrences[0];
+  assert.equal(occurrence.decision, "recognized");
+  assert.equal(text.slice(occurrence.startUtf16 - 37, occurrence.endUtf16 - 37), "Straße");
+  assert.equal(occurrence.endUtf16 - occurrence.startUtf16, "Straße".length);
+});
+

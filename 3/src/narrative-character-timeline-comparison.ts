@@ -31,11 +31,26 @@ function checkpointSignature(values:readonly string[]):string{return JSON.string
  * cambio real del personaje ni presupone identidad semántica de las etiquetas.
  */
 export function compareNarrativeCharacterTimelineLabels(input:{readonly evolution:NarrativeCrossDocumentCharacterEvolutionReport}):NarrativeCharacterTimelineComparisonReport{
- if(!input?.evolution||input.evolution.version!=="0.1.0"||!Array.isArray(input.evolution.groups))throw new TypeError("Se requiere un informe de evolución interdocumental compatible.");
+ if(!input?.evolution||input.evolution.version!=="0.1.0"||typeof input.evolution.projectId!=="string"||
+  input.evolution.projectId.length===0||input.evolution.projectId.trim()!==input.evolution.projectId||
+  !Array.isArray(input.evolution.groups))throw new TypeError("Se requiere un informe de evolución interdocumental compatible y con projectId válido.");
  const buckets=new Map<string,{groupId:string;timelineId:string;kind:CrossDocumentCharacterFacet["kind"];facets:CrossDocumentCharacterFacet[]}>();
  let facetsWithoutTimelineId=0;
  for(const group of input.evolution.groups){
+  if(!group||typeof group.continuityGroupId!=="string"||group.continuityGroupId.length===0||
+    group.continuityGroupId.trim()!==group.continuityGroupId||!Array.isArray(group.documents))
+    throw new RangeError("El grupo de continuidad no tiene identidad documental válida.");
+  const documentOrders=new Map<string,number>();
   for(const doc of group.documents){
+   if(!doc||typeof doc.documentId!=="string"||doc.documentId.length===0||doc.documentId.trim()!==doc.documentId||
+     !Number.isSafeInteger(doc.revision)||doc.revision<1||!Number.isSafeInteger(doc.documentOrder)||doc.documentOrder<0||
+     !Array.isArray(doc.facets))
+    throw new RangeError("El checkpoint documental tiene identidad, revisión u orden inválido.");
+   const documentKey=doc.documentId+"@"+doc.revision;
+   const priorOrder=documentOrders.get(documentKey);
+   if(priorOrder!==undefined&&priorOrder!==doc.documentOrder)
+    throw new RangeError("Un mismo documento y revisión no puede tener órdenes editoriales contradictorios.");
+   documentOrders.set(documentKey,doc.documentOrder);
    for(const facet of doc.facets){
     if(!facet||facet.documentId!==doc.documentId||facet.revision!==doc.revision||
       facet.documentOrder!==doc.documentOrder||!Number.isSafeInteger(facet.documentOrder)||facet.documentOrder<0||

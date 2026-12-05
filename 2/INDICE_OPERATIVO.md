@@ -6,7 +6,7 @@
 - Se persiste en manifiesto e índice privados; los informes públicos DATA-187 no lo exponen.
 - Auditorías de workspaces anteriores continúan compatibles.
 - Pruebas nuevas: líneas exactas para árabe/hebreo/griego/tailandés/cirílico, truncamiento y escrituras esperadas para japonés.
-- PR apilada a DATA-188 en preparación; CI pendiente. Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md).
+- PR #357 apilada sobre DATA-188. CI #47478866184 (DATA-185) y #47478866149 (Área 2→3): **success**; build y suites de Áreas 2/3, incluida integración real, aprobados. CI transversal #47478866206: **failure** únicamente en Área 1 (`language-morphology.test.mjs:413`, `lemma` indefinido). La adquisición real se omitió por evento PR. Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md).
 
 ## DATA-186 — candidato de escritura tailandesa en fuente española (5 de diciembre de 2026)
 

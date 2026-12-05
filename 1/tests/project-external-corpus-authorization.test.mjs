@@ -60,6 +60,12 @@ test("Tatoeba usa el allowlist por frase CC0/CC BY y conserva las condiciones de
   assert.equal(tatoeba.redistributionAuthorized, false);
   assert.equal(tatoeba.audioIncluded, false);
   assert.equal(tatoeba.languageCodes.length, 30);
+  const commonVoice = registry.sources.find((source) => source.id === "mozilla-common-voice");
+  assert.ok(commonVoice, "the Common Voice source record must remain explicit");
+  assert.deepEqual(commonVoice.licensesAllowed ?? [], []);
+  assert.deepEqual(commonVoice.trainingLicensePolicy?.allowed ?? [], []);
+  assert.equal(commonVoice.projectOwnerTrainingAllowed, false);
+  assert.match(commonVoice.trainingLicensePolicy.adapterStatus, /SUSPENDED/u);
 });
 
 test("solo las operaciones enumeradas del adaptador Tatoeba evitan el hard stop; fuentes no revisadas siguen bloqueadas", () => {

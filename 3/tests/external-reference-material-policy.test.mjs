@@ -104,7 +104,7 @@ test("root owner policy authorizes DATA-159 development but does not unquarantin
     assert.match(document, /por separado/u);
     assert.match(document, /DATA-185/u);
   }
-  assert.match(permission, /training, runtime\/producto y redistribución requieren/iu);
+  assert.ok(permission.includes("Entrenamiento, ajuste, incorporación a runtime/producto, publicación y redistribución requieren"));
   assert.match(permission, /DATA-185 establece un recorrido nuevo, cerrado por catálogo/u);
   assert.match(permission, /DATA-163 conserva intacta su finalidad/u);
 });

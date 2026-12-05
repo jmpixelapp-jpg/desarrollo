@@ -474,9 +474,9 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write(
-      "DATA-163 — auditor de textos humanos PD/CC0 para pruebas privadas.\\n" +
-      "npm --prefix 2 run audit:human-test-corpus\\n" +
-      "El informe solo contiene métricas agregadas. No admite DATA-30 ni cambia gates.\\n"
+      "DATA-163 — auditor de corpus humano retirado por la política reference-only.\\n" +
+      "npm --prefix 2 run audit:human-test-corpus (bloqueado)\\n" +
+      "No se admiten textos de terceros, ni siquiera PD/CC0; usar fixtures sintéticos propios.\\n"
     );
     return 0;
   }

@@ -2628,3 +2628,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La síntesis valida que cada `eventCandidateId` de un turno de diálogo y cada `eventId` de un grupo de perspectiva exista en el contexto de obra recibido.
 - Rechaza `utteranceId` duplicados antes de indexar turnos, evitando fusionar silenciosamente dos intervenciones distintas en el mismo identificador.
 - Regresiones sintéticas para referencias huérfanas en diálogo/perspectiva y para identificadores de turno duplicados. Commits `00944fd` y `cda0262`; suite pendiente.
+
+
+### COMPRENSIÓN-30 — integridad del grafo de acontecimientos
+
+- La síntesis valida ahora que ambos extremos de cada relación temporal y causal existan en el contexto de obra; también valida los `referenceEventCandidateIds` de las relaciones temporales y el evento de cada impacto de personaje.
+- Rechaza identificadores duplicados de relaciones temporales, vínculos causales e impactos, evitando que la síntesis emita trazabilidad ambigua o colisionada.
+- Pruebas sintéticas cubren extremos huérfanos, candidatos temporales ausentes y duplicados en las tres colecciones. Commits `1fa2ec1`, `524656f`; ejecución de suite pendiente.

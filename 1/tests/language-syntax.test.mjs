@@ -1,0 +1,200 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import {
+  LANGUAGE_CATALOG,
+  analyzeLanguageSyntax,
+  loadApprovedLanguageSyntaxFromPackage,
+  processLanguageDocument
+} from "../dist/index.js";
+
+const SENTENCE = "A lamp shines.";
+const TOKENS = [
+  { id: 1, startUtf16: 0, endUtf16: 1, text: "A", lemma: "a", upos: "DET" },
+  { id: 2, startUtf16: 2, endUtf16: 6, text: "lamp", lemma: "lamp", upos: "NOUN" },
+  { id: 3, startUtf16: 7, endUtf16: 13, text: "shines", lemma: "shine", upos: "VERB" },
+  { id: 4, startUtf16: 13, endUtf16: 14, text: ".", lemma: ".", upos: "PUNCT" }
+];
+const DEPENDENCIES = [
+  { dependentId: 1, headId: 2, relation: "det" },
+  { dependentId: 2, headId: 3, relation: "nsubj" },
+  { dependentId: 3, headId: 0, relation: "root" },
+  { dependentId: 4, headId: 3, relation: "punct" }
+];
+
+function makeRow(tag, options = {}) {
+  return {
+    schemaVersion: "1.0.0",
+    entryId: options.entryId ?? "syntax:" + tag + ":basic-clause",
+    variantTag: tag,
+    sentence: options.sentence ?? SENTENCE,
+    tokens: options.tokens ?? TOKENS,
+    dependencies: options.dependencies ?? DEPENDENCIES
+  };
+}
+
+function buildPackage(tag, rows, options = {}) {
+  const variantTag = options.variantTag ?? tag;
+  const resourceId = options.resourceId ?? "syntax-" + tag;
+  const bytes = new TextEncoder().encode(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const language = LANGUAGE_CATALOG.find(item => item.tag === tag);
+  assert.ok(language);
+  const review = options.review ?? {
+    status: "approved",
+    reviewerReferences: ["reviewer-a", "reviewer-b"],
+    evidenceReference: "review:" + resourceId,
+    reviewedAt: "2026-12-04T12:00:00.000Z"
+  };
+  return {
+    resourceId,
+    bytes,
+    manifest: {
+      schemaVersion: "1.0.0",
+      packageId: "syntax-package-" + tag + "-" + variantTag,
+      packageVersion: "0.1.0",
+      baseLanguage: tag,
+      displayName: "Project syntax resource " + tag,
+      targetVariantTags: [variantTag],
+      createdAt: "2026-12-04T12:00:00.000Z",
+      ownerReference: "project",
+      resources: [{
+        resourceId,
+        family: "syntax",
+        relativePath: "syntax/" + variantTag + ".jsonl",
+        format: "jsonl",
+        byteLength: bytes.byteLength,
+        sha256,
+        languageTag: tag,
+        variantTags: [variantTag],
+        observedScripts: language.scripts,
+        direction: language.defaultDirection,
+        origin: options.origin ?? "project-authored",
+        rightsHolderReference: "project",
+        rightsGrantReference: "grant:syntax:" + tag,
+        creatorReference: "project-syntax-author",
+        sourceReference: "project-authored-syntax:" + resourceId,
+        createdAt: "2026-12-04T12:00:00.000Z",
+        privacyStatus: "non-personal",
+        review
+      }]
+    }
+  };
+}
+
+async function loadRows(tag, rows, options = {}) {
+  const pkg = buildPackage(tag, rows, options);
+  return loadApprovedLanguageSyntaxFromPackage({
+    languageTag: options.variantTag ?? tag,
+    manifest: pkg.manifest,
+    assets: [{ resourceId: pkg.resourceId, bytes: options.actualBytes ?? pkg.bytes }]
+  });
+}
+
+function runDocument(tag, text, entries) {
+  return processLanguageDocument({
+    projectId: "runtime-syntax-tests",
+    documentId: "syntax-" + tag,
+    revision: 1,
+    fileName: "sample.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: tag,
+    approvedSyntaxEntries: entries
+  });
+}
+
+test("verified exact-sentence syntax template traverses runtime for all 30 base locales", async () => {
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  for (const language of LANGUAGE_CATALOG) {
+    const loaded = await loadRows(language.tag, [makeRow(language.tag)]);
+    assert.equal(loaded.status, "loaded", language.tag);
+    const result = runDocument(language.tag, SENTENCE, loaded.entries);
+    assert.notEqual(result.status, "rejected", language.tag + ": " + (result.error?.message ?? "rejected"));
+    assert.equal(result.syntaxProfiles.length, 1, language.tag);
+    const syntax = result.syntaxProfiles[0].analysis;
+    assert.equal(syntax.status, "complete", language.tag);
+    assert.equal(syntax.language.tag, language.tag);
+    assert.equal(syntax.coverage.analyzedSentenceCount, 1);
+    const candidate = syntax.sentences[0].candidates[0];
+    assert.equal(candidate.dependencies.length, 4);
+    assert.deepEqual(candidate.dependencies.find(x => x.relation === "root"), {
+      dependentId: 3, headId: 0, relation: "root"
+    });
+    assert.equal(candidate.tokens[0].startUtf16, 0);
+    assert.equal(result.capabilities.syntax, "optional-reviewed-exact-sentence-dependency-template-lookup");
+  }
+});
+
+test("distinct dependency parses for an identical sentence remain ambiguous", async () => {
+  const loaded = await loadRows("en", [
+    makeRow("en", { entryId: "parse-a" }),
+    makeRow("en", {
+      entryId: "parse-b",
+      dependencies: [
+        { dependentId: 1, headId: 3, relation: "det" },
+        { dependentId: 2, headId: 3, relation: "nsubj" },
+        { dependentId: 3, headId: 0, relation: "root" },
+        { dependentId: 4, headId: 3, relation: "punct" }
+      ]
+    })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const syntax = runDocument("en", SENTENCE, loaded.entries).syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "partial");
+  assert.equal(syntax.coverage.ambiguousSentenceCount, 1);
+  assert.equal(syntax.sentences[0].candidates.length, 2);
+});
+
+test("sentences outside the package remain explicitly unmatched", async () => {
+  const loaded = await loadRows("en", [makeRow("en")]);
+  const result = runDocument("en", "The moon is bright.", loaded.entries);
+  const syntax = result.syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "partial");
+  assert.equal(syntax.coverage.unmatchedSentenceCount, 1);
+  assert.equal(syntax.sentences[0].status, "unmatched");
+});
+
+test("syntax loader rejects dependency cycles", async () => {
+  const cycle = [
+    { dependentId: 1, headId: 2, relation: "dep" },
+    { dependentId: 2, headId: 1, relation: "dep" },
+    { dependentId: 3, headId: 2, relation: "punct" },
+    { dependentId: 4, headId: 3, relation: "punct" }
+  ];
+  const loaded = await loadRows("en", [makeRow("en", { dependencies: cycle })]);
+  assert.equal(loaded.status, "rejected");
+  assert.equal(loaded.error.code, "syntax-entry-invalid");
+});
+
+test("syntax package verifies actual bytes against manifest SHA-256", async () => {
+  const loaded = await loadRows("en", [makeRow("en")], {
+    actualBytes: new TextEncoder().encode('{"different":"bytes"}\n')
+  });
+  assert.equal(loaded.status, "rejected");
+  assert.equal(loaded.error.code, "syntax-resource-integrity-mismatch");
+});
+
+test("pending syntax review does not release entries", async () => {
+  const loaded = await loadRows("en", [makeRow("en")], {
+    review: { status: "pending", reviewerReferences: [], evidenceReference: "pending-review" }
+  });
+  assert.equal(loaded.status, "pending");
+  assert.equal(loaded.entries.length, 0);
+});
+
+test("copied syntax arrays are not trusted", async () => {
+  const loaded = await loadRows("en", [makeRow("en")]);
+  const syntax = analyzeLanguageSyntax({
+    languageTag: "en", startUtf16: 0, text: SENTENCE, entries: [...loaded.entries]
+  });
+  assert.equal(syntax.status, "rejected");
+});
+
+test("project-owned syntax loader refuses external-origin resources", async () => {
+  const pkg = buildPackage("en", [makeRow("en")], { origin: "licensed-external" });
+  const loaded = await loadApprovedLanguageSyntaxFromPackage({
+    languageTag: "en", manifest: pkg.manifest,
+    assets: [{ resourceId: pkg.resourceId, bytes: pkg.bytes }]
+  });
+  assert.equal(loaded.status, "rejected");
+});

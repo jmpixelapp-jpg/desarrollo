@@ -21,7 +21,7 @@ Cuando una oración coincide exactamente con una plantilla aprobada, el runtime 
 
 Como segunda ruta, una entrada de esquema `1.1.0` puede declarar explícitamente `generalizationMode: "same-lemma-upos-sequence"`. Solo entonces, y solo si llega una salida morfológica aprobada para el mismo tag exacto, se permite reutilizar el árbol en otra flexión que conserve **la misma secuencia de lemas y UPOS**. Se requieren al menos tres tokens léxicos, un análisis morfológico único por token, cobertura de todos los caracteres léxicos, puntuación en las mismas fronteras y una proyección válida de dependencias y spans. La salida registra `matchMode: "morphology-lemma-upos-sequence"` y adjunta a cada token la procedencia y FEATS de la evidencia morfológica.
 
-La proyección elimina nodos de puntuación del árbol lexicalizado y remapea las cabezas; si el árbol deja de ser válido, el patrón se descarta. La puntuación y los símbolos se comparan por posición relativa a los tokens. Las anotaciones antiguas `1.0.0` siguen admitidas, pero continúan siendo exactas: no reciben generalización implícita. Una oración sin coincidencia exacta ni patrón autorizado queda `unmatched`; una ambigüedad morfológica bloquea la generalización en lugar de escoger un análisis.
+La proyección elimina nodos de puntuación del árbol lexicalizado y remapea las cabezas; si el árbol deja de ser válido, el patrón se descarta. La puntuación y los símbolos se comparan por posición relativa a los tokens. Las anotaciones antiguas `1.0.0` siguen admitidas, pero continúan siendo exactas: no reciben generalización implícita. Si una forma tiene varias lecturas morfológicas, el runtime conserva todas en `morphologyAlternatives`, marca cada una como compatible o incompatible con la plantilla y mantiene la oración `ambiguous`; no oculta una lectura ni certifica una resolución morfológica. Una oración sin coincidencia exacta ni patrón autorizado queda `unmatched`.
 
 ## Cruce con morfología: evidencia de relación gramatical
 
@@ -40,7 +40,7 @@ Esto no normaliza diferencias de vocabulario, orden, flexión, puntuación ni es
 
 ## Límites
 
-La ruta exacta es lookup por oración. La ruta opt-in solo generaliza flexiones de una misma secuencia de lemas/UPOS; no analiza lemas nuevos, orden nuevo ni construcciones nuevas, y no ejecuta parsing probabilístico/neural. Tampoco interpreta roles semánticos ni resuelve ambigüedad por contexto. Las etiquetas del recurso son datos anotados, no prueba automática de corrección.
+La ruta exacta es lookup por oración. La ruta opt-in solo generaliza flexiones de una misma secuencia de lemas/UPOS; no analiza lemas nuevos, orden nuevo ni construcciones nuevas, y no ejecuta parsing probabilístico/neural. Conserva alternativas morfológicas y su compatibilidad con el patrón, pero no resuelve ambigüedad por sí sola. Tampoco interpreta roles semánticos. Las etiquetas del recurso son datos anotados, no prueba automática de corrección.
 
 Los borradores existentes de 120 muestras base y 134 regionales no se activan directamente. Se añadió `scripts/prepare-runtime-syntax-candidates.mjs`, que transforma las 60 filas sintácticas base y las 67 regionales a un JSONL de candidatos con hash de fuente y hash de cada fila. El lote queda explícitamente `packageIntegration: false`, `goldPromotion: false`, con revisión nativa y de derechos pendiente. Se puede generarlo con `npm run prepare:runtime-syntax-candidates --prefix 1`; el archivo queda bajo `data/own-language-packs/drafts/` y no se añade a un manifiesto runtime.
 

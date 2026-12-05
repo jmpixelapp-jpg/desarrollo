@@ -2599,3 +2599,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Al extender la clave del índice de diálogo para incluir `projectId`, la ruta de `precedingDialogueContext` ya lo pasaba, pero la ruta paralela `dialogueKnowledgeTransferContext` conservaba la llamada antigua de cuatro argumentos.
 - Se corrigió el lookup para usar la misma clave compuesta de proyecto, documento, revisión, timeline y personaje. Esto mantiene aislados ambos consumidores del índice y evita una llamada incompatible con la nueva firma.
 - Commit de corrección: `babacce8`. Type-check y suite aún pendientes de ejecución.
+
+
+### 2026-12-05 — Regresión de transferencia dialogal y aislamiento de contexto
+
+- La ruta `dialogueKnowledgeTransferContext` también utiliza ahora la clave compuesta que incluye proyecto; se corrigió una llamada residual con la firma antigua.
+- Se amplió la prueba de transferencia explícita con señuelos de otro proyecto y otra revisión, que no deben generar enlaces de conocimiento para la decisión del proyecto/revisión actual.
+- Commits: `babacce8` (corrección), `60f77f6` (regresión), `a9b3c8e` (registro previo). Suite/type-check pendientes.

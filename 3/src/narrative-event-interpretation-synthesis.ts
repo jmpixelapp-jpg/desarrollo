@@ -369,6 +369,15 @@ export function synthesizeNarrativeEventInterpretation(input: {
   }
   const dossiers: NarrativeEventInterpretationDossier[] = [];
   for(const event of work.events) {
+    const evidenceContainedByEvent=(evidence:{projectId:string;documentId:string;revision:number;start:number;end:number;excerpt:string})=>{
+      const relativeStart=evidence.start-event.evidence.start;
+      const relativeEnd=evidence.end-event.evidence.start;
+      return evidence.projectId===projectId&&evidence.documentId===event.evidence.documentId&&
+        evidence.revision===event.evidence.revision&&Number.isSafeInteger(relativeStart)&&
+        Number.isSafeInteger(relativeEnd)&&relativeStart>=0&&relativeEnd>relativeStart&&
+        relativeEnd<=event.evidence.excerpt.length&&
+        event.evidence.excerpt.slice(relativeStart,relativeEnd)===evidence.excerpt;
+    };
     const incomingTemporal=(temporalIncoming.get(event.eventId)??[]).map(edge=>edge.relationId);
     const outgoingTemporal=(temporalOutgoing.get(event.eventId)??[]).map(edge=>edge.relationId);
     const incomingCausal=[...(causalIncoming.get(event.eventId)??[]).map(edge=>edge.linkId),
@@ -530,10 +539,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const referenceChainFindings=(referenceClaimsByDocumentRevision.get(event.evidence.documentId+"\u0000"+event.evidence.revision)??[])
       .flatMap(({context,claim})=>{
         const matchedEvidence=claim.matchedEndpoint==="source"?claim.sourceEvidence:claim.targetEvidence;
-        const contains=(evidence:{projectId:string;documentId:string;revision:number;start:number;end:number})=>
-          evidence.projectId===projectId&&evidence.documentId===event.evidence.documentId&&
-          evidence.revision===event.evidence.revision&&event.evidence.start<=evidence.start&&event.evidence.end>=evidence.end;
-        if(!contains(matchedEvidence)||context.chainContextStatus==="no-linked-indirect-claims") return [];
+        if(!evidenceContainedByEvent(matchedEvidence)||context.chainContextStatus==="no-linked-indirect-claims") return [];
         return [Object.freeze({findingId:context.findingId,candidateEntityId:context.candidateEntityId,claimId:claim.claimId,
           annotationId:claim.annotationId,relationKind:claim.relationKind,annotationStatus:claim.annotationStatus,
           resolutionStatus:claim.resolutionStatus,matchedEndpoint:claim.matchedEndpoint,matchedEntityId:claim.matchedEntityId,
@@ -543,8 +549,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
           evidenceDocumentRelation:claim.evidenceDocumentRelation})];
       }).sort((a,b)=>a.findingId.localeCompare(b.findingId)||a.claimId.localeCompare(b.claimId));
     const knowledgeObservations=(knowledgeByDocumentRevision.get(event.evidence.documentId+"\u0000"+event.evidence.revision)??[])
-      .filter(entry=>entry.evidence.documentId===event.evidence.documentId&&entry.evidence.revision===event.evidence.revision&&
-        event.evidence.start<=entry.evidence.start&&event.evidence.end>=entry.evidence.end)
+      .filter(entry=>evidenceContainedByEvent(entry.evidence))
       .map(entry=>Object.freeze({entryId:entry.entryId,domain:entry.domain,continuityGroupId:entry.continuityGroupId,
         sourceCharacterId:entry.sourceCharacterId,itemId:entry.itemId,timelineId:entry.timelineId,
         documentOrder:entry.documentOrder,chronologyOrder:entry.chronologyOrder,eventKind:entry.eventKind,

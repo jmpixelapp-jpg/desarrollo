@@ -2686,3 +2686,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 
 - Se cerró un hueco en la validación de integridad de la síntesis global: la lista de entradas no vinculadas aceptaba IDs vacíos y duplicados. Ahora valida identidad no vacía y unicidad global frente a entradas enlazadas y otras entradas huérfanas.
 - Se añadieron pruebas sintéticas negativas para los dos casos.
+
+
+## 2026-12-05 — evidencia diálogo-conocimiento y orden determinista de cronología
+
+- La prueba de ordenación de diálogo fallaba porque las evidencias de adquisición conservaban el documentId del snapshot base al variar el documento. Se corrigió el fixture para construir evidencia exacta por documento; no se relajó la validación de producción.
+- La síntesis de cronología aún dependía de locale al ordenar relationId y el índice documental/de eventos. Se sustituyó por comparación ordinal UTF-16 explícita.
+- Regresión sintética con IDs `Z`, `a` y `ä`; verifica tanto orden de relaciones como de eventos.
+- Commits: `a7755520`, `b1002fca`, `316c4254`, documentación `645edc3f`.
+- No se importaron ni procesaron corpus externos; no se ejecutó entrenamiento de modelos. CI pendiente de resultado del HEAD documentado.

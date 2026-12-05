@@ -126,6 +126,48 @@ test("detecta casi-duplicación superficial entre tags regionales del mismo idio
   assert.equal(report.privacy.individualTextHashesIncluded, false);
 });
 
+test("detecta duplicados de texto normalizado incluso en documentos cortos y variantes del mismo idioma", () => {
+  const records = [
+    row({ text: "Ａ short note." }),
+    row({
+      documentId: "quality-document-002",
+      sourceId: "quality-source-002",
+      variantTag: "en-US",
+      text: "A   SHORT note."
+    }),
+    row({
+      documentId: "quality-document-003",
+      sourceId: "quality-source-003",
+      text: "A separate brief note."
+    })
+  ];
+  const report = analyzeOriginalWrittenCorpusQuality(records, {
+    catalog: fixtureCatalog,
+    requireCompleteCatalog: false
+  });
+
+  assert.equal(report.similarity.pairComparisons, 3);
+  assert.equal(report.similarity.eligiblePairComparisons, 0,
+    "los textos cortos se excluyen del cotejo aproximado por shingles");
+  assert.equal(report.similarity.normalizedExactDuplicatePairs, 1);
+  assert.equal(report.similarity.crossVariantNormalizedExactDuplicatePairs, 1);
+  assert.equal(report.similarity.byBaseLanguage[0].normalizedExactDuplicatePairs, 1);
+  assert.deepEqual(report.similarity.normalizedExactDuplicatePairsByTag, [
+    { languageTag: "en", pairsInvolvingTag: 1 },
+    { languageTag: "en-US", pairsInvolvingTag: 1 }
+  ]);
+  assert.equal(report.similarity.nearDuplicatePairs, 0);
+
+  const serialized = JSON.stringify(report);
+  assert.equal(serialized.includes("quality-document-001"), false);
+  assert.equal(serialized.includes("quality-source-001"), false);
+  assert.equal(serialized.includes("Ａ short note."), false);
+  assert.equal(serialized.includes("a5f"), false);
+  assert.equal(report.privacy.sourceTextIncluded, false);
+  assert.equal(report.privacy.individualTextHashesIncluded, false);
+  assert.equal(report.privacy.comparisonFingerprintsIncluded, false);
+});
+
 test("mide párrafos repetidos y señales de estructura sin reescribir el texto", () => {
   const paragraph = "The coastal archive recorded how residents repaired the old wooden bridge after the storm.";
   const text = paragraph + "\n\n" + paragraph + "\n\n" +

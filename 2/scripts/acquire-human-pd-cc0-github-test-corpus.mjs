@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * DATA-163 — generic, pinned-commit CC0 adapter for reviewed public-domain works.
@@ -569,6 +570,7 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  assertExternalCorpusOperationDisabled("acquire-human-pd-cc0-github-test-corpus.mjs");
   main().then(code => { process.exitCode = code; }).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\n");
     process.exitCode = 1;

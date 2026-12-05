@@ -44,13 +44,13 @@
 - No se ejecutó adquisición ni entrenamiento externo en esta tanda.
 - La aceptación lingüística independiente sigue en 0/30 idiomas y 0/97 variantes; las fixtures sintéticas no equivalen a validación por hablantes competentes.
 
-## Política externa RUNTIME-30 — consulta de referencia solamente (2026-12-04)
+## Política externa RUNTIME-30 — registro histórico sustituido (2026-12-04)
 
-- Política vigente: `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`.
-- Descarga, importación, almacenamiento, procesamiento como corpus, fixtures/datasets externos, evaluación y entrenamiento quedan bloqueados.
-- Workflows automáticos de RUNTIME-30 ejecutan solo compilación, regresiones originales/sintéticas y auditoría de política.
-- Archivos rectores: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [registro de fuentes](data/external-corpus/sources.json), [guard](scripts/external-corpus-policy.mjs).
-- Incidente de ejecución antigua y próximos pasos: [bitácora](BITACORA_DE_DESARROLLO.md).
+- La restricción `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05` fue sustituida el 2026-12-05 por `OWNER-CC0-PD-TRAINING-2026-12-05`.
+- Política actual: entrenamiento estadístico privado únicamente con las 30 obras exactas CC0/dominio público de `data/external-corpus/authorized-literature-sources-v1.json`; el perfil de n-gramas Unicode hasheados se verifica en runtime y se elimina al terminar la ejecución privada.
+- Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CC BY/SA/NC/ND y fuentes fuera de la allowlist siguen bloqueados.
+- Los workflows de referencia-only documentados aquí describen ejecuciones históricas y no son la ruta de entrenamiento vigente.
+- Archivos rectores: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [registro autorizado](data/external-corpus/authorized-literature-sources-v1.json), [guard](scripts/external-corpus-policy.mjs), [política operativa](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md).
 
 ## Incremento RUNTIME-30 — evidencia de candidatos lingüísticos (2026-12-04)
 

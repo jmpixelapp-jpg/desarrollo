@@ -14,11 +14,11 @@ Se amplió DATA-185, por autorización expresa del propietario, para entrenar un
 
 **Rutas:** `scripts/train-authorized-development-profile.mjs`, `scripts/acquire-authorized-development-corpus.mjs`, `data/development-corpus/verified-development-source-catalog.json`, `tests/authorized-development-corpus.test.mjs`, `docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md`.
 
-**Estado de validación:** implementación y regresiones añadidas en la rama `data30/data194-authorized-corpus-training-20261205`; CI pendiente. El contenedor de desarrollo no pudo resolver GitHub por DNS, por lo que no se afirma ejecución local de la suite. Los cinco textos reales aún no se han reacquirido ni entrenado desde esta nueva implementación; la adquisición real queda separada de las pruebas sintéticas de PR.
+**Estado de validación:** workflow push #47501157455: build Área 2, regresiones DATA-185/DATA-194, suite completa Área 2, adquisición/auditoría/entrenamiento reales y limpieza del staging **success**. Workflow PR #47501182636: build, regresiones y suite completa Área 2 **success**; la descarga real se omitió en el evento PR. La ejecución push usó runner efímero y eliminó los textos al finalizar; no hay corpus persistente en el repositorio. El conteo exacto de fuentes elegibles debe extraerse del resumen agregado del job; no se deduce por los estados de CI.
 
 **Cobertura autorizada inicial:** 5/30 idiomas base y 5/97 tags base como máximo; la cantidad efectivamente entrenada puede ser menor por el filtro de calidad. No se infieren variantes regionales y no cambia el inventario de originales humanos propios, G-DATA-30 ni G-EXTRACT-30.
 
-**Próximos pasos:** (1) CI DATA-185/DATA-194; (2) ejecutar la adquisición real en workspace privado y medir fuentes elegibles; (3) revisar fuentes excluidas por OCR/escrituras mixtas; (4) ampliar fuentes para id, ro y da con derechos de entrenamiento comprobados; (5) mantener separadas validación independiente, corpus propio y gold.
+**Próximos pasos:** (1) recuperar el agregado de la ejecución #47501157455 y registrar fuentes entrenadas/excluidas; (2) persistir el corpus en un workspace privado bajo control del propietario si se requiere continuidad entre ejecuciones; (3) revisar fuentes excluidas por OCR/escrituras mixtas; (4) ampliar fuentes para id, ro y da con derechos de entrenamiento comprobados; (5) mantener separadas validación independiente, corpus propio y gold.
 
 ---
 

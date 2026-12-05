@@ -1,6 +1,6 @@
 # Carpeta 3 — Comprensión de escritos en los 30 idiomas
 
-**Fase 3 · Se abre tras RUNTIME-30 y DATA-30.** Esta carpeta comprende lenguaje, contexto, diálogos, entidades, acciones, relaciones, tramas, subtramas, cronologías y continuidad. Los textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo pueden consultarse lícitamente como referencia para construir análisis propios e independientes. No se copian, entrenan ni incorporan al producto. Véase [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
+**COMPRENSIÓN-30 · Desarrollo activo en paralelo desde ahora.** Esta carpeta comprende lenguaje, contexto, diálogos, entidades, acciones, relaciones, tramas, subtramas, cronologías y continuidad. Integra progresivamente los contratos y datos de Áreas 1 y 2; sus gates de aceptación no bloquean el desarrollo independiente. Los textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo pueden consultarse lícitamente como referencia para construir análisis propios e independientes. No se copian, entrenan ni incorporan al producto. Véase [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
 > **Corpus histórico en cuarentena:** `3/corpus/human/` contiene 29 textos de terceros incorporados bajo una autorización anterior, ahora supersedida. Se conservan físicamente como historial, pero los 29 registros están marcados `quarantined-historical-not-for-use`; no leer, analizar, auditar, usar en tests/evaluación/entrenamiento ni integrar al producto. Los únicos tests activos usan textos propios originales o sintéticos. Véase [README de cuarentena](corpus/human/README.md) y [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md).
 
@@ -57,6 +57,6 @@ El auditor global de coherencia detecta ahora componentes cíclicos en vínculos
 Un ciclo en las anotaciones requiere revisión editorial: no demuestra por sí solo que la historia sea incoherente ni que exista una relación causal. El auditor consolida relaciones explícitas; no infiere dependencias directamente del texto.
 
 
-## Datos de evaluación externa y desarrollo paralelo — 2026-12-05
+## Datos de evaluación externa y desarrollo paralelo — 2026-12-04
 
 COMPRENSIÓN-30 consume la muestra LitBank CC BY 4.0 centralizada en `2/data/external-litbank/` mediante `scripts/evaluate-litbank-sample.mjs`. El baseline valida alineación de anotaciones de correferencia, entidades, eventos y atribución de diálogo; no mide aún precisión predictiva ni cobertura multilingüe. Los datos externos se usan solo en los alcances que autoriza su licencia. El desarrollo de áreas 1, 2 y 3 es simultáneo.

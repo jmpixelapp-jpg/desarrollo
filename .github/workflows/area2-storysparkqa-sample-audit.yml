@@ -1,0 +1,39 @@
+name: Area 2 — StorySparkQA licensed narrative sample audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2/data/external-storysparkqa/**"
+      - "2/scripts/audit-storysparkqa-sample.mjs"
+      - "2/tests/storysparkqa-sample-audit.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-storysparkqa-sample-audit.yml"
+  pull_request:
+    paths:
+      - "2/data/external-storysparkqa/**"
+      - "2/scripts/audit-storysparkqa-sample.mjs"
+      - "2/tests/storysparkqa-sample-audit.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-storysparkqa-sample-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-storysparkqa-sample:
+    name: Verify MIT QA annotations and public-domain story provenance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Audit StorySparkQA sample
+        run: node 2/scripts/audit-storysparkqa-sample.mjs
+      - name: Run Area 2 StorySparkQA audit tests
+        run: node --test 2/tests/storysparkqa-sample-audit.test.mjs

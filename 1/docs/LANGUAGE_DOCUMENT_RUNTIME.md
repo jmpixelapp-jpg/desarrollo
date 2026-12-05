@@ -2,8 +2,17 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)` · `processLanguageDocumentBatch(documents, options?)`  
-**Versión de contrato:** 1.3.0 · **Motor:** 0.6.21 · **Schema del lote:** 1.2.0
+**Versión de contrato:** 1.14.0 · **Motor:** 0.6.41 · **Schema del lote:** según contrato de lote vigente
 
+## Actualización de ejecución lingüística — 2026-12-05
+
+La versión vigente del runtime documental es **schema 1.14.0 / engine 0.6.41**. Este corte añade dos conexiones de análisis real, sujetas a recursos propios verificados:
+
+- **Sintaxis por evidencia morfológica:** sintaxis **schema 1.1.0 / engine 0.4.0** conserva la búsqueda exacta existente y ofrece una modalidad opt-in `same-lemma-upos-sequence`. Una anotación aprobada puede proyectar sus dependencias a una flexión nueva solo si la secuencia de lemas y UPOS coincide, hay cobertura morfológica completa, la puntuación conserva las mismas fronteras y el árbol proyectado sigue siendo válido. La salida incluye spans fuente y procedencia del análisis morfológico.
+- **Ambigüedad explícita:** si una forma mantiene varias lecturas, `morphologyAlternatives` conserva todas y las marca como compatibles o incompatibles con el patrón. La oración sigue en estado `ambiguous`; el motor no convierte una compatibilidad estructural en certeza morfológica.
+- **Ventana discursiva controlada:** el significado contextual y la pragmática reciben para cada oración un contexto local que incluye la oración anterior, la oración objetivo y la siguiente del mismo bloque. Evita que una pista remota de un párrafo extenso seleccione un sentido o acto de habla. Las capas mantienen sus propios márgenes, contraevidencia, offsets y abstención.
+
+Estos cambios no convierten la capa sintáctica en un parser general, no crean paradigmas morfológicos no anotados, no entrenan un modelo semántico y no validan los recursos por sí solos. La revisión gold sigue siendo independiente.
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.

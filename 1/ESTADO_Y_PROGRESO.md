@@ -2858,3 +2858,12 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
+
+
+## 2026-12-05 — corrección de muestreo exacto del entrenamiento literario autorizado
+
+- La primera ejecución real del entrenador procesó las 30 fuentes allowlist y superó las 27 pruebas del entrenador, pero la creación final del perfil se detuvo en inglés: el muestreador repartía 3.993 puntos de contenido en ocho ventanas y añadía siete saltos de línea, devolviendo 3.999 puntos cuando el mínimo contractual era 4.000.
+- Corregido el reparto del presupuesto: las ventanas distribuyen el resto y ahora producen exactamente el máximo solicitado (4.000 o 6.000 puntos de código Unicode) cuando la fuente tiene longitud suficiente.
+- Se añadió una regresión que verifica ambos límites exactos.
+- La ejecución anterior se cerró con fallo controlado y borrado exitoso de temporales; no se publicó perfil ni texto fuente.
+- Commits: corrección `c68ec67a`; prueba `8a1dca8b`. La nueva ejecución de entrenamiento debe confirmar el resultado integral antes de declarar el perfil creado.

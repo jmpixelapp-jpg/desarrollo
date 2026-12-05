@@ -89,3 +89,22 @@ test("serialized candidate JSONL is deterministic and explicitly not a productio
   assert.equal(first.text.split("\n").filter(Boolean).length, 127);
   assert.equal(first.candidates.every(x => x.packageIntegration === false && x.goldPromotion === false), true);
 });
+
+
+test("candidate import sorts valid source spans by source position without changing grammatical roles", async () => {
+  const [baseText, regionalText] = await Promise.all([
+    readFile(BASE, "utf8"),
+    readFile(REGIONAL, "utf8")
+  ]);
+  const result = buildRuntimeSyntaxCandidateBatch({ baseText, regionalText });
+  const french = result.candidates.find(x => x.sourceEntryId === "own-ms-fr-003");
+  assert.ok(french);
+  assert.deepEqual(
+    french.runtimeCandidate.constituents.map(x => x.role),
+    ["sujeto", "noyau verbal", "modificateur de manière", "objeto directo"]
+  );
+  const spans = french.runtimeCandidate.constituents;
+  for (let index = 1; index < spans.length; index++) {
+    assert.ok(spans[index].startUtf16 >= spans[index - 1].endUtf16);
+  }
+});

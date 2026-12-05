@@ -17,6 +17,11 @@ on:
           - pt-memorias-posthumas-1881-pd-cc0
           - it-i-canti-leopardi-1920-pd-cc0
           - cs-babicka-1924-pd-cc0
+  pull_request:
+    paths:
+      - "2/data/human-test-corpus/verified-github-source-catalog.json"
+      - "2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs"
+      - ".github/workflows/area2-data163-human-pd-cc0.yml"
   push:
     branches:
       - main

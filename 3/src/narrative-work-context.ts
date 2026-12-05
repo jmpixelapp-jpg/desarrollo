@@ -29,7 +29,7 @@ export interface NarrativeWorkCharacterIdentityAssertion {
   readonly sourceEvidence: TextEvidence;
   readonly targetEvidence: TextEvidence;
 }
-export interface NarrativeWorkCharacterIdentityLink extends NarrativeWorkCharacterIdentityAssertion {}
+export type NarrativeWorkCharacterIdentityLink = NarrativeWorkCharacterIdentityAssertion;
 export interface NarrativeWorkContextReport {
   readonly version: typeof NARRATIVE_WORK_CONTEXT_VERSION;
   readonly projectId: string;

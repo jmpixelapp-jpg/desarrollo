@@ -571,12 +571,9 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
       throw new RangeError("La línea JSONL " + (index+1) + " supera el límite por documento.");
     }
     let raw: unknown;
-    try {
-      JSON.parse(line);
-      assertNoDuplicateJsonKeys(line,index+1);
-      raw = JSON.parse(line) as unknown;
-    }
+    try { raw = JSON.parse(line) as unknown; }
     catch { throw new Error("JSON inválido en la línea " + (index+1) + "."); }
+    assertNoDuplicateJsonKeys(line,index+1);
     const document = parseDocument(raw,index+1,baseLanguage,targetTags,resourceTags,
       new Set(resource.observedScripts),resource.family);
     if (documentIds.has(document.documentId)) throw new Error("documentId duplicado: " + document.documentId + ".");

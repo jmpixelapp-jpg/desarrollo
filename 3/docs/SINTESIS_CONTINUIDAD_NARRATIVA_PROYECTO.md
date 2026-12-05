@@ -15,3 +15,8 @@ La síntesis acepta opcionalmente `NarrativeEventConsequenceBridgeReport`. Compr
 ## Integración de evolución de identidad entre documentos
 
 La síntesis acepta opcionalmente `NarrativeCrossDocumentCharacterEvolutionReport`. Para cada faceta con `timelineId`, exige correspondencia exacta en el puente cronológico de estados mediante `continuityGroupId`, `timelineId`, `eventId`, tipo, `itemIds`, documento y revisión. Comprueba además que cada evento y documento existan en la cronología global. Cuenta grupos, facetas, correspondencias y facetas ambiguas o pendientes de revisión. No resuelve identidades ni crea correspondencias por nombre o proximidad.
+
+
+## Contraste de referencias indirectas e identidad de personajes
+
+La síntesis acepta opcionalmente `NarrativeReferenceChainContextReport`. Conserva los contextos y las afirmaciones originales, valida que sigan en estado `not-confirmed` y que mantengan evidencia emparejada. Cuando también se aporta evolución interdocumental, contrasta el `relatedEndpoint.scopedCharacterId` con los miembros de grupos revisados mediante igualdad exacta. Cuenta afirmaciones enlazadas, coincidentes con un grupo, con conflicto de identidad y sin grupo correspondiente. Las afirmaciones permanecen en `reference-chain-identity-review`; no se compara `entityId` como si fuera un ID de personaje, no se resuelve correferencia y no se cambia el estado de identidad.

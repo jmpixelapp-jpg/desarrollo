@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
   "registryId": "EXTERNAL-CORPUS-SOURCES-30",
-  "purpose": "reference-only consultation for independent original development; no corpus ingestion or reuse",
+  "purpose": "Tatoeba and all generic collections stay suspended; RUNTIME-30 literature text use is granted only by authorized-literature-sources-v1.json.",
   "authorization": {
     "authorizedAt": "2026-12-04",
     "reaffirmedAt": "2026-12-04",
     "authorizedBy": "project-owner",
-    "scope": "lawful reference consultation only for independent original development",
+    "scope": "This Tatoeba registry remains reference-only and suspended. Separate RUNTIME-30 allowlist grants acquisition only to 30 explicitly registered CC0/public-domain literature sources.",
     "referenceUseAllowed": true,
     "externalDownloadAllowed": false,
     "externalImportAllowed": false,
@@ -25,14 +25,14 @@
     "thirdPartyDerivedResourcesReferenceOnly": true,
     "independentOriginalDevelopmentAllowed": true,
     "noRepeatOwnerApprovalForReferenceConsultation": true,
-    "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03",
+    "currentPolicyId": "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05",
     "conditions": [
-      "consult external sources only as technical references for independent original development",
-      "do not download, import, copy, store or process external corpora or collections of writings",
-      "do not use external material in fixtures, datasets, evaluation, validation, training, fine-tuning or adaptation",
-      "keep tests limited to project-authored original or synthetic content",
-      "do not redistribute external source material or derived datasets",
-      "keep pre-existing external corpus files quarantined and unused"
+      "Tatoeba remains blocked for downloading, import, processing, evaluation, training and product incorporation",
+      "only authorized-literature-sources-v1.json grants the narrow CC0/public-domain literature scope",
+      "the allowlist permits only CC0-1.0 or individually verified public-domain works with source provenance",
+      "CC BY, CC BY-SA, CC BY-NC, CC BY-ND and unknown/unverified licences are excluded",
+      "generic adapters, Common Voice, UD, LitBank and StorySparkQA remain blocked",
+      "raw text is ephemeral and must never be committed or uploaded"
     ]
   },
   "sources": [

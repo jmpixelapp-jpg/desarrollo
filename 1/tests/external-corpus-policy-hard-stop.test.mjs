@@ -6,9 +6,9 @@ import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("owner reference-only policy blocks every external corpus operation", () => {
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
-  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, EXTERNAL_CORPUS_POLICY_ID);
+test("narrow owner permission allows only the dedicated literature source list; generic adapters remain blocked", () => {
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05");
+  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   for (const operation of [
     "acquire-tatoeba-corpus.mjs","audit-tatoeba-corpus.mjs",
     "prepare-private-external-training-data.mjs","train-character-ngram-profiles.mjs",
@@ -19,7 +19,7 @@ test("owner reference-only policy blocks every external corpus operation", () =>
 
 test("the historical Tatoeba registry remains independently suspended", async () => {
   const { registry, tatoeba } = await loadSourceRegistry();
-  assert.equal(registry.authorization.currentPolicyId, LEGACY_REFERENCE_ONLY_POLICY_ID);
+  assert.equal(registry.authorization.currentPolicyId, EXTERNAL_CORPUS_POLICY_ID);
   assert.equal(registry.authorization.externalDownloadAllowed, false);
   assert.equal(registry.authorization.externalImportAllowed, false);
   assert.equal(registry.authorization.trainingAllowed, false);

@@ -88,6 +88,7 @@ export interface NarrativeEventInterpretationDossier {
       chronologyOrder: number;
       scopedCharacterId: string;
       continuityGroupId: string;
+      continuityStatus?: "reviewed-continuity" | "identity-conflict" | "unlinked";
       sourceId?: string;
       sourceRelation?: "transmitted" | "corroborated" | "contradicted" | "unknown";
       sourceEventId?: string;
@@ -413,6 +414,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
             documentId:observation.documentId,revision:observation.revision,documentOrder:observation.documentOrder,
             chronologyOrder:observation.chronologyOrder,scopedCharacterId:observation.scopedCharacterId,
             continuityGroupId:observation.continuityGroupId,
+            ...(observation.continuityStatus!==undefined?{continuityStatus:observation.continuityStatus}:{}),
             ...(observation.sourceId!==undefined?{sourceId:observation.sourceId}:{}),
             ...(observation.sourceRelation!==undefined?{sourceRelation:observation.sourceRelation}:{}),
             ...(observation.sourceEventId!==undefined?{sourceEventId:observation.sourceEventId}:{}),

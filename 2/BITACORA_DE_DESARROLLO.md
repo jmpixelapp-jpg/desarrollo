@@ -1,3 +1,9 @@
+## 2026-12-04 — DATA-30: reparar aserción del informe de metadatos Parquet
+
+- La integración detectó una aserción que seguía leyendo `metadataSample.physicalRowIndex`, aunque el informe vigente expone `metadataSample.sourceDataFrameIndex`.
+- Se corrigió el fixture de prueba para usar el nombre contractual vigente; no se amplió el alcance de lectura: la prueba sigue usando un lector simulado y solo valida metadatos, nunca contenido textual del shard.
+- Commit: `54ba1a13de10d9d0a27c7009200ab3cc00a9ab34`. CI pendiente de repetición.
+
 ## 2026-12-04 — DATA-30: precisión de regresión de presupuestos simultáneos
 
 - La primera ejecución detectó que el test buscaba el literal `maxMentions`, mientras que el mensaje público documentado comunica «alcanzó su límite». Se ajustó la aserción al contrato observable sin cambiar el comportamiento.

@@ -1,0 +1,234 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import {
+  LANGUAGE_CATALOG,
+  loadApprovedLanguageMorphologyFromPackage,
+  loadApprovedLanguageSyntaxFromPackage,
+  loadApprovedLanguageSemanticContextFromPackage,
+  loadApprovedLanguageSemanticRelationsFromPackage,
+  loadApprovedLanguagePragmaticsFromPackage,
+  processLanguageDocument
+} from "../dist/index.js";
+
+/**
+ * These are deliberately synthetic, project-owned contract fixtures.
+ * They prove that the public document runtime carries each verified layer
+ * through its full pipeline for every base locale. They do not prove that
+ * the fixture is idiomatic, gold-standard, or independently language-reviewed.
+ */
+const TEXT = "x y";
+const TOKENS = [
+  { id: 1, startUtf16: 0, endUtf16: 1, text: "x", lemma: "x", upos: "NOUN" },
+  { id: 2, startUtf16: 2, endUtf16: 3, text: "y", lemma: "y", upos: "VERB" }
+];
+const DEPENDENCIES = [
+  { dependentId: 1, headId: 2, relation: "nsubj" },
+  { dependentId: 2, headId: 0, relation: "root" }
+];
+
+function makePackage(baseLanguage, resourceId, family, rows) {
+  const bytes = new TextEncoder().encode(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const language = LANGUAGE_CATALOG.find(item => item.tag === baseLanguage);
+  assert.ok(language, "catalogued base language: " + baseLanguage);
+
+  return {
+    bytes,
+    resourceId,
+    manifest: {
+      schemaVersion: "1.0.0",
+      packageId: "runtime-30-multilayer-" + baseLanguage + "-" + family,
+      packageVersion: "0.1.0",
+      baseLanguage,
+      displayName: "Synthetic RUNTIME-30 multilayer contract " + baseLanguage,
+      targetVariantTags: [baseLanguage],
+      createdAt: "2026-12-05T00:00:00.000Z",
+      ownerReference: "project",
+      resources: [{
+        resourceId,
+        family,
+        relativePath: family + "/" + baseLanguage + ".jsonl",
+        format: "jsonl",
+        byteLength: bytes.byteLength,
+        sha256,
+        languageTag: baseLanguage,
+        variantTags: [baseLanguage],
+        observedScripts: language.scripts,
+        direction: language.defaultDirection,
+        origin: "project-authored",
+        rightsHolderReference: "project",
+        rightsGrantReference: "synthetic-test-grant:" + resourceId,
+        creatorReference: "project-test-author",
+        sourceReference: "project-synthetic-contract:" + resourceId,
+        createdAt: "2026-12-05T00:00:00.000Z",
+        privacyStatus: "non-personal",
+        review: {
+          status: "approved",
+          reviewerReferences: ["synthetic-test-reviewer-a", "synthetic-test-reviewer-b"],
+          evidenceReference: "synthetic-test-evidence:" + resourceId,
+          reviewedAt: "2026-12-05T00:00:00.000Z"
+        }
+      }]
+    }
+  };
+}
+
+async function load(baseLanguage, family, rows, loader) {
+  const resourceId = "runtime-30-" + family + "-" + baseLanguage;
+  const resource = makePackage(
+    baseLanguage,
+    resourceId,
+    family,
+    rows
+  );
+  const result = await loader({
+    languageTag: baseLanguage,
+    manifest: resource.manifest,
+    assets: [{ resourceId, bytes: resource.bytes }]
+  });
+  assert.equal(result.status, "loaded", baseLanguage + "/" + family + ": " + result.error?.message);
+  assert.ok(result.entries.length > 0, baseLanguage + "/" + family + ": entries loaded");
+  return result.entries;
+}
+
+test("the public document runtime executes all five reviewed analysis layers for all 30 base locales", async () => {
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  const processed = [];
+
+  for (const language of LANGUAGE_CATALOG) {
+    const tag = language.tag;
+    const morphologyRows = [
+      {
+        schemaVersion: "1.0.0", entryId: tag + ":x:noun", variantTag: tag,
+        surfaceForm: "x", lemma: "x", upos: "NOUN", featureBundle: "Number=Sing"
+      },
+      {
+        schemaVersion: "1.0.0", entryId: tag + ":y:verb", variantTag: tag,
+        surfaceForm: "y", lemma: "y", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin"
+      }
+    ];
+    const syntaxRows = [{
+      schemaVersion: "1.0.0",
+      entryId: tag + ":synthetic-x-y-clause",
+      variantTag: tag,
+      sentence: TEXT,
+      tokens: TOKENS,
+      dependencies: DEPENDENCIES
+    }];
+    const semanticContextRows = [{
+      schemaVersion: "1.0.0",
+      entryId: tag + ":x:contextual-sense",
+      variantTag: tag,
+      surfaceForm: "x",
+      senseId: "synthetic-x-reading",
+      senseLabel: "synthetic test reading",
+      semanticDomain: "test",
+      contextCues: ["y"],
+      counterCues: [],
+      minimumEvidenceHits: 1
+    }];
+    const semanticRelationRows = [{
+      schemaVersion: "1.0.0",
+      entryId: tag + ":y:synthetic-frame",
+      variantTag: tag,
+      predicateLemma: "y",
+      frameId: "SYNTHETIC_TEST_FRAME",
+      frameLabel: "synthetic two-token test frame",
+      mappings: [{
+        dependencyRelation: "nsubj",
+        semanticRole: "agent",
+        expectedArgumentUpos: ["NOUN"]
+      }]
+    }];
+    const pragmaticsRows = [{
+      schemaVersion: "1.0.0",
+      entryId: tag + ":x:synthetic-pragmatic-pattern",
+      variantTag: tag,
+      expression: "x",
+      patternType: "figurative-expression",
+      interpretation: "synthetic figurative candidate",
+      literalInterpretation: "literal test token",
+      register: "unknown",
+      contextCues: ["y"],
+      counterCues: [],
+      minimumEvidenceHits: 1
+    }];
+
+    const [
+      morphologyEntries,
+      syntaxEntries,
+      semanticContextEntries,
+      semanticRelationEntries,
+      pragmaticsEntries
+    ] = await Promise.all([
+      load(tag, "morphology", morphologyRows, loadApprovedLanguageMorphologyFromPackage),
+      load(tag, "syntax", syntaxRows, loadApprovedLanguageSyntaxFromPackage),
+      load(tag, "lexicon", semanticContextRows, loadApprovedLanguageSemanticContextFromPackage),
+      load(tag, "lexicon", semanticRelationRows, loadApprovedLanguageSemanticRelationsFromPackage),
+      load(tag, "lexicon", pragmaticsRows, loadApprovedLanguagePragmaticsFromPackage)
+    ]);
+
+    const result = processLanguageDocument({
+      projectId: "runtime-30-five-layer-contract",
+      documentId: "synthetic-" + tag,
+      revision: 1,
+      fileName: "synthetic.txt",
+      bytes: new TextEncoder().encode(TEXT),
+      languageTag: tag,
+      approvedMorphologyEntries: morphologyEntries,
+      approvedSyntaxEntries: syntaxEntries,
+      approvedSemanticContextEntries: semanticContextEntries,
+      approvedSemanticRelationEntries: semanticRelationEntries,
+      approvedPragmaticsEntries: pragmaticsEntries
+    });
+
+    assert.notEqual(result.status, "rejected", tag + ": public runtime: " + result.error?.message);
+    assert.equal(result.operation, "process-language-document", tag);
+    assert.equal(result.source.reconstructionExact, true, tag + ": exact source reconstruction");
+
+    assert.equal(result.morphologyProfiles.length, 1, tag + ": morphology block profile");
+    assert.equal(result.morphologyProfiles[0].analysis.status, "complete", tag + ": morphology executes");
+    assert.equal(result.morphologyProfiles[0].analysis.tokens.length, 2, tag + ": both source tokens analyzed");
+
+    assert.equal(result.syntaxProfiles.length, 1, tag + ": syntax sentence profile");
+    assert.equal(result.syntaxProfiles[0].analysis.status, "complete", tag + ": syntax executes");
+    assert.equal(result.syntaxProfiles[0].analysis.sentences.length, 1, tag + ": sentence matched");
+
+    assert.equal(result.grammaticalRelationProfiles.length, 1, tag + ": grammatical relation profile");
+    assert.equal(result.grammaticalRelationProfiles[0].analysis.status, "complete", tag + ": morphology-syntax reconciliation");
+
+    assert.equal(result.semanticContextProfiles.length, 1, tag + ": contextual meaning profile");
+    assert.equal(result.semanticContextProfiles[0].analysis.status, "complete", tag + ": contextual meaning executes");
+    const sense = result.semanticContextProfiles[0].analysis.occurrences[0];
+    assert.ok(sense, tag + ": contextual sense occurrence");
+    assert.equal(sense.decision, "resolved", tag + ": contextual sense resolved from test cue");
+    assert.equal(TEXT.slice(sense.startUtf16, sense.endUtf16), "x", tag + ": contextual UTF-16 source span");
+
+    assert.equal(result.semanticRelationProfiles.length, 1, tag + ": semantic role profile");
+    assert.equal(result.semanticRelationProfiles[0].analysis.status, "complete", tag + ": semantic relations execute");
+    assert.equal(
+      result.semanticRelationProfiles[0].analysis.candidates[0].frameId,
+      "SYNTHETIC_TEST_FRAME",
+      tag + ": explicit reviewed frame is preserved"
+    );
+    assert.equal(
+      result.semanticRelationProfiles[0].analysis.candidates[0].relations[0].semanticRole,
+      "agent",
+      tag + ": explicit role mapping is preserved"
+    );
+
+    assert.equal(result.pragmaticsProfiles.length, 1, tag + ": pragmatics sentence profile");
+    assert.equal(result.pragmaticsProfiles[0].analysis.status, "complete", tag + ": pragmatics executes");
+    const pragmaticOccurrence = result.pragmaticsProfiles[0].analysis.occurrences[0];
+    assert.ok(pragmaticOccurrence, tag + ": pragmatic occurrence");
+    assert.equal(pragmaticOccurrence.decision, "recognized", tag + ": contextual cue supports test pattern");
+    assert.equal(TEXT.slice(pragmaticOccurrence.startUtf16, pragmaticOccurrence.endUtf16), "x",
+      tag + ": pragmatic UTF-16 source span");
+
+    processed.push(tag);
+  }
+
+  assert.deepEqual(processed, LANGUAGE_CATALOG.map(item => item.tag));
+  assert.equal(new Set(processed).size, 30);
+});

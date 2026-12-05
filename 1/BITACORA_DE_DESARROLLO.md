@@ -2702,3 +2702,14 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - No se descargó, procesó ni entrenó corpus externo. La política reference-only permanece vigente. La aceptación lingüística independiente continúa pendiente: 0/30 bases y 0/97 variantes gold certificadas por hablantes competentes.
 
 2026-12-05 — Se reconciliaron README e índice RUNTIME-30 con OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03; se retiraron afirmaciones de adquisición Tatoeba activa y autorización licenciada supersedida. Commits: 7d2035e, 25b689a, a5badbe. Solo documentación; CI pendiente.
+
+
+## 2026-12-05 — RUNTIME-30: regresión end-to-end de cinco capas en 30 idiomas
+
+- **Cambio de código:** se añadió `tests/language-document-multilayer-30-integration.test.mjs`. La prueba carga, mediante los cinco loaders verificados, recursos sintéticos propios para morfología, sintaxis, significado contextual, marcos/roles semánticos y pragmática; después ejecuta los 30 idiomas base por la API pública `processLanguageDocument`.
+- **Cobertura exigida por idioma:** perfiles morfológico, sintáctico, morfosintáctico, contextual, de roles semánticos y pragmático; coincidencia de la plantilla sintáctica, resolución contextual, mapeo explícito de rol y offsets UTF-16 de origen. La prueba no acepta una ejecución rechazada ni recursos sin pasar por los loaders de integridad/revisión.
+- **Integración de CI:** `npm run verify:runtime-30` incluye ahora la nueva suite. El ejecutor global de pruebas la descubre automáticamente al ser un archivo `.test.mjs`.
+- **Naturaleza de la evidencia:** son fixtures de contrato originales/sintéticos, no ejemplos adjudicados ni corpus humanos. Los revisores usados por los paquetes de test son identidades sintéticas de prueba; no representan revisión real de hablantes. Este caso demuestra cableado técnico y no eleva la aceptación lingüística de 0/30.
+- **Documentación corregida:** `docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` queda expresamente marcado como histórico/supersedido y alineado con `AGENTS.md` y `PROJECT_PERMISSIONS.md`. No se adquirió, importó ni procesó corpus externo.
+- **Validación:** commit preparado; CI y ejecución local pendientes. Como el entorno de esta sesión no pudo clonar GitHub para ejecutar npm localmente, no se declara PASS hasta observar el workflow sobre este commit.
+- **Siguiente paso:** corregir cualquier fallo que informe la suite; comprobar build/typecheck, workflow Área 1, matriz multiplataforma y prueba transversal; mantener revisión lingüística independiente y aprobación gold como gates separados.

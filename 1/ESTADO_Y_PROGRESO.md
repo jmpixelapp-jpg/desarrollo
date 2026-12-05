@@ -2777,3 +2777,14 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - La prueba específica de RUNTIME-30 registró 151/151 regresiones sintéticas y 16/16 controles de política PASS; build de Área 1 y matriz Node.js 26 Ubuntu/Windows/macOS PASS. La suite completa detectó un único fallo documental: la aserción del índice exigía fechas/IDs antiguos. Resultado observado: 2.232/2.233; no declarar la suite completa aprobada hasta repetirla tras corregir el test.
 - Política de corpus: los pasos de adquisición/importación/entrenamiento siguieron deshabilitados y omitidos.
 - Esta capacidad es una herramienta explícita y acotada, no un extractor de raíces árabes ni un analizador semítico completo. Los ejemplos son sintéticos; aceptación humana sigue 0/30 idiomas y 0/97 variantes.
+
+
+## 2026-12-05 — RUNTIME-30: regresión end-to-end de cinco capas en 30 idiomas
+
+- **Cambio de código:** se añadió `tests/language-document-multilayer-30-integration.test.mjs`. La prueba carga, mediante los cinco loaders verificados, recursos sintéticos propios para morfología, sintaxis, significado contextual, marcos/roles semánticos y pragmática; después ejecuta los 30 idiomas base por la API pública `processLanguageDocument`.
+- **Cobertura exigida por idioma:** perfiles morfológico, sintáctico, morfosintáctico, contextual, de roles semánticos y pragmático; coincidencia de la plantilla sintáctica, resolución contextual, mapeo explícito de rol y offsets UTF-16 de origen. La prueba no acepta una ejecución rechazada ni recursos sin pasar por los loaders de integridad/revisión.
+- **Integración de CI:** `npm run verify:runtime-30` incluye ahora la nueva suite. El ejecutor global de pruebas la descubre automáticamente al ser un archivo `.test.mjs`.
+- **Naturaleza de la evidencia:** son fixtures de contrato originales/sintéticos, no ejemplos adjudicados ni corpus humanos. Los revisores usados por los paquetes de test son identidades sintéticas de prueba; no representan revisión real de hablantes. Este caso demuestra cableado técnico y no eleva la aceptación lingüística de 0/30.
+- **Documentación corregida:** `docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` queda expresamente marcado como histórico/supersedido y alineado con `AGENTS.md` y `PROJECT_PERMISSIONS.md`. No se adquirió, importó ni procesó corpus externo.
+- **Validación:** commit preparado; CI y ejecución local pendientes. Como el entorno de esta sesión no pudo clonar GitHub para ejecutar npm localmente, no se declara PASS hasta observar el workflow sobre este commit.
+- **Siguiente paso:** corregir cualquier fallo que informe la suite; comprobar build/typecheck, workflow Área 1, matriz multiplataforma y prueba transversal; mantener revisión lingüística independiente y aprobación gold como gates separados.

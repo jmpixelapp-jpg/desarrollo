@@ -1579,3 +1579,10 @@ Este corte separa la ejecución técnica del runtime de la aceptación lingüís
 - Runtime actualizado a schema 1.8.0 / engine 0.6.26; perfil de relaciones a schema 1.5.0 / engine 0.5.0.
 - Se añadieron pruebas para conector de un token, conector multi-token y span parcial dentro de una palabra, además de la comprobación E2E del conector temporal.
 - CI de esta actualización pendiente. No reutilizar el PASS previo de 2.146/2.146 como aceptación del cambio de alineación de tokens.
+
+
+## 2026-12-05 — nueva cobertura integrada de cinco capas (implementación pendiente de CI)
+
+Se incorporó una regresión end-to-end en `tests/language-document-multilayer-30-integration.test.mjs` que procesa cada uno de los 30 idiomas base a través de `processLanguageDocument` con paquetes sintéticos propios cargados por los loaders verificados. Comprueba morfología, sintaxis, conciliación gramatical, significado contextual, roles semánticos, pragmática y spans UTF-16. `npm run verify:runtime-30` incluye esta suite.
+
+Esta prueba verifica integración técnica de las capas, no exactitud lingüística ni aceptación por hablantes. Los fixtures son sintéticos, no gold; los recursos de producción continúan pendientes de revisión independiente. El resultado de CI de este cambio está pendiente y no se reutilizan resultados anteriores para declarar PASS.

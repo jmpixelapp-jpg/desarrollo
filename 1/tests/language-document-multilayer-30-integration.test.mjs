@@ -244,3 +244,94 @@ test("the public document runtime executes all five reviewed analysis layers for
   assert.deepEqual(processed, LANGUAGE_CATALOG.map(item => item.tag));
   assert.equal(new Set(processed).size, 30);
 });
+
+test("semantic and pragmatic cue matching excludes remote sentences outside the adjacent context window", async () => {
+  const semanticContextRows = [
+    {
+      schemaVersion: "1.1.0",
+      entryId: "en:bank:finance",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "financial-institution",
+      senseLabel: "financial institution",
+      semanticDomain: "finance",
+      contextCues: ["cash"],
+      counterCues: ["river"],
+      minimumEvidenceHits: 1
+    },
+    {
+      schemaVersion: "1.1.0",
+      entryId: "en:bank:river",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "river-edge",
+      senseLabel: "land beside a river",
+      semanticDomain: "geography",
+      contextCues: ["river"],
+      counterCues: ["cash"],
+      minimumEvidenceHits: 1
+    }
+  ];
+  const semanticContextEntries = await load(
+    "en", "lexicon", semanticContextRows, loadApprovedLanguageSemanticContextFromPackage
+  );
+  const semanticText = "Cash appears here. Mara chose the bank. Trees sway. River water rises.";
+  const semanticResult = processLanguageDocument({
+    projectId: "runtime-30-context-window",
+    documentId: "semantic-local-window",
+    revision: 1,
+    fileName: "semantic-window.txt",
+    bytes: new TextEncoder().encode(semanticText),
+    languageTag: "en",
+    approvedSemanticContextEntries: semanticContextEntries
+  });
+  assert.notEqual(semanticResult.status, "rejected", semanticResult.error?.message);
+  const bankProfile = semanticResult.semanticContextProfiles.find(profile =>
+    profile.analysis.occurrences.some(occurrence => occurrence.surfaceForm === "bank")
+  );
+  assert.ok(bankProfile);
+  const bank = bankProfile.analysis.occurrences.find(occurrence => occurrence.surfaceForm === "bank");
+  assert.equal(bank.decision, "resolved");
+  assert.equal(bank.selectedSenseId, "financial-institution");
+  const finance = bank.candidates.find(candidate => candidate.senseId === "financial-institution");
+  const river = bank.candidates.find(candidate => candidate.senseId === "river-edge");
+  assert.ok(finance.positiveEvidence.some(item => item.cue === "cash"));
+  assert.equal(river.positiveCueHits, 0);
+  assert.equal(river.counterCueHits, 0);
+
+  const pragmaticsRows = [{
+    schemaVersion: "1.1.0",
+    entryId: "en:could-you:request",
+    variantTag: "en",
+    expression: "could you",
+    patternType: "speech-act",
+    interpretation: "indirect request",
+    register: "formal",
+    contextCues: ["please"],
+    counterCues: ["wonder"],
+    minimumEvidenceHits: 1
+  }];
+  const pragmaticsEntries = await load(
+    "en", "lexicon", pragmaticsRows, loadApprovedLanguagePragmaticsFromPackage
+  );
+  const pragmaticsText = "Please wait here. Could you close it? The meeting starts now. Wonder what happened.";
+  const pragmaticsResult = processLanguageDocument({
+    projectId: "runtime-30-context-window",
+    documentId: "pragmatics-local-window",
+    revision: 1,
+    fileName: "pragmatics-window.txt",
+    bytes: new TextEncoder().encode(pragmaticsText),
+    languageTag: "en",
+    approvedPragmaticsEntries: pragmaticsEntries
+  });
+  assert.notEqual(pragmaticsResult.status, "rejected", pragmaticsResult.error?.message);
+  const requestProfile = pragmaticsResult.pragmaticsProfiles.find(profile =>
+    profile.analysis.occurrences.some(occurrence => occurrence.expression === "Could you")
+  );
+  assert.ok(requestProfile);
+  const request = requestProfile.analysis.occurrences.find(occurrence => occurrence.expression === "Could you");
+  assert.equal(request.decision, "recognized");
+  assert.equal(request.candidates[0].interpretation, "indirect request");
+  assert.ok(request.candidates[0].positiveEvidence.some(item => item.cue === "please"));
+  assert.equal(request.candidates[0].counterCueHits, 0);
+});

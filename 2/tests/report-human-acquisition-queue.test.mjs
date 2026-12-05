@@ -127,8 +127,8 @@ test("DATA-149 CSV has one row per tag/family and remains machine-readable", asy
   const lines = csv.trimEnd().split("\r\n");
   assert.equal(lines.length, 195);
   assert.match(lines[0], /^baseLanguage,languageTag,family,status,/u);
-  assert.match(csv, /en,en,dialogue-corpus,not-received,0,3,3,2,2,/u);
-  assert.match(csv, /zh,zh,literary-corpus,not-received,0,3,3,2,2,/u);
+  assert.match(csv, /en,en,dialogue-corpus,not-received,none,none,0,3,3,2,2,/u);
+  assert.match(csv, /zh,zh,literary-corpus,not-received,none,none,0,3,3,2,2,/u);
   assert.equal(csv.includes("An original"), false);
   assert.equal(csv.includes("documentId"), false);
 });

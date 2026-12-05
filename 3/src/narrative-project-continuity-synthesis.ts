@@ -140,7 +140,15 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     if(!claimIds.has(uniqueKey)){claimIds.add(uniqueKey);referenceChainReviewIds.push(claim.claimId);}
     if(claim.matchedContinuityStatus==="identity-conflict"||claim.relatedEndpoint.continuityStatus==="identity-conflict")referenceClaimsWithIdentityConflict++;
     if(characterEvolution){
-     if(scopedCharacterGroups.has(claim.relatedEndpoint.scopedCharacterId))referenceClaimsMatchedToIdentityGroups++;
+     const indexedGroupId=scopedCharacterGroups.get(claim.relatedEndpoint.scopedCharacterId);
+     if(claim.relatedEndpoint.continuityStatus==="reviewed-continuity" &&
+        (!indexedGroupId || indexedGroupId!==claim.relatedEndpoint.continuityGroupId)){
+      throw new RangeError("Una referencia marcada reviewed-continuity no coincide con el grupo de identidad indexado por scopedCharacterId.");
+     }
+     if(claim.relatedEndpoint.continuityStatus==="unlinked" && indexedGroupId){
+      throw new RangeError("Una referencia marcada unlinked ya pertenece a un grupo de identidad indexado.");
+     }
+     if(indexedGroupId)referenceClaimsMatchedToIdentityGroups++;
      else referenceClaimsWithoutIdentityGroup++;
     }
    }

@@ -402,6 +402,23 @@ test("malformed caller-supplied syntax token data is rejected instead of throwin
   assert.equal(result.error.code, "syntax-token-source-span-invalid");
 });
 
+
+test("duplicate morphology token spans are rejected instead of overwriting prior evidence", () => {
+  const fixture = buildCase("pt");
+  fixture.morphology.tokens.push({ ...fixture.morphology.tokens[0] });
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "duplicate-morphology-token-source-span");
+});
+
+test("morphology tokens with missing candidate lists are rejected safely", () => {
+  const fixture = buildCase("ar");
+  delete fixture.morphology.tokens[0].candidates;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "morphology-token-source-span-invalid");
+});
+
 test("an evidence layer with a shifted source span is rejected", () => {
   const fixture = buildCase("es");
   fixture.contextualMeaning.source.endUtf16 += 1;

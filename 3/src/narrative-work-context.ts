@@ -21,6 +21,15 @@ export interface NarrativeWorkCharacterRecord {
   readonly targetImpactIds: readonly string[];
   readonly identityStatus: "not-cross-document-verified";
 }
+export interface NarrativeWorkCharacterIdentityAssertion {
+  readonly assertionId: string;
+  readonly sourceScopedCharacterId: string;
+  readonly targetScopedCharacterId: string;
+  readonly status: "supported" | "ambiguous";
+  readonly sourceEvidence: TextEvidence;
+  readonly targetEvidence: TextEvidence;
+}
+export interface NarrativeWorkCharacterIdentityLink extends NarrativeWorkCharacterIdentityAssertion {}
 export interface NarrativeWorkContextReport {
   readonly version: typeof NARRATIVE_WORK_CONTEXT_VERSION;
   readonly projectId: string;
@@ -30,7 +39,8 @@ export interface NarrativeWorkContextReport {
   readonly causalEdges: NarrativeStorylineContextReport["causalEdges"];
   readonly characterImpacts: NarrativeStorylineContextReport["characterImpacts"];
   readonly characters: readonly NarrativeWorkCharacterRecord[];
-  readonly counts: Readonly<{documents:number; events:number; temporalEdges:number; causalEdges:number; correlationEdges:number; characterImpacts:number; characters:number}>;
+  readonly characterIdentityLinks: readonly NarrativeWorkCharacterIdentityLink[];
+  readonly counts: Readonly<{documents:number; events:number; temporalEdges:number; causalEdges:number; correlationEdges:number; characterImpacts:number; characters:number; characterIdentityLinks:number; ambiguousCharacterIdentityLinks:number}>;
   readonly limitations: readonly string[];
 }
 function validId(value: unknown, field: string): asserts value is string {
@@ -53,6 +63,8 @@ export function buildNarrativeWorkContext(input: {
   readonly reports: readonly NarrativeStorylineContextReport[];
   /** Índices editoriales 0-based por documentId; los documentos sin índice quedan sin orden narrativo confirmado. */
   readonly documentOrderByDocument?: Readonly<Record<string, number>>;
+  /** Vínculos de identidad entre capítulos; requieren dos evidencias exactas y nunca se infieren por IDs coincidentes. */
+  readonly characterIdentityAssertions?: readonly NarrativeWorkCharacterIdentityAssertion[];
 }): NarrativeWorkContextReport {
   if(!input||!Array.isArray(input.snapshots)||!Array.isArray(input.reports)) throw new TypeError("Se requieren snapshots y reportes por documento.");
   if(input.snapshots.length===0||input.snapshots.length>10000) throw new RangeError("snapshots debe contener entre 1 y 10.000 documentos.");
@@ -136,6 +148,35 @@ export function buildNarrativeWorkContext(input: {
         targetImpactIds:Object.freeze([...character.targetImpactIds]),identityStatus:"not-cross-document-verified" as const}));
     }
   }
+  const characterByScopedId = new Map(characters.map(character => [character.scopedCharacterId, character]));
+  const assertionIds = new Set<string>();
+  const identityStatusByCharacter = new Map<string, "supported-link" | "ambiguous-link">();
+  const characterIdentityLinks: NarrativeWorkCharacterIdentityLink[] = [];
+  const assertions = input.characterIdentityAssertions ?? [];
+  if(!Array.isArray(assertions) || assertions.length > 20000) throw new RangeError("characterIdentityAssertions debe ser una lista de hasta 20.000 vínculos.");
+  for(const assertion of assertions) {
+    if(!assertion || typeof assertion !== "object") throw new TypeError("Afirmación de identidad inválida.");
+    validId(assertion.assertionId, "assertionId");
+    validId(assertion.sourceScopedCharacterId, "sourceScopedCharacterId");
+    validId(assertion.targetScopedCharacterId, "targetScopedCharacterId");
+    if(assertionIds.has(assertion.assertionId)) throw new RangeError("assertionId de identidad duplicado.");
+    assertionIds.add(assertion.assertionId);
+    if(assertion.sourceScopedCharacterId === assertion.targetScopedCharacterId) throw new RangeError("Un vínculo de identidad requiere dos menciones documentales distintas.");
+    if(assertion.status !== "supported" && assertion.status !== "ambiguous") throw new TypeError("Estado de identidad no admitido.");
+    const source = characterByScopedId.get(assertion.sourceScopedCharacterId);
+    const target = characterByScopedId.get(assertion.targetScopedCharacterId);
+    if(!source || !target) throw new RangeError("El vínculo de identidad referencia un personaje documental inexistente.");
+    if(source.documentId === target.documentId) throw new RangeError("Los vínculos de identidad de obra deben conectar documentos distintos.");
+    const sourceSnapshot = snapshots.get(source.documentId)!;
+    const targetSnapshot = snapshots.get(target.documentId)!;
+    validateEvidence(assertion.sourceEvidence, sourceSnapshot, "sourceEvidence");
+    validateEvidence(assertion.targetEvidence, targetSnapshot, "targetEvidence");
+    identityStatusByCharacter.set(source.scopedCharacterId, assertion.status === "supported" ? "supported-link" : "ambiguous-link");
+    identityStatusByCharacter.set(target.scopedCharacterId, assertion.status === "supported" ? "supported-link" : "ambiguous-link");
+    characterIdentityLinks.push(Object.freeze({...assertion}));
+  }
+  const charactersWithIdentity = characters.map(character => Object.freeze({...character,
+    identityStatus: identityStatusByCharacter.get(character.scopedCharacterId) ?? "not-cross-document-verified" as const}));
   for(const id of reportDocuments) if(!snapshots.has(id)) throw new RangeError("Documento de reporte no inventariado.");
   const documents=[...snapshots.values()].map(snapshot=>Object.freeze({documentId:snapshot.documentId,revision:snapshot.revision,
     ...(editorialOrders.has(snapshot.documentId)?{documentOrder:editorialOrders.get(snapshot.documentId)!}:{}),language:snapshot.language,...(snapshot.title!==undefined?{title:snapshot.title}:{}),eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))
@@ -147,12 +188,14 @@ export function buildNarrativeWorkContext(input: {
   characters.sort((a,b)=>a.scopedCharacterId.localeCompare(b.scopedCharacterId));
   return Object.freeze({version:NARRATIVE_WORK_CONTEXT_VERSION,projectId,documents:Object.freeze(documents),events:Object.freeze(events),
     temporalEdges:Object.freeze(temporalEdges),causalEdges:Object.freeze(causalEdges),characterImpacts:Object.freeze(impacts),
-    characters:Object.freeze(characters),counts:Object.freeze({documents:documents.length,events:events.length,temporalEdges:temporalEdges.length,
+    characters:Object.freeze(charactersWithIdentity),characterIdentityLinks:Object.freeze(characterIdentityLinks),counts:Object.freeze({documents:documents.length,events:events.length,temporalEdges:temporalEdges.length,
       causalEdges:causalEdges.filter(e=>e.relation!=="correlates-with").length,correlationEdges:causalEdges.filter(e=>e.relation==="correlates-with").length,
-      characterImpacts:impacts.length,characters:characters.length}),
+      characterImpacts:impacts.length,characters:characters.length,characterIdentityLinks:characterIdentityLinks.length,
+      ambiguousCharacterIdentityLinks:characterIdentityLinks.filter(link=>link.status==="ambiguous").length}),
     limitations:Object.freeze(["La obra se compila desde informes independientes por documento y revisión.", "El orden editorial solo se establece para documentos con documentOrderByDocument explícito; los demás se ordenan de forma estable por ID sin afirmar cronología.",
       "No se crean relaciones temporales o causales entre documentos; los enlaces actuales deben permanecer dentro del documento de su reporte.",
       "Los IDs de personaje se aíslan por documento y revisión: compartir el mismo texto de ID no demuestra identidad entre capítulos.",
+      "La identidad entre documentos solo se enlaza mediante dos evidencias exactas y una afirmación explícita; los vínculos ambiguos no se convierten en identidad confirmada ni fusionan registros.",
       "No se fusionan revisiones alternativas del mismo documento dentro de una sola compilación.", "Los documentos sin eventos permanecen en el inventario, sin inferir que carezcan de contenido narrativo.",
       "La evidencia de cada evento, enlace e impacto se verifica contra el snapshot exacto inventariado.", "El resultado es una consolidación estructural y requiere revisión humana; no acredita comprensión validada en 30 idiomas."])});
 }

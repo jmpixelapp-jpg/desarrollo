@@ -461,3 +461,24 @@ test("case-fold-equivalent expressions remain grouped so competing readings stay
   );
   assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "OPEN THE DOOR");
 });
+
+
+test("package loader rejects duplicate contextual cues after locale-aware case folding", async () => {
+  const rows = [{
+    schemaVersion: "1.0.0",
+    entryId: "en:duplicate-cue:idiom",
+    variantTag: "en",
+    expression: "spill the beans",
+    patternType: "idiom",
+    interpretation: "reveal a secret",
+    literalInterpretation: "drop beans",
+    register: "informal",
+    contextCues: ["secret", "SECRET"],
+    counterCues: [],
+    minimumEvidenceHits: 2
+  }];
+  const { loaded } = await loadEntries(rows);
+  assert.equal(loaded.status, "rejected");
+  assert.equal(loaded.entries.length, 0);
+  assert.equal(loaded.error.code, "pragmatics-entry-invalid");
+});

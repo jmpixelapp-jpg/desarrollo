@@ -2621,3 +2621,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - No se usaron corpus externos ni se incorporaron datos de terceros; se usaron fixtures sintéticos originales.
 - CI del nuevo HEAD pendiente; no se declara PASS sin observarlo.
 - Alcance limitado a reproducibilidad de informes, no a comprensión narrativa completa.
+
+
+## 2026-12-05 — cola unificada de revisión: orden estable
+
+- Brecha detectada: la cola transversal del proyecto seguía usando localeCompare para ordenar categorías.
+- Corrección en narrative-project-continuity-synthesis.ts: comparación ordinal UTF-16 independiente del locale del host.
+- Regresión nueva: consolida a la vez revisión causal-temporal, epistemológica, referencial, ciclos, conocimiento no enlazado y eventos de estado de personaje no enlazados; verifica el orden total estable.
+- Pruebas sintéticas originales; no se ingirieron corpus ni textos externos.
+- CI/typecheck/build pendientes de confirmación.

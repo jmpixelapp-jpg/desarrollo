@@ -14,7 +14,7 @@ Eso hacía que el mismo tipo de bloqueo apareciera sin diagnóstico estable en c
 
 - Cuando la detección global de identidad bloquea un slot que aún no tiene un diagnóstico más específico, ahora asigna `cross-variant-identity-conflict`.
 - Toda colisión cruzada recomienda `manual-review-preserve-files`.
-- Si el slot ya tenía un diagnóstico específico (por ejemplo, hash incorrecto o metadatos ausentes), se conserva ese código original. Si solo tenía `slot-validation-failed`, código genérico, se sustituye por el diagnóstico de conflicto cruzado.
+- Si el slot ya tenía un diagnóstico específico (por ejemplo, hash incorrecto o metadatos ausentes), se conserva ese código original. `resource-hash-mismatch` identifica un hash incorrecto. Si solo tenía `slot-validation-failed`, código genérico, se sustituye por el diagnóstico de conflicto cruzado.
 - Se conservan los contadores separados de duplicados de sourceId, texto y resourceId; el nuevo código es la clasificación operativa común.
 
 ## Pruebas

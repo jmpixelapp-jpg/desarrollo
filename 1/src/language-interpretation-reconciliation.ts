@@ -668,40 +668,53 @@ function semanticArgumentMorphologyEvidenceMatchesSource(
   expectedArgumentUpos: unknown,
   morphologyAvailable: boolean,
   morphologyBySpan: PreparedMorphologySourceMap
-): { readonly matches: boolean; readonly status: SemanticArgumentMorphologyStatus } {
+): {
+  readonly matches: boolean;
+  readonly status: SemanticArgumentMorphologyStatus;
+  readonly relationStatus: "syntax-supported" | "morphology-confirmed" |
+    "morphology-ambiguous" | "morphology-conflict" | "morphology-unmatched";
+} {
   if (!isRecord(argument) || !safeInteger(argument.startUtf16) ||
       !safeInteger(argument.endUtf16) || argument.endUtf16 <= argument.startUtf16 ||
       typeof argument.text !== "string" || typeof argument.upos !== "string" ||
       !Array.isArray(expectedArgumentUpos) ||
       !expectedArgumentUpos.every(value => typeof value === "string" && value.length > 0) ||
       !Array.isArray(argument.morphologyAnalyses)) {
-    return { matches: false, status: "not-supplied" };
+    return { matches: false, status: "not-supplied", relationStatus: "syntax-supported" };
   }
 
   const key = argument.startUtf16 + ":" + argument.endUtf16 + ":" + argument.text;
   const source = morphologyBySpan.get(key);
   const expectedAnalyses = source?.analyses ?? [];
   let expectedStatus: SemanticArgumentMorphologyStatus;
+  let expectedRelationStatus:
+    | "syntax-supported" | "morphology-confirmed" | "morphology-ambiguous"
+    | "morphology-conflict" | "morphology-unmatched";
   if (!morphologyAvailable) {
     expectedStatus = "not-supplied";
+    expectedRelationStatus = "syntax-supported";
   } else if (source === undefined || source.status === "unmatched") {
     expectedStatus = "unmatched";
+    expectedRelationStatus = "morphology-unmatched";
   } else {
     const compatible = expectedAnalyses.filter(item =>
       item.upos === argument.upos && expectedArgumentUpos.includes(item.upos)
     );
     if (compatible.length === 0) {
       expectedStatus = source.status === "ambiguous" ? "ambiguous" : "conflict";
+      expectedRelationStatus = "morphology-conflict";
     } else if (source.status === "ambiguous" || compatible.length < expectedAnalyses.length) {
       expectedStatus = "ambiguous";
+      expectedRelationStatus = "morphology-ambiguous";
     } else {
       expectedStatus = "confirmed";
+      expectedRelationStatus = "morphology-confirmed";
     }
   }
 
   if (argument.morphologyStatus !== expectedStatus ||
       argument.morphologyAnalyses.length !== expectedAnalyses.length) {
-    return { matches: false, status: expectedStatus };
+    return { matches: false, status: expectedStatus, relationStatus: expectedRelationStatus };
   }
 
   for (let index = 0; index < expectedAnalyses.length; index++) {
@@ -735,7 +748,7 @@ function semanticArgumentMorphologyEvidenceMatchesSource(
       return { matches: false, status: expectedStatus };
     }
   }
-  return { matches: true, status: expectedStatus };
+  return { matches: true, status: expectedStatus, relationStatus: expectedRelationStatus };
 }
 
 function expectedSemanticRelationDecision(
@@ -750,7 +763,9 @@ function expectedSemanticRelationDecision(
     readonly predicate: { readonly tokenId: number };
     readonly argument: { readonly tokenId: number };
   }[],
-  morphologyStatus: SemanticArgumentMorphologyStatus
+  morphologyRelationStatus:
+    | "syntax-supported" | "morphology-confirmed" | "morphology-ambiguous"
+    | "morphology-conflict" | "morphology-unmatched"
 ): { readonly status: string; readonly supported: boolean } {
   const sameDependencyMappings = frameRelations.filter(item =>
     item.dependencyRelation === relation.dependencyRelation &&
@@ -760,11 +775,7 @@ function expectedSemanticRelationDecision(
   const mappingAmbiguous = sameDependencyMappings.length > 1;
   const syntaxCompatible = relation.expectedArgumentUpos.includes(relation.argument.upos);
   const status = mappingAmbiguous ? "mapping-ambiguous" :
-    !syntaxCompatible ? "syntax-conflict" :
-    morphologyStatus === "not-supplied" ? "syntax-supported" :
-    morphologyStatus === "unmatched" ? "morphology-unmatched" :
-    morphologyStatus === "confirmed" ? "morphology-confirmed" :
-    morphologyStatus === "ambiguous" ? "morphology-ambiguous" : "morphology-conflict";
+    !syntaxCompatible ? "syntax-conflict" : morphologyRelationStatus;
   return Object.freeze({
     status,
     supported: !mappingAmbiguous && [
@@ -1314,7 +1325,7 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
             morphologyAvailableForSemanticRoles, morphologyBySpan
           );
           const expectedDecision = expectedSemanticRelationDecision(
-            relation, frame.relations, morphologyEvidence.status
+            relation, frame.relations, morphologyEvidence.relationStatus
           );
           const morphologyEvidenceMatches = morphologyEvidence.matches;
           const semanticDecisionMatches = relation.status === expectedDecision.status &&

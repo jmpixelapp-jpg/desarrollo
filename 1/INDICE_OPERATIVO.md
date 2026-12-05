@@ -502,3 +502,6 @@ RUNTIME-30 también rechaza aristas de dependencia duplicadas y relaciones vací
 
 
 RUNTIME-30 comprueba que las colecciones `tokens` y `dependencies` sean arrays antes de iterarlas. Colecciones nulas invalidan el candidato sin excepción. Regresión sintética añadida; commits `b7762e4`, `8ae365d`; CI pendiente.
+
+
+RUNTIME-30: `analyzeLanguageSemanticRelations` descarta candidatos sintácticos nulos o primitivos antes de acceder a sus campos. Regresión añadida; commit `6fa1ef6`; CI pendiente.

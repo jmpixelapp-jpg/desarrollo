@@ -224,7 +224,17 @@ export function synthesizeNarrativeEventInterpretation(input: {
   }
   const allKnowledgeEntries=(input.characterKnowledgeContext?.evolution.tracks??[]).flatMap(track=>track.entries);
   const knowledgeByDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
-  for(const entry of allKnowledgeEntries){const key=entry.documentId+"\u0000"+entry.revision;const bucket=knowledgeByDocumentRevision.get(key);if(bucket)bucket.push(entry);else knowledgeByDocumentRevision.set(key,[entry]);}
+  const knowledgeByCharacterTimelineDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
+  const knowledgeContextKey=(documentId:string,revision:number,characterId:string,timelineId:string)=>
+    documentId+"\\u0000"+revision+"\\u0000"+characterId+"\\u0000"+timelineId;
+  for(const entry of allKnowledgeEntries){
+    const documentKey=entry.documentId+"\\u0000"+entry.revision;
+    const documentBucket=knowledgeByDocumentRevision.get(documentKey);
+    if(documentBucket)documentBucket.push(entry);else knowledgeByDocumentRevision.set(documentKey,[entry]);
+    const contextKey=knowledgeContextKey(entry.documentId,entry.revision,entry.sourceCharacterId,entry.timelineId);
+    const contextBucket=knowledgeByCharacterTimelineDocumentRevision.get(contextKey);
+    if(contextBucket)contextBucket.push(entry);else knowledgeByCharacterTimelineDocumentRevision.set(contextKey,[entry]);
+  }
   const characterEntriesByEvent=new Map<string,{characterId:string;entry:NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]}[]>();
   const characterEntriesById=new Map<string,Map<string,NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]>>();
   for(const character of input.characterArcs?.dossiers??[]){
@@ -306,10 +316,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
               "preceding-supported-dialogue" as const:"review-required" as const,
             evidence:match.utteranceEvidence
           }))):[]),
-        precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?(knowledgeByDocumentRevision.get(entry.evidence.documentId+"\u0000"+entry.evidence.revision)??[])
-          .filter(observation=>observation.sourceCharacterId===characterId&&observation.timelineId===entry.timelineId&&
-            observation.documentId===entry.evidence.documentId&&observation.revision===entry.evidence.revision&&
-            observation.chronologyOrder<entry.chronologyOrder)
+        precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?(knowledgeByCharacterTimelineDocumentRevision.get(
+          knowledgeContextKey(entry.evidence.documentId,entry.evidence.revision,characterId,entry.timelineId))??[])
+          .filter(observation=>observation.chronologyOrder<entry.chronologyOrder)
           .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
           .map(observation=>Object.freeze({
             entryId:observation.entryId,domain:observation.domain,itemId:observation.itemId,

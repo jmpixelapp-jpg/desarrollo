@@ -3474,3 +3474,7 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 
 - [x] Rechazar reutilización de análisis base con formato de origen discordante o longitud UTF-16 distinta.
 - [ ] Verificar CI tras el endurecimiento del contrato de snapshot.
+
+
+- [x] Exponer en el informe del proyecto una cola unificada de revisión humana para los cuatro módulos candidatos, conservando documento, revisión y módulo de procedencia.
+- [ ] Confirmar type-check, build, suite de Área 3 e integración 2→3 de los últimos cambios.

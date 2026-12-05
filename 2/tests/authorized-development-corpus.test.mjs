@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   acquireAuthorizedDevelopmentCorpus,
   auditAuthorizedDevelopmentCorpus,
+  buildPrivacySafeAggregateSummary,
   parseArguments
 } from "../scripts/acquire-authorized-development-corpus.mjs";
 
@@ -246,4 +247,40 @@ test("DATA-186 records mixed-script source reviews without source text or excerp
   assert.equal(queue.entries.every(item => item.observed.complete && item.observed.sha256Verified), true);
   const serialized = JSON.stringify(queue);
   assert.equal(/"excerpt"|"surface"|"sourceText"|"textBody"/u.test(serialized), false);
+});
+
+
+test("DATA-187 exposes aggregate-only metrics and redacts per-source metadata", async t => {
+  installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data185-public-report-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+
+  const privateResult = await acquireAuthorizedDevelopmentCorpus({ workspace });
+  const publicReport = buildPrivacySafeAggregateSummary(privateResult);
+  const serialized = JSON.stringify(publicReport);
+
+  assert.equal(publicReport.schemaVersion, "1.0.0");
+  assert.equal(publicReport.reportType, "aggregate-only-no-source-rows");
+  assert.equal(publicReport.sourceCount, 5);
+  assert.equal(publicReport.representedBaseLanguageCount, 5);
+  assert.equal(publicReport.representedTargetTagCount, 5);
+  assert.equal(publicReport.completeSourceCount, 5);
+  assert.equal(publicReport.sha256VerifiedSourceCount, 5);
+  assert.equal(publicReport.byteLength, privateResult.audit.reduce((sum, item) => sum + item.byteLength, 0));
+  assert.equal(publicReport.observedCodePoints, privateResult.audit.reduce((sum, item) => sum + item.observedCodePoints, 0));
+  assert.equal(publicReport.warningCount, privateResult.audit.reduce((sum, item) => sum + item.warningCount, 0));
+
+  for (const [sourceId, sample] of SAMPLES) {
+    assert.equal(serialized.includes(sourceId), false, "no debe publicar sourceId: " + sourceId);
+    assert.equal(serialized.includes(sample.record.title), false, "no debe publicar el título de la obra");
+    assert.equal(serialized.includes(sample.record.author), false, "no debe publicar el nombre del autor");
+    assert.equal(serialized.includes(sample.record.sourcePath), false, "no debe publicar la ruta de la fuente");
+    assert.equal(serialized.includes(sample.record.pinnedCommit), false, "no debe publicar el commit de origen");
+  }
+  assert.equal(
+    /"sourceId"|"sourceLocale"|"documentId"|"sourceRawUrl"|"manifestRawUrl"|"licenseRawUrl"|"sha256"|"title"|"author"|"sourcePath"|"excerpt"|"surface"|"text"/u.test(serialized),
+    false
+  );
+  assert.equal(Object.hasOwn(publicReport, "audit"), false);
+  assert.equal(Object.hasOwn(publicReport, "sourceIds"), false);
 });

@@ -955,6 +955,9 @@ export function buildPrivateSourceFitReviewQueue(result, catalogRecords) {
     const record = recordsById.get(sourceId);
     if (!record) throw new Error("La auditoría contiene una fuente fuera del catálogo allowlist.");
     if (item.sourceFitLineCandidates == null) continue;
+    if (item.complete !== true || item.sha256Verified !== true) {
+      throw new Error("No se exportan candidaturas de una fuente incompleta o sin SHA-256 verificado.");
+    }
 
     const candidate = validatePrivateSourceFitLineCandidates(
       item.sourceFitLineCandidates,

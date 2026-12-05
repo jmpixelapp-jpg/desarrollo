@@ -326,3 +326,5 @@ La síntesis puede enlazar un turno con una adquisición posterior solo mediante
 - Nueva regresión: e-disclosure y e-decision son acontecimientos distintos; una adquisición posterior a la decisión queda excluida.
 - El alcance continúa limitado al mismo documento/revisión. El contrato de obra no declara orden editorial entre documentos, por lo que no se inventa una secuencia entre capítulos/documentos.
 - Commits de esta tanda: c547124 (índice entre eventos), 7c3310f (regresión), 90797ea (precedencia estricta) y 0e1752d (ajuste de evidencia de prueba). CI aún no ejecutado sobre el HEAD actualizado.
+
+- Ajustes finales de la regresión: el inventario del documento ahora declara ambos eventos de la secuencia y el fixture aísla el grafo temporal/causal; commits 3e21d1a y 4a15055. Sin ejecución local ni CI, permanece pendiente la validación de tipos y suites.

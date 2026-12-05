@@ -146,6 +146,12 @@ test("keeps speaker hypotheses attached to the matching event signals inside a m
   assert.equal(context.dossiers.length, 2);
   for (const dossier of context.dossiers) {
     assert.ok(dossier.speakerCandidates.length > 0);
+    assert.equal(dossier.quotedDialogue.length, 1,
+      "cada expediente conserva únicamente la cita de su propio turno");
+    const expectedQuote = dossier.eventId.endsWith(":turn-1") ? "Hola" : "Adiós";
+    assert.ok(dossier.quotedDialogue[0].contentEvidence.excerpt.includes(expectedQuote));
+    assert.ok(!dossier.reviewSignals.includes("quoted-dialogue-speaker-unresolved"),
+      "un turno atribuido no debe heredar la cita del otro turno");
     for (const candidate of dossier.speakerCandidates) {
       assert.ok(dossier.dialogueSignals.some(signal =>
         signal.start < candidate.utteranceEvidence.end && candidate.utteranceEvidence.start < signal.end

@@ -2477,3 +2477,14 @@ Archivos: `src/narrative-knowledge-editorial-order-adapter.ts`, `tests/narrative
 Commits: `50f52e87d0a71b20855c1b9040b9b8cbfe88aa66`, `ac3ea00f250ea71847c022f9ea0ed93fb5ca863f`, `1e201d65bd537a106011419485d7e76ce3d47cc7`, `f5e11c342a79f65b16eaa3bb80fe61f2e2970941`.
 
 CI/typecheck/build aún no confirmados.
+
+
+## 2026-12-05 — puente entre cronología global y conocimiento
+
+Se añadió un adaptador que conecta observaciones de conocimiento con el índice global de eventos cuando ya existe `sourceEventId`. Verifica el proyecto y la pertenencia documental, expone enlaces temporales entrantes/salientes y señala observaciones cuyo evento participa en ciclos de precedencia. Las entradas sin evento explícito se informan sin inferir correspondencias; el dominio de memoria no se mezcla con conocimiento.
+
+Archivos: `src/narrative-knowledge-chronology-bridge.ts`, `tests/narrative-knowledge-chronology-bridge.test.mjs`, `docs/PUENTE_CRONOLOGIA_CONOCIMIENTO.md`, exportación en `src/index.ts`.
+
+Commits: `c599eca6fe1ac8c3fc34cdbf09c62830c1c61b62`, `4ba4b23a6eb3611b22248498031acfd6c958039d`, `f3d406bff26af1c293a8bea2921ee80d2bff5b05`, `e8a8a5a294ba632008bc8ef197cdca675400b813`.
+
+CI/typecheck/build no confirmados.

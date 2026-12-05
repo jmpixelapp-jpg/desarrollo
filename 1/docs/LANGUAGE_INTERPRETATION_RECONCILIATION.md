@@ -28,7 +28,9 @@ Valida:
 - texto literal de cada token sintáctico, sentido, argumento y expresión pragmática;
 - que la morfología cubra la oración y alinee sus tokens sin aproximaciones;
 - que los perfiles gramaticales, semánticos y pragmáticos pertenezcan a la misma oración;
-- procedencia, hashes y referencias de revisión que cada candidato ya trae consigo.
+- que cada relación gramatical pertenezca al candidato sintáctico exacto y reproduzca su arco de dependencia, con token dependiente y cabeza alineados;
+- que cada rol semántico apunte a un candidato sintáctico existente y a una dependencia real entre predicado y argumento;
+- procedencia, hashes, licencias y referencias de revisión que cada candidato ya trae consigo.
 
 La salida contiene cobertura por dimensión, decisiones de sentido, papeles semánticos, interpretación literal/no literal, nota cultural y registro cuando vienen respaldados por una entrada aprobada, una lista de hallazgos y un inventario único de evidencia.
 

@@ -1,3 +1,29 @@
+## 2026-12-05 — RUNTIME-30: ambigüedad pragmática y roles semánticos competidores
+
+**Desarrollo funcional simultáneo de las capas:**
+- **Pragmática/idiomatismos:** `language-pragmatics.ts` agrupa las expresiones por su forma plegada con la regla Unicode sensible al locale. Dos expresiones que solo difieren en mayúsculas/minúsculas quedan como el mismo punto de búsqueda; todas las interpretaciones aprobadas siguen presentes y, con evidencia equivalente, el resultado queda `ambiguous` sin escoger por orden de archivo.
+- **Relaciones semánticas:** `language-semantic-relations.ts` ya no toma solo el primer mapeo de rol para una dependencia. Conserva cada mapeo compatible con el UPOS del argumento. Si dos roles siguen siendo compatibles, ambos se informan como `mapping-ambiguous`, `supported=false`, y se incrementa `ambiguousRelationCount`; no se convierte la lectura en un hecho único.
+- **Reconciliación transversal:** `language-interpretation-reconciliation.ts` incorpora `mapping-ambiguous` a los hallazgos de ambigüedad y mantiene el estado de interpretación parcial.
+- **API documental:** la salida semántica pasa a schema 1.1.0 (las filas JSONL de entrada siguen en schema 1.0.0); motor semántico 0.2.0, reconciliador 0.2.0 y runtime documental 0.6.34.
+
+**Pruebas nuevas:**
+- `tests/language-pragmatics.test.mjs`: diferencia de capitalización con dos lecturas rivales; exige que ambas sobrevivan y que el resultado sea ambiguo.
+- `tests/language-semantic-relations.test.mjs`: dos roles compatibles para el mismo arco; exige tres relaciones, una soportada y dos ambiguas, sin escoger la primera.
+- `tests/language-interpretation-reconciliation.test.mjs`: confirma que el estado `mapping-ambiguous` llega al ledger unificado.
+- `tests/language-document-runtime.test.mjs`: versión 0.6.34.
+
+**CI verificado:** Área 1 terminó en éxito en commit `129c600dda399e345f8229f0125650f04d874a9b` (run `47496406218`): **2.255/2.255 pruebas aprobadas, 0 fallidas**, más **9/9 controles suplementarios**. El log marca como aprobadas la reconciliación para 30 idiomas, la prueba pública de las cinco capas existentes, y las dos nuevas pruebas de ambigüedad. Los jobs de build Node.js 26 en **Windows, macOS y Ubuntu** finalizaron todos con éxito. Las guardas de licencia/reference-only también pasaron en run `47496406242`.
+
+**Alcance:** las nuevas pruebas son fixtures sintéticos de contrato. No equivalen a revisión nativa, gold lingüístico ni comprensión humana. Los borradores originales siguen fuera de manifiestos productivos hasta revisión competente por idioma/variante y derechos.
+
+**Pendiente transversal:** aumentar cobertura aprobada de recursos morfológicos/sintácticos/contextuales/semánticos/pragmáticos, ampliar procesamiento de formas y estructuras no vistas y realizar evaluación independiente con adjudicación. La aceptación lingüística acreditada permanece en **0/30 idiomas base y 0/97 variantes**. No se incrementa por build, fixtures o pruebas de ingestión de texto real sin gold.
+
+**Textos externos:** se mantiene la política vigente: allowlist exacta, uso temporal para test/validación, sin entrenamiento, anotaciones derivadas, perfiles, n-gramas ni incorporación al producto. La prueba de texto real anterior acredita solo ingestión/reconstrucción exacta; no se reinterpreta como comprensión. La prueba real sobre runtime 0.6.34 requiere su propio reporte final antes de atribuir cobertura a esta última versión.
+
+**Documentación:** `docs/LANGUAGE_INTERPRETATION_RECONCILIATION.md`.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: reconciliación transversal de evidencia por oración
 
 **Entrega de ingeniería integrada en `main`:** `src/language-interpretation-reconciliation.ts` añade una API tipada que reúne las salidas de morfología, sintaxis, relaciones morfosintácticas, significado contextual, roles semánticos y pragmática. El runtime documental expone el resultado mediante `interpretationProfiles` (motor documental 0.6.33).

@@ -1,3 +1,13 @@
+## Actualización RUNTIME-30 — 2026-12-05: diagnóstico estadístico del holdout
+
+- El entrenador genera ahora un informe privado 1.1.0 con puntuación top-1, segundo perfil, margen top-1, puntuación del idioma esperado y pares idioma esperado → perfil top-1 confundido. Estos datos permiten orientar las siguientes mejoras de perfiles lingüísticos. No son probabilidades ni confianza calibrada.
+- Implementación: commits `2b97ce5c6e26a01448aa5ff00f8913e0784a5fdf` y `f6884fad408084160deed6f5e1e7f1968c886db1`; prueba: `b23ee88d9c815ccdc87c1d6568318141e7bd4f25`; documentación: `d20c0ac2d78abc6ff9e75b9f7e4e11ccfdb7a867`.
+- Las puntuaciones se calculan sobre el 25% final de la misma obra por idioma. Son diagnósticos internos y no gold independiente, revisión humana ni competencia semántica.
+- CI del commit del entrenador `e5f3f0e33931a46a41e43f2d312d717af1133b47` sigue en curso en #47505927135; la ejecución de entrenamiento correspondiente #47505927141 está en cola. La ejecución anterior #47505526021 sigue en etapa de adquisición/entrenamiento y no ha completado limpieza, por lo que no se contabiliza como segunda ejecución terminada.
+- La aceptación independiente sigue en **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## Actualización RUNTIME-30 — 2026-12-05
 
 - CI focalizada [#47505525988](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505525988): **325/325 PASS**, guardas de política/licencia 9/9 PASS, build/type-check PASS.

@@ -137,6 +137,10 @@ test("DATA-192 Danish 1886 first-edition facsimile has explicit institutional pu
   assert.match(source.rightsEvidence.workRightsStatement, /free of copyright/u);
   assert.equal(source.acquisitionEvidence.firstEditionScanIdentified, true);
   assert.equal(source.acquisitionEvidence.sourcePdfRetrievedDuringResearch, false);
+  assert.equal(source.acquisitionEvidence.directDownloadAttempted, true);
+  assert.equal(source.acquisitionEvidence.directDownloadSucceeded, false);
+  assert.equal(source.acquisitionEvidence.sourcePdfDownloaded, false);
+  assert.match(source.acquisitionEvidence.directDownloadBlocker, /DNS resolution failure/u);
   assert.equal(source.acquisitionEvidence.sourceTextStored, false);
   assert.equal(source.acquisitionEvidence.sourceIngested, false);
   assert.equal(source.developmentUseApproved, false);

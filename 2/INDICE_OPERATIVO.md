@@ -435,3 +435,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - Cola estructurada: `data/development-corpus/source-fit-review-queue.json` (Tomóchic e I Canti). Incluye líneas upstream y conteos, sin texto/excerpts; cambios automáticos y promoción de gates deshabilitados.
 - Próximo: verificar glifos árabe/hebreo de Tomóchic contra escaneo de 1911 y griego/cirílico de I Canti contra edición 1920.
+
+## DATA-190 — exportación privada reproducible
+
+- Ejecutable: npm --prefix 2 run audit:authorized-development-corpus:review -- --workspace ./.private-development-corpus.
+- Genera .source-fit-review-queue.json local, ignorado por Git, a partir de una reauditoría offline del workspace existente; no exige redescarga.
+- La cola contiene coordenadas y metadatos internos, nunca texto/glyphs/excerpts; escritura atómica y modo 0600. No aplica correcciones ni abre gates.
+- [Ficha DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md). CI de la revisión pendiente.
+

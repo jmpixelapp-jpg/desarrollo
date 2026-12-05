@@ -483,7 +483,7 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
     throw new Error(error instanceof Error ? error.message : "manifest.json no es JSON válido.");
   }
   if (!manifest || manifest.schemaVersion !== "1.0.0" ||
-      manifest.corpusId !== "AREA2-HUMAN-PD-CC0-TEST-CORPUS" ||
+      !["AREA2-HUMAN-PD-CC0-TEST-CORPUS", "AREA2-HUMAN-AUTHORIZED-TEST-CORPUS"].includes(manifest.corpusId) ||
       manifest.purpose !== "internal-tests-only" ||
       manifest.rightsScope !== "per-work-edition-transcription-and-jurisdiction" ||
       !Array.isArray(manifest.resources) || manifest.resources.length < 1 ||

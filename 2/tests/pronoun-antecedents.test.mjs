@@ -341,3 +341,13 @@ test("preserves both omission causes when antecedent mentions and references hit
   assert.ok(result.omissions.some(item => item.includes("referencias pronominales")));
   assert.ok(result.omissions.some(item => item.includes("menciones nominales")));
 });
+
+
+test("rejects object clitics as dialogue participant pronoun references", () => {
+  const source = snapshot("Ana habló. Bruno lo vio.", "es");
+  assert.throws(() => run(source, [entity("ana", "Ana")], [reference(source, "lo")]), /idioma|pronombre/u);
+  const portuguese = snapshot("Ana falou. Bruno lhe respondeu.", "pt");
+  assert.throws(() => run(portuguese, [entity("ana", "Ana")], [reference(portuguese, "lhe")]), /idioma|pronombre/u);
+  const english = snapshot("Ana spoke. Bruno saw her.", "en");
+  assert.throws(() => run(english, [entity("ana", "Ana")], [reference(english, "her")]), /idioma|pronombre/u);
+});

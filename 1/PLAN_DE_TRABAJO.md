@@ -1,3 +1,5 @@
+> **REGLA TRANSVERSAL VIGENTE — 2026-12-04:** las carpetas 1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) trabajan simultáneamente. Ninguna espera el cierre de otra para desarrollar componentes, pruebas, datos, análisis o documentación independientes. Los gates son criterios separados de aceptación; las dependencias técnicas solo condicionan la integración que realmente las necesita. Los registros históricos de este documento no reactivan reglas secuenciales. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 # Corrección RUNTIME-30 — clasificación de grafemas emoji (2026-12-04)
 
 - [x] Corregido `LETTER_OR_MARK` en `src/language-segmenter.ts`: ahora exige que el grafema completo esté formado por letras/marcas Unicode; ya no basta con que contenga una marca combinante.
@@ -13,7 +15,7 @@ Commits: `401e4f02` (corrección), `e3f951a8` (prueba de segmentador), `09a59f04
 
 # PRIORIDAD REASIGNADA — RUNTIME-30 (PREVALECE SOBRE EL HISTORIAL)
 
-La misión vigente de Carpeta 1 es Fase 1: procesar realmente los 30 idiomas en el runtime principal. La producción/adquisición de escritos corresponde a Carpeta 2 después de cerrar RUNTIME-30. La comprensión pertenece a Carpeta 3. Los párrafos históricos de este plan que asignen producción de corpus a Carpeta 1 quedan como antecedentes, no como tarea vigente. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+La misión vigente de Carpeta 1 es Fase 1: procesar realmente los 30 idiomas en el runtime principal. La producción/adquisición de escritos corresponde a Carpeta 2 y avanza en paralelo con RUNTIME-30; la comprensión corresponde a Carpeta 3 y también avanza en paralelo. La comprensión pertenece a Carpeta 3. Los párrafos históricos de este plan que asignen producción de corpus a Carpeta 1 quedan como antecedentes, no como tarea vigente. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ---
 

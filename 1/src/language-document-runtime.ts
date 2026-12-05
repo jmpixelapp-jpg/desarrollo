@@ -12,6 +12,7 @@ import {
   type LanguageMorphologyEntry,
   type LanguageMorphologyResult
 } from "./language-morphology.js";
+import { analyzeLanguageSyntax, MAX_LANGUAGE_SYNTAX_ENTRIES, type LanguageSyntaxEntry, type LanguageSyntaxResult } from "./language-syntax.js";
 import {
   createCharacterNgramProfileJsonScorer,
   type CharacterNgramProfileEvidenceOutcome,
@@ -34,8 +35,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.1.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.19" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.2.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.20" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -68,6 +69,8 @@ export interface LanguageDocumentRuntimeInput {
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
   /** Optional double-reviewed inflected-form analyses for exact BCP 47 variants. */
   readonly approvedMorphologyEntries?: readonly LanguageMorphologyEntry[];
+  /** Optional dependency templates loaded from a verified syntax package. */
+  readonly approvedSyntaxEntries?: readonly LanguageSyntaxEntry[];
   /** Optional exact private profile JSON plus SHA-256 from the training receipt. */
   readonly characterNgramProfileJson?: string;
   readonly characterNgramProfileSha256?: string;
@@ -106,7 +109,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "optional-reviewed-exact-inflected-form-lookup";
-  readonly syntax: "not-implemented";
+  readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -147,6 +150,15 @@ export interface LanguageDocumentRuntimeBlockMorphologyProfile {
   readonly startUtf16: number;
   readonly endUtf16: number;
   readonly analysis: LanguageMorphologyResult;
+}
+
+export interface LanguageDocumentRuntimeBlockSyntaxProfile {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly sentenceIndex: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly analysis: LanguageSyntaxResult;
 }
 
 export interface LanguageDocumentRuntimeBlockLanguageDeclaration {
@@ -198,6 +210,7 @@ export interface LanguageDocumentRuntimeComplete {
   readonly punctuationProfiles: readonly LanguageDocumentRuntimeBlockPunctuationProfile[];
   readonly characterNgramEvidenceProfiles: readonly LanguageDocumentRuntimeBlockCharacterNgramEvidence[];
   readonly morphologyProfiles: readonly LanguageDocumentRuntimeBlockMorphologyProfile[];
+  readonly syntaxProfiles: readonly LanguageDocumentRuntimeBlockSyntaxProfile[];
   readonly segmentation: {
     readonly grapheme: CanonicalDocumentLanguageSegmentationResult;
     readonly word: CanonicalDocumentLanguageSegmentationResult;
@@ -218,7 +231,7 @@ export interface LanguageDocumentRuntimeFailure {
   readonly error: {
     readonly code: string;
     readonly message: string;
-    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "internal";
+    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "syntax" | "internal";
     readonly granularity?: LanguageDocumentRuntimeGranularity;
   };
 }
@@ -235,6 +248,7 @@ interface ParsedRuntimeInput {
   readonly blockLanguageOverrides?: readonly LanguageDocumentRuntimeBlockLanguageOverride[];
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
   readonly approvedMorphologyEntries?: readonly LanguageMorphologyEntry[];
+  readonly approvedSyntaxEntries?: readonly LanguageSyntaxEntry[];
   readonly characterNgramProfileScorer?: CharacterNgramProfileScorerSession;
   readonly limits: {
     readonly maxBytes: number;
@@ -260,7 +274,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated",
   automaticLanguageDetection: "not-implemented",
   morphology: "optional-reviewed-exact-inflected-form-lookup",
-  syntax: "not-implemented",
+  syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",
@@ -278,7 +292,7 @@ const LIMITATIONS = Object.freeze([
   "La auditoría de pares de puntuación solo evalúa pares direccionales declarados por la política; no resuelve comillas simétricas ni sustituye UAX #9.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
   "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente.",
-  "No se ejecutan análisis sintáctico de dependencias, semántico, literario, traducción ni transliteración. La búsqueda morfológica es exacta y limitada a recursos aprobados; no equivale a un analizador productivo completo."
+  "La sintaxis opcional solo consulta plantillas exactas de oración con dependencias en paquetes propios verificados; no generaliza a oraciones nuevas ni sustituye un parser productivo. No se ejecutan análisis semántico, literario, traducción ni transliteración. La búsqueda morfológica sigue siendo exacta y limitada a recursos aprobados."
 ]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -316,7 +330,7 @@ function failure(
 
 function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
   if (!isRecord(value) || !onlyKeys(value, [
-    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "approvedSyntaxEntries", "characterNgramProfileJson", "characterNgramProfileSha256
   ])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
   }
@@ -358,6 +372,12 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
        value.approvedMorphologyEntries.length > MAX_LANGUAGE_MORPHOLOGY_ENTRIES)) {
     return failure("rejected", "invalid-approved-morphology",
       "El recurso morfológico debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
+  }
+  if (value.approvedSyntaxEntries !== undefined &&
+      (!Array.isArray(value.approvedSyntaxEntries) || value.approvedSyntaxEntries.length === 0 ||
+       value.approvedSyntaxEntries.length > MAX_LANGUAGE_SYNTAX_ENTRIES)) {
+    return failure("rejected", "invalid-approved-syntax",
+      "El recurso sintáctico debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
   }
   const supportedEncodings = new Set(["utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be", "windows-1252"]);
   if (value.encoding !== undefined && (typeof value.encoding !== "string" || !supportedEncodings.has(value.encoding))) {
@@ -424,6 +444,8 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
       { approvedLexiconEntries: value.approvedLexiconEntries as readonly LanguageLexiconJsonlEntry[] }),
     ...(value.approvedMorphologyEntries === undefined ? {} :
       { approvedMorphologyEntries: value.approvedMorphologyEntries as readonly LanguageMorphologyEntry[] }),
+    ...(value.approvedSyntaxEntries === undefined ? {} :
+      { approvedSyntaxEntries: value.approvedSyntaxEntries as readonly LanguageSyntaxEntry[] }),
     ...(characterNgramProfileScorer === undefined ? {} : { characterNgramProfileScorer }),
     limits: {
       maxBytes: maxBytes as number,
@@ -738,6 +760,20 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       }
     }
   }
+  if (parsed.approvedSyntaxEntries !== undefined) {
+    for (const rawEntry of parsed.approvedSyntaxEntries as readonly unknown[]) {
+      if (!isRecord(rawEntry) || typeof rawEntry.variantTag !== "string" || typeof rawEntry.languageTag !== "string") {
+        return failure("rejected", "invalid-approved-syntax-entry",
+          "Cada entrada sintáctica requiere idioma y variante explícitos.", "input", languageResolution.canonicalTag);
+      }
+      const entryLocale = resolveLanguageTag(rawEntry.variantTag);
+      if (entryLocale.status !== "catalogued" || entryLocale.canonicalTag !== rawEntry.variantTag ||
+          entryLocale.baseLanguage !== rawEntry.languageTag || !declaredBlockResolutions.has(entryLocale.canonicalTag)) {
+        return failure("rejected", "approved-syntax-language-mismatch",
+          "Cada entrada sintáctica debe corresponder a un tag exacto declarado en el documento.", "input", languageResolution.canonicalTag);
+      }
+    }
+  }
   const blockLanguageScope = declaredBlockResolutions.size > 1 ? "multiple-locales" as const : "single-locale" as const;
   const blockLanguageSpans = blockLanguageScope === "multiple-locales"
     ? Object.freeze(blockDeclarations.map(item => Object.freeze({
@@ -955,6 +991,34 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     }
   }
 
+  const syntaxProfiles: LanguageDocumentRuntimeBlockSyntaxProfile[] = [];
+  if (parsed.approvedSyntaxEntries !== undefined) {
+    for (const { node, resolution: blockLanguageResolution } of blockDeclarations) {
+      const sentenceBlock = sentence.blocks.find(block => block.nodeId === node.id);
+      const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
+        .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
+        .filter(segment => segment.kind === "sentence");
+      for (const segment of sentenceSegments) {
+        const analysis = analyzeLanguageSyntax({
+          languageTag: blockLanguageResolution.canonicalTag,
+          startUtf16: segment.startUtf16,
+          text: segment.text,
+          entries: parsed.approvedSyntaxEntries
+        });
+        if (analysis.status === "rejected") {
+          return failure("rejected", "runtime-syntax-" + analysis.error.code, analysis.error.message,
+            "syntax", blockLanguageResolution.canonicalTag);
+        }
+        if (analysis.status === "unavailable") warnings.add("syntax-resource-unavailable:" + node.id);
+        else if (analysis.status === "partial") warnings.add("syntax-analysis-partial:" + node.id);
+        syntaxProfiles.push(Object.freeze({
+          nodeId: node.id, kind: node.kind, sentenceIndex: segment.index,
+          startUtf16: segment.startUtf16, endUtf16: segment.endUtf16, analysis
+        }));
+      }
+    }
+  }
+
   const results = [grapheme, word, sentence] as const;
   const partial = built.status === "partial" || structural.status === "partial" ||
     !document.integrity.reconstructionExact || results.some((result) => result.status === "partial") ||
@@ -965,7 +1029,8 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     punctuationProfiles.some((item) => item.analysis.status !== "complete") ||
     characterNgramOmittedBlocks > 0 ||
     characterNgramEvidenceProfiles.some((item) => item.evidence.status !== "complete") ||
-    morphologyProfiles.some(item => item.analysis.status !== "complete");
+    morphologyProfiles.some(item => item.analysis.status !== "complete") ||
+    syntaxProfiles.some(item => item.analysis.status !== "complete");
   return Object.freeze({
     schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
     engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -1015,6 +1080,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     punctuationProfiles: Object.freeze(punctuationProfiles),
     characterNgramEvidenceProfiles: Object.freeze(characterNgramEvidenceProfiles),
     morphologyProfiles: Object.freeze(morphologyProfiles),
+    syntaxProfiles: Object.freeze(syntaxProfiles),
     segmentation: Object.freeze({
       grapheme: grapheme as CanonicalDocumentLanguageSegmentationResult,
       word: word as CanonicalDocumentLanguageSegmentationResult,

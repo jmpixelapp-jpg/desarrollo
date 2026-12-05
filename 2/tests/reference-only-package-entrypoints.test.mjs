@@ -54,6 +54,9 @@ test("the shared hard stop executes for every quarantined package entrypoint wit
 });
 
 const guardedDirectScripts = [
+  "prepare-external-training-corpus.mjs",
+  "audit-external-training-coverage.mjs",
+  "audit-common-voice-locale-intake.mjs",
   "audit-human-test-corpus.mjs",
   "prepare-human-test-corpus-workspace.mjs",
   "acquire-human-pd-cc0-test-corpus.mjs",

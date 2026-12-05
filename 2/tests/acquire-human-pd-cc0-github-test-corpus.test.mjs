@@ -139,6 +139,8 @@ for (const sampleId of [
     assert.equal(result.sourceQuality, record.sourceQuality);
     assert.equal(result.sha256Verified, true);
     assert.equal(result.cc0EvidenceMatched, true);
+    assert.equal(result.sourceScriptEvidence.matched, true);
+    assert.ok(result.sourceScriptEvidence.matchedCodePoints >= result.sourceScriptEvidence.minimumExpectedCodePoints);
     assert.equal(result.report.auditStatus, "passed");
     assert.equal(result.report.resourceCount, 1);
     assert.equal(result.report.representedBaseLanguageCount, 1);

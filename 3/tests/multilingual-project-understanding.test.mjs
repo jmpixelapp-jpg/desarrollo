@@ -386,5 +386,7 @@ test("project orchestration runs candidate comprehension on the same document re
  assert.equal(report.counts.comprehensionCandidateDocuments,1);
  assert.equal(report.counts.comprehensionCandidateModulesExecuted,1);
  assert.equal(report.counts.comprehensionHumanReviewTasks,report.comprehensionCandidatePipelines[0].report.humanReviewQueue.totalTaskCount);
+ assert.equal(report.comprehensionHumanReviewQueue.length,report.counts.comprehensionHumanReviewTasks);
+ assert.ok(report.comprehensionHumanReviewQueue.every(item=>item.documentId===s.documentId&&item.revision===s.revision&&item.module==="morphosyntax"));
  assert.equal(report.comprehensionCandidatePipelines[0].report.productionEligible,false);
 });

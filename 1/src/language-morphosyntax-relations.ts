@@ -12,8 +12,8 @@ import type {
   LanguageSyntaxSentenceResult
 } from "./language-syntax.js";
 
-export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.4.0" as const;
-export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.5.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.5.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.6.0" as const;
 
 export type LanguageMorphosyntaxEvidenceStatus =
   | "consistent"
@@ -79,6 +79,7 @@ export interface LanguageMorphosyntaxClauseDependencyAlignment {
 export type LanguageMorphosyntaxClauseConnectorAlignmentStatus =
   | "not-present"
   | "within-clause"
+  | "between-clauses"
   | "partial-clause-overlap"
   | "outside-annotated-clauses";
 
@@ -470,16 +471,49 @@ function alignConnectorToClauses(
       status: "partial-clause-overlap"
     };
   }
-  if (containing.length === 0) {
-    return { clauseIndexes: Object.freeze([]), status: "outside-annotated-clauses" };
+  if (containing.length > 0) {
+    const minimumWidth = Math.min(...containing.map(item => item.width));
+    return {
+      clauseIndexes: Object.freeze(containing
+        .filter(item => item.width === minimumWidth)
+        .map(item => item.index)),
+      status: "within-clause"
+    };
   }
-  const minimumWidth = Math.min(...containing.map(item => item.width));
-  return {
-    clauseIndexes: Object.freeze(containing
-      .filter(item => item.width === minimumWidth)
-      .map(item => item.index)),
-    status: "within-clause"
-  };
+
+  // Coordinating connectors frequently sit in the gap between two clause
+  // spans. They still have a determinate geometric relation to both clauses.
+  const preceding = clauses
+    .map((clause, index) => ({ clause, index }))
+    .filter(item => item.clause !== undefined &&
+      item.clause.endUtf16 <= connector.startUtf16);
+  const following = clauses
+    .map((clause, index) => ({ clause, index }))
+    .filter(item => item.clause !== undefined &&
+      item.clause.startUtf16 >= connector.endUtf16);
+  if (preceding.length > 0 && following.length > 0) {
+    const nearestPrecedingEnd = Math.max(...preceding.map(item => item.clause.endUtf16));
+    const nearestFollowingStart = Math.min(...following.map(item => item.clause.startUtf16));
+    const precedingIndexes = preceding
+      .filter(item => item.clause.endUtf16 === nearestPrecedingEnd)
+      .map(item => item.index);
+    const followingIndexes = following
+      .filter(item => item.clause.startUtf16 === nearestFollowingStart)
+      .map(item => item.index);
+    const betweenIndexes = [...new Set([...precedingIndexes, ...followingIndexes])]
+      .sort((left, right) => {
+        const leftClause = clauses[left];
+        const rightClause = clauses[right];
+        if (leftClause === undefined || rightClause === undefined) return left - right;
+        return leftClause.startUtf16 - rightClause.startUtf16 || left - right;
+      });
+    return {
+      clauseIndexes: Object.freeze(betweenIndexes),
+      status: "between-clauses"
+    };
+  }
+
+  return { clauseIndexes: Object.freeze([]), status: "outside-annotated-clauses" };
 }
 
 function alignDependenciesToClauses(

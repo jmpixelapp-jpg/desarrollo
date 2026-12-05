@@ -3,8 +3,8 @@
 **Fecha de actualización:** 2026-12-05  
 **Código:** src/language-morphosyntax-relations.ts  
 **API integrada:** processLanguageDocument().grammaticalRelationProfiles  
-**Runtime:** schema 1.5.0, engine 0.6.23  
-**Perfil cruzado:** schema 1.2.0, engine 0.3.0
+**Runtime:** schema 1.7.0, engine 0.6.26  
+**Perfil cruzado:** schema 1.5.0, engine 0.6.0
 
 ## Funcionamiento implementado
 
@@ -79,3 +79,15 @@ La evidencia de conector ahora incorpora:
 - No se normaliza, acorta ni reescribe el conector; se mantienen texto y offsets UTF-16 originales.
 
 La última línea base completamente verificada antes de este cambio fue Área 1 #47464052607: 2.146/2.146 PASS y matriz Node.js 26 Ubuntu/macOS/Windows 3/3. Ese resultado no valida los nuevos estados de alineación de tokens; su CI está pendiente.
+
+
+## Alineación de conectores coordinantes entre cláusulas
+
+La alineación geométrica ahora distingue cinco resultados: `not-present`, `within-clause`, `between-clauses`, `partial-clause-overlap` y `outside-annotated-clauses`.
+
+Cuando el span de un conector no pertenece a ningún span de cláusula y queda completamente dentro del espacio entre dos cláusulas anotadas, el runtime registra los índices de la cláusula precedente más cercana y de la siguiente más cercana. No inventa una relación sintáctica: conserva la etiqueta `relation`, el conector y los spans de origen ya anotados. Los conectores incluidos en una cláusula siguen asignándose al span contenedor más interno; los solapamientos parciales permanecen como tales y las posiciones sin dos cláusulas vecinas siguen fuera de spans.
+
+- Ejemplo cubierto: «Mara sings and Elias dances», con «and» entre los spans [0,10) y [15,27); se esperan los índices [0,1].
+- Perfil morfosintáctico actualizado a schema 1.5.0 / engine 0.6.0; runtime documental a engine 0.6.26.
+- Nueva regresión sintética propia en `tests/language-morphosyntax-relations.test.mjs`.
+- La suite CI del commit de esta implementación queda pendiente; no se declara aprobada antes de su conclusión.

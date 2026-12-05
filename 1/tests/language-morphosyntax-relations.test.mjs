@@ -21,7 +21,10 @@ function syntaxCandidate(entryId = "syntax-1", overrides = {}) {
     tokens: overrides.tokens ?? tokens,
     dependencies: overrides.dependencies ?? dependencies,
     constituents: [],
-    clauses: [],
+    clauses: overrides.clauses ?? [],
+    ...(overrides.connector === undefined ? {} : { connector: overrides.connector }),
+    ...(overrides.relation === undefined ? {} : { relation: overrides.relation }),
+    ...(overrides.construction === undefined ? {} : { construction: overrides.construction }),
     resourceId: "syntax-resource-en",
     provenance: {
       sourceReference: "project-original:test-fixture",
@@ -567,6 +570,48 @@ test("connector is assigned to its exact subordinate clause span", () => {
   const evidence = result.candidates[0].clauseEvidence;
   assert.equal(evidence.connectorAlignmentStatus, "within-clause");
   assert.deepEqual(evidence.connectorClauseIndexes, [1]);
+});
+
+
+test("coordinating connector in the gap is aligned to both adjacent clause spans", () => {
+  const text = "Mara sings and Elias dances";
+  const clauses = [
+    { text: "Mara sings", role: "main-left", startUtf16: 0, endUtf16: 10 },
+    { text: "Elias dances", role: "main-right", startUtf16: 15, endUtf16: 27 }
+  ];
+  const candidate = syntaxCandidate("syntax-coordinating-connector-between-clauses", {
+    tokens: [
+      { id: 1, startUtf16: 0, endUtf16: 4, text: "Mara", lemma: "Mara", upos: "PROPN" },
+      { id: 2, startUtf16: 5, endUtf16: 10, text: "sings", lemma: "sing", upos: "VERB" },
+      { id: 3, startUtf16: 11, endUtf16: 14, text: "and", lemma: "and", upos: "CCONJ" },
+      { id: 4, startUtf16: 15, endUtf16: 20, text: "Elias", lemma: "Elias", upos: "PROPN" },
+      { id: 5, startUtf16: 21, endUtf16: 27, text: "dances", lemma: "dance", upos: "VERB" }
+    ],
+    dependencies: [
+      { dependentId: 1, headId: 2, relation: "nsubj" },
+      { dependentId: 2, headId: 0, relation: "root" },
+      { dependentId: 3, headId: 5, relation: "cc" },
+      { dependentId: 4, headId: 5, relation: "nsubj" },
+      { dependentId: 5, headId: 2, relation: "conj" }
+    ],
+    clauses,
+    connector: {
+      text: "and",
+      role: "coordinating-conjunction",
+      startUtf16: 11,
+      endUtf16: 14
+    },
+    relation: "coordination",
+    construction: "coordinated-main-clauses"
+  });
+  const result = reconcileLanguageMorphosyntax({
+    languageTag: "en",
+    sentence: syntaxSentence({ text, candidates: [candidate] })
+  });
+  const evidence = result.candidates[0].clauseEvidence;
+  assert.equal(evidence.connectorAlignmentStatus, "between-clauses");
+  assert.deepEqual(evidence.connectorClauseIndexes, [0, 1]);
+  assert.deepEqual(evidence.clauses.map(clause => clause.text), ["Mara sings", "Elias dances"]);
 });
 
 test("connector that partially overlaps a clause is reported and forces partial status", () => {

@@ -57,6 +57,25 @@ test('DATA-183 inspects only Parquet metadata pinned to the approved Hub revisio
   assert.equal(report.noSourceTextIncluded, true);
 });
 
+test('DATA-183 refuses to report a 50-entry tree page as complete without a Link header', async () => {
+  const fetchImpl = async input => {
+    const url = new URL(String(input));
+    if (url.href === 'https://huggingface.co/api/datasets/PleIAs/common_corpus') {
+      return response(url.href, { id: PLEIAS_DATASET_ID, sha: PLEIAS_DATASET_REVISION });
+    }
+    if (url.hostname === 'datasets-server.huggingface.co') {
+      return response(url.href, { parquet_files: [], partial: false });
+    }
+    if (url.hostname === 'huggingface.co' && url.pathname.includes('/tree/')) {
+      return response(url.href, Array.from({ length: 50 }, (_, index) => ({
+        type: 'file', path: 'common_corpus_1/file-' + index + '.parquet', size: 1024
+      })));
+    }
+    return response(url.href, { error: 'unexpected URL' }, 404);
+  };
+  await assert.rejects(inspectPleiasCommonCorpusLayout({ fetchImpl }), /no expone encabezado Link/u);
+});
+
 test('DATA-183 blocks layout inspection when the Hub SHA differs from the pinned snapshot', async () => {
   const calls = [];
   const fetchImpl = async input => {

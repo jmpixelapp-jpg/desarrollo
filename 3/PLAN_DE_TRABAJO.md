@@ -3397,3 +3397,12 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Incorporar conflictos causales-temporales a la cola de revisión del agregador de proyecto.
 - [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
 - [ ] Extender la síntesis integrada a referencias globales y consecuencias de personajes.
+
+
+## 2026-12-05 — referencias globales dentro de continuidad
+
+- [x] Incorporar el informe global de referencias a la síntesis de continuidad del proyecto.
+- [x] Validar versión, proyecto e identificadores únicos de señales.
+- [x] Crear cola de revisión independiente para variaciones y ciclos de referencias.
+- [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
+- [ ] Conectar cadenas de referencia y contexto de identidad con eventos y consecuencias usando evidencia explícita.

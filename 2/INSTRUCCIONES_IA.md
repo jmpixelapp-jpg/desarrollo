@@ -1421,3 +1421,5 @@ Cada fila conserva `developmentUseApproved=false` y `acquisitionAllowed=false`. 
 
 El inventario informa 27/30 bases con candidatos y ninguna entrada para `id`, `ro`, `da`; esto no modifica el estado real del corpus, que sigue 5/30 idiomas y 5/97 tags aprobados/adquiridos. Ver [DATA-191](docs/DATA_191_UPSTREAM_SOURCE_CANDIDATE_INVENTORY.md).
 
+Para validar que el inventario versionado coincide con el manifiesto upstream fijado sin modificarlo, ejecutar `npm --prefix 2 run verify:development-source-candidate-inventory`. El workflow DATA-185 realiza esta comprobación automáticamente después del build. El comando consulta exclusivamente el manifiesto; no descarga textos de las obras. Para regenerar después de una revisión explícita, usar `npm --prefix 2 run discover:development-source-candidates` y revisar el diff antes de incorporarlo.
+

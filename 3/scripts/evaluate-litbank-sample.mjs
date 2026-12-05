@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-const dataPath = name => fileURLToPath(new URL("../data/external-litbank/alice/" + name, import.meta.url));
+const dataPath = name => fileURLToPath(new URL("../../2/data/external-litbank/alice/" + name, import.meta.url));
 
 async function readUtf8(name) {
   return new TextDecoder("utf-8", { fatal: true }).decode(await readFile(dataPath(name)));

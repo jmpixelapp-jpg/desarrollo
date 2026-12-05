@@ -87,6 +87,7 @@ test("DATA-188 diagnostic codes reach human acquisition queue rows and tag summa
   const mixedAudit = {
     ...fixture.audit,
     slots,
+    notReceivedSlotCount: 193,
     blockedSlotCount: 1
   };
   const queue = createHumanAcquisitionQueue(mixedAudit);

@@ -17,11 +17,11 @@ on:
 permissions:
   contents: read
 
-# Preserve an active validation run; let the newest queued main run execute next.
-# This avoids discarding long-running integrity and unit checks during parallel commits.
+# The newest commit supersedes older validation runs. Cancel obsolete runs so
+# the current tree receives a complete, unambiguous integration result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   integration:

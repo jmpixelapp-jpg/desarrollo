@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-176 — Litteraturbanken CC0 EPUB acquisition to private test staging.
  * Source data are never written to DATA-30 or printed to logs.

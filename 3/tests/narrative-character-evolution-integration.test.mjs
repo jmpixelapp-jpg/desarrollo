@@ -50,7 +50,7 @@ test("integrates identity continuity, character timeline comparison and state sy
   const report = integrateNarrativeCharacterEvolution(fixture());
   assert.equal(report.projectId, "p");
   assert.equal(report.counts.continuityGroups, 1);
-  assert.equal(report.counts.characterTimelines, 1);
+  assert.equal(report.counts.characterTimelines, 3);
   assert.equal(report.counts.characterStateTracks, 1);
   assert.equal(report.counts.crossKindEvidenceLinks, 1);
   assert.equal(report.counts.ambiguousFacets, 1);

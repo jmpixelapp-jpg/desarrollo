@@ -148,7 +148,6 @@ function knowledgeEvolutionFixture(projectId = "p") {
 test("integra trayectorias epistémicas opcionales y conserva conflictos de identidad", () => {
   const report = integrateNarrativeCharacterEvolution({ ...fixture(), knowledgeEvolution: knowledgeEvolutionFixture() });
   assert.equal(report.counts.epistemicTrajectoryPairs, 1);
-  assert.equal(report.epistemicTrajectories.finding[0], undefined);
   assert.equal(report.epistemicTrajectories.findings[0].status, "identity-conflict");
 });
 

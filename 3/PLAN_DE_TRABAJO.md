@@ -3424,3 +3424,6 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Crear cola de revisión y contadores de impactos ambiguos.
 - [ ] Ejecutar typecheck, build y suite completa; corregir errores observados.
 - [ ] Extender la verificación de identidad de personajes entre documentos sin inferencias por nombre o proximidad.
+
+
+Ajuste posterior de validación: el agregador ahora comprueba estructura de eventos/impactos y estado `supported|ambiguous`, y añade efectivamente los IDs a `character-consequence-review`. Se agregó prueba de rechazo de `impactId` duplicado. Commits: `784f3c1ebe83abe33393f707f6f23a62f3e63cac` y `7f240e44de0722cc9ea3a947daf9d0ba50506375`. CI/build/typecheck continúan sin confirmación.

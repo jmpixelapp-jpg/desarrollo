@@ -7,7 +7,7 @@
 - **Adquisición real DATA-185 #47477483147:** 5/5 fuentes auditadas, 1.294.491 bytes, 1.266.629 puntos de código, 186 advertencias y 0 omisiones; staging eliminado. Son cinco fuentes PD/PD/CC0 para desarrollo interno, no corpus propio ni cobertura gold. Véase [ficha DATA-185](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
 - Adquisición real previa de DATA-185: #47477483147 **success**, cinco recursos auditados y workspace privado eliminado.
 - PR: [#356 — DATA-188](https://github.com/jmpixelapp-jpg/desarrollo/pull/356). Véase [bitácora](BITACORA_DE_DESARROLLO.md) y [ficha DATA-185/188](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
-- Pendiente: integración Área 2→3 #47477989452 y transversal #47477989469; ninguna se declara aprobada hasta que finalice.
+- Integración Área 2→3 #47477989452: **success** (build, suites completas de Áreas 2/3 e integración real). Transversal #47477989469: **failure** en una prueba aislada de Área 1 (`language-morphology.test.mjs:413`, `lemma` indefinido); builds de las tres áreas y suites de 2/3 en success. No atribuir esa regresión al cambio DATA-188.
 
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 

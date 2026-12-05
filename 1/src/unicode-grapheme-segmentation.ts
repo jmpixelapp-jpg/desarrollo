@@ -109,10 +109,18 @@ function shouldBreak(
 
 /** Segment a well-formed UTF-16 string; the caller owns text and grapheme budgets. */
 export function segmentExtendedGraphemes(text: string, maxClusters: number): UnicodeGraphemeSegmentation | null {
+  if (typeof text !== "string" || !Number.isSafeInteger(maxClusters) || maxClusters < 0) return null;
   let codePointCount = 0;
   for (let offset = 0; offset < text.length; ) {
-    const point = text.codePointAt(offset)!;
-    offset += point > 0xffff ? 2 : 1;
+    const first = text.charCodeAt(offset);
+    if (first >= 0xd800 && first <= 0xdbff) {
+      const second = text.charCodeAt(offset + 1);
+      if (!(second >= 0xdc00 && second <= 0xdfff)) return null;
+      offset += 2;
+    } else {
+      if (first >= 0xdc00 && first <= 0xdfff) return null;
+      offset += 1;
+    }
     codePointCount++;
   }
   if (codePointCount === 0) {

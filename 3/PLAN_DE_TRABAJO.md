@@ -3447,3 +3447,9 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Preservar evidencia emparejada y estado `not-confirmed`; contabilizar claims con identidad coincidente, conflicto o sin grupo.
 - [x] Añadir cola de revisión y pruebas positivas, de conflicto/no coincidencia y de rechazo de resolución confirmada.
 - [ ] Confirmar suite de área 3 e integración real áreas 2–3 en GitHub Actions.
+
+
+- [x] Crear adaptador de Área 3 para envelope serializado de asignaciones de participantes de diálogo de Área 2 (contrato 1.0.0), sin importaciones entre paquetes.
+- [x] Inyectar referencias explícitas unresolved al análisis documental del snapshot exacto, preservando evidencia UTF-16 y abstención.
+- [x] Añadir regresiones de importación y rechazo de revisión obsoleta.
+- [ ] Confirmar CI de Área 3 y pruebas reales de integración Área 2→3 para el nuevo envelope.

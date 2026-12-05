@@ -438,11 +438,15 @@ export function synthesizeNarrativeEventInterpretation(input: {
             knowledgeContextKey(entry.evidence.documentId,entry.evidence.revision,scopedCharacterId,entry.timelineId))??[];
           const continuityIds=[...new Set(localEntries.map(item=>item.continuityGroupId))];
           const reviewedContinuity=localEntries.length>0&&localEntries.every(item=>item.continuityStatus==="reviewed-continuity");
-          // Cross-document context requires an explicitly reviewed continuity binding;
-          // identity-conflict or legacy entries without that status stay document-local.
-          const candidates=continuityIds.length===1&&reviewedContinuity?
+          const stableSourceCharacter=localEntries.length>0&&localEntries.every(item=>
+            item.sourceCharacterId===localEntries[0]!.sourceCharacterId);
+          // Cross-document context requires reviewed continuity and the same stable
+          // source-character identity; a reused continuityGroupId must never leak
+          // another character's knowledge into this decision.
+          const candidates=continuityIds.length===1&&reviewedContinuity&&stableSourceCharacter?
             (knowledgeByContinuityTimeline.get(continuityIds[0]+"\u0000"+entry.timelineId)??[]).filter(observation=>
-              (observation.documentOrder<localEntries[0]!.documentOrder&&observation.continuityStatus==="reviewed-continuity")||
+              (observation.documentOrder<localEntries[0]!.documentOrder&&observation.continuityStatus==="reviewed-continuity"&&
+                observation.sourceCharacterId===localEntries[0]!.sourceCharacterId)||
               (observation.documentId===entry.evidence.documentId&&observation.revision===entry.evidence.revision&&
                 observation.chronologyOrder<entry.chronologyOrder)):
             localEntries.filter(observation=>observation.chronologyOrder<entry.chronologyOrder);
@@ -451,7 +455,8 @@ export function synthesizeNarrativeEventInterpretation(input: {
           .map(observation=>{
             const priorSameItem=observation.sourceRelation==="contradicted"?
               (knowledgeByContinuityTimeline.get(observation.continuityGroupId+"\u0000"+entry.timelineId)??[])
-                .filter(prior=>prior.entryId!==observation.entryId&&prior.domain===observation.domain&&prior.itemId===observation.itemId&&
+                .filter(prior=>prior.entryId!==observation.entryId&&prior.sourceCharacterId===observation.sourceCharacterId&&
+                  prior.domain===observation.domain&&prior.itemId===observation.itemId&&
                   ((prior.documentOrder<observation.documentOrder&&prior.continuityStatus==="reviewed-continuity"&&observation.continuityStatus==="reviewed-continuity")||
                     (prior.documentId===observation.documentId&&prior.revision===observation.revision&&
                       prior.chronologyOrder<observation.chronologyOrder)))):[];

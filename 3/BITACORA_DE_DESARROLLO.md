@@ -2533,3 +2533,15 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Añadí un antecedente en orden 1.5 y otro en orden 2, igual al orden de la observación contradictoria. Se espera enlazar los dos anteriores fiables (órdenes 1 y 1.5) y excluir el empate de orden 2: no se permite convertir simultaneidad en precedencia.
 - Commit de regresión: `78cbdb2`. No se ha ejecutado localmente; CI/build/TypeScript siguen pendientes.
 - Próximo paso: validar la suite y agregar prueba de escala para muchas contradicciones y particiones de `itemId`, además de cobertura de revisiones distintas.
+
+
+### COMPRENSIÓN-30 — conocimiento previo entre documentos con continuidad revisada
+
+- La síntesis de decisiones amplía el contexto previo más allá del documento actual cuando el personaje de la decisión tiene observaciones locales vinculadas a un único grupo de continuidad explícitamente revisado.
+- Se incorpora un índice por `continuityGroupId + timelineId`; solo se incluyen documentos con `documentOrder` estrictamente anterior, o eventos anteriores por `chronologyOrder` dentro del mismo documento/revisión. No se comparan cronologías internas de documentos distintos.
+- El informe de evolución ahora conserva `continuityStatus` en cada entrada. Si la continuidad está en conflicto, no está revisada o el dato falta en informes antiguos, la síntesis permanece en contexto documental local; no se propaga identidad por semejanza nominal.
+- Las contradicciones también buscan antecedentes en documentos editoriales anteriores, pero exigen mismo grupo, timeline, dominio e `itemId`, además de orden documental/cronológico estricto y antecedente `supported`/`ordered`.
+- Regresión añadida con conocimiento previo en un capítulo anterior cuyo `chronologyOrder` numérico es mayor que el del capítulo actual: debe incluirse por `documentOrder`, sin comparar ambos relojes narrativos. También se verifica que capítulos posteriores no se filtren hacia atrás.
+- Commits de esta tanda: `27209c0` (índice interdocumental), `eaa4d7e` (regresión), `99defff` (estado de continuidad en esquema), `9c84eca` (guard de continuidad revisada), `6fea2c2` (fixture explícito) y `f2013e8` (corrección de la regresión de empate).
+- Validación local y CI sobre el HEAD final pendientes; no se declara aprobado el cambio.
+- Próximo paso: probar continuidad con identidad conflictiva y múltiples revisiones; después validar tipos, build y suite completa.

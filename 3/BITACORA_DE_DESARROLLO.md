@@ -2640,3 +2640,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Se mantienen las salvaguardas: una adquisición posterior compatible no demuestra causalidad ni comprensión; no se infiere transferencia desde el diálogo.
 - Pruebas con datos sintéticos originales; no se utilizaron corpus externos.
 - CI pendiente de resultado.
+
+
+## 2026-12-05 — escalabilidad de alineación diálogo-conocimiento
+
+- Se eliminó el barrido completo de eventos de conocimiento para cada intervención.
+- El módulo ahora indexa adquisiciones por destinatario e ID de información y consulta únicamente el conjunto pertinente.
+- Se añadió regresión con 400 pares independientes para verificar que no se mezclen destinatarios ni identificadores de información.
+- Complejidad esperada del recorrido de indexación y consulta: O(K + D + coincidencias), en lugar de O(K × D), donde K son eventos de conocimiento y D intervenciones elegibles.
+- Pruebas originales sintéticas; CI pendiente.

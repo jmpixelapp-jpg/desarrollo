@@ -2205,3 +2205,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - CI Área 3 #47450744032 SUCCESS, TypeScript y build correctos, 2.695/2.695 PASS, 0 fallos. La prueba LitBank aparece como subtest 471 y terminó PASS.
 - La política de propietario `PROJECT_PERMISSIONS.md` se actualizó el 2026-12-04: permite expresamente descargar, almacenar, procesar, entrenar y evaluar con material externo cuando los derechos/licencias cubran cada operación; los pipelines genéricos sin manifiesto compatible siguen bloqueados por seguridad. No se vuelve a pedir permiso general.
 - Siguiente trabajo: adaptar etiquetas gold a contratos internos y medir precisión/recobrado/F1; ampliar fuentes autorizadas a otros idiomas. Este piloto no equivale a 30/30 ni a una evaluación completa de comprensión contextual.
+
+
+### 2026-12-05 — COMPRENSIÓN-30: contexto previo de conocimiento/memoria en decisiones
+
+- Cambio en `narrative-event-interpretation-synthesis.ts`: las entradas `decision` de arcos de personaje incluyen `precedingKnowledgeContext` con observaciones previas del mismo personaje/timeline/documento/revisión y cronología anterior.
+- La proyección ordena por cronología/ID, conserva evidencia y estado de cada observación, y marca como `review-required` cualquier fuente ambigua o empate de secuencia. Se añade señal y contadores para revisar contexto epistemológico.
+- La prueba verifica inclusión de conocimiento previo apoyado y memoria ambigua; excluye conocimiento posterior, otra persona, timeline y documento. La limitación explícita evita convertir antecedente temporal en motivo o causa.
+- CI Área 3 #47452298438: success, 2.699/2.699 tests, type-check/build aprobados.
+- La muestra LitBank se centralizó en Área 2 y el evaluador de Área 3 ahora lee desde `2/data/external-litbank/`; auditoría de procedencia/bytes de Área 2 #47452257085 success.

@@ -17,8 +17,18 @@ on:
       - ".github/workflows/area-1-runtime30-licensed-literature-training.yml"
       - "1/tests/project-external-corpus-authorization.test.mjs"
       - "1/tests/external-corpus-policy-hard-stop.test.mjs"
+# Training is retriggered only for the private profile pipeline and its runtime-consumption path; linguistic analysis layers have their own CI and do not require reacquiring source books.
       - "1/package.json"
-      - "1/src/**"
+      - "1/scripts/train-character-ngram-profiles.mjs"
+      - "1/src/index.ts"
+      - "1/src/language-document-runtime.ts"
+      - "1/src/character-ngram-profile-evidence.ts"
+      - "1/src/language-runtime-profile.ts"
+      - "1/src/language-catalog.ts"
+      - "1/src/unicode-case-fold.ts"
+      - "1/src/unicode-canonical-normalization.ts"
+      - "1/tests/language-document-runtime.test.mjs"
+      - "1/tests/character-ngram-profile-evidence.test.mjs"
   workflow_dispatch:
 
 permissions:

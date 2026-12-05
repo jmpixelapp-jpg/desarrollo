@@ -2488,3 +2488,12 @@ Archivos: `src/narrative-knowledge-chronology-bridge.ts`, `tests/narrative-knowl
 Commits: `c599eca6fe1ac8c3fc34cdbf09c62830c1c61b62`, `4ba4b23a6eb3611b22248498031acfd6c958039d`, `f3d406bff26af1c293a8bea2921ee80d2bff5b05`, `e8a8a5a294ba632008bc8ef197cdca675400b813`.
 
 CI/typecheck/build no confirmados.
+
+
+## 2026-12-05 — integración estados de personajes/cronología
+
+Se publicó `narrative-character-state-chronology-bridge.ts`. El adaptador recorre las facetas de `NarrativeCharacterStateSynthesisReport`, usa su `eventId` explícito para recuperar relaciones temporales del índice cronológico y verifica proyecto, documento, revisión y evidencia. Devuelve enlaces entrantes/salientes, alertas de ciclos y eventos no vinculados. No interpreta proximidad como causalidad ni infiere cambios psicológicos.
+
+Pruebas: `tests/narrative-character-state-chronology-bridge.test.mjs`; documentación: `docs/PUENTE_ESTADOS_PERSONAJE_CRONOLOGIA.md`; exportación añadida a `src/index.ts`.
+
+Commits: `cd2d9fa6`, `469bdb62`, `d97145ea`, `700cb378`, `9c717ea8`, `8fdb9c15`. CI/typecheck/build no confirmados.

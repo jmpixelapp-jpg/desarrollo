@@ -2506,3 +2506,12 @@ Se añadió `narrative-project-continuity-synthesis.ts`, que compone cuatro resu
 Pruebas: `tests/narrative-project-continuity-synthesis.test.mjs`. Documentación: `docs/SINTESIS_CONTINUIDAD_NARRATIVA_PROYECTO.md`. Exportación en `src/index.ts`.
 
 Commits: `76ad154e`, `09e6f755`, `9b61aa8d`, `c17b91c4`, `9470a312`. Typecheck/build/CI no confirmados.
+
+
+## 2026-12-05 — puente causalidad/cronología interdocumental
+
+Se publicó `narrative-causal-chronology-bridge.ts`. El módulo valida los eventos y documentos de los vínculos causales interdocumentales frente al índice cronológico y recupera relaciones `before`/`after` directas en ambos sentidos. Clasifica el contraste como compatible con la anotación, conflicto que requiere revisión, orden no resuelto o correlación no causal. No infiere causalidad desde precedencia temporal ni calcula transitividad.
+
+Se integró opcionalmente en `narrative-project-continuity-synthesis.ts`; los conflictos se añaden a la cola de revisión y se exponen contadores conjuntos. Pruebas: `tests/narrative-causal-chronology-bridge.test.mjs` y ampliación de `tests/narrative-project-continuity-synthesis.test.mjs`. Documentación: `docs/PUENTE_CAUSALIDAD_CRONOLOGIA_INTERDOCUMENTAL.md`. Exportación añadida a `src/index.ts`.
+
+Commits: `155bd3e2`, `238dcdfd`, `eb1e349b`, `0a273f2a`, `4d5c2062`, `c4d86f58`, `1a11bf05`, `bd5ac151`. Typecheck/build/CI no confirmados.

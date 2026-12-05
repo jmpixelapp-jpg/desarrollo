@@ -68,5 +68,5 @@ test("DATA-163 setup CLI refuses workspace overrides and exposes its safe comman
   });
   assert.equal(override.error, undefined, override.error?.message);
   assert.equal(override.status, 1);
-  assert.match(override.stderr, /no admite rutas ni opciones de descarga/u);
+  assert.match(override.stderr, /BLOCKED: .*reference-only external-resource policy/u);
 });

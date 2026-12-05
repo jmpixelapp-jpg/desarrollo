@@ -1,3 +1,17 @@
+## DATA-180 — Área 2: firma Ed25519 vinculada al contenido real (4 de diciembre de 2026)
+
+Se amplió el circuito DATA-30 en [Área 2](../2/docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md). La firma del creador ya no cubre solo su declaración: liga los metadatos de la declaración al identificador del recurso, familia, idioma/tag y SHA-256 exacto del archivo JSONL. La utilidad local firma con una clave Ed25519 privada que permanece fuera del repositorio; el trust store privado contiene únicamente claves públicas inscritas tras verificación independiente del responsable.
+
+El importador privado valida la firma antes de escribir y el auditor la vuelve a comprobar después. Si cambian los bytes del manuscrito, la declaración, la clave o la vigencia, el slot queda bloqueado. Se añadieron pruebas de firma alterada, clave no confiada, reutilización entre recursos y cambio del JSONL después de firmar. También se corrigió el cargador del trust store para resolver rutas locales de forma segura.
+
+**Límite de validación:** las ejecuciones de integración de esta tanda fueron canceladas por commits concurrentes; no se declara todavía PASS de DATA-180. La cobertura humana conocida sigue en **0/194 slots**; ningún texto sintético de prueba se cuenta como corpus humano. El trust store empieza vacío y necesita la primera clave pública real aprobada antes de poder recibir un manuscrito firmado.
+
+**Próximos pasos:** (1) obtener CI final del build y suite de Área 2; (2) inscribir la primera clave pública de creador con verificación independiente; (3) recibir y auditar un escrito original firmado; (4) conseguir dos revisiones independientes y firmas de revisión; (5) repetir por idioma/tag/familia y conservar COMPRENSIÓN-30 bloqueado hasta demostrar adquisición/preparación.
+
+Referencias: [DATA-178](../2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md), [DATA-179](../2/docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md), [DATA-180](../2/docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md).
+
+---
+
 ## 2026-12-04 — RUNTIME-30: cinco frentes lingüísticos formalizados
 
 **Rama:** `main`. **Naturaleza de esta tanda:** documentación y definición de alcance; no se modificó código TypeScript ni se ejecutó CI.

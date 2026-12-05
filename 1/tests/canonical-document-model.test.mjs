@@ -269,3 +269,39 @@ test('rechaza atributos de encabezado colocados en un párrafo', () => {
   assert.equal(result.status, 'rejected');
   assert.equal(result.error.code, 'heading-attributes-on-non-heading');
 });
+
+test('valida rangos multilínea con CRLF, CR y LF usando el índice de líneas', () => {
+  const f = fixture();
+  const sourceText = 'alpha\r\nbeta\rgamma\ndelta';
+  const byteLength = Buffer.byteLength(sourceText, 'utf8');
+  f.document.text = sourceText;
+  f.document.byteLength = byteLength;
+  f.document.textLengthUtf16 = sourceText.length;
+  f.document.offsetMap = {
+    version: 1, encoding: 'utf-8', bomLength: 0, byteLength,
+    textLengthUtf16: sourceText.length, checkpointIntervalBytes: 4096,
+    checkpoints: [
+      { byteOffset: 0, utf16Offset: 0 },
+      { byteOffset: byteLength, utf16Offset: sourceText.length }
+    ]
+  };
+  f.segmentation.source.textLengthUtf16 = sourceText.length;
+  f.segmentation.source.lineCount = 4;
+  f.segmentation.blocks = [{
+    id: 'mixed-newlines', kind: 'paragraph', start: 0, end: sourceText.length,
+    lineStart: 1, lineEnd: 4, excerpt: sourceText
+  }];
+  f.segmentation.separators = [];
+  f.segmentation.reconstruction = {
+    exact: true, coveredUnitsUtf16: sourceText.length, uncoveredUnitsUtf16: 0
+  };
+
+  const result = buildCanonicalTextDocumentModel(f);
+  assert.equal(result.status, 'complete');
+  assert.equal(result.model.text, sourceText);
+
+  f.segmentation.blocks[0].lineEnd = 3;
+  const invalid = buildCanonicalTextDocumentModel(f);
+  assert.equal(invalid.status, 'rejected');
+  assert.equal(invalid.error.code, 'invalid-structural-block');
+});

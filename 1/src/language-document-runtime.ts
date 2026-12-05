@@ -93,7 +93,7 @@ export interface LanguageDocumentRuntimeInput {
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
   /** Optional double-reviewed inflected-form analyses for exact BCP 47 variants. */
   readonly approvedMorphologyEntries?: readonly LanguageMorphologyEntry[];
-  /** Optional project-owned, double-reviewed suffix paradigms for exact BCP 47 variants. */
+  /** Optional project-owned, double-reviewed prefix/suffix paradigms for exact BCP 47 variants. */
   readonly approvedMorphologyParadigmRules?: readonly LanguageMorphologyParadigmRule[];
   /** Optional dependency templates loaded from a verified syntax package. */
   readonly approvedSyntaxEntries?: readonly LanguageSyntaxEntry[];
@@ -140,7 +140,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
   readonly characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
-  readonly morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-paradigm-generation";
+  readonly morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-prefix-suffix-and-circumfix-paradigm-generation";
   readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
   readonly grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics";
   readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";

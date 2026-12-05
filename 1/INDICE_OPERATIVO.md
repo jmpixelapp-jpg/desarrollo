@@ -447,3 +447,8 @@ La API processLanguageDocument expone dependencyAlignment dentro de clauseEviden
 - Área 1 #47464052607: build y suite **2.146/2.146 PASS**; Node.js 26 Ubuntu/macOS/Windows **3/3 SUCCESS**.
 - Regresión sintética #47464052567: **151/151 PASS**; política reference-only #47464052526: **16/16 PASS** y suite Área 1 **2.146/2.146**.
 - Ninguna adquisición ni entrenamiento externo. Aceptación humana de los 30 idiomas sigue pendiente.
+
+## RUNTIME-30 — alineación de conectores con tokens (2026-12-05)
+
+La evidencia de conector incluye IDs de tokens y estado de alineación exacta, multi-token, parcial, exterior o ausente. Los spans que cortan una palabra producen perfil parcial y warning; no se reescribe el texto. Schema runtime 1.8.0 / 0.6.26; perfil 1.5.0 / 0.5.0. La CI de este cambio está pendiente.
+

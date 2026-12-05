@@ -1867,3 +1867,11 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - [x] Área 2→3 #47464355519: builds/suites/auditoría e integración productor-consumidor PASS.
 - [ ] Integración contractual global de las tres áreas #47464355540, pendiente de ejecución.
 - [ ] Ampliar subordinación anidada/discontinua y validación lingüística independiente por idioma/variante.
+
+
+## RUNTIME-30 — alineación de conectores con tokens (2026-12-05)
+
+- [x] Exponer connectorTokenIds y connectorTokenAlignmentStatus.
+- [x] Diferenciar conector de un token, multi-token, fuera de tokens y solapamiento parcial.
+- [x] Marcar el perfil parcial cuando un span corta un token; no modificar el texto de origen.
+- [ ] Confirmar CI específica de runtime 1.8.0 / 0.6.26 y perfil 1.5.0 / 0.5.0.

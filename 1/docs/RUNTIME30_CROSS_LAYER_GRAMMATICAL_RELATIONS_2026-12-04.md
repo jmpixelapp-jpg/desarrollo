@@ -66,3 +66,16 @@ La suite directa cubre 15 casos de reconciliación, entre ellos coincidencia y c
 3. Incorporar recursos lingüísticos originales revisados por hablantes competentes; no promocionar borradores a recursos aprobados.
 4. Desarrollar interpretación contextual, idiomatismos y pragmática con pruebas independientes y abstención calibrada.
 5. Mantener la validación gold independiente como gate separado de compilación y cobertura técnica.
+
+## Conectores alineados con tokens sintácticos — cambio pendiente de CI
+
+**Implementación publicada en la rama principal; la CI correspondiente a este cambio aún no se ha aceptado.**
+
+La evidencia de conector ahora incorpora:
+- connectorTokenIds: IDs de los tokens de la anotación sintáctica que quedan cubiertos por el span.
+- connectorTokenAlignmentStatus: not-present, exact-token, multi-token-span, partial-token-overlap u outside-token-spans.
+- La ubicación respecto de las cláusulas se conserva en connectorClauseIndexes y connectorAlignmentStatus.
+- Un conector que corta un token hace parcial el candidato y emite una advertencia. Una frase multi-token se acepta cuando el conector coincide exactamente con los límites de sus tokens extremos y cubre íntegramente los tokens internos.
+- No se normaliza, acorta ni reescribe el conector; se mantienen texto y offsets UTF-16 originales.
+
+La última línea base completamente verificada antes de este cambio fue Área 1 #47464052607: 2.146/2.146 PASS y matriz Node.js 26 Ubuntu/macOS/Windows 3/3. Ese resultado no valida los nuevos estados de alineación de tokens; su CI está pendiente.

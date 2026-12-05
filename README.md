@@ -83,3 +83,5 @@ La [integración Área 2→3 #47464355519](https://github.com/jmpixelapp-jpg/des
 
 No se adquirió, incorporó ni evaluó corpus externo; los pasos de adquisición/entrenamiento quedaron omitidos. La aceptación lingüística independiente continúa en **0/30 idiomas y 0/97 variantes gold**; la cobertura técnica de pruebas no sustituye revisión humana competente.
 
+La capa de conectores también valida su alineación con los tokens sintácticos: un conector puede cubrir exactamente un token o una secuencia de tokens completa; si corta una palabra, el análisis queda parcial. El cambio de runtime 1.8.0 / 0.6.26 tiene CI pendiente y no se cuenta como aprobado hasta que termine.
+

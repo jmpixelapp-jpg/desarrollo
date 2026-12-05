@@ -2677,3 +2677,12 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - **Regresión/política #47464052567:** **151/151** pruebas sintéticas PASS; guards de licencia/política PASS. **Reference-only #47464052526:** **16/16** verificaciones de política PASS y suite Área 1 **2.146/2.146**.
 - No se invocaron adquisiciones, importación, evaluación ni entrenamiento de corpus externo; los pasos relacionados quedaron omitidos por la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
 - **Límite:** estas pruebas confirman compilación y comportamiento automatizado, no comprensión humana ni aceptación gold de los 30 idiomas. Se mantiene pendiente validación independiente por hablantes competentes.
+
+### 2026-12-05 — alineación de conector con tokens sintácticos
+
+- Se añadió connectorTokenIds y connectorTokenAlignmentStatus al perfil de clauseEvidence.
+- Estados: not-present, exact-token, multi-token-span, partial-token-overlap y outside-token-spans.
+- Un conector multi-token se acepta solo cuando cubre por completo los tokens y coincide con sus límites externos. Un span que corta un token queda parcial y emite warning; no se corrige ni normaliza el texto.
+- Runtime actualizado a schema 1.8.0 / engine 0.6.26; perfil de relaciones a schema 1.5.0 / engine 0.5.0.
+- Se añadieron pruebas para conector de un token, conector multi-token y span parcial dentro de una palabra, además de la comprobación E2E del conector temporal.
+- CI de esta actualización pendiente. No reutilizar el PASS previo de 2.146/2.146 como aceptación del cambio de alineación de tokens.

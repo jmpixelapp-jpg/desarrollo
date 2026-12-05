@@ -1,3 +1,13 @@
+## 2026-12-05 — nuevo pipeline de entrenamiento estadístico con 30 fuentes autorizadas
+
+- Estado de código: **implementado en main; CI real pendiente**. El ejecutor scripts/train-approved-literature-runtime30.mjs consume únicamente las 30 fuentes registradas, fragmenta cada muestra de 4.000 puntos de código por idioma y acumula n-gramas Unicode 1–3 mediante hashes SHA-256.
+- El perfil privado se serializa temporalmente, se carga en processLanguageDocument y se comprueba que produce evidencia para 30/30 idiomas. La salida no incluye texto bruto ni n-gramas literales.
+- Se añadieron las pruebas del pipeline y el comando verify:approved-literature-runtime30; la CI dedicada instala OCR para el escaneo indonesio, adquiere las fuentes, entrena, prueba el perfil y limpia el runner.
+- Repositorio público: **no se publican perfiles/artefactos**. Se elimina el perfil derivado y el informe de procedencia al terminar; solo quedan hashes y métricas no sensibles en logs.
+- Todavía no se acredita descarga ni entrenamiento efectivo 30/30 hasta que termine el workflow dedicado. Entrenamiento estadístico no equivale a comprensión morfosintáctica, semántica/pragmática ni validación gold.
+- Política: OWNER-CC0-PD-TRAINING-2026-12-05; fuentes Tatoeba/CC BY, Common Voice, UD, LitBank, StorySparkQA y no allowlisted siguen excluidas.
+- Aceptación lingüística independiente sigue en **0/30 idiomas y 0/97 variantes**. Revisión por dos hablantes competentes y adjudicación no se ha realizado.
+
 ## 2026-12-05 — RUNTIME-30: reconciliación transversal y preservación de ambigüedad
 
 - Se corrigió `language-interpretation-reconciliation.ts`: los candidatos sintácticos con el mismo tramo pero lemas/UPOS distintos ya no se colapsan en la primera lectura. Se registra `ambiguousTokenAnalysisCount`, hallazgo por span y estado sintáctico parcial.
@@ -57,7 +67,7 @@ Registro acumulativo. No borrar entradas anteriores.
 - **Cobertura técnica:** casos de runtime para las 30 bases y 97 tags catalogados. No equivale a 30 idiomas aceptados ni a cobertura lingüística gold.
 - **Aceptación integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. Los borradores, catálogos, perfiles históricos y fixtures no se contabilizan como aceptación.
 - **Límite concreto:** zh, ja, th y vi requieren un léxico original aprobado para la variante exacta; sin él, la segmentación de palabras permanece `partial` de forma deliberada. También siguen pendientes la revisión nativa/gold, la detección calibrada, la morfosintaxis profunda y la validación bidi visual/multiplataforma.
-- **Política vigente:** `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05` permite usar temporalmente las 30 fuentes CC0/dominio público verificadas solo para pruebas funcionales y validación del runtime. No permite entrenamiento, modelos/perfiles/n-gramas, datasets derivados ni incorporación al producto/biblioteca. Tatoeba, Common Voice, UD, LitBank, StorySparkQA y adaptadores legacy siguen bloqueados; no se suben textos brutos ni OCR.
+- **Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05` permite entrenamiento estadístico privado solo con las 30 fuentes exactas CC0/dominio público verificadas. Se añadió `train-approved-literature-runtime30.mjs`, con perfil de n-gramas Unicode hasheados, muestra inicial de 4.000 puntos/idioma y verificación del perfil en el runtime para los 30 tags. El repositorio es público; CI no sube perfiles, informes ni texto fuente y elimina los datos del runner al finalizar. Tatoeba, Common Voice, UD, LitBank, StorySparkQA y adaptadores genéricos siguen bloqueados.
 - **Correcciones verificadas en esta ronda:** el buscador de pistas de significado/pragmática conserva la evidencia hallada cuando no hay segunda coincidencia; la comparación de autoría Project Gutenberg resuelve primero nombres completos y después iniciales, asignando una palabra distinta por token; la prueba de política exige expresamente no entrenar ni incorporar datos externos.
 - **Procedimiento:** antes de cambiar código, inspeccionar el estado actual de `main`, identificar ownership de cada archivo, modificar solo el área asignada, añadir regresiones propias y validar mediante el workflow activo. Registrar SHA, workflow y límites observados.
 

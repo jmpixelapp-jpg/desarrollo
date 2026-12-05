@@ -6,7 +6,7 @@ export const MAX_SEGMENTATION_ISSUES = 10_000;
 
 export type StructuralSourceFormat = "txt" | "md";
 export type StructuralBlockKind = "paragraph" | "heading" | "list" | "blockquote" | "code" | "table" | "thematic-break";
-export type StructuralLineEnding = "lf" | "crlf" | "cr" | "none";
+export type StructuralLineEnding = "lf" | "crlf" | "cr" | "line-separator" | "paragraph-separator" | "none";
 export interface StructuralTextDocument {
   readonly fileName: string;
   readonly sourceFormat: StructuralSourceFormat;
@@ -143,15 +143,19 @@ function scanLines(text: string, maximum: number): Line[] | null {
   let start = 0;
   while (start < text.length) {
     let cursor = start;
-    while (cursor < text.length && text.charCodeAt(cursor) !== 10 && text.charCodeAt(cursor) !== 13) cursor++;
+    while (cursor < text.length && text.charCodeAt(cursor) !== 10 && text.charCodeAt(cursor) !== 13 && text.charCodeAt(cursor) !== 0x2028 && text.charCodeAt(cursor) !== 0x2029) cursor++;
     const contentEnd = cursor;
     let end = cursor, ending: StructuralLineEnding = "none";
     if (cursor < text.length) {
-      if (text.charCodeAt(cursor) === 13 && text.charCodeAt(cursor + 1) === 10) {
+      const code = text.charCodeAt(cursor);
+      if (code === 13 && text.charCodeAt(cursor + 1) === 10) {
         end = cursor + 2; ending = "crlf";
       } else {
         end = cursor + 1;
-        ending = text.charCodeAt(cursor) === 10 ? "lf" : "cr";
+        ending = code === 10 ? "lf"
+          : code === 13 ? "cr"
+          : code === 0x2028 ? "line-separator"
+          : "paragraph-separator";
       }
     }
     lines.push({ number: lines.length + 1, start, contentEnd, end, ending });

@@ -210,3 +210,12 @@ test("isolates matching timeline acquisitions from same-information events in al
 - La señal conserva `findingId`, `candidateEntityId`, claim IDs, documentos relacionados y estado de ambigüedad/conflicto. La resolución permanece `not-confirmed`; no se declara correferencia ni identidad probada.
 - Se agregaron pruebas de integración, conteo de contextos ambiguos/conflictivos y rechazo de proyecto distinto.
 - Commits: integración `899bab59`; contrato `ff500219`; pruebas `72753871`. CI/build/typecheck todavía no confirmados.
+
+
+## 2026-12-05 — consecuencias de personajes integradas en continuidad global
+
+- La síntesis del proyecto acepta opcionalmente `NarrativeEventConsequenceBridgeReport`.
+- Verifica proyecto, evento/documento contra la cronología, unicidad de eventos e IDs de impacto.
+- Conserva impactos y crea `character-consequence-review`; calcula eventos con impactos, impactos totales y ambiguos.
+- Pruebas añadidas para integración y rechazo de documento discordante. CI/build/typecheck aún no confirmados.
+- Commits: implementación `f5408cb9`, normalización `7e868393`, pruebas `1c284d64`.

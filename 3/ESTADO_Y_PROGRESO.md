@@ -1,3 +1,11 @@
+## 2026-12-05 — separar coocurrencia textual de asociación por impacto
+
+- Se detectó una ambigüedad semántica en la traza interdocumental: `eventIds` reúne coocurrencias directas e IDs de eventos asociados por impactos, por lo que su intersección no prueba que ambos personajes aparezcan juntos en el acontecimiento.
+- Los expedientes ahora exponen `cooccurringEventIds` e `impactEventIds` por separado; se conserva `eventIds` como unión compatible.
+- Cada traza de relación incorpora `sharedCooccurrenceEventIds`, calculado exclusivamente desde coocurrencias directas. `sharedEventIds` conserva su comportamiento anterior.
+- Prueba nueva: dos personajes aparecen en eventos distintos y un impacto conecta sus IDs en uno de ellos; la salida distingue correctamente asociación indirecta de coocurrencia compartida.
+- Alcance limitado a COMPRENSIÓN-30. No se infiere causalidad, identidad ni relación semántica. Validación CI pendiente.
+
 ## 2026-12-04 — resumen de trayectorias epistemológicas con orden cronológico exacto
 
 - Se detectó que los checkpoints ya conservaban el orden cronológico intradocumental, pero los campos `firstComparableDifference` y `firstComparableAgreement` resumían el resultado usando únicamente `documentOrder`.

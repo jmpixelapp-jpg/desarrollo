@@ -14,8 +14,8 @@ import type { LanguageSemanticContextResult } from "./language-semantic-context.
 import type { LanguageSemanticRelationsResult } from "./language-semantic-relations.js";
 import type { LanguagePragmaticsResult } from "./language-pragmatics.js";
 
-export const LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = "1.1.0" as const;
-export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.4.0" as const;
+export const LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = "1.2.0" as const;
+export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.5.0" as const;
 export const MAX_LANGUAGE_INTERPRETATION_CONTEXT_UNITS = 65_536;
 
 type DimensionStatus = "complete" | "partial" | "unavailable";
@@ -51,6 +51,7 @@ export type LanguageInterpretationFindingCode =
   | "grammatical-relations-ambiguous"
   | "grammatical-relations-unverified"
   | "grammatical-syntax-annotation-mismatch"
+  | "grammatical-morphology-evidence-mismatch"
   | "grammatical-feature-conflict"
   | "grammatical-feature-ambiguous"
   | "grammatical-feature-unverified"

@@ -240,6 +240,17 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const keys=new Set([finding.answerEvidence.documentId+"\u0000"+finding.answerEvidence.revision,...(finding.questionEvidence?[finding.questionEvidence.documentId+"\u0000"+finding.questionEvidence.revision]:[])]);
     for(const key of keys){const bucket=exchangesByDocumentRevision.get(key);if(bucket){if(!bucket.includes(finding))bucket.push(finding);}else exchangesByDocumentRevision.set(key,[finding]);}
   }
+  const referenceClaimsByDocumentRevision=new Map<string,Array<{
+    context:NonNullable<typeof input.referenceChainContext>["items"][number];
+    claim:NonNullable<typeof input.referenceChainContext>["items"][number]["linkedIndirectClaims"][number];
+  }>>();
+  for(const context of input.referenceChainContext?.items??[]) for(const claim of context.linkedIndirectClaims){
+    const matchedEvidence=claim.matchedEndpoint==="source"?claim.sourceEvidence:claim.targetEvidence;
+    const key=matchedEvidence.documentId+"\u0000"+matchedEvidence.revision;
+    const bucket=referenceClaimsByDocumentRevision.get(key);
+    const value={context,claim};
+    if(bucket)bucket.push(value);else referenceClaimsByDocumentRevision.set(key,[value]);
+  }
   const dossiers: NarrativeEventInterpretationDossier[] = [];
   for(const event of work.events) {
     const incomingTemporal=(temporalIncoming.get(event.eventId)??[]).map(edge=>edge.relationId);
@@ -339,21 +350,21 @@ export function synthesizeNarrativeEventInterpretation(input: {
         })];
       }))
       .sort((a,b)=>a.decisionAnnotationId.localeCompare(b.decisionAnnotationId)||a.consequenceAnnotationId.localeCompare(b.consequenceAnnotationId));
-    const referenceChainFindings=(input.referenceChainContext?.items??[]).flatMap(context=>context.linkedIndirectClaims.flatMap(claim=>{
-      const contains=(evidence:{projectId:string;documentId:string;revision:number;start:number;end:number})=>
-        evidence.projectId===projectId&&evidence.documentId===event.evidence.documentId&&
-        evidence.revision===event.evidence.revision&&event.evidence.start<=evidence.start&&event.evidence.end>=evidence.end;
-      const matchedEvidence=claim.matchedEndpoint==="source"?claim.sourceEvidence:claim.targetEvidence;
-      if(!contains(matchedEvidence)) return [];
-      if(context.chainContextStatus==="no-linked-indirect-claims") return [];
-      return [Object.freeze({findingId:context.findingId,candidateEntityId:context.candidateEntityId,claimId:claim.claimId,
-        annotationId:claim.annotationId,relationKind:claim.relationKind,annotationStatus:claim.annotationStatus,
-        resolutionStatus:claim.resolutionStatus,matchedEndpoint:claim.matchedEndpoint,matchedEntityId:claim.matchedEntityId,
-        matchedDocumentId:claim.matchedDocumentId,matchedContinuityStatus:claim.matchedContinuityStatus,
-        chainContextStatus:context.chainContextStatus,relatedEndpoint:Object.freeze({...claim.relatedEndpoint}),
-        sourceEvidence:claim.sourceEvidence,targetEvidence:claim.targetEvidence,
-        evidenceDocumentRelation:claim.evidenceDocumentRelation})];
-    })).sort((a,b)=>a.findingId.localeCompare(b.findingId)||a.claimId.localeCompare(b.claimId));
+    const referenceChainFindings=(referenceClaimsByDocumentRevision.get(event.evidence.documentId+"\u0000"+event.evidence.revision)??[])
+      .flatMap(({context,claim})=>{
+        const matchedEvidence=claim.matchedEndpoint==="source"?claim.sourceEvidence:claim.targetEvidence;
+        const contains=(evidence:{projectId:string;documentId:string;revision:number;start:number;end:number})=>
+          evidence.projectId===projectId&&evidence.documentId===event.evidence.documentId&&
+          evidence.revision===event.evidence.revision&&event.evidence.start<=evidence.start&&event.evidence.end>=evidence.end;
+        if(!contains(matchedEvidence)||context.chainContextStatus==="no-linked-indirect-claims") return [];
+        return [Object.freeze({findingId:context.findingId,candidateEntityId:context.candidateEntityId,claimId:claim.claimId,
+          annotationId:claim.annotationId,relationKind:claim.relationKind,annotationStatus:claim.annotationStatus,
+          resolutionStatus:claim.resolutionStatus,matchedEndpoint:claim.matchedEndpoint,matchedEntityId:claim.matchedEntityId,
+          matchedDocumentId:claim.matchedDocumentId,matchedContinuityStatus:claim.matchedContinuityStatus,
+          chainContextStatus:context.chainContextStatus,relatedEndpoint:Object.freeze({...claim.relatedEndpoint}),
+          sourceEvidence:claim.sourceEvidence,targetEvidence:claim.targetEvidence,
+          evidenceDocumentRelation:claim.evidenceDocumentRelation})];
+      }).sort((a,b)=>a.findingId.localeCompare(b.findingId)||a.claimId.localeCompare(b.claimId));
     const knowledgeObservations=(knowledgeByDocumentRevision.get(event.evidence.documentId+"\u0000"+event.evidence.revision)??[])
       .filter(entry=>entry.evidence.documentId===event.evidence.documentId&&entry.evidence.revision===event.evidence.revision&&
         event.evidence.start<=entry.evidence.start&&event.evidence.end>=entry.evidence.end)

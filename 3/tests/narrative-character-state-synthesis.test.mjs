@@ -27,3 +27,8 @@ test("11. rechaza itemIds vacíos incluso si no hay timeline",()=>{const x=input
 test("12. rechaza sourceCharacterIds vacíos",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].sourceCharacterIds=[];assert.throws(()=>synthesizeNarrativeCharacterState(x),/contrato de anotación/u);});
 test("13. rechaza timelineId vacío explícito",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].timelineId=" ";assert.throws(()=>synthesizeNarrativeCharacterState(x),/contrato de anotación/u);});
 test("14. rechaza órdenes editoriales contradictorios",()=>{const x=input();x.evolution.groups[0].documents.push({...x.evolution.groups[0].documents[0],documentOrder:8});assert.throws(()=>synthesizeNarrativeCharacterState(x),/órdenes editoriales contradictorios/u);});
+
+test("15. rechaza grupos de continuidad duplicados",()=>{const x=input();x.evolution.groups.push({...x.evolution.groups[0]});assert.throws(()=>synthesizeNarrativeCharacterState(x),/continuityGroupId duplicado/u);});
+test("16. rechaza checkpoints duplicados de documento y revisión",()=>{const x=input();x.evolution.groups[0].documents.push({...x.evolution.groups[0].documents[0]});assert.throws(()=>synthesizeNarrativeCharacterState(x),/Checkpoint documental duplicado/u);});
+test("17. rechaza itemIds duplicados",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].itemIds=["k","k"];assert.throws(()=>synthesizeNarrativeCharacterState(x),/contrato de anotación/u);});
+test("18. rechaza sourceCharacterIds duplicados",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].sourceCharacterIds=["a","a"];assert.throws(()=>synthesizeNarrativeCharacterState(x),/contrato de anotación/u);});

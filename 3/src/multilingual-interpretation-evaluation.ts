@@ -190,7 +190,7 @@ export function evaluateMultilingualInterpretation(
   for (const record of records) {
     if (!record || typeof record !== "object" || !validText(record.recordId) ||
         !validText(record.sourceDocumentId) || !TARGET_CORPUS_LANGUAGES.includes(record.language) ||
-        (record.variantTag !== undefined && (!validText(record.variantTag) || !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language].includes(record.variantTag))) ||
+        (record.variantTag !== undefined && (!validText(record.variantTag) || !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE].includes(record.variantTag))) ||
         record.partition !== "test" || !Number.isSafeInteger(record.textLengthUtf16) ||
         record.textLengthUtf16 < 0 || !HASH_PATTERN.test(record.sourceSha256) ||
         !HASH_PATTERN.test(record.canonicalTextSha256) || record.sourceIntegrityVerified !== true ||

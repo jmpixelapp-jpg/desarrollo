@@ -403,3 +403,8 @@ El contexto de diálogo previo exige que el span de la intervención termine en 
 ### COMPRENSIÓN-30 — aislamiento del contexto dialogal
 
 La prueba de síntesis narrativa incluye turnos señuelo de otra revisión y de otro proyecto, aunque compartan documento lógico, timeline y participante. No deben incorporarse al contexto dialogal de una decisión. Se mantiene la comprobación de diálogo ambiguo y solapamiento temporal. Commit `69e99b6`; suite pendiente de ejecución.
+
+
+### Aislamiento del índice dialogal por proyecto
+
+El índice de contexto previo usa la clave compuesta `projectId + documentId + revision + timelineId + participantId`. El filtro de salida conserva además las comprobaciones de proyecto, documento, revisión, participante y precedencia completa del span. La regresión cubre proyectos y revisiones ajenos; validación automatizada del HEAD pendiente.

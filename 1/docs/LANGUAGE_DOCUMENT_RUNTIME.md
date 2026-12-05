@@ -2,13 +2,30 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)` · `processLanguageDocumentBatch(documents, options?)`  
-**Versión de contrato:** 1.2.0 · **Motor:** 0.6.20 · **Schema del lote:** 1.2.0
+**Versión de contrato:** 1.3.0 · **Motor:** 0.6.21 · **Schema del lote:** 1.2.0
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
 La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 idiomas base. Cada entrada debe pertenecer a una variante exacta declarada en al menos un bloque (incluido el locale predeterminado) y coincidir con su idioma base; en documentos mixtos el motor agrupa el léxico por variante y lo aplica solo a los bloques que declaran ese tag. Cada entrada debe demostrar dos revisores nativos distintos, evidencia, fecha UTC y procedencia propia. La coincidencia máxima evita subcadenas accidentales y compara claves mediante Unicode Full Case Folding 18.0.0 fijado en el repositorio: usa los mapeos completos C/F y los overrides oficiales T para turco, sin depender de ICU/CLDR para la comparación; por ejemplo, Straße/STRASSE, las ligaduras y sigma griega comparten claves cuando corresponde. El plegado puede expandir un grafema a varias unidades internas del trie, pero el motor solo acepta coincidencias en límites de grafemas fuente. Las palabras emitidas conservan la grafía y los offsets originales. Con léxico propio aprobado, en chino/japonés/tailandés resuelve texto sin espacios; en vietnamita permite lemas con espacios internos (por ejemplo, sinh viên); en las demás lenguas reconoce solo palabras ortográficas completas. Las entradas no cubiertas quedan como `other` y se advierten. Sin un léxico propio aprobado, zh/ja/th/vi conservan las corridas léxicas desconocidas como other y devuelven partial; nunca delegan en Intl.Segmenter ni ICU/CLDR. Con un léxico aprobado y revisado para la variante exacta, se aplica la coincidencia máxima del motor propio. En las demás bases se mantiene el tokenizador ortográfico propio.
+
+## Reconciliación de relaciones gramaticales — motor 0.1.0
+
+El runtime conecta `syntaxProfiles` y `morphologyProfiles` mediante `reconcileLanguageMorphosyntax` y devuelve `grammaticalRelationProfiles` por oración. Para cada arco sintáctico, alinea el token dependiente y su cabeza con un token morfológico por coincidencia exacta de `startUtf16`, `endUtf16` y texto fuente; después compara las categorías UPOS anotadas.
+
+Los resultados por extremo y por arco son:
+
+- `consistent`: la categoría sintáctica coincide con todas las lecturas morfológicas disponibles.
+- `ambiguous`: hay varias lecturas morfológicas y solo algunas coinciden; no se elige una por mayoría.
+- `conflict`: ninguna lectura morfológica coincide con la categoría anotada en sintaxis.
+- `unverified`: falta el recurso morfológico, la forma está sin analizar o no existe alineación exacta.
+
+Un conflicto no corrige ni elimina el arco sintáctico original. Las anotaciones de origen se preservan y la evidencia divergente queda expuesta en el perfil. Si falta morfología, la relación no se eleva a hecho gramatical; queda explícitamente no verificada.
+
+Esta capa solo comprueba compatibilidad de UPOS en dependencias revisadas. **No** valida concordancia flexiva, semántica de la relación, selección de argumentos, causalidad, significado contextual, pragmática ni continuidad narrativa. Una salida `consistent` significa compatibilidad formal entre dos anotaciones, no que hablantes competentes hayan certificado la oración.
+
+Especificación: [LANGUAGE_MORPHOSYNTAX_RELATIONS.md](LANGUAGE_MORPHOSYNTAX_RELATIONS.md).
 
 ## Capa sintáctica opcional — motor 0.1.0
 

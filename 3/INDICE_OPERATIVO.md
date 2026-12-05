@@ -1,3 +1,10 @@
+## COMPRENSIÓN-30 — índice de evidencia para checkpoints epistemológicos (2026-12-05)
+
+- `narrative-event-epistemic-bridge.ts` crea un índice exacto de evidencia → IDs de entrada. El fallback de checkpoints sin ID resuelve ambos extremos mediante mapa en vez de recorrer todas las entradas repetidamente.
+- Regresión sintética con 1.500 entradas y 1.500 checkpoints no enlazados; mantiene la abstención y el conteo de no emparejados.
+- Contrato, complejidad y límites: [índice de evidencia de checkpoints](docs/INDICE_EVIDENCIA_CHECKPOINTS_EPISTEMICOS.md).
+- Commits: `a34b895` (implementación), `e6790d7` (regresión), `1dee7b0` (documentación). CI pendiente de ejecución.
+
 ## Incremento COMPRENSIÓN-30 — integridad de procedencia contextual (2026-12-04)
 
 - Fusión pronominal valida IDs de eventos, co-localización, candidatos e intervenciones de diálogo antes de calcular convergencia.

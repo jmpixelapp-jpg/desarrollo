@@ -277,3 +277,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Caso real de regresión: el marcador indonesio `Ya` coincidía también dentro de `saya`; el matcher corregido debe conservar solo el marcador independiente.
 - Código: `3d7c8a53e809985c8ac64c049db375a86563a705`, `1b8553279a82fe0b2d0062845c6ab85b0005197d`. Prueba de límites actualizada: `4d63fe1e573d37c64e726ed3307166d1f42d6b7d`.
 - La CI Área 3 había aprobado antes de esta última tanda; la validación de estos nuevos cambios está pendiente. No equivale a validación nativa de 30 idiomas. Bitácora: `BITACORA_DE_DESARROLLO.md`.
+
+
+### Refinamiento del matcher: formas cortas y marcadores pragmáticos
+
+- La integración mostró que permitir un único límite lateral aún confundía el marcador indonesio `Ya` con el final de `saya`. Se restringió el matcher pragmático/figurativo a expresiones completas (salvo idiomas no segmentados) y el matcher léxico exige longitud mínima de tres puntos de código para la heurística morfológica lateral.
+- Regresión explícita en integración: la entrada indonesia debe generar una sola coincidencia, con evidencia exacta `Ya`.
+- Commits: `8eade1284d80b1a8ad17378b95a02d51b1f2de18`, `47cec46ac6ba82106f65fc237b8ac1b40ac59dd3`, `e23af85ee29fdf50d43a24c0b59d6aa39971758d`. Validación pendiente. Bitácora: `BITACORA_DE_DESARROLLO.md`.

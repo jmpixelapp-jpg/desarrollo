@@ -1,3 +1,14 @@
+## 2026-12-05 — DATA-30: ampliar adquisición humana externa a 27 idiomas base
+
+- Se amplió `verified-github-source-catalog.json` de 5 a 25 obras fijadas al commit `9b46e42725b2a7409d057eed93498682a3801099` de `tideswellgroup/multilingual-classics-markdown`. Se agregaron 20 obras de ar, bn, cs, de, el, fa, he, hi, ja, ko, nl, no, pl, ru, th, tr, uk, ur, vi y zh.
+- Cada registro declara el locale fuente exacto, la cobertura base que se contabiliza, obra/edición/transcripción, autor y evidencia de autoría, año de fallecimiento, revisión jurisdiccional BR bajo el plazo de 70 años, evidencia CC0 de la transcripción, commit, ruta del archivo, frontmatter fijado y nota de calidad. No se almacena texto fuente en Git.
+- La suite del adaptador ahora construye una fixture por cada uno de los 25 registros y usa el perfil Unicode correspondiente. Los fixtures son solo regresiones simuladas del adaptador; no cuentan como corpus descargado.
+- Se corrigió el adaptador: acepta registros sin `source_note` cuando el manifiesto tampoco la declara y aplica `minimumCodePoints` por muestra. Esto permite textos breves aprobados como la selección china sin relajar el mínimo de forma general.
+- La suma de catálogos queda en 27 obras / 27 idiomas base: 25 GitHub + una fuente Tamil Wikisource + una fuente sueca Litteraturbanken. Faltan da, id y ro; las 67 variantes regionales no quedan acreditadas por este conjunto.
+- El workflow manual cambia su entrada a texto: se puede escribir `all` o cualquier `sampleId` exacto, que el runner valida estrictamente contra el allowlist. Se mantiene la descarga real fuera de PR, en ejecución manual/push de main.
+- Estado real: aún no se ejecutó el lote de 27 en esta sesión; el entorno actual no tiene conectividad saliente. No se afirma 27/30 descargado, 30/30 ni 97/97.
+- Próxima entrega práctica: añadir da/id/ro con fuentes/ediciones y derechos verificados; después trabajar fuentes específicas para variantes regionales; ejecutar lote de adquisición; corregir errores observados; e incorporar la ruta de recepción propia firmada.
+
 ## 2026-12-05 — DATA-30: preparación derivada versionada por documento
 
 - Se añadió `scripts/prepare-human-test-corpus.mjs` y el comando `npm --prefix 2 run prepare:human-test-corpus -- --workspace <workspace-privado>`.

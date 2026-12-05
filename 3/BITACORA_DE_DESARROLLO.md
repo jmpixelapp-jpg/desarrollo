@@ -2600,3 +2600,14 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Documentación: `docs/ORDEN_DETERMINISTA_EVOLUCION_PERSONAJES.md`.
 - No se ejecutaron pruebas locales en esta sesión; typecheck, build y suite quedan pendientes de CI del nuevo commit.
 - Alcance: corrección de determinismo de presentación; no extrae rasgos ni demuestra por sí sola evolución psicológica.
+
+
+## 2026-12-05 — determinismo del puente causal-cronológico
+
+- Brecha: el orden final de vínculos interdocumentales dependía de `localeCompare`, por lo que el mismo informe podía serializarse en orden distinto según locale del host.
+- Implementación: comparación ordinal UTF-16 explícita en `src/narrative-causal-chronology-bridge.ts`.
+- Prueba: regresión sintética con IDs `Z`, `a`, `ä` en `tests/narrative-causal-chronology-bridge.test.mjs`.
+- Documentación: estado del proyecto actualizado.
+- No se ejecutaron pruebas locales en esta sesión. Typecheck, build y suite deben confirmarse en CI del nuevo HEAD.
+- Límites: solo corrige orden reproducible; no demuestra causalidad ni comprensión narrativa completa.
+- Próximos pasos: (1) verificar CI; (2) revisar límites de validación de referencias y orden temporal; (3) conectar el informe con el agregador global conservando estados ambiguos y evidencia.

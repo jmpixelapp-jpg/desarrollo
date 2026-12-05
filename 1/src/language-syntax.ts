@@ -321,7 +321,6 @@ function validateSyntaxSpans(
 ): readonly LanguageSyntaxSpan[] | null {
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > options.maximum) return null;
   const spans: LanguageSyntaxSpan[] = [];
-  let previousStart = -1;
   let previousEnd = -1;
   for (const value of raw) {
     if (!isRecord(value) || !onlyKeys(value, ["text", "role", "startUtf16", "endUtf16"]) ||
@@ -341,7 +340,6 @@ function validateSyntaxSpans(
   spans.sort((left, right) => left.startUtf16 - right.startUtf16 || left.endUtf16 - right.endUtf16);
   for (const span of spans) {
     if (!options.allowOverlap && span.startUtf16 < previousEnd) return null;
-    previousStart = span.startUtf16;
     previousEnd = Math.max(previousEnd, span.endUtf16);
   }
   return Object.freeze(spans);

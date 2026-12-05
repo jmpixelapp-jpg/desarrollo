@@ -3678,3 +3678,12 @@ Las pruebas añadidas cubren recibo válido con CC0/Public Domain/CC-BY, un fall
 ### DATA-118 — CI final confirmada (3 de diciembre de 2026)
 
 HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→3 [workflow #47175161115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175161115), **Área 2 1.149/1.149**, Área 3 2.303/2.303, integración 16/16; transversal [workflow #47175161159](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175161159), Área 1 2.044/2.044, Área 2 1.149/1.149, Área 3 2.303/2.303 e integración 23/23. Todos los pasos: success. Los recibos de Common Corpus se validaron con fixtures; aún no se importa un lote real privado.
+
+
+### 2026-12-05 — DATA-30: LitBank y adquisiciones privadas PD/CC0 en paralelo
+
+- LitBank se centralizó en `2/data/external-litbank/` como fuente de anotaciones para COMPRENSIÓN-30. Se añadieron README, manifiesto y auditor `audit-litbank-source.mjs`; la auditoría verifica CC BY 4.0, revisión de origen, tamaños UTF-8 y Git blob SHA de cada archivo. CI #47452257085 success.
+- DATA-163 run #47452206297 success: staging privado para una obra en Tamil, español, inglés, francés, portugués e italiano; el workflow publicó solo agregados y eliminó textos del runner.
+- DATA-176 run #47452206383 success: edición sueca CC0 en staging privado con auditoría y limpieza.
+- La garantía de derechos de DATA-163 es declarativa por recurso, no autenticación criptográfica ni dictamen legal independiente; queda pendiente auditoría de las fuentes y sus ediciones. Ninguno de estos lotes se cuenta como gold de comprensión hasta mapear/validar anotaciones.
+- Integración con Área 3: el evaluador LitBank lee los archivos desde Área 2, evitando duplicación y haciendo explícita la propiedad de datos.

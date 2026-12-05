@@ -6,15 +6,15 @@ import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("owner reference-only policy blocks every external corpus operation", () => {
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+test("legacy source adapters require their own rights and manifest review", () => {
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05");
   assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, EXTERNAL_CORPUS_POLICY_ID);
   for (const operation of [
     "acquire-tatoeba-corpus.mjs","audit-tatoeba-corpus.mjs",
     "prepare-private-external-training-data.mjs","train-character-ngram-profiles.mjs",
     "prepare-and-train-external-corpus-profiles.mjs","import-common-voice-transcripts.mjs",
     "prepare-ud-word-segmentation-profiles.mjs"
-  ]) assert.throws(() => assertExternalCorpusOperationDisabled(operation), { code:"EXTERNAL_CORPUS_OPERATION_DISABLED" });
+  ]) assert.throws(() => assertExternalCorpusOperationDisabled(operation), { code:"EXTERNAL_CORPUS_SOURCE_REVIEW_REQUIRED" });
 });
 
 test("the historical Tatoeba registry remains independently suspended", async () => {

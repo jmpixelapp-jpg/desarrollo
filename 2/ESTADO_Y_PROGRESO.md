@@ -1,3 +1,10 @@
+## 2026-12-05 — límites de párrafo Unicode en antecedentes pronominales
+
+- Se amplió la detección de límites de párrafo del extractor de antecedentes para reconocer pares de separadores LF, CR, CRLF, LINE SEPARATOR (U+2028) y PARAGRAPH SEPARATOR (U+2029), con espacios horizontales intermedios.
+- Motivo: limitar el antecedente al mismo párrafo no debe depender exclusivamente de saltos LF/CRLF; documentos normalizados o exportados pueden usar separadores Unicode.
+- Se añadieron regresiones sintéticas para U+2028, U+2029 y una combinación con espacio no separable. Ningún personaje del párrafo anterior debe convertirse en candidato.
+- El cambio no confirma correferencia; únicamente evita que la búsqueda atraviese un límite estructural.
+
 ## 2026-12-05 — precisión de pronombres de participantes
 
 - Se corrigió la lista de pronombres admitidos por `pronoun-antecedents`: antes mezclaba pronombres personales de sujeto con clíticos y formas de objeto (`lo`, `le`, `him`, `her`, etc.).

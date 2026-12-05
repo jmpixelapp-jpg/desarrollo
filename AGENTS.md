@@ -8,7 +8,7 @@ Se permite consultar recursos externos lícitamente solo como referencia técnic
 
 **No autoriza descargar, importar, copiar, almacenar, procesar corpus externos**, incluidos los presentados como CC0 o dominio público. Tampoco permite reutilizarlos en fixtures, datasets, muestras, pruebas, evaluación, benchmarks, entrenamiento, validación, calibración o producto. No se permiten derivados ni artefactos producidos a partir de esos corpus.
 
-Los lectores, adaptadores, extractores, evaluadores y pipelines de corpus externos deben permanecer bloqueados. Los recursos históricos permanecen en cuarentena. No eludir paywalls, autenticación, límites de API ni condiciones de acceso.
+Los lectores, adaptadores, extractores, evaluadores y pipelines de corpus externos deben permanecer bloqueados: no adquirir ni procesar corpus externo. Los recursos históricos permanecen en cuarentena. No eludir paywalls, autenticación, límites de API ni condiciones de acceso.
 
 ## Desarrollo simultáneo
 

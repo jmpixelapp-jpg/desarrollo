@@ -11,7 +11,7 @@
       "ro",
       "da"
     ],
-    "candidateSourcesFoundInThisLedger": 4,
+    "candidateSourcesFoundInThisLedger": 5,
     "sourceTextDownloaded": true,
     "sourceTextStored": false,
     "sourceAcquisitionApproved": 0,
@@ -278,13 +278,95 @@
       "goldAllowed": false,
       "regionalVariantAttested": false,
       "nextAction": "Locate and inspect the 1921 Balai Pustaka edition or a trustworthy facsimile; resolve author-date and first-edition conflicts against primary records; preserve CC BY-SA attribution and share-alike obligations only if that exact transcription is later selected."
+    },
+    {
+      "sourceId": "DATA192-DA-STILLE-EKSISTENSER-1886",
+      "language": {
+        "baseLanguage": "da",
+        "sourceLocale": "da",
+        "regionalVariantAttested": false
+      },
+      "sourceKind": "original-edition-institutional-facsimile",
+      "provider": "Det Kgl. Bibliotek / The Royal Danish Library",
+      "repository": "Digital Collections — scanned historical works",
+      "recordUrl": "https://www.kb.dk/e-mat/dod/130011110275-bw.pdf",
+      "sourceEdition": {
+        "title": "Stille Eksistenser : fire Livsbilleder",
+        "author": "Herman Bang",
+        "authorBirthYear": 1857,
+        "authorDeathYear": 1912,
+        "firstPublicationYear": 1886,
+        "publicationPlace": "Kjøbenhavn",
+        "publisher": "Andr. Schous Forlag",
+        "physicalExtentPages": 403,
+        "titlePageImageAndTextVerified": true,
+        "scanIsOfOriginalEdition": true
+      },
+      "containedWorks": [
+        {
+          "title": "Min gamle Kammerat",
+          "author": "Herman Bang",
+          "firstEditionYear": 1886,
+          "exactPageRangeVerified": false
+        },
+        {
+          "title": "Enkens Søn",
+          "author": "Herman Bang",
+          "firstEditionYear": 1886,
+          "exactPageRangeVerified": false
+        },
+        {
+          "title": "Hendes Højhed",
+          "author": "Herman Bang",
+          "firstEditionYear": 1886,
+          "exactPageRangeVerified": false
+        },
+        {
+          "title": "Ved Vejen",
+          "author": "Herman Bang",
+          "firstEditionYear": 1886,
+          "firstEditionPageRange": {
+            "from": 167,
+            "to": 403
+          },
+          "exactPageRangeVerified": true
+        }
+      ],
+      "rightsEvidence": {
+        "institution": "Royal Danish Library",
+        "workRightsStatement": "The Royal Danish Library metadata explicitly states in Danish and English that this material is free of copyright and may be copied, changed, distributed and presented, including commercially, while crediting the author.",
+        "evidenceUrl": "https://www.kb.dk/e-mat/dod/130011110275-bw.pdf",
+        "evidenceObservedAt": "2026-12-05",
+        "sourceEditionRightsStatus": "institution-explicit-public-domain-statement-for-this-specific-digital-original-edition",
+        "authorTerm": "Author died 1912; bibliographic record identifies him as the author of the original 1886 edition.",
+        "additionalRightsObserved": "The title-page names only Andr. Schous Forlag as the historical publisher; no separate modern editorial preface or translator is identified in the displayed original-edition metadata.",
+        "jurisdictionNote": "Keep the exact institutional rights statement and author attribution with the acquired source; do not extend this finding to later re-editions or unrelated works."
+      },
+      "acquisitionEvidence": {
+        "sourcePdfRetrievedDuringResearch": false,
+        "sourceTextRetrievedDuringResearch": false,
+        "pageMetadataAndTextLayerInspectedInBrowser": true,
+        "firstEditionScanIdentified": true,
+        "directDownloadAttempted": false,
+        "sourceTextStored": false,
+        "sourceIngested": false
+      },
+      "reviewStatus": "strong-original-edition-public-domain-candidate-ready-for-controlled-acquisition-assessment",
+      "developmentUseApproved": false,
+      "acquisitionAllowed": false,
+      "trainingAllowed": false,
+      "runtimeAllowed": false,
+      "productAllowed": false,
+      "goldAllowed": false,
+      "regionalVariantAttested": false,
+      "nextAction": "Add the exact 1886 Royal Danish Library PDF as a separate candidate to the PDF acquisition workflow; preserve the source rights statement, author attribution and byte hash, then validate OCR/TEI/text segmentation and compare the four constituent works with the scanned page images before DATA-185 intake."
     }
   ],
   "ledgerSummary": {
     "targetLanguagesReviewed": 3,
-    "datasetAndWorkRecords": 4,
+    "datasetAndWorkRecords": 5,
     "languagesWithCandidateLeads": 3,
-    "strongestCurrentLead": "ro",
+    "strongestCurrentLead": "da-original-1886-facsimile-and-ro-ELTeC",
     "candidateRequiringPrimaryBibliographicReconciliation": "id",
     "candidateWithInstitutionalPdmAndCollectionClaim": "da",
     "approvedSources": 0,

@@ -295,3 +295,30 @@ test("syntax loader rejects constituent or clause spans that do not match the so
   assert.equal(second.status, "rejected");
   assert.equal(second.error.code, "syntax-entry-invalid");
 });
+
+
+test("syntax loader normalizes valid out-of-order constituent spans by UTF-16 position", async () => {
+  const sentence = "La gardienne referma doucement la porte du musée.";
+  const row = {
+    schemaVersion: "1.0.0",
+    entryId: "own-ms-fr-003",
+    variantTag: "fr",
+    sentence,
+    constituents: [
+      { text: "La gardienne", role: "sujet", startUtf16: 0, endUtf16: 12 },
+      { text: "referma", role: "noyau verbal", startUtf16: 13, endUtf16: 20 },
+      { text: "la porte du musée", role: "objeto directo", startUtf16: 31, endUtf16: 48 },
+      { text: "doucement", role: "modificateur de manière", startUtf16: 21, endUtf16: 30 }
+    ]
+  };
+  const loaded = await loadRows("fr", [row]);
+  assert.equal(loaded.status, "loaded");
+  const analysis = analyzeLanguageSyntax({
+    languageTag: "fr", startUtf16: 0, text: sentence, entries: loaded.entries
+  });
+  assert.equal(analysis.status, "complete");
+  assert.deepEqual(
+    analysis.sentences[0].candidates[0].constituents.map(x => x.role),
+    ["sujet", "noyau verbal", "modificateur de manière", "objeto directo"]
+  );
+});

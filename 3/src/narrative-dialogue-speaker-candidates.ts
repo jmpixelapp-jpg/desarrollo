@@ -164,6 +164,13 @@ export function proposeNarrativeDialogueSpeakers(input: {
     const utterances = event.dialogueSignals.filter((signal: NarrativeSignal) => signal.kind === "dialogue");
     const mentions = mentionsBySentence.get(event.sentenceIndex) ?? [];
     let eventMatches = 0;
+    const matchesByUtterance = new Map<number, Array<{
+      mention: DialogueSpeakerEntityMention;
+      speech: NarrativeSignal;
+      utterance: NarrativeSignal;
+      linearPattern: DialogueSpeakerCandidate["linearPattern"];
+      distance: number;
+    }>>();
     for (const speech of speechSignals) {
       if (!validEvidence(speech.evidence, s) || speech.evidence.start < sentence.evidence.start ||
           speech.evidence.end > sentence.evidence.end) {
@@ -177,31 +184,47 @@ export function proposeNarrativeDialogueSpeakers(input: {
         for (const mention of mentions) {
           const linearPattern = pattern(mention.evidence, speech.evidence, utterance.evidence);
           if (!linearPattern) continue;
-          eventMatches++;
-          const ambiguous = mention.status === "ambiguous" || speechSignals.length > 1 ||
-            utterances.length > 1 || mentions.length > 1;
-          candidates.push(Object.freeze({
-            candidateId: "dsc:" + event.id + ":" + mention.entityId + ":" +
-              mention.evidence.start + ":" + speech.evidence.start + ":" + utterance.evidence.start,
-            speakerEntityId: mention.entityId,
-            speakerMentionEvidence: copyEvidence(mention.evidence),
-            reportingVerbEvidence: copyEvidence(speech.evidence),
-            utteranceEvidence: copyEvidence(utterance.evidence),
-            sentenceEvidence: copyEvidence(sentence.evidence),
-            sentenceIndex: event.sentenceIndex,
-            linearPattern,
-            sourceMentionStatus: mention.status,
-            status: ambiguous ? "ambiguous" : "candidate",
-            resolutionStatus: "not-confirmed",
-            explanation: "La mención de personaje, el verbo de habla y el fragmento citado aparecen en un orden lineal compatible dentro de la misma oración. La relación de hablante es una hipótesis contextual, no una atribución confirmada.",
-            limitations: Object.freeze([
-              "La proximidad y el orden lineal no demuestran que el personaje sea el sujeto sintáctico del verbo de habla.",
-              "No se analiza voz pasiva, coordinación, discurso indirecto libre, incisos, narrador no fiable ni citas anidadas.",
-              "Una misma oración puede contener varios personajes, verbos de habla y citas; se conservan candidatos ambiguos sin elegir uno.",
-              "La mención de personaje depende de un extractor upstream; la identidad y la correferencia no se resuelven aquí."
-            ])
-          }));
+          const distance = Math.abs(speech.evidence.start - mention.evidence.end) +
+            Math.abs(utterance.evidence.start - speech.evidence.end);
+          const group = matchesByUtterance.get(utterance.evidence.start) ?? [];
+          group.push({ mention, speech, utterance, linearPattern, distance });
+          matchesByUtterance.set(utterance.evidence.start, group);
         }
+      }
+    }
+    for (const group of matchesByUtterance.values()) {
+      const nearestDistance = Math.min(...group.map(match => match.distance));
+      const nearest = group.filter(match => match.distance === nearestDistance);
+      const distinctNearest = new Map(nearest.map(match => [
+        match.mention.entityId + ":" + match.mention.evidence.start + ":" + match.speech.evidence.start,
+        match
+      ]));
+      const isCompetingAttribution = distinctNearest.size > 1;
+      for (const match of distinctNearest.values()) {
+        eventMatches++;
+        const { mention, speech, utterance, linearPattern } = match;
+        const ambiguous = mention.status === "ambiguous" || isCompetingAttribution;
+        candidates.push(Object.freeze({
+          candidateId: "dsc:" + event.id + ":" + mention.entityId + ":" +
+            mention.evidence.start + ":" + speech.evidence.start + ":" + utterance.evidence.start,
+          speakerEntityId: mention.entityId,
+          speakerMentionEvidence: copyEvidence(mention.evidence),
+          reportingVerbEvidence: copyEvidence(speech.evidence),
+          utteranceEvidence: copyEvidence(utterance.evidence),
+          sentenceEvidence: copyEvidence(sentence.evidence),
+          sentenceIndex: event.sentenceIndex,
+          linearPattern,
+          sourceMentionStatus: mention.status,
+          status: ambiguous ? "ambiguous" : "candidate",
+          resolutionStatus: "not-confirmed",
+          explanation: "La mención de personaje, el verbo de habla y el fragmento citado aparecen en un orden lineal compatible dentro de la misma oración. Entre las combinaciones compatibles para esta cita se conserva la de menor distancia textual; esto solo prioriza una hipótesis y no confirma la atribución.",
+          limitations: Object.freeze([
+            "La proximidad y el orden lineal no demuestran que el personaje sea el sujeto sintáctico del verbo de habla.",
+            "La distancia textual es un criterio heurístico y puede fallar con incisos, coordinación, voz pasiva, discurso indirecto libre o citas anidadas.",
+            "Los empates entre atribuciones igualmente próximas se conservan como ambiguos; una prioridad única sigue sin ser una atribución confirmada.",
+            "La mención de personaje depende de un extractor upstream; la identidad y la correferencia no se resuelven aquí."
+          ])
+        }));
       }
     }
     if (eventMatches === 0) unmatchedSpeechEventCount++;

@@ -3843,3 +3843,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se valida tipo regular y límite de bytes desde `fstat`, se limita la lectura a `maxBytes + 1` y se comparan dispositivo, inode, tamaño y tiempos de modificación antes/después para detectar cambios durante la lectura.
 - Esto reduce la ventana de sustitución del archivo final entre comprobación y lectura. **No elimina completamente TOCTOU en los directorios padre**, porque Node no expone aquí una cadena portable de `openat` relativa a descriptores; esa limitación permanece documentada y requiere workspace no modificable concurrentemente.
 - Commit `4b73f7c`. Pruebas de symlink existentes; suite pendiente.
+
+
+### DATA-30 — identidad del archivo abierto frente a la ruta canónica
+
+- Tras abrir el descriptor, se compara `dev`/`ino` de `fstat` con el archivo resuelto previamente por `realpath`/`stat`. Esto aporta una segunda barrera cuando el sistema no ofrece `O_NOFOLLOW`: si la ruta final fue sustituida por un enlace hacia otro archivo entre resolución y apertura, se rechaza.
+- Se mantiene la verificación de estabilidad de tamaño, inode y marcas temporales durante la lectura. La protección de directorios padre sigue dependiendo de que el workspace no sea modificado concurrentemente.
+- Commit `303dd32`. Pruebas de symlink existentes; suite pendiente.

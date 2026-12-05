@@ -101,7 +101,7 @@ test("candidate import sorts valid source spans by source position without chang
   assert.ok(french);
   assert.deepEqual(
     french.runtimeCandidate.constituents.map(x => x.role),
-    ["sujeto", "noyau verbal", "modificateur de manière", "objeto directo"]
+    ["sujet", "noyau verbal", "modificateur de manière", "objet direct"]
   );
   const spans = french.runtimeCandidate.constituents;
   for (let index = 1; index < spans.length; index++) {

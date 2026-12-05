@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const CREATOR_KEY_ENROLLMENT_SCHEMA_VERSION = "1.0.0";
 export const CREATOR_KEY_ENROLLMENT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_CREATOR_KEY_FILE_BYTES = 16 * 1024;
-export const MAX_ENROLLMENT_REQUEST_BYTES = 32 * 1024;
+export const MAX_CREATOR_KEY_ENROLLMENT_BYTES = 32 * 1024;
 
 const INTERNAL_REFERENCE = /^internal-[A-Za-z0-9._:-]{3,200}$/u;
 const KEY_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/u;
@@ -99,9 +99,14 @@ async function readRegularLocalFile(path, label, maxBytes) {
 }
 
 function loadEd25519PublicKey(bytes) {
+  const pem = Buffer.from(bytes).toString("utf8").trim();
+  const blocks = pem.match(/-----BEGIN PUBLIC KEY-----[\\s\\S]+?-----END PUBLIC KEY-----/gu) ?? [];
+  if (blocks.length !== 1 || blocks[0] !== pem || pem.includes("PRIVATE KEY-----")) {
+    throw new Error("La clave pública debe ser un único bloque PEM PUBLIC KEY; no se admiten claves privadas.");
+  }
   let key;
   try {
-    key = createPublicKey(bytes);
+    key = createPublicKey(pem);
   } catch {
     throw new Error("No se pudo leer la clave pública Ed25519.");
   }
@@ -218,7 +223,6 @@ export async function verifyCreatorKeyEnrollmentRequestFile({ requestPath, now =
   return verifyCreatorKeyEnrollmentRequest(request, now);
 }
 
-const MAX_CREATOR_KEY_ENROLLMENT_BYTES = MAX_ENROLLMENT_REQUEST_BYTES;
 
 export async function createCreatorKeyEnrollmentRequest({
   creatorReference,

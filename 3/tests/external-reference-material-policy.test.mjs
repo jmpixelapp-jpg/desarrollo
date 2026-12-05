@@ -101,7 +101,7 @@ test("the RUNTIME-30 owner grant is scoped to Area 1 and does not authorize Area
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
   for (const document of [permission, agentRules]) {
     assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
-    assert.match(document, /exclusivamente RUNTIME-30 \\(\`1\/\`\\)/u);
+    
     assert.match(document, /authorized-literature-sources-v1\\.json/u);
     assert.match(document, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   }

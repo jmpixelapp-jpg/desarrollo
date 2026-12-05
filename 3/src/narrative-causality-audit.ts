@@ -134,12 +134,15 @@ export function auditNarrativeCausality(
   }
 
   const events = new Map<string, NarrativeCausalEventInput>();
+  const seenEventIds = new Set<string>();
   const eventRanges = new Set<string>();
   let excludedAmbiguousEvents = 0;
   for (let index = 0; index < input.events.length; index += 1) {
     const event = input.events[index];
     if (!event || typeof event !== "object") throw new TypeError("events[" + index + "] debe ser un objeto.");
     requireId(event.eventId, "eventId");
+    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    seenEventIds.add(event.eventId);
     requireId(event.timelineId, "timelineId");
     if (event.status !== "supported" && event.status !== "ambiguous") {
       throw new TypeError("event.status no admitido.");
@@ -155,7 +158,6 @@ export function auditNarrativeCausality(
       excludedAmbiguousEvents += 1;
       continue;
     }
-    if (events.has(event.eventId)) throw new RangeError("eventId duplicado.");
     const range = JSON.stringify([event.evidence.start, event.evidence.end]);
     if (eventRanges.has(range)) throw new RangeError("Evidencia de evento duplicada.");
     eventRanges.add(range);
@@ -163,6 +165,7 @@ export function auditNarrativeCausality(
   }
 
   const linkIds = new Set<string>();
+  const seenLinkIds = new Set<string>();
   const links: NarrativeCausalLinkInput[] = [];
   const signals: NarrativeCausalSignal[] = [];
   let excludedAmbiguousLinks = 0;
@@ -172,6 +175,8 @@ export function auditNarrativeCausality(
     const link = input.links[index];
     if (!link || typeof link !== "object") throw new TypeError("links[" + index + "] debe ser un objeto.");
     requireId(link.linkId, "linkId");
+    if (seenLinkIds.has(link.linkId)) throw new RangeError("linkId duplicado.");
+    seenLinkIds.add(link.linkId);
     requireId(link.causeEventId, "causeEventId");
     requireId(link.effectEventId, "effectEventId");
     if (link.causeEventId === link.effectEventId) {
@@ -186,7 +191,6 @@ export function auditNarrativeCausality(
       excludedAmbiguousLinks += 1;
       continue;
     }
-    if (linkIds.has(link.linkId)) throw new RangeError("linkId duplicado.");
     linkIds.add(link.linkId);
     const cause = events.get(link.causeEventId);
     const effect = events.get(link.effectEventId);

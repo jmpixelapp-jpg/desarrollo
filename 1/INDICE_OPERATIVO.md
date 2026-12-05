@@ -484,3 +484,6 @@ La prueba de integración documental verifica que `capabilities.semanticRelation
 ### RUNTIME-30 — offsets de roles semánticos con Unicode suplementario
 
 Prueba sintética que antepone un emoji y verifica el desplazamiento exacto de offsets UTF-16 en los argumentos semánticos; detecta confusiones entre puntos de código y unidades UTF-16. Commit `c857f8a`; CI pendiente.
+
+
+La regresión Unicode verifica `Mara` en `[3,7)` y `gate` en `[19,23)` tras anteponer `😀 ` (3 unidades UTF-16). Commit `da94ec4`; ejecución pendiente.

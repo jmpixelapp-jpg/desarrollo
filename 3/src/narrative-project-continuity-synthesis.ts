@@ -27,7 +27,8 @@ export interface NarrativeProjectContinuitySynthesisReport {
   temporalRelationsTouchingKnowledgeOrState:number;
   crossDocumentCausalLinks:number;causalTemporalConflicts:number;causalTemporalOrdersUnresolved:number;
   globalReferenceSignals:number;globalReferenceClaims:number;
-  eventsWithConsequenceContext:number;characterImpacts:number;ambiguousCharacterImpacts:number;\n  identityEvolutionGroups:number;identityEvolutionFacets:number;identityEvolutionFacetsLinkedToChronology:number;ambiguousIdentityEvolutionFacets:number;reviewRequiredIdentityEvolutionFacets:number;
+  eventsWithConsequenceContext:number;characterImpacts:number;ambiguousCharacterImpacts:number;
+  identityEvolutionGroups:number;identityEvolutionFacets:number;identityEvolutionFacetsLinkedToChronology:number;ambiguousIdentityEvolutionFacets:number;reviewRequiredIdentityEvolutionFacets:number;
  }>;
  readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review"|"character-consequence-review"|"character-identity-evolution-review";referenceIds:readonly string[]}>[];
  readonly limitations:readonly string[];
@@ -53,7 +54,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(!projectId||knowledgeChronology.projectId!==projectId||characterStateChronology.projectId!==projectId||epistemicCoherence.projectId!==projectId||
   (causalChronology&&(causalChronology.version!=="0.1.0"||causalChronology.projectId!==projectId||!Array.isArray(causalChronology.links)))||
   (referenceCoherence&&(referenceCoherence.version!=="0.1.0"||referenceCoherence.projectId!==projectId||!Array.isArray(referenceCoherence.referenceSignals)))||
-  (eventConsequences&&(eventConsequences.version!=="0.2.0"||eventConsequences.projectId!==projectId||!Array.isArray(eventConsequences.events)))||\n  (characterEvolution&&(characterEvolution.version!=="0.1.0"||characterEvolution.projectId!==projectId||!Array.isArray(characterEvolution.groups))))
+  (eventConsequences&&(eventConsequences.version!=="0.2.0"||eventConsequences.projectId!==projectId||!Array.isArray(eventConsequences.events)))||
+  (characterEvolution&&(characterEvolution.version!=="0.1.0"||characterEvolution.projectId!==projectId||!Array.isArray(characterEvolution.groups))))
   throw new RangeError("Los informes no pertenecen al mismo proyecto o el puente causal no es compatible.");
  const eventDocuments=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
  const eventIds=new Set(eventDocuments.keys());
@@ -83,7 +85,34 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  }
  const knowledgeRelations=new Set(knowledgeChronology.links.flatMap(x=>x.relationIds));
  for(const id of knowledgeRelations)usedTemporalRelations.add(id);
- const chronologyFacetKeys=new Set<string>();\n for(const track of characterStateChronology.tracks)for(const link of track.links){\n  chronologyFacetKeys.add(JSON.stringify([track.continuityGroupId,track.timelineId,link.eventId,link.facetKind,[...link.itemIds].sort(),link.evidenceDocumentId,link.evidenceRevision]));\n }\n let identityEvolutionFacets=0,identityEvolutionFacetsLinkedToChronology=0,ambiguousIdentityEvolutionFacets=0,reviewRequiredIdentityEvolutionFacets=0;\n const identityEvolutionReviewIds:string[]=[];\n if(characterEvolution){\n  const groupIds=new Set<string>();\n  for(const group of characterEvolution.groups){\n   if(!group||typeof group.continuityGroupId!=="string"||!group.continuityGroupId.trim()||groupIds.has(group.continuityGroupId)||!Array.isArray(group.documents))throw new RangeError("Grupo de evolución de identidad ausente o duplicado.");\n   groupIds.add(group.continuityGroupId);\n   for(const document of group.documents){\n    if(!document||!Array.isArray(document.facets))throw new TypeError("Documento de evolución de identidad inválido.");\n    for(const facet of document.facets){\n     identityEvolutionFacets++;\n     if(!facet||facet.documentId!==document.documentId||facet.revision!==document.revision||!eventIds.has(facet.eventId)||eventDocuments.get(facet.eventId)!==document.documentId)throw new RangeError("La faceta de evolución de identidad no coincide con el evento/documento de la cronología.");\n     if(facet.status==="ambiguous")ambiguousIdentityEvolutionFacets++;\n     if(facet.status==="review-required"){reviewRequiredIdentityEvolutionFacets++;identityEvolutionReviewIds.push(...facet.itemIds);}\n     if(facet.timelineId){\n      const key=JSON.stringify([group.continuityGroupId,facet.timelineId,facet.eventId,facet.kind,[...facet.itemIds].sort(),facet.documentId,facet.revision]);\n      if(!chronologyFacetKeys.has(key))throw new RangeError("Una faceta de evolución de identidad con timeline no tiene correspondencia exacta en la cronología de estados.");\n      identityEvolutionFacetsLinkedToChronology++;\n     }\n    }\n   }\n  }\n }\n const consequenceImpactIds=new Set<string>();
+ const chronologyFacetKeys=new Set<string>();
+ for(const track of characterStateChronology.tracks)for(const link of track.links){
+  chronologyFacetKeys.add(JSON.stringify([track.continuityGroupId,track.timelineId,link.eventId,link.facetKind,[...link.itemIds].sort(),link.evidenceDocumentId,link.evidenceRevision]));
+ }
+ let identityEvolutionFacets=0,identityEvolutionFacetsLinkedToChronology=0,ambiguousIdentityEvolutionFacets=0,reviewRequiredIdentityEvolutionFacets=0;
+ const identityEvolutionReviewIds:string[]=[];
+ if(characterEvolution){
+  const groupIds=new Set<string>();
+  for(const group of characterEvolution.groups){
+   if(!group||typeof group.continuityGroupId!=="string"||!group.continuityGroupId.trim()||groupIds.has(group.continuityGroupId)||!Array.isArray(group.documents))throw new RangeError("Grupo de evolución de identidad ausente o duplicado.");
+   groupIds.add(group.continuityGroupId);
+   for(const document of group.documents){
+    if(!document||!Array.isArray(document.facets))throw new TypeError("Documento de evolución de identidad inválido.");
+    for(const facet of document.facets){
+     identityEvolutionFacets++;
+     if(!facet||facet.documentId!==document.documentId||facet.revision!==document.revision||!eventIds.has(facet.eventId)||eventDocuments.get(facet.eventId)!==document.documentId)throw new RangeError("La faceta de evolución de identidad no coincide con el evento/documento de la cronología.");
+     if(facet.status==="ambiguous")ambiguousIdentityEvolutionFacets++;
+     if(facet.status==="review-required"){reviewRequiredIdentityEvolutionFacets++;identityEvolutionReviewIds.push(...facet.itemIds);}
+     if(facet.timelineId){
+      const key=JSON.stringify([group.continuityGroupId,facet.timelineId,facet.eventId,facet.kind,[...facet.itemIds].sort(),facet.documentId,facet.revision]);
+      if(!chronologyFacetKeys.has(key))throw new RangeError("Una faceta de evolución de identidad con timeline no tiene correspondencia exacta en la cronología de estados.");
+      identityEvolutionFacetsLinkedToChronology++;
+     }
+    }
+   }
+  }
+ }
+ const consequenceImpactIds=new Set<string>();
  const consequenceReviewIds:string[]=[];
  if(eventConsequences){
   const consequenceEventIds=new Set<string>();
@@ -97,7 +126,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
    }
   }
  }
- const reviewQueue:NarrativeProjectContinuitySynthesisReport["reviewQueue"][number][]=[];\n if(identityEvolutionReviewIds.length)reviewQueue.push(Object.freeze({kind:"character-identity-evolution-review",referenceIds:Object.freeze([...new Set(identityEvolutionReviewIds)].sort())}));
+ const reviewQueue:NarrativeProjectContinuitySynthesisReport["reviewQueue"][number][]=[];
+ if(identityEvolutionReviewIds.length)reviewQueue.push(Object.freeze({kind:"character-identity-evolution-review",referenceIds:Object.freeze([...new Set(identityEvolutionReviewIds)].sort())}));
  if(consequenceReviewIds.length)reviewQueue.push(Object.freeze({kind:"character-consequence-review",referenceIds:Object.freeze(consequenceReviewIds.sort())}));
  if(referenceCoherence){
   const signalIds=new Set<string>();
@@ -141,7 +171,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   globalReferenceClaims:referenceCoherence?.counts.uniqueClaims??0,
   eventsWithConsequenceContext:eventConsequences?.events.filter(x=>x.characterImpacts.length>0).length??0,
   characterImpacts:consequenceImpactIds.size,
-  ambiguousCharacterImpacts:eventConsequences?.events.reduce((n,x)=>n+x.characterImpacts.filter(i=>i.status==="ambiguous").length,0)??0,\n  identityEvolutionGroups:characterEvolution?.groups.length??0,identityEvolutionFacets,identityEvolutionFacetsLinkedToChronology,ambiguousIdentityEvolutionFacets,reviewRequiredIdentityEvolutionFacets
+  ambiguousCharacterImpacts:eventConsequences?.events.reduce((n,x)=>n+x.characterImpacts.filter(i=>i.status==="ambiguous").length,0)??0,
+  identityEvolutionGroups:characterEvolution?.groups.length??0,identityEvolutionFacets,identityEvolutionFacetsLinkedToChronology,ambiguousIdentityEvolutionFacets,reviewRequiredIdentityEvolutionFacets
  });
  return Object.freeze({version:NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION,projectId,chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,...(causalChronology?{causalChronology}:{}),...(referenceCoherence?{referenceCoherence}:{}),...(eventConsequences?{eventConsequences}:{}),...(characterEvolution?{characterEvolution}:{}),counts,reviewQueue:Object.freeze(reviewQueue),
  limitations:Object.freeze(["Este informe reúne auditorías existentes; no ejecuta una nueva interpretación del manuscrito.","Las referencias entre dominios deben existir previamente y conservar sus IDs; el agregador no deduce vínculos por proximidad, nombres o cronología editorial.","Los ciclos, entradas sin evento y señales epistemológicas se presentan como cola de revisión, no como errores narrativos confirmados.","Una relación temporal no demuestra causalidad ni explica un cambio de personaje.","Las señales epistemológicas describen estados de anotación comparados, no comprensión semántica ni estados mentales demostrados.","La ausencia de una faceta o evento en un informe no prueba su ausencia en la historia.","Los impactos de personajes se conservan como anotaciones auditadas pendientes de revisión; su integración no demuestra por sí sola atribución semántica ni causalidad.","La evolución interdocumental solo se integra cuando grupo, timeline, eventId, tipo de faceta, IDs y documento/revisión coinciden con el puente cronológico de estados."])});

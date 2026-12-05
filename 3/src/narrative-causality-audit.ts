@@ -44,6 +44,7 @@ export interface NarrativeCausalSignal {
   readonly reason:
     | "effect-marked-without-identified-cause"
     | "causal-link-points-forward-in-time"
+    | "causal-link-temporally-unresolved"
     | "causal-link-unverified-or-unknown"
     | "causal-cycle-detected";
   readonly eventIds: readonly string[];
@@ -201,6 +202,11 @@ export function auditNarrativeCausality(
     // be interpreted as a causal claim or reported as a temporal inversion.
     if (isDirectionalCausalRelation && cause.chronologyOrder > effect.chronologyOrder) {
       signals.push(makeSignal("causal-link-points-forward-in-time",
+        [cause.eventId, effect.eventId], [cause.evidence, link.evidence, effect.evidence], link));
+    } else if (isDirectionalCausalRelation && cause.chronologyOrder === effect.chronologyOrder) {
+      // Equal local order cannot establish direction; keep the link but surface
+      // the missing temporal resolution instead of silently treating it as valid.
+      signals.push(makeSignal("causal-link-temporally-unresolved",
         [cause.eventId, effect.eventId], [cause.evidence, link.evidence, effect.evidence], link));
     }
     if (link.relation === "correlates-with") correlationLinkCount += 1;

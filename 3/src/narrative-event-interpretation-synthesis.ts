@@ -219,6 +219,28 @@ export function synthesizeNarrativeEventInterpretation(input: {
   if(optional.some(report=>report.projectId!==projectId)) throw new RangeError("Los informes de síntesis deben pertenecer al mismo proyecto.");
   const eventIds=new Set(work.events.map(event=>event.eventId));
   if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
+  const assertUniqueIds=(ids:readonly string[],label:string)=>{
+    if(new Set(ids).size!==ids.length) throw new RangeError(label+" contiene identificadores duplicados.");
+  };
+  assertUniqueIds(work.temporalEdges.map(edge=>edge.relationId),"Las relaciones temporales");
+  assertUniqueIds(work.causalEdges.map(edge=>edge.linkId),"Los vínculos causales");
+  assertUniqueIds(work.characterImpacts.map(impact=>impact.impactId),"Los impactos de personajes");
+  for(const edge of work.temporalEdges){
+    if(!eventIds.has(edge.fromEventId)||!eventIds.has(edge.toEventId)||
+       edge.referenceEventCandidateIds.some(eventId=>!eventIds.has(eventId))){
+      throw new RangeError("Una relación temporal referencia un acontecimiento ausente.");
+    }
+  }
+  for(const edge of work.causalEdges){
+    if(!eventIds.has(edge.causeEventId)||!eventIds.has(edge.effectEventId)){
+      throw new RangeError("Un vínculo causal interno referencia un acontecimiento ausente.");
+    }
+  }
+  for(const impact of work.characterImpacts){
+    if(!eventIds.has(impact.eventId)){
+      throw new RangeError("Un impacto de personaje referencia un acontecimiento ausente.");
+    }
+  }
   const dialogueUtteranceIds=new Set<string>();
   for(const match of input.dialogueBridge?.matches??[]){
     if(dialogueUtteranceIds.has(match.utteranceId)){

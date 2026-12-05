@@ -1,4 +1,4 @@
-name: Area 2 — PleIAs pinned Parquet footer probe
+name: Area 2 — PleIAs pinned full metadata scan
 
 on:
   push:
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: area2-pleias-pinned-parquet-footer
+  group: area2-pleias-full-metadata-scan
   cancel-in-progress: false
 
 jobs:
@@ -39,17 +39,17 @@ jobs:
         run: npm --prefix 2 run verify:pleias-common-corpus
       - name: Build Area 2
         run: npm --prefix 2 run build
-      - name: Inspect pinned Parquet footer using bounded HTTP byte ranges
-        run: npm --prefix 2 run inspect:pleias-shard-footer
+      - name: Scan every pinned shard metadata column using bounded HTTP byte ranges (never text)
+        run: npm --prefix 2 run inspect:pleias-shard-metadata
       - name: Record non-acquisition status
         if: always()
         run: |
           {
-            echo "## DATA-183 PleIAs snapshot layout"
+            echo "## DATA-183 PleIAs full metadata scan"
             echo ""
-            echo "- This workflow verifies the previously audited immutable dataset/shard pin and reads only the Parquet footer."
+            echo "- This workflow verifies the pinned dataset/shard and scans all row metadata columns for the selected shard."
             echo "- It uses bounded HTTP Range requests (maximum 32 MiB)."
-            echo "- It does not download a full Parquet shard, rows or source documents."
+            echo "- It never requests the text column and does not download a full shard or source documents."
             echo "- It does not create a training corpus or change DATA-30 coverage."
-            echo "- Row-level acquisition remains blocked until the full shard hash and bounded row reader are verified."
+            echo "- Text acquisition remains blocked pending a separate exact-row extraction and content-integrity test."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -128,3 +128,94 @@ test("processLanguageDocument joins verified morphology and syntax into grammati
   assert.equal(profile.candidates[0].relations[1].dependent.syntaxUpos, "NOUN");
   assert.equal(profile.candidates[0].relations[1].head.surfaceForm, "shines");
 });
+
+
+async function loadRuntimeEntries(morphologyRows) {
+  const syntaxRows = [{
+    schemaVersion: "1.0.0",
+    entryId: "en:basic-clause:a-lamp-shines",
+    variantTag: "en",
+    sentence: SENTENCE,
+    tokens: TOKENS,
+    dependencies: DEPENDENCIES
+  }];
+  const morphologyPackage = makeManifest("morphology", "runtime-morphology-en", morphologyRows);
+  const syntaxPackage = makeManifest("syntax", "runtime-syntax-en", syntaxRows);
+  const [morphology, syntax] = await Promise.all([
+    loadApprovedLanguageMorphologyFromPackage({
+      languageTag: "en",
+      manifest: morphologyPackage.manifest,
+      assets: [{ resourceId: "runtime-morphology-en", bytes: morphologyPackage.bytes }]
+    }),
+    loadApprovedLanguageSyntaxFromPackage({
+      languageTag: "en",
+      manifest: syntaxPackage.manifest,
+      assets: [{ resourceId: "runtime-syntax-en", bytes: syntaxPackage.bytes }]
+    })
+  ]);
+  assert.equal(morphology.status, "loaded", morphology.error?.message);
+  assert.equal(syntax.status, "loaded", syntax.error?.message);
+  return { morphology, syntax };
+}
+
+function runWithEntries(entries) {
+  return processLanguageDocument({
+    projectId: "runtime-morphosyntax-integration",
+    documentId: "en-a-lamp-shines",
+    revision: 1,
+    fileName: "sample.txt",
+    bytes: new TextEncoder().encode(SENTENCE),
+    languageTag: "en",
+    approvedMorphologyEntries: entries.morphology,
+    approvedSyntaxEntries: entries.syntax
+  });
+}
+
+test("public runtime reports an UPOS mismatch as a conflict without rewriting syntax", async () => {
+  const entries = await loadRuntimeEntries([
+    { schemaVersion: "1.0.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+    { schemaVersion: "1.0.0", entryId: "lamp-verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "Number=Sing" },
+    { schemaVersion: "1.0.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
+  ]);
+  const result = runWithEntries(entries);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const profile = result.grammaticalRelationProfiles[0].analysis;
+  assert.equal(profile.status, "partial");
+  assert.ok(profile.coverage.conflictCount > 0);
+  const subject = profile.candidates[0].relations.find(item => item.dependency.relation === "nsubj");
+  assert.equal(subject.status, "conflict");
+  assert.equal(subject.dependent.syntaxUpos, "NOUN");
+  assert.deepEqual(subject.dependent.morphologyCandidateUpos, ["VERB"]);
+});
+
+test("public runtime preserves UPOS homography as ambiguous evidence", async () => {
+  const entries = await loadRuntimeEntries([
+    { schemaVersion: "1.0.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+    { schemaVersion: "1.0.0", entryId: "lamp-noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
+    { schemaVersion: "1.0.0", entryId: "lamp-verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "VerbForm=Fin" },
+    { schemaVersion: "1.0.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
+  ]);
+  const result = runWithEntries(entries);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const profile = result.grammaticalRelationProfiles[0].analysis;
+  assert.equal(profile.status, "partial");
+  assert.ok(profile.coverage.ambiguousCount > 0);
+  const subject = profile.candidates[0].relations.find(item => item.dependency.relation === "nsubj");
+  assert.equal(subject.dependent.evidenceStatus, "ambiguous");
+  assert.deepEqual(subject.dependent.morphologyCandidateUpos, ["NOUN", "VERB"]);
+});
+
+test("public runtime reports unverified edges when exact morphology evidence is missing", async () => {
+  const entries = await loadRuntimeEntries([
+    { schemaVersion: "1.0.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+    { schemaVersion: "1.0.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
+  ]);
+  const result = runWithEntries(entries);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const profile = result.grammaticalRelationProfiles[0].analysis;
+  assert.equal(profile.status, "partial");
+  assert.ok(profile.coverage.unverifiedCount > 0);
+  const subject = profile.candidates[0].relations.find(item => item.dependency.relation === "nsubj");
+  assert.equal(subject.dependent.evidenceStatus, "unverified");
+  assert.equal(subject.dependent.morphologyTokenStatus, "unmatched");
+});

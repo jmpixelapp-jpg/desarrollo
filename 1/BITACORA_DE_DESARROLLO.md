@@ -2686,3 +2686,17 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Runtime actualizado a schema 1.8.0 / engine 0.6.26; perfil de relaciones a schema 1.5.0 / engine 0.5.0.
 - Se añadieron pruebas para conector de un token, conector multi-token y span parcial dentro de una palabra, además de la comprobación E2E del conector temporal.
 - CI de esta actualización pendiente. No reutilizar el PASS previo de 2.146/2.146 como aceptación del cambio de alineación de tokens.
+
+ 
+## 2026-12-05 — RUNTIME-30: conectores coordinantes alineados entre cláusulas
+
+- **Implementación:** commit `e94d2fb02a547814a8ad73f3cdd8fe459cc009e0` — `feat(runtime-30): align coordinating connectors between clauses`.
+- El alineador distingue `between-clauses` cuando el span de un conector queda completamente en el espacio entre la cláusula precedente más cercana y la siguiente. `connectorClauseIndexes` conserva ambos índices, ordenados según el texto fuente. No se infieren dependencias ni semántica: se preservan solo las etiquetas y spans ya anotados.
+- Los estados previos se conservan: `within-clause`, `partial-clause-overlap`, `outside-annotated-clauses` y `not-present`. Solapamientos parciales continúan produciendo perfil parcial.
+- Perfil morfosintáctico: schema **1.5.0**, engine **0.6.0**; runtime documental engine **0.6.26**.
+- Nueva regresión propia: «Mara sings and Elias dances», con `and` en el hueco entre los spans de cláusula [0,10) y [15,27); el resultado esperado es `between-clauses` y los índices [0,1]. Pasó como test **764**.
+- **Corrección de tests:** commit `77fc30e1183a033f83a48ee925ea2c8b3d010032`, que actualiza dos expectativas antiguas del engine documental de 0.6.25 a 0.6.26.
+- **CI Área 1 #47465467247:** SUCCESS; suite 2.149/2.149, benchmarks, auditorías y muestras originales PASS. Node.js 26 Ubuntu/macOS/Windows 3/3 SUCCESS.
+- **Regresiones/política #47465467225:** 151/151 y 16/16 PASS. **Reference-only #47465467218:** suite 2.149/2.149 y política 16/16 PASS.
+- **Integración global #47465467257:** SUCCESS; Área 1 2.149/2.149, Área 2 1.292/1.292, Área 3 2.718/2.718 y pruebas cruzadas 31/31; cero fallos.
+- No se descargó, procesó ni entrenó corpus externo. La política reference-only permanece vigente. La aceptación lingüística independiente continúa pendiente: 0/30 bases y 0/97 variantes gold certificadas por hablantes competentes.

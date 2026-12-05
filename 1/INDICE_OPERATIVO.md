@@ -452,3 +452,15 @@ La API processLanguageDocument expone dependencyAlignment dentro de clauseEviden
 
 La evidencia de conector incluye IDs de tokens y estado de alineación exacta, multi-token, parcial, exterior o ausente. Los spans que cortan una palabra producen perfil parcial y warning; no se reescribe el texto. Schema runtime 1.8.0 / 0.6.26; perfil 1.5.0 / 0.5.0. La CI de este cambio está pendiente.
 
+
+ 
+## RUNTIME-30 — conectores coordinantes entre cláusulas
+
+- `reconcileLanguageMorphosyntax` informa `between-clauses` cuando un conector ocupa el espacio entre dos spans anotados; `connectorClauseIndexes` devuelve las dos cláusulas vecinas en orden de texto.
+- Commit de código `e94d2fb02a547814a8ad73f3cdd8fe459cc009e0`; actualización de versiones esperadas en test `77fc30e1183a033f83a48ee925ea2c8b3d010032`.
+- Perfil morfosintáctico schema 1.5.0 / engine 0.6.0; runtime engine 0.6.26.
+- Regresión directa test 764: PASS.
+- Área 1 #47465467247: **2.149/2.149 PASS**; Node.js 26 Ubuntu/macOS/Windows 3/3; benchmarks y auditorías PASS.
+- Guardas sintéticas/política #47465467225: 151/151 + 16/16 PASS. Reference-only #47465467218: 2.149/2.149 + 16/16 PASS.
+- Integración global #47465467257: SUCCESS; suites 1/2/3 **2.149/2.149, 1.292/1.292 y 2.718/2.718**; integración cruzada **31/31**.
+- Ninguna adquisición o entrenamiento externo. Sin validación gold humana independiente todavía.

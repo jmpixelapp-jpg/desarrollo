@@ -39,7 +39,7 @@ Un conflicto o una ambigüedad reduce el perfil a parcial. Una característica n
 
 La API está conectada de extremo a extremo. El test "verified morphology-syntax integration traverses all 30 base locales" crea paquetes sintéticos por cada idioma base, carga ambos recursos a través de sus validadores y procesa el documento con ambos recursos aprobados para la prueba. Comprueba hashes, locale exacto, offsets y salida de relaciones. Esto prueba la ruta técnica para 30 idiomas; **no** acredita corrección lingüística humana.
 
-La suite directa cubre 15 casos de reconciliación, entre ellos coincidencia y conflicto de UPOS, homografía, ambigüedad sintáctica, referencias inválidas, rasgos de número sujeto-verbo, rasgos de modificador-núcleo, abstención ante datos ausentes, spans de cláusula/conector exactos y solapamiento parcial de tokens con límites de cláusula. La prueba E2E de runtime también comprueba el cruce de una dependencia advcl desde cláusula subordinada a principal.
+La suite directa cubre 16 casos de reconciliación, entre ellos coincidencia y conflicto de UPOS, homografía, ambigüedad sintáctica, referencias inválidas, rasgos de número sujeto-verbo, rasgos de modificador-núcleo, abstención ante datos ausentes, spans de cláusula/conector exactos y solapamiento parcial de tokens con límites de cláusula. La prueba E2E de runtime también comprueba el cruce de una dependencia advcl desde cláusula subordinada a principal.
 
 ## Validación CI observada
 
@@ -90,4 +90,11 @@ Cuando el span de un conector no pertenece a ningún span de cláusula y queda c
 - Ejemplo cubierto: «Mara sings and Elias dances», con «and» entre los spans [0,10) y [15,27); se esperan los índices [0,1].
 - Perfil morfosintáctico actualizado a schema 1.5.0 / engine 0.6.0; runtime documental a engine 0.6.26.
 - Nueva regresión sintética propia en `tests/language-morphosyntax-relations.test.mjs`.
-- La suite CI del commit de esta implementación queda pendiente; no se declara aprobada antes de su conclusión.
+- **Commit de implementación:** `e94d2fb02a547814a8ad73f3cdd8fe459cc009e0`; **ajuste de expectativas de versión:** `77fc30e1183a033f83a48ee925ea2c8b3d010032`.
+- **Área 1 #47465467247:** SUCCESS; build, suite **2.149/2.149 PASS**, benchmark, auditoría de paquetes propios y verificación de muestras originales PASS.
+- **Matriz Node.js 26:** Ubuntu/macOS/Windows **3/3 SUCCESS**.
+- **Regresiones sintéticas #47465467225:** **151/151 PASS**; controles de política/licencia **16/16 PASS**. **Reference-only #47465467218:** suite Área 1 **2.149/2.149 PASS**, política **16/16 PASS** y adquisición externa no invocada.
+- **Integración global #47465467257:** SUCCESS; builds independientes 1/2/3, auditoría de recursos 30 idiomas/97 variantes, ingesta local y pruebas sintéticas de borradores: PASS. Suites: Área 1 **2.149/2.149**, Área 2 **1.292/1.292**, Área 3 **2.718/2.718** y pruebas de integración cruzada **31/31**, cero fallos.
+- La nueva regresión `coordinating connector in the gap is aligned to both adjacent clause spans` pasó como test **764**.
+- No se adquirió ni entrenó con corpus externo; los pasos externos se mantuvieron omitidos por `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+- **Límite:** los resultados son validación técnica automatizada con recursos propios/sintéticos; no son evaluación gold ni certificación por hablantes competentes para 30 idiomas/97 variantes.

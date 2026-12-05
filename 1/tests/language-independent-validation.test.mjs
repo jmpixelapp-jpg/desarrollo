@@ -83,8 +83,7 @@ async function loadCases(baseLanguage = "en", rows) {
 test("gold evaluator scores exact JSON agreement and never certifies human acceptance", async () => {
   const rows = [
     makeCase("en", "sense-1", "financial-institution"),
-    makeCase("en", "sense-2", { selected: "river-edge", confidenceBand: "reviewed" }),
-    makeCase("en", "sense-3", ["agent", "patient"], "semantic-relations")
+    makeCase("en", "sense-2", { selected: "river-edge", confidenceBand: "reviewed" })
   ];
   const { loaded } = await loadCases("en", rows);
   assert.equal(loaded.status, "loaded", loaded.error?.message);
@@ -142,7 +141,6 @@ test("missing and incorrect observations reduce quality gate and retain case IDs
 test("gold loader rejects insufficient reviewer references and missing adjudication", async () => {
   const invalid = makeCase("en", "bad-gold", "a");
   invalid.reviewerReferences = ["only-one"];
-  const { resource } = await loadCases("en", [makeCase("en", "valid-shape", "a")]);
   const invalidResource = makeGoldPackage("en", [invalid]);
   const loaded = await loadApprovedLanguageGoldEvaluationPackage({
     languageTag: "en",

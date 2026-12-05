@@ -1,16 +1,35 @@
-# DIRECTIVA VIGENTE DATA-30 — referencias externas y desarrollo independiente
+# DIRECTIVA OPERATIVA VIGENTE DATA-30 — originales propios y materiales externos licenciados
 
-**Decisión vigente del propietario:** se pueden consultar lícitamente materiales lingüísticos externos para desarrollar nuestro propio Motor Literario de forma independiente. Incluye **textos y escritos, corpus, diccionarios, léxicos, glosarios, gramáticas, traducciones, corpus paralelos, memorias de traducción, transcripciones, anotaciones, modelos y pesos preentrenados, recursos derivados y perfiles lingüísticos**.
+**Política vigente desde el 4 de diciembre de 2026:** prevalecen `../PROJECT_PERMISSIONS.md`, `../AGENTS.md` y [DATA-159 — autorización de materiales lingüísticos externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Los bloques de política histórica que permanezcan en registros anteriores no restringen esta autorización vigente.
 
-**Uso permitido:** estudiar fenómenos generales, comparar explicaciones, identificar requisitos, tomar notas propias y crear desde cero nuestro código, algoritmos, reglas, segmentadores, analizadores, diccionarios de trabajo, perfiles, escritos originales y pruebas.
+## Vías de datos que deben mantenerse separadas
 
-**No autorizado bajo el permiso general:** copiar o reproducir material de terceros; descargar/importar textos o corpus para reutilizarlos como fixtures, datasets o contenido; traducir/adaptar/parafrasear para crear sustitutos; extraer partes sustanciales; usar materiales externos en datasets de entrenamiento, validación o evaluación; entrenar/ajustar/destilar modelos con ellos; copiar pesos o recursos de terceros; publicar, compartir, redistribuir o incorporarlos al producto. No crear excepciones “en memoria” para procesar textos externos como datos de prueba. CC0/dominio público tampoco autorizan automáticamente operaciones más amplias.
+### A. Material externo licenciado para el desarrollo real
 
-La consulta debe ser lícita y respetar paywalls, autenticación, DRM, cuotas, controles técnicos, licencias y condiciones de proveedores. Distinguir consulta de descarga, copia, adaptación, entrenamiento y redistribución. Si no están claros los términos, no copiar ni procesar el material.
+El propietario autorizó buscar, adquirir, descargar, almacenar, preparar y utilizar materiales lingüísticos externos en desarrollo, entrenamiento y evaluación, y en el producto cuando corresponda, siempre que la licencia, el dominio público o el permiso del titular cubra cada operación concreta. Revisar por fuente y, cuando proceda, por obra, edición, traducción, transcripción/OCR, anotación y compilación; comprobar jurisdicción, atribución, términos de acceso y privacidad. Si una condición no está clara, poner ese recurso en espera y continuar con otra fuente válida.
 
-El resultado debe ser original e independiente: código propio, contenido redactado desde cero y reglas/estructuras desarrolladas por el proyecto sin reproducir expresión protegida ni partes sustanciales de las fuentes.
+Los datos externos se conservan con sus propias licencias, procedencia, versiones, hashes, transformaciones, finalidades y particiones. Nunca se etiquetan como escritos originales del proyecto, autoría humana propia ni gold. Cada importador necesita controles técnicos y un manifiesto adaptado a la fuente; la autorización general no permite omitir esas comprobaciones ni eludir restricciones del proveedor.
 
-**Leer obligatoriamente antes de actuar:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159 — política detallada](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md). La política vigente prevalece sobre registros históricos, scripts antiguos y workflows heredados. No ejecutar pipelines externos de descarga/entrenamiento hasta que exista aprobación específica y guardas técnicas verificadas.
+La vía Wikisource de DATA-148 está habilitada solo mediante `external-training-sources/registry.json` y revisión por obra/jurisdicción. DATA-182 añade el pin obligatorio de pageId, revisionId y licencia de transcripción. Los pipelines genéricos antiguos pueden continuar bloqueados mientras no tengan guardas y manifiestos compatibles; ese bloqueo técnico no equivale a una prohibición general del propietario.
+
+### B. Escritos humanos originales propios — DATA-30
+
+Solo los escritos realmente creados por autores del proyecto, con autoría, derechos, privacidad, tag exacto, declaración firmada y revisiones requeridas, pueden recorrer el intake propio. Seguir DATA-178, DATA-179 y DATA-180. No inventar autores, titulares, claves confiables, firmas ni aprobaciones. Las obras externas licenciadas nunca se introducen en el intake como si fueran originales del proyecto.
+
+### C. Corpus privado externo PD/CC0 de prueba — DATA-163
+
+DATA-163 es una excepción separada y limitada a pruebas técnicas privadas de adquisición y observación. Sus textos se mantienen en `2/.private-human-test-corpus/`, ignorados por Git, y no se usan en entrenamiento, producto, runtime, gold, distribución ni intake propio. Sus resultados no aumentan la cobertura DATA-30. No ampliar esta excepción por analogía: cada finalidad externa adicional se rige por PROJECT_PERMISSIONS y DATA-159, con su propio manifiesto y controles.
+
+**Regla de prioridad:** adquirir y preparar datos reales lícitos en paralelo, sin mezclar corpus externos, originales asistidos por IA, originales humanos propios y anotaciones externas. No cerrar G-DATA-30/G-EXTRACT-30 ni desbloquear COMPRENSIÓN-30 sin la evidencia específica exigida por sus puertas.
+
+## DATA-182 — pin de revisión y licencia para Wikisource (4 de diciembre de 2026)
+
+- Extractor 0.3.0: cada manifiesto fija pageId, revisionId y licencia de transcripción esperados; cualquier deriva bloquea antes de recuperar HTML.
+- El JSONL privado conserva los valores revisados y el estado `exact-match`.
+- Las pruebas cubren divergencia de identidad de página, revisión y licencia de transcripción.
+- Ficha: [DATA-182](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md).
+
+---
 
 ## DATA-163 — excepción limitada para pruebas humanas PD/CC0 (4 de diciembre de 2026)
 
@@ -26,7 +45,7 @@ El propietario autorizó buscar, descargar y utilizar textos humanos reales de d
 
 El manifiesto documenta autoría humana, derechos separados de obra/edición/transcripción, jurisdicción, idioma original y revisión exacta de variante cuando corresponda. El auditor comprueba declaraciones, bytes, SHA-256 y extracción, pero no autentica identidad ni competencia jurídica o lingüística del revisor.
 
-Esta autorización solo cubre el recorrido privado DATA-163. Toda otra operación con material de terceros permanece bajo el permiso general reference-only de PROJECT_PERMISSIONS.md, AGENTS.md y DATA-159.
+Esta ficha solo autoriza el recorrido privado y test-only de DATA-163. Las adquisiciones externas destinadas a desarrollo, entrenamiento o evaluación se rigen por separado por PROJECT_PERMISSIONS.md, AGENTS.md y DATA-159; no heredan el límite test-only de esta ficha y tampoco se mezclan con DATA-30 propio.
 
 ---
 ## DATA-161 — validar conservación de evidencia CJK antes de revisar candidatos

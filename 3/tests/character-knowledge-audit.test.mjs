@@ -455,3 +455,10 @@ test("rejects malformed and overlong knowledge source chains before indexing",()
  assert.throws(()=>audit([make(Array.from({length:33},(_,i)=>"source:"+i),"source:0")]),/máximo de 32/u);
  assert.throws(()=>audit([make(["speaker:ana","document:archive"],"speaker:other")]),/coincidir/u);
 });
+
+test("rejects snapshots beyond the text processing safety limit",()=>{
+ const oversized={...snapshot,text:"x".repeat(2_000_001)};
+ assert.throws(()=>auditCharacterKnowledgeProgression({
+  requestId:"text-limit",snapshot:oversized,events:[]
+ }),/límite de 2.000.000 unidades UTF-16/u);
+});

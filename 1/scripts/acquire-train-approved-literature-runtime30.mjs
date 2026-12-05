@@ -21,6 +21,14 @@ const LANGS=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","b
 const HOSTS=new Set(["raw.githubusercontent.com","www.gutenberg.org","gutenberg.org","upload.wikimedia.org","commons.wikimedia.org","id.wikisource.org","www.wipo.int"]);
 function fail(message,code="LICENSED_LITERATURE_RUNTIME30_FAILED"){throw Object.assign(new Error(message),{code});}
 function hash(value){return createHash("sha256").update(value).digest("hex");}
+function nameTokens(value){return String(value).normalize("NFC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+/gu)??[];}
+export function authorIdentityMatches(pageText,expectedAuthor){
+ const observed=new Set(nameTokens(pageText)),expected=nameTokens(expectedAuthor);
+ if(expected.length===0)return false;
+ return expected.every(token=>token.length===1
+  ? [...observed].some(candidate=>candidate.startsWith(token))
+  : observed.has(token));
+}
 function within(parent,candidate){const r=path.relative(path.resolve(parent),path.resolve(candidate));return r===""||(r!==".."&&!r.startsWith(".."+path.sep)&&!path.isAbsolute(r));}
 export function parseOptions(args){
  const m=new Map();for(const arg of args){const x=/^--(output-dir|max-code-points)=(.*)$/u.exec(arg);if(!x||m.has(x[1]))fail("Invalid option: "+arg,"INVALID_ARGUMENT");m.set(x[1],x[2]);}
@@ -56,7 +64,7 @@ async function acquireCc0(s,proof,deps){
 }
 async function acquireGutenberg(s,deps){
  assertLicensedTrainingSource(s);const page=await getText(s.rightsProofUrl,s.sourceId+" rights",1500000,deps),proof=htmlText(page.text);
- if(!proof.includes(s.title)||!proof.includes(s.author)||!proof.includes(s.expectedLanguage)||!/Public domain in the USA/iu.test(proof))fail("Project Gutenberg rights page is insufficient.","SOURCE_LICENSE_UNVERIFIED");
+ if(!proof.includes(s.title)||!authorIdentityMatches(proof,s.author)||!proof.includes(s.expectedLanguage)||!/Public domain in the USA/iu.test(proof))fail("Project Gutenberg rights page is insufficient for "+s.sourceId+".","SOURCE_LICENSE_UNVERIFIED");
  const f=await getText(s.sourceUrl,s.sourceId,12*1024*1024,deps),text=stripProjectGutenberg(f.text);return {text,rawSha256:hash(f.bytes),textSha256:hash(new TextEncoder().encode(text)),rawBytes:f.bytes.length,license:"Public domain in the USA",sourceUrl:s.sourceUrl,proofUrl:s.rightsProofUrl,ocr:null};
 }
 async function acquireIndonesian(s,deps){

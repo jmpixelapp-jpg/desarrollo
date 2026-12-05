@@ -58,7 +58,7 @@ function makePackage(baseLanguage, rows, reviewStatus = "approved") {
 
 const PATTERNS = [
   {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:spill-beans:idiom",
     variantTag: "en",
     expression: "spill the beans",
@@ -72,7 +72,7 @@ const PATTERNS = [
     minimumEvidenceHits: 1
   },
   {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:could-you:request",
     variantTag: "en",
     expression: "could you",
@@ -141,7 +141,7 @@ test("expression without supporting context remains a candidate", async () => {
 
 test("case folding cannot match only part of an expanded source grapheme", async () => {
   const partialExpressionResource = makePackage("de", [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "de:s:idiom",
     variantTag: "de",
     expression: "s",
@@ -166,7 +166,7 @@ test("case folding cannot match only part of an expanded source grapheme", async
   assert.equal(expressionResult.coverage.occurrenceCount, 0);
 
   const partialCueResource = makePackage("de", [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "de:bank:idiom",
     variantTag: "de",
     expression: "Bank",
@@ -194,7 +194,7 @@ test("case folding cannot match only part of an expanded source grapheme", async
 
 test("Turkic case folding matches dotted/dotless I and keeps original offsets", async () => {
   const resource = makePackage("tr", [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "tr:isik:idiom",
     variantTag: "tr",
     expression: "ışık",
@@ -228,13 +228,13 @@ test("Turkic case folding matches dotted/dotless I and keeps original offsets", 
 test("same expression with equal evidence remains ambiguous", async () => {
   const rows = [
     {
-      schemaVersion: "1.0.0", entryId: "en:you-know:discourse",
+      schemaVersion: "1.1.0", entryId: "en:you-know:discourse",
       variantTag: "en", expression: "you know", patternType: "discourse-marker",
       interpretation: "shared-knowledge appeal", register: "informal",
       contextCues: ["explain", "obvious"], counterCues: [], minimumEvidenceHits: 1
     },
     {
-      schemaVersion: "1.0.0", entryId: "en:you-know:hedge",
+      schemaVersion: "1.1.0", entryId: "en:you-know:hedge",
       variantTag: "en", expression: "you know", patternType: "politeness",
       interpretation: "conversational hedge", register: "informal",
       contextCues: ["explain", "obvious"], counterCues: [], minimumEvidenceHits: 1
@@ -329,7 +329,7 @@ test("package and runtime contract is callable for all 30 catalogued base langua
   assert.equal(LANGUAGE_CATALOG.length, 30);
   for (const language of LANGUAGE_CATALOG) {
     const rows = [{
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: language.tag + ":synthetic-idiom",
       variantTag: language.tag,
       expression: "x y",
@@ -360,7 +360,7 @@ test("package and runtime contract is callable for all 30 catalogued base langua
 
 test("full Unicode case folding maps expansions back to exact source grapheme offsets", async () => {
   const rows = [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "de:strasse:figurative",
     variantTag: "de",
     expression: "STRASSE",
@@ -395,7 +395,7 @@ test("full Unicode case folding maps expansions back to exact source grapheme of
 
 test("distant pragmatic cues are ignored when a local evidence window is configured", async () => {
   const rows = [{
-    schemaVersion: "1.0.0", entryId: "en:spill-beans-local-window", variantTag: "en",
+    schemaVersion: "1.1.0", entryId: "en:spill-beans-local-window", variantTag: "en",
     expression: "spill the beans", patternType: "idiom",
     interpretation: "reveal a secret", literalInterpretation: "drop beans from a container",
     register: "informal", contextCues: ["secret"], counterCues: [],
@@ -419,7 +419,7 @@ test("distant pragmatic cues are ignored when a local evidence window is configu
 test("case-fold-equivalent expressions remain grouped so competing readings stay ambiguous", async () => {
   const rows = [
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:open-door:literal-command",
       variantTag: "en",
       expression: "Open the door",
@@ -431,7 +431,7 @@ test("case-fold-equivalent expressions remain grouped so competing readings stay
       minimumEvidenceHits: 1
     },
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:open-door:figurative-opportunity",
       variantTag: "en",
       expression: "open the door",
@@ -465,7 +465,7 @@ test("case-fold-equivalent expressions remain grouped so competing readings stay
 
 test("package loader rejects duplicate contextual cues after locale-aware case folding", async () => {
   const rows = [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:duplicate-cue:idiom",
     variantTag: "en",
     expression: "spill the beans",
@@ -487,7 +487,7 @@ test("package loader rejects duplicate contextual cues after locale-aware case f
 test("pragmatic recognition stays ambiguous when the configured evidence margin is not met", async () => {
   const rows = [
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:you-know:appeal-margin",
       variantTag: "en",
       expression: "you know",
@@ -500,7 +500,7 @@ test("pragmatic recognition stays ambiguous when the configured evidence margin 
       minimumScoreMargin: 3
     },
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:you-know:hedge-margin",
       variantTag: "en",
       expression: "YOU KNOW",

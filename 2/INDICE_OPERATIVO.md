@@ -1,3 +1,12 @@
+## DATA-185 a DATA-191 — intake consistente, concurrencia y recuperación (validación completa 5 de diciembre de 2026)
+
+- Reporte, preparador, auditor, ingesta JSONL y cola humana comparten una única ruta canónica del workspace v2.
+- El importador reserva el slot de forma exclusiva antes de abrir el JSONL; la prueba de 12 entregas simultáneas pasó.
+- Auditoría y salidas JSON/Markdown/TSV/CSV conservan diagnósticos estables para recepción incompleta, hash incorrecto y conflictos entre variantes, con preservación y revisión manual.
+- PR aislada #351 (solo carpeta 2/): [fix DATA-30](https://github.com/jmpixelapp-jpg/desarrollo/pull/351).
+- CI Área 2→3 #47471330493: A2 1.300/1.300, A3 2.718/2.718, integración 16/16; transversal #47471330799: A1 2.196/2.196, A2 1.300/1.300, A3 2.718/2.718, integración 31/31. Todo SUCCESS.
+- Las etapas de adquisición externa y exportación de cola permanecieron skipped por política. 194 slots no equivalen a 194 textos humanos recibidos.
+
 ## DATA-191 — diagnóstico estable de conflictos entre variantes (5 de diciembre de 2026)
 
 - Conflictos de `sourceId`, texto exacto o `resourceId` que bloquean slots sin diagnóstico previo reciben `cross-variant-identity-conflict`.

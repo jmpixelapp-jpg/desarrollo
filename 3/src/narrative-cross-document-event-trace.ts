@@ -35,12 +35,22 @@ export interface NarrativeCrossDocumentCycleEventTrace {
  readonly evidence:readonly TextEvidence[];
  readonly interpretation:"structural-cycle-with-event-context-review-required"|"structural-cycle-without-event-context";
 }
+export interface NarrativeStorylineTemporalTrace {
+ readonly relationId:string; readonly fromEventId:string; readonly toEventId:string;
+ readonly relation:string; readonly status:"candidate"|"ambiguous"; readonly evidence:TextEvidence;
+}
+export interface NarrativeStorylineCausalTrace {
+ readonly linkId:string; readonly causeEventId:string; readonly effectEventId:string;
+ readonly relation:string; readonly status:"supported"|"ambiguous"; readonly evidence:TextEvidence;
+}
 export interface NarrativeCrossDocumentEventTraceReport {
  readonly version:typeof NARRATIVE_CROSS_DOCUMENT_EVENT_TRACE_VERSION;
  readonly projectId:string;
  readonly relationTraces:readonly NarrativeCrossDocumentRelationEventTrace[];
  readonly cycleTraces:readonly NarrativeCrossDocumentCycleEventTrace[];
- readonly counts:Readonly<{relationTraces:number;relationTracesWithEventContext:number;cycleTraces:number;cyclesWithEventContext:number;uniqueEvents:number;uniqueClaims:number;uniqueImpacts:number}>;
+ readonly temporalTraces:readonly NarrativeStorylineTemporalTrace[];
+ readonly causalTraces:readonly NarrativeStorylineCausalTrace[];
+ readonly counts:Readonly<{relationTraces:number;relationTracesWithEventContext:number;cycleTraces:number;cyclesWithEventContext:number;temporalTraces:number;causalTraces:number;uniqueEvents:number;uniqueClaims:number;uniqueImpacts:number}>;
  readonly limitations:readonly string[];
 }
 function canonicalId(value:unknown):value is string{return typeof value==="string"&&value.length>0&&value.length<=256&&value.trim()===value;}
@@ -75,6 +85,18 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
  const eventIds=new Set<string>();
  for(const e of story.events){if(!e||!canonicalId(e.eventId)||eventIds.has(e.eventId)||!validEvidence(e.evidence,story.projectId)||(!Array.isArray(e.cooccurringEntityIds)||!e.cooccurringEntityIds.every(canonicalId)))throw new TypeError("Evento storyline inválido o duplicado.");eventIds.add(e.eventId);}
  const eventById=new Map(story.events.map((event,index)=>[event.eventId,{event,index}] as const));
+ const temporalIds=new Set<string>();
+ const temporalTraces:NarrativeStorylineTemporalTrace[]=(story.temporalEdges??[]).map(edge=>{
+  if(!edge||!canonicalId(edge.relationId)||temporalIds.has(edge.relationId)||!eventIds.has(edge.fromEventId)||!eventIds.has(edge.toEventId)||!canonicalId(edge.relation)||!(edge.status==="candidate"||edge.status==="ambiguous")||!validEvidence(edge.evidence,story.projectId))throw new TypeError("Relación temporal storyline inválida o duplicada.");
+  temporalIds.add(edge.relationId);
+  return Object.freeze({relationId:edge.relationId,fromEventId:edge.fromEventId,toEventId:edge.toEventId,relation:edge.relation,status:edge.status,evidence:Object.freeze({...edge.evidence})});
+ });
+ const causalIds=new Set<string>();
+ const causalTraces:NarrativeStorylineCausalTrace[]=(story.causalEdges??[]).map(edge=>{
+  if(!edge||!canonicalId(edge.linkId)||causalIds.has(edge.linkId)||!eventIds.has(edge.causeEventId)||!eventIds.has(edge.effectEventId)||!canonicalId(edge.relation)||!(edge.status==="supported"||edge.status==="ambiguous")||!validEvidence(edge.evidence,story.projectId))throw new TypeError("Relación causal storyline inválida o duplicada.");
+  causalIds.add(edge.linkId);
+  return Object.freeze({linkId:edge.linkId,causeEventId:edge.causeEventId,effectEventId:edge.effectEventId,relation:edge.relation,status:edge.status,evidence:Object.freeze({...edge.evidence})});
+ });
  const impactIds=new Set<string>();
  const eventsByEntity=new Map<string,StorylineEventNode[]>();
  for(const event of story.events)for(const entityId of new Set<string>(event.cooccurringEntityIds)){const bucket=eventsByEntity.get(entityId)??[];bucket.push(event);eventsByEntity.set(entityId,bucket);}
@@ -128,5 +150,5 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
  const allEventIds=new Set([...relationTraces.flatMap(t=>[...t.leftContext.eventIds,...t.rightContext.eventIds]),...cycleTraces.flatMap(t=>t.eventIds)]);
  const allClaims=new Set([...relationTraces.flatMap(t=>t.claimIds),...cycleTraces.flatMap(t=>t.claimIds)]);
  const allImpacts=new Set([...relationTraces.flatMap(t=>[...t.leftContext.impactIds,...t.rightContext.impactIds]),...cycleTraces.flatMap(t=>t.entityIds.flatMap(id=>getContext(id).impactIds))]);
- return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_EVENT_TRACE_VERSION,projectId:story.projectId,relationTraces:Object.freeze(relationTraces),cycleTraces:Object.freeze(cycleTraces),counts:Object.freeze({relationTraces:relationTraces.length,relationTracesWithEventContext:relationTraces.filter(t=>t.interpretation==="cross-document-context-linked-review-required").length,cycleTraces:cycleTraces.length,cyclesWithEventContext:cycleTraces.filter(t=>t.interpretation==="structural-cycle-with-event-context-review-required").length,uniqueEvents:allEventIds.size,uniqueClaims:allClaims.size,uniqueImpacts:allImpacts.size}),limitations:Object.freeze(["El enlace utiliza coincidencia exacta de IDs upstream entre anotaciones de referencia, participantes de acontecimientos e impactos; no confirma identidad real.", "La coaparición de una entidad en un acontecimiento no asigna papel semántico ni demuestra participación causal.", "Los impactos conservan la dirección source/target anotada, pero esta integración no demuestra que el acontecimiento los haya causado.", "Un evento compartido por ambos extremos solo indica que ambos IDs aparecen asociados al mismo nodo de evento; no prueba relación entre ellos.", "Los ciclos siguen siendo patrones estructurales y no contradicciones semánticas.", "La ausencia de un evento o impacto en los informes de entrada no demuestra ausencia en el texto.", "La integración no infiere cronología, causalidad, correferencia ni resolución de entidades y requiere revisión humana."])});
+ return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_EVENT_TRACE_VERSION,projectId:story.projectId,relationTraces:Object.freeze(relationTraces),cycleTraces:Object.freeze(cycleTraces),temporalTraces:Object.freeze(temporalTraces),causalTraces:Object.freeze(causalTraces),counts:Object.freeze({relationTraces:relationTraces.length,relationTracesWithEventContext:relationTraces.filter(t=>t.interpretation==="cross-document-context-linked-review-required").length,cycleTraces:cycleTraces.length,cyclesWithEventContext:cycleTraces.filter(t=>t.interpretation==="structural-cycle-with-event-context-review-required").length,temporalTraces:temporalTraces.length,causalTraces:causalTraces.length,uniqueEvents:allEventIds.size,uniqueClaims:allClaims.size,uniqueImpacts:allImpacts.size}),limitations:Object.freeze(["El enlace utiliza coincidencia exacta de IDs upstream entre anotaciones de referencia, participantes de acontecimientos e impactos; no confirma identidad real.", "La coaparición de una entidad en un acontecimiento no asigna papel semántico ni demuestra participación causal.", "Los impactos conservan la dirección source/target anotada, pero esta integración no demuestra que el acontecimiento los haya causado.", "Las aristas temporales y causales se exponen con su dirección y estado upstream; no se recalculan ni se elevan de candidato a hecho probado.", "Un evento compartido por ambos extremos solo indica que ambos IDs aparecen asociados al mismo nodo de evento; no prueba relación entre ellos.", "Los ciclos siguen siendo patrones estructurales y no contradicciones semánticas.", "La ausencia de un evento o impacto en los informes de entrada no demuestra ausencia en el texto.", "La integración no infiere cronología, causalidad, correferencia ni resolución de entidades y requiere revisión humana."])});
 }

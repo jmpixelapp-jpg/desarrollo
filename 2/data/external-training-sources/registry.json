@@ -65,10 +65,36 @@
         "original-source-url",
         "language",
         "source-record-id",
-        "creator-and-title-when-attribution-applies"
+        "creator-and-title-when-attribution-applies",
+        "exact dataset repository revision pinned to pinnedRevision",
+        "Hugging Face Hub repository SHA must match before and after row acquisition",
+        "dataset-viewer row endpoint does not expose a per-row revision; record this limitation and the before/after metadata fence",
+        "OpenCulture collection only for long-form literary/cultural intake",
+        "unique row identifier and HTTPS original-source URL for every accepted row",
+        "source text within the 2 MiB per-document cap and at least 1000 Unicode code points",
+        "exact target base/tag mapping from the local 30-language/97-tag catalog; never infer regional variants",
+        "Public Domain/CC0 default; CC-BY-4.0/ODC-By-1.0 only with explicit attribution flag and retained creator/title/source/license",
+        "private JSONL staging, aggregate-only report, and no DATA-30 owned-inventory or product-runtime admission"
       ],
       "coverageNote": "Published dataset card reports 33 languages above one billion tokens; exact 30-language coverage must be measured from imported rows.",
-      "status": "approved-with-row-level-license-filter"
+      "status": "approved-with-source-specific-private-adapter-and-row-level-license-filter",
+      "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
+      "snapshotDate": "2026-05-06",
+      "acquisitionAdapter": "scripts/acquire-pleias-common-corpus.mjs",
+      "acquisitionMode": "datasets-server-rows-api-with-huggingface-revision-fence",
+      "allowedCollections": [
+        "OpenCulture"
+      ],
+      "privateOutput": ".private-training-corpus/pleias-common-corpus/",
+      "restrictions": [
+        "never import non-OpenCulture collections through this adapter",
+        "never accept NC, ND, SA, unknown or unrecognized document licenses",
+        "never enable attribution licenses without the explicit --allow-attribution flag",
+        "never infer regional language tags from a base-language label",
+        "never interpret the Hub metadata fence as a cryptographic per-row revision attestation; the rows API does not expose one",
+        "never publish private text, row identifiers, source URLs or per-document text hashes in CI artifacts or aggregate reports",
+        "never count these records as original project writing, human authorship, gold or DATA-30 owned-corpus coverage"
+      ]
     },
     {
       "datasetId": "mozilla-common-voice",

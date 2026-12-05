@@ -508,3 +508,54 @@ test("grammatical and semantic profiles cannot point to a different syntax candi
   assert.equal(result.semanticRoleDecisions[0].evidenceStatus, "syntax-conflict");
   assert.equal(result.semanticRoleDecisions[0].supported, false);
 });
+
+
+test("contextual and pragmatic cue spans are verified against the exact original block window", () => {
+  const fixture = buildCase("en");
+  const contextText = "left x y right";
+  const contextStartUtf16 = START - 5;
+  const contextWindow = {
+    startUtf16: contextStartUtf16,
+    endUtf16: contextStartUtf16 + contextText.length,
+    textLengthUtf16: contextText.length,
+    scope: "provided-context-window"
+  };
+  fixture.input.contextText = contextText;
+  fixture.input.contextStartUtf16 = contextStartUtf16;
+  fixture.contextualMeaning.contextWindow = contextWindow;
+  fixture.contextualMeaning.occurrences[0].candidates[0].positiveEvidence = [{
+    cue: "left",
+    startUtf16: contextStartUtf16,
+    endUtf16: contextStartUtf16 + 4
+  }];
+  fixture.pragmatics.contextWindow = contextWindow;
+  fixture.pragmatics.occurrences[0].candidates[0].positiveEvidence = [{
+    cue: "right",
+    startUtf16: END + 1,
+    endUtf16: END + 6
+  }];
+
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "complete");
+  assert.equal(result.coverage.contextualMeaning.resolvedCount, 1);
+  assert.equal(result.coverage.pragmatics.recognizedCount, 1);
+});
+
+test("contextual and pragmatic evidence is rejected when its cue text does not match the cited span", () => {
+  const fixture = buildCase("en");
+  fixture.contextualMeaning.occurrences[0].candidates[0].positiveEvidence[0].cue = "not-the-source-cue";
+
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-cue-evidence-invalid");
+});
+
+test("a provided context window must contain the exact sentence at its declared UTF-16 offset", () => {
+  const fixture = buildCase("pt");
+  fixture.input.contextText = "different sentence";
+  fixture.input.contextStartUtf16 = START - 1;
+
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "interpretation-context-sentence-mismatch");
+});

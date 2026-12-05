@@ -37,7 +37,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  const projectId=chronology.projectId;
  if(!projectId||knowledgeChronology.projectId!==projectId||characterStateChronology.projectId!==projectId||epistemicCoherence.projectId!==projectId)
   throw new RangeError("Los informes no pertenecen al mismo proyecto.");
- const eventIds=new Set(chronology.eventIndex.map(e=>e.eventId));
+ const eventDocuments=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
+ const eventIds=new Set(eventDocuments.keys());
  if(eventIds.size!==chronology.eventIndex.length)throw new RangeError("El índice cronológico contiene eventos duplicados.");
  const relationIds=new Set(chronology.edges.map(e=>e.relationId));
  if(relationIds.size!==chronology.edges.length)throw new RangeError("La cronología contiene relaciones duplicadas.");
@@ -46,7 +47,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   if(knowledgeEntryIds.has(link.entryId))throw new RangeError("Una entrada de conocimiento aparece vinculada más de una vez.");
   knowledgeEntryIds.add(link.entryId);
   if(!eventIds.has(link.sourceEventId))throw new RangeError("Una entrada de conocimiento apunta a un evento ausente.");
-  if(!relationIds.has(...link.relationIds)){} 
+  if(eventDocuments.get(link.sourceEventId)!==link.documentId)throw new RangeError("El documento del vínculo de conocimiento no coincide con el evento.");
   for(const id of link.relationIds)if(!relationIds.has(id))throw new RangeError("Una entrada de conocimiento apunta a una relación temporal ausente.");
  }
  for(const id of knowledgeChronology.unlinkedEntryIds){if(knowledgeEntryIds.has(id))throw new RangeError("Una entrada no puede estar vinculada y no vinculada.");knowledgeEntryIds.add(id);}
@@ -58,6 +59,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   if(stateFacetIds.has(key))throw new RangeError("Faceta de estado duplicada en síntesis de continuidad.");
   stateFacetIds.add(key);
   if(!eventIds.has(link.eventId))throw new RangeError("Una faceta de personaje apunta a un evento ausente.");
+  if(eventDocuments.get(link.eventId)!==link.evidenceDocumentId||link.evidenceDocumentId!==link.checkpointDocumentId)throw new RangeError("El documento de evidencia de la faceta no coincide con su evento/checkpoint.");
   for(const id of [...link.incomingTemporalRelationIds,...link.outgoingTemporalRelationIds]){
    if(!relationIds.has(id))throw new RangeError("Una faceta apunta a una relación temporal ausente.");
    usedTemporalRelations.add(id);

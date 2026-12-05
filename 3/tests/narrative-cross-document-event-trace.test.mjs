@@ -108,3 +108,16 @@ test("rechaza aristas temporales o causales con extremos ausentes",()=>{
  const badCausal={...storyline,causalEdges:[{linkId:"c1",causeEventId:"e1",effectEventId:"missing",relation:"causes",status:"supported",evidence:{projectId:"p",documentId:"d",revision:1,start:0,end:1,excerpt:"x"}}]};
  assert.throws(()=>run({storyline:badCausal}),/Relación causal storyline inválida/u);
 });
+
+
+test("rejects temporal and causal self-relations instead of emitting invalid traces",()=>{
+ const temporal={...storyline,temporalEdges:[{relationId:"self-time",fromEventId:"e1",toEventId:"e1",relation:"before",status:"candidate",evidence:ev("e1",["a"]).evidence}]};
+ assert.throws(()=>run({storyline:temporal}),/Relación temporal storyline inválida/u);
+ const causal={...storyline,causalEdges:[{linkId:"self-cause",causeEventId:"e1",effectEventId:"e1",relation:"causes",status:"supported",evidence:ev("e1",["a"]).evidence}]};
+ assert.throws(()=>run({storyline:causal}),/Relación causal storyline inválida/u);
+});
+
+test("rejects duplicate co-occurring entity IDs instead of silently normalizing them",()=>{
+ const duplicate={...storyline,events:[ev("e1",["a","a"],"d1")]};
+ assert.throws(()=>run({storyline:duplicate}),/Evento storyline inválido/u);
+});

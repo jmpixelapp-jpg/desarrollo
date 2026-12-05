@@ -126,6 +126,7 @@ interface CandidateAccumulator {
   readonly scriptCompatible: boolean;
   readonly observedScripts: readonly UnicodeScriptCode[];
   readonly distinctMarkers: Set<string>;
+  readonly wholeTokenMarkers: Set<string>;
   readonly substringMarkers: Set<string>;
   readonly evidence: LanguageEvidenceSpan[];
   matchedMarkerOccurrences: number;
@@ -434,6 +435,7 @@ function createAccumulator(
     scriptCompatible,
     observedScripts: Object.freeze(entry.scripts.filter((script) => observedScripts.includes(script))),
     distinctMarkers: new Set<string>(),
+    wholeTokenMarkers: new Set<string>(),
     substringMarkers: new Set<string>(),
     evidence: [],
     matchedMarkerOccurrences: 0,
@@ -552,6 +554,7 @@ function collectLanguageEvidenceCandidatesInternal(
     const candidate = ensureCandidate(language);
     candidate.matchedMarkerOccurrences++;
     if (span.matchKind === "substring") candidate.substringMarkers.add(normalizedMarker);
+    else candidate.wholeTokenMarkers.add(normalizedMarker);
     if (candidate.distinctMarkers.has(normalizedMarker)) return;
     candidate.distinctMarkers.add(normalizedMarker);
     if (candidate.evidence.length < maxEvidenceSpans) candidate.evidence.push(span);
@@ -652,9 +655,7 @@ function collectLanguageEvidenceCandidatesInternal(
   const candidates: LanguageEvidenceCandidate[] = selected.map((candidate) => {
     const evidenceKinds: ("script-compatibility" | "lexical-marker" | "substring-marker")[] = [];
     if (candidate.scriptCompatible) evidenceKinds.push("script-compatibility");
-    if (candidate.distinctMarkers.size > 0 && candidate.substringMarkers.size < candidate.distinctMarkers.size) {
-      evidenceKinds.push("lexical-marker");
-    }
+    if (candidate.wholeTokenMarkers.size > 0) evidenceKinds.push("lexical-marker");
     if (candidate.substringMarkers.size > 0) evidenceKinds.push("substring-marker");
     return Object.freeze({
       baseLanguage: candidate.entry.tag,

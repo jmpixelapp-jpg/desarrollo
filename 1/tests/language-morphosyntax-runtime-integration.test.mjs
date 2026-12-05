@@ -76,7 +76,7 @@ test("processLanguageDocument joins verified morphology and syntax into grammati
     { schemaVersion: "1.1.0", entryId: "en:shines:verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin" }
   ];
   const syntaxRows = [{
-    schemaVersion: "1.1.0",
+    schemaVersion: "1.0.0",
     entryId: "en:basic-clause:a-lamp-shines",
     variantTag: "en",
     sentence: SENTENCE,
@@ -132,7 +132,7 @@ test("processLanguageDocument joins verified morphology and syntax into grammati
 
 async function loadRuntimeEntries(morphologyRows) {
   const syntaxRows = [{
-    schemaVersion: "1.1.0",
+    schemaVersion: "1.0.0",
     entryId: "en:basic-clause:a-lamp-shines",
     variantTag: "en",
     sentence: SENTENCE,
@@ -224,7 +224,7 @@ test("public runtime reports unverified edges when exact morphology evidence is 
 async function runWithMorphologyRows(rows) {
   const morphologyPackage = makeManifest("morphology", "runtime-morphology-en", rows);
   const syntaxPackage = makeManifest("syntax", "runtime-syntax-en", [{
-    schemaVersion: "1.1.0",
+    schemaVersion: "1.0.0",
     entryId: "en:basic-clause:a-lamp-shines",
     variantTag: "en",
     sentence: SENTENCE,
@@ -397,7 +397,7 @@ test("verified morphology-syntax integration traverses all 30 base locales", asy
 test("processLanguageDocument preserves reviewed clause relation and connector evidence", async () => {
   const sentence = "Mara leaves when tides fall";
   const syntaxRows = [{
-    schemaVersion: "1.1.0",
+    schemaVersion: "1.0.0",
     entryId: "en:temporal-clause:reviewed",
     variantTag: "en",
     sentence,

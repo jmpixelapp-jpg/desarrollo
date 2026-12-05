@@ -2565,3 +2565,8 @@ Se implementó un consumidor real del envelope serializado de Área 2 `narrative
 ### Preservación de resultados parciales del productor de diálogo
 
 Se endureció el adaptador para no perder `status` ni `processedInterventions` del productor por documento. Un documento `limit-reached` hace que el informe importado completo quede marcado `partial`; la limitación queda visible en la salida y no se transforma en una falsa ausencia de asignaciones. Se añadió una prueba para este caso. Commits `91475e26906d6b7a8a0d3acddc2bdb779b944d90` y `566eabb54b5a586211a8bb30eb051544a4823dc1`.
+
+
+## 2026-12-05 — integración del resultado de antecedentes pronominales Área 2 → Área 3
+
+Se extendió `understandMultilingualProject` para recibir `pronounAntecedentDiscoveries`, validar cada snapshot completo y adaptar los hallazgos de Área 2 con `adaptNarrativePronounAntecedents`. Los informes se conservan por documento aunque no contengan hallazgos; las referencias importadas alimentan `dialogueReferenceContext` y permanecen sin correferencia confirmada. Se agregó una prueba en `3/tests/integration/areas-2-3.dialogue-participant-assignments.integration.test.mjs` que ejecuta `discoverPronounAntecedentCandidates` desde el paquete compilado de Área 2 y pasa el resultado al paquete compilado de Área 3. También prueba salida vacía y rechazo de revisión obsoleta. Commits `99657490c76e1add7deb5be2193d5a5223edc4b5`, `87cdb825c7b8e9ccc686589155705997e323068d`, `b3bf3aa4d575dcb11c6fdcf4d686578e4dab7e1f`.

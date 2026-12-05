@@ -3878,3 +3878,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - `readRegularFile` dejó de reservar `maxBytes + 1` bytes de una sola vez. Lee en bloques de hasta 64 KiB y acumula solo el contenido realmente leído, conservando la comprobación del byte excedente y la verificación de identidad/tamaño/tiempos del descriptor antes y después.
 - Esto evita reservar 256 MiB para un archivo pequeño solo porque ese sea el límite de la categoría.
 - Regresión sintética: un archivo pequeño se lee correctamente con `Number.MAX_SAFE_INTEGER` como límite, sin asignar ese tamaño. Commits `706c5f8` (implementación), `2f831ab` (prueba). CI pendiente.
+
+- Ajuste de cierre del cambio incremental: el resultado se construye desde los bloques realmente leídos mediante `Buffer.concat`, y la regresión comprueba contenido y longitud; commit `ddf6bb7`.

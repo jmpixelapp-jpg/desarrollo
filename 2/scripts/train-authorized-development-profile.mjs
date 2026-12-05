@@ -355,32 +355,62 @@ export async function auditAuthorizedDevelopmentProfile({
       !Array.isArray(model.languages) || model.trainingSources.length === 0) {
     throw new Error("El perfil DATA-194 no satisface el contrato de privacidad/entrenamiento.");
   }
-  const byId = new Map((summaries ?? []).map(item => [item.sourceId, item]));
-  if (model.trainingSources.length !== model.training.trainedSourceCount ||
+  const summariesById = new Map((summaries ?? []).map(item => [item.sourceId, item]));
+  const trainedIds = new Set();
+  const excludedIds = new Set();
+  if (summariesById.size !== (summaries ?? []).length ||
+      model.training.candidateSourceCount !== summariesById.size ||
+      model.trainingSources.length !== model.training.trainedSourceCount ||
+      model.excludedSources.length !== model.training.excludedSourceCount ||
+      model.trainingSources.length + model.excludedSources.length !== summariesById.size ||
       model.languages.length !== model.languageCount) {
-    throw new Error("Los contadores del perfil DATA-194 no reconcilian.");
+    throw new Error("Los contadores del perfil DATA-194 no reconcilian con el inventario auditado.");
   }
-  const expectedLanguages = new Set();
+  const expectedLanguages = new Map();
   for (const source of model.trainingSources) {
-    const summary = byId.get(source.sourceId);
+    const summary = summariesById.get(source.sourceId);
     if (!summary || eligibilityReasons(summary).length ||
+        trainedIds.has(source.sourceId) ||
         summary.baseLanguage !== source.languageBase ||
         summary.languageTag !== source.languageTag) {
-      throw new Error("El perfil DATA-194 incluye una fuente no elegible o desconocida.");
+      throw new Error("El perfil DATA-194 incluye una fuente no elegible, repetida o desconocida.");
     }
     const reviewed = await readReviewedSource(workspaceRoot, summary);
     if (reviewed.sourceTextSha256 !== source.sourceTextSha256 ||
         reviewed.sourceByteLength !== source.sourceByteLength) {
       throw new Error("La procedencia/hash de una fuente entrenada no coincide.");
     }
-    expectedLanguages.add(source.languageBase);
+    trainedIds.add(source.sourceId);
+    expectedLanguages.set(source.languageBase, (expectedLanguages.get(source.languageBase) ?? 0) + 1);
   }
-  const actualLanguages = new Set(model.languages.map(item => item.languageBase));
-  if (expectedLanguages.size !== actualLanguages.size ||
-      [...expectedLanguages].some(language => !actualLanguages.has(language))) {
+  for (const excluded of model.excludedSources) {
+    const summary = summariesById.get(excluded.sourceId);
+    const reasons = summary ? eligibilityReasons(summary) : [];
+    if (!summary || trainedIds.has(excluded.sourceId) || excludedIds.has(excluded.sourceId) ||
+        summary.baseLanguage !== excluded.languageBase ||
+        summary.languageTag !== excluded.languageTag ||
+        reasons.length === 0 ||
+        JSON.stringify(excluded.reasonCodes) !== JSON.stringify(reasons)) {
+      throw new Error("El perfil DATA-194 contiene una exclusión no conciliada.");
+    }
+    excludedIds.add(excluded.sourceId);
+  }
+  const allProfileIds = new Set([...trainedIds, ...excludedIds]);
+  if (allProfileIds.size !== summariesById.size ||
+      [...summariesById.keys()].some(id => !allProfileIds.has(id))) {
+    throw new Error("El perfil DATA-194 omitió una fuente del inventario auditado.");
+  }
+  const actualLanguages = new Map(model.languages.map(item => [item.languageBase, item]));
+  if (actualLanguages.size !== expectedLanguages.size ||
+      [...expectedLanguages.keys()].some(language => !actualLanguages.has(language))) {
     throw new Error("La cobertura lingüística del perfil DATA-194 no coincide con sus fuentes.");
   }
   for (const language of model.languages) {
+    if (language.documentCount !== expectedLanguages.get(language.languageBase) ||
+        language.sourceCount !== expectedLanguages.get(language.languageBase) ||
+        !Number.isSafeInteger(language.totalCodePoints) || language.totalCodePoints < 1) {
+      throw new Error("Las métricas por idioma del perfil DATA-194 no reconcilian.");
+    }
     for (const order of NGRAM_ORDERS) {
       const profile = language.orders?.[String(order)];
       if (!profile || profile.order !== order ||
@@ -389,7 +419,12 @@ export async function auditAuthorizedDevelopmentProfile({
           !profile.countsBySha256 || typeof profile.countsBySha256 !== "object") {
         throw new Error("El perfil DATA-194 contiene un orden de n-gramas inválido.");
       }
-      for (const [key, count] of Object.entries(profile.countsBySha256)) {
+      const entries = Object.entries(profile.countsBySha256);
+      const countTotal = entries.reduce((sum, [, count]) => sum + count, 0);
+      if (entries.length !== profile.vocabularySize || countTotal !== profile.totalNgrams) {
+        throw new Error("Las frecuencias del perfil DATA-194 no reconcilian.");
+      }
+      for (const [key, count] of entries) {
         if (!/^[a-f0-9]{64}$/u.test(key) || !Number.isSafeInteger(count) || count < 1) {
           throw new Error("El perfil DATA-194 contiene claves o frecuencias no válidas.");
         }

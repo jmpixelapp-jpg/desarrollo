@@ -1,9 +1,11 @@
+> **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 > **ACLARACIÓN OPERATIVA VIGENTE — 2026-12-01:** las notas históricas que difieren la adquisición o asignan la producción a otra área están supersedidas para el trabajo actual de Carpeta 1. Prevalece `INSTRUCCIONES_IA.md` y `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md`: CONTENIDO-30 está activa. Cada continuación produce datos originales concretos en los 30 idiomas base y, después, en las 67 variantes adicionales. Esta matriz conserva la lista oficial, familias, variantes y criterios de aceptación; no se usa para posponer la escritura de contenido ni para sustituirla por instrumentos.
 
 # Especificación maestra DATA-30 — cobertura y datos propios
 
 **Alcance conservado para la fase DATA-30:** adquisición, verificación y preparación de datos lingüísticos para los 30 idiomas.  
-**Orden diferida:** después de cerrar RUNTIME-30, Área 2 adquiere y prepara escritos propios para los 30 idiomas y sus variantes. La cobertura se revisa y aprueba conforme a los criterios de DATA-30.  
+**Desarrollo paralelo:** Área 2 adquiere y prepara escritos propios para los 30 idiomas y sus variantes simultáneamente con RUNTIME-30 y COMPRENSIÓN-30. La cobertura se revisa y aprueba conforme a los criterios de DATA-30.  
 **Responsabilidad actual:** Carpeta 1 cierra RUNTIME-30; Carpeta 2 asume adquisición/almacenamiento de escritos en DATA-30; Carpeta 3 asume comprensión en COMPRENSIÓN-30.  
 **Estado real al crear esta instrucción:** catálogo de 30 idiomas y perfiles declarativos disponibles; paquetes completos de datos lingüísticos reales: **0/30 acreditados**; corpus reales multilingües con gold revisado: **no incorporados**.  
 **Este documento es una especificación de fase futura y no prevalece sobre el mandato operativo RUNTIME-30 de Carpeta 1.**
@@ -22,7 +24,7 @@ Cuando se entre en `1/` y el usuario diga «continúa», «sigue» o equivalente
 6. Registrar aparte la revisión humana, derechos, privacidad, gold y estado READY_OFFLINE; no inventar aprobaciones.
 7. Documentar el lote y el siguiente contenido que falta.
 
-**No cambiar esta prioridad por una tarea más pequeña o instrumental.** Las herramientas solo se añaden cuando protegen un lote concreto. No iniciar el motor de interpretación de producto antes de G-DATA-30; sí crear ahora los datos de morfología y sintaxis que se usarán después.
+**No cambiar esta prioridad por una tarea más pequeña o instrumental.** Las herramientas solo se añaden cuando protegen un lote concreto. COMPRENSIÓN-30 se desarrolla en paralelo; G-DATA-30 condiciona la aceptación de datos y la integración que dependa de ellos, no el inicio del motor de interpretación.
 
 ## 2. Qué significa «obtener los datos»
 

@@ -2,7 +2,7 @@
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** implementación en PR #350; CI del nuevo HEAD pendiente.
+**Estado:** CI de compilación y pruebas aprobada sobre el commit de código `b849340220bbc262a046759c08c5c294802fa5a2`; el HEAD documental más reciente tiene un workflow Área 2→3 en curso.
 
 ## Problema práctico
 
@@ -46,10 +46,21 @@ Nuevo test `tests/source-intake-workspace-path.test.mjs`:
 - Nuevo: `2/tests/source-intake-workspace-path.test.mjs`.
 - Modificados: preparador, auditor, importador JSONL y reporte de cobertura.
 
-## Validación pendiente
+## Validación CI observada sobre el código DATA-186
 
-Ejecutar build y suite de Área 2, más workflow Área 2→3, sobre el HEAD que incluye DATA-186. La validación previa de DATA-185 no debe extrapolarse a este nuevo código.
+- Workflow Área 2→3 [#47467894870](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467894870), commit `b849340220bbc262a046759c08c5c294802fa5a2`: **SUCCESS**.
+- Build independiente de Área 2: success. Build independiente de Área 3: success.
+- Preparación del workspace privado de 30 idiomas/97 tags/194 slots: success.
+- Auditoría de disponibilidad e integridad del intake: success.
+- Auditoría de calidad del corpus original asistido por IA: success.
+- Suite completa de Área 2: **1.295/1.295 pruebas aprobadas; 0 fallidas**. DATA-186 aparece como pruebas 1023 y 1024, ambas success.
+- Suite completa de Área 3: **2.718/2.718 pruebas aprobadas; 0 fallidas**.
+- Integración real Área 2→3: **16/16 pruebas aprobadas; 0 fallidas**.
+- Adquisición externa/minería/cola de exportación permanecieron skipped por la política vigente; no se adquirió material externo.
+- Tras el commit probado, solo se actualizaron documentos; el workflow Área 2→3 del HEAD documental posterior está en curso.
 
-## Próximo paso
+## Próximos pasos
 
-Si CI pasa, conservar ambos incrementos DATA-185/DATA-186 en PR #350 y esperar el check transversal general, que en el ciclo anterior estaba bloqueado por errores TypeScript independientes de Área 1.
+1. Confirmar el workflow Área 2→3 del HEAD documental más reciente.
+2. Resolver por separado los errores TypeScript de Área 1 para repetir la integración transversal.
+3. Mantener PR #350 abierta hasta que los checks requeridos puedan aceptarse; no fusionar por asumir que los errores de Área 1 son irrelevantes para la puerta transversal.

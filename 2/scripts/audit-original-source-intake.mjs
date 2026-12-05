@@ -420,7 +420,8 @@ export async function auditOriginalSourceIntake({
     return Object.freeze({
       ...item,
       status:"blocked",
-      diagnosticCode:item.diagnosticCode==="none"
+      diagnosticCode:(item.diagnosticCode==="none" ||
+        item.diagnosticCode==="slot-validation-failed")
         ?"cross-variant-identity-conflict"
         :item.diagnosticCode,
       recommendedAction:"manual-review-preserve-files",

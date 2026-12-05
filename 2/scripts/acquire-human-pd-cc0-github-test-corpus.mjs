@@ -277,6 +277,11 @@ async function loadApprovedRecord(sampleId) {
       record.rightsBases?.transcription !== "CC0-1.0") {
     throw new Error("La obra, edición y transcripción deben tener bases de derechos aprobadas por separado.");
   }
+  const minimumCodePoints = record.minimumCodePoints ?? MIN_TEXT_CODE_POINTS;
+  if (!Number.isSafeInteger(minimumCodePoints) ||
+      minimumCodePoints < 3_000 || minimumCodePoints > MIN_TEXT_CODE_POINTS) {
+    throw new Error("El mínimo de puntos de código de la muestra está fuera de los límites revisados.");
+  }
   if (record.jurisdictionCode !== "BR" ||
       !Array.isArray(record.cc0EvidencePhrases) || record.cc0EvidencePhrases.length < 2 ||
       !Array.isArray(record.cc0EvidenceLinks) || record.cc0EvidenceLinks.length < 1) {
@@ -533,6 +538,7 @@ export async function acquireHumanGithubPdCc0Sample({
     sourceQuality: record.sourceQuality,
     sourceBytes: textBytes.byteLength,
     observedCodePoints: codePoints,
+    minimumCodePoints: record.minimumCodePoints ?? MIN_TEXT_CODE_POINTS,
     sha256Verified: true,
     cc0EvidenceMatched: true,
     sourceScriptEvidence,
@@ -560,6 +566,7 @@ export async function main(argv = process.argv.slice(2)) {
     sourceQuality: result.sourceQuality,
     sourceBytes: result.sourceBytes,
     observedCodePoints: result.observedCodePoints,
+    minimumCodePoints: result.minimumCodePoints,
     sha256Verified: result.sha256Verified,
     cc0EvidenceMatched: result.cc0EvidenceMatched,
     sourceScriptEvidence: result.sourceScriptEvidence,

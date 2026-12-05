@@ -7,7 +7,7 @@
 |---|---:|---|---|
 | Carpeta 1 — RUNTIME-30 | **0/30 aceptados** | Abierta | Catálogo 30/30; recursos léxicos/ortográficos presentes 30/30, pendientes de revisión; 90 muestras sintéticas QA. No se ha acreditado el recorrido completo de runtime por idioma. |
 | Carpeta 2 — DATA-30 | **0/30 aceptados** | Abierta | 90 borradores sintéticos originales, 3 por idioma; 0 documentos admitidos como corpus en la ingesta actual; recursos de vocabulario/ortografía no son documentos de escritos. |
-| Carpeta 3 — COMPRENSIÓN-30 | **0/30 aceptados** | Bloqueada por las fases anteriores | Se han ejecutado métricas descriptivas/text-quality limitadas sobre 90 borradores sintéticos; eso no acredita comprensión lingüística/literaria completa ni aceptación por idioma. |
+| Carpeta 3 — COMPRENSIÓN-30 | **0/30 aceptados** | **Desarrollo activo en paralelo; aceptación pendiente** | Se han ejecutado métricas descriptivas/text-quality limitadas sobre 90 borradores sintéticos; eso no acredita comprensión lingüística/literaria completa ni aceptación por idioma. El trabajo independiente continúa mientras se integran progresivamente runtime y datos. |
 
 ## Definición de "datos reales" en este proyecto
 

@@ -115,8 +115,8 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   };
   let sampledOptions;
   const metadataRows = [
-    { collection: "LiterarySourceA", open_type: "OpenCulture", license: "Public Domain", language: "en" },
-    { collection: "LiterarySourceB", open_type: "OpenCulture", license: "CC BY 4.0", language: "pt" },
+    { collection: "LiterarySourceA", open_type: "Open Culture", license: "Public Domain", language: "en" },
+    { collection: "LiterarySourceB", open_type: "Open Culture", license: "CC BY 4.0", language: "pt" },
     { collection: "WebSource", open_type: "OpenWeb", license: "CC BY-NC 4.0", language: "xx" }
   ];
   const report = await inspectPinnedPleiasParquetShard({
@@ -188,7 +188,7 @@ test("DATA-183 reuses the exact path, size and LFS OID from the complete pinned-
       assert.equal(options.rowEnd, 2);
       await file.slice(18, 26);
       return [{
-        collection: "ArchiveA", open_type: "OpenCulture",
+        collection: "ArchiveA", open_type: "Open Culture",
         license: "CC0-1.0", language: "ta"
       }];
     },

@@ -95,3 +95,13 @@ test("exposes source reading order separately from temporal and causal relations
  assert.equal(byId("ne-2").incomingTemporalRelationIds[0],"tr1");
  assert.equal(byId("ne-2").incomingCausalLinkIds[0],"c1");
 });
+
+test("orders temporal and causal links by source event order, not identifier",()=>{
+ const x=fixture();
+ const secondTemporal={...x.eventGraph.events[0].outgoingTemporalRelations[0],id:"a-tr",referenceEventId:"ne-2",referenceEventCandidateIds:["ne-2"],currentEventId:"ne-1",referenceEventEvidence:ev("d1","later BOB LEAVES",20),currentEventEvidence:ev("d1","ALICE ARRIVES",0),cue:{...x.eventGraph.events[0].outgoingTemporalRelations[0].cue,evidence:ev("d1","ALICE",0)}};
+ x.eventGraph.events[1].outgoingTemporalRelations=[secondTemporal];
+ x.consequences.events[1].causalEdgesAsCause=[{linkId:"a-cause",causeEventId:"ne-2",effectEventId:"ne-1",relation:"causes",status:"supported",evidence:ev("d1","BOB",26)}];
+ const result=buildNarrativeStorylineContext(x);
+ assert.deepEqual(result.temporalEdges.map(edge=>edge.relationId),["tr1","a-tr"]);
+ assert.deepEqual(result.causalEdges.map(edge=>edge.linkId),["c1","a-cause"]);
+});

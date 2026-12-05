@@ -304,7 +304,7 @@ export async function acquireRomanianTeiSample({
   const retrievedAt = new Date().toISOString();
   const manifest = {
     schemaVersion: "1.0.0",
-    corpusId: "AREA2-HUMAN-PD-CC0-TEST-CORPUS",
+    corpusId: "AREA2-HUMAN-AUTHORIZED-TEST-CORPUS",
     purpose: "internal-tests-only",
     rightsScope: "per-work-edition-transcription-and-jurisdiction",
     usage: USAGE,

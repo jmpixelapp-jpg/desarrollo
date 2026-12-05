@@ -7,6 +7,7 @@ import type { NarrativeProjectDialogueExchangeAuditReport } from "./narrative-pr
 import type { NarrativeProjectCharacterKnowledgeContextReport } from "./narrative-project-character-knowledge-context.js";
 import type { NarrativeReferenceChainContextReport } from "./narrative-reference-chain-context.js";
 import type { NarrativeCharacterArcSynthesisReport } from "./narrative-character-arc-synthesis.js";
+import type { NarrativeKnowledgeEvolutionDocumentOrder } from "./narrative-character-knowledge-evolution.js";
 
 export const NARRATIVE_EVENT_INTERPRETATION_SYNTHESIS_VERSION = "0.1.0" as const;
 export interface NarrativeEventInterpretationDossier {
@@ -88,7 +89,7 @@ export interface NarrativeEventInterpretationDossier {
       chronologyOrder: number;
       sourceStatus: "supported" | "ambiguous";
       sequenceStatus: "ordered" | "order-tie";
-      contextStatus: "earlier-ordered-observation" | "review-required";
+      contextStatus: "earlier-ordered-observation" | "earlier-ordered-cross-document-observation" | "review-required";
       evidence: NarrativeProjectCharacterKnowledgeContextReport["evolution"]["tracks"][number]["entries"][number]["evidence"];
     }>[];
   }>[];
@@ -184,6 +185,14 @@ export function synthesizeNarrativeEventInterpretation(input: {
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
   readonly referenceChainContext?: NarrativeReferenceChainContextReport;
   readonly characterArcs?: NarrativeCharacterArcSynthesisReport;
+  /** Explicit editorial order; required before cross-document knowledge can be projected. */
+  readonly documentOrders?: readonly NarrativeKnowledgeEvolutionDocumentOrder[];
+  /** Identity links reviewed as continuous; IDs are never merged from name equality alone. */
+  readonly characterContinuityBindings?: readonly Readonly<{
+    characterId: string;
+    continuityGroupId: string;
+    status: "reviewed-continuity";
+  }>[];
 }): NarrativeEventInterpretationSynthesisReport {
   const work=input?.work;
   if(!work||work.version!=="0.1.0"||!Array.isArray(work.events)||!Array.isArray(work.temporalEdges)||
@@ -194,6 +203,29 @@ export function synthesizeNarrativeEventInterpretation(input: {
   const optional=[input.crossDocumentCausalLinks,input.dialogueBridge,input.perspectiveClaims,input.retrospectiveReframing,input.dialogueExchanges,input.characterKnowledgeContext,input.referenceChainContext,input.characterArcs].filter(Boolean) as Array<{projectId:string}>;
   if(optional.some(report=>report.projectId!==projectId)) throw new RangeError("Los informes de síntesis deben pertenecer al mismo proyecto.");
   const eventIds=new Set(work.events.map(event=>event.eventId));
+  const documentOrders=new Map<string,number>();
+  const usedDocumentOrderValues=new Set<number>();
+  for(const order of input.documentOrders??[]) {
+    if(!order||typeof order.documentId!=="string"||!order.documentId.trim()||
+      !Number.isSafeInteger(order.revision)||order.revision<0||
+      !Number.isSafeInteger(order.documentOrder)||order.documentOrder<0)
+      throw new TypeError("Orden documental inválido.");
+    const document=work.documents.find(item=>item.documentId===order.documentId);
+    if(!document||document.revision!==order.revision||documentOrders.has(order.documentId)||
+      usedDocumentOrderValues.has(order.documentOrder))
+      throw new RangeError("El orden editorial debe identificar documentos y revisiones exactos, sin duplicados.");
+    documentOrders.set(order.documentId,order.documentOrder);
+    usedDocumentOrderValues.add(order.documentOrder);
+  }
+  const continuityGroupByCharacter=new Map<string,string>();
+  for(const binding of input.characterContinuityBindings??[]) {
+    if(!binding||typeof binding.characterId!=="string"||!binding.characterId.trim()||
+      binding.characterId!==binding.characterId.trim()||typeof binding.continuityGroupId!=="string"||
+      !binding.continuityGroupId.trim()||binding.continuityGroupId!==binding.continuityGroupId.trim()||
+      binding.status!=="reviewed-continuity"||continuityGroupByCharacter.has(binding.characterId))
+      throw new TypeError("La continuidad interdocumental requiere bindings revisados, canónicos y únicos.");
+    continuityGroupByCharacter.set(binding.characterId,binding.continuityGroupId);
+  }
   if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
   const externalCausal=input.crossDocumentCausalLinks?.links??[];
   for(const link of externalCausal) if(!eventIds.has(link.causeEventId)||!eventIds.has(link.effectEventId)) throw new RangeError("Un vínculo causal externo apunta a un acontecimiento ausente.");
@@ -252,19 +284,36 @@ export function synthesizeNarrativeEventInterpretation(input: {
             evidence:match.utteranceEvidence
           }))):[]),
         precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?allKnowledgeEntries
-          .filter(observation=>observation.sourceCharacterId===character.characterId&&observation.timelineId===entry.timelineId&&
-            observation.documentId===entry.evidence.documentId&&observation.revision===entry.evidence.revision&&
-            observation.chronologyOrder<entry.chronologyOrder)
-          .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
-          .map(observation=>Object.freeze({
-            entryId:observation.entryId,domain:observation.domain,itemId:observation.itemId,
-            eventKind:observation.eventKind,epistemicOrOriginKind:observation.epistemicOrOriginKind,
-            documentId:observation.documentId,revision:observation.revision,documentOrder:observation.documentOrder,
-            chronologyOrder:observation.chronologyOrder,sourceStatus:observation.sourceStatus,
-            sequenceStatus:observation.sequenceStatus,
-            contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
-              "earlier-ordered-observation" as const:"review-required" as const,evidence:observation.evidence
-          })):[])
+          .filter(observation=>{
+            if(observation.timelineId!==entry.timelineId) return false;
+            const sameDocument=observation.documentId===entry.evidence.documentId&&
+              observation.revision===entry.evidence.revision&&
+              observation.sourceCharacterId===character.characterId&&
+              observation.chronologyOrder<entry.chronologyOrder;
+            if(sameDocument) return true;
+            const reviewedGroup=continuityGroupByCharacter.get(character.characterId);
+            const decisionDocumentOrder=documentOrders.get(entry.evidence.documentId);
+            const observationDocumentOrder=documentOrders.get(observation.documentId);
+            return !!reviewedGroup&&observation.continuityGroupId===reviewedGroup&&
+              decisionDocumentOrder!==undefined&&observationDocumentOrder!==undefined&&
+              observation.documentOrder===observationDocumentOrder&&
+              observationDocumentOrder<decisionDocumentOrder;
+          })
+          .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
+          .map(observation=>{
+            const crossDocument=observation.documentId!==entry.evidence.documentId||
+              observation.revision!==entry.evidence.revision;
+            return Object.freeze({
+              entryId:observation.entryId,domain:observation.domain,itemId:observation.itemId,
+              eventKind:observation.eventKind,epistemicOrOriginKind:observation.epistemicOrOriginKind,
+              documentId:observation.documentId,revision:observation.revision,documentOrder:observation.documentOrder,
+              chronologyOrder:observation.chronologyOrder,sourceStatus:observation.sourceStatus,
+              sequenceStatus:observation.sequenceStatus,
+              contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
+                crossDocument?"earlier-ordered-cross-document-observation" as const:"earlier-ordered-observation" as const:
+                "review-required" as const,evidence:observation.evidence
+            });
+          }):[])
       })))
       .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.characterId.localeCompare(b.characterId)||a.annotationId.localeCompare(b.annotationId));
     const characterDecisionConsequenceLinks=characterArcEntries
@@ -406,7 +455,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Las cadenas de referencia indirecta se proyectan solo si la evidencia del extremo coincidente queda contenida en el acontecimiento con proyecto, documento y revisión exactos; se conservan candidatos, estado ambiguo y conflictos de identidad sin resolver correferencia ni causalidad.",
       "Las decisiones, cambios de estado y consecuencias de arcos de personaje se proyectan solo con evento, personaje y evidencia ya anotados; no se infieren motivos, causalidad ni evolución psicológica a partir de la secuencia.",
       "Una relación entre anotaciones de decisión y consecuencia solo se considera causal si existe además una arista explícita causa→efecto entre sus acontecimientos; sin esa arista se registra como relación no causal, nunca se infiere causa por cronología.",
-      "Las observaciones previas de conocimiento/memoria se adjuntan a decisiones solo si comparten personaje, timeline, documento y revisión y tienen orden cronológico anterior; son contexto candidato, no evidencia de motivo ni causa de la decisión.",
+      "Las observaciones previas del mismo documento requieren personaje, timeline, documento, revisión y orden cronológico compatibles. El contexto entre documentos solo se proyecta con orden editorial explícito y binding de identidad revisado; sigue siendo contexto candidato, no evidencia de motivo ni causa.",
       "Los turnos de diálogo anteriores a una decisión se adjuntan solo si comparten personaje participante, timeline, documento y revisión; los turnos ambiguos permanecen marcados para revisión y la precedencia no demuestra influencia sobre la decisión.",
       "sourceEventId se conserva como procedencia declarada, no como vínculo causal; las observaciones ambiguas o con empate de orden activan revisión.",
       "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",

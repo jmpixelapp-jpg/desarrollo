@@ -3876,3 +3876,56 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 | Marcas ortográficas índicas | 0 |
 
 Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del observador: latino 172.551; común 57.069; griego, cirílico, han, hiragana, katakana, hangul, árabe, hebreo, devanagari, bengalí, tailandés, tamil, heredado y otros: 0. Los warnings son diagnósticos por capa, no 26 defectos confirmados; requiere inspección privada de la fuente si se necesita determinar causas específicas. No se publicaron fragmentos, offsets ni hashes del texto.
+
+
+## 2026-12-05 — DATA-197: entrenamiento privado combinado DATA-185 + DATA-196
+
+- Se añadió un orquestador que audita por separado DATA-185 y DATA-196 antes de unir sus fuentes en un único perfil estadístico privado.
+- El combinado copia únicamente carpetas fuente auditadas; rechaza enlaces simbólicos y tipos especiales, limita archivos/tamaño y exige IDs únicos.
+- Se reutiliza DATA-194 con permiso por manifiesto: DATA-185 PD/PD/CC0 y la excepción cerrada para Project Gutenberg eBook 13175. No se amplían derechos a otras obras.
+- Solo se entrenan fuentes completas, sin omisiones y con ajuste consistente de idioma/escritura/dirección. Las mixtas o incompletas quedan excluidas con motivos explícitos.
+- El perfil conserva frecuencias de n-gramas Unicode 1/2/3 y hashes, sin texto literal, fragmentos ni datos de originales propios. Runtime/product/gold/redistribución y actualización de pesos neuronales permanecen desactivados.
+- Se añaden CLI de entrenamiento/auditoría, pruebas sintéticas, workflow, documentación y workspace combinado ignorado por Git.
+- Estado inicial: pendiente del workflow DATA-197. Aunque las adquisiciones individuales DATA-185/DATA-196 ya fueron demostradas, el perfil combinado no se cuenta como entrenado hasta que pase su propia ejecución real.
+
+**Próximos pasos:** ejecutar regresiones y suite completa; volver a adquirir las cinco fuentes DATA-185 y el eBook 13175 DATA-196 en workspaces privados efímeros; entrenar y auditar el perfil combinado; revisar fuentes incluidas/excluidas y limpiar los tres workspaces.
+
+
+## DATA-197 — primera unión y entrenamiento real de corpus externos (run #47505969692)
+
+- GitHub Actions **success**. Build, tres pruebas DATA-197, suite completa Área 2 (**1.314 tests, 1.314 pass, 0 fail**), adquisición renovada de DATA-185 (5 fuentes), adquisición renovada DATA-196 (1 fuente), auditorías, perfil combinado y limpieza de workspaces finalizaron correctamente.
+- La unión recibió 6 fuentes candidatas de 6 idiomas base: `da`, `en`, `es`, `fr`, `it`, `pt`.
+- Entrenamiento real: 4 fuentes / 4 idiomas (`da`, `en`, `fr`, `pt`), 961.912 puntos de código. Perfil `derived/combined-authorized-character-ngram-profile.json`; SHA-256 `79825d3f96eeaad05471b96841d6088dbb359bf0da448336e1c351db88330f07`; auditoría `profile-audit-passed`.
+- Excluidas por diagnóstico:
+  - `es-tomochic-1911-pd-cc0`: language-fit, script-fit y direction-fit no consistentes.
+  - `it-i-canti-leopardi-1920-pd-cc0`: language-fit y script-fit no consistentes.
+- Las dos fuentes se mantienen identificadas con sus códigos de razón; no se corrigieron para forzar la inclusión. La exclusión es un resultado de calidad, no una denegación de permisos.
+- El perfil guarda solo frecuencias de n-gramas Unicode de orden 1/2/3 con claves SHA-256; no guarda texto literal. No constituye modelo neuronal ni modifica pesos.
+- Los workspaces efímeros DATA-185, DATA-196 y combinado fueron eliminados por CI. No hay persistencia del texto externo en Git.
+- Cobertura demostrada de entrenamiento externo: cuatro idiomas base elegibles de seis candidatos. No acredita variantes regionales ni originales propios 30/97; COMPRENSIÓN-30 permanece bloqueada hasta que la adquisición de originales propios se demuestre en 30/97.
+
+**Próximo paso:** cotejar causas de mezcla de Tomóchic/I Canti con sus ediciones y fuentes OCR; ampliar el conjunto externo con obras individualmente revisadas para los demás idiomas que aún carecen de fuentes de desarrollo, manteniendo siempre el filtro de calidad y el conteo separado del corpus original.
+
+
+## 2026-12-05 — DATA-198: comparar escritos entrantes con el perfil combinado
+
+- Se incorporó comparación estadística de un escrito entrante contra el perfil privado unido DATA-197.
+- Antes de puntuar, el comando vuelve a auditar el índice, hashes, manifiestos, fuentes originales del workspace privado y perfil combinado.
+- La entrada se lee de forma transitoria con UTF-8 estricto, límite 2 MiB y rechazo de archivos vacíos/simbólicos. No se imprime, persiste ni incorpora al perfil.
+- La salida muestra scores de referencia por idioma entrenado y declara explícitamente: sin detección/asignación automática de idioma, sin inferencia regional/dialectal, sin probabilidad calibrada y sin validación nativa.
+- Se añade comando npm y pruebas para comparar correctamente y rechazar un perfil manipulado antes del puntaje.
+- Estado al preparar: pendiente del workflow que valida el nuevo uso del perfil; no cuenta todavía como una evaluación lingüística independiente ni como validación gold.
+
+**Próximos pasos:** ejecutar la suite; probar localmente con textos de desarrollo separados del corpus de entrenamiento; usar las puntuaciones únicamente como señales de diagnóstico, no como etiqueta lingüística.
+
+
+## DATA-198 — comparador contra el perfil combinado validado (run #47506465378)
+
+- GitHub Actions push y check de PR [#47506468683](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47506468683): **success**.
+- Build correcto; pruebas DATA-197/198: **5/5 pass**, incluidas las dos nuevas regresiones de DATA-198; suite completa Área 2: **1.316 tests, 1.316 pass, 0 fail**.
+- Se verificó la comparación de un escrito entrante después de reauditar el workspace/perfil, sin revelar el texto en salida ni persistirlo. El resultado son puntuaciones ortográficas de referencia; no idioma asignado, ni variante, ni probabilidad.
+- Se comprobó el rechazo de un perfil combinado alterado por hash SHA-256 antes de puntuar.
+- En el mismo workflow se reacquirieron cinco recursos DATA-185 y uno DATA-196; el perfil combinado se reconstruyó y auditó: 6 candidatos, 4 fuentes/idiomas entrenados (`da`, `en`, `fr`, `pt`), 961.912 puntos, 2 excluidos por mezcla y SHA-256 `79825d3f96eeaad05471b96841d6088dbb359bf0da448336e1c351db88330f07`; `profile-audit-passed`.
+- Los workspaces privados DATA-185, DATA-196 y DATA-197 fueron eliminados del runner al finalizar. El texto de las fuentes no se subió a Git. El comparador está documentado en `docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md`.
+
+**Próximos pasos:** evaluar con documentos externos de desarrollo que no hayan formado parte del entrenamiento; separar conjuntos de calibración/holdout; revisar puntuaciones atípicas; ampliar las fuentes autorizadas a idiomas no representados, una obra/edición/licencia a la vez. No usar las puntuaciones como comprensión semántica o prueba de variante regional.

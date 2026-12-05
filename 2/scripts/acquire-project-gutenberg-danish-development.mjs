@@ -433,7 +433,7 @@ async function acquire({ workspace = DEFAULT_DATA196_WORKSPACE } = {}) {
     throw error;
   }
 }
-async function audit({ workspace = DEFAULT_DATA196_WORKSPACE } = {}) {
+export async function auditProjectGutenbergDanish({ workspace = DEFAULT_DATA196_WORKSPACE } = {}) {
   await assertDaTarget();
   const root = resolve(workspace);
   const stat = await lstat(root, { bigint: true });
@@ -480,7 +480,7 @@ async function main() {
   const args = process.argv.slice(2);
   const workspaceArg = args.find(x => x.startsWith("--workspace="));
   const workspace = workspaceArg ? resolve(workspaceArg.slice("--workspace=".length)) : DEFAULT_DATA196_WORKSPACE;
-  const result = args.includes("--audit-only") ? await audit({ workspace }) : await acquire({ workspace });
+  const result = args.includes("--audit-only") ? await auditProjectGutenbergDanish({ workspace }) : await acquire({ workspace });
   process.stdout.write(JSON.stringify(aggregate(result), null, 2) + "\n");
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

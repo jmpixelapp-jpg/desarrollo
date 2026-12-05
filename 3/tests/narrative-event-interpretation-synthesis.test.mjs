@@ -120,6 +120,24 @@ test("indexes preceding dialogue by event, timeline and participant without cros
  assert.deepEqual(decision.precedingDialogueContext.map(turn=>turn.utteranceId),["relevant-prior"]);
 });
 
+test("links a dialogue turn to later character knowledge only with explicit transmitted provenance",()=>{
+ const contextualWork={...work,events:[event("e1","chapter-1","Antes. Ana abrió la puerta.") ]};
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-transfer",kind:"decision",eventId:"e1",chronologyOrder:5,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana abrió la puerta.",7)}
+ ]}]};
+ const dialogueBridge={projectId:"synthesis-project",matches:[
+  {utteranceId:"u-transfer",utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"luis",recipientId:"ana",timelineId:"main",eventKind:"disclosure",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"}
+ ]};
+ const entry=(entryId,overrides={})=>({entryId,domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:3,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",sourceEventId:"e1",sourceRelation:"transmitted",evidence:evidence("chapter-1","Ana abrió la puerta.",7),...overrides});
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[entry("valid-transfer"),entry("wrong-source",{sourceEventId:"elsewhere"}),entry("ambiguous-transfer",{entryId:"ambiguous-transfer",sourceStatus:"ambiguous"}),entry("other-timeline",{entryId:"other-timeline",timelineId:"alternate"})]}]}};
+ const report=synthesizeNarrativeEventInterpretation({work:contextualWork,characterArcs,dialogueBridge,characterKnowledgeContext});
+ const decision=report.dossiers[0].characterArcEntries[0];
+ assert.deepEqual(decision.dialogueKnowledgeTransferContext.map(x=>x.knowledgeEntryId),["valid-transfer","ambiguous-transfer"]);
+ assert.equal(decision.dialogueKnowledgeTransferContext[0].contextStatus,"explicit-supported-transfer");
+ assert.equal(decision.dialogueKnowledgeTransferContext[1].contextStatus,"review-required");
+ assert.equal(report.counts.explicitDialogueKnowledgeTransferLinks,2);
+});
+
 test("attaches earlier same-character dialogue as decision context and preserves ambiguous turns",()=>{
  const contextualWork={...work,events:[event("e1","chapter-1","Antes. Ana abrió la puerta."),work.events[1]]};
  const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[

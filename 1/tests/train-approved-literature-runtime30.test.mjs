@@ -16,7 +16,8 @@ async function temporaryDirectory(){
 }
 async function fakeValidation(_options,dependencies){
  for(const source of registry.sources){
-  const sample=("Proyecto propio de prueba "+source.languageBase+" — परीक्षण 語言🙂. ").repeat(180);
+  const unit="Proyecto propio de prueba "+source.languageBase+" — परीक्षण 語言🙂. ";
+  const sample=Array.from(unit.repeat(300)).slice(0,4000).join("");
   await dependencies.onAcquiredSample(source,sample,{
    rawSha256:hash("raw:"+source.sourceId),
    textSha256:hash(sample),

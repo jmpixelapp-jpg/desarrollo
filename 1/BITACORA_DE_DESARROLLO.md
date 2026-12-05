@@ -1,3 +1,16 @@
+## 2026-12-05 — reactivación autorizada del entrenamiento RUNTIME-30 con literatura CC0/dominio público
+
+- **Corrección del propietario:** la autorización anterior limitada a pruebas ha sido sustituida por OWNER-CC0-PD-TRAINING-2026-12-05. Se permite entrenamiento estadístico únicamente con la lista exacta de 30 fuentes de data/external-corpus/authorized-literature-sources-v1.json: 27 obras CC0 1.0 con derechos de obra verificados, dos obras Project Gutenberg de dominio público en EE. UU. y el escaneo indonesio documentado como dominio público en Indonesia.
+- **Pipeline nuevo:** scripts/train-approved-literature-runtime30.mjs; comando npm run train:approved-literature-runtime30. Adquiere por el ejecutor de allowlist, valida derechos/procedencia, toma una muestra inicial acotada de 4.000 puntos de código por idioma, crea fragmentos de 1.000 puntos y entrena frecuencias de n-gramas Unicode 1–3 con claves SHA-256.
+- **Integración:** el perfil hashed-unicode-character-ngram-frequency-profile se valida y se carga en processLanguageDocument para los 30 tags. El runner falla si falta cualquier idioma, si cambia el orden de la allowlist, si no se verifica la fuente/licencia, si el perfil supera el máximo del runtime o si alguna carga de perfil no genera evidencia completa.
+- **Límites:** es entrenamiento estadístico ortográfico, no un LLM; no aprende por sí solo morfología, sintaxis, semántica, pragmática ni matices culturales. Un libro por idioma no representa dialectos, épocas ni géneros. La muestra indonesia deriva de OCR no revisado. La aceptación humana/gold permanece separada.
+- **Privacidad crítica:** comprobado que jmpixelapp-jpg/desarrollo es un repositorio público. Por ello el workflow no sube artefactos ni perfiles; el modelo y el informe solo existen en el runner temporal, se prueban y se eliminan. Los logs conservan únicamente hashes y métricas, sin textos ni n-gramas literales. No se crea una copia persistente para el propietario.
+- **Rutas que siguen bloqueadas:** Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier fuente no incluida exactamente en la allowlist. No se reutilizan lotes históricos Tatoeba/CC BY.
+- **Archivos principales:** PROJECT_PERMISSIONS.md, AGENTS.md, data/external-corpus/authorized-literature-sources-v1.json, scripts/external-corpus-policy.mjs, scripts/acquire-train-approved-literature-runtime30.mjs, scripts/train-approved-literature-runtime30.mjs, tests/train-approved-literature-runtime30.test.mjs, package.json y .github/workflows/area-1-runtime30-licensed-literature-training.yml.
+- **Verificación:** el pipeline, las pruebas y el workflow se publicaron en main. La ejecución real de adquisición/entrenamiento con los 30 textos queda pendiente de resultado de CI; no se declara todavía 30/30 entrenado ni un perfil creado hasta tener el reporte del runner. Tampoco se declara aceptación lingüística gold.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: reconciliación transversal y preservación de ambigüedad
 
 - Se corrigió `language-interpretation-reconciliation.ts`: los candidatos sintácticos con el mismo tramo pero lemas/UPOS distintos ya no se colapsan en la primera lectura. Se registra `ambiguousTokenAnalysisCount`, hallazgo por span y estado sintáctico parcial.

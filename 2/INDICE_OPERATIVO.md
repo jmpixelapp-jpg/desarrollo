@@ -1,3 +1,11 @@
+## DATA-188 — diagnósticos estables de recepciones incompletas (4 de diciembre de 2026)
+
+- El auditor añade `diagnosticCode` y `recommendedAction` por slot.
+- Distingue declaración sin payload, payload sin metadatos, JSON de recurso corrupto y fallos de validación generales.
+- Las recepciones bloqueadas recomiendan `manual-review-preserve-files`; no se borra ni repara nada automáticamente.
+- Pruebas ampliadas para payload vacío/ausente, metadatos corruptos, manifiesto ausente, slot vacío y hash incorrecto. CI del nuevo HEAD pendiente.
+- Ficha: [DATA-188](docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md).
+
 ## DATA-187 — proteger la recepción contra escrituras simultáneas (4 de diciembre de 2026)
 
 - El importador JSONL reserva `resource.json` con creación exclusiva antes de abrir `documents.jsonl`.

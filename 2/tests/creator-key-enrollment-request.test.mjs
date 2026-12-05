@@ -186,6 +186,13 @@ test("rechaza solicitudes con campos extra, clave RSA o firma alterada", async t
     () => verifyCreatorKeyEnrollmentRequest(invalid, now),
     /debe ser Ed25519/u
   );
+  assert.throws(
+    () => verifyCreatorKeyEnrollmentRequest({
+      ...request,
+      publicKeyPem: f.privatePem
+    }, now),
+    /no se admiten claves privadas/u
+  );
 });
 
 test("no sobrescribe solicitudes existentes y valida argumentos CLI duplicados", async t => {

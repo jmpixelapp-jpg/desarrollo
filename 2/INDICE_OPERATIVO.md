@@ -1,3 +1,10 @@
+## DATA-191 — diagnóstico estable de conflictos entre variantes (5 de diciembre de 2026)
+
+- Conflictos de `sourceId`, texto exacto o `resourceId` que bloquean slots sin diagnóstico previo reciben `cross-variant-identity-conflict`.
+- La acción pasa a `manual-review-preserve-files`; se preserva un diagnóstico específico anterior si ya existe.
+- Pruebas amplían los tres escenarios de duplicación entre tags.
+- CI del nuevo HEAD pendiente. Ficha: [DATA-191](docs/DATA_191_CROSS_VARIANT_CONFLICT_DIAGNOSTIC.md).
+
 ## DATA-190 — diagnósticos de intake en la cola de recepción humana (5 de diciembre de 2026)
 
 - DATA-149 consume la ruta canónica del intake y deja de repetir su propia ruta v2.

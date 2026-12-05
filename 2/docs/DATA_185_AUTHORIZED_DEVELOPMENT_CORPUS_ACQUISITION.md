@@ -189,3 +189,8 @@ La adquisición nueva registra `resource.acquisitionTrace.sourceFitLineCandidate
 Este campo vive en manifiestos e índices privados. `buildPrivacySafeAggregateSummary()` no lo incluye en stdout ni en el resumen de Actions. Las auditorías de workspaces DATA-185 anteriores, creados antes de DATA-189, continúan siendo válidas aunque no tengan el campo.
 
 La siguiente adquisición debe ejecutar el adaptador actualizado y usar las líneas obtenidas para cotejar Tomóchic e I Canti con sus facsímiles, sin corregir el origen hasta documentar evidencia editorial.
+
+
+## 13. Validación DATA-189 — PR #357
+
+El commit DATA-189 `1e1df4e2e193f0acd19d3a154007dbcaad945448` pasó el build y la suite completa de Área 2 en [#47478866184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866184). El workflow Área 2→3 [#47478866149](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866149) también terminó success, incluyendo suites completas de Áreas 2/3 y pruebas reales de integración. La transversal [#47478866206](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866206) falló exclusivamente en un test independiente de Área 1, con un `lemma` indefinido; los builds de las tres áreas y las suites de 2/3 pasaron. La adquisición real quedó skipped por el evento pull_request. Por tanto, el nuevo código de localización por línea está probado con fixtures y CI; sus líneas para los cinco textos todavía requieren una nueva ejecución privada.

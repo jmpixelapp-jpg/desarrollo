@@ -2,8 +2,8 @@
 
 **Módulo:** `src/language-syntax.ts`  
 **Integración:** `processLanguageDocument(input)` → `syntaxProfiles`  
-**Contrato:** `1.0.0` · **Motor:** `0.1.0`  
-**Estado:** primera ruta sintáctica ejecutable, conservadora y conectada al runtime. No es un parser productivo general. Engine `0.1.0`.
+**Contrato:** `1.0.0` · **Motor:** `0.3.0`  
+**Estado:** primera ruta sintáctica ejecutable, conservadora y conectada al runtime. No es un parser productivo general. Motor `0.3.0`.
 
 ## Qué ejecuta
 
@@ -26,6 +26,13 @@ Cuando el documento incluye paquetes aprobados de sintaxis y morfología para el
 Las relaciones quedan como `consistent`, `ambiguous`, `conflict` o `unverified`. El cruce no reescribe el árbol ni escoge una lectura homógrafa. Su resultado solo establece compatibilidad de UPOS entre dos anotaciones; no certifica el sentido de la relación sintáctica ni la comprensión semántica.
 
 Ver [LANGUAGE_MORPHOSYNTAX_RELATIONS.md](LANGUAGE_MORPHOSYNTAX_RELATIONS.md).
+
+
+## Normalización de separadores Unicode — motor 0.3.0
+
+La comparación de plantillas conserva el carácter exacto de la oración y sus spans, pero construye una clave de búsqueda que aplica Unicode full case folding y convierte cada grafema compuesto exclusivamente por `White_Space` a un separador ASCII. Así, una tabulación, un espacio no separable o un salto de línea usado como un único separador puede coincidir con el espacio de la plantilla. Los mapas de frontera proyectan tokens, constituyentes, cláusulas y conectores a los offsets UTF-16 del texto original.
+
+Esto no normaliza diferencias de vocabulario, orden, flexión, puntuación ni estructura; tampoco colapsa cantidades distintas de separadores repetidos ni acepta una oración gramaticalmente parecida. La plantilla sigue siendo exacta después de la normalización limitada declarada. El test `syntax matches tab and non-breaking-space separators while remapping source spans` comprueba las dos variantes y valida que cada span recupere el texto literal original.
 
 ## Límites
 

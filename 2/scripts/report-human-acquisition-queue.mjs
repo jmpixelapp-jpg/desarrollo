@@ -7,7 +7,7 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { auditOriginalSourceIntake } from "./audit-original-source-intake.mjs";
 import { DEFAULT_SOURCE_INTAKE_WORKSPACE } from "./source-intake-workspace-path.mjs";
 

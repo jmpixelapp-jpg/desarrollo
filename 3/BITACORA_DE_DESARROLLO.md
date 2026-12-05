@@ -2316,3 +2316,9 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - En la segunda CI se detectó un comportamiento funcional adicional: el comparador generaba una coincidencia con el hablante aunque la referencia estuviera marcada unresolved y no tuviera ningún antecedente candidato. Eso podía convertir la mera presencia de una cita en una falsa concordancia de antecedente.
 - Corrección: las referencias con candidateStatus unresolved ya no participan en el cruce con hablantes; permanecen unmatched y sin atribución. Se corrigió además el fixture del pronombre fuera de cita para que el span incluya exactamente el token, sin puntuación.
 - Commits: código 4504c6af2790ff76bac784e063106a366e4eac00; prueba 03b43ea8cf74bb4aeb3c8640970db96b80e0597c. CI #47458977496 pendiente.
+### CI aprobada — referencias pronominales y contexto de hablantes (2026-12-05)
+
+- Área 3 workflow #47459014474: SUCCESS; TypeScript y build/pruebas aprobados para el cambio que excluye referencias unresolved del cruce con hablantes.
+- Integración Área 2→3 workflow #47459014560: SUCCESS; builds independientes de Área 2 y Área 3, suite completa de Área 2, auditorías de intake/originales, suite completa de Área 3 e integración real 2→3 aprobadas.
+- Pasos de adquisición DATA-101/DATA-110, exportación DATA-149 y auditoría de corpus externo permanecieron skipped conforme a la política vigente; no se adquirió ni incorporó corpus externo.
+- La corrección DATA-30 de la aserción hyparquet quedó validada por la suite Área 2 en el workflow de integración. Los cambios de comprensión conservan el estado not-confirmed y no elevan candidatos a identidades confirmadas.

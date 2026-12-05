@@ -92,3 +92,16 @@ test("rejects cycles, duplicate sources and malformed source-chain IDs",()=>{
  assert.throws(()=>build({memoryEvents:[{...base,sourceChain:["character:bea","character:bea"]}]}),/ciclos ni fuentes repetidas/u);
  assert.throws(()=>build({memoryEvents:[{...base,sourceChain:["character:bea",""]}]}),/ID canónico/u);
 });
+
+
+test("produce la misma secuencia de conocimiento al permutar eventos con IDs Unicode",()=>{
+ const events=[
+  {eventId:"event-a",characterId:"ana",knowledgeId:"item-a",timelineId:"main",chronologyOrder:4,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot,"Ana descubre la clave.")},
+  {eventId:"event-Z",characterId:"ana",knowledgeId:"item-Z",timelineId:"main",chronologyOrder:4,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot,"Ana descubre la clave.")},
+  {eventId:"event-ä",characterId:"ana",knowledgeId:"item-ä",timelineId:"main",chronologyOrder:4,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot,"Ana descubre la clave.")}
+ ];
+ const first=build({knowledgeEvents:events,memoryEvents:[]});
+ const second=build({knowledgeEvents:[...events].reverse(),memoryEvents:[]});
+ assert.deepEqual(first.tracks.map(x=>x.trackId),second.tracks.map(x=>x.trackId));
+ assert.deepEqual(first.tracks.map(x=>x.entries.map(e=>e.entryId)),second.tracks.map(x=>x.entries.map(e=>e.entryId)));
+});

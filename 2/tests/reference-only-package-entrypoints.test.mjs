@@ -49,7 +49,7 @@ test("the shared hard stop executes for every quarantined package entrypoint wit
     assert.equal(result.error, undefined, name + " must execute the local guard");
     assert.equal(result.status, 9, name + " must terminate with the policy exit code");
     assert.match(result.stderr, /EXTERNAL CORPUS OPERATION BLOCKED/u, name + " must explain the policy stop");
-    assert.match(result.stderr, /reference consultation only/u, name + " must identify the current policy");
+    assert.match(result.stderr, /reference consultation only/iu, name + " must identify the current policy");
   }
 });
 

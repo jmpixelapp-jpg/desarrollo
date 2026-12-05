@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+/**
+ * DATA-30 practical batch acquisition.
+ *
+ * Runs the already-reviewed human PD/CC0 adapters against their exact allowlists,
+ * one source at a time, and keeps every text in a separate private workspace.
+ * This command performs real network retrieval and preparation; it is not an
+ * audit-only or fixture-only command.
+ */
+import { spawnSync } from "node:child_process";
+import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { dirname, resolve, sep, relative, isAbsolute } from "node:path";
+import { randomUUID } from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const AREA2_DIR = resolve(SCRIPT_DIR, "..");
+const DEFAULT_PRIVATE_ROOT = resolve(AREA2_DIR, ".private-human-test-corpus");
+const WIKISOURCE_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-source-catalog.json");
+const GITHUB_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-github-source-catalog.json");
+const MAX_CHILD_OUTPUT_BYTES = 8 * 1024 * 1024;
+const CHILD_TIMEOUT_MS = 180_000;
+
+const ADAPTERS = Object.freeze({
+  wikisource: resolve(SCRIPT_DIR, "acquire-human-pd-cc0-test-corpus.mjs"),
+  github: resolve(SCRIPT_DIR, "acquire-human-pd-cc0-github-test-corpus.mjs")
+});
+
+function fail(message) {
+  throw new Error("DATA-30 adquisición práctica por lote: " + message);
+}
+
+function requireCatalog(value, expectedId, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      value.catalogId !== expectedId || !Array.isArray(value.sources)) {
+    fail(label + " no cumple el contrato de catálogo allowlist.");
+  }
+  const seen = new Set();
+  for (const [index, record] of value.sources.entries()) {
+    if (!record || typeof record !== "object" || Array.isArray(record) ||
+        typeof record.sampleId !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(record.sampleId) ||
+        typeof record.baseLanguage !== "string" || typeof record.languageTag !== "string" ||
+        record.baseLanguage.length < 2 || record.baseLanguage.length > 8 ||
+        !record.languageTag.startsWith(record.baseLanguage)) {
+      fail(label + " contiene una entrada incompleta en la posición " + index + ".");
+    }
+    if (seen.has(record.sampleId)) fail("sampleId duplicado en " + label + ": " + record.sampleId);
+    seen.add(record.sampleId);
+  }
+  return value.sources;
+}
+
+export async function loadApprovedBatchPlan() {
+  const [wikiBytes, githubBytes] = await Promise.all([
+    readFile(WIKISOURCE_CATALOG),
+    readFile(GITHUB_CATALOG)
+  ]);
+  let wikiCatalog;
+  let githubCatalog;
+  try {
+    wikiCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(wikiBytes));
+    githubCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(githubBytes));
+  } catch {
+    fail("un catálogo no contiene JSON UTF-8 válido.");
+  }
+
+  const wikiSources = requireCatalog(
+    wikiCatalog, "AREA2-DATA163-VERIFIED-PD-CC0-HUMAN-TEST-SOURCES", "Wikisource"
+  );
+  const githubSources = requireCatalog(
+    githubCatalog, "AREA2-DATA163-VERIFIED-PD-CC0-GITHUB-TEST-SOURCES", "GitHub CC0"
+  );
+  const ids = new Set();
+  const plan = [
+    ...wikiSources.map(record => ({ ...record, adapter: "wikisource" })),
+    ...githubSources.map(record => ({ ...record, adapter: "github" }))
+  ];
+  for (const item of plan) {
+    if (ids.has(item.sampleId)) fail("sampleId repetido entre catálogos: " + item.sampleId);
+    ids.add(item.sampleId);
+  }
+  if (plan.length === 0) fail("los catálogos no contienen muestras aprobadas.");
+  return Object.freeze(plan.map(item => Object.freeze(item)));
+}
+
+export function selectApprovedBatchSamples(plan, requestedSample = "all") {
+  if (!Array.isArray(plan) || plan.length === 0) throw new TypeError("plan no puede estar vacío.");
+  if (requestedSample === "all") return Object.freeze([...plan]);
+  const selected = plan.filter(item => item.sampleId === requestedSample);
+  if (selected.length !== 1) {
+    throw new Error("La muestra no está en los catálogos verificados: " + requestedSample);
+  }
+  return Object.freeze(selected);
+}
+
+function parseArguments(argv) {
+  const args = { sample: "all", workspace: DEFAULT_PRIVATE_ROOT, help: false };
+  const seen = new Set();
+  for (let index = 0; index < argv.length; index += 1) {
+    const flag = argv[index];
+    if (flag === "--help" || flag === "-h") {
+      if (seen.has(flag)) throw new Error("Opción repetida: " + flag);
+      seen.add(flag);
+      args.help = true;
+      continue;
+    }
+    if (flag !== "--sample" && flag !== "--workspace") {
+      throw new Error("Opción no reconocida: " + flag + ".");
+    }
+    if (seen.has(flag)) throw new Error("Opción repetida: " + flag);
+    seen.add(flag);
+    const value = argv[index + 1];
+    if (typeof value !== "string" || !value.trim() || value.startsWith("--")) {
+      throw new Error("Falta el valor de " + flag + ".");
+    }
+    if (flag === "--sample") args.sample = value;
+    else args.workspace = resolve(value);
+    index += 1;
+  }
+  if (args.sample !== "all" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(args.sample)) {
+    throw new TypeError("--sample debe ser all o un sampleId del catálogo.");
+  }
+  return args;
+}
+
+async function createPrivateRunDirectory(privateRoot) {
+  const root = resolve(privateRoot);
+  await mkdir(root, { recursive: true, mode: 0o700 });
+  const rootInfo = await lstat(root, { bigint: true });
+  if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) {
+    fail("el directorio raíz debe ser privado, real y no simbólico.");
+  }
+  const rootReal = await realpath(root);
+  const runDirectory = resolve(rootReal, "batch-" + new Date().toISOString().replace(/[:.]/gu, "-") + "-" + randomUUID());
+  if (!isWithin(rootReal, runDirectory)) fail("la carpeta de lote escaparía del staging privado.");
+  await mkdir(runDirectory, { recursive: false, mode: 0o700 });
+  return runDirectory;
+}
+
+function isWithin(root, candidate) {
+  const path = relative(root, candidate);
+  return path === "" || (path !== ".." && !path.startsWith(".." + sep) && !isAbsolute(path));
+}
+
+function summarizeAcquisition(item, payload) {
+  const report = payload?.report && typeof payload.report === "object" ? payload.report : {};
+  return Object.freeze({
+    sampleId: item.sampleId,
+    baseLanguage: item.baseLanguage,
+    languageTag: item.languageTag,
+    adapter: item.adapter,
+    status: "acquired-and-prepared",
+    sourceBytes: Number.isSafeInteger(payload?.sourceBytes) ? payload.sourceBytes : null,
+    observedCodePoints: Number.isSafeInteger(payload?.observedCodePoints) ? payload.observedCodePoints : null,
+    sha256Verified: payload?.sha256Verified === true,
+    rightsEvidenceMatched: payload?.rightsEvidenceMatched === true || payload?.cc0EvidenceMatched === true,
+    auditStatus: typeof report.auditStatus === "string" ? report.auditStatus : "completed-by-adapter",
+    resourceCount: Number.isSafeInteger(report.resourceCount) ? report.resourceCount : null,
+    completeDocumentCount: Number.isSafeInteger(report.completeDocumentCount) ? report.completeDocumentCount : null,
+    partialDocumentCount: Number.isSafeInteger(report.partialDocumentCount) ? report.partialDocumentCount : null
+  });
+}
+
+function runAdapter(item, workspace) {
+  const entrypoint = ADAPTERS[item.adapter];
+  if (!entrypoint) throw new Error("No existe adaptador autorizado para " + item.sampleId + ".");
+  const result = spawnSync(process.execPath, [
+    entrypoint,
+    "--sample", item.sampleId,
+    "--workspace", workspace
+  ], {
+    cwd: AREA2_DIR,
+    encoding: "utf8",
+    timeout: CHILD_TIMEOUT_MS,
+    maxBuffer: MAX_CHILD_OUTPUT_BYTES,
+    windowsHide: true
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const detail = typeof result.stderr === "string" ? result.stderr.trim().slice(0, 1_000) : "";
+    throw new Error(detail || ("el adaptador terminó con código " + String(result.status)));
+  }
+  try {
+    return JSON.parse(result.stdout);
+  } catch {
+    throw new Error("el adaptador terminó sin devolver un informe JSON agregado válido.");
+  }
+}
+
+export async function acquireApprovedHumanCorpusBatch({
+  sample = "all",
+  workspace = DEFAULT_PRIVATE_ROOT
+} = {}) {
+  const plan = selectApprovedBatchSamples(await loadApprovedBatchPlan(), sample);
+  const runDirectory = await createPrivateRunDirectory(workspace);
+  const acquired = [];
+  const failures = [];
+
+  for (const item of plan) {
+    const sampleWorkspace = resolve(runDirectory, item.sampleId);
+    try {
+      const payload = runAdapter(item, sampleWorkspace);
+      acquired.push(summarizeAcquisition(item, payload));
+    } catch (error) {
+      failures.push(Object.freeze({
+        sampleId: item.sampleId,
+        baseLanguage: item.baseLanguage,
+        languageTag: item.languageTag,
+        adapter: item.adapter,
+        status: "failed",
+        reason: error instanceof Error ? error.message.slice(0, 1_000) : "Error desconocido."
+      }));
+    }
+  }
+
+  const successfulLanguages = [...new Set(acquired.map(item => item.baseLanguage))].sort();
+  const result = Object.freeze({
+    schemaVersion: "1.0.0",
+    operation: "DATA30-HUMAN-CORPUS-PRACTICAL-BATCH",
+    status: failures.length === 0 ? "completed" : acquired.length > 0 ? "partial" : "failed",
+    requestedSample: sample,
+    configuredSampleCount: plan.length,
+    attemptedSampleCount: plan.length,
+    acquiredSampleCount: acquired.length,
+    failedSampleCount: failures.length,
+    acquiredBaseLanguageCount: successfulLanguages.length,
+    acquiredBaseLanguages: Object.freeze(successfulLanguages),
+    coverageClaim: "Only acquired allowlisted samples; this batch does not claim 30-language or 97-variant coverage.",
+    privateWorkspace: runDirectory,
+    acquired: Object.freeze(acquired),
+    failures: Object.freeze(failures)
+  });
+  await writeFile(resolve(runDirectory, "batch-report.json"), JSON.stringify(result, null, 2) + "\n", {
+    encoding: "utf8",
+    flag: "wx",
+    mode: 0o600
+  });
+  return result;
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArguments(argv);
+  if (args.help) {
+    process.stdout.write([
+      "DATA-30 — adquisición práctica por lote de las obras humanas PD/CC0 aprobadas.",
+      "",
+      "Adquiere y prepara realmente cada muestra del catálogo; los textos quedan",
+      "separados en staging privado y los informes contienen métricas, no contenido fuente.",
+      "",
+      "npm --prefix 2 run acquire:human-test-batch -- --sample all",
+      "npm --prefix 2 run acquire:human-test-batch -- --sample ta-arignan-cc0",
+      "npm --prefix 2 run acquire:human-test-batch -- --workspace <directorio-privado>",
+      "",
+      "El catálogo actual contiene seis muestras de seis idiomas base; no cubre aún 30/97."
+    ].join("\n") + "\n");
+    return 0;
+  }
+  const result = await acquireApprovedHumanCorpusBatch(args);
+  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  return result.status === "completed" ? 0 : 1;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().then(code => { process.exitCode = code; }).catch(error => {
+    process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\n");
+    process.exitCode = 1;
+  });
+}

@@ -229,3 +229,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Área 3 workflow #47458230075: SUCCESS; type-check/build aprobados; 2.711/2.711 tests PASS.
 - Valida la selección heurística por cita y la conservación de empates ambiguos. Atribuciones permanecen not-confirmed.
 - Bitácora: BITACORA_DE_DESARROLLO.md.
+## COMPRENSIÓN-30 — integridad de antecedentes pronominales
+
+- compareDialogueSpeakerWithPronounCandidates ahora comprueba cardinalidad/estado, IDs únicos, tipo character, forma literal, evidencia exacta, orden antecedente-pronombre y distancia UTF-16 antes del cruce con hablantes.
+- Regresiones para estados inconsistentes y evidencia manipulada. Commits cbad0357a25909261056c5bf14f056e26f9ca9dc y 064ae992a9f002b24d9ac098003a5421e0188ec2; CI pendiente.
+- Bitácora: BITACORA_DE_DESARROLLO.md.

@@ -194,3 +194,8 @@ Además del envelope previo de asignaciones sin resolver, `understandMultilingua
 ## Orquestación de la tubería de comprensión candidata dentro del proyecto
 
 Cada elemento de `documents` puede incluir `comprehensionDrafts` con borradores originales para los módulos de morfosintaxis, pragmática/figuración, sentidos léxicos contextuales/polisemia y relaciones léxicas. `understandMultilingualProject` ejecuta `analyzeMultilingualComprehensionCandidates` sobre el mismo snapshot y reutiliza el `MultilingualDocumentUnderstandingReport` recién generado para ese documento, evitando repetir el análisis base. El informe aparece en `comprehensionCandidatePipelines` con `documentId` y `revision`; los contadores `comprehensionCandidateDocuments`, `comprehensionCandidateModulesExecuted` y `comprehensionHumanReviewTasks` agregan cobertura y trabajo humano. La tubería sigue siendo candidata, no productiva: no confirma sentidos, gramática, interpretación cultural ni gold, y no ejecuta módulos para los que no se entregaron borradores.
+
+
+### Validación reforzada al reutilizar el análisis base
+
+Cuando se suministra `baseUnderstanding`, la tubería candidata exige coincidencia de proyecto, documento, revisión, idioma y formato de origen, además de que `integrity.utf16Length` coincida con la longitud UTF-16 del texto del snapshot. Esto evita reutilizar accidentalmente el análisis de otro formato o de un texto de longitud distinta. Esta comprobación no sustituye un hash del contenido: la identidad primaria sigue dependiendo del contrato de snapshot y sus metadatos.

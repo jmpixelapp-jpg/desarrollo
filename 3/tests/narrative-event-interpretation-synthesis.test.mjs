@@ -138,6 +138,23 @@ test("links a dialogue turn to later character knowledge only with explicit tran
  assert.equal(report.counts.explicitDialogueKnowledgeTransferLinks,2);
 });
 
+test("carries an explicitly transmitted fact from an earlier event into a later decision",()=>{
+ const contextualWork={...work,events:[event("e-disclosure","chapter-1","Luis avisó a Ana.",0),event("e-decision","chapter-1","Ana cerró la puerta.",30,"e-disclosure")]};
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-later-event",kind:"decision",eventId:"e-decision",chronologyOrder:8,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana cerró la puerta.",30)}
+ ]}]};
+ const dialogueBridge={projectId:"synthesis-project",matches:[
+  {utteranceId:"u-earlier-event",utteranceEvidence:evidence("chapter-1","Luis avisó a Ana.",0),speakerId:"luis",recipientId:"ana",timelineId:"main",eventKind:"disclosure",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e-disclosure"],matchStatus:"unique-containing-event"}
+ ]};
+ const knowledgeEntry={entryId:"knowledge-between-events",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"alarm-code",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:5,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",sourceEventId:"e-disclosure",sourceRelation:"transmitted",evidence:evidence("chapter-1","Ana cerró la puerta.",20)};
+ const tooLate={...knowledgeEntry,entryId:"knowledge-after-decision",chronologyOrder:9,evidence:evidence("chapter-1","Ana cerró la puerta.",30)};
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[knowledgeEntry,tooLate]}]}};
+ const report=synthesizeNarrativeEventInterpretation({work:contextualWork,characterArcs,dialogueBridge,characterKnowledgeContext});
+ const decision=report.dossiers.find(x=>x.eventId==="e-decision").characterArcEntries[0];
+ assert.deepEqual(decision.dialogueKnowledgeTransferContext.map(x=>x.knowledgeEntryId),["knowledge-between-events"]);
+ assert.equal(decision.dialogueKnowledgeTransferContext[0].sourceEventId,"e-disclosure");
+});
+
 test("attaches earlier same-character dialogue as decision context and preserves ambiguous turns",()=>{
  const contextualWork={...work,events:[event("e1","chapter-1","Antes. Ana abrió la puerta."),work.events[1]]};
  const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[

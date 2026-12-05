@@ -1,0 +1,346 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  LANGUAGE_CATALOG,
+  reconcileLanguageInterpretationEvidence
+} from "../dist/index.js";
+
+const TEXT = "x y";
+const START = 40;
+const END = START + TEXT.length;
+
+function sourceRange() {
+  return { startUtf16: START, endUtf16: END, textLengthUtf16: TEXT.length };
+}
+
+function provenance(id) {
+  return {
+    resourceId: "synthetic-" + id,
+    resourceSha256: "a".repeat(64),
+    sourceReference: "project-synthetic:" + id,
+    reviewEvidenceReference: "synthetic-review:" + id,
+    reviewerReferences: ["synthetic-reviewer-a", "synthetic-reviewer-b"],
+    reviewedAt: "2026-12-05T00:00:00.000Z"
+  };
+}
+
+function buildCase(languageTag) {
+  const [tag, baseLanguage] = [languageTag, languageTag.split("-")[0]];
+  const syntaxCandidate = {
+    entryId: tag + ":syntax",
+    annotationKind: "dependency-tree",
+    tokens: [
+      { id: 1, startUtf16: START, endUtf16: START + 1, text: "x", lemma: "x", upos: "NOUN" },
+      { id: 2, startUtf16: START + 2, endUtf16: END, text: "y", lemma: "y", upos: "VERB" }
+    ],
+    dependencies: [
+      { dependentId: 1, headId: 2, relation: "nsubj" },
+      { dependentId: 2, headId: 0, relation: "root" }
+    ],
+    constituents: [],
+    clauses: [],
+    resourceId: "synthetic-syntax-" + tag,
+    provenance: provenance("syntax-" + tag)
+  };
+  const sentence = {
+    index: 0,
+    startUtf16: START,
+    endUtf16: END,
+    text: TEXT,
+    status: "analyzed",
+    candidates: [syntaxCandidate]
+  };
+
+  const morphologyToken = (index, surfaceForm, upos, startUtf16, endUtf16) => ({
+    index,
+    startUtf16,
+    endUtf16,
+    surfaceForm,
+    status: "analyzed",
+    candidates: [{
+      lemma: surfaceForm,
+      upos,
+      featureBundle: "_",
+      features: {},
+      entryIds: ["morph-" + tag + "-" + index],
+      resourceIds: ["synthetic-morphology-" + tag],
+      provenance: [{
+        sourceType: "project-original",
+        sourceReference: "project-synthetic:morphology-" + tag,
+        license: "project-original",
+        licenseUrl: "https://example.invalid/project-original",
+        rightsEvidenceReference: "project-rights:" + tag,
+        underlyingTextRightsReference: "project-text-rights:" + tag,
+        resourceSha256: "b".repeat(64)
+      }]
+    }]
+  });
+  const morphology = {
+    schemaVersion: "1.0.0",
+    engineVersion: "0.7.0",
+    operation: "analyze-language-morphology",
+    status: "complete",
+    language: { tag, baseLanguage, resolution: "exact-variant" },
+    source: sourceRange(),
+    method: "reviewed-exact-form-lookup-with-unicode-full-case-fold",
+    coverage: {
+      lexicalUnitCount: 2,
+      analyzedTokenCount: 2,
+      ambiguousTokenCount: 0,
+      unmatchedTokenCount: 0,
+      complete: true
+    },
+    tokens: [
+      morphologyToken(0, "x", "NOUN", START, START + 1),
+      morphologyToken(1, "y", "VERB", START + 2, END)
+    ],
+    warnings: [],
+    limitations: []
+  };
+
+  const tokenEvidence = (tokenId, surfaceForm, upos, startUtf16, endUtf16) => ({
+    tokenId,
+    startUtf16,
+    endUtf16,
+    surfaceForm,
+    syntaxUpos: upos,
+    morphologyTokenStatus: "analyzed",
+    morphologyCandidateUpos: [upos],
+    evidenceStatus: "consistent"
+  });
+  const grammaticalRelations = {
+    schemaVersion: "1.5.0",
+    engineVersion: "0.6.0",
+    operation: "reconcile-language-morphosyntax",
+    status: "complete",
+    language: { tag, baseLanguage, resolution: "exact-variant" },
+    source: sourceRange(),
+    candidates: [{
+      syntaxEntryId: syntaxCandidate.entryId,
+      annotationKind: "dependency-tree",
+      status: "complete",
+      clauseEvidence: null,
+      relations: [{
+        dependency: { dependentId: 1, headId: 2, relation: "nsubj" },
+        dependent: tokenEvidence(1, "x", "NOUN", START, START + 1),
+        head: tokenEvidence(2, "y", "VERB", START + 2, END),
+        status: "consistent",
+        featureCompatibilityChecks: [],
+        headPredicateFeatures: null
+      }],
+      coverage: {
+        dependencyCount: 1,
+        consistentCount: 1,
+        ambiguousCount: 0,
+        conflictCount: 0,
+        unverifiedCount: 0,
+        complete: true
+      }
+    }],
+    coverage: {
+      syntaxCandidateCount: 1,
+      dependencyCount: 1,
+      consistentCount: 1,
+      ambiguousCount: 0,
+      conflictCount: 0,
+      unverifiedCount: 0,
+      complete: true
+    },
+    warnings: [],
+    limitations: []
+  };
+
+  const contextualMeaning = {
+    schemaVersion: "1.0.0",
+    engineVersion: "0.2.1",
+    operation: "analyze-language-semantic-context",
+    status: "complete",
+    language: { tag, baseLanguage, resolution: "exact-variant" },
+    source: sourceRange(),
+    method: "reviewed-context-cue-score-with-explicit-abstention",
+    coverage: {
+      occurrenceCount: 1, resolvedCount: 1, ambiguousCount: 0, abstainedCount: 0, complete: true
+    },
+    occurrences: [{
+      surfaceForm: "x",
+      startUtf16: START,
+      endUtf16: START + 1,
+      decision: "resolved",
+      selectedSenseId: "sense-x",
+      candidates: [{
+        entryId: "sense-entry-" + tag,
+        senseId: "sense-x",
+        senseLabel: "synthetic test sense",
+        semanticDomain: "test",
+        score: 1,
+        positiveCueHits: 1,
+        counterCueHits: 0,
+        positiveEvidence: [{ cue: "y", startUtf16: START + 2, endUtf16: END }],
+        counterEvidence: [],
+        minimumEvidenceHits: 1,
+        provenance: provenance("sense-" + tag)
+      }],
+      reason: "context-evidence-selects-one-sense"
+    }],
+    warnings: [],
+    limitations: []
+  };
+
+  const semanticRoles = {
+    schemaVersion: "1.0.0",
+    engineVersion: "0.1.0",
+    operation: "analyze-language-semantic-relations",
+    status: "complete",
+    language: { tag, baseLanguage, resolution: "exact-variant" },
+    source: sourceRange(),
+    method: "reviewed-semantic-frame-to-explicit-dependency-mapping",
+    coverage: {
+      syntaxCandidateCount: 1,
+      matchedFrameCount: 1,
+      relationCount: 1,
+      supportedRelationCount: 1,
+      conflictCount: 0,
+      complete: true
+    },
+    candidates: [{
+      entryId: "frame-entry-" + tag,
+      frameId: "SYNTHETIC_FRAME",
+      frameLabel: "synthetic test frame",
+      predicateLemma: "y",
+      syntaxEntryId: syntaxCandidate.entryId,
+      annotationKind: "dependency-tree",
+      relations: [{
+        dependencyRelation: "nsubj",
+        semanticRole: "agent",
+        predicate: {
+          tokenId: 2, text: "y", lemma: "y", upos: "VERB",
+          startUtf16: START + 2, endUtf16: END
+        },
+        argument: {
+          tokenId: 1, text: "x", lemma: "x", upos: "NOUN",
+          startUtf16: START, endUtf16: START + 1,
+          morphologyStatus: "confirmed",
+          morphologyAnalyses: [{
+            lemma: "x", upos: "NOUN", featureBundle: "_", features: {},
+            entryIds: ["morph-" + tag], resourceIds: ["synthetic-morphology-" + tag]
+          }]
+        },
+        expectedArgumentUpos: ["NOUN"],
+        status: "morphology-confirmed",
+        supported: true
+      }],
+      provenance: provenance("frame-" + tag)
+    }],
+    warnings: [],
+    limitations: []
+  };
+
+  const pragmatics = {
+    schemaVersion: "1.0.0",
+    engineVersion: "0.2.0",
+    operation: "analyze-language-pragmatics",
+    status: "complete",
+    language: { tag, baseLanguage, resolution: "exact-variant" },
+    source: sourceRange(),
+    method: "reviewed-expression-match-with-context-evidence-and-abstention",
+    coverage: {
+      occurrenceCount: 1, recognizedCount: 1, ambiguousCount: 0, candidateCount: 0, complete: true
+    },
+    occurrences: [{
+      expression: "x",
+      startUtf16: START,
+      endUtf16: START + 1,
+      decision: "recognized",
+      interpretationStatus: "pragmatic",
+      selectedEntryId: "pragmatic-entry-" + tag,
+      candidates: [{
+        entryId: "pragmatic-entry-" + tag,
+        expression: "x",
+        patternType: "speech-act",
+        interpretation: "synthetic test interpretation",
+        literalInterpretation: "literal test reading",
+        culturalNote: "synthetic note; not a real cultural claim",
+        register: "neutral",
+        score: 1,
+        positiveCueHits: 1,
+        counterCueHits: 0,
+        positiveEvidence: [{ cue: "y", startUtf16: START + 2, endUtf16: END }],
+        counterEvidence: [],
+        minimumEvidenceHits: 1,
+        provenance: provenance("pragmatic-" + tag)
+      }],
+      reason: "context-evidence-supports-one-reviewed-pattern"
+    }],
+    warnings: [],
+    limitations: []
+  };
+
+  return {
+    input: { languageTag: tag, sentence, morphology, grammaticalRelations, contextualMeaning, semanticRoles, pragmatics },
+    sentence,
+    morphology,
+    grammaticalRelations,
+    contextualMeaning,
+    semanticRoles,
+    pragmatics
+  };
+}
+
+test("one interpretation ledger reconciles all six evidence dimensions for each of the 30 base locales", () => {
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  for (const locale of LANGUAGE_CATALOG) {
+    const fixture = buildCase(locale.tag);
+    const result = reconcileLanguageInterpretationEvidence(fixture.input);
+    assert.equal(result.status, "complete", locale.tag + ": " + JSON.stringify(result.error));
+    assert.equal(result.language.tag, locale.tag);
+    assert.equal(result.coverage.allDimensionsComplete, true);
+    assert.equal(result.coverage.morphology.alignedTokenCount, 2);
+    assert.equal(result.coverage.grammaticalRelations.consistentCount, 1);
+    assert.equal(result.senseDecisions[0].decision, "resolved");
+    assert.equal(result.semanticRoleDecisions[0].semanticRole, "agent");
+    assert.equal(result.pragmaticDecisions[0].interpretation, "synthetic test interpretation");
+    assert.ok(result.evidence.length >= 5);
+    assert.deepEqual(result.findings, []);
+  }
+});
+
+test("ambiguity, abstention and cross-layer conflicts remain explicit instead of being collapsed", () => {
+  const fixture = buildCase("en");
+  fixture.contextualMeaning.occurrences[0].decision = "ambiguous";
+  fixture.contextualMeaning.occurrences[0].selectedSenseId = null;
+  fixture.pragmatics.occurrences[0].decision = "candidate";
+  fixture.pragmatics.occurrences[0].interpretationStatus = "undetermined";
+  fixture.pragmatics.occurrences[0].selectedEntryId = null;
+  fixture.grammaticalRelations.candidates[0].relations[0].status = "conflict";
+  fixture.semanticRoles.candidates[0].relations[0].status = "syntax-conflict";
+  fixture.semanticRoles.candidates[0].relations[0].supported = false;
+
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.ok(result.findings.some(item => item.code === "contextual-sense-ambiguous"));
+  assert.ok(result.findings.some(item => item.code === "pragmatic-pattern-candidate-only"));
+  assert.ok(result.findings.some(item => item.code === "grammatical-relations-conflict"));
+  assert.ok(result.findings.some(item => item.code === "semantic-role-conflict"));
+  assert.equal(result.coverage.contextualMeaning.ambiguousCount, 1);
+  assert.equal(result.coverage.pragmatics.candidateOnlyCount, 1);
+  assert.equal(result.coverage.grammaticalRelations.conflictCount, 1);
+  assert.equal(result.coverage.semanticRoles.conflictCount, 1);
+});
+
+test("an evidence layer with a shifted source span is rejected", () => {
+  const fixture = buildCase("es");
+  fixture.contextualMeaning.source.endUtf16 += 1;
+  fixture.contextualMeaning.source.textLengthUtf16 += 1;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-meaning-layer-sentence-span-mismatch");
+});
+
+test("missing evidence is reported as unavailable and cannot produce a complete interpretation", () => {
+  const fixture = buildCase("ja");
+  delete fixture.input.pragmatics;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.pragmatics.status, "unavailable");
+  assert.ok(result.findings.some(item => item.code === "pragmatics-not-supplied"));
+});

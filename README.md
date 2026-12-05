@@ -37,7 +37,7 @@ El contador **0/30** de RUNTIME-30 es la aceptación lingüística integral pend
 - **Runtime técnico:** rutas de prueba para las 30 bases y las 97 etiquetas de locale catalogadas; build y suite de Área 1 aprobados en [workflow #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671). Matriz Node.js 26 Linux/Windows/macOS: success. La validación no equivale a revisión lingüística gold.
 - **Integración:** los workflows [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) pasaron en el HEAD observado `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
 - **Aceptación lingüística integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. No se promueve cobertura por catálogos, fixtures, borradores ni muestras sintéticas.
-- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente no autoriza descargar, importar, usar como fixtures, entrenar con ni integrar corpus externos. Los materiales externos solo pueden consultarse lícitamente como referencia para desarrollo independiente.
+- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente permite adquirir, almacenar, procesar y usar material externo para entrenamiento y/o evaluación cuando la licencia o el dominio público cubran expresamente cada operación. Cada fuente requiere manifiesto, atribución, procedencia y revisión de los textos subyacentes. Los materiales sin permiso suficiente permanecen en cuarentena.
 - **Brechas técnicas conocidas:** léxicos propios aprobados para zh/ja/th/vi; revisión nativa/gold por idioma/variante; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
 
 El estado detallado, los criterios y los pendientes están en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md) y [ESTADO_INICIAL_FASES_30_IDIOMAS.md](ESTADO_INICIAL_FASES_30_IDIOMAS.md).
@@ -60,7 +60,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- El producto debe utilizar recursos creados independientemente por el proyecto. Los materiales externos sirven únicamente de referencia lícita durante el desarrollo; no se copian, entrenan ni incorporan al producto. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
+- El producto usa componentes propios; los materiales externos pueden usarse en entrenamiento/evaluación solo cuando su licencia lo permita. No incorporar ni redistribuir fuentes externas fuera de sus permisos. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.
@@ -68,4 +68,4 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Regla vigente:** la documentación histórica sobre incorporación/entrenamiento externo queda supersedida. El material de terceros solo sirve como referencia lícita para desarrollo independiente, sin copia, incorporación ni entrenamiento. CC0/dominio público requieren aprobación específica documentada.
+**Regla vigente (2026-12-04):** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` autoriza el uso lícito de material externo en entrenamiento y evaluación cuando la licencia lo permita. LitBank CC BY 4.0 está incorporado como muestra inglesa de evaluación narrativa; Tatoeba CC0/CC BY 2.0 FR está habilitado para perfiles lingüísticos de RUNTIME-30. Cada fuente conserva sus propias restricciones. Las tres áreas avanzan en paralelo.

@@ -284,3 +284,13 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - El cambio de aislamiento de transferencias epistemológicas por identidad en conflicto pasó el workflow independiente de Área 3: [CI #47479062799](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47479062799), commit probado `f7e785e78e55ac6978dbd009e754d6ed3947b71a`: type-check, build y suite automática `success`.
 - Esta validación cubre el código de COMPRENSIÓN-30 de ese HEAD; la integración transversal de cambios posteriores sigue ejecutándose y no se declara aprobada todavía.
+
+
+## COMPRENSIÓN-30 — límite de cadenas de transmisión de conocimiento (2026-12-05)
+
+- `src/character-knowledge-audit.ts` exporta `MAX_CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LENGTH = 32` y rechaza cadenas declaradas mayores con `RangeError`; no las trunca.
+- Se mantiene la validación de mínimo de dos fuentes, fuente inmediata coincidente, IDs válidos y ausencia de ciclos.
+- Regresión añadida para una cadena de 33 fuentes; especificación: `docs/CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LIMIT.md`.
+- Commits: `488b6506` (implementación), `6ee01035` (prueba), `b0f684a5` (documentación).
+- CI del nuevo HEAD pendiente de observación; no se declara validado hasta ver type-check, build y suite.
+- La cadena es procedencia declarada, no prueba de transmisión ni de verdad. Solo se usan datos sintéticos propios.

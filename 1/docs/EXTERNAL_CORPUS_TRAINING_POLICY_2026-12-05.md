@@ -5,7 +5,7 @@
 
 ## Alcance de la primera ejecución
 
-El pipeline descarga únicamente las fuentes registradas, valida título/autor/idioma/licencia y derechos con los comprobantes fijados, y utiliza una muestra de hasta 120.000 puntos de código por idioma. Texto y OCR permanecen en memoria o temporales privados y se descartan. No se guardan frases, archivos fuente ni n-gramas literales.
+El pipeline descarga únicamente las fuentes registradas, valida título/autor/idioma/licencia y derechos con los comprobantes fijados, y utiliza una muestra de 4.000 puntos de código por idioma en la primera ejecución (ajustable con límite inicial de 6.000). Texto y OCR permanecen en memoria o temporales privados y se descartan. No se guardan frases, archivos fuente ni n-gramas literales.
 
 El entregable es un perfil estadístico privado `hashed-unicode-character-ngram-frequency-profile` con órdenes 1, 2 y 3. Cada secuencia de caracteres se sustituye por SHA-256; el perfil conserva conteos, no cadenas fuente. El formato es compatible con `characterNgramProfileJson` y `characterNgramProfileSha256` de `processLanguageDocument`.
 
@@ -19,4 +19,4 @@ El texto indonesio procede de OCR no revisado. La cobertura es de una obra por i
 
 El informe separado registra fuente/autor/locale, licencia y jurisdicción, URLs de derechos, hashes SHA-256, bytes/puntos de código procesados, SHA-256 del perfil y verificación del runtime. Ningún texto fuente debe aparecer en informes, logs, artefactos o Git.
 
-El workflow conserva temporalmente solo el perfil hasheado y el informe de procedencia como artefacto de acceso privado, con retención limitada; elimina la carpeta temporal de origen y OCR al finalizar.
+El repositorio GitHub `jmpixelapp-jpg/desarrollo` es público. Por seguridad no se sube el perfil ni el informe como artefacto CI: ambos permanecen únicamente en el runner temporal, se valida que el runtime consuma el perfil para 30/30 idiomas y después se eliminan junto con los temporales OCR. Los logs públicos solo muestran conteos, estados y hashes, nunca el perfil ni texto fuente. No se crea una copia persistente para el propietario en esta ejecución.

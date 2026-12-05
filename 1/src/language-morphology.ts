@@ -16,8 +16,8 @@ import type { UnicodeCaseFoldMode } from "./unicode-case-fold.js";
 import type { LanguageMorphologyParadigmRule } from "./language-morphology-paradigms.js";
 import { isVerifiedLanguageMorphologyParadigmRuleCollection } from "./language-morphology-paradigms.js";
 
-export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.8.0" as const;
+export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.1.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.9.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
@@ -26,6 +26,7 @@ export const MAX_LANGUAGE_MORPHOLOGY_PACKAGE_RESOURCE_BYTES = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_MORPHOLOGY_PACKAGE_TOTAL_BYTES = 32 * 1024 * 1024;
 export const MAX_LANGUAGE_MORPHOLOGY_GENERATED_FORMS = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_RULES_PER_LEXEME = 32;
+export const MAX_LANGUAGE_MORPHOLOGY_DICTIONARY_SCAN_STEPS = 10_000_000;
 
 const UPOS = new Set([
   "ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM",
@@ -142,6 +143,7 @@ export interface LanguageMorphologySuccess {
     readonly lexicalUnitCount: number;
     readonly analyzedTokenCount: number;
     readonly ambiguousTokenCount: number;
+    readonly ambiguousSegmentationCount: number;
     readonly unmatchedTokenCount: number;
     readonly complete: boolean;
   };
@@ -620,12 +622,18 @@ function isSeparator(value: string): boolean {
   return /^[\p{White_Space}\p{Punctuation}\p{Symbol}]+$/u.test(value);
 }
 
+interface DictionaryScanResult {
+  readonly tokens: readonly Omit<LanguageMorphologyTokenResult, "index">[];
+  /** Number of source positions with multiple equally optimal token-boundary paths. */
+  readonly ambiguousSegmentationCount: number;
+}
+
 function dictionaryScan(
   text: string,
   blockStartUtf16: number,
   entries: readonly PreparedEntry[],
   caseFoldMode: UnicodeCaseFoldMode
-): readonly Omit<LanguageMorphologyTokenResult, "index">[] | null {
+): DictionaryScanResult | null {
   const segmented = segmentExtendedGraphemes(text, MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS);
   if (segmented === null) return null;
   const boundaries = segmented.boundariesUtf16;
@@ -657,13 +665,10 @@ function dictionaryScan(
     const surface = segmentExtendedGraphemes(foldedSurface, MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES);
     if (surface === null || surface.graphemeCount === 0) continue;
     let node = root;
-    const surfaceClusters: string[] = [];
     for (let index = 0; index + 1 < surface.boundariesUtf16.length; index++) {
-      surfaceClusters.push(foldedSurface.slice(
+      const cluster = foldedSurface.slice(
         surface.boundariesUtf16[index]!, surface.boundariesUtf16[index + 1]!
-      ));
-    }
-    for (const cluster of surfaceClusters) {
+      );
       let next = node.children.get(cluster);
       if (next === undefined) {
         next = { children: new Map(), entries: [] };
@@ -674,57 +679,116 @@ function dictionaryScan(
     node.entries.push(prepared);
   }
 
-  const findLongest = (start: number): { readonly end: number; readonly entries: readonly PreparedEntry[] } | null => {
-    let node = root;
-    let foldedCursor = sourceFoldedBoundaries[start]!;
-    let bestEnd = -1;
-    let bestEntries: readonly PreparedEntry[] = [];
-    for (; foldedCursor < foldedClusters.length; foldedCursor++) {
-      const next = node.children.get(foldedClusters[foldedCursor]!);
-      if (next === undefined) break;
-      node = next;
-      const sourceEnd = sourceBoundaryByFoldedIndex.get(foldedCursor + 1);
-      if (node.entries.length > 0 && sourceEnd !== undefined && sourceEnd > start) {
-        bestEnd = sourceEnd;
-        bestEntries = node.entries;
+  const clusterCount = sourceClusters.length;
+  const bestKnownUnits = new Uint32Array(clusterCount + 1);
+  const bestKnownTokenCount = new Uint32Array(clusterCount + 1);
+  const nextBoundary = new Uint32Array(clusterCount + 1);
+  const ambiguousPaths = new Uint32Array(clusterCount + 1);
+  const selectedEntries: Array<readonly PreparedEntry[] | null> = new Array(clusterCount + 1).fill(null);
+  nextBoundary[clusterCount] = clusterCount;
+
+  let scanSteps = 0;
+  for (let start = clusterCount - 1; start >= 0; start--) {
+    // Skips and unknown letters begin with a one-grapheme fallback path.
+    let bestEnd = start + 1;
+    let bestEntries: readonly PreparedEntry[] | null = null;
+    let bestUnits = bestKnownUnits[bestEnd]!;
+    let bestTokenCount = bestKnownTokenCount[bestEnd]!;
+    let bestAmbiguous = ambiguousPaths[bestEnd]!;
+
+    if (isLetterOrMark(sourceClusters[start]!)) {
+      let node = root;
+      let foldedCursor = sourceFoldedBoundaries[start]!;
+      while (foldedCursor < foldedClusters.length) {
+        scanSteps++;
+        if (scanSteps > MAX_LANGUAGE_MORPHOLOGY_DICTIONARY_SCAN_STEPS) return null;
+        const next = node.children.get(foldedClusters[foldedCursor]!);
+        if (next === undefined) break;
+        node = next;
+        const sourceEnd = sourceBoundaryByFoldedIndex.get(foldedCursor + 1);
+        if (node.entries.length > 0 && sourceEnd !== undefined && sourceEnd > start) {
+          const candidateUnits = (sourceEnd - start) + bestKnownUnits[sourceEnd]!;
+          const candidateTokenCount = 1 + bestKnownTokenCount[sourceEnd]!;
+          const candidateAmbiguous = ambiguousPaths[sourceEnd]!;
+          const better = candidateUnits > bestUnits ||
+            (candidateUnits === bestUnits && candidateTokenCount < bestTokenCount);
+          const tiedWithDifferentBoundary = candidateUnits === bestUnits &&
+            candidateTokenCount === bestTokenCount && sourceEnd !== bestEnd;
+          if (better) {
+            bestUnits = candidateUnits;
+            bestTokenCount = candidateTokenCount;
+            bestEnd = sourceEnd;
+            bestEntries = node.entries;
+            bestAmbiguous = candidateAmbiguous;
+          } else if (tiedWithDifferentBoundary) {
+            bestAmbiguous = Math.min(
+              clusterCount,
+              Math.max(bestAmbiguous, candidateAmbiguous) + 1
+            );
+            // Deterministic tie-break only selects a stable representation;
+            // the ambiguity counter prevents the result from claiming complete.
+            if (sourceEnd > bestEnd) {
+              bestEnd = sourceEnd;
+              bestEntries = node.entries;
+            }
+          } else if (candidateUnits === bestUnits && candidateTokenCount === bestTokenCount) {
+            bestAmbiguous = Math.max(bestAmbiguous, candidateAmbiguous);
+          }
+        }
+        foldedCursor++;
       }
     }
-    return bestEnd > start ? { end: bestEnd, entries: bestEntries } : null;
-  };
+
+    bestKnownUnits[start] = bestUnits;
+    bestKnownTokenCount[start] = bestTokenCount;
+    nextBoundary[start] = bestEnd;
+    selectedEntries[start] = bestEntries;
+    ambiguousPaths[start] = bestAmbiguous;
+  }
 
   const output: Omit<LanguageMorphologyTokenResult, "index">[] = [];
   let cursor = 0;
-  while (cursor < sourceClusters.length) {
+  while (cursor < clusterCount) {
     if (!isLetterOrMark(sourceClusters[cursor]!)) {
       cursor++;
       continue;
     }
-    const matched = findLongest(cursor);
-    if (matched !== null) {
-      const start = boundaries[cursor]!;
-      const end = boundaries[matched.end]!;
+    const end = nextBoundary[cursor]!;
+    const matchedEntries = selectedEntries[cursor];
+    if (matchedEntries !== null) {
+      const startUtf16 = boundaries[cursor]!;
+      const endUtf16 = boundaries[end]!;
       output.push(makeTokenResult(
-        output.length, blockStartUtf16 + start, blockStartUtf16 + end,
-        text.slice(start, end),
-        matched.entries
+        output.length,
+        blockStartUtf16 + startUtf16,
+        blockStartUtf16 + endUtf16,
+        text.slice(startUtf16, endUtf16),
+        matchedEntries
       ));
-      cursor = matched.end;
+      cursor = end;
       continue;
     }
 
     const unmatchedStart = cursor;
-    cursor++;
-    while (cursor < sourceClusters.length && isLetterOrMark(sourceClusters[cursor]!) && findLongest(cursor) === null) {
-      cursor++;
+    cursor = end;
+    while (cursor < clusterCount && isLetterOrMark(sourceClusters[cursor]!) &&
+        selectedEntries[cursor] === null) {
+      cursor = nextBoundary[cursor]!;
     }
-    const start = boundaries[unmatchedStart]!;
-    const end = boundaries[cursor]!;
+    const startUtf16 = boundaries[unmatchedStart]!;
+    const endUtf16 = boundaries[cursor]!;
     output.push(makeTokenResult(
-      output.length, blockStartUtf16 + start, blockStartUtf16 + end,
-      text.slice(start, end), []
+      output.length,
+      blockStartUtf16 + startUtf16,
+      blockStartUtf16 + endUtf16,
+      text.slice(startUtf16, endUtf16),
+      []
     ));
   }
-  return Object.freeze(output);
+  return Object.freeze({
+    tokens: Object.freeze(output),
+    ambiguousSegmentationCount: ambiguousPaths[0]!
+  });
 }
 
 
@@ -1023,11 +1087,13 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
   const dictionaryMode = DICTIONARY_SEGMENTATION_LANGUAGES.has(language.baseLanguage);
   const automaticTokenization = !dictionaryMode && input.tokens === undefined;
   let output: readonly Omit<LanguageMorphologyTokenResult, "index">[];
+  let ambiguousSegmentationCount = 0;
   if (dictionaryMode) {
     const caseFoldMode: UnicodeCaseFoldMode = language.baseLanguage === "tr" ? "turkic" : "default";
     const scanned = dictionaryScan(text, startUtf16, lookupEntries, caseFoldMode);
-    if (scanned === null) return reject("morphology-grapheme-budget-exceeded", "El bloque excede el presupuesto de grafemas morfológicos.");
-    output = scanned;
+    if (scanned === null) return reject("morphology-grapheme-budget-exceeded", "El bloque excede el presupuesto de grafemas o pasos de diccionario.");
+    output = scanned.tokens;
+    ambiguousSegmentationCount = scanned.ambiguousSegmentationCount;
   } else {
     const automaticTokens = automaticTokenization ? tokenizeMorphologyText(text, startUtf16) : null;
     if (automaticTokenization && automaticTokens === null) {
@@ -1079,8 +1145,8 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
   const ambiguousTokenCount = tokens.filter(token => token.status === "ambiguous").length;
   const unmatchedTokenCount = tokens.filter(token => token.status === "unmatched").length;
   const hasLetters = /[\p{Letter}\p{Mark}]/u.test(text);
-  const complete = ambiguousTokenCount === 0 && unmatchedTokenCount === 0 &&
-    (tokens.length > 0 || !hasLetters);
+  const complete = ambiguousTokenCount === 0 && ambiguousSegmentationCount === 0 &&
+    unmatchedTokenCount === 0 && (tokens.length > 0 || !hasLetters);
 
   return Object.freeze({
     schemaVersion: LANGUAGE_MORPHOLOGY_SCHEMA_VERSION,
@@ -1104,12 +1170,14 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
       lexicalUnitCount: tokens.length,
       analyzedTokenCount,
       ambiguousTokenCount,
+      ambiguousSegmentationCount,
       unmatchedTokenCount,
       complete
     }),
     tokens,
     warnings: Object.freeze([
       ...(ambiguousTokenCount > 0 ? ["ambiguous-surface-forms-retain-all-approved-analyses"] : []),
+      ...(ambiguousSegmentationCount > 0 ? ["dictionary-segmentation-has-equally-optimal-boundary-paths"] : []),
       ...(unmatchedTokenCount > 0 ? ["unknown-surface-forms-left-unanalysed"] : []),
       ...(generatedCount > 0 ? ["reviewed-paradigm-rules-generated-" + generatedCount + "-candidate-forms"] : []),
       ...(tokens.length === 0 && hasLetters ? ["no-lexical-units-could-be-segmented-from-approved-entries"] : [])

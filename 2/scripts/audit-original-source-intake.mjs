@@ -36,7 +36,7 @@ function safeRelative(value,label){
      value.split("/").some(part=>part===""||part==="."||part===".."))throw new Error(label+" contiene una ruta relativa no segura.");
   return value;
 }
-async function readRegularFile(root,relativePath,label,maxBytes){
+export async function readRegularFile(root,relativePath,label,maxBytes){
   if(!Number.isSafeInteger(maxBytes)||maxBytes<=0){
     throw new Error(label+" requiere un límite de bytes entero positivo y seguro.");
   }

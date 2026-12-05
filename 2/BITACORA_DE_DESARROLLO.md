@@ -1,3 +1,13 @@
+## 2026-12-05 — DATA-30: mandato práctico y adquisición ejecutable por lote
+
+- Se fijó en DATA-185 que el objetivo de Área 2 es implementar y ejecutar los seis componentes prácticos: corpus de 30 idiomas/97 variantes; adquisición; preparación UTF-8/Unicode y estructura; calidad; trazabilidad; y validación real.
+- No se contabilizan como avance principal tandas de comprobaciones, matrices, documentación o CI que no entreguen adquisición/procesamiento funcional. Las pruebas/workflows apoyan el producto, no lo sustituyen.
+- Se añadió `scripts/acquire-human-pd-cc0-test-batch.mjs` y el comando `npm --prefix 2 run acquire:human-test-batch -- --sample all`. Carga los catálogos allowlisted, ejecuta los adaptadores reales Wikisource/GitHub con workspaces separados, conserva el staging privado y persiste un informe agregado sin contenido fuente. Permite seleccionar una muestra concreta.
+- El catálogo actual tiene seis muestras de seis idiomas base: en, es, fr, it, pt y ta. No se afirma que se hayan adquirido en esta tanda ni que exista cobertura 30/97.
+- Se añadió una prueba enfocada para composición/selección del lote. El test runner de Área 2 descubre automáticamente las pruebas `.test.mjs`.
+- El workflow DATA-163 se simplificó a un único paso de lote para adquisición real, resumen agregado y limpieza del staging efímero.
+- Próximo trabajo práctico: ejecutar el lote en workflow_dispatch o con red local; corregir fallos reales de adquisición; ampliar fuentes aprobadas hasta 30 idiomas y después 97 variantes con evidencia exacta; recibir documentos originales propios mediante intake firmado; mejorar preparación y diagnósticos con datos reales.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

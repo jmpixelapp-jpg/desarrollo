@@ -99,8 +99,8 @@ La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2
 
 **Frentes que siguen abiertos:**
 - Minería CJK: CI confirmado sobre 415 documentos (zh 283, ja 66, th 66): 43 candidatos n-grama y 179 palabras completas ICU por canales separados, con holdout documental y sin inserción automática. Véase `reports/data109-cjk-whole-word-mining-ci.json`.
-- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) se conserva **solo como referencia de metadatos**. La política vigente no autoriza descargar paquetes, importar transcripciones, extraer audio ni procesar esos datos en pipelines. No ejecutar instrucciones de DATA-78/126/127. Para desarrollo, consultar las fichas como referencia lícita y crear ejemplos/datos propios desde cero.
-- Tatoeba CC0: 86.952 registros y cinco perfiles fueron cifras de una ejecución anterior. **Resultado histórico/no reutilizable:** no usar esos archivos, registros ni perfiles; no se consideran recursos propios, material de producto ni permiso para repetir descargas o entrenamiento.
+- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) se conserva como inventario de candidatos, no como permiso de uso. No ejecutar el importador heredado DATA-78/126/127: cada locale, paquete, transcripción, audio y uso exige revisión/licencia y adaptador específicos. La autorización DATA-185/DATA-194 cubre solo las cinco fuentes del allowlist actual; Common Voice no está en él.
+- Tatoeba CC0: 86.952 registros y cinco perfiles fueron cifras de una ejecución anterior. **Resultado histórico/no incorporado a DATA-185:** no reutilizar automáticamente esos archivos ni perfiles. Tatoeba no forma parte del allowlist DATA-185/DATA-194; cualquier reactivación requiere revisión actual de release, derechos, atribución, finalidad y migración de su adaptador heredado.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
 
 ## DATA-106 — lote real en PR #97, todavía no integrado (3 de diciembre de 2026)
@@ -123,7 +123,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Bajo la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`, los materiales externos solo se pueden consultar lícitamente como referencia técnica: no se pueden adquirir, incorporar, procesar, evaluar ni usar para entrenamiento. Los recursos externos históricos permanecen en cuarentena y separados del corpus original propio, del intake de autoría humana y de los conjuntos gold.
+El corpus DATA-30 incluye borradores originales asistidos por IA; no equivale a escritura humana certificada ni gold. Los materiales externos licenciados pueden utilizarse mediante las autorizaciones y allowlists vigentes, con procedencia y derechos por capa. DATA-185/DATA-194 habilitan cinco fuentes revisadas para desarrollo y entrenamiento estadístico privado; se mantienen separados del corpus original propio, del intake de autoría humana y de los conjuntos gold. Los recursos externos históricos no incluidos en el allowlist siguen en cuarentena.
 
 ## Historial de entregas y métricas anteriores
 
@@ -164,7 +164,7 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 
 ## Historial de pipelines externos — estado histórico y guardas actuales
 
-Los comandos DATA-78 y sus métricas se conservan únicamente como historial técnico. Su bloqueo refleja la política vinculante actual: no se autoriza adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos, independientemente de la licencia abierta declarada por un dataset. Las fuentes externas pueden consultarse lícitamente solo como referencia técnica; no reactivar scripts antiguos ni rutas de adquisición. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
+Los comandos DATA-78 y sus métricas se conservan únicamente como historial técnico. Sus entrypoints heredados siguen bloqueados hasta una migración fuente-específica con allowlist, manifiesto, derechos por capa y pruebas; ese hard-stop técnico no es una prohibición general de adquirir materiales externos. Para las fuentes actualmente autorizadas, seguir DATA-185/DATA-194. No reactivar scripts antiguos ni rutas genéricas sin revisión. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
@@ -265,7 +265,7 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
 - Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
 - Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
-- **Regla vigente (2026-12-05):** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. La autorización de uso externo del 4 de diciembre quedó supersedida. No adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos. Mantener materiales de terceros en cuarentena y continuar con datos originales propios y fixtures sintéticos.
+- **Regla vigente (2026-12-05):** `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`, con la ampliación DATA-194 del 5 de diciembre. Las cinco fuentes PD/PD/CC0 del catálogo DATA-185 pueden usarse para desarrollo y entrenamiento estadístico privado bajo sus límites. Los importadores externos históricos permanecen bloqueados hasta su migración fuente-específica. Mantener separados los materiales externos, los originales propios, DATA-163 test-only y los fixtures sintéticos.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 

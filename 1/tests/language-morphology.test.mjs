@@ -328,6 +328,8 @@ function makeParadigmRule(tag, overrides = {}) {
     upos: overrides.upos ?? "NOUN",
     sourceFeatureBundle: overrides.sourceFeatureBundle ?? "Number=Sing",
     targetFeatureBundle: overrides.targetFeatureBundle ?? "Number=Plur",
+    removePrefix: overrides.removePrefix ?? "",
+    appendPrefix: overrides.appendPrefix ?? "",
     removeSuffix: overrides.removeSuffix ?? "",
     appendSuffix: overrides.appendSuffix ?? "s"
   };
@@ -383,6 +385,91 @@ test("approved paradigm generates a plural form and preserves both base and rule
   assert.equal(candidate.derivations[0].removeSuffix, "");
   assert.equal(candidate.derivations[0].appendSuffix, "s");
   assert.equal(candidate.provenance[0].sourceReference.includes("morphology:"), true);
+});
+
+test("approved prefix rules generate prefixed forms and preserve derivation provenance", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "happy", {
+      entryId: "en-happy-adjective",
+      lemma: "happy",
+      upos: "ADJ",
+      featureBundle: "Degree=Pos"
+    })
+  ]);
+  const paradigms = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "unhappy-prefix",
+      upos: "ADJ",
+      sourceFeatureBundle: "Degree=Pos",
+      targetFeatureBundle: "Degree=Pos|Polarity=Neg",
+      appendPrefix: "un"
+    })
+  ]);
+  assert.equal(morphology.status, "loaded");
+  assert.equal(paradigms.status, "loaded", paradigms.error?.message);
+  const result = runDocument("en", "unhappy", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const candidate = result.morphologyProfiles[0].analysis.tokens[0].candidates[0];
+  assert.equal(candidate.lemma, "happy");
+  assert.deepEqual(candidate.features, { Degree: ["Pos"], Polarity: ["Neg"] });
+  assert.equal(candidate.derivations[0].appendPrefix, "un");
+  assert.equal(candidate.derivations[0].removePrefix, "");
+});
+
+test("approved circumfix rules generate German participles with both affix spans declared", async () => {
+  const morphology = await loadRows("de", [
+    makeRow("de", "spielen", {
+      entryId: "de-spielen-infinitive",
+      lemma: "spielen",
+      upos: "VERB",
+      featureBundle: "VerbForm=Inf"
+    })
+  ]);
+  const paradigms = await loadParadigms("de", [
+    makeParadigmRule("de", {
+      ruleId: "spielen-to-gespielt",
+      upos: "VERB",
+      sourceFeatureBundle: "VerbForm=Inf",
+      targetFeatureBundle: "Tense=Past|VerbForm=Part",
+      appendPrefix: "ge",
+      removeSuffix: "en",
+      appendSuffix: "t"
+    })
+  ]);
+  assert.equal(morphology.status, "loaded");
+  assert.equal(paradigms.status, "loaded", paradigms.error?.message);
+  const result = runDocument("de", "gespielt", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const candidate = result.morphologyProfiles[0].analysis.tokens[0].candidates[0];
+  assert.equal(candidate.lemma, "spielen");
+  assert.deepEqual(candidate.features, { Tense: ["Past"], VerbForm: ["Part"] });
+  assert.equal(candidate.derivations[0].appendPrefix, "ge");
+  assert.equal(candidate.derivations[0].removeSuffix, "en");
+  assert.equal(candidate.derivations[0].appendSuffix, "t");
+});
+
+test("legacy suffix-only paradigm rows load with empty prefix operations", async () => {
+  const { removePrefix, appendPrefix, ...legacyRule } = makeParadigmRule("en");
+  void removePrefix;
+  void appendPrefix;
+  const loaded = await loadParadigms("en", [legacyRule]);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  assert.equal(loaded.rules[0].removePrefix, "");
+  assert.equal(loaded.rules[0].appendPrefix, "");
+});
+
+test("a paradigm must change at least one declared prefix or suffix operation", async () => {
+  const loaded = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "no-op",
+      removePrefix: "",
+      appendPrefix: "",
+      removeSuffix: "",
+      appendSuffix: ""
+    })
+  ]);
+  assert.equal(loaded.status, "rejected");
+  assert.equal(loaded.error.code, "paradigm-row-invalid");
 });
 
 test("paradigm rules only apply to their declared UPOS and source feature bundle", async () => {

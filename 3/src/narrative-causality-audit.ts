@@ -194,13 +194,17 @@ export function auditNarrativeCausality(
     if (cause.timelineId !== effect.timelineId) {
       throw new RangeError("Los eventos enlazados deben pertenecer a la misma timelineId.");
     }
-    if (cause.chronologyOrder > effect.chronologyOrder) {
+    const isDirectionalCausalRelation = link.relation === "causes" ||
+      link.relation === "contributes-to" || link.relation === "enables" ||
+      link.relation === "prevents";
+    // A correlation has no cause/effect direction. Its endpoint order must not
+    // be interpreted as a causal claim or reported as a temporal inversion.
+    if (isDirectionalCausalRelation && cause.chronologyOrder > effect.chronologyOrder) {
       signals.push(makeSignal("causal-link-points-forward-in-time",
         [cause.eventId, effect.eventId], [cause.evidence, link.evidence, effect.evidence], link));
     }
     if (link.relation === "correlates-with") correlationLinkCount += 1;
-    else if (link.relation === "causes" || link.relation === "contributes-to" ||
-        link.relation === "enables" || link.relation === "prevents") causalLinkCount += 1;
+    else if (isDirectionalCausalRelation) causalLinkCount += 1;
     else {
       signals.push(makeSignal("causal-link-unverified-or-unknown",
         [cause.eventId, effect.eventId], [cause.evidence, link.evidence, effect.evidence], link));

@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-morphology.ts` y `src/language-morphology-paradigms.ts`  
 **Integración:** `processLanguageDocument(input)`  
-**Contrato de datos:** `1.0.0` · **Motor de lookup:** `0.7.0` · **Motor de paradigmas:** `0.4.0`  
+**Contrato de datos:** `1.0.0` · **Motor de lookup:** `0.8.0` · **Motor de paradigmas:** `0.4.0`  
 **Estado:** lookup revisado y generación productiva acotada por reglas explícitas; no es todavía un analizador morfológico completo.
 
 ## Qué ejecuta
@@ -49,6 +49,15 @@ Cada fila de `LanguageMorphologyEntry` debe incluir:
 Las entradas de terceros solo se admiten cuando los derechos del dataset, las anotaciones y los textos subyacentes están verificados para uso en runtime. La autorización del propietario no reemplaza licencias ni derechos de terceros. Las entradas propias usan el identificador interno de licencia del proyecto.
 
 Las filas no se pasan manualmente: deben cargarse con `loadApprovedLanguageMorphologyFromPackage`, que valida el manifiesto, el origen propio, la revisión independiente y los bytes reales contra longitud y SHA-256. El motor rechaza arrays construidos a mano o copiados. Los recursos externos necesitan un loader y una autorización separados.
+
+
+## Segmentación automática de tokens — motor 0.8.0
+
+Cuando `analyzeLanguageMorphology` recibe un bloque de texto sin el campo opcional `tokens`, el motor segmenta automáticamente las secuencias Unicode de letras, marcas y números para los idiomas con separación por espacios. Conserva apóstrofos y guiones internos cuando están entre unidades léxicas, y produce spans UTF-16 absolutos antes del lookup de formas revisadas y de las reglas de paradigma. El llamador puede seguir suministrando tokens explícitos cuando su segmentación sea más adecuada.
+
+Para zh/ja/th/vi se conserva la ruta de segmentación por diccionario y coincidencia máxima de entradas aprobadas; no se sustituye por segmentación ingenua basada en espacios. La tokenización automática no crea lemas, UPOS, rasgos, raíces ni formas flexionadas. Una palabra no cubierta sigue como `unmatched`; los números pueden separarse por puntuación (por ejemplo, la puntuación decimal no se interpreta como parte de una única forma).
+
+La regresión `morphology automatically tokenizes Unicode words when callers omit token spans` valida tokens con diacríticos/offsets, puntuación inicial, apóstrofos internos y offsets absolutos. Sigue siendo una mejora de segmentación previa al lookup, no un analizador morfológico abierto.
 
 ## Estados
 

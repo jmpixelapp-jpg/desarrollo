@@ -13,7 +13,7 @@
 - CI Área 2→3 #47202122986 y transversal #47202122995 en `success`: Área 2 1.167, Área 3 2.455, integración 2→3 16, integración transversal 23; cero fallos.
 - 13 tags conservan residuos no resueltos: 9 zh, 2 ja, 2 th; total 21.834 grafemas. Mantener abierta la revisión de segmentación CJK/Thai, sin atribuir automáticamente los residuos a errores lingüísticos.
 - Datos agregados persistidos en `reports/data30-acquisition-ci-2026-12-03.json`; tabla completa en `docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md`.
-- No modificar las puertas por este resultado. La ejecución completa de adquisición no equivale a validación nativa/humana ni cierra DATA-30; Common Voice continúa sin importación local en este snapshot y COMPRENSIÓN-30 permanece bloqueada.
+- No modificar las puertas por este resultado. La ejecución completa de adquisición no equivale a validación nativa/humana ni cierra DATA-30; Common Voice continúa sin importación local en este snapshot. COMPRENSIÓN-30 continúa desarrollándose en paralelo y consume progresivamente las entradas disponibles, sin declarar aceptación antes de cumplir sus propios criterios.
 
 ## DATA-127 / DATA-128 — cierre técnico del día (3 de diciembre de 2026)
 

@@ -1,3 +1,11 @@
+## 2026-12-05 — correcciones de CI para DATA-190/DATA-191
+
+- CI del HEAD anterior encontró dos fallos en Área 2: (1) la prueba de duplicación de `resourceId` mostraba que el diagnóstico genérico `slot-validation-failed` prevalecía; (2) la prueba de cola buscaba la subcadena `documentId` en todo JSON y colisionaba con el flag permitido `documentIdsIncluded`.
+- Se corrigió la precedencia: `cross-variant-identity-conflict` sustituye tanto `none` como el código genérico `slot-validation-failed`, pero conserva diagnósticos específicos (hash, metadata o firma).
+- Se corrigió la prueba de privacidad para comprobar que ninguna fila contiene la propiedad `documentId`, sin confundirla con el flag agregado de privacidad.
+- Nueva ejecución CI sobre el HEAD corregido pendiente.
+- No se modificaron archivos de Área 1, documentos humanos ni workspaces persistentes.
+
 ## 2026-12-05 — DATA-191: diagnósticos para conflictos de identidad entre variantes
 
 - Se detectó que la auditoría global bloqueaba duplicados de `sourceId`, texto exacto y `resourceId` después de auditar cada slot, pero dejaba `diagnosticCode=none` y `recommendedAction=none`.

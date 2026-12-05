@@ -23,7 +23,10 @@ function nameTokens(value){return String(value).normalize("NFC").toLocaleLowerCa
 export function authorIdentityMatches(pageText,expectedAuthor){
  const observed=nameTokens(pageText),expected=nameTokens(expectedAuthor),used=new Set();
  if(expected.length===0)return false;
- for(const token of expected){
+ // Match full name tokens before initials so surname-first catalog entries
+ // cannot consume the first initial's candidate token.
+ const ordered=[...expected].sort((left,right)=>right.length-left.length);
+ for(const token of ordered){
   const match=observed.findIndex((candidate,index)=>!used.has(index)&&
    (token.length===1?candidate.startsWith(token):candidate===token));
   if(match<0)return false;

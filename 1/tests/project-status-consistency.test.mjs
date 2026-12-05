@@ -37,7 +37,7 @@ test("los documentos reflejan el permiso de prueba/validación y mantienen bloqu
   assert.match(ownerInstructions, /No se admiten CC BY, CC BY-SA, CC BY-NC, CC BY-ND/u);
   assert.match(ownerInstructions, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   assert.match(permissions, new RegExp(policy, "u"));
-  assert.match(permissions, /No se permite entrenar modelos, perfiles estadísticos o n-gramas/u);
+  assert.match(permissions, /No se permite entrenar, ajustar, evaluar o crear modelos, perfiles estadísticos, n-gramas/u);
   assert.equal(registry.policyId, policy);
   assert.equal(registry.sources.length, 30);
   assert.equal(registry.trainingAllowed, false);

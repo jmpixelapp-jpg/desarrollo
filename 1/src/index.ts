@@ -1202,3 +1202,31 @@ export type {
   LanguageSemanticRelationsFailure,
   LanguageSemanticRelationsResult
 } from "./language-semantic-relations.js";
+
+export {
+  analyzeLanguagePragmatics,
+  loadApprovedLanguagePragmaticsFromPackage,
+  combineApprovedLanguagePragmaticsEntries,
+  LANGUAGE_PRAGMATICS_SCHEMA_VERSION,
+  LANGUAGE_PRAGMATICS_ENGINE_VERSION,
+  MAX_LANGUAGE_PRAGMATICS_ENTRIES,
+  MAX_LANGUAGE_PRAGMATICS_TEXT_UNITS,
+  MAX_LANGUAGE_PRAGMATICS_RESOURCE_BYTES,
+  MAX_LANGUAGE_PRAGMATICS_PACKAGE_BYTES,
+  MAX_LANGUAGE_PRAGMATICS_CUES_PER_ENTRY
+} from "./language-pragmatics.js";
+export type {
+  LanguagePragmaticPatternType,
+  LanguagePragmaticPatternEntry,
+  LanguagePragmaticsCueEvidence,
+  LanguagePragmaticsCandidate,
+  LanguagePragmaticsOccurrence,
+  LanguagePragmaticsSuccess,
+  LanguagePragmaticsUnavailable,
+  LanguagePragmaticsFailure,
+  LanguagePragmaticsResult,
+  LanguagePragmaticsPackageAssetInput,
+  LanguagePragmaticsPackageLoaded,
+  LanguagePragmaticsPackageBlocked,
+  LanguagePragmaticsPackageLoadResult
+} from "./language-pragmatics.js";

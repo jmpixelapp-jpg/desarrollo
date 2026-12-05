@@ -42,7 +42,13 @@ export type LanguageInterpretationFindingCode =
   | "grammatical-relations-not-supplied"
   | "grammatical-relations-unavailable"
   | "grammatical-relations-conflict"
+  | "grammatical-relations-ambiguous"
+  | "grammatical-relations-unverified"
   | "grammatical-feature-conflict"
+  | "grammatical-feature-ambiguous"
+  | "grammatical-feature-unverified"
+  | "semantic-role-ambiguous"
+  | "semantic-role-unverified"
   | "contextual-meaning-not-supplied"
   | "contextual-meaning-unavailable"
   | "contextual-sense-ambiguous"
@@ -159,6 +165,8 @@ export interface LanguageInterpretationReconciliationSuccess {
       readonly conflictCount: number;
       readonly unverifiedCount: number;
       readonly featureConflictCount: number;
+      readonly featureAmbiguousCount: number;
+      readonly featureUnverifiedCount: number;
     };
     readonly contextualMeaning: {
       readonly status: DimensionStatus;
@@ -172,6 +180,8 @@ export interface LanguageInterpretationReconciliationSuccess {
       readonly frameCount: number;
       readonly roleCount: number;
       readonly supportedRoleCount: number;
+      readonly ambiguousCount: number;
+      readonly unverifiedCount: number;
       readonly conflictCount: number;
     };
     readonly pragmatics: {
@@ -512,6 +522,8 @@ export function reconcileLanguageInterpretationEvidence(
   let grammaticalConflictCount = 0;
   let grammaticalUnverifiedCount = 0;
   let featureConflictCount = 0;
+  let featureAmbiguousCount = 0;
+  let featureUnverifiedCount = 0;
 
   if (grammaticalRelations === undefined) {
     pushFinding(findings, "grammatical-relations-not-supplied", "grammatical-relations", "notice");
@@ -537,6 +549,10 @@ export function reconcileLanguageInterpretationEvidence(
           else grammaticalUnverifiedCount += 1;
           featureConflictCount += relation.featureCompatibilityChecks
             .filter(check => check.status === "conflict").length;
+          featureAmbiguousCount += relation.featureCompatibilityChecks
+            .filter(check => check.status === "ambiguous").length;
+          featureUnverifiedCount += relation.featureCompatibilityChecks
+            .filter(check => check.status === "unverified").length;
         }
         if (candidate.clauseEvidence !== null) {
           addEvidence("syntax", {
@@ -552,8 +568,25 @@ export function reconcileLanguageInterpretationEvidence(
       if (grammaticalConflictCount > 0) {
         pushFinding(findings, "grammatical-relations-conflict", "grammatical-relations", "conflict");
       }
+      if (grammaticalAmbiguousCount > 0) {
+        pushFinding(findings, "grammatical-relations-ambiguous", "grammatical-relations", "warning");
+      }
+      if (grammaticalUnverifiedCount > 0) {
+        pushFinding(findings, "grammatical-relations-unverified", "grammatical-relations", "notice");
+      }
       if (featureConflictCount > 0) {
         pushFinding(findings, "grammatical-feature-conflict", "grammatical-relations", "conflict");
+      }
+      if (featureAmbiguousCount > 0) {
+        pushFinding(findings, "grammatical-feature-ambiguous", "grammatical-relations", "warning");
+      }
+      if (featureUnverifiedCount > 0) {
+        pushFinding(findings, "grammatical-feature-unverified", "grammatical-relations", "notice");
+      }
+      if (grammaticalAmbiguousCount > 0 || grammaticalUnverifiedCount > 0 ||
+          grammaticalConflictCount > 0 || featureConflictCount > 0 ||
+          featureAmbiguousCount > 0 || featureUnverifiedCount > 0) {
+        grammaticalStatus = "partial";
       }
     }
   }
@@ -607,6 +640,8 @@ export function reconcileLanguageInterpretationEvidence(
   let semanticRoleFrameCount = 0;
   let semanticRoleSupportedCount = 0;
   let semanticRoleConflictCount = 0;
+  let semanticRoleAmbiguousCount = 0;
+  let semanticRoleUnverifiedCount = 0;
   if (semanticRoles === undefined) {
     pushFinding(findings, "semantic-roles-not-supplied", "semantic-roles", "notice");
   } else if (semanticRoles.status === "rejected") {
@@ -655,10 +690,19 @@ export function reconcileLanguageInterpretationEvidence(
             semanticRoleConflictCount += 1;
             pushFinding(findings, "semantic-role-conflict", "semantic-roles", "conflict",
               relation.argument.startUtf16, relation.argument.endUtf16);
+          } else if (relation.status === "morphology-ambiguous") {
+            semanticRoleAmbiguousCount += 1;
+            pushFinding(findings, "semantic-role-ambiguous", "semantic-roles", "warning",
+              relation.argument.startUtf16, relation.argument.endUtf16);
+          } else if (!relation.supported) {
+            semanticRoleUnverifiedCount += 1;
+            pushFinding(findings, "semantic-role-unverified", "semantic-roles", "notice",
+              relation.argument.startUtf16, relation.argument.endUtf16);
           }
         }
       }
-      if (semanticRoles.status === "complete" && semanticRoleConflictCount === 0) {
+      if (semanticRoles.status === "complete" && semanticRoleConflictCount === 0 &&
+          semanticRoleAmbiguousCount === 0 && semanticRoleUnverifiedCount === 0) {
         semanticRolesStatus = "complete";
       } else {
         semanticRolesStatus = "partial";
@@ -739,7 +783,9 @@ export function reconcileLanguageInterpretationEvidence(
       ambiguousCount: grammaticalAmbiguousCount,
       conflictCount: grammaticalConflictCount,
       unverifiedCount: grammaticalUnverifiedCount,
-      featureConflictCount
+      featureConflictCount,
+      featureAmbiguousCount,
+      featureUnverifiedCount
     }),
     contextualMeaning: Object.freeze({
       status: contextualStatus,
@@ -753,6 +799,8 @@ export function reconcileLanguageInterpretationEvidence(
       frameCount: semanticRoleFrameCount,
       roleCount: semanticRoleDecisions.length,
       supportedRoleCount: semanticRoleSupportedCount,
+      ambiguousCount: semanticRoleAmbiguousCount,
+      unverifiedCount: semanticRoleUnverifiedCount,
       conflictCount: semanticRoleConflictCount
     }),
     pragmatics: Object.freeze({

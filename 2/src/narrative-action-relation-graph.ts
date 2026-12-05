@@ -96,7 +96,7 @@ function plainRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function boundedString(value: unknown, label: string, maximum: number): string {
-  if (typeof value !== "string" || !value.trim() || value.length > maximum) {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > maximum) {
     throw new TypeError(label + " debe ser una cadena no vacía dentro del límite.");
   }
   return value;

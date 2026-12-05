@@ -4,7 +4,7 @@ import { evaluateLitBankSample } from "../scripts/evaluate-litbank-sample.mjs";
 
 function isReferenceOnlyBlock(error) {
   return error?.code === "EXTERNAL_CORPUS_OPERATION_DISABLED" &&
-    /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u.test(error.message) &&
+    /OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05/u.test(error.message) &&
     /BLOCKED:/u.test(error.message);
 }
 

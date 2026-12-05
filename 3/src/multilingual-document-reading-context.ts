@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import type { NarrativeSignalReport, NarrativeEventCandidate } from "./narrative-signal-analysis.js";
+import type { NarrativeSignalReport, NarrativeEventCandidate, NarrativeSignal } from "./narrative-signal-analysis.js";
 import type { MultilingualSentenceSegmentationReport } from "./multilingual-sentence-units.js";
 import type { MultilingualPronounReferenceReport, PronounReferenceCandidate } from "./multilingual-pronoun-reference-candidates.js";
 import type { NarrativeDialogueSpeakerCandidateReport, DialogueSpeakerCandidate } from "./narrative-dialogue-speaker-candidates.js";
@@ -433,16 +433,17 @@ export function buildMultilingualDocumentReadingContext(input: {
       .filter(item => overlaps(item.contextEvidence, event.evidence));
     const quoteItems = (quotesBySentence.get(event.sentenceIndex) ?? [])
       .filter(item => overlaps(item.quoteEvidence, event.evidence));
-    const eventSpeechEvidence = event.predicateSignals
-      .filter(signal => signal.kind === "speech")
-      .map(signal => signal.evidence);
-    const eventDialogueEvidence = event.dialogueSignals.map(signal => signal.evidence);
+    const eventSpeechEvidence: TextEvidence[] = event.predicateSignals
+      .filter((signal: NarrativeSignal) => signal.kind === "speech")
+      .map((signal: NarrativeSignal) => signal.evidence);
+    const eventDialogueEvidence: TextEvidence[] = event.dialogueSignals
+      .map((signal: NarrativeSignal) => signal.evidence);
     // Do not copy every speaker hypothesis from the sentence into every event.
     // A speaker candidate belongs to this event dossier only when both its
     // reporting verb and quoted utterance are anchored by this event's signals.
     const speakerItems = (speakersBySentence.get(event.sentenceIndex) ?? []).filter(candidate =>
-      eventSpeechEvidence.some(item => overlaps(item, candidate.reportingVerbEvidence)) &&
-      eventDialogueEvidence.some(item => overlaps(item, candidate.utteranceEvidence))
+      eventSpeechEvidence.some((item: TextEvidence) => overlaps(item, candidate.reportingVerbEvidence)) &&
+      eventDialogueEvidence.some((item: TextEvidence) => overlaps(item, candidate.utteranceEvidence))
     );
     const temporalItems = (temporalByEvent.get(event.id) ?? []).sort((a, b) =>
       a.cueEvidence.start - b.cueEvidence.start || a.relationId.localeCompare(b.relationId)

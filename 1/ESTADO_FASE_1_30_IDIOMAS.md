@@ -1,3 +1,23 @@
+## 2026-12-05 — RUNTIME-30: validación integral después de las correcciones pragmáticas y semánticas
+
+**CI integral confirmado:** Área 1 terminó en éxito en el commit `d02fdfa875cd782b33501f75691b2833a55a9210` (run `47496641638`). La suite principal ejecutó **2.256 pruebas aprobadas, 0 fallidas**, más **9/9 comprobaciones suplementarias**. La matriz Node.js 26 también aprobó en **Windows, macOS y Ubuntu**.
+
+El log confirma, entre otros, los casos nuevos:
+- Expresiones pragmáticas equivalentes por plegado Unicode preservadas como ambiguas.
+- Rechazo de pistas contextuales repetidas por case folding (`secret` / `SECRET`).
+- Dos roles semánticos compatibles con el mismo arco conservados como ambiguos.
+- Reconciliación de las seis dimensiones para los 30 idiomas base y prueba de integración pública por los 30.
+
+**Versiones vigentes en esta entrega:** pragmática 0.3.0; relaciones semánticas 0.2.0 / resultado schema 1.1.0 (filas JSONL 1.0.0); reconciliador 0.2.0; runtime documental 0.6.35.
+
+**CI dedicado por capa:** se amplió `.github/workflows/area-1-cc0-test-corpus.yml` para ejecutar directamente las suites de morfología, sintaxis, concordancia morfosintáctica, significado contextual, relaciones semánticas y pragmática, además de runtime, reconciliación e integración 30 idiomas. También se añadieron los seis tests unitarios a los filtros `paths`. El nuevo run de ese workflow está ejecutándose; el resultado integral de arriba ya valida todo el código y los tests actuales, mientras el nuevo workflow verifica además el contrato de ejecución específico.
+
+**Aceptación lingüística:** sigue en **0/30 bases y 0/97 variantes**. Las pruebas son técnicas/sintéticas; no sustituyen revisión independiente por hablantes competentes, gold adjudicado ni pruebas de adecuación cultural. No se promueven borradores a recursos activos.
+
+**Textos externos:** la validación anterior de 30 textos se mantiene como prueba de ingestión/reconstrucción solamente. No se usa para entrenar ni para derivar recursos. Una nueva ejecución real sobre runtime 0.6.35 requiere su reporte dedicado; no se le atribuye todavía resultado.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: deduplicación de pistas pragmáticas
 
 **Ajuste funcional adicional:** la carga de paquetes de pragmática ahora valida las pistas con el mismo plegado Unicode sensible al locale utilizado por la búsqueda. Rechaza pistas positivas/negativas equivalentes después del plegado, aunque difieran solo en mayúsculas/minúsculas; así evita que una misma evidencia se cuente dos veces para alcanzar `minimumEvidenceHits`. La capa semántica contextual ya aplicaba esta regla; ahora ambas capas mantienen el mismo criterio.

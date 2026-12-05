@@ -19,7 +19,7 @@ import { foldUnicodeCase } from "./unicode-case-fold.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 
 export const LANGUAGE_PRAGMATICS_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_PRAGMATICS_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_PRAGMATICS_ENGINE_VERSION = "0.3.0" as const;
 export const MAX_LANGUAGE_PRAGMATICS_ENTRIES = 100_000;
 export const MAX_LANGUAGE_PRAGMATICS_TEXT_UNITS = 16_384;
 export const MAX_LANGUAGE_PRAGMATICS_RESOURCE_BYTES = 16 * 1024 * 1024;

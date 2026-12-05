@@ -322,19 +322,27 @@ export function discoverPronounAntecedentCandidates(
   }
 
   const omitted = input.references.length - processedReferences.length;
+  const warnings = [
+    ...(omitted > 0
+      ? ["Se alcanzó maxAssessments; existen referencias pronominales posteriores sin evaluar."]
+      : []),
+    ...(mentionResult.status === "partial"
+      ? ["La detección de menciones nominales alcanzó su límite; algunos antecedentes pueden estar omitidos."]
+      : [])
+  ];
+  const omissions = [
+    ...(omitted > 0
+      ? [omitted + " referencias pronominales omitidas por maxAssessments."]
+      : []),
+    ...(mentionResult.status === "partial"
+      ? ["El catálogo de menciones nominales alcanzó maxMentions; algunos candidatos pueden estar incompletos."]
+      : [])
+  ];
   return {
     findings,
-    status: omitted > 0 || mentionResult.status === "partial" ? "partial" : "complete",
-    warnings: omitted > 0
-      ? ["Se alcanzó maxAssessments; existen referencias pronominales posteriores sin evaluar."]
-      : mentionResult.status === "partial"
-        ? ["La detección de menciones nominales alcanzó su límite; algunos antecedentes pueden estar omitidos."]
-        : [],
-    omissions: omitted > 0
-      ? [omitted + " referencias pronominales omitidas por maxAssessments."]
-      : mentionResult.status === "partial"
-        ? ["El catálogo de menciones nominales alcanzó maxMentions; algunos candidatos pueden estar incompletos."]
-        : [],
+    status: warnings.length > 0 ? "partial" : "complete",
+    warnings,
+    omissions,
     processedReferences: processedReferences.length
   };
 }

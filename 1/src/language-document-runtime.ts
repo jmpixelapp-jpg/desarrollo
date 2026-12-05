@@ -353,7 +353,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
   characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated",
   automaticLanguageDetection: "not-implemented",
-  morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-paradigm-generation",
+  morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-prefix-suffix-and-circumfix-paradigm-generation",
   syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
   grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics",
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",

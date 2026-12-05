@@ -1,3 +1,7 @@
+> **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
+
+---
+
 > **REGLA OPERATIVA TRANSVERSAL VIGENTE — 2026-12-04:** DATA-30 trabaja simultáneamente con RUNTIME-30 y COMPRENSIÓN-30. No esperar al cierre de Área 1 ni ordenar a Área 3 que espere al cierre de DATA-30. Los gates miden aceptación y evidencia, no autorizan el inicio de otras áreas. Las entradas upstream faltantes limitan solo integraciones concretas; continuar tareas independientes. Esta regla prevalece sobre cualquier mandato secuencial histórico que permanezca en esta bitácora.
 
 # DIRECTIVA OPERATIVA VIGENTE DATA-30 — originales propios y materiales externos licenciados

@@ -398,9 +398,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
             const priorSameItem=observation.sourceRelation==="contradicted"?
               (knowledgeByContinuityTimeline.get(observation.continuityGroupId+"\u0000"+entry.timelineId)??[])
                 .filter(prior=>prior.entryId!==observation.entryId&&prior.domain===observation.domain&&prior.itemId===observation.itemId&&
-                  (prior.documentOrder<observation.documentOrder&&prior.continuityStatus==="reviewed-continuity"&&observation.continuityStatus==="reviewed-continuity")||
+                  ((prior.documentOrder<observation.documentOrder&&prior.continuityStatus==="reviewed-continuity"&&observation.continuityStatus==="reviewed-continuity")||
                     (prior.documentId===observation.documentId&&prior.revision===observation.revision&&
-                      prior.chronologyOrder<observation.chronologyOrder))):[];
+                      prior.chronologyOrder<observation.chronologyOrder)))):[];
             const orderedPrior=priorSameItem.filter(prior=>prior.sourceStatus==="supported"&&prior.sequenceStatus==="ordered");
             const relatedPriorEntryIds=Object.freeze(orderedPrior.map(prior=>prior.entryId).sort());
             const declaredContradictionStatus=observation.sourceRelation==="contradicted"?

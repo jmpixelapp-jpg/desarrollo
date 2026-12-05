@@ -106,4 +106,5 @@ jobs:
             1/tests/language-pragmatics.test.mjs \
             1/tests/language-interpretation-reconciliation.test.mjs \
             1/tests/language-document-multilayer-30-integration.test.mjs \
+            1/tests/project-status-consistency.test.mjs \
             1/tests/project-status-consistency.test.mjs

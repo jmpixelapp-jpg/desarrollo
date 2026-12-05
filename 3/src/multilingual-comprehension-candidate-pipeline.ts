@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { DocumentSnapshot, EngineLanguage } from "./contracts.js";
 import { resolveMultilingualLocaleContext, type MultilingualLocaleContext } from "./multilingual-locale-context.js";
 import {
@@ -136,7 +137,8 @@ function validateInput(input: MultilingualComprehensionCandidatePipelineInput): 
     if (!base || base.version !== "0.1.0" || base.projectId !== snapshot.projectId ||
         base.documentId !== snapshot.documentId || base.revision !== snapshot.revision ||
         base.language !== snapshot.language || base.sourceFormat !== snapshot.sourceFormat ||
-        base.integrity?.utf16Length !== snapshot.text.length) {
+        base.integrity?.utf16Length !== snapshot.text.length ||
+        base.sourceTextSha256 !== createHash("sha256").update(snapshot.text, "utf8").digest("hex")) {
       throw new RangeError("baseUnderstanding no corresponde al proyecto, documento, revisión e idioma del snapshot.");
     }
   }

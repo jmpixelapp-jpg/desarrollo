@@ -3765,3 +3765,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se actualizó la expectativa para verificar el código `EXTERNAL_CORPUS_OPERATION_DISABLED`, el ID vigente y el texto que prohíbe descargar/importar/copiar/almacenar/procesar corpus. No se desbloqueó ninguna operación ni se modificó la política.
 - Commit: `353fdb963f449237f8d34173618fc78144f32ac1`. Validación CI pendiente.
 - Próximo paso: confirmar suite DATA-30 y continuar el desarrollo independiente de los contratos/almacenamiento de Área 2.
+
+
+- Verificación adicional del estado transversal previo #47463146746: los controles de build y las suites de las áreas 1 y 2 aprobaron en ese HEAD; el fallo del job integrado ocurrió en la regresión de Área 3 para el marcador indonesio (`Ya`/`saya`), no en los guards de DATA-30. La expectativa de los guards ya está alineada con la política vigente; el cambio actual permanece pendiente de una CI nueva.

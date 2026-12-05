@@ -142,8 +142,8 @@ jobs:
           npm --prefix 2 run acquire:human-test-github-sample -- \
             --sample it-i-canti-leopardi-1920-pd-cc0 \
             --workspace "$DATA163_PRIVATE_WORKSPACE" \
-            | tee "$RUNNER_TEMP/data163-italian-aggregate-report.json" \
-            "$RUNNER_TEMP/data163-czech-aggregate-report.json" \
+            | tee "$RUNNER_TEMP/data163-italian-aggregate-report.json"
+            "$RUNNER_TEMP/data163-czech-aggregate-report.json"; do
 
       - name: Acquire Czech PD/CC0 Babička 1924 edition into separate private staging
         if: ${{ github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'data30/cs-private-human-acquisition-2026-12-04-v3') || inputs.sample == 'all' || inputs.sample == 'cs-babicka-1924-pd-cc0' }}
@@ -166,7 +166,7 @@ jobs:
             "$RUNNER_TEMP/data163-english-aggregate-report.json" \
             "$RUNNER_TEMP/data163-french-aggregate-report.json" \
             "$RUNNER_TEMP/data163-portuguese-aggregate-report.json" \
-            "$RUNNER_TEMP/data163-italian-aggregate-report.json"; do
+            "$RUNNER_TEMP/data163-italian-aggregate-report.json" \
             if [ -f "$report" ]; then
               echo "" >> "$GITHUB_STEP_SUMMARY"
               echo "### $(basename "$report")" >> "$GITHUB_STEP_SUMMARY"

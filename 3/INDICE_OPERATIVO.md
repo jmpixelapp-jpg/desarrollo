@@ -243,3 +243,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Las referencias unresolved sin antecedentes candidatos ya no se comparan con candidatos de hablante; quedan unmatched, sin atribución. Se conserva el span literal exacto del pronombre fuera de cita.
 - Código 4504c6af2790ff76bac784e063106a366e4eac00; prueba 03b43ea8cf74bb4aeb3c8640970db96b80e0597c. CI #47458977496 pendiente. Bitácora: BITACORA_DE_DESARROLLO.md.
+### CI aprobada — referencias pronominales y diálogo contextual
+
+- Área 3 #47459014474: SUCCESS (type-check, build y suite completa).
+- Integración Área 2→3 #47459014560: SUCCESS (builds 2/3, suite Área 2, auditorías permitidas, suite Área 3 e integración real 2→3). DATA-101/DATA-110, DATA-149 y auditoría de corpus externo quedaron skipped por política.
+- Incluye la exclusión de referencias unresolved sin antecedentes en el cruce con hablantes y la corrección del control DATA-30 para hyparquet de desarrollo. Ver BITACORA_DE_DESARROLLO.md.

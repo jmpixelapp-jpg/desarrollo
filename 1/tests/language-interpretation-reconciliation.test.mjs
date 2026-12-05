@@ -331,6 +331,11 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   });
   fixture.semanticRoles.candidates[0].relations.push({
     ...fixture.semanticRoles.candidates[0].relations[0],
+    status: "mapping-ambiguous",
+    supported: false
+  });
+  fixture.semanticRoles.candidates[0].relations.push({
+    ...fixture.semanticRoles.candidates[0].relations[0],
     status: "morphology-unmatched",
     supported: false
   });
@@ -355,7 +360,7 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   assert.equal(result.coverage.grammaticalRelations.featureAmbiguousCount, 1);
   assert.equal(result.coverage.grammaticalRelations.featureUnverifiedCount, 1);
   assert.equal(result.coverage.semanticRoles.conflictCount, 1);
-  assert.equal(result.coverage.semanticRoles.ambiguousCount, 1);
+  assert.equal(result.coverage.semanticRoles.ambiguousCount, 2);
   assert.equal(result.coverage.semanticRoles.unverifiedCount, 1);
 });
 

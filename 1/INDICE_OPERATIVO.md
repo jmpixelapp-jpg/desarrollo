@@ -20,6 +20,10 @@
 
 La especificación [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md) fija el trabajo activo en: morfología/sintaxis; significado contextual; relaciones gramaticales/semánticas; ambigüedad, idioms, pragmática y matices culturales; validación independiente por hablantes competentes. Distingue código integrado de borradores candidatos y revisión gold. Estado de aceptación del último corte: 0/30 idiomas y 0/97 variantes. No marcar el frente como completo por CI técnica.
 
+## RUNTIME-30 — lookup morfológico por la API pública (2026-12-04)
+
+Primer recorrido opcional integrado: `processLanguageDocument(input)` puede ejecutar lookup de formas revisadas con lema, UPOS, FEATS, ambigüedad y offsets UTF-16. Motor 0.6.19 / schema 1.1.0. CI Área 1 [#47453166543](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47453166543): **2.100/2.100 PASS**, type-check/build y matriz Node.js 26 Linux/Windows/macOS success. Fixtures sintéticos 30/30; no equivalen a gold ni validación lingüística. Límites y próximos pasos: [LANGUAGE_MORPHOLOGY_RUNTIME.md](docs/LANGUAGE_MORPHOLOGY_RUNTIME.md).
+
 ## Permiso vigente para fuentes externas
 
 - [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): autorización del propietario para adquisición, almacenamiento, procesamiento, entrenamiento y evaluación solo cuando la licencia/derechos cubran cada operación concreta.

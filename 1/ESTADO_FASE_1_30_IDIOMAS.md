@@ -1,3 +1,17 @@
+## 2026-12-04 — RUNTIME-30: primer lookup morfológico integrado en la API pública
+
+**Commit funcional:** `c17feaa19aaab20a4d7982cebd651b1cf2c48450` · **motor:** `0.6.19` · **schema runtime:** `1.1.0` · **schema de recurso morfológico:** `1.0.0` · **motor morfológico:** `0.1.0`.
+
+- Se añadió `src/language-morphology.ts` y se conectó al pipeline público `processLanguageDocument(input)`. La salida por bloque está en `morphologyProfiles`.
+- La primera capacidad ejecutable es lookup exacto de formas de superficie ya anotadas: devuelve lema, UPOS, FEATS, procedencia y spans UTF-16 absolutos.
+- Las formas homógrafas conservan todos los análisis; las formas desconocidas permanecen como `unmatched`. No se adivina un lema por similitud.
+- Se exige locale BCP-47 exacto; no se hereda silenciosamente entre variantes. Para zh/ja/th/vi, las formas aprobadas también pueden actuar como un diccionario conservador de segmentación por coincidencia máxima.
+- **CI Área 1:** workflow [#47453166543](https://github.com/github.com/jmpixelapp-jpg/desarrollo/actions/runs/47453166543), commit `c17feaa19aaab20a4d7982cebd651b1cf2c48450`: type-check/build completados correctamente y suite **2.100/2.100 PASS**. Matrices Node.js 26 de Linux, Windows y macOS: success. Esta cifra corresponde a pruebas técnicas/sintéticas del contrato, no a aceptación gold.
+- **Cobertura que demuestra esta tanda:** la API y el lookup tienen un recorrido de prueba para los 30 códigos base; no demuestra que haya un paquete morfológico de producción cargado para cada idioma ni precisión lingüística real.
+- **Límites:** no genera paradigmas productivos, no sustituye un analizador morfológico completo, no ejecuta dependencias sintácticas ni desambiguación contextual, y no certifica la naturalidad de las formas.
+- **Estado lingüístico:** aceptación gold sigue en **0/30 idiomas y 0/97 variantes** en el último corte adjudicado. Los fixtures son sintéticos y no cuentan como revisión humana.
+- **Próximo trabajo prioritario:** carga segura de paquetes con manifiesto/licencia/hash verificables; después, recursos morfológicos reales por idioma/variante con revisión independiente y ampliación a sintaxis y significado contextual.
+
 ## DATA-180 — Área 2: firma Ed25519 vinculada al contenido real (4 de diciembre de 2026)
 
 Se amplió el circuito DATA-30 en [Área 2](../2/docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md). La firma del creador ya no cubre solo su declaración: liga los metadatos de la declaración al identificador del recurso, familia, idioma/tag y SHA-256 exacto del archivo JSONL. La utilidad local firma con una clave Ed25519 privada que permanece fuera del repositorio; el trust store privado contiene únicamente claves públicas inscritas tras verificación independiente del responsable.

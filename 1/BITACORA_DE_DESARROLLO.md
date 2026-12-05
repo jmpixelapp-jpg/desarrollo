@@ -1,3 +1,13 @@
+## 2026-12-04 — RUNTIME-30: primer lookup morfológico integrado
+
+- Commit funcional: `c17feaa19aaab20a4d7982cebd651b1cf2c48450`.
+- Se añadió `src/language-morphology.ts` y se integró en `processLanguageDocument(input)` como lookup opcional por variante exacta, con salida de lema, UPOS, FEATS, ambigüedad y spans UTF-16.
+- Se añadió la suite `tests/language-morphology.test.mjs` y se actualizó el contrato del runtime a **0.6.19 / schema 1.1.0**.
+- CI Área 1 [#47453166543](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47453166543): type-check/build PASS, **2.100/2.100 pruebas PASS**; matrices Node.js 26 en Linux/Windows/macOS success.
+- Las pruebas recorren los 30 tags base con fixtures sintéticos. Esto demuestra el camino de ejecución y el contrato, no precisión/naturalidad de los 30 idiomas ni cobertura gold.
+- Límites: lookup exacto de superficie; no genera flexiones productivas, no ejecuta análisis de dependencias, no desambigua sentidos mediante contexto ni sustituye revisión humana.
+- Siguiente: fortalecer la carga de paquetes y procedencia; obtener recursos morfológicos aprobados por variante; implementar sintaxis/contexto con evidencia y abstención.
+
 ## 2026-12-04 — RUNTIME-30: formalización de los cinco frentes lingüísticos
 
 - Se creó [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md) como especificación consolidada para los cinco frentes solicitados: (1) morfología y sintaxis; (2) significado contextual; (3) relaciones gramaticales y semánticas; (4) ambigüedad, expresiones idiomáticas, pragmática y matices culturales; y (5) validación independiente por hablantes competentes.

@@ -8,6 +8,8 @@ import {
 } from "./multilingual-corpus-target-variants.js";
 import {
   evaluateMultilingualInterpretation,
+  MAX_MULTILINGUAL_EVALUATION_RECORDS,
+  MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS,
   type InterpretationEvaluationRecord,
   type InterpretationGoldAnnotation,
   type InterpretationSystemFinding,
@@ -89,6 +91,13 @@ export function evaluateMultilingualInterpretationByVariant(
       !Array.isArray(input.systemFindings) ||
       !Array.isArray(input.units)) {
     throw new TypeError("La evaluación por variante requiere cuatro listas explícitas.");
+  }
+
+  if (input.records.length > MAX_MULTILINGUAL_EVALUATION_RECORDS) {
+    throw new RangeError("La evaluación global supera el límite de documentos de test.");
+  }
+  if (input.goldAnnotations.length + input.systemFindings.length > MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS) {
+    throw new RangeError("La evaluación global supera el límite de anotaciones y predicciones.");
   }
 
   const recordIds = new Set<string>();

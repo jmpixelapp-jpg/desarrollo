@@ -162,3 +162,42 @@ test("rejects malformed continuity candidate identifiers", () => {
     references: [reference], continuity: malformedContinuity, events, dialogue
   }), /identificador canónico/u);
 });
+
+
+test("rejects event co-location IDs that are not declared candidates", () => {
+  const inconsistentEvents = {
+    ...events,
+    items: [{ ...events.items[0], coLocatedCandidateEntityIds: ["not-a-reference-candidate"] }]
+  };
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity, events: inconsistentEvents, dialogue
+  }), /subconjunto/u);
+});
+
+test("rejects a dialogue participant match that is absent from the candidate sets", () => {
+  const inconsistentDialogue = {
+    ...dialogue,
+    matches: [{ ...dialogue.matches[0], participantId: "unknown-character" }]
+  };
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity, events, dialogue: inconsistentDialogue
+  }), /participante de diálogo/u);
+});
+
+test("rejects duplicated event or utterance provenance identifiers", () => {
+  const duplicatedEvents = {
+    ...events,
+    items: [{ ...events.items[0], eventIds: ["e-1", "e-1"] }]
+  };
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity, events: duplicatedEvents, dialogue
+  }), /duplicados/u);
+
+  const duplicatedDialogue = {
+    ...dialogue,
+    matches: [{ ...dialogue.matches[0], utteranceIds: ["u-1", "u-1"] }]
+  };
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity, events, dialogue: duplicatedDialogue
+  }), /duplicados/u);
+});

@@ -134,7 +134,6 @@
         "facsimileReference": "https://doi.org/10.5281/zenodo.3722824",
         "filePath": "level1/ROM045.xml",
         "upstreamGitBlobSha1": "5cabf135977b4d98583888efa08fbf0e668d18d7",
-        "fileSizeBytes": 522143,
         "declaredWordCount": 76340,
         "languageTag": "ro",
         "embeddedTeiLicense": "https://creativecommons.org/licenses/by/4.0/",

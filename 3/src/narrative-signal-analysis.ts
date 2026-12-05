@@ -70,7 +70,7 @@ export const NARRATIVE_RELATION_TEMPORAL_MARKERS: Readonly<Record<Language, read
   de: Object.freeze(["danach","später","vorher","zuvor","dann","anschließend"]),
   ru: Object.freeze(["после","позже","до","ранее","затем","потом"]),
   ja: Object.freeze(["後で","その後","前に","その前に","それから"]),
-  pt: Object.freeze(["depois","mais tarde","antes","anteriormente","então","em seguida","anos antes","décadas antes","anos atrás","décadas atrás","em flashback","em retrospectiva"]),
+  pt: Object.freeze(["depois","mais tarde","antes","anteriormente","então","em seguida","anos antes","décadas antes","anos atrás","décadas atrás","muitos anos antes","muitos anos atrás","há muitos anos","há décadas","em flashback","em retrospectiva"]),
   it: Object.freeze(["dopo","più tardi","prima","precedentemente","poi","successivamente"]),
   ar: Object.freeze(["بعد","لاحقا","بعدا","بعد ذلك","قبل","سابقا","ثم"]),
   ko: Object.freeze(["후에","그 후","그 전에","전에","그다음"]),

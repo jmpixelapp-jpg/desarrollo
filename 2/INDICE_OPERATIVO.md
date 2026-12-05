@@ -369,3 +369,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Fuente: *Babička*, idioma base `cs`, edición de 1924 y revisión de procedencia fijada.
 - Implementación: catálogo DATA-163, test del adaptador y ejecución privada en integración 2→3 con borrado del staging.
 - Estado: CI real pendiente; no sumar como adquisición aprobada.
+
+## DATA-184 — adquisición checa: ejecución real
+- Fuente privada: *Babička*, tag base `cs`, edición identificada 1924; no se acredita `cs-CZ`.
+- CI [#47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519): success en build, guardas, descarga, auditoría, resumen y cleanup.
+- Resultado: 477.114 bytes; 424.530 puntos/unidades; 1 completo, 0 parciales, 0 omisiones; 52 advertencias pendientes de triage.
+- Test-only y staging eliminado; no cambia gates DATA-30 ni habilita COMPRENSIÓN-30.
+- Detalle: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.

@@ -190,27 +190,34 @@ function validateOffsetMap(value: unknown, document: TextDocumentSnapshot): valu
     last.byteOffset === document.byteLength && last.utf16Offset === document.text.length;
 }
 
-function lineAtCharacter(text: string, offset: number): number {
-  let line = 1;
-  let index = 0;
-  while (index < offset) {
+function createLineStartOffsets(text: string): number[] {
+  const starts = [0];
+  for (let index = 0; index < text.length; index++) {
     const unit = text.charCodeAt(index);
     if (unit === 13) {
-      if (text.charCodeAt(index + 1) === 10) {
-        if (index + 1 >= offset) break;
-        index += 2;
-      } else index++;
-      line++;
+      if (text.charCodeAt(index + 1) === 10) index++;
+      starts.push(index + 1);
     } else if (unit === 10) {
-      index++;
-      line++;
-    } else index++;
+      starts.push(index + 1);
+    }
   }
-  return line;
+  return starts;
+}
+
+function lineAtCharacter(lineStarts: readonly number[], offset: number): number {
+  let low = 0;
+  let high = lineStarts.length;
+  while (low < high) {
+    const middle = low + Math.floor((high - low) / 2);
+    if (lineStarts[middle]! <= offset) low = middle + 1;
+    else high = middle;
+  }
+  return low;
 }
 
 function validateRange(
   text: string,
+  lineStarts: readonly number[],
   raw: unknown,
   lineCount: number
 ): boolean {
@@ -219,8 +226,8 @@ function validateRange(
   return raw.start >= 0 && raw.end > raw.start && raw.end <= text.length &&
     raw.lineStart >= 1 && raw.lineEnd >= raw.lineStart && raw.lineEnd <= lineCount &&
     !splitsSurrogatePair(text, raw.start) && !splitsSurrogatePair(text, raw.end) &&
-    raw.lineStart === lineAtCharacter(text, raw.start) &&
-    raw.lineEnd === lineAtCharacter(text, raw.end - 1) &&
+    raw.lineStart === lineAtCharacter(lineStarts, raw.start) &&
+    raw.lineEnd === lineAtCharacter(lineStarts, raw.end - 1) &&
     text.slice(raw.start, raw.end) === raw.excerpt;
 }
 
@@ -326,10 +333,11 @@ export function buildCanonicalTextDocumentModel(input: unknown): CanonicalDocume
   }
 
   const text = document.text as string;
+  const lineStarts = createLineStartOffsets(text);
   const topLevel: TopLevelSpan[] = [];
   const blockIds = new Set<string>();
   for (const raw of segmentation.blocks as unknown[]) {
-    if (!isRecord(raw) || !isBlockKind(raw.kind) || !validateRange(text, raw, source.lineCount) ||
+    if (!isRecord(raw) || !isBlockKind(raw.kind) || !validateRange(text, lineStarts, raw, source.lineCount) ||
         typeof raw.id !== "string" || !raw.id || raw.id.length > 200) {
       return reject("invalid-structural-block", "Un bloque estructural tiene campos, rango u offsets inválidos.");
     }
@@ -453,7 +461,7 @@ export function buildCanonicalTextDocumentModel(input: unknown): CanonicalDocume
     if (items.length > 0 && block.kind !== "list") return reject("list-items-on-non-list-block", "Solo un bloque de lista puede contener ítems hijos.");
     let itemEnd = block.start;
     for (const rawItem of items as readonly StructuralListItem[]) {
-      if (!validateRange(text, rawItem, source.lineCount) || rawItem.start !== itemEnd || rawItem.end > block.end ||
+      if (!validateRange(text, lineStarts, rawItem, source.lineCount) || rawItem.start !== itemEnd || rawItem.end > block.end ||
           rawItem.lineStart < block.lineStart || rawItem.lineEnd > block.lineEnd || !nonempty(rawItem.marker, 16) ||
           (rawItem.kind !== "ordered" && rawItem.kind !== "unordered") ||
           !safeInteger(rawItem.indent) || rawItem.indent < 0 || rawItem.indent > 256) {

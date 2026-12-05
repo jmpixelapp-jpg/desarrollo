@@ -491,7 +491,15 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
   let documentHandle = null;
   let resourceHandle = null;
   let resourceCreated = false;
+  let documentWriteStarted = false;
   try {
+    // Reserve the slot before opening documents.jsonl. A competing writer must
+    // fail at the exclusive resource.json create without acquiring a handle it
+    // could accidentally truncate during rollback.
+    resourceHandle = await open(resourceFile.path, "wx", 0o600);
+    resourceCreated = true;
+    if (!(await resourceHandle.stat()).isFile()) throw new Error("resource.json no se creó como archivo regular.");
+
     const noFollow = fsConstants.O_NOFOLLOW ?? 0;
     documentHandle = await open(
       documentsFile.path,
@@ -501,11 +509,10 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
     if (!documentStat.isFile() || documentStat.size !== 0) {
       throw new Error("documents.jsonl dejó de estar vacío antes de la recepción; se canceló la escritura.");
     }
-    resourceHandle = await open(resourceFile.path, "wx", 0o600);
-    resourceCreated = true;
-    if (!(await resourceHandle.stat()).isFile()) throw new Error("resource.json no se creó como archivo regular.");
+
     await resourceHandle.writeFile(resourceMetadata, "utf8");
     await resourceHandle.sync();
+    documentWriteStarted = true;
     await documentHandle.writeFile(validated.rawBytes);
     await documentHandle.sync();
   } catch (error) {
@@ -514,7 +521,7 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
       catch { /* Se conserva el error original de recepción. */ }
       resourceHandle = null;
     }
-    if (documentHandle) {
+    if (documentHandle && documentWriteStarted) {
       try {
         await documentHandle.truncate(0);
         await documentHandle.sync();

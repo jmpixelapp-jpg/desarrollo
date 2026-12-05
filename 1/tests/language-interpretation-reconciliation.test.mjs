@@ -106,11 +106,12 @@ function buildCase(languageTag) {
     syntaxUpos: upos,
     morphologyTokenStatus: "analyzed",
     morphologyCandidateUpos: [upos],
+    morphologyAnalyses: [{ upos, features: {} }],
     evidenceStatus: "consistent"
   });
   const grammaticalRelations = {
-    schemaVersion: "1.5.0",
-    engineVersion: "0.6.0",
+    schemaVersion: "1.6.0",
+    engineVersion: "0.7.0",
     operation: "reconcile-language-morphosyntax",
     status: "complete",
     language: { tag, baseLanguage, resolution: "exact-variant" },
@@ -427,6 +428,34 @@ test("morphology tokens with missing candidate lists are rejected safely", () =>
 });
 
 
+
+test("interpretation ledger verifies preserved FEATS against original morphology evidence", () => {
+  const fixture = buildCase("en");
+  fixture.morphology.tokens[0].candidates[0].features = { Case: ["Nom"], Number: ["Sing"] };
+  fixture.grammaticalRelations.candidates[0].relations[0].dependent.morphologyAnalyses = [{
+    upos: "NOUN", features: { Case: ["Nom"], Number: ["Sing"] }
+  }];
+  fixture.grammaticalRelations.candidates[0].relations[0].head.morphologyAnalyses = [{
+    upos: "VERB", features: {}
+  }];
+  let result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "complete");
+
+  fixture.grammaticalRelations.candidates[0].relations[0].dependent.morphologyAnalyses[0].features.Case = ["Acc"];
+  result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.ok(result.findings.some(item => item.code === "grammatical-morphology-evidence-mismatch"));
+  assert.equal(result.coverage.grammaticalRelations.conflictCount, 1);
+});
+
+test("interpretation ledger rejects missing FEATS preservation on a relation endpoint", () => {
+  const fixture = buildCase("es");
+  delete fixture.grammaticalRelations.candidates[0].relations[0].head.morphologyAnalyses;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.ok(result.findings.some(item => item.code === "grammatical-morphology-evidence-mismatch"));
+  assert.equal(result.coverage.grammaticalRelations.conflictCount, 1);
+});
 
 test("contextual meaning cannot report a resolved sense missing from its candidates", () => {
   const fixture = buildCase("fr");

@@ -46,11 +46,18 @@ export interface MultilingualProjectDocumentInput {
   readonly semanticAnnotations?: MultilingualDocumentUnderstandingOptions["semanticAnnotations"];
   readonly comprehensionDrafts?: Omit<MultilingualComprehensionCandidatePipelineInput, "snapshot" | "baseUnderstanding">;
 }
+export type MultilingualProjectComprehensionReviewItem =
+  | Readonly<{documentId:string;revision:number;module:"morphosyntax";task:MultilingualComprehensionCandidatePipelineReport["humanReviewQueue"]["morphosyntax"][number]}>
+  | Readonly<{documentId:string;revision:number;module:"pragmatic-figurative";task:MultilingualComprehensionCandidatePipelineReport["humanReviewQueue"]["pragmaticFigurative"][number]}>
+  | Readonly<{documentId:string;revision:number;module:"contextual-lexical-senses";task:MultilingualComprehensionCandidatePipelineReport["humanReviewQueue"]["contextualLexicalSenses"][number]}>
+  | Readonly<{documentId:string;revision:number;module:"lexical-relations";task:MultilingualComprehensionCandidatePipelineReport["humanReviewQueue"]["lexicalRelations"][number]}>;
+
 export interface MultilingualProjectUnderstandingReport {
   readonly version: typeof MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION;
   readonly projectId: string;
   readonly documents: readonly MultilingualDocumentUnderstandingReport[];
   readonly comprehensionCandidatePipelines?: readonly Readonly<{documentId:string;revision:number;report:MultilingualComprehensionCandidatePipelineReport}>[];
+  readonly comprehensionHumanReviewQueue?: readonly MultilingualProjectComprehensionReviewItem[];
   readonly continuity: NarrativeDocumentContinuityReport;
   readonly workContext: NarrativeWorkContextReport;
   readonly eventChainAudit: NarrativeEventChainAuditReport;
@@ -374,12 +381,21 @@ export function understandMultilingualProject(input: {
   const characterArcSynthesis = input.characterArcAnnotations
     ? synthesizeNarrativeCharacterArcs({ work: workContext, snapshots: input.documents.map(item => item.snapshot), annotations: input.characterArcAnnotations })
     : undefined;
+  const comprehensionHumanReviewQueue: MultilingualProjectComprehensionReviewItem[] = [];
+  for (const entry of comprehensionCandidatePipelines) {
+    const { documentId, revision, report } = entry;
+    for (const task of report.humanReviewQueue.morphosyntax) comprehensionHumanReviewQueue.push(Object.freeze({documentId,revision,module:"morphosyntax",task}));
+    for (const task of report.humanReviewQueue.pragmaticFigurative) comprehensionHumanReviewQueue.push(Object.freeze({documentId,revision,module:"pragmatic-figurative",task}));
+    for (const task of report.humanReviewQueue.contextualLexicalSenses) comprehensionHumanReviewQueue.push(Object.freeze({documentId,revision,module:"contextual-lexical-senses",task}));
+    for (const task of report.humanReviewQueue.lexicalRelations) comprehensionHumanReviewQueue.push(Object.freeze({documentId,revision,module:"lexical-relations",task}));
+  }
   const languages = Object.keys(languageCounts) as SupportedLanguage[];
   return Object.freeze({
     version: MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION,
     projectId: input.projectId,
     documents: Object.freeze(documents),
     ...(comprehensionCandidatePipelines.length ? { comprehensionCandidatePipelines: Object.freeze(comprehensionCandidatePipelines) } : {}),
+    ...(comprehensionHumanReviewQueue.length ? { comprehensionHumanReviewQueue: Object.freeze(comprehensionHumanReviewQueue) } : {}),
     continuity,
     workContext,
     eventChainAudit,

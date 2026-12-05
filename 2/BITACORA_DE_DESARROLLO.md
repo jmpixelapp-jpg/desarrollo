@@ -3758,3 +3758,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La integración Área 2→3 #47459014560 terminó SUCCESS. Incluyó build independiente de Área 2, suite completa de Área 2 y los controles de corpus permitidos.
 - La prueba de política corregida acepta hyparquet 1.34.1 únicamente como dependencia de desarrollo, mantiene vacíos dependencies/optionalDependencies/peerDependencies y no amplía imports de runtime.
 - Los pasos de adquisición DATA-101/DATA-110 y exportación DATA-149 permanecieron skipped por política; la auditoría externa también permaneció skipped. No se adquirió corpus externo.
+
+### 2026-12-04 — DATA-184: preflight de escritura fuente para los 30 idiomas
+
+- Se detectó que el adaptador de adquisición privada DATA-163 admitía 30 códigos base pero exigía `Script=Latin`; esto bloqueaba fuentes válidas en escrituras no latinas.
+- Se implementó `assessExpectedSourceScript` con perfiles explícitos para los 30 idiomas, soporte combinado Han/kana para japonés y requisito Hangul para coreano.
+- El mínimo exige `max(100, 1 % de los puntos de código)` de escritura esperada, evitando aceptar un documento por un carácter aislado.
+- Se añadieron pruebas sintéticas para los 30 idiomas, escrituras incorrectas, evidencia incidental, japonés, coreano y códigos no admitidos.
+- No se añadieron obras al catálogo ni se descargó texto externo. La clasificación lingüística del observador sigue siendo independiente; no se infieren variantes regionales ni se alteran G-DATA-30/G-EXTRACT-30/COMPRENSIÓN-30.
+- Ficha técnica: [DATA-184](docs/DATA_184_MULTISCRIPT_SOURCE_SCRIPT_PREFLIGHT_30_LANGUAGES.md).
+- Estado: implementación en rama `data30/area2-multiscript-source-script-guard`; CI pendiente. Próximo paso: validar CI, ejecutar únicamente registros ya revisados y ampliar fuentes solo tras verificación individual de derechos y tag.

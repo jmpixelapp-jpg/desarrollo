@@ -27,6 +27,49 @@ const SUPPORTED_BASE_LANGUAGES = new Set([
   "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
 ]);
 
+// DATA-184: a source-text preflight must respect the language's writing system.
+// Japanese permits its normal Han/kana mixture; all other targets use their
+// primary script. This is a coarse script-presence guard, not language proof.
+const EXPECTED_SOURCE_SCRIPTS = Object.freeze({
+  en: ["Latin"], zh: ["Han"], es: ["Latin"], fr: ["Latin"], de: ["Latin"],
+  ru: ["Cyrillic"], ja: ["Han", "Hiragana", "Katakana"], pt: ["Latin"],
+  it: ["Latin"], ar: ["Arabic"], ko: ["Hangul"], nl: ["Latin"],
+  hi: ["Devanagari"], bn: ["Bengali"], ur: ["Arabic"], tr: ["Latin"],
+  pl: ["Latin"], sv: ["Latin"], fa: ["Arabic"], id: ["Latin"],
+  vi: ["Latin"], el: ["Greek"], he: ["Hebrew"], uk: ["Cyrillic"],
+  ro: ["Latin"], cs: ["Latin"], th: ["Thai"], da: ["Latin"], no: ["Latin"],
+  ta: ["Tamil"]
+});
+
+export function assessExpectedSourceScript(text, baseLanguage) {
+  if (typeof text !== "string" || text.length === 0) {
+    throw new TypeError("text debe ser una cadena no vacía.");
+  }
+  if (!SUPPORTED_BASE_LANGUAGES.has(baseLanguage)) {
+    throw new TypeError("baseLanguage debe pertenecer a los 30 idiomas DATA-30.");
+  }
+  const expectedScripts = EXPECTED_SOURCE_SCRIPTS[baseLanguage];
+  if (!Array.isArray(expectedScripts) || expectedScripts.length === 0) {
+    throw new Error("No existe un perfil de escritura fuente para " + baseLanguage + ".");
+  }
+
+  const totalCodePoints = Array.from(text).length;
+  let matchedCodePoints = 0;
+  for (const script of expectedScripts) {
+    const matches = text.match(new RegExp("\\p{Script=" + script + "}", "gu"));
+    matchedCodePoints += matches?.length ?? 0;
+  }
+  const minimumExpectedCodePoints = Math.max(100, Math.ceil(totalCodePoints * 0.01));
+  return Object.freeze({
+    matched: matchedCodePoints >= minimumExpectedCodePoints,
+    expectedScripts: Object.freeze([...expectedScripts]),
+    matchedCodePoints,
+    totalCodePoints,
+    minimumExpectedCodePoints,
+    matchedRatio: totalCodePoints === 0 ? 0 : matchedCodePoints / totalCodePoints
+  });
+}
+
 function fail(message) {
   throw new Error("DATA-163 adquisición CC0 fijada: " + message);
 }
@@ -369,7 +412,12 @@ export async function acquireHumanGithubPdCc0Sample({
   const text = prepareMarkdownBody(parsed.body);
   const codePoints = Array.from(text).length;
   if (codePoints < MIN_TEXT_CODE_POINTS) fail("la extracción Markdown contiene menos texto útil que el mínimo.");
-  if (!/\p{Script=Latin}/u.test(text)) fail("el cuerpo no contiene evidencia de escritura latina.");
+  const sourceScriptEvidence = assessExpectedSourceScript(text, record.baseLanguage);
+  if (!sourceScriptEvidence.matched) {
+    fail("el cuerpo no contiene evidencia suficiente de las escrituras esperadas para " +
+      record.baseLanguage + " (" + sourceScriptEvidence.matchedCodePoints + "/" +
+      sourceScriptEvidence.minimumExpectedCodePoints + " puntos de código requeridos).");
+  }
 
   const workspaceRoot = await createPrivateWorkspace(workspacePath);
   const relativeTextPath = "texts/" + record.languageTag + "/" + record.sampleId + ".txt";
@@ -462,7 +510,7 @@ export async function acquireHumanGithubPdCc0Sample({
         sourceEditionYear: record.sourceEditionYear,
         sourceQuality: record.sourceQuality,
         sourceQualityNote: record.sourceQualityNote,
-        scriptPolicy: "expected-script-required; other-scripts-measured-by-observer",
+        scriptPolicy: "expected-unicode-script-family-min-100-code-points-and-1-percent-v1",
         cc0EvidencePhrasesMatched: record.cc0EvidencePhrases.length,
         cc0EvidenceLinksMatched: record.cc0EvidenceLinks.length,
         markdownPreparation: "frontmatter-removed-and-limited-markdown-markup-cleanup-v1",
@@ -487,6 +535,7 @@ export async function acquireHumanGithubPdCc0Sample({
     observedCodePoints: codePoints,
     sha256Verified: true,
     cc0EvidenceMatched: true,
+    sourceScriptEvidence,
     report
   });
 }
@@ -513,6 +562,7 @@ export async function main(argv = process.argv.slice(2)) {
     observedCodePoints: result.observedCodePoints,
     sha256Verified: result.sha256Verified,
     cc0EvidenceMatched: result.cc0EvidenceMatched,
+    sourceScriptEvidence: result.sourceScriptEvidence,
     report: result.report
   }, null, 2) + "\n");
   return 0;

@@ -274,3 +274,7 @@ DATA-30 puede incorporar material externo para entrenamiento/evaluación cuando 
 ## DATA-184 — nueva muestra de adquisición checa
 
 La rama de trabajo añade *Babička* como smoke test privado DATA-163: checo base `cs`, edición de 1924, transcripción Markdown CC0 fijada por commit. La descarga real y la aceptación permanecen pendientes de CI; el texto no se incorpora al repositorio ni al corpus propio.
+
+## DATA-184 — smoke test checo privado completado
+
+El workflow DATA-163 [#47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519) confirmó la adquisición técnica privada de *Babička* en checo base `cs`: SHA-256 y evidencia CC0 coincidentes, 424.530 puntos/unidades observadas, 1 documento completo, cero parciales/omisiones y cleanup correcto. Se conservaron 52 advertencias para triage. No es revisión nativa/gold ni aumenta la cobertura de escritos originales propios.

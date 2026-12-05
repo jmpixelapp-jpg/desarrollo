@@ -130,6 +130,9 @@ export function auditCharacterDialogue(
     if (event.eventKind === "answer" && !event.linkedQuestionId) {
       throw new TypeError("Una respuesta requiere linkedQuestionId explícito.");
     }
+    if (event.eventKind === "answer" && event.linkedQuestionId === event.utteranceId) {
+      throw new RangeError("Una respuesta no puede enlazarse a sí misma como pregunta.");
+    }
     const evidence = event.evidence;
     if (!evidence || typeof evidence !== "object" ||
         evidence.projectId !== snapshot.projectId ||

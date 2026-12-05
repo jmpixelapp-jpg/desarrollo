@@ -4,7 +4,7 @@ Se añadió localización privada de escrituras inesperadas a la adquisición DA
 
 Las pruebas cubren árabe, hebreo, griego, tailandés y cirílico en líneas controladas, truncamiento del listado y exclusión de escrituras válidas para japonés. También verifican el almacenamiento privado y que el resumen público no incluya líneas.
 
-**Pendiente:** CI de esta rama y próxima ejecución privada real para recalcular las líneas candidatas de Tomóchic e I Canti. No se cambia el texto fuente ni se eleva cobertura/gates.
+**Validación CI:** DATA-185 #47478866184 **success** (build, regresiones DATA-185 y suite completa de Área 2); Área 2→3 #47478866149 **success** (build y suites completas de Áreas 2/3 e integración real). La transversal #47478866206 falló solo en una prueba de Área 1 (`language-morphology.test.mjs:413`, `lemma` indefinido); los builds de las tres áreas y suites de 2/3 pasaron. La adquisición real se omitió por evento pull_request. **Pendiente:** ejecución privada real de DATA-189 para recalcular las líneas candidatas de Tomóchic e I Canti. No se cambia el texto fuente ni se elevan cobertura/gates.
 
 ## DATA-186 — señal tailandesa aislada añadida a revisión de escritura (5 de diciembre de 2026)
 

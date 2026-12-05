@@ -345,6 +345,7 @@ function groupCandidates(entries: readonly PreparedEntry[]): readonly LanguageMo
   return Object.freeze([...groups.values()].map(group => {
     const first = group[0]!;
     const resources = new Map<string, LanguageMorphologyCandidate["provenance"][number]>();
+    const derivations = new Map<string, NonNullable<PreparedEntry["derivation"]>>();
     for (const item of group) {
       const entry = item.entry;
       resources.set(entry.resourceId, Object.freeze({
@@ -356,6 +357,10 @@ function groupCandidates(entries: readonly PreparedEntry[]): readonly LanguageMo
         underlyingTextRightsReference: entry.underlyingTextRightsReference,
         resourceSha256: entry.resourceSha256
       }));
+      if (item.derivation !== undefined) {
+        const derived = item.derivation;
+        derivations.set(derived.ruleResourceId + "\u0000" + derived.ruleId, derived);
+      }
     }
     return Object.freeze({
       lemma: first.entry.lemma,
@@ -364,7 +369,8 @@ function groupCandidates(entries: readonly PreparedEntry[]): readonly LanguageMo
       features: first.features,
       entryIds: Object.freeze([...new Set(group.map(item => item.entry.entryId))].sort()),
       resourceIds: Object.freeze([...resources.keys()].sort()),
-      provenance: Object.freeze([...resources.values()])
+      provenance: Object.freeze([...resources.values()]),
+      ...(derivations.size === 0 ? {} : { derivations: Object.freeze([...derivations.values()]) })
     });
   }));
 }
@@ -446,14 +452,14 @@ function dictionaryScan(
       }
       node = next;
     }
-    node.entries.push(prepared.entry);
+    node.entries.push(prepared);
   }
 
-  const findLongest = (start: number): { readonly end: number; readonly entries: readonly LanguageMorphologyEntry[] } | null => {
+  const findLongest = (start: number): { readonly end: number; readonly entries: readonly PreparedEntry[] } | null => {
     let node = root;
     let foldedCursor = sourceFoldedBoundaries[start]!;
     let bestEnd = -1;
-    let bestEntries: readonly LanguageMorphologyEntry[] = [];
+    let bestEntries: readonly PreparedEntry[] = [];
     for (; foldedCursor < foldedClusters.length; foldedCursor++) {
       const next = node.children.get(foldedClusters[foldedCursor]!);
       if (next === undefined) break;
@@ -481,11 +487,7 @@ function dictionaryScan(
       output.push(makeTokenResult(
         output.length, blockStartUtf16 + start, blockStartUtf16 + end,
         text.slice(start, end),
-        matched.entries.map(entry => ({
-          entry,
-          normalizedSurface: normalizeUnicodeCanonical(entry.surfaceForm, "NFC"),
-          features: parseFeatureBundle(entry.featureBundle)!
-        }))
+        matched.entries
       ));
       cursor = matched.end;
       continue;

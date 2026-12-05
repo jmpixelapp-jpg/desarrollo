@@ -309,7 +309,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
             contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
               "earlier-ordered-observation" as const:"review-required" as const,evidence:observation.evidence
           })):[])
-      })))
+      }))
       .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.characterId.localeCompare(b.characterId)||a.annotationId.localeCompare(b.annotationId));
     const characterDecisionConsequenceLinks=characterArcEntries
       .filter(decision=>decision.kind==="decision")

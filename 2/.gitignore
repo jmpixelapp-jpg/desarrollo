@@ -16,3 +16,6 @@
 
 # DATA-197 combined authorized-source training workspace; private text staging only.
 .private-combined-development-corpus/
+
+# DATA-199 RoDraCor Romanian private source, prepared text, provenance and profile staging.
+.private-rodracor-ro-corpus/

@@ -421,3 +421,41 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - Cola estructurada: `data/development-corpus/source-fit-review-queue.json` (Tomóchic e I Canti). Incluye líneas upstream y conteos, sin texto/excerpts; cambios automáticos y promoción de gates deshabilitados.
 - Próximo: verificar glifos árabe/hebreo de Tomóchic contra escaneo de 1911 y griego/cirílico de I Canti contra edición 1920.
+
+
+### DATA-199 — fuente rumana RoDraCor
+- Ficha: `docs/DATA_199_RODRACOR_ROMANIAN_FARMAZONUL_1840.md`.
+- Run #47507857600: adquisición real exitosa y entrada en el perfil combinado tras ajuste consistente en `ro`.
+- Permisos separados: original/edición PD en Brasil; fuente digital CC-BY-3.0 con atribución; markup TEI RoDraCor CC0. Tag base `ro` solamente.
+- Perfil combinado actualizado: cinco idiomas base elegibles (da/en/fr/pt/ro), dos fuentes mixtas excluidas; SHA-256 `7058e87b25ca6ffea01a8568cc5af1f9add961676116555f6199038e2e7f8dcd`.
+
+
+### DATA-200 — evaluación interna 80/20
+- Comando: `npm --prefix 2 run evaluate:combined-authorized-development-holdout -- --workspace=...`.
+- Entrena temporalmente en prefijos de cada misma obra y puntúa sufijos; holdout no independiente de obra/autor, no gold ni validación nativa.
+- Sufijos largos se evalúan por bloques Unicode; el reporte no contiene texto y los workspaces temporales se eliminan.
+
+### DATA-201 — fuente candidata indonesio
+- Objetivo en catálogo de proyecto: `id` / `id-ID`; código bibliográfico `ind` no sustituye al código base esperado.
+- `Azab dan Sengsara` 1920/1921 aún no adquirido: reimpresión 2011 bloqueada por reserva editorial; falta scan original o transcripción independiente abierta verificable.
+
+
+### DATA-202 — candidato Indonesian Kan Po
+- Gaceta oficial del Gunseikanbu (1942–1945), catálogo identifica texto Indonesian `ind`, objetivo DATA-30 `id`/ `id-ID`.
+- Scan disponible: Commons 640 pages, PD-scan/PDM; catalogado como reimpresión de Ryukei Shyosha de 1989; no admitido hasta verificar facsímil y material editorial.
+- Ficha: `docs/DATA_202_KAN_PO_INDONESIAN_GOVERNMENT_GAZETTE_SOURCE_REVIEW.md`.
+
+### DATA-200 — resultado real
+- Run #47509345265 success; 1.320/1.320 suite; holdout 80/20 same-work 5/5 top-1, 201.936 puntos, 0 exclusiones. No es generalización independiente.
+
+
+### DATA-203 — Pandji Poestaka (Indonesian) — BLOQUEADO
+- Número 25-04-1942, escaneo Leiden/Commons 43 páginas; Commons declara PD corporativo en Indonesia.
+- Página Wikisource 36 acredita traducción de Conan Doyle por N. St. Iskandar (1893–1975). Derechos individuales de la traducción no resueltos; no se ingiere ni entrena el número completo.
+- Ficha: `docs/DATA_203_PANDJI_POESTAKA_TRANSLATION_RIGHTS_REVIEW.md`.
+
+
+### DATA-203 — corrección de plazo para traducciones
+- Ley indonesia 28/2014 Art. 59(1)(g): traducciones/transformaciones, 50 años desde primera publicación; Art. 58(3): obras en titularidad/tenencia de entidad jurídica, 50 años; Art. 61(2): cada volumen periódico puede ser obra separada.
+- N. St. Iskandar (1893–1975) tradujo una obra de Conan Doyle en el número del 25-04-1942; la fecha de fallecimiento no basta para aplicar vida+70 a la traducción.
+- Convenio de Berna Art. 7(8) y Brasil Lei 9.610/1998 Art. 2 requieren confirmar la comparación de plazos. El número completo permanece fuera del corpus hasta revisión de la primera publicación, titularidad y contribuciones individuales.

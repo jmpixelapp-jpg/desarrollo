@@ -3929,3 +3929,67 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - Los workspaces privados DATA-185, DATA-196 y DATA-197 fueron eliminados del runner al finalizar. El texto de las fuentes no se subió a Git. El comparador está documentado en `docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md`.
 
 **Próximos pasos:** evaluar con documentos externos de desarrollo que no hayan formado parte del entrenamiento; separar conjuntos de calibración/holdout; revisar puntuaciones atípicas; ampliar las fuentes autorizadas a idiomas no representados, una obra/edición/licencia a la vez. No usar las puntuaciones como comprensión semántica o prueba de variante regional.
+
+
+## 2026-12-05 — DATA-199: fuente rumana individual RoDraCor
+
+- Se incorpora una allowlist de una sola obra: `ro000021`, *Farmazonul din Hârlău*, Vasile Alecsandri, edición original declarada de 1840.
+- Derechos separados: obra/edición PD en Brasil por vida+70 (autor fallecido 1890; plazo terminado 31-12-1960); fuente digital Biblioteca Metropolitana Bucureşti bajo CC-BY-3.0; markup TEI de RoDraCor CC0. El manifiesto conserva atribución y URLs por separado.
+- Pin inmutable: `dracor-org/rodracor@973767c79485fc66d27c13cb0b87b798c6481dfc`; archivo `tei/alecsandri-farmazonul-din-harlau.xml`; corpus.xml y LICENSE se preservan en workspace privado con SHA-256.
+- Adaptador nuevo mantiene TEI bruto, texto preparado, metadata y licencia privada; extrae el body, preserva speakers, didascalias, párrafos, escenas, divisiones, encabezados y líneas poéticas; solo decodifica entidades XML permitidas, normaliza LF/NFC y no moderniza grafía ni repara OCR automáticamente.
+- Se añadió permiso DATA-194 exacto para este sourceId/policy, extensión DATA-197 para auditar y combinar DATA-199 y pruebas sintéticas de identidad/licencias.
+- Cobertura potencial única: tag base `ro`; no inferir `ro-RO`/ `ro-MD`. No suma a escritos originales propios, gold, producto o runtime.
+- Estado al commit: código y pruebas sintéticas preparados; adquisición real y fit lingüístico pendientes del workflow. No se cuenta todavía como fuente adquirida o entrenada.
+
+**Próximos pasos:** ejecutar suite y adquisición real; revisar languageFit/scriptFit/directionFit/warnings/omissions; combinar DATA-199 solo si supera el filtro; seguir investigando indonesio y otros idiomas sin fuente revisada.
+
+
+## DATA-199 — adquisición rumana y perfil combinado de cinco idiomas (run #47507857600)
+
+- GitHub Actions **success**: build, 7 regresiones DATA-197/199, suite Área 2 **1.318 tests, 1.318 pass, 0 fail**, adquisición renovada DATA-185 (5 fuentes), DATA-196 (1 fuente), DATA-199 (1 fuente), entrenamiento y auditoría combinados, reporte agregado y limpieza de workspaces.
+- Fuente DATA-199: RoDraCor TEI `ro000021`, *Farmazonul din Hârlău*, Vasile Alecsandri, edición original declarada en Iași en 1840. Permisos en capas: obra/edición PD en Brasil (vida+70, plazo finalizado 31-12-1960); digitalización de Biblioteca Metropolitană Bucureşti CC-BY-3.0; codificación TEI RoDraCor CC0 1.0. Atribución retenida.
+- Descarga/observación: 53.331 bytes; 49.693 puntos/unidades; 1 chunk; 1.304 párrafos; 2.608 líneas; 526 etiquetas de personaje; 4.974 signos de puntuación; 8.669 segmentos de palabra; 2.911 segmentos de oración; 26 warnings; 0 omisiones; idioma/escritura/dirección consistent; hashes bruto/preparado verificados.
+- Resultado combinado: 7 candidatas de 7 idiomas (`da,en,es,fr,it,pt,ro`); 5 fuentes/5 idiomas entrenados (`da,en,fr,pt,ro`), 1.011.605 puntos; 2 exclusiones (Tomóchic y I Canti). Perfil SHA-256 `7058e87b25ca6ffea01a8568cc5af1f9add961676116555f6199038e2e7f8dcd`; `profile-audit-passed`.
+- El texto de origen permaneció en workspaces privados durante la ejecución; CI eliminó los workspaces DATA-185, DATA-196, DATA-199 y combinado. Ningún texto fuente se agregó a Git.
+- DATA-199 acredita únicamente el tag base `ro`; no acredita variantes regionales ni escritos originales propios, gold, producto o runtime. COMPRENSIÓN-30 permanece bloqueada hasta demostrar adquisición propia 30/97.
+
+**Próximos pasos:** buscar fuentes con derechos verificables para indonesio y otros idiomas no representados; continuar revisión de Tomóchic/I Canti sin correcciones automáticas; mantener el holdout separado del material de entrenamiento y evaluar el comparador DATA-198 con documentos independientes.
+
+
+## 2026-12-05 — DATA-200: soporte de sufijos largos y evaluación estructural
+
+- Se reforzó DATA-200 para dividir holdouts largos en bloques Unicode de máximo 200.000 puntos antes del scorer DATA-195 (límite 250.000) y combinar scores ponderando por ventanas n-grama.
+- La partición conserva fronteras de párrafo/línea/oración y no forma n-gramas a través del corte. No se devuelven segmentos.
+- Se revisó el catálogo oficial DATA-30: el idioma objetivo indonesio está registrado como base `id` con tags `id` y `id-ID`; `ind` puede aparecer como código bibliográfico de tres letras, pero el objetivo del proyecto es `id`.
+- DATA-201 se completó con URLs de Badan Bahasa, Biblioteca de Jakarta, Open Library/Harvard MARC, Wikisource, WIPO Lex y la ley brasileña. Se mantiene bloqueado hasta localizar un scan original 1920/1921 o transcripción abierta verificable.
+- El workflow DATA-197 ahora ejecuta DATA-200 después del entrenamiento combinado, reportando solo métricas agregadas, y limpia los workspaces al final.
+- Estado: implementación/test añadidos; el run real DATA-200 aún debe pasar CI en el nuevo commit.
+
+
+## 2026-12-05 — DATA-200 validado en CI y DATA-202 documenta candidato Kan Po
+
+- Run push [#47509345265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47509345265): success. Build y 9 regresiones DATA-197/199/200 correctas; suite Área 2 **1.320/1.320**, 0 fallos; re-adquisición de DATA-185/196/199, entrenamiento combinado, DATA-200 y limpieza de workspaces completados.
+- DATA-200 evaluó 5 fuentes/5 idiomas (da/en/fr/pt/ro), 201.936 puntos de sufijo, 0 exclusiones, 288 advertencias agregadas. Top-1 5/5; exactitud interna 100%; rango esperado medio 1; MRR 1; perfil temporal SHA-256 `57804c8aa747c192a716052286cf7f6ccf571b0beca4a060a8f1e8284ea0f249`. Una muestra por idioma; sufijo y prefijo son de la misma obra/autor: no es holdout independiente, gold ni validación nativa. Texto reservado no se guardó/expuso; workspaces temporales eliminados.
+- DATA-202 identifica `Kan Po (Berita Pemerintah)`, gaceta oficial del Gunseikanbu, original 1942–1945, lengua catalogada Indonesian (`ind`); DATA-30 emplea base `id`/tag `id-ID`. Commons marca el scan de 640 páginas PD-scan/PDM, pero los catálogos de Tokai/CiNii identifican la copia disponible como reimpresión de 1989 por Ryukei Shyosha. Por ello permanece bloqueada a la espera de verificar que las páginas extraíbles sean facsímiles mecánicos sin añadidos editoriales protegibles y comprobar idioma/segmentos.
+- DATA-201 Azab dan Sengsara también sigue bloqueado: la edición de 2011 conserva una reserva editorial de derechos; el original 1920/1921 aún no está disponible en una digitalización reutilizable verificada.
+
+**Próximos pasos:** conseguir un conjunto de evaluación realmente independiente (otra obra/autor por idioma); auditar facsímil y contenido de Kan Po con derechos claros; localizar Indonesian original 1920/1921 o alternativa CC0; mantener ambos candidatos fuera de entrenamiento hasta la revisión completa.
+
+
+## 2026-12-05 — DATA-203: revisión de derechos por contribución de Pandji Poestaka
+
+- Se identificó *Pandji Poestaka* de 25-04-1942, revista de Balai Pustaka, escaneo de 43 páginas/215,85 MB desde Leiden University Libraries (handle `1887.1/item:3235922`), descrita como Indonesian. Commons la marca PD Indonesia por Art. 58(3) para obras de entidad legal.
+- Se comprobó la página 36 en Wikisource: el feuilleton `Anak Perawan diDjalan Soenji` acredita A. Conan Doyle y a N. St. Iskandar como traductor/adaptador.
+- La Enciclopedia de Literatura Indonesia identifica a Nur Sutan Iskandar (1893–1975), fallecido el 28-11-1975, y confirma traducciones de obras extranjeras, incluido Conan Doyle. **Corrección jurídica:** la Ley indonesia 28/2014 Art. 59(1)(g) prevé 50 años desde primera publicación para traducciones; si esta entrega se publicó en 1942, el plazo interno ordinario podría haber vencido en 1992. Art. 58(3) y 61(2), y la comparación de plazos del Convenio de Berna Art. 7(8) al reclamar protección en Brasil, exigen resolver primera publicación, titularidad y unidad periódica exacta. No se usa el cálculo de vida+70 como categoría exclusiva.
+- Decisión: NO descargar el número completo ni usar esa traducción. El rótulo PD global de Commons no se extrapola a todos los contenidos y contribuciones. El material no cuenta como Indonesian adquirido/entrenado.
+- Se crea ficha `DATA_203_PANDJI_POESTAKA_TRANSLATION_RIGHTS_REVIEW.md` y se enlaza desde DATA-201/202.
+
+**Próximos pasos:** obtener metadata/colofón de Leiden; confirmar si los derechos de la traducción concreta pertenecían a Balai Pustaka o si tiene un término propio; inspeccionar por separado las demás contribuciones antes de admitir páginas individuales; buscar una fuente Indonesian libre de traducciones protegidas.
+
+
+## 2026-12-05 — DATA-203: corrección del cribado de plazo para traducciones
+
+- Se consultó el texto completo de la Ley indonesia 28/2014: Art. 58(1) vida+70 para obras listadas, Art. 58(3) 50 años para obras de titularidad/tenencia de una entidad jurídica, Art. 59(1)(g) 50 años desde la primera publicación para traducciones y transformaciones, y Art. 61(2) trata cada volumen de publicaciones periódicas como obra separada cuando la publicación se hace en fechas distintas.
+- La página de *Pandji Poestaka* 25-04-1942/1943 acredita una traducción de A. Conan Doyle por N. St. Iskandar. Aunque la enciclopedia oficial registra al traductor fallecido en 1975, eso NO permite afirmar automáticamente que la traducción continúe protegida hasta 2046; el Art. 59 puede ser la categoría pertinente con plazo más corto.
+- Brasil: Lei 9.610/1998 Art. 2 remite a tratados; Convenio de Berna Art. 7(8) recoge comparison of terms salvo que la legislación del país reclamante disponga otra cosa. El tratamiento aplicado a esta traducción de origen indonesio requiere revisión específica; no se afirma un resultado jurídico definitivo.
+- Decisión de proyecto permanece conservadora: no se incorpora el número entero ni el texto traducido a DATA-197. Se requiere confirmar fecha de primera publicación de la entrega, unidad periódica, titularidad corporativa y demás contribuciones antes de aceptar páginas individuales.

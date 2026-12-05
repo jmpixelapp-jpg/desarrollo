@@ -100,8 +100,11 @@ async function readReviewedSource(workspaceRoot, summary) {
   const data196ProjectGutenbergSource =
     manifest?.corpusId === "AREA2-DATA196-PG-DANISH-DEVELOPMENT-CORPUS" &&
     manifest?.policyId === "OWNER-AUTHORIZED-PG-13175-DATA30-2026-12-05";
+  const data199RoDraCorSource =
+    manifest?.corpusId === "AREA2-DATA199-RODRACOR-ROMANIAN-DEV-CORPUS" &&
+    manifest?.policyId === "OWNER-AUTHORIZED-RODRACOR-RO000021-DATA30-2026-12-05";
   if (manifest?.schemaVersion !== "1.0.0" ||
-      (!data185Source && !data196ProjectGutenbergSource) ||
+      (!data185Source && !data196ProjectGutenbergSource && !data199RoDraCorSource) ||
       manifest?.purpose !== "internal-component-development" ||
       manifest?.sourceId !== summary.sourceId ||
       manifest?.usage?.development !== true ||
@@ -143,8 +146,30 @@ async function readReviewedSource(workspaceRoot, summary) {
     resource?.license?.ebookId === 13175 &&
     resource?.license?.licenseUrl === "https://www.gutenberg.org/policy/license" &&
     resource?.license?.landingPage === "https://www.gutenberg.org/ebooks/13175";
-  if (!commonResourceValid || (!data185RightsValid && !data196RightsValid)) {
-    throw new Error("La revisión de derechos de la fuente no coincide con una autorización DATA-185 o DATA-196 cerrada.");
+  const data199RightsValid = data199RoDraCorSource &&
+    summary.sourceId === "DATA199-RO-FARMAZONUL-DIN-HARLAU-1840" &&
+    resource?.documentId === "DATA199-RO-FARMAZONUL-DIN-HARLAU-1840" &&
+    resource?.sourceWorkId === "VASILE-ALECSANDRI-FARMAZONUL-DIN-HARLAU-1840" &&
+    resource?.sourceProvider === "RoDraCor / Biblioteca Metropolitană Bucureşti" &&
+    resource?.baseLanguage === "ro" &&
+    resource?.languageTag === "ro" &&
+    resource?.originalLanguageTag === "ro" &&
+    rights?.jurisdictionCode === "BR" &&
+    rights?.reviewerReference === "DATA199-RODRACOR-RO000021-BR-LIFETIME-70-2026-12-05" &&
+    rights?.workBasis === "public-domain-brazil-author-term" &&
+    rights?.editionBasis === "public-domain-original-edition-1840" &&
+    rights?.transcriptionBasis === "CC-BY-3.0-digital-source-attribution" &&
+    typeof rights?.legalBasis === "string" &&
+    rights.legalBasis.includes("Lei 9.610/1998 art. 41") &&
+    rights.legalBasis.includes("31 December 1960") &&
+    resource?.license?.datasetRendition === "CC0-1.0" &&
+    resource?.license?.digitalSourceLicense === "CC-BY-3.0" &&
+    resource?.license?.digitalSourceProvider === "Biblioteca Metropolitană Bucureşti" &&
+    resource?.license?.attributionRetainedInMetadata === true &&
+    resource?.license?.repository === "dracor-org/rodracor" &&
+    resource?.license?.pinnedCommit === "973767c79485fc66d27c13cb0b87b798c6481dfc";
+  if (!commonResourceValid || (!data185RightsValid && !data196RightsValid && !data199RightsValid)) {
+    throw new Error("La revisión de derechos de la fuente no coincide con una autorización DATA-185, DATA-196 o DATA-199 cerrada.");
   }
   const retrieval = resource.retrieval;
   if (!retrieval || !Number.isSafeInteger(retrieval.byteLength) ||
@@ -261,6 +286,11 @@ export async function trainAuthorizedDevelopmentProfile({
       sourceCorpusId: source.manifest.corpusId,
       sourcePolicyId: source.manifest.policyId,
       licenseRendition: source.manifest.resource.license.datasetRendition,
+      digitalSourceLicense: source.manifest.resource.license.digitalSourceLicense ?? null,
+      digitalSourceProvider: source.manifest.resource.license.digitalSourceProvider ?? null,
+      digitalSourceAttribution: source.manifest.resource.license.digitalSourceAttribution ?? null,
+      digitalSourceLicenseUrl: source.manifest.resource.license.digitalSourceLicenseUrl ?? null,
+      datasetLicenseUrl: source.manifest.resource.license.datasetLicenseUrl ?? null,
       jurisdictionCode: source.manifest.resource.rights.jurisdictionCode,
       rightsReviewReference: source.manifest.resource.rights.reviewerReference
     });

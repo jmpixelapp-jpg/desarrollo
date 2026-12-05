@@ -412,3 +412,8 @@ El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del 
 
 - La prueba `byte-utf16-offset-map.test.mjs` cubre ahora `e\u0301`, emoji y CJK en un mismo documento, verificando offsets byte/UTF-16 exactos antes y después de la marca combinante.
 - Se preserva la forma Unicode original; no se normaliza el texto que sostiene la evidencia narrativa. Commit `094985d513c2ea54f4ae8ccbfaaedaf4cfda6f34`. CI pendiente.
+
+
+### RUNTIME-30 — integridad estructural de checkpoints
+
+La validación de mapas serializados exige que cada checkpoint intermedio respete la distancia mínima configurada desde el anterior y el margen máximo de cuatro bytes. El último checkpoint queda exento del mínimo porque puede representar el final de un documento menor que el intervalo. La regresión de checkpoint manipulado ya cubre el caso de separación imposible; la suite completa y CI del HEAD actualizado siguen pendientes.

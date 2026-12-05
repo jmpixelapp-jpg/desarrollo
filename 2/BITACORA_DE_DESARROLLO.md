@@ -3781,3 +3781,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Ficha: [DATA-185](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md). Catálogo: `data/development-corpus/verified-development-source-catalog.json`.
 - Estado al registrar: implementación en rama `data30/area2-data185-authorized-development-acquisition`; CI pendiente. No se han incorporado textos externos a Git ni se han elevado gates. Cobertura aprobada en catálogo: 5/30 bases y 5/97 tags base; no se infieren variantes regionales.
 - Próximos pasos: pasar CI; ejecutar las adquisiciones reales en push a main; inspeccionar `languageFit`, warnings, omissions y calidad por obra; conservar el workspace privado local; aprobar fuentes adicionales, priorizando `id`, `ro`, `da`; diseñar un adaptador aparte para Tamil Wikisource y para licencias CC BY/CC BY-SA.
+
+## DATA-185 — resultado de la primera adquisición real (run #47476795846)
+
+- Run [#47476795846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476795846): **success**. Pasaron build de Área 2, regresiones DATA-185, suite completa Área 2, adquisición/auditoría de cinco fuentes y limpieza de workspace efímero.
+- Adquisición real observada: 5 documentos, 1.266.629 puntos de código, 1.294.491 bytes, 7 chunks, 186 advertencias, 0 omisiones. Los cinco tuvieron `complete=true` y `sha256Verified=true`.
+- `languageFit`: en/fr/pt consistent; es/it mixed. Tomóchic es OCR de dos motores con discrepancias conocidas; I Canti es transcripción OCR con correcciones editoriales documentadas. No se infiere que mixed sea automáticamente un error ni se normaliza el texto para forzar consistent.
+- Cobertura adquirida por este lote: 5/30 bases y 5/97 tags base. Locales upstream es-MX/en-US/fr-FR/pt-BR no son prueba de tags regionales del proyecto. DATA-163 sigue test-only.
+- El contenido fue eliminado del runner después de publicar métricas agregadas; ningún texto o hash individual se incorporó a Git. La adquisición real no deja copia persistente del propietario.
+- DATA-186 amplía el informe de auditoría con scriptFit/directionFit, escrituras inesperadas y pares de escrituras en unidades mixtas, siempre sin fragmentos de origen. Próximo paso: repetir adquisición y revisar los diagnósticos es/it; después seleccionar obras adicionales para id/ro/da y otros tags exactos.

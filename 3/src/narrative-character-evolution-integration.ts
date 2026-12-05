@@ -57,6 +57,7 @@ export interface NarrativeCharacterEvolutionIntegrationReport {
     continuityGroups: number;
     characterTimelines: number;
     characterStateTracks: number;
+    epistemicTrajectoryPairs: number;
     crossKindEvidenceLinks: number;
     ambiguousFacets: number;
     reviewRequiredFacets: number;

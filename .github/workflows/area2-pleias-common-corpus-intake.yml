@@ -6,6 +6,8 @@ on:
     paths:
       - '2/scripts/inspect-pleias-common-corpus-layout.mjs'
       - '2/tests/pleias-common-corpus-layout.test.mjs'
+      - '2/scripts/inspect-pleias-pinned-parquet-shard.mjs'
+      - '2/tests/pleias-pinned-parquet-shard.test.mjs'
       - '2/tests/pleias-common-corpus.test.mjs'
       - '2/package.json'
       - '2/data/external-training-sources/registry.json'
@@ -39,6 +41,8 @@ jobs:
         run: npm --prefix 2 run build
       - name: Inspect exact pinned snapshot Parquet layout (metadata only)
         run: npm --prefix 2 run inspect:pleias-layout
+      - name: Inspect pinned Parquet footer using bounded HTTP byte ranges
+        run: npm --prefix 2 run inspect:pleias-shard-footer
       - name: Record non-acquisition status
         if: always()
         run: |
@@ -46,7 +50,7 @@ jobs:
             echo "## DATA-183 PleIAs snapshot layout"
             echo ""
             echo "- This workflow inspects metadata only."
-            echo "- It does not download Parquet shards or source documents."
+            echo "- It reads only the pinned shard footer via bounded HTTP Range requests (maximum 32 MiB)."\n            echo "- It does not download a full Parquet shard or source documents."
             echo "- It does not create a training corpus or change DATA-30 coverage."
             echo "- Source intake remains blocked until a bounded, verifiable shard reader is implemented and tested."
           } >> "$GITHUB_STEP_SUMMARY"

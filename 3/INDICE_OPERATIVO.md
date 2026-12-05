@@ -271,3 +271,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Área 2→3 #47464515329: SUCCESS; suites y pruebas reales productor-consumidor aprobadas.
 - LitBank/StorySparkQA permanecen en cuarentena y bloqueados antes de leer datos; no se usa corpus externo.
 - La validación por hablantes/gold de 30 bases y 97 variantes continúa pendiente; los borradores no son recursos aprobados de producto.
+
+## COMPRENSIÓN-30 — aislamiento epistemológico ante conflictos de identidad (2026-12-05)
+
+- Corrección funcional en `src/narrative-knowledge-transmission.ts`: la búsqueda de adquisiciones previas ya no agrupa personajes de un mismo grupo cuando su estado es `identity-conflict` o `unlinked`. En esos casos exige coincidencia de identidad documental acotada; solo `reviewed-continuity` permite reutilizar conocimiento previo entre documentos.
+- Regresiones en `tests/narrative-knowledge-transmission.test.mjs`: (1) impide atribuir al emisor una adquisición de otra encarnación documental con identidad en conflicto; (2) conserva una adquisición previa dentro de la misma identidad documental exacta.
+- Commits: `190d4ad8819bdbabb5247eb674ef8c89b46e12cd` (implementación), `5b876d243f847ea8db3867eb1871147bae466953` (pruebas).
+- **Validación pendiente:** no se declara typecheck, build ni CI aprobados hasta que GitHub Actions ejecute el HEAD con ambos commits.
+- Alcance: corrige una falsa transferencia de conocimiento por identidad no adjudicada; no interpreta por sí solo el diálogo ni demuestra comprensión humana o cobertura lingüística gold.

@@ -24,23 +24,22 @@ const MANIFEST_TEMPLATE = Object.freeze({
   resources: []
 });
 const WORKSPACE_README = [
-  "# DATA-163 — workspace legado inerte",
+  "# DATA-163 — workspace privado autorizado para corpus humano PD/CC0",
   "",
-  "Este directorio se conserva vacío y excluido de Git. La política vigente OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03 no autoriza añadir, copiar, descargar, almacenar ni procesar textos o corpus de terceros, aunque se declaren PD o CC0.",
+  "Este directorio es privado y está excluido de Git. El propietario autoriza adquirir y procesar textos humanos reales de dominio público o CC0 para pruebas técnicas de DATA-30 y validación de COMPRENSIÓN-30, con revisión individual de derechos y condiciones de acceso.",
   "",
   "## Estado",
   "",
-  "- manifest.template.json debe permanecer con resources: [].",
-  "- No copiar textos, transcripciones, traducciones, metadatos de corpus ni archivos de terceros.",
-  "- Los entrypoints de adquisición, preparación y auditoría están bloqueados.",
-  "- Las pruebas automatizadas deben utilizar exclusivamente fixtures sintéticos originales del proyecto.",
+  "- manifest.template.json comienza con resources: []; añadir recursos solo después de verificar obra, edición, transcripción/OCR y jurisdicción.",
+  "- Guardar textos recibidos solo en este workspace privado, excluido de Git; no subir manuscritos ni transcripciones al repositorio.",
+  "- Usar los entrypoints DATA-163 reactivados para preparar, adquirir y auditar muestras revisadas.",
+  "- Mantener separadas las muestras humanas externas, los escritos propios asistidos por IA y los originales humanos del proyecto.",
   "",
   "## Límites",
   "",
-  "No usar este workspace para entrenamiento, evaluación, validación, fixtures externos, gold, producto, runtime, publicación ni redistribución.",
-  "No incorpora corpus a DATA-30 ni cambia G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30.",
-  "",
-  "El preparador histórico solo crea una plantilla vacía para pruebas de filesystem; no habilita la recepción de fuentes."
+  "El permiso cubre pruebas y validación técnica/lingüística del desarrollo DATA-30 y la validación posterior de COMPRENSIÓN-30. No convierte estas obras en corpus original propio ni en gold, y no autoriza por sí solo entrenamiento de modelos, integración en producto o redistribución.",
+  "El uso de cada obra queda limitado por sus derechos, términos de acceso, privacidad y atribución. No eludir autenticación, cuotas, DRM o restricciones del proveedor.",
+  "Las muestras externas no incrementan los contadores de corpus original humano propio ni sustituyen la revisión de autores/revisores internos."
 ].join("\n") + "\n";
 
 function assertDirectory(path, label) {

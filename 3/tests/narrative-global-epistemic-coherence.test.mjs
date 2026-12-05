@@ -13,3 +13,11 @@ test("ambigüedad queda no comparable",()=>{const r=run("ambiguous-or-tied-histo
 test("conflicto de identidad queda no comparable",()=>{assert.equal(run("identity-conflict","p",[cp(1,false,false)]).epistemicSignals[0].kind,"epistemic-identity-conflict");});
 test("rechaza projectId distinto",()=>{assert.throws(()=>run("annotation-states-converge","otro"),/no coincide/u);});
 test("conserva intacto el informe global original",()=>{const r=run();assert.equal(r.globalCoherence,global);assert.equal(r.globalCoherence.indexedClusters,0);});
+
+test("orders global epistemic signals by locale-independent ordinal order",()=>{
+ const ids=["ä","a","Z"];
+ const findings=ids.map(id=>({...finding("annotation-states-converge"),findingId:id}));
+ const trajectories={version:"0.1.0",projectId:"p",findings,counts:{pairs:3,converged:3,diverged:0,persistentlyDifferent:0,ambiguous:0,insufficient:0,identityConflicts:0},limitations:[]};
+ const r=integrateNarrativeEpistemicTrajectoriesIntoGlobalCoherence({globalCoherence:global,globalCoherenceProjectId:"p",trajectories});
+ assert.deepEqual(r.epistemicSignals.map(x=>x.signalId),["global-epistemic:Z","global-epistemic:a","global-epistemic:ä"]);
+});

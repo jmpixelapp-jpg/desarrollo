@@ -381,3 +381,20 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Regresión sintética añadida para `Z`, `a` y `ä`.
 - Validación CI del nuevo HEAD pendiente; no se declara PASS hasta consultar el workflow asociado.
 - Alcance: reproducibilidad del informe; no altera inferencias causales, temporales ni el estado de aceptación 30/97.
+
+
+## 2026-12-05 — determinismo de coherencia epistemológica y referencial global
+
+- Se sustituyó `localeCompare` en los ordenadores de señales epistemológicas y referenciales globales por comparación ordinal UTF-16 explícita.
+- Los informes globales mantienen un orden serializado reproducible entre hosts con locales distintos.
+- Regresiones sintéticas añadidas para IDs `Z`, `a` y `ä` en ambos integradores.
+- Validación de typecheck/build/suite pendiente de CI del nuevo HEAD.
+- No cambia el estado de aceptación lingüística 30/97 ni convierte señales de anotación en hechos semánticos.
+
+
+## 2026-12-05 — orden determinista de la cola de revisión global
+
+- Se eliminó la última ordenación dependiente del locale en la síntesis de continuidad del proyecto.
+- La cola unificada de revisión se ordena ahora mediante comparación ordinal UTF-16, igual que los demás informes globales.
+- Se añadió una regresión que reúne señales causales, epistemológicas, referenciales, temporales, de conocimiento y de estados de personaje en una sola cola.
+- CI del nuevo HEAD pendiente; este cambio no eleva la aceptación lingüística 30/97.

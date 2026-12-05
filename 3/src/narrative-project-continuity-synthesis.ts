@@ -8,6 +8,7 @@ import type { NarrativeEventConsequenceBridgeReport } from "./narrative-event-co
 import type { NarrativeCrossDocumentCharacterEvolutionReport } from "./narrative-cross-document-character-evolution.js";
 import type { NarrativeReferenceChainContextReport } from "./narrative-reference-chain-context.js";
 
+function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
 export const NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION="0.1.0" as const;
 export interface NarrativeProjectContinuitySynthesisReport {
  readonly version:typeof NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION;
@@ -201,7 +202,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  const incomparableSignals=epistemicCoherence.epistemicSignals.filter(x=>x.interpretation==="not-comparable");
  if(reviewSignals.length)reviewQueue.push(Object.freeze({kind:"epistemic-review",referenceIds:Object.freeze(reviewSignals.map(x=>x.signalId).sort())}));
  if(incomparableSignals.length)reviewQueue.push(Object.freeze({kind:"epistemic-not-comparable",referenceIds:Object.freeze(incomparableSignals.map(x=>x.signalId).sort())}));
- reviewQueue.sort((a,b)=>a.kind.localeCompare(b.kind));
+ reviewQueue.sort((a,b)=>compareOrdinal(a.kind,b.kind));
  const counts=Object.freeze({
   events:chronology.eventIndex.length,temporalRelations:chronology.edges.length,precedenceCycles:chronology.precedenceCycles.length,
   knowledgeEntries:knowledgeChronology.counts.knowledgeEntries,knowledgeEntriesLinkedToEvents:knowledgeChronology.links.length,knowledgeEntriesWithoutEvent:knowledgeChronology.unlinkedEntryIds.length,

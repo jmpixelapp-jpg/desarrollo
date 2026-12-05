@@ -3,6 +3,7 @@ import type {NarrativeEpistemicTrajectoryReport,EpistemicTrajectoryFinding,Epist
 import type {TextEvidence} from "./contracts.js";
 
 export const NARRATIVE_GLOBAL_EPISTEMIC_COHERENCE_VERSION="0.1.0" as const;
+function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;} 
 export type GlobalEpistemicTrajectorySignalKind=
  |"epistemic-states-converge"|"epistemic-states-diverge"|"epistemic-states-remain-different"
  |"epistemic-history-ambiguous"|"epistemic-history-insufficient"|"epistemic-identity-conflict";
@@ -67,7 +68,7 @@ export function integrateNarrativeEpistemicTrajectoriesIntoGlobalCoherence(input
    entryIds:Object.freeze(entryIds),documentIds:Object.freeze(documentIds),checkpoints:Object.freeze(checkpoints),
    interpretation:f.status==="identity-conflict"||f.status==="ambiguous-or-tied-history"||f.status==="insufficient-comparable-history"?"not-comparable" as const:"review-required" as const});
  });
- signals.sort((a,b)=>a.signalId.localeCompare(b.signalId));
+ signals.sort((a,b)=>compareOrdinal(a.signalId,b.signalId));
  return Object.freeze({version:NARRATIVE_GLOBAL_EPISTEMIC_COHERENCE_VERSION,projectId:input.trajectories.projectId,
   globalCoherence:input.globalCoherence,epistemicSignals:Object.freeze(signals),counts:Object.freeze({signals:signals.length,
    reviewRequired:signals.filter(s=>s.interpretation==="review-required").length,notComparable:signals.filter(s=>s.interpretation==="not-comparable").length,

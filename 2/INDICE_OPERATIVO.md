@@ -37,15 +37,17 @@
 
 - **DATA-30 — fechas de revisión:** `src/source-acquisition-batch.ts` exige una fecha UTC real cuya forma canónica coincide con año/mes/día/hora declarados; admite precisión fraccionaria de 0–3 dígitos y rechaza días/meses imposibles que `Date.parse` normalizaría. Regresiones en `tests/source-acquisition-batch.test.mjs`. Es validación estructural, no autenticación de revisores. Especificación: [SOURCE_ACQUISITION_BATCH_0.5.0](docs/SOURCE_ACQUISITION_BATCH_0.5.0.md).
 
-## Permiso vigente para material externo
+## Permiso vigente para materiales externos y entrenamiento
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
+La autorización vigente es la establecida en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y DATA-159. El propietario permite adquisición, preparación y uso externo en desarrollo, entrenamiento y evaluación cuando cada recurso tenga derechos compatibles, finalidad concreta y trazabilidad por capas. No eludir términos del proveedor ni extender una licencia de colección a las obras subyacentes.
 
-La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+**DATA-185/DATA-194:** las cinco fuentes PD/PD/CC0 revisadas individualmente están habilitadas para desarrollo y entrenamiento estadístico privado DATA-194, con perfiles Unicode 1/2/3-gramas hasheados. La autorización no se extiende automáticamente a otros corpus. El entrenamiento no habilita runtime, producto, gold ni redistribución; DATA-163 sigue siendo exclusivamente test-only.
 
-La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
+**Separación de corpus:** originales humanos propios, externos licenciados, corpus privado test-only y fixtures sintéticos/IA permanecen en circuitos diferentes. Ningún texto externo suma a la cobertura de originales propios ni valida variantes regionales. Las afirmaciones antiguas de consulta-only y los hard-stops históricos son antecedentes superados en el alcance autorizado de DATA-159/DATA-185/DATA-194; los importadores heredados siguen protegidos por sus guards hasta una migración fuente-específica.
 
-La conservación train/holdout por idioma base y tag exacto está documentada en [DATA-161 — conservación de particiones y evidencia CJK por tag](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).
+Documentación: [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md), [DATA-185](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md), [DATA-194](docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md), [DATA-195](docs/DATA_195_PRIVATE_PROFILE_COMPARISON_DIAGNOSTICS.md).
+
+La priorización CJK y la conservación train/holdout por idioma/tag siguen documentadas en [DATA-160](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md) y [DATA-161](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).
 
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 

@@ -47,14 +47,14 @@ jobs:
         run: npm run verify:approved-literature-runtime30 --prefix 1
       - name: Acquire licensed literature, run real-text runtime checks and train private profile
         env:
-          OUTPUT_DIR: ${runnerTemp}/runtime30-approved-literature
+          OUTPUT_DIR: ${{ runner.temp }}/runtime30-approved-literature
         run: |
           set -euo pipefail
           install -d -m 700 "$OUTPUT_DIR"
           npm run train:approved-literature-runtime30 --prefix 1 -- --output-dir="$OUTPUT_DIR" --max-code-points=120000
       - name: Verify 30-language coverage and raw-text privacy
         env:
-          OUTPUT_DIR: ${runnerTemp}/runtime30-approved-literature
+          OUTPUT_DIR: ${{ runner.temp }}/runtime30-approved-literature
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
@@ -87,7 +87,7 @@ jobs:
         with:
           name: runtime30-approved-literature-profile
           path: |
-            ${runnerTemp}/runtime30-approved-literature/runtime-30-approved-literature-character-profile.json
-            ${runnerTemp}/runtime30-approved-literature/runtime-30-approved-literature-acquisition-report.json
+            ${{ runner.temp }}/runtime30-approved-literature/runtime-30-approved-literature-character-profile.json
+            ${{ runner.temp }}/runtime30-approved-literature/runtime-30-approved-literature-acquisition-report.json
           if-no-files-found: error
           retention-days: 30

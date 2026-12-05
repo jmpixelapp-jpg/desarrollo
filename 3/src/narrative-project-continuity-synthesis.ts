@@ -3,6 +3,7 @@ import type { NarrativeKnowledgeChronologyBridgeReport } from "./narrative-knowl
 import type { NarrativeCharacterStateChronologyBridgeReport } from "./narrative-character-state-chronology-bridge.js";
 import type { NarrativeGlobalEpistemicCoherenceReport } from "./narrative-global-epistemic-coherence.js";
 import type { NarrativeCausalChronologyBridgeReport } from "./narrative-causal-chronology-bridge.js";
+import type { NarrativeGlobalReferenceCoherenceReport } from "./narrative-global-reference-coherence.js";
 
 export const NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION="0.1.0" as const;
 export interface NarrativeProjectContinuitySynthesisReport {
@@ -19,9 +20,9 @@ export interface NarrativeProjectContinuitySynthesisReport {
   characterStateFacets:number;characterStateFacetsLinkedToEvents:number;characterStateFacetsWithoutEvent:number;
   epistemicSignals:number;epistemicSignalsRequiringReview:number;epistemicSignalsNotComparable:number;
   temporalRelationsTouchingKnowledgeOrState:number;
-  crossDocumentCausalLinks:number;causalTemporalConflicts:number;causalTemporalOrdersUnresolved:number;
+  crossDocumentCausalLinks:number;causalTemporalConflicts:number;causalTemporalOrdersUnresolved:number;\n  globalReferenceSignals:number;globalReferenceClaims:number;
  }>;
- readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict";referenceIds:readonly string[]}>[];
+ readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review";referenceIds:readonly string[]}>[];
  readonly limitations:readonly string[];
 }
 /** Consolidates already-audited project reports; it never invents cross-domain links. */
@@ -32,7 +33,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  readonly epistemicCoherence:NarrativeGlobalEpistemicCoherenceReport;
  readonly causalChronology?:NarrativeCausalChronologyBridgeReport;
 }):NarrativeProjectContinuitySynthesisReport {
- const {chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,causalChronology}=input??{};
+ const {chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,causalChronology,referenceCoherence}=input??{};
  if(!chronology||chronology.version!=="0.1.0"||!Array.isArray(chronology.eventIndex)||!Array.isArray(chronology.edges)||!Array.isArray(chronology.precedenceCycles)||
  !knowledgeChronology||knowledgeChronology.version!=="0.1.0"||!Array.isArray(knowledgeChronology.links)||!Array.isArray(knowledgeChronology.unlinkedEntryIds)||
  !characterStateChronology||characterStateChronology.version!=="0.1.0"||!Array.isArray(characterStateChronology.tracks)||!Array.isArray(characterStateChronology.unmatchedEventIds)||
@@ -40,7 +41,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  throw new TypeError("Se requieren los cuatro informes de continuidad compatibles.");
  const projectId=chronology.projectId;
  if(!projectId||knowledgeChronology.projectId!==projectId||characterStateChronology.projectId!==projectId||epistemicCoherence.projectId!==projectId||
-  (causalChronology&&(causalChronology.version!=="0.1.0"||causalChronology.projectId!==projectId||!Array.isArray(causalChronology.links))))
+  (causalChronology&&(causalChronology.version!=="0.1.0"||causalChronology.projectId!==projectId||!Array.isArray(causalChronology.links)))||\n  (referenceCoherence&&(referenceCoherence.version!=="0.1.0"||referenceCoherence.projectId!==projectId||!Array.isArray(referenceCoherence.referenceSignals))))
   throw new RangeError("Los informes no pertenecen al mismo proyecto o el puente causal no es compatible.");
  const eventDocuments=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
  const eventIds=new Set(eventDocuments.keys());
@@ -70,7 +71,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  }
  const knowledgeRelations=new Set(knowledgeChronology.links.flatMap(x=>x.relationIds));
  for(const id of knowledgeRelations)usedTemporalRelations.add(id);
- const reviewQueue:NarrativeProjectContinuitySynthesisReport["reviewQueue"][number][]=[];
+ const reviewQueue:NarrativeProjectContinuitySynthesisReport["reviewQueue"][number][]=[];\n if(referenceCoherence){\n  const signalIds=new Set<string>();\n  for(const signal of referenceCoherence.referenceSignals){\n   if(!signal.signalId||signalIds.has(signal.signalId))throw new RangeError("Señal de referencia ausente o duplicada.");\n   signalIds.add(signal.signalId);\n   if(signal.interpretation!=="review-required-not-proven-contradiction")throw new RangeError("Interpretación de señal de referencia no compatible.");\n  }\n  if(signalIds.size)reviewQueue.push(Object.freeze({kind:"global-reference-review",referenceIds:Object.freeze([...signalIds].sort())}));\n }
  if(causalChronology){
   const causalIds=new Set<string>();
   for(const link of causalChronology.links){
@@ -99,8 +100,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   temporalRelationsTouchingKnowledgeOrState:usedTemporalRelations.size,
   crossDocumentCausalLinks:causalChronology?.links.length??0,
   causalTemporalConflicts:causalChronology?.counts.temporalConflicts??0,
-  causalTemporalOrdersUnresolved:causalChronology?.counts.unresolvedTemporalOrder??0
+  causalTemporalOrdersUnresolved:causalChronology?.counts.unresolvedTemporalOrder??0,\n  globalReferenceSignals:referenceCoherence?.referenceSignals.length??0,\n  globalReferenceClaims:referenceCoherence?.counts.uniqueClaims??0
  });
- return Object.freeze({version:NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION,projectId,chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,...(causalChronology?{causalChronology}:{}),counts,reviewQueue:Object.freeze(reviewQueue),
+ return Object.freeze({version:NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION,projectId,chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,...(causalChronology?{causalChronology}:{}),...(referenceCoherence?{referenceCoherence}:{}),counts,reviewQueue:Object.freeze(reviewQueue),
  limitations:Object.freeze(["Este informe reúne auditorías existentes; no ejecuta una nueva interpretación del manuscrito.","Las referencias entre dominios deben existir previamente y conservar sus IDs; el agregador no deduce vínculos por proximidad, nombres o cronología editorial.","Los ciclos, entradas sin evento y señales epistemológicas se presentan como cola de revisión, no como errores narrativos confirmados.","Una relación temporal no demuestra causalidad ni explica un cambio de personaje.","Las señales epistemológicas describen estados de anotación comparados, no comprensión semántica ni estados mentales demostrados.","La ausencia de una faceta o evento en un informe no prueba su ausencia en la historia."])});
 }

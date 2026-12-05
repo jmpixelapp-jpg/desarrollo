@@ -34,6 +34,12 @@ test("does not validate ambiguous endpoints or infer missing questions",()=>{
  assert.equal(missing.findings[0].status,"linked-question-not-found");
 });
 
+test("rejects malformed question IDs and links attached to non-answer turns",()=>{
+ assert.throws(()=>auditNarrativeProjectDialogueExchanges({projectId:"exchange-project",snapshots,events:[question,{...answer,linkedQuestionId:" q-1 "}]}),/linkedQuestionId debe ser/u);
+ assert.throws(()=>auditNarrativeProjectDialogueExchanges({projectId:"exchange-project",snapshots,events:[{...question,linkedQuestionId:"q-1"},answer]}),/solo se admite/u);
+ assert.throws(()=>auditNarrativeProjectDialogueExchanges({projectId:"exchange-project",snapshots,events:[{...answer,linkedQuestionId:"x".repeat(257)}]}),/linkedQuestionId debe ser/u);
+});
+
 test("flags participant mismatch and rejects evidence from an unregistered snapshot",()=>{
  const mismatch=auditNarrativeProjectDialogueExchanges({projectId:"exchange-project",snapshots,events:[question,{...answer,speakerId:"marta",recipientId:"lucia"}]});
  assert.equal(mismatch.findings[0].status,"participants-mismatch");

@@ -470,3 +470,27 @@ test("recovers supported dialogue from an earlier event in the same document bef
  assert.equal(report.counts.precedingDialogueContextTurns,1);
  assert.equal(report.counts.ambiguousPrecedingDialogueContextTurns,1);
 });
+
+
+test("preserves parallel causal annotations and does not hide an ambiguous competing edge",()=>{
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-parallel",kind:"decision",eventId:"e1",chronologyOrder:1,timelineId:"main",
+   status:"supported",relationStatus:"linked",relatedAnnotationIds:["consequence-parallel"],
+   evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {annotationId:"consequence-parallel",kind:"consequence",eventId:"e2",chronologyOrder:3,timelineId:"main",
+   status:"supported",relationStatus:"linked",relatedAnnotationIds:[],
+   evidence:evidence("chapter-2","La alarma sonó.")}
+ ]}]};
+ const parallelWork={...work,causalEdges:[
+  {linkId:"causal-supported",causeEventId:"e1",effectEventId:"e2",relation:"causes",
+   status:"supported",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {linkId:"causal-ambiguous",causeEventId:"e1",effectEventId:"e2",relation:"contributes-to",
+   status:"ambiguous",evidence:evidence("chapter-2","La alarma sonó.")}
+ ]};
+ const report=synthesizeNarrativeEventInterpretation({work:parallelWork,characterArcs});
+ const link=report.dossiers.find(item=>item.eventId==="e1").characterDecisionConsequenceLinks[0];
+ assert.equal(link.causalStatus,"annotated-ambiguous");
+ assert.deepEqual(link.causalLinkIds,["causal-supported","causal-ambiguous"]);
+ assert.equal(link.causalEvidences.length,2);
+ assert.equal(link.causalLinkId,"causal-supported");
+});

@@ -370,3 +370,27 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El preflight requiere `max(100, 1 %)` de puntos de código de escritura esperada y solo aporta evidencia de escritura, no validación de idioma nativo o variante regional.
 - Pruebas sintéticas añadidas para los 30 idiomas y controles negativos. No se adquirieron textos nuevos ni cambian DATA-30/gates.
 - Rama: `data30/area2-multiscript-source-script-guard`; CI pendiente.
+
+## DATA-185 — adquisición licenciada para desarrollo real (rama/CI pendiente)
+
+- [Ficha DATA-185](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md): flujo separado del test-only DATA-163, bajo DATA-159 y política raíz `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`.
+- Catálogo cerrado de cinco obras PD/CC0 revisadas por capa y fijadas a commit: base `es/en/fr/pt/it`. Solo ámbito `internal-component-development`; training/runtime/product/gold/redistribution están en false.
+- Adquisidor/auditor: `scripts/acquire-authorized-development-corpus.mjs`; catálogo `data/development-corpus/verified-development-source-catalog.json`; pruebas `tests/authorized-development-corpus.test.mjs`; comandos `acquire:authorized-development-corpus` y `audit:authorized-development-corpus`.
+- Workspace local `2/.private-development-corpus/` está ignorado por Git. CI PR usa fixtures sintéticos; push a main ejecutará adquisición real en runner temporal y eliminará los textos tras publicar solo métricas agregadas.
+- Cobertura actual autorizada por catálogo: 5/30 idiomas base, 5/97 tags base; no inferir locales regionales. DATA-163 sigue test-only.
+- Adaptadores Tatoeba/Common Voice/Common Corpus/Wikisource legacy siguen bloqueados hasta revisión/migración específica. No se abrió ningún gate por este lote.
+- DATA-184 ya está integrado en main por PR #352; CI Área 2→3 #47472353314 y transversal #47472353403 SUCCESS.
+- Rama DATA-185: `data30/area2-data185-authorized-development-acquisition`; CI pendiente. Próximos pasos: validar adquisición real, revisar resultados lingüísticos y ampliar catálogo por idioma.
+
+## DATA-185 — primera adquisición real
+
+- La adquisición real [#47476795846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476795846) terminó success: cinco documentos descargados y auditados desde el commit fijado, Área 2 completa, 1.266.629 code points, 186 warnings, 0 omissions, todos complete/SHA-256 verificados.
+- Ajuste del observador: en/fr/pt consistent; es/it mixed (revisión pendiente). El texto fuente se borró del runner; no quedó persistido ni versionado.
+- Cobertura real del lote de desarrollo: 5/30 idiomas base y 5/97 tags base; no se infieren variantes regionales ni se abren gates.
+- DATA-186 instrumenta el informe con componentes de escritura/dirección y firmas de escrituras mixtas, sin excerpts; siguiente paso: ejecutar el lote de nuevo y revisar mixed es/it.
+
+## DATA-186 — diagnóstico privacy-safe de escritura y dirección
+
+- [Ficha DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md): el adaptador informa por separado scriptFit/directionFit, escrituras inesperadas por chunk y unidades ortográficas de escritura mixta, sin texto ni excerpts.
+- Segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958): success. es: árabe/hebreo inesperados y dirección mixta; it: griego/cirílico inesperados y dirección LTR; 0 unidades léxicas mezcladas en ambos. en/fr/pt consistent.
+- Próximo paso: cotejo documental de Tomóchic (1911) e I Canti (1920); no autocorregir escrituras inesperadas.

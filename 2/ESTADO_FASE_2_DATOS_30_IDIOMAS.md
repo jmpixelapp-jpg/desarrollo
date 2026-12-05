@@ -587,3 +587,23 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+## DATA-185 — desarrollo con corpus externo licenciado (4 de diciembre de 2026)
+
+DATA-159 autoriza materiales externos para desarrollo práctico, sujetos a derechos/licencias por recurso. La política raíz se ha alineado en la rama `data30/area2-data185-authorized-development-acquisition`; el hard-stop de consulta-only permanece como guarda heredada únicamente para los adaptadores genéricos no migrados.
+
+DATA-185 implementa un nuevo catálogo allowlist PD/CC0 de cinco registros con revisión por obra/edición/transcripción en Brasil y commit upstream fijado: español, inglés, francés, portugués e italiano. No cuenta todavía como 30/30 ni 97/97 y no acredita variantes regionales.
+
+El nuevo adaptador guarda textos y manifiestos en `2/.private-development-corpus/` y verifica bytes, SHA-256, escritura, segmentación grapheme-safe y observador de superficie de origen. El ámbito actual es desarrollo de componentes; training, runtime, producto, gold y redistribución están desactivados. DATA-163 permanece exclusivamente test-only. No se mezclan materiales externos con el intake author-owned ni con el corpus sintético asistido por IA.
+
+**Estado:** código, catálogo, pruebas y workflow añadidos a la rama; CI pendiente. El push a main activará un lote de adquisición real efímero; la ejecución local permitirá conservar los textos en el workspace privado. Las métricas de `languageFit`, advertencias y omisiones se revisarán por separado; una observación técnica completa no implica naturalidad nativa ni calidad gold.
+
+**Próximos pasos:** validar CI y lote real; revisar cinco fuentes por escritura/calidad; ampliar catálogo con expedientes legales y licencias individuales, priorizando id/ro/da; implementar adaptador separado para tamil y para licencias CC BY/CC BY-SA; mantener G-DATA-30/G-EXTRACT-30 y COMPRENSIÓN-30 sin cambios hasta satisfacer sus puertas propias.
+
+## DATA-185 — estado de adquisición real
+
+La ejecución real [#47476795846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476795846) adquirió y procesó temporalmente cinco obras PD/CC0 revisadas (es/en/fr/pt/it): 1.266.629 puntos de código y 1.294.491 bytes, en siete segmentos, 186 advertencias y cero omisiones. La auditoría verificó SHA-256 y completitud en los cinco documentos. El staging fue eliminado del runner y ningún texto externo se guardó en Git. El ajuste de idioma fue consistent para en/fr/pt y mixed para es/it; esos dos documentos requieren diagnóstico antes de reuso técnico. Es una adquisición válida para desarrollo interno, pero solo 5/30 bases y 5/97 tags base; no abre G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30. No existe aún copia local persistente.
+
+## DATA-186 — resultado de la revisión de mezcla de escrituras
+
+DATA-186 separó en el informe DATA-185 la compatibilidad de escritura y la dirección. La segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958) confirmó que Tomóchic (es) contiene siete puntos árabes y tres hebreos distribuidos en dos chunks por escritura, y presenta LTR/RTL; no hay unidades de letras mixtas. I Canti (it) contiene 71 puntos griegos y dos cirílicos, con dirección LTR y sin unidades mixtas. En ambos se mantiene `scriptFit=mixed`; en Tomóchic también `directionFit=mixed`. En/fr/pt siguen consistent. Los resultados no demuestran error: el griego puede ser cita legítima y los caracteres aislados pueden ser OCR; se requiere cotejo con los escaneos de las ediciones exactas antes de corregir. El texto no fue persistido por el runner y no se abren gates.

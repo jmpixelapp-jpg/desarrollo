@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0.0",
+  "queueId": "AREA2-DATA186-SOURCE-FIT-MANUAL-REVIEW",
+  "purpose": "internal-component-development-quality-review",
+  "policyId": "OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04",
+  "basedOn": {
+    "workflowRunId": 47477182958,
+    "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958",
+    "upstreamRepository": "tideswellgroup/multilingual-classics-markdown",
+    "upstreamCommit": "9b46e42725b2a7409d057eed93498682a3801099"
+  },
+  "safety": {
+    "sourceTextEmbedded": false,
+    "excerptsEmbedded": false,
+    "correctionsApplied": false,
+    "automaticCharacterRemovalAllowed": false,
+    "gatePromotionAllowed": false,
+    "lineNumbersReferTo": "raw upstream Markdown file; not scan-page numbers"
+  },
+  "entries": [
+    {
+      "reviewId": "DATA186-ES-TOMOCHIC-SCRIPT-FIT",
+      "sourceId": "es-tomochic-1911-pd-cc0",
+      "sourcePath": "books/es-MX/Heriberto Frías/Tomóchic.md",
+      "baseLanguage": "es",
+      "languageTag": "es",
+      "sourceLocale": "es-MX",
+      "status": "pending-original-scan-review",
+      "observed": {
+        "languageFit": "mixed",
+        "scriptFit": "mixed",
+        "directionFit": "mixed",
+        "unexpectedScriptChunkCounts": {
+          "arabic": 2,
+          "hebrew": 2
+        },
+        "observedDirectionChunkCounts": {
+          "ltr": 2,
+          "rtl": 2
+        },
+        "scriptCodePointCounts": {
+          "latin": 305652,
+          "arabic": 7,
+          "hebrew": 3
+        },
+        "mixedScriptUnitCount": 0,
+        "mixedScriptPairUnitCounts": {},
+        "warningCount": 54,
+        "omissionCount": 0,
+        "complete": true,
+        "sha256Verified": true
+      },
+      "rawMarkdownLineNumberCandidates": [
+        695,
+        763,
+        957,
+        1251,
+        1777,
+        2071,
+        2605
+      ],
+      "interpretation": "Los caracteres árabes/hebreos son señales de escritura inesperada; podrían ser residuos OCR u otra capa editorial. La clasificación no determina la causa.",
+      "requiredReview": [
+        "Localizar cada aparición en la quinta edición de 1911 y comparar visualmente el glifo impreso.",
+        "Distinguir error OCR, marca editorial, texto citado u otro caso antes de proponer una corrección.",
+        "Registrar la evidencia de página/folio y la decisión individual sin sustituir el original silenciosamente."
+      ],
+      "nextAction": "Compare each candidate against the 1911 scan; keep the source unchanged until evidence is recorded."
+    },
+    {
+      "reviewId": "DATA186-IT-ICANTI-SCRIPT-FIT",
+      "sourceId": "it-i-canti-leopardi-1920-pd-cc0",
+      "sourcePath": "books/it/Giacomo Leopardi/I Canti.md",
+      "baseLanguage": "it",
+      "languageTag": "it",
+      "sourceLocale": "it",
+      "status": "pending-original-edition-review",
+      "observed": {
+        "languageFit": "mixed",
+        "scriptFit": "mixed",
+        "directionFit": "consistent",
+        "unexpectedScriptChunkCounts": {
+          "greek": 1,
+          "cyrillic": 1
+        },
+        "observedDirectionChunkCounts": {
+          "ltr": 1
+        },
+        "scriptCodePointCounts": {
+          "latin": 114578,
+          "greek": 71,
+          "cyrillic": 2
+        },
+        "mixedScriptUnitCount": 0,
+        "mixedScriptPairUnitCounts": {},
+        "warningCount": 27,
+        "omissionCount": 0,
+        "complete": true,
+        "sha256Verified": true
+      },
+      "rawMarkdownLineNumberCandidates": [
+        3022,
+        3853,
+        4568,
+        4576
+      ],
+      "interpretation": "Las secuencias griegas podrían ser citas clásicas legítimas; los caracteres cirílicos son inesperados para la etiqueta italiana. Ninguna de las dos señales prueba un error.",
+      "requiredReview": [
+        "Comparar las dos secuencias griegas con las citas y el aparato de la edición Hoepli de 1920.",
+        "Comparar cada carácter cirílico con la imagen tipográfica original y revisar el OCR.",
+        "Conservar cualquier cita griega auténtica; corregir un carácter solo con evidencia directa de la edición."
+      ],
+      "nextAction": "Check the Greek passages against the 1920 edition and resolve the two Cyrillic candidates against the scan."
+    }
+  ]
+}

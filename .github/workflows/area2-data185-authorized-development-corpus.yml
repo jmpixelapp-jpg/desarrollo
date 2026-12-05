@@ -1,0 +1,107 @@
+name: DATA-185 — authorized private linguistic development corpus
+
+on:
+  pull_request:
+    paths:
+      - "PROJECT_PERMISSIONS.md"
+      - "AGENTS.md"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/tests/project-external-corpus-authorization.test.mjs"
+      - "1/tests/external-corpus-policy-hard-stop.test.mjs"
+      - "2/package.json"
+      - "2/.gitignore"
+      - "2/scripts/acquire-authorized-development-corpus.mjs"
+      - "2/data/development-corpus/verified-development-source-catalog.json"
+      - "2/tests/authorized-development-corpus.test.mjs"
+      - "2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md"
+      - ".github/workflows/area2-data185-authorized-development-corpus.yml"
+  push:
+    branches:
+      - main
+      - data30/data185-authorized-development-mainline-v2
+    paths:
+      - "PROJECT_PERMISSIONS.md"
+      - "AGENTS.md"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/tests/project-external-corpus-authorization.test.mjs"
+      - "1/tests/external-corpus-policy-hard-stop.test.mjs"
+      - "2/package.json"
+      - "2/.gitignore"
+      - "2/scripts/acquire-authorized-development-corpus.mjs"
+      - "2/data/development-corpus/verified-development-source-catalog.json"
+      - "2/tests/authorized-development-corpus.test.mjs"
+      - "2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md"
+      - ".github/workflows/area2-data185-authorized-development-corpus.yml"
+  workflow_dispatch:
+    inputs:
+      acquire:
+        description: Download and audit the five pinned development sources in an ephemeral private runner workspace
+        required: true
+        default: "no"
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data185-authorized-development-corpus-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-acquire:
+    name: Verify DATA-185 and run the authorized source acquisition
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+
+      - name: Install Area 2 dependencies
+        run: npm install --prefix 2 --ignore-scripts
+
+      - name: Build Area 2
+        run: npm --prefix 2 run build
+
+      - name: Run DATA-185 acquisition and integrity regressions
+        run: node --test 2/tests/authorized-development-corpus.test.mjs
+
+      - name: Run complete Area 2 suite
+        run: npm --prefix 2 test
+
+      - name: Acquire and audit the five authorized development sources
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.acquire == 'yes') }}
+        env:
+          DATA185_PRIVATE_WORKSPACE: ${{ runner.temp }}/data185-private-development-corpus
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:authorized-development-corpus -- \
+            --sources all \
+            --workspace "$DATA185_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data185-aggregate-report.json"
+
+      - name: Publish aggregate-only acquisition results
+        if: always()
+        run: |
+          echo "## DATA-185 — authorized private development corpus" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/data185-aggregate-report.json" ]; then
+            cat "$RUNNER_TEMP/data185-aggregate-report.json" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No source acquisition ran in this event; PR validation uses synthetic fixtures only." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Remove private source texts from the ephemeral runner
+        if: always()
+        env:
+          DATA185_PRIVATE_WORKSPACE: ${{ runner.temp }}/data185-private-development-corpus
+        run: |
+          if [ -n "$DATA185_PRIVATE_WORKSPACE" ] && [ "$DATA185_PRIVATE_WORKSPACE" != "/" ]; then
+            rm -rf -- "$DATA185_PRIVATE_WORKSPACE"
+          fi

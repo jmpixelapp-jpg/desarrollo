@@ -3768,3 +3768,35 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - No se añadieron obras al catálogo ni se descargó texto externo. La clasificación lingüística del observador sigue siendo independiente; no se infieren variantes regionales ni se alteran G-DATA-30/G-EXTRACT-30/COMPRENSIÓN-30.
 - Ficha técnica: [DATA-184](docs/DATA_184_MULTISCRIPT_SOURCE_SCRIPT_PREFLIGHT_30_LANGUAGES.md).
 - Estado: implementación en rama `data30/area2-multiscript-source-script-guard`; CI pendiente. Próximo paso: validar CI, ejecutar únicamente registros ya revisados y ampliar fuentes solo tras verificación individual de derechos y tag.
+
+## 2026-12-04 — DATA-184 integrado y DATA-185: adquisición licenciada para desarrollo
+
+- DATA-184 (preflight de escritura para los 30 idiomas) quedó integrado en `main` mediante PR #352, merge commit `db5c87dd7032c21c9164c06ed6ac03d97eaaa483`. CI Área 2→3 #47472353314 y validación transversal #47472353403 terminaron SUCCESS sobre el HEAD de PR `cd2ff3d243ecda9b062dd7448b1ca05e93fb6dd8`.
+- Se detectó una contradicción documental: DATA-159 autorizaba uso de materiales lingüísticos reales en desarrollo, mientras que `PROJECT_PERMISSIONS.md` y `AGENTS.md` seguían imponiendo consulta-only. En esta rama se actualiza la política raíz a `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`, con límites por licencia/capa y manteniendo bloqueados los adaptadores históricos que aún no se han migrado.
+- DATA-185 añade un catálogo de cinco fuentes PD/CC0 con revisión individual: `es`, `en`, `fr`, `pt`, `it`. Cada registro fija repositorio/commit, obra, edición, autoría, contribuciones, tag base, derechos BR de obra/edición y CC0 de la rendición Markdown.
+- Nuevo código: `scripts/acquire-authorized-development-corpus.mjs`. Descarga solo el allowlist; comprueba dominio/path/commit, manifiesto, licencia CC0, frontmatter, revisión brasileña por autor/contribución, escritura esperada y tamaño. Persiste texto y manifiesto solo en `2/.private-development-corpus/` (ignorado por Git).
+- El auditor reabre los bytes, concilia byteLength/SHA-256, segmenta en fronteras grapheme-safe y ejecuta `observeNarrativeSourceSurface` sobre todo el documento. El resumen no incluye texto ni hashes individuales. El uso queda fijado a desarrollo de extractor/Unicode/segmentación/calidad: training, runtime, producto, gold y redistribución = false.
+- Se añadieron pruebas sintéticas para catálogo, adquisición multi-fuente, auditoría sin red, rechazo de CC0 incompleto, detección de modificación de bytes y validación de selección. Los fixtures no son corpus humano ni evidencia de calidad nativa.
+- Workflow: `.github/workflows/area2-data185-authorized-development-corpus.yml`. En PR ejecuta pruebas sintéticas; al integrarse en `main` adquiere las cinco fuentes en workspace efímero, publica solo agregados y limpia el runner. El comando local mantiene una copia privada persistente para desarrollo continuado.
+- Ficha: [DATA-185](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md). Catálogo: `data/development-corpus/verified-development-source-catalog.json`.
+- Estado al registrar: implementación en rama `data30/area2-data185-authorized-development-acquisition`; CI pendiente. No se han incorporado textos externos a Git ni se han elevado gates. Cobertura aprobada en catálogo: 5/30 bases y 5/97 tags base; no se infieren variantes regionales.
+- Próximos pasos: pasar CI; ejecutar las adquisiciones reales en push a main; inspeccionar `languageFit`, warnings, omissions y calidad por obra; conservar el workspace privado local; aprobar fuentes adicionales, priorizando `id`, `ro`, `da`; diseñar un adaptador aparte para Tamil Wikisource y para licencias CC BY/CC BY-SA.
+
+## DATA-185 — resultado de la primera adquisición real (run #47476795846)
+
+- Run [#47476795846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476795846): **success**. Pasaron build de Área 2, regresiones DATA-185, suite completa Área 2, adquisición/auditoría de cinco fuentes y limpieza de workspace efímero.
+- Adquisición real observada: 5 documentos, 1.266.629 puntos de código, 1.294.491 bytes, 7 chunks, 186 advertencias, 0 omisiones. Los cinco tuvieron `complete=true` y `sha256Verified=true`.
+- `languageFit`: en/fr/pt consistent; es/it mixed. Tomóchic es OCR de dos motores con discrepancias conocidas; I Canti es transcripción OCR con correcciones editoriales documentadas. No se infiere que mixed sea automáticamente un error ni se normaliza el texto para forzar consistent.
+- Cobertura adquirida por este lote: 5/30 bases y 5/97 tags base. Locales upstream es-MX/en-US/fr-FR/pt-BR no son prueba de tags regionales del proyecto. DATA-163 sigue test-only.
+- El contenido fue eliminado del runner después de publicar métricas agregadas; ningún texto o hash individual se incorporó a Git. La adquisición real no deja copia persistente del propietario.
+- DATA-186 amplía el informe de auditoría con scriptFit/directionFit, escrituras inesperadas y pares de escrituras en unidades mixtas, siempre sin fragmentos de origen. Próximo paso: repetir adquisición y revisar los diagnósticos es/it; después seleccionar obras adicionales para id/ro/da y otros tags exactos.
+
+## DATA-186 — diagnóstico de escrituras inesperadas en la primera tanda
+
+- Se añadió observabilidad redacted al informe DATA-185: `scriptFit`, `directionFit`, `unexpectedScriptChunkCounts`, `observedDirectionChunkCounts`, `mixedScriptUnitCount` y `mixedScriptPairUnitCounts`. No se registran superficies, excerpts, offsets ni líneas fuente.
+- Segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958): **success**. Build, seis pruebas DATA-185, suite completa Área 2, adquisición/auditoría de cinco obras y limpieza efímera pasaron.
+- Tomóchic (es): `scriptFit=mixed`, `directionFit=mixed`; árabe y hebreo observados en dos chunks cada uno; LTR/RTL en dos chunks cada uno; 0 unidades con letras de varias escrituras. Contadores de puntos de código: 7 árabes, 3 hebreos.
+- I Canti (it): `scriptFit=mixed`, `directionFit=consistent`; griego y cirílico observados en un chunk cada uno; LTR en un chunk; 0 unidades mixtas. Contadores de puntos de código: 71 griegos, 2 cirílicos.
+- Interpretación pendiente: probable OCR residual en los glifos árabes/hebreos de Tomóchic (cotejar edición 1911); citas griegas potencialmente legítimas en I Canti y dos caracteres cirílicos que requieren cotejo con edición Hoepli 1920. No borrar, transliterar ni corregir automáticamente.
+- En/fr/pt mantienen `scriptFit=consistent` y `directionFit=consistent`. Ninguna fuente presentó omisiones; los cinco archivos se procesaron completos y con SHA-256 verificado.
+- Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md). Próximos pasos: cotejar ambas fuentes contra sus ediciones escaneadas, conservar evidencia y registrar una decisión por corrección; después ampliar fuentes exactas para otros idiomas.

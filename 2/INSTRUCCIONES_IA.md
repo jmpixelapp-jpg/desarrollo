@@ -1353,3 +1353,17 @@ CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actio
 La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
 
 Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
+
+## DATA-159 / DATA-185 — uso autorizado de materiales lingüísticos externos en desarrollo
+
+La autorización DATA-159 del propietario permite adquirir y utilizar materiales lingüísticos externos reales durante el desarrollo de DATA-30, no solo para pruebas. Se deben respetar las licencias y los derechos de cada capa: obra, edición, prólogo/notas, traducción, transcripción/OCR, compilación y anotaciones. La política central vigente es `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`; no aplicar la antigua consulta-only como prohibición global.
+
+Usar el adaptador específico DATA-185 y su catálogo cerrado para las cinco fuentes iniciales PD/CC0. Los contenidos se guardan de forma privada en `2/.private-development-corpus/`, ignorado por Git. No copiar corpus ni fragmentos al repositorio. Conservar proveedor, URL, commit, autor, idioma/tag original, jurisdicción, derechos por capa, licencia, atribución, transformaciones, bytes y SHA-256. Auditar el texto íntegro con el observador DATA-30 y mostrar solo agregados.
+
+No reactivar Tatoeba, Common Voice, Common Corpus, Wikisource u otros importadores históricos genéricos por inferencia: permanecen bloqueados hasta tener adaptador, revisión de fuente/licencia/idioma y pruebas propios. DATA-163 sigue test-only; no cambiar etiquetas para convertirlo en desarrollo. El alcance DATA-185 actual no permite training, runtime, producto, gold ni redistribución.
+
+No contar una obra base como variante regional; no confundir `complete` técnico con naturalidad nativa. No elevar G-DATA-30/G-EXTRACT-30 ni desbloquear COMPRENSIÓN-30 por el volumen de corpus externo. Seguir ampliando las fuentes idioma por idioma, con especial prioridad inicial para id/ro/da y revisión por separado de variantes regionales. Documentar código, pruebas, CI, limitaciones y próximos pasos en bitácora e índice.
+
+## DATA-186 — cómo revisar `mixed` sin alterar automáticamente la fuente
+
+DATA-186 incorpora métricas de escritura/dirección y conteos redacted para `mixed`. Antes de cambiar un carácter, comparar con la imagen de la edición y la capa editorial/transcripción: Tomóchic usa OCR de la quinta edición de 1911; I Canti usa la edición Hoepli de 1920. Las escrituras griegas en poesía pueden ser citas legítimas. El árabe/hebreo en un texto español y los dos caracteres cirílicos en italiano son candidatos de revisión, no errores demostrados. No eliminar ni normalizar por heurística. Documentar evidencia por decisión; conservar original, hash y diff en un workspace privado y separado. No mezclar correcciones con originales author-owned ni con DATA-163 test-only.

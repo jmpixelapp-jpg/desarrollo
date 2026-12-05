@@ -2,15 +2,23 @@
 
 # Instrucciones obligatorias del propietario
 
-**Política de recursos externos:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+**Política vigente de materiales lingüísticos:** `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`.  
+**Autorización de desarrollo:** [DATA-159](2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).  
+**Implementación inicial controlada:** [DATA-185](2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
 
-El propietario autoriza consultar lícitamente recursos externos como referencia técnica para desarrollar componentes originales e independientes. Esta autorización no requiere pedir permiso general de nuevo para consultas de referencia.
+El propietario autoriza la adquisición y el uso real de materiales lingüísticos externos en DATA-30 y en los componentes lingüísticos relacionados, siempre que el uso propuesto esté permitido por la licencia y los derechos de cada capa. No limitar DATA-159 a pruebas técnicas: incluye desarrollo práctico, preparación, mejora de analizadores y evaluación de componentes; entrenamiento, runtime/producto y redistribución requieren comprobar su permiso concreto.
 
-**No autoriza** descargar, importar, copiar, almacenar, procesar o reutilizar corpus, colecciones de escritos o anotaciones externas. Tampoco autoriza usar material externo en fixtures, datasets, evaluación, validación, entrenamiento, ajuste, calibración, adaptación, publicación, redistribución o producto. No retener fragmentos protegidos como muestras. Las pruebas usan contenido original/sintético claramente identificado.
+**Controles obligatorios:**
+- verificar por separado obra, autoría, edición, contribuciones, traducción/transcripción/OCR, compilación, anotaciones y licencia;
+- registrar procedencia, tag original exacto, release/commit/revisión, finalidad, atribución, transformaciones, bytes y SHA-256;
+- almacenar privados los corpus cuando no exista permiso para redistribuirlos;
+- no mezclar recursos externos con originales humanos propios, fixtures sintéticos ni el corpus DATA-163 test-only;
+- no presentar textos externos o sintéticos como gold, escritos propios o validación nativa;
+- no elevar gates de 30 idiomas/97 tags por la mera cantidad de documentos.
 
-Los recursos externos que ya estén en el repositorio quedan en cuarentena y no pueden alimentar ejecución, evaluación, adaptación ni pruebas mientras esta política siga vigente. Los entrypoints de adquisición/importación/preparación de corpus/entrenamiento/evaluación externa y sus workflows deben permanecer bloqueados. CI puede compilar, ejecutar pruebas sintéticas propias y auditar código/políticas, pero no adquirir ni procesar corpus externo.
+Los adaptadores heredados de Tatoeba, Common Voice, Wikisource, Common Corpus y entrenamiento genérico siguen bloqueados por sus guardas específicas hasta que sean migrados y probados individualmente. **No** usar una autorización general para saltarse esas guardas. Para desarrollo externo, usar el nuevo allowlist y el flujo DATA-185, que solo admite recursos previamente revisados y fijados.
 
-No eludir paywalls, autenticación, términos de servicio, límites de API ni controles técnicos. No confundir licencia de una colección con derechos de los textos subyacentes.
+No eludir autenticación, paywalls, cuotas, términos de servicio ni controles técnicos; no recolectar datos personales innecesarios. La licencia de una colección no sustituye los derechos de los textos subyacentes.
 
 ## Desarrollo simultáneo
 
@@ -18,10 +26,10 @@ Las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) avanzan simult
 
 ## Registro obligatorio
 
-Después de cada tanda, actualizar bitácora e índice del área afectada con rutas, commits, pruebas, resultados CI, límites y próximos pasos. Distinguir CI aprobada, fallida, cancelada y en ejecución. No declarar comprensión humana ni cobertura real de 30 idiomas por pruebas sintéticas.
+Después de cada tanda, actualizar bitácora e índice del área afectada con rutas, commits, pruebas, resultados CI, límites y próximos pasos. Distinguir CI aprobada, fallida, cancelada y en ejecución. No declarar comprensión humana ni cobertura real de 30 idiomas por pruebas sintéticas o corpus externo sin revisión nativa.
 
 ## Material externo histórico
 
-Los archivos y colecciones externas que ya estén presentes —incluidos los directorios históricos de LitBank, StorySparkQA y cualquier corpus humano— permanecen en cuarentena. Su presencia no autoriza lectura, transformación, evaluación, adaptación ni incorporación al producto bajo la política vigente.
+La presencia de LitBank, StorySparkQA, Tatoeba, Common Voice, Wikisource, Common Corpus u otros datos históricos no autoriza automáticamente su lectura, transformación, evaluación, entrenamiento o incorporación. Cada colección debe pasar por la revisión de fuente y licencia aplicable. Los recursos aprobados para un propósito concreto permanecen limitados a ese propósito.
 
-Cualquier cambio de alcance exige modificar primero `PROJECT_PERMISSIONS.md`, este archivo, el registro de fuentes, los guards de ejecución, los workflows y las pruebas. Una autorización conversacional general no sustituye esos cambios.
+Cualquier nuevo proveedor o finalidad fuera del allowlist de DATA-185 requiere actualizar primero `PROJECT_PERMISSIONS.md`, `AGENTS.md`, catálogo y ficha de derechos, guards, flujo, pruebas y workflow.

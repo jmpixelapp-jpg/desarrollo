@@ -8,13 +8,13 @@
 
 ## Continuidad del proyecto y evidencia humana
 
-Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente solo permite consultar lícitamente fuentes externas como referencia técnica; no permite adquirir, almacenar, procesar ni reutilizar corpus externos.
+Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). DATA-159 autoriza adquirir y utilizar materiales lingüísticos externos para desarrollo real, sujetos a derechos y licencia de cada recurso; DATA-185 implementa un allowlist inicial y separado para desarrollo de componentes.
 
 ## Alcance vigente del material externo
 
-La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` autoriza consultar lícitamente recursos externos como referencia técnica para desarrollar componentes propios e independientes. No autoriza descargar, importar, copiar, almacenar, procesar, evaluar, entrenar, adaptar, publicar, redistribuir ni incorporar corpus o anotaciones externas.
+La política vigente de materiales lingüísticos es `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`, conforme a DATA-159: permite adquisición y uso real para desarrollo sujeto a revisión separada de obra, edición, contribuciones, traducción/transcripción/OCR, compilación y licencia. DATA-185 habilita cinco fuentes PD/CC0 para desarrollo interno de componentes; training, runtime, producto, gold y redistribución permanecen desactivados en ese adaptador. Los entrypoints genéricos antiguos de Tatoeba/Common Voice siguen bloqueados hasta su migración fuente-específica.
 
-Los archivos y datasets externos ya presentes permanecen en cuarentena y no pueden alimentar ejecución, evaluación ni pruebas. Los tests usan textos originales o sintéticos identificados. No copiar código, modelos, pesos o programas de terceros.
+Los archivos y datasets externos históricos ya presentes siguen en cuarentena y no se habilitan automáticamente: cada recurso necesita expediente y adaptador propio. Los tests usan textos originales o sintéticos identificados. No copiar código, modelos, pesos o programas de terceros.
 
 Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md).
 

@@ -10,20 +10,48 @@ const AREA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(AREA, "..");
 const read = (p) => readFile(path.join(AREA, p), "utf8");
 
-test("el permiso del propietario limita los recursos externos a consulta de referencia", async () => {
+test("DATA-159 autoriza materiales externos para desarrollo, sujetos a derechos por recurso", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agent = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
-  assert.match(permission, /consulta externa de referencia/u);
-  assert.match(permission, /NO autoriza descargar, importar, copiar, almacenar, procesar ni reutilizar corpus/u);
-  assert.match(agent, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(agent, /no adquirir ni procesar corpus externo/u);
+  assert.match(permission, /OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04/u);
+  assert.match(permission, /DATA-159/u);
+  assert.match(permission, /desarrollo práctico/u);
+  assert.match(permission, /CC BY-SA/u);
+  assert.match(permission, /por separado/u);
+  assert.match(agent, /OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04/u);
+  assert.match(agent, /DATA-185/u);
+  assert.match(agent, /adaptadores heredados.*siguen bloqueados/isu);
 });
 
-test("la política bloquea corpus externo en fixtures, datasets, evaluación y entrenamiento", async () => {
+test("DATA-185 is a source-specific development allowlist, not DATA-163 test-only", async () => {
+  const catalog = JSON.parse(await read("../2/data/development-corpus/verified-development-source-catalog.json"));
+  const packageJson = JSON.parse(await read("../2/package.json"));
+  const adapter = await read("../2/scripts/acquire-authorized-development-corpus.mjs");
+  assert.equal(catalog.catalogId, "AREA2-DATA185-OWNER-AUTHORIZED-LINGUISTIC-DEVELOPMENT-SOURCES");
+  assert.equal(catalog.purpose, "internal-component-development");
+  assert.equal(catalog.sources.length, 5);
+  assert.equal(catalog.usePolicy.training, false);
+  assert.equal(catalog.usePolicy.runtime, false);
+  assert.equal(catalog.usePolicy.product, false);
+  assert.equal(catalog.usePolicy.gold, false);
+  assert.equal(catalog.usePolicy.redistribution, false);
+  assert.match(packageJson.scripts["acquire:authorized-development-corpus"], /acquire-authorized-development-corpus\.mjs/u);
+  assert.match(packageJson.scripts["audit:authorized-development-corpus"], /--audit-only/u);
+  assert.match(adapter, /DATA-185/u);
+  assert.match(adapter, /pinnedCommit/u);
+  assert.match(adapter, /sha256/u);
+  assert.match(adapter, /assessExpectedSourceScript/u);
+  assert.match(adapter, /internal-component-development/u);
+});
+
+test("DATA-185 limita el uso externo a desarrollo de componentes y mantiene cerrados training/producto/gold", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
-  assert.match(permission, /fixtures, datasets, evaluación, validación, entrenamiento/u);
-  assert.match(permission, /componentes originales e independientes/u);
+  assert.match(permission, /desarrollo autorizado puede incluir adquisición, limpieza, validación/u);
+  assert.match(permission, /Entrenamiento, ajuste, incorporación a runtime\/producto, publicación y redistribución requieren/u);
+  assert.match(permission, /No habilita por sí solo entrenamiento, gold, runtime, producto ni redistribución/u);
+  assert.match(permission, /Los textos externos no se presentan como obras propias/u);
+  assert.match(permission, /No elevar G-DATA-30, G-EXTRACT-30 ni desbloquear COMPRENSIÓN-30/u);
 });
 
 test("el registro Tatoeba mantiene suspendidos descarga, importación, evaluación y entrenamiento", async () => {

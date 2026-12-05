@@ -37,7 +37,7 @@ test("the dedicated real-text workflow trains a private profile and never upload
   const workflow = await read("../../.github/workflows/area-1-runtime30-licensed-literature-training.yml");
   assert.match(workflow, /training with allowlisted CC0\/public-domain literature/u);
   assert.match(workflow, /train:approved-literature-runtime30/u);
-  assert.doesNotMatch(workflow, /training performed.*false|no training|source text.*artifact/u);
+  assert.doesNotMatch(workflow, /upload-artifact|source text.*upload|raw-text.*artifact/u);
   assert.match(workflow, /rm -rf "\$TEMP_TRAINING_DIR"/u);
 });
 

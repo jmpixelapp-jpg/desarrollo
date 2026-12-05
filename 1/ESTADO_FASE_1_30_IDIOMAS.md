@@ -1,3 +1,32 @@
+## 2026-12-05 — RUNTIME-30: primer entrenamiento estadístico real completado (30/30)
+
+**Ejecución:** [workflow de entrenamiento autorizado #47502984183](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47502984183), terminado `success`.
+
+- Adquisición temporal y entrenamiento con las 30 fuentes exactas de la allowlist vigente OWNER-CC0-PD-TRAINING-2026-12-05.
+- Perfil entrenado: `statistical-character-ngram-profile`, n-gramas de caracteres Unicode de órdenes 1–3 con claves SHA-256.
+- **30/30 idiomas entrenados**, **90 registros**, **120.000 puntos de código** muestreados.
+- **30/30 idiomas** pasaron la verificación de consumo del perfil por `processLanguageDocument`.
+- Perfil derivado privado: 5.454.126 bytes; SHA-256 `38d100360dc468610bba7f03be0fb6ebe0fdb54547d1f49fb9a3d109926b38f5`. No se conserva en GitHub; solo se registra el hash.
+- Las 28 pruebas del pipeline de adquisición/entrenamiento pasaron. La etapa posterior de eliminación del perfil y del reporte temporal también terminó `success`; no se subió texto fuente ni artefactos privados.
+- Limitación: es un perfil ortográfico estadístico, no una red neuronal, parser morfológico/sintáctico, modelo semántico ni gold. El holdout es interno a la misma obra por idioma y no prueba generalización independiente.
+- Aceptación lingüística independiente continúa en **0/30 idiomas y 0/97 variantes**.
+
+**Repetición sobre el runtime actualizado:** workflow #47503713294 se mantiene en curso en la etapa de adquisición/entrenamiento. No se anticipa ni contabiliza hasta ver el resultado terminal y la limpieza.
+
+---
+
+## 2026-12-05 — RUNTIME-30: evidencia contextual y pragmática ligada al bloque original
+
+- Reconciliador 0.4.0 y validación de ventanas contextuales: commit `007e50e15c4674fc37c0b11066d322262e9ddbd8`; refinamiento de ventana exacta: `8ca1d1fbb66a11dc9a425e5bdcc904390c9904dd`.
+- Runtime 0.6.37 pasa el bloque fuente y offset UTF-16 al reconciliador: `68c40ff097633539cbf854b531f1ca441d197059`.
+- Pruebas focalizadas RUNTIME-30: **307/307 PASS**, 9/9 controles PASS; build/type-check PASS. Evidencia: [run #47503713213](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47503713213).
+- Matriz Node.js 26: Windows, Ubuntu y macOS **3/3 SUCCESS** en [run #47503713196](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47503713196).
+- Suite integral Área 1: 2.289/2.290 en esa ejecución; el único fallo fue la comprobación del encabezado operativo en ESTADO_Y_PROGRESO.md, no los motores lingüísticos. El encabezado fue restaurado y el test de consistencia se añadió al workflow focalizado para que futuras ediciones de estado activen la regresión.
+- La validación de spans demuestra correspondencia con el texto citado; no demuestra que el sentido o patrón sea lingüísticamente correcto.
+- Aceptación gold sigue en **0/30 y 0/97**.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: verificación de spans de evidencia contextual y pragmática
 
 **Cambio funcional en main:**  

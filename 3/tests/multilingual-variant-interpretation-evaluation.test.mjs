@@ -234,3 +234,42 @@ test("enforces global evaluation limits before splitting records into variant sc
     units: []
   }), /límite de documentos de test/u);
 });
+
+
+test("partitions gold, predictions and units by exact variant without cross-variant leakage", () => {
+  const secondRecord = {
+    ...record,
+    recordId: "record-en-gb",
+    sourceDocumentId: "source-en-gb",
+    variantTag: "en-GB"
+  };
+  const secondUnit = {
+    ...unit,
+    recordId: secondRecord.recordId,
+    phenomenon: "dialogue-reference"
+  };
+  const secondGold = {
+    ...gold,
+    annotationId: "gold-en-gb",
+    recordId: secondRecord.recordId,
+    phenomenon: "dialogue-reference"
+  };
+  const secondFinding = {
+    ...finding,
+    findingId: "finding-en-gb",
+    recordId: secondRecord.recordId,
+    phenomenon: "dialogue-reference"
+  };
+  const report = evaluateMultilingualInterpretationByVariant({
+    records: [record, secondRecord],
+    goldAnnotations: [gold, secondGold],
+    systemFindings: [finding, secondFinding],
+    units: [unit, secondUnit]
+  });
+  const enUs = report.variants.find(item => item.variantTag === "en-US");
+  const enGb = report.variants.find(item => item.variantTag === "en-GB");
+  assert.equal(enUs?.status, "measured");
+  assert.equal(enGb?.status, "measured");
+  assert.equal(enUs?.evaluation?.metrics[0]?.truePositiveCount, 1);
+  assert.equal(enGb?.evaluation?.metrics[0]?.truePositiveCount, 1);
+});

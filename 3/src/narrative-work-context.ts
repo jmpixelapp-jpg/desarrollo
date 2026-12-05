@@ -5,6 +5,8 @@ export const NARRATIVE_WORK_CONTEXT_VERSION = "0.1.0" as const;
 export interface NarrativeWorkDocumentRecord {
   readonly documentId: string;
   readonly revision: number;
+  /** Orden editorial explícito del capítulo; nunca se infiere del ID ni del orden de entrada. */
+  readonly documentOrder?: number;
   readonly language: string;
   readonly title?: string;
   readonly eventIds: readonly string[];
@@ -49,6 +51,8 @@ function validateEvidence(e: TextEvidence, snapshot: DocumentSnapshot, field: st
 export function buildNarrativeWorkContext(input: {
   readonly snapshots: readonly DocumentSnapshot[];
   readonly reports: readonly NarrativeStorylineContextReport[];
+  /** Índices editoriales 0-based por documentId; los documentos sin índice quedan sin orden narrativo confirmado. */
+  readonly documentOrderByDocument?: Readonly<Record<string, number>>;
 }): NarrativeWorkContextReport {
   if(!input||!Array.isArray(input.snapshots)||!Array.isArray(input.reports)) throw new TypeError("Se requieren snapshots y reportes por documento.");
   if(input.snapshots.length===0||input.snapshots.length>10000) throw new RangeError("snapshots debe contener entre 1 y 10.000 documentos.");
@@ -61,6 +65,18 @@ export function buildNarrativeWorkContext(input: {
     if(!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||typeof snapshot.text!=="string") throw new TypeError("Snapshot documental inválido.");
     if(snapshots.has(snapshot.documentId)) throw new RangeError("documentId duplicado: se requiere una sola revisión por documento en esta compilación.");
     snapshots.set(snapshot.documentId,snapshot);
+  }
+  const editorialOrders=new Map<string,number>();
+  if(input.documentOrderByDocument!==undefined){
+    if(!input.documentOrderByDocument||typeof input.documentOrderByDocument!=="object"||Array.isArray(input.documentOrderByDocument)) throw new TypeError("documentOrderByDocument debe ser un mapa por documentId.");
+    const usedOrders=new Set<number>();
+    for(const [documentId,order] of Object.entries(input.documentOrderByDocument)){
+      validId(documentId,"documentOrderByDocument.documentId");
+      if(!snapshots.has(documentId)) throw new RangeError("El orden editorial referencia un documento no inventariado.");
+      if(!Number.isSafeInteger(order)||order<0) throw new TypeError("El orden editorial debe ser un entero seguro no negativo.");
+      if(usedOrders.has(order)) throw new RangeError("El orden editorial no puede repetirse entre documentos.");
+      usedOrders.add(order); editorialOrders.set(documentId,order);
+    }
   }
   const reportDocuments=new Set<string>();
   const eventIds=new Set<string>(), temporalIds=new Set<string>(), causalIds=new Set<string>(), impactIds=new Set<string>();
@@ -122,8 +138,8 @@ export function buildNarrativeWorkContext(input: {
   }
   for(const id of reportDocuments) if(!snapshots.has(id)) throw new RangeError("Documento de reporte no inventariado.");
   const documents=[...snapshots.values()].map(snapshot=>Object.freeze({documentId:snapshot.documentId,revision:snapshot.revision,
-    language:snapshot.language,...(snapshot.title!==undefined?{title:snapshot.title}:{}),eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))
-    .sort((a,b)=>a.documentId.localeCompare(b.documentId));
+    ...(editorialOrders.has(snapshot.documentId)?{documentOrder:editorialOrders.get(snapshot.documentId)!}:{}),language:snapshot.language,...(snapshot.title!==undefined?{title:snapshot.title}:{}),eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))
+    .sort((a,b)=>a.documentOrder!==undefined&&b.documentOrder!==undefined?a.documentOrder-b.documentOrder:a.documentOrder!==undefined?-1:b.documentOrder!==undefined?1:a.documentId.localeCompare(b.documentId));
   events.sort((a,b)=>a.evidence.documentId.localeCompare(b.evidence.documentId)||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
   temporalEdges.sort((a,b)=>a.relationId.localeCompare(b.relationId));
   causalEdges.sort((a,b)=>a.linkId.localeCompare(b.linkId));
@@ -134,7 +150,7 @@ export function buildNarrativeWorkContext(input: {
     characters:Object.freeze(characters),counts:Object.freeze({documents:documents.length,events:events.length,temporalEdges:temporalEdges.length,
       causalEdges:causalEdges.filter(e=>e.relation!=="correlates-with").length,correlationEdges:causalEdges.filter(e=>e.relation==="correlates-with").length,
       characterImpacts:impacts.length,characters:characters.length}),
-    limitations:Object.freeze(["La obra se compila desde informes independientes por documento y revisión.", "No se deduce orden de capítulos a partir del orden de entrada ni del ID documental.",
+    limitations:Object.freeze(["La obra se compila desde informes independientes por documento y revisión.", "El orden editorial solo se establece para documentos con documentOrderByDocument explícito; los demás se ordenan de forma estable por ID sin afirmar cronología.",
       "No se crean relaciones temporales o causales entre documentos; los enlaces actuales deben permanecer dentro del documento de su reporte.",
       "Los IDs de personaje se aíslan por documento y revisión: compartir el mismo texto de ID no demuestra identidad entre capítulos.",
       "No se fusionan revisiones alternativas del mismo documento dentro de una sola compilación.", "Los documentos sin eventos permanecen en el inventario, sin inferir que carezcan de contenido narrativo.",

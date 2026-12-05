@@ -156,6 +156,36 @@ test("rechaza formatos no canónicos para la huella esperada", async t => {
   assert.equal(result.stdout, "");
 });
 
+test("acepta comparación de huella SHA-256 hexadecimal", async t => {
+  const root = await fixture(t);
+  const pair = generateKeyPairSync("ed25519");
+  const publicPath = join(root, "creator-public.pem");
+  const expected = createHash("sha256")
+    .update(pair.publicKey.export({ type: "spki", format: "der" }))
+    .digest("hex");
+  await writeFile(publicPath, pair.publicKey.export({ type: "spki", format: "pem" }), { flag: "wx" });
+
+  const result = runCli(["--public-key", publicPath, "--expected-fingerprint", expected]);
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.fingerprintMatches, true);
+  assert.equal(report.expectedFingerprint, expected);
+  assert.equal(report.sha256Hex, expected);
+});
+
+test("rechaza una huella Base64 con bits de relleno no canónicos", async t => {
+  const root = await fixture(t);
+  const pair = generateKeyPairSync("ed25519");
+  const publicPath = join(root, "creator-public.pem");
+  await writeFile(publicPath, pair.publicKey.export({ type: "spki", format: "pem" }), { flag: "wx" });
+
+  const nonCanonical = "SHA256:" + "A".repeat(42) + "B";
+  const result = runCli(["--public-key", publicPath, "--expected-fingerprint", nonCanonical]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Base64 esperada.*canónica/u);
+  assert.equal(result.stdout, "");
+});
+
 test("muestra ayuda sin leer ni modificar archivos", () => {
   const result = runCli(["--help"]);
   assert.equal(result.status, 0, result.stderr);

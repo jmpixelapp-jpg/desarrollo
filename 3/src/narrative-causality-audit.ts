@@ -135,6 +135,7 @@ export function auditNarrativeCausality(
   }
 
   const events = new Map<string, NarrativeCausalEventInput>();
+  const seenEventIds = new Set<string>();
   const eventRanges = new Set<string>();
   let excludedAmbiguousEvents = 0;
   for (let index = 0; index < input.events.length; index += 1) {
@@ -151,12 +152,13 @@ export function auditNarrativeCausality(
     if (!ASSESSMENTS.includes(event.causeAssessment)) {
       throw new TypeError("causeAssessment no admitido.");
     }
+    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    seenEventIds.add(event.eventId);
     validateEvidence(event.evidence, snapshot, "event.evidence");
     if (event.status === "ambiguous") {
       excludedAmbiguousEvents += 1;
       continue;
     }
-    if (events.has(event.eventId)) throw new RangeError("eventId duplicado.");
     const range = JSON.stringify([event.evidence.start, event.evidence.end]);
     if (eventRanges.has(range)) throw new RangeError("Evidencia de evento duplicada.");
     eventRanges.add(range);

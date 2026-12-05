@@ -31,7 +31,7 @@ jobs:
   train-real-text-runtime-30:
     name: Acquire, train and verify the 30-language private profile
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
         run: |
           npm run build --prefix 1
           npm run verify:approved-literature-runtime30 --prefix 1
-      - name: Create private temporary training directory
+      - name: Create private temporary training directory (no public artifacts)
         run: |
           set -euo pipefail
           TEMP_TRAINING_DIR="$(mktemp -d)"

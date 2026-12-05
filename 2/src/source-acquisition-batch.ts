@@ -13,6 +13,7 @@ import { sha256Utf8, utf8ByteLength, utf8Encode } from "./sha256-utf8.js";
 
 export type SourceAcquisitionOrigin = "project-created";
 export type SourceAcquisitionPartition = "development" | "validation" | "test";
+export type SourceAcquisitionIcuStatus = "not-applicable" | "complete" | "partial" | "unavailable";
 
 export interface SourceAcquisitionBatchEvidence {
   readonly sourceResourceId: string;
@@ -83,6 +84,10 @@ export interface SourceAcquisitionBatchVariantCoverage {
   readonly familyMetrics: readonly SourceAcquisitionBatchFamilyMetrics[];
   readonly profileFitStatusCounts: Readonly<Record<SourceLanguageFitResult["status"], number>>;
   readonly scriptTagFitStatusCounts: Readonly<Record<SourceScriptTagFitStatus, number>>;
+  /** Candidato auxiliar dependiente de ICU; nunca se suma a wordCandidates ni a gold. */
+  readonly icuWordSegmentationStatusCounts: Readonly<Record<SourceAcquisitionIcuStatus, number>>;
+  readonly icuWordSegmentCount: number;
+  readonly icuWordCandidateCount: number;
 }
 
 export interface SourceAcquisitionBatchLanguageCoverage {
@@ -110,6 +115,10 @@ export interface SourceAcquisitionBatchDocumentReceipt {
   readonly direction: "ltr" | "rtl";
   readonly languageFit: SourceLanguageFitResult;
   readonly scriptTagFit: SourceScriptTagFitResult;
+  readonly icuWordSegmentationStatus: SourceAcquisitionIcuStatus;
+  readonly icuWordSegmenterLocale: string | null;
+  readonly icuWordSegmentCount: number;
+  readonly icuWordCandidateCount: number;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly familyCounts: Readonly<Record<SourceAcquisitionFamily, number>>;
@@ -120,7 +129,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
 
 export interface SourceAcquisitionBatchResult {
   readonly intake: "narrative-intelligence/source-acquisition-batch";
-  readonly version: "0.5.0";
+  readonly version: typeof SOURCE_ACQUISITION_BATCH_VERSION;
   readonly sourceSurfaceVersion: typeof SOURCE_SURFACE_OBSERVATIONS_VERSION;
   readonly projectId: string;
   readonly status: "empty" | "complete" | "partial";
@@ -148,6 +157,10 @@ interface ObservedBatchDocument {
   readonly partialFamilies: readonly SourceAcquisitionFamily[];
   readonly languageFit: SourceLanguageFitResult;
   readonly scriptTagFit: SourceScriptTagFitResult;
+  readonly icuWordSegmentationStatus: SourceAcquisitionIcuStatus;
+  readonly icuWordSegmenterLocale: string | null;
+  readonly icuWordSegmentCount: number;
+  readonly icuWordCandidateCount: number;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly warningCount: number;
@@ -172,7 +185,7 @@ export const SOURCE_ACQUISITION_BATCH_FAMILIES: readonly SourceAcquisitionFamily
   "text-unit", "eojeol-candidate", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
 ]);
 
-export const SOURCE_ACQUISITION_BATCH_VERSION = "0.5.0" as const;
+export const SOURCE_ACQUISITION_BATCH_VERSION = "0.6.0" as const;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 1_000;
 export const MAX_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 5_000;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_TEXT_UNITS = 25_000_000;
@@ -547,7 +560,10 @@ function buildNotReceivedVariantCoverage(
     missingRequirements: Object.freeze(missing),
     familyMetrics: buildFamilyMetrics([]),
     profileFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0 }),
-    scriptTagFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, "unsupported-tag": 0, partial: 0 })
+    scriptTagFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, "unsupported-tag": 0, partial: 0 }),
+    icuWordSegmentationStatusCounts: Object.freeze({ "not-applicable": 0, complete: 0, partial: 0, unavailable: 0 }),
+    icuWordSegmentCount: 0,
+    icuWordCandidateCount: 0
   });
 }
 
@@ -635,9 +651,17 @@ function buildVariantCoverage(
   const scriptTagFitStatusCounts: Record<SourceScriptTagFitStatus, number> = {
     consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, "unsupported-tag": 0, partial: 0
   };
+  const icuWordSegmentationStatusCounts: Record<SourceAcquisitionIcuStatus, number> = {
+    "not-applicable": 0, complete: 0, partial: 0, unavailable: 0
+  };
+  let icuWordSegmentCount = 0;
+  let icuWordCandidateCount = 0;
   for (const document of documents) {
     profileFitStatusCounts[document.languageFit.status] += 1;
     scriptTagFitStatusCounts[document.scriptTagFit.status] += 1;
+    icuWordSegmentationStatusCounts[document.icuWordSegmentationStatus] += 1;
+    icuWordSegmentCount += document.icuWordSegmentCount;
+    icuWordCandidateCount += document.icuWordCandidateCount;
     if (document.scriptTagFit.status !== "consistent") {
       missing.push("Revisión requerida para " + document.input.snapshot.documentId + ": scriptTag " + document.scriptTagFit.declaredScriptTag + " no coincide (" + document.scriptTagFit.status + ").");
     }
@@ -680,7 +704,10 @@ function buildVariantCoverage(
     missingRequirements: Object.freeze(missing),
     familyMetrics: buildFamilyMetrics(documents),
     profileFitStatusCounts: Object.freeze({ ...profileFitStatusCounts }),
-    scriptTagFitStatusCounts: Object.freeze({ ...scriptTagFitStatusCounts })
+    scriptTagFitStatusCounts: Object.freeze({ ...scriptTagFitStatusCounts }),
+    icuWordSegmentationStatusCounts: Object.freeze({ ...icuWordSegmentationStatusCounts }),
+    icuWordSegmentCount,
+    icuWordCandidateCount
   });
 }
 
@@ -754,6 +781,10 @@ export function observeSourceAcquisitionBatch(
       partialFamilies,
       languageFit: extraction.languageFit,
       scriptTagFit: assessDeclaredSourceScriptTagFit(document.evidence.scriptTag, extraction.observations, extraction.status === "complete"),
+      icuWordSegmentationStatus: extraction.textUnits.icuWordSegmentationStatus,
+      icuWordSegmenterLocale: extraction.textUnits.icuWordSegmenterLocale,
+      icuWordSegmentCount: extraction.textUnits.icuWordSegments.length,
+      icuWordCandidateCount: extraction.textUnits.icuWordCandidates.length,
       extractionStatus: extraction.status,
       processedTextUnits: extraction.processedTextUnits,
       warningCount: extraction.warnings.length,
@@ -821,6 +852,10 @@ export function observeSourceAcquisitionBatch(
       direction: document.input.evidence.direction,
       languageFit: document.languageFit,
       scriptTagFit: document.scriptTagFit,
+      icuWordSegmentationStatus: document.icuWordSegmentationStatus,
+      icuWordSegmenterLocale: document.icuWordSegmenterLocale,
+      icuWordSegmentCount: document.icuWordSegmentCount,
+      icuWordCandidateCount: document.icuWordCandidateCount,
       extractionStatus: document.extractionStatus,
       processedTextUnits: document.processedTextUnits,
       familyCounts: document.familyCounts,
@@ -853,6 +888,7 @@ export function observeSourceAcquisitionBatch(
       "observed significa que el extractor produjo observaciones para los documentos recibidos; no significa precisión lingüística, corpus representativo ni validación gold.",
       "readyForGoldAnnotation solo indica que una variante alcanza mínimos estructurales, extracción completa y perfil de escritura consistente; no equivale a anotación gold ni abre G-EXTRACT-30.",
       "languageFit compara la escritura y dirección observadas con el perfil del idioma base. scriptTagFit compara el tag ISO 15924 declarado con las letras observadas. mixed, mismatch, unverifiable, unsupported-tag o partial exigen revisión y bloquean readyForGoldAnnotation; no se corrige ni descarta el texto automáticamente.",
+      "Los spans ICU de zh/ja/th se publican como candidatos auxiliares dependientes del runtime; no alteran units, unresolvedRuns, wordCandidates ni la elegibilidad gold.",
       ...observed.filter(item => item.scriptTagFit.status !== "consistent").map(item => item.input.snapshot.documentId + ": scriptTag " + item.scriptTagFit.declaredScriptTag + " " + item.scriptTagFit.status + "."),
       ...observed.filter(item => item.languageFit.status !== "consistent")
         .map(item => item.input.snapshot.documentId + ": ajuste de perfil " + item.languageFit.status + " (" + item.languageFit.profileId + ").")

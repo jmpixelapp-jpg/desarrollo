@@ -109,3 +109,23 @@ PR [#357](https://github.com/jmpixelapp-jpg/desarrollo/pull/357), commit `1e1df4
 - Transversal [#47478866206](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866206): **failure** por una prueba de Área 1: `approved prefix rules generate prefixed forms and preserve derivation provenance`, en `language-morphology.test.mjs:413`, con `lemma` indefinido. Los builds de Áreas 1/2/3 y las suites de Áreas 2/3 pasaron; la suite de Área 2 y la integración real cruzada también pasaron.
 - La adquisición de los cinco textos quedó skipped en CI porque el evento era `pull_request`; no se recalcularon todavía líneas reales con DATA-189.
 - Próximo paso: ejecutar la adquisición privada con DATA-189 y revisar las líneas nuevas contra los facsímiles. No elevar gates ni corregir OCR automáticamente.
+
+
+## 11. Localización exacta de candidatos en los cinco archivos fijados (5 de diciembre de 2026)
+
+Se volvieron a leer los cinco Markdown originales del commit upstream exacto `9b46e42725b2a7409d057eed93498682a3801099` y se aplicó el criterio Unicode Script/Letter de DATA-189. El escaneo no retuvo ni publicó texto, glifos ni excerpts; solo números de línea de base 1, conteos y el Git blob SHA-1 del archivo que fija cada conjunto de coordenadas.
+
+| Fuente | Escritura inesperada | Puntos de código | Líneas Markdown brutas |
+|---|---|---:|---|
+| Tomóchic (es) | Arabic | 7 | 763, 957, 1251, 1777, 2605 |
+| Tomóchic (es) | Hebrew | 3 | 695, 2071 |
+| Tomóchic (es) | Thai | 1 | 3081 |
+| I Canti (it) | Greek | 71 | 3022, 3853 |
+| I Canti (it) | Cyrillic | 2 | 4568, 4576 |
+
+- Tomóchic: 3.308 líneas brutas; Git blob SHA-1 `062f848938d9872d0e398fd7a157bcb1990e290b`.
+- I Canti: 4.609 líneas brutas; Git blob SHA-1 `913ad01cf418325f69162be6969b4799f006db77`.
+- Leaves of Grass (en), Candide (fr) y Memorias Posthumas (pt): ningún script inesperado dentro del conjunto de 13 escrituras conocidas.
+- La cola `data/development-corpus/source-fit-review-queue.json` ahora guarda los resultados estructurados en `sourceFitLineCandidates`, con conteos por escritura, líneas, truncamiento y coordenadas del Markdown bruto.
+
+**Importante:** las líneas no son números de página del libro. Cada una debe cotejarse con la edición escaneada y convertirse a página/folio con evidencia visual. No se decide que un glifo sea OCR solo por su escritura. Las citas griegas de I Canti pueden ser legítimas; los caracteres árabes/hebreos/tailandeses de Tomóchic también permanecen pendientes de clasificación. La transcripción original no se modificó.

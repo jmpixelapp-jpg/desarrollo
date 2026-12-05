@@ -40,7 +40,7 @@ export function compareNarrativeCharacterTimelineLabels(input:{readonly evolutio
     if(!facet||facet.documentId!==doc.documentId||facet.revision!==doc.revision||
       facet.documentOrder!==doc.documentOrder||!Number.isSafeInteger(facet.documentOrder)||facet.documentOrder<0||
       !Array.isArray(facet.itemIds)||facet.itemIds.length===0||
-      !facet.itemIds.every(id=>typeof id==="string"&&id.length>0&&id.trim()===id)||
+      !facet.itemIds.every((id: string)=>typeof id==="string"&&id.length>0&&id.trim()===id)||
       typeof facet.classification!=="string"||facet.classification.length===0||facet.classification.trim()!==facet.classification||
       !["knowledge-observation","goal-decision-signal","action-review","character-impact"].includes(facet.kind)||
       !["supported","ambiguous","review-required"].includes(facet.status)||

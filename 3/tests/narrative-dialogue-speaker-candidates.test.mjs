@@ -54,6 +54,17 @@ test("preserves ambiguity when multiple character mentions and speech turns shar
   assert.ok(result.candidates.every(x => x.resolutionStatus === "not-confirmed"));
 });
 
+test("preserves ambiguity when two equally close character attributions compete for one quote", () => {
+  const s = snap("Ana dijo: “Hola”.");
+  const mentions = [
+    { entityId:"ana-a", entityKind:"character", status:"supported", evidence:ev(s,0,3) },
+    { entityId:"ana-b", entityKind:"character", status:"supported", evidence:ev(s,0,3) }
+  ];
+  const result = run(s, mentions);
+  assert.equal(result.candidates.length, 2);
+  assert.ok(result.candidates.every(candidate => candidate.status === "ambiguous"));
+});
+
 test("does not infer a speaker from a quote without an explicit reporting verb", () => {
   const s = snap("Ana estaba feliz: “Hola”.");
   const result = run(s, [{ entityId:"ana", entityKind:"character", status:"supported", evidence:ev(s,0,3) }]);

@@ -742,6 +742,92 @@ export function parseArguments(argv) {
   }
   return args;
 }
+
+const FIT_STATUSES = Object.freeze(["consistent", "mixed", "mismatch", "partial", "unverifiable"]);
+
+function aggregateMetricMaps(entries, field) {
+  const totals = new Map();
+  for (const entry of entries) {
+    const values = entry[field] ?? {};
+    if (!isRecord(values)) throw new TypeError("El campo agregado " + field + " no es un mapa.");
+    for (const [key, value] of Object.entries(values)) {
+      if (!key || key.length > 96 || /[\u0000-\u001f\u007f]/u.test(key) ||
+          !Number.isSafeInteger(value) || value < 0) {
+        throw new TypeError("El mapa agregado " + field + " contiene una métrica no válida.");
+      }
+      const next = (totals.get(key) ?? 0) + value;
+      if (!Number.isSafeInteger(next)) throw new RangeError("La métrica agregada " + field + " supera el límite seguro.");
+      totals.set(key, next);
+    }
+  }
+  return Object.freeze(Object.fromEntries(
+    [...totals.entries()].sort(([left], [right]) => left.localeCompare(right))
+  ));
+}
+
+function countFitStatuses(entries, field) {
+  const counts = Object.fromEntries(FIT_STATUSES.map(status => [status, 0]));
+  for (const entry of entries) {
+    const status = entry[field];
+    if (!FIT_STATUSES.includes(status)) {
+      throw new TypeError("El estado " + field + " no pertenece al catálogo de estados permitido.");
+    }
+    counts[status] += 1;
+  }
+  return Object.freeze(counts);
+}
+
+/**
+ * Builds the only report permitted on stdout/GitHub Actions.
+ * Per-source identifiers and metadata remain inside the private workspace.
+ */
+export function buildPrivacySafeAggregateSummary(result) {
+  if (!isRecord(result) || !Array.isArray(result.audit) || result.audit.length === 0 ||
+      !result.audit.every(isRecord)) {
+    throw new TypeError("El resultado DATA-185 no contiene auditorías válidas para agregar.");
+  }
+  const entries = result.audit;
+  const sum = field => {
+    let total = 0;
+    for (const entry of entries) {
+      const value = entry[field];
+      if (!Number.isSafeInteger(value) || value < 0) {
+        throw new TypeError("La métrica " + field + " no es un entero no negativo.");
+      }
+      total += value;
+      if (!Number.isSafeInteger(total)) throw new RangeError("La métrica " + field + " supera el límite seguro.");
+    }
+    return total;
+  };
+
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    reportType: "aggregate-only-no-source-rows",
+    status: requiredString(result.status, "result.status", 64),
+    sourceCount: entries.length,
+    representedBaseLanguageCount: new Set(entries.map(entry => entry.baseLanguage)).size,
+    representedTargetTagCount: new Set(entries.map(entry => entry.languageTag)).size,
+    completeSourceCount: entries.filter(entry => entry.complete === true).length,
+    sha256VerifiedSourceCount: entries.filter(entry => entry.sha256Verified === true).length,
+    documentCount: sum("documentCount"),
+    byteLength: sum("byteLength"),
+    observedCodePoints: sum("observedCodePoints"),
+    processedTextUnits: sum("processedTextUnits"),
+    chunkCount: sum("chunkCount"),
+    warningCount: sum("warningCount"),
+    omissionCount: sum("omissionCount"),
+    mixedScriptUnitCount: sum("mixedScriptUnitCount"),
+    languageFitCounts: countFitStatuses(entries, "languageFit"),
+    scriptFitCounts: countFitStatuses(entries, "scriptFit"),
+    directionFitCounts: countFitStatuses(entries, "directionFit"),
+    unexpectedScriptChunkCounts: aggregateMetricMaps(entries, "unexpectedScriptChunkCounts"),
+    observedDirectionChunkCounts: aggregateMetricMaps(entries, "observedDirectionChunkCounts"),
+    mixedScriptPairUnitCounts: aggregateMetricMaps(entries, "mixedScriptPairUnitCounts"),
+    scriptCounts: aggregateMetricMaps(entries, "scriptCounts"),
+    warningLayerCounts: aggregateMetricMaps(entries, "warningLayerCounts")
+  });
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.help) {
@@ -756,13 +842,7 @@ export async function main(argv = process.argv.slice(2)) {
   const result = args.auditOnly
     ? await auditAuthorizedDevelopmentCorpus({ workspace: args.workspace })
     : await acquireAuthorizedDevelopmentCorpus({ sourceIds: args.sourceIds, workspace: args.workspace });
-  const publicSummary = {
-    status: result.status,
-    sourceCount: result.sourceCount,
-    representedBaseLanguageCount: result.representedBaseLanguageCount,
-    representedTargetTagCount: result.representedTargetTagCount,
-    audit: result.audit
-  };
+  const publicSummary = buildPrivacySafeAggregateSummary(result);
   process.stdout.write(JSON.stringify(publicSummary, null, 2) + "\n");
   return 0;
 }

@@ -3352,3 +3352,12 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Preservar incertidumbre y relaciones de intervalo.
 - [ ] Ejecutar CI, typecheck, build y suite completa; corregir fallos observados.
 - [ ] Conectar la síntesis con conocimiento de personajes, referencias y causalidad global.
+
+
+## 2026-12-05 — integración orden editorial/conocimiento
+
+- [x] Adaptar el orden editorial validado al contrato longitudinal de conocimiento y memoria.
+- [x] Exigir cobertura completa del inventario y revisiones vigentes.
+- [x] Rechazar proyectos, documentos y posiciones duplicados o inconsistentes.
+- [ ] Ejecutar typecheck, build y pruebas automatizadas; corregir cualquier fallo observado.
+- [ ] Conectar el índice cronológico global con trayectorias de conocimiento y evolución de personajes.

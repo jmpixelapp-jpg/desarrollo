@@ -25,18 +25,27 @@ test("CLI accepts only a bounded sample size and refuses model/output paths",()=
 test("registry has the exact 30 base languages and only allowlisted source families",async()=>{
  const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
  const expected=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
- assert.equal(EXTERNAL_CORPUS_POLICY_ID,"OWNER-CC0-PD-TEST-VALIDATION-2026-12-05");
- assert.equal(registry.registryId,"RUNTIME-30-LITERATURE-TEST-VALIDATION-2026-12-05");
+ assert.equal(EXTERNAL_CORPUS_POLICY_ID,"OWNER-CC0-PD-TRAINING-2026-12-05");
+ assert.equal(registry.registryId,"RUNTIME-30-LITERATURE-TRAINING-2026-12-05");
  assert.equal(registry.policyId,EXTERNAL_CORPUS_POLICY_ID);
- assert.equal(registry.purpose,"transient functional testing and runtime validation only using allowlisted human-authored CC0/public-domain literature");
- assert.match(registry.outputPolicy,/no model.*profile.*n-gram.*dataset/i);
+ assert.equal(registry.purpose,"bounded statistical training of a private hashed Unicode character n-gram profile for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources");
+ assert.equal(registry.trainingAllowed,true);
+ assert.equal(registry.modelCreationAllowed,true);
+ assert.equal(registry.derivedProfileCreationAllowed,true);
+ assert.equal(registry.derivedProfileUseInRuntimeAllowed,true);
+ assert.equal(registry.rawTextPersistenceAllowed,false);
+ assert.equal(registry.rawTextPrintedAllowed,false);
+ assert.equal(registry.rawTextUploadedAllowed,false);
+ assert.equal(registry.rawTextCommittedAllowed,false);
+ assert.equal(registry.productIncorporationAllowed,false);
+ assert.match(registry.outputPolicy,/hashed Unicode character n-gram profile/i);
  assert.deepEqual(registry.sources.map(source=>source.languageBase),expected);
  assert.equal(new Set(registry.sources.map(source=>source.sourceId)).size,30);
  const types=registry.sources.reduce((counts,source)=>(counts[source.sourceType]=(counts[source.sourceType]??0)+1,counts),{});
  assert.deepEqual(types,{"cc0-repository-file":27,"project-gutenberg":2,"commons-public-domain-scan":1});
  for(const source of registry.sources)assert.equal(assertApprovedTestValidationSource(source),true,source.languageBase);
 });
-test("unlisted, CC-BY, unpinned and external-training operations are rejected",()=>{
+test("unlisted, CC-BY, unpinned and generic external-training operations are rejected",()=>{
  assert.throws(()=>assertApprovedTestValidationSource({sourceId:"tatoeba",languageBase:"en",sourceType:"tatoeba"}),{code:"SOURCE_NOT_ALLOWLISTED"});
  const base={sourceId:"x",languageBase:"en",sourceType:"cc0-repository-file",collectionLicense:"CC0-1.0",workLicense:"Public domain in the United States",publicDomainVerified:true,sourceRepo:"tideswellgroup/multilingual-classics-markdown",sourceCommit:"9b46e42725b2a7409d057eed93498682a3801099",path:"books/en/x.md",licenseProofUrl:"https://example.invalid/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"};
  assert.throws(()=>assertApprovedTestValidationSource({...base,collectionLicense:"CC-BY-SA"}),{code:"SOURCE_LICENSE_DENIED"});

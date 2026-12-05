@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-163 — generic, pinned-commit CC0 adapter for reviewed public-domain works.
  * The executable catalog is the allowlist: it cannot fetch arbitrary repositories,

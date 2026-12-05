@@ -15,7 +15,7 @@ import type { LanguageMorphologyParadigmRule } from "./language-morphology-parad
 import { isVerifiedLanguageMorphologyParadigmRuleCollection } from "./language-morphology-paradigms.js";
 
 export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.3.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.4.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;

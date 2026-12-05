@@ -764,7 +764,7 @@ function scoreCandidate(
     .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
     .filter((item): item is LanguagePragmaticsCueEvidence => item !== null);
   const counterEvidence = entry.counterCues
-    .map(cue => cueEvidence(text, cue, targetStart, targetEnd, baseOffset))
+    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
     .filter((item): item is LanguagePragmaticsCueEvidence => item !== null);
   return Object.freeze({
     entryId: entry.entryId,

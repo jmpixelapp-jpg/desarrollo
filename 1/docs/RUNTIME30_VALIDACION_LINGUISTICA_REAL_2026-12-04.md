@@ -58,15 +58,22 @@ Está conectado al procesador público mediante \`approvedSemanticRelationEntrie
 
 ### 4. Expresiones idiomáticas, pragmática y matices culturales
 
-**Pendiente de implementación funcional general.** La nueva capa contextual no debe confundirse con detección de idiomatismos o pragmática.
+Nuevo módulo funcional: \`language-pragmatics.ts\`.
 
-Próximo desarrollo:
-- reconocimiento de expresiones multi-palabra con límites específicos de escritura y variante;
-- distinción entre lectura literal y figurada, con evidencia contextual y abstención;
-- actos de habla (petición, ofrecimiento, rechazo, ironía, cortesía, atenuación) solo cuando haya señales declaradas y revisadas;
-- marcadores discursivos, presuposición, implicatura y registro;
-- restricciones culturales y regionales versionadas; no generalizar una etiqueta de idioma a todas sus variantes;
-- pruebas contrastivas para negación, sarcasmo, ambigüedad y cambios de contexto.
+Capacidades implementadas:
+- carga de patrones desde paquetes propios con revisión e integridad SHA-256;
+- reconocimiento de expresiones multipalabra con límites específicos del sistema de escritura;
+- full case folding Unicode propio con mapa de offsets por grafema, preservando los tramos originales incluso con expansiones como \`ß → ss\`;
+- patrones tipados para idiom, expresión figurada, acto de habla, marcador discursivo, cortesía e indicio de ironía;
+- separación de lectura literal y figurada;
+- contraste de pistas positivas y contradictorias;
+- resultados \`recognized\`, \`ambiguous\` o \`candidate\`; la ausencia de evidencia no fuerza una intención;
+- registro y nota cultural con procedencia versionada; no se elevan a reglas universales;
+- integración pública por \`approvedPragmaticsEntries\` y \`pragmaticsProfiles\`.
+
+Nuevo test: \`tests/language-pragmatics.test.mjs\`. Comprueba modismo con lectura literal/figurada, acto de habla indirecto, candidato sin contexto, empate, límites de palabra, integridad, locale exacto, integración pública, contratos sintéticos para los 30 idiomas y offsets tras expansión de case folding.
+
+**Límite vigente:** reconoce patrones que existan en recursos revisados. No ejecuta inferencia pragmática abierta, ni entiende automáticamente sarcasmo, ironía, implicaturas o intención privada. Sin patrones regionales revisados, el sistema se abstiene o deja la expresión como candidata.
 
 ### 5. Validación independiente por hablantes competentes
 
@@ -94,6 +101,14 @@ Nuevo archivo \`tests/language-semantic-context.test.mjs\`:
 - rechazo de entradas que no vengan de un paquete verificado;
 - integración con \`processLanguageDocument\`;
 - contratos sintéticos de carga y ejecución para los 30 tags base.
+
+Nuevo archivo \`tests/language-pragmatics.test.mjs\`:
+- lectura literal y figurada separadas para expresiones idiomáticas;
+- identificación de una petición indirecta con pistas del contexto;
+- candidato sin contexto suficiente y ambigüedad por empate;
+- validación de integridad, locale exacto e integración con el procesador;
+- contratos sintéticos de ejecución para los 30 tags base;
+- mapeo de offsets originales después de expansión Unicode de case folding.
 
 Nuevo archivo \`tests/language-semantic-relations.test.mjs\`:
 - asignación de roles \`agent\` y \`patient\` solo desde dependencias explícitas;
@@ -135,4 +150,4 @@ La suite completa, el benchmark, la auditoría de paquetes de datos y las matric
 
 ## Declaración honesta de estado
 
-Esta entrega agrega dos módulos funcionales nuevos, integra ambos en el runtime público, agrega pruebas sintéticas por los 30 idiomas y conserva sin inflar el estado de aceptación. No termina todavía los cinco frentes pedidos. La comprensión morfosintáctica general, la semántica completa, la interpretación idiomática/pragmática y la validación independiente continúan pendientes de recursos y evidencia que todavía no existen.
+Esta entrega añade tres módulos funcionales nuevos (sentido contextual, relaciones semánticas y pragmática/idiomas), integra sus resultados en el runtime público y agrega pruebas sintéticas para los 30 tags base. No termina todavía los cinco frentes pedidos: falta cobertura productiva morfosintáctica, amplitud semántica y pragmática, datos regionales revisados y validación humana. La aceptación acreditada se mantiene en 0/30 y 0/97.

@@ -128,6 +128,82 @@ test("context scoring selects the river sense rather than the financial sense", 
   assert.equal(result.occurrences[0].selectedSenseId, "river-edge");
 });
 
+test("surface forms and context cues match case-insensitively while retaining original spans", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Mara deposited CASH at the BANK.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  const occurrence = result.occurrences[0];
+  assert.equal(occurrence.decision, "resolved");
+  assert.equal(occurrence.selectedSenseId, "financial-institution");
+  assert.equal(text.slice(occurrence.startUtf16, occurrence.endUtf16), "BANK");
+  const candidate = occurrence.candidates.find(item => item.senseId === "financial-institution");
+  const cash = candidate.positiveEvidence.find(item => item.cue === "cash");
+  assert.ok(cash);
+  assert.equal(text.slice(cash.startUtf16, cash.endUtf16), "CASH");
+});
+
+test("full Unicode case folding maps expansions back to original grapheme offsets", async () => {
+  const rows = [{
+    schemaVersion: "1.0.0",
+    entryId: "de:strasse:road",
+    variantTag: "de",
+    surfaceForm: "strasse",
+    senseId: "roadway",
+    senseLabel: "roadway",
+    semanticDomain: "transport",
+    contextCues: ["GROSS"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }];
+  const resource = makePackage("de", rows);
+  const loaded = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "de",
+    manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+  });
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Die Straße ist groß.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "de", startUtf16: 400, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  const occurrence = result.occurrences[0];
+  assert.equal(occurrence.decision, "resolved");
+  assert.equal(occurrence.selectedSenseId, "roadway");
+  assert.equal(text.slice(occurrence.startUtf16 - 400, occurrence.endUtf16 - 400), "Straße");
+  const evidence = occurrence.candidates[0].positiveEvidence[0];
+  assert.ok(evidence);
+  assert.equal(text.slice(evidence.startUtf16 - 400, evidence.endUtf16 - 400), "groß");
+});
+
+test("context cues do not match inside longer words", async () => {
+  const rows = [{
+    schemaVersion: "1.0.0",
+    entryId: "en:bank:financial",
+    variantTag: "en",
+    surfaceForm: "bank",
+    senseId: "financial-institution",
+    senseLabel: "financial institution",
+    semanticDomain: "finance",
+    contextCues: ["cash"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }];
+  const { loaded } = await loadEnglishBankEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "The cashier passed the bank.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.occurrences[0].decision, "abstained");
+  assert.equal(result.occurrences[0].candidates[0].positiveCueHits, 0);
+});
+
 test("equal contextual evidence stays ambiguous instead of being guessed", async () => {
   const { loaded } = await loadEnglishBankEntries();
   const text = "Mara looked north at the bank.";

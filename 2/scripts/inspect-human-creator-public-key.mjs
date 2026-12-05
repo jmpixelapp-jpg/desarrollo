@@ -45,7 +45,15 @@ function decodePublicKeyPem(bytes) {
   return publicKey;
 }
 
-export async function inspectHumanCreatorPublicKey(publicKeyPath) {
+function validateExpectedFingerprint(value) {
+  if (typeof value !== "string" ||
+      !(/^SHA256:[A-Za-z0-9+/]{43}$/u.test(value) || /^[a-f0-9]{64}$/u.test(value))) {
+    throw new Error("La huella esperada debe ser SHA256:<Base64-SHA256-sin-padding> o 64 caracteres hexadecimales minúsculos.");
+  }
+  return value;
+}
+
+export async function inspectHumanCreatorPublicKey(publicKeyPath, expectedFingerprint = null) {
   if (typeof publicKeyPath !== "string" || publicKeyPath.length === 0) {
     throw new TypeError("Se requiere la ruta local --public-key.");
   }
@@ -62,11 +70,22 @@ export async function inspectHumanCreatorPublicKey(publicKeyPath) {
   const der = publicKey.export({ type: "spki", format: "der" });
   const digest = createHash("sha256").update(der).digest();
 
+  const fingerprint = "SHA256:" + digest.toString("base64").replace(/=+$/u, "");
+  const sha256Hex = digest.toString("hex");
+  const expected = expectedFingerprint === null
+    ? null
+    : validateExpectedFingerprint(expectedFingerprint);
+  const fingerprintMatches = expected === null
+    ? null
+    : expected === fingerprint || expected === sha256Hex;
+
   return Object.freeze({
     status: "public-key-inspected-not-trusted",
     algorithm: "Ed25519",
-    fingerprint: "SHA256:" + digest.toString("base64").replace(/=+$/u, ""),
-    sha256Hex: digest.toString("hex"),
+    fingerprint,
+    sha256Hex,
+    expectedFingerprint: expected,
+    fingerprintMatches,
     trusted: false,
     identityVerified: false,
     trustStoreModified: false
@@ -78,12 +97,12 @@ function parseArguments(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const token = argv[index];
     if (token === "--help" || token === "-h") return { help: true };
-    if (token !== "--public-key" || Object.hasOwn(values, token)) {
+    if (!["--public-key", "--expected-fingerprint"].includes(token) || Object.hasOwn(values, token)) {
       throw new Error("Argumento no reconocido o repetido: " + token);
     }
     const value = argv[index + 1];
     if (typeof value !== "string" || !value || value.startsWith("--")) {
-      throw new Error("Falta la ruta de --public-key.");
+      throw new Error("Falta el valor de " + token + ".");
     }
     values[token] = value;
     index += 1;
@@ -91,7 +110,12 @@ function parseArguments(argv) {
   if (!values["--public-key"]) {
     throw new Error("Falta --public-key.");
   }
-  return { help: false, publicKeyPath: values["--public-key"] };
+  if (values["--expected-fingerprint"]) validateExpectedFingerprint(values["--expected-fingerprint"]);
+  return {
+    help: false,
+    publicKeyPath: values["--public-key"],
+    expectedFingerprint: values["--expected-fingerprint"] ?? null
+  };
 }
 
 export async function main(argv = process.argv.slice(2)) {
@@ -99,16 +123,17 @@ export async function main(argv = process.argv.slice(2)) {
   if (args.help) {
     process.stdout.write([
       "Inspecciona una clave pública Ed25519 para comparación de huella.",
-      "Uso: npm --prefix 2 run inspect:creator-public-key -- --public-key ./creator-ed25519-public.pem",
-      "La salida muestra la huella SHA-256 de la clave SPKI; no verifica identidad, no confía la clave y no modifica el trust store.",
+      "Uso: npm --prefix 2 run inspect:creator-public-key -- --public-key ./creator-ed25519-public.pem [--expected-fingerprint SHA256:<valor>]",
+      "La huella esperada también admite 64 caracteres hexadecimales minúsculos. Una discrepancia devuelve código 2.",
+      "No verifica identidad, no confía la clave y no modifica el trust store.",
       "Comparar la huella por un canal independiente antes de cualquier alta manual."
     ].join("\n") + "\n");
     return 0;
   }
 
-  const report = await inspectHumanCreatorPublicKey(args.publicKeyPath);
+  const report = await inspectHumanCreatorPublicKey(args.publicKeyPath, args.expectedFingerprint);
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-  return 0;
+  return report.fingerprintMatches === false ? 2 : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

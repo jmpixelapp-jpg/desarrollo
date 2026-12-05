@@ -374,7 +374,7 @@ test("syntax template matches capitalization variants and returns original sourc
   assert.equal(syntax.status, "complete");
   assert.equal(
     syntax.method,
-    "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold"
+    "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
   );
   const candidate = syntax.sentences[0].candidates[0];
   assert.deepEqual(candidate.tokens.map(token => token.text), ["a", "LAMP", "SHINES", "."]);
@@ -458,3 +458,22 @@ test("syntax does not force a token span through the middle of an expanded graph
   assert.equal(syntax.sentences[0].status, "unmatched");
 });
 
+
+
+test("syntax matches tab and non-breaking-space separators while remapping source spans", async () => {
+  const loaded = await loadRows("en", [makeRow("en")]);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  for (const text of ["A\\tlamp shines.", "A\\u00a0lamp shines."]) {
+    const syntax = runDocument("en", text, loaded.entries).syntaxProfiles[0].analysis;
+    assert.equal(syntax.status, "complete", JSON.stringify(syntax));
+    assert.equal(
+      syntax.method,
+      "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
+    );
+    const candidate = syntax.sentences[0].candidates[0];
+    assert.deepEqual(candidate.tokens.map(token => token.text), ["A", "lamp", "shines", "."]);
+    for (const token of candidate.tokens) {
+      assert.equal(text.slice(token.startUtf16, token.endUtf16), token.text);
+    }
+  }
+});

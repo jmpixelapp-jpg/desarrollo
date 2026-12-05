@@ -108,3 +108,27 @@ test("candidate import sorts valid source spans by source position without chang
     assert.ok(spans[index].startUtf16 >= spans[index - 1].endUtf16);
   }
 });
+
+
+test("candidate importer preserves nested constituents as a hierarchy", async () => {
+  const [baseText, regionalText] = await Promise.all([
+    readFile(BASE, "utf8"),
+    readFile(REGIONAL, "utf8")
+  ]);
+  const rows = baseText.trimEnd().split("\n").map(line => JSON.parse(line));
+  const french = rows.find(row => row.entryId === "own-ms-fr-003");
+  assert.ok(french);
+  french.constituents.push({
+    text: "La",
+    role: "déterminant",
+    startUtf16: 0,
+    endUtf16: 2
+  });
+  const nestedBaseText = rows.map(row => JSON.stringify(row)).join("\n") + "\n";
+  const result = buildRuntimeSyntaxCandidateBatch({ baseText: nestedBaseText, regionalText });
+  const candidate = result.candidates.find(x => x.sourceEntryId === "own-ms-fr-003");
+  assert.deepEqual(
+    candidate.runtimeCandidate.constituents.slice(0, 2).map(x => [x.role, x.startUtf16, x.endUtf16]),
+    [["sujet", 0, 12], ["déterminant", 0, 2]]
+  );
+});

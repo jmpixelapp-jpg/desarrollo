@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
 import { analyzeMultilingualTextIntegrity } from "./multilingual-text-integrity.js";
 import { segmentMultilingualSentenceUnits } from "./multilingual-sentence-units.js";
@@ -66,6 +67,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly revision: number;
   readonly language: SupportedLanguage;
   readonly sourceFormat: DocumentSnapshot["sourceFormat"];
+  readonly sourceTextSha256: string;
   readonly integrity: ReturnType<typeof analyzeMultilingualTextIntegrity>["data"];
   readonly sentenceUnits: ReturnType<typeof segmentMultilingualSentenceUnits>;
   readonly clauseFragments: ReturnType<typeof proposeMultilingualClauseFragments>;
@@ -362,6 +364,7 @@ export function understandMultilingualDocument(
     revision: snapshot.revision,
     language: snapshot.language,
     sourceFormat: snapshot.sourceFormat,
+    sourceTextSha256: createHash("sha256").update(snapshot.text, "utf8").digest("hex"),
     integrity: integrityResult.data,
     sentenceUnits,
     clauseFragments,

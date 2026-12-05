@@ -2,6 +2,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
 export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_KNOWLEDGE_EVENTS = 10_000;
+export const MAX_CHARACTER_KNOWLEDGE_TEXT_UNITS = 2_000_000;
 export const MAX_CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LENGTH = 32;
 
 export type SourceRelation = "transmitted" | "corroborated" | "contradicted" | "unknown";
@@ -112,6 +113,7 @@ export function auditCharacterKnowledgeProgression(
   if (!snapshot || typeof snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
   requireIdentifier(snapshot.projectId, "snapshot.projectId");
   requireIdentifier(snapshot.documentId, "snapshot.documentId");
+  if (snapshot.text.length > MAX_CHARACTER_KNOWLEDGE_TEXT_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
   if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
       typeof snapshot.text !== "string") throw new TypeError("snapshot inválido.");
   if (!Array.isArray(input.events) || input.events.length > MAX_CHARACTER_KNOWLEDGE_EVENTS) {

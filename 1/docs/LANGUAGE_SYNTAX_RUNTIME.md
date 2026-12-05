@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-syntax.ts`  
 **Integración:** `processLanguageDocument(input)` → `syntaxProfiles`  
-**Contrato:** `1.0.0` · **Motor:** `0.3.0`  
+**Contrato:** `1.1.0` · **Motor:** `0.4.0`  
 **Estado:** primera ruta sintáctica ejecutable, conservadora y conectada al runtime. No es un parser productivo general. Motor `0.3.0`.
 
 ## Qué ejecuta
@@ -17,7 +17,11 @@ Cada entrada describe una oración completa y puede aportar uno de tres tipos de
 
 Las tres estructuras pueden combinarse en una anotación híbrida. Cada span se comprueba contra la oración literal y se normaliza por offset UTF-16 ascendente. El orden original de las filas de spans no tiene que estar ordenado. Se admiten spans totalmente anidados para representar jerarquías de constituyentes o cláusulas; se rechazan spans cruzados (solapamiento parcial no jerárquico).
 
-Cuando una oración del documento coincide exactamente con una plantilla aprobada, el runtime devuelve los datos disponibles con spans absolutos. Las lecturas múltiples se conservan como ambiguas. Una oración sin plantilla se marca `unmatched`; no se inventa un árbol sintáctico.
+Cuando una oración coincide exactamente con una plantilla aprobada, el runtime devuelve los datos con spans absolutos. Las lecturas múltiples se conservan como ambiguas.
+
+Como segunda ruta, una entrada de esquema `1.1.0` puede declarar explícitamente `generalizationMode: "same-lemma-upos-sequence"`. Solo entonces, y solo si llega una salida morfológica aprobada para el mismo tag exacto, se permite reutilizar el árbol en otra flexión que conserve **la misma secuencia de lemas y UPOS**. Se requieren al menos tres tokens léxicos, un análisis morfológico único por token, cobertura de todos los caracteres léxicos, puntuación en las mismas fronteras y una proyección válida de dependencias y spans. La salida registra `matchMode: "morphology-lemma-upos-sequence"` y adjunta a cada token la procedencia y FEATS de la evidencia morfológica.
+
+La proyección elimina nodos de puntuación del árbol lexicalizado y remapea las cabezas; si el árbol deja de ser válido, el patrón se descarta. La puntuación y los símbolos se comparan por posición relativa a los tokens. Las anotaciones antiguas `1.0.0` siguen admitidas, pero continúan siendo exactas: no reciben generalización implícita. Una oración sin coincidencia exacta ni patrón autorizado queda `unmatched`; una ambigüedad morfológica bloquea la generalización en lugar de escoger un análisis.
 
 ## Cruce con morfología: evidencia de relación gramatical
 
@@ -36,7 +40,7 @@ Esto no normaliza diferencias de vocabulario, orden, flexión, puntuación ni es
 
 ## Límites
 
-Es lookup de anotaciones por oración exacta. No analiza oraciones nuevas, no generaliza reglas, no ejecuta parsing probabilístico/neural, no interpreta roles semánticos y no resuelve ambigüedad por contexto. Las etiquetas del recurso son datos anotados, no prueba automática de corrección.
+La ruta exacta es lookup por oración. La ruta opt-in solo generaliza flexiones de una misma secuencia de lemas/UPOS; no analiza lemas nuevos, orden nuevo ni construcciones nuevas, y no ejecuta parsing probabilístico/neural. Tampoco interpreta roles semánticos ni resuelve ambigüedad por contexto. Las etiquetas del recurso son datos anotados, no prueba automática de corrección.
 
 Los borradores existentes de 120 muestras base y 134 regionales no se activan directamente. Se añadió `scripts/prepare-runtime-syntax-candidates.mjs`, que transforma las 60 filas sintácticas base y las 67 regionales a un JSONL de candidatos con hash de fuente y hash de cada fila. El lote queda explícitamente `packageIntegration: false`, `goldPromotion: false`, con revisión nativa y de derechos pendiente. Se puede generarlo con `npm run prepare:runtime-syntax-candidates --prefix 1`; el archivo queda bajo `data/own-language-packs/drafts/` y no se añade a un manifiesto runtime.
 

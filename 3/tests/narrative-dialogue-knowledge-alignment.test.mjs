@@ -33,6 +33,24 @@ test("keeps missing and multiple acquisition candidates unresolved",()=>{
  assert.equal(multiple.findings[0].status,"multiple-acquisition-candidates");
 });
 
+test("preserves source conflicts independently from the primary chronology finding",()=>{
+ const priorFromOtherSpeaker=alignNarrativeDialogueWithKnowledge({
+  projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],
+  knowledgeEvents:[{...acquired,chronologyOrder:5,sourceId:"carla"}]
+ });
+ assert.equal(priorFromOtherSpeaker.findings[0].status,"acquisition-before-utterance");
+ assert.deepEqual(priorFromOtherSpeaker.findings[0].sourceMismatchEventIds,["knowledge-1"]);
+ assert.equal(priorFromOtherSpeaker.counts.sourceMismatches,1);
+
+ const mixedCandidates=alignNarrativeDialogueWithKnowledge({
+  projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],
+  knowledgeEvents:[acquired,{...acquired,eventId:"knowledge-2",chronologyOrder:30,sourceId:"carla"}]
+ });
+ assert.equal(mixedCandidates.findings[0].status,"multiple-acquisition-candidates");
+ assert.deepEqual(mixedCandidates.findings[0].sourceMismatchEventIds,["knowledge-2"]);
+ assert.equal(mixedCandidates.counts.sourceMismatches,1);
+});
+
 test("rejects evidence not matching the exact snapshot",()=>{
  assert.throws(()=>alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[{...dialogue,evidence:{...dialogue.evidence,revision:3}}],knowledgeEvents:[acquired]}),/snapshot exacto/u);
 });

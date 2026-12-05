@@ -200,3 +200,60 @@ test("project-owned morphology loader refuses external-origin resources", async 
   });
   assert.equal(loaded.status, "rejected");
 });
+
+test("Unicode full case folding matches expanded forms and preserves original source offsets", async () => {
+  const loaded = await loadRows("de", [
+    makeRow("de", "Straße", { lemma: "Straße", entryId: "de-strasse-noun" })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const text = "🌙 STRASSE";
+  const result = runDocument("de", text, loaded.entries);
+  const analysis = result.morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "complete");
+  assert.equal(analysis.method, "reviewed-exact-form-lookup-with-unicode-full-case-fold");
+  const token = analysis.tokens[0];
+  assert.equal(token.surfaceForm, "STRASSE");
+  assert.equal(token.startUtf16, 3);
+  assert.equal(token.endUtf16, 10);
+  assert.equal(text.slice(token.startUtf16, token.endUtf16), "STRASSE");
+  assert.equal(token.candidates[0].lemma, "Straße");
+});
+
+test("Turkic case folding distinguishes dotted and dotless I", async () => {
+  const loaded = await loadRows("tr", [
+    makeRow("tr", "ışık", { lemma: "ışık", entryId: "tr-dotless-i" }),
+    makeRow("tr", "isik", { lemma: "isik", entryId: "tr-dotted-i" })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const analysis = runDocument("tr", "IŞIK ISIK", loaded.entries).morphologyProfiles[0].analysis;
+  assert.equal(analysis.tokens.length, 2);
+  assert.equal(analysis.tokens[0].status, "analyzed");
+  assert.equal(analysis.tokens[0].candidates[0].lemma, "ışık");
+  assert.equal(analysis.tokens[1].status, "unmatched");
+});
+
+test("dictionary segmentation applies case folding without breaking Vietnamese diacritics", async () => {
+  const loaded = await loadRows("vi", [
+    makeRow("vi", "đường", { lemma: "đường", entryId: "vi-duong" })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const text = "ĐƯỜNG";
+  const analysis = runDocument("vi", text, loaded.entries).morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "complete");
+  assert.equal(analysis.tokens.length, 1);
+  assert.equal(analysis.tokens[0].surfaceForm, text);
+  assert.equal(analysis.tokens[0].candidates[0].lemma, "đường");
+});
+
+test("dictionary full case folding never accepts half of an expanded source grapheme", async () => {
+  const loaded = await loadRows("zh", [
+    makeRow("zh", "s", { lemma: "s", entryId: "zh-single-s" })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const analysis = runDocument("zh", "ß", loaded.entries).morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "partial");
+  assert.equal(analysis.coverage.unmatchedTokenCount, 1);
+  assert.equal(analysis.tokens[0].surfaceForm, "ß");
+  assert.equal(analysis.tokens[0].status, "unmatched");
+});
+

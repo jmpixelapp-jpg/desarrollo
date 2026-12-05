@@ -2756,3 +2756,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - La validación de candidatos ahora comprueba que cada token sea un registro con ID entero seguro, texto/lemma/UPOS textuales y span UTF-16 válido; también comprueba que cada dependencia sea un registro con extremos enteros y relación textual.
 - Tokens nulos, dependencias nulas, extremos inexistentes o auto-dependencias invalidan el candidato completo sin lanzar excepciones por acceso a propiedades.
 - Regresión sintética cubre token y dependencia nulos. Commits `a7c7bd3` y `71d53c3`; build/suite pendientes.
+
+
+### RUNTIME-30 — unicidad de aristas sintácticas
+
+- Se rechazan dependencias con etiqueta vacía o compuesta solo por espacios y aristas duplicadas con la misma combinación cabeza/dependiente/relación.
+- Evita contar dos veces el mismo rol semántico a partir de una dependencia repetida en el análisis sintáctico.
+- Regresiones sintéticas cubren ambos casos. Commits `967bb16`, `e499402`, `81b042e`; build/suite pendientes.

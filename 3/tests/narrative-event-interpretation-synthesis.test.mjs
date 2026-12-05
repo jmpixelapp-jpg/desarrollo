@@ -107,6 +107,30 @@ test("adds earlier same-document knowledge and memory as candidate context for c
  assert.ok(report.dossiers.find(x=>x.eventId==="e1").reviewSignals.includes("character-decision-prior-knowledge-review-required"));
  assert.ok(report.limitations.some(x=>x.includes("no evidencia de motivo ni causa")));
 });
+test("attaches earlier same-character dialogue as decision context and preserves ambiguous turns",()=>{
+ const contextualWork={...work,events:[event("e1","chapter-1","Antes. Ana abrió la puerta."),work.events[1]]};
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-dialogue",kind:"decision",eventId:"e1",chronologyOrder:2,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana abrió la puerta.",7)}
+ ]}]};
+ const dialogueBridge={projectId:"synthesis-project",matches:[
+  {utteranceId:"u-prior",utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"ana",recipientId:"guard",timelineId:"main",eventKind:"statement",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"},
+  {utteranceId:"u-ambiguous-prior",utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"guard",recipientId:"ana",timelineId:"main",eventKind:"question",sourceStatus:"ambiguous",resolutionStatus:"not-confirmed",eventCandidateIds:["e1","e2"],matchStatus:"ambiguous-containing-events"},
+  {utteranceId:"u-later",utteranceEvidence:evidence("chapter-1","Ana abrió la puerta.",7),speakerId:"ana",recipientId:"guard",timelineId:"main",eventKind:"statement",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"},
+  {utteranceId:"u-other-character",utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"luis",recipientId:"guard",timelineId:"main",eventKind:"statement",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"},
+  {utteranceId:"u-other-timeline",utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"ana",recipientId:"guard",timelineId:"alternate",eventKind:"statement",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"},
+  {utteranceId:"u-other-document",utteranceEvidence:evidence("chapter-2","La alarma sonó."),speakerId:"ana",recipientId:"guard",timelineId:"main",eventKind:"statement",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e2"],matchStatus:"unique-containing-event"}
+ ]};
+ const report=synthesizeNarrativeEventInterpretation({work:contextualWork,characterArcs,dialogueBridge});
+ const decision=report.dossiers.find(x=>x.eventId==="e1").characterArcEntries[0];
+ assert.deepEqual(decision.precedingDialogueContext.map(x=>x.utteranceId),["u-prior","u-ambiguous-prior"]);
+ assert.equal(decision.precedingDialogueContext[0].contextStatus,"preceding-supported-dialogue");
+ assert.equal(decision.precedingDialogueContext[1].contextStatus,"review-required");
+ assert.equal(report.counts.eventsWithPrecedingDialogueContext,1);
+ assert.equal(report.counts.precedingDialogueContextTurns,2);
+ assert.equal(report.counts.ambiguousPrecedingDialogueContextTurns,1);
+ assert.ok(report.dossiers.find(x=>x.eventId==="e1").reviewSignals.includes("character-decision-prior-dialogue-review-required"));
+ assert.ok(report.limitations.some(x=>x.includes("precedencia no demuestra influencia")));
+});
 test("does not project character arc annotations with mismatched project, document, revision or out-of-event evidence",()=>{
  const invalid={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
   {annotationId:"wrong-doc",kind:"decision",eventId:"e1",chronologyOrder:1,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:[],evidence:evidence("chapter-2","La alarma sonó.")},

@@ -2580,3 +2580,8 @@ Se conectó `analyzeMultilingualComprehensionCandidates` a `understandMultilingu
 ### Endurecimiento del contrato de reutilización del análisis base
 
 La tubería de comprensión candidata ahora verifica `sourceFormat` y `integrity.utf16Length` además de proyecto, documento, revisión e idioma antes de aceptar un informe base externo. Se agregó una prueba que rechaza tanto formato distinto como texto de longitud distinta. No se afirma identidad criptográfica del contenido; se valida el alcance declarado por el contrato actual. Commits `6435d022d6c267e117d642d4044388fb2f3e936e` y `b01bbd93a8560c9ab305ec8fd66020dfe2a2cd86`.
+
+
+### Corrección de integración 2→3 detectada por CI — 2026-12-05
+
+La ejecución de `Area 2-3 narrative integration` completó las 2.795 pruebas unitarias de Área 3 (2.795 aprobadas, 0 fallos), pero falló al cargar `areas-2-3.dialogue-participant-assignments.integration.test.mjs`: el import de Área 2 resolvía erróneamente a `3/2/dist/index.js`. Se corrigió la ruta relativa para resolver `2/dist/index.js` desde la raíz del repositorio. Commit `13b38403f6834b7115d800f120a52f01b74c283f`. La nueva CI debe confirmar la corrección; no se considera aprobada todavía.

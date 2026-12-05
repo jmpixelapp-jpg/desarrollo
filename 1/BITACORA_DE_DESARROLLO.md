@@ -2715,3 +2715,12 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - **Siguiente paso:** corregir cualquier fallo que informe la suite; comprobar build/typecheck, workflow Área 1, matriz multiplataforma y prueba transversal; mantener revisión lingüística independiente y aprobación gold como gates separados.
 
 2026-12-05 — RUNTIME-30: se endureció segmentExtendedGraphemes para rechazar UTF-16 malformado (surrogates altos/bajos aislados) y presupuestos de grafemas no enteros/negativos antes de calcular offsets. Se añadieron regresiones específicas; la suite UAX #29 oficial permanece intacta. CI específica RUNTIME-30 #47480567314 y suite completa Área 1 #47480567275: SUCCESS. La integración transversal #47480803157 también aprobó type-check/build, suites de las tres áreas y pruebas reales entre áreas. No se modificó ni adquirió corpus externo.
+
+## 2026-12-05 — restauración de política reference-only y verificación RUNTIME-30
+
+- Se detectó una deriva de política en `PROJECT_PERMISSIONS.md`, `AGENTS.md` y `1/scripts/external-corpus-policy.mjs`: la revisión previa había introducido una autorización para adquirir y entrenar con textos CC0/dominio público, incompatible con la política vigente del propietario.
+- Se restauró `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`: consulta externa lícita exclusivamente como referencia; prohibidos descarga, importación, copia, almacenamiento, procesamiento, evaluación, entrenamiento y derivados de corpus externos, sin excepción CC0/PD.
+- El guard central ahora rechaza cualquier fuente externa y cualquier intento de autorización de entrenamiento.
+- Se reemplazaron las pruebas de la autorización CC0 por pruebas que exigen bloqueo universal, incluidas fuentes etiquetadas CC0 y dominio público.
+- Commits: `0e2f068a`, `0a7c7973`, `17481256`, `695c4e65`, `a51e7844`, `fe51d79f`.
+- CI: verificación Common Voice/reference-only `47482619876` PASS; lanzadores Windows `47482619977` PASS. Verificaciones de regresión y política posteriores a `fe51d79f` en cola/ejecución al registrar esta entrada. No se adquirieron ni procesaron corpus externos.

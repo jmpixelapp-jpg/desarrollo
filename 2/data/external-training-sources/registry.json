@@ -77,11 +77,11 @@
         "private JSONL staging, aggregate-only report, and no DATA-30 owned-inventory or product-runtime admission"
       ],
       "coverageNote": "Published dataset card reports 33 languages above one billion tokens; exact 30-language coverage must be measured from imported rows.",
-      "status": "approved-with-source-specific-private-adapter-and-row-level-license-filter",
+      "status": "source-rights-approved; full-text-acquisition-blocked-by-dataset-viewer-rowgroup-limit",
       "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
       "snapshotDate": "2026-05-06",
-      "acquisitionAdapter": "scripts/acquire-pleias-common-corpus.mjs",
-      "acquisitionMode": "datasets-server-rows-api-with-huggingface-revision-fence",
+      "acquisitionAdapter": "scripts/inspect-pleias-common-corpus-layout.mjs",
+      "acquisitionMode": "pinned-snapshot-parquet-layout-inspection; Dataset Viewer rows blocked by 808MB row-group scan limit",
       "allowedCollections": [
         "OpenCulture"
       ],
@@ -94,6 +94,11 @@
         "never interpret the Hub metadata fence as a cryptographic per-row revision attestation; the rows API does not expose one",
         "never publish private text, row identifiers, source URLs or per-document text hashes in CI artifacts or aggregate reports",
         "never count these records as original project writing, human authorship, gold or DATA-30 owned-corpus coverage"
+      ],
+      "blockers": [
+        "Dataset Viewer /rows returns HTTP 422 because a row-group scan of 808219040 bytes exceeds the 300000000-byte service limit",
+        "No source text or Parquet shard has been downloaded by this path",
+        "A future bounded reader must pin dataset revision, verify exact shard metadata/hash, restrict the OpenCulture collection, and preserve row-level rights/attribution"
       ]
     },
     {

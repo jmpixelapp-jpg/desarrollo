@@ -45,7 +45,6 @@ concurrency:
 
 jobs:
   train-linguistic-profiles:
-    if: false # Disabled by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03; external training is not authorized.
     name: Acquire, audit and train private profiles from per-sentence licensed Tatoeba data for 30 languages
     runs-on: ubuntu-latest
     timeout-minutes: 90

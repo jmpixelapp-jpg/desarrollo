@@ -44,11 +44,13 @@ export type LanguageInterpretationFindingCode =
   | "grammatical-relations-conflict"
   | "grammatical-relations-ambiguous"
   | "grammatical-relations-unverified"
+  | "grammatical-syntax-annotation-mismatch"
   | "grammatical-feature-conflict"
   | "grammatical-feature-ambiguous"
   | "grammatical-feature-unverified"
   | "semantic-role-ambiguous"
   | "semantic-role-unverified"
+  | "semantic-role-syntax-annotation-mismatch"
   | "contextual-meaning-not-supplied"
   | "contextual-meaning-unavailable"
   | "contextual-sense-ambiguous"
@@ -542,8 +544,48 @@ export function reconcileLanguageInterpretationEvidence(
     } else {
       for (const candidate of grammaticalRelations.candidates) {
         grammaticalDependencyCount += candidate.relations.length;
+        const syntaxCandidate = sentence.candidates.find(item =>
+          item.entryId === candidate.syntaxEntryId
+        );
+        if (syntaxCandidate === undefined) {
+          grammaticalConflictCount += Math.max(1, candidate.relations.length);
+          pushFinding(findings, "grammatical-syntax-annotation-mismatch",
+            "grammatical-relations", "conflict");
+        }
         for (const relation of candidate.relations) {
-          if (relation.status === "consistent") grammaticalConsistentCount += 1;
+          const dependentToken = syntaxCandidate?.tokens.find(token =>
+            token.id === relation.dependent.tokenId
+          );
+          const headToken = relation.dependency.headId === 0
+            ? undefined
+            : syntaxCandidate?.tokens.find(token => token.id === relation.dependency.headId);
+          const headMatches = relation.dependency.headId === 0
+            ? "kind" in relation.head && relation.head.kind === "root"
+            : headToken !== undefined && !("kind" in relation.head) &&
+              relation.head.tokenId === headToken.id &&
+              relation.head.startUtf16 === headToken.startUtf16 &&
+              relation.head.endUtf16 === headToken.endUtf16 &&
+              relation.head.surfaceForm === headToken.text &&
+              relation.head.syntaxUpos === headToken.upos;
+          const dependencyMatches = syntaxCandidate !== undefined &&
+            syntaxCandidate.dependencies.some(dependency =>
+              dependency.dependentId === relation.dependency.dependentId &&
+              dependency.headId === relation.dependency.headId &&
+              dependency.relation === relation.dependency.relation
+            ) &&
+            dependentToken !== undefined &&
+            relation.dependency.dependentId === dependentToken.id &&
+            relation.dependent.startUtf16 === dependentToken.startUtf16 &&
+            relation.dependent.endUtf16 === dependentToken.endUtf16 &&
+            relation.dependent.surfaceForm === dependentToken.text &&
+            relation.dependent.syntaxUpos === dependentToken.upos &&
+            headMatches;
+          if (!dependencyMatches) {
+            grammaticalConflictCount += 1;
+            pushFinding(findings, "grammatical-syntax-annotation-mismatch",
+              "grammatical-relations", "conflict",
+              relation.dependent.startUtf16, relation.dependent.endUtf16);
+          } else if (relation.status === "consistent") grammaticalConsistentCount += 1;
           else if (relation.status === "ambiguous") grammaticalAmbiguousCount += 1;
           else if (relation.status === "conflict") grammaticalConflictCount += 1;
           else grammaticalUnverifiedCount += 1;
@@ -556,7 +598,7 @@ export function reconcileLanguageInterpretationEvidence(
         }
         if (candidate.clauseEvidence !== null) {
           addEvidence("syntax", {
-            resourceId: candidate.clauseEvidence.provenance.sourceReference,
+            resourceId: candidate.syntaxEntryId,
             resourceSha256: candidate.clauseEvidence.provenance.resourceSha256,
             sourceReference: candidate.clauseEvidence.provenance.sourceReference,
             reviewEvidenceReference: candidate.clauseEvidence.provenance.reviewEvidenceReference,
@@ -657,6 +699,13 @@ export function reconcileLanguageInterpretationEvidence(
       semanticRoleFrameCount = semanticRoles.candidates.length;
       for (const frame of semanticRoles.candidates) {
         addEvidence("semantic-roles", frame.provenance);
+        const syntaxCandidate = sentence.candidates.find(item =>
+          item.entryId === frame.syntaxEntryId
+        );
+        if (syntaxCandidate === undefined) {
+          pushFinding(findings, "semantic-role-syntax-annotation-mismatch",
+            "semantic-roles", "conflict");
+        }
         for (const relation of frame.relations) {
           if (relation.predicate.startUtf16 < sentence.startUtf16 ||
               relation.predicate.endUtf16 > sentence.endUtf16 ||
@@ -668,6 +717,32 @@ export function reconcileLanguageInterpretationEvidence(
                 relation.argument.endUtf16 - sentence.startUtf16) !== relation.argument.text) {
             return rejected("semantic-role-source-span-invalid",
               "Un rol semántico contiene un predicado o argumento desalineado con el texto fuente.");
+          }
+          const predicateToken = syntaxCandidate?.tokens.find(token =>
+            token.id === relation.predicate.tokenId
+          );
+          const argumentToken = syntaxCandidate?.tokens.find(token =>
+            token.id === relation.argument.tokenId
+          );
+          const dependencyMatches = syntaxCandidate !== undefined &&
+            predicateToken !== undefined && argumentToken !== undefined &&
+            predicateToken.startUtf16 === relation.predicate.startUtf16 &&
+            predicateToken.endUtf16 === relation.predicate.endUtf16 &&
+            predicateToken.text === relation.predicate.text &&
+            argumentToken.startUtf16 === relation.argument.startUtf16 &&
+            argumentToken.endUtf16 === relation.argument.endUtf16 &&
+            argumentToken.text === relation.argument.text &&
+            syntaxCandidate.dependencies.some(dependency =>
+              dependency.headId === relation.predicate.tokenId &&
+              dependency.dependentId === relation.argument.tokenId &&
+              dependency.relation === relation.dependencyRelation
+            );
+          const effectiveStatus = dependencyMatches ? relation.status : "syntax-conflict";
+          const supported = dependencyMatches && relation.supported;
+          if (!dependencyMatches) {
+            pushFinding(findings, "semantic-role-syntax-annotation-mismatch",
+              "semantic-roles", "conflict",
+              relation.argument.startUtf16, relation.argument.endUtf16);
           }
           semanticRoleDecisions.push(Object.freeze({
             frameId: frame.frameId,
@@ -682,19 +757,19 @@ export function reconcileLanguageInterpretationEvidence(
               startUtf16: relation.argument.startUtf16, endUtf16: relation.argument.endUtf16
             }),
             argumentText: relation.argument.text,
-            evidenceStatus: relation.status,
-            supported: relation.supported
+            evidenceStatus: effectiveStatus,
+            supported
           }));
-          if (relation.supported) semanticRoleSupportedCount += 1;
-          if (relation.status === "syntax-conflict" || relation.status === "morphology-conflict") {
+          if (supported) semanticRoleSupportedCount += 1;
+          if (effectiveStatus === "syntax-conflict" || effectiveStatus === "morphology-conflict") {
             semanticRoleConflictCount += 1;
             pushFinding(findings, "semantic-role-conflict", "semantic-roles", "conflict",
               relation.argument.startUtf16, relation.argument.endUtf16);
-          } else if (relation.status === "morphology-ambiguous") {
+          } else if (effectiveStatus === "morphology-ambiguous") {
             semanticRoleAmbiguousCount += 1;
             pushFinding(findings, "semantic-role-ambiguous", "semantic-roles", "warning",
               relation.argument.startUtf16, relation.argument.endUtf16);
-          } else if (!relation.supported) {
+          } else if (!supported) {
             semanticRoleUnverifiedCount += 1;
             pushFinding(findings, "semantic-role-unverified", "semantic-roles", "notice",
               relation.argument.startUtf16, relation.argument.endUtf16);

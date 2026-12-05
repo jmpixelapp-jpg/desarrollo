@@ -575,15 +575,16 @@ test("reviewed syntax pattern reuses a verified lemma/UPOS sequence across infle
   ]);
 });
 
-test("morphology-anchored syntax abstains on ambiguous morphology and changed punctuation", async () => {
+test("morphology-anchored syntax preserves compatible and incompatible ambiguous readings", async () => {
   const syntaxPackage = await loadRows("en", [
     makeRow("en", { generalizationMode: "same-lemma-upos-sequence" })
   ]);
   const ambiguousMorphology = await loadMorphologyRows("en", [
     makeMorphologyRow("en:det:a", "A", "a", "DET"),
     makeMorphologyRow("en:noun:lamp", "lamp", "lamp", "NOUN"),
-    makeMorphologyRow("en:verb:shone", "shone", "shine", "VERB"),
-    makeMorphologyRow("en:noun:shone", "shone", "shone", "NOUN")
+    makeMorphologyRow("en:verb:shone-finite", "shone", "shine", "VERB", "Tense=Past|VerbForm=Fin"),
+    makeMorphologyRow("en:verb:shone-participle", "shone", "shine", "VERB", "Tense=Past|VerbForm=Part"),
+    makeMorphologyRow("en:noun:shone", "shone", "shone", "NOUN", "Number=Sing")
   ]);
   assert.equal(ambiguousMorphology.status, "loaded");
 
@@ -592,10 +593,18 @@ test("morphology-anchored syntax abstains on ambiguous morphology and changed pu
   );
   const ambiguousSyntax = ambiguousResult.syntaxProfiles[0].analysis;
   assert.equal(ambiguousSyntax.status, "partial");
-  assert.equal(ambiguousSyntax.sentences[0].status, "unmatched");
-  assert.ok(ambiguousSyntax.warnings.includes(
-    "morphology-evidence-insufficient-for-reviewed-syntax-generalization"
-  ));
+  assert.equal(ambiguousSyntax.sentences[0].status, "ambiguous");
+  assert.equal(ambiguousSyntax.sentences[0].candidates.length, 1);
+  const candidate = ambiguousSyntax.sentences[0].candidates[0];
+  const verb = candidate.tokens[2];
+  assert.equal(candidate.matchMode, "morphology-lemma-upos-sequence");
+  assert.equal(verb.lemma, "shine");
+  assert.equal(verb.upos, "VERB");
+  assert.equal(verb.morphologyEvidence, undefined);
+  assert.equal(verb.morphologyAlternatives.length, 3);
+  assert.equal(verb.morphologyAlternatives.filter(item => item.syntaxCompatibility === "compatible").length, 2);
+  assert.equal(verb.morphologyAlternatives.filter(item => item.syntaxCompatibility === "incompatible").length, 1);
+  assert.ok(ambiguousSyntax.warnings.includes("syntax-preserves-multiple-morphology-readings"));
 
   const clearMorphology = await loadMorphologyRows("en", [
     makeMorphologyRow("en:det:a", "A", "a", "DET"),

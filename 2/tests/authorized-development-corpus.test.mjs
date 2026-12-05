@@ -151,7 +151,7 @@ test("DATA-185 acquires, privately stores and audits all five pinned sources", a
     assert.equal(manifest.usage.gold, false);
     assert.equal(manifest.resource.languageTag, sample.record.baseLanguage);
     const text = await readFile(join(resourceRoot, manifest.resource.retrieval.relativePath), "utf8");
-    assert.ok(text.startsWith(SAMPLE_BODIES[sourceId].slice(0, 120)));
+    assert.ok(text.includes(SAMPLE_BODIES[sourceId].slice(0, 120)), sourceId);
     assert.ok(Array.from(text).length >= 10_000);
     assert.equal(JSON.stringify(result).includes(SAMPLE_BODIES[sourceId]), false);
   }

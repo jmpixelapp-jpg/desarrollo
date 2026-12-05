@@ -49,6 +49,17 @@ jobs:
           npm run typecheck --prefix 2
           npm run build --prefix 2
 
+      - name: DATA-184 acquire Czech human PD/CC0 test sample privately
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'data30/czech-acquisition-and-licensed-policy-v7' && steps.build_area2.outcome == 'success' }}
+        env:
+          DATA184_PRIVATE_WORKSPACE: ${{ runner.temp }}/data184-human-test-corpus-cs
+        run: |
+          set -o pipefail
+          npm run acquire:human-test-github-sample --prefix 2 -- \
+            --sample cs-babicka-1924-pd-cc0 \
+            --workspace "$DATA184_PRIVATE_WORKSPACE"
+
+
       - name: Type-check and build Folder 3 independently
         id: build_area3
         run: |
@@ -56,14 +67,14 @@ jobs:
           npm run build --prefix 3
 
       - name: Prepare DATA-101 and mine CJK unresolved sequences with document holdout
-        if: false # Corpus acquisition/mining workflows remain disabled under the reference-only owner policy.
+        if: false # Legacy CJK pipeline has no reviewed source-specific license manifest/adapter yet.
         run: |
           npm run prepare:cjk-residual-supplement --prefix 2
           npm run prepare:cjk-regional-supplement --prefix 2
           npm run mine:cjk-residual-candidates --prefix 2
 
       - name: Acquire DATA-110 community service writings across 30 base languages
-        if: false # DATA-110 external/community writing acquisition is not authorized by the current owner policy.
+        if: false # DATA-110 has no source-specific rights-reviewed manifest/adapter yet.
         run: npm run prepare:original-community-service-stories-30 --prefix 2
 
       - name: Prepare the private original-source intake workspace (30 languages / 97 tags / 194 slots)
@@ -87,12 +98,12 @@ jobs:
 
       - name: Export privacy-safe DATA-149 human acquisition queue
         id: human_acquisition_queue
-        if: false # Human acquisition queue export is not part of reference-only development.
+        if: false # Human acquisition queue export remains separate from this PR's private smoke test.
         run: |
           npm run report:human-acquisition-queue --prefix 2 -- --project-id motor-literario --workspace 2/.private-source-intake-v2 --format csv --output "$RUNNER_TEMP/area2-human-acquisition-queue.csv"
 
       - name: Publish privacy-safe DATA-149 acquisition queue artifact
-        if: false # Do not publish human acquisition artifacts from CI.
+        if: false # Do not publish human manuscripts or private queue artifacts from CI.
         uses: actions/upload-artifact@v4
         with:
           name: area2-human-acquisition-queue
@@ -125,8 +136,8 @@ jobs:
           }));
           NODE
 
-      - name: External corpus overlap audit (retired by reference-only owner policy)
-        if: false # External third-party corpus audits/imports are not authorized under OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03.
+      - name: External corpus overlap audit (pending source-specific manifests)
+        if: false # Generic cross-source audit remains blocked until exact source inputs have reviewed manifests.
         run: npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report
 
       - name: Run Folder 2 unit suite
@@ -144,3 +155,9 @@ jobs:
       - name: Run real Folder 2 to Folder 3 integration tests
         if: ${{ always() && steps.build_area2.outcome == 'success' && steps.build_area3.outcome == 'success' }}
         run: node --test 3/tests/integration/areas-2-3.*.integration.test.mjs
+
+      - name: Remove private DATA-184 Czech source staging
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'data30/czech-acquisition-and-licensed-policy-v7' }}
+        env:
+          DATA184_PRIVATE_WORKSPACE: ${{ runner.temp }}/data184-human-test-corpus-cs
+        run: rm -rf -- "$DATA184_PRIVATE_WORKSPACE"

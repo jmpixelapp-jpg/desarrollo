@@ -78,3 +78,12 @@ La implementación de relaciones gramaticales compara UPOS y rasgos UD FEATS exp
 La regresión/política #47462867680 terminó SUCCESS y verificó que el workflow no invoca adquisición de corpus externo. La integración transversal #47462867501 seguía ejecutándose al actualizar este estado: ya pasó builds independientes de las áreas 1, 2 y 3, auditoría de paquetes 30/30, verificación de muestras originales, ingesta local en Área 2 e interpretación de borradores sintéticos en 30 idiomas; su suite final estaba en curso.
 
 Los pasos de adquisición y entrenamiento externo permanecieron omitidos. La aceptación lingüística independiente sigue en **0/30 idiomas y 0/97 variantes gold**; los resultados técnicos no sustituyen revisión de hablantes competentes.
+
+
+## Política vigente de materiales externos licenciados (5 de diciembre de 2026)
+
+La autorización vigente del propietario es `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`: permite adquirir, preparar, entrenar y evaluar con material externo cuando la licencia, el dominio público o el permiso del titular cubra la operación concreta. Cada fuente requiere revisión de dataset, obras subyacentes, edición/transcripción, anotaciones, jurisdicción, atribución, privacidad y condiciones de acceso.
+
+El adaptador Tatoeba de Área 1 admite únicamente registros individuales con licencia `CC0 1.0` o `CC BY 2.0 FR`, con procedencia y atribución conservadas. Common Voice, Wikisource, CLDR, UD y los importadores genéricos permanecen bloqueados mientras no tengan adaptador y manifiesto propios revisados. La autorización general no concede por sí sola incorporación a producto, publicación ni redistribución.
+
+Documentos rectores: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md), [AGENTS.md](AGENTS.md) y [registro de fuentes de Área 1](1/data/external-corpus/sources.json).

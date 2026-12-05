@@ -1,4 +1,4 @@
-name: Area 2 external CC0 corpus intake
+name: Area 2 legacy CC0 corpus intake — source-specific adapter required
 
 on:
   workflow_dispatch:
@@ -20,7 +20,7 @@ permissions:
 jobs:
   acquire-tatoeba-cc0:
     name: Download and prepare official Tatoeba CC0 text for auxiliary training
-    if: false # Disabled by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03; third-party material is reference-only.
+    if: false # This Area 2 legacy importer has no approved source-specific license manifest/audit yet; the Area 1 Tatoeba adapter is separate and does not authorize this entrypoint.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

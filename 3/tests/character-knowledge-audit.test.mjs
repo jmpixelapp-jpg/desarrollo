@@ -402,3 +402,19 @@ test("validates and preserves an indirect source chain from immediate relay to o
 
 
 test("keeps source relation separate from epistemic classification",()=>{const result=audit([event("transmit","Mara oye un rumor.",{eventKind:"acquired",epistemicKind:"rumor",sourceId:"speaker:ana",sourceRelation:"transmitted"})]);assert.equal(result.indexedEvents,1);assert.equal(result.reviewItems.length,0);assert.throws(()=>audit([event("bad-relation","Mara oye un rumor.",{eventKind:"acquired",sourceRelation:"corroborated"})]),/sourceId es obligatorio/u);assert.throws(()=>audit([event("bad-chain-relation","Mara oye un rumor.",{eventKind:"acquired",sourceId:"speaker:ana",sourceRelation:"contradicted",sourceChain:["speaker:ana","document:one"]})]),/sourceChain solo/u);});
+
+
+test("rejects padded knowledge, character, timeline and source identifiers", () => {
+  for (const overrides of [
+    { eventId: " event " },
+    { characterId: " mara " },
+    { knowledgeId: " secret " },
+    { timelineId: " main " },
+    { sourceId: " luis " },
+    { sourceChain: ["luis", " document:archive "] }
+  ]) {
+    assert.throws(() => audit([
+      event("canonical-identity", "Mara oye un rumor.", overrides)
+    ]), /identificador no vacío/u);
+  }
+});

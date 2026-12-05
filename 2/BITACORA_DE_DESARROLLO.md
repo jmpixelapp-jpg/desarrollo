@@ -3778,3 +3778,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 2026-12-05 — La primera ejecución de la nueva suite DATA-30 reveló tres expectativas heredadas incompatibles con reference-only: auditor humano CLI aún esperaba lectura de workspace; preparador esperaba crear workspace; la prueba nueva esperaba el texto estándar del guard para `prepare-external-training-corpus`. Se corrigió el guard estándar y se cambiaron las pruebas para aceptar `--help` seguro, pero exigir bloqueo para ejecución real; el README del workspace ahora prohíbe poblarlo y mantiene `resources: []`. Nueva CI del HEAD final pendiente.
 
 2026-12-05 — DATA-30: la ingesta JSONL ahora detecta claves de objeto duplicadas antes de aceptar el registro, incluidas claves equivalentes expresadas con escape Unicode (documentId / \u0064ocumentId). Se conserva el parseo único con JSON.parse y se añade una prueba de regresión que evita que parsers distintos interpreten metadatos diferentes. Type-check/build, suite de Área 2 y auditorías de corpus propio: SUCCESS. Integración Área 2→3 #47480803122 y transversal #47480803157: SUCCESS, incluidas las pruebas reales productor-consumidor. Sin lectura ni adquisición de corpus externo.
+
+## 2026-12-05 — protección transversal de política y contratos DATA-30
+
+- Se verificó que la política operativa raíz restaurada prohíbe adquirir, importar, copiar, almacenar o procesar corpus externos, incluso CC0/dominio público, y prohíbe su uso en pruebas, evaluación, entrenamiento y producto.
+- DATA-30 continúa trabajando únicamente con recursos originales del proyecto y fixtures sintéticos; no se inició adquisición ni procesamiento de fuentes externas.
+- Los workflows históricos de adquisición revisados contienen gates de bloqueo `if: false`; las verificaciones de referencia-only y de integración continúan en CI.
+- No se declara una nueva validación de DATA-30 en esta tanda: la actividad fue de protección de política compartida y se mantiene pendiente la ejecución de CI transversal más reciente.

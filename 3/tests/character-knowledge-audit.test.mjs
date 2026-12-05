@@ -430,3 +430,11 @@ test("rejects knowledge evidence that splits a Unicode surrogate pair",()=>{
    requestId:"unicode-boundary",snapshot:emojiSnapshot,events:[invalidEvent]
   }),/snapshot exacto/u);
 });
+
+test("requires an explicit transmitted relation for knowledge source chains",()=>{
+ const base=event("bad-chain-relation","Mara oye un rumor.",{
+  eventKind:"acquired",sourceId:"speaker:ana",
+  sourceChain:["speaker:ana","document:archive"]
+ });
+ assert.throws(()=>audit([base]),/sourceRelation transmitted explícitos/u);
+});

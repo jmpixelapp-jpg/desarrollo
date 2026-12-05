@@ -84,6 +84,29 @@ test("projects character decisions, state changes and consequences into their ex
  assert.equal(report.counts.eventsWithCharacterConsequences,1);
  assert.equal(report.counts.eventsWithAmbiguousCharacterArcEntries,1);
 });
+test("adds earlier same-document knowledge and memory as candidate context for character decisions",()=>{
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-context",kind:"decision",eventId:"e1",chronologyOrder:5,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana abrió la puerta.")}
+ ]}]};
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[
+  {entryId:"prior-knowledge",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:2,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"ambiguous-memory",domain:"memory",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:3,eventKind:"recalled",epistemicOrOriginKind:"remembered",sourceStatus:"ambiguous",sequenceStatus:"order-tie",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"later-knowledge",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:6,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"other-character",domain:"knowledge",continuityGroupId:"g-luis",sourceCharacterId:"luis",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"other-timeline",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"alternate",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"other-document",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-2",revision:1,documentOrder:2,chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-2","La alarma sonó.")}
+ ]}]}};
+ const report=synthesizeNarrativeEventInterpretation({work,characterArcs,characterKnowledgeContext});
+ const decision=report.dossiers.find(x=>x.eventId==="e1").characterArcEntries[0];
+ assert.deepEqual(decision.precedingKnowledgeContext.map(x=>x.entryId),["prior-knowledge","ambiguous-memory"]);
+ assert.equal(decision.precedingKnowledgeContext[0].contextStatus,"earlier-ordered-observation");
+ assert.equal(decision.precedingKnowledgeContext[1].contextStatus,"review-required");
+ assert.equal(report.counts.eventsWithPrecedingKnowledgeContext,1);
+ assert.equal(report.counts.precedingKnowledgeContextEntries,2);
+ assert.equal(report.counts.ambiguousPrecedingKnowledgeContextEntries,1);
+ assert.ok(report.dossiers.find(x=>x.eventId==="e1").reviewSignals.includes("character-decision-prior-knowledge-review-required"));
+ assert.ok(report.limitations.some(x=>x.includes("no evidencia de motivo ni causa")));
+});
 test("does not project character arc annotations with mismatched project, document, revision or out-of-event evidence",()=>{
  const invalid={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
   {annotationId:"wrong-doc",kind:"decision",eventId:"e1",chronologyOrder:1,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:[],evidence:evidence("chapter-2","La alarma sonó.")},

@@ -632,6 +632,23 @@ test("una declaración resourceId sin payload impide clasificar el lote como vac
   assert.equal(JSON.stringify(report).includes("declared-resource-without-payload"),false);
 });
 
+test("clasifica metadatos de recepción corruptos con payload vacío para revisión manual",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const resourcePath=join(f.workspace,"targets","en","literary-corpus","resource.json");
+  await writeFile(resourcePath,"{\"resourceId\":","utf8");
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.diagnosticCode,"receipt-resource-metadata-invalid");
+  assert.equal(slot.recommendedAction,"manual-review-preserve-files");
+  assert.match(slot.error,/JSON válido/u);
+  assert.equal(report.blockedSlotCount,1);
+  assert.equal(report.gateEffect,"none");
+});
+
 test("un resourceId declarado con documents.jsonl ausente también bloquea su reutilización",async t=>{
   const f=await fixture(t);
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});

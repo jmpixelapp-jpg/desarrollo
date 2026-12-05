@@ -16,6 +16,21 @@ on:
           - fr-candide-beuchot-1829-pd-cc0
           - pt-memorias-posthumas-1881-pd-cc0
           - it-i-canti-leopardi-1920-pd-cc0
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "2/scripts/audit-human-test-corpus.mjs"
+      - "2/scripts/acquire-human-pd-cc0-test-corpus.mjs"
+      - "2/scripts/acquire-human-pd-cc0-github-test-corpus.mjs"
+      - "2/scripts/prepare-human-test-corpus-workspace.mjs"
+      - "2/data/human-test-corpus/**"
+      - "2/tests/audit-human-test-corpus.test.mjs"
+      - "2/tests/acquire-human-pd-cc0-test-corpus.test.mjs"
+      - "2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs"
+      - "2/tests/reference-only-package-entrypoints.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-data163-human-pd-cc0.yml"
   push:
     branches:
       - main
@@ -47,7 +62,7 @@ concurrency:
 
 jobs:
   acquire-and-test:
-    if: false # OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03: no external corpus acquisition, storage, inspection, processing or evaluation.
+    if: ${{ github.event_name != 'pull_request' }} # PRs run build/tests; reviewed acquisitions run on explicit dispatch or owner-reviewed main pushes.
     name: Acquire one CC0 human work privately and test Area 2
     runs-on: ubuntu-latest
     timeout-minutes: 20

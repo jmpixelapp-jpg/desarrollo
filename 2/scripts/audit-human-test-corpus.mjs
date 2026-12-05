@@ -377,7 +377,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
         throw new Error("SHA-256 no coincide para el artefacto original.");
       }
       if (resource.sourceArtifact.sourceGitBlobSha1 !== null) {
-        const header = Buffer.from("blob " + String(sourceFile.byteLength) + "\\0", "utf8");
+        const header = Buffer.from("blob " + String(sourceFile.byteLength) + "\0", "utf8");
         const gitBlob = createHash("sha1").update(header).update(sourceFile.bytes).digest("hex");
         if (gitBlob !== resource.sourceArtifact.expectedGitBlobSha1) {
           throw new Error("Git blob SHA-1 no coincide con el pin del artefacto original.");

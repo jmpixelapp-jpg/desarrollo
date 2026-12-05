@@ -8,31 +8,32 @@ import {
   LEGACY_REFERENCE_ONLY_POLICY_ID
 } from "../scripts/external-corpus-policy.mjs";
 
-test("owner permission is reference-only and explicitly excludes external corpus use", async () => {
+test("owner permission authorizes human corpora for DATA-30 and COMPRENSIÓN-30 validation", async () => {
   const permission = await readFile(new URL("../../PROJECT_PERMISSIONS.md", import.meta.url), "utf8");
   const agent = await readFile(new URL("../../AGENTS.md", import.meta.url), "utf8");
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
-  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, EXTERNAL_CORPUS_POLICY_ID);
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05");
+  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   for (const document of [permission, agent]) {
-    assert.match(document, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-    assert.match(document, /consulta.*referencia/iu);
-    assert.match(document, /No autoriza.*descargar.*importar.*copiar.*almacenar.*procesar/isu);
+    assert.match(document, /OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05/u);
+    assert.match(document, /autoriza.*adquirir.*procesar/isu);
+    assert.match(document, /dominio público|PD\/CC0|CC0/iu);
   }
-  assert.match(permission, /NO autoriza.*evaluación.*entrenamiento/isu);
+  assert.match(permission, /DATA-30/iu);
+  assert.match(permission, /COMPRENSIÓN-30/iu);
 });
 
-test("CC0 and public-domain labels do not authorize external corpus acquisition or training", () => {
+test("training requires separate source-specific approval beyond DATA-30 test permission", () => {
   for (const source of [
     {sourceId:"cc0-sample",sourceType:"cc0",collectionLicense:"CC0-1.0"},
     {sourceId:"public-domain-sample",sourceType:"public-domain",workLicense:"Public domain"}
   ]) {
     assert.throws(() => assertLicensedTrainingSource(source), {
-      code:"EXTERNAL_CORPUS_OPERATION_DISABLED"
+      code:"EXTERNAL_CORPUS_TRAINING_REVIEW_REQUIRED"
     });
   }
 });
 
-test("all third-party corpus operations fail closed", () => {
+test("legacy external adapters remain held only until their source-specific review is complete", () => {
   for (const operation of [
     "acquire-tatoeba-corpus.mjs",
     "prepare-private-external-training-data.mjs",
@@ -44,7 +45,7 @@ test("all third-party corpus operations fail closed", () => {
     "evaluate-storysparkqa-sample.mjs"
   ]) {
     assert.throws(() => assertExternalCorpusOperationDisabled(operation), {
-      code:"EXTERNAL_CORPUS_OPERATION_DISABLED"
+      code:"EXTERNAL_CORPUS_SOURCE_REVIEW_REQUIRED"
     });
   }
 });

@@ -2531,3 +2531,10 @@ Commits: integración `969836edfdd00c50ecc4b6b7e55ac463ec734d54`; pruebas `cbb5a
 Se amplió `narrative-global-reference-coherence.ts` con la entrada opcional `chainContext`. Cada contexto con afirmaciones indirectas enlazadas se incorpora como `reference-chain-context`, preservando el ID del hallazgo, entidad candidata, IDs de afirmación y documentos relacionados. Se contabilizan contextos con conflicto de identidad y contextos ambiguos. La señal permanece en revisión y no confirma correferencia ni identidad.
 
 Se añadieron pruebas de integración y de rechazo de informes de otro proyecto. Commits: `899bab597710266725633411c4ddb3809fc04830`, `ff50021990edcf88688e8694df44773cdf3ffb6b`, `727538718258fa9a0d6008802395d0d3a6f1a499`. CI/build/typecheck todavía no confirmados.
+
+
+## 2026-12-05 — consecuencias de personajes integradas en continuidad global
+
+Se integró `NarrativeEventConsequenceBridgeReport` de forma opcional en `narrative-project-continuity-synthesis.ts`. La síntesis valida que cada evento y documento coincida con el índice cronológico, rechaza eventos duplicados e IDs de impacto ausentes o repetidos, preserva el informe fuente y añade una cola `character-consequence-review`. También expone contadores de eventos con impactos, impactos totales e impactos ambiguos. La integración no declara causalidad ni atribución semántica demostrada.
+
+Se añadieron pruebas para la cola de revisión y el rechazo de un documento que no coincide con la cronología. Commits: `f5408cb942a1460fda88105dff23dfe941b04460`, `7e86839365da52327741689599c65706b545c1b0`, `1c284d642358e16c56986745713b6b3b90b7cf94`. CI/build/typecheck aún no confirmados.

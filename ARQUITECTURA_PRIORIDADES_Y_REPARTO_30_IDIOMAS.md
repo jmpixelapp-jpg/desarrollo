@@ -8,6 +8,8 @@
 **Entrega objetivo:** 3 de diciembre de 2026  
 **Modo operativo vigente (4 de diciembre de 2026): desarrollo paralelo permanente de las áreas 1, 2 y 3.** La prioridad de producto sigue siendo RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 para la integración y aceptación final, pero ninguna fase debe esperar a que otra termine para desarrollar trabajo independiente.
 
+Política operativa completa y prevalente: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
+
 ## 1. Modo operativo: desarrollo paralelo y puertas independientes
 
 Las áreas 1, 2 y 3 trabajan simultáneamente desde el inicio y durante todo el proyecto. Ninguna puerta de salida bloquea la implementación, las pruebas unitarias, la documentación, la adquisición lícita ni la evaluación independiente de otra área.

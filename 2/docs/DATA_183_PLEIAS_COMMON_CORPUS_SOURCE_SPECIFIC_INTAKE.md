@@ -13,7 +13,7 @@
 
 La primera prueba conectada de adquisición consultó la API oficial `/rows` y recibió HTTP 422: un row group exigía leer 808.219.040 bytes, por encima del límite de 300.000.000 bytes del servicio. Reducir el tamaño de página no evita que el visor tenga que escanear ese row group. Por seguridad, el workflow ya no intenta adquirir texto por `/rows`.
 
-El filtro local de filas permanece como código experimental y pruebas unitarias: open type OpenCulture y subcolección conservada; Public Domain/CC0 por defecto; CC-BY-4.0 y ODC-By-1.0 únicamente con permiso de atribución explícito; NC/ND/SA/no reconocidas excluidas; identificador único; URL HTTPS; idioma/tag del catálogo; tamaño limitado; descarte preliminar de posibles emails/teléfonos; atribución conservada cuando aplica. Las pruebas unitarias usan fixtures y **no** son prueba de adquisición.
+El filtro local de filas permanece como código experimental y pruebas unitarias: open_type Open Culture y subcolección conservada; Public Domain/CC0 por defecto; CC-BY-4.0 y ODC-By-1.0 únicamente con permiso de atribución explícito; NC/ND/SA/no reconocidas excluidas; identificador único; URL HTTPS; idioma/tag del catálogo; tamaño limitado; descarte preliminar de posibles emails/teléfonos; atribución conservada cuando aplica. Las pruebas unitarias usan fixtures y **no** son prueba de adquisición.
 
 ## 3. Inspección de layout Parquet
 

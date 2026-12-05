@@ -12,10 +12,6 @@ const packageJson = JSON.parse(await readFile(new URL("../package.json", import.
 const guardedOperations = [
   "audit:owned-written-corpus:acquire",
   "prepare:wikisource-training-corpus",
-  "acquire:human-test-sample",
-  "acquire:human-test-github-sample",
-  "audit:human-test-corpus",
-  "prepare:human-test-workspace",
   "acquire:pleias-common-corpus",
   "audit:litbank-source",
   "verify:litbank-source",
@@ -27,7 +23,7 @@ const guardedOperations = [
   "inspect:pleias-shard-metadata"
 ];
 
-test("DATA-30 package entrypoints cannot acquire, inspect, or evaluate quarantined external corpora", () => {
+test("unreviewed legacy source adapters remain held until source-specific review is complete", () => {
   for (const name of guardedOperations) {
     const command = packageJson.scripts[name];
     assert.equal(typeof command, "string", name + " must remain defined");
@@ -39,7 +35,7 @@ test("DATA-30 package entrypoints cannot acquire, inspect, or evaluate quarantin
   }
 });
 
-test("the shared hard stop executes for every quarantined package entrypoint without network access", () => {
+test("the source-specific review hold executes without network access", () => {
   for (const name of guardedOperations) {
     const result = spawnSync(process.execPath, [guardPath, "--operation=" + name], {
       cwd: area2Root,
@@ -48,8 +44,8 @@ test("the shared hard stop executes for every quarantined package entrypoint wit
     });
     assert.equal(result.error, undefined, name + " must execute the local guard");
     assert.equal(result.status, 9, name + " must terminate with the policy exit code");
-    assert.match(result.stderr, /EXTERNAL CORPUS OPERATION BLOCKED/u, name + " must explain the policy stop");
-    assert.match(result.stderr, /reference consultation only/u, name + " must identify the current policy");
+    assert.match(result.stderr, /SOURCE PIPELINE HELD/u, name + " must explain the policy stop");
+    assert.match(result.stderr, /not a blanket prohibition/u, name + " must identify the current policy");
   }
 });
 
@@ -57,10 +53,6 @@ const guardedDirectScripts = [
   "prepare-external-training-corpus.mjs",
   "audit-external-training-coverage.mjs",
   "audit-common-voice-locale-intake.mjs",
-  "audit-human-test-corpus.mjs",
-  "prepare-human-test-corpus-workspace.mjs",
-  "acquire-human-pd-cc0-test-corpus.mjs",
-  "acquire-human-pd-cc0-github-test-corpus.mjs",
   "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs",
   "prepare-wikisource-training-corpus.mjs",
   "audit-storysparkqa-sample.mjs",
@@ -81,5 +73,31 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
     assert.notEqual(result.status, 0, script + " must refuse direct execution");
     assert.match(result.stderr, /BLOCKED: .*reference-only external-resource policy/u, script + " must identify the owner policy");
     assert.doesNotMatch(result.stdout, /downloaded|acquired|audit completed/iu, script + " must not report work");
+  }
+});
+
+
+test("DATA-163 human PD/CC0 acquisition commands are enabled and point to reviewed implementations", () => {
+  const expected = {
+    "prepare:human-test-workspace": "scripts/prepare-human-test-corpus-workspace.mjs",
+    "acquire:human-test-sample": "scripts/acquire-human-pd-cc0-test-corpus.mjs",
+    "acquire:human-test-github-sample": "scripts/acquire-human-pd-cc0-github-test-corpus.mjs",
+    "audit:human-test-corpus": "scripts/audit-human-test-corpus.mjs"
+  };
+  for (const [name, implementation] of Object.entries(expected)) {
+    assert.ok(packageJson.scripts[name].includes(implementation), name + " must call the active implementation");
+    assert.ok(!packageJson.scripts[name].includes("external-corpus-policy-block.mjs"), name + " must not use the legacy hold");
+  }
+});
+
+test("DATA-163 direct CLIs no longer invoke the blanket external-corpus hard stop", async () => {
+  for (const script of [
+    "prepare-human-test-corpus-workspace.mjs",
+    "audit-human-test-corpus.mjs",
+    "acquire-human-pd-cc0-test-corpus.mjs",
+    "acquire-human-pd-cc0-github-test-corpus.mjs"
+  ]) {
+    const source = await readFile(new URL("../scripts/" + script, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /assertExternalCorpusOperationDisabled/u, script + " must rely on source-specific rights checks");
   }
 });

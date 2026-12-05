@@ -4,19 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       sample:
-        description: Select an approved private test sample or run all configured samples
+        description: "Use all, or enter an exact sampleId from the reviewed DATA-163 catalogs"
         required: true
         default: all
-        type: choice
-        options:
-          - all
-          - ta-arignan-cc0
-          - es-tomochic-1911-pd-cc0
-          - en-leaves-grass-1855-pd-cc0
-          - fr-candide-beuchot-1829-pd-cc0
-          - pt-memorias-posthumas-1881-pd-cc0
-          - it-i-canti-leopardi-1920-pd-cc0
-          - sv-jerusalem-i-lagerlof-1901-cc0
+        type: string
   pull_request:
     branches:
       - main
@@ -48,9 +39,12 @@ on:
       - "2/scripts/acquire-human-pd-cc0-test-batch.mjs"
       - "2/scripts/prepare-human-test-corpus.mjs"
       - "2/tests/prepare-human-test-corpus.test.mjs"
+      - "2/scripts/prepare-human-test-corpus.mjs"
+      - "2/tests/prepare-human-test-corpus.test.mjs"
       - "2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"
       - "2/data/human-test-corpus/verified-external-source-catalog.json"
       - "2/tests/acquire-human-pd-cc0-test-batch.test.mjs"
+      - "2/tests/prepare-human-test-corpus.test.mjs"
       - ".github/workflows/area2-data163-human-pd-cc0.yml"
   push:
     branches:
@@ -79,6 +73,8 @@ on:
       - "2/src/source-surface-observations.ts"
       - "2/src/source-text-units.ts"
       - "2/src/grapheme-segmentation.ts"
+      - "2/scripts/prepare-human-test-corpus.mjs"
+      - "2/tests/prepare-human-test-corpus.test.mjs"
       - "2/package.json"
       - "2/scripts/acquire-human-pd-cc0-test-batch.mjs"
       - "2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"

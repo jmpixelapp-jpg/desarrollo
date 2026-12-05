@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-148 — adquisición auxiliar de obras Wikisource con licencia por obra.
  *
@@ -34,6 +33,63 @@ const NAMED_ENTITIES = Object.freeze({
 
 function fail(message) {
   throw new Error("DATA-148 Wikisource: " + message);
+}
+
+export function validateWikisourceSourceAuthorization(registry) {
+  const source = Array.isArray(registry?.sources)
+    ? registry.sources.find(item => item?.datasetId === WIKISOURCE_DATASET_ID)
+    : null;
+  const requiredPhrases = [
+    "exact Wikisource edition declared per page and mapped to the target base language",
+    "per-work license evidence URL",
+    "human rights review by jurisdiction",
+    "reviewer reference and review date",
+    "MediaWiki page ID and revision ID",
+    "source URL and SHA-256 of extracted text",
+    "transcription license reported by the MediaWiki page API",
+    "one exact 30/97 target languageTag for every prepared page",
+    "for regional tags, a separate per-work human native-language variant review with reviewer reference, method, date and HTTPS evidence"
+  ];
+  if (registry?.schemaVersion !== "1.0.0" ||
+      registry?.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES" ||
+      registry?.purpose !== "training-only-not-product-corpus" ||
+      !source ||
+      source.datasetUrl !== WIKISOURCE_DATASET_URL ||
+      source.status !== "approved-with-per-work-license-review" ||
+      source.rightsReviewPolicy !== "per-work-and-jurisdiction-not-site-wide" ||
+      !Array.isArray(source.defaultAllowedLicenses) ||
+      !["public-domain", "cc0-1.0"].every(item=>source.defaultAllowedLicenses.includes(item)) ||
+      !Array.isArray(source.requires) ||
+      requiredPhrases.some(item=>!source.requires.includes(item)) ||
+      source.data30InventoryEffect !== "none" ||
+      source.productRuntimeIntake !== false ||
+      typeof source.use !== "string" ||
+      !source.use.includes("never DATA-30 owned corpus")) {
+    throw new Error("Wikisource has no valid source-specific license authorization in external-training-sources/registry.json.");
+  }
+  return Object.freeze({
+    datasetId:WIKISOURCE_DATASET_ID,
+    status:source.status,
+    rightsReviewPolicy:source.rightsReviewPolicy,
+    allowedWorkLicenses:Object.freeze([...source.defaultAllowedLicenses]),
+    data30InventoryEffect:"none",
+    productRuntimeIntake:false
+  });
+}
+
+async function loadWikisourceSourceAuthorization() {
+  const registryPath=path.join(DATA_ROOT,"..","external-training-sources","registry.json");
+  const info=await lstat(registryPath);
+  if(info.isSymbolicLink()||!info.isFile()||info.size<=0||info.size>MAX_MANIFEST_BYTES) {
+    throw new Error("DATA-148 Wikisource: el registro externo debe ser un archivo regular de hasta 4 MiB.");
+  }
+  let registry;
+  try{
+    registry=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await readFile(registryPath)));
+  }catch{
+    throw new Error("DATA-148 Wikisource: external-training-sources/registry.json no es JSON UTF-8 válido.");
+  }
+  return validateWikisourceSourceAuthorization(registry);
 }
 function isPlainRecord(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
@@ -262,7 +318,7 @@ export async function prepareWikisourceTrainingCorpus({
   delayMs = 1_000,
   maxPages = MAX_PAGES
 } = {}) {
-  assertExternalCorpusOperationDisabled("prepare-wikisource-training-corpus");
+  await loadWikisourceSourceAuthorization();
   if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
     throw new TypeError("Se requiere el catálogo vigente 30/97.");
   }
@@ -498,7 +554,7 @@ export async function main(argv = process.argv.slice(2)) {
     );
     return null;
   }
-  assertExternalCorpusOperationDisabled("prepare-wikisource-training-corpus");
+  await loadWikisourceSourceAuthorization();
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const result = await prepareWikisourceTrainingCorpus({ ...args, catalog });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");

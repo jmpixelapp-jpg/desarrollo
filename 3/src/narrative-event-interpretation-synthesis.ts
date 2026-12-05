@@ -264,7 +264,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const documentKey=entry.documentId+"\u0000"+entry.revision;
     const documentBucket=knowledgeByDocumentRevision.get(documentKey);
     if(documentBucket)documentBucket.push(entry);else knowledgeByDocumentRevision.set(documentKey,[entry]);
-    const contextKey=knowledgeContextKey(entry.documentId,entry.revision,entry.sourceCharacterId,entry.timelineId);
+    const contextKey=knowledgeContextKey(entry.documentId,entry.revision,entry.scopedCharacterId,entry.timelineId);
     const contextBucket=knowledgeByCharacterTimelineDocumentRevision.get(contextKey);
     if(contextBucket)contextBucket.push(entry);else knowledgeByCharacterTimelineDocumentRevision.set(contextKey,[entry]);
   }
@@ -274,7 +274,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     eventId+"\u0000"+timelineId+"\u0000"+recipientId;
   for(const entry of allKnowledgeEntries){
     if(entry.domain!=="knowledge"||entry.sourceRelation!=="transmitted"||!entry.sourceEventId) continue;
-    const key=transmissionKnowledgeKey(entry.sourceEventId,entry.timelineId,entry.sourceCharacterId);
+    const key=transmissionKnowledgeKey(entry.sourceEventId,entry.timelineId,entry.scopedCharacterId);
     const bucket=transmissionKnowledgeByEventTimelineRecipient.get(key);
     if(bucket)bucket.push(entry);else transmissionKnowledgeByEventTimelineRecipient.set(key,[entry]);
   }
@@ -361,7 +361,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
             evidence:match.utteranceEvidence
           }))):[]),
         precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?(knowledgeByCharacterTimelineDocumentRevision.get(
-          knowledgeContextKey(entry.evidence.documentId,entry.evidence.revision,characterId,entry.timelineId))??[])
+          knowledgeContextKey(entry.evidence.documentId,entry.evidence.revision,entry.evidence.documentId+"@"+entry.evidence.revision+"::"+characterId,entry.timelineId))??[])
           .filter(observation=>observation.chronologyOrder<entry.chronologyOrder)
           .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
           .map(observation=>Object.freeze({
@@ -381,10 +381,10 @@ export function synthesizeNarrativeEventInterpretation(input: {
             match.utteranceEvidence.documentId===entry.evidence.documentId&&
             match.utteranceEvidence.revision===entry.evidence.revision&&match.utteranceEvidence.start<entry.evidence.start)
           .flatMap(match=>match.eventCandidateIds.flatMap(sourceEventId=>(transmissionKnowledgeByEventTimelineRecipient.get(
-            transmissionKnowledgeKey(sourceEventId,entry.timelineId,characterId))??[])
+            transmissionKnowledgeKey(sourceEventId,entry.timelineId,entry.evidence.documentId+"@"+entry.evidence.revision+"::"+characterId))??[])
             .filter(observation=>observation.documentId===entry.evidence.documentId&&
               observation.revision===entry.evidence.revision&&observation.sourceEventId===sourceEventId&&
-              observation.sourceRelation==="transmitted"&&observation.sourceCharacterId===match.recipientId&&
+              observation.sourceRelation==="transmitted"&&observation.scopedCharacterId===entry.evidence.documentId+"@"+entry.evidence.revision+"::"+match.recipientId&&
               observation.chronologyOrder<entry.chronologyOrder&&observation.evidence.start>=match.utteranceEvidence.end&&
               observation.evidence.end<=entry.evidence.start)
             .map(observation=>Object.freeze({

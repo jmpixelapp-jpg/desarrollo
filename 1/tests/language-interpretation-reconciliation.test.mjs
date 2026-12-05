@@ -224,7 +224,7 @@ function buildCase(languageTag) {
           morphologyStatus: "confirmed",
           morphologyAnalyses: [{
             lemma: "x", upos: "NOUN", featureBundle: "_", features: {},
-            entryIds: ["morph-" + tag], resourceIds: ["synthetic-morphology-" + tag]
+            entryIds: ["morph-" + tag + "-0"], resourceIds: ["synthetic-morphology-" + tag]
           }]
         },
         expectedArgumentUpos: ["NOUN"],
@@ -303,6 +303,12 @@ test("one interpretation ledger reconciles all six evidence dimensions for each 
     assert.equal(result.coverage.grammaticalRelations.consistentCount, 1);
     assert.equal(result.senseDecisions[0].decision, "resolved");
     assert.equal(result.semanticRoleDecisions[0].semanticRole, "agent");
+    assert.equal(result.semanticRoleDecisions[0].morphologyStatus, "confirmed");
+    assert.equal(result.coverage.semanticRoles.morphologyConfirmedCount, 1);
+    assert.equal(result.coverage.semanticRoles.morphologyAmbiguousCount, 0);
+    assert.equal(result.coverage.semanticRoles.morphologyConflictCount, 0);
+    assert.equal(result.coverage.semanticRoles.morphologyUnmatchedCount, 0);
+    assert.equal(result.coverage.semanticRoles.morphologyNotSuppliedCount, 0);
     assert.equal(result.pragmaticDecisions[0].interpretation, "synthetic test interpretation");
     assert.ok(result.evidence.length >= 5);
     assert.deepEqual(result.findings, []);
@@ -336,21 +342,7 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   });
   fixture.semanticRoles.candidates[0].relations[0].status = "syntax-conflict";
   fixture.semanticRoles.candidates[0].relations[0].supported = false;
-  fixture.semanticRoles.candidates[0].relations.push({
-    ...fixture.semanticRoles.candidates[0].relations[0],
-    status: "morphology-ambiguous",
-    supported: false
-  });
-  fixture.semanticRoles.candidates[0].relations.push({
-    ...fixture.semanticRoles.candidates[0].relations[0],
-    status: "mapping-ambiguous",
-    supported: false
-  });
-  fixture.semanticRoles.candidates[0].relations.push({
-    ...fixture.semanticRoles.candidates[0].relations[0],
-    status: "morphology-unmatched",
-    supported: false
-  });
+  fixture.semanticRoles.status = "partial";
 
   const result = reconcileLanguageInterpretationEvidence(fixture.input);
   assert.equal(result.status, "partial");
@@ -362,8 +354,6 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   assert.ok(result.findings.some(item => item.code === "grammatical-feature-ambiguous"));
   assert.ok(result.findings.some(item => item.code === "grammatical-feature-unverified"));
   assert.ok(result.findings.some(item => item.code === "semantic-role-conflict"));
-  assert.ok(result.findings.some(item => item.code === "semantic-role-ambiguous"));
-  assert.ok(result.findings.some(item => item.code === "semantic-role-unverified"));
   assert.equal(result.coverage.contextualMeaning.ambiguousCount, 1);
   assert.equal(result.coverage.pragmatics.candidateOnlyCount, 1);
   assert.equal(result.coverage.grammaticalRelations.conflictCount, 1);
@@ -372,10 +362,123 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   assert.equal(result.coverage.grammaticalRelations.featureAmbiguousCount, 1);
   assert.equal(result.coverage.grammaticalRelations.featureUnverifiedCount, 1);
   assert.equal(result.coverage.semanticRoles.conflictCount, 1);
-  assert.equal(result.coverage.semanticRoles.ambiguousCount, 2);
-  assert.equal(result.coverage.semanticRoles.unverifiedCount, 1);
+  assert.equal(result.coverage.semanticRoles.ambiguousCount, 0);
+  assert.equal(result.coverage.semanticRoles.unverifiedCount, 0);
+  assert.equal(result.coverage.semanticRoles.morphologyConfirmedCount, 1);
 });
 
+
+test("semantic role ledger preserves morphology status separately from syntax-supported roles", () => {
+  const cases = [
+    { name: "confirmed", expectedRelation: "morphology-confirmed", expectedSupported: true },
+    { name: "ambiguous", expectedRelation: "morphology-ambiguous", expectedSupported: true },
+    { name: "conflict", expectedRelation: "morphology-conflict", expectedSupported: false },
+    { name: "unmatched", expectedRelation: "morphology-unmatched", expectedSupported: true },
+    { name: "not-supplied", expectedRelation: "syntax-supported", expectedSupported: true }
+  ];
+  const countField = {
+    confirmed: "morphologyConfirmedCount",
+    ambiguous: "morphologyAmbiguousCount",
+    conflict: "morphologyConflictCount",
+    unmatched: "morphologyUnmatchedCount",
+    "not-supplied": "morphologyNotSuppliedCount"
+  };
+  for (const item of cases) {
+    const fixture = buildCase("en");
+    delete fixture.input.grammaticalRelations;
+    const relation = fixture.semanticRoles.candidates[0].relations[0];
+    const token = fixture.morphology.tokens[0];
+    if (item.name === "ambiguous") {
+      token.status = "ambiguous";
+      token.candidates.push({
+        ...token.candidates[0],
+        lemma: "x-alt",
+        entryIds: ["morph-en-alt"],
+        features: { Number: ["Sing"] }
+      });
+      relation.argument.morphologyStatus = "ambiguous";
+      relation.argument.morphologyAnalyses = token.candidates.map(candidate => ({
+        lemma: candidate.lemma, upos: candidate.upos, featureBundle: candidate.featureBundle,
+        features: candidate.features, entryIds: candidate.entryIds, resourceIds: candidate.resourceIds
+      }));
+      relation.status = "morphology-ambiguous";
+      fixture.semanticRoles.status = "partial";
+    } else if (item.name === "conflict") {
+      token.candidates[0].upos = "PROPN";
+      relation.argument.morphologyStatus = "conflict";
+      relation.argument.morphologyAnalyses = token.candidates.map(candidate => ({
+        lemma: candidate.lemma, upos: candidate.upos, featureBundle: candidate.featureBundle,
+        features: candidate.features, entryIds: candidate.entryIds, resourceIds: candidate.resourceIds
+      }));
+      relation.status = "morphology-conflict";
+      relation.supported = false;
+      fixture.semanticRoles.status = "partial";
+    } else if (item.name === "unmatched") {
+      token.status = "unmatched";
+      token.candidates = [];
+      relation.argument.morphologyStatus = "unmatched";
+      relation.argument.morphologyAnalyses = [];
+      relation.status = "morphology-unmatched";
+    } else if (item.name === "not-supplied") {
+      delete fixture.input.morphology;
+      relation.argument.morphologyStatus = "not-supplied";
+      relation.argument.morphologyAnalyses = [];
+      relation.status = "syntax-supported";
+    }
+
+    const result = reconcileLanguageInterpretationEvidence(fixture.input);
+    assert.equal(result.semanticRoleDecisions[0].morphologyStatus, item.name, item.name);
+    assert.equal(result.semanticRoleDecisions[0].evidenceStatus, item.expectedRelation, item.name);
+    assert.equal(result.semanticRoleDecisions[0].supported, item.expectedSupported, item.name);
+    assert.equal(result.coverage.semanticRoles[countField[item.name]], 1, item.name);
+    assert.equal(result.coverage.semanticRoles.morphologyConfirmedCount, item.name === "confirmed" ? 1 : 0, item.name);
+    assert.equal(result.coverage.semanticRoles.morphologyAmbiguousCount, item.name === "ambiguous" ? 1 : 0, item.name);
+    assert.equal(result.coverage.semanticRoles.morphologyConflictCount, item.name === "conflict" ? 1 : 0, item.name);
+    assert.equal(result.coverage.semanticRoles.morphologyUnmatchedCount, item.name === "unmatched" ? 1 : 0, item.name);
+    assert.equal(result.coverage.semanticRoles.morphologyNotSuppliedCount, item.name === "not-supplied" ? 1 : 0, item.name);
+  }
+});
+
+test("semantic-role FEATS must match the original morphology evidence", () => {
+  const fixture = buildCase("es");
+  fixture.semanticRoles.candidates[0].relations[0].argument.morphologyAnalyses[0].features.Case = ["Acc"];
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.ok(result.findings.some(item => item.code === "semantic-role-morphology-evidence-mismatch"));
+  assert.equal(result.coverage.semanticRoles.conflictCount, 1);
+  assert.equal(result.semanticRoleDecisions[0].supported, false);
+  assert.equal(result.semanticRoleDecisions[0].morphologyStatus, "confirmed");
+});
+
+test("semantic-role status and supported flag must agree with explicit syntax and morphology", () => {
+  const fixture = buildCase("de");
+  fixture.semanticRoles.candidates[0].relations[0].status = "syntax-supported";
+  fixture.semanticRoles.candidates[0].relations[0].supported = false;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.ok(result.findings.some(item => item.code === "semantic-role-decision-inconsistent"));
+  assert.equal(result.coverage.semanticRoles.conflictCount, 1);
+  assert.equal(result.semanticRoleDecisions[0].supported, false);
+});
+
+test("multiple semantic mappings for one explicit dependency remain ambiguous", () => {
+  const fixture = buildCase("it");
+  fixture.semanticRoles.candidates[0].relations.push({
+    ...fixture.semanticRoles.candidates[0].relations[0],
+    semanticRole: "experiencer",
+    status: "mapping-ambiguous",
+    supported: false
+  });
+  fixture.semanticRoles.candidates[0].relations[0].status = "mapping-ambiguous";
+  fixture.semanticRoles.candidates[0].relations[0].supported = false;
+  fixture.semanticRoles.status = "partial";
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.coverage.semanticRoles.ambiguousCount, 2);
+  assert.equal(result.coverage.semanticRoles.conflictCount, 0);
+  assert.ok(result.semanticRoleDecisions.every(item =>
+    item.evidenceStatus === "mapping-ambiguous" && item.supported === false
+  ));
+});
 
 test("syntax candidate lemma and UPOS alternatives are not collapsed by the interpretation ledger", () => {
   const fixture = buildCase("en");

@@ -6,9 +6,9 @@ import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("new policy exposes the strict CC0/public-domain training scope; old broad adapters stay blocked", () => {
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05");
-  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+test("owner reference-only policy blocks every external corpus operation", () => {
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, EXTERNAL_CORPUS_POLICY_ID);
   for (const operation of [
     "acquire-tatoeba-corpus.mjs","audit-tatoeba-corpus.mjs",
     "prepare-private-external-training-data.mjs","train-character-ngram-profiles.mjs",

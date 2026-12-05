@@ -71,7 +71,7 @@ test("legacy Area 2 generic intake remains disabled pending its own source-speci
   assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+name:[^\n]*\n\s+if: false/u);
   const guard = await read("../scripts/external-corpus-policy-block.mjs");
   assert.match(guard, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.match(guard, /no approved source-specific license-aware adapter/u);
+  assert.match(guard, /no license-aware source manifest was supplied/u);
 });
 
 test("Windows legacy launchers stop until migrated to a reviewed license-aware workflow", async () => {

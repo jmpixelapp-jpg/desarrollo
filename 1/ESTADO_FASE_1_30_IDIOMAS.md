@@ -1,3 +1,17 @@
+## 2026-12-05 — RUNTIME-30: verificación de spans de evidencia contextual y pragmática
+
+**Cambio funcional en main:**  
+- Reconciliador 0.4.0: commit 007e50e15c4674fc37c0b11066d322262e9ddbd8. La conciliación acepta contextText y contextStartUtf16, verifica que la ventana original contenga exactamente la oración y comprueba los spans de cada pista positiva/contradictoria. La comparación usa Unicode Full Case Folding (modo turco para tr), exige que las pistas estén dentro de la ventana y no se superpongan con el término/expresión, y valida consistencia entre conteos y puntuación. Rechaza spans desplazados o texto de pista que no coincide con la fuente.
+- Integración documental: commit 68c40ff097633539cbf854b531f1ca441d197059. El runtime pasa el texto original y offset del bloque a la reconciliación siempre que el bloque respete el límite de ventana de las capas.
+- Pruebas añadidas: commit fe6543e65e48d600610f13827abce0755ddf3dfb. Casos de pista fuera de la oración pero dentro del párrafo, pista adulterada y ventana que no contiene exactamente la oración.
+- Especificación actualizada: commits befbd95fb2902b373a13ce4e9321708ec38846ca, 6eeadbceab89b0c76fbab4b84108d97cddd7d38b, 1792d5ad0961651c49e066e19ec30a961cc35cea y f1e690c478d3754b9286a16eaae691a9724d497b.
+
+**Qué mejora:** fortalece la evidencia de significado contextual y pragmática y su validación conjunta con morfología/sintaxis/roles. El runtime ya no acepta una pista declarada si su span no se puede reconstruir desde el bloque original. Esto prueba procedencia textual, no corrección lingüística del sentido ni adecuación idiomática.
+
+**Validación pendiente:** consultar CI del commit de pruebas e integración del runtime antes de declarar la mejora validada. La aceptación lingüística sigue en **0/30 idiomas y 0/97 variantes**; el entrenamiento estadístico autorizado sigue siendo una línea separada.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: permiso vigente y estado de entrenamiento privado
 
 **Política prevalente:** OWNER-CC0-PD-TRAINING-2026-12-05, definida en PROJECT_PERMISSIONS.md y AGENTS.md. Autoriza exclusivamente las 30 fuentes exactas de data/external-corpus/authorized-literature-sources-v1.json para entrenamiento estadístico privado. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y fuentes fuera de la lista siguen bloqueados.

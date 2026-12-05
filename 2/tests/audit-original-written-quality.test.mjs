@@ -162,7 +162,7 @@ test("detecta duplicados de texto normalizado incluso en documentos cortos y var
   assert.equal(serialized.includes("quality-document-001"), false);
   assert.equal(serialized.includes("quality-source-001"), false);
   assert.equal(serialized.includes("Ａ short note."), false);
-  assert.equal(serialized.includes("a5f"), false);
+  assert.equal(serialized.includes("normalizedTextFingerprint"), false);
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.individualTextHashesIncluded, false);
   assert.equal(report.privacy.comparisonFingerprintsIncluded, false);

@@ -1,3 +1,23 @@
+## 2026-12-05 — DATA-186: nueva señal tailandesa en revisión de Tomóchic
+
+- La repetición real DATA-185 #47477483147 confirmó que el recurso español Tomóchic contiene una aparición tailandesa aislada, además de las señales árabe/hebreo. Métrica agregada del recurso: 2 chunks árabes, 2 hebreos, 1 tailandés; 7 puntos árabes, 3 hebreos y 1 tailandés.
+- La cola `data/development-corpus/source-fit-review-queue.json` incorpora la observación exacta del último run y mantiene el estado pendiente; no se modifica ni elimina ningún carácter del original.
+- La ficha [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md) registra el hallazgo, la necesidad de localizar el glifo y su cotejo con la edición de 1911. No se asigna una línea candidata sin evidencia.
+- Próximo paso: localizar la aparición en la transcripción fijada y compararla con la página/folio de la edición original; documentar la decisión antes de cualquier corrección OCR.
+
+## 2026-12-05 — DATA-188: lectura HTTP acotada durante la adquisición
+
+- Se corrigió el adaptador `scripts/acquire-authorized-development-corpus.mjs`: antes comprobaba el tamaño después de `response.arrayBuffer()`, con lo que un cuerpo demasiado grande podía consumirse íntegramente antes del rechazo.
+- `readResponseBodyBounded(response, maxBytes, label)` valida `Content-Length` cuando existe, lee por bloques, acumula únicamente bytes dentro del presupuesto y cancela la transferencia al excederlo. Los límites separados de manifiesto, licencia y transcripción permanecen sin cambios.
+- Pruebas nuevas en `tests/authorized-development-corpus.test.mjs`: longitud declarada excesiva, transferencia fragmentada que excede el límite y preservación exacta de bytes UTF-8 válidos. Las pruebas de adquisición existentes siguen cubriendo el flujo completo con respuestas controladas.
+- PR #356: https://github.com/jmpixelapp-jpg/desarrollo/pull/356 (rama de seguimiento sobre DATA-187 / PR #355).
+- CI específica DATA-185 [#47477989496](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477989496): **success**; build de Área 2, pruebas específicas y suite completa de Área 2 aprobadas. La adquisición de fuente real quedó skipped en este evento pull_request, como corresponde.
+- La adquisición real DATA-185 de las cinco fuentes fijadas se había ejecutado en [#47477483147](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477483147): **success**; auditorías 5/5, publicación del resumen y limpieza del workspace privado success. Esa ejecución antecede a DATA-187; la nueva redacción agregada se valida en fixtures en PR #355/#356.
+- Desglose agregado del run real #47477483147: 5/5 documentos completos, 5/5 hashes verificados, 1.294.491 bytes preparados, 1.266.629 puntos de código, 7 chunks, 186 advertencias y 0 omisiones. El staging fue eliminado. Las advertencias quedan pendientes de triage; no se promueven a calidad gold.
+- Integración Área 2→3 [#47477989452](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477989452): **success**, con build de Áreas 2/3, suite completa de ambas áreas y pruebas reales 2→3 aprobadas. Integración transversal [#47477989469](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477989469): **failure** únicamente en la suite independiente de Área 1, prueba `approved prefix rules generate prefixed forms and preserve derivation provenance` (`language-morphology.test.mjs:413`, `lemma` indefinido). Los builds de Áreas 1/2/3 y las suites de Áreas 2/3 pasaron; esta falla no procede de los archivos modificados en DATA-188.
+- No se amplía el catálogo de fuentes ni la cobertura de DATA-30; no se eleva G-DATA-30/G-EXTRACT-30. La evidencia 5/30 idiomas base y 5/97 tags de DATA-185 sigue siendo material externo para desarrollo interno, no originales propios ni gold.
+- Próximos pasos: (1) revisar el resultado final de ambas integraciones; (2) resolver cualquier regresión real antes de integrar; (3) tras la aceptación de DATA-185/187/188, ampliar la adquisición con fuentes adicionales verificadas una por una y mantener separados sus derechos y finalidades.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

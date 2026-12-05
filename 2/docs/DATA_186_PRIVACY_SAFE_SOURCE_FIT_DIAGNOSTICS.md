@@ -62,3 +62,16 @@ Se añadió `data/development-corpus/source-fit-review-queue.json` con dos entra
 La cola no contiene texto, excerpts, superficies ni cambios. Declara explícitamente que no se permite borrar caracteres automáticamente ni promover gates. Las pruebas verifican esos límites.
 
 Para Tomóchic se cotejarán los glifos árabes/hebreos contra la quinta edición de 1911. Para I Canti se verifican las citas griegas y los dos caracteres cirílicos contra la edición Hoepli de 1920. Una cita auténtica se conserva; un OCR erróneo solo se corrige con evidencia directa y un diff trazable.
+
+
+## 8. Repetición de adquisición: candidato tailandés adicional (5 de diciembre de 2026)
+
+El workflow de adquisición privada DATA-185 [#47477483147](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477483147) volvió a observar las cinco fuentes y confirmó la auditoría completa. En la muestra española Tomóchic, además de las señales ya registradas, apareció **un punto de código tailandés** dentro de un chunk inesperado:
+
+- unexpectedScriptChunkCounts: árabe 2, hebreo 2 y tailandés 1.
+- scriptCodePointCounts: latín 305.652, árabe 7, hebreo 3 y tailandés 1.
+- scriptFit=mixed, directionFit=mixed, 54 advertencias y 0 omisiones; la observación del documento terminó completa y con SHA-256 verificado.
+
+La cola data/development-corpus/source-fit-review-queue.json se actualizó con la observación del run más reciente. El candidato tailandés queda pendiente de localización y cotejo con la edición de 1911; no se atribuye automáticamente a OCR, texto citado o inserción editorial y no se cambia la transcripción.
+
+Como contexto agregado del mismo run: 186 advertencias en las cinco fuentes, distribuidas en superficie (32), estructura (28), unidades (28), citas (28), secuencias numéricas (28), segmentación de grafemas (21) y puntuación (21). Los conteos son señales de observación, no 186 defectos confirmados.

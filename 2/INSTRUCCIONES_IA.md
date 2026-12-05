@@ -1,3 +1,19 @@
+## DATA-186 — tratamiento de escrituras inesperadas en fuentes (5 de diciembre de 2026)
+
+- Toda nueva escritura inesperada detectada por DATA-185 debe añadirse a la cola de revisión con run de origen, escritura y conteo; nunca ocultarla ni convertirla en una corrección automática.
+- Conservar el texto adquirido sin cambios mientras no exista cotejo con la edición, página o folio exactos. No eliminar, transliterar ni sustituir caracteres para forzar `scriptFit=consistent`.
+- Para Tomóchic, la repetición #47477483147 registra también un único punto de código tailandés. Localizarlo antes de registrar un número de línea o una conclusión editorial.
+- La cola y la ficha DATA-186 deben permanecer sin superficies, excerpts ni texto fuente; los resultados no promueven gates ni prueban idioma nativo.
+
+## DATA-188 — requisito de adquisición HTTP acotada (5 de diciembre de 2026)
+
+- Toda respuesta remota de DATA-185 debe pasar por `readResponseBodyBounded()`; no sustituirla por `response.arrayBuffer()` ni leer cuerpos sin límite antes de validar tamaño.
+- Mantener los máximos independientes de manifiesto, licencia y texto fuente. Comprobar `Content-Length` cuando esté presente, pero verificar también el total real de bytes leídos.
+- Cancelar la transferencia tan pronto como el cuerpo supere el presupuesto. Decodificar UTF-8 y calcular SHA-256 solo después de completar la lectura acotada.
+- Las regresiones deben cubrir tanto un tamaño declarado excesivo como un cuerpo chunked que no proporcione un `Content-Length` útil.
+- La suite de Área 2 en #47477989496 pasó y Área 2→3 #47477989452 terminó success. La transversal #47477989469 falló en Área 1 (`language-morphology.test.mjs:413`, `lemma` indefinido); no atribuirlo a DATA-188. Registrar por separado CI específica de Área 2 y CI transversal.
+- Ficha y próximos pasos: [DATA-185/188](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md); bitácora e índice operativo deben mantenerse sincronizados.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---

@@ -7,7 +7,12 @@
     "workflowRunId": 47477182958,
     "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958",
     "upstreamRepository": "tideswellgroup/multilingual-classics-markdown",
-    "upstreamCommit": "9b46e42725b2a7409d057eed93498682a3801099"
+    "upstreamCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+    "latestRepeatAcquisition": {
+      "workflowRunId": 47477483147,
+      "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477483147",
+      "sourceTextEmbedded": false
+    }
   },
   "safety": {
     "sourceTextEmbedded": false,
@@ -32,7 +37,8 @@
         "directionFit": "mixed",
         "unexpectedScriptChunkCounts": {
           "arabic": 2,
-          "hebrew": 2
+          "hebrew": 2,
+          "thai": 1
         },
         "observedDirectionChunkCounts": {
           "ltr": 2,
@@ -41,14 +47,16 @@
         "scriptCodePointCounts": {
           "latin": 305652,
           "arabic": 7,
-          "hebrew": 3
+          "hebrew": 3,
+          "thai": 1
         },
         "mixedScriptUnitCount": 0,
         "mixedScriptPairUnitCounts": {},
         "warningCount": 54,
         "omissionCount": 0,
         "complete": true,
-        "sha256Verified": true
+        "sha256Verified": true,
+        "latestObservationRunId": 47477483147
       },
       "rawMarkdownLineNumberCandidates": [
         695,
@@ -59,13 +67,14 @@
         2071,
         2605
       ],
-      "interpretation": "Los caracteres árabes/hebreos son señales de escritura inesperada; podrían ser residuos OCR u otra capa editorial. La clasificación no determina la causa.",
+      "interpretation": "Los caracteres árabes/hebreos son señales de escritura inesperada; podrían ser residuos OCR u otra capa editorial. La clasificación no determina la causa. La repetición posterior #47477483147 detectó además un punto de código tailandés aislado; la causa sigue sin determinar.",
       "requiredReview": [
         "Localizar cada aparición en la quinta edición de 1911 y comparar visualmente el glifo impreso.",
         "Distinguir error OCR, marca editorial, texto citado u otro caso antes de proponer una corrección.",
-        "Registrar la evidencia de página/folio y la decisión individual sin sustituir el original silenciosamente."
+        "Registrar la evidencia de página/folio y la decisión individual sin sustituir el original silenciosamente.",
+        "Localizar la aparición tailandesa añadida en la transcripción fijada y cotejarla con la imagen de la edición de 1911; no asignar una línea ni corregirla sin localizar la evidencia."
       ],
-      "nextAction": "Compare each candidate against the 1911 scan; keep the source unchanged until evidence is recorded."
+      "nextAction": "Compare Arabic, Hebrew and the newly observed isolated Thai character against the 1911 scan; keep the source unchanged until every glyph has a recorded decision."
     },
     {
       "reviewId": "DATA186-IT-ICANTI-SCRIPT-FIT",

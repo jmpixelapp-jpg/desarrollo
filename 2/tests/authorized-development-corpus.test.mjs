@@ -7,6 +7,7 @@ import {
   acquireAuthorizedDevelopmentCorpus,
   auditAuthorizedDevelopmentCorpus,
   buildPrivacySafeAggregateSummary,
+  readResponseBodyBounded,
   parseArguments
 } from "../scripts/acquire-authorized-development-corpus.mjs";
 
@@ -283,4 +284,62 @@ test("DATA-187 exposes aggregate-only metrics and redacts per-source metadata", 
   );
   assert.equal(Object.hasOwn(publicReport, "audit"), false);
   assert.equal(Object.hasOwn(publicReport, "sourceIds"), false);
+});
+
+
+test("DATA-188 rejects oversized Content-Length before reading the response body", async () => {
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(controller) {
+      controller.enqueue(new Uint8Array([1, 2, 3]));
+    },
+    cancel() {
+      cancelled = true;
+    }
+  });
+  const response = new Response(body, { headers: { "content-length": "9" } });
+
+  await assert.rejects(
+    readResponseBodyBounded(response, 8, "fixture de tamaño declarado"),
+    /supera el máximo de bytes/u
+  );
+  assert.equal(cancelled, true);
+});
+
+test("DATA-188 cancels a chunked response as soon as the cumulative byte budget is exceeded", async () => {
+  const chunks = [
+    new Uint8Array([1, 2, 3, 4]),
+    new Uint8Array([5, 6, 7, 8]),
+    new Uint8Array([9])
+  ];
+  let nextChunk = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(controller) {
+      if (nextChunk < chunks.length) {
+        controller.enqueue(chunks[nextChunk++]);
+      } else {
+        controller.close();
+      }
+    },
+    cancel() {
+      cancelled = true;
+    }
+  });
+  const response = new Response(body);
+
+  await assert.rejects(
+    readResponseBodyBounded(response, 8, "fixture de transferencia fragmentada"),
+    /supera el máximo de bytes/u
+  );
+  assert.equal(cancelled, true);
+});
+
+test("DATA-188 reads a response within the declared byte budget without changing UTF-8 bytes", async () => {
+  const expected = Buffer.from("á漢🙂", "utf8");
+  const response = new Response(expected);
+
+  const actual = await readResponseBodyBounded(response, expected.byteLength, "fixture UTF-8");
+
+  assert.deepEqual(actual, expected);
 });

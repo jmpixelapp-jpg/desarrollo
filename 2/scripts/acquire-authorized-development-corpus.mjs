@@ -103,6 +103,54 @@ function buildRawUrl(commit, path) {
   const encoded = safe.split("/").map(encodeURIComponent).join("/");
   return new URL("https://raw.githubusercontent.com/" + ALLOWED_REPOSITORY + "/" + commit + "/" + encoded);
 }
+export async function readResponseBodyBounded(response, maxBytes, label = "Respuesta remota") {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+    throw new RangeError("El límite de bytes debe ser un entero positivo.");
+  }
+  const contentLengthHeader = response?.headers?.get("content-length");
+  if (contentLengthHeader !== null && contentLengthHeader !== undefined) {
+    if (!/^[0-9]+$/u.test(contentLengthHeader)) {
+      if (response.body && !response.body.locked) await response.body.cancel().catch(() => {});
+      throw new Error(label + " tiene un Content-Length inválido.");
+    }
+    const declaredLength = Number(contentLengthHeader);
+    if (!Number.isSafeInteger(declaredLength)) {
+      if (response.body && !response.body.locked) await response.body.cancel().catch(() => {});
+      throw new Error(label + " tiene un Content-Length fuera del rango seguro.");
+    }
+    if (declaredLength > maxBytes) {
+      if (response.body && !response.body.locked) await response.body.cancel().catch(() => {});
+      throw new Error(label + " supera el máximo de bytes.");
+    }
+  }
+
+  if (!response?.body) return Buffer.alloc(0);
+  const reader = response.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!(value instanceof Uint8Array)) {
+        throw new TypeError(label + " produjo un bloque que no es Uint8Array.");
+      }
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error(label + " supera el máximo de bytes.");
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks, totalBytes);
+}
+
 async function fetchPinnedFile(commit, path, maxBytes, label) {
   const requested = buildRawUrl(commit, path);
   const response = await fetch(requested, {
@@ -118,10 +166,8 @@ async function fetchPinnedFile(commit, path, maxBytes, label) {
       finalUrl.pathname !== requested.pathname) {
     throw new Error(label + " se redirigió fuera del commit/archivo fijado.");
   }
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length === 0 || bytes.length > maxBytes) {
-    throw new Error(label + " está vacío o supera el máximo de bytes.");
-  }
+  const bytes = await readResponseBodyBounded(response, maxBytes, label);
+  if (bytes.length === 0) throw new Error(label + " está vacío.");
   let text;
   try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
   catch { throw new Error(label + " no contiene UTF-8 válido."); }

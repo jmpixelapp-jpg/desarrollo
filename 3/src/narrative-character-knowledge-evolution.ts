@@ -6,6 +6,10 @@ import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
 
 export const NARRATIVE_CHARACTER_KNOWLEDGE_EVOLUTION_VERSION = "0.1.0" as const;
 
+function compareOrdinal(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 export interface NarrativeKnowledgeEvolutionBinding {
   readonly scopedCharacterId: string;
   readonly continuityGroupId: string;
@@ -68,7 +72,7 @@ function validateEvidence(e: TextEvidence, snapshot: DocumentSnapshot, label: st
 }
 function compare(a:NarrativeKnowledgeEvolutionEntry,b:NarrativeKnowledgeEvolutionEntry):number {
   return a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||
-    a.documentId.localeCompare(b.documentId)||a.evidence.start-b.evidence.start||a.entryId.localeCompare(b.entryId);
+    compareOrdinal(a.documentId,b.documentId)||a.evidence.start-b.evidence.start||compareOrdinal(a.entryId,b.entryId);
 }
 
 /**
@@ -198,7 +202,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
     const status=finalized.some(e=>e.sourceStatus==="ambiguous")?"contains-ambiguity":finalized.some(e=>e.sequenceStatus==="order-tie")?"contains-order-ties":"ordered-observations";
     tracks.push(Object.freeze({trackId:"knowledge-evolution:"+key,continuityGroupId:first.continuityGroupId,domain:first.domain,itemId:first.itemId,timelineId:first.timelineId,entries:Object.freeze(finalized),status}));
   }
-  tracks.sort((a,b)=>a.trackId.localeCompare(b.trackId));
+  tracks.sort((a,b)=>compareOrdinal(a.trackId,b.trackId));
   const all=tracks.flatMap(t=>t.entries);
   return Object.freeze({version:NARRATIVE_CHARACTER_KNOWLEDGE_EVOLUTION_VERSION,projectId,tracks:Object.freeze(tracks),
     counts:Object.freeze({tracks:tracks.length,entries:all.length,knowledgeEntries:all.filter(e=>e.domain==="knowledge").length,memoryEntries:all.filter(e=>e.domain==="memory").length,

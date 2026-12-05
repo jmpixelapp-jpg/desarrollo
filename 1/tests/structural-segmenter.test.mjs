@@ -196,3 +196,14 @@ test("interpreta separadores Unicode en la estructura Markdown sin normalizar el
  assert.equal(r.blocks[1].lineEnd,4);
  assert.equal(reconstruct(r),text);
 });
+
+test("mantiene cercas de código y bloques posteriores a separadores Unicode mixtos",()=>{
+ const fence=String.fromCharCode(96).repeat(3);
+ const text=fence+"txt\\u2028línea interna\\u2029"+fence+"\\u2029# Después";
+ const r=run(text,"md");
+ assert.equal(r.status,"complete");
+ assert.deepEqual(r.blocks.map(x=>x.kind),["code","heading"]);
+ assert.equal(r.blocks[0].excerpt,fence+"txt\\u2028línea interna\\u2029"+fence);
+ assert.equal(r.blocks[1].lineStart,4);
+ assert.equal(reconstruct(r),text);
+});

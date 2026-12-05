@@ -298,3 +298,35 @@ test("indexes indirect reference-chain claims by document revision across a larg
  assert.equal(report.counts.eventsWithReferenceChainContext,size);
  assert.equal(report.counts.eventsWithIdentityConflictReferenceChains,0);
 });
+
+
+test("indexes prior knowledge by character and timeline without leaking other tracks into decisions",()=>{
+ const decisionOrder=50;
+ const entries=Array.from({length:1200},(_,index)=>{
+  const matching=index<60;
+  const characterId=matching?"ana":`character-${index%17}`;
+  const timelineId=matching?"main":`timeline-${index%9}`;
+  const chronologyOrder=matching?index:index%80;
+  return {
+   entryId:`scale-knowledge-${index}`,domain:index%2?"knowledge":"memory",
+   continuityGroupId:`continuity-${characterId}`,sourceCharacterId:characterId,
+   itemId:`item-${index}`,timelineId,documentId:"chapter-1",revision:1,
+   documentOrder:index,chronologyOrder,eventKind:"acquired",epistemicOrOriginKind:"reported",
+   sourceStatus:index%11===0?"ambiguous":"supported",
+   sequenceStatus:index%13===0?"order-tie":"ordered",
+   evidence:evidence("chapter-1","Ana abrió la puerta.")
+  };
+ });
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-scale",kind:"decision",eventId:"e1",chronologyOrder:decisionOrder,
+   timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],
+   evidence:evidence("chapter-1","Ana abrió la puerta.")}
+ ]}]};
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries}]}};
+ const report=synthesizeNarrativeEventInterpretation({work,characterArcs,characterKnowledgeContext});
+ const decision=report.dossiers.find(item=>item.eventId==="e1").characterArcEntries[0];
+ assert.equal(decision.precedingKnowledgeContext.length,50);
+ assert.ok(decision.precedingKnowledgeContext.every(item=>item.chronologyOrder<decisionOrder));
+ assert.ok(decision.precedingKnowledgeContext.every(item=>item.contextStatus==="earlier-ordered-observation"||item.contextStatus==="review-required"));
+ assert.equal(new Set(decision.precedingKnowledgeContext.map(item=>item.entryId)).size,50);
+});

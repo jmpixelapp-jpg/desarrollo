@@ -670,3 +670,33 @@ test("semantic context window must contain the exact target sentence at its decl
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "semantic-context-window-does-not-contain-target");
 });
+
+test("document runtime supplies same-paragraph context to each target sentence without widening its source span", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const text = "Earlier, Mara deposited cash. Mara returned to the bank.";
+  const result = processLanguageDocument({
+    projectId: "semantic-paragraph-context",
+    documentId: "english-bank-paragraph",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en",
+    approvedSemanticContextEntries: loaded.entries
+  });
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  assert.equal(result.semanticContextProfiles.length, 2);
+  const targetProfile = result.semanticContextProfiles.find(item => item.analysis.occurrences.length === 1);
+  assert.ok(targetProfile);
+  const analysis = targetProfile.analysis;
+  assert.equal(analysis.contextWindow.scope, "provided-context-window");
+  assert.equal(analysis.contextWindow.startUtf16, 0);
+  assert.equal(analysis.contextWindow.endUtf16, text.length);
+  assert.equal(analysis.status, "complete");
+  const occurrence = analysis.occurrences[0];
+  assert.equal(occurrence.selectedSenseId, "financial-institution");
+  assert.equal(occurrence.surfaceForm, "bank");
+  assert.ok(occurrence.candidates[0].positiveEvidence.some(item =>
+    item.cue === "cash" && item.startUtf16 < occurrence.startUtf16
+  ));
+  assert.equal(text.slice(occurrence.startUtf16, occurrence.endUtf16), "bank");
+});

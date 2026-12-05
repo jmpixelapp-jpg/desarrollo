@@ -12,9 +12,13 @@
       "da"
     ],
     "candidateSourcesFoundInThisLedger": 4,
-    "sourceTextDownloaded": false,
+    "sourceTextDownloaded": true,
     "sourceTextStored": false,
-    "sourceAcquisitionApproved": 0
+    "sourceAcquisitionApproved": 0,
+    "sourceDocumentsRetrievedDuringResearch": 1,
+    "sourceBodyFetchRecords": [
+      "DATA192-RO-ELTEC-ROM-ROM045"
+    ]
   },
   "sources": [
     {
@@ -135,7 +139,11 @@
         "languageTag": "ro",
         "embeddedTeiLicense": "https://creativecommons.org/licenses/by/4.0/",
         "reviewStatus": "strong-individual-candidate-facsimile-and-editorial-layer-review-pending",
-        "evidenceNote": "The TEI header explicitly distinguishes the 1863 first edition from a 1942 print source and links a Zenodo facsimile. The exact facsimile must still be inspected to confirm the print-source match and whether the edition contains later protected editorial matter."
+        "evidenceNote": "The TEI header explicitly distinguishes the 1863 first edition from a 1942 print source and links a Zenodo facsimile. The exact facsimile must still be inspected to confirm the print-source match and whether the edition contains later protected editorial matter.",
+        "xmlRetrievedDuringResearch": true,
+        "xmlRetrievedPurpose": "inspect TEI header sourceDesc and embedded CC BY 4.0 licence, not intake",
+        "textPersistedToProject": false,
+        "admittedToAuthorizedCorpus": false
       },
       "reviewStatus": "candidate-corpus-and-exemplar-found-per-work-evidence-review-required",
       "developmentUseApproved": false,
@@ -285,11 +293,13 @@
       "targetBaseLanguages": 30,
       "tags": 5,
       "targetTags": 97
-    }
+    },
+    "sourceDocumentsRetrievedDuringResearch": 1,
+    "ingestedTexts": 0
   },
   "safety": {
     "sourceTextIncluded": false,
-    "workBodyDownloaded": false,
+    "workBodyDownloaded": true,
     "sourceTextStored": false,
     "candidateRecordsAreApprovals": false,
     "externalWorksMayEnterAuthorOwnedIntake": false,
@@ -297,6 +307,11 @@
     "automaticRightsApproval": false,
     "exactSourceEditionReviewRequired": true,
     "rightsReviewRequiredPerWork": true,
-    "noCoveragePromotion": true
+    "noCoveragePromotion": true,
+    "sourceTextPersistedToProject": false,
+    "retrievedSourceDocumentCount": 1,
+    "retrievedSourceDocumentIds": [
+      "DATA192-RO-ELTEC-ROM-ROM045"
+    ]
   }
 }

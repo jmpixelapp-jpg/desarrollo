@@ -1,3 +1,10 @@
+## DATA-186 — fuente única de ruta del workspace de adquisición (4 de diciembre de 2026)
+
+- Centralizado `DEFAULT_SOURCE_INTAKE_WORKSPACE` en `scripts/source-intake-workspace-path.mjs`.
+- Preparador, auditor, importador JSONL y reporte de cobertura importan ahora la misma constante.
+- Regresión que cubre los cuatro defaults y el override explícito del importador; suite de Área 2/CI pendiente para el HEAD nuevo.
+- Ficha: [DATA-186](docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md).
+
 ## DATA-185 — alinear reporte de cobertura con intake privado v2 (4 de diciembre de 2026)
 
 - DATA-51 ahora comparte el `DEFAULT_WORKSPACE` exportado por el auditor de intake v2.

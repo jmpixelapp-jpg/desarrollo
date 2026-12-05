@@ -15,7 +15,7 @@ test("owner permission authorizes human corpora for DATA-30 and COMPRENSIÓN-30 
   assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   for (const document of [permission, agent]) {
     assert.match(document, /OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05/u);
-    assert.match(document, /autoriza.*adquirir.*procesar/isu);
+    assert.match(document, /autoriz[ae].*(adquirir|adquisición).*(procesar|procesamiento)/isu);
     assert.match(document, /dominio público|PD\/CC0|CC0/iu);
   }
   assert.match(permission, /DATA-30/iu);

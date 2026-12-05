@@ -438,3 +438,10 @@ test("requires an explicit transmitted relation for knowledge source chains",()=
  });
  assert.throws(()=>audit([base]),/sourceRelation transmitted explícitos/u);
 });
+
+test("rejects source chains on knowledge-use events",()=>{
+ assert.throws(()=>audit([event("invalid-use-chain","Mara usa el secreto.",{
+  eventKind:"used",useMode:"mentioned",sourceId:"speaker:ana",
+  sourceRelation:"transmitted",sourceChain:["speaker:ana","document:archive"]
+ },19)]),/adquisición o corrección/u);
+});

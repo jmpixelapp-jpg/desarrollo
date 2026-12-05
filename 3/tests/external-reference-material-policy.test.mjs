@@ -80,12 +80,14 @@ test("standalone Area 3 test runner excludes quarantined source readers and cros
   assert.match(runner, /entry\.name === "integration"/u);
 });
 
-test("root owner policy permits licensed external material for training and evaluation with source-specific controls", async () => {
+test("root owner policy limits external resources to lawful technical reference and original development", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
-  assert.match(permission, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.ok(permission.includes("entrenamiento y/o evaluación"));
-  assert.match(permission, /Revisión obligatoria por fuente/u);
-  assert.match(agentRules, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.ok(agentRules.includes("entrenamiento y/o evaluación"));
+  for (const source of [permission, agentRules]) {
+    assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+    assert.match(source, /desarrollo simultáneo/u);
+    assert.match(source, /NO autoriza|no autoriza/u);
+    assert.match(source, /fixtures.*datasets.*evaluación.*validación.*entrenamiento/iu);
+    assert.doesNotMatch(source, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
+  }
 });

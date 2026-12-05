@@ -4,7 +4,7 @@
 **Rama:** `main`  
 **Ámbito:** `1/` — RUNTIME-30  
 **Módulo central:** `src/language-interpretation-reconciliation.ts`  
-**Schema/motor vigentes:** 1.2.0 / 0.5.0  
+**Schema/motor vigentes:** 1.2.0 / 0.6.0  
 **Política de corpus:** no se usaron textos externos en este cambio.
 
 ## Objetivo
@@ -91,3 +91,14 @@ La suite completa Área 1 [47499544639](https://github.com/jmpixelapp-jpg/desarr
 - Se añadieron pruebas positivas de conservación y regresiones negativas para FEATS alteradas o eliminadas. Esta comprobación valida procedencia/coherencia entre salidas; no certifica que la anotación morfológica original sea lingüísticamente correcta.
 - El runtime documental publica la capacidad ampliada en schema 1.12.0 / engine 0.6.38. La CI que valida estos cambios está en ejecución al documentar esta actualización; se registrará el resultado terminal por separado.
 - No se usaron textos de corpus externos en este cambio de código; el workflow de entrenamiento autorizado continúa separado.
+
+
+## Actualización 2026-12-05 — motor de integridad contextual/pragmática 0.6.0
+
+- La reconciliación vuelve a calcular el resultado esperado a partir de las pistas citadas, sus contadores, score, mínimo de evidencia y margen de decisión. Rechaza como inconsistente una selección resuelta/reconocida cuando las pistas realmente dejan empate, no alcanzan el mínimo o no superan el margen exigido.
+- Cada pista se coteja contra el texto original del bloque y sus offsets UTF-16. También se verifican los límites de palabra Unicode (con las mismas excepciones para idiomas sin separación por espacios que usan los motores) y el máximo de distancia declarado entre la expresión y la pista.
+- Los scores son contadores deterministas de evidencia revisada; no son probabilidades ni confianza calibrada. Esta mejora valida la consistencia de la evidencia suministrada, no la verdad lingüística de los recursos de origen.
+- Versiones públicas vigentes: reconciliación schema 1.2.0 / engine 0.6.0; runtime documental schema 1.12.0 / engine 0.6.39.
+- CI focalizada en la versión previa a las cuatro últimas regresiones: [#47514109574](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47514109574), build/type-check y políticas PASS, **335/335 pruebas PASS** y **9/9 controles PASS**. Las cuatro regresiones posteriores para distancia y margen están en el nuevo run #47514235720, pendiente al registrar esta actualización.
+- No se descargaron ni utilizaron textos externos en este cambio del ledger. La adquisición y entrenamiento con las 30 fuentes autorizadas sigue separado.
+- Aceptación lingüística gold/independiente: **0/30 idiomas, 0/97 variantes**.

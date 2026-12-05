@@ -2372,3 +2372,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Se corrigió el cierre de la expresión sin alterar el filtro de evidencia ni la lógica semántica.
 - Commit correctivo: `8fceb4124343400d61d3c74660b8156b62205cbb`.
 - La ejecución fallida queda registrada; la corrección no se considera validada hasta que una nueva CI complete type-check, build y suite.
+
+
+### Corrección de tipado del índice de intercambios — 2026-12-05
+
+- La CI #47462153633 detectó que el mapa de intercambios por documento/revisión heredaba el tipo `readonly` de la colección de origen, aunque sus buckets se construyen incrementalmente con `push`.
+- Corrección: el mapa declara explícitamente buckets mutables de elementos individuales del informe; la colección original y los resultados públicos siguen siendo de solo lectura.
+- Commit: `c9c6271ba8208c781988252c4f7fac746bb43426`.
+- La CI transversal #47462153401 fue cancelada durante la instalación y no ejecutó sus validaciones; la ejecución Área 2→3 #47462153421 no llegó a crear jobs.
+- Próximo paso obligatorio: ejecutar y revisar type-check, build, pruebas completas de Área 3 e integraciones 1/2/3 sobre el nuevo HEAD. Esta corrección todavía no está validada.

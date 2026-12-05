@@ -7,7 +7,7 @@ import { traceNarrativeReferenceRelationsAcrossEvents, type NarrativeCrossDocume
 import type { NarrativeReferenceRelationComparisonReport } from "./narrative-reference-relation-comparison.js";
 import type { NarrativeReferenceChainCycleAuditReport } from "./narrative-reference-chain-cycle-audit.js";
 import type { NarrativeStorylineContextReport } from "./narrative-storyline-context.js";
-import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+import { adaptNarrativePronounAntecedents, type NarrativePronounAntecedentAdapterResult, type NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 import { adaptNarrativeDialogueParticipantWire, type NarrativeDialogueParticipantWireAdapterReport } from "./narrative-dialogue-participant-wire-adapter.js";
 import type { MultilingualAnnotationChannel } from "./multilingual-document-interpretation-ledger.js";
 import { buildNarrativeCrossDocumentCausalLinks, type NarrativeCrossDocumentCausalLinkInput, type NarrativeCrossDocumentCausalLinksReport } from "./narrative-cross-document-causal-links.js";
@@ -56,6 +56,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
   readonly dialogueContext?: NarrativeProjectDialogueContextReport;
   readonly dialogueParticipantAssignments?: NarrativeDialogueParticipantWireAdapterReport;
+  readonly pronounAntecedentImports?: readonly NarrativePronounAntecedentAdapterResult[];
   readonly eventDialogueBridge?: NarrativeEventDialogueBridgeReport;
   readonly dialogueExchangeAudit?: NarrativeProjectDialogueExchangeAuditReport;
   readonly dialogueKnowledgeAlignment?: NarrativeDialogueKnowledgeAlignmentReport;
@@ -140,6 +141,7 @@ export interface MultilingualProjectUnderstandingReport {
     dialogueAmbiguousMatches: number;
     importedParticipantAssignments: number;
     importedUnresolvedPronounReferences: number;
+    importedPronounAntecedentFindings: number;
     knowledgeTransfers: number;
     knowledgeTransfersWithPriorSource: number;
     unresolvedKnowledgeTransferSources: number;
@@ -173,6 +175,7 @@ export function understandMultilingualProject(input: {
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeOptions;
   readonly dialogueContext?: readonly NarrativeProjectDialogueDocumentInput[];
   readonly dialogueParticipantAssignments?: unknown;
+  readonly pronounAntecedentDiscoveries?: readonly { readonly snapshot: DocumentSnapshot; readonly discovery: unknown }[];
   readonly dialogueEvents?: readonly CharacterDialogueEventInput[];
   readonly interpretationRevisions?: readonly NarrativeInterpretationRevisionInput[];
   readonly perspectiveClaims?: readonly NarrativeClaimPerspectiveInput[];
@@ -197,6 +200,20 @@ export function understandMultilingualProject(input: {
   const documents: MultilingualDocumentUnderstandingReport[] = [];
   const dialogueParticipantAssignments = input.dialogueParticipantAssignments === undefined ? undefined : adaptNarrativeDialogueParticipantWire({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), payload: input.dialogueParticipantAssignments });
   const importedReferencesByDocument = new Map((dialogueParticipantAssignments?.documents ?? []).map(item => [item.documentId, item.references]));
+  const pronounAntecedentImports = input.pronounAntecedentDiscoveries?.map((entry,index)=>{
+    if(!entry||!entry.snapshot)throw new TypeError("pronounAntecedentDiscoveries["+index+"] debe incluir snapshot.");
+    const source=entry.snapshot,expected=input.documents.find(item=>item.snapshot.documentId===source.documentId)?.snapshot;
+    if(!expected||source.projectId!==input.projectId||source.revision!==expected.revision||source.language!==expected.language||source.sourceFormat!==expected.sourceFormat||source.text!==expected.text)throw new RangeError("El descubrimiento pronominal no corresponde al snapshot exacto del proyecto.");
+    return adaptNarrativePronounAntecedents({snapshot:expected,discovery:entry.discovery});
+  });
+  const importedCandidateReferencesByDocument=new Map<string,NarrativePronounReference[]>();
+  for(const report of pronounAntecedentImports??[]){
+    const snapshot=input.documents.find(item=>item.snapshot.documentId===report.references[0]?.pronounEvidence.documentId)?.snapshot;
+    const documentId=snapshot?.documentId;
+    if(!documentId)throw new RangeError("El informe pronominal importado no conserva documento identificable.");
+    if(importedCandidateReferencesByDocument.has(documentId))throw new RangeError("Hay más de un informe pronominal importado para el mismo documento.");
+    importedCandidateReferencesByDocument.set(documentId,[...report.references]);
+  }
   const continuityInputs: Array<{
     snapshot: DocumentSnapshot;
     entityMentions: Array<{entityId:string;entityKind:string;status:"supported"|"ambiguous";evidence:TextEvidence}>;
@@ -228,7 +245,8 @@ export function understandMultilingualProject(input: {
       }
     }
     const importedReferences = importedReferencesByDocument.get(snapshot.documentId) ?? [];
-    const explicitReferences = [...(item.pronounAntecedents ?? []), ...importedReferences];
+    const candidateReferences = importedCandidateReferencesByDocument.get(snapshot.documentId) ?? [];
+    const explicitReferences = [...(item.pronounAntecedents ?? []), ...importedReferences, ...candidateReferences];
     const pronounSpans = new Set<string>();
     for (const reference of explicitReferences) {
       const key = JSON.stringify([reference.pronounEvidence.documentId, reference.pronounEvidence.revision, reference.pronounEvidence.start, reference.pronounEvidence.end]);
@@ -360,6 +378,7 @@ export function understandMultilingualProject(input: {
     ...(characterKnowledgeContext ? { characterKnowledgeContext } : {}),
     ...(dialogueContext ? { dialogueContext } : {}),
     ...(dialogueParticipantAssignments ? { dialogueParticipantAssignments } : {}),
+    ...(pronounAntecedentImports ? { pronounAntecedentImports: Object.freeze(pronounAntecedentImports) } : {}),
     ...(eventDialogueBridge ? { eventDialogueBridge } : {}),
     ...(dialogueExchangeAudit ? { dialogueExchangeAudit } : {}),
     ...(dialogueKnowledgeAlignment ? { dialogueKnowledgeAlignment } : {}),
@@ -444,6 +463,7 @@ export function understandMultilingualProject(input: {
       dialogueAmbiguousMatches: dialogueContext?.counts.ambiguousContextMatches ?? 0,
       importedParticipantAssignments: dialogueParticipantAssignments?.counts.assignments ?? 0,
       importedUnresolvedPronounReferences: dialogueParticipantAssignments?.counts.unresolvedPronounReferences ?? 0,
+      importedPronounAntecedentFindings: pronounAntecedentImports?.reduce((sum,item)=>sum+item.references.length,0) ?? 0,
       knowledgeTransfers: characterKnowledgeContext?.counts.transmissions ?? 0,
       knowledgeTransfersWithPriorSource: characterKnowledgeContext?.counts.priorSourceAcquisitions ?? 0,
       unresolvedKnowledgeTransferSources: characterKnowledgeContext?.counts.unresolvedTransmissionSources ?? 0,

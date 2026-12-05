@@ -2241,3 +2241,15 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La causalidad solo se etiqueta desde una arista explícita causa→efecto entre los dos eventos; si no existe, se conserva `no-explicit-causal-edge`. No se convierte relación narrativa ni precedencia temporal en causalidad.
 - CI Área 3 #47453097610 success: 2.702/2.702 PASS, 0 fallos; type-check/build aprobados.
 - Se documentó como siguiente frente el benchmark de preguntas/respuestas sobre narrativas completas; candidatos con licencias inciertas no se importan.
+
+
+## 2026-12-04 — COMPRENSIÓN-30: aislamiento de turnos de diálogo por acontecimiento
+
+- Se corrigió `multilingual-document-reading-context.ts`: antes, cada expediente de acontecimiento recibía todos los candidatos de hablante de su oración, aunque el candidato correspondiera a otro verbo de habla o a otra cita.
+- Ahora cada candidato de hablante se incorpora únicamente cuando coinciden **ambas anclas** con las señales del acontecimiento: evidencia del verbo de habla y evidencia de la intervención citada. No se resuelve automáticamente la identidad del hablante; se conservan los estados candidato/ambiguo.
+- Se añadió una regresión de dos turnos en una misma oración que separa dos acontecimientos y comprueba que ningún expediente hereda candidatos del otro turno.
+- Archivos funcionales: `3/src/multilingual-document-reading-context.ts`; prueba: `3/tests/multilingual-document-reading-context.test.mjs`.
+- Commits: implementación `09e777c79945fd870a4cb93bf21f01ada26f3e4e`; prueba `4aafe7f4cd69bcb001f7295822c99785671891d7`.
+- Estado de validación al registrar: CI del cambio aún no confirmada. No declarar pruebas aprobadas hasta consultar el workflow del commit de prueba.
+- Alcance: mejora la separación de turnos y la atribución contextual candidata; no demuestra comprensión semántica, sintaxis completa ni validación humana.
+- Próximos pasos: (1) ejecutar y corregir type-check/build/suite; (2) ampliar pruebas con discurso indirecto, incisos y citas anidadas; (3) comprobar integración del expediente por acontecimiento con arcos de personaje y continuidad interdocumental; (4) medir ambigüedad y abstención sin convertir coocurrencia en identidad.

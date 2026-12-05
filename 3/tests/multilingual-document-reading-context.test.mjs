@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
+import { buildMultilingualDocumentReadingContext } from "../dist/multilingual-document-reading-context.js";
 
 const snapshot = (language, text, overrides = {}) => ({
   projectId: "reading-context-project", documentId: "chapter-1", revision: 4,
@@ -99,4 +100,59 @@ test("uses the document boundary as one conservative block when no blank line ex
   assert.equal(report.readingContext.blocks.length, 1);
   assert.equal(report.readingContext.blocks[0].separatorBefore, "document-start");
   assert.equal(report.readingContext.blocks[0].status, "structural-block-candidate-not-paragraph-confirmed");
+});
+
+
+test("keeps speaker hypotheses attached to the matching event signals inside a multi-turn sentence", () => {
+  const text = 'Ana dijo: “Hola”, y Luis respondió: “Adiós”.';
+  const source = snapshot("es", text);
+  const base = understandMultilingualDocument(source, {
+    entityMentions: [
+      { entityId: "ana", entityKind: "character", status: "supported", annotationOrigin: "human-authored",
+        evidence: { projectId: source.projectId, documentId: source.documentId, revision: source.revision,
+          start: text.indexOf("Ana"), end: text.indexOf("Ana") + 3, excerpt: "Ana" } },
+      { entityId: "luis", entityKind: "character", status: "supported", annotationOrigin: "human-authored",
+        evidence: { projectId: source.projectId, documentId: source.documentId, revision: source.revision,
+          start: text.indexOf("Luis"), end: text.indexOf("Luis") + 4, excerpt: "Luis" } }
+    ]
+  });
+  const sourceEvent = base.narrativeSignals.eventCandidates.find(event =>
+    event.predicateSignals.filter(signal => signal.kind === "speech").length >= 2 &&
+    event.dialogueSignals.length >= 2
+  );
+  assert.ok(sourceEvent, "el fixture debe contener dos verbos de habla y dos turnos citados");
+  const speechSignals = sourceEvent.predicateSignals.filter(signal => signal.kind === "speech");
+  const firstDialogue = sourceEvent.dialogueSignals.find(signal => signal.evidence.excerpt.includes("Hola"));
+  const secondDialogue = sourceEvent.dialogueSignals.find(signal => signal.evidence.excerpt.includes("Adiós"));
+  assert.ok(firstDialogue && secondDialogue);
+  const splitNarrative = {
+    ...base.narrativeSignals,
+    eventCandidates: [
+      { ...sourceEvent, id: sourceEvent.id + ":turn-1", predicateSignals: [speechSignals[0]], dialogueSignals: [firstDialogue] },
+      { ...sourceEvent, id: sourceEvent.id + ":turn-2", predicateSignals: [speechSignals[1]], dialogueSignals: [secondDialogue] }
+    ]
+  };
+  const context = buildMultilingualDocumentReadingContext({
+    snapshot: source,
+    narrative: splitNarrative,
+    sentenceUnits: base.sentenceUnits,
+    pronouns: base.pronounReferences,
+    quotes: base.dialogues.candidates,
+    speakers: base.dialogueSpeakers,
+    entityLinks: { ...base.eventEntityLinks, links: [] },
+    temporal: { ...base.temporalRelations, relations: [] },
+    causal: base.causalFragments
+  });
+  assert.equal(context.dossiers.length, 2);
+  for (const dossier of context.dossiers) {
+    assert.ok(dossier.speakerCandidates.length > 0);
+    for (const candidate of dossier.speakerCandidates) {
+      assert.ok(dossier.dialogueSignals.some(signal =>
+        signal.start < candidate.utteranceEvidence.end && candidate.utteranceEvidence.start < signal.end
+      ));
+      assert.ok(dossier.predicateSignals.some(signal =>
+        signal.start < candidate.reportingVerbEvidence.end && candidate.reportingVerbEvidence.start < signal.end
+      ));
+    }
+  }
 });

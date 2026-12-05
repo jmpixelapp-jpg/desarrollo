@@ -2332,3 +2332,5 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Se conserva la selección de la mención más cercana por entidad, los límites de párrafo y la abstención: no se confirma correferencia ni compatibilidad gramatical.
 - Build/typecheck e integración Área 2 → Área 3 pasaron en [run 47477349863](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477349863), sobre la revisión anterior a los últimos cambios de Área 3.
 - Próximo paso: añadir una regresión de densidad alta para verificar estabilidad de offsets y resultados con muchos spans; medir rendimiento sin convertir el benchmark en criterio semántico.
+
+- Se añadió regresión de párrafo de alta densidad (1.500 menciones previas del mismo personaje) con ventana de 64 unidades UTF-16; verifica que la búsqueda acotada devuelve la mención más cercana y mantiene la distancia exacta. CI pendiente.

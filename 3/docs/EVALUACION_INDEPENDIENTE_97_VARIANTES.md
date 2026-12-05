@@ -21,3 +21,9 @@
 - `InterpretationLanguageVariantCoverage`
 
 La salida conserva las métricas detalladas del evaluador base en cada variante con documentos, además de un resumen por idioma y el inventario completo de 97 etiquetas.
+
+## Controles de integridad global entre variantes
+
+Antes de particionar la evaluación, la capa wrapper comprueba que toda anotación gold, predicción y unidad apunte a un registro declarado y conserve el idioma de ese registro. También exige identificadores gold y de predicción globalmente únicos y unidades únicas por registro/idioma/fenómeno. Así, los elementos huérfanos o discordantes no desaparecen silenciosamente al filtrar cada variante. La validación de offsets, doble revisión, adjudicación y consistencia de cada unidad sigue delegada al evaluador base.
+
+Estos controles son de integridad estructural. No prueban calidad lingüística ni sustituyen la adjudicación humana.

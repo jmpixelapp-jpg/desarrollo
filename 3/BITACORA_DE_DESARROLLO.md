@@ -2541,3 +2541,7 @@ Se añadieron pruebas para la cola de revisión y el rechazo de un documento que
 
 
 Ajuste posterior de validación: el agregador ahora comprueba estructura de eventos/impactos y estado `supported|ambiguous`, y añade efectivamente los IDs a `character-consequence-review`. Se agregó prueba de rechazo de `impactId` duplicado. Commits: `784f3c1ebe83abe33393f707f6f23a62f3e63cac` y `7f240e44de0722cc9ea3a947daf9d0ba50506375`. CI/build/typecheck continúan sin confirmación.
+
+## 2026-12-05 — evolución de identidad conectada a continuidad global
+
+Se añadió el input opcional `characterEvolution` a `narrative-project-continuity-synthesis.ts`. La integración verifica proyecto, existencia de eventos y documentos, unicidad de grupos y correspondencia exacta de cada faceta con timeline mediante grupo de continuidad, timeline, eventId, tipo de faceta, itemIds, documento y revisión. Las facetas con timeline sin enlace exacto se rechazan; las ambiguas y pendientes se contabilizan, sin resolver identidades automáticamente. Se añadieron pruebas de integración y de rechazo por IDs discordantes. Commits: `7ef625ebfef2a870e5e8470b02a52c04aedb757b`, `80c8ffe11ca00c16e0c50943c87b67baf1d5b941`, `9f96679dbc45f450a9f94ef51ed2f2c57fd21e13`. CI/build/typecheck no confirmados.

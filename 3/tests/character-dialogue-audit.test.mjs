@@ -202,3 +202,17 @@ test("returns deterministic immutable output and preserves the source manuscript
   assert.ok(Object.isFrozen(result.reviewItems[0]));
   assert.equal(snapshot.text, before);
 });
+
+test("rejects padded dialogue and participant identifiers instead of accepting aliases", () => {
+  for (const overrides of [
+    { utteranceId: " question " },
+    { speakerId: " ana " },
+    { recipientId: " luis " },
+    { timelineId: " main " },
+    { informationId: " secret " },
+    { linkedQuestionId: " question " }
+  ]) {
+    const item = event("canonical-check", "Ana pregunta a Luis.", overrides);
+    assert.throws(() => audit([item]), /identificador no vacío/u);
+  }
+});

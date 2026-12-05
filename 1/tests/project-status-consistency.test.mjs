@@ -47,7 +47,7 @@ test("los documentos operativos reflejan DATA-159 y mantienen bloqueados los ada
   assert.match(launcher, /exit \/b 9/u);
   assert.doesNotMatch(launcher, /\b(?:npm|node)\s/iu);
   assert.match(guard, /LEGACY EXTERNAL CORPUS ENTRYPOINT BLOCKED/u);
-  assert.match(guard, /DATA-185 only authorizes its five reviewed PD\\/CC0 sources/u);
+  assert.ok(guard.includes("DATA-185 only authorizes its five reviewed PD/CC0 sources"));
   assert.match(guard, /process\.exitCode = 9/u);
 });
 

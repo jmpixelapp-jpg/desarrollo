@@ -2717,3 +2717,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - El validador rechaza checkpoints intermedios con separación menor que `checkpointIntervalBytes`; el último checkpoint puede quedar más cerca del anterior cuando representa el final real de un documento corto.
 - Se añadió una regresión explícita para un checkpoint intermedio insertado a byte 100 dentro de un mapa cuyo intervalo es 256 bytes, además del caso previo de separación excesiva.
 - Commits: `a1335bd`/`425ac80` en la rama COMPRENSIÓN-30 y `d0ddc8f` en la rama de integración DATA-30 (la regla y la regresión quedan replicadas para validar juntas las áreas).
+
+
+### 2026-12-05 — RUNTIME-30: contrato observable de relaciones semánticas
+
+- La regresión de integración documental ahora verifica que el runtime declare exactamente el alcance implementado: mapeo opcional de marcos semánticos revisados a dependencias explícitas con evidencia conservadora.
+- Evita que una futura modificación anuncie análisis semántico abierto o altere silenciosamente el contrato público al corregir tipos internos.
+- Commit de prueba: `01135eb`. Suite, build y type-check sobre el HEAD actualizado pendientes.

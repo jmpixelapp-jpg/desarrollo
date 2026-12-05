@@ -2776,3 +2776,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Se amplió la regresión de `analyzeLanguageSemanticRelations` para incluir candidatos `null` y valores primitivos dentro de `sentence.candidates`.
 - El analizador los omite de forma segura, sin intentar leer propiedades ni generar excepciones; los candidatos inválidos no aportan cobertura ni relaciones semánticas.
 - Commit de prueba `6fa1ef6`; CI pendiente.
+
+
+### RUNTIME-30 — procedencia de candidatos sintácticos para roles semánticos
+
+- La capa de roles semánticos ahora acepta solo candidatos con `entryId` no vacío y anotación `dependency-tree` o `hybrid`; las representaciones de constituyentes/cláusulas sin contrato de dependencias no se reinterpretan como arcos.
+- Regresión sintética: candidatos nulos, primitivos, sin ID y solo de constituyentes no generan roles semánticos.
+- Commits `8978391` (guard) y `82e9d8b` (prueba). CI pendiente.

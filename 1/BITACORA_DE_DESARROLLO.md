@@ -1,3 +1,14 @@
+## 2026-12-05 — evaluación holdout interna del entrenamiento estadístico autorizado
+
+- Cada texto de la allowlist se divide por puntos de código en un 75% inicial para entrenamiento y 25% final reservado. Los fragmentos de entrenamiento son de hasta 1.000 puntos de código para mantener límites de memoria.
+- El holdout se mantiene separado del acumulador. Tras finalizar el perfil, el scorer compara cada fragmento reservado con los 30 perfiles y registra top-1, top-3 y rango por idioma, sin imprimir ni conservar texto.
+- La medida es **interna a la misma obra** y está explícitamente marcada como no gold/no independiente; sirve para diagnosticar perfiles antes de ensayar otros dominios.
+- El perfil entrenado se carga a continuación en `processLanguageDocument` para los 30 idiomas. No se asigna idioma ni se certifica comprensión.
+- Pruebas actualizadas: verifican 30/30 holdouts, el split exacto de 3.000/1.000 puntos en los fixtures y ausencia de texto en informe/perfil.
+- CI final de entrenamiento: todavía en ejecución en el corte; adquisición real de obras no se cuenta hasta el paso de entrenamiento y su reporte terminal.
+
+---
+
 ## 2026-12-05 — reactivación autorizada del entrenamiento RUNTIME-30 con literatura CC0/dominio público
 
 - **Corrección del propietario:** la autorización anterior limitada a pruebas ha sido sustituida por OWNER-CC0-PD-TRAINING-2026-12-05. Se permite entrenamiento estadístico únicamente con la lista exacta de 30 fuentes de data/external-corpus/authorized-literature-sources-v1.json: 27 obras CC0 1.0 con derechos de obra verificados, dos obras Project Gutenberg de dominio público en EE. UU. y el escaneo indonesio documentado como dominio público en Indonesia.

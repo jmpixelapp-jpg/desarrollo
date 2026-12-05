@@ -4,6 +4,7 @@
 - La respuesta HTTP se consume por bloques; valida `Content-Length` cuando está disponible y cancela al superar el límite, antes de acumular un cuerpo excesivo en memoria.
 - Pruebas: encabezado sobredimensionado, cuerpo chunked sobredimensionado y preservación UTF-8 dentro del presupuesto.
 - CI específica DATA-185 #47477989496: build, regresiones y suite completa de Área 2 en **success**; adquisición real omitida en evento PR.
+- **Adquisición real DATA-185 #47477483147:** 5/5 fuentes auditadas, 1.294.491 bytes, 1.266.629 puntos de código, 186 advertencias y 0 omisiones; staging eliminado. Son cinco fuentes PD/PD/CC0 para desarrollo interno, no corpus propio ni cobertura gold. Véase [ficha DATA-185](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
 - Adquisición real previa de DATA-185: #47477483147 **success**, cinco recursos auditados y workspace privado eliminado.
 - PR: [#356 — DATA-188](https://github.com/jmpixelapp-jpg/desarrollo/pull/356). Véase [bitácora](BITACORA_DE_DESARROLLO.md) y [ficha DATA-185/188](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
 - Pendiente: integración Área 2→3 #47477989452 y transversal #47477989469; ninguna se declara aprobada hasta que finalice.

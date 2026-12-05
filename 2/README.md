@@ -272,4 +272,4 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. Los corpus externos históricos que no estén en un allowlist vigente permanecen en cuarentena: LitBank, Tatoeba y Common Voice no se habilitan automáticamente para desarrollo/entrenamiento. DATA-185/DATA-194 autorizan por separado cinco fuentes PD/PD/CC0 revisadas para desarrollo y entrenamiento estadístico privado; no entran en el inventario propio, runtime, producto, gold ni redistribución. Las tres áreas avanzan en paralelo.

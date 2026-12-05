@@ -85,6 +85,7 @@ async function createArea1Fixture(root) {
 
 function sourceRows({
   variantTag="en",
+  family="literary-corpus",
   prefix="original-en",
   documentIdPrefix=prefix,
   sharedSourceId=null,
@@ -114,7 +115,8 @@ function sourceRows({
       piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",
       rightsReviewReference:"internal-rights-review:"+documentId,
       privacyStatus:"approved",privacyReviewReference:"internal-privacy-review:"+documentId,
-      goldReviewStatus:"pending",goldReviewerReferences:[],goldAdjudicated:false
+      goldReviewStatus:"pending",goldReviewerReferences:[],goldAdjudicated:false,
+      ...(family==="dialogue-corpus"?{turnCount:2}:{})
     };
   });
 }
@@ -155,7 +157,7 @@ async function stageLiterary(workspace,variantTag="en",{
 }={}){
   const directory=join(workspace,"targets",variantTag,family);
   await installCreatorTrustStore(workspace);
-  const rows=sourceRows({variantTag,prefix:sourcePrefix,documentIdPrefix,sharedSourceId,sharedText,textMarker});
+  const rows=sourceRows({variantTag,family,prefix:sourcePrefix,documentIdPrefix,sharedSourceId,sharedText,textMarker});
   const text=jsonl(rows),bytes=Buffer.from(text,"utf8");
   await writeFile(join(directory,"documents.jsonl"),bytes);
   await writeFile(join(directory,"resource.json"),JSON.stringify(
@@ -741,6 +743,37 @@ test("registra sourceId y huella de texto antes de rechazar metadata ausente",as
   assert.equal(serialized.includes(sharedText),false);
   assert.equal(serialized.includes(first.rows[0].text),false);
   assert.equal(serialized.includes(second.rows[0].text),false);
+});
+
+test("bloquea texto idéntico reutilizado entre literatura y diálogo del mismo tag",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const literary=await stageEnglishLiterary(f.workspace);
+  const dialogue=await stageLiterary(f.workspace,"en",{
+    family:"dialogue-corpus",
+    sourcePrefix:"original-en-dialogue",
+    sharedText:literary.rows[0].text
+  });
+  assert.notEqual(literary.rows[0].sourceId,dialogue.rows[0].sourceId);
+  assert.equal(literary.rows[0].text,dialogue.rows[0].text);
+
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const literarySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const dialogueSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="dialogue-corpus");
+  assert.equal(report.crossVariantDuplicateTextGroupCount,0);
+  assert.equal(report.sameTagCrossFamilyDuplicateTextGroupCount,1);
+  assert.equal(report.crossSlotDuplicateTextGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(literarySlot.status,"blocked");
+  assert.equal(dialogueSlot.status,"blocked");
+  assert.equal(literarySlot.crossVariantDuplicateTextCount,1);
+  assert.equal(dialogueSlot.crossVariantDuplicateTextCount,1);
+  assert.match(literarySlot.error,/reutiliza entre slots de variante\/familia/u);
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(literary.rows[0].text),false);
+  assert.equal(serialized.includes(dialogue.rows[0].text),false);
 });
 
 test("bloquea documentId repetidos entre variantes y no expone los identificadores en el informe",async t=>{

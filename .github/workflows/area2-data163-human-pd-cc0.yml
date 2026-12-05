@@ -146,6 +146,7 @@ jobs:
             2/tests/audit-human-test-corpus.test.mjs \
             2/tests/acquire-human-pd-cc0-test-corpus.test.mjs \
             2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs
+            2/tests/acquire-human-pd-cc0-test-batch.test.mjs
 
       - name: Acquire and prepare the selected allowlisted human-source batch
         env:

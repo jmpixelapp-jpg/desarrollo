@@ -46,9 +46,18 @@ function decodePublicKeyPem(bytes) {
 }
 
 function validateExpectedFingerprint(value) {
-  if (typeof value !== "string" ||
-      !(/^SHA256:[A-Za-z0-9+/]{43}$/u.test(value) || /^[a-f0-9]{64}$/u.test(value))) {
+  if (typeof value !== "string") {
     throw new Error("La huella esperada debe ser SHA256:<Base64-SHA256-sin-padding> o 64 caracteres hexadecimales minúsculos.");
+  }
+  if (/^[a-f0-9]{64}$/u.test(value)) return value;
+  if (!/^SHA256:[A-Za-z0-9+/]{43}$/u.test(value)) {
+    throw new Error("La huella esperada debe ser SHA256:<Base64-SHA256-sin-padding> o 64 caracteres hexadecimales minúsculos.");
+  }
+  const encodedDigest = value.slice("SHA256:".length);
+  const decodedDigest = Buffer.from(encodedDigest, "base64");
+  if (decodedDigest.byteLength !== 32 ||
+      decodedDigest.toString("base64").replace(/=+$/u, "") !== encodedDigest) {
+    throw new Error("La huella Base64 esperada no es una codificación SHA-256 canónica.");
   }
   return value;
 }

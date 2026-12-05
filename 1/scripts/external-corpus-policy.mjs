@@ -1,16 +1,21 @@
+/**
+ * Legacy hard-stop for generic third-party corpus entrypoints that have not
+ * been migrated to a source-specific, license-reviewed DATA-159 workflow.
+ *
+ * EXTERNAL_CORPUS_POLICY_ID remains the historical identifier used by the
+ * generic legacy registry and quarantine records. It is not a project-wide
+ * prohibition on the separate, closed DATA-185 allowlist in Folder 2.
+ */
 export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03";
 
-/**
- * External resources are reference-only. No external corpus operation is
- * authorized, including sources that previously had a license-aware adapter.
- */
-export function assertExternalCorpusOperationDisabled(operation = "external corpus operation") {
+export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
-    "BLOCKED: " + operation + " is not authorized under the reference-only external-resource policy. " +
-    "External sources may be consulted as technical references for independent original development, " +
-    "but may not be downloaded, imported, copied, stored, processed as corpora, used in fixtures, " +
-    "datasets, evaluation, validation, training, fine-tuning, adaptation or product integration. " +
-    "See PROJECT_PERMISSIONS.md (" + EXTERNAL_CORPUS_POLICY_ID + ")."
+    "BLOCKED: " + operation + " has not been migrated to a source-specific, " +
+    "license-reviewed DATA-159 workflow. This generic legacy entrypoint remains disabled " +
+    "under historical policy " + EXTERNAL_CORPUS_POLICY_ID + ". DATA-185 authorizes only its " +
+    "five individually reviewed PD/CC0 sources for internal component development; it does not " +
+    "authorize this legacy entrypoint, training, runtime, product, gold or redistribution. " +
+    "See PROJECT_PERMISSIONS.md, AGENTS.md and DATA-159."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
   throw error;

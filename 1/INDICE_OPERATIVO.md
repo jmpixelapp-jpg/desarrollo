@@ -492,3 +492,7 @@ La evidencia de conector incluye IDs de tokens y estado de alineación exacta, m
 
 - Workflow [#47479035717](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47479035717), commit `a5badbe340e6c8417e25d554c00e2da6d7c28e70`: type-check/build, pruebas sintéticas propias, parseo de entrypoints heredados y verificación de hard-stops completados con `success`.
 - No ejecutó adquisición, procesamiento ni entrenamiento de corpus externo. Este resultado valida la suite de RUNTIME-30 para ese HEAD; no constituye aceptación gold.
+
+## RUNTIME-30 — incremento de integridad y rendimiento (2026-12-05)
+
+- `language-semantic-context.ts` reemplaza la búsqueda lineal de solapamientos entre ocurrencias ya aceptadas por una máscara de unidades UTF-16 ocupadas. Se conserva la prioridad de superficies más largas y se evita volver a recorrer todas las coincidencias previas por cada candidato. Regresión: superficie `bank account` prevalece sobre `bank` sin duplicar spans. Commits: `fd8fe4e7`, `4a26b274`. CI del HEAD final pendiente.

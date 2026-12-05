@@ -329,7 +329,8 @@
             "from": 167,
             "to": 403
           },
-          "exactPageRangeVerified": true
+          "exactPageRangeVerified": false,
+          "pageRangeEvidenceUrl": "https://danskforfatterleksikon.dk/1850tit/0101/sknr101373.htm"
         }
       ],
       "rightsEvidence": {
@@ -340,7 +341,9 @@
         "sourceEditionRightsStatus": "institution-explicit-public-domain-statement-for-this-specific-digital-original-edition",
         "authorTerm": "Author died 1912; bibliographic record identifies him as the author of the original 1886 edition.",
         "additionalRightsObserved": "The title-page names only Andr. Schous Forlag as the historical publisher; no separate modern editorial preface or translator is identified in the displayed original-edition metadata.",
-        "jurisdictionNote": "Keep the exact institutional rights statement and author attribution with the acquired source; do not extend this finding to later re-editions or unrelated works."
+        "jurisdictionNote": "Keep the exact institutional rights statement and author attribution with the acquired source; do not extend this finding to later re-editions or unrelated works.",
+        "sourceRightsScreenshotInspectionSucceeded": false,
+        "reviewBasis": "Machine-extracted PDF text-layer and first-page metadata were available; screenshot view unavailable. Confirm with a local rendering after authorised PDF retrieval before ingest."
       },
       "acquisitionEvidence": {
         "sourcePdfRetrievedDuringResearch": false,
@@ -349,7 +352,9 @@
         "firstEditionScanIdentified": true,
         "directDownloadAttempted": false,
         "sourceTextStored": false,
-        "sourceIngested": false
+        "sourceIngested": false,
+        "visualPageScreenshotReviewSucceeded": false,
+        "visualReviewBlocker": "The browser PDF screenshot endpoint returned an access error; the PDF was not downloaded. Visual page verification remains pending."
       },
       "reviewStatus": "strong-original-edition-public-domain-candidate-ready-for-controlled-acquisition-assessment",
       "developmentUseApproved": false,

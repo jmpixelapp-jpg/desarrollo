@@ -299,10 +299,15 @@ function validateLayerContextWindow(
     return "context-window-metadata-invalid";
   }
   if (window.scope === "target-sentence") {
-    return window.startUtf16 === sentence.startUtf16 &&
+    const sentenceOnlyWindow = window.startUtf16 === sentence.startUtf16 &&
       window.endUtf16 === sentence.endUtf16 &&
-      window.textLengthUtf16 === sentence.text.length
-      ? null : "context-window-sentence-span-mismatch";
+      window.textLengthUtf16 === sentence.text.length;
+    if (!sentenceOnlyWindow) return "context-window-sentence-span-mismatch";
+    if (contextText !== undefined &&
+        (contextStartUtf16 !== sentence.startUtf16 || contextText !== sentence.text)) {
+      return "context-window-source-mismatch";
+    }
+    return null;
   }
   if (contextText === undefined || contextStartUtf16 === undefined) {
     return "context-window-source-not-supplied";

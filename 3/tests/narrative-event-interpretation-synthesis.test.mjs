@@ -155,6 +155,23 @@ test("carries an explicitly transmitted fact from an earlier event into a later 
  assert.equal(decision.dialogueKnowledgeTransferContext[0].sourceEventId,"e-disclosure");
 });
 
+test("does not elevate transfer context on an ambiguous decision",()=>{
+ const contextualWork={...work,documents:[{documentId:"chapter-1",revision:1,language:"es",eventIds:["e-disclosure","e-decision"]}],events:[event("e-disclosure","chapter-1","Luis avisó a Ana.",0),event("e-decision","chapter-1","Ana cerró la puerta.",50,"e-disclosure")],temporalEdges:[],causalEdges:[],characterImpacts:[],counts:{documents:1,events:2,temporalEdges:0,causalEdges:0,correlationEdges:0,characterImpacts:0,characters:0}};
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-later-event",kind:"decision",eventId:"e-decision",chronologyOrder:8,timelineId:"main",status:"ambiguous",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana cerró la puerta.",50)}
+ ]}]};
+ const dialogueBridge={projectId:"synthesis-project",matches:[
+  {utteranceId:"u-earlier-event",utteranceEvidence:evidence("chapter-1","Luis avisó a Ana.",0),speakerId:"luis",recipientId:"ana",timelineId:"main",eventKind:"disclosure",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e-disclosure"],matchStatus:"unique-containing-event"}
+ ]};
+ const knowledgeEntry={entryId:"knowledge-between-events",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",itemId:"alarm-code",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:5,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",sourceEventId:"e-disclosure",sourceRelation:"transmitted",evidence:evidence("chapter-1","Ana recibió el código.",20)};
+ const tooLate={...knowledgeEntry,entryId:"knowledge-after-decision",chronologyOrder:9,evidence:evidence("chapter-1","Ana cerró la puerta.",50)};
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[knowledgeEntry,tooLate]}]}};
+ const report=synthesizeNarrativeEventInterpretation({work:contextualWork,characterArcs,dialogueBridge,characterKnowledgeContext});
+ const decision=report.dossiers.find(x=>x.eventId==="e-decision").characterArcEntries[0];
+ assert.deepEqual(decision.dialogueKnowledgeTransferContext,[]);
+});
+
+
 test("attaches earlier same-character dialogue as decision context and preserves ambiguous turns",()=>{
  const contextualWork={...work,events:[event("e1","chapter-1","Antes. Ana abrió la puerta."),work.events[1]]};
  const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[

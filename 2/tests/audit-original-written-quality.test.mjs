@@ -168,6 +168,57 @@ test("detecta duplicados de texto normalizado incluso en documentos cortos y var
   assert.equal(report.privacy.comparisonFingerprintsIncluded, false);
 });
 
+test("detecta coincidencias normalizadas entre idiomas base sin contar fórmulas breves", () => {
+  const catalog = Object.freeze({
+    baseLanguageCount: 2,
+    targetVariantCount: 3,
+    packages: new Map([
+      ["en", Object.freeze({ baseLanguage: "en", targetVariantTags: ["en", "en-US"] })],
+      ["es", Object.freeze({ baseLanguage: "es", targetVariantTags: ["es"] })]
+    ]),
+    targets: Object.freeze([
+      Object.freeze({ baseLanguage: "en", languageTag: "en" }),
+      Object.freeze({ baseLanguage: "en", languageTag: "en-US" }),
+      Object.freeze({ baseLanguage: "es", languageTag: "es" })
+    ])
+  });
+  const sharedLongText = "A carefully preserved archive note describes the winter bridge inspection in detail.";
+  const records = [
+    row({ documentId: "cross-en-1", sourceId: "cross-source-en-1", baseLanguage: "en", variantTag: "en", text: sharedLongText }),
+    row({ documentId: "cross-en-us", sourceId: "cross-source-en-us", baseLanguage: "en", variantTag: "en-US", text: "A CAREFULLY   PRESERVED archive note describes the winter bridge inspection in detail." }),
+    row({ documentId: "cross-es-1", sourceId: "cross-source-es-1", baseLanguage: "es", variantTag: "es", text: sharedLongText }),
+    row({ documentId: "short-en", sourceId: "short-source-en", baseLanguage: "en", variantTag: "en", text: "OK." }),
+    row({ documentId: "short-es", sourceId: "short-source-es", baseLanguage: "es", variantTag: "es", text: "OK." })
+  ];
+  const report = analyzeOriginalWrittenCorpusQuality(records, {
+    catalog,
+    requireCompleteCatalog: false
+  });
+
+  assert.equal(report.similarity.normalizedExactDuplicatePairs, 1,
+    "la igualdad dentro de la misma lengua base se conserva separada");
+  assert.equal(report.similarity.crossBaseLanguageExactDuplicateGroups, 1);
+  assert.equal(report.similarity.crossBaseLanguageExactDuplicatePairs, 2);
+  assert.deepEqual(report.similarity.crossBaseLanguageExactDuplicatePairsByBaseLanguagePair, [
+    { baseLanguageA: "en", baseLanguageB: "es", pairs: 2 }
+  ]);
+  assert.deepEqual(report.similarity.crossBaseLanguageExactDuplicatePairsByTag, [
+    { languageTag: "en", pairsInvolvingTag: 1 },
+    { languageTag: "en-US", pairsInvolvingTag: 1 },
+    { languageTag: "es", pairsInvolvingTag: 2 }
+  ]);
+  assert.equal(report.similarity.minimumCodePointsForCrossBaseExactDuplicate, 40);
+  assert.equal(report.similarity.nearDuplicatePairs, 0);
+  assert.equal(report.similarity.eligiblePairComparisons, 0,
+    "los documentos de este fixture no deben entrar en el cotejo Jaccard");
+
+  const serialized = JSON.stringify(report);
+  assert.equal(serialized.includes("cross-source-en-1"), false);
+  assert.equal(serialized.includes(sharedLongText), false);
+  assert.equal(serialized.includes("normalizedTextFingerprint"), false);
+  assert.equal(report.privacy.comparisonFingerprintsIncluded, false);
+});
+
 test("mide párrafos repetidos y señales de estructura sin reescribir el texto", () => {
   const paragraph = "The coastal archive recorded how residents repaired the old wooden bridge after the storm.";
   const text = paragraph + "\n\n" + paragraph + "\n\n" +

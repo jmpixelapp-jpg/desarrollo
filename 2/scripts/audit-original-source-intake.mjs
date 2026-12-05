@@ -4,7 +4,8 @@
  * pero no autentica firmas ni admite recursos al producto/G-DATA/G-EXTRACT.
  * El informe solo contiene métricas y estados; nunca IDs internos, hashes de texto ni contenido fuente.
  */
-import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
+import { lstat, mkdir, open, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ingestSourceCorpusJsonlResource, sha256Bytes, sha256Utf8, utf8ByteLength } from "../dist/index.js";
@@ -49,11 +50,32 @@ async function readRegularFile(root,relativePath,label,maxBytes){
   }
   const path=resolve(parent,segments.at(-1));
   if(!within(rootReal,path))throw new Error(label+" sale de la raíz permitida.");
-  const info=await lstat(path,{bigint:true});
-  if(info.isSymbolicLink()||!info.isFile()||info.size>BigInt(maxBytes))throw new Error(label+" debe ser archivo regular dentro del límite.");
   const real=await realpath(path);
   if(!within(rootReal,real))throw new Error(label+" resuelve fuera de la raíz permitida.");
-  return {path,bytes:await readFile(path),byteLength:Number(info.size)};
+  // Open the final component without following a symlink. Reading through the
+  // handle avoids the lstat/readFile(path) substitution window for that file.
+  const noFollow=fsConstants.O_NOFOLLOW??0;
+  const handle=await open(path,fsConstants.O_RDONLY|noFollow);
+  try{
+    const before=await handle.stat({bigint:true});
+    if(!before.isFile()||before.size>BigInt(maxBytes))throw new Error(label+" debe ser archivo regular dentro del límite.");
+    const buffer=Buffer.alloc(maxBytes+1);
+    let bytesRead=0;
+    while(bytesRead<buffer.length){
+      const result=await handle.read(buffer,bytesRead,buffer.length-bytesRead,bytesRead);
+      if(result.bytesRead===0)break;
+      bytesRead+=result.bytesRead;
+    }
+    if(bytesRead>maxBytes)throw new Error(label+" supera el límite durante la lectura.");
+    const after=await handle.stat({bigint:true});
+    if(before.dev!==after.dev||before.ino!==after.ino||before.size!==after.size||
+       before.mtimeNs!==after.mtimeNs||before.ctimeNs!==after.ctimeNs){
+      throw new Error(label+" cambió durante la lectura y requiere una nueva auditoría.");
+    }
+    return {path,bytes:buffer.subarray(0,bytesRead),byteLength:bytesRead};
+  }finally{
+    await handle.close();
+  }
 }
 function parseJson(text,label){
   try{return JSON.parse(text);}catch{throw new Error(label+" no contiene JSON válido.");}

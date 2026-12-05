@@ -57,10 +57,18 @@ export function auditNarrativeEpistemicTrajectories(input:{
    const checkpoints:EpistemicTrajectoryCheckpoint[]=[];
    const orders=[...new Set([...left,...right].map(e=>JSON.stringify([e.documentOrder,e.chronologyOrder])))].map(s=>JSON.parse(s) as [number,number]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
    let previousLeft:NarrativeKnowledgeEvolutionEntry|undefined,previousRight:NarrativeKnowledgeEvolutionEntry|undefined;
+   let leftIndex=0,rightIndex=0;
    for(const [documentOrder,chronologyOrder] of orders){
-    const l=left.filter(e=>e.documentOrder<documentOrder||(e.documentOrder===documentOrder&&e.chronologyOrder<=chronologyOrder)).at(-1);
-    const r=right.filter(e=>e.documentOrder<documentOrder||(e.documentOrder===documentOrder&&e.chronologyOrder<=chronologyOrder)).at(-1);
-    if(l)previousLeft=l;if(r)previousRight=r;
+    while(leftIndex<left.length){
+     const candidate=left[leftIndex]!;
+     if(candidate.documentOrder>documentOrder||(candidate.documentOrder===documentOrder&&candidate.chronologyOrder>chronologyOrder))break;
+     previousLeft=candidate;leftIndex++;
+    }
+    while(rightIndex<right.length){
+     const candidate=right[rightIndex]!;
+     if(candidate.documentOrder>documentOrder||(candidate.documentOrder===documentOrder&&candidate.chronologyOrder>chronologyOrder))break;
+     previousRight=candidate;rightIndex++;
+    }
     if(!previousLeft||!previousRight)continue;
     const tied=previousLeft.sequenceStatus==="order-tie"||previousRight.sequenceStatus==="order-tie";
     const ambiguous=previousLeft.sourceStatus==="ambiguous"||previousRight.sourceStatus==="ambiguous";

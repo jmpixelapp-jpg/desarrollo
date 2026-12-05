@@ -1211,6 +1211,7 @@ export {
   analyzeLanguageSemanticRelations,
   loadApprovedLanguageSemanticRelationsFromPackage,
   combineApprovedLanguageSemanticRelationEntries,
+  LANGUAGE_SEMANTIC_RELATIONS_ENTRY_SCHEMA_VERSION,
   LANGUAGE_SEMANTIC_RELATIONS_SCHEMA_VERSION,
   LANGUAGE_SEMANTIC_RELATIONS_ENGINE_VERSION,
   MAX_LANGUAGE_SEMANTIC_RELATIONS_ENTRIES,

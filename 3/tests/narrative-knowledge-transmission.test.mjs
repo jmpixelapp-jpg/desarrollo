@@ -48,3 +48,32 @@ test("mantiene la adquisición correcta con miles de eventos ajenos en el proyec
  assert.equal(report.findings[0].status,"source-prior-acquisition-observed");
  assert.equal(report.findings[0].sourceAcquisitionEventId,"luis-learned");
 });
+
+test("does not transfer knowledge across document-scoped identities in an identity-conflict group",()=>{
+ const conflicted={...continuity,groups:continuity.groups.map(group=>
+  group.groupId==="luis"?{...group,status:"identity-conflict"}:group
+ )};
+ const report=auditNarrativeKnowledgeTransmissions({
+  work,continuity:conflicted,snapshots:[a,b],
+  documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:2}],
+  characterBindings:bindings,sourceBindings,events:[sourceEvent,transfer]
+ });
+ assert.equal(report.findings[0].status,"source-prior-acquisition-not-observed");
+ assert.equal(report.counts.priorAcquisitions,0);
+ assert.equal(report.counts.missingPriorAcquisitions,1);
+});
+
+test("still accepts prior knowledge within the exact same scoped identity when continuity is unresolved",()=>{
+ const conflicted={...continuity,groups:continuity.groups.map(group=>
+  group.groupId==="luis"?{...group,status:"identity-conflict"}:group
+ )};
+ const sameScopeTransfer={...transfer,evidence:evidence(a,"Luis se la cuenta a Ana."),chronologyOrder:2};
+ const sameScopeSource={...sourceEvent,chronologyOrder:1};
+ const localSourceBindings=[{documentId:"d1",revision:1,sourceId:"luis",scopedCharacterId:"d1@1::luis"}];
+ const report=auditNarrativeKnowledgeTransmissions({
+  work,continuity:conflicted,snapshots:[a,b],
+  documentOrders:[{documentId:"d1",revision:1,documentOrder:1},{documentId:"d2",revision:1,documentOrder:2}],
+  characterBindings:bindings,sourceBindings:localSourceBindings,events:[sameScopeSource,sameScopeTransfer]
+ });
+ assert.equal(report.findings[0].status,"source-prior-acquisition-observed");
+});

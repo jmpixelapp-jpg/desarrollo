@@ -1,22 +1,23 @@
-name: Area 2 — PleIAs Common Corpus source intake
+name: Area 2 — PleIAs Common Corpus source layout inspection
 
 on:
   push:
     branches: [main]
     paths:
-      - '2/scripts/acquire-pleias-common-corpus.mjs'
+      - '2/scripts/inspect-pleias-common-corpus-layout.mjs'
+      - '2/tests/pleias-common-corpus-layout.test.mjs'
       - '2/tests/pleias-common-corpus.test.mjs'
       - '2/package.json'
       - '2/data/external-training-sources/registry.json'
       - '2/docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md'
-      - '.github/workflows/area2-pleias-common-corpus-intake.yml'
+      - '.github/workflows/area2-pleias-common-corpus-layout.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: area2-pleias-common-corpus-intake
+  group: area2-pleias-common-corpus-layout
   cancel-in-progress: false
 
 jobs:
@@ -36,29 +37,16 @@ jobs:
         run: npm --prefix 2 run verify:pleias-common-corpus
       - name: Build Area 2
         run: npm --prefix 2 run build
-      - name: Acquire one bounded page from the live source into private staging
-        run: npm --prefix 2 run acquire:pleias-common-corpus -- --dataset-version 2026-05-06 --max-pages 1 --page-size 100 --min-accepted 1 --run-id ci-${GITHUB_RUN_ID}
-      - name: Write aggregate-only summary
+      - name: Inspect exact pinned snapshot Parquet layout (metadata only)
+        run: npm --prefix 2 run inspect:pleias-layout
+      - name: Record non-acquisition status
         if: always()
-        shell: bash
         run: |
-          REPORT="2/.private-training-corpus/pleias-common-corpus/2026-05-06/ci-${GITHUB_RUN_ID}/preparation-report.json"
-          if [ -f "$REPORT" ]; then
-            node --input-type=module - "$REPORT" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
-          import { readFile } from 'node:fs/promises';
-          const report = JSON.parse(await readFile(process.argv[2], 'utf8'));
-          console.log('## DATA-183 PleIAs source intake');
-          console.log('- Accepted: ' + report.acceptedDocuments);
-          console.log('- Rejected: ' + report.rejectedDocuments);
-          console.log('- Languages: ' + report.languageCount + '/30');
-          console.log('- Exact tags: ' + report.representedTargetLanguageTagCount + '/' + report.targetLanguageTagCount);
-          console.log('- Revision fence: ' + report.sourceRevisionCheck.status);
-          console.log('- Coverage: ' + report.coverageStatus);
-          console.log('No text, row identifiers, per-document URLs or document hashes are emitted.');
-          NODE
-          else
-            echo 'No private aggregate receipt; acquisition is not confirmed.' >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Remove private staging
-        if: always()
-        run: rm -rf 2/.private-training-corpus/pleias-common-corpus
+          {
+            echo "## DATA-183 PleIAs snapshot layout"
+            echo ""
+            echo "- This workflow inspects metadata only."
+            echo "- It does not download Parquet shards or source documents."
+            echo "- It does not create a training corpus or change DATA-30 coverage."
+            echo "- Source intake remains blocked until a bounded, verifiable shard reader is implemented and tested."
+          } >> "$GITHUB_STEP_SUMMARY"

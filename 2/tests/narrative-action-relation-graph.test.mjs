@@ -277,7 +277,7 @@ test("action relation graph validation has no runtime Unicode normalization call
 });
 
 
-test("rejects padded action identifiers before Unicode-equivalent comparison", () => {
+test("rejects padded action phrases when they no longer match exact source evidence", () => {
   const discovery = discover();
   const paddedDiscovery = {
     ...discovery,
@@ -286,14 +286,9 @@ test("rejects padded action identifiers before Unicode-equivalent comparison", (
       value: { ...item.value, actionPhrase: " abrió " }
     }) : item)
   };
-  const review = reviewNarrativeActionRelationCandidates({
+  assert.throws(() => reviewNarrativeActionRelationCandidates({
     snapshot: source,
     discovery: paddedDiscovery,
     decisions: [{ candidateId: paddedDiscovery.candidates[0].id, outcome: "accept" }]
-  });
-  assert.throws(() => projectReviewedNarrativeActionRelationsToGraph({
-    snapshot: source,
-    ...reviewMetadata,
-    review
-  }), /cadena no vacía/u);
+  }), /evidencias que no corresponden/u);
 });

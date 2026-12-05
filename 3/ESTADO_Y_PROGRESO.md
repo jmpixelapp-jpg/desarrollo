@@ -295,3 +295,12 @@ Se reforzó la validación de `baseUnderstanding` en la tubería candidata: adem
 ### Cola unificada de revisión de comprensión — 2026-12-05
 
 Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea mantiene `documentId`, `revision`, módulo de origen y la tarea tipada original. Prueba de integración de orquestación ampliada para verificar cantidad y procedencia. Commits `00fc2e5f` y `6b4abcd8`; CI pendiente.
+
+
+## 2026-12-05 — endurecimiento de procedencia en referencias indirectas
+
+- La síntesis de continuidad valida que `matchedEndpoint` y `matchedDocumentId` correspondan a la evidencia del extremo seleccionado, y que el extremo relacionado corresponda al otro documento de evidencia.
+- Comprueba además la revisión del extremo relacionado y la consistencia de `evidenceDocumentRelation` con los documentos reales.
+- Rechaza identificadores/endpoints incompletos antes de contabilizar o propagar claims a la cola de revisión.
+- Se añadieron regresiones sintéticas para evidencia documental discordante y se actualizaron los fixtures de identidad para declarar endpoints completos.
+- Commits: `ee30cede` (implementación), `5b8b92fd` (pruebas), `bda65884` (documentación). La validación CI de estos cambios está pendiente; no se declara aprobada todavía.

@@ -17,13 +17,13 @@ Las pruebas nuevas de esta entrega verifican contratos de ejecución con materia
 
 Se conserva y conecta el trabajo preexistente:
 - \`language-morphology.ts\`: búsqueda morfológica revisada con Unicode Full Case Folding; preserva el texto y sus offsets, aplica el modo turco y mantiene todas las homografías y formas desconocidas.
-- \`language-morphology-paradigms.ts\`: loader de reglas productivas opcionales, propias, revisadas y exactas por variante BCP 47. Las reglas declaran UPOS, rasgos UD de entrada/salida y operaciones explícitas de prefijo y sufijo; soportan prefijación, sufijación y circunfijos en una derivación, además de sustituciones explícitas de lema para formas irregulares declaradas.
+- \`language-morphology-paradigms.ts\` (motor `0.3.0`): loader de reglas productivas opcionales, propias, revisadas y exactas por variante BCP 47. Las reglas declaran UPOS, rasgos UD de entrada/salida y operaciones explícitas de prefijo/sufijo; soportan prefijación, sufijación y circunfijos en una derivación. Para formas irregulares, admiten el par `sourceLemma`/`replaceStem`, que exige coincidencia exacta del lema fuente tras NFC y nunca se generaliza a otros lexemas con el mismo UPOS/FEATS.
 - El runtime acepta \`approvedMorphologyParadigmRules\`; una forma generada conserva la entrada base y la procedencia completa de la regla (recurso, SHA-256, derechos, evidencia, revisores, fecha y transformación).
 - Se implementaron \`combineApprovedLanguageMorphologyEntryCollections\` y \`combineApprovedLanguageMorphologyParadigmRuleCollections\`. Solo combinan arrays producidos por loaders verificados, validan variantes, hashes e identidades, y permiten usar recursos distintos en los bloques de un documento multilingüe.
 - \`language-syntax.ts\`: consulta anotaciones de oración completa con Unicode Full Case Folding; remapea tokens, constituyentes, cláusulas y conectores a offsets UTF-16 originales. Si un límite cae dentro de un grafema expandido, descarta esa anotación.
 - \`language-morphosyntax-relations.ts\`: cruza evidencia morfológica y sintáctica sin inventar etiquetas.
 
-**Límite vigente:** la generación ejecuta reescrituras concatenativas explícitas de prefijos/sufijos —incluidos circunfijos— que existan en paquetes propios revisados para la variante exacta; aplica una sola derivación desde la entrada base y no encadena formas generadas. No es todavía un generador completo de flexión para los 30 idiomas ni cubre automáticamente infijos, reduplicación, morfología templática/no concatenativa o paradigmas no declarados. La sintaxis sigue necesitando una anotación estructural revisada para la oración. La aceptación morfosintáctica general sigue pendiente.
+**Límite vigente:** la generación ejecuta reescrituras explícitas de prefijos/sufijos —incluidos circunfijos— y sustituciones irregulares de raíz limitadas por `sourceLemma`, siempre desde paquetes revisados para la variante exacta. Cada regla aplica una sola derivación desde la entrada base y nunca encadena formas generadas. Esto no es todavía un generador completo de flexión para los 30 idiomas: no deduce paradigmas, no cubre automáticamente infijos, reduplicación, morfología templática/no concatenativa ni lemas sin regla explícita. La sintaxis sigue necesitando una anotación estructural revisada para la oración. La aceptación morfosintáctica general sigue pendiente.
 
 ### 2. Interpretación contextual real
 
@@ -180,7 +180,7 @@ Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime p
 
 Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice o UD quedaron omitidos. La política vigente permite consultar derechos/procedencia como referencia, pero no descargar, importar, guardar ni entrenar con esos corpus para este producto. No se alteró esa restricción.
 
-**Alcance de lo que demuestra CI:** los 2.210 tests prueban contratos, regresiones, fixtures propios y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
+**Validación posterior de la ampliación irregular (5 de diciembre de 2026):** la compilación TypeScript y la suite completa del área 1 aprobaron **2.228 pruebas, 0 fallidas**. Se verificó `go → went` con sustitución restringida al lema `go`, procedencia de la regla, rechazo de filas sin el par completo `sourceLemma`/`replaceStem` y compatibilidad con paradigmas suffix-only. Los 16 controles de política pasaron; Node.js 26 aprobó en Ubuntu, macOS y Windows. La aceptación lingüística acreditada sigue en **0/30 idiomas y 0/97 variantes**.\n\n**Alcance de lo que demuestra CI:** estos tests prueban contratos, regresiones, fixtures sintéticos propios y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
 
 ## Riesgos y decisiones de calidad
 

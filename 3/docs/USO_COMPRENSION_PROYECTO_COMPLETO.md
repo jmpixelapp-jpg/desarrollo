@@ -176,3 +176,8 @@ La entrada opcional `characterArcAnnotations` activa `characterArcSynthesis`. Ca
 El expediente ordena las anotaciones por cronología declarada y conserva los vínculos enlazados, ambiguos o ausentes. No completa relaciones por proximidad textual ni convierte una decisión seguida de una consecuencia en causalidad automática. Para afirmar causalidad debe existir además un vínculo causal independiente, auditado en el contexto de obra. Los IDs de personaje entre documentos requieren continuidad de identidad declarada y verificada fuera de esta síntesis.
 
 Contadores: `characterArcDossiers`, `characterArcAnnotations`, `characterArcDecisions`, `characterArcConsequences` y `characterArcUnresolvedRelations`. La capa no deduce motivaciones, emociones, aprendizaje, intención o estados mentales.
+
+
+## Entrada de asignaciones de participantes de diálogo desde Área 2
+
+`understandMultilingualProject` acepta opcionalmente `dialogueParticipantAssignments`, el envelope serializado `narrative-dialogue-participant-resolution` del contrato `1.0.0`. El adaptador local `adaptNarrativeDialogueParticipantWire` verifica proyecto, documento, revisión, estado candidate, fuente narrator-reported, offsets UTF-16 y excerpt exacto contra cada snapshot. Las referencias pronominales sin resolver se convierten en `NarrativePronounReference` con lista de candidatos vacía, `candidateStatus: unresolved` y `resolutionStatus: not-confirmed`, y se incorporan al análisis documental correspondiente. No se vuelve a detectar pronombres ni se inventan antecedentes. Se rechazan spans duplicados y revisiones obsoletas. Los contadores `importedParticipantAssignments` e `importedUnresolvedPronounReferences` permiten auditar el material importado.

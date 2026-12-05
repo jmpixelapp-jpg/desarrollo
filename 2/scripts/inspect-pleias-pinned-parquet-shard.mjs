@@ -204,9 +204,14 @@ export function summarizePleiasMetadataRows(rows) {
   const collections = Object.create(null);
   const licenses = Object.create(null);
   const languages = Object.create(null);
+  const openCultureCollections = Object.create(null);
+  const openCultureLicenses = Object.create(null);
+  const openCultureLanguages = Object.create(null);
+  const openCultureSubcollectionLicensePairs = Object.create(null);
   let openCultureRows = 0;
   let openCulturePublicDomainOrCc0Rows = 0;
   let openCultureAttributionLicenseRows = 0;
+  let openCultureRejectedLicenseRows = 0;
   let rowsMissingCollection = 0;
   let rowsMissingLicense = 0;
   let rowsMissingLanguage = 0;
@@ -235,12 +240,20 @@ export function summarizePleiasMetadataRows(rows) {
     if (!language) rowsMissingLanguage += 1;
     if (openType === "Open Culture") {
       openCultureRows += 1;
+      count(openCultureCollections, collection);
+      count(openCultureLicenses, licenseText);
+      count(openCultureLanguages, language);
+      const pair = collection + " | " + (licenseText || "(missing)");
+      openCultureSubcollectionLicensePairs[pair] =
+        (openCultureSubcollectionLicensePairs[pair] ?? 0) + 1;
       if (classifyPleiasLicense(licenseText).accepted) {
         openCulturePublicDomainOrCc0Rows += 1;
       } else {
         const withAttribution = classifyPleiasLicense(licenseText, { allowAttribution: true });
         if (withAttribution.accepted && withAttribution.attributionRequired) {
           openCultureAttributionLicenseRows += 1;
+        } else {
+          openCultureRejectedLicenseRows += 1;
         }
       }
     }
@@ -251,11 +264,18 @@ export function summarizePleiasMetadataRows(rows) {
   );
   return {
     sampleRowCount: rows.length,
+    sampleRowStart: 0,
+    samplingStrategy: "first-contiguous-rows-only; not statistically representative",
     columnsRead: [...PLEIAS_METADATA_SAMPLE_COLUMNS],
     sourceTextColumnRead: false,
     openCultureRows,
     openCulturePublicDomainOrCc0Rows,
     openCultureAttributionLicenseRows,
+    openCultureRejectedLicenseRows,
+    openCultureCollections: sortCounts(openCultureCollections),
+    openCultureLicenses: sortCounts(openCultureLicenses),
+    openCultureLanguages: sortCounts(openCultureLanguages),
+    openCultureSubcollectionLicensePairs: sortCounts(openCultureSubcollectionLicensePairs),
     rowsMissingCollection,
     rowsMissingLicense,
     rowsMissingLanguage,

@@ -23,11 +23,11 @@ const DEPENDENCIES = [
   { dependentId: 3, headId: 0, relation: "root" }
 ];
 
-function makeManifest(family, resourceId, rows) {
+function makeManifest(family, resourceId, rows, baseLanguage = "en") {
   const bytes = new TextEncoder().encode(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
   const sha256 = createHash("sha256").update(bytes).digest("hex");
-  const language = LANGUAGE_CATALOG.find(item => item.tag === "en");
-  assert.ok(language);
+  const language = LANGUAGE_CATALOG.find(item => item.tag === baseLanguage);
+  assert.ok(language, "language catalog entry exists: " + baseLanguage);
   const review = {
     status: "approved",
     reviewerReferences: ["reviewer-a", "reviewer-b"],
@@ -40,9 +40,9 @@ function makeManifest(family, resourceId, rows) {
       schemaVersion: "1.0.0",
       packageId: "runtime-cross-layer-" + family,
       packageVersion: "0.1.0",
-      baseLanguage: "en",
+      baseLanguage,
       displayName: "Runtime cross-layer " + family,
-      targetVariantTags: ["en"],
+      targetVariantTags: [baseLanguage],
       createdAt: "2026-12-04T12:00:00.000Z",
       ownerReference: "project",
       resources: [{
@@ -52,8 +52,8 @@ function makeManifest(family, resourceId, rows) {
         format: "jsonl",
         byteLength: bytes.byteLength,
         sha256,
-        languageTag: "en",
-        variantTags: ["en"],
+        languageTag: baseLanguage,
+        variantTags: [baseLanguage],
         observedScripts: language.scripts,
         direction: language.defaultDirection,
         origin: "project-authored",
@@ -304,3 +304,93 @@ test("public runtime marks syntax relations unverified when morphology has no ex
   assert.equal(subject.dependent.evidenceStatus, "unverified");
   assert.equal(subject.dependent.morphologyTokenStatus, "unmatched");
 });
+
+test("verified morphology-syntax integration traverses all 30 base locales", async () => {
+  const samples = [
+    ["en", "word"], ["zh", "小灯"], ["es", "palabra"], ["fr", "mot"], ["de", "Wort"],
+    ["ru", "слово"], ["ja", "言葉"], ["pt", "palavra"], ["it", "parola"], ["ar", "كلمة"],
+    ["ko", "말"], ["nl", "woord"], ["hi", "शब्द"], ["bn", "শব্দ"], ["ur", "لفظ"],
+    ["tr", "sözcük"], ["pl", "słowo"], ["sv", "ord"], ["fa", "واژه"], ["id", "kata"],
+    ["vi", "từ"], ["el", "λέξη"], ["he", "מילה"], ["uk", "слово"], ["ro", "cuvânt"],
+    ["cs", "slovo"], ["th", "คำ"], ["da", "ord"], ["no", "ord"], ["ta", "சொல்"]
+  ];
+  assert.equal(samples.length, 30);
+  assert.equal(new Set(samples.map(([tag]) => tag)).size, 30);
+  assert.deepEqual(samples.map(([tag]) => tag), LANGUAGE_CATALOG.map(item => item.tag));
+
+  for (const [tag, surface] of samples) {
+    const morphologyRows = [{
+      schemaVersion: "1.0.0",
+      entryId: tag + ":cross-layer:noun",
+      variantTag: tag,
+      surfaceForm: surface,
+      lemma: surface,
+      upos: "NOUN",
+      featureBundle: "Number=Sing"
+    }];
+    const syntaxRows = [{
+      schemaVersion: "1.0.0",
+      entryId: tag + ":cross-layer:single-root",
+      variantTag: tag,
+      sentence: surface,
+      tokens: [{
+        id: 1,
+        startUtf16: 0,
+        endUtf16: surface.length,
+        text: surface,
+        lemma: surface,
+        upos: "NOUN"
+      }],
+      dependencies: [{ dependentId: 1, headId: 0, relation: "root" }]
+    }];
+
+    const morphologyResourceId = "cross-layer-morphology-" + tag;
+    const syntaxResourceId = "cross-layer-syntax-" + tag;
+    const morphologyPackage = makeManifest(
+      "morphology", morphologyResourceId, morphologyRows, tag
+    );
+    const syntaxPackage = makeManifest(
+      "syntax", syntaxResourceId, syntaxRows, tag
+    );
+
+    const [morphology, syntax] = await Promise.all([
+      loadApprovedLanguageMorphologyFromPackage({
+        languageTag: tag,
+        manifest: morphologyPackage.manifest,
+        assets: [{ resourceId: morphologyResourceId, bytes: morphologyPackage.bytes }]
+      }),
+      loadApprovedLanguageSyntaxFromPackage({
+        languageTag: tag,
+        manifest: syntaxPackage.manifest,
+        assets: [{ resourceId: syntaxResourceId, bytes: syntaxPackage.bytes }]
+      })
+    ]);
+    assert.equal(morphology.status, "loaded", tag + ": morphology package");
+    assert.equal(syntax.status, "loaded", tag + ": syntax package");
+
+    const result = processLanguageDocument({
+      projectId: "runtime-morphosyntax-30",
+      documentId: "cross-layer-" + tag,
+      revision: 1,
+      fileName: "sample.txt",
+      bytes: new TextEncoder().encode(surface),
+      languageTag: tag,
+      approvedMorphologyEntries: morphology.entries,
+      approvedSyntaxEntries: syntax.entries
+    });
+
+    assert.notEqual(result.status, "rejected", tag + ": runtime accepted document");
+    assert.equal(result.morphologyProfiles.length, 1, tag + ": morphology profile");
+    assert.equal(result.syntaxProfiles.length, 1, tag + ": syntax profile");
+    assert.equal(result.grammaticalRelationProfiles.length, 1, tag + ": relation profile");
+    const profile = result.grammaticalRelationProfiles[0].analysis;
+    assert.equal(profile.status, "complete", tag + ": exact UPOS reconciliation");
+    assert.equal(profile.coverage.dependencyCount, 1, tag + ": one dependency");
+    assert.equal(profile.coverage.consistentCount, 1, tag + ": root token morphology agrees");
+    assert.equal(profile.coverage.ambiguousCount, 0, tag + ": no ambiguity");
+    assert.equal(profile.coverage.conflictCount, 0, tag + ": no conflict");
+    assert.equal(profile.coverage.unverifiedCount, 0, tag + ": no missing evidence");
+    assert.equal(profile.candidates[0].relations[0].dependent.surfaceForm, surface);
+  }
+});
+

@@ -1,3 +1,10 @@
+## COMPRENSIÓN-30 — escalado de expedientes por acontecimiento (2026-12-04)
+
+- `src/narrative-event-interpretation-synthesis.ts`: índices por acontecimiento para relaciones temporales/causales, impactos, diálogo, perspectiva y revisiones retrospectivas; elimina recorridos globales repetidos por cada evento en esas colecciones.
+- Prueba sintética de escala: 300 acontecimientos, 299 relaciones temporales y 299 causales.
+- Commits: `55155c1` (implementación), `4781daa` (prueba). PR [#347](https://github.com/jmpixelapp-jpg/desarrollo/pull/347), abierta; CI pendiente.
+- No cambia estados de evidencia ni gates lingüísticos; no acredita comprensión humana.
+
 ## Incremento COMPRENSIÓN-30 — integridad de procedencia contextual (2026-12-04)
 
 - Fusión pronominal valida IDs de eventos, co-localización, candidatos e intervenciones de diálogo antes de calcular convergencia.

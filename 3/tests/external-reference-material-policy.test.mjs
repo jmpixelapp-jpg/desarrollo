@@ -84,8 +84,8 @@ test("root owner policy permits licensed external material for training and eval
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   assert.match(permission, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.match(permission, /entrenamiento y\\/o evaluación/u);
+  assert.ok(permission.includes("entrenamiento y/o evaluación"));
   assert.match(permission, /Revisión obligatoria por fuente/u);
   assert.match(agentRules, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.match(agentRules, /entrenamiento y\\/o evaluación/u);
+  assert.ok(agentRules.includes("entrenamiento y/o evaluación"));
 });

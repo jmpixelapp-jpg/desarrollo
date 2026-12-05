@@ -14,9 +14,10 @@
       "extractor-development",
       "unicode-and-script-observation",
       "segmentation-development",
-      "component-quality-assessment"
+      "component-quality-assessment",
+      "statistical-profile-training"
     ],
-    "training": false,
+    "training": true,
     "runtime": false,
     "product": false,
     "gold": false,
@@ -451,5 +452,32 @@
       "developmentUseApproved": true,
       "developmentUseReference": "DATA-159 + individual DATA-163/171/173 rights review"
     }
-  ]
+  ],
+  "trainingProfile": {
+    "enabled": true,
+    "modelType": "hashed-unicode-character-ngram-frequency-profile",
+    "scope": "internal-DATA-30-acquisition-and-source-quality-development-only",
+    "method": "NFC plus locale-aware lowercase; SHA-256 hashed Unicode character n-gram frequencies",
+    "ngramOrders": [
+      1,
+      2,
+      3
+    ],
+    "eligibility": {
+      "completeObservation": true,
+      "zeroOmissions": true,
+      "languageFit": "consistent",
+      "scriptFit": "consistent",
+      "directionFit": "consistent"
+    },
+    "storage": "private-workspace-only",
+    "rawTextInModel": false,
+    "literalNgramStringsInModel": false,
+    "runtime": false,
+    "product": false,
+    "gold": false,
+    "redistribution": false,
+    "independentHoldout": false,
+    "nativeValidation": false
+  }
 }

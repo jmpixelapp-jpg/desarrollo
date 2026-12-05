@@ -44,6 +44,7 @@ export interface NarrativeCausalSignal {
   readonly reason:
     | "effect-marked-without-identified-cause"
     | "causal-link-points-forward-in-time"
+    | "causal-link-temporally-unresolved"
     | "causal-link-unverified-or-unknown"
     | "causal-cycle-detected";
   readonly eventIds: readonly string[];
@@ -76,6 +77,13 @@ function requireId(value: unknown, label: string): asserts value is string {
     throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 caracteres.");
   }
 }
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+}
+
 function validateEvidence(evidence: TextEvidence, snapshot: DocumentSnapshot, label: string): void {
   if (!evidence || typeof evidence !== "object" ||
       evidence.projectId !== snapshot.projectId ||
@@ -84,6 +92,8 @@ function validateEvidence(evidence: TextEvidence, snapshot: DocumentSnapshot, la
       !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) ||
       evidence.start < 0 || evidence.end <= evidence.start ||
       evidence.end > snapshot.text.length ||
+      splitsSurrogatePair(snapshot.text, evidence.start) ||
+      splitsSurrogatePair(snapshot.text, evidence.end) ||
       evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
     throw new RangeError(label + " no coincide exactamente con el snapshot.");
   }
@@ -134,6 +144,7 @@ export function auditNarrativeCausality(
   }
 
   const events = new Map<string, NarrativeCausalEventInput>();
+  const seenEventIds = new Set<string>();
   const eventRanges = new Set<string>();
   let excludedAmbiguousEvents = 0;
   for (let index = 0; index < input.events.length; index += 1) {
@@ -150,12 +161,13 @@ export function auditNarrativeCausality(
     if (!ASSESSMENTS.includes(event.causeAssessment)) {
       throw new TypeError("causeAssessment no admitido.");
     }
+    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    seenEventIds.add(event.eventId);
     validateEvidence(event.evidence, snapshot, "event.evidence");
     if (event.status === "ambiguous") {
       excludedAmbiguousEvents += 1;
       continue;
     }
-    if (events.has(event.eventId)) throw new RangeError("eventId duplicado.");
     const range = JSON.stringify([event.evidence.start, event.evidence.end]);
     if (eventRanges.has(range)) throw new RangeError("Evidencia de evento duplicada.");
     eventRanges.add(range);
@@ -181,13 +193,13 @@ export function auditNarrativeCausality(
     if (link.status !== "supported" && link.status !== "ambiguous") {
       throw new TypeError("link.status no admitido.");
     }
+    if (linkIds.has(link.linkId)) throw new RangeError("linkId duplicado.");
+    linkIds.add(link.linkId);
     validateEvidence(link.evidence, snapshot, "link.evidence");
     if (link.status === "ambiguous") {
       excludedAmbiguousLinks += 1;
       continue;
     }
-    if (linkIds.has(link.linkId)) throw new RangeError("linkId duplicado.");
-    linkIds.add(link.linkId);
     const cause = events.get(link.causeEventId);
     const effect = events.get(link.effectEventId);
     if (!cause || !effect) throw new RangeError("Los extremos del vínculo deben ser eventos supported de esta entrada.");
@@ -201,6 +213,11 @@ export function auditNarrativeCausality(
     // be interpreted as a causal claim or reported as a temporal inversion.
     if (isDirectionalCausalRelation && cause.chronologyOrder > effect.chronologyOrder) {
       signals.push(makeSignal("causal-link-points-forward-in-time",
+        [cause.eventId, effect.eventId], [cause.evidence, link.evidence, effect.evidence], link));
+    } else if (isDirectionalCausalRelation && cause.chronologyOrder === effect.chronologyOrder) {
+      // Equal local order cannot establish direction; keep the link but surface
+      // the missing temporal resolution instead of silently treating it as valid.
+      signals.push(makeSignal("causal-link-temporally-unresolved",
         [cause.eventId, effect.eventId], [cause.evidence, link.evidence, effect.evidence], link));
     }
     if (link.relation === "correlates-with") correlationLinkCount += 1;

@@ -49,3 +49,141 @@ test("rejects character index references to impacts outside its document report"
  r2.characters[0]={...r2.characters[0],sourceImpactIds:["impact-one"]};
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snap("c1","Texto uno"),snap("c2","Texto dos")],reports:[r1,r2]}),/impacto fuente inexistente/u);
 });
+
+test("orders chapters only from explicit editorial documentOrder metadata", () => {
+ const first=snap("chapter-a","Ana recuerda la promesa.");
+ const second=snap("chapter-b","Ana toma una decisión.");
+ const result=buildNarrativeWorkContext({
+  snapshots:[first,second],
+  reports:[report("chapter-a",first.text,"event-a","ana"),report("chapter-b",second.text,"event-b","ana")],
+  documentOrderByDocument:{"chapter-b":1,"chapter-a":0}
+ });
+ assert.deepEqual(result.documents.map(item=>item.documentId),["chapter-a","chapter-b"]);
+ assert.deepEqual(result.documents.map(item=>item.documentOrder),[0,1]);
+});
+
+test("links character identities across chapters only with two exact explicit evidence spans",()=>{
+ const first=snap("c1","Ana volvió a la casa.");
+ const second=snap("c2","La viajera, Ana, reconoció el jardín.");
+ const result=buildNarrativeWorkContext({
+  snapshots:[first,second],
+  reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","traveler")],
+  characterIdentityAssertions:[{
+   assertionId:"identity-ana-traveler",
+   sourceScopedCharacterId:"c1@1::ana",
+   targetScopedCharacterId:"c2@1::traveler",
+   status:"supported",
+   sourceEvidence:evidence("c1","Ana"),
+   targetEvidence:{...evidence("c2","La viajera, Ana, reconoció el jardín."),start:12,end:15,excerpt:"Ana"}
+  }]
+ });
+ assert.equal(result.characterIdentityLinks.length,1);
+ assert.equal(result.counts.characterIdentityLinks,1);
+ assert.equal(result.characters.find(x=>x.scopedCharacterId==="c1@1::ana").identityStatus,"supported-link");
+ assert.equal(result.characters.find(x=>x.scopedCharacterId==="c2@1::traveler").identityStatus,"supported-link");
+});
+test("rejects cross-chapter identity assertions without exact evidence on both sides",()=>{
+ const first=snap("c1","Ana volvió a la casa.");
+ const second=snap("c2","La viajera reconoció el jardín.");
+ assert.throws(()=>buildNarrativeWorkContext({
+  snapshots:[first,second],
+  reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","traveler")],
+  characterIdentityAssertions:[{
+   assertionId:"bad-identity",
+   sourceScopedCharacterId:"c1@1::ana",
+   targetScopedCharacterId:"c2@1::traveler",
+   status:"supported",
+   sourceEvidence:evidence("c1","Ana"),
+   targetEvidence:evidence("c2","Ana")
+  }]
+ }),/sourceEvidence|targetEvidence/u);
+});
+
+test("rejects duplicate or contradictory identity assertions for the same cross-document pair",()=>{
+ const first=snap("c1","Ana volvió a la casa.");
+ const second=snap("c2","La viajera, Ana, reconoció el jardín.");
+ const base={sourceScopedCharacterId:"c1@1::ana",targetScopedCharacterId:"c2@1::traveler",sourceEvidence:evidence("c1","Ana"),targetEvidence:{...evidence("c2","La viajera, Ana, reconoció el jardín."),start:12,end:15,excerpt:"Ana"}};
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[first,second],reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","traveler")],characterIdentityAssertions:[{...base,assertionId:"one",status:"supported"},{...base,assertionId:"two",status:"ambiguous"}]}),/duplicadas o contradictorias/u);
+});
+
+test("rejects duplicate character index records within a chapter",()=>{
+ const snapshot=snap("c1","Ana llega.");
+ const duplicated=report("c1",snapshot.text,"e1","ana");
+ duplicated.characters.push({...duplicated.characters[0]});
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snapshot],reports:[duplicated]}),/characterId duplicado/u);
+});
+test("rejects duplicate event or impact references in a character index",()=>{
+ const snapshot=snap("c1","Ana llega.");
+ const duplicated=report("c1",snapshot.text,"e1","ana");
+ duplicated.characters[0]={...duplicated.characters[0],cooccurringEventIds:["e1","e1"]};
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snapshot],reports:[duplicated]}),/referencias duplicadas/u);
+});
+
+test("rejects character identity evidence that splits a Unicode surrogate pair",()=>{
+ const first=snap("c1","😀Ana llega.");
+ const second=snap("c2","Ana vuelve.");
+ const resultInput={
+  snapshots:[first,second],
+  reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","ana")],
+  characterIdentityAssertions:[{
+   assertionId:"split-surrogate",
+   sourceScopedCharacterId:"c1@1::ana",
+   targetScopedCharacterId:"c2@1::ana",
+   status:"supported",
+   sourceEvidence:{...evidence("c1",first.text),start:1,end:2,excerpt:"\ud83d"},
+   targetEvidence:evidence("c2","Ana")
+  }]
+ };
+ assert.throws(()=>buildNarrativeWorkContext(resultInput),/divide un par sustituto Unicode/u);
+});
+
+test("orders consolidated events by explicit editorial chapter order", () => {
+ const first=snap("chapter-z","Ana decide partir.");
+ const second=snap("chapter-a","Ana recuerda el viaje.");
+ const result=buildNarrativeWorkContext({
+  snapshots:[first,second],
+  reports:[report("chapter-z",first.text,"event-first","ana"),report("chapter-a",second.text,"event-second","ana")],
+  documentOrderByDocument:{"chapter-z":0,"chapter-a":1}
+ });
+ assert.deepEqual(result.documents.map(item=>item.documentId),["chapter-z","chapter-a"]);
+ assert.deepEqual(result.events.map(item=>item.eventId),["event-first","event-second"]);
+});
+
+test("orders character impacts by editorial chapter and event position", () => {
+ const first=snap("chapter-z","Ana decide partir.");
+ const second=snap("chapter-a","Ana recuerda el viaje.");
+ const firstReport=report("chapter-z",first.text,"event-first","ana");
+ const secondReport=report("chapter-a",second.text,"event-second","ana");
+ firstReport.characterImpacts=[{impactId:"z-impact",eventId:"event-first",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("chapter-z",first.text)}];
+ secondReport.characterImpacts=[{impactId:"a-impact",eventId:"event-second",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"helps",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("chapter-a",second.text)}];
+ const result=buildNarrativeWorkContext({
+  snapshots:[first,second],reports:[firstReport,secondReport],
+  documentOrderByDocument:{"chapter-z":0,"chapter-a":1}
+ });
+ assert.deepEqual(result.characterImpacts.map(item=>item.impactId),["z-impact","a-impact"]);
+});
+
+test("orders temporal and causal work links by editorial event sequence",()=>{
+ const first=snap("chapter-z","Ana decide partir.");
+ const second=snap("chapter-a","Ana recuerda el viaje.");
+ const firstReport=report("chapter-z",first.text,"event-first","ana");
+ const secondReport=report("chapter-a",second.text,"event-second","ana");
+ firstReport.temporalEdges=[{relationId:"z-temporal",fromEventId:"event-first",toEventId:"event-first",relation:"before",status:"candidate",referenceEventCandidateIds:[],evidence:evidence("chapter-z",first.text)}];
+ secondReport.temporalEdges=[{relationId:"a-temporal",fromEventId:"event-second",toEventId:"event-second",relation:"after",status:"candidate",referenceEventCandidateIds:[],evidence:evidence("chapter-a",second.text)}];
+ firstReport.causalEdges=[{linkId:"z-causal",causeEventId:"event-first",effectEventId:"event-first",relation:"causes",status:"supported",evidence:evidence("chapter-z",first.text)}];
+ secondReport.causalEdges=[{linkId:"a-causal",causeEventId:"event-second",effectEventId:"event-second",relation:"causes",status:"supported",evidence:evidence("chapter-a",second.text)}];
+ const result=buildNarrativeWorkContext({snapshots:[first,second],reports:[firstReport,secondReport],documentOrderByDocument:{"chapter-z":0,"chapter-a":1}});
+ assert.deepEqual(result.temporalEdges.map(edge=>edge.relationId),["z-temporal","a-temporal"]);
+ assert.deepEqual(result.causalEdges.map(edge=>edge.linkId),["z-causal","a-causal"]);
+});
+
+test("rejects an oversized chapter snapshot before consolidating work context",()=>{
+ const oversized=snap("large-chapter","x".repeat(2_000_001));
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[oversized],reports:[]}),/2.000.000 unidades UTF-16/u);
+});
+
+test("rejects a multi-chapter work whose combined text exceeds the aggregate limit",()=>{
+ const chapters=Array.from({length:25},(_,i)=>snap("large-"+i,"x".repeat(2_000_000)));
+ chapters.push(snap("large-final","y"));
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:chapters,reports:[]}),/límite total de 50.000.000 unidades UTF-16/u);
+});

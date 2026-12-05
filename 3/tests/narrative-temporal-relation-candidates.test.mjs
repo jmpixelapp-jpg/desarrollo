@@ -800,3 +800,61 @@ test("handles very large sentence collections without argument-spread overflow",
  assert.equal(result.relations.length,0);
  assert.equal(result.unresolvedCueCount,0);
 });
+
+test("recognizes explicit flashback and retrospective cues without treating them as causal links", () => {
+ const cases=[
+  ["Mara opened the door. In a flashback, she left.","en"],
+  ["Mara abrió la puerta. Antes, ella se marchó.","es"]
+ ];
+ for(const [text,language] of cases){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(text,language));
+  assert.equal(result.relations.length,1,language);
+  assert.equal(result.relations[0].relation,"before",language);
+  assert.equal(result.relations[0].status,"candidate",language);
+  assert.equal("causalRelation" in result.relations[0],false);
+ }
+});
+
+test("recognizes Portuguese retrospective and flashback markers without inferring causality",()=>{
+ const cases=[
+  ["Mara abriu a porta. Em flashback, ela partiu.","before"],
+  ["Mara abriu a porta. Anos antes, ela partiu.","before"],
+  ["Mara abriu a porta. Em retrospectiva, ela partiu.","before"]
+ ];
+ for(const [source,expected] of cases){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(source,"pt"));
+  assert.equal(result.relations.length,1,source);
+  assert.equal(result.relations[0].relation,expected,source);
+  assert.equal(result.relations[0].status,"candidate",source);
+  assert.equal("causalRelation" in result.relations[0],false);
+ }
+});
+
+test("recognizes additional Spanish retrospective cues conservatively",()=>{
+ for(const source of [
+  "Mara abrió la puerta. Mucho antes, ella salió.",
+  "Mara abrió la puerta. Tiempo atrás, ella salió.",
+  "Mara abrió la puerta. Hace años, ella salió."
+ ]){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(source,"es"));
+  assert.equal(result.relations.length,1,source);
+  assert.equal(result.relations[0].relation,"before",source);
+  assert.equal(result.relations[0].status,"candidate",source);
+ }
+});
+
+test("recognizes additional Portuguese long-range retrospective markers",()=>{
+ const cases=[
+  "Mara abriu a porta. Muitos anos antes, ela partiu.",
+  "Mara abriu a porta. Muitos anos atrás, ela partiu.",
+  "Mara abriu a porta. Há muitos anos, ela partiu.",
+  "Mara abriu a porta. Há décadas, ela partiu."
+ ];
+ for(const source of cases){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(source,"pt"));
+  assert.equal(result.relations.length,1,source);
+  assert.equal(result.relations[0].relation,"before",source);
+  assert.equal(result.relations[0].status,"candidate",source);
+  assert.equal(result.relations[0].referenceSelectionStatus,"unique",source);
+ }
+});

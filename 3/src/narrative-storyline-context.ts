@@ -3,6 +3,9 @@ import type { NarrativeEventConsequenceBridgeReport } from "./narrative-event-co
 import type { TextEvidence } from "./contracts.js";
 
 export const NARRATIVE_STORYLINE_CONTEXT_VERSION = "0.1.0" as const;
+export const MAX_STORYLINE_EVENTS = 20_000;
+export const MAX_STORYLINE_RELATIONS = 50_000;
+export const MAX_STORYLINE_IMPACTS = 50_000;
 export interface StorylineTemporalEdge { readonly relationId: string; readonly fromEventId: string; readonly toEventId: string; readonly relation: string; readonly status: "candidate" | "ambiguous"; readonly referenceEventCandidateIds: readonly string[]; readonly evidence: TextEvidence; }
 export interface StorylineCausalEdge { readonly linkId: string; readonly causeEventId: string; readonly effectEventId: string; readonly relation: string; readonly status: "supported" | "ambiguous"; readonly evidence: TextEvidence; }
 export interface StorylineCharacterImpact { readonly impactId: string; readonly eventId: string; readonly sourceCharacterId: string; readonly targetCharacterId: string; readonly impactKind: string; readonly relation: string; readonly parentImpactIds: readonly string[]; readonly status: "supported" | "ambiguous"; readonly evidence: TextEvidence; }
@@ -15,6 +18,20 @@ function requireId(value: unknown,label:string): asserts value is string { if(ty
 /** Construye un índice global sin deducir causalidad, identidad ni semántica desde la coaparición o el tiempo. */
 export function buildNarrativeStorylineContext(input: { readonly eventGraph:NarrativeEventContextGraphReport; readonly consequences:NarrativeEventConsequenceBridgeReport }): NarrativeStorylineContextReport {
  if(!input?.eventGraph||!input?.consequences||!Array.isArray(input.eventGraph.events)||!Array.isArray(input.consequences.events)) throw new TypeError("Se requieren el grafo de eventos y el puente de consecuencias.");
+ if(input.eventGraph.events.length>MAX_STORYLINE_EVENTS||input.consequences.events.length>MAX_STORYLINE_EVENTS) throw new RangeError("La compilación de obra supera el límite de 20.000 eventos.");
+ let relationCount=0,impactCount=0;
+ for(const event of input.eventGraph.events){
+  if(!Array.isArray(event.outgoingTemporalRelations)) throw new TypeError("Las relaciones temporales deben ser listas.");
+  relationCount+=event.outgoingTemporalRelations.length;
+  if(relationCount>MAX_STORYLINE_RELATIONS) throw new RangeError("La compilación supera el límite de 50.000 relaciones.");
+ }
+ for(const event of input.consequences.events){
+  if(!Array.isArray(event.causalEdgesAsCause)||!Array.isArray(event.characterImpacts)) throw new TypeError("Las relaciones causales y los impactos deben ser listas.");
+  relationCount+=event.causalEdgesAsCause.length;
+  impactCount+=event.characterImpacts.length;
+  if(relationCount>MAX_STORYLINE_RELATIONS) throw new RangeError("La compilación supera el límite de 50.000 relaciones.");
+  if(impactCount>MAX_STORYLINE_IMPACTS) throw new RangeError("La compilación supera el límite de 50.000 impactos.");
+ }
  const graph=input.eventGraph, bridge=input.consequences; const projectId=graph.projectId;
  if(!projectId||bridge.projectId!==projectId) throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
  const graphEvents=new Map(graph.events.map(e=>[e.eventId,e])); if(graphEvents.size!==graph.events.length) throw new RangeError("El grafo repite eventId.");
@@ -40,6 +57,14 @@ export function buildNarrativeStorylineContext(input: { readonly eventGraph:Narr
  let currentDocument="",documentOrder=0;
  for(let index=0;index<sourceOrderedEvents.length;index++){const event=sourceOrderedEvents[index]!;if(event.evidence.documentId!==currentDocument){currentDocument=event.evidence.documentId;documentOrder=0;}documentOrderByEvent.set(event.eventId,++documentOrder);const previous=sourceOrderedEvents[index-1],next=sourceOrderedEvents[index+1];previousSourceEventById.set(event.eventId,previous?.evidence.documentId===event.evidence.documentId?previous.eventId:null);nextSourceEventById.set(event.eventId,next?.evidence.documentId===event.evidence.documentId?next.eventId:null);}
  const eventNodes=sourceOrderedEvents.map((event,index)=>Object.freeze({eventId:event.eventId,evidence:event.evidence,sourceOrder:index+1,sourceDocumentOrder:documentOrderByEvent.get(event.eventId)!,previousSourceEventId:previousSourceEventById.get(event.eventId)!,nextSourceEventId:nextSourceEventById.get(event.eventId)!,cooccurringEntityIds:Object.freeze([...new Set(event.participants.map(p=>p.entityId))].sort()),incomingTemporalRelationIds:sorted(temporalInByEvent.get(event.eventId)),outgoingTemporalRelationIds:sorted(temporalOutByEvent.get(event.eventId)),incomingCausalLinkIds:sorted(causalInByEvent.get(event.eventId)),outgoingCausalLinkIds:sorted(causalOutByEvent.get(event.eventId)),impactIds:sorted(impactIdsByEvent.get(event.eventId)),reviewStatus:"requires-human-review" as const}));
- const temporalEdges=[...temporal.values()].sort((a,b)=>a.relationId.localeCompare(b.relationId));const causalEdges=causal.sort((a,b)=>a.linkId.localeCompare(b.linkId));const characterEntries=[...characters.entries()].map(([characterId,x])=>Object.freeze({characterId,cooccurringEventIds:Object.freeze([...x.co].sort()),sourceImpactIds:Object.freeze([...x.source].sort()),targetImpactIds:Object.freeze([...x.target].sort()),identityStatus:"upstream-id-unverified" as const})).sort((a,b)=>a.characterId.localeCompare(b.characterId));
+ const sourceOrderByEvent=new Map(sourceOrderedEvents.map((event,index)=>[event.eventId,index]));
+ const compareEventPair=(leftFrom:string,leftTo:string,rightFrom:string,rightTo:string)=>{
+  return sourceOrderByEvent.get(leftFrom)!-sourceOrderByEvent.get(rightFrom)!||
+   sourceOrderByEvent.get(leftTo)!-sourceOrderByEvent.get(rightTo)!;
+ };
+ const temporalEdges=[...temporal.values()].sort((a,b)=>
+  compareEventPair(a.fromEventId,a.toEventId,b.fromEventId,b.toEventId)||a.relationId.localeCompare(b.relationId));
+ const causalEdges=causal.sort((a,b)=>
+  compareEventPair(a.causeEventId,a.effectEventId,b.causeEventId,b.effectEventId)||a.linkId.localeCompare(b.linkId));const characterEntries=[...characters.entries()].map(([characterId,x])=>Object.freeze({characterId,cooccurringEventIds:Object.freeze([...x.co].sort()),sourceImpactIds:Object.freeze([...x.source].sort()),targetImpactIds:Object.freeze([...x.target].sort()),identityStatus:"upstream-id-unverified" as const})).sort((a,b)=>a.characterId.localeCompare(b.characterId));
  return Object.freeze({version:NARRATIVE_STORYLINE_CONTEXT_VERSION,projectId,events:Object.freeze(eventNodes),temporalEdges:Object.freeze(temporalEdges),causalEdges:Object.freeze(causalEdges),characterImpacts:Object.freeze(impacts),characters:Object.freeze(characterEntries),counts:Object.freeze({events:eventNodes.length,temporalEdges:temporalEdges.length,ambiguousTemporalEdges:temporalEdges.filter(e=>e.status==="ambiguous").length,causalEdges:causalEdges.filter(e=>e.relation!=="correlates-with").length,correlationEdges:causalEdges.filter(e=>e.relation==="correlates-with").length,ambiguousCausalEdges:causalEdges.filter(e=>e.status==="ambiguous").length,characterImpacts:impacts.filter(i=>i.status==="supported").length,ambiguousCharacterImpacts:impacts.filter(i=>i.status==="ambiguous").length,characters:characterEntries.length}),limitations:Object.freeze(["El índice consolida informes previos; no vuelve a interpretar el texto.", "Los vínculos temporales siguen siendo candidatos o ambiguos y no son causalidad.", "Los vínculos causales proceden de anotaciones explícitas auditadas; correlación se contabiliza aparte.", "La coaparición de entidades no asigna agente, paciente ni papel semántico.", "Los IDs de personaje son referencias upstream no verificadas como identidad real.", "Los impactos conservan estado, dirección y evidencia; no prueban motivación ni efecto implícito.", "No se infieren relaciones entre documentos si los informes de entrada no las proporcionan.", "Todos los nodos y enlaces requieren revisión humana; no equivale a comprensión humana validada en 30 idiomas."])});
 }

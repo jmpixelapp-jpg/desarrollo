@@ -216,3 +216,65 @@ test("rejects padded dialogue and participant identifiers instead of accepting a
     assert.throws(() => audit([item]), /identificador no vacío/u);
   }
 });
+
+test("preserves direct, indirect and free-indirect discourse annotations separately", () => {
+  const result = audit([
+    event("direct", "Ana pregunta a Luis.", { discourseMode: "direct" }),
+    event("indirect", "Luis revela el secreto.", { discourseMode: "indirect" }, 21),
+    event("free-indirect", "Ana menciona la clave.", { discourseMode: "free-indirect" }, 43),
+    event("reported", "Luis responde a Ana.", { discourseMode: "reported" }, 67)
+  ]);
+  assert.deepEqual(result.discourseModeCounts, {
+    direct: 1, indirect: 1, "free-indirect": 1, reported: 1, unclassified: 0
+  });
+});
+
+test("rejects an answer linked to its own utterance ID",()=>{
+ assert.throws(()=>audit([event("self-answer","Luis responde a Ana.",{eventKind:"answer",speakerId:"luis",recipientId:"ana",linkedQuestionId:"self-answer"},67)]),/no puede enlazarse a sí misma/u);
+});
+
+test("rejects dialogue evidence that splits a Unicode surrogate pair",()=>{
+ const emojiText="😀Ana pregunta a Luis.";
+ const emojiSnapshot={...snapshot,text:emojiText};
+ const invalidEvent={...event("split","Ana pregunta a Luis.",{}),evidence:{
+  projectId:emojiSnapshot.projectId,documentId:emojiSnapshot.documentId,
+  revision:emojiSnapshot.revision,start:1,end:2,excerpt:emojiText.slice(1,2)
+ }};
+ assert.throws(()=>auditCharacterDialogue({
+  requestId:"unicode-boundary",snapshot:emojiSnapshot,events:[invalidEvent]
+ }),/snapshot exacto/u);
+});
+
+
+test("rejects linked question IDs on non-answer utterances",()=>{
+ assert.throws(()=>audit([event("not-answer","Ana menciona la clave.",{
+  eventKind:"reference",linkedQuestionId:"question"
+ })]),/solo se admite en una respuesta/u);
+});
+
+test("keeps answers linked to ambiguous questions explicitly unresolved",()=>{
+ const result=audit([
+  event("uncertain-question","Ana pregunta a Luis.",{
+   eventKind:"question",status:"ambiguous",chronologyOrder:1
+  }),
+  event("answer","Luis responde a Ana.",{
+   eventKind:"answer",speakerId:"luis",recipientId:"ana",
+   linkedQuestionId:"uncertain-question",chronologyOrder:2
+  },67)
+ ]);
+ assert.equal(result.excludedAmbiguousUtterances,1);
+ assert.ok(result.reviewItems.some(item=>
+  item.reason==="answer-linked-question-ambiguous" &&
+  item.utteranceId==="answer" &&
+  item.relatedUtteranceId==="uncertain-question" &&
+  item.relatedEvidence.excerpt==="Ana pregunta a Luis."
+ ));
+ assert.ok(!result.reviewItems.some(item=>
+  item.reason==="answer-linked-question-not-in-input"
+ ));
+});
+
+test("rejects dialogue snapshots beyond the text processing safety limit",()=>{
+ const oversized={...snapshot,text:"x".repeat(2_000_001)};
+ assert.throws(()=>auditCharacterDialogue({requestId:"dialogue-text-limit",snapshot:oversized,events:[]}),/2.000.000 unidades UTF-16/u);
+});

@@ -398,10 +398,10 @@ test("does not cross knowledge identities or timelines when checking a source", 
     entry.reason === "acquired-before-source-knew"));
 });
 
-test("validates and preserves an indirect source chain from immediate relay to original source",()=>{const result=audit([event("recipient","Mara oye un rumor.",{eventKind:"acquired",sourceId:"luis",sourceChain:["luis","person:carlos","document:archive"],chronologyOrder:2}),event("luis-acquires","Mara usa el secreto.",{characterId:"luis",eventKind:"acquired",chronologyOrder:5},19)]);const item=result.reviewItems.find(entry=>entry.reason==="acquired-before-source-knew");assert.deepEqual(item.sourceChain,["luis","person:carlos","document:archive"]);assert.throws(()=>audit([event("bad-chain","Mara oye un rumor.",{eventKind:"acquired",sourceId:"luis",sourceChain:["person:carlos","document:archive"]})]),/sourceId debe coincidir/u);assert.throws(()=>audit([event("cycle","Mara oye un rumor.",{eventKind:"acquired",sourceId:"luis",sourceChain:["luis","person:carlos","luis"]})]),/ciclos/u);assert.throws(()=>audit([event("oversized-chain","Mara oye un rumor.",{eventKind:"acquired",sourceId:"source:0",sourceChain:Array.from({length:33},(_,index)=>"source:"+index)})]),/máximo de 32/u);});
+test("validates and preserves an indirect source chain from immediate relay to original source",()=>{const result=audit([event("recipient","Mara oye un rumor.",{eventKind:"acquired",sourceId:"luis",sourceRelation:"transmitted",sourceChain:["luis","person:carlos","document:archive"],chronologyOrder:2}),event("luis-acquires","Mara usa el secreto.",{characterId:"luis",eventKind:"acquired",chronologyOrder:5},19)]);const item=result.reviewItems.find(entry=>entry.reason==="acquired-before-source-knew");assert.deepEqual(item.sourceChain,["luis","person:carlos","document:archive"]);assert.throws(()=>audit([event("bad-chain","Mara oye un rumor.",{eventKind:"acquired",sourceId:"luis",sourceRelation:"transmitted",sourceChain:["person:carlos","document:archive"]})]),/sourceId debe coincidir/u);assert.throws(()=>audit([event("cycle","Mara oye un rumor.",{eventKind:"acquired",sourceId:"luis",sourceRelation:"transmitted",sourceChain:["luis","person:carlos","luis"]})]),/ciclos/u);assert.throws(()=>audit([event("oversized-chain","Mara oye un rumor.",{eventKind:"acquired",sourceId:"source:0",sourceRelation:"transmitted",sourceChain:Array.from({length:33},(_,index)=>"source:"+index)})]),/máximo de 32/u);});
 
 
-test("keeps source relation separate from epistemic classification",()=>{const result=audit([event("transmit","Mara oye un rumor.",{eventKind:"acquired",epistemicKind:"rumor",sourceId:"speaker:ana",sourceRelation:"transmitted"})]);assert.equal(result.indexedEvents,1);assert.equal(result.reviewItems.length,0);assert.throws(()=>audit([event("bad-relation","Mara oye un rumor.",{eventKind:"acquired",sourceRelation:"corroborated"})]),/sourceId es obligatorio/u);assert.throws(()=>audit([event("bad-chain-relation","Mara oye un rumor.",{eventKind:"acquired",sourceId:"speaker:ana",sourceRelation:"contradicted",sourceChain:["speaker:ana","document:one"]})]),/sourceChain solo/u);});
+test("keeps source relation separate from epistemic classification",()=>{const result=audit([event("transmit","Mara oye un rumor.",{eventKind:"acquired",epistemicKind:"rumor",sourceId:"speaker:ana",sourceRelation:"transmitted"})]);assert.equal(result.indexedEvents,1);assert.equal(result.reviewItems.length,0);assert.throws(()=>audit([event("bad-relation","Mara oye un rumor.",{eventKind:"acquired",sourceRelation:"corroborated"})]),/sourceId es obligatorio/u);assert.throws(()=>audit([event("bad-chain-relation","Mara oye un rumor.",{eventKind:"acquired",sourceId:"speaker:ana",sourceRelation:"contradicted",sourceChain:["speaker:ana","document:one"]})]),/sourceRelation transmitted/u);});
 
 
 test("rejects padded knowledge, character, timeline and source identifiers", () => {
@@ -411,10 +411,54 @@ test("rejects padded knowledge, character, timeline and source identifiers", () 
     { knowledgeId: " secret " },
     { timelineId: " main " },
     { sourceId: " luis " },
-    { sourceChain: ["luis", " document:archive "] }
+    { sourceId: "luis", sourceRelation: "transmitted", sourceChain: ["luis", " document:archive "] }
   ]) {
     assert.throws(() => audit([
       event("canonical-identity", "Mara oye un rumor.", overrides)
     ]), /identificador no vacío/u);
   }
+});
+
+test("rejects knowledge evidence that splits a Unicode surrogate pair",()=>{
+  const emojiText="😀Mara adquiere el dato.";
+  const emojiSnapshot={...snapshot,text:emojiText};
+  const invalidEvent={...event("split","Mara oye un rumor."),evidence:{
+   projectId:emojiSnapshot.projectId,documentId:emojiSnapshot.documentId,
+   revision:emojiSnapshot.revision,start:1,end:2,excerpt:emojiText.slice(1,2)
+  }};
+  assert.throws(()=>auditCharacterKnowledgeProgression({
+   requestId:"unicode-boundary",snapshot:emojiSnapshot,events:[invalidEvent]
+  }),/snapshot exacto/u);
+});
+
+test("requires an explicit transmitted relation for knowledge source chains",()=>{
+ const base=event("bad-chain-relation","Mara oye un rumor.",{
+  eventKind:"acquired",sourceId:"speaker:ana",
+  sourceChain:["speaker:ana","document:archive"]
+ });
+ assert.throws(()=>audit([base]),/sourceRelation transmitted explícitos/u);
+});
+
+test("rejects source chains on knowledge-use events",()=>{
+ assert.throws(()=>audit([event("invalid-use-chain","Mara usa el secreto.",{
+  eventKind:"used",useMode:"mentioned",sourceId:"speaker:ana",
+  sourceRelation:"transmitted",sourceChain:["speaker:ana","document:archive"]
+ },19)]),/adquisición o corrección/u);
+});
+
+test("rejects malformed and overlong knowledge source chains before indexing",()=>{
+ const make=(sourceChain,sourceId="speaker:ana")=>event("chain-check","Mara oye un rumor.",{
+  eventKind:"acquired",sourceId,sourceRelation:"transmitted",sourceChain
+ });
+ assert.throws(()=>audit([make([])]),/al menos dos fuentes/u);
+ assert.throws(()=>audit([make(["speaker:ana","speaker:ana"])]),/ciclos|duplicadas/u);
+ assert.throws(()=>audit([make(Array.from({length:33},(_,i)=>"source:"+i),"source:0")]),/máximo de 32/u);
+ assert.throws(()=>audit([make(["speaker:ana","document:archive"],"speaker:other")]),/coincidir/u);
+});
+
+test("rejects snapshots beyond the text processing safety limit",()=>{
+ const oversized={...snapshot,text:"x".repeat(2_000_001)};
+ assert.throws(()=>auditCharacterKnowledgeProgression({
+  requestId:"text-limit",snapshot:oversized,events:[]
+ }),/límite de 2.000.000 unidades UTF-16/u);
 });

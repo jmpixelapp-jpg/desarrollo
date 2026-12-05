@@ -63,14 +63,14 @@ export const NARRATIVE_SIMULTANEOUS_MARKERS: Readonly<Record<Language, readonly 
 
 /** Marcadores temporales explícitos adicionales para relaciones locales; catálogo inicial revisable. */
 export const NARRATIVE_RELATION_TEMPORAL_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
-  en: Object.freeze(["after","afterwards","afterward","later","before","earlier","previously","then","next","subsequently"]),
+  en: Object.freeze(["after","afterwards","afterward","later","before","earlier","previously","then","next","subsequently","flashback","in a flashback","years earlier","decades earlier"]),
   zh: Object.freeze(["以后","之后","之前","然后","随后"]),
-  es: Object.freeze(["después","luego de","más tarde","más adelante","antes","anteriormente","entonces","luego"]),
+  es: Object.freeze(["después","luego de","más tarde","más adelante","antes","anteriormente","entonces","luego","años antes","años atrás","décadas antes","mucho antes","tiempo atrás","hace años","en un flashback","en retrospectiva"]),
   fr: Object.freeze(["après","plus tard","avant","auparavant","ensuite","puis"]),
   de: Object.freeze(["danach","später","vorher","zuvor","dann","anschließend"]),
   ru: Object.freeze(["после","позже","до","ранее","затем","потом"]),
   ja: Object.freeze(["後で","その後","前に","その前に","それから"]),
-  pt: Object.freeze(["depois","mais tarde","antes","anteriormente","então","em seguida"]),
+  pt: Object.freeze(["depois","mais tarde","antes","anteriormente","então","em seguida","anos antes","décadas antes","anos atrás","décadas atrás","muitos anos antes","muitos anos atrás","há muitos anos","há décadas","em flashback","em retrospectiva"]),
   it: Object.freeze(["dopo","più tardi","prima","precedentemente","poi","successivamente"]),
   ar: Object.freeze(["بعد","لاحقا","بعدا","بعد ذلك","قبل","سابقا","ثم"]),
   ko: Object.freeze(["후에","그 후","그 전에","전에","그다음"]),
@@ -167,7 +167,7 @@ export const NARRATIVE_MODALITY_MARKERS: Readonly<Record<Language, readonly stri
 export const NARRATIVE_SIGNAL_LEXICONS: Readonly<Record<Language, Lexicon>> = Object.freeze({
   en: lex("said|asked|went|ran|open|opened|closed|leave|left|found", "said|asked|replied|whispered|shouted", "before|after|then|yesterday|tomorrow|later", "not|never|no", "he|she|they|him|her|them"),
   zh: lex("说|问|去|跑|打开|发现|离开", "说|问|回答|低声说|喊", "之前|以后|然后|昨天|明天|后来", "不|没|没有", "他|她|它|他们|她们"),
-  es: lex("dijo|preguntó|fue|corrió|abre|abrió|encontró|salió", "dijo|preguntó|respondió|susurró|gritó", "antes|después|entonces|ayer|mañana|luego", "no|nunca|jamás", "él|ella|ellos|ellas|lo|la|le"),
+  es: lex("dijo|preguntó|fue|corrió|abre|abrió|encontró|salió|marchó", "dijo|preguntó|respondió|susurró|gritó", "antes|después|entonces|ayer|mañana|luego", "no|nunca|jamás", "él|ella|ellos|ellas|lo|la|le"),
   fr: lex("dit|demanda|alla|courut|ouvrit|trouva|partit", "dit|demanda|répondit|murmura|cria", "avant|après|puis|hier|demain|ensuite", "ne|pas|jamais|non", "il|elle|ils|elles|lui"),
   de: lex("sagte|fragte|ging|rannte|öffnete|fand|verließ", "sagte|fragte|antwortete|flüsterte|rief", "vorher|nachher|dann|gestern|morgen|später", "nicht|nie|kein", "er|sie|ihn|ihnen"),
   ru: lex("сказал|спросил|пошёл|побежал|открыл|нашёл|ушёл", "сказал|спросил|ответил|прошептал|крикнул", "до|после|затем|вчера|завтра|позже", "не|нет|никогда", "он|она|они|его|её|их"),

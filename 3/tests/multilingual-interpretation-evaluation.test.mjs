@@ -297,10 +297,13 @@ test("reports complete only when every target language has adjudicated review co
   const report = evaluateMultilingualInterpretation({
     records, goldAnnotations: [], systemFindings: [], units
   });
-  assert.equal(report.status, "complete");
+  assert.equal(report.status, "partial");
   assert.equal(report.languagesWithGoldCount, 30);
   assert.equal(report.languagesNotEvaluatedCount, 0);
+  assert.equal(report.variantCount, 97);
   assert.ok(report.languageCoverage.every(item => item.status === "measured"));
+  assert.ok(report.variantsNotEvaluatedCount > 0);
+  assert.ok(report.variantCoverage.some(item => item.status === "not-evaluated"));
 });
 
 
@@ -338,4 +341,36 @@ test("rejects predictions on units whose human gold review is pending", () => {
       goldAdjudicated: false
     }]
   }), /gold sigue pendiente de adjudicación/u);
+});
+
+test("keeps locale variants separate instead of pooling their scores by language", () => {
+ const records=[
+  record("en-us","en",{variantTag:"en-US"}),
+  record("en-gb","en",{variantTag:"en-GB"})
+ ];
+ const units=[
+  {recordId:"en-us",language:"en",variantTag:"en-US",phenomenon:"pronoun-reference",status:"analyzed",goldReviewerReferences:["gold-reviewer-a","gold-reviewer-b"],goldReviewStatus:"adjudicated",goldAdjudicated:true},
+  {recordId:"en-gb",language:"en",variantTag:"en-GB",phenomenon:"pronoun-reference",status:"analyzed",goldReviewerReferences:["gold-reviewer-a","gold-reviewer-b"],goldReviewStatus:"adjudicated",goldAdjudicated:true}
+ ];
+ const goldAnnotations=[
+  gold("gold-en-us","en-us",{language:"en",variantTag:"en-US"}),
+  gold("gold-en-gb","en-gb",{language:"en",variantTag:"en-GB"})
+ ];
+ const report=evaluateMultilingualInterpretation({records,goldAnnotations,systemFindings:[],units});
+ assert.equal(report.metrics.length,2);
+ assert.equal(report.variantCoverage.length,97);
+ assert.equal(report.variantCount,97);
+ assert.equal(report.variantCoverage.find(item=>item.variantTag==="en-US").status,"measured");
+ assert.equal(report.variantCoverage.find(item=>item.variantTag==="en-GB").status,"measured");
+ assert.equal(report.variantCoverage.find(item=>item.variantTag==="en").status,"not-evaluated");
+ assert.equal(report.status,"partial");
+ assert.deepEqual(report.metrics.map(metric=>metric.variantTag),["en-GB","en-US"]);
+ assert.deepEqual(report.metrics.map(metric=>metric.testDocumentCount),[1,1]);
+});
+
+test("rejects evaluation unit lists beyond the configured safety limit",()=>{
+ const oversized=Array.from({length:500_001},()=>null);
+ assert.throws(()=>evaluateMultilingualInterpretation({
+  records:[record("es-unit-limit")],goldAnnotations:[],systemFindings:[],units:oversized
+ }),/listas dentro del límite/u);
 });

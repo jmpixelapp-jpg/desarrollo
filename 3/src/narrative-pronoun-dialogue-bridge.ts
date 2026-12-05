@@ -3,6 +3,7 @@ import type { DocumentSnapshot } from "./contracts.js";
 import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
 
 export const NARRATIVE_PRONOUN_DIALOGUE_BRIDGE_VERSION = "0.2.0" as const;
+export const MAX_PRONOUN_BRIDGE_TEXT_UNITS = 2_000_000;
 
 export interface NarrativePronounDialogueMatch {
   readonly findingId: string;
@@ -119,7 +120,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
   readonly dialogueEvents: readonly CharacterDialogueEventInput[];
 }): NarrativePronounDialogueBridgeReport {
   if (!input || typeof input !== "object" || !input.snapshot ||
-      typeof input.snapshot.text !== "string" || !Array.isArray(input.references) ||
+      typeof input.snapshot.text !== "string" || input.snapshot.text.length > MAX_PRONOUN_BRIDGE_TEXT_UNITS || !Array.isArray(input.references) ||
       input.references.length > 50_000 || !Array.isArray(input.dialogueEvents) ||
       input.dialogueEvents.length > 10_000) {
     throw new TypeError("Se requiere snapshot, referencias y turnos dentro de los límites.");
@@ -136,6 +137,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
         utteranceIds.has(event.utteranceId) ||
         typeof event.speakerId !== "string" || !event.speakerId.trim() ||
         typeof event.recipientId !== "string" || !event.recipientId.trim() ||
+        event.speakerId === event.recipientId ||
         (event.status !== "supported" && event.status !== "ambiguous") ||
         !validEvidence(event.evidence, snapshot)) {
       throw new RangeError("El turno " + index + " tiene identidad duplicada, participantes inválidos o evidencia ajena al snapshot.");

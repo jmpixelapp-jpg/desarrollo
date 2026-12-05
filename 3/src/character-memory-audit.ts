@@ -3,6 +3,8 @@ import type { SourceRelation } from "./character-knowledge-audit.js";
 
 export const CHARACTER_MEMORY_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_MEMORY_EVENTS = 10_000;
+export const MAX_CHARACTER_MEMORY_TEXT_UNITS = 2_000_000;
+export const MAX_CHARACTER_MEMORY_SOURCE_CHAIN_LENGTH = 32;
 
 export type CharacterMemoryEventKind =
   | "formed" | "recalled" | "used" | "forgotten"
@@ -110,6 +112,7 @@ export function auditCharacterMemoryContinuity(
   if (!snapshot || typeof snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
   requireIdentifier(snapshot.projectId, "snapshot.projectId");
   requireIdentifier(snapshot.documentId, "snapshot.documentId");
+  if (snapshot.text.length > MAX_CHARACTER_MEMORY_TEXT_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
   if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
       typeof snapshot.text !== "string") throw new TypeError("snapshot inválido.");
   if (!Array.isArray(input.events) || input.events.length > MAX_CHARACTER_MEMORY_EVENTS) {
@@ -136,9 +139,10 @@ export function auditCharacterMemoryContinuity(
     if (event.sourceId !== undefined) requireIdentifier(event.sourceId, "sourceId");
     if (event.sourceRelation !== undefined && !SOURCE_RELATIONS.includes(event.sourceRelation)) throw new TypeError("sourceRelation no admitida.");
     if (event.sourceRelation !== undefined && event.sourceId === undefined) throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
-    if (event.sourceChain !== undefined && event.sourceRelation !== undefined && event.sourceRelation !== "transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
+    if (event.sourceChain !== undefined && (event.sourceRelation !== "transmitted" || event.sourceId === undefined)) throw new RangeError("sourceChain requiere sourceId y sourceRelation transmitted explícitos.");
     if (event.sourceChain !== undefined) {
       if (!Array.isArray(event.sourceChain) || event.sourceChain.length < 2) throw new TypeError("sourceChain debe contener al menos dos fuentes para una transmisión indirecta.");
+      if (event.sourceChain.length > MAX_CHARACTER_MEMORY_SOURCE_CHAIN_LENGTH) throw new RangeError("sourceChain supera el máximo de 32 fuentes.");
       const chainIds = new Set<string>();
       for (const source of event.sourceChain) { requireIdentifier(source, "sourceChain[]"); if (chainIds.has(source)) throw new RangeError("sourceChain no puede contener ciclos ni fuentes duplicadas."); chainIds.add(source); }
       if (event.sourceId !== event.sourceChain[0]) throw new RangeError("sourceId debe coincidir con la primera fuente de sourceChain.");
@@ -151,6 +155,9 @@ export function auditCharacterMemoryContinuity(
     }
     if (!EVENT_KINDS.includes(event.eventKind) || !ORIGIN_KINDS.includes(event.originKind)) {
       throw new TypeError("eventKind u originKind no admitido.");
+    }
+    if (event.sourceChain !== undefined && event.eventKind !== "formed" && event.eventKind !== "corrected") {
+      throw new RangeError("sourceChain solo corresponde a la formación o corrección de un recuerdo.");
     }
     if (event.useMode !== undefined && !USE_MODES.includes(event.useMode)) {
       throw new TypeError("useMode no admitido.");

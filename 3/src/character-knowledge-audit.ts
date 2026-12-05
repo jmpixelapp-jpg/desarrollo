@@ -2,6 +2,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
 export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_KNOWLEDGE_EVENTS = 10_000;
+export const MAX_CHARACTER_KNOWLEDGE_TEXT_UNITS = 2_000_000;
 export const MAX_CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LENGTH = 32;
 
 export type SourceRelation = "transmitted" | "corroborated" | "contradicted" | "unknown";
@@ -85,6 +86,14 @@ const USE_MODES: readonly KnowledgeUseMode[] = [
   "relied-on", "mentioned", "investigated", "unknown"
 ];
 
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff &&
+    after >= 0xdc00 && after <= 0xdfff;
+}
+
 function requireIdentifier(value: unknown, label: string): asserts value is string {
   if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
     throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
@@ -104,6 +113,7 @@ export function auditCharacterKnowledgeProgression(
   if (!snapshot || typeof snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
   requireIdentifier(snapshot.projectId, "snapshot.projectId");
   requireIdentifier(snapshot.documentId, "snapshot.documentId");
+  if (snapshot.text.length > MAX_CHARACTER_KNOWLEDGE_TEXT_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
   if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
       typeof snapshot.text !== "string") throw new TypeError("snapshot inválido.");
   if (!Array.isArray(input.events) || input.events.length > MAX_CHARACTER_KNOWLEDGE_EVENTS) {
@@ -136,13 +146,16 @@ export function auditCharacterKnowledgeProgression(
         !EPISTEMIC_KINDS.includes(event.epistemicKind)) {
       throw new TypeError("eventKind o epistemicKind no admitido.");
     }
+    if (event.sourceChain !== undefined && event.eventKind !== "acquired" && event.eventKind !== "corrected") {
+      throw new RangeError("sourceChain solo corresponde a la adquisición o corrección de conocimiento.");
+    }
     if (event.useMode !== undefined && !USE_MODES.includes(event.useMode)) {
       throw new TypeError("useMode no admitido.");
     }
     if (event.sourceId !== undefined) requireIdentifier(event.sourceId, "sourceId");
     if (event.sourceRelation !== undefined && !SOURCE_RELATIONS.includes(event.sourceRelation)) throw new TypeError("sourceRelation no admitida.");
     if (event.sourceRelation !== undefined && event.sourceId === undefined) throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
-    if (event.sourceChain !== undefined && event.sourceRelation !== undefined && event.sourceRelation !== "transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
+    if (event.sourceChain !== undefined && (event.sourceRelation !== "transmitted" || event.sourceId === undefined)) throw new RangeError("sourceChain requiere sourceId y sourceRelation transmitted explícitos.");
     if (event.sourceChain !== undefined) {
       if (!Array.isArray(event.sourceChain) || event.sourceChain.length < 2) throw new TypeError("sourceChain debe contener al menos dos fuentes para una transmisión indirecta.");
       if (event.sourceChain.length > MAX_CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LENGTH) throw new RangeError("sourceChain supera el máximo de 32 fuentes.");
@@ -162,6 +175,8 @@ export function auditCharacterKnowledgeProgression(
         !Number.isSafeInteger(evidence.end) ||
         evidence.start < 0 || evidence.end <= evidence.start ||
         evidence.end > snapshot.text.length ||
+        splitsSurrogatePair(snapshot.text, evidence.start) ||
+        splitsSurrogatePair(snapshot.text, evidence.end) ||
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
     }

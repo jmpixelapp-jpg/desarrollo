@@ -288,7 +288,39 @@ test("still flags explicit reliance after forgetting", () => {
 
 test("preserves the declared external source on memory review items",()=>{const result=audit([event("form","Lia recuerda la tormenta.",{chronologyOrder:1}),event("correct","Lia corrige el recuerdo.",{eventKind:"corrected",chronologyOrder:2,originKind:"told-by-other",sourceId:"speaker:mar"},85)]);const item=result.reviewItems.find(entry=>entry.reason==="memory-correction");assert.equal(item.sourceId,"speaker:mar");});
 
-test("validates and preserves an indirect source chain in memory review",()=>{const result=audit([event("form","Lia recuerda la tormenta.",{chronologyOrder:1}),event("correct","Lia corrige el recuerdo.",{eventKind:"corrected",chronologyOrder:2,originKind:"told-by-other",sourceId:"speaker:bea",sourceChain:["speaker:bea","speaker:carlos","document:letter-7"]},85)]);const item=result.reviewItems.find(entry=>entry.reason==="memory-correction");assert.deepEqual(item.sourceChain,["speaker:bea","speaker:carlos","document:letter-7"]);});
+test("validates and preserves an indirect source chain in memory review",()=>{const result=audit([event("form","Lia recuerda la tormenta.",{chronologyOrder:1}),event("correct","Lia corrige el recuerdo.",{eventKind:"corrected",chronologyOrder:2,originKind:"told-by-other",sourceId:"speaker:bea",sourceRelation:"transmitted",sourceChain:["speaker:bea","speaker:carlos","document:letter-7"]},85)]);const item=result.reviewItems.find(entry=>entry.reason==="memory-correction");assert.deepEqual(item.sourceChain,["speaker:bea","speaker:carlos","document:letter-7"]);});
 
 
 test("preserves corroborating and contradicting memory sources as distinct declared relations",()=>{const result=audit([event("base","Lia recuerda la tormenta.",{chronologyOrder:1}),event("corroboration","Lia olvida la tormenta.",{eventKind:"disputed",chronologyOrder:2,sourceId:"witness:bea",sourceRelation:"corroborated"},25),event("contradiction","Lia vuelve a recordar la tormenta.",{eventKind:"disputed",chronologyOrder:3,sourceId:"document:log",sourceRelation:"contradicted"},50)]);assert.equal(result.reviewItems.length,2);assert.deepEqual(result.reviewItems.map(x=>x.sourceRelation).sort(),["contradicted","corroborated"]);});
+
+test("rejects oversized provenance chains before building memory history", () => {
+  const sourceChain = Array.from({ length: 33 }, (_, index) => "source-" + index);
+  assert.throws(() => audit([
+    event("transmitted-memory", "Lia recuerda la tormenta.", {
+      sourceId: sourceChain[0], sourceRelation: "transmitted", sourceChain
+    })
+  ]), /máximo de 32 fuentes/u);
+});
+
+test("requires an explicit transmitted relation for memory source chains",()=>{
+ const base=event("bad-chain-relation","Lia corrige el recuerdo.",{
+  eventKind:"corrected",originKind:"told-by-other",sourceId:"speaker:bea",
+  sourceChain:["speaker:bea","document:letter"]
+ });
+ assert.throws(()=>audit([base]),/sourceRelation transmitted explícitos/u);
+});
+
+test("rejects source chains on memory-use events",()=>{
+ assert.throws(()=>audit([event("invalid-use-chain","Lia recuerda la tormenta.",{
+  eventKind:"used",useMode:"mentioned",originKind:"told-by-other",
+  sourceId:"speaker:bea",sourceRelation:"transmitted",
+  sourceChain:["speaker:bea","document:letter"]
+ })]),/formación o corrección/u);
+});
+
+test("rejects snapshots beyond the text processing safety limit",()=>{
+ const oversized={...snapshot,text:"x".repeat(2_000_001)};
+ assert.throws(()=>auditCharacterMemoryContinuity({
+  requestId:"text-limit",snapshot:oversized,events:[]
+ }),/límite de 2.000.000 unidades UTF-16/u);
+});

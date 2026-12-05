@@ -1,3 +1,9 @@
+## COMPRENSIÓN-30 — salvaguardas de diálogo previo (2026-12-05)
+
+- Regresión adicional: el contexto incluye turnos ambiguos marcados `review-required`, los cuenta separadamente, y excluye timelines y participantes ajenos.
+- No se promueven coincidencias ambiguas a evidencia apoyada ni se extiende continuidad de diálogo entre documentos sin una vinculación de identidad revisada.
+- Commits: `c98105e`, `590385f`. CI pendiente.
+
 ## COMPRENSIÓN-30 — diálogo previo entre acontecimientos (2026-12-05)
 
 - `src/narrative-event-interpretation-synthesis.ts`: el contexto de diálogo previo a una decisión ahora recupera turnos anteriores del mismo documento/revisión, timeline y participante, aunque estén asignados a otro acontecimiento.

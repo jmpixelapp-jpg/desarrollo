@@ -2497,3 +2497,12 @@ Se publicó `narrative-character-state-chronology-bridge.ts`. El adaptador recor
 Pruebas: `tests/narrative-character-state-chronology-bridge.test.mjs`; documentación: `docs/PUENTE_ESTADOS_PERSONAJE_CRONOLOGIA.md`; exportación añadida a `src/index.ts`.
 
 Commits: `cd2d9fa6`, `469bdb62`, `d97145ea`, `700cb378`, `9c717ea8`, `8fdb9c15`. CI/typecheck/build no confirmados.
+
+
+## 2026-12-05 — síntesis integrada de continuidad narrativa del proyecto
+
+Se añadió `narrative-project-continuity-synthesis.ts`, que compone cuatro resultados existentes: síntesis cronológica, puente conocimiento/eventos, puente estados de personajes/eventos y coherencia epistemológica global. Valida el proyecto compartido, la existencia de IDs de eventos y relaciones, y la coincidencia de documentos entre evento y evidencia. Calcula indicadores conjuntos y una cola de revisión con ciclos temporales, entradas sin evento, facetas no vinculadas y señales epistemológicas.
+
+Pruebas: `tests/narrative-project-continuity-synthesis.test.mjs`. Documentación: `docs/SINTESIS_CONTINUIDAD_NARRATIVA_PROYECTO.md`. Exportación en `src/index.ts`.
+
+Commits: `76ad154e`, `09e6f755`, `9b61aa8d`, `c17b91c4`, `9470a312`. Typecheck/build/CI no confirmados.

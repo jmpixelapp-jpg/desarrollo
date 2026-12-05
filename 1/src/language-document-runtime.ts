@@ -150,6 +150,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";
   readonly semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence";
   readonly idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention";
+  readonly interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-dependency-cross-checks-and-explicit-abstention";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -373,6 +374,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
   semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
   idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention",
+  interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-dependency-cross-checks-and-explicit-abstention",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",
@@ -394,7 +396,8 @@ const LIMITATIONS = Object.freeze([
   "La reconciliación morfosintáctica preserva también las relaciones entre cláusulas, conectores y spans absolutos explícitamente anotados en el paquete sintáctico verificado; no infiere causalidad ni relaciones ausentes del recurso.",
   "La comprobación de cláusulas y conectores conserva procedencia, referencias de revisión y hash del recurso. Los spans se vuelven a validar contra la oración fuente y no se transforman en hechos semánticos inferidos.",
   "La nueva reconciliación gramatical cruza únicamente los UPOS de las formas morfológicas aprobadas con los tokens y arcos de dependencias de la oración exacta; no infiere roles semánticos ni desambigua por contexto.",
-  "La capa contextual puntúa sentidos alternativos solo con pistas literales de recursos propios aprobados; no equivale a comprensión semántica abierta, extracción de roles semánticos, idiomatismos ni pragmática."
+  "La capa contextual puntúa sentidos alternativos solo con pistas literales de recursos propios aprobados; no equivale a comprensión semántica abierta, extracción de roles semánticos, idiomatismos ni pragmática.",
+  "interpretationProfiles consolida seis flujos solo cuando pertenecen al mismo locale, bloque y oración; vuelve a comprobar arcos exactos, registra ambigüedad/abstención/conflictos y permanece parcial cuando falta evidencia. No es un parser general ni una validación humana gold."
 ]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

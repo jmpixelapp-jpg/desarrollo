@@ -4,9 +4,9 @@
  * The catalog is a strict allowlist. Text is kept only in a private local workspace.
  * It is deliberately separate from DATA-163, whose purpose remains test-only.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
-  lstat, mkdir, readFile, readdir, realpath, rm, writeFile
+  lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile
 } from "node:fs/promises";
 import {
   dirname, isAbsolute, relative, resolve, sep
@@ -26,6 +26,7 @@ export const DEFAULT_DATA185_CATALOG = resolve(
   SCRIPT_DIR, "../data/development-corpus/verified-development-source-catalog.json"
 );
 export const DEFAULT_DATA185_WORKSPACE = resolve(SCRIPT_DIR, "../.private-development-corpus");
+export const PRIVATE_DATA189_REVIEW_QUEUE_FILENAME = ".source-fit-review-queue.json";
 export const DATA185_CATALOG_ID = "AREA2-DATA185-OWNER-AUTHORIZED-LINGUISTIC-DEVELOPMENT-SOURCES";
 export const DATA185_POLICY_ID = "OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04";
 const ALLOWED_REPOSITORY = "tideswellgroup/multilingual-classics-markdown";
@@ -926,12 +927,163 @@ export async function auditAuthorizedDevelopmentCorpus({
     audit: Object.freeze(summaries)
   });
 }
+
+/**
+ * Build a source-level review queue from a verified private audit result.
+ * This queue contains identifiers and raw Markdown line coordinates only;
+ * never excerpts, glyphs, manuscript text, or automatic correction proposals.
+ */
+export function buildPrivateSourceFitReviewQueue(result, catalogRecords) {
+  if (!isRecord(result) || !Array.isArray(result.audit) || result.audit.length === 0 ||
+      !result.audit.every(isRecord) || !Array.isArray(catalogRecords) || catalogRecords.length === 0) {
+    throw new TypeError("DATA-189 requiere una auditoría y un catálogo de fuentes válidos.");
+  }
+  const recordsById = new Map();
+  for (const record of catalogRecords) {
+    if (!isRecord(record) || typeof record.sampleId !== "string" ||
+        recordsById.has(record.sampleId)) {
+      throw new TypeError("El catálogo de revisión contiene una identidad ausente o duplicada.");
+    }
+    recordsById.set(record.sampleId, record);
+  }
+  const seenSourceIds = new Set();
+  const entries = [];
+  for (const item of result.audit) {
+    const sourceId = requiredString(item.sourceId, "audit.sourceId", 256);
+    if (seenSourceIds.has(sourceId)) throw new Error("La auditoría repite una fuente DATA-185.");
+    seenSourceIds.add(sourceId);
+    const record = recordsById.get(sourceId);
+    if (!record) throw new Error("La auditoría contiene una fuente fuera del catálogo allowlist.");
+    if (item.sourceFitLineCandidates == null) continue;
+
+    const candidate = validatePrivateSourceFitLineCandidates(
+      item.sourceFitLineCandidates,
+      item.sourceFitLineCandidates.expectedScripts
+    );
+    if (Object.keys(candidate.scripts).length === 0) continue;
+    const statusFields = ["languageFit", "scriptFit", "directionFit"];
+    const observed = {};
+    for (const field of statusFields) {
+      if (!FIT_STATUSES.includes(item[field])) {
+        throw new TypeError("La auditoría contiene un estado lingüístico no permitido.");
+      }
+      observed[field] = item[field];
+    }
+    for (const field of ["warningCount", "omissionCount", "mixedScriptUnitCount"]) {
+      if (!Number.isSafeInteger(item[field]) || item[field] < 0) {
+        throw new TypeError("La auditoría contiene una métrica no válida: " + field + ".");
+      }
+      observed[field] = item[field];
+    }
+    observed.complete = item.complete === true;
+    observed.sha256Verified = item.sha256Verified === true;
+    observed.unexpectedScriptChunkCounts = aggregateMetricMaps([item], "unexpectedScriptChunkCounts");
+    observed.observedDirectionChunkCounts = aggregateMetricMaps([item], "observedDirectionChunkCounts");
+    observed.scriptCounts = aggregateMetricMaps([item], "scriptCounts");
+
+    const sourcePath = safeRelativePath(record.sourcePath, "catalog.sourcePath");
+    const repository = requiredString(record.repository, "catalog.repository", 256);
+    const pinnedCommit = requiredString(record.pinnedCommit, "catalog.pinnedCommit", 40);
+    if (!/^[a-f0-9]{40}$/iu.test(pinnedCommit)) {
+      throw new TypeError("El commit fijado de la fuente no es SHA-1 hexadecimal.");
+    }
+    entries.push(Object.freeze({
+      reviewId: "DATA189-" + sourceId.toUpperCase() + "-SCRIPT-FIT",
+      sourceId,
+      sourcePath,
+      repository,
+      pinnedCommit,
+      baseLanguage: requiredString(record.baseLanguage, "catalog.baseLanguage", 32),
+      languageTag: requiredString(record.languageTag, "catalog.languageTag", 64),
+      sourceLocale: requiredString(record.sourceLocale, "catalog.sourceLocale", 64),
+      status: "pending-source-facsimile-review",
+      observed: Object.freeze(observed),
+      sourceFitLineCandidates: candidate,
+      requiredReview: Object.freeze([
+        "Abrir la edición/facsímil correspondiente a esta obra.",
+        "Cotejar cada línea candidata con su página o folio original.",
+        "Clasificar cada caso como texto legítimo, cita, aparato editorial, OCR u otra causa antes de proponer cambios.",
+        "Conservar evidencia, hash y diff en el workspace privado; nunca sobrescribir el original."
+      ]),
+      nextAction: "Cotejar las líneas candidatas con la edición exacta y registrar una decisión por escritura y línea."
+    }));
+  }
+
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    queueId: "AREA2-DATA189-PRIVATE-SOURCE-FIT-REVIEW",
+    purpose: "internal-component-development-quality-review",
+    policyId: DATA185_POLICY_ID,
+    generatedAt: new Date().toISOString(),
+    sourceCount: result.audit.length,
+    pendingReviewCount: entries.length,
+    entries: Object.freeze(entries),
+    safety: Object.freeze({
+      sourceTextEmbedded: false,
+      excerptsEmbedded: false,
+      glyphsEmbedded: false,
+      lineTextEmbedded: false,
+      correctionsApplied: false,
+      automaticCharacterRemovalAllowed: false,
+      gatePromotionAllowed: false,
+      coordinateSpace: "raw-upstream-markdown-including-frontmatter",
+      lineNumberBase: 1,
+      storage: "private-local-workspace-only"
+    })
+  });
+}
+
+/**
+ * Persist the review queue inside the ignored private workspace using an
+ * atomic same-directory replacement and owner-only file permissions.
+ */
+export async function exportPrivateSourceFitReviewQueue(result, {
+  workspace = DEFAULT_DATA185_WORKSPACE,
+  catalogPath = DEFAULT_DATA185_CATALOG
+} = {}) {
+  const { records } = await loadDevelopmentCatalog(catalogPath);
+  const queue = buildPrivateSourceFitReviewQueue(result, records);
+  const absoluteWorkspace = resolve(workspace);
+  const workspaceInfo = await lstat(absoluteWorkspace, { bigint: true });
+  if (workspaceInfo.isSymbolicLink() || !workspaceInfo.isDirectory()) {
+    throw new Error("El workspace privado de revisión debe ser un directorio real.");
+  }
+  const root = await realpath(absoluteWorkspace);
+  const target = resolve(root, PRIVATE_DATA189_REVIEW_QUEUE_FILENAME);
+  if (!isWithin(root, target)) throw new Error("La cola privada sale del workspace.");
+  try {
+    const existing = await lstat(target, { bigint: true });
+    if (existing.isSymbolicLink() || !existing.isFile()) {
+      throw new Error("El destino de la cola debe ser un archivo regular, no simbólico.");
+    }
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+
+  const temporary = resolve(root, ".source-fit-review-queue." + randomUUID() + ".tmp");
+  try {
+    await writeFile(temporary, JSON.stringify(queue, null, 2) + "\\n", {
+      flag: "wx",
+      mode: 0o600
+    });
+    await rename(temporary, target);
+  } catch (error) {
+    await rm(temporary, { force: true }).catch(() => {});
+    throw error;
+  }
+  return Object.freeze({
+    fileName: PRIVATE_DATA189_REVIEW_QUEUE_FILENAME,
+    pendingReviewCount: queue.pendingReviewCount
+  });
+}
+
 export function parseArguments(argv) {
-  const args = { sourceIds: null, workspace: DEFAULT_DATA185_WORKSPACE, auditOnly: false, help: false };
+  const args = { sourceIds: null, workspace: DEFAULT_DATA185_WORKSPACE, auditOnly: false, exportReviewQueue: false, help: false };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     if (flag === "--help" || flag === "-h") { args.help = true; continue; }
     if (flag === "--audit-only") { args.auditOnly = true; continue; }
+    if (flag === "--export-review-queue") { args.exportReviewQueue = true; continue; }
     const value = argv[index + 1];
     if (typeof value !== "string" || !value.trim() || value.startsWith("--")) {
       throw new Error("Falta el valor de " + flag + ".");
@@ -1040,7 +1192,8 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write(
       "DATA-185 — adquisición PD/CC0 revisada para desarrollo interno de componentes.\\n" +
       "npm --prefix 2 run acquire:authorized-development-corpus -- --sources all [--workspace PATH]\\n" +
-      "npm --prefix 2 run audit:authorized-development-corpus -- --workspace PATH\\n" +
+      "npm --prefix 2 run audit:authorized-development-corpus -- --workspace PATH [--export-review-queue]\\n" +
+      "La exportación genera .source-fit-review-queue.json dentro del workspace privado; nunca se publica por stdout.\\n" +
       "El workspace contiene textos fuente privados ignorados por Git; no es DATA-163 test-only.\\n"
     );
     return 0;
@@ -1048,6 +1201,9 @@ export async function main(argv = process.argv.slice(2)) {
   const result = args.auditOnly
     ? await auditAuthorizedDevelopmentCorpus({ workspace: args.workspace })
     : await acquireAuthorizedDevelopmentCorpus({ sourceIds: args.sourceIds, workspace: args.workspace });
+  if (args.exportReviewQueue) {
+    await exportPrivateSourceFitReviewQueue(result, { workspace: args.workspace });
+  }
   const publicSummary = buildPrivacySafeAggregateSummary(result);
   process.stdout.write(JSON.stringify(publicSummary, null, 2) + "\n");
   return 0;

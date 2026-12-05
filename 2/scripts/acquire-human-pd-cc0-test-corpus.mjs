@@ -582,7 +582,9 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  assertExternalCorpusOperationDisabled("acquire-human-pd-cc0-test-corpus.mjs");
+  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
+    assertExternalCorpusOperationDisabled("acquire-human-pd-cc0-test-corpus.mjs");
+  }
   main().then(code => { process.exitCode = code; }).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\\n");
     process.exitCode = 1;

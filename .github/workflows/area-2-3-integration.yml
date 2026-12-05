@@ -50,7 +50,7 @@ jobs:
           npm run build --prefix 2
 
       - name: DATA-184 acquire Czech human PD/CC0 test sample privately
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'data30/cs-private-human-acquisition-2026-12-04' && steps.build_area2.outcome == 'success' }}
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'data30/cs-private-human-acquisition-2026-12-04-v2' && steps.build_area2.outcome == 'success' }}
         env:
           DATA184_PRIVATE_WORKSPACE: ${{ runner.temp }}/data184-human-test-corpus-cs
         run: |

@@ -2,26 +2,27 @@
 
 # Instrucciones obligatorias del propietario
 
-**Política de recursos externos:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+**Política de corpus externos:** `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05`.
 
-El propietario autoriza consultar lícitamente recursos externos como referencia técnica para desarrollar componentes originales e independientes. Esta autorización no requiere pedir permiso general de nuevo para consultas de referencia.
+El propietario autoriza adquirir y procesar para entrenamiento privado de RUNTIME-30 únicamente fuentes enumeradas en `1/data/external-corpus/authorized-literature-sources-v1.json` y que superen sus comprobaciones de licencia y procedencia:
+- Contenido bajo CC0 1.0, con la obra subyacente verificada como dominio público.
+- Obras cuyo dominio público esté documentado en la jurisdicción indicada, con evidencia de publicación, autoría y fecha de fallecimiento.
+- No se permite CC BY, CC BY-SA, CC BY-NC, CC BY-ND, licencias desconocidas ni material con estado no verificado.
 
-**No autoriza** descargar, importar, copiar, almacenar, procesar o reutilizar corpus, colecciones de escritos o anotaciones externas. Tampoco autoriza usar material externo en fixtures, datasets, evaluación, validación, entrenamiento, ajuste, calibración, adaptación, publicación, redistribución o producto. No retener fragmentos protegidos como muestras. Las pruebas usan contenido original/sintético claramente identificado.
+**Entrenamiento permitido:** perfiles estadísticos privados de caracteres Unicode para el runtime. El texto bruto solo permanece en memoria o en temporales privados de OCR y debe eliminarse tras el procesamiento. No subir, versionar ni redistribuir corpus bruto. Solo perfiles derivados de n-gramas hasheados, métricas y metadatos de procedencia pueden quedar como artefactos. No se copia código de terceros.
 
-Los recursos externos que ya estén en el repositorio quedan en cuarentena y no pueden alimentar ejecución, evaluación, adaptación ni pruebas mientras esta política siga vigente. Los entrypoints de adquisición/importación/preparación de corpus/entrenamiento/evaluación externa y sus workflows deben permanecer bloqueados. CI puede compilar, ejecutar pruebas sintéticas propias y auditar código/políticas, pero no adquirir ni procesar corpus externo.
-
-No eludir paywalls, autenticación, términos de servicio, límites de API ni controles técnicos. No confundir licencia de una colección con derechos de los textos subyacentes.
+Esta autorización no es general para todos los corpus. Los adaptadores antiguos de Tatoeba, Common Voice, UD y demás entrypoints no incluidos en la lista allowlist permanecen bloqueados. No eludir paywalls, autenticación, límites de API ni condiciones de acceso. No confundir la licencia de una colección con los derechos de cada obra.
 
 ## Desarrollo simultáneo
 
-Las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) avanzan simultánea y continuamente. Ningún gate de una carpeta bloquea el trabajo independiente de otra. Las dependencias se resuelven mediante contratos versionados y fixtures originales/sintéticos; los gates solo limitan aceptación e integración que requieren entradas faltantes.
+Las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) avanzan simultánea y continuamente. Ningún gate de una carpeta bloquea el trabajo independiente de otra. Las dependencias se resuelven mediante contratos versionados y fixtures originales/sintéticos; los gates solo limitan aceptación e integración dependiente.
 
 ## Registro obligatorio
 
-Después de cada tanda, actualizar bitácora e índice del área afectada con rutas, commits, pruebas, resultados CI, límites y próximos pasos. Distinguir CI aprobada, fallida, cancelada y en ejecución. No declarar comprensión humana ni cobertura real de 30 idiomas por pruebas sintéticas.
+Después de cada tanda, actualizar bitácora e índice del área afectada con rutas, commits, pruebas, resultados CI, límites y próximos pasos. Distinguir CI aprobada, fallida, cancelada y en ejecución. No declarar comprensión humana ni cobertura real de 30 idiomas por pruebas sintéticas. Distinguir entrenamiento estadístico, pruebas sobre textos reales, evaluación independiente y revisión humana.
 
 ## Material externo histórico
 
-Los archivos y colecciones externas que ya estén presentes —incluidos los directorios históricos de LitBank, StorySparkQA y cualquier corpus humano— permanecen en cuarentena. Su presencia no autoriza lectura, transformación, evaluación, adaptación ni incorporación al producto bajo la política vigente.
+Los recursos históricos no incluidos en la nueva lista allowlist —incluidos Tatoeba, Common Voice, LitBank, StorySparkQA y otras colecciones— permanecen en cuarentena o bloqueados. Su presencia no autoriza su lectura, transformación, evaluación ni entrenamiento.
 
-Cualquier cambio de alcance exige modificar primero `PROJECT_PERMISSIONS.md`, este archivo, el registro de fuentes, los guards de ejecución, los workflows y las pruebas. Una autorización conversacional general no sustituye esos cambios.
+Cualquier nueva fuente exige actualizar la lista allowlist, la evidencia de derechos, los guards, los workflows y sus pruebas.

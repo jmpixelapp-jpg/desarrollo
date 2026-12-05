@@ -1,89 +1,69 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { loadSourceRegistry, parseOptions } from "../scripts/acquire-tatoeba-corpus.mjs";
-import { assertExternalCorpusOperationDisabled, EXTERNAL_CORPUS_POLICY_ID } from "../scripts/external-corpus-policy.mjs";
+import { assertLicensedTrainingSource, assertExternalCorpusOperationDisabled, EXTERNAL_CORPUS_POLICY_ID, LEGACY_REFERENCE_ONLY_POLICY_ID } from "../scripts/external-corpus-policy.mjs";
+import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
 
-const AREA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const ROOT = path.resolve(AREA, "..");
-const read = (p) => readFile(path.join(AREA, p), "utf8");
-
-test("el permiso del propietario limita los recursos externos a consulta de referencia", async () => {
-  const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
-  const agent = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
-  assert.match(permission, /consulta externa de referencia/u);
-  assert.match(permission, /NO autoriza descargar, importar, copiar, almacenar, procesar ni reutilizar corpus/u);
-  assert.match(agent, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(agent, /no adquirir ni procesar corpus externo/u);
+test("owner permission authorizes only pinned CC0/public-domain literature training", async () => {
+  const permission = await readFile(new URL("../../PROJECT_PERMISSIONS.md", import.meta.url), "utf8");
+  const agent = await readFile(new URL("../../AGENTS.md", import.meta.url), "utf8");
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05");
+  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+  assert.match(permission, /entrenar perfiles estadísticos privados/u);
+  assert.match(permission, /No se acepta CC BY, CC BY-SA, CC BY-NC, CC BY-ND/u);
+  assert.match(agent, /OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05/u);
 });
 
-test("la política bloquea corpus externo en fixtures, datasets, evaluación y entrenamiento", async () => {
-  const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
-  assert.match(permission, /fixtures, datasets, evaluación, validación, entrenamiento/u);
-  assert.match(permission, /componentes originales e independientes/u);
+test("CC0, Project Gutenberg public domain and Indonesian statutory public domain each require proof", () => {
+  const cc0 = {
+    sourceId:"fixture-en",languageBase:"en",sourceType:"cc0-repository-file",
+    collectionLicense:"CC0-1.0",workLicense:"Public domain in the United States",publicDomainVerified:true,
+    sourceRepo:"tideswellgroup/multilingual-classics-markdown",sourceCommit:"9b46e42725b2a7409d057eed93498682a3801099",
+    path:"books/en/sample.md",licenseProofUrl:"https://github.com/tideswellgroup/multilingual-classics-markdown/blob/main/LICENSE-CONTENT.md"
+  };
+  assert.equal(assertLicensedTrainingSource(cc0), true);
+  assert.throws(() => assertLicensedTrainingSource({...cc0,collectionLicense:"CC-BY-SA"}), {code:"SOURCE_LICENSE_DENIED"});
+  assert.throws(() => assertLicensedTrainingSource({...cc0,sourceCommit:"main"}), {code:"SOURCE_NOT_ALLOWLISTED"});
+  assert.equal(assertLicensedTrainingSource({
+    sourceId:"ro",languageBase:"ro",sourceType:"project-gutenberg",workLicense:"Public domain in the USA",
+    rightsJurisdiction:"United States",ebookId:64597,authorDeathYear:1912,expectedLanguage:"Romanian",
+    sourceUrl:"https://www.gutenberg.org/cache/epub/64597/pg64597.txt",rightsProofUrl:"https://www.gutenberg.org/ebooks/64597"
+  }), true);
+  assert.equal(assertLicensedTrainingSource({
+    sourceId:"id",languageBase:"id",sourceType:"commons-public-domain-scan",workLicense:"Public domain in Indonesia",
+    rightsJurisdiction:"Indonesia",publicationYear:1918,authorDeathYear:1941,
+    sourceUrl:"https://upload.wikimedia.org/wikipedia/commons/3/33/Si_Djamin_dan_si_Djohan.pdf",
+    rightsProofUrl:"https://commons.wikimedia.org/wiki/File:Si_Djamin_dan_si_Djohan.pdf",
+    authorProofUrl:"https://id.wikisource.org/wiki/Pengarang:Merari_Siregar",
+    lawProofUrl:"https://www.wipo.int/wipolex/en/legislation/details/15600",
+    pdfPageRange:{from:15,to:45},ocrLanguage:"ind"
+  }), true);
+  assert.throws(() => assertLicensedTrainingSource({sourceId:"bad",languageBase:"en",sourceType:"unknown"}), {code:"SOURCE_NOT_ALLOWLISTED"});
 });
 
-test("el registro Tatoeba mantiene suspendidos descarga, importación, evaluación y entrenamiento", async () => {
-  const { registry, tatoeba } = await loadSourceRegistry();
-  assert.equal(registry.authorization.currentPolicyId, EXTERNAL_CORPUS_POLICY_ID);
-  assert.equal(registry.authorization.externalDownloadAllowed, false);
-  assert.equal(registry.authorization.externalImportAllowed, false);
-  assert.equal(registry.authorization.trainingAllowed, false);
-  assert.equal(registry.authorization.evaluationAllowed, false);
-  assert.equal(registry.authorization.productIncorporationAuthorized, false);
-  assert.equal(registry.authorization.redistributionAllowed, false);
-  assert.deepEqual(tatoeba.licensesAllowed, []);
-  assert.deepEqual(tatoeba.trainingLicensePolicy.allowed, []);
-  assert.equal(tatoeba.projectOwnerTrainingAllowed, false);
-  assert.match(tatoeba.trainingLicensePolicy.adapterStatus, /SUSPENDED/u);
-  assert.equal(tatoeba.audioIncluded, false);
-  assert.equal(tatoeba.languageCodes.length, 30);
-});
-
-test("el guard rechaza todos los entrypoints externos de adquisición y entrenamiento", () => {
-  for (const operation of [
-    "acquire-tatoeba-corpus.mjs", "audit-tatoeba-corpus.mjs",
-    "prepare-private-external-training-data.mjs", "audit-external-corpus-quality.mjs",
-    "prepare-external-training-manifest.mjs", "read-external-training-manifest.mjs",
-    "train-character-ngram-profiles.mjs", "prepare-and-train-external-corpus-profiles.mjs",
-    "import-common-voice-transcripts.mjs", "prepare-ud-word-segmentation-profiles.mjs"
-  ]) {
-    assert.throws(() => assertExternalCorpusOperationDisabled(operation), {
-      code: "EXTERNAL_CORPUS_OPERATION_DISABLED"
-    });
+test("Tatoeba and Common Voice broad legacy adapters remain blocked", () => {
+  for (const operation of ["acquire-tatoeba-corpus.mjs","prepare-private-external-training-data.mjs",
+    "train-character-ngram-profiles.mjs","prepare-and-train-external-corpus-profiles.mjs",
+    "import-common-voice-transcripts.mjs","prepare-ud-word-segmentation-profiles.mjs"]) {
+    assert.throws(() => assertExternalCorpusOperationDisabled(operation), {code:"EXTERNAL_CORPUS_OPERATION_DISABLED"});
   }
 });
 
-test("los scripts del paquete conservan entrypoints bloqueados para operaciones externas", async () => {
-  const area1 = JSON.parse(await read("package.json"));
-  assert.match(area1.scripts["acquire:tatoeba"], /acquire-tatoeba-corpus\.mjs/u);
-  assert.match(area1.scripts["prepare:external-training-data"], /prepare-private-external-training-data\.mjs/u);
-  assert.match(area1.scripts["train:authorized-external-corpus"], /prepare-and-train-external-corpus-profiles\.mjs/u);
-  assert.match(area1.scripts["import:common-voice"], /external-corpus-policy-block\.mjs/u);
+test("source allowlist has exactly 30 distinct base language codes", async () => {
+  const registry = JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
+  const expected = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+  assert.equal(registry.registryId,"RUNTIME-30-LICENSED-LITERATURE-2026-12-05");
+  assert.equal(registry.policyId,EXTERNAL_CORPUS_POLICY_ID);
+  assert.deepEqual(registry.sources.map(item=>item.languageBase),expected);
+  assert.equal(new Set(registry.sources.map(item=>item.sourceId)).size,30);
+  for (const source of registry.sources) assert.doesNotThrow(()=>assertLicensedTrainingSource(source),source.languageBase);
 });
 
-test("el workflow de Area 1 ejecuta regresiones sin adquirir corpus externo", async () => {
-  const workflow = await readFile(path.join(ROOT, ".github/workflows/area-1-authorized-corpus-training.yml"), "utf8");
-  assert.match(workflow, /no corpus acquisition/u);
-  assert.match(workflow, /Type-check, compile and run all Area 1 regressions/u);
-  assert.match(workflow, /Verify no corpus acquisition is invoked by this workflow/u);
-  assert.doesNotMatch(workflow, /workflow_dispatch:/u);
-  assert.doesNotMatch(workflow, /acquire-tatoeba-corpus\.mjs|prepare-and-train-external-corpus-profiles\.mjs/u);
-});
-
-test("el CLI admite dry-run local sin adquirir texto externo", () => {
-  const options = parseOptions(["--languages=en", "--dry-run"]);
-  assert.equal(options.dryRun, true);
-  assert.equal(options.help, false);
-  assert.equal(options.languages.length, 1);
-  assert.equal(options.languages[0], "en");
-});
-
-test("los launchers Windows antiguos siguen bloqueados hasta migrar al flujo con manifiesto", async () => {
-  const launcher = await read("ENTRENAR_30_IDIOMAS.bat");
-  assert.match(launcher, /exit \/b 9/u);
-  assert.doesNotMatch(launcher, /npm |node /iu);
+test("the new authorized training workflow uploads only the derived model and report", async () => {
+  const workflow = await readFile(new URL("../../.github/workflows/area-1-licensed-literature-training.yml", import.meta.url), "utf8");
+  assert.match(workflow,/train:licensed-literature-profiles/u);
+  assert.match(workflow,/actions/upload-artifact@v4/u);
+  assert.match(workflow,/runtime-30-licensed-character-ngram-profile.json/u);
+  assert.match(workflow,/runtime-30-licensed-literature-training-report.json/u);
+  assert.doesNotMatch(workflow,/books/**|.jsonl/u);
 });

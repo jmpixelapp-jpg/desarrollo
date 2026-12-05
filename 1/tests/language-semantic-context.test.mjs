@@ -536,3 +536,90 @@ test("context package rejects an invalid cue-distance window", async () => {
   assert.equal(loaded.status, "rejected");
   assert.equal(loaded.error.code, "semantic-context-entry-invalid");
 });
+
+
+test("contextual sense resolution abstains when the configured score margin is not met", async () => {
+  const rows = [
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:bank:financial-margin",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "financial-institution",
+      senseLabel: "financial institution",
+      semanticDomain: "finance",
+      contextCues: ["cash", "deposit"],
+      counterCues: ["river"],
+      minimumEvidenceHits: 1,
+      minimumScoreMargin: 3
+    },
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:bank:river-margin",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "river-edge",
+      senseLabel: "land beside a river",
+      semanticDomain: "geography",
+      contextCues: ["river"],
+      counterCues: ["cash", "deposit"],
+      minimumEvidenceHits: 1,
+      minimumScoreMargin: 1
+    }
+  ];
+  const { loaded } = await loadEnglishBankEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Mara deposited cash at the river bank.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.ambiguousCount, 1);
+  assert.equal(result.occurrences[0].decision, "ambiguous");
+  assert.equal(result.occurrences[0].selectedSenseId, null);
+  assert.equal(
+    result.occurrences[0].reason,
+    "competing-senses-do-not-meet-required-score-margin"
+  );
+  assert.equal(result.occurrences[0].candidates[0].minimumScoreMargin, 3);
+});
+
+test("contextual sense resolves when its evidence lead clears the configured score margin", async () => {
+  const rows = [
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:bank:financial-margin-clear",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "financial-institution",
+      senseLabel: "financial institution",
+      semanticDomain: "finance",
+      contextCues: ["cash", "deposit", "account"],
+      counterCues: ["river"],
+      minimumEvidenceHits: 2,
+      minimumScoreMargin: 3
+    },
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:bank:river-margin-clear",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "river-edge",
+      senseLabel: "land beside a river",
+      semanticDomain: "geography",
+      contextCues: ["river"],
+      counterCues: ["cash", "deposit", "account"],
+      minimumEvidenceHits: 1,
+      minimumScoreMargin: 1
+    }
+  ];
+  const { loaded } = await loadEnglishBankEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Mara deposited cash into the account at a bank.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete", JSON.stringify(result));
+  assert.equal(result.occurrences[0].decision, "resolved");
+  assert.equal(result.occurrences[0].selectedSenseId, "financial-institution");
+});

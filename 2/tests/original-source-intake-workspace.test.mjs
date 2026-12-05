@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-intake.mjs";
-import { auditOriginalSourceIntake, auditExitCode } from "../scripts/audit-original-source-intake.mjs";
+import { auditOriginalSourceIntake, auditExitCode, readRegularFile } from "../scripts/audit-original-source-intake.mjs";
 import { buildHumanAuthorshipSigningPayload } from "../scripts/human-authorship-attestation.mjs";
 
 const LANGUAGES = [
@@ -881,4 +881,14 @@ test("bloquea directorios padre simbólicos aunque resuelvan dentro del workspac
   assert.equal(report.gateEffect,"none");
   assert.equal(JSON.stringify(report).includes(privateMarker),false);
   assert.equal(JSON.stringify(report).includes(alternateDirectory),false);
+});
+
+
+test("readRegularFile rechaza límites de bytes no positivos o no enteros antes de tocar el filesystem",async()=>{
+  for(const maxBytes of [0,-1,1.5,Number.NaN,Number.POSITIVE_INFINITY,Number.MAX_SAFE_INTEGER+1]){
+    await assert.rejects(
+      ()=>readRegularFile("/ruta-inexistente","file.json","file.json",maxBytes),
+      /límite de bytes entero positivo y seguro/u
+    );
+  }
 });

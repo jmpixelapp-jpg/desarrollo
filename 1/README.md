@@ -1,3 +1,10 @@
+## Actualización de ejecución de corpus — 2026-12-05
+
+- El segundo entrenamiento autorizado [#47504934508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504934508) pasó los pasos previos (herramientas, dependencias, build/type-check y allowlist) y llegó a la adquisición/entrenamiento/verificación del perfil en runtime. La limpieza privada seguía pendiente al último control; no se registra como segundo entrenamiento completado.
+- El arnés de evaluación por oraciones/grafemas y las métricas por componente pasó [323/323 pruebas](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504937803), 9/9 guardas y build/type-check.
+
+---
+
 ## RUNTIME-30 — arnés de corpus real y diagnóstico independiente de capas (2026-12-05)
 
 - Las muestras de las fuentes exactas autorizadas se cortan ahora por límites de oración del locale; las oraciones largas usan límites de grafema Unicode. El runner exige reconstrucción exacta y límite de 12.000 puntos de código por fragmento.

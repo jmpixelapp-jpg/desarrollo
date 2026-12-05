@@ -1,3 +1,10 @@
+## Actualización de ejecución — 2026-12-05, última observación
+
+- Entrenamiento repetido autorizado [#47504934508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504934508): instalación de herramientas y dependencias, compilación/type-check y validación de la allowlist terminaron correctamente. El job avanzó a **adquisición de las 30 fuentes, entrenamiento y pruebas de integración del perfil**. Limpieza de OCR/perfil/reporte aún pendiente; no contar como completado hasta que el job y la limpieza terminen en success.
+- La CI focalizada de los cambios del arnés [#47504937803](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504937803) está completa: 323/323 pruebas, 9/9 guardas de licencia/política, build y type-check PASS.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: pruebas de corpus real preservan oraciones, grafemas y cobertura por componente
 
 - Cambios en main: fragmentación de muestras de literatura por límites de oración del locale (Intl.Segmenter); fallback por grafemas cuando una oración supera 12.000 puntos de código; comprobación de reconstrucción exacta y del límite de cada bloque.

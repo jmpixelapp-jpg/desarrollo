@@ -1,3 +1,11 @@
+## Estado de entrenamiento — actualización 2026-12-05
+
+- Repetición del entrenamiento privado en [#47504934508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504934508): preparación y allowlist PASS; adquisición, entrenamiento y prueba del perfil en runtime en curso; limpieza de temporales pendiente. Todavía no se cuenta como ejecución completa.
+- Nuevo arnés de corpus real: [#47504937803](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504937803), 323/323 PASS, 9/9 guardas, build/type-check PASS.
+- Aceptación gold: 0/30 idiomas, 0/97 variantes.
+
+---
+
 ## Actualización operativa — corpus real RUNTIME-30 (2026-12-05)
 
 - CI de la nueva fragmentación por oración/grafema y métricas por componente: [#47504937803](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504937803), **323/323 PASS**, 9/9 guardas, build/type-check PASS.

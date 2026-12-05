@@ -1,3 +1,10 @@
+## Actualización de ejecución de corpus — 2026-12-05
+
+- [Entrenamiento repetido #47504934508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504934508) superó instalación, compilación/type-check y validación de la allowlist de 30 fuentes. Último estado observado: ejecución de adquisición, entrenamiento y verificación de runtime en curso; limpieza final de los temporales pendiente. No contabilizar todavía como una segunda ejecución terminada.
+- La CI del arnés actualizado #47504937803 terminó con 323/323 PASS y 9/9 guardas PASS.
+
+---
+
 ## 2026-12-05 — validación sobre corpus autorizado: límites de oración/grafema y diagnóstico de ocho componentes
 
 - Se mejoró el validador de literatura de las 30 fuentes exactas autorizadas: cada muestra se divide por oraciones según el locale; oraciones demasiado largas se parten por grafema Unicode; se verifica reconstrucción idéntica y máximo de 12.000 puntos de código por bloque.

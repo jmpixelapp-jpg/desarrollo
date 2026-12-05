@@ -455,12 +455,15 @@ export function synthesizeNarrativeEventInterpretation(input: {
           return candidates
           .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
           .map(observation=>{
-            const latestItemObservation=candidates
+            const orderedItemObservations=candidates
               .filter(candidate=>candidate.domain===observation.domain&&candidate.itemId===observation.itemId)
-              .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
-              .at(-1);
+              .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId));
+            const latestItemObservation=orderedItemObservations[orderedItemObservations.length-1];
+            const latestOrderTied=!!latestItemObservation&&(latestItemObservation.sequenceStatus!=="ordered"||
+              orderedItemObservations.filter(candidate=>candidate.documentOrder===latestItemObservation.documentOrder&&
+                candidate.chronologyOrder===latestItemObservation.chronologyOrder).length>1);
             const itemStateAtDecision: "observed-before-decision" | "forgotten-before-decision" | "rejected-before-decision" | "corrected-before-decision" | "review-required" =
-              !latestItemObservation||latestItemObservation.sourceStatus!=="supported"||latestItemObservation.sequenceStatus!=="ordered"||
+              !latestItemObservation||latestOrderTied||latestItemObservation.sourceStatus!=="supported"||
               latestItemObservation.eventKind==="unknown" ? "review-required" :
               latestItemObservation.eventKind==="forgotten" ? "forgotten-before-decision" :
               latestItemObservation.eventKind==="rejected" ? "rejected-before-decision" :

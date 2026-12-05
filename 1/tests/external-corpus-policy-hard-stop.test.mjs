@@ -61,14 +61,13 @@ test("package scripts expose the licensed Tatoeba pipeline and keep unrelated so
   assert.match(area1.scripts["import:common-voice"], /external-corpus-policy-block\.mjs/u);
 });
 
-test("authorized Area 1 workflow can run and still publishes aggregate metadata only", async () => {
-  const training = await read("../../.github/workflows/area-1-authorized-corpus-training.yml");
-  assert.match(training, /license-verified Tatoeba/u);
-  assert.doesNotMatch(training, /train-linguistic-profiles:\s*\n\s+if: false/u);
-  assert.match(training, /cc0_only/u);
-  assert.match(training, /CC BY/u);
-  assert.match(training, /Publish aggregate results only; do not upload corpora or model files/u);
-  assert.match(training, /Corpus\/modelos subidos como artefactos: no/u);
+test("Area 1 CI verifies regressions without acquiring or training on external corpora", async () => {
+  const workflow = await read("../../.github/workflows/area-1-authorized-corpus-training.yml");
+  assert.match(workflow, /no corpus acquisition/u);
+  assert.match(workflow, /Type-check, compile and run all Area 1 regressions/u);
+  assert.match(workflow, /Verify no corpus acquisition is invoked by this workflow/u);
+  assert.doesNotMatch(workflow, /workflow_dispatch:/u);
+  assert.doesNotMatch(workflow, /acquire-tatoeba-corpus\\.mjs|prepare-and-train-external-corpus-profiles\\.mjs/u);
 });
 
 test("legacy Area 2 Tatoeba intake remains disabled pending its own adapter review", async () => {

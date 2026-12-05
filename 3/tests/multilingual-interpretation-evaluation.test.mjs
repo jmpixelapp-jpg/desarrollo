@@ -355,6 +355,12 @@ test("keeps locale variants separate instead of pooling their scores by language
  ];
  const report=evaluateMultilingualInterpretation({records,goldAnnotations,systemFindings:[],units});
  assert.equal(report.metrics.length,2);
+ assert.equal(report.variantCoverage.length,97);
+ assert.equal(report.variantCount,97);
+ assert.equal(report.variantCoverage.find(item=>item.variantTag==="en-US").status,"measured");
+ assert.equal(report.variantCoverage.find(item=>item.variantTag==="en-GB").status,"measured");
+ assert.equal(report.variantCoverage.find(item=>item.variantTag==="en").status,"not-evaluated");
+ assert.equal(report.status,"partial");
  assert.deepEqual(report.metrics.map(metric=>metric.variantTag),["en-GB","en-US"]);
  assert.deepEqual(report.metrics.map(metric=>metric.testDocumentCount),[1,1]);
 });

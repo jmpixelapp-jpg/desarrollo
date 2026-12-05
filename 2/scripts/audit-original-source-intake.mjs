@@ -282,6 +282,12 @@ export async function auditOriginalSourceIntake({
            resource.relativePath!=="corpora/"+target.languageTag+"/"+family+".jsonl") {
           throw new Error("resource.json no coincide con familia, tag o relativePath canónico.");
         }
+        const hasCreatorSignature=typeof resource?.authorshipDeclaration?.signature?.valueBase64==="string"&&
+          resource.authorshipDeclaration.signature.valueBase64.length>0;
+        if(hasCreatorSignature){
+          result.authorshipDeclarationStatus="invalid-or-untrusted";
+          result.creatorSignatureStatus="invalid-or-untrusted";
+        }
         if(Number.isSafeInteger(resource.byteLength)&&resource.byteLength!==raw.byteLength)throw new Error("byteLength declarado no coincide con el archivo.");
         if(typeof resource.sha256==="string"&&resource.sha256.toLowerCase()!==digest)throw new Error("SHA-256 declarado no coincide con el archivo.");
         let ingestionResource;

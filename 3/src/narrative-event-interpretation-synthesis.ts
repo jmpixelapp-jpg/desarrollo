@@ -215,7 +215,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   }
   // Narrow decision-context lookups by event, timeline and participant before checking evidence spans.
   const dialogueByEventTimelineParticipant=new Map<string,NonNullable<typeof input.dialogueBridge>["matches"][number][]>();
-  const dialogueParticipantKey=(eventId:string,timelineId:string,characterId:string)=>eventId+"\\u0000"+timelineId+"\\u0000"+characterId;
+  const dialogueParticipantKey=(eventId:string,timelineId:string,characterId:string)=>eventId+"\u0000"+timelineId+"\u0000"+characterId;
   for(const match of input.dialogueBridge?.matches??[]) for(const eventId of new Set(match.eventCandidateIds)){
     for(const characterId of new Set([match.speakerId,match.recipientId])){
       const key=dialogueParticipantKey(eventId,match.timelineId,characterId);

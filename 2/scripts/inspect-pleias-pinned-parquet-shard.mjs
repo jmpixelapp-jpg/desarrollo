@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-import { PLEIAS_DATASET_API_URL, PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION } from "./acquire-pleias-common-corpus.mjs";
+import {
+  PLEIAS_DATASET_API_URL, PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION,
+  classifyPleiasLicense
+} from "./acquire-pleias-common-corpus.mjs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
@@ -14,6 +17,10 @@ export const PLEIAS_SHARD_RESOLVE_BASE =
 export const MAX_RANGE_BYTES = 8 * 1024 * 1024;
 export const MAX_TOTAL_RANGE_BYTES = 32 * 1024 * 1024;
 export const MAX_RANGE_REQUESTS = 128;
+export const MAX_METADATA_SAMPLE_ROWS = 500;
+export const PLEIAS_METADATA_SAMPLE_COLUMNS = Object.freeze([
+  "collection", "open_type", "license", "language"
+]);
 const USER_AGENT = "MotorLiterario-DATA-183-ParquetRangeProbe/0.1.0";
 const ALLOWED_HOST = host =>
   host === "huggingface.co" ||
@@ -144,11 +151,13 @@ function summarizeMetadata(metadata, schema) {
     ? schema.children.map(child => child?.element?.name ?? child?.name).filter(name => typeof name === "string")
     : [];
   const rowGroups = Array.isArray(metadata?.row_groups) ? metadata.row_groups : [];
-  const keyColumns = ["collection", "license", "language", "text"];
+  const keyColumns = ["collection", "open_type", "license", "language", "text"];
   const columnStats = Object.create(null);
   for (const name of keyColumns) {
     let chunkCount = 0;
     let statsCount = 0;
+    let compressedBytes = 0;
+    let uncompressedBytes = 0;
     for (const group of rowGroups) {
       for (const chunk of group.columns ?? []) {
         const meta = chunk.meta_data ?? chunk.metaData ?? {};
@@ -156,16 +165,27 @@ function summarizeMetadata(metadata, schema) {
         if (path[0] !== name) continue;
         chunkCount += 1;
         if (meta.statistics || meta.statistics?.min_value || meta.statistics?.min) statsCount += 1;
+        if (Number.isSafeInteger(meta.total_compressed_size) && meta.total_compressed_size >= 0) {
+          compressedBytes += meta.total_compressed_size;
+        }
+        if (Number.isSafeInteger(meta.total_uncompressed_size) && meta.total_uncompressed_size >= 0) {
+          uncompressedBytes += meta.total_uncompressed_size;
+        }
       }
     }
-    columnStats[name] = { rowGroupColumnChunks: chunkCount, chunksWithStatistics: statsCount };
+    columnStats[name] = {
+      rowGroupColumnChunks: chunkCount,
+      chunksWithStatistics: statsCount,
+      compressedBytes,
+      uncompressedBytes
+    };
   }
   return {
     rowCount: toSafeNumber(metadata.num_rows, "num_rows"),
     rowGroupCount: rowGroups.length,
     schemaColumns: columns,
     requiredColumnsPresent: Object.fromEntries(
-      ["identifier", "collection", "license", "date", "title", "creator", "language", "text"]
+      ["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "text"]
         .map(name => [name, columns.includes(name)])
     ),
     selectedColumnMetadata: columnStats,
@@ -178,10 +198,84 @@ function summarizeMetadata(metadata, schema) {
   };
 }
 
+export function summarizePleiasMetadataRows(rows) {
+  if (!Array.isArray(rows)) throw new TypeError("metadata rows debe ser una lista.");
+  const openTypes = Object.create(null);
+  const collections = Object.create(null);
+  const licenses = Object.create(null);
+  const languages = Object.create(null);
+  let openCultureRows = 0;
+  let openCulturePublicDomainOrCc0Rows = 0;
+  let openCultureAttributionLicenseRows = 0;
+  let rowsMissingCollection = 0;
+  let rowsMissingLicense = 0;
+  let rowsMissingLanguage = 0;
+
+  const count = (target, value) => {
+    const key = typeof value === "string" && value.trim() ? value.trim() : "(missing)";
+    target[key] = (target[key] ?? 0) + 1;
+  };
+
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      count(openTypes, "(invalid-row)");
+      continue;
+    }
+    const openTypeValue = row.open_type ?? row["open type"];
+    const openType = typeof openTypeValue === "string" ? openTypeValue.trim() : "";
+    const collection = typeof row.collection === "string" ? row.collection.trim() : "";
+    const licenseText = typeof row.license === "string" ? row.license.trim() : "";
+    const language = typeof row.language === "string" ? row.language.trim() : "";
+    count(openTypes, openType);
+    count(collections, collection);
+    count(licenses, licenseText);
+    count(languages, language);
+    if (!collection) rowsMissingCollection += 1;
+    if (!licenseText) rowsMissingLicense += 1;
+    if (!language) rowsMissingLanguage += 1;
+    if (openType === "OpenCulture") {
+      openCultureRows += 1;
+      if (classifyPleiasLicense(licenseText).accepted) {
+        openCulturePublicDomainOrCc0Rows += 1;
+      } else {
+        const withAttribution = classifyPleiasLicense(licenseText, { allowAttribution: true });
+        if (withAttribution.accepted && withAttribution.attributionRequired) {
+          openCultureAttributionLicenseRows += 1;
+        }
+      }
+    }
+  }
+
+  const sortCounts = value => Object.fromEntries(
+    Object.entries(value).sort(([left], [right]) => left.localeCompare(right))
+  );
+  return {
+    sampleRowCount: rows.length,
+    columnsRead: [...PLEIAS_METADATA_SAMPLE_COLUMNS],
+    sourceTextColumnRead: false,
+    openCultureRows,
+    openCulturePublicDomainOrCc0Rows,
+    openCultureAttributionLicenseRows,
+    rowsMissingCollection,
+    rowsMissingLicense,
+    rowsMissingLanguage,
+    openTypes: sortCounts(openTypes),
+    collections: sortCounts(collections),
+    licenses: sortCounts(licenses),
+    languages: sortCounts(languages)
+  };
+}
+
 export async function inspectPinnedPleiasParquetShard({
   fetchImpl = globalThis.fetch,
-  metadataReader
+  metadataReader,
+  rowReader,
+  sampleRowsLimit = MAX_METADATA_SAMPLE_ROWS
 } = {}) {
+  if (!Number.isSafeInteger(sampleRowsLimit) || sampleRowsLimit < 1 ||
+      sampleRowsLimit > MAX_METADATA_SAMPLE_ROWS) {
+    throw new RangeError("sampleRowsLimit debe estar entre 1 y " + MAX_METADATA_SAMPLE_ROWS + ".");
+  }
   const hubUrl = PLEIAS_DATASET_API_URL;
   const hub = await getJson(fetchImpl, hubUrl, "huggingface.co", 2 * 1024 * 1024);
   if (hub.parsed.id !== PLEIAS_DATASET_ID || hub.parsed.sha !== PLEIAS_DATASET_REVISION) {
@@ -203,12 +297,25 @@ export async function inspectPinnedPleiasParquetShard({
     url, byteLength: PLEIAS_PINNED_SHARD.sizeBytes, fetchImpl
   });
   let parsed;
-  if (metadataReader) {
-    parsed = await metadataReader(file);
+  let parquetReadObjects = null;
+  if (metadataReader || rowReader) {
+    if (!metadataReader || !rowReader) {
+      const library = await import("hyparquet");
+      parquetReadObjects = library.parquetReadObjects;
+      if (!metadataReader) {
+        const metadata = await library.parquetMetadataAsync(file);
+        parsed = { metadata, schema: library.parquetSchema(metadata) };
+      } else {
+        parsed = await metadataReader(file);
+      }
+    } else {
+      parsed = await metadataReader(file);
+    }
   } else {
-    const { parquetMetadataAsync, parquetSchema } = await import("hyparquet");
-    const metadata = await parquetMetadataAsync(file);
-    parsed = { metadata, schema: parquetSchema(metadata) };
+    const library = await import("hyparquet");
+    parquetReadObjects = library.parquetReadObjects;
+    const metadata = await library.parquetMetadataAsync(file);
+    parsed = { metadata, schema: library.parquetSchema(metadata) };
   }
   if (!parsed || !parsed.metadata || !parsed.schema) {
     fail("el lector Parquet no devolvió metadatos y esquema válidos.");
@@ -217,6 +324,24 @@ export async function inspectPinnedPleiasParquetShard({
   if (!Number.isSafeInteger(summary.rowCount) || summary.rowCount < 1 ||
       summary.rowGroupCount < 1 || summary.schemaColumns.length === 0) {
     fail("el pie Parquet no contiene filas, grupos o esquema utilizables.");
+  }
+  for (const required of ["collection", "open_type", "license", "language"]) {
+    if (!summary.requiredColumnsPresent[required]) {
+      fail("falta la columna requerida para el prefiltrado de derechos/idioma: " + required + ".");
+    }
+  }
+  const requestedRows = Math.min(sampleRowsLimit, summary.rowCount);
+  const selectedRowReader = rowReader ?? (async (rangeFile, options) =>
+    parquetReadObjects({ file: rangeFile, ...options })
+  );
+  const metadataRows = await selectedRowReader(file, {
+    columns: [...PLEIAS_METADATA_SAMPLE_COLUMNS],
+    rowStart: 0,
+    rowEnd: requestedRows
+  });
+  const metadataSample = summarizePleiasMetadataRows(metadataRows);
+  if (metadataSample.sampleRowCount > requestedRows) {
+    fail("el lector devolvió más filas de las solicitadas.");
   }
   const hubAfter = await getJson(fetchImpl, hubUrl, "huggingface.co", 2 * 1024 * 1024);
   if (hubAfter.parsed.id !== PLEIAS_DATASET_ID || hubAfter.parsed.sha !== PLEIAS_DATASET_REVISION) {
@@ -235,6 +360,7 @@ export async function inspectPinnedPleiasParquetShard({
       resolveUrlRevisionPinned: true
     },
     parquet: summary,
+    metadataSample,
     rangeRead: {
       requestCount: file.requestCount,
       bytesTransferred: file.transferredBytes,
@@ -245,13 +371,12 @@ export async function inspectPinnedPleiasParquetShard({
     fullShardDownloaded: false,
     sourceDocumentsRead: false,
     sourceTextIncluded: false,
+    sourceTextColumnRequested: false,
     data30InventoryEffect: "none",
     coverageStatus: "incomplete",
-    nextDecision: summary.requiredColumnsPresent.collection &&
-      summary.requiredColumnsPresent.license && summary.requiredColumnsPresent.language &&
-      summary.requiredColumnsPresent.text
-      ? "inspect row-group column sizes and plan bounded collection/license metadata scan"
-      : "resolve schema mismatch before any row scan"
+    nextDecision: metadataSample.openCulturePublicDomainOrCc0Rows > 0
+      ? "plan exact-row extraction only after verifying full-shard SHA-256 and a bounded row-group reader"
+      : "select another pinned shard; no OpenCulture PD/CC0 metadata rows were present in the bounded sample"
   };
 }
 

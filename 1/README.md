@@ -1,3 +1,14 @@
+## RUNTIME-30 — arnés de corpus real y diagnóstico independiente de capas (2026-12-05)
+
+- Las muestras de las fuentes exactas autorizadas se cortan ahora por límites de oración del locale; las oraciones largas usan límites de grafema Unicode. El runner exige reconstrucción exacta y límite de 12.000 puntos de código por fragmento.
+- El reporte separa ocho componentes: morfología, sintaxis, relaciones gramaticales, significado contextual, relaciones semánticas, reconciliación de ambigüedad, modismos/pragmática y notas culturales. Las ausencias de paquetes revisados se muestran como no ejecutadas, no como aprobadas.
+- [CI focalizada #47504937803](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504937803): 323/323 pruebas PASS; 9/9 controles de política/licencia PASS; build y type-check PASS.
+- Cambios en commits 5ee5686, 1f7bbed, f9a2881, 0436e15, 37f9df8 y 7a2bf4a.
+- Estas mejoras pertenecen al arnés de evaluación con texto real y a su observabilidad; no son entrenamiento de un parser o modelo semántico. El perfil estadístico de literatura previamente entrenado (30/30) sigue siendo solo un perfil privado Unicode n-grama 1–3.
+- La repetición de entrenamiento #47504934508 aún estaba en compilación/validación de allowlist; no se contabiliza como completa. Aceptación gold/independiente: **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## RUNTIME-30 — reconciliación ligada al bloque fuente (2026-12-05)
 
 - Runtime documental: 0.6.37. Reconciliación lingüística: 0.4.0.

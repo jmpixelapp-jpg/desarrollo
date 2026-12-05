@@ -1,3 +1,13 @@
+## Actualización operativa — corpus real RUNTIME-30 (2026-12-05)
+
+- CI de la nueva fragmentación por oración/grafema y métricas por componente: [#47504937803](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504937803), **323/323 PASS**, 9/9 guardas, build/type-check PASS.
+- El reporte de corpus separa ocho componentes lingüísticos para 30 idiomas y deja explícito qué componente no se ejecutó por falta de paquete revisado.
+- El primer entrenamiento estadístico autorizado con 30 fuentes sigue confirmado (#47502984183). La repetición #47504934508 seguía en preflight/compilación de allowlist al corte; no contar como terminada.
+- Alcance del perfil: n-gramas Unicode 1–3 hasheados; no es comprensión morfosintáctica, semántica ni pragmática.
+- Aceptación independiente: **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## RUNTIME-30 — reconciliación con evidencia contextual ligada a la fuente (2026-12-05)
 
 - Reconciliador 0.4.0: 007e50e15c4674fc37c0b11066d322262e9ddbd8. Verifica spans de pistas de significado y pragmática dentro de la ventana documental original, compara contenido por Unicode Full Case Folding y rechaza texto citado que no coincida con la fuente.

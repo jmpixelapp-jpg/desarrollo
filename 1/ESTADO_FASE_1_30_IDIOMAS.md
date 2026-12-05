@@ -1,3 +1,15 @@
+## 2026-12-05 — RUNTIME-30: pruebas de corpus real preservan oraciones, grafemas y cobertura por componente
+
+- Cambios en main: fragmentación de muestras de literatura por límites de oración del locale (Intl.Segmenter); fallback por grafemas cuando una oración supera 12.000 puntos de código; comprobación de reconstrucción exacta y del límite de cada bloque.
+- El runner informa ocho componentes por separado: morfología, sintaxis, relaciones gramaticales, significado contextual, relaciones semánticas, reconciliación de ambigüedad, modismos/pragmática y notas culturales. Cuenta estados ejecutados/no ejecutados por bloque e idioma; la ausencia de paquetes revisados queda explícita como not-executed-no-reviewed-resource.
+- Pruebas añadidas para inglés y chino, grafemas combinados, secuencias emoji, reconstrucción y estados parciales/ausentes: [CI focalizada #47504937803](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504937803), **323/323 PASS**, 0 fallos; **9/9 guardas** de política/licencia PASS; build/type-check PASS.
+- Commits: fragmentación 5ee5686c617aa71e7fe9e4ea532d513b78d954e2; primer conjunto de pruebas 1f7bbedfd733cf7c14a3777f63bcb2b834889b92; activación CI f9a2881067c9b5c2214eff24cbbabe5d82dbb6dc; métricas por componente 0436e1584de9cebcf2c00c1a7513fa4d469d8af4; pruebas por componente 37f9df8a2adcdf16ed706cdaa9fcca83e4fb0a28; política documentada 7a2bf4ace780a757b0f8a5fdbce93a969fcc46a7.
+- Alcance: es una mejora del arnés de evaluación de texto auténtico, no un parser nuevo ni aprendizaje de reglas lingüísticas. Los libros no están anotados como gold; los estados de ejecución no prueban corrección semántica o cultural.
+- Entrenamiento: sigue vigente el primer resultado real confirmado #47502984183 (30/30 idiomas, 90 registros, 120.000 puntos de código, perfil estadístico Unicode n-grama 1–3). La repetición #47504934508 estaba aún en compilación/verificación de allowlist, antes de adquirir fuentes, al registrar esta entrada. No se contabiliza como segunda ejecución completa hasta que entrenamiento y limpieza terminen con éxito.
+- Aceptación lingüística independiente: **0/30 idiomas, 0/97 variantes**. No cambia por CI, smoke tests ni perfil estadístico.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: CI focalizada actualizada y verificación documental
 
 - [Run #47504128797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504128797): build/type-check PASS, guardas de política 9/9 PASS y suite RUNTIME-30 **310/310 PASS**, 0 fallos. La lista de pruebas incluye la comprobación de consistencia de estado y las regresiones de evidencia contextual.

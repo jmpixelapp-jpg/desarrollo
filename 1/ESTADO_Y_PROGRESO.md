@@ -1,3 +1,14 @@
+## 2026-12-05 — validación sobre corpus autorizado: límites de oración/grafema y diagnóstico de ocho componentes
+
+- Se mejoró el validador de literatura de las 30 fuentes exactas autorizadas: cada muestra se divide por oraciones según el locale; oraciones demasiado largas se parten por grafema Unicode; se verifica reconstrucción idéntica y máximo de 12.000 puntos de código por bloque.
+- El reporte ya desglosa ocho componentes lingüísticos independientes y distingue ejecución real, estado parcial, indisponibilidad y ausencia de recurso revisado. No agrega texto fuente ni anotaciones al reporte.
+- [CI focalizada #47504937803](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504937803): build/type-check PASS, guardas 9/9 PASS, pruebas 323/323 PASS.
+- Esto aumenta la calidad del arnés de evaluación con texto literario real; no transforma el perfil estadístico en un modelo semántico/morfológico y no demuestra comprensión si faltan recursos lingüísticos revisados.
+- Primer entrenamiento autorizado sigue confirmado en #47502984183: 30/30 idiomas, 90 registros, 120.000 puntos de código, perfil estadístico privado n-gramas Unicode 1–3; temporales eliminados. La repetición #47504934508 aún estaba en preflight/compilación, sin registrar adquisición completa.
+- Aceptación independiente: **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## Estado operativo vigente — 2026-12-05
 
 ## Estado operativo anterior — 2026-12-05 (supersedido por el permiso de entrenamiento)

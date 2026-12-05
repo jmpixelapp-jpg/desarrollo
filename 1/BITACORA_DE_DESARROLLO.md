@@ -1,3 +1,9 @@
+## 2026-12-04 — RUNTIME-30: reparación de fixture de integración morfosintáctica
+
+- La CI detectó tres fallos en pruebas públicas de integración: el helper entregaba al runtime los objetos de resultado del cargador en vez de sus arrays `entries`. El runtime rechazaba correctamente el tipo incorrecto; el defecto estaba en el fixture de prueba.
+- Se corrigió `tests/language-morphosyntax-runtime-integration.test.mjs` para pasar `entries.morphology.entries` y `entries.syntax.entries`.
+- Commit: `cb7b9aa067c9ae84b1a92cd02a44f85f4597a252`. La nueva ejecución de CI debe confirmar el arreglo.
+  
 ## 2026-12-04 — RUNTIME-30: separar clases de evidencia léxica y subcadena
 
 - `src/language-evidence-candidates.ts` registra por separado marcadores de token completo y marcadores internos por subcadena. La clasificación `evidenceKinds` consulta ahora el tipo de evidencia realmente observado, en vez de inferirlo comparando cardinalidades de conjuntos de marcadores.

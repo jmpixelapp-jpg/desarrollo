@@ -1086,7 +1086,7 @@ test("morphology automatically tokenizes Unicode words when callers omit token s
     entries: loaded.entries
   });
   assert.equal(result.status, "complete", JSON.stringify(result));
-  assert.equal(result.engineVersion, "0.8.0");
+  assert.equal(result.engineVersion, "0.9.0");
   assert.equal(
     result.method,
     "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-automatic-tokenization"

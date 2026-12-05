@@ -24,6 +24,7 @@ function fakeMetadata() {
           { meta_data: { path_in_schema: ["collection"], total_compressed_size: 1200, statistics: {} } },
           { meta_data: { path_in_schema: ["license"], total_compressed_size: 900, statistics: {} } },
           { meta_data: { path_in_schema: ["language"], total_compressed_size: 600, statistics: {} } },
+          { meta_data: { path_in_schema: ["open_type"], total_compressed_size: 400n, total_uncompressed_size: 700n, statistics: {} } },
           { meta_data: { path_in_schema: ["text"], total_compressed_size: 490000000 } }
         ] }
       ]
@@ -140,6 +141,9 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.parquet.requiredColumnsPresent.collection, true);
   assert.equal(report.parquet.requiredColumnsPresent.license, true);
   assert.equal(report.parquet.requiredColumnsPresent.open_type, true);
+  assert.equal(report.parquet.selectedColumnMetadata.open_type.compressedBytes, 400);
+  assert.equal(report.parquet.selectedColumnMetadata.open_type.uncompressedBytes, 700);
+  assert.equal(report.parquet.metadataColumnsCompressedBytes, 3100);
   assert.deepEqual(sampledOptions.columns, ["collection", "open_type", "license", "language"]);
   assert.equal(sampledOptions.rowStart, 0);
   assert.equal(sampledOptions.rowEnd, 500);

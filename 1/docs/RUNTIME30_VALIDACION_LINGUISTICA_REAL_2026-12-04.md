@@ -1,6 +1,6 @@
 # RUNTIME-30 — desarrollo práctico y aceptación lingüística
 
-**Fecha de actualización:** 2026-12-04 (America/Sao_Paulo) — verificación técnica CI cerrada  
+**Fecha de actualización:** 2026-12-05 (America/Sao_Paulo) — verificación técnica CI cerrada  
 **Rama:** \`main\`  
 **Ámbito:** \`1/\` — runtime lingüístico TypeScript  
 **Política de datos vigente:** recursos funcionales propios; las fuentes externas solo pueden consultarse como referencia de derechos/procedencia y no se descargan, importan, guardan ni usan para entrenamiento o para integrar corpus en el producto.
@@ -16,11 +16,14 @@ Las pruebas nuevas de esta entrega verifican contratos de ejecución con materia
 ### 1. Comprensión morfológica y sintáctica
 
 Se conserva y conecta el trabajo preexistente:
-- \`language-morphology.ts\`: búsqueda de formas revisadas con Unicode Full Case Folding; mantiene las formas originales y sus offsets, aplica el modo turco y conserva ambigüedades y formas no encontradas.
-- \`language-syntax.ts\`: consulta de anotaciones por oración completa mediante Unicode Full Case Folding; remapea tokens, constituyentes, cláusulas y conectores a los offsets UTF-16 originales. Si un límite cae dentro de un grafema expandido, descarta esa anotación en vez de aproximar el span.
-- \`language-morphosyntax-relations.ts\`: cruza la evidencia morfológica y sintáctica disponible sin inventar etiquetas.
+- \`language-morphology.ts\`: búsqueda morfológica revisada con Unicode Full Case Folding; preserva el texto y sus offsets, aplica el modo turco y mantiene todas las homografías y formas desconocidas.
+- \`language-morphology-paradigms.ts\`: loader de reglas productivas opcionales, propias, revisadas y exactas por variante BCP 47. Las reglas declaran UPOS, rasgos UD de entrada/salida y una reescritura explícita de sufijo; una sustitución de lema completo puede representar una forma irregular declarada.
+- El runtime acepta \`approvedMorphologyParadigmRules\`; una forma generada conserva la entrada base y la procedencia completa de la regla (recurso, SHA-256, derechos, evidencia, revisores, fecha y transformación).
+- Se implementaron \`combineApprovedLanguageMorphologyEntryCollections\` y \`combineApprovedLanguageMorphologyParadigmRuleCollections\`. Solo combinan arrays producidos por loaders verificados, validan variantes, hashes e identidades, y permiten usar recursos distintos en los bloques de un documento multilingüe.
+- \`language-syntax.ts\`: consulta anotaciones de oración completa con Unicode Full Case Folding; remapea tokens, constituyentes, cláusulas y conectores a offsets UTF-16 originales. Si un límite cae dentro de un grafema expandido, descarta esa anotación.
+- \`language-morphosyntax-relations.ts\`: cruza evidencia morfológica y sintáctica sin inventar etiquetas.
 
-**Límite vigente:** la morfología sigue siendo un lookup de formas revisadas y la sintaxis sigue necesitando una anotación estructural de la oración. El case folding solo elimina diferencias de capitalización; no genera flexiones ni analiza estructuras no anotadas. Por eso no se declara comprensión morfosintáctica completa en ninguno de los 30 idiomas.
+**Límite vigente:** la generación solo ejecuta las reescrituras explícitas que existan en paquetes propios revisados para la variante exacta; aplica una sola derivación desde la entrada base y no encadena formas generadas. No es todavía un generador completo de flexión para los 30 idiomas ni cubre automáticamente prefijos, infijos, patrones no concatenativos o paradigmas no declarados. La sintaxis sigue necesitando una anotación estructural revisada para la oración. La aceptación morfosintáctica general sigue pendiente.
 
 ### 2. Interpretación contextual real
 
@@ -135,17 +138,25 @@ Nuevo archivo \`tests/language-semantic-relations.test.mjs\`:
 - integración con el procesador público;
 - contrato sintético de paquetes y mapeos para los 30 tags base.
 
+**Regresiones nuevas de morfología productiva y documentos mixtos** en \`tests/language-morphology.test.mjs\` y \`tests/language-data-package.test.mjs\`:
+- recurso \`morphology-paradigms\` opcional, sin alterar las familias obligatorias;
+- adición y sustitución de sufijos, y sustitución explícita de lema para una forma irregular;
+- aplicación condicionada por UPOS, rasgos de origen y variante exacta;
+- prohibición de encadenar formas generadas, rechazo de revisión pendiente, bytes alterados, origen externo y arrays copiados;
+- trazabilidad de la regla desde el paquete hasta el candidato generado;
+- combinación verificada de recursos inglés/español en un mismo documento, con generación aislada por bloque y rechazo de colecciones copiadas o duplicadas.
+
 Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime pueden ejecutarse para cada código base con fixtures sintéticos. **No acreditan que los patrones sean lingüísticamente correctos ni que los 30 idiomas estén aceptados.**
 
 ## Verificación de compilación y CI
 
-**Verificación cerrada sobre el commit \`46b438e0b537a4433f82a42cf13935e9a24de8b1\` en \`main\`.**
+**Verificación cerrada sobre el commit \`d2de4e94db6d4a6230f4d99ee4f8e48b559a38ac\` en \`main\`.**
 
 - TypeScript typecheck y build: correcto.
 - Auditoría de normalización Unicode dependiente del host: correcta; no quedan llamadas prohibidas a APIs de normalización del host.
 - Verificación de tablas propias Unicode y full case folding: correcta.
 - Matriz Node.js 26 en Linux, macOS y Windows: los tres sistemas aprobaron typecheck/build, auditorías Unicode y pruebas multilingües.
-- Suite completa de Área 1: **2.196 pruebas aprobadas, 0 fallidas**; incluye cuatro regresiones morfológicas y cuatro sintácticas para case folding Unicode, turco, vietnamita, expansión `ß → ss`, offsets y rechazo de spans no proyectables.
+- Suite completa de Área 1: **2.210 pruebas aprobadas, 0 fallidas**; incluye pruebas de paradigmas, procedencia, variantes exactas, combinadores multilingües y ejecución de morfología productiva en bloques inglés/español, además de las regresiones Unicode morfológicas y sintácticas.
 - Benchmark de flujo de documentos: aprobado; escenarios de 16 MiB y 64 MiB reconstruyeron todo el texto con offsets contiguos y máximo de un fragmento de entrada pendiente.
 - Auditoría de los 30 paquetes lingüísticos propios: correcta.
 - Verificación de las muestras originales de los 30 idiomas: correcta.
@@ -153,7 +164,7 @@ Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime p
 
 Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice o UD quedaron omitidos. La política vigente permite consultar derechos/procedencia como referencia, pero no descargar, importar, guardar ni entrenar con esos corpus para este producto. No se alteró esa restricción.
 
-**Alcance de lo que demuestra CI:** los 2.196 tests prueban contratos, regresiones, muestras propias y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
+**Alcance de lo que demuestra CI:** los 2.210 tests prueban contratos, regresiones, fixtures propios y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
 
 ## Riesgos y decisiones de calidad
 
@@ -167,10 +178,10 @@ Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice 
 
 1. Cerrar la suite de regresiones y las matrices de plataforma; corregir todo fallo introducido por esta entrega.
 2. Ampliar los recursos propios por idioma y variante para morfología, sentidos, marcos semánticos, modismos y actos pragmáticos, sin convertir borradores sintéticos en gold.
-3. Ampliar la evaluación morfológica/sintáctica desde búsquedas exactas hacia cobertura productiva sin depender del ICU del host.
+3. Ampliar los paradigmas propios por variante y cubrir procesos morfológicos que no se expresan como reescritura de sufijo; ampliar a la vez la sintaxis revisada para estructuras no anotadas.
 4. Crear conjuntos gold lingüísticos independientes por variante y preparar el proceso de revisión/adjudicación externa.
 5. Solo entonces recalcular y publicar el contador de aceptación; la cifra permanece **0/30 y 0/97** hasta que exista evidencia humana real.
 
 ## Declaración honesta de estado
 
-Esta entrega añade cuatro módulos funcionales nuevos (sentido contextual, relaciones semánticas, pragmática/idiomas y evaluación gold), integra los tres analizadores al runtime público y agrega pruebas sintéticas para los 30 tags base. No termina todavía los cinco frentes pedidos: falta cobertura morfosintáctica productiva, amplitud semántica/pragmática, datos regionales revisados y validación humana. La aceptación acreditada se mantiene en 0/30 y 0/97.
+Esta entrega agrega reglas morfológicas productivas explícitas y combinadores de colecciones verificadas por variante, además de los módulos de sentido contextual, relaciones semánticas, pragmática/idiomas y evaluación gold ya implementados. El runtime procesa recursos separados de inglés y español en el mismo documento sin cruzar reglas entre bloques. No termina los cinco frentes solicitados: falta una cobertura morfológica general, sintaxis generalizadora, amplitud semántica/pragmática, datos regionales revisados y validación humana independiente. La aceptación acreditada permanece en 0/30 y 0/97.

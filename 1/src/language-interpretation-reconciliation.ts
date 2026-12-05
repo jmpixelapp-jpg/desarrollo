@@ -6,6 +6,7 @@
  * semantic-role and pragmatics engines, preserving ambiguity and conflict.
  */
 import { resolveLanguageTag } from "./language-catalog.js";
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 import type { LanguageMorphologyResult } from "./language-morphology.js";
 import type { LanguageSyntaxCandidate, LanguageSyntaxSentenceResult } from "./language-syntax.js";
 import type { LanguageMorphosyntaxRelationsResult } from "./language-morphosyntax-relations.js";
@@ -14,7 +15,8 @@ import type { LanguageSemanticRelationsResult } from "./language-semantic-relati
 import type { LanguagePragmaticsResult } from "./language-pragmatics.js";
 
 export const LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = "1.1.0" as const;
-export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.3.0" as const;
+export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.4.0" as const;
+export const MAX_LANGUAGE_INTERPRETATION_CONTEXT_UNITS = 65_536;
 
 type DimensionStatus = "complete" | "partial" | "unavailable";
 type SourceRange = {
@@ -26,6 +28,9 @@ type SourceRange = {
 export interface LanguageInterpretationReconciliationInput {
   readonly languageTag: string;
   readonly sentence: LanguageSyntaxSentenceResult;
+  /** Optional original paragraph/block window used by contextual and pragmatic evidence. */
+  readonly contextText?: string;
+  readonly contextStartUtf16?: number;
   readonly morphology?: LanguageMorphologyResult;
   readonly grammaticalRelations?: LanguageMorphosyntaxRelationsResult;
   readonly contextualMeaning?: LanguageSemanticContextResult;
@@ -278,6 +283,88 @@ function validateLayerMetadata(
   return null;
 }
 
+function validateLayerContextWindow(
+  layer: unknown,
+  sentence: LanguageSyntaxSentenceResult,
+  contextText: string | undefined,
+  contextStartUtf16: number | undefined
+): string | null {
+  if (!isRecord(layer) || layer.contextWindow === undefined) return null;
+  const window = layer.contextWindow;
+  if (!isRecord(window) || !safeInteger(window.startUtf16) ||
+      !safeInteger(window.endUtf16) || !safeInteger(window.textLengthUtf16) ||
+      window.startUtf16 < 0 || window.endUtf16 < window.startUtf16 ||
+      window.endUtf16 - window.startUtf16 !== window.textLengthUtf16 ||
+      !["target-sentence", "provided-context-window"].includes(String(window.scope))) {
+    return "context-window-metadata-invalid";
+  }
+  if (window.scope === "target-sentence") {
+    return window.startUtf16 === sentence.startUtf16 &&
+      window.endUtf16 === sentence.endUtf16 &&
+      window.textLengthUtf16 === sentence.text.length
+      ? null : "context-window-sentence-span-mismatch";
+  }
+  if (contextText === undefined || contextStartUtf16 === undefined) {
+    return "context-window-source-not-supplied";
+  }
+  if (window.startUtf16 !== contextStartUtf16 ||
+      window.endUtf16 !== contextStartUtf16 + contextText.length ||
+      window.textLengthUtf16 !== contextText.length) {
+    return "context-window-source-mismatch";
+  }
+  const sentenceOffset = sentence.startUtf16 - contextStartUtf16;
+  if (sentenceOffset < 0 || sentenceOffset + sentence.text.length > contextText.length ||
+      contextText.slice(sentenceOffset, sentenceOffset + sentence.text.length) !== sentence.text) {
+    return "context-window-does-not-contain-exact-sentence";
+  }
+  return null;
+}
+
+function validateCandidateCueEvidence(
+  candidate: unknown,
+  occurrenceStartUtf16: number,
+  occurrenceEndUtf16: number,
+  sentence: LanguageSyntaxSentenceResult,
+  contextText: string | undefined,
+  contextStartUtf16: number | undefined,
+  baseLanguage: string
+): boolean {
+  if (!isRecord(candidate) || !Array.isArray(candidate.positiveEvidence) ||
+      !Array.isArray(candidate.counterEvidence) ||
+      !safeInteger(candidate.positiveCueHits) || !safeInteger(candidate.counterCueHits) ||
+      typeof candidate.score !== "number" || !Number.isFinite(candidate.score) ||
+      candidate.positiveCueHits !== candidate.positiveEvidence.length ||
+      candidate.counterCueHits !== candidate.counterEvidence.length ||
+      candidate.score !== candidate.positiveCueHits - candidate.counterCueHits) {
+    return false;
+  }
+  const sourceText = contextText ?? sentence.text;
+  const sourceStart = contextText === undefined ? sentence.startUtf16 : contextStartUtf16;
+  if (sourceStart === undefined) return false;
+  const sourceEnd = sourceStart + sourceText.length;
+  const foldMode = baseLanguage === "tr" ? "turkic" : "default";
+  const seenEvidence = new Set<string>();
+  for (const evidence of [...candidate.positiveEvidence, ...candidate.counterEvidence]) {
+    if (!isRecord(evidence) || typeof evidence.cue !== "string" || evidence.cue.length === 0 ||
+        !safeInteger(evidence.startUtf16) || !safeInteger(evidence.endUtf16) ||
+        evidence.startUtf16 < sourceStart || evidence.endUtf16 > sourceEnd ||
+        evidence.endUtf16 <= evidence.startUtf16 ||
+        (evidence.startUtf16 < occurrenceEndUtf16 && evidence.endUtf16 > occurrenceStartUtf16)) {
+      return false;
+    }
+    const localStart = evidence.startUtf16 - sourceStart;
+    const localEnd = evidence.endUtf16 - sourceStart;
+    const observed = sourceText.slice(localStart, localEnd);
+    if (foldUnicodeCase(observed, foldMode) !== foldUnicodeCase(evidence.cue, foldMode)) {
+      return false;
+    }
+    const key = evidence.startUtf16 + ":" + evidence.endUtf16;
+    if (seenEvidence.has(key)) return false;
+    seenEvidence.add(key);
+  }
+  return true;
+}
+
 type ReconciledSyntaxToken = {
   readonly id: number;
   readonly startUtf16: number;
@@ -415,7 +502,7 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
   input: unknown
 ): LanguageInterpretationReconciliationResult {
   if (!isRecord(input) || !onlyKeys(input, [
-    "languageTag", "sentence", "morphology", "grammaticalRelations",
+    "languageTag", "sentence", "contextText", "contextStartUtf16", "morphology", "grammaticalRelations",
     "contextualMeaning", "semanticRoles", "pragmatics"
   ]) || typeof input.languageTag !== "string" || !isRecord(input.sentence)) {
     return rejected("invalid-interpretation-input",
@@ -440,6 +527,24 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
       (sentence.status !== "unmatched" && sentence.candidates.length === 0)) {
     return rejected("syntax-status-candidate-mismatch",
       "El estado unmatched exige cero candidatos y los demás estados exigen al menos uno.");
+  }
+
+  const contextText = input.contextText as string | undefined;
+  const contextStartUtf16 = input.contextStartUtf16 as number | undefined;
+  if ((contextText === undefined) !== (contextStartUtf16 === undefined) ||
+      (contextText !== undefined &&
+        (typeof contextText !== "string" || contextText.length > MAX_LANGUAGE_INTERPRETATION_CONTEXT_UNITS ||
+         !safeInteger(contextStartUtf16) || contextStartUtf16 < 0))) {
+    return rejected("invalid-interpretation-context-window",
+      "La ventana contextual debe incluir texto y offset UTF-16 válidos dentro del límite.");
+  }
+  if (contextText !== undefined) {
+    const sentenceOffset = sentence.startUtf16 - contextStartUtf16!;
+    if (sentenceOffset < 0 || sentenceOffset + sentence.text.length > contextText.length ||
+        contextText.slice(sentenceOffset, sentenceOffset + sentence.text.length) !== sentence.text) {
+      return rejected("interpretation-context-sentence-mismatch",
+        "La ventana contextual no contiene exactamente la oración que se está conciliando.");
+    }
   }
 
   const syntaxTokenResult = uniqueSyntaxTokens(sentence);
@@ -747,6 +852,11 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
     const metadataError = validateLayerMetadata(contextualMeaning, locale.canonicalTag, sentence, "exact");
     if (metadataError !== null) return rejected("contextual-meaning-" + metadataError,
       "El significado contextual no pertenece al mismo idioma y fragmento exacto.");
+    const contextWindowError = validateLayerContextWindow(
+      contextualMeaning, sentence, contextText, contextStartUtf16
+    );
+    if (contextWindowError !== null) return rejected("contextual-meaning-" + contextWindowError,
+      "La ventana de evidencia contextual no coincide con el texto documental original.");
     contextualStatus = contextualMeaning.status === "unavailable"
       ? "unavailable" : contextualMeaning.status;
     if (contextualMeaning.status === "unavailable") {
@@ -761,6 +871,13 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
               occurrence.endUtf16 - sentence.startUtf16) !== occurrence.surfaceForm) {
           return rejected("contextual-sense-source-span-invalid",
             "Una decisión de sentido contextual no coincide con el fragmento fuente o su estructura.");
+        }
+        if (!occurrence.candidates.every(candidate => validateCandidateCueEvidence(
+          candidate, occurrence.startUtf16, occurrence.endUtf16, sentence,
+          contextText, contextStartUtf16, locale.baseLanguage
+        ))) {
+          return rejected("contextual-cue-evidence-invalid",
+            "Una pista positiva o contradictoria no coincide con su span exacto en la ventana contextual.");
         }
         const selectedSenseExists = occurrence.selectedSenseId !== null &&
           occurrence.candidates.some(candidate => candidate.senseId === occurrence.selectedSenseId);
@@ -913,6 +1030,11 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
     const metadataError = validateLayerMetadata(pragmatics, locale.canonicalTag, sentence, "exact");
     if (metadataError !== null) return rejected("pragmatics-" + metadataError,
       "La pragmática no pertenece al mismo idioma y fragmento exacto.");
+    const contextWindowError = validateLayerContextWindow(
+      pragmatics, sentence, contextText, contextStartUtf16
+    );
+    if (contextWindowError !== null) return rejected("pragmatics-" + contextWindowError,
+      "La ventana de evidencia pragmática no coincide con el texto documental original.");
     pragmaticsStatus = pragmatics.status === "unavailable" ? "unavailable" : pragmatics.status;
     if (pragmatics.status === "unavailable") {
       pushFinding(findings, "pragmatics-resource-unavailable", "pragmatics", "notice");
@@ -926,6 +1048,13 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
               occurrence.endUtf16 - sentence.startUtf16) !== occurrence.expression) {
           return rejected("pragmatic-expression-source-span-invalid",
             "Una expresión pragmática no coincide con su span o estructura en el texto fuente.");
+        }
+        if (!occurrence.candidates.every(candidate => validateCandidateCueEvidence(
+          candidate, occurrence.startUtf16, occurrence.endUtf16, sentence,
+          contextText, contextStartUtf16, locale.baseLanguage
+        ))) {
+          return rejected("pragmatic-cue-evidence-invalid",
+            "Una pista pragmática no coincide con su span exacto en la ventana contextual.");
         }
         const selected = occurrence.candidates.find(candidate =>
           candidate.entryId === occurrence.selectedEntryId

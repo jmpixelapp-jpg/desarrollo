@@ -63,7 +63,9 @@
     "audit:litbank-source": "node scripts/audit-litbank-source.mjs",
     "verify:litbank-source": "node --test tests/litbank-source-audit.test.mjs",
     "audit:storysparkqa-sample": "node scripts/audit-storysparkqa-sample.mjs",
-    "verify:storysparkqa-sample": "node --test tests/storysparkqa-sample-audit.test.mjs"
+    "verify:storysparkqa-sample": "node --test tests/storysparkqa-sample-audit.test.mjs",
+    "acquire:pleias-common-corpus": "node scripts/acquire-pleias-common-corpus.mjs",
+    "verify:pleias-common-corpus": "node --test tests/pleias-common-corpus.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

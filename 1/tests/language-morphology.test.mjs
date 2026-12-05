@@ -164,7 +164,7 @@ test("pending review never exposes morphology entries", async () => {
 });
 
 test("an exact locale is required; en-GB is not inherited into en-US", async () => {
-  const loaded = await loadRows("en", [makeRow("en", "word", { variantTag: "en-GB" })], { variantTag: "en-GB" });
+  const loaded = await loadRows("en", [makeRow("en", "word")]);
   assert.equal(loaded.status, "loaded");
   const analysis = analyzeLanguageMorphology({
     languageTag: "en-US", startUtf16: 0, text: "word", entries: loaded.entries

@@ -3453,3 +3453,8 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Inyectar referencias explícitas unresolved al análisis documental del snapshot exacto, preservando evidencia UTF-16 y abstención.
 - [x] Añadir regresiones de importación y rechazo de revisión obsoleta.
 - [ ] Confirmar CI de Área 3 y pruebas reales de integración Área 2→3 para el nuevo envelope.
+
+
+- [x] Preservar `limit-reached` y `processedInterventions` del productor de Área 2; propagar estado agregado `partial` sin ocultar omisiones.
+- [x] Añadir regresión para el envelope parcial.
+- [ ] Confirmar suite completa de Área 2, Área 3 y la prueba real Área 2→3 del workflow `47497151862`.

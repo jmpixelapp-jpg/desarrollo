@@ -102,7 +102,7 @@ test("separates epistemic ambiguity from timeline and source conflicts in report
 test("orders dialogue findings and same-position acquisition candidates ordinally",()=>{
  const snapshots=["ä","a","Z"].map(documentId=>({...snapshot,documentId}));
  const dialogueEvents=snapshots.map(s=>({...dialogue,utteranceId:"utterance-"+s.documentId,evidence:{...evidence("Ana reveló la clave."),documentId:s.documentId}})).reverse();
- const acquisitions=["ä","a","Z"].map(eventId=>({...acquired,eventId,chronologyOrder:20}));
+ const acquisitions=["ä","a","Z"].map((documentId)=>({...acquired,eventId:documentId,chronologyOrder:20,evidence:{...evidence("Bruno comprendió la pista."),documentId}}));
  const report=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots,dialogueEvents,knowledgeEvents:acquisitions});
  assert.deepEqual(report.findings.map(x=>x.utteranceEvidence.documentId),["Z","a","ä"]);
  assert.deepEqual(report.findings[0].acquisitionEventIds,["Z","a","ä"]);

@@ -13,6 +13,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditAuthorizedDevelopmentCorpus } from "./acquire-authorized-development-corpus.mjs";
 import { auditProjectGutenbergDanish } from "./acquire-project-gutenberg-danish-development.mjs";
+import { auditRodracorRomanian } from "./acquire-rodracor-romanian-development.mjs";
 import {
   auditAuthorizedDevelopmentProfile,
   trainAuthorizedDevelopmentProfile
@@ -24,8 +25,10 @@ export const DATA197_POLICY_ID = "OWNER-AUTHORIZED-DATA185-DATA196-COMBINED-TRAI
 export const DATA197_PROFILE_PATH = "derived/combined-authorized-character-ngram-profile.json";
 export const DATA197_DATA185_POLICY = "OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04";
 export const DATA197_DATA196_POLICY = "OWNER-AUTHORIZED-PG-13175-DATA30-2026-12-05";
+export const DATA197_DATA199_POLICY = "OWNER-AUTHORIZED-RODRACOR-RO000021-DATA30-2026-12-05";
 export const DEFAULT_DATA197_DATA185_WORKSPACE = resolve(HERE, "../.private-development-corpus");
 export const DEFAULT_DATA197_DATA196_WORKSPACE = resolve(HERE, "../.private-pg-danish-corpus");
+export const DEFAULT_DATA197_DATA199_WORKSPACE = resolve(HERE, "../.private-rodracor-ro-corpus");
 export const DEFAULT_DATA197_WORKSPACE = resolve(HERE, "../.private-combined-development-corpus");
 const MAX_INDEX_BYTES = 4 * 1024 * 1024;
 const MAX_FILE_BYTES = 12 * 1024 * 1024;
@@ -307,17 +310,23 @@ async function trainCombinedFromAuditedInputs({
 export async function combineAuthorizedDevelopmentProfiles({
   data185Workspace = DEFAULT_DATA197_DATA185_WORKSPACE,
   data196Workspace = DEFAULT_DATA197_DATA196_WORKSPACE,
+  data199Workspace = DEFAULT_DATA197_DATA199_WORKSPACE,
   workspace = DEFAULT_DATA197_WORKSPACE,
   audit185 = auditAuthorizedDevelopmentCorpus,
-  audit196 = auditProjectGutenbergDanish
+  audit196 = auditProjectGutenbergDanish,
+  audit199 = auditRodracorRomanian
 } = {}) {
-  const [data185, data196] = await Promise.all([
+  const [data185, data196, data199] = await Promise.all([
     audit185({ workspace: data185Workspace }),
-    audit196({ workspace: data196Workspace })
+    audit196({ workspace: data196Workspace }),
+    audit199({ workspace: data199Workspace })
   ]);
   const summaries185 = validateInputAudit(data185, { label: "DATA-185" });
   const summary196 = validateInputAudit({ status: data196.status, audit: [data196.audit] }, {
     label: "DATA-196"
+  });
+  const summary199 = validateInputAudit({ status: data199.status, audit: [data199.audit] }, {
+    label: "DATA-199"
   });
   const sourceInputs = [
     {
@@ -333,6 +342,13 @@ export async function combineAuthorizedDevelopmentProfiles({
       auditStatus: data196.status,
       workspace: data196Workspace,
       summaries: summary196
+    },
+    {
+      corpusId: "AREA2-DATA199-RODRACOR-ROMANIAN-DEV-CORPUS",
+      policyId: DATA197_DATA199_POLICY,
+      auditStatus: data199.status,
+      workspace: data199Workspace,
+      summaries: summary199
     }
   ];
   return trainCombinedFromAuditedInputs({ workspace, sourceInputs });
@@ -441,6 +457,7 @@ function parseArgs(argv) {
   const args = {
     data185Workspace: DEFAULT_DATA197_DATA185_WORKSPACE,
     data196Workspace: DEFAULT_DATA197_DATA196_WORKSPACE,
+    data199Workspace: DEFAULT_DATA197_DATA199_WORKSPACE,
     workspace: DEFAULT_DATA197_WORKSPACE,
     auditOnly: false
   };
@@ -452,6 +469,7 @@ function parseArgs(argv) {
     if (!value.trim()) throw new Error("Argumento vacío: " + key);
     if (key === "--data185-workspace") args.data185Workspace = resolve(value);
     else if (key === "--data196-workspace") args.data196Workspace = resolve(value);
+    else if (key === "--data199-workspace") args.data199Workspace = resolve(value);
     else if (key === "--workspace") args.workspace = resolve(value);
     else throw new Error("Argumento DATA-197 no reconocido: " + key);
   }

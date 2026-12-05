@@ -8,10 +8,13 @@ on:
       - "2/.gitignore"
       - "2/package.json"
       - "2/scripts/acquire-project-gutenberg-danish-development.mjs"
+      - "2/scripts/acquire-rodracor-romanian-development.mjs"
       - "2/scripts/train-combined-authorized-development-profile.mjs"
+      - "2/scripts/train-authorized-development-profile.mjs"
       - "2/tests/combined-authorized-development-profile.test.mjs"
       - "2/docs/DATA_197_COMBINED_AUTHORIZED_EXTERNAL_TRAINING.md"
       - "2/docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md"
+      - "2/docs/DATA_199_RODRACOR_ROMANIAN_FARMAZONUL_1840.md"
       - ".github/workflows/area2-data197-combined-authorized-training.yml"
   push:
     branches:
@@ -20,10 +23,13 @@ on:
       - "2/.gitignore"
       - "2/package.json"
       - "2/scripts/acquire-project-gutenberg-danish-development.mjs"
+      - "2/scripts/acquire-rodracor-romanian-development.mjs"
       - "2/scripts/train-combined-authorized-development-profile.mjs"
+      - "2/scripts/train-authorized-development-profile.mjs"
       - "2/tests/combined-authorized-development-profile.test.mjs"
       - "2/docs/DATA_197_COMBINED_AUTHORIZED_EXTERNAL_TRAINING.md"
       - "2/docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md"
+      - "2/docs/DATA_199_RODRACOR_ROMANIAN_FARMAZONUL_1840.md"
       - ".github/workflows/area2-data197-combined-authorized-training.yml"
   workflow_dispatch:
 
@@ -71,24 +77,35 @@ jobs:
           npm --prefix 2 run acquire:project-gutenberg-danish-development -- \
             --workspace="$DATA197_DATA196_WORKSPACE" \
             | tee "$RUNNER_TEMP/data197-data196-report.json"
+      - name: Acquire the single reviewed DATA-199 Romanian TEI work
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          DATA197_DATA199_WORKSPACE: ${{ runner.temp }}/data197-data199-private
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:rodracor-romanian-development -- \
+            --workspace="$DATA197_DATA199_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data197-data199-report.json"
       - name: Combine and audit the private training profile
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           DATA197_DATA185_WORKSPACE: ${{ runner.temp }}/data197-data185-private
           DATA197_DATA196_WORKSPACE: ${{ runner.temp }}/data197-data196-private
+          DATA197_DATA199_WORKSPACE: ${{ runner.temp }}/data197-data199-private
           DATA197_COMBINED_WORKSPACE: ${{ runner.temp }}/data197-combined-private
         run: |
           set -o pipefail
           npm --prefix 2 run train:combined-authorized-development-profile -- \
             --data185-workspace="$DATA197_DATA185_WORKSPACE" \
             --data196-workspace="$DATA197_DATA196_WORKSPACE" \
+            --data199-workspace="$DATA197_DATA199_WORKSPACE" \
             --workspace="$DATA197_COMBINED_WORKSPACE" \
             | tee "$RUNNER_TEMP/data197-combined-report.json"
       - name: Publish aggregate-only DATA-197 report
         if: always()
         run: |
           echo "## DATA-197 — combined authorized external development training" >> "$GITHUB_STEP_SUMMARY"
-          for report in "$RUNNER_TEMP/data197-data185-report.json" "$RUNNER_TEMP/data197-data196-report.json" "$RUNNER_TEMP/data197-combined-report.json"; do
+          for report in "$RUNNER_TEMP/data197-data185-report.json" "$RUNNER_TEMP/data197-data196-report.json" "$RUNNER_TEMP/data197-data199-report.json" "$RUNNER_TEMP/data197-combined-report.json"; do
             if [ -f "$report" ]; then
               cat "$report" >> "$GITHUB_STEP_SUMMARY"
               echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -102,9 +119,10 @@ jobs:
         env:
           DATA197_DATA185_WORKSPACE: ${{ runner.temp }}/data197-data185-private
           DATA197_DATA196_WORKSPACE: ${{ runner.temp }}/data197-data196-private
+          DATA197_DATA199_WORKSPACE: ${{ runner.temp }}/data197-data199-private
           DATA197_COMBINED_WORKSPACE: ${{ runner.temp }}/data197-combined-private
         run: |
-          for workspace in "$DATA197_DATA185_WORKSPACE" "$DATA197_DATA196_WORKSPACE" "$DATA197_COMBINED_WORKSPACE"; do
+          for workspace in "$DATA197_DATA185_WORKSPACE" "$DATA197_DATA196_WORKSPACE" "$DATA197_DATA199_WORKSPACE" "$DATA197_COMBINED_WORKSPACE"; do
             if [ -n "$workspace" ] && [ "$workspace" != "/" ]; then
               rm -rf -- "$workspace"
             fi

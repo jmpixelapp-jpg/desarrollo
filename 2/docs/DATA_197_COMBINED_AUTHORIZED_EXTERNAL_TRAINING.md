@@ -1,19 +1,20 @@
 # DATA-197 — entrenamiento privado combinado de corpus externos autorizados
 
 **Fecha:** 5 de diciembre de 2026.  
-**Estado:** entrenamiento combinado real completado y perfil privado auditado en el workflow DATA-197 del 5 de diciembre de 2026.
+**Estado:** DATA-197/198 validado; se amplía la adquisición combinada con DATA-199 para una obra rumana individual. La inclusión real de rumano en el perfil queda pendiente del nuevo workflow.
 
 ## Objetivo
 
-Unificar en una sola ejecución privada las fuentes aprobadas por DATA-185 y la fuente danesa aprobada por DATA-196. Cada entrada se audita de forma independiente antes de copiar sus documentos a un workspace combinado. No se relajan licencias, no se habilitan nuevas fuentes y no se mezclan textos externos con el corpus original propio.
+Unificar en una sola ejecución privada las fuentes aprobadas por DATA-185, la fuente danesa DATA-196 y la obra rumana individual DATA-199 cuando supere sus controles. Cada entrada se audita de forma independiente antes de copiar sus documentos a un workspace combinado. No se relajan licencias, no se habilitan nuevas fuentes y no se mezclan textos externos con el corpus original propio.
 
 - DATA-185: cinco obras individuales PD/PD/CC0 aprobadas para desarrollo y perfil estadístico privado.
 - DATA-196: Project Gutenberg eBook 13175, *Ved Vejen*, Herman Bang, danés, con su licencia, atribución y alcance específico de entrenamiento privado.
+- DATA-199: RoDraCor TEI `ro000021`, *Farmazonul din Hârlău* (1840), Vasile Alecsandri, rumano; obra original PD en Brasil, digitalización CC-BY-3.0 y markup TEI CC0, con capas separadas.
 
 ## Implementación
 
 - Orquestador: `scripts/train-combined-authorized-development-profile.mjs`.
-- Auditoría exportada DATA-196: `auditProjectGutenbergDanish()`.
+- Auditorías exportadas DATA-196 `auditProjectGutenbergDanish()` y DATA-199 `auditRodracorRomanian()`.
 - Entrenador: reutiliza DATA-194 (n-gramas Unicode 1/2/3 con claves SHA-256).
 - Pruebas: `tests/combined-authorized-development-profile.test.mjs`.
 - Workflow: `.github/workflows/area2-data197-combined-authorized-training.yml`.
@@ -21,12 +22,11 @@ Unificar en una sola ejecución privada las fuentes aprobadas por DATA-185 y la 
 
 ## Flujo ejecutable
 
-1. Ejecuta la auditoría offline de DATA-185: comprueba catálogo allowlist, manifiestos, bytes/hash y el perfil previo.
-2. Ejecuta la auditoría offline de DATA-196: comprueba identidad del eBook 13175, licencia, hashes bruto/preparado y diagnósticos.
-3. Copia solo los directorios fuente auditados, sin enlaces simbólicos ni tipos especiales y con límites de archivos/bytes.
-4. Reentrena un perfil combinado desde cero en workspace privado. DATA-194 incluye solo fuentes con observación completa, cero omisiones y ajuste consistente de idioma, escritura y dirección.
-5. Vuelve a auditar el perfil y graba un índice local de políticas, procedencia, idiomas candidatos, exclusiones, hash del perfil y cobertura base, sin reproducir el contenido.
-6. Publica en CI solo métricas agregadas y elimina los tres workspaces temporales al finalizar.
+1. Ejecuta las auditorías offline DATA-185, DATA-196 y DATA-199: comprueba allowlists, derechos exactos, manifiestos y hashes.
+2. Copia solo los directorios fuente auditados, sin symlinks ni tipos especiales y con límites de archivos/bytes.
+3. Reentrena el perfil desde cero en workspace privado. DATA-194 incluye solo fuentes completas, sin omisiones y con idioma/escritura/dirección consistentes.
+4. Reaudita el perfil y graba políticas, procedencia, idiomas candidatos, exclusiones y hashes sin reproducir texto.
+5. Publica en CI solo métricas agregadas y elimina los cuatro workspaces temporales al finalizar.
 
 ## Límites de entrenamiento y uso
 
@@ -43,6 +43,7 @@ Primero adquirir los workspaces privados por separado:
 ```bash
 npm --prefix 2 run acquire:authorized-development-corpus -- --sources all --workspace 2/.private-development-corpus
 npm --prefix 2 run acquire:project-gutenberg-danish-development -- --workspace=2/.private-pg-danish-corpus
+npm --prefix 2 run acquire:rodracor-romanian-development -- --workspace=2/.private-rodracor-ro-corpus
 ```
 
 Después entrenar el perfil unificado:
@@ -51,6 +52,7 @@ Después entrenar el perfil unificado:
 npm --prefix 2 run train:combined-authorized-development-profile -- \
   --data185-workspace=2/.private-development-corpus \
   --data196-workspace=2/.private-pg-danish-corpus \
+  --data199-workspace=2/.private-rodracor-ro-corpus \
   --workspace=2/.private-combined-development-corpus
 ```
 
@@ -61,7 +63,7 @@ npm --prefix 2 run audit:combined-authorized-development-profile -- \
   --workspace=2/.private-combined-development-corpus
 ```
 
-Los tres workspaces contienen textos externos y deben permanecer privados, fuera de Git y de carpetas públicas.
+Los cuatro workspaces contienen textos externos y deben permanecer privados, fuera de Git y de carpetas públicas.
 
 ## Resultado de la primera ejecución real (5 de diciembre de 2026)
 
@@ -102,3 +104,8 @@ Se añadió un comando privado que reaudita el perfil combinado y compara un arc
 4. Revisar manualmente los diagnósticos de Tomóchic e I Canti antes de decidir cualquier corrección o readmisión.
 5. Ampliar el catálogo solo con recursos individualmente revisados, priorizando idiomas sin fuente de desarrollo aprobada.
 6. Mantener bloqueada la interpretación COMPRENSIÓN-30 hasta demostrar adquisición de escritos originales en los 30 idiomas y 97 variantes.
+
+
+## DATA-199 — nueva fuente rumana de una sola obra
+
+Se incorpora un adaptador y un permiso de entrenamiento estrictamente limitado a la obra *Farmazonul din Hârlău* (1840), TEI `ro000021`, RoDraCor. La fuente digital de la Biblioteca Metropolitana de Bucarest se atribuye bajo CC-BY-3.0; el markup TEI RoDraCor se identifica por separado como CC0; la obra/edición original 1840 se revisa como dominio público en Brasil. Véase [DATA-199](DATA_199_RODRACOR_ROMANIAN_FARMAZONUL_1840.md). La adquisición y aptitud para el perfil permanecen pendientes del workflow nuevo, sin atribuir todavía cobertura rumana entrenada.

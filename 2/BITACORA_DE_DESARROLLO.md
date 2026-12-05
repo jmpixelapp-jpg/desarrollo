@@ -3929,3 +3929,16 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - Los workspaces privados DATA-185, DATA-196 y DATA-197 fueron eliminados del runner al finalizar. El texto de las fuentes no se subió a Git. El comparador está documentado en `docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md`.
 
 **Próximos pasos:** evaluar con documentos externos de desarrollo que no hayan formado parte del entrenamiento; separar conjuntos de calibración/holdout; revisar puntuaciones atípicas; ampliar las fuentes autorizadas a idiomas no representados, una obra/edición/licencia a la vez. No usar las puntuaciones como comprensión semántica o prueba de variante regional.
+
+
+## 2026-12-05 — DATA-199: fuente rumana individual RoDraCor
+
+- Se incorpora una allowlist de una sola obra: `ro000021`, *Farmazonul din Hârlău*, Vasile Alecsandri, edición original declarada de 1840.
+- Derechos separados: obra/edición PD en Brasil por vida+70 (autor fallecido 1890; plazo terminado 31-12-1960); fuente digital Biblioteca Metropolitana Bucureşti bajo CC-BY-3.0; markup TEI de RoDraCor CC0. El manifiesto conserva atribución y URLs por separado.
+- Pin inmutable: `dracor-org/rodracor@973767c79485fc66d27c13cb0b87b798c6481dfc`; archivo `tei/alecsandri-farmazonul-din-harlau.xml`; corpus.xml y LICENSE se preservan en workspace privado con SHA-256.
+- Adaptador nuevo mantiene TEI bruto, texto preparado, metadata y licencia privada; extrae el body, preserva speakers, didascalias, párrafos, escenas, divisiones, encabezados y líneas poéticas; solo decodifica entidades XML permitidas, normaliza LF/NFC y no moderniza grafía ni repara OCR automáticamente.
+- Se añadió permiso DATA-194 exacto para este sourceId/policy, extensión DATA-197 para auditar y combinar DATA-199 y pruebas sintéticas de identidad/licencias.
+- Cobertura potencial única: tag base `ro`; no inferir `ro-RO`/ `ro-MD`. No suma a escritos originales propios, gold, producto o runtime.
+- Estado al commit: código y pruebas sintéticas preparados; adquisición real y fit lingüístico pendientes del workflow. No se cuenta todavía como fuente adquirida o entrenada.
+
+**Próximos pasos:** ejecutar suite y adquisición real; revisar languageFit/scriptFit/directionFit/warnings/omissions; combinar DATA-199 solo si supera el filtro; seguir investigando indonesio y otros idiomas sin fuente revisada.

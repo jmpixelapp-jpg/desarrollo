@@ -330,17 +330,19 @@ function validateSyntaxSpans(
         (value.startUtf16 as number) < 0 ||
         (value.endUtf16 as number) <= (value.startUtf16 as number) ||
         (value.endUtf16 as number) > sentence.length ||
-        sentence.slice(value.startUtf16 as number, value.endUtf16 as number) !== value.text ||
-        (value.startUtf16 as number) < previousStart ||
-        (!options.allowOverlap && (value.startUtf16 as number) < previousEnd)) return null;
-    previousStart = value.startUtf16 as number;
-    previousEnd = Math.max(previousEnd, value.endUtf16 as number);
+        sentence.slice(value.startUtf16 as number, value.endUtf16 as number) !== value.text) return null;
     spans.push(Object.freeze({
       text: value.text,
       role: value.role,
       startUtf16: value.startUtf16 as number,
       endUtf16: value.endUtf16 as number
     }));
+  }
+  spans.sort((left, right) => left.startUtf16 - right.startUtf16 || left.endUtf16 - right.endUtf16);
+  for (const span of spans) {
+    if (!options.allowOverlap && span.startUtf16 < previousEnd) return null;
+    previousStart = span.startUtf16;
+    previousEnd = Math.max(previousEnd, span.endUtf16);
   }
   return Object.freeze(spans);
 }

@@ -115,13 +115,13 @@ No sumar por código, perfil, fixture, texto sintético aislado, tokenizador des
 
 El producto también contempla crear idiomas ficticios, mundos, mapas, personajes, animales, criaturas, objetos, lugares e imágenes, y gestionar interacciones, cronologías y tramas. Estas capacidades se desarrollan conforme al reparto de responsabilidades y al plan vigente, sin imponer una espera global entre áreas. Las prioridades ordenan la integración y la aceptación dependiente, no el inicio del trabajo.
 
-## 5A. Backlog de capacidades completas del programa después de las tres puertas
+## 5A. Backlog transversal de capacidades completas del programa
 
 Estas funciones forman parte del producto y no se descartan. Se planifican en paralelo cuando sean independientes; las integraciones que dependan de RUNTIME-30, DATA-30 o COMPRENSIÓN-30 respetan sus contratos y gates correspondientes.
 
 Permisos y uso de datos externos: se aplica `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` de `PROJECT_PERMISSIONS.md`; cada uso requiere licencia/derechos por operación, manifiesto y procedencia. Esta autorización de datos no concede permiso para copiar código o modelos de terceros.
 
-| Capacidad del producto | Carpeta responsable después de la prioridad lingüística | Alcance |
+| Capacidad del producto | Carpeta responsable | Alcance |
 |---|---|---|
 | Crear idiomas ficticios | 1/ | Constructor de fonología, escritura, gramática, morfología, sintaxis, vocabulario, pronunciación, dialectos y diccionarios propios. |
 | Crear universos, mapas y geografía | 2/ | Modelado y creación de mundos, continentes, regiones, rutas, ciudades, mapas, capas, leyendas, coordenadas, versiones e importación/gestión de activos. |

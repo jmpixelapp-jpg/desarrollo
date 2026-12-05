@@ -798,7 +798,7 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
       dependencies: entry.dependencies,
       constituents: Object.freeze(mappedConstituents as NonNullable<(typeof mappedConstituents)[number]>[]),
       clauses: Object.freeze(mappedClauses as NonNullable<(typeof mappedClauses)[number]>[]),
-      ...(mappedConnector === undefined ? {} : { connector: mappedConnector }),
+      ...(mappedConnector === undefined || mappedConnector === null ? {} : { connector: mappedConnector }),
       ...(entry.relation === undefined ? {} : { relation: entry.relation }),
       ...(entry.construction === undefined ? {} : { construction: entry.construction }),
       resourceId: entry.resourceId,

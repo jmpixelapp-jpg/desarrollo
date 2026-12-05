@@ -12,7 +12,7 @@ Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGIS
 
 ## Alcance vigente del material externo
 
-La política vigente de materiales lingüísticos es `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`, conforme a DATA-159: permite adquisición y uso real para desarrollo sujeto a revisión separada de obra, edición, contribuciones, traducción/transcripción/OCR, compilación y licencia. DATA-185 habilita cinco fuentes PD/CC0 para desarrollo interno de componentes; training, runtime, producto, gold y redistribución permanecen desactivados en ese adaptador. Los entrypoints genéricos antiguos de Tatoeba/Common Voice siguen bloqueados hasta su migración fuente-específica.
+La política vigente de materiales lingüísticos es `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`, conforme a DATA-159: permite adquisición y uso real para desarrollo sujeto a revisión separada de obra, edición, contribuciones, traducción/transcripción/OCR, compilación y licencia. DATA-185 habilita cinco fuentes PD/CC0 revisadas individualmente para desarrollo. DATA-194 amplía su finalidad a entrenamiento estadístico privado de perfiles de n-gramas Unicode hasheados, con filtros de calidad y sin texto fuente en el modelo. Runtime, producto, gold y redistribución permanecen desactivados; los entrypoints genéricos antiguos de Tatoeba/Common Voice siguen bloqueados hasta su migración fuente-específica.
 
 Los archivos y datasets externos históricos ya presentes siguen en cuarentena y no se habilitan automáticamente: cada recurso necesita expediente y adaptador propio. Los tests usan textos originales o sintéticos identificados. No copiar código, modelos, pesos o programas de terceros.
 
@@ -61,7 +61,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- El producto usa componentes propios. Las fuentes externas pueden consultarse únicamente como referencia técnica; no se usan como corpus, fixtures, datos de evaluación ni entrenamiento bajo la política vigente. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
+- El producto usa componentes propios. Los materiales externos se adquieren/usan solo por allowlists y adaptadores con derechos por capa verificados. DATA-185/DATA-194 permiten desarrollo y entrenamiento estadístico privado de cinco fuentes revisadas; no se mezclan con originales propios, fixtures ni gold, y no habilitan runtime/producto/redistribución. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.
@@ -69,7 +69,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta externa de referencia y desarrollo original independiente. LitBank, Tatoeba, Common Voice y otros recursos externos históricos permanecen en cuarentena; no se usan como corpus, evaluación, entrenamiento ni datos del producto. Las áreas 1, 2 y 3 avanzan en paralelo con recursos propios y fixtures sintéticos.
+**Política vigente de materiales lingüísticos:** `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`, ampliada el 5 de diciembre para DATA-194. Se permite adquisición y uso externo por fuente y finalidad específica, tras revisar obra, edición, transcripción/OCR, licencia, jurisdicción, privacidad y términos del proveedor. DATA-185/DATA-194 usan un allowlist de cinco fuentes PD/PD/CC0 para desarrollo y perfil estadístico privado; no habilitan runtime, producto, gold ni redistribución. Los importadores heredados permanecen bloqueados hasta su migración específica. Las áreas 1, 2 y 3 avanzan en paralelo.
 
 ## Validación RUNTIME-30 y áreas narrativas — 5 de diciembre de 2026
 

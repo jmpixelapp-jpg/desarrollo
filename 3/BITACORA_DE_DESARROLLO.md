@@ -2614,3 +2614,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - El estado agregado es conservador: solo es `annotated-supported` si todos los enlaces están respaldados; cualquier enlace ambiguo impide presentar el conjunto como causalidad respaldada.
 - Regresión sintética con dos enlaces para el mismo par (uno respaldado y otro ambiguo); exige conservar ambos y mantener `annotated-ambiguous`.
 - Commits: `7d4da5a` (índice múltiple), `f8a5d75` (delimitador compuesto) y `46647d0` (regresión). Build/type-check/suite pendientes; no se afirma que la prueba haya pasado.
+
+
+### COMPRENSIÓN-30 — integridad de identificadores de arcos de personaje
+
+- La síntesis ahora rechaza dossiers duplicados para el mismo `characterId` y `annotationId` repetidos dentro del dossier, en lugar de sobrescribir silenciosamente la anotación anterior en el índice de enlaces decisión-consecuencia.
+- Dos regresiones sintéticas comprueban ambos conflictos y exigen un error explícito antes de construir una interpretación incompleta o equivocada.
+- Commits `08378d4` (validación) y `6128931` (pruebas). Ejecución de suite pendiente.

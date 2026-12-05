@@ -2660,3 +2660,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Expone `itemStateAtDecision`: `observed-before-decision`, `forgotten-before-decision`, `rejected-before-decision`, `corrected-before-decision` o `review-required`, junto con `itemStateEvidenceEntryId` para rastrear la observación que sustenta ese estado.
 - Una observación final ambigua, sin orden o empatada no se resuelve arbitrariamente: queda `review-required`. No se afirma verdad objetiva ni se infiere estado mental sin anotación.
 - Regresiones sintéticas: conocimiento adquirido y luego olvidado antes de la decisión; orden empatado que permanece sin resolver. Commits `8e7d47a`, `4add8b0`, `9154af3`, `9a5a6ab`. CI pendiente.
+
+
+## 2026-12-05 — COMPRENSIÓN-30: distinguir certeza, rumor, sospecha y engaño al decidir
+
+- La síntesis de decisiones incorpora `itemEpistemicStateAtDecision`, separado del estado de memoria (`itemStateAtDecision`). Puede conservar `fact`, `rumor`, `suspicion`, `deception` o `unknown` como clasificación explícita de la anotación.
+- Las observaciones epistemológicas ambiguas, empatadas, no apoyadas o sin clasificación reconocida quedan `review-required`; no se convierten automáticamente en hechos.
+- Además, los eventos `questioned` y `unknown` ya no se presentan como si fueran observaciones adquiridas/recordadas. Solo `acquired` y `used` sostienen el estado observado; olvido, rechazo y corrección mantienen sus estados explícitos.
+- Regresión sintética añadida: un rumor continúa siendo rumor en el momento de la decisión; se actualizó la prueba de olvido para distinguir estado de memoria y naturaleza epistemológica. Commits `7c42ac0`, `78ce1ec`. CI pendiente.

@@ -2545,3 +2545,7 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Commits de esta tanda: `27209c0` (índice interdocumental), `eaa4d7e` (regresión), `99defff` (estado de continuidad en esquema), `9c84eca` (guard de continuidad revisada), `6fea2c2` (fixture explícito) y `f2013e8` (corrección de la regresión de empate).
 - Validación local y CI sobre el HEAD final pendientes; no se declara aprobado el cambio.
 - Próximo paso: probar continuidad con identidad conflictiva y múltiples revisiones; después validar tipos, build y suite completa.
+
+
+- Endurecimiento posterior de la proyección interdocumental: cada antecedente de otro documento debe llevar también `continuityStatus: reviewed-continuity`; los registros locales pueden conservarse aunque su continuidad esté en conflicto, pero no se propagan a través de capítulos. Se añadió regresión negativa para identidad conflictiva.
+- Corrección de precedencia lógica en el filtro de antecedentes de contradicción: las condiciones de dominio, `itemId` e identidad se aplican tanto a la rama interdocumental como a la rama local. Commits: `b0b6589`, `5e2be5f` y `2eff00a`.

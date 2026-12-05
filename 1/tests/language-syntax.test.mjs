@@ -55,7 +55,7 @@ function buildPackage(tag, rows, options = {}) {
       packageVersion: "0.1.0",
       baseLanguage: tag,
       displayName: "Project syntax resource " + tag,
-      targetVariantTags: [variantTag],
+      targetVariantTags: [...new Set([tag, variantTag])],
       createdAt: "2026-12-04T12:00:00.000Z",
       ownerReference: "project",
       resources: [{
@@ -66,7 +66,7 @@ function buildPackage(tag, rows, options = {}) {
         byteLength: bytes.byteLength,
         sha256,
         languageTag: tag,
-        variantTags: [variantTag],
+        variantTags: [...new Set([tag, variantTag])],
         observedScripts: language.scripts,
         direction: language.defaultDirection,
         origin: options.origin ?? "project-authored",
@@ -197,4 +197,14 @@ test("project-owned syntax loader refuses external-origin resources", async () =
     assets: [{ resourceId: pkg.resourceId, bytes: pkg.bytes }]
   });
   assert.equal(loaded.status, "rejected");
+});
+
+
+test("exact regional syntax variant is not inherited into another region", async () => {
+  const loaded = await loadRows("en", [makeRow("en", { variantTag: "en-GB" })], { variantTag: "en-GB" });
+  assert.equal(loaded.status, "loaded");
+  const result = analyzeLanguageSyntax({
+    languageTag: "en-US", startUtf16: 0, text: SENTENCE, entries: loaded.entries
+  });
+  assert.equal(result.status, "unavailable");
 });

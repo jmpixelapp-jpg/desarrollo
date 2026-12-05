@@ -6,7 +6,7 @@
  */
 import { createHash } from "node:crypto";
 import {
-  lstat, mkdir, readFile, readdir, realpath, writeFile
+  lstat, mkdir, readFile, readdir, realpath, rm, writeFile
 } from "node:fs/promises";
 import {
   dirname, isAbsolute, relative, resolve, sep
@@ -590,53 +590,68 @@ export async function acquireAuthorizedDevelopmentCorpus({
     throw new Error("La selección DATA-185 no coincide exactamente con IDs únicos del catálogo allowlist.");
   }
   const root = await createEmptyWorkspace(workspace, "Workspace privado DATA-185");
-  const summaries = [];
-  for (const record of selected) {
-    const itemRoot = resolve(root, record.sampleId);
-    await mkdir(itemRoot, { recursive: false, mode: 0o700 });
-    const fetched = await fetchSourceForRecord(record);
-    const relativeTextPath = "documents/" + record.languageTag + "/" + record.sampleId + ".txt";
-    const absoluteTextPath = resolve(itemRoot, relativeTextPath);
-    if (!isWithin(itemRoot, absoluteTextPath)) fail("La ruta de salida escapa del workspace privado.");
-    await mkdir(dirname(absoluteTextPath), { recursive: true, mode: 0o700 });
-    await writeFile(absoluteTextPath, Buffer.from(fetched.text, "utf8"), {
+  try {
+    const summaries = [];
+    for (const record of selected) {
+      const itemRoot = resolve(root, record.sampleId);
+      await mkdir(itemRoot, { recursive: false, mode: 0o700 });
+      const fetched = await fetchSourceForRecord(record);
+      const relativeTextPath = "documents/" + record.languageTag + "/" + record.sampleId + ".txt";
+      const absoluteTextPath = resolve(itemRoot, relativeTextPath);
+      if (!isWithin(itemRoot, absoluteTextPath)) fail("La ruta de salida escapa del workspace privado.");
+      await mkdir(dirname(absoluteTextPath), { recursive: true, mode: 0o700 });
+      await writeFile(absoluteTextPath, Buffer.from(fetched.text, "utf8"), {
+        flag: "wx", mode: 0o600
+      });
+      const manifest = buildPrivateManifest(record, fetched, relativeTextPath);
+      await writeFile(resolve(itemRoot, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", {
+        flag: "wx", mode: 0o600
+      });
+      summaries.push(await auditOneDevelopmentWorkspace(itemRoot, record));
+    }
+    const index = {
+      schemaVersion: "1.0.0",
+      corpusId: "AREA2-DATA185-LICENSED-DEVELOPMENT-CORPUS",
+      purpose: "internal-component-development",
+      policyId: DATA185_POLICY_ID,
+      catalogId: catalog.catalogId,
+      createdAt: new Date().toISOString(),
+      sourceCount: summaries.length,
+      sourceIds: summaries.map(item => item.sourceId),
+      coverage: {
+        targetBaseLanguageCount: 30,
+        representedBaseLanguageCount: new Set(summaries.map(item => item.baseLanguage)).size,
+        targetVariantCount: 97,
+        representedTargetTagCount: new Set(summaries.map(item => item.languageTag)).size,
+        coverageLevel: "base-language-only-no-regional-variant-inference"
+      },
+      audit: summaries
+    };
+    await writeFile(resolve(root, "index.json"), JSON.stringify(index, null, 2) + "\n", {
       flag: "wx", mode: 0o600
     });
-    const manifest = buildPrivateManifest(record, fetched, relativeTextPath);
-    await writeFile(resolve(itemRoot, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", {
-      flag: "wx", mode: 0o600
+    return Object.freeze({
+      status: "acquired-and-audited",
+      workspace: root,
+      sourceCount: summaries.length,
+      representedBaseLanguageCount: index.coverage.representedBaseLanguageCount,
+      representedTargetTagCount: index.coverage.representedTargetTagCount,
+      audit: Object.freeze(summaries)
     });
-    summaries.push(await auditOneDevelopmentWorkspace(itemRoot, record));
+  } catch (error) {
+    try {
+      const entries = await readdir(root);
+      await Promise.all(entries.map(name =>
+        rm(resolve(root, name), { recursive: true, force: true })
+      ));
+    } catch (cleanupError) {
+      throw new AggregateError(
+        [error, cleanupError],
+        "DATA-185 falló y no pudo limpiar completamente el workspace privado."
+      );
+    }
+    throw error;
   }
-  const index = {
-    schemaVersion: "1.0.0",
-    corpusId: "AREA2-DATA185-LICENSED-DEVELOPMENT-CORPUS",
-    purpose: "internal-component-development",
-    policyId: DATA185_POLICY_ID,
-    catalogId: catalog.catalogId,
-    createdAt: new Date().toISOString(),
-    sourceCount: summaries.length,
-    sourceIds: summaries.map(item => item.sourceId),
-    coverage: {
-      targetBaseLanguageCount: 30,
-      representedBaseLanguageCount: new Set(summaries.map(item => item.baseLanguage)).size,
-      targetVariantCount: 97,
-      representedTargetTagCount: new Set(summaries.map(item => item.languageTag)).size,
-      coverageLevel: "base-language-only-no-regional-variant-inference"
-    },
-    audit: summaries
-  };
-  await writeFile(resolve(root, "index.json"), JSON.stringify(index, null, 2) + "\n", {
-    flag: "wx", mode: 0o600
-  });
-  return Object.freeze({
-    status: "acquired-and-audited",
-    workspace: root,
-    sourceCount: summaries.length,
-    representedBaseLanguageCount: index.coverage.representedBaseLanguageCount,
-    representedTargetTagCount: index.coverage.representedTargetTagCount,
-    audit: Object.freeze(summaries)
-  });
 }
 export async function auditAuthorizedDevelopmentCorpus({
   workspace = DEFAULT_DATA185_WORKSPACE,

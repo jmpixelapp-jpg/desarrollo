@@ -287,3 +287,5 @@ export * from "./narrative-work-chronology-synthesis.js";
 export * from "./narrative-knowledge-editorial-order-adapter.js";
 
 export * from "./narrative-knowledge-chronology-bridge.js";
+
+export * from "./narrative-character-state-chronology-bridge.js";

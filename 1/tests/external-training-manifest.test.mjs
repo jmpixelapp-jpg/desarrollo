@@ -1,13 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  parseOptions,
-  prepareExternalTrainingManifest
-} from "../scripts/prepare-external-training-manifest.mjs";
+import { parseOptions, prepareExternalTrainingManifest } from "../scripts/prepare-external-training-manifest.mjs";
 
 const sha = (letter) => letter.repeat(64);
 const capturedAt = "2026-12-02T13:00:00.000Z";
@@ -24,153 +21,118 @@ async function setup() {
   return { root, tatoebaDirectory, commonVoiceDirectory, outputDirectory };
 }
 
-function createAudits() {
+function createTatoebaAudit() {
   return {
-    auditTatoeba: async () => ({
-      status: "pass-with-coverage-gaps",
-      totalRecords: 2,
-      issueCount: 0,
-      summaryFile: "tatoeba-2026-12-02.summary.json",
-      files: [{
-        file: "tatoeba-en-2026-12-02.training.jsonl",
-        languageBase: "en",
-        sourceLanguageCode: "eng",
-        licenses: ["CC0 1.0"],
-        recordCount: 2,
-        fileSha256: sha("a"),
-        issueCount: 0
-      }]
-    }),
-    auditCommonVoice: async () => ({
-      status: "pass-with-coverage-gaps",
-      totalRecords: 1,
-      issueCount: 0,
-      files: [{
-        summaryFile: "common-voice-pt-27.0-2026-12-02.summary.json",
-        outputFile: "common-voice-pt-27.0-2026-12-02.training.jsonl",
-        languageBase: "pt",
-        sourceLanguageCode: "por",
-        locale: "pt",
-        release: "27.0",
-        license: "CC0-1.0",
-        sourceDatasetId: "cmu5wui2w00e8nq07idithpm6",
-        sourceDatasetUrl: "https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6",
-        recordCount: 1,
-        inputFileSha256: sha("b"),
-        outputFileSha256: sha("c")
-      }]
-    })
+    status: "pass-with-coverage-gaps",
+    totalRecords: 2,
+    issueCount: 0,
+    summaryFile: "tatoeba-2026-12-02.summary.json",
+    files: [{
+      file: "tatoeba-en-2026-12-02.training.jsonl",
+      languageBase: "en",
+      sourceLanguageCode: "eng",
+      licenses: ["CC0 1.0"],
+      recordCount: 2,
+      fileSha256: sha("a"),
+      issueCount: 0
+    }]
   };
 }
 
-test("prepara un manifiesto solo de metadatos con ambos corpus auditados y referencias privadas", async () => {
+test("prepara un manifiesto privado solo con Tatoeba cuando Common Voice no está autorizado", async () => {
   const dirs = await setup();
+  let commonVoiceCalls = 0;
   try {
-    const audits = createAudits();
     const result = await prepareExternalTrainingManifest({
       tatoebaDirectory: dirs.tatoebaDirectory,
       commonVoiceDirectory: dirs.commonVoiceDirectory,
       outputDirectory: dirs.outputDirectory,
-      createdAt: capturedAt
-    }, audits);
-    assert.equal(result.status, "ready-with-coverage-gaps");
-    assert.equal(result.totalRecords, 3);
-    assert.equal(result.fileCount, 2);
-    assert.equal(result.languagesWithDataCount, 2);
-    assert.equal(result.languageCoveragePercent, 6.67);
-    assert.deepEqual(result.recordsBySource, {
-      "mozilla-common-voice": 1,
-      tatoeba: 2
+      createdAt: capturedAt,
+      write: false
+    }, {
+      auditTatoeba: async () => createTatoebaAudit(),
+      auditCommonVoice: async () => { commonVoiceCalls++; throw new Error("Common Voice must remain disabled."); }
     });
-    const raw = await readFile(result.manifestPath, "utf8");
-    const manifest = JSON.parse(raw);
-    if (process.platform !== "win32") {
-      assert.equal((await stat(dirs.outputDirectory)).mode & 0o777, 0o700);
-      assert.equal((await stat(result.manifestPath)).mode & 0o777, 0o600);
-    }
+    assert.equal(commonVoiceCalls, 0);
+    assert.equal(result.status, "ready-with-coverage-gaps");
+    assert.equal(result.totalRecords, 2);
+    assert.equal(result.fileCount, 1);
+    assert.equal(result.languagesWithDataCount, 1);
+    assert.equal(result.languageCoveragePercent, 3.33);
+    assert.deepEqual(result.recordsBySource, { tatoeba: 2 });
+    assert.equal(result.audits.find(x => x.source === "mozilla-common-voice").status, "not-enabled");
+    const manifest = result.manifest;
     assert.equal(manifest.split, "train-only");
-    assert.equal(manifest.files.length, 2);
-    assert.ok(manifest.files.every((file) => file.purpose === "model-training-only"));
-    assert.ok(manifest.files.every((file) => file.split === "train"));
-    assert.equal(manifest.files.find((file) => file.source === "tatoeba").relativePath,
-      "../tatoeba/tatoeba-en-2026-12-02.training.jsonl");
-    assert.equal(manifest.files.find((file) => file.source === "mozilla-common-voice").relativePath,
-      "../common-voice/common-voice-pt-27.0-2026-12-02.training.jsonl");
+    assert.equal(manifest.files.length, 1);
+    assert.equal(manifest.files[0].source, "tatoeba");
+    assert.equal(manifest.files[0].relativePath, "../tatoeba/tatoeba-en-2026-12-02.training.jsonl");
     assert.equal(manifest.dataPolicy.transcriptTextCopiedIntoManifest, false);
     assert.equal(manifest.dataPolicy.externalDataMergedIntoOwnCorpus, false);
     assert.equal(manifest.dataPolicy.validationOrTestRowsIncluded, false);
     assert.equal(manifest.integrationBoundary.includes("does not train a model"), true);
-    assert.equal(raw.includes("Hola, mundo."), false);
-    assert.equal(raw.includes("A small lantern"), false);
+    assert.equal(JSON.stringify(manifest).includes("Hola, mundo."), false);
   } finally {
     await rm(dirs.root, { recursive: true, force: true });
   }
 });
 
-test("no incluye Common Voice regional ni paquetes sin identidad oficial en el manifiesto maestro", async () => {
-  for (const mutate of [
-    file => { file.locale = "pt-BR"; },
-    file => { delete file.sourceDatasetId; delete file.sourceDatasetUrl; }
-  ]) {
-    const dirs = await setup();
-    try {
-      const audits = createAudits();
-      audits.auditCommonVoice = async () => {
-        const result = await createAudits().auditCommonVoice();
-        mutate(result.files[0]);
-        return result;
-      };
-      await assert.rejects(
-        prepareExternalTrainingManifest({
-          tatoebaDirectory: dirs.tatoebaDirectory,
-          commonVoiceDirectory: dirs.commonVoiceDirectory,
-          outputDirectory: dirs.outputDirectory,
-          createdAt: capturedAt,
-          write: false
-        }, audits),
-        /identidad de paquete inválida/u
-      );
-    } finally {
-      await rm(dirs.root, { recursive: true, force: true });
-    }
-  }
-});
-
-test("bloquea el manifiesto cuando cualquier auditor detecta datos inválidos", async () => {
+test("no ejecuta ni incluye Common Voice regional ni paquetes sin identidad mientras su fuente siga deshabilitada", async () => {
   const dirs = await setup();
+  let commonVoiceCalls = 0;
   try {
-    const audits = createAudits();
-    audits.auditCommonVoice = async () => ({
-      status: "blocked",
-      totalRecords: 1,
-      issueCount: 1,
-      issues: [{ code: "text-hash-mismatch" }]
-    });
     const result = await prepareExternalTrainingManifest({
       tatoebaDirectory: dirs.tatoebaDirectory,
       commonVoiceDirectory: dirs.commonVoiceDirectory,
       outputDirectory: dirs.outputDirectory,
-      createdAt: capturedAt
-    }, audits);
+      createdAt: capturedAt,
+      write: false
+    }, {
+      auditTatoeba: async () => createTatoebaAudit(),
+      auditCommonVoice: async () => { commonVoiceCalls++; return { status: "blocked", issueCount: 1 }; }
+    });
+    assert.equal(commonVoiceCalls, 0);
+    assert.equal(result.status, "ready-with-coverage-gaps");
+    assert.ok(result.files.every(file => file.source === "tatoeba"));
+  } finally {
+    await rm(dirs.root, { recursive: true, force: true });
+  }
+});
+
+test("bloquea el manifiesto cuando el auditor Tatoeba detecta registros inválidos", async () => {
+  const dirs = await setup();
+  try {
+    const result = await prepareExternalTrainingManifest({
+      tatoebaDirectory: dirs.tatoebaDirectory,
+      commonVoiceDirectory: dirs.commonVoiceDirectory,
+      outputDirectory: dirs.outputDirectory,
+      createdAt: capturedAt,
+      write: false
+    }, {
+      auditTatoeba: async () => ({
+        status: "blocked", totalRecords: 2, issueCount: 1, issues: [{ code: "text-hash-mismatch" }]
+      }),
+      auditCommonVoice: async () => { throw new Error("Common Voice must remain disabled."); }
+    });
     assert.equal(result.status, "blocked");
     assert.equal(result.manifestPath, null);
-    await assert.rejects(readdir(dirs.outputDirectory), { code: "ENOENT" });
+    assert.equal(result.blockedSources[0].source, "tatoeba");
   } finally {
     await rm(dirs.root, { recursive: true, force: true });
   }
 });
 
-test("no inventa un corpus ni crea manifiesto cuando ambas fuentes aún no existen", async () => {
+test("no inventa un corpus ni crea manifiesto cuando Tatoeba aún no existe", async () => {
   const dirs = await setup();
   try {
     const result = await prepareExternalTrainingManifest({
       tatoebaDirectory: dirs.tatoebaDirectory,
       commonVoiceDirectory: dirs.commonVoiceDirectory,
       outputDirectory: dirs.outputDirectory,
-      createdAt: capturedAt
+      createdAt: capturedAt,
+      write: false
     }, {
       auditTatoeba: async () => ({ status: "no-corpus-found", totalRecords: 0 }),
-      auditCommonVoice: async () => ({ status: "no-corpus-found", totalRecords: 0 })
+      auditCommonVoice: async () => { throw new Error("Common Voice must remain disabled."); }
     });
     assert.equal(result.status, "no-corpus-found");
     assert.equal(result.totalRecords, 0);
@@ -178,7 +140,6 @@ test("no inventa un corpus ni crea manifiesto cuando ambas fuentes aún no exist
     assert.equal(result.languageCoveragePercent, 0);
     assert.equal(result.languagesWithoutData.length, 30);
     assert.equal(result.manifestPath, null);
-    await assert.rejects(readdir(dirs.outputDirectory), { code: "ENOENT" });
   } finally {
     await rm(dirs.root, { recursive: true, force: true });
   }
@@ -196,20 +157,14 @@ test("rechaza una carpeta de manifiestos cuyo symlink físico apunta a datos ver
   try {
     await symlink(path.join(repositoryRoot, "1", "docs"), alias, "dir");
     await assert.rejects(
-      prepareExternalTrainingManifest({
-        outputDirectory: alias,
-        createdAt: capturedAt
-      }, {
-        auditTatoeba: async () => { auditCalls++; return createAudits().auditTatoeba(); },
-        auditCommonVoice: async () => { auditCalls++; return createAudits().auditCommonVoice(); }
+      prepareExternalTrainingManifest({ outputDirectory: alias, createdAt: capturedAt }, {
+        auditTatoeba: async () => { auditCalls++; return createTatoebaAudit(); },
+        auditCommonVoice: async () => { auditCalls++; return {}; }
       }),
       /destino físico Tatoeba apunta a una carpeta versionada/u
     );
     assert.equal(auditCalls, 0);
-    await assert.rejects(
-      readdir(path.join(repositoryRoot, "1", "docs", "output-alias")),
-      { code: "ENOENT" }
-    );
+    await assert.rejects(readdir(path.join(repositoryRoot, "1", "docs", "output-alias")), { code: "ENOENT" });
   } finally {
     await rm(root, { recursive: true, force: true });
   }

@@ -41,6 +41,8 @@ export interface LanguageSemanticContextEntry {
   readonly contextCues: readonly string[];
   readonly counterCues: readonly string[];
   readonly minimumEvidenceHits: number;
+  /** Optional maximum gap from the target occurrence to a cue, in source UTF-16 units. */
+  readonly maxCueDistanceUtf16?: number;
   readonly resourceId: string;
   readonly resourceSha256: string;
   readonly sourceReference: string;
@@ -66,6 +68,7 @@ export interface LanguageSemanticContextCandidate {
   readonly positiveEvidence: readonly LanguageSemanticContextCueEvidence[];
   readonly counterEvidence: readonly LanguageSemanticContextCueEvidence[];
   readonly minimumEvidenceHits: number;
+  readonly maxCueDistanceUtf16?: number;
   readonly provenance: {
     readonly resourceId: string;
     readonly resourceSha256: string;
@@ -199,7 +202,8 @@ export type LanguageSemanticContextPackageLoadResult =
 
 const LIMITATIONS = Object.freeze([
   "El motor solo compara sentidos incluidos en un paquete propio, aprobado y verificado para el tag BCP-47 exacto.",
-  "La evidencia se limita a pistas positivas y contradictorias declaradas para cada sentido dentro de la misma oración; no es comprensión semántica abierta ni un modelo neuronal.",
+  "La evidencia se limita a pistas positivas y contradictorias declaradas para cada sentido dentro de la misma oración; las entradas pueden limitar la distancia máxima de cada pista al término objetivo.",
+  "No se deducen relaciones entre oraciones si el recurso no las representa explícitamente; no es comprensión semántica abierta ni un modelo neuronal.",
   "Las formas y pistas se comparan con NFC y Unicode Full Case Folding, conservando offsets UTF-16 del original. No se aplica stemming, traducción ni lematización.",
   "Un empate, falta de evidencia o contexto insuficiente produce abstención; el motor no fuerza una interpretación.",
   "La calidad depende de la cobertura y corrección del recurso. La admisión técnica del paquete no sustituye revisión lingüística independiente ni aceptación gold."
@@ -315,14 +319,17 @@ function validateRow(
 ): LanguageSemanticContextEntry | null {
   if (!isRecord(raw) || !onlyKeys(raw, [
     "schemaVersion", "entryId", "variantTag", "surfaceForm", "senseId", "senseLabel",
-    "semanticDomain", "contextCues", "counterCues", "minimumEvidenceHits"
+    "semanticDomain", "contextCues", "counterCues", "minimumEvidenceHits", "maxCueDistanceUtf16"
   ]) || raw.schemaVersion !== LANGUAGE_SEMANTIC_CONTEXT_SCHEMA_VERSION ||
       !validLabel(raw.entryId, 256) || raw.variantTag !== exactTag ||
       !validPhrase(raw.surfaceForm) || !validLabel(raw.senseId, 128) ||
       !validLabel(raw.senseLabel, 256) || !validLabel(raw.semanticDomain, 128) ||
       !Array.isArray(raw.contextCues) || !Array.isArray(raw.counterCues) ||
       !Number.isSafeInteger(raw.minimumEvidenceHits) ||
-      (raw.minimumEvidenceHits as number) < 1 || (raw.minimumEvidenceHits as number) > 4) {
+      (raw.minimumEvidenceHits as number) < 1 || (raw.minimumEvidenceHits as number) > 4 ||
+      (raw.maxCueDistanceUtf16 !== undefined &&
+        (!Number.isSafeInteger(raw.maxCueDistanceUtf16) ||
+         (raw.maxCueDistanceUtf16 as number) < 1 || (raw.maxCueDistanceUtf16 as number) > 4096))) {
     return null;
   }
 
@@ -357,6 +364,9 @@ function validateRow(
     contextCues: Object.freeze(contextCues),
     counterCues: Object.freeze(counterCues),
     minimumEvidenceHits: raw.minimumEvidenceHits as number,
+    ...(raw.maxCueDistanceUtf16 === undefined ? {} : {
+      maxCueDistanceUtf16: raw.maxCueDistanceUtf16 as number
+    }),
     resourceId: resource.resourceId,
     resourceSha256: resource.sha256,
     sourceReference: resource.sourceReference,
@@ -726,10 +736,12 @@ function cueEvidence(
   targetStart: number,
   targetEnd: number,
   baseOffset: number,
-  baseLanguage: string
+  baseLanguage: string,
+  maxCueDistanceUtf16?: number
 ): LanguageSemanticContextCueEvidence | null {
   const foldedCue = foldUnicodeCase(cue, folded.caseFoldMode);
   let from = 0;
+  let best: { readonly startUtf16: number; readonly endUtf16: number; readonly distance: number } | null = null;
   while (from < folded.text.length) {
     const at = folded.text.indexOf(foldedCue, from);
     if (at < 0) return null;
@@ -739,14 +751,18 @@ function cueEvidence(
     if (sourceRange === null) continue;
     if (sourceRange.endUtf16 <= targetStart || sourceRange.startUtf16 >= targetEnd) {
       if (!hasWordBoundaries(text, sourceRange.startUtf16, sourceRange.endUtf16, baseLanguage)) continue;
-      return Object.freeze({
-        cue,
-        startUtf16: baseOffset + sourceRange.startUtf16,
-        endUtf16: baseOffset + sourceRange.endUtf16
-      });
+      const distance = sourceRange.endUtf16 <= targetStart
+        ? targetStart - sourceRange.endUtf16
+        : sourceRange.startUtf16 - targetEnd;
+      if (maxCueDistanceUtf16 !== undefined && distance > maxCueDistanceUtf16) continue;
+      if (best === null || distance < best.distance) best = { ...sourceRange, distance };
     }
   }
-  return null;
+  return best === null ? null : Object.freeze({
+    cue,
+    startUtf16: baseOffset + best.startUtf16,
+    endUtf16: baseOffset + best.endUtf16
+  });
 }
 
 function scoreCandidate(
@@ -759,10 +775,12 @@ function scoreCandidate(
   baseLanguage: string
 ): LanguageSemanticContextCandidate {
   const positiveEvidence = entry.contextCues
-    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
+    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage,
+      entry.maxCueDistanceUtf16))
     .filter((item): item is LanguageSemanticContextCueEvidence => item !== null);
   const counterEvidence = entry.counterCues
-    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
+    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage,
+      entry.maxCueDistanceUtf16))
     .filter((item): item is LanguageSemanticContextCueEvidence => item !== null);
   return Object.freeze({
     entryId: entry.entryId,
@@ -775,6 +793,9 @@ function scoreCandidate(
     positiveEvidence: Object.freeze(positiveEvidence),
     counterEvidence: Object.freeze(counterEvidence),
     minimumEvidenceHits: entry.minimumEvidenceHits,
+    ...(entry.maxCueDistanceUtf16 === undefined ? {} : {
+      maxCueDistanceUtf16: entry.maxCueDistanceUtf16
+    }),
     provenance: Object.freeze({
       resourceId: entry.resourceId,
       resourceSha256: entry.resourceSha256,

@@ -513,3 +513,26 @@ test("longer semantic surface wins overlapping occurrences without duplicate spa
   assert.equal(result.occurrences[0].surfaceForm, "bank account");
   assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "bank account");
 });
+
+
+test("distant contextual evidence cannot resolve a sense outside the configured cue window", async () => {
+  const rows = BANK_ROWS.map(row => ({ ...row, maxCueDistanceUtf16: 8 }));
+  const { loaded } = await loadEnglishBankEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Mara stood by the bank. Much later, a cash register rang in another room.";
+  const result = analyzeLanguageSemanticContext({ languageTag: "en", startUtf16: 0, text, entries: loaded.entries });
+  assert.equal(result.status, "partial");
+  assert.equal(result.occurrences[0].decision, "abstained");
+  assert.equal(result.occurrences[0].selectedSenseId, null);
+  assert.equal(result.occurrences[0].candidates.find(item => item.senseId === "financial-institution").positiveCueHits, 0);
+});
+
+test("context package rejects an invalid cue-distance window", async () => {
+  const resource = makePackage("en", [{ ...BANK_ROWS[0], maxCueDistanceUtf16: 0 }]);
+  const loaded = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "en", manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+  });
+  assert.equal(loaded.status, "rejected");
+  assert.equal(loaded.error.code, "semantic-context-entry-invalid");
+});

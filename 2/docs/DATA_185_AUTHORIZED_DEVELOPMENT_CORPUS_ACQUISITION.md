@@ -158,3 +158,25 @@ La revisión de adquisición encontró que el adaptador comprobaba el tamaño m�
 4. Las pruebas de adquisición DATA-185 existentes siguen ejercitando el flujo completo usando respuestas controladas.
 
 **Alcance:** no amplía el allowlist ni adquiere nuevos textos. Reduce el riesgo de memoria durante adquisiciones permitidas y mantiene privados los contenidos. Requiere CI específica y suite completa antes de aceptación.
+
+
+## Evidencia de adquisición real DATA-185 — workflow #47477483147
+
+La adquisición completa ejecutada en un runner efímero terminó **success**. El informe agregado de ejecución y la auditoría del mismo job acreditan:
+
+| Métrica | Resultado |
+|---|---:|
+| Fuentes descargadas y auditadas | 5/5 |
+| Idiomas base representados | 5/30 |
+| Tags exactos representados | 5/97 |
+| Documentos completos | 5/5 |
+| Verificaciones SHA-256 | 5/5 |
+| Bytes UTF-8 preparados | 1.294.491 |
+| Puntos de código observados | 1.266.629 |
+| Chunks observados | 7 |
+| Advertencias de observación | 186 |
+| Omisiones | 0 |
+
+El workflow eliminó el workspace privado al finalizar. Las 186 advertencias requieren revisión; no se convierten en errores ni se eliminan para mejorar indicadores. Esta ejecución antecede a DATA-187, por lo que su salida por fuente no se debe repetir en nuevos resúmenes públicos; DATA-187 añade redacción agregada y pruebas de privacidad.
+
+La cobertura continúa limitada a cinco fuentes de desarrollo interno, no a los 30 idiomas/97 tags completos. Ninguna de estas obras externas se clasifica como escrito propio DATA-30, corpus gold, validación nativa o entrada de producción.

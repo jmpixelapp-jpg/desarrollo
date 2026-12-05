@@ -21,16 +21,23 @@ function fakeMetadata() {
       num_rows: 1200,
       row_groups: [
         { num_rows: 1200, total_byte_size: 500000000, columns: [
+          { meta_data: { path_in_schema: ["identifier"], total_compressed_size: 1000, statistics: {} } },
           { meta_data: { path_in_schema: ["collection"], total_compressed_size: 1200, statistics: {} } },
-          { meta_data: { path_in_schema: ["license"], total_compressed_size: 900, statistics: {} } },
-          { meta_data: { path_in_schema: ["language"], total_compressed_size: 600, statistics: {} } },
           { meta_data: { path_in_schema: ["open_type"], total_compressed_size: 400n, total_uncompressed_size: 700n, statistics: {} } },
+          { meta_data: { path_in_schema: ["license"], total_compressed_size: 900, statistics: {} } },
+          { meta_data: { path_in_schema: ["date"], total_compressed_size: 500, statistics: {} } },
+          { meta_data: { path_in_schema: ["title"], total_compressed_size: 300, statistics: {} } },
+          { meta_data: { path_in_schema: ["creator"], total_compressed_size: 200, statistics: {} } },
+          { meta_data: { path_in_schema: ["language"], total_compressed_size: 600, statistics: {} } },
+          { meta_data: { path_in_schema: ["language_type"], total_compressed_size: 100, statistics: {} } },
+          { meta_data: { path_in_schema: ["word_count"], total_compressed_size: 50, statistics: {} } },
+          { meta_data: { path_in_schema: ["token_count"], total_compressed_size: 50, statistics: {} } },
           { meta_data: { path_in_schema: ["text"], total_compressed_size: 490000000 } }
         ] }
       ]
     },
     schema: { children: [
-      ...["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "word_count", "token_count", "text"]
+      ...["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "language_type", "word_count", "token_count", "text"]
         .map(name => ({ element: { name } }))
     ] }
   };
@@ -143,13 +150,16 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.parquet.requiredColumnsPresent.open_type, true);
   assert.equal(report.parquet.selectedColumnMetadata.open_type.compressedBytes, 400);
   assert.equal(report.parquet.selectedColumnMetadata.open_type.uncompressedBytes, 700);
-  assert.equal(report.parquet.metadataColumnsCompressedBytes, 3100);
-  assert.deepEqual(sampledOptions.columns, ["collection", "open_type", "license", "language"]);
+  assert.equal(report.parquet.metadataColumnsCompressedBytes, 5300);
+  assert.deepEqual(sampledOptions.columns, ["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "language_type", "word_count", "token_count"]);
   assert.equal(sampledOptions.rowStart, 0);
   assert.equal(sampledOptions.rowEnd, 500);
   assert.equal(report.metadataSample.sampleRowCount, 3);
+  assert.equal(report.metadataSample.requestedRowCount, 500);
+  assert.equal(report.metadataSample.sampleRowEndExclusive, 500);
   assert.equal(report.metadataSample.openCultureRows, 2);
   assert.equal(report.metadataSample.openCulturePublicDomainOrCc0Rows, 1);
+  assert.equal(report.metadataSample.requestedRowCount, 2);
   assert.equal(report.metadataSample.openCultureAttributionLicenseRows, 1);
   assert.deepEqual(report.metadataSample.languages, { en: 1, pt: 1, xx: 1 });
   assert.deepEqual(report.metadataSample.openCultureCollections, {
@@ -202,7 +212,7 @@ test("DATA-183 reuses the exact path, size and LFS OID from the complete pinned-
       return fakeMetadata();
     },
     rowReader: async (file, options) => {
-      assert.deepEqual(options.columns, ["collection", "open_type", "license", "language"]);
+      assert.deepEqual(options.columns, ["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "language_type", "word_count", "token_count"]);
       assert.equal(options.rowEnd, 2);
       await file.slice(18, 26);
       return [{

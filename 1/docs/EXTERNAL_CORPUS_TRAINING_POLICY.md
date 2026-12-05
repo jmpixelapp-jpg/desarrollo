@@ -36,3 +36,12 @@ Los importadores/entrenadores antiguos y launchers de Windows no se reactivan au
 ## Próximo control
 
 En cada tanda, registrar fuentes revisadas, decisiones, archivos/manifiestos incorporados, hashes, pruebas, CI, limitaciones y próximos pasos. Para dudas, prevalecen `AGENTS.md` y `PROJECT_PERMISSIONS.md`.
+
+
+## Pipeline habilitado — Tatoeba texto (2026-12-05)
+
+El pipeline de Tatoeba está habilitado de forma específica, no como permiso genérico para todos los corpus. Solo acepta registros de texto cuya licencia individual sea `CC0 1.0` o `CC BY 2.0 FR`. Debe conservar atribución y URL por sentencia cuando corresponde CC BY; excluye audio, licencias desconocidas/problemáticas, redistribución y publicación de textos/modelos. La adquisición se guarda en staging privado y la CI publica solo resultados agregados.
+
+Comandos habilitados: `npm run acquire:tatoeba --prefix 1`, `npm run audit:tatoeba --prefix 1`, `npm run prepare:external-training-data --prefix 1`, `npm run audit:external-corpus-quality --prefix 1`, `npm run train:character-ngram-profiles --prefix 1` y `npm run train:authorized-external-corpus --prefix 1`.
+
+Common Voice, CLDR, UD y otros pipelines siguen bloqueados hasta incorporar su propia revisión de licencia, procedencia, privacidad y permisos por operación. Tatoeba es corpus de oraciones; sirve para perfiles ortográficos/lingüísticos de RUNTIME-30, no como gold narrativo para COMPRENSIÓN-30.

@@ -15,7 +15,7 @@ import type { LanguageMorphologyParadigmRule } from "./language-morphology-parad
 import { isVerifiedLanguageMorphologyParadigmRuleCollection } from "./language-morphology-paradigms.js";
 
 export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.4.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.5.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
@@ -97,6 +97,8 @@ export interface LanguageMorphologyCandidate {
     readonly reviewedAt: string;
     readonly sourceFeatureBundle: string;
     readonly targetFeatureBundle: string;
+    readonly removePrefix: string;
+    readonly appendPrefix: string;
     readonly removeSuffix: string;
     readonly appendSuffix: string;
   }[];
@@ -211,6 +213,8 @@ interface PreparedEntry {
     readonly reviewedAt: string;
     readonly sourceFeatureBundle: string;
     readonly targetFeatureBundle: string;
+    readonly removePrefix: string;
+    readonly appendPrefix: string;
     readonly removeSuffix: string;
     readonly appendSuffix: string;
   };
@@ -450,11 +454,18 @@ function generateReviewedParadigmEntries(
     for (const rule of matchingRules) {
       if (rule.variantTag !== baseEntry.variantTag) continue;
       const lemma = normalizeUnicodeCanonical(baseEntry.lemma, "NFC");
-      if (!lemma.endsWith(rule.removeSuffix)) continue;
-      const stem = rule.removeSuffix.length === 0
-        ? lemma
-        : lemma.slice(0, lemma.length - rule.removeSuffix.length);
-      const generatedSurface = normalizeUnicodeCanonical(stem + rule.appendSuffix, "NFC");
+      const removePrefix = rule.removePrefix;
+      const appendPrefix = rule.appendPrefix;
+      const removeSuffix = rule.removeSuffix;
+      if (!lemma.startsWith(removePrefix) || !lemma.endsWith(removeSuffix) ||
+          removePrefix.length + removeSuffix.length > lemma.length) continue;
+      const stem = lemma.slice(
+        removePrefix.length,
+        lemma.length - removeSuffix.length
+      );
+      const generatedSurface = normalizeUnicodeCanonical(
+        appendPrefix + stem + rule.appendSuffix, "NFC"
+      );
       if (generatedSurface.length === 0 ||
           generatedSurface.length > MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS ||
           generatedSurface === base.normalizedSurface &&
@@ -489,6 +500,8 @@ function generateReviewedParadigmEntries(
           reviewedAt: rule.reviewedAt,
           sourceFeatureBundle: rule.sourceFeatureBundle,
           targetFeatureBundle: rule.targetFeatureBundle,
+          removePrefix: rule.removePrefix,
+          appendPrefix: rule.appendPrefix,
           removeSuffix: rule.removeSuffix,
           appendSuffix: rule.appendSuffix
         })

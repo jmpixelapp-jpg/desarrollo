@@ -454,3 +454,11 @@ test("rejects dishonest, out-of-range or surrogate-splitting producer spans befo
     assert.equal(calls, 0);
   }
 });
+
+test("rejects padded assignment and intervention identifiers instead of accepting aliases", () => {
+ const base=producerResult();
+ const paddedAssignment={...base.assignments[0],id:" assignment-1 "};
+ assert.throws(()=>artifactFor(source,{...base,assignments:[paddedAssignment]}),/id debe ser una cadena/u);
+ const paddedIntervention={...base.assignments[0],interventionCandidateId:" intervention-1 "};
+ assert.throws(()=>artifactFor(source,{...base,assignments:[paddedIntervention]}),/interventionCandidateId debe ser una cadena/u);
+});

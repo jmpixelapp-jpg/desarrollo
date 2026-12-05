@@ -42,6 +42,8 @@ La salida contiene cobertura por dimensión, decisiones de sentido, papeles sem�
 - Los roles semánticos se separan en soportados, ambiguos, no verificados y conflictivos. Cuando un mismo arco sintáctico admite más de un mapeo de rol compatible por UPOS, se conservan todas las lecturas como `mapping-ambiguous`; la capa informa `ambiguousRelationCount` y no selecciona la primera regla.
 - La búsqueda de expresiones pragmáticas agrupa formas equivalentes por plegado Unicode sensible al locale antes de elegir coincidencias. Dos entradas con la misma expresión plegada permanecen juntas y pueden producir una ambigüedad explícita; el orden del recurso no elimina una lectura rival.
 - Las pistas contextuales positivas y negativas de cada patrón también se validan por su clave plegada. Una repetición que solo cambia mayúsculas/minúsculas se rechaza al cargar el paquete y no puede inflar el número de aciertos ni superar artificialmente el mínimo de evidencia.
+- La resolución de sentidos contextuales y patrones pragmáticos admite `minimumScoreMargin` (1–8, por defecto 1). El mejor candidato solo se resuelve/reconoce cuando supera al siguiente por el margen exigido; si no, sigue ambiguo en lugar de forzar la lectura con mayor puntuación por una diferencia pequeña.
+- Los lemas predicativos de los marcos semánticos se comparan con Unicode full case folding sensible al locale (incluido turco), sin cambiar los spans ni la grafía original del árbol sintáctico.
 - Una expresión pragmática sin contexto suficiente permanece como candidata; no se le atribuye intención al hablante.
 - Si una relación o rasgo es ambiguo/no verificable, la dimensión se marca parcial aunque el módulo de origen haya completado su recorrido técnico.
 - Un span o locale desalineado rechaza la reconciliación en vez de unir fragmentos distintos.
@@ -58,7 +60,7 @@ Las capas de una oración no se cruzan por proximidad, lema aproximado ni coinci
 
 ## Integración en la API documental
 
-`processLanguageDocument` entrega `interpretationProfiles` con un perfil por oración, reunido por `nodeId` y `sentenceIndex`. El perfil no sustituye a las salidas originales: consolida la cobertura, decisiones y referencias de evidencia. El motor documental subió a 0.6.33 para reflejar este contrato.
+`processLanguageDocument` entrega `interpretationProfiles` con un perfil por oración, reunido por `nodeId` y `sentenceIndex`. El perfil no sustituye a las salidas originales: consolida la cobertura, decisiones y referencias de evidencia. El motor documental subió a 0.6.36 para reflejar tokenización morfológica automática, normalización de separadores sintácticos y márgenes de evidencia contextual/pragmática.
 
 ## Pruebas
 
@@ -70,7 +72,7 @@ Las capas de una oración no se cruzan por proximidad, lema aproximado ni coinci
 
 `tests/language-document-multilayer-30-integration.test.mjs` también pasa por la API pública del runtime para cada uno de los 30 códigos base y verifica el nuevo perfil unificado, alineación morfológica/sintáctica, flujo de significado contextual/roles/pragmática y conservación de procedencia.
 
-Las regresiones de `language-pragmatics.test.mjs` cubren expresiones con diferencia solo de mayúsculas/minúsculas que deben agruparse como una misma búsqueda plegada y el rechazo de pistas positivas duplicadas tras el plegado. Las de `language-semantic-relations.test.mjs` cubren más de un rol compatible para un mismo arco y exigen estado parcial/ambiguo, y las de reconciliación exigen que ese estado llegue hasta `interpretationProfiles`. El contrato de resultados semánticos es 1.1.0 (entradas JSONL siguen en 1.0.0), motor 0.2.0; el runtime documental es 0.6.35.
+Las regresiones de `language-pragmatics.test.mjs` cubren expresiones con diferencia solo de mayúsculas/minúsculas, rechazo de pistas positivas duplicadas y margen mínimo de evidencia. Las de `language-semantic-context.test.mjs` cubren márgenes insuficientes (ambigüedad) y suficientes (resolución); las de `language-semantic-relations.test.mjs` cubren roles competidores y comparación de predicados con case folding; las suites de morfología y sintaxis cubren tokenización automática y espacios Unicode. El contrato de resultados semánticos es 1.1.0 (entradas JSONL 1.0.0), motor de relaciones semánticas 0.3.0, motor de contexto 0.3.0, pragmática 0.4.0, morfología 0.8.0, sintaxis 0.3.0 y runtime documental 0.6.36.
 
 Los registros usados por estas suites son **fixtures sintéticos propios**. Demuestran el contrato, los spans y el transporte entre capas; no demuestran que las expresiones sean idiomáticas ni que los análisis sean correctos en cualquiera de los 30 idiomas.
 

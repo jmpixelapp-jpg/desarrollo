@@ -463,7 +463,7 @@ test("syntax does not force a token span through the middle of an expanded graph
 test("syntax matches tab and non-breaking-space separators while remapping source spans", async () => {
   const loaded = await loadRows("en", [makeRow("en")]);
   assert.equal(loaded.status, "loaded", loaded.error?.message);
-  for (const text of ["A\\tlamp shines.", "A\\u00a0lamp shines."]) {
+  for (const text of ["A" + String.fromCharCode(9) + "lamp shines.", "A" + String.fromCharCode(160) + "lamp shines."]) {
     const syntax = runDocument("en", text, loaded.entries).syntaxProfiles[0].analysis;
     assert.equal(syntax.status, "complete", JSON.stringify(syntax));
     assert.equal(

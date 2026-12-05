@@ -3292,7 +3292,18 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 
 - [x] Añadir observaciones previas de conocimiento/memoria a decisiones cuando coinciden personaje, timeline, documento y revisión y son cronológicamente anteriores.
 - [x] Preservar estados ambiguos y empates con señal de revisión, sin inferir causalidad o motivación.
-- [x] Añadir métricas y pruebas positivas/negativas; CI #47452298438, 2.699/2.699 PASS.
+- [x] Añadir métricas y pruebas positivas/negativas; CI #47452298438, 2.702/2.702 PASS.
 - [ ] Definir un orden global de documentos/capítulos explícito antes de proyectar contexto entre capítulos.
 - [ ] Mapear etiquetas LitBank a contratos internos y medir precisión/recobrado/F1 en entidades, eventos, correferencia y atribución de diálogo.
 - [ ] Ampliar muestras narrativas anotadas a otros idiomas usando datos externos licenciados o anotaciones humanas consentidas.
+
+
+## Contexto dialogal y cadenas decisión-consecuencia — 2026-12-05
+
+- [x] Añadir turnos de diálogo previos a decisiones por personaje, timeline, documento y revisión; conservar ambigüedad y evidencia.
+- [x] Enlazar decisión y consecuencia mediante IDs de anotación y evidencia exacta de ambos acontecimientos.
+- [x] Distinguir arista causal anotada apoyada/ambigua/candidata de relación sin causalidad explícita.
+- [x] Pruebas negativas de atribución, cronología, documentos y spans; CI #47453097610, 2.702/2.702 PASS.
+- [ ] Evaluar preguntas/respuestas de narrativas completas con un dataset gold que tenga licencia clara para texto y anotaciones.
+- [ ] Auditar por obra las licencias de StorySparkQA/FairytaleQA y otros recursos candidatos antes de importarlos.
+- [ ] Añadir orden global de capítulos para razonamiento entre documentos sin inferir causalidad por secuencia.

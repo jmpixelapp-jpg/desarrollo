@@ -95,13 +95,15 @@ test("standalone Area 3 test runner excludes quarantined source readers and cros
   assert.match(runner, /entry\.name === "integration"/u);
 });
 
-test("root owner policy is reference-only and blocks external corpus use", async () => {
+test("root owner policy authorizes DATA-159 development but does not unquarantine historical third-party corpora", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   for (const document of [permission, agentRules]) {
-    assert.match(document, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-    assert.match(document, /consulta.*referencia/iu);
-    assert.match(document, /No autoriza.*descargar.*importar.*copiar.*almacenar.*procesar/isu);
+    assert.match(document, /OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04/u);
+    assert.match(document, /DATA-159/u);
+    assert.match(document, /por separado/u);
+    assert.match(document, /DATA-185/u);
   }
-  assert.match(permission, /NO autoriza.*evaluación.*entrenamiento/isu);
+  assert.match(permission, /training, runtime\/producto y redistribución requieren/iu);
+  assert.match(permission, /No se deben leer, transformar, evaluar ni adaptar como corpus bajo esta política anterior/u);
 });

@@ -5,7 +5,7 @@
 - El runner de literatura autorizado ahora registra estados por fragmento e idioma para morfología/sintaxis, significado contextual, relaciones gramaticales/semánticas y ambigüedad/pragmática.
 - La ausencia de paquetes revisados se informa como `not-executed-no-reviewed-resource`; el smoke test con texto real verifica ingestión y reconstrucción, no comprensión profunda sin esos paquetes.
 - Código/pruebas: commits `7bb0729` y `7b45ee3`; [reporte detallado](docs/RUNTIME30_REAL_TEXT_LAYER_COVERAGE_2026-12-05.md).
-- CI asociado: literatura #47498706263 pendiente; política/sintéticas #47498706279 PASS; integración #47498706320 en curso.
+- CI: política/sintéticas #47498706279 `success` (**2.266/2.266**, 0 fallos; 9/9 controles); literatura #47498706263 pendiente sin jobs; integración #47498706320 cancelada por pushes concurrentes.
 - Aceptación lingüística sigue en 0/30 idiomas y 0/97 variantes. No entrenamiento ni datos externos derivados.
 
 

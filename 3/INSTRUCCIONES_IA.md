@@ -227,7 +227,7 @@ Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, 
 
 ## PRIORIDAD MÁXIMA PERMANENTE — OBTENCIÓN E INTERPRETACIÓN EN 30 IDIOMAS
 
-Antes de seleccionar cualquier tarea, lee íntegramente `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`. La secuencia es obligatoria: **FASE A: completar y verificar la obtención/preservación de datos en los 30 idiomas; solo después de superar la Puerta A, FASE B: completar la interpretación lingüística y narrativa correcta en los 30 idiomas.** No adelantar la interpretación para compensar datos no obtenidos ni dedicar el trabajo prioritario a funciones secundarias mientras la Fase A tenga pendientes. Mantén sincronizados plan, estado, backlog, matriz y bitácora. La directriz no autoriza a modificar archivos fuera de `3/`: coordina con Áreas 1 y 2 mediante contratos, fixtures y propuestas documentadas.
+**Esta instrucción histórica queda sustituida.** No usar el antiguo documento de prioridad Fase A/Fase B para detener COMPRENSIÓN-30. Desarrollar ahora interpretación lingüística y narrativa en paralelo con RUNTIME-30 y DATA-30, usando contratos locales y fixtures originales claramente etiquetados; integrar progresivamente snapshots y escritos reales cuando Áreas 1 y 2 los publiquen. Mantener sincronizados plan, estado, backlog, matriz y bitácora. Coordinar cambios de contratos con sus carpetas propietarias; la coordinación no impide desarrollar módulos independientes.
 
 
 ## Interpretación real — cobertura explícita 30 idiomas (v0.2.0)

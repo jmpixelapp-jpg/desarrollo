@@ -2212,5 +2212,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Cambio en `narrative-event-interpretation-synthesis.ts`: las entradas `decision` de arcos de personaje incluyen `precedingKnowledgeContext` con observaciones previas del mismo personaje/timeline/documento/revisión y cronología anterior.
 - La proyección ordena por cronología/ID, conserva evidencia y estado de cada observación, y marca como `review-required` cualquier fuente ambigua o empate de secuencia. Se añade señal y contadores para revisar contexto epistemológico.
 - La prueba verifica inclusión de conocimiento previo apoyado y memoria ambigua; excluye conocimiento posterior, otra persona, timeline y documento. La limitación explícita evita convertir antecedente temporal en motivo o causa.
-- CI Área 3 #47452298438: success, 2.699/2.699 tests, type-check/build aprobados.
+- CI Área 3 #47452298438: success, 2.702/2.702 tests, type-check/build aprobados.
 - La muestra LitBank se centralizó en Área 2 y el evaluador de Área 3 ahora lee desde `2/data/external-litbank/`; auditoría de procedencia/bytes de Área 2 #47452257085 success.
+
+
+### 2026-12-05 — decisiones contextualizadas por diálogo y consecuencias causales
+
+- Se añadió `precedingDialogueContext` a decisiones: recoge turnos anteriores del mismo personaje participante en el mismo timeline/documento/revisión, ordenados por offset. Se conservan ambigüedades y se exige revisión cuando la atribución no es única/apoyada.
+- Se añadió `characterDecisionConsequenceLinks`: requiere referencia explícita de la anotación de decisión a una anotación de consecuencia, mismo personaje/timeline y evidencia destino exacta dentro del evento destino.
+- La causalidad solo se etiqueta desde una arista explícita causa→efecto entre los dos eventos; si no existe, se conserva `no-explicit-causal-edge`. No se convierte relación narrativa ni precedencia temporal en causalidad.
+- CI Área 3 #47453097610 success: 2.702/2.702 PASS, 0 fallos; type-check/build aprobados.
+- Se documentó como siguiente frente el benchmark de preguntas/respuestas sobre narrativas completas; candidatos con licencias inciertas no se importan.

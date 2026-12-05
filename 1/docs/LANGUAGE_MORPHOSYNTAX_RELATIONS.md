@@ -61,3 +61,5 @@ Los fixtures usados en las pruebas son sintéticos. Prueban alineación exacta, 
 ## Evolución del contrato 1.6.0 / motor 0.7.0
 
 Los resultados por dependiente y cabeza ahora preservan todas las lecturas FEATS exactas mediante `morphologyAnalyses`, además de las comprobaciones conservadoras de compatibilidad ya existentes. Las pruebas incluyen rasgos nominales `Animacy`, `Case`, `Number`, `Definite` y rasgos verbales `Tense`, `Aspect`, `Mood`, `VerbForm`, `Voice`. Este incremento de cobertura de datos no amplía las reglas de concordancia ni cambia el estado de aceptación gold.
+
+**Contrato vigente (2026-12-05):** schema 1.6.0, motor 0.7.0. Los resultados por dependencia preservan todas las lecturas FEATS revisadas de ambos extremos en `morphologyAnalyses`; el ledger documental compara esos datos con la salida morfológica original y detecta campos cambiados o ausentes. La conservación de FEATS no implica reglas universales de concordancia.

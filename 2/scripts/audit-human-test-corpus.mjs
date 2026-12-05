@@ -452,7 +452,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       purpose: "internal-tests-only", productUse: false, trainingUse: false,
       goldUse: false, redistribution: false, data30Admission: false,
       data30GateEffect: "none", gData30Effect: "none", gExtract30Effect: "none",
-      comprehension30: "BLOCKED"
+      comprehension30: "VALIDATION_ONLY"
     }
   });
 }

@@ -179,6 +179,7 @@ function buildCase(languageTag) {
         positiveEvidence: [{ cue: "y", startUtf16: START + 2, endUtf16: END }],
         counterEvidence: [],
         minimumEvidenceHits: 1,
+        minimumScoreMargin: 1,
         provenance: provenance("sense-" + tag)
       }],
       reason: "context-evidence-selects-one-sense"
@@ -268,6 +269,7 @@ function buildCase(languageTag) {
         positiveEvidence: [{ cue: "y", startUtf16: START + 2, endUtf16: END }],
         counterEvidence: [],
         minimumEvidenceHits: 1,
+        minimumScoreMargin: 1,
         provenance: provenance("pragmatic-" + tag)
       }],
       reason: "context-evidence-supports-one-reviewed-pattern"
@@ -455,6 +457,49 @@ test("interpretation ledger rejects missing FEATS preservation on a relation end
   assert.equal(result.status, "partial");
   assert.ok(result.findings.some(item => item.code === "grammatical-morphology-evidence-mismatch"));
   assert.equal(result.coverage.grammaticalRelations.conflictCount, 1);
+});
+
+test("contextual ledger rejects a resolved sense when competing candidates tie", () => {
+  const fixture = buildCase("en");
+  fixture.contextualMeaning.occurrences[0].candidates.push({
+    ...fixture.contextualMeaning.occurrences[0].candidates[0],
+    entryId: "competing-sense-entry",
+    senseId: "competing-sense",
+    senseLabel: "synthetic competing reading"
+  });
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-sense-decision-inconsistent");
+});
+
+test("contextual evidence must obey Unicode word boundaries in the exact source window", () => {
+  const fixture = buildCase("en");
+  fixture.input.contextText = "z x yy";
+  fixture.input.contextStartUtf16 = START - 2;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-cue-evidence-invalid");
+});
+
+test("pragmatic ledger rejects recognition when competing patterns tie", () => {
+  const fixture = buildCase("es");
+  fixture.pragmatics.occurrences[0].candidates.push({
+    ...fixture.pragmatics.occurrences[0].candidates[0],
+    entryId: "competing-pragmatic-entry",
+    interpretation: "synthetic competing pragmatic reading"
+  });
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "pragmatic-decision-inconsistent");
+});
+
+test("pragmatic cue evidence must obey Unicode word boundaries in the exact source window", () => {
+  const fixture = buildCase("de");
+  fixture.input.contextText = "z x yy";
+  fixture.input.contextStartUtf16 = START - 2;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "pragmatic-cue-evidence-invalid");
 });
 
 test("contextual meaning cannot report a resolved sense missing from its candidates", () => {

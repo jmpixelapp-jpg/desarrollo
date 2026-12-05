@@ -165,7 +165,7 @@ jobs:
             "$RUNNER_TEMP/data163-english-aggregate-report.json" \
             "$RUNNER_TEMP/data163-french-aggregate-report.json" \
             "$RUNNER_TEMP/data163-portuguese-aggregate-report.json" \
-            "$RUNNER_TEMP/data163-italian-aggregate-report.json" \\
+            "$RUNNER_TEMP/data163-italian-aggregate-report.json"  \
             "$RUNNER_TEMP/data163-czech-aggregate-report.json"; do
             if [ -f "$report" ]; then
               echo "" >> "$GITHUB_STEP_SUMMARY"

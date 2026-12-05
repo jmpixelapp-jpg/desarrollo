@@ -1,0 +1,77 @@
+# RUNTIME-30 — reconciliación de evidencia entre capas
+
+**Módulo:** `src/language-interpretation-reconciliation.ts`  
+**Integración pública:** `processLanguageDocument(input)` → `interpretationProfiles`  
+**Contrato:** 1.0.0 · **Motor:** 0.1.0  
+**Estado:** primera integración funcional de una lectura común; no equivale a comprensión lingüística completa ni a aceptación gold.
+
+## Objetivo
+
+Las capas RUNTIME-30 ya producen análisis independientes. Este componente crea una lectura consolidada de una oración y comprueba que los seis flujos disponibles se refieran al mismo idioma/variante y al mismo fragmento fuente. Conserva las decisiones, la incertidumbre y las contradicciones en vez de elegir silenciosamente una lectura.
+
+Se concilian:
+
+1. morfología por token;
+2. anotación sintáctica (tokens, dependencias y cláusulas);
+3. compatibilidad morfosintáctica;
+4. desambiguación de sentido contextual;
+5. roles y marcos semánticos;
+6. expresiones idiomáticas, actos de habla y pragmática.
+
+## Contrato ejecutado
+
+La API pública `reconcileLanguageInterpretationEvidence` recibe un tag BCP 47 exacto, una oración sintáctica y los resultados tipados de las capas disponibles.
+
+Valida:
+- idioma y variante exactos;
+- offsets UTF-16 y longitud del fragmento;
+- texto literal de cada token sintáctico, sentido, argumento y expresión pragmática;
+- que la morfología cubra la oración y alinee sus tokens sin aproximaciones;
+- que los perfiles gramaticales, semánticos y pragmáticos pertenezcan a la misma oración;
+- procedencia, hashes y referencias de revisión que cada candidato ya trae consigo.
+
+La salida contiene cobertura por dimensión, decisiones de sentido, papeles semánticos, interpretación literal/no literal, nota cultural y registro cuando vienen respaldados por una entrada aprobada, una lista de hallazgos y un inventario único de evidencia.
+
+## Cómo trata incertidumbre y conflictos
+
+- Varias lecturas de igual evidencia siguen marcadas como ambiguas.
+- La ausencia de señales suficientes se conserva como abstención.
+- Un desacuerdo morfológico-sintáctico o de rasgos se reporta como conflicto.
+- Un rol semántico en conflicto no se promueve a relación soportada.
+- Una expresión pragmática sin contexto suficiente permanece como candidata; no se le atribuye intención al hablante.
+- Un span o locale desalineado rechaza la reconciliación en vez de unir fragmentos distintos.
+
+El resultado `complete` solo significa que las dimensiones suministradas para esa oración quedaron completas según sus contratos. Si falta una capa o hay hallazgos, el resultado queda `partial`. El estado no declara que el idioma esté aceptado.
+
+## Conexión al runtime documental
+
+El runtime público añade `interpretationProfiles`, agrupados por bloque y número de oración. Los perfiles se reúnen usando el mismo `nodeId` y el mismo `sentenceIndex`. Si existe un perfil de sintaxis pero no una anotación para la oración, se genera un registro `unmatched` que deja visible la carencia de evidencia; no se construye un árbol nuevo.
+
+Las capas de una oración no se cruzan por proximidad, lema aproximado ni coincidencia parcial de texto. La salida conserva los perfiles originales de cada módulo además del informe consolidado.
+
+## Pruebas
+
+`tests/language-interpretation-reconciliation.test.mjs` cubre:
+- reconciliación de las seis dimensiones para los 30 códigos base;
+- preservación de ambigüedad, candidato pragmático y conflictos;
+- rechazo de una fuente desplazada;
+- informe explícito cuando no se suministra una capa.
+
+Los registros usados por esta suite son **fixtures sintéticos propios**. Demuestran el contrato, los spans y el transporte entre capas; no demuestran que las expresiones sean idiomáticas ni que los análisis sean correctos en cualquiera de los 30 idiomas.
+
+## Textos externos autorizados
+
+La autorización `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05` se limita a las 30 obras exactas de `data/external-corpus/authorized-literature-sources-v1.json`. Se permite adquirirlas temporalmente para pruebas funcionales/validación del runtime. No se usan para entrenar, generar anotaciones, perfiles ni datasets derivados; no se incorpora texto al producto o biblioteca. Los informes técnicos conservan hashes, procedencia y métricas sin texto fuente. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR y fuentes fuera de esa allowlist siguen bloqueados.
+
+La prueba sintética de esta entrega no afirma que haya adquirido o procesado las obras allowlisted. La validación con texto literario real debe ejecutarse mediante el workflow dedicado y mantener los temporales privados bajo la política.
+
+## Pendientes reales
+
+1. Completar análisis morfológico productivo de formas no vistas; actualmente la morfología es lookup y derivación limitada por reglas aprobadas.
+2. Sustituir/expandir plantillas sintácticas exactas con parsing productivo contrastado por idioma y variante.
+3. Aumentar y revisar los léxicos contextuales, marcos semánticos, idioms y patrones pragmáticos propios.
+4. Crear conjuntos gold independientes por base y variante y ejecutar dos revisiones competentes independientes con adjudicación de tercera persona.
+5. Medir precisión, recall, cobertura, calibración de abstención, falsos positivos y paridad por idioma y variante.
+6. Ejecutar la validación temporal sobre las 30 obras allowlisted, sin convertir textos no anotados en gold.
+
+**Aceptación lingüística acreditada al inicio de esta integración:** sigue siendo 0/30 bases y 0/97 variantes. No modificar ese contador con pruebas sintéticas o con procesamiento de texto sin anotación gold.

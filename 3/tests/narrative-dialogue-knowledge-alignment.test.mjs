@@ -22,6 +22,11 @@ test("flags prior acquisition, timeline mismatch and source mismatch",()=>{
  assert.equal(prior.findings[0].status,"acquisition-before-utterance");
  const timeline=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,timelineId:"alternate"}]});
  assert.equal(timeline.findings[0].status,"timeline-mismatch");
+ const timelineAndSource=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,timelineId:"alternate",sourceId:"carla"}]});
+ assert.equal(timelineAndSource.findings[0].status,"timeline-mismatch");
+ assert.equal(timelineAndSource.counts.timelineMismatches,1);
+ assert.equal(timelineAndSource.counts.sourceMismatches,1,"source conflict is counted independently of timeline conflict");
+ assert.deepEqual(timelineAndSource.findings[0].sourceMismatchEventIds,["knowledge-1"]);
  const source=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,sourceId:"carla"}]});
  assert.equal(source.findings[0].status,"source-mismatch");
 });

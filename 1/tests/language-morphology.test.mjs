@@ -331,7 +331,9 @@ function makeParadigmRule(tag, overrides = {}) {
     removePrefix: overrides.removePrefix ?? "",
     appendPrefix: overrides.appendPrefix ?? "",
     removeSuffix: overrides.removeSuffix ?? "",
-    appendSuffix: overrides.appendSuffix ?? "s"
+    appendSuffix: overrides.appendSuffix ?? "s",
+    ...(overrides.sourceLemma === undefined ? {} : { sourceLemma: overrides.sourceLemma }),
+    ...(overrides.replaceStem === undefined ? {} : { replaceStem: overrides.replaceStem })
   };
 }
 
@@ -491,6 +493,78 @@ test("approved circumfix rules generate German participles with both affix spans
   assert.equal(candidate.derivations[0].appendPrefix, "ge");
   assert.equal(candidate.derivations[0].removeSuffix, "en");
   assert.equal(candidate.derivations[0].appendSuffix, "t");
+});
+
+test("irregular stem replacement is restricted to its exact source lemma and preserves provenance", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "go", {
+      entryId: "en-go-infinitive",
+      lemma: "go",
+      upos: "VERB",
+      featureBundle: "VerbForm=Inf"
+    }),
+    makeRow("en", "be", {
+      entryId: "en-be-infinitive",
+      lemma: "be",
+      upos: "VERB",
+      featureBundle: "VerbForm=Inf"
+    })
+  ]);
+  const paradigms = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "go-to-went-irregular",
+      upos: "VERB",
+      sourceFeatureBundle: "VerbForm=Inf",
+      targetFeatureBundle: "Tense=Past|VerbForm=Fin",
+      sourceLemma: "go",
+      replaceStem: "went",
+      appendSuffix: ""
+    })
+  ]);
+  assert.equal(morphology.status, "loaded");
+  assert.equal(paradigms.status, "loaded", paradigms.error?.message);
+  assert.equal(paradigms.rules[0].sourceLemma, "go");
+  assert.equal(paradigms.rules[0].replaceStem, "went");
+
+  const result = runDocument("en", "went", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const analysis = result.morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "complete");
+  assert.equal(analysis.tokens[0].candidates.length, 1);
+  const candidate = analysis.tokens[0].candidates[0];
+  assert.equal(candidate.lemma, "go");
+  assert.deepEqual(candidate.features, { Tense: ["Past"], VerbForm: ["Fin"] });
+  assert.equal(candidate.derivations[0].sourceLemma, "go");
+  assert.equal(candidate.derivations[0].replaceStem, "went");
+  assert.equal(candidate.derivations[0].baseEntryId, "en-go-infinitive");
+});
+
+test("irregular stem replacement rejects missing lemma scope or missing replacement", async () => {
+  const unscoped = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "unscoped-irregular",
+      upos: "VERB",
+      sourceFeatureBundle: "VerbForm=Inf",
+      targetFeatureBundle: "Tense=Past|VerbForm=Fin",
+      replaceStem: "went",
+      appendSuffix: ""
+    })
+  ]);
+  assert.equal(unscoped.status, "rejected");
+  assert.equal(unscoped.error.code, "paradigm-row-invalid");
+
+  const missingReplacement = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "missing-irregular-replacement",
+      upos: "VERB",
+      sourceFeatureBundle: "VerbForm=Inf",
+      targetFeatureBundle: "Tense=Past|VerbForm=Fin",
+      sourceLemma: "go",
+      appendSuffix: ""
+    })
+  ]);
+  assert.equal(missingReplacement.status, "rejected");
+  assert.equal(missingReplacement.error.code, "paradigm-row-invalid");
 });
 
 test("legacy suffix-only paradigm rows load with empty prefix operations", async () => {

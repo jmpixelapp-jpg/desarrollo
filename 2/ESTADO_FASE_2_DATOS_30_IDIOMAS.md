@@ -1,3 +1,17 @@
+## DATA-194 — entrenamiento privado con corpus externo autorizado (5 de diciembre de 2026)
+
+Se amplió DATA-185, por autorización expresa del propietario, para entrenar un perfil estadístico privado sobre sus cinco fuentes PD/PD/CC0 revisadas individualmente. El nuevo módulo `scripts/train-authorized-development-profile.mjs` genera un perfil de frecuencias 1/2/3-gramas Unicode con claves SHA-256, sin almacenar texto ni n-gramas literales en el artefacto derivado. El entrenamiento solo admite fuentes con observación completa, cero omisiones y diagnósticos consistentes de idioma, escritura y dirección; las fuentes excluidas siguen siendo adquiridas y auditables, pero no se entrenan. Runtime, producto, gold y redistribución permanecen deshabilitados.
+
+**Rutas:** `scripts/train-authorized-development-profile.mjs`, `scripts/acquire-authorized-development-corpus.mjs`, `data/development-corpus/verified-development-source-catalog.json`, `tests/authorized-development-corpus.test.mjs`, `docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md`.
+
+**Estado de validación:** implementación y regresiones añadidas en la rama `data30/data194-authorized-corpus-training-20261205`; CI pendiente. El contenedor de desarrollo no pudo resolver GitHub por DNS, por lo que no se afirma ejecución local de la suite. Los cinco textos reales aún no se han reacquirido ni entrenado desde esta nueva implementación; la adquisición real queda separada de las pruebas sintéticas de PR.
+
+**Cobertura autorizada inicial:** 5/30 idiomas base y 5/97 tags base como máximo; la cantidad efectivamente entrenada puede ser menor por el filtro de calidad. No se infieren variantes regionales y no cambia el inventario de originales humanos propios, G-DATA-30 ni G-EXTRACT-30.
+
+**Próximos pasos:** (1) CI DATA-185/DATA-194; (2) ejecutar la adquisición real en workspace privado y medir fuentes elegibles; (3) revisar fuentes excluidas por OCR/escrituras mixtas; (4) ampliar fuentes para id, ro y da con derechos de entrenamiento comprobados; (5) mantener separadas validación independiente, corpus propio y gold.
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)

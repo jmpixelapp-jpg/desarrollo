@@ -3415,3 +3415,12 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Cubrir integración y discrepancia de proyecto con pruebas.
 - [ ] Ejecutar typecheck, build y suite completa; corregir cualquier error observado.
 - [ ] Completar la conexión entre impactos de personajes y continuidad interdocumental.
+
+
+## 2026-12-05 — consecuencias conectadas a continuidad
+
+- [x] Incorporar el puente de eventos y consecuencias a la síntesis del proyecto.
+- [x] Validar proyecto, eventos, documentos e IDs de impacto.
+- [x] Crear cola de revisión y contadores de impactos ambiguos.
+- [ ] Ejecutar typecheck, build y suite completa; corregir errores observados.
+- [ ] Extender la verificación de identidad de personajes entre documentos sin inferencias por nombre o proximidad.

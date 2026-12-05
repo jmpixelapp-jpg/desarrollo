@@ -2299,3 +2299,9 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Área 3 workflow #47458230075: SUCCESS. Type-check aprobado; compilación y suite completa aprobadas: 2.711/2.711 tests, 0 fallos.
 - La validación corresponde al código y pruebas funcionales introducidos en commits e99c859e54b8d12eca451632c3ff522eb9612181, 5162362c1f34950ba4424f3ba0c712f8ca1ad2b0 y bfbe0bdbf2c8a4ad1249ba8dfe7c57a84f13fbae. Una actualización posterior solo renombra el test para reflejar el comportamiento nuevo.
 - Se confirma la mejora heurística de separar candidatos por cita y conservar empates ambiguos. No confirma sintaxis, identidad ni atribución humana.
+### 2026-12-05 — COMPRENSIÓN-30: validar candidatos de antecedente antes de cruzarlos con diálogo
+
+- Hallazgo: compareDialogueSpeakerWithPronounCandidates consumía referencias pronominales tipadas, pero su API pública no revalidaba que candidateStatus coincidiera con el número de candidatos ni que la evidencia de cada antecedente correspondiera a su forma, distancia y posición literal.
+- Cambio: ahora valida estados single-candidate/ambiguous/unresolved contra cardinalidad; exige IDs de personaje únicos, evidencia exacta del snapshot, forma literal coincidente, antecedente anterior al pronombre y distancia UTF-16 exacta. Rechaza datos incoherentes antes de cruzarlos con candidatos de hablante.
+- Regresiones: contradicción de cardinalidad para los tres estados y evidencia con forma, distancia o posición alteradas.
+- Commits: código cbad0357a25909261056c5bf14f056e26f9ca9dc; pruebas 064ae992a9f002b24d9ac098003a5421e0188ec2. CI pendiente.

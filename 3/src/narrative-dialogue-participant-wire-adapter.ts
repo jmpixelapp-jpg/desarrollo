@@ -10,11 +10,14 @@ export const MAX_DIALOGUE_PARTICIPANT_WIRE_REFERENCES = 50_000;
 export interface NarrativeDialogueParticipantWireDocument {
  readonly documentId:string;
  readonly revision:number;
+ readonly status:"complete"|"limit-reached";
+ readonly processedInterventions:number;
  readonly references:readonly NarrativePronounReference[];
 }
 export interface NarrativeDialogueParticipantWireAdapterReport {
  readonly version:typeof NARRATIVE_DIALOGUE_PARTICIPANT_WIRE_ADAPTER_VERSION;
  readonly contractVersion:typeof NARRATIVE_DIALOGUE_PARTICIPANT_WIRE_CONTRACT_VERSION;
+ readonly status:"complete"|"partial";
  readonly documents:readonly NarrativeDialogueParticipantWireDocument[];
  readonly counts:Readonly<{documents:number;assignments:number;unresolvedPronounReferences:number}>;
  readonly limitations:readonly string[];
@@ -81,7 +84,7 @@ export function adaptNarrativeDialogueParticipantWire(input:{
     refs.push(Object.freeze({findingId:"area2-dialogue-participant:"+assignmentId+":"+referenceIndex,role,pronoun,pronounEvidence,candidates:Object.freeze([]),candidateStatus:"unresolved",resolutionStatus:"not-confirmed",reviewStatus:"candidate"}));
    }
   }
-  output.push(Object.freeze({documentId,revision,references:Object.freeze(refs)}));
+  output.push(Object.freeze({documentId,revision,status:doc.status,processedInterventions:doc.processedInterventions,references:Object.freeze(refs)}));
  }
- return Object.freeze({version:NARRATIVE_DIALOGUE_PARTICIPANT_WIRE_ADAPTER_VERSION,contractVersion:NARRATIVE_DIALOGUE_PARTICIPANT_WIRE_CONTRACT_VERSION,documents:Object.freeze(output),counts:Object.freeze({documents:output.length,assignments,unresolvedPronounReferences:references}),limitations:Object.freeze(["Solo se importan referencias explícitas que Área 2 dejó unresolved; no se crean antecedentes ni candidatos.","Las referencias se vinculan a snapshots exactos mediante documento, revisión, offsets UTF-16 y excerpt literal.","Las referencias importadas permanecen not-confirmed y candidate; la ausencia de candidato no demuestra ausencia de referente.","El adaptador consume el contrato serializado 1.0.0 y no importa código fuente de Área 2."])});
+ return Object.freeze({version:NARRATIVE_DIALOGUE_PARTICIPANT_WIRE_ADAPTER_VERSION,contractVersion:NARRATIVE_DIALOGUE_PARTICIPANT_WIRE_CONTRACT_VERSION,status:output.some(item=>item.status==="limit-reached")?"partial":"complete",documents:Object.freeze(output),counts:Object.freeze({documents:output.length,assignments,unresolvedPronounReferences:references}),limitations:Object.freeze(["Solo se importan referencias explícitas que Área 2 dejó unresolved; no se crean antecedentes ni candidatos.","Las referencias se vinculan a snapshots exactos mediante documento, revisión, offsets UTF-16 y excerpt literal.","El estado limit-reached del productor se conserva y marca el informe importado como partial; los datos omitidos no se interpretan como ausentes.","Las referencias importadas permanecen not-confirmed y candidate; la ausencia de candidato no demuestra ausencia de referente.","El adaptador consume el contrato serializado 1.0.0 y no importa código fuente de Área 2."])});
 }

@@ -1,3 +1,12 @@
+## DATA-189 — coordenadas reales para revisión del facsímil
+
+- Escaneo de los cinco archivos del commit pinned upstream #9b46e42725b2a7409d057eed93498682a3801099.
+- Tomóchic: Arabic 763/957/1251/1777/2605; Hebrew 695/2071; Thai 3081. Git blob SHA-1: `062f848938d9872d0e398fd7a157bcb1990e290b`.
+- I Canti: Greek 3022/3853; Cyrillic 4568/4576. Git blob SHA-1: `913ad01cf418325f69162be6969b4799f006db77`.
+- Los otros tres recursos del lote no presentaron escrituras inesperadas en el conjunto de scripts conocido.
+- Los resultados están en la [cola de revisión](data/development-corpus/source-fit-review-queue.json) y en la [ficha DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md). Las líneas corresponden al Markdown bruto, no al facsímil.
+- Pendiente: adjudicar cada línea contra la imagen de edición y registrar página/folio; no corregir OCR automáticamente.
+
 ## DATA-189 — localización privada por línea de escrituras inesperadas (5 de diciembre de 2026)
 
 - El intake DATA-185 ahora produce números de línea base 1 para cada escritura inesperada detectada en el Markdown fijado, incluyendo frontmatter.

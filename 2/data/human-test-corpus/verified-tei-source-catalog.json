@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogId": "AREA2-DATA163-VERIFIED-TEI-CC0-TEST-SOURCES",
+  "purpose": "private-technical-tests-only",
+  "authorizationDocument": "docs/DATA_163_OWNER_AUTHORIZED_PD_CC0_HUMAN_TEST_CORPUS.md",
+  "sources": [
+    {
+      "sampleId": "ro-iorgu-de-la-sadagura-1844-cc0",
+      "documentId": "DATA163-RO-VASILE-ALECSANDRI-IORGU-DE-LA-SADAGURA-1844",
+      "sourceWorkId": "VASILE-ALECSANDRI-IORGU-DE-LA-SADAGURA-1844",
+      "provider": "Romanian DraCor",
+      "repository": "dracor-org/rodracor",
+      "pinnedCommit": "ec0853024c90e51f0e2f7e0d56770e1440a4a2fc",
+      "manifestPath": "corpus.xml",
+      "licensePath": "LICENSE",
+      "sourcePath": "tei/alecsandri-iorgu-de-la-sadagura.xml",
+      "expectedGitBlobSha1": "aa77e56988dccd9076e98ddb6dbdd2e18f1c9479",
+      "baseLanguage": "ro",
+      "languageTag": "ro",
+      "originalLanguageTag": "ro",
+      "sourceLocale": "ro",
+      "family": "literary-corpus",
+      "title": "Iorgu de la Sadagura",
+      "author": "Vasile Alecsandri",
+      "publicationYear": 1844,
+      "sourceEditionYear": 1844,
+      "authorDeathYear": 1890,
+      "sourceWorkUrl": "https://ro.wikisource.org/wiki/Iorgu_de_la_Sadagura",
+      "sourcePageUrl": "https://github.com/dracor-org/rodracor/blob/ec0853024c90e51f0e2f7e0d56770e1440a4a2fc/tei/alecsandri-iorgu-de-la-sadagura.xml",
+      "authorshipEvidenceUrl": "https://www.wikidata.org/wiki/Q352004",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "jurisdictionCode": "BR",
+      "rightsReviewReference": "DATA163-RO-VASILE-ALECSANDRI-IORGU-1844-BR-PD-CC0-2026-12-05",
+      "rightsReviewedAt": "2026-12-05T00:00:00Z",
+      "rightsLegalBasis": "Vasile Alecsandri died in 1890. Under Brazil Lei 9.610/1998 art. 41, the 70-year patrimonial term began on 1 January 1891 and ended on 31 December 1960; the underlying work entered the public domain in Brazil on 1 January 1961. The original sourceDesc records print in 1844 and public-domain status; the TEI file and corpus are separately declared CC0 1.0. The author identity is linked to Wikidata Q352004. This is a documented project screening, not a legal opinion.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "usage": {
+        "testOnly": true,
+        "product": false,
+        "training": false,
+        "gold": false,
+        "redistribution": false
+      },
+      "sourceQuality": "Pinned TEI transcription with marked speakers, stage directions and act structure",
+      "sourceQualityNote": "TEI source declares Romanian xml:lang, Vasile Alecsandri authorship, 1844 print event, public-domain original source and CC0 1.0 for the digital TEI rendition. The project has not performed independent collation against the 1844 printed edition or native-speaker semantic review; not gold.",
+      "expectedCompleteness": "complete",
+      "minimumCodePoints": 10000,
+      "targetCoverageNote": "Counts only as base tag ro. No regional Romanian variant is accredited."
+    }
+  ]
+}

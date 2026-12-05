@@ -54,7 +54,8 @@ test("rejects a speaker report from a different revision",()=>{
 
 test("keeps a pronoun outside the quoted utterance unmatched",()=>{
  const s=snap("Ana dijo: “Yo volveré”. Yo.");
- const pronounEvidence=ev(s,s.text.lastIndexOf("Yo"),s.text.length);
+ const pronounStart=s.text.lastIndexOf("Yo");
+ const pronounEvidence=ev(s,pronounStart,pronounStart+2);
  const base=reference(s);
  const ref={...base,pronounEvidence,
   candidates:base.candidates.map(candidate=>({...candidate,distanceInUtf16:pronounEvidence.start-candidate.mentionEvidence.end}))};

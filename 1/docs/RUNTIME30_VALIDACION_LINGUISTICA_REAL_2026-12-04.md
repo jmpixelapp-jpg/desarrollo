@@ -16,7 +16,7 @@ Las pruebas nuevas de esta entrega verifican contratos de ejecución con materia
 ### 1. Comprensión morfológica y sintáctica
 
 Se conserva y conecta el trabajo preexistente:
-- \`language-morphology.ts\`: búsqueda de formas exactas en recursos morfológicos revisados; conserva homografías y formas no encontradas.
+- \`language-morphology.ts\`: búsqueda de formas revisadas con Unicode Full Case Folding; mantiene las formas originales y sus offsets, aplica el modo turco y conserva ambigüedades y formas no encontradas.
 - \`language-syntax.ts\`: análisis de oraciones que coinciden con anotaciones sintácticas exactas de un paquete propio verificado.
 - \`language-morphosyntax-relations.ts\`: cruza la evidencia morfológica y sintáctica disponible sin inventar etiquetas.
 
@@ -139,13 +139,13 @@ Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime p
 
 ## Verificación de compilación y CI
 
-**Verificación cerrada sobre el commit \`da55ef6ced3cf0f06455a8355ce8ad3bbc1c4063\` en \`main\`.**
+**Verificación cerrada sobre el commit \`6654bb7bc67c2db4881dffdf36b1ace0b3c6e1dd\` en \`main\`.**
 
 - TypeScript typecheck y build: correcto.
 - Auditoría de normalización Unicode dependiente del host: correcta; no quedan llamadas prohibidas a APIs de normalización del host.
 - Verificación de tablas propias Unicode y full case folding: correcta.
 - Matriz Node.js 26 en Linux, macOS y Windows: los tres sistemas aprobaron typecheck/build, auditorías Unicode y pruebas multilingües.
-- Suite completa de Área 1: **2.188 pruebas aprobadas, 0 fallidas**.
+- Suite completa de Área 1: **2.192 pruebas aprobadas, 0 fallidas**; incluye cuatro regresiones morfológicas nuevas para case folding Unicode, turco, vietnamita y límites de grafema.
 - Benchmark de flujo de documentos: aprobado; escenarios de 16 MiB y 64 MiB reconstruyeron todo el texto con offsets contiguos y máximo de un fragmento de entrada pendiente.
 - Auditoría de los 30 paquetes lingüísticos propios: correcta.
 - Verificación de las muestras originales de los 30 idiomas: correcta.
@@ -153,7 +153,7 @@ Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime p
 
 Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice o UD quedaron omitidos. La política vigente permite consultar derechos/procedencia como referencia, pero no descargar, importar, guardar ni entrenar con esos corpus para este producto. No se alteró esa restricción.
 
-**Alcance de lo que demuestra CI:** los 2.188 tests prueban contratos, regresiones, muestras propias y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
+**Alcance de lo que demuestra CI:** los 2.192 tests prueban contratos, regresiones, muestras propias y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
 
 ## Riesgos y decisiones de calidad
 

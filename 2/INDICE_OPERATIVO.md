@@ -1,3 +1,13 @@
+## DATA-194 — entrenamiento estadístico privado con corpus externo autorizado (2026-12-05)
+
+- Entrenador: `scripts/train-authorized-development-profile.mjs`; ejecutado automáticamente por `scripts/acquire-authorized-development-corpus.mjs` después de la auditoría DATA-185.
+- Salida: `.private-development-corpus/derived/character-ngram-profile.json`; solo hashes SHA-256 de n-gramas Unicode 1/2/3 y frecuencias. Nunca se guardan frases, extractos ni n-gramas literales en el modelo.
+- Filtro: observación completa, cero omisiones y `languageFit/scriptFit/directionFit=consistent`; los recursos excluidos permanecen auditados, no entrenados.
+- Fuentes: catálogo DATA-185 cerrado, cinco PD/PD/CC0 revisadas. Máximo 5/30 idiomas base y 5/97 tags; no se infiere regionalidad ni se cambia el inventario propio.
+- Estado: rama `data30/data194-authorized-corpus-training-20261205`; CI pendiente y adquisición real de esta versión pendiente. Véase [DATA-194](docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md) y [bitácora](BITACORA_DE_DESARROLLO.md).
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

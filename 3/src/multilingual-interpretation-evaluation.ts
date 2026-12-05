@@ -5,6 +5,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE, TARGET_CORPUS_VARIANT_TAG_COUNT
 export const MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION = "0.3.0";
 export const MAX_MULTILINGUAL_EVALUATION_RECORDS = 5_000;
 export const MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS = 500_000;
+export const MAX_MULTILINGUAL_EVALUATION_UNITS = 500_000;
 
 export type InterpretationFindingStatus = "supported" | "candidate" | "ambiguous" | "insufficient-evidence";
 export type InterpretationUnitStatus = "analyzed" | "abstained";
@@ -181,7 +182,8 @@ export function evaluateMultilingualInterpretation(
     throw new TypeError("records debe contener entre 1 y 5.000 documentos de test.");
   }
   if (!Array.isArray(goldAnnotations) || !Array.isArray(systemFindings) || !Array.isArray(units) ||
-      goldAnnotations.length + systemFindings.length > MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS) {
+      goldAnnotations.length + systemFindings.length > MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS ||
+      units.length > MAX_MULTILINGUAL_EVALUATION_UNITS) {
     throw new TypeError("Las anotaciones, predicciones y unidades deben ser listas dentro del límite.");
   }
 

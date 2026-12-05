@@ -70,3 +70,10 @@ Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_202
 
 
 **Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta externa de referencia y desarrollo original independiente. LitBank, Tatoeba, Common Voice y otros recursos externos históricos permanecen en cuarentena; no se usan como corpus, evaluación, entrenamiento ni datos del producto. Las áreas 1, 2 y 3 avanzan en paralelo con recursos propios y fixtures sintéticos.
+
+## Validación RUNTIME-30 más reciente — 5 de diciembre de 2026
+
+La implementación de relaciones gramaticales compara UPOS y rasgos UD FEATS explícitos entre dependencias revisadas, preservando ambigüedades y distinguiendo rasgos no aplicables de evidencia ausente. En Área 1 #47461955295, la suite completa aprobó 2.142/2.142 pruebas, sin fallos; build/typecheck, benchmarks y auditorías de recursos propios también pasaron. La matriz Node.js 26 de Ubuntu, macOS y Windows pasó 3/3. La prueba técnica de integración de paquetes verificados recorre los 30 idiomas base.
+
+La regresión/política #47461955347 también terminó SUCCESS con 151/151 pruebas sintéticas y 16/16 verificaciones de política. Los pasos de corpus externo permanecieron omitidos. La aceptación lingüística independiente sigue en 0/30 idiomas y 0/97 variantes gold; estos resultados técnicos no sustituyen revisión de hablantes competentes.
+

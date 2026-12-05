@@ -1,47 +1,65 @@
-# RUNTIME-30 — reconciliación gramatical entre morfología y sintaxis
+# RUNTIME-30 — reconciliación morfológica, sintáctica y compatibilidad de rasgos
 
-**Fecha:** 2026-12-04  
-**Frente:** relaciones gramaticales verificables  
-**Estado del cambio:** implementado en código; pendiente de compilación/CI del commit que lo incorpore.
+**Fecha de actualización:** 2026-12-05  
+**Código:** src/language-morphosyntax-relations.ts  
+**API integrada:** processLanguageDocument().grammaticalRelationProfiles  
+**Runtime:** schema 1.4.0, engine 0.6.22  
+**Perfil cruzado:** schema 1.1.0, engine 0.2.0
 
-## Qué se incorpora
+## Funcionamiento implementado
 
-Se añade \`reconcileLanguageMorphosyntax\` para cruzar dos evidencias del runtime sobre la misma oración y los mismos offsets UTF-16:
+La capa reconcileLanguageMorphosyntax cruza evidencia de paquetes morfológicos y sintácticos cargados mediante los verificadores aprobados del proyecto.
 
-1. La anotación sintáctica exacta aporta tokens, categorías UPOS y arcos de dependencia revisados.
-2. El análisis morfológico aporta formas superficiales, lemas, categorías UPOS y todas las lecturas aprobadas.
-3. La reconciliación alinea tokens solo cuando coinciden el texto y el span absoluto.
-4. Cada extremo de una dependencia queda como \`consistent\`, \`ambiguous\`, \`conflict\` o \`unverified\`. El nodo raíz sintáctico se conserva como raíz y no necesita una forma morfológica.
-5. La relación original (por ejemplo, \`nsubj\`, \`obj\` o \`root\`) se conserva; el runtime no la inventa ni la reescribe.
+1. La anotación sintáctica aporta tokens, UPOS, arcos de dependencia y, cuando existen, anotaciones explícitas de constituyentes y cláusulas.
+2. La morfología aporta forma superficial, lema, UPOS y rasgos FEATS de cada lectura aprobada.
+3. La alineación requiere igualdad de texto, locale exacto y spans UTF-16 absolutos coincidentes.
+4. El perfil documental publica las comprobaciones en grammaticalRelationProfiles; la etiqueta original de dependencia no se reescribe.
 
-El perfil integrado se expone como \`grammaticalRelationProfiles\` desde \`processLanguageDocument\`. El runtime queda en schema \`1.4.0\` y engine \`0.6.22\`; el perfil cruzado queda en schema \`1.1.0\` y engine \`0.2.0\`.
+## Comparaciones de rasgos que ya ejecuta
 
-## Cómo se evita inventar comprensión
+La compatibilidad de FEATS es diagnóstica y acotada a relaciones donde tiene sentido comparar los rasgos:
 
-- Si falta un recurso morfológico aprobado, los extremos quedan \`unverified\` y el perfil es parcial.
-- Si una forma tiene varias lecturas, todas se preservan. Si unas coinciden con UPOS sintáctico y otras no, la evidencia queda ambigua.
-- Si ninguna lectura coincide, se registra conflicto; no se “corrige” la anotación.
-- Si existen dos análisis sintácticos para la misma oración, ambos permanecen separados y el resultado no se promueve a completo.
-- Una oración sin plantilla sintáctica coincidente queda como no disponible, no como un análisis vacío exitoso.
+- nsubj: número; además persona cuando el dependiente es un pronombre.
+- amod: número, género y caso entre modificador y núcleo.
+- det: número, género y caso entre determinante y núcleo.
 
-## Alcance y límites
+Cada rasgo conserva sus valores observados y uno de estos estados:
 
-Esta entrega implementa una comprobación de coherencia gramatical en el cruce de UPOS, dependencias y compatibilidad de rasgos explícitos. No constituye un parser productivo ni una gramática universal de concordancia: las comprobaciones son diagnósticas, dependen de las anotaciones disponibles y no generalizan a oraciones ausentes del paquete. Tampoco resuelven roles semánticos, causalidad, significado contextual, idiomatismos, pragmática o matices culturales. Tampoco convierte borradores de IA en recursos aprobados: siguen siendo obligatorios los derechos, la revisión lingüística independiente y la adjudicación.
+- consistent: las lecturas comparables coinciden.
+- conflict: las lecturas explícitas comparables se contradicen.
+- ambiguous: hay lecturas alternativas compatibles e incompatibles, sin resolver por mayoría.
+- unverified: no se dispone de análisis morfológico válido de uno de los extremos.
+- not-applicable: existe análisis morfológico, pero esa forma/variante no anota el rasgo; no se penaliza por una categoría no marcada.
 
-## Pruebas añadidas
+Un conflicto o una ambigüedad reduce el perfil a parcial. Una característica no aplicable no crea por sí sola una falsa contradicción. La ausencia completa de recurso no se interpreta como concordancia.
 
-La suite \`tests/language-morphosyntax-relations.test.mjs\` cubre 12 casos dirigidos:
+## Integración y pruebas reproducibles
 
-- coincidencia exacta de UPOS y conservación de etiquetas de dependencia;
-- contradicción morfología/sintaxis;
-- homografía y preservación de análisis morfológicos alternativos;
-- falta de recurso y abstención explícita;
-- ambigüedad sintáctica sin colapsar candidatos;
-- oración sin anotación sintáctica coincidente;
-- referencias de dependencias y spans de fuente inválidos;
-- coincidencia y conflicto de número sujeto-verbo;
-- preservación de lecturas morfológicas alternativas como ambigüedad de rasgos;
-- comparación de número/género/caso en modificador-núcleo;
-- rasgos ausentes tratados como no aplicables o no verificables, nunca como error automático.
+La API está conectada de extremo a extremo. El test "verified morphology-syntax integration traverses all 30 base locales" crea paquetes sintéticos por cada idioma base, carga ambos recursos a través de sus validadores y procesa el documento con ambos recursos aprobados para la prueba. Comprueba hashes, locale exacto, offsets y salida de relaciones. Esto prueba la ruta técnica para 30 idiomas; **no** acredita corrección lingüística humana.
 
-La suite focalizada se incorpora a \`npm run verify:runtime-30\`. La aceptación de compilación, regresión y CI queda ligada al SHA del commit que integre estos cambios; esta ficha no declara esas pruebas aprobadas antes de ejecutarlas.
+La suite directa incluye 12 casos de reconciliación, entre ellos coincidencia y conflicto de UPOS, homografía, ambigüedad sintáctica, referencias inválidas, rasgos de número sujeto-verbo, rasgos de modificador-núcleo y abstención ante datos ausentes.
+
+## Validación CI observada
+
+- Commit funcional y de corrección: 6241c1c84690803a7eff88f0b0d6bc002c25bdf7.
+- Área 1 #47461955295: SUCCESS. Suite completa: 2.142/2.142 PASS, 0 fallos; build/typecheck, benchmark, auditoría de paquetes propios y verificación de muestras originales: PASS.
+- Matriz Node.js 26 dentro de #47461955295: Ubuntu, macOS y Windows 3/3 SUCCESS, incluyendo pruebas multilingües, codificación y Unicode.
+- Regresiones sintéticas y guardas de política #47461955347: SUCCESS; type-check/build, 151/151 regresiones RUNTIME-30 y 16/16 verificaciones de política.
+- El siguiente commit 42928eef3a64eee2602ee541c4b16a6f1e7c96a7 corrige el auto-chequeo YAML del workflow reference-only, que anteriormente se detectaba a sí mismo mediante grep. Nueva CI del guard #47462197063: en ejecución al redactar esta actualización; no se marca como aprobada aún.
+- Los pasos de adquisición, descarga, evaluación y entrenamiento de corpus externos quedaron omitidos por la política vigente. No hubo adquisición ni entrenamiento en estos workflows.
+
+## Límites pendientes
+
+- Los paquetes usados por tests son fixtures sintéticos propios y no corpus empírico ni gold.
+- No hay aceptación lingüística independiente certificada: se mantiene 0/30 idiomas y 0/97 variantes gold hasta completar revisión por hablantes competentes y conjuntos de evaluación adjudicados.
+- Esta capa no es un parser general; no generaliza a oraciones ausentes de los paquetes.
+- No resuelve por sí sola roles semánticos, causalidad, significado contextual, idiomatismos, pragmática, matices culturales ni comprensión narrativa profunda.
+- Las reglas de rasgos son deliberadamente conservadoras: no presuponen que cada idioma marque número, género, caso o persona en las mismas formas.
+
+## Próximas tareas técnicas
+
+1. Preservar y exponer las relaciones explícitas entre cláusulas y conectores de los paquetes sintácticos.
+2. Implementar diagnósticos de concordancia adicionales como capas separadas, con evidencia de rasgos por idioma y variante.
+3. Incorporar recursos lingüísticos originales revisados por hablantes competentes; no promocionar borradores a recursos aprobados.
+4. Desarrollar interpretación contextual, idiomatismos y pragmática con pruebas independientes y abstención calibrada.
+5. Mantener la validación gold independiente como gate separado de compilación y cobertura técnica.

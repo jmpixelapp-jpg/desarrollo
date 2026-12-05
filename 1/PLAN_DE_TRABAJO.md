@@ -1826,3 +1826,18 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - [ ] Desarrollar desambiguación semántica contextual, idiomatismos y pragmática como capas distintas; no derivarlas solo de UPOS/dependencias.
 - [ ] Cerrar validación independiente por hablantes competentes y gold para cada idioma/variante.
 
+## RUNTIME-30 — compatibilidad de rasgos y validación integral (2026-12-05)
+
+- [x] Implementar el cruce UPOS + dependencias sintácticas por offsets UTF-16 exactos.
+- [x] Comparar FEATS explícitos en nsubj, amod y det cuando ambos extremos ofrecen evidencia comparable.
+- [x] Distinguir consistent, conflict, ambiguous, unverified y not-applicable; no convertir rasgos no marcados en errores.
+- [x] Mantener los arcos de dependencia originales sin reescritura ni corrección automática.
+- [x] Validar los 30 locales base mediante paquetes sintéticos separados, cargados con comprobación de hashes y revisión del contrato, a través de processLanguageDocument.
+- [x] Área 1 #47461955295: build/typecheck y 2.142/2.142 PASS, cero fallos; benchmark, auditoría de paquetes propios y muestras originales PASS.
+- [x] Node.js 26: Ubuntu/macOS/Windows 3/3 SUCCESS.
+- [x] Regresiones/política #47461955347: 151/151 regresiones y 16/16 verificaciones PASS.
+- [ ] Confirmar CI #47462197063 que valida el arreglo del guard self-grep del workflow reference-only.
+- [ ] Implementar preservación y exposición de relaciones de cláusula/conector con fuente y spans exactos.
+- [ ] Ampliar comprobaciones de concordancia por idioma/variante únicamente con recursos explícitos y revisados.
+- [ ] Obtener revisión lingüística independiente y gold para cada idioma/variante; mantener 0/30 y 0/97 hasta completar evidencia.
+

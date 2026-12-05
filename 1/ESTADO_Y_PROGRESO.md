@@ -2681,3 +2681,22 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - **Límite vigente:** la aceptación lingüística humana independiente no queda certificada por estos resultados. La prueba end-to-end con dos paquetes verificados se ha añadido y espera validación CI del siguiente commit.
 - **Próximo trabajo:** ejecutar ese recorrido E2E, y después ampliar concordancia/cláusulas y desambiguación contextual con evidencia revisada por idioma y variante.
 
+## 2026-12-05 — RUNTIME-30: compatibilidad morfológica explícita y cierre de regresiones
+
+- **Implementación funcional:** commit 18745ea3b61febbf9785c15b5d8b4e540ad196bb. Se amplió reconcileLanguageMorphosyntax para comparar rasgos UD FEATS explícitos en nsubj, amod y det, sin alterar las dependencias fuente.
+- **Corrección semántica:** commit 6241c1c84690803a7eff88f0b0d6bc002c25bdf7. Un rasgo no marcado en un análisis morfológico existente queda not-applicable; unverified se reserva para evidencia morfológica ausente. Esto evita penalizar al inglés por determinantes sin marca de número y evita inferir concordancia cuando falta el análisis de un extremo.
+- API: grammaticalRelationProfiles; runtime schema 1.4.0, engine 0.6.22; perfil cruzado schema 1.1.0, engine 0.2.0.
+- Suite completa Área 1 #47461955295: 2.142/2.142 PASS, cero fallos; build/typecheck y benchmarks PASS; auditoría de paquetes propios de 30 idiomas y verificación de muestras originales PASS.
+- Matriz Node.js 26 de #47461955295: Ubuntu, macOS y Windows 3/3 SUCCESS, incluidas las pruebas multilingües y Unicode.
+- Regresiones de política/sintéticas #47461955347: 151/151 pruebas RUNTIME-30 y 16/16 verificaciones de política PASS.
+- En el log de #47461955295 se confirma el caso end-to-end "verified morphology-syntax integration traverses all 30 base locales": PASS. Carga recursos morfológicos y sintácticos de prueba por los loaders verificados y procesa cada idioma mediante processLanguageDocument.
+- Se corrigió el guard self-grep del workflow reference-only en el commit 42928eef3a64eee2602ee541c4b16a6f1e7c96a7. La nueva CI #47462197063 estaba en ejecución al registrar esta entrada.
+- Ningún workflow de esta tanda adquirió ni entrenó con corpus externo; los pasos relacionados aparecen skipped conforme a OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03.
+- La cobertura técnica no es aceptación gold: siguen pendientes revisión por hablantes competentes y conjuntos adjudicados para los 30 idiomas y variantes.
+
+### Próxima implementación
+
+- Preservar relaciones entre cláusulas y conectores desde las anotaciones sintácticas exactas.
+- Ampliar diagnósticos de concordancia solo cuando existan rasgos explícitos comparables; mantener not-applicable, unverified, ambiguous y conflict separados.
+- Avanzar interpretación contextual y pragmática como capas distintas; los tests sintéticos no se presentan como corpus humanos.
+

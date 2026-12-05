@@ -406,3 +406,14 @@ El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del 
 
 [Nueva ficha técnica](docs/RUNTIME30_CROSS_LAYER_GRAMMATICAL_RELATIONS_2026-12-04.md). La API \`processLanguageDocument\` integra perfiles que cruzan UPOS morfológico con dependencias sintácticas exactas, preservando ambigüedades y absteniéndose cuando faltan recursos aprobados. Implementación commit \`f2cdaf7ee1e5afbe2e72b51929f4550b900cc64a\`; CI Área 1 #47458743871: 2.129/2.129 PASS y matriz Ubuntu/macOS/Windows success. El test end-to-end de dos paquetes verificados está añadido y pendiente de CI.
 
+## RUNTIME-30 — relaciones gramaticales y rasgos explícitos (2026-12-05)
+
+Ficha técnica actualizada: docs/RUNTIME30_CROSS_LAYER_GRAMMATICAL_RELATIONS_2026-12-04.md. La API processLanguageDocument expone grammaticalRelationProfiles; cruza UPOS, dependencias y rasgos UD FEATS explícitos de nsubj, amod y det. Se abstiene cuando falta evidencia y no penaliza rasgos no marcados.
+
+- Commits: 18745ea3b61febbf9785c15b5d8b4e540ad196bb (feature) y 6241c1c84690803a7eff88f0b0d6bc002c25bdf7 (semántica de rasgo no marcado).
+- Área 1 #47461955295: 2.142/2.142 PASS, build, benchmark, auditoría de paquetes propios y muestras originales PASS.
+- Matriz Node.js 26: Ubuntu/macOS/Windows 3/3 SUCCESS.
+- Integración E2E de paquetes verificados: test de 30/30 idiomas base PASS.
+- Regresiones/política #47461955347: 151/151 + 16/16 PASS.
+- El guard CI reference-only se corrigió en 42928eef3a64eee2602ee541c4b16a6f1e7c96a7; CI #47462197063 estaba pendiente al actualizar esta ficha.
+

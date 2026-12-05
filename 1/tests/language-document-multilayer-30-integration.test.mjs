@@ -297,7 +297,8 @@ test("semantic and pragmatic cue matching excludes remote sentences outside the 
   const river = bank.candidates.find(candidate => candidate.senseId === "river-edge");
   assert.ok(finance.positiveEvidence.some(item => item.cue === "cash"));
   assert.equal(river.positiveCueHits, 0);
-  assert.equal(river.counterCueHits, 0);
+  assert.equal(river.counterCueHits, 1);
+  assert.ok(river.counterEvidence.some(item => item.cue === "cash"));
 
   const pragmaticsRows = [{
     schemaVersion: "1.1.0",

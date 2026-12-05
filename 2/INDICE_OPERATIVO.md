@@ -1,3 +1,10 @@
+## DATA-189 — diagnósticos de recuperación visibles en reportes (5 de diciembre de 2026)
+
+- DATA-51 conserva `diagnosticCode` y `recommendedAction` en la proyección de los 194 slots.
+- Markdown y TSV muestran ambas columnas; `nextAction` indica preservar, no reintentar, truncar ni sobrescribir cuando se requiere revisión manual.
+- Regresión verifica propagación, formatos y que no se expongan rutas privadas/IDs/hashes.
+- CI del nuevo HEAD pendiente. Ficha: [DATA-189](docs/DATA_189_REPORT_RECOVERY_DIAGNOSTICS.md).
+
 ## DATA-188 — diagnósticos estables de recepciones incompletas (4 de diciembre de 2026)
 
 - El auditor añade `diagnosticCode` y `recommendedAction` por slot para distinguir payload ausente, manifiesto ausente, metadatos corruptos y fallos de validación.

@@ -133,6 +133,11 @@ test("DATA-185 acquires, privately stores and audits all five pinned sources", a
   assert.equal(result.audit.every(item => item.sha256Verified), true);
   assert.equal(result.audit.every(item => item.omissionCount === 0), true);
   assert.equal(result.audit.every(item => item.languageTag === item.baseLanguage), true);
+  assert.equal(result.audit.every(item => item.scriptFit === "consistent"), true);
+  assert.equal(result.audit.every(item => item.directionFit === "consistent"), true);
+  assert.equal(result.audit.every(item => item.mixedScriptUnitCount === 0), true);
+  assert.equal(result.audit.every(item => Object.keys(item.unexpectedScriptChunkCounts).length === 0), true);
+  assert.equal(result.audit.every(item => Object.keys(item.mixedScriptPairUnitCounts).length === 0), true);
 
   const index = JSON.parse(await readFile(join(workspace, "index.json"), "utf8"));
   assert.equal(index.purpose, "internal-component-development");

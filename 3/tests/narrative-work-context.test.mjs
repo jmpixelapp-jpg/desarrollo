@@ -136,3 +136,15 @@ test("rejects character identity evidence that splits a Unicode surrogate pair",
  };
  assert.throws(()=>buildNarrativeWorkContext(resultInput),/divide un par sustituto Unicode/u);
 });
+
+test("orders consolidated events by explicit editorial chapter order", () => {
+ const first=snap("chapter-z","Ana decide partir.");
+ const second=snap("chapter-a","Ana recuerda el viaje.");
+ const result=buildNarrativeWorkContext({
+  snapshots:[first,second],
+  reports:[report("chapter-z",first.text,"event-first","ana"),report("chapter-a",second.text,"event-second","ana")],
+  documentOrderByDocument:{"chapter-z":0,"chapter-a":1}
+ });
+ assert.deepEqual(result.documents.map(item=>item.documentId),["chapter-z","chapter-a"]);
+ assert.deepEqual(result.events.map(item=>item.eventId),["event-first","event-second"]);
+});

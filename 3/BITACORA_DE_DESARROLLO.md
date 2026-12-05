@@ -2466,3 +2466,14 @@ Archivos: `src/narrative-work-chronology-synthesis.ts`, `tests/narrative-work-ch
 Commits: `0e1314711e77d88b828d7b83487cf6e76efc01d6`, `82169c72a03b802b9b52ce7a035d9451899c3a1e`, `ad518df889f16649421072d6d5059b851b9f5e75`, `5a1a32ae0e83c46d1322e4da58a4a0c060c76b15`.
 
 CI/typecheck/build no confirmados.
+
+
+## 2026-12-05 — conexión del orden editorial con evolución de conocimiento
+
+Se añadió un adaptador entre `NarrativeWorkDocumentOrderReport` y `NarrativeKnowledgeEvolutionDocumentOrder`. El módulo exige que ambos informes correspondan al mismo proyecto y que el orden cubra exactamente todos los documentos y revisiones vigentes. Rechaza secuencias parciales para impedir que el análisis longitudinal de conocimiento y memoria asigne posiciones inventadas.
+
+Archivos: `src/narrative-knowledge-editorial-order-adapter.ts`, `tests/narrative-knowledge-editorial-order-adapter.test.mjs`, `docs/ADAPTADOR_ORDEN_EDITORIAL_CONOCIMIENTO.md`, exportación en `src/index.ts`.
+
+Commits: `50f52e87d0a71b20855c1b9040b9b8cbfe88aa66`, `ac3ea00f250ea71847c022f9ea0ed93fb5ca863f`, `1e201d65bd537a106011419485d7e76ce3d47cc7`, `f5e11c342a79f65b16eaa3bb80fe61f2e2970941`.
+
+CI/typecheck/build aún no confirmados.

@@ -2,21 +2,38 @@
 
 **Fecha:** 1 de diciembre de 2026  
 **Entrega objetivo:** 3 de diciembre de 2026  
-**Orden confirmado por el propietario:** 30 idiomas funcionales → adquisición de datos de escritos → comprensión de esos escritos en los 30 idiomas.
+**Modo operativo vigente (4 de diciembre de 2026): desarrollo paralelo permanente de las áreas 1, 2 y 3.** La prioridad de producto sigue siendo RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 para la integración y aceptación final, pero ninguna fase debe esperar a que otra termine para desarrollar trabajo independiente.
 
-## 1. Orden obligatorio de ejecución
+## 1. Modo operativo: desarrollo paralelo y puertas independientes
 
-### Fase 1 — RUNTIME-30: hacer utilizables los 30 idiomas
+Las áreas 1, 2 y 3 trabajan simultáneamente desde el inicio y durante todo el proyecto. Ninguna puerta de salida bloquea la implementación, las pruebas unitarias, la documentación, la adquisición lícita ni la evaluación independiente de otra área.
 
-Primero el programa debe procesar realmente entradas en cada uno de los 30 idiomas. No basta con catálogo, manifiesto, selector, perfil, fixture, código admitido o prueba de JSON.
+### Área 1 — RUNTIME-30
 
-Cada idioma requiere un recorrido integrado y observable: entrada Unicode → preservación de texto y offsets → procesamiento específico de escritura/idioma → salida estructurada → pruebas específicas → ejecución en el pipeline principal. Deben informarse capacidades soportadas, omisiones y límites. La cobertura básica de escritura no se debe confundir con análisis gramatical completo.
+Desarrolla el procesamiento real de los 30 idiomas: entrada Unicode, preservación de texto y offsets, procesamiento específico de escritura/idioma, salida estructurada, pruebas específicas y ejecución en el pipeline principal. No basta con catálogo, manifiesto, selector, perfil, fixture, código admitido o prueba de JSON. Deben informarse capacidades soportadas, omisiones y límites.
 
-**Puerta de salida:** 30/30 idiomas con procesamiento de runtime integrado y probado según criterios publicados por idioma.
+**Puerta de aceptación RUNTIME-30:** 30/30 idiomas con procesamiento integrado y probado según criterios publicados por idioma. Esta puerta condiciona la declaración de runtime aceptado y las integraciones que dependan de sus contratos; no detiene el trabajo independiente de Áreas 2 y 3.
 
-### Fase 2 — DATA-30: adquisición de datos de escritos
+### Área 2 — DATA-30
 
-Después de superar RUNTIME-30, Área 2 adquiere, produce y prepara escritos en los 30 idiomas:
+Produce, recibe, adquiere y prepara escritos en los 30 idiomas en paralelo con Área 1. Puede desarrollar importadores, manifiestos, almacenamiento, trazabilidad, validación de licencias, segmentación y datasets sin esperar a RUNTIME-30. Cuando consuma el runtime, usa la versión disponible y registra sus límites; integra progresivamente las mejoras posteriores.
+
+**Puerta de aceptación DATA-30:** documentos disponibles e ingeridos en los 30 idiomas, con procedencia, permisos, integridad y clasificación honestas. Esta puerta condiciona la declaración de DATA-30 aceptado y la disponibilidad de entradas completas; no detiene el desarrollo independiente de Áreas 1 y 3.
+
+### Área 3 — COMPRENSIÓN-30
+
+Desarrolla desde ahora la comprensión lingüística y narrativa sobre contratos, documentos y datos disponibles, propios, sintéticos claramente etiquetados y externos cuyo uso esté autorizado. Implementa y prueba interpretación de escritos completos, personajes, referentes, acontecimientos, causalidad, diálogos, relaciones, tramas, cronologías y comprensión contextual. No espera a que RUNTIME-30 o DATA-30 alcancen su aceptación final: integra sus contratos y datos progresivamente, registrando adaptadores, entradas parciales y límites.
+
+**Puerta de aceptación COMPRENSIÓN-30:** comprensión integrada y evaluada por idioma y fenómeno para los 30 idiomas, con evidencia y revisión independiente. No se declara aceptación por fixtures sintéticos, datos parciales o métricas superficiales.
+
+### Reglas comunes de coordinación
+
+- Desarrollo, pruebas unitarias, análisis, documentación y preparación de datos: simultáneos e independientes cuando no exista dependencia técnica real.
+- Integración entre áreas: progresiva, mediante contratos versionados, adaptadores y pruebas de integración; una dependencia no bloquea módulos que puedan avanzar sin ella.
+- Aceptación y declaraciones de cobertura: cada área conserva sus propios gates. No se rebajan criterios ni se anticipa una aceptación por trabajar en paralelo.
+- Si una entrada o contrato aún no está disponible, se registra el bloqueo exacto, se usa un contrato/fixture claramente identificado para desarrollar el consumidor y se continúa con tareas independientes. No se simula evidencia real.
+
+
 - textos originales creados para el proyecto o textos aportados/autorizados por el propietario;
 - narración, diálogo, descripción, exposición, poesía, instrucciones y otros tipos;
 - metadatos de idioma, variante/script, autoría, procedencia, permisos, privacidad, hash, versión, fecha, revisión y estado;
@@ -100,11 +117,11 @@ No sumar por código, perfil, fixture, texto sintético aislado, tokenizador des
 
 ## 5. Alcance general del producto
 
-El producto también contempla crear idiomas ficticios, mundos, mapas, personajes, animales, criaturas, objetos, lugares e imágenes, y gestionar interacciones, cronologías y tramas. Estas funciones permanecen en el alcance general, pero no alteran la prioridad: primero RUNTIME-30, después DATA-30, después COMPRENSIÓN-30. La comprensión de interacciones, cronologías y tramas pertenece a Carpeta 3. Los constructores visuales y de mundos se integrarán como capacidades de producto sin desplazar las tres puertas prioritarias.
+El producto también contempla crear idiomas ficticios, mundos, mapas, personajes, animales, criaturas, objetos, lugares e imágenes, y gestionar interacciones, cronologías y tramas. Estas capacidades se desarrollan conforme al reparto de responsabilidades y al plan vigente, sin imponer una espera global entre áreas. Las prioridades ordenan la integración y la aceptación dependiente, no el inicio del trabajo.
 
 ## 5A. Backlog de capacidades completas del programa después de las tres puertas
 
-Estas funciones forman parte del producto final y no se descartan. Se ejecutan sin romper el orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30.
+Estas funciones forman parte del producto y no se descartan. Se planifican en paralelo cuando sean independientes; las integraciones que dependan de RUNTIME-30, DATA-30 o COMPRENSIÓN-30 respetan sus contratos y gates correspondientes.
 
 Permisos y uso de datos externos: se aplica `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` de `PROJECT_PERMISSIONS.md`; cada uso requiere licencia/derechos por operación, manifiesto y procedencia. Esta autorización de datos no concede permiso para copiar código o modelos de terceros.
 
@@ -117,7 +134,7 @@ Permisos y uso de datos externos: se aplica `OWNER-LICENSED-EXTERNAL-DATA-2026-1
 | Comprender trama, subtramas, cronologías y continuidad | 3/ | Eventos, causalidad, líneas temporales, consecuencias, conflictos, misterios, coherencia y cabos abiertos. |
 | Interfaz, navegación, presentación, persistencia y sincronización | Runtime anfitrión | Conecta las tres carpetas, muestra mapas/activos y administra proyectos; no sustituye la lógica de dominio. |
 
-La generación de imágenes y mapas debe desarrollarse de forma propia conforme a la política del repositorio. Si una capacidad no está implementada, debe permanecer marcada como pendiente; no simularla mediante fichas o campos vacíos. El backlog de esta sección se activa después de cerrar las tres puertas prioritarias, salvo que el propietario cambie expresamente el orden.
+La generación de imágenes y mapas debe desarrollarse de forma propia conforme a la política del repositorio. Si una capacidad no está implementada, debe permanecer marcada como pendiente; no simularla mediante fichas o campos vacíos. Su planificación y desarrollo pueden avanzar en paralelo cuando no dependan técnicamente de las tres áreas prioritarias.
 
 ## 6. Reglas obligatorias
 
@@ -129,7 +146,7 @@ La generación de imágenes y mapas debe desarrollarse de forma propia conforme 
 - No declarar comprensión por ejecutar métricas superficiales.
 - No alterar manuscritos ni canon automáticamente.
 - Mostrar partial, unknown, unresolved, unsupported o abstención cuando corresponda.
-- Cada sesión debe producir código/datos/pruebas que hagan avanzar la fase activa; la documentación acompaña, no reemplaza.
+- Cada sesión debe producir código/datos/pruebas que hagan avanzar una o más áreas en paralelo; la documentación acompaña, no reemplaza.
 
 ## 7. Lista oficial e inmutable de 30 idiomas
 
@@ -167,7 +184,7 @@ La generación de imágenes y mapas debe desarrollarse de forma propia conforme 
 ## 8. Método de trabajo
 
 1. Leer esta arquitectura y las instrucciones del área.
-2. Confirmar la fase activa y sus bloqueos.
+2. Identificar las áreas activas en paralelo y registrar solo dependencias técnicas concretas; no crear bloqueos por orden de fase.
 3. Inspeccionar código, consumidores y pruebas antes de mover módulos.
 4. Implementar una unidad funcional, conectarla al pipeline y probarla.
 5. Actualizar el contador solo con evidencia.

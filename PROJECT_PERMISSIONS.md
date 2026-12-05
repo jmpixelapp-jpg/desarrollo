@@ -1,29 +1,34 @@
-# Política del propietario — referencia externa exclusivamente
+# Permiso del propietario — textos CC0/dominio público para RUNTIME-30
 
-**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`
+**Política vigente:** `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05`
+**Ámbito:** exclusivamente RUNTIME-30 (`1/`).
 
-## Alcance
+## Autorización expresa
 
-Se autoriza consultar recursos externos de forma lícita únicamente como referencia técnica, conceptual o documental para desarrollar componentes originales e independientes del proyecto.
+El propietario autoriza adquirir y procesar textos auténticos escritos por personas de Internet para acelerar el desarrollo de RUNTIME-30, únicamente desde la lista cerrada:
 
-## Prohibiciones
+`1/data/external-corpus/authorized-literature-sources-v1.json`
 
-Esta autorización NO autoriza descargar, importar, copiar, almacenar, procesar ni reutilizar corpus o colecciones externas, aunque se presenten como CC0 o dominio público. Tampoco autoriza incorporar textos externos a fixtures, datasets, muestras, pruebas, evaluación, benchmarks, entrenamiento, validación, calibración ni producto.
+La versión registrada contiene exactamente 30 idiomas/fuentes: 27 obras del repositorio `tideswellgroup/multilingual-classics-markdown` fijado a un commit y publicadas con contenido CC0 1.0, dos obras Project Gutenberg con declaración de dominio público y un escaneo original indonesio de 1918 con declaración de dominio público en Indonesia.
 
-No se permite transformar corpus externos en derivados, extractos, índices, perfiles, estadísticas o artefactos para eludir esta restricción. No se permite ejecutar lectores, adaptadores, extractores, evaluadores o pipelines de corpus externos.
+## Usos permitidos
 
-## Desarrollo y pruebas permitidos
+- Adquirir textos de la allowlist y comprobar la procedencia, el idioma, la licencia y el hash.
+- Probar ingestión UTF-8, Unicode, segmentación, offsets, reconstrucción y rendimiento del runtime.
+- Probar las capas morfológica/sintáctica, contextual, gramatical/semántica y pragmático-cultural, sin fingir que una transcripción/OCR está anotada gold.
+- Ejecutar evaluación estadística interna y entrenar perfiles privados propios de n-gramas de caracteres.
+- Preparar lotes de casos para evaluación posterior por hablantes competentes.
 
-- Desarrollar código original e independiente.
-- Consultar documentación, especificaciones y referencias técnicas sin adquirir ni procesar los corpus o colecciones subyacentes.
-- Usar exclusivamente textos, ejemplos, fixtures y datos sintéticos originales del proyecto para pruebas automatizadas.
-- Crear pruebas unitarias, de integración, seguridad, rendimiento y conformidad con datos sintéticos originales.
-- Mantener los recursos externos históricos en cuarentena, sin uso ni procesamiento.
+## Condiciones y exclusiones
 
-## Separación de áreas
+Solo se admite CC0 1.0 o dominio público verificable por obra y jurisdicción. Se prohíbe CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier licencia dudosa. No copiar código de terceros. Una nueva fuente requiere revisión de derechos y entrada a la allowlist antes de adquisición.
 
-RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de un área bloquea el desarrollo independiente de otra. Los contratos versionados y fixtures originales/sintéticos permiten integrar sin importar corpus externos.
+Esta autorización no reabre Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA ni adaptadores históricos/genéricos. El registro Tatoeba mantiene descarga/importación/entrenamiento/evaluación en false y su adaptador suspendido.
 
-## Autoridad y cambios
+## Privacidad
 
-Esta política prevalece sobre autorizaciones conversacionales anteriores más amplias. Cualquier cambio requiere una modificación explícita y verificable de la política del propietario en el repositorio; una conversación o una lista allowlist no habilita excepciones por sí sola.
+Texto bruto en memoria; PDF/imágenes de OCR solo en temporales privados borrados al finalizar. No incluir corpus bruto, frases, OCR o extractos en Git ni en artefactos CI. Se permite guardar perfiles privados con n-gramas hasheados, hashes SHA-256, métricas y procedencia. No imprimir texto fuente en logs.
+
+## Diferencia entre entrenar y aceptar
+
+Un perfil estadístico de caracteres no es un LLM y no demuestra comprensión morfológica, sintáctica, semántica, pragmática ni cultural. El holdout del mismo libro no es validación independiente. La aceptación por idioma exige casos gold, dos hablantes competentes independientes, especialización de variante, adjudicación separada y autenticación externa de sus credenciales. No certificar hablantes mediante referencias autodeclaradas.

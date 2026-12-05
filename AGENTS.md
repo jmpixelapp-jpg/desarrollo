@@ -1,25 +1,31 @@
-> Política operativa central: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md). Las áreas 1, 2 y 3 trabajan simultáneamente; los gates ordenan aceptación e integración, nunca el inicio del desarrollo independiente.
+> Política operativa central del presente trabajo: **RUNTIME-30 solamente**. El desarrollo simultáneo se realiza dentro de sus cinco capas lingüísticas en `1/`; este proceso no modifica DATA-30 ni COMPRENSIÓN-30.
 
 # Instrucciones obligatorias del propietario
 
-**Política de corpus externos:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+**Política vigente de textos externos para RUNTIME-30:** `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05`.
 
-Se permite consultar recursos externos lícitamente solo como referencia técnica o documental para desarrollar componentes originales e independientes.
+El propietario autoriza usar textos auténticos escritos por personas de Internet únicamente desde la lista cerrada `1/data/external-corpus/authorized-literature-sources-v1.json`. La lista contiene 30 fuentes: 27 archivos de contenido CC0 1.0 con obra individualmente declarada de dominio público, dos obras Project Gutenberg declaradas dominio público y un escaneo original indonesio de 1918 con prueba territorial.
 
-**No autoriza descargar, importar, copiar, almacenar, procesar corpus externos**, incluidos los presentados como CC0 o dominio público. Tampoco permite reutilizarlos en fixtures, datasets, muestras, pruebas, evaluación, benchmarks, entrenamiento, validación, calibración o producto. No se permiten derivados ni artefactos producidos a partir de esos corpus.
+Se permite adquirir y procesar esas fuentes para pruebas funcionales, evaluación estadística interna y entrenamiento privado de perfiles propios. Toda adquisición registra autor, obra, idioma/variante, edición, URL, licencia, jurisdicción, evidencia, hash SHA-256 y calidad/OCR. No se admiten CC BY, CC BY-SA, CC BY-NC, CC BY-ND, licencias desconocidas ni derechos no comprobados. No copiar código de terceros.
 
-Los lectores, adaptadores, extractores, evaluadores y pipelines de corpus externos deben permanecer bloqueados: no adquirir ni procesar corpus externo. Los recursos históricos permanecen en cuarentena. No eludir paywalls, autenticación, límites de API ni condiciones de acceso.
+## Privacidad y salidas
 
-## Desarrollo simultáneo
+Texto bruto solo en memoria; PDF e imágenes OCR solo en temporales privados que se eliminan al terminar. No versionar ni subir corpus bruto, extractos, frases u OCR. Los únicos artefactos permitidos son perfiles privados con n-gramas hasheados, métricas, hashes y metadatos de procedencia. Los logs nunca imprimen texto fuente.
 
-Las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) avanzan simultánea y continuamente. Ningún gate de una carpeta bloquea el trabajo independiente de otra. Las dependencias se resuelven mediante contratos versionados y fixtures originales/sintéticos; los gates solo limitan aceptación e integración dependiente.
+## Fuentes que siguen bloqueadas
 
-## Registro obligatorio
+Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier colección o adaptador que no esté en la allowlist permanecen bloqueados. El permiso no se extiende por analogía a una fuente nueva. No eludir autenticación, paywalls, límites API ni condiciones de acceso.
 
-Después de cada tanda, actualizar bitácora e índice del área afectada con rutas, commits, pruebas, resultados CI, límites y próximos pasos. Distinguir CI aprobada, fallida, cancelada y en ejecución. No declarar comprensión humana ni cobertura real de 30 idiomas por pruebas sintéticas. Distinguir pruebas sintéticas, pruebas sobre material autorizado del proyecto y revisión humana.
+## Cinco desarrollos RUNTIME-30 en paralelo
 
-## Material externo histórico
+1. Comprensión morfológica y sintáctica.
+2. Interpretación de significados según el contexto.
+3. Relaciones gramaticales y semánticas.
+4. Ambigüedad, expresiones idiomáticas, pragmática y matices culturales.
+5. Validación lingüística independiente por hablantes competentes.
 
-Los recursos externos históricos —incluidos Tatoeba, Common Voice, LitBank, StorySparkQA y otras colecciones— permanecen en cuarentena o bloqueados. Su presencia no autoriza su lectura, transformación, evaluación ni entrenamiento.
+Estas cinco capas comparten contratos tipados y pruebas cruzadas; ninguna espera a las otras para desarrollarse.
 
-No se admiten excepciones por licencias CC0 o dominio público. La consulta de documentación técnica no equivale a permiso para adquirir o procesar corpus.
+## Validación y registro
+
+No declarar comprensión completa ni idiomas aceptados por fixtures sintéticos, textos adquiridos o perfiles estadísticos. La aceptación humana exige dos revisores independientes competentes, adjudicación por una tercera persona y autenticación externa de identidad/credenciales. Distinguir CI aprobada, fallida, cancelada y en ejecución. Actualizar bitácora/estado del RUNTIME-30 en cada tanda con commit, rutas, pruebas, límites y siguientes pasos.

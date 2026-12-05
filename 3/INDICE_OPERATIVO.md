@@ -284,3 +284,7 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - La integración mostró que permitir un único límite lateral aún confundía el marcador indonesio `Ya` con el final de `saya`. Se restringió el matcher pragmático/figurativo a expresiones completas (salvo idiomas no segmentados) y el matcher léxico exige longitud mínima de tres puntos de código para la heurística morfológica lateral.
 - Regresión explícita en integración: la entrada indonesia debe generar una sola coincidencia, con evidencia exacta `Ya`.
 - Commits: `8eade1284d80b1a8ad17378b95a02d51b1f2de18`, `47cec46ac6ba82106f65fc237b8ac1b40ac59dd3`, `e23af85ee29fdf50d43a24c0b59d6aa39971758d`. Validación pendiente. Bitácora: `BITACORA_DE_DESARROLLO.md`.
+
+
+- La regresión del marcador indonesio ahora verifica el ID de entrada y offsets UTF-16 exactos `[0,2)` para `Ya`, descartando la coincidencia interna de `saya`. Test: commit `d5146d7cc90e13a601b1cf41754b727820c18778`.
+- En la CI transversal anterior, las suites unitarias de las áreas 1/2/3 pasaron; la integración real falló por este caso. Los cambios correctivos posteriores aún esperan CI. Bitácora: `BITACORA_DE_DESARROLLO.md`.

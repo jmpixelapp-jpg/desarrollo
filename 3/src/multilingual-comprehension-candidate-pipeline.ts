@@ -233,7 +233,7 @@ export function analyzeMultilingualComprehensionCandidates(
       syntacticRelationHypotheses: morphosyntax?.counts.syntacticRelationCandidates ?? 0,
       syntacticDraftAnnotations: morphosyntax?.counts.syntacticDraftAnnotations ?? 0,
       contextualMeaningUnits: morphosyntax?.counts.contextualMeaningCandidates ?? 0,
-      pragmaticReadings: pragmaticFigurative?.counts.speechActCandidates ?? 0 +
+      pragmaticReadings: (pragmaticFigurative?.counts.speechActCandidates ?? 0) +
         (pragmaticFigurative?.counts.registerCandidates ?? 0),
       figurativeReadings: pragmaticFigurative?.counts.figurativeCandidates ?? 0,
       contextualLexicalSenses: contextualLexicalSenses?.counts.lexicalSenseOccurrences ?? 0,

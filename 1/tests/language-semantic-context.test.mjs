@@ -255,6 +255,38 @@ test("case folding cannot match only part of an expanded source grapheme", async
   assert.equal(cueResult.occurrences[0].candidates[0].positiveCueHits, 0);
 });
 
+test("Turkic case folding matches dotted/dotless I without changing source spans", async () => {
+  const resource = makePackage("tr", [{
+    schemaVersion: "1.0.0",
+    entryId: "tr:isik:light",
+    variantTag: "tr",
+    surfaceForm: "ışık",
+    senseId: "light",
+    senseLabel: "light",
+    semanticDomain: "perception",
+    contextCues: ["para"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }]);
+  const loaded = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "tr",
+    manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+  });
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "IŞIK PARA.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "tr", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.occurrences[0].selectedSenseId, "light");
+  assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "IŞIK");
+  assert.equal(text.slice(
+    result.occurrences[0].candidates[0].positiveEvidence[0].startUtf16,
+    result.occurrences[0].candidates[0].positiveEvidence[0].endUtf16
+  ), "PARA");
+});
+
 test("equal contextual evidence stays ambiguous instead of being guessed", async () => {
   const { loaded } = await loadEnglishBankEntries();
   const text = "Mara looked north at the bank.";

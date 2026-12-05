@@ -327,10 +327,10 @@ test("semantic and pragmatic cue matching excludes remote sentences outside the 
   });
   assert.notEqual(pragmaticsResult.status, "rejected", pragmaticsResult.error?.message);
   const requestProfile = pragmaticsResult.pragmaticsProfiles.find(profile =>
-    profile.analysis.occurrences.some(occurrence => occurrence.expression === "Could you")
+    profile.analysis.occurrences.some(occurrence => occurrence.expression === "could you")
   );
   assert.ok(requestProfile);
-  const request = requestProfile.analysis.occurrences.find(occurrence => occurrence.expression === "Could you");
+  const request = requestProfile.analysis.occurrences.find(occurrence => occurrence.expression === "could you");
   assert.equal(request.decision, "recognized");
   assert.equal(request.candidates[0].interpretation, "indirect request");
   assert.ok(request.candidates[0].positiveEvidence.some(item => item.cue === "please"));

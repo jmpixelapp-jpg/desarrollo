@@ -85,3 +85,5 @@ La ficha bibliográfica de `Ved Vejen` confirma su primera edición de 1886 dent
 
 Este registro sigue con todos los permisos de adquisición, entrenamiento, ejecución, producto y gold en `false`: la evidencia de la Biblioteca Real es positiva para esta edición concreta, pero falta inspección visual local, comprobación de integridad y preparación del texto. No extrapolar el estado de derechos a reimpresiones, ediciones posteriores ni al conjunto ADL completo.
 
+La descarga directa del PDF original se intentó tanto mediante el descargador como mediante HTTP desde el contenedor, pero el entorno no pudo resolver `www.kb.dk` por DNS. No se recibieron bytes ni se creó un archivo local. El ledger conserva `directDownloadAttempted=true`, `directDownloadSucceeded=false` y el motivo DNS. El endpoint de captura de páginas también devolvió error. La edición sigue siendo candidata documentada, no una fuente descargada/adquirida.
+

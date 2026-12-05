@@ -2549,3 +2549,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 
 - Endurecimiento posterior de la proyección interdocumental: cada antecedente de otro documento debe llevar también `continuityStatus: reviewed-continuity`; los registros locales pueden conservarse aunque su continuidad esté en conflicto, pero no se propagan a través de capítulos. Se añadió regresión negativa para identidad conflictiva.
 - Corrección de precedencia lógica en el filtro de antecedentes de contradicción: las condiciones de dominio, `itemId` e identidad se aplican tanto a la rama interdocumental como a la rama local. Commits: `b0b6589`, `5e2be5f` y `2eff00a`.
+
+- La proyección `precedingKnowledgeContext` conserva ahora también `continuityStatus`, para que el dossier permita auditar por qué un antecedente interdocumental fue admitido. La regresión comprueba el estado `reviewed-continuity`. Commits `2db5e73` (proyección) y `cd05e3f` (prueba).

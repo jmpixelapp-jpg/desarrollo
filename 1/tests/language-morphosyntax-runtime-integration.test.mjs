@@ -72,8 +72,8 @@ function makeManifest(family, resourceId, rows, baseLanguage = "en") {
 test("processLanguageDocument joins verified morphology and syntax into grammatical relations", async () => {
   const morphologyRows = [
     { schemaVersion: "1.1.0", entryId: "en:a:det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
-    { schemaVersion: "1.1.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
-    { schemaVersion: "1.1.0", entryId: "en:shines:verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin" }
+    { schemaVersion: "1.1.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Animacy=Anim|Case=Nom|Definite=Ind|Gender=Masc|Number=Sing" },
+    { schemaVersion: "1.1.0", entryId: "en:shines:verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Aspect=Prog|Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin|Voice=Act" }
   ];
   const syntaxRows = [{
     schemaVersion: "1.0.0",
@@ -128,13 +128,18 @@ test("processLanguageDocument joins verified morphology and syntax into grammati
   assert.equal(profile.candidates[0].relations[1].dependent.syntaxUpos, "NOUN");
   assert.equal(profile.candidates[0].relations[1].head.surfaceForm, "shines");
   const subject = profile.candidates[0].relations.find(item => item.dependency.relation === "nsubj");
-  assert.deepEqual(subject.dependent.morphologyAnalyses[0].features, { Number: ["Sing"] });
+  assert.deepEqual(subject.dependent.morphologyAnalyses[0].features, {
+    Animacy: ["Anim"], Case: ["Nom"], Definite: ["Ind"], Gender: ["Masc"], Number: ["Sing"]
+  });
   assert.deepEqual(subject.head.morphologyAnalyses[0].features, {
-    Mood: ["Ind"], Number: ["Sing"], Person: ["3"], Tense: ["Pres"], VerbForm: ["Fin"]
+    Aspect: ["Prog"], Mood: ["Ind"], Number: ["Sing"], Person: ["3"],
+    Tense: ["Pres"], VerbForm: ["Fin"], Voice: ["Act"]
   });
   const determiner = profile.candidates[0].relations.find(item => item.dependency.relation === "det");
   assert.deepEqual(determiner.dependent.morphologyAnalyses[0].features, {});
-  assert.deepEqual(determiner.head.morphologyAnalyses[0].features, { Number: ["Sing"] });
+  assert.deepEqual(determiner.head.morphologyAnalyses[0].features, {
+    Animacy: ["Anim"], Case: ["Nom"], Definite: ["Ind"], Gender: ["Masc"], Number: ["Sing"]
+  });
 });
 
 

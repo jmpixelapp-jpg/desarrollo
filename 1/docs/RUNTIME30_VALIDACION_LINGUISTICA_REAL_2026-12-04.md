@@ -17,13 +17,13 @@ Las pruebas nuevas de esta entrega verifican contratos de ejecución con materia
 
 Se conserva y conecta el trabajo preexistente:
 - \`language-morphology.ts\`: búsqueda morfológica revisada con Unicode Full Case Folding; preserva el texto y sus offsets, aplica el modo turco y mantiene todas las homografías y formas desconocidas.
-- \`language-morphology-paradigms.ts\`: loader de reglas productivas opcionales, propias, revisadas y exactas por variante BCP 47. Las reglas declaran UPOS, rasgos UD de entrada/salida y una reescritura explícita de sufijo; una sustitución de lema completo puede representar una forma irregular declarada.
+- \`language-morphology-paradigms.ts\`: loader de reglas productivas opcionales, propias, revisadas y exactas por variante BCP 47. Las reglas declaran UPOS, rasgos UD de entrada/salida y operaciones explícitas de prefijo y sufijo; soportan prefijación, sufijación y circunfijos en una derivación, además de sustituciones explícitas de lema para formas irregulares declaradas.
 - El runtime acepta \`approvedMorphologyParadigmRules\`; una forma generada conserva la entrada base y la procedencia completa de la regla (recurso, SHA-256, derechos, evidencia, revisores, fecha y transformación).
 - Se implementaron \`combineApprovedLanguageMorphologyEntryCollections\` y \`combineApprovedLanguageMorphologyParadigmRuleCollections\`. Solo combinan arrays producidos por loaders verificados, validan variantes, hashes e identidades, y permiten usar recursos distintos en los bloques de un documento multilingüe.
 - \`language-syntax.ts\`: consulta anotaciones de oración completa con Unicode Full Case Folding; remapea tokens, constituyentes, cláusulas y conectores a offsets UTF-16 originales. Si un límite cae dentro de un grafema expandido, descarta esa anotación.
 - \`language-morphosyntax-relations.ts\`: cruza evidencia morfológica y sintáctica sin inventar etiquetas.
 
-**Límite vigente:** la generación solo ejecuta las reescrituras explícitas que existan en paquetes propios revisados para la variante exacta; aplica una sola derivación desde la entrada base y no encadena formas generadas. No es todavía un generador completo de flexión para los 30 idiomas ni cubre automáticamente prefijos, infijos, patrones no concatenativos o paradigmas no declarados. La sintaxis sigue necesitando una anotación estructural revisada para la oración. La aceptación morfosintáctica general sigue pendiente.
+**Límite vigente:** la generación ejecuta reescrituras concatenativas explícitas de prefijos/sufijos —incluidos circunfijos— que existan en paquetes propios revisados para la variante exacta; aplica una sola derivación desde la entrada base y no encadena formas generadas. No es todavía un generador completo de flexión para los 30 idiomas ni cubre automáticamente infijos, reduplicación, morfología templática/no concatenativa o paradigmas no declarados. La sintaxis sigue necesitando una anotación estructural revisada para la oración. La aceptación morfosintáctica general sigue pendiente.
 
 ### 2. Interpretación contextual real
 

@@ -418,3 +418,33 @@ test("indexes prior knowledge by character and timeline without leaking other tr
  assert.ok(decision.precedingKnowledgeContext.every(item=>item.contextStatus==="earlier-ordered-observation"||item.contextStatus==="review-required"));
  assert.equal(new Set(decision.precedingKnowledgeContext.map(item=>item.entryId)).size,50);
 });
+
+
+test("recovers supported dialogue from an earlier event in the same document before a later character decision",()=>{
+ const sameDocumentWork={
+  ...work,
+  documents:[{documentId:"chapter-1",revision:1,language:"es",eventIds:["earlier-event","decision-event"]}],
+  events:[
+   event("earlier-event","chapter-1","El guardia avisó a Ana.",0),
+   event("decision-event","chapter-1,"Ana decidió entrar.",40)
+  ],
+  temporalEdges:[],causalEdges:[],characterImpacts:[]
+ };
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"later-decision",kind:"decision",eventId:"decision-event",chronologyOrder:5,timelineId:"main",
+   status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana decidió entrar.",40)}
+ ]}]};
+ const dialogueBridge={projectId:"synthesis-project",matches:[
+  {utteranceId:"earlier-supported-turn",utteranceEvidence:evidence("chapter-1","El guardia avisó a Ana.",0),
+   speakerId:"guard",recipientId:"ana",timelineId:"main",eventKind:"warning",sourceStatus:"supported",
+   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"},
+  {utteranceId:"other-timeline-turn",utteranceEvidence:evidence("chapter-1","El guardia avisó a Ana.",0),
+   speakerId:"guard",recipientId:"ana",timelineId:"alternate",eventKind:"warning",sourceStatus:"supported",
+   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"}
+ ]};
+ const report=synthesizeNarrativeEventInterpretation({work:sameDocumentWork,characterArcs,dialogueBridge});
+ const decision=report.dossiers.find(x=>x.eventId==="decision-event").characterArcEntries[0];
+ assert.deepEqual(decision.precedingDialogueContext.map(turn=>turn.utteranceId),["earlier-supported-turn"]);
+ assert.equal(decision.precedingDialogueContext[0].contextStatus,"preceding-supported-dialogue");
+ assert.equal(report.counts.precedingDialogueContextTurns,1);
+});

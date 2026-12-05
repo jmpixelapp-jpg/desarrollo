@@ -22,7 +22,9 @@ const AREA=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const REPOSITORY_ROOT=path.resolve(AREA,"..");
 const DEFAULT_OUTPUT=path.join(process.env.RUNNER_TEMP??tmpdir(),"runtime30-approved-training","runtime30-character-ngram-profile.json");
 const EXPECTED_LANGUAGES=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
-const DEFAULT_MAX_CODE_POINTS=120000;
+const DEFAULT_MAX_CODE_POINTS=4000;
+const MAX_TRAINING_CODE_POINTS=6000;
+const RECORD_CHUNK_CODE_POINTS=1000;
 const MIN_CODE_POINTS=4000;
 const sha256=value=>createHash("sha256").update(value).digest("hex");
 const fail=(message,code="RUNTIME30_TRAINING_FAILED")=>{throw Object.assign(new Error(message),{code});};
@@ -42,7 +44,7 @@ export function parseApprovedTrainingOptions(args){
   if(match[1]==="output")output=path.resolve(match[2]);
   else maxCodePoints=Number(match[2]);
  }
- if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>500000)fail("max-code-points must be between 4000 and 500000.","INVALID_ARGUMENT");
+ if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("max-code-points must be between 4000 and 6000.","INVALID_ARGUMENT");
  if(!output||path.extname(output).toLowerCase()!==".json")fail("Output must be a .json file.","INVALID_ARGUMENT");
  if(isWithin(REPOSITORY_ROOT,output))fail("Derived profile must be written outside the Git repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),maxCodePoints,overwrite,help});
@@ -77,7 +79,7 @@ async function writePrivateFile(target,content,overwrite){
  if(!stat.isDirectory()||stat.isSymbolicLink())fail("Private output directory is not a real directory.","OUTPUT_DIRECTORY_INVALID");
  try{await access(target);if(!overwrite)fail("Output already exists; use --overwrite.","OUTPUT_ALREADY_EXISTS");}
  catch(error){if(error?.code!=="ENOENT"&&error?.code!=="OUTPUT_ALREADY_EXISTS")throw error;}
- const temporary=target+".tmp-"+process.pid+"-"+Math.random().toString(16).slice(2);
+ const temporary=target+".tmp-"+process.pid;
  try{
   await writeFile(temporary,content,{encoding:"utf8",flag:"wx",mode:0o600});
   await rename(temporary,target);
@@ -113,6 +115,18 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    });
    const sampleHash=sha256(new TextEncoder().encode(sample));
    sourceRows.push(sourceMetadata(source,{...acquired,sampleSha256:sampleHash}));
+   const codePoints=Array.from(sample);
+   for(let offset=0,chunkIndex=0;offset<codePoints.length;offset+=RECORD_CHUNK_CODE_POINTS,chunkIndex++){
+    const chunk=codePoints.slice(offset,offset+RECORD_CHUNK_CODE_POINTS).join("");
+    if(chunk.length===0)continue;
+    addCharacterNgramRecord(accumulator,{
+     languageBase:source.languageBase,
+     sourceLanguageCode:source.iso6393,
+     text:chunk,
+     source:source.sourceId,
+     license
+    });
+   }
    const probe=Array.from(sample).slice(0,Math.min(2000,Array.from(sample).length)).join("");
    probeSamples.set(source.languageBase,probe);
    languageSeen.add(source.languageBase);
@@ -153,7 +167,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   runtimeProfileChecks.push({languageBase,status:result.status,profileEvidenceBlocks:evidence.length,evidenceStatusCounts:{complete:evidence.length}});
   probeSamples.delete(languageBase);
  }
- if(profile.languageCount!==30||profile.totalRecords!==30||!profile.languages.every(item=>item.recordCount===1))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");
+ if(profile.languageCount!==30||profile.totalRecords<120||!profile.languages.every(item=>item.recordCount>=4))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
   schemaVersion:"runtime30-authorized-literature-training-report/1.0.0",
@@ -217,7 +231,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
 export function approvedTrainingUsage(){
  return [
   "Entrenamiento estadístico privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
-  "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=120000 --output=RUTA_PRIVADA/runtime30-profile.json",
+  "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
   "La salida contiene hashes de n-gramas y frecuencias, nunca texto fuente ni n-gramas literales.",
   "El perfil se verifica con processLanguageDocument en los 30 idiomas; no es un modelo neuronal ni gold lingüístico."
  ].join("\n");

@@ -1796,3 +1796,13 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - [x] Type-check, build, suite completa y benchmarks de la ejecución de entrenamiento superados.
 - [ ] Esperar el resumen de adquisición/auditoría/entrenamiento del run #47452468650; no inferir cobertura por el estado `in_progress`.
 - [ ] Si la adquisición se completa, auditar licencias, errores, distribución por idioma, hashes y perfil entrenado; documentar métricas agregadas únicamente.
+
+
+### Diagnóstico del primer lote Tatoeba — 2026-12-05
+
+- [x] Confirmar adquisición de 29.574 registros en los 30 códigos de idioma solicitados.
+- [x] Confirmar que el pipeline se detuvo antes de entrenar y limpió el staging privado.
+- [x] Hacer que el generador de manifiestos omita Common Voice cuando no tiene permiso específico.
+- [x] Añadir resumen seguro de diagnóstico del manifiesto/lector.
+- [ ] Validar con run #47453785928/#47453913895 que el manifiesto Tatoeba-only queda listo y el entrenamiento n-grama se ejecuta.
+- [ ] Auditar distribución, registros rechazados, licencias y perfiles agregados; no declarar entrenamiento 30/30 hasta confirmar los 30 perfiles.

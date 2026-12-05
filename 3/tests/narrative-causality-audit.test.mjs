@@ -275,3 +275,10 @@ test("flags equal event order as temporally unresolved instead of validating cau
   assert.ok(result.signals.some(item => item.reason === "causal-link-temporally-unresolved"));
   assert.equal(result.causalLinkCount, 1);
 });
+
+test("rejects duplicate event IDs even when the first occurrence is ambiguous",()=>{
+ assert.throws(()=>audit([
+  event("same","La tormenta destruyó el puente.",1,"unknown",{status:"ambiguous"}),
+  event("same","El pueblo quedó aislado.",2)
+ ]),/eventId duplicado/u);
+});

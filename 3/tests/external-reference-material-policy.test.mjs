@@ -85,7 +85,7 @@ test("root owner policy limits external resources to lawful technical reference 
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   for (const source of [permission, agentRules]) {
     assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-    assert.match(source, /desarrollan simultáneamente|desarrollo simultáneo/u);
+    assert.match(source, /se desarrollan simultáneamente|trabajan simultáneamente|desarrollo simultáneo/u);
     assert.match(source, /NO autoriza|no autoriza/u);
     assert.match(source, /fixtures.*datasets.*evaluación.*validación.*entrenamiento/iu);
     assert.doesNotMatch(source, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);

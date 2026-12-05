@@ -77,15 +77,31 @@ Nuevo test: \`tests/language-pragmatics.test.mjs\`. Comprueba modismo con lectur
 
 ### 5. Validación independiente por hablantes competentes
 
-**Pendiente; no hay acreditación nativa contabilizable en esta entrega.**
+**El evaluador técnico ya está implementado; la acreditación humana sigue pendiente y no hay aceptación nativa contabilizable.**
+
+Nuevo módulo: \`language-independent-validation.ts\`.
+
+Capacidades:
+- carga de recursos \`gold-evaluation\` por tag BCP-47 exacto;
+- exige que cada caso declare \`independent-human-adjudicated\`, dos referencias distintas de revisores, referencia de adjudicación, referencia de evidencia y fecha;
+- verifica bytes, tamaño y SHA-256 antes de aceptar los casos gold;
+- separa seis dimensiones: morfología, sintaxis, sentido contextual, relaciones semánticas, idiomático y pragmática;
+- compara valores JSON canónicos y calcula exactitud, cobertura, acuerdos, faltantes, extras y casos discordantes;
+- aplica umbrales técnicos configurables (por defecto, 50 casos y 0,95 de exactitud);
+- bloquea colecciones no verificadas y mezcla de variantes.
+
+El campo \`humanValidation.status\` permanece siempre \`not-certified\`: el código no autentica identidades, no prueba la competencia lingüística de los revisores y no verifica por sí mismo las referencias de adjudicación. Superar el umbral de métricas no cambia la aceptación acreditada.
+
+Nuevo test: \`tests/language-independent-validation.test.mjs\`. Comprueba métricas exactas, casos incorrectos/faltantes/extras, paquetes pendientes o alterados, colecciones sin verificación, restricción de locale y contratos sintéticos para los 30 idiomas.
 
 Para cada variante que solicite aceptación:
-- conjunto de casos gold separado de los recursos funcionales;
+- conjunto gold separado de los recursos funcionales;
 - mínimo dos revisores competentes identificados por referencia no pública;
 - revisión ciega, registro de desacuerdos y adjudicación;
 - métricas separadas para morfología, sintaxis, sentido contextual, relaciones semánticas, idiomatismos y pragmática;
 - errores por género textual, registro, región y sistema de escritura;
 - resultado versionado con muestras, hashes, cobertura y límites de confianza;
+- autenticación humana y auditoría de la competencia por un procedimiento independiente;
 - prohibido convertir una prueba sintética o una traducción automática en evidencia de hablante nativo.
 
 ## Pruebas incorporadas en esta entrega
@@ -143,11 +159,11 @@ La suite completa, el benchmark, la auditoría de paquetes de datos y las matric
 ## Próximos pasos, en orden de ejecución
 
 1. Cerrar la suite de regresiones y las matrices de plataforma; corregir todo fallo introducido por esta entrega.
-2. Implementar detección de modismos y pragmática con el mismo cargador verificado, evidencia de texto, variante exacta y abstención.
+2. Ampliar los recursos propios por idioma y variante para morfología, sentidos, marcos semánticos, modismos y actos pragmáticos, sin convertir borradores sintéticos en gold.
 3. Ampliar la evaluación morfológica/sintáctica desde búsquedas exactas hacia cobertura productiva sin depender del ICU del host.
 4. Crear conjuntos gold lingüísticos independientes por variante y preparar el proceso de revisión/adjudicación externa.
 5. Solo entonces recalcular y publicar el contador de aceptación; la cifra permanece **0/30 y 0/97** hasta que exista evidencia humana real.
 
 ## Declaración honesta de estado
 
-Esta entrega añade tres módulos funcionales nuevos (sentido contextual, relaciones semánticas y pragmática/idiomas), integra sus resultados en el runtime público y agrega pruebas sintéticas para los 30 tags base. No termina todavía los cinco frentes pedidos: falta cobertura productiva morfosintáctica, amplitud semántica y pragmática, datos regionales revisados y validación humana. La aceptación acreditada se mantiene en 0/30 y 0/97.
+Esta entrega añade cuatro módulos funcionales nuevos (sentido contextual, relaciones semánticas, pragmática/idiomas y evaluación gold), integra los tres analizadores al runtime público y agrega pruebas sintéticas para los 30 tags base. No termina todavía los cinco frentes pedidos: falta cobertura morfosintáctica productiva, amplitud semántica/pragmática, datos regionales revisados y validación humana. La aceptación acreditada se mantiene en 0/30 y 0/97.

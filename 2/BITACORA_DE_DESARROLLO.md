@@ -3857,3 +3857,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Después de abrir el descriptor, se vuelve a resolver la ruta y se verifica que permanezca dentro de la raíz permitida; la identidad `dev`/`ino` del descriptor se compara con el destino resuelto tras la apertura.
 - Esta comprobación adicional puede detectar sustituciones de directorios padre que hayan ocurrido antes de la segunda resolución, pero no elimina todas las carreras concurrentes entre operaciones del filesystem. Se mantiene expresamente esa limitación.
 - Commit `e35995d`; pruebas automatizadas y suite pendientes.
+
+
+### DATA-30 — límite de lectura válido
+
+- `readRegularFile` ahora exige un límite de bytes entero, positivo y representable de forma segura antes de asignar el buffer o convertirlo a `BigInt`.
+- Evita límites negativos, fraccionarios, no finitos o fuera del rango seguro que podrían producir asignaciones inesperadas o excepciones poco claras.
+- Commit `eb2e3c6`; validación automatizada pendiente.

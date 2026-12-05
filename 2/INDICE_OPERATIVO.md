@@ -403,3 +403,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## DATA-30 — incremento de integridad y rendimiento (2026-12-05)
 
 - `dialogue-participant-assignments-adapter.ts` ahora exige que los identificadores y cadenas normalizadas no tengan espacios iniciales/finales. Evita aceptar IDs visualmente iguales pero distintos en comparaciones exactas. Regresión para IDs de asignación e intervención con padding. Commits: `d449931a`, `8cdf7aff`. CI del HEAD final pendiente.
+
+
+## DATA-187 — fuentes de Internet y límites de licencia (2026-12-05)
+
+- Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
+- La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
+- No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).

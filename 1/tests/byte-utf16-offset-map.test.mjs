@@ -14,7 +14,7 @@ const utf32Bytes=(text,little=true)=>{
 const offset=(r)=>{assert.equal(r.status,'complete',r.status==='rejected'?r.error.message:'');return r.offset;};
 
 test('UTF-8: round-trip de ASCII, acentos descompuestos, CJK y emoji sin normalizar',()=>{
- const text='Ae\\u0301😀水—fin',bytes=bytesOf(text),built=createByteUtf16OffsetMap({bytes,encoding:'utf-8',checkpointIntervalBytes:256});
+ const text='Ae\u0301😀水—fin',bytes=bytesOf(text),built=createByteUtf16OffsetMap({bytes,encoding:'utf-8',checkpointIntervalBytes:256});
  assert.equal(built.status,'complete');
  const map=built.map;
  for(let b=0;b<=bytes.length;b++){

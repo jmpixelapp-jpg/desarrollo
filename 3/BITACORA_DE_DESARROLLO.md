@@ -2351,3 +2351,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La corrección concurrente de cuarentena de evaluadores externos (commits `3a0b671e0b454fd712909f616df5b8d3acbdf69b` y `fc10a9dc2d219345b3af46bb4e523fbdd75d9f81`) mantiene LitBank/StorySparkQA bloqueados antes de leer los datos históricos.
 - No se elevan borradores a gold, no se marca ningún idioma como validado por hablantes y no se introduce material de terceros. Los evaluadores y corpus externos permanecen bloqueados/cuarentenados conforme a `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
 - En la última consulta, la integración global de las tres áreas #47464515387 seguía ejecutando las suites; los workflows nuevos disparados por el commit documental #84a08bd6 también estaban en curso. No declarar esos gates globales aprobados hasta verificar su conclusión.
+
+2026-12-05 — narrative-knowledge-transmission ahora aísla por scopedCharacterId adquisiciones de grupos identity-conflict/unlinked; solo reviewed-continuity comparte historial epistemológico entre documentos. Dos regresiones añadidas. Commits: 190d4ad, 5b876d2; índice 646bea5. Typecheck/build/CI pendientes.

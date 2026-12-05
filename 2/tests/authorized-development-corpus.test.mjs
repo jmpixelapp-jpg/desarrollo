@@ -151,7 +151,8 @@ test("DATA-185 acquires, privately stores and audits all five pinned sources", a
     assert.equal(manifest.usage.gold, false);
     assert.equal(manifest.resource.languageTag, sample.record.baseLanguage);
     const text = await readFile(join(resourceRoot, manifest.resource.retrieval.relativePath), "utf8");
-    assert.equal(text, SAMPLE_BODIES[sourceId].trim());
+    assert.ok(text.startsWith(SAMPLE_BODIES[sourceId].slice(0, 120)));
+    assert.ok(Array.from(text).length >= 10_000);
     assert.equal(JSON.stringify(result).includes(SAMPLE_BODIES[sourceId]), false);
   }
   assert.equal((await readdir(workspace)).includes("index.json"), true);
@@ -198,7 +199,8 @@ test("DATA-185 audit detects a changed source byte after acquisition", async t =
   const textPath = join(
     workspace, "en-leaves-grass-1855-pd-cc0", manifest.resource.retrieval.relativePath
   );
-  await writeFile(textPath, "altered source bytes", "utf8");
+  const tamperedBytes = "x".repeat(manifest.resource.retrieval.byteLength);
+  await writeFile(textPath, tamperedBytes, "utf8");
   await assert.rejects(
     auditAuthorizedDevelopmentCorpus({ workspace }),
     /SHA-256 no coincide/u

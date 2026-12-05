@@ -2642,3 +2642,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La síntesis ya no adjunta observaciones de conocimiento ni afirmaciones de cadenas referenciales solo porque coincidan documento, revisión y offsets. Ahora exige que el fragmento citado coincida exactamente con el fragmento del acontecimiento.
 - Se validan límites enteros, extensión no vacía y coincidencia literal del excerpt dentro de la evidencia del evento. Esto evita atribuciones falsas por offsets obsoletos o evidencia textual desfasada.
 - Añadida regresión sintética con offsets coincidentes pero texto distinto; ambos tipos de evidencia quedan excluidos. Commits `c2588bc`, `80dc232`; ejecución pendiente.
+
+
+### COMPRENSIÓN-30 — aislamiento de identidad en continuidad entre capítulos
+
+- Se detectó un riesgo de contaminación: la recuperación de observaciones históricas por `continuityGroupId` podía mezclar personajes distintos si ese identificador se reutilizaba accidentalmente.
+- La continuidad entre documentos ahora exige que las observaciones locales tengan una identidad de origen estable y que las observaciones históricas coincidan con ese mismo `sourceCharacterId`, además de continuidad revisada y línea temporal coincidente.
+- La detección de contradicciones entre observaciones también exige identidad de origen coincidente.
+- Añadida regresión sintética: un segundo personaje comparte deliberadamente el grupo de continuidad, pero su conocimiento no debe aparecer en las decisiones del personaje original. Commits `e4a135c`, `27c471d`; ejecución pendiente.

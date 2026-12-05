@@ -101,3 +101,40 @@ test("rejects duplicate source documents across variant scopes", () => {
     units: []
   }), /más de una variante/u);
 });
+
+test("evaluates a non-first target language in its own variant scope", () => {
+  const spanishRecord = {
+    ...record,
+    recordId: "record-es-mx",
+    sourceDocumentId: "source-es-mx",
+    language: "es",
+    variantTag: "es-MX"
+  };
+  const spanishUnit = {
+    ...unit,
+    recordId: spanishRecord.recordId,
+    language: "es"
+  };
+  const spanishGold = {
+    ...gold,
+    annotationId: "gold-es-mx",
+    recordId: spanishRecord.recordId,
+    language: "es"
+  };
+  const spanishFinding = {
+    ...finding,
+    findingId: "finding-es-mx",
+    recordId: spanishRecord.recordId,
+    language: "es"
+  };
+  const report = evaluateMultilingualInterpretationByVariant({
+    records: [spanishRecord],
+    goldAnnotations: [spanishGold],
+    systemFindings: [spanishFinding],
+    units: [spanishUnit]
+  });
+  const esMx = report.variants.find(item => item.variantTag === "es-MX");
+  assert.equal(esMx?.status, "measured");
+  assert.equal(esMx?.evaluation?.languageCoverage.find(item => item.language === "es")?.goldReviewedUnitCount, 1);
+  assert.equal(report.languages.find(item => item.language === "es")?.status, "partial");
+});

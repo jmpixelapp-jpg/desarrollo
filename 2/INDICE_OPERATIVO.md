@@ -428,3 +428,6 @@ DATA-30 valida que el límite de lectura sea un entero positivo seguro antes de 
 
 
 DATA-30 añade prueba directa de `readRegularFile`: límites no positivos, no enteros, no finitos y no seguros se rechazan antes de tocar el filesystem. Helper exportado desde el script de auditoría para permitir regresión determinista; commits `a904d16`, `91cd61a`; CI pendiente.
+
+
+DATA-30: `readRegularFile` lee en bloques de hasta 64 KiB y no preasigna el límite total; mantiene la detección de exceso y la verificación de estabilidad del archivo. Regresión con archivo pequeño y límite máximo seguro. Commits `706c5f8`, `2f831ab`; CI pendiente.

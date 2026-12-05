@@ -295,6 +295,15 @@ export async function createCreatorKeyEnrollmentRequest({
 }
 
 export function parseCreatorKeyEnrollmentArguments(argv) {
+  if (argv[0] === "--verify-request") {
+    if (argv.length !== 2 || !argv[1] || argv[1].startsWith("--")) {
+      throw new Error("--verify-request requiere exactamente una ruta local.");
+    }
+    return Object.freeze({ help: false, mode: "verify", requestPath: argv[1] });
+  }
+  if (argv.includes("--verify-request")) {
+    throw new Error("--verify-request no se combina con opciones de creación.");
+  }
   const names = new Set([
     "--creator-reference", "--key-id", "--public-key", "--private-key", "--output"
   ]);
@@ -323,6 +332,7 @@ export function parseCreatorKeyEnrollmentArguments(argv) {
   }
   return Object.freeze({
     help: false,
+    mode: "create",
     creatorReference: values["--creator-reference"],
     keyId: values["--key-id"],
     publicKeyPath: values["--public-key"],
@@ -338,6 +348,7 @@ export async function main(argv = process.argv.slice(2), io = process) {
       "DATA-30 — crear solicitud local de alta de clave Ed25519",
       "Uso:",
       "  npm --prefix 2 run create:creator-key-enrollment-request -- --creator-reference internal-creator:ref --key-id CREATOR_KEY_2026 --public-key creator-public.pem --private-key creator-private.pem --output creator-key-request.json",
+      "  npm --prefix 2 run create:creator-key-enrollment-request -- --verify-request creator-key-request.json",
       "",
       "La solicitud prueba posesión de la clave privada y expira en siete días.",
       "No inscribe la clave en el trust store, no verifica identidad humana y no habilita recepción de corpus.",
@@ -345,7 +356,9 @@ export async function main(argv = process.argv.slice(2), io = process) {
     ].join("\n") + "\n");
     return 0;
   }
-  const report = await createCreatorKeyEnrollmentRequest(args);
+  const report = args.mode === "verify"
+    ? await verifyCreatorKeyEnrollmentRequestFile({ requestPath: args.requestPath })
+    : await createCreatorKeyEnrollmentRequest(args);
   io.stdout.write(JSON.stringify(report, null, 2) + "\n");
   return 0;
 }

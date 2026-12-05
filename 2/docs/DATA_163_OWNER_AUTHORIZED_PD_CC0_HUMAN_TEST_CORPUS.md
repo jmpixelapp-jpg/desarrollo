@@ -104,7 +104,7 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 - El auditor de esta ficha no llama a ingest:source-corpus-jsonl, no escribe en 2/.private-source-intake/ y no crea entradas author-owned.
 - Los 30 idiomas base pueden probarse con obras originales en su lengua. Los 97 tags requieren evidencia regional exacta; una obra en español general no se cuenta como es-MX, una obra en inglés general no se cuenta como en-AU, etc.
 - La puerta humana DATA-30 sigue necesitando originales admisibles en el intake, titulares/referencias reales, revisión independiente y firmas verificables. La prueba externa no satisface esos criterios.
-- G-DATA-30 y G-EXTRACT-30 no cambian; COMPRENSIÓN-30 permanece bloqueada hasta el cumplimiento de las puertas precedentes.
+- G-DATA-30/G-EXTRACT-30 no cambian por la mera presencia de una muestra. El material sí puede utilizarse para validar técnicamente la adquisición, preparación y los componentes de COMPRENSIÓN-30; esa validación no equivale a una anotación correcta, revisión nativa, gold ni aceptación de producto.
 
 ## 6. Referencias legales y bibliográficas consultadas
 

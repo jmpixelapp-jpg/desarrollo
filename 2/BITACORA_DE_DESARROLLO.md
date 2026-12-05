@@ -3832,3 +3832,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadieron dos regresiones: equivalencia NFKC + combinación de marcas + whitespace; y no colisión por diferencias de capitalización.
 - Archivos: `src/source-corpus-jsonl-ingestion.ts`, `tests/source-corpus-jsonl-ingestion.test.mjs`, `docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md`.
 - Validación CI del nuevo commit pendiente. No se cambian DATA-30/G-DATA-30/G-EXTRACT-30 ni la política de fuentes.
+
+- DATA-188 (continuación) — la auditoría del intake privado 30/97/194 ahora usa la misma vista de identidad NFKC + saltos de línea canónicos + espacios colapsados al comparar textos entre tags. Una copia formateada de modo distinto bloquea ambos slots; el texto original no se publica ni se reescribe. Regresión añadida en `tests/original-source-intake-workspace.test.mjs`; CI pendiente.

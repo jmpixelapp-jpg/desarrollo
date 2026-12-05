@@ -7,6 +7,7 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 import { foldUnicodeCase } from "./unicode-case-fold.js";
+import { isUnicodeLetterMarkNumberCodePoint } from "./unicode-text-properties.js";
 import type { LanguageMorphologyResult } from "./language-morphology.js";
 import type { LanguageSyntaxCandidate, LanguageSyntaxSentenceResult } from "./language-syntax.js";
 import type { LanguageMorphosyntaxRelationsResult } from "./language-morphosyntax-relations.js";
@@ -19,6 +20,101 @@ export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.5.0" as 
 export const MAX_LANGUAGE_INTERPRETATION_CONTEXT_UNITS = 65_536;
 
 type DimensionStatus = "complete" | "partial" | "unavailable";
+
+const NO_SPACE_BOUNDARY_LANGUAGES = new Set(["zh", "ja", "th"]);
+
+function sourcePreviousScalar(text: string, offset: number): string {
+  if (offset <= 0) return "";
+  let start = offset - 1;
+  const last = text.charCodeAt(start);
+  if (last >= 0xdc00 && last <= 0xdfff && start > 0) {
+    const previous = text.charCodeAt(start - 1);
+    if (previous >= 0xd800 && previous <= 0xdbff) start--;
+  }
+  return text.slice(start, offset);
+}
+
+function sourceNextScalar(text: string, offset: number): string {
+  if (offset >= text.length) return "";
+  const point = text.codePointAt(offset);
+  if (point === undefined) return "";
+  return text.slice(offset, offset + (point > 0xffff ? 2 : 1));
+}
+
+function isLetterMarkNumberSequence(value: string): boolean {
+  if (value.length === 0) return false;
+  for (const scalar of value) {
+    const point = scalar.codePointAt(0);
+    if (point === undefined || !isUnicodeLetterMarkNumberCodePoint(point)) return false;
+  }
+  return true;
+}
+
+function hasReviewedCueBoundaries(
+  text: string,
+  startUtf16: number,
+  endUtf16: number,
+  baseLanguage: string
+): boolean {
+  if (NO_SPACE_BOUNDARY_LANGUAGES.has(baseLanguage)) return true;
+  return !isLetterMarkNumberSequence(sourcePreviousScalar(text, startUtf16)) &&
+    !isLetterMarkNumberSequence(sourceNextScalar(text, endUtf16));
+}
+
+interface ExpectedScoredCueOutcome {
+  readonly decision: "none" | "ambiguous" | "resolved";
+  readonly selected: Readonly<Record<string, unknown>> | null;
+}
+
+/** Recomputes the deterministic outcome from cited evidence and the published thresholds. */
+function deriveScoredCueOutcome(
+  candidateValues: readonly unknown[],
+  selectedField: "senseId" | "entryId"
+): ExpectedScoredCueOutcome | null {
+  if (candidateValues.length === 0 || candidateValues.length > 100_000) return null;
+  const candidates: Record<string, unknown>[] = [];
+  const entryIds = new Set<string>();
+  for (const value of candidateValues) {
+    if (!isRecord(value) || typeof value.entryId !== "string" || value.entryId.length === 0 ||
+        entryIds.has(value.entryId) || typeof value[selectedField] !== "string" ||
+        (value[selectedField] as string).length === 0 ||
+        typeof value.score !== "number" || !Number.isFinite(value.score) ||
+        !safeInteger(value.positiveCueHits) || value.positiveCueHits < 0 || value.positiveCueHits > 24 ||
+        !safeInteger(value.counterCueHits) || value.counterCueHits < 0 || value.counterCueHits > 24 ||
+        !safeInteger(value.minimumEvidenceHits) || value.minimumEvidenceHits < 1 || value.minimumEvidenceHits > 4 ||
+        !safeInteger(value.minimumScoreMargin) || value.minimumScoreMargin < 1 || value.minimumScoreMargin > 8 ||
+        value.score !== value.positiveCueHits - value.counterCueHits) return null;
+    entryIds.add(value.entryId);
+    candidates.push(value);
+  }
+  candidates.sort((left, right) =>
+    (right.score as number) - (left.score as number) ||
+    (right.positiveCueHits as number) - (left.positiveCueHits as number) ||
+    ((left.entryId as string) < (right.entryId as string) ? -1 :
+      (left.entryId as string) > (right.entryId as string) ? 1 : 0)
+  );
+  const eligible = candidates.filter(candidate =>
+    (candidate.positiveCueHits as number) >= (candidate.minimumEvidenceHits as number) &&
+    (candidate.score as number) > 0
+  );
+  if (eligible.length === 0) return Object.freeze({ decision: "none", selected: null });
+  const top = eligible[0]!;
+  const tied = eligible.filter(candidate =>
+    candidate.score === top.score && candidate.positiveCueHits === top.positiveCueHits
+  );
+  const runnerUp = candidates.find(candidate => candidate.entryId !== top.entryId);
+  const requiredMargin = Math.max(
+    top.minimumScoreMargin as number,
+    (runnerUp?.minimumScoreMargin as number | undefined) ?? (top.minimumScoreMargin as number)
+  );
+  const scoreMargin = runnerUp === undefined
+    ? Number.POSITIVE_INFINITY
+    : (top.score as number) - (runnerUp.score as number);
+  if (tied.length > 1 || scoreMargin < requiredMargin) {
+    return Object.freeze({ decision: "ambiguous", selected: null });
+  }
+  return Object.freeze({ decision: "resolved", selected: top });
+}
 type SourceRange = {
   readonly startUtf16: number;
   readonly endUtf16: number;
@@ -337,7 +433,15 @@ function validateCandidateCueEvidence(
 ): boolean {
   if (!isRecord(candidate) || !Array.isArray(candidate.positiveEvidence) ||
       !Array.isArray(candidate.counterEvidence) ||
-      !safeInteger(candidate.positiveCueHits) || !safeInteger(candidate.counterCueHits) ||
+      !safeInteger(candidate.positiveCueHits) || candidate.positiveCueHits < 0 ||
+      candidate.positiveCueHits > 24 || !safeInteger(candidate.counterCueHits) ||
+      candidate.counterCueHits < 0 || candidate.counterCueHits > 24 ||
+      !safeInteger(candidate.minimumEvidenceHits) || candidate.minimumEvidenceHits < 1 ||
+      candidate.minimumEvidenceHits > 4 || !safeInteger(candidate.minimumScoreMargin) ||
+      candidate.minimumScoreMargin < 1 || candidate.minimumScoreMargin > 8 ||
+      (candidate.maxCueDistanceUtf16 !== undefined &&
+        (!safeInteger(candidate.maxCueDistanceUtf16) || candidate.maxCueDistanceUtf16 < 1 ||
+         candidate.maxCueDistanceUtf16 > 4096)) ||
       typeof candidate.score !== "number" || !Number.isFinite(candidate.score) ||
       candidate.positiveCueHits !== candidate.positiveEvidence.length ||
       candidate.counterCueHits !== candidate.counterEvidence.length ||
@@ -361,8 +465,18 @@ function validateCandidateCueEvidence(
     const localStart = evidence.startUtf16 - sourceStart;
     const localEnd = evidence.endUtf16 - sourceStart;
     const observed = sourceText.slice(localStart, localEnd);
-    if (foldUnicodeCase(observed, foldMode) !== foldUnicodeCase(evidence.cue, foldMode)) {
+    if (foldUnicodeCase(observed, foldMode) !== foldUnicodeCase(evidence.cue, foldMode) ||
+        !hasReviewedCueBoundaries(sourceText, localStart, localEnd, baseLanguage)) {
       return false;
+    }
+    const maxCueDistance = candidate.maxCueDistanceUtf16;
+    if (maxCueDistance !== undefined) {
+      const distance = evidence.endUtf16 <= occurrenceStartUtf16
+        ? occurrenceStartUtf16 - evidence.endUtf16
+        : evidence.startUtf16 >= occurrenceEndUtf16
+          ? evidence.startUtf16 - occurrenceEndUtf16
+          : 0;
+      if (distance > maxCueDistance) return false;
     }
     const key = evidence.startUtf16 + ":" + evidence.endUtf16;
     if (seenEvidence.has(key)) return false;
@@ -959,12 +1073,14 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
           return rejected("contextual-cue-evidence-invalid",
             "Una pista positiva o contradictoria no coincide con su span exacto en la ventana contextual.");
         }
-        const selectedSenseExists = occurrence.selectedSenseId !== null &&
-          occurrence.candidates.some(candidate => candidate.senseId === occurrence.selectedSenseId);
-        const decisionIsConsistent = occurrence.decision === "resolved"
-          ? selectedSenseExists
-          : occurrence.selectedSenseId === null &&
-            (occurrence.decision !== "ambiguous" || occurrence.candidates.length > 1);
+        const expectedOutcome = deriveScoredCueOutcome(occurrence.candidates, "senseId");
+        const decisionIsConsistent = expectedOutcome !== null &&
+          occurrence.decision === (expectedOutcome.decision === "none" ? "abstained" : expectedOutcome.decision) &&
+          occurrence.selectedSenseId === (
+            expectedOutcome.decision === "resolved"
+              ? expectedOutcome.selected?.senseId as string
+              : null
+          );
         if (!decisionIsConsistent) {
           return rejected("contextual-sense-decision-inconsistent",
             "La decisión de sentido no coincide con sus candidatos ni con el identificador seleccionado.");
@@ -1136,14 +1252,21 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
           return rejected("pragmatic-cue-evidence-invalid",
             "Una pista pragmática no coincide con su span exacto en la ventana contextual.");
         }
-        const selected = occurrence.candidates.find(candidate =>
-          candidate.entryId === occurrence.selectedEntryId
-        );
-        const decisionIsConsistent = occurrence.decision === "recognized"
-          ? occurrence.selectedEntryId !== null && selected !== undefined &&
-            occurrence.interpretationStatus !== "undetermined"
-          : occurrence.selectedEntryId === null &&
-            occurrence.interpretationStatus === "undetermined";
+        const expectedOutcome = deriveScoredCueOutcome(occurrence.candidates, "entryId");
+        const selected = expectedOutcome?.selected ?? undefined;
+        const expectedDecision = expectedOutcome === null ? null :
+          expectedOutcome.decision === "none" ? "candidate" :
+            expectedOutcome.decision === "ambiguous" ? "ambiguous" : "recognized";
+        const expectedInterpretationStatus = expectedOutcome?.decision === "resolved"
+          ? selected?.patternType === "idiom" || selected?.patternType === "figurative-expression"
+            ? "figurative" : "pragmatic"
+          : "undetermined";
+        const decisionIsConsistent = expectedDecision !== null &&
+          occurrence.decision === expectedDecision &&
+          occurrence.selectedEntryId === (
+            expectedOutcome?.decision === "resolved" ? selected?.entryId as string : null
+          ) &&
+          occurrence.interpretationStatus === expectedInterpretationStatus;
         if (!decisionIsConsistent) {
           return rejected("pragmatic-decision-inconsistent",
             "La decisión pragmática no coincide con sus candidatos ni con el identificador seleccionado.");

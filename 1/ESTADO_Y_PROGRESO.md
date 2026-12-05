@@ -2743,6 +2743,6 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 
 ## Validación posterior a los cambios Unicode — 2026-12-05
 
-- RUNTIME-30 matriz Node.js 26: Linux, macOS y Windows en `success` (typecheck/build, auditorías Unicode y pruebas de runtime multilingüe): [run 47476781143](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781143). La ejecución completa del workflow continúa en el job de QA/preflight.
+- RUNTIME-30 matriz Node.js 26: Linux, macOS y Windows en `success` (typecheck/build, auditorías Unicode y pruebas de runtime multilingüe): [run 47476781143](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781143). El workflow completo terminó en `success`: suite completa de Área 1, benchmark y auditoría de los 30 paquetes de idioma propios también aprobados.
 - Regresiones sintéticas y política de no adquisición: `success` [run 47476781080](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781080). Guardas de fuentes/licencias y fixtures propios: `success` [run 47476781059](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781059).
 - Próximos pasos: esperar el cierre del job completo de RUNTIME-30; comprobar el contrato transversal en [run 47476781145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781145); mantener adquisición/importación/entrenamiento de corpus externos deshabilitados.

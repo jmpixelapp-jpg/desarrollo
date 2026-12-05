@@ -842,3 +842,19 @@ test("recognizes additional Spanish retrospective cues conservatively",()=>{
   assert.equal(result.relations[0].status,"candidate",source);
  }
 });
+
+test("recognizes additional Portuguese long-range retrospective markers",()=>{
+ const cases=[
+  "Mara abriu a porta. Muitos anos antes, ela partiu.",
+  "Mara abriu a porta. Muitos anos atrás, ela partiu.",
+  "Mara abriu a porta. Há muitos anos, ela partiu.",
+  "Mara abriu a porta. Há décadas, ela partiu."
+ ];
+ for(const source of cases){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(source,"pt"));
+  assert.equal(result.relations.length,1,source);
+  assert.equal(result.relations[0].relation,"before",source);
+  assert.equal(result.relations[0].status,"candidate",source);
+  assert.equal(result.relations[0].referenceSelectionStatus,"unique",source);
+ }
+});

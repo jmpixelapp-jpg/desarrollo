@@ -1,3 +1,10 @@
+## DATA-186 — tratamiento de escrituras inesperadas en fuentes (5 de diciembre de 2026)
+
+- Toda nueva escritura inesperada detectada por DATA-185 debe añadirse a la cola de revisión con run de origen, escritura y conteo; nunca ocultarla ni convertirla en una corrección automática.
+- Conservar el texto adquirido sin cambios mientras no exista cotejo con la edición, página o folio exactos. No eliminar, transliterar ni sustituir caracteres para forzar `scriptFit=consistent`.
+- Para Tomóchic, la repetición #47477483147 registra también un único punto de código tailandés. Localizarlo antes de registrar un número de línea o una conclusión editorial.
+- La cola y la ficha DATA-186 deben permanecer sin superficies, excerpts ni texto fuente; los resultados no promueven gates ni prueban idioma nativo.
+
 ## DATA-188 — requisito de adquisición HTTP acotada (5 de diciembre de 2026)
 
 - Toda respuesta remota de DATA-185 debe pasar por `readResponseBodyBounded()`; no sustituirla por `response.arrayBuffer()` ni leer cuerpos sin límite antes de validar tamaño.

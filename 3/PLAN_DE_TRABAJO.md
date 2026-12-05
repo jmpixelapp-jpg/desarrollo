@@ -1,3 +1,7 @@
+> **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. COMPRENSIÓN-30 debe desarrollar analizadores, razonamiento contextual, pruebas y documentación independientes sin esperar el cierre de RUNTIME-30 o DATA-30. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, nunca el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Los registros históricos de bloqueo quedan sustituidos como instrucciones operativas. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** COMPRENSIÓN-30 se desarrolla continuamente y en paralelo con RUNTIME-30 y DATA-30. Este plan conserva registros históricos; las antiguas órdenes de esperar a puertas previas, no ampliar interpretación o mantener Fase B bloqueada están sustituidas. Las dependencias reales limitan solo la integración que las necesita. Usar contratos locales y pruebas originales mientras se publican DTOs/snapshots reales. No confundir desarrollo con aceptación ni datos sintéticos con evidencia humana/gold. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## 2026-12-04 — precisión cronológica en trayectorias epistemológicas

@@ -131,12 +131,11 @@ export async function auditStorySparkQaSample() {
       throw new Error("StorySparkQA has conflicting text for a repeated section ID.");
     }
     sections.set(row.section_id, row.section_text);
-    if (!row.section_text.toLocaleLowerCase("en").includes(row["concept(sub)"].toLocaleLowerCase("en"))) {
-      throw new Error("StorySparkQA concept is not found in its annotated story section.");
-    }
   }
   const summary = {
     qaPairs: rows.length,
+    conceptSurfaceMatchCount: rows.filter(row => row.section_text.toLocaleLowerCase("en").includes(row["concept(sub)"].toLocaleLowerCase("en"))).length,
+    conceptSurfaceMismatchCount: rows.filter(row => !row.section_text.toLocaleLowerCase("en").includes(row["concept(sub)"].toLocaleLowerCase("en"))).length,
     sections: sections.size,
     uniqueConcepts: new Set(rows.map(row => row["concept(sub)"])).size,
     relationTypes: new Set(rows.map(row => row.relation)).size
@@ -163,6 +162,7 @@ export async function auditStorySparkQaSample() {
     limitations: Object.freeze([
       "Only one English story is included; not multilingual coverage.",
       "Dataset maintainers describe the QA pairs as expert-created; independent project adjudication remains pending.",
+      "A concept may be a canonicalized form not literally present in its section text; word_id and concept labels require language-aware tokenization/normalization before alignment is asserted.",
       "This audit verifies license metadata and sample integrity, not COMPRENSIÓN-30 answer accuracy."
     ])
   });

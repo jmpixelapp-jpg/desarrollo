@@ -18,6 +18,7 @@ on:
   push:
     branches:
       - main
+      - data30/data185-authorized-development-mainline-v2
     paths:
       - "PROJECT_PERMISSIONS.md"
       - "AGENTS.md"

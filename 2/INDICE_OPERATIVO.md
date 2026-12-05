@@ -1,3 +1,13 @@
+## DATA-189 — localización privada por línea de escrituras inesperadas (5 de diciembre de 2026)
+
+- El intake DATA-185 ahora produce números de línea base 1 para cada escritura inesperada detectada en el Markdown fijado, incluyendo frontmatter.
+- Se guardan nombre de escritura, puntos de código, líneas distintas y marca de truncamiento; máximo 256 líneas por escritura.
+- Ningún carácter, excerpt, superficie, offset ni contenido de línea se conserva en este diagnóstico.
+- Se persiste en manifiesto e índice privados; los informes públicos DATA-187 no lo exponen.
+- Auditorías de workspaces anteriores continúan compatibles.
+- Pruebas nuevas: líneas exactas para árabe/hebreo/griego/tailandés/cirílico, truncamiento y escrituras esperadas para japonés.
+- PR apilada a DATA-188 en preparación; CI pendiente. Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md).
+
 ## DATA-186 — candidato de escritura tailandesa en fuente española (5 de diciembre de 2026)
 
 - Repetición real #47477483147: Tomóchic `es` presenta árabe 2 chunks / 7 puntos de código, hebreo 2 / 3 y tailandés 1 / 1.

@@ -269,3 +269,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Regresiones en `tests/narrative-pronoun-context-fusion.test.mjs` para ambos casos.
 - Contrato y límites: `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.
 - Commits: `3eff82b067c9533fa43767b8af5d51cf4f5a5269`, `a4ceb9cbea967388589eaba6e730a9fe858d3370`. CI pendiente.
+
+
+## COMPRENSIÓN-30 — reducción de falsos positivos en coincidencias morfológicas (2026-12-05)
+
+- Matchers léxico y pragmático/figurativo: los idiomas con morfemas adjuntos admiten coincidencias con límite en al menos uno de los lados, pero ya no aceptan subcadenas completamente internas a otra palabra. Los idiomas no segmentados conservan su tratamiento específico.
+- Caso real de regresión: el marcador indonesio `Ya` coincidía también dentro de `saya`; el matcher corregido debe conservar solo el marcador independiente.
+- Código: `3d7c8a53e809985c8ac64c049db375a86563a705`, `1b8553279a82fe0b2d0062845c6ab85b0005197d`. Prueba de límites actualizada: `4d63fe1e573d37c64e726ed3307166d1f42d6b7d`.
+- La CI Área 3 había aprobado antes de esta última tanda; la validación de estos nuevos cambios está pendiente. No equivale a validación nativa de 30 idiomas. Bitácora: `BITACORA_DE_DESARROLLO.md`.

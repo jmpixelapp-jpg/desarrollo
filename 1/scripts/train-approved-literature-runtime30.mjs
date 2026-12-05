@@ -78,7 +78,7 @@ async function writePrivateFile(target,content,overwrite){
  const stat=await import("node:fs/promises").then(fs=>fs.lstat(directory));
  if(!stat.isDirectory()||stat.isSymbolicLink())fail("Private output directory is not a real directory.","OUTPUT_DIRECTORY_INVALID");
  try{await access(target);if(!overwrite)fail("Output already exists; use --overwrite.","OUTPUT_ALREADY_EXISTS");}
- catch(error){if(error?.code!=="ENOENT"&&error?.code!=="OUTPUT_ALREADY_EXISTS")throw error;}
+ catch(error){if(error?.code!=="ENOENT")throw error;}
  const temporary=target+".tmp-"+process.pid;
  try{
   await writeFile(temporary,content,{encoding:"utf8",flag:"wx",mode:0o600});
@@ -90,6 +90,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const outputPath=path.resolve(options.outputPath??parsed.outputPath);
  const reportPath=path.resolve(options.reportPath??outputPath.replace(/\.json$/iu,".report.json"));
  const maxCodePoints=options.maxCodePoints??parsed.maxCodePoints??DEFAULT_MAX_CODE_POINTS;
+ if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("maxCodePoints must be between 4000 and 6000.","INVALID_ARGUMENT");
  const overwrite=options.overwrite??parsed.overwrite??false;
  if(isWithin(REPOSITORY_ROOT,outputPath)||isWithin(REPOSITORY_ROOT,reportPath))fail("Profile and report must remain outside the repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  if(outputPath===reportPath)fail("Profile and provenance report must be separate files.","OUTPUT_PATH_COLLISION");

@@ -1,0 +1,70 @@
+name: RUNTIME-30 — authorized 30-language statistical training
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "1/src/**"
+      - "1/package.json"
+      - "1/scripts/acquire-train-approved-literature-runtime30.mjs"
+      - "1/scripts/train-approved-literature-runtime30.mjs"
+      - "1/scripts/train-character-ngram-profiles.mjs"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/data/external-corpus/authorized-literature-sources-v1.json"
+      - "1/tests/acquire-train-approved-literature-runtime30.test.mjs"
+      - "1/tests/train-approved-literature-runtime30.test.mjs"
+      - ".github/workflows/runtime30-authorized-literature-training.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime30-authorized-literature-training-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  private-training:
+    name: Acquire allowlisted literature, train private profile, verify 30 locales
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install PDF and Indonesian OCR tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ind
+
+      - name: Install RUNTIME-30 dependencies
+        run: npm install --prefix 1 --no-audit --no-fund
+
+      - name: Build TypeScript runtime
+        run: npm run build --prefix 1
+
+      - name: Verify allowlist, rights guards and trainer contracts
+        run: npm run verify:approved-literature-runtime30 --prefix 1
+
+      - name: Train and verify the private 30-language Unicode profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/runtime30-approved-training"
+          npm run train:approved-literature-runtime30 --prefix 1 -- \
+            --max-code-points=4000 \
+            --output="$RUNNER_TEMP/runtime30-approved-training/runtime30-profile.json"
+
+      - name: Remove private profile and provenance report
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/runtime30-approved-training"
+          test ! -e "$RUNNER_TEMP/runtime30-approved-training"

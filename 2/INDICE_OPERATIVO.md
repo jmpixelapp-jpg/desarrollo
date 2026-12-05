@@ -391,3 +391,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 2026-12-05 — Auditoría ampliada: se bloquearon también los 11 entrypoints CLI directos de corpus externo (auditoría humana PD/CC0, adquisiciones Wikisource/Litteraturbanken/PleIAs, inspección Parquet, LitBank y StorySparkQA). Cada script invoca el guard central antes de entrar a main; la regresión ejecuta los 11 con `--help` y comprueba rechazo previo a red/lectura. Se deshabilitaron a nivel de job cinco workflows que ejecutaban esas operaciones; GitHub confirmó `skipped` para DATA-176, DATA-163, StorySparkQA, LitBank y PleIAs en los nuevos commits. Commits de guardas directas: 77a337e, eb5d41d, 6f73a07, 506b420, 42d672f, b84bc24, 390dbc8, 3dda2e0, 4bf25ea, a6dae66, d23b7aa; prueba: e76f650. Workflows: 4827cf0, 9334d90, f81d597, 98c9ccb, 66b64f9. La CI de la nueva prueba sigue pendiente.
 
 2026-12-05 — Se alinearon también las pruebas históricas DATA-163: `--help` sigue siendo informativo y seguro, pero los comandos de auditoría/preparación rechazan cualquier ejecución real con `EXTERNAL_CORPUS_OPERATION_DISABLED`. El workspace histórico ahora se describe explícitamente como inerte, debe permanecer con `resources: []` y no invita a añadir PD/CC0. Se actualizaron las regresiones de CLI correspondientes. Commits: 955f0e6 (workspace inerte), 1f6495a (ayuda de auditor), 30ba56e y 2c00bcd (expectativas de pruebas). El test previo detectó tres expectativas obsoletas; la suite corregida queda pendiente de nueva CI.
+
+
+## DATA-30 — validación estricta de marcas temporales de revisión (2026-12-05)
+
+- `narrative-action-relation-graph.ts` ya no depende únicamente de `Date.parse`, que puede normalizar fechas de calendario imposibles. Ahora valida mes, días según año bisiesto, hora, minuto, segundo y componentes del desplazamiento horario antes de aceptar `reviewedAt`.
+- Regresión sintética para 30 de febrero, mes 13, hora 24, minuto 60, segundo 60 y desplazamiento `+01:60`; se conserva una fecha bisiesta válida con zona horaria y milisegundos.
+- Commits: `76cbc34a` (implementación), `ecef9411` (pruebas).
+- CI de la nueva revisión pendiente; no se declara aprobada hasta completar build y suite de Área 2 e integración con Área 3.

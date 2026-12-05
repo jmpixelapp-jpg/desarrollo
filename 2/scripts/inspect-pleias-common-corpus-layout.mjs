@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { PLEIAS_DATASET_API_URL, PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION } from './acquire-pleias-common-corpus.mjs';
 
-const USER_AGENT = 'MotorLiterario-DATA-183-layout-inspector/0.1.0';
+const USER_AGENT = 'MotorLiterario-DATA-183-layout-inspector/0.2.0';
+const MAX_TREE_PAGES = 256;
+const MAX_TREE_ENTRIES = 16000;
 const TREE_URL = 'https://huggingface.co/api/datasets/PleIAs/common_corpus/tree/' + PLEIAS_DATASET_REVISION + '?recursive=true&expand=true';
 const PARQUET_URL = 'https://datasets-server.huggingface.co/parquet?dataset=' + encodeURIComponent(PLEIAS_DATASET_ID);
 
@@ -31,7 +33,21 @@ async function getJson(fetchImpl, url, host, maxBytes = 16 * 1024 * 1024) {
   if (Buffer.byteLength(body, 'utf8') > maxBytes) fail('respuesta de metadatos demasiado grande.');
   let parsed;
   try { parsed = JSON.parse(body); } catch { fail('el endpoint no devolvió JSON válido.'); }
-  return { parsed, sha256: createHash('sha256').update(body).digest('hex') };
+  const linkHeader = response.headers?.get?.('link') ?? response.headers?.get?.('Link') ?? '';
+  const nextMatch = linkHeader.split(/,(?=\\s*<)/u).map(part =>
+    part.match(/<([^>]+)>\\s*;\\s*rel=["']?next["']?/iu)
+  ).find(Boolean);
+  let nextPage = null;
+  if (nextMatch) {
+    const candidate = new URL(nextMatch[1], response.url || url);
+    const expectedPath = '/api/datasets/PleIAs/common_corpus/tree/' + PLEIAS_DATASET_REVISION;
+    if (candidate.protocol !== 'https:' || candidate.hostname !== host ||
+        candidate.pathname !== expectedPath || !candidate.searchParams.has('cursor')) {
+      fail('el enlace de paginación no pertenece al árbol fijado del dataset.');
+    }
+    nextPage = candidate.href;
+  }
+  return { parsed, sha256: createHash('sha256').update(body).digest('hex'), nextPage };
 }
 
 export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.fetch } = {}) {
@@ -58,9 +74,26 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
     viewerIndex = { status: 'unavailable', error: String(error.message ?? error).slice(0, 300), files: [] };
   }
 
-  const tree = await getJson(fetchImpl, TREE_URL, 'huggingface.co');
-  if (!Array.isArray(tree.parsed)) fail('el índice de archivos del Hub no es una lista.');
-  const parquetFiles = tree.parsed.filter(item => item && item.type === 'file' &&
+  const treeEntries = [];
+  const visitedPages = new Set();
+  let treeUrl = TREE_URL;
+  let treePageCount = 0;
+  while (treeUrl) {
+    if (visitedPages.has(treeUrl)) fail('el cursor de paginación repitió una página.');
+    visitedPages.add(treeUrl);
+    treePageCount += 1;
+    if (treePageCount > MAX_TREE_PAGES) {
+      fail('el inventario supera el límite seguro de ' + MAX_TREE_PAGES + ' páginas; no se contabiliza como completo.');
+    }
+    const page = await getJson(fetchImpl, treeUrl, 'huggingface.co');
+    if (!Array.isArray(page.parsed)) fail('una página del índice del Hub no es una lista.');
+    treeEntries.push(...page.parsed);
+    if (treeEntries.length > MAX_TREE_ENTRIES) {
+      fail('el inventario supera el límite seguro de ' + MAX_TREE_ENTRIES + ' entradas; no se contabiliza como completo.');
+    }
+    treeUrl = page.nextPage;
+  }
+  const parquetFiles = treeEntries.filter(item => item && item.type === 'file' &&
     typeof item.path === 'string' && item.path.toLowerCase().endsWith('.parquet'))
     .map(item => ({
       path: item.path,
@@ -72,6 +105,22 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
   if (parquetFiles.length === 0) fail('no se encontró ningún archivo Parquet en la revisión fijada.');
   const knownSizes = parquetFiles.map(item => item.sizeBytes).filter(Number.isSafeInteger);
   const totalBytes = knownSizes.reduce((sum, value) => sum + value, 0);
+  const directorySummaryMap = new Map();
+  for (const file of parquetFiles) {
+    const directory = file.path.includes('/') ? file.path.slice(0, file.path.lastIndexOf('/')) : '.';
+    const item = directorySummaryMap.get(directory) ?? {
+      directory, fileCount: 0, totalBytes: 0, smallestBytes: null, largestBytes: null
+    };
+    item.fileCount += 1;
+    if (Number.isSafeInteger(file.sizeBytes)) {
+      item.totalBytes += file.sizeBytes;
+      item.smallestBytes = item.smallestBytes === null ? file.sizeBytes : Math.min(item.smallestBytes, file.sizeBytes);
+      item.largestBytes = item.largestBytes === null ? file.sizeBytes : Math.max(item.largestBytes, file.sizeBytes);
+    }
+    directorySummaryMap.set(directory, item);
+  }
+  const directorySummary = [...directorySummaryMap.values()].sort((a,b) => a.directory.localeCompare(b.directory));
+  const smallestFiles = parquetFiles.slice(0, 12);
   const secondHubCheck = await getJson(fetchImpl, PLEIAS_DATASET_API_URL, 'huggingface.co', 2 * 1024 * 1024);
   if (secondHubCheck.parsed.id !== PLEIAS_DATASET_ID || secondHubCheck.parsed.sha !== PLEIAS_DATASET_REVISION) {
     fail('el SHA del Hub cambió durante la inspección.');
@@ -81,12 +130,16 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
     datasetId: PLEIAS_DATASET_ID,
     datasetRevision: PLEIAS_DATASET_REVISION,
     hubRevisionFence: 'matched-before-and-after',
+    treePaginationComplete: true,
+    treePageCount,
+    treeEntryCount: treeEntries.length,
     parquetFileCount: parquetFiles.length,
     knownSizeFileCount: knownSizes.length,
     totalParquetBytes: knownSizes.length === parquetFiles.length ? totalBytes : null,
     smallestParquetBytes: knownSizes.length ? Math.min(...knownSizes) : null,
     largestParquetBytes: knownSizes.length ? Math.max(...knownSizes) : null,
-    parquetFiles,
+    directorySummary,
+    smallestFiles,
     datasetViewerParquetIndex: viewerIndex,
     rowViewerFailureObserved: {
       httpStatus: 422,

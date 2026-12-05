@@ -56,7 +56,7 @@ function makePackage(tag, rows, options = {}) {
       packageVersion: "0.1.0",
       baseLanguage: tag,
       displayName: "Project morphology resource " + tag,
-      targetVariantTags: [variantTag],
+      targetVariantTags: [...new Set([tag, variantTag])],
       createdAt: "2026-12-04T12:00:00.000Z",
       ownerReference: "project",
       resources: [{
@@ -67,7 +67,7 @@ function makePackage(tag, rows, options = {}) {
         byteLength: bytes.byteLength,
         sha256,
         languageTag: tag,
-        variantTags: [variantTag],
+        variantTags: [...new Set([tag, variantTag])],
         observedScripts: language.scripts,
         direction: language.defaultDirection,
         origin: options.origin ?? "project-authored",

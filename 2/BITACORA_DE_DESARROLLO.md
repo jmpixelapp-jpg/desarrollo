@@ -1,3 +1,14 @@
+## 2026-12-05 — DATA-195: comparador privado de perfiles ortográficos
+
+- Se añadió `scripts/score-authorized-development-profile.mjs` para comparar un escrito UTF-8 contra los perfiles DATA-194 existentes mediante frecuencias suavizadas de n-gramas Unicode 1/2/3 y claves SHA-256.
+- Se añadió `scripts/compare-authorized-development-text.mjs` y el comando `compare:authorized-development-text`; antes de comparar vuelve a auditar fuentes, manifiestos y SHA-256 del perfil. El texto de entrada se lee en memoria, no se imprime, no se guarda ni se incorpora al corpus.
+- El contrato marca expresamente `languageDetection=false`, `languageAssignment=false`, `regionalVariantInference=false`, `dialectInference=false` y `calibratedProbability=false`. Las puntuaciones solo sirven como señal de diagnóstico; no cambian idioma declarado, tag ni decisiones de calidad.
+- Prueba integrada: puntajes finitos, no persistencia del texto, límites de tamaño/entrada vacía y auditoría previa; fixtures sintéticos, no validación humana.
+- Rama `data30/data195-profile-scoring-diagnostics-20261205`; CI pendiente.
+- Próximo paso: validar falsos positivos por dominio/época y escrituras mixtas, y ampliar las fuentes aprobadas para idiomas sin perfil.
+
+---
+
 ## 2026-12-05 — DATA-194: entrenamiento estadístico privado con corpus DATA-185
 
 - Se añadió `scripts/train-authorized-development-profile.mjs`: perfil ortográfico de frecuencias 1/2/3-gramas Unicode con claves SHA-256. El artefacto no incluye texto fuente, extractos ni n-gramas literales y queda dentro de `.private-development-corpus/`, excluido de Git.

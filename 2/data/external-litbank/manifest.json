@@ -38,19 +38,19 @@
     {
       "path": "2/data/external-litbank/alice/chapter-1.txt",
       "gitBlobSha": "90151f79a03b480a7900450174eaffaac8ae491b",
-      "bytes": 9565,
+      "bytes": 9735,
       "sourcePath": "coref/brat/11_alices_adventures_in_wonderland_brat.txt"
     },
     {
       "path": "2/data/external-litbank/alice/coreference.ann",
       "gitBlobSha": "11ff20601fa2aeccbdab962fa62f04d71e1476a7",
-      "bytes": 14838,
+      "bytes": 14842,
       "sourcePath": "coref/brat/11_alices_adventures_in_wonderland_brat.ann"
     },
     {
       "path": "2/data/external-litbank/alice/entities.ann",
       "gitBlobSha": "25962bac2ccb0b69a2f18b81bcb95d02e30a0b5c",
-      "bytes": 2445,
+      "bytes": 2447,
       "sourcePath": "entities/brat/11_alices_adventures_in_wonderland_brat.ann"
     },
     {
@@ -62,7 +62,7 @@
     {
       "path": "2/data/external-litbank/alice/quotations.ann",
       "gitBlobSha": "c39d7b8773b6d2fbbde1ad10abab8be966ae0479",
-      "bytes": 2358,
+      "bytes": 2460,
       "sourcePath": "quotations/tsv/11_alices_adventures_in_wonderland_brat.ann"
     }
   ],

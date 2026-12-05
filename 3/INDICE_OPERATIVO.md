@@ -421,3 +421,6 @@ La síntesis conserva todas las anotaciones causales paralelas y sus evidencias.
 
 
 COMPRENSIÓN-30 valida unicidad de `characterId` en dossiers y de `annotationId` dentro de cada personaje; evita que un índice Map oculte anotaciones duplicadas y distorsione los enlaces de decisiones/consecuencias. Regresiones sintéticas añadidas; commits `08378d4` y `6128931`; CI pendiente.
+
+
+COMPRENSIÓN-30 verifica que referencias de acontecimientos en turnos de diálogo y grupos de perspectiva pertenezcan al contexto de obra, y rechaza `utteranceId` duplicados antes de construir el índice. Así evita perder contexto o asociar evidencia a eventos inexistentes. Regresiones sintéticas añadidas; commits `00944fd` y `cda0262`; CI pendiente.

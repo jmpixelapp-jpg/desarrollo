@@ -731,9 +731,11 @@ test("bloquea sourceId y texto repetidos aunque el primer payload falle por hash
   const secondSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
   assert.equal(firstSlot.status,"blocked");
   assert.match(firstSlot.error,/SHA-256 declarado no coincide/u);
-  assert.equal(firstSlot.diagnosticCode,"slot-validation-failed");
+  assert.equal(firstSlot.diagnosticCode,"resource-hash-mismatch");
   assert.equal(firstSlot.recommendedAction,"manual-review-preserve-files");
   assert.equal(secondSlot.status,"blocked");
+  assert.equal(secondSlot.diagnosticCode,"cross-variant-identity-conflict");
+  assert.equal(secondSlot.recommendedAction,"manual-review-preserve-files");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
   assert.equal(report.crossVariantDuplicateTextGroupCount,1);
   assert.equal(report.crossVariantConflictSlotCount,2);

@@ -82,3 +82,30 @@ Los cinco idiomas son un primer lote de desarrollo, no la finalización de DATA-
 ## 7. Workflow de validación
 
 El workflow DATA-185 ejecuta pruebas sintéticas en PR. Solo al integrarse en `main` ejecuta la adquisición real de las cinco fuentes en un runner efímero, publica únicamente agregados y elimina el staging al finalizar. La persistencia para desarrollo continuo se realiza en el workspace local privado del usuario.
+
+## 8. Primera adquisición real — ejecución #47476795846
+
+**Resultado GitHub Actions:** `success` — [run #47476795846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476795846). La ejecución compiló Área 2, pasó las seis regresiones DATA-185, pasó la suite completa de Área 2 y adquirió/auditó los cinco recursos desde el commit upstream fijado. Publicó solo el informe agregado y eliminó todo el workspace privado temporal del runner.
+
+| ID / base | Locale upstream | Bytes | Puntos de código observados | Chunks | Ajuste de idioma | Advertencias | Omisiones |
+|---|---|---:|---:|---:|---|---:|---:|
+| Tomóchic / es | es-MX | 398.336 | 387.660 | 2 | mixed | 54 | 0 |
+| Leaves of Grass / en | en-US | 169.479 | 169.137 | 1 | consistent | 26 | 0 |
+| Candide / fr | fr-FR | 207.502 | 198.439 | 1 | consistent | 27 | 0 |
+| Memorias Póstumas / pt | pt-BR | 371.322 | 364.716 | 2 | consistent | 52 | 0 |
+| I Canti / it | it | 147.852 | 146.677 | 1 | mixed | 27 | 0 |
+
+Agregado: **5 documentos**, **1.266.629 puntos de código**, **1.294.491 bytes**, **7 chunks**, **186 advertencias**, **0 omisiones**. Todos los documentos devolvieron `complete=true` y `sha256Verified=true`. Cobertura DATA-185 observada: **5/30 idiomas base y 5/97 tags**, no 30/30 ni 97/97.
+
+### Interpretación de calidad
+
+- Inglés, francés y portugués: `languageFit=consistent` en esta ejecución. Es una señal técnica del contraste de escritura/dirección, no una validación de idioma nativo, gramática o fidelidad de edición.
+- Español (Tomóchic) e italiano (I Canti): `languageFit=mixed`. Requieren revisión antes de considerar sus señales lingüísticas utilizables. Tomóchic ya está catalogado como OCR de máquina con líneas divergentes conocidas (97% de acuerdo de dos motores en la fuente de procedencia); I Canti también tiene calidad OCR/transcripción con correcciones documentadas. No corregir automáticamente ni descartar escrituras mixtas como si fueran ruido.
+- Las advertencias se mantienen como diagnóstico técnico agregado. No equivalen a errores confirmados ni a omisiones; cada fuente tuvo cero omisiones de procesamiento.
+- `es-MX`, `en-US`, `fr-FR` y `pt-BR` son locales de las fuentes. No se transfieren como cobertura a variantes regionales del catálogo de proyecto. I Canti viene etiquetado en upstream como `it`.
+
+### Persistencia y límites
+
+La adquisición fue real, pero temporal: los cinco textos se descargaron, procesaron y auditaron en el runner efímero y se borraron al acabar. No existe todavía una copia persistente de desarrollo en una máquina del propietario y no se subió texto fuente al repositorio. La copia local puede generarse en un workspace privado nuevo con el comando de la sección 4.
+
+**Próxima revisión:** el informe de ejecución no separaba `scriptFit` de `directionFit` ni contaba las unidades con letras de varias escrituras. DATA-186 agrega esos conteos agregados (solo escrituras/direcciones/unidades, nunca superficies ni excerpts) para diagnosticar `mixed` en la siguiente adquisición.

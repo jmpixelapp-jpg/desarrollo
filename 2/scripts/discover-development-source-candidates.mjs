@@ -207,7 +207,7 @@ export function buildDevelopmentSourceCandidateInventory(manifest, targetCatalog
     projectTargets: Object.freeze({
       baseLanguageCount: 30,
       targetVariantCount: 97,
-      availableBaseLanguageCount,
+      availableBaseLanguageCount: availableBaseLanguages,
       missingBaseLanguages: Object.freeze(missingBaseLanguages),
       candidateRecordCount: candidateCount,
       approvedSourceCount: 0,

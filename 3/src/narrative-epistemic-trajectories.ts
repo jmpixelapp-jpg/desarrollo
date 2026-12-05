@@ -35,9 +35,40 @@ export function auditNarrativeEpistemicTrajectories(input:{
  readonly continuity:NarrativeIdentityContinuityReport;
 }):NarrativeEpistemicTrajectoryReport{
  if(!input?.evolution||!input.continuity||input.evolution.version!=="0.1.0"||input.continuity.version!=="0.1.0"||!Array.isArray(input.evolution.tracks)||!Array.isArray(input.continuity.groups)||input.evolution.projectId!==input.continuity.projectId)throw new RangeError("Se requieren informes compatibles de evolución y continuidad del mismo proyecto.");
- const groups=new Map(input.continuity.groups.map(g=>[g.groupId,g]));if(groups.size!==input.continuity.groups.length)throw new RangeError("groupId duplicado en continuidad.");
- const seenEntryIds=new Set<string>();
- for(const track of input.evolution.tracks){if(!track||!["knowledge","memory"].includes(track.domain)||!Array.isArray(track.entries))throw new TypeError("Pista de evolución inválida.");const g=groups.get(track.continuityGroupId);if(!g)throw new RangeError("La pista referencia un grupo de continuidad ausente.");if(typeof track.itemId!=="string"||!track.itemId.trim()||typeof track.timelineId!=="string"||!track.timelineId.trim())throw new TypeError("Identidad de pista inválida.");for(const e of track.entries){if(!e||e.domain!==track.domain||e.continuityGroupId!==track.continuityGroupId||e.itemId!==track.itemId||e.timelineId!==track.timelineId)throw new RangeError("La entrada no coincide con la identidad de su pista.");if(typeof e.entryId!=="string"||!e.entryId.trim()||seenEntryIds.has(e.entryId))throw new RangeError("entryId inválido o duplicado.");seenEntryIds.add(e.entryId);if(!g.memberScopedCharacterIds.includes(e.scopedCharacterId)||e.scopedCharacterId!==e.documentId+"@"+e.revision+"::"+e.sourceCharacterId)throw new RangeError("La entrada no pertenece al personaje acotado del grupo de continuidad.");if(!Number.isSafeInteger(e.documentOrder)||e.documentOrder<0||!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||!e.evidence||e.evidence.projectId!==input.evolution.projectId||e.evidence.documentId!==e.documentId||e.evidence.revision!==e.revision||!Number.isSafeInteger(e.evidence.start)||!Number.isSafeInteger(e.evidence.end)||e.evidence.start<0||e.evidence.end<=e.evidence.start||typeof e.evidence.excerpt!=="string"||e.evidence.excerpt.length!==e.evidence.end-e.evidence.start)throw new RangeError("La evidencia o el orden de la entrada de evolución son inválidos.");}}
+ const groups=new Map(input.continuity.groups.map(g=>[g.groupId,g]));
+ if(groups.size!==input.continuity.groups.length)throw new RangeError("groupId duplicado en continuidad.");
+ for(const group of input.continuity.groups){
+  if(typeof group.groupId!=="string"||!group.groupId.trim()||group.groupId!==group.groupId.trim()||
+   !["reviewed-continuity","identity-conflict","unlinked"].includes(group.status)||
+   !Array.isArray(group.memberScopedCharacterIds)||group.memberScopedCharacterIds.length===0||
+   group.memberScopedCharacterIds.some(id=>typeof id!=="string"||!id.trim()||id!==id.trim())||
+   new Set(group.memberScopedCharacterIds).size!==group.memberScopedCharacterIds.length)
+   throw new RangeError("Grupo de continuidad inválido o con miembros duplicados.");
+ }
+ const seenEntryIds=new Set<string>(),seenTrackIds=new Set<string>();
+ for(const track of input.evolution.tracks){
+  if(!track||!["knowledge","memory"].includes(track.domain)||!Array.isArray(track.entries))throw new TypeError("Pista de evolución inválida.");
+  if(typeof track.trackId!=="string"||!track.trackId.trim()||track.trackId!==track.trackId.trim()||seenTrackIds.has(track.trackId))throw new RangeError("trackId inválido o duplicado.");
+  seenTrackIds.add(track.trackId);
+  const g=groups.get(track.continuityGroupId);if(!g)throw new RangeError("La pista referencia un grupo de continuidad ausente.");
+  if(typeof track.itemId!=="string"||!track.itemId.trim()||track.itemId!==track.itemId.trim()||
+   typeof track.timelineId!=="string"||!track.timelineId.trim()||track.timelineId!==track.timelineId.trim())throw new TypeError("Identidad de pista inválida.");
+  for(const e of track.entries){
+   if(!e||e.domain!==track.domain||e.continuityGroupId!==track.continuityGroupId||e.itemId!==track.itemId||e.timelineId!==track.timelineId)throw new RangeError("La entrada no coincide con la identidad de su pista.");
+   if(typeof e.entryId!=="string"||!e.entryId.trim()||e.entryId!==e.entryId.trim()||seenEntryIds.has(e.entryId))throw new RangeError("entryId inválido o duplicado.");
+   seenEntryIds.add(e.entryId);
+   for(const [value,label] of [[e.sourceCharacterId,"sourceCharacterId"],[e.documentId,"documentId"],[e.scopedCharacterId,"scopedCharacterId"],[e.eventKind,"eventKind"],[e.epistemicOrOriginKind,"epistemicOrOriginKind"]] as const)
+    if(typeof value!=="string"||!value.trim()||value!==value.trim())throw new TypeError(label+" inválido.");
+   if(!Number.isSafeInteger(e.revision)||e.revision<0||e.scopedCharacterId!==e.documentId+"@"+e.revision+"::"+e.sourceCharacterId||
+    !g.memberScopedCharacterIds.includes(e.scopedCharacterId))throw new RangeError("La entrada no pertenece al personaje acotado del grupo de continuidad.");
+   if(!["supported","ambiguous"].includes(e.sourceStatus)||!["ordered","order-tie"].includes(e.sequenceStatus)||
+    !Number.isSafeInteger(e.documentOrder)||e.documentOrder<0||!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||
+    !e.evidence||e.evidence.projectId!==input.evolution.projectId||e.evidence.documentId!==e.documentId||e.evidence.revision!==e.revision||
+    !Number.isSafeInteger(e.evidence.start)||!Number.isSafeInteger(e.evidence.end)||e.evidence.start<0||e.evidence.end<=e.evidence.start||
+    typeof e.evidence.excerpt!=="string"||e.evidence.excerpt.length!==e.evidence.end-e.evidence.start)
+    throw new RangeError("La evidencia o el orden de la entrada de evolución son inválidos.");
+  }
+ }
  const buckets=new Map<string,Map<string,NarrativeKnowledgeEvolutionEntry[]>>();
  for(const track of input.evolution.tracks){
   if(track.domain!=="knowledge")continue;

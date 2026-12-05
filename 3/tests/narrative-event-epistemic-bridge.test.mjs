@@ -34,3 +34,20 @@ test("rejects duplicate event IDs",()=>{const c={...chains,nodes:[ev("e1","d1"),
 test("rejects checkpoint entry IDs that do not match their evidence",()=>{const t={...trajectories,findings:[{...trajectories.findings[0],checkpoints:[{...trajectories.findings[0].checkpoints[0],leftEntryId:"forged-entry"}]}]};assert.throws(()=>run(evolution,t,chains),/no corresponde a sus IDs de entrada|entrada de conocimiento inexistente/u);});
 test("rejects checkpoint evidence swapped between valid entry IDs",()=>{const t={...trajectories,findings:[{...trajectories.findings[0],checkpoints:[{...trajectories.findings[0].checkpoints[0],leftEvidence:evidence("d2",5)}]}]};assert.throws(()=>run(evolution,t,chains),/no corresponde a sus IDs de entrada/u);});
 test("rejects checkpoints for a different knowledge item or timeline",()=>{const t={...trajectories,findings:[{...trajectories.findings[0],knowledgeId:"other-item"}]};assert.throws(()=>run(evolution,t,chains),/conocimiento y línea temporal/u);});
+
+test("indexes unmatched checkpoint evidence for large knowledge histories",()=>{
+ const count=1500;
+ const entries=Array.from({length:count},(_,i)=>entry("history-"+i,"ana","history-"+i,0));
+ const e={...evolution,tracks:[{...evolution.tracks[0],entries}]};
+ const checkpoints=Array.from({length:count},(_,i)=>({
+  leftEntryId:"missing-left-"+i,rightEntryId:"missing-right-"+i,
+  leftEvidence:evidence("unmatched-left-"+i),rightEvidence:evidence("unmatched-right-"+i),
+  sameAnnotationState:false,comparable:false
+ }));
+ const trajectory={...trajectories,findings:[{...trajectories.findings[0],checkpoints}]};
+ const report=run(e,trajectory,chains);
+ assert.equal(report.counts.knowledgeEntries,count);
+ assert.equal(report.counts.trajectoryCheckpoints,count);
+ assert.equal(report.counts.eventComparisons,0);
+ assert.equal(report.unmatchedEntryIds.length,count);
+});

@@ -258,3 +258,12 @@ El informe publica solo conteos y categorías estables; no incluye texto fuente,
 **Límites de calidad:** complete significa que el observador recorrió todo el texto según sus presupuestos y reglas técnicas. No significa revisión humana, naturalidad, fidelidad de transcripción, comprensión narrativa ni validación dialectal. Tomóchic sigue marcado como OCR ruidoso con divergencias conocidas; Leaves of Grass y Candide siguen siendo transcripciones de ediciones históricas sin revisión nativa independiente realizada por esta ejecución. No se designa ninguna muestra como gold.
 
 **Límites de DATA-30:** estas obras son muestras humanas externas para pruebas/validación. No son corpus original propiedad del proyecto, no se incorporan al intake author-owned ni se cuentan como gold. Su procesamiento técnico puede respaldar la validación de adquisición y calidad, pero no eleva por sí solo G-DATA-30/G-EXTRACT-30. No se redistribuyen fuera del alcance de su licencia.
+
+
+## Cobertura actual de adquisición humana externa — 5 de diciembre de 2026
+
+El catálogo fijado de DATA-163 contiene **27 obras de 27 idiomas base**: `ar`, `bn`, `cs`, `de`, `el`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `it`, `ja`, `ko`, `nl`, `no`, `pl`, `pt`, `ru`, `sv`, `ta`, `th`, `tr`, `uk`, `ur`, `vi`, `zh`. Los registros GitHub se fijan al commit `9b46e42725b2a7409d057eed93498682a3801099` de la colección `tideswellgroup/multilingual-classics-markdown`; el resto son una obra Tamil de Wikisource y una obra sueca de Litteraturbanken con revisión independiente.
+
+Faltan fuentes aprobadas para `da`, `id` y `ro`. Además, el lote actual solo cuenta códigos base; una sourceLocale como `de-DE` o `zh-Hans` conserva la procedencia original, pero no acredita una variante regional del proyecto por sí sola. Las 67 variantes regionales requieren evidencia propia y no se infieren geográficamente.
+
+Los nuevos registros preservan el idioma original, autor, obra, edición, URL, commit/ruta fuente, fecha de revisión, fundamento PD en Brasil, evidencia CC0 de la transcripción y calidad/advertencias conocidas. El corpus de prueba es externo y privado; no se suma a los 1.940 textos asistidos por IA ni al inventario humano author-owned. La existencia del catálogo no significa que la descarga ya se ejecutó: la cobertura adquirida solo se contabiliza tras una ejecución real con hashes y auditoría.

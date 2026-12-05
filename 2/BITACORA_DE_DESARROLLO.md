@@ -1,3 +1,12 @@
+## 2026-12-04 — DATA-187: evitar truncado de JSONL por recepciones concurrentes
+
+- Se detectó una carrera en `persistOriginalSourceCorpusToIntake`: procesos competidores abrían el mismo `documents.jsonl` vacío antes de reservar `resource.json`; el perdedor podía ejecutar `truncate(0)` sobre el archivo del ganador durante rollback.
+- La reserva exclusiva de `resource.json` ahora ocurre antes de abrir `documents.jsonl`. El proceso perdedor no adquiere un descriptor del documento.
+- El rollback solo trunca cuando `documentWriteStarted` confirma que el proceso propietario empezó su escritura.
+- Prueba añadida con 12 intentos concurrentes sobre un slot temporal: 1 éxito, 11 rechazos, JSONL intacto byte por byte, resourceId/SHA-256 correctos y auditoría coherente.
+- La prueba usa bytes y clave sintéticos de QA, no corpus humano real ni workspace persistente.
+- Build/suite CI del nuevo HEAD pendientes. Ficha: `docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md`.
+
 ## 2026-12-04 — DATA-186: unificar el workspace predeterminado de todo el intake
 
 - La revisión posterior a DATA-185 detectó constantes duplicadas adicionales en el preparador y en el importador JSONL.

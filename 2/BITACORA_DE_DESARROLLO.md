@@ -3797,3 +3797,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 ## DATA-30 — incremento de integridad y rendimiento (2026-12-05)
 
 - 2026-12-05 — El adaptador de asignaciones de participantes ahora rechaza cadenas con espacios exteriores mediante `requireString`; los IDs no canónicos ya no entran al envelope de producción. Se añadieron regresiones para `assignmentId` e `interventionCandidateId` con padding. Commits: `d449931a`, `8cdf7aff`. Validación CI del HEAD final pendiente.
+
+
+## DATA-30 — detección de duplicados normalizados en textos breves (2026-12-05)
+
+- Se corrigió una brecha de DATA-119: los textos con menos de 20 unidades word-like quedaban fuera de la comparación Jaccard y podían ser copias exactas sin diagnóstico.
+- La auditoría ahora calcula una huella SHA-256 efímera de una vista NFKC/minúsculas/espacios colapsados para cada documento; el cotejo de igualdad se ejecuta para todas las longitudes y se mantiene separado de la similitud aproximada por shingles.
+- El informe agrega coincidencias por idioma base y tags implicados, pero no expone texto, IDs, huellas ni hashes individuales. La coincidencia se clasifica como candidato de revisión, no como plagio ni como veredicto de autoría.
+- Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
+- Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
+- Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.

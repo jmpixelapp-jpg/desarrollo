@@ -70,11 +70,14 @@ export function sampleTextEvenly(value,max=DEFAULT_MAX){
  if(!Number.isSafeInteger(max)||max<MIN)fail("Sample size is invalid.","INVALID_ARGUMENT");
  const points=Array.from(String(value).replace(/\u0000/gu,"").trim());
  if(points.length<=max)return points.join("");
- const windows=8,contentBudget=max-(windows-1),baseWindowSize=Math.floor(contentBudget/windows),remainder=contentBudget%windows,sample=[];
+ const windows=8,contentBudget=max-(windows-1),baseWindowSize=Math.floor(contentBudget/windows),remainder=contentBudget%windows,gapBudget=points.length-contentBudget,sample=[];
+ let consumed=0;
  for(let i=0;i<windows;i++){
   const windowSize=baseWindowSize+(i<remainder?1:0);
-  const start=Math.floor(i/(windows-1)*(points.length-windowSize));
+  const distributedGap=Math.floor(i*gapBudget/(windows-1));
+  const start=consumed+distributedGap;
   sample.push(points.slice(start,start+windowSize).join(""));
+  consumed+=windowSize;
  }
  return sample.join("\n");
 }

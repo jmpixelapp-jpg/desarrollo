@@ -1,3 +1,31 @@
+## 2026-12-05 — RUNTIME-30: mejoras simultáneas en morfología, sintaxis, contexto, roles y pragmática
+
+**Cambios funcionales en `main`:**
+- **Morfología 0.8.0:** segmentación automática de tokens Unicode cuando no se pasan spans explícitos; preserva apóstrofos/guiones internos y offsets UTF-16. En zh/ja/th/vi se mantiene la segmentación por diccionario y coincidencia de formas aprobadas. No inventa lemas ni rasgos.
+- **Sintaxis 0.3.0:** la búsqueda de plantillas normaliza solo grafemas `White_Space` a una clave de separador común (por ejemplo tabulación o espacio no separable frente al espacio normal). Remapea cada token al fragmento original; no generaliza árboles ni orden sintáctico.
+- **Significado contextual 0.3.0:** las entradas pueden exigir `minimumScoreMargin` de 1 a 8. Si la ventaja del sentido mejor puntuado no alcanza el margen, el resultado queda ambiguo; evidencia insuficiente sigue siendo abstención.
+- **Relaciones semánticas 0.3.0:** el lema del predicado se compara con Unicode full case folding sensible al locale; conserva texto, lema y spans de la anotación sintáctica. Se mantienen todas las lecturas de roles competidores.
+- **Pragmática 0.4.0:** añade margen mínimo de evidencia para distinguir patrones competidores; si la ventaja no basta, no reconoce una intención. Se mantiene el rechazo de pistas duplicadas y agrupación de expresiones por case folding.
+- **Integración documental 0.6.36:** versión actualizada para reflejar el nuevo contrato de las capas.
+
+**Pruebas específicas y completas:** CI del commit `ed5c460d7c4c0faa5c4b4e48c3aaec4280784f51`, run `47497436323`: **288/288 pruebas específicas aprobadas, 0 fallidas**, más **9/9 controles de política**. En ese log pasaron expresamente la tokenización automática, los separadores Unicode, la comparación de lema predicativo, ambos umbrales de contexto y el margen pragmático.
+
+CI integral del Área 1 en el commit `99612e05f96b6134f5a4cdea22ca3971dfb432d5`, run `47497643357`: compilación/type-check correctos; suite completa **2.263/2.263 aprobadas, 0 fallidas**; controles suplementarios **9/9**; Node.js 26 en Ubuntu, macOS y Windows aprobados. Al registrar esta entrada, el workflow seguía ejecutando auditorías de paquetes propios y preflight de QA de 30 idiomas; no confundir el PASS de la suite con el cierre del workflow completo.
+
+**Documentación técnica:**
+- `docs/LANGUAGE_MORPHOLOGY_RUNTIME.md`
+- `docs/LANGUAGE_SYNTAX_RUNTIME.md`
+- `docs/LANGUAGE_SEMANTIC_CONTEXT_RUNTIME.md`
+- `docs/LANGUAGE_SEMANTIC_RELATIONS_RUNTIME.md`
+- `docs/LANGUAGE_PRAGMATICS_RUNTIME.md`
+- `docs/LANGUAGE_INTERPRETATION_RECONCILIATION.md`
+
+**Aceptación lingüística y límites:** las regresiones son sintéticas y acreditan contratos de ejecución, no comprensión real ni corrección lingüística. No constituyen revisión independiente, gold ni aceptación cultural. La aceptación lingüística continúa en **0/30 idiomas base y 0/97 variantes**. Los borradores permanecen fuera de manifiestos productivos hasta que exista revisión competente por idioma/variante y derechos.
+
+**Fuentes externas:** esta tanda no adquirió texto externo ni entrenó modelos/perfiles. Se mantiene la autorización limitada a 30 fuentes CC0/dominio público exactas para validación temporal; sin entrenamiento, derivados ni incorporación al producto.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: validación integral después de las correcciones pragmáticas y semánticas
 
 **CI integral confirmado:** Área 1 terminó en éxito en el commit `d02fdfa875cd782b33501f75691b2833a55a9210` (run `47496641638`). La suite principal ejecutó **2.256 pruebas aprobadas, 0 fallidas**, más **9/9 comprobaciones suplementarias**. La matriz Node.js 26 también aprobó en **Windows, macOS y Ubuntu**.

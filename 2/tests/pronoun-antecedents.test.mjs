@@ -361,3 +361,11 @@ test("treats Unicode line and paragraph separators as blank-line boundaries",()=
   assert.equal(result.findings[0].value.candidateStatus,"unresolved");
  }
 });
+
+test("reconoce espacios Unicode en líneas vacías entre párrafos",()=>{
+ const source=snapshot("Ana llegó.\u2028\u2003\u2028Él se sentó.");
+ const result=run(source,[entity("ana","Ana")],[reference(source,"Él")]);
+ assert.equal(result.findings[0].status,"insufficient-evidence");
+ assert.equal(result.findings[0].value.candidateStatus,"unresolved");
+ assert.deepEqual(result.findings[0].value.candidates,[]);
+});

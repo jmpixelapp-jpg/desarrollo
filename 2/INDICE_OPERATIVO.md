@@ -394,3 +394,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [Ficha DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md): el adaptador informa por separado scriptFit/directionFit, escrituras inesperadas por chunk y unidades ortográficas de escritura mixta, sin texto ni excerpts.
 - Segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958): success. es: árabe/hebreo inesperados y dirección mixta; it: griego/cirílico inesperados y dirección LTR; 0 unidades léxicas mezcladas en ambos. en/fr/pt consistent.
 - Próximo paso: cotejo documental de Tomóchic (1911) e I Canti (1920); no autocorregir escrituras inesperadas.
+
+## DATA-186 — cola de revisión manual
+
+- Cola estructurada: `data/development-corpus/source-fit-review-queue.json` (Tomóchic e I Canti). Incluye líneas upstream y conteos, sin texto/excerpts; cambios automáticos y promoción de gates deshabilitados.
+- Próximo: verificar glifos árabe/hebreo de Tomóchic contra escaneo de 1911 y griego/cirílico de I Canti contra edición 1920.

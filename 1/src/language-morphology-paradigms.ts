@@ -388,22 +388,23 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
           return blocked("rejected", locale.canonicalTag, "paradigm-jsonl-invalid",
             "Invalid JSON paradigm row.", manifest.packageId);
         }
-        const removePrefix = optionalAffix(isRecord(row) ? row.removePrefix : undefined);
-        const appendPrefix = optionalAffix(isRecord(row) ? row.appendPrefix : undefined);
-        const sourceLemma = isRecord(row) && row.sourceLemma !== undefined ? row.sourceLemma : undefined;
-        const replaceStem = isRecord(row) && row.replaceStem !== undefined ? row.replaceStem : undefined;
+        const rowRecord = isRecord(row) ? row : undefined;
+        const removePrefix = optionalAffix(rowRecord?.removePrefix);
+        const appendPrefix = optionalAffix(rowRecord?.appendPrefix);
+        const sourceLemma = rowRecord?.sourceLemma;
+        const replaceStem = rowRecord?.replaceStem;
         const hasStemOverride = sourceLemma !== undefined || replaceStem !== undefined;
         const validStemOverride = !hasStemOverride ||
           (sourceLemma !== undefined && replaceStem !== undefined &&
             validSuffix(sourceLemma) && validSuffix(replaceStem) &&
             removePrefix === "" && isRecord(row) && row.removeSuffix === "");
         const affixesChangeForm = removePrefix !== null && appendPrefix !== null &&
-          validSuffix(isRecord(row) ? row.removeSuffix : undefined) &&
-          validSuffix(isRecord(row) ? row.appendSuffix : undefined) &&
+          validSuffix(rowRecord?.removeSuffix) &&
+          validSuffix(rowRecord?.appendSuffix) &&
           (normalizeUnicodeCanonical(removePrefix, "NFC") !==
             normalizeUnicodeCanonical(appendPrefix, "NFC") ||
-           normalizeUnicodeCanonical(row.removeSuffix as string, "NFC") !==
-            normalizeUnicodeCanonical(row.appendSuffix as string, "NFC"));
+           normalizeUnicodeCanonical(rowRecord?.removeSuffix as string, "NFC") !==
+            normalizeUnicodeCanonical(rowRecord?.appendSuffix as string, "NFC"));
         const stemReplacementChangesForm = hasStemOverride &&
           typeof sourceLemma === "string" && typeof replaceStem === "string" &&
           normalizeUnicodeCanonical(sourceLemma, "NFC") !==

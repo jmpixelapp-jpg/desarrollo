@@ -6,7 +6,7 @@
 - El resumen DATA-187 usa campos agregados cerrados, por lo que no publica identificadores o números de línea. Las auditorías aceptan workspaces antiguos sin el nuevo campo.
 - Regresiones: cinco escrituras inesperadas en líneas conocidas, límite/truncamiento, conjunto japonés esperado Han/Hiragana/Katakana, persistencia privada y ausencia del campo en informes públicos.
 - Ficha técnica: [DATA-186 — diagnóstico de escritura](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md); adquisición: [DATA-185/189](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
-- Estado: código y documentación guardados en rama de seguimiento; CI pendiente. No se afirma todavía que las líneas reales de Tomóchic/I Canti hayan sido recalculadas.
+- CI del último commit #1e1df4e2: DATA-185 #47478866184 **success** (build, pruebas DATA-185 y suite completa de Área 2); Área 2→3 #47478866149 **success** (builds, suites completas de Áreas 2/3 e integración real); transversal #47478866206 **failure** solo en Área 1, test `approved prefix rules generate prefixed forms and preserve derivation provenance` (`language-morphology.test.mjs:413`, `lemma` indefinido). Los builds de las tres áreas y las suites de 2/3 pasaron. La adquisición de fuentes reales quedó skipped por ser pull_request.
 - Próximo paso: ejecutar adquisición privada con DATA-189 y comparar las líneas candidatas contra los facsímiles de 1911/1920; conservar intacta la transcripción hasta una decisión editorial sustentada.
 
 ## 2026-12-05 — DATA-186: nueva señal tailandesa en revisión de Tomóchic

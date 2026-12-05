@@ -117,6 +117,17 @@ export function fuseNarrativePronounContexts(input: {
       throw new RangeError("La referencia contiene candidatos duplicados.");
     }
 
+    const continuityEntityIds = new Set<string>();
+    for (const candidate of continuity.candidates) {
+      if (!candidate || typeof candidate !== "object") {
+        throw new TypeError("continuity contiene un candidato inválido.");
+      }
+      canonicalId(candidate.entityId, "continuity.candidate.entityId");
+      if (continuityEntityIds.has(candidate.entityId)) {
+        throw new RangeError("continuity contiene entityId duplicado para el mismo findingId.");
+      }
+      continuityEntityIds.add(candidate.entityId);
+    }
     const continuityByEntity = new Map<string, NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]>(
       continuity.candidates
         .filter((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) =>

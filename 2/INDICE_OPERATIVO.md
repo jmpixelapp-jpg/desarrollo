@@ -388,3 +388,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Ajuste del observador: en/fr/pt consistent; es/it mixed (revisión pendiente). El texto fuente se borró del runner; no quedó persistido ni versionado.
 - Cobertura real del lote de desarrollo: 5/30 idiomas base y 5/97 tags base; no se infieren variantes regionales ni se abren gates.
 - DATA-186 instrumenta el informe con componentes de escritura/dirección y firmas de escrituras mixtas, sin excerpts; siguiente paso: ejecutar el lote de nuevo y revisar mixed es/it.
+
+## DATA-186 — diagnóstico privacy-safe de escritura y dirección
+
+- [Ficha DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md): el adaptador informa por separado scriptFit/directionFit, escrituras inesperadas por chunk y unidades ortográficas de escritura mixta, sin texto ni excerpts.
+- Segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958): success. es: árabe/hebreo inesperados y dirección mixta; it: griego/cirílico inesperados y dirección LTR; 0 unidades léxicas mezcladas en ambos. en/fr/pt consistent.
+- Próximo paso: cotejo documental de Tomóchic (1911) e I Canti (1920); no autocorregir escrituras inesperadas.

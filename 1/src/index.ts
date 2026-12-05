@@ -726,8 +726,28 @@ export {
   LANGUAGE_MORPHOLOGY_ENGINE_VERSION,
   MAX_LANGUAGE_MORPHOLOGY_ENTRIES,
   MAX_LANGUAGE_MORPHOLOGY_TOKENS,
-  MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS
+  MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS,
+  MAX_LANGUAGE_MORPHOLOGY_GENERATED_FORMS,
+  MAX_LANGUAGE_MORPHOLOGY_RULES_PER_LEXEME
 } from "./language-morphology.js";
+export {
+  loadApprovedLanguageMorphologyParadigmsFromPackage,
+  isVerifiedLanguageMorphologyParadigmRuleCollection,
+  LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION,
+  LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION,
+  MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES,
+  MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RESOURCE_BYTES,
+  MAX_LANGUAGE_MORPHOLOGY_PARADIGM_PACKAGE_BYTES
+} from "./language-morphology-paradigms.js";
+export type {
+  LanguageMorphologyParadigmRule,
+  LanguageMorphologyParadigmAssetInput,
+  LoadApprovedLanguageMorphologyParadigmsInput,
+  LanguageMorphologyParadigmsLoadResult,
+  LanguageMorphologyParadigmsLoaded,
+  LanguageMorphologyParadigmsBlocked
+} from "./language-morphology-paradigms.js";
+
 export type {
   LanguageMorphologyEntry,
   LanguageMorphologyTokenInput,

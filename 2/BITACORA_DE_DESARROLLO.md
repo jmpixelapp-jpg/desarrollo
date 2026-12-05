@@ -3768,3 +3768,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - No se añadieron obras al catálogo ni se descargó texto externo. La clasificación lingüística del observador sigue siendo independiente; no se infieren variantes regionales ni se alteran G-DATA-30/G-EXTRACT-30/COMPRENSIÓN-30.
 - Ficha técnica: [DATA-184](docs/DATA_184_MULTISCRIPT_SOURCE_SCRIPT_PREFLIGHT_30_LANGUAGES.md).
 - Estado: implementación en rama `data30/area2-multiscript-source-script-guard`; CI pendiente. Próximo paso: validar CI, ejecutar únicamente registros ya revisados y ampliar fuentes solo tras verificación individual de derechos y tag.
+
+2026-12-05 — Se amplió reference-only-package-entrypoints.test.mjs para ejecutar localmente el hard-stop de las 13 operaciones bloqueadas y verificar exit 9/diagnóstico sin red. Commit: 2e581a8; índice actualizado en 837e9a6. CI pendiente.

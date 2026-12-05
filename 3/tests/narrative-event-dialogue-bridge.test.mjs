@@ -59,5 +59,5 @@ test("indexes event spans by document revision across large multi-document dialo
  assert.equal(report.counts.uniquelyLocated,documentCount);
  assert.equal(report.counts.unmatched,0);
  assert.equal(report.matches[0].eventCandidateIds[0],"event-0");
- assert.equal(report.matches.at(-1).eventCandidateIds[0],"event-1199");
+ assert.equal(report.matches.find(match=>match.utteranceId==="utterance-1199").eventCandidateIds[0],"event-1199");
 });

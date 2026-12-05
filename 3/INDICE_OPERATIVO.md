@@ -239,3 +239,7 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Primera ejecución: TypeScript PASS; 2.709/2.713 tests PASS; cuatro fallos fueron incompatibilidades de fixtures con la nueva validación (distancia UTF-16/span y unresolved válido), no errores del compilador.
 - Fixtures corregidos en b7ded365a1891d0c215d08cacca851f02bf7d3e3 y 986ce1fc98de221361dba8ea3e34dc1258717cf8.
 - CI nueva #47458839475, #47458845124 y #47458845101 pendiente. Bitácora: BITACORA_DE_DESARROLLO.md.
+### Corrección de falsas coincidencias en pronombres unresolved
+
+- Las referencias unresolved sin antecedentes candidatos ya no se comparan con candidatos de hablante; quedan unmatched, sin atribución. Se conserva el span literal exacto del pronombre fuera de cita.
+- Código 4504c6af2790ff76bac784e063106a366e4eac00; prueba 03b43ea8cf74bb4aeb3c8640970db96b80e0597c. CI #47458977496 pendiente. Bitácora: BITACORA_DE_DESARROLLO.md.

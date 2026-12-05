@@ -322,3 +322,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se agregaron dos regresiones sintéticas de tres documentos y se documentó el criterio en `docs/TRAYECTORIAS_EPISTEMICAS_0.1.0_2026-12-02.md`.
 - Commits: implementación `f081f4a0`, pruebas `64d4d062`, documentación `5864bad2`. La validación CI de esta serie queda pendiente hasta completar la ejecución del commit actual.
 - La autorización externa vigente en `PROJECT_PERMISSIONS.md` y `AGENTS.md` está limitada explícitamente a RUNTIME-30 (`1/`); no autoriza entrenamiento con corpus externos dentro de COMPRENSIÓN-30 (`3/`). Esta área sigue desarrollándose con código original y pruebas sintéticas, sin reutilizar textos fuente externos como datos de entrenamiento o evaluación.
+
+
+## 2026-12-05 — integridad de identificadores en auditoría causal
+
+- Los IDs de eventos y vínculos causales se comprueban ahora en toda la entrada antes de excluir elementos ambiguos; una aparición ambigua no puede ocultar una colisión con otra supported.
+- Se agregaron dos regresiones sintéticas: ID de evento repetido entre ocurrencia ambigua y supported, e ID de vínculo repetido entre ocurrencia ambigua y supported.
+- Documentación: `docs/AUDITORIA_CAUSALIDAD_NARRATIVA.md`.
+- Commits: implementación `8e2505ae`, limpieza `45257d25`, pruebas `398f0b97`, documentación `503bffd2`. Validación CI pendiente.
+- La causalidad sigue dependiendo de anotaciones explícitas y evidencia; correlación no se convierte en causa ni se infiere causalidad del texto automáticamente.

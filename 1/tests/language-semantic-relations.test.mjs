@@ -360,3 +360,29 @@ test("rejects syntax candidates with dangling dependency endpoints",async()=>{
   assert.equal(result.coverage.relationCount,0);
   assert.deepEqual(result.candidates,[]);
 });
+
+
+test("rejects malformed token and dependency records without throwing",async()=>{
+  const {analyzeLanguageSemanticRelations}=await import("../dist/index.js");
+  const {loaded}=await loadFrames();
+  assert.equal(loaded.status,"loaded");
+  const malformedCandidates=[
+    {entryId:"synthetic-null-token",annotationKind:"dependency-tree",
+      tokens:[...TOKENS,null],dependencies:DEPENDENCIES},
+    {entryId:"synthetic-null-dependency",annotationKind:"dependency-tree",
+      tokens:TOKENS,dependencies:[...DEPENDENCIES,null]}
+  ];
+  for(const candidate of malformedCandidates){
+    const sentence={
+      index:0,startUtf16:0,endUtf16:SENTENCE.length,text:SENTENCE,status:"analyzed",
+      candidates:[candidate]
+    };
+    const result=analyzeLanguageSemanticRelations({
+      languageTag:"en",sentence,entries:loaded.entries
+    });
+    assert.equal(result.status,"partial");
+    assert.equal(result.coverage.matchedFrameCount,0);
+    assert.equal(result.coverage.relationCount,0);
+    assert.deepEqual(result.candidates,[]);
+  }
+});

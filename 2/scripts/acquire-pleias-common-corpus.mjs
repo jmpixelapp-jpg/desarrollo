@@ -12,14 +12,15 @@ export const PLEIAS_DATASET_ID = "PleIAs/common_corpus";
 export const PLEIAS_DATASET_REVISION = "307910e4c5d040d6f318e6edf2a2b97849155771";
 export const PLEIAS_DATASET_URL = "https://huggingface.co/datasets/PleIAs/common_corpus";
 export const PLEIAS_DATASET_API_URL = "https://huggingface.co/api/datasets/PleIAs/common_corpus";
+export const PLEIAS_SPLITS_API_URL = "https://datasets-server.huggingface.co/splits";
 export const PLEIAS_ROWS_API_URL = "https://datasets-server.huggingface.co/rows";
-export const PLEIAS_EXTRACTOR_VERSION = "0.1.0";
+export const PLEIAS_EXTRACTOR_VERSION = "0.1.1";
 export const MAX_PAGE_SIZE = 100;
 export const MAX_PAGES_PER_RUN = 100;
 export const MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024;
 export const MIN_DOCUMENT_CODE_POINTS = 1000;
-const USER_AGENT = "MotorLiterario-DATA-183/0.1.0 (source-specific licensed corpus intake)";
+const USER_AGENT = "MotorLiterario-DATA-183/0.1.1 (source-specific licensed corpus intake)";
 const TARGET_COLLECTION = "OpenCulture";
 
 function fail(message) {
@@ -364,7 +365,26 @@ export function preparePleiasRows(rows, {
 }
 
 async function readResponseJson(response, requestedUrl, allowedHost, maxBytes = MAX_RESPONSE_BYTES) {
-  if (!response || !response.ok) fail("HTTP no válido al consultar " + allowedHost + ".");
+  if (!response) fail("no se recibió respuesta de " + allowedHost + ".");
+  if (!response.ok) {
+    let detail = "";
+    try {
+      const body = await response.text();
+      if (Buffer.byteLength(body, "utf8") <= 4096) {
+        try {
+          const parsed = JSON.parse(body);
+          detail = parsed.error ?? parsed.message ?? parsed.detail ?? body;
+        } catch {
+          detail = body;
+        }
+      }
+    } catch {
+      detail = "";
+    }
+    const safeDetail = String(detail).replace(/[\r\n\t]+/gu, " ").slice(0, 240);
+    fail("HTTP " + response.status + " " + (response.statusText ?? "") +
+      " al consultar " + allowedHost + (safeDetail ? ": " + safeDetail : "") + ".");
+  }
   const finalUrl = new URL(response.url || requestedUrl);
   if (finalUrl.protocol !== "https:" || finalUrl.hostname !== allowedHost) {
     fail("la respuesta se redirigió fuera del host oficial " + allowedHost + ".");
@@ -389,11 +409,38 @@ async function verifyDatasetRevision(fetchImpl) {
   return result.parsed.sha;
 }
 
-function buildRowsUrl({ offset, pageSize }) {
+async function discoverDatasetSplit(fetchImpl) {
+  const url = new URL(PLEIAS_SPLITS_API_URL);
+  url.searchParams.set("dataset", PLEIAS_DATASET_ID);
+  const response = await fetchImpl(url.href, {
+    headers: { accept: "application/json", "user-agent": USER_AGENT },
+    signal: AbortSignal.timeout(30_000)
+  });
+  const result = await readResponseJson(response, url.href, "datasets-server.huggingface.co", 2 * 1024 * 1024);
+  const entries = Array.isArray(result.parsed.splits)
+    ? result.parsed.splits.filter(item => item && item.dataset === PLEIAS_DATASET_ID)
+    : [];
+  const exact = entries.filter(item => item.config === "default" && item.split === "train");
+  if (exact.length === 1) return { config: "default", split: "train", discoveredSplitCount: entries.length };
+  if (entries.length === 1 && typeof entries[0].config === "string" &&
+      typeof entries[0].split === "string") {
+    return {
+      config: entries[0].config,
+      split: entries[0].split,
+      discoveredSplitCount: 1
+    };
+  }
+  const available = entries.slice(0, 12).map(item =>
+    String(item.config) + "/" + String(item.split)).join(", ");
+  fail("no se pudo seleccionar un split único y revisable; opciones devueltas: " +
+    (available || "ninguna") + ".");
+}
+
+function buildRowsUrl({ offset, pageSize, config, split }) {
   const url = new URL(PLEIAS_ROWS_API_URL);
   url.searchParams.set("dataset", PLEIAS_DATASET_ID);
-  url.searchParams.set("config", "default");
-  url.searchParams.set("split", "train");
+  url.searchParams.set("config", config);
+  url.searchParams.set("split", split);
   url.searchParams.set("offset", String(offset));
   url.searchParams.set("length", String(pageSize));
   return url.href;
@@ -455,6 +502,7 @@ export async function acquirePleiasCommonCorpus({
   }
 
   const revisionBefore = await verifyDatasetRevision(fetchImpl);
+  const discoveredSplit = await discoverDatasetSplit(fetchImpl);
   const rawRows = [];
   const pageTrace = [];
   let sourceBytes = 0;
@@ -462,7 +510,10 @@ export async function acquirePleiasCommonCorpus({
   let nextOffset = startOffset;
 
   for (let page = 0; page < maxPages; page += 1) {
-    const url = buildRowsUrl({ offset: nextOffset, pageSize });
+    const url = buildRowsUrl({
+      offset: nextOffset, pageSize,
+      config: discoveredSplit.config, split: discoveredSplit.split
+    });
     const response = await fetchImpl(url, {
       headers: { accept: "application/json", "user-agent": USER_AGENT },
       signal: AbortSignal.timeout(45_000)
@@ -518,8 +569,9 @@ export async function acquirePleiasCommonCorpus({
     },
     datasetViewer: {
       endpoint: PLEIAS_ROWS_API_URL,
-      config: "default",
-      split: "train",
+      config: discoveredSplit.config,
+      split: discoveredSplit.split,
+      discoveredSplitCount: discoveredSplit.discoveredSplitCount,
       revisionBinding: "viewer-rows-endpoint-does-not-expose-row-level-revision; hub-metadata-fenced-before-and-after",
       offsetStart: startOffset,
       pageCount: pageTrace.length,

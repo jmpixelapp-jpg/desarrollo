@@ -7,7 +7,7 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 import type { LanguageMorphologyResult } from "./language-morphology.js";
-import type { LanguageSyntaxSentenceResult } from "./language-syntax.js";
+import type { LanguageSyntaxCandidate, LanguageSyntaxSentenceResult } from "./language-syntax.js";
 import type { LanguageMorphosyntaxRelationsResult } from "./language-morphosyntax-relations.js";
 import type { LanguageSemanticContextResult } from "./language-semantic-context.js";
 import type { LanguageSemanticRelationsResult } from "./language-semantic-relations.js";
@@ -553,12 +553,12 @@ export function reconcileLanguageInterpretationEvidence(
             "grammatical-relations", "conflict");
         }
         for (const relation of candidate.relations) {
-          const dependentToken = syntaxCandidate?.tokens.find(token =>
+          const dependentToken = syntaxCandidate?.tokens.find((token: LanguageSyntaxCandidate["tokens"][number]) =>
             token.id === relation.dependent.tokenId
           );
           const headToken = relation.dependency.headId === 0
             ? undefined
-            : syntaxCandidate?.tokens.find(token => token.id === relation.dependency.headId);
+            : syntaxCandidate?.tokens.find((token: LanguageSyntaxCandidate["tokens"][number]) => token.id === relation.dependency.headId);
           const headMatches = relation.dependency.headId === 0
             ? "kind" in relation.head && relation.head.kind === "root"
             : headToken !== undefined && !("kind" in relation.head) &&
@@ -568,7 +568,7 @@ export function reconcileLanguageInterpretationEvidence(
               relation.head.surfaceForm === headToken.text &&
               relation.head.syntaxUpos === headToken.upos;
           const dependencyMatches = syntaxCandidate !== undefined &&
-            syntaxCandidate.dependencies.some(dependency =>
+            syntaxCandidate.dependencies.some((dependency: LanguageSyntaxCandidate["dependencies"][number]) =>
               dependency.dependentId === relation.dependency.dependentId &&
               dependency.headId === relation.dependency.headId &&
               dependency.relation === relation.dependency.relation
@@ -719,10 +719,10 @@ export function reconcileLanguageInterpretationEvidence(
             return rejected("semantic-role-source-span-invalid",
               "Un rol semántico contiene un predicado o argumento desalineado con el texto fuente.");
           }
-          const predicateToken = syntaxCandidate?.tokens.find(token =>
+          const predicateToken = syntaxCandidate?.tokens.find((token: LanguageSyntaxCandidate["tokens"][number]) =>
             token.id === relation.predicate.tokenId
           );
-          const argumentToken = syntaxCandidate?.tokens.find(token =>
+          const argumentToken = syntaxCandidate?.tokens.find((token: LanguageSyntaxCandidate["tokens"][number]) =>
             token.id === relation.argument.tokenId
           );
           const dependencyMatches = syntaxCandidate !== undefined &&
@@ -733,7 +733,7 @@ export function reconcileLanguageInterpretationEvidence(
             argumentToken.startUtf16 === relation.argument.startUtf16 &&
             argumentToken.endUtf16 === relation.argument.endUtf16 &&
             argumentToken.text === relation.argument.text &&
-            syntaxCandidate.dependencies.some(dependency =>
+            syntaxCandidate.dependencies.some((dependency: LanguageSyntaxCandidate["dependencies"][number]) =>
               dependency.headId === relation.predicate.tokenId &&
               dependency.dependentId === relation.argument.tokenId &&
               dependency.relation === relation.dependencyRelation

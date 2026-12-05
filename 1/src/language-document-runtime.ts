@@ -94,6 +94,8 @@ export interface LanguageDocumentRuntimeInput {
   readonly approvedSemanticContextEntries?: readonly LanguageSemanticContextEntry[];
   /** Optional entries from verified project-owned semantic frame packages. */
   readonly approvedSemanticRelationEntries?: readonly LanguageSemanticRelationEntry[];
+  /** Optional idiom, speech-act and pragmatic patterns from verified first-party resources. */
+  readonly approvedPragmaticsEntries?: readonly LanguagePragmaticPatternEntry[];
   /** Optional exact private profile JSON plus SHA-256 from the training receipt. */
   readonly characterNgramProfileJson?: string;
   readonly characterNgramProfileSha256?: string;

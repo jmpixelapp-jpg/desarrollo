@@ -2560,3 +2560,8 @@ Se conectó el informe de cadenas de referencia indirecta a la síntesis de cont
 ## 2026-12-05 — adaptador wire de participantes de diálogo entre Áreas 2 y 3
 
 Se implementó un consumidor real del envelope serializado de Área 2 `narrative-dialogue-participant-resolution` (contrato 1.0.0). El adaptador de Área 3 valida identidad de proyecto/documento/revisión, estado de asignación, fuente narrator-reported y spans UTF-16 exactos; convierte solo referencias explícitamente unresolved a referencias del analizador documental con cero candidatos y resolución no confirmada. `understandMultilingualProject` ya acepta el envelope opcional y expone contadores de importación. Pruebas cubren la entrada correcta y evidencia obsoleta. Se mantiene la frontera entre paquetes y no se reejecuta el extractor de Área 2. Commits: `7b74938bc8fcdf80e0ee9c62082558efdbaf580e`, `e6bbeb8952938ae2757540c3b8b30f88d1278083`, `a2ba5e6f8e809b2e13ce641a986567c53f7a1239`, `19e60a5a6c6483d7165497bc1a58028c75f6b863`. CI de Área 3 e integración 2→3 pendientes de resultado final.
+
+
+### Preservación de resultados parciales del productor de diálogo
+
+Se endureció el adaptador para no perder `status` ni `processedInterventions` del productor por documento. Un documento `limit-reached` hace que el informe importado completo quede marcado `partial`; la limitación queda visible en la salida y no se transforma en una falsa ausencia de asignaciones. Se añadió una prueba para este caso. Commits `91475e26906d6b7a8a0d3acddc2bdb779b944d90` y `566eabb54b5a586211a8bb30eb051544a4823dc1`.

@@ -60,7 +60,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.10.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.30" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.31" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -353,7 +353,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
   characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated",
   automaticLanguageDetection: "not-implemented",
-  morphology: "optional-reviewed-exact-inflected-form-lookup",
+  morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-paradigm-generation",
   syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
   grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics",
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",

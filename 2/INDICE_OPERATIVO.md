@@ -1,3 +1,29 @@
+## DATA-188 — diagnósticos estables de recepciones incompletas (4 de diciembre de 2026)
+
+- El auditor añade `diagnosticCode` y `recommendedAction` por slot para distinguir payload ausente, manifiesto ausente, metadatos corruptos y fallos de validación.
+- Los casos bloqueados indican preservar archivos y revisión manual; no hay reparación ni borrado automático.
+- Pruebas cubren recepción vacía, payload ausente, JSON corrupto, metadatos ausentes, slot vacío y hash incorrecto.
+- CI del nuevo código pendiente. Ficha: [DATA-188](docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md).
+
+## DATA-187 — protección contra recepciones simultáneas (4 de diciembre de 2026)
+
+- El importador reserva `resource.json` con creación exclusiva antes de abrir `documents.jsonl`; el rollback solo trunca si el proceso dueño empezó a escribir.
+- Prueba con 12 recepciones concurrentes: 1 gana, 11 se rechazan y los bytes del ganador permanecen íntegros.
+- CI Área 2→3 #47468297619: Área 2 1.296/1.296; Área 3 2.718/2.718; integración 16/16, todo aprobado.
+- Ficha: [DATA-187](docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md).
+
+## DATA-186 — fuente única de ruta del workspace privado (4 de diciembre de 2026)
+
+- Preparador, auditor, ingesta JSONL y reporte de cobertura importan `DEFAULT_SOURCE_INTAKE_WORKSPACE` desde un módulo común.
+- Pruebas verifican los cuatro defaults y el override explícito. CI Área 2→3 #47467894870 aprobada.
+- Ficha: [DATA-186](docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md).
+
+## DATA-185 — reporte de cobertura usa intake privado v2 (4 de diciembre de 2026)
+
+- Corregido el default heredado de DATA-51 que consultaba el workspace v1.
+- Regresión automatizada y CI Área 2→3 #47467362562 aprobada.
+- Ficha: [DATA-185](docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md).
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

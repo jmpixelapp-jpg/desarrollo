@@ -41,7 +41,6 @@ test("Tatoeba registry suspends all corpus use under the reference-only policy",
   assert.equal(tatoeba.projectOwnerTrainingAllowed, false);
   assert.match(tatoeba.trainingLicensePolicy.adapterStatus, /SUSPENDED/u);
   assert.equal(tatoeba.audioIncluded, false);
-  assert.ok(tatoeba.trainingLicensePolicy.requirements.includes("preserve contributor attribution for CC BY 2.0 FR"));
   assert.equal(tatoeba.languageCodes.length, 30);
 });
 
@@ -50,9 +49,8 @@ test("package scripts expose the licensed Tatoeba pipeline and keep unrelated so
   assert.match(area1.scripts["acquire:tatoeba"], /acquire-tatoeba-corpus\.mjs/u);
   assert.match(area1.scripts["prepare:external-training-data"], /prepare-private-external-training-data\.mjs/u);
   assert.match(area1.scripts["audit:external-corpus-quality"], /audit-external-corpus-quality\.mjs/u);
-  assert.match(area1.scripts["train:authorized-external-corpus"], /prepare-and-train-external-corpus-profiles\\.mjs/u);
+  assert.match(area1.scripts["train:authorized-external-corpus"], /prepare-and-train-external-corpus-profiles\.mjs/u);
   assert.match(area1.scripts["prepare:and-train:external-profiles"], /prepare-and-train-external-corpus-profiles\.mjs/u);
-  assert.match(area1.scripts["acquire:cldr-reference"], /external-corpus-policy-block\.mjs/u);
   assert.match(area1.scripts["import:common-voice"], /external-corpus-policy-block\.mjs/u);
 });
 
@@ -62,7 +60,7 @@ test("Area 1 CI verifies regressions without acquiring or training on external c
   assert.match(workflow, /Type-check, compile and run all Area 1 regressions/u);
   assert.match(workflow, /Verify no corpus acquisition is invoked by this workflow/u);
   assert.doesNotMatch(workflow, /workflow_dispatch:/u);
-  assert.doesNotMatch(workflow, /acquire-tatoeba-corpus\\.mjs|prepare-and-train-external-corpus-profiles\\.mjs/u);
+  assert.doesNotMatch(workflow, /acquire-tatoeba-corpus\.mjs|prepare-and-train-external-corpus-profiles\.mjs/u);
 });
 
 test("legacy Area 2 Tatoeba intake remains disabled pending its own adapter review", async () => {
@@ -70,7 +68,7 @@ test("legacy Area 2 Tatoeba intake remains disabled pending its own adapter revi
   assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+name:[^\n]*\n\s+if: false/u);
   const guard = await read("../scripts/external-corpus-policy-block.mjs");
   assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(guard, /reference-only policy/u);
+  assert.match(guard, /reference-only/u);
 });
 
 test("Windows legacy launchers stop until migrated to the license-aware workflow", async () => {

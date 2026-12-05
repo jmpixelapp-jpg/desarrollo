@@ -144,6 +144,9 @@ export function auditCharacterKnowledgeProgression(
         !EPISTEMIC_KINDS.includes(event.epistemicKind)) {
       throw new TypeError("eventKind o epistemicKind no admitido.");
     }
+    if (event.sourceChain !== undefined && event.eventKind !== "acquired" && event.eventKind !== "corrected") {
+      throw new RangeError("sourceChain solo corresponde a la adquisición o corrección de conocimiento.");
+    }
     if (event.useMode !== undefined && !USE_MODES.includes(event.useMode)) {
       throw new TypeError("useMode no admitido.");
     }

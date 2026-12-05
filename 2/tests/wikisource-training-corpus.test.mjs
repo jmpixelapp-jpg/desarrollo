@@ -175,7 +175,8 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.deepEqual(report.missingBaseLanguages, ["es"]);
   assert.equal(report.gates.data30InventoryEffect, "none");
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].options.headers["user-agent"].includes("DATA-148"), true);
+  assert.equal(calls[0].options.headers["user-agent"].includes("DATA-148/0.3.0"), true);
+  assert.equal(calls[1].options.headers["user-agent"].includes("DATA-148/0.3.0"), true);
   assert.equal(calls[0].options.redirect, "error");
   assert.equal(calls[1].url, "https://en.wikisource.org/w/rest.php/v1/revision/914/html");
   assert.equal(calls[1].options.redirect, "error");
@@ -246,6 +247,30 @@ test("DATA-182 bloquea si cambia la licencia de transcripción desde la revisió
     /licencia de transcripción observada no coincide/u
   );
   assert.equal(calls.length, 1, "no debe descargar HTML con una licencia distinta");
+});
+
+test("DATA-182 exige los tres pins revisados antes de hacer solicitudes de red", async t => {
+  const requiredPins = [
+    ["expectedPageId", /expectedPageId exacto revisado/u],
+    ["expectedRevisionId", /expectedRevisionId exacto revisado/u],
+    ["expectedTranscriptionLicenseId", /expectedTranscriptionLicenseId compatible y revisada/u]
+  ];
+  for (const [field, expectedError] of requiredPins) {
+    const root = await mkdtemp(join(tmpdir(), "data182-required-pin-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const page = pageSpec();
+    delete page[field];
+    const manifestPath = await manifestFile(root, [page]);
+    const { fetchImpl, calls } = createFetch();
+    await assert.rejects(
+      prepareWikisourceTrainingCorpus({
+        manifestPath, datasetVersion: "2026-12-04", outputRoot: join(root, "private"),
+        catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+      }),
+      expectedError
+    );
+    assert.equal(calls.length, 0, field + " debe bloquearse antes de cualquier petición de red");
+  }
 });
 
 test("DATA-151 bloquea una variante regional sin revisión humana explícita del tag", async t => {

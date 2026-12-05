@@ -276,6 +276,14 @@ export async function auditOriginalSourceIntake({
         if(resourceError)throw resourceError;
         if(decodingError)throw decodingError;
         const digest=sha256Bytes(raw.bytes);
+        if(resource?.family!==family||resource?.languageTag!==target.languageTag||
+           !Array.isArray(resource.variantTags)||resource.variantTags.length!==1||
+           resource.variantTags[0]!==target.languageTag||
+           resource.relativePath!=="corpora/"+target.languageTag+"/"+family+".jsonl") {
+          throw new Error("resource.json no coincide con familia, tag o relativePath canónico.");
+        }
+        if(Number.isSafeInteger(resource.byteLength)&&resource.byteLength!==raw.byteLength)throw new Error("byteLength declarado no coincide con el archivo.");
+        if(typeof resource.sha256==="string"&&resource.sha256.toLowerCase()!==digest)throw new Error("SHA-256 declarado no coincide con el archivo.");
         let ingestionResource;
         try{
           const attestation=verifyHumanAuthorshipDeclaration(
@@ -294,18 +302,11 @@ export async function auditOriginalSourceIntake({
           ingestionResource={...resource};
           delete ingestionResource.authorshipDeclaration;
         }catch(error){
-          result.authorshipDeclarationStatus="invalid-or-untrusted";
-          result.creatorSignatureStatus="invalid-or-untrusted";
+          const signatureValue=resource?.authorshipDeclaration?.signature?.valueBase64;
+          result.authorshipDeclarationStatus=signatureValue?"invalid-or-untrusted":"invalid-or-missing";
+          result.creatorSignatureStatus=signatureValue?"invalid-or-untrusted":"not-present";
           throw error;
         }
-        if(resource?.family!==family||resource?.languageTag!==target.languageTag||
-           !Array.isArray(resource.variantTags)||resource.variantTags.length!==1||
-           resource.variantTags[0]!==target.languageTag||
-           resource.relativePath!=="corpora/"+target.languageTag+"/"+family+".jsonl") {
-          throw new Error("resource.json no coincide con familia, tag o relativePath canónico.");
-        }
-        if(Number.isSafeInteger(resource.byteLength)&&resource.byteLength!==raw.byteLength)throw new Error("byteLength declarado no coincide con el archivo.");
-        if(typeof resource.sha256==="string"&&resource.sha256.toLowerCase()!==digest)throw new Error("SHA-256 declarado no coincide con el archivo.");
         const ingestion=ingestSourceCorpusJsonlResource({
           projectId,
           baseLanguage:target.baseLanguage,

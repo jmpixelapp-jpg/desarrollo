@@ -198,3 +198,9 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Commits: `09e777c79945fd870a4cb93bf21f01ada26f3e4e` (código), `4aafe7f4cd69bcb001f7295822c99785671891d7` (prueba).
 - CI pendiente de consulta; esta mejora no cambia el estado de aceptación gold ni equivale a revisión humana.
 - Siguiente: validar CI, añadir casos de discurso indirecto/incisos/citas anidadas y verificar propagación a continuidad y arcos de personajes.
+
+### Validación y corrección del aislamiento de turnos (2026-12-04)
+
+- La primera CI Área 3 #47456791109 detectó parámetros implícitos any en el nuevo filtro de anclaje; se corrigieron mediante tipos explícitos NarrativeSignal y TextEvidence (sin relajar TypeScript estricto).
+- Commit correctivo: cee2873ffddb52dea836e06c043249e877cec1ea. La CI de ese commit aún debe confirmarse; la ejecución anterior no llegó a build ni tests.
+- Próximo paso: validar completamente el commit correctivo y resolver cualquier fallo antes de considerar cerrado este incremento.

@@ -1254,6 +1254,13 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
         }
         const expectedOutcome = deriveScoredCueOutcome(occurrence.candidates, "entryId");
         const selected = expectedOutcome?.selected ?? undefined;
+        const selectedInterpretation = typeof selected?.interpretation === "string"
+          ? selected.interpretation : null;
+        const selectedLiteralInterpretation = typeof selected?.literalInterpretation === "string"
+          ? selected.literalInterpretation : null;
+        const selectedCulturalNote = typeof selected?.culturalNote === "string"
+          ? selected.culturalNote : null;
+        const selectedRegister = typeof selected?.register === "string" ? selected.register : null;
         const expectedDecision = expectedOutcome === null ? null :
           expectedOutcome.decision === "none" ? "candidate" :
             expectedOutcome.decision === "ambiguous" ? "ambiguous" : "recognized";
@@ -1266,7 +1273,11 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
           occurrence.selectedEntryId === (
             expectedOutcome?.decision === "resolved" ? selected?.entryId as string : null
           ) &&
-          occurrence.interpretationStatus === expectedInterpretationStatus;
+          occurrence.interpretationStatus === expectedInterpretationStatus &&
+          (expectedOutcome?.decision !== "resolved" ||
+            (selectedInterpretation !== null && selectedRegister !== null &&
+              (selected?.literalInterpretation === undefined || selectedLiteralInterpretation !== null) &&
+              (selected?.culturalNote === undefined || selectedCulturalNote !== null)));
         if (!decisionIsConsistent) {
           return rejected("pragmatic-decision-inconsistent",
             "La decisión pragmática no coincide con sus candidatos ni con el identificador seleccionado.");
@@ -1278,10 +1289,10 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
           decision: occurrence.decision,
           interpretationStatus: occurrence.interpretationStatus,
           selectedEntryId: occurrence.selectedEntryId,
-          interpretation: selected?.interpretation ?? null,
-          literalInterpretation: selected?.literalInterpretation ?? null,
-          culturalNote: selected?.culturalNote ?? null,
-          register: selected?.register ?? null,
+          interpretation: selectedInterpretation,
+          literalInterpretation: selectedLiteralInterpretation,
+          culturalNote: selectedCulturalNote,
+          register: selectedRegister,
           candidateEntryIds: Object.freeze(occurrence.candidates.map(candidate => candidate.entryId))
         }));
         for (const candidate of occurrence.candidates) addEvidence("pragmatics", candidate.provenance);

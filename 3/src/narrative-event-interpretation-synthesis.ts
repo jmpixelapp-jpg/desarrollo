@@ -219,6 +219,21 @@ export function synthesizeNarrativeEventInterpretation(input: {
   if(optional.some(report=>report.projectId!==projectId)) throw new RangeError("Los informes de síntesis deben pertenecer al mismo proyecto.");
   const eventIds=new Set(work.events.map(event=>event.eventId));
   if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
+  const dialogueUtteranceIds=new Set<string>();
+  for(const match of input.dialogueBridge?.matches??[]){
+    if(dialogueUtteranceIds.has(match.utteranceId)){
+      throw new RangeError("El puente de diálogo contiene utteranceId duplicados.");
+    }
+    dialogueUtteranceIds.add(match.utteranceId);
+    if(match.eventCandidateIds.some(eventId=>!eventIds.has(eventId))){
+      throw new RangeError("Un turno de diálogo apunta a un acontecimiento ausente.");
+    }
+  }
+  for(const group of input.perspectiveClaims?.groups??[]){
+    if(group.eventIds.some(eventId=>!eventIds.has(eventId))){
+      throw new RangeError("Un grupo de perspectiva apunta a un acontecimiento ausente.");
+    }
+  }
   const externalCausal=input.crossDocumentCausalLinks?.links??[];
   for(const link of externalCausal) if(!eventIds.has(link.causeEventId)||!eventIds.has(link.effectEventId)) throw new RangeError("Un vínculo causal externo apunta a un acontecimiento ausente.");
   const indexBy=<T,>(items:readonly T[],keyOf:(item:T)=>string):Map<string,T[]>=>{

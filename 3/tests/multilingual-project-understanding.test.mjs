@@ -336,3 +336,25 @@ test("integrates perspective-aware claim auditing into complete project understa
  assert.equal(report.counts.perspectiveClaimGroups,1);
  assert.equal(report.counts.sameContextClaimConflicts,0);
 });
+
+test("imports Area 2 unresolved dialogue participant pronouns with exact snapshot evidence",()=>{
+ const s=snap("chapter-dialogue","Ana dijo que él volvería.");
+ const start=s.text.indexOf("él"),end=start+2;
+ const payload={producer:"narrative-dialogue-participant-resolution",contractVersion:"1.0.0",documents:[{documentId:s.documentId,revision:s.revision,status:"complete",processedInterventions:1,assignments:[{id:"assignment-1",projectId:s.projectId,documentId:s.documentId,revision:s.revision,participantSource:"narrator-reported",reviewStatus:"candidate",unresolvedPronounReferences:[{role:"speaker",pronoun:"él",evidence:{documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)},resolutionStatus:"unresolved"}]}]}]};
+ const report=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:s}],dialogueParticipantAssignments:payload});
+ assert.equal(report.dialogueParticipantAssignments.counts.assignments,1);
+ assert.equal(report.dialogueParticipantAssignments.counts.unresolvedPronounReferences,1);
+ assert.equal(report.counts.importedParticipantAssignments,1);
+ assert.equal(report.counts.importedUnresolvedPronounReferences,1);
+ const imported=report.documents[0].dialogueReferenceContext;
+ assert.equal(imported.unmatchedReferenceCount,1);
+ assert.equal(imported.items.length,0);
+ assert.equal(report.dialogueParticipantAssignments.documents[0].references[0].resolutionStatus,"not-confirmed");
+ assert.equal(report.dialogueParticipantAssignments.documents[0].references[0].candidateStatus,"unresolved");
+});
+test("rejects Area 2 dialogue participant evidence from a stale revision",()=>{
+ const s=snap("chapter-stale","Ana dijo que él volvería.");
+ const start=s.text.indexOf("él"),end=start+2;
+ const payload={producer:"narrative-dialogue-participant-resolution",contractVersion:"1.0.0",documents:[{documentId:s.documentId,revision:s.revision,status:"complete",processedInterventions:1,assignments:[{id:"assignment-1",projectId:s.projectId,documentId:s.documentId,revision:s.revision,participantSource:"narrator-reported",reviewStatus:"candidate",unresolvedPronounReferences:[{role:"speaker",pronoun:"él",evidence:{documentId:s.documentId,revision:0,start,end,excerpt:s.text.slice(start,end)},resolutionStatus:"unresolved"}]}]}]};
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:s}],dialogueParticipantAssignments:payload}),/revisión|snapshot/u);
+});

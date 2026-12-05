@@ -386,7 +386,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
               observation.revision===entry.evidence.revision&&observation.sourceEventId===sourceEventId&&
               observation.sourceRelation==="transmitted"&&observation.sourceCharacterId===match.recipientId&&
               observation.chronologyOrder<entry.chronologyOrder&&observation.evidence.start>=match.utteranceEvidence.end&&
-              observation.evidence.start<entry.evidence.start)
+              observation.evidence.end<=entry.evidence.start)
             .map(observation=>Object.freeze({
               utteranceId:match.utteranceId,knowledgeEntryId:observation.entryId,
               speakerId:match.speakerId,recipientId:match.recipientId,itemId:observation.itemId,

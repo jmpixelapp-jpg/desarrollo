@@ -181,6 +181,7 @@ const SCRIPT_FIXTURES = Object.freeze({
   Latin: "The original text records people, places, work and memory. ",
   Han: "漢字中文內容記錄村落人民的生活與歷史。",
   Japanese: "日本語の文章には漢字かなカタカナが含まれています。",
+  Hangul: "한국어 문장은 사람과 장소와 일상의 이야기를 기록합니다. ",
   Cyrillic: "Русский текст описывает людей, места, историю и повседневную жизнь. ",
   Greek: "Το ελληνικό κείμενο περιγράφει ανθρώπους, τόπους και την καθημερινή ζωή. ",
   Arabic: "هذا نص عربي يصف الناس والأماكن والحياة اليومية والتاريخ. ",
@@ -194,7 +195,7 @@ const SCRIPT_FIXTURES = Object.freeze({
 const LANGUAGE_SCRIPT_FIXTURES = Object.freeze({
   en: "Latin", zh: "Han", es: "Latin", fr: "Latin", de: "Latin",
   ru: "Cyrillic", ja: "Japanese", pt: "Latin", it: "Latin", ar: "Arabic",
-  ko: "Japanese", nl: "Latin", hi: "Devanagari", bn: "Bengali",
+  ko: "Hangul", nl: "Latin", hi: "Devanagari", bn: "Bengali",
   ur: "Arabic", tr: "Latin", pl: "Latin", sv: "Latin", fa: "Arabic",
   id: "Latin", vi: "Latin", el: "Greek", he: "Hebrew", uk: "Cyrillic",
   ro: "Latin", cs: "Latin", th: "Thai", da: "Latin", no: "Latin", ta: "Tamil"

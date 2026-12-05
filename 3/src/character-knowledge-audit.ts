@@ -320,26 +320,20 @@ export function auditCharacterKnowledgeProgression(
   const sourceAcquisitionSummaries = new Map<string, {
     readonly earliestOrder: number;
     readonly earliestEvent: CharacterKnowledgeEventInput;
-    readonly earliestOrderIsAmbiguous: boolean;
   }>();
   for (const [groupKey, sourceEvents] of groups) {
     let earliestOrder = Number.POSITIVE_INFINITY;
     let earliestEvent: CharacterKnowledgeEventInput | undefined;
-    let earliestOrderCount = 0;
     for (const sourceEvent of sourceEvents) {
       if (sourceEvent.eventKind !== "acquired") continue;
       if (sourceEvent.chronologyOrder < earliestOrder) {
         earliestOrder = sourceEvent.chronologyOrder;
         earliestEvent = sourceEvent;
-        earliestOrderCount = 1;
-      } else if (sourceEvent.chronologyOrder === earliestOrder) {
-        earliestOrderCount += 1;
       }
     }
     if (earliestEvent) sourceAcquisitionSummaries.set(groupKey, {
       earliestOrder,
-      earliestEvent,
-      earliestOrderIsAmbiguous: earliestOrderCount > 1
+      earliestEvent
     });
   }
 
@@ -353,8 +347,7 @@ export function auditCharacterKnowledgeProgression(
       ]);
       const sourceSummary = sourceAcquisitionSummaries.get(sourceKey);
       if (!sourceSummary) continue;
-      if (sourceSummary.earliestOrder <= recipientEvent.chronologyOrder ||
-          sourceSummary.earliestOrderIsAmbiguous) continue;
+      if (sourceSummary.earliestOrder <= recipientEvent.chronologyOrder) continue;
       const sourceEvent = sourceSummary.earliestEvent;
       reviewItems.push(Object.freeze({
         characterId: recipientEvent.characterId,

@@ -197,7 +197,9 @@ export function buildNarrativeWorkContext(input: {
   const documents=[...snapshots.values()].map(snapshot=>Object.freeze({documentId:snapshot.documentId,revision:snapshot.revision,
     ...(editorialOrders.has(snapshot.documentId)?{documentOrder:editorialOrders.get(snapshot.documentId)!}:{}),language:snapshot.language,...(snapshot.title!==undefined?{title:snapshot.title}:{}),eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))
     .sort((a,b)=>a.documentOrder!==undefined&&b.documentOrder!==undefined?a.documentOrder-b.documentOrder:a.documentOrder!==undefined?-1:b.documentOrder!==undefined?1:a.documentId.localeCompare(b.documentId));
-  events.sort((a,b)=>a.evidence.documentId.localeCompare(b.evidence.documentId)||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
+  const documentOrderRank = new Map(documents.map((document, index) => [document.documentId, index]));
+  events.sort((a,b)=>(documentOrderRank.get(a.evidence.documentId)!-documentOrderRank.get(b.evidence.documentId)!)||
+    a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
   temporalEdges.sort((a,b)=>a.relationId.localeCompare(b.relationId));
   causalEdges.sort((a,b)=>a.linkId.localeCompare(b.linkId));
   impacts.sort((a,b)=>a.impactId.localeCompare(b.impactId));

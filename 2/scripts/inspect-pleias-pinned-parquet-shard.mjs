@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import {
   PLEIAS_DATASET_API_URL, PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION,
-  classifyPleiasLicense
+  classifyPleiasLicense, mapPleiasLanguage
 } from "./acquire-pleias-common-corpus.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
@@ -207,7 +208,7 @@ function summarizeMetadata(metadata, schema) {
   };
 }
 
-export function summarizePleiasMetadataRows(rows) {
+export function summarizePleiasMetadataRows(rows, catalog = null) {
   if (!Array.isArray(rows)) throw new TypeError("metadata rows debe ser una lista.");
   const openTypes = Object.create(null);
   const collections = Object.create(null);
@@ -217,13 +218,18 @@ export function summarizePleiasMetadataRows(rows) {
   const openCultureLicenses = Object.create(null);
   const openCultureLanguages = Object.create(null);
   const openCultureSubcollectionLicensePairs = Object.create(null);
+  const openCultureBaseLanguages = Object.create(null);
+  const openCultureUnmappedLanguages = Object.create(null);
+  const openCultureExactTags = Object.create(null);
+  let openCultureExactTagRows = 0;
+  let openCultureBaseFallbackRows = 0;
+  let openCultureRows = 0;
   let sourceIdentifierCount = 0;
   let identifierLooksLikeUrlCount = 0;
   let identifierNonUrlCount = 0;
   let identifierMissingCount = 0;
   let titleMissingCount = 0;
   let creatorMissingCount = 0;
-  let openCultureRows = 0;
   let openCulturePublicDomainOrCc0Rows = 0;
   let openCultureAttributionLicenseRows = 0;
   let openCultureRejectedLicenseRows = 0;
@@ -273,6 +279,22 @@ export function summarizePleiasMetadataRows(rows) {
       const pair = collection + " | " + (licenseText || "(missing)");
       openCultureSubcollectionLicensePairs[pair] =
         (openCultureSubcollectionLicensePairs[pair] ?? 0) + 1;
+      if (catalog && language) {
+        const mapped = mapPleiasLanguage(language, catalog);
+        if (mapped) {
+          openCultureBaseLanguages[mapped.baseLanguage] =
+            (openCultureBaseLanguages[mapped.baseLanguage] ?? 0) + 1;
+          if (mapped.languageTagWasExact) {
+            openCultureExactTagRows += 1;
+            openCultureExactTags[mapped.languageTag] =
+              (openCultureExactTags[mapped.languageTag] ?? 0) + 1;
+          } else {
+            openCultureBaseFallbackRows += 1;
+          }
+        } else {
+          count(openCultureUnmappedLanguages, language);
+        }
+      }
       if (classifyPleiasLicense(licenseText).accepted) {
         openCulturePublicDomainOrCc0Rows += 1;
       } else {
@@ -309,6 +331,19 @@ export function summarizePleiasMetadataRows(rows) {
     openCultureLicenses: sortCounts(openCultureLicenses),
     openCultureLanguages: sortCounts(openCultureLanguages),
     openCultureSubcollectionLicensePairs: sortCounts(openCultureSubcollectionLicensePairs),
+    targetLanguageCatalog: catalog ? {
+      baseLanguageCount: catalog.baseLanguageCount,
+      targetVariantCount: catalog.targetVariantCount,
+      representedBaseLanguageCount: Object.keys(openCultureBaseLanguages).length,
+      representedBaseLanguages: sortCounts(openCultureBaseLanguages),
+      missingBaseLanguages: [...catalog.packages.keys()].filter(code => !(code in openCultureBaseLanguages)),
+      exactTagCount: Object.keys(openCultureExactTags).length,
+      exactTagRows: openCultureExactTagRows,
+      baseFallbackRows: openCultureBaseFallbackRows,
+      representedExactTags: sortCounts(openCultureExactTags),
+      unmappedLanguageNames: sortCounts(openCultureUnmappedLanguages),
+      regionalVariantsInferred: false
+    } : null,
     rowsMissingCollection,
     rowsMissingLicense,
     rowsMissingLanguage,
@@ -390,9 +425,11 @@ export async function inspectPinnedPleiasParquetShard({
   const metadataRows = await selectedRowReader(file, {
     columns: [...PLEIAS_METADATA_SAMPLE_COLUMNS],
     rowStart: 0,
-    rowEnd: requestedRows
+    rowEnd: requestedRows,
+    includeRowIndex: true
   });
-  const metadataSample = summarizePleiasMetadataRows(metadataRows);
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const metadataSample = summarizePleiasMetadataRows(metadataRows, catalog);
   if (metadataSample.sampleRowCount > requestedRows) {
     fail("el lector devolvió más filas de las solicitadas.");
   }

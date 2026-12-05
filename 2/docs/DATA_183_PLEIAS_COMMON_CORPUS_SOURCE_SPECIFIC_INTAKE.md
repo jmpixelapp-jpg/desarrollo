@@ -27,6 +27,20 @@ El workflow `Area 2 — PleIAs Common Corpus source layout inspection` verifica 
 
 **Corrección del primer reporte:** el resultado anterior de 35 ficheros y 15.177.721.188 bytes correspondía a una sola página (50 entradas del árbol), no al inventario completo. Está supersedido y no debe citarse como tamaño total. La paginación completa fue implementada después; el resultado actual solo se considera completo si `treePaginationComplete=true` y el número de páginas termina sin cursor siguiente.
 
+## 4. Lectura del pie Parquet por rangos HTTP
+
+Se implementó `scripts/inspect-pleias-pinned-parquet-shard.mjs` con `hyparquet` 1.34.1. No descarga el archivo completo: crea un AsyncBuffer remoto que solicita rangos HTTPS y exige HTTP 206, `Content-Range` exacto, tamaño total conocido y host de redirección permitido. La ruta del shard está fijada al commit del Hub, y antes de la lectura se compara en el árbol oficial el tamaño y LFS OID exactos.
+
+Shard de prueba fijado: `common_corpus_8/subset_72_10.parquet`, 388.062.153 bytes, LFS OID `ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055`. Presupuesto: 8 MiB por rango, 32 MiB total y 128 peticiones. El lector procesa únicamente metadatos Parquet (pie, esquema, grupos de filas y tamaños); no lee filas ni textos. Las pruebas verifican respuesta 206, integridad de Content-Range, redirecciones, presupuesto y rechazo de un LFS OID distinto.
+
+Comandos adicionales:
+
+```bash
+npm --prefix 2 run inspect:pleias-shard-footer
+```
+
+La inspección del pie tampoco es adquisición de textos ni validación de derechos por documento. Para iniciar un lector de filas se deberá verificar el SHA-256 completo del shard descargado o de la representación de bytes usada, demostrar el uso de memoria acotado y filtrar cada registro por colección/licencia antes de persistirlo.
+
 ## 4. Estado de adquisición y privacidad
 
 - No se ha descargado ningún shard Parquet ni documento PleIAs mediante esta ruta.
@@ -52,4 +66,4 @@ El comando `acquire:pleias-common-corpus` permanece experimental y no debe ejecu
 4. Comprobar consumo máximo de memoria, cobertura y calidad lingüística. El informe público/CI debe seguir excluyendo texto, IDs, URLs individuales y hashes por documento.
 5. Si no hay un recorrido pequeño y seguro, dejar PleIAs en estado bloqueado y priorizar otra fuente con mejor endpoint de acceso.
 
-El workflow actual es una **inspección metadata-only**, no una descarga ni una adquisición real. DATA-183 no reactiva el importador común heredado, Common Voice ni Tatoeba.
+El workflow actual inspecciona el árbol completo y el pie de un shard mediante rangos HTTP acotados: no descarga el shard completo ni documentos, y no constituye adquisición real. DATA-183 no reactiva el importador común heredado, Common Voice ni Tatoeba.

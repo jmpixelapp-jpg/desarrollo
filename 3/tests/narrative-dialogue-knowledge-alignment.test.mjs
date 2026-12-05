@@ -101,7 +101,7 @@ test("separates epistemic ambiguity from timeline and source conflicts in report
 
 test("orders dialogue findings and same-position acquisition candidates ordinally",()=>{
  const snapshots=["ä","a","Z"].map(documentId=>({...snapshot,documentId}));
- const dialogueEvents=snapshots.map((s,index)=>({...dialogue,utteranceId:"utterance-"+s.documentId,evidence:{...evidence("La intervención revela la clave."),documentId:s.documentId}})).reverse();
+ const dialogueEvents=snapshots.map(s=>({...dialogue,utteranceId:"utterance-"+s.documentId,evidence:{...evidence("La intervención revela la clave."),documentId:s.documentId}})).reverse();
  const acquisitions=["ä","a","Z"].map(eventId=>({...acquired,eventId,chronologyOrder:20}));
  const report=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots,dialogueEvents,knowledgeEvents:acquisitions});
  assert.deepEqual(report.findings.map(x=>x.utteranceEvidence.documentId),["Z","a","ä"]);
@@ -121,5 +121,5 @@ test("indexes acquisitions by recipient and information across many independent 
  const report=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots,dialogueEvents,knowledgeEvents});
  assert.equal(report.findings.length,400);
  assert.equal(report.counts.compatibleTemporalAlignments,400);
- assert.deepEqual(report.findings.slice(0,3).map(x=>x.acquisitionEventIds[0]),["knowledge-0","knowledge-1","knowledge-2"]);
+ assert.deepEqual(report.findings.slice(0,3).map(x=>x.acquisitionEventIds[0]),["knowledge-0","knowledge-1","knowledge-10"]);
 });

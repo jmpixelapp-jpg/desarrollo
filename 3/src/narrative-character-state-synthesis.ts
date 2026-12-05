@@ -52,11 +52,11 @@ export function synthesizeNarrativeCharacterState(input:{readonly evolution:Narr
     !Array.isArray(doc.facets))
     throw new RangeError("El checkpoint documental tiene identidad, revisión u orden inválido.");
    const documentKey=doc.documentId+"@"+doc.revision;
-   if(seenDocumentRevisions.has(documentKey))throw new RangeError("Checkpoint documental duplicado para el mismo documento y revisión.");
-   seenDocumentRevisions.add(documentKey);
    const priorOrder=documentOrders.get(documentKey);
    if(priorOrder!==undefined&&priorOrder!==doc.documentOrder)
     throw new RangeError("Un mismo documento y revisión no puede tener órdenes editoriales contradictorios.");
+   if(seenDocumentRevisions.has(documentKey))throw new RangeError("Checkpoint documental duplicado para el mismo documento y revisión.");
+   seenDocumentRevisions.add(documentKey);
    documentOrders.set(documentKey,doc.documentOrder);
    for(const facet of doc.facets){
     if(!facet||facet.documentId!==doc.documentId||facet.revision!==doc.revision||facet.documentOrder!==doc.documentOrder||

@@ -2652,3 +2652,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Añadida regresión sintética: un segundo personaje comparte deliberadamente el grupo de continuidad, pero su conocimiento no debe aparecer en las decisiones del personaje original. Commits `e4a135c`, `27c471d`; ejecución pendiente.
 
 - La regresión también comprueba que el personaje ajeno no figure entre las observaciones previas usadas para justificar una contradicción declarada. Commit adicional `bd508f5`.
+
+
+## 2026-12-05 — COMPRENSIÓN-30: estado temporal del conocimiento al decidir
+
+- La síntesis de decisiones ya no se limita a enumerar observaciones anteriores: para cada dominio e ítem identifica la última observación anterior a la decisión dentro del mismo personaje, continuidad y timeline.
+- Expone `itemStateAtDecision`: `observed-before-decision`, `forgotten-before-decision`, `rejected-before-decision`, `corrected-before-decision` o `review-required`, junto con `itemStateEvidenceEntryId` para rastrear la observación que sustenta ese estado.
+- Una observación final ambigua, sin orden o empatada no se resuelve arbitrariamente: queda `review-required`. No se afirma verdad objetiva ni se infiere estado mental sin anotación.
+- Regresiones sintéticas: conocimiento adquirido y luego olvidado antes de la decisión; orden empatado que permanece sin resolver. Commits `8e7d47a`, `4add8b0`, `9154af3`, `9a5a6ab`. CI pendiente.

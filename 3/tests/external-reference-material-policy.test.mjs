@@ -95,13 +95,16 @@ test("standalone Area 3 test runner excludes quarantined source readers and cros
   assert.match(runner, /entry\.name === "integration"/u);
 });
 
-test("root owner policy is reference-only and blocks external corpus use", async () => {
+test("root owner policy limits external texts to temporary RUNTIME-30 tests and validation", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   for (const document of [permission, agentRules]) {
-    assert.match(document, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-    assert.match(document, /consulta.*referencia/iu);
-    assert.match(document, /No autoriza.*descargar.*importar.*copiar.*almacenar.*procesar/isu);
+    assert.match(document, /OWNER-CC0-PD-TEST-VALIDATION-2026-12-05/u);
+    assert.match(document, /authorized-literature-sources-v1\.json/u);
+    assert.match(document, /pruebas funcionales y validación del runtime/iu);
+    assert.match(document, /No se permite entrenar, ajustar, evaluar o crear modelos/u);
+    assert.match(document, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   }
-  assert.match(permission, /NO autoriza.*evaluación.*entrenamiento/isu);
+  assert.match(permission, /No se permite incorporar textos.*biblioteca.*producto/isu);
+  assert.match(permission, /dos hablantes competentes independientes/u);
 });

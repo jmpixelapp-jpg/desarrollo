@@ -35,7 +35,7 @@ test("normalizes after into strict precedence and detects a contradictory cycle"
     work, snapshots,
     annotations: [
       annotation("r1", "e1", "e2", "before"),
-      annotation("r2", "e2", "e1", "after", "chapter-2", 0, 7, "Después")
+      annotation("r2", "e1", "e2", "after", "chapter-2", 0, 7, "Después")
     ]
   });
   assert.equal(report.counts.precedenceCycles, 1);
@@ -65,7 +65,7 @@ test("rejects same-document links, missing events and duplicate relation IDs", (
 
 test("rejects evidence from a stale or mismatched snapshot", () => {
   assert.throws(() => buildNarrativeCrossDocumentTemporalAudit({
-    work, snapshots, annotations: [annotation("r1", "e1", "e2", "before", "chapter-1", 0, 6, "Antes ")]
+    work, snapshots, annotations: [annotation("r1", "e1", "e2", "before", "chapter-1", 1, 6, "Antes ")]
   }), /no coincide exactamente/u);
   assert.throws(() => buildNarrativeCrossDocumentTemporalAudit({
     work, snapshots: snapshots.map(s => ({ ...s, revision: 2 })),

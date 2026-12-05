@@ -180,7 +180,7 @@ test("DATA-163 refuses rights bases outside public domain or CC0", async t => {
   await writeManifest(workspace, manifest([item]));
   await assert.rejects(
     auditHumanTestCorpus({ workspace }),
-    /workBasis debe ser public-domain o CC0-1.0/u
+    /workBasis debe ser public-domain, CC0-1.0 o CC-BY-SA-4.0/u
   );
 });
 
@@ -321,4 +321,33 @@ test("DATA-163 chunks long works at grapheme boundaries and accounts for every c
   const serialized = JSON.stringify(report);
   assert.equal(serialized.includes(longText), false);
   assert.equal(serialized.includes("doc-en-long-1"), false);
+});
+
+test("DATA-163 accepts a CC BY-SA 4.0 transcription when its work basis and attribution are explicit", async t => {
+  const workspace = await createWorkspace(t);
+  const item = resource({ documentId:"doc-en-by-sa", sourceWorkId:"work-en-by-sa" });
+  item.rights.workBasis = "public-domain";
+  item.rights.editionBasis = "public-domain";
+  item.rights.transcriptionBasis = "CC-BY-SA-4.0";
+  item.rights.license = "CC-BY-SA-4.0";
+  item.rights.attribution = "Example Human Author, Example work title, source URL, CC BY-SA 4.0.";
+  item.attribution = item.rights.attribution;
+  await writeSource(workspace,item,EN_TEXT);
+  await writeManifest(workspace,manifest([item]));
+  const report = await auditHumanTestCorpus({workspace});
+  assert.equal(report.auditStatus,"passed");
+  assert.equal(report.resourceCount,1);
+  assert.equal(report.usage.data30Admission,false);
+});
+
+test("DATA-163 refuses CC BY-SA 4.0 records without an attribution statement", async t => {
+  const workspace = await createWorkspace(t);
+  const item = resource({ documentId:"doc-en-by-sa-no-attribution", sourceWorkId:"work-en-by-sa-no-attribution" });
+  item.rights.workBasis = "public-domain";
+  item.rights.editionBasis = "public-domain";
+  item.rights.transcriptionBasis = "CC-BY-SA-4.0";
+  item.rights.license = "CC-BY-SA-4.0";
+  await writeSource(workspace,item,EN_TEXT);
+  await writeManifest(workspace,manifest([item]));
+  await assert.rejects(auditHumanTestCorpus({workspace}),/requiere licencia y atribución explícitas/u);
 });

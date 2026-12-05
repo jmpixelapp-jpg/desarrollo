@@ -373,7 +373,7 @@ test("preserves partial producer status instead of treating omitted dialogue ass
 
 test("project orchestration runs candidate comprehension on the same document report and exposes review work",async()=>{
  const file=resolve(dirname(fileURLToPath(import.meta.url)),"../../1/data/own-language-packs/drafts/own-original-morphology-syntax-120-v0.1.0.jsonl");
- const rows=(await readFile(file,"utf8")).trim().split(/\\r?\\n/u).map(line=>JSON.parse(line));
+ const rows=(await readFile(file,"utf8")).trim().split(/\r?\n/u).map(line=>JSON.parse(line));
  const morph=rows.find(row=>row.entryId==="own-ms-en-001");
  assert.ok(morph);
  const s=snap("chapter-candidates","The books are on the table.","en",4);

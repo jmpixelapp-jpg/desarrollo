@@ -408,5 +408,5 @@ test("DATA-189 treats every declared language script as expected", () => {
     rawMarkdown,
     ["Han", "Hiragana", "Katakana"]
   );
-  assert.deepEqual(result.scripts, {});
+  assert.deepEqual(Object.keys(result.scripts), []);
 });

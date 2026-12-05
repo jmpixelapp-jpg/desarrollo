@@ -287,3 +287,14 @@ test("rejects duplicate causal link IDs even when the first link is ambiguous",(
  const events=[event("a","La tormenta destruyó el puente.",1),event("b","El pueblo quedó aislado.",2)];
  assert.throws(()=>audit(events,[link("same","a","b","causes",{status:"ambiguous"}),link("same","a","b")]),/linkId duplicado/u);
 });
+
+test("rejects causal evidence that splits a Unicode surrogate pair",()=>{
+ const unicodeText="😀La tormenta destruyó el puente.";
+ const unicodeSnapshot={...snapshot,text:unicodeText};
+ const invalidEvidence={projectId:"p",documentId:"d",revision:3,start:1,end:3,excerpt:unicodeText.slice(1,3)};
+ assert.throws(()=>auditNarrativeCausality({
+  requestId:"unicode-boundary",snapshot:unicodeSnapshot,coverage:"partial",
+  events:[{eventId:"split-event",timelineId:"main",status:"supported",chronologyOrder:1,causeAssessment:"unknown",evidence:invalidEvidence}],
+  links:[]
+ }),/snapshot/u);
+});

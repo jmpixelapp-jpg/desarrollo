@@ -104,3 +104,15 @@ No se permite saltarse un control de licencia. Los nuevos importadores deben val
 ## 7. Instrucción permanente al agente
 
 El permiso general para uso lícito en entrenamiento y evaluación ya está otorgado; no volver a pedirlo. No obstante, verificar cada fuente y operación. Buscar alternativas cuando una licencia no permita el uso previsto. Documentar en cada sesión avances concretos en código/datos/pruebas, métricas observadas, limitaciones y próximos pasos.
+
+
+### StorySparkQA — muestra de comprensión narrativa contextual
+
+- Repositorio: https://github.com/neuhai/StorySparkQA
+- Revisión fijada: `ad161e9cd2ecc1a926adc144ce39a5416996aea9`.
+- Licencia del dataset/anotaciones: MIT, copyright 2024 Jiaju Chen; conservar el archivo LICENSE y el aviso de copyright.
+- Muestra incorporada: `2/data/external-storysparkqa/peter-rabbit.csv`, 19 pares QA, 9 secciones, 19 conceptos y 5 tipos de relación.
+- Obra subyacente: *The Tale of Peter Rabbit*, Beatrix Potter (1866–1943), primera publicación 1902, Project Gutenberg eBook #14304. La obra original en inglés está revisada como dominio público en Brasil desde 2014-01-01 bajo art. 41 de la Lei 9.610/1998 y en EE. UU. según la ficha de Project Gutenberg. La revisión no cubre ilustraciones, otras ediciones ni traducciones.
+- Usos: entrenamiento/evaluación permitidos para las anotaciones MIT y la obra subyacente en los territorios revisados. En esta etapa se usa como benchmark de evaluación; no se ha ejecutado entrenamiento ni se han evaluado predicciones del modelo.
+- El repositorio StorySparkQA declara 5.868 pares expertos y 278 cuentos derivados de FairytaleQA/Project Gutenberg; solo se incorporó este archivo de una obra. No importar el resto sin revisión por obra y edición.
+- Limitaciones: los mantenedores describen las QA como expert-authored, pero la adjudicación independiente del proyecto está pendiente. Un concepto aparece en forma canónica y no como superficie literal en una sección; el auditor conserva esa discrepancia en vez de rechazarla.

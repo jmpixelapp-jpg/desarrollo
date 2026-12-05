@@ -322,3 +322,46 @@ test("syntax loader normalizes valid out-of-order constituent spans by UTF-16 po
     ["sujet", "noyau verbal", "modificateur de manière", "objet direct"]
   );
 });
+
+
+test("syntax loader preserves legitimate nested constituent spans", async () => {
+  const sentence = "The very old house fell.";
+  const row = {
+    schemaVersion: "1.0.0",
+    entryId: "nested-constituents-en-001",
+    variantTag: "en",
+    sentence,
+    constituents: [
+      { text: "old", role: "adjective-head", startUtf16: 9, endUtf16: 12 },
+      { text: "The very old house", role: "noun-phrase", startUtf16: 0, endUtf16: 19 },
+      { text: "very old", role: "adjective-phrase", startUtf16: 4, endUtf16: 12 }
+    ]
+  };
+  const loaded = await loadRows("en", [row]);
+  assert.equal(loaded.status, "loaded");
+  const syntax = analyzeLanguageSyntax({
+    languageTag: "en", startUtf16: 0, text: sentence, entries: loaded.entries
+  });
+  assert.equal(syntax.status, "complete");
+  assert.deepEqual(
+    syntax.sentences[0].candidates[0].constituents.map(x => x.role),
+    ["noun-phrase", "adjective-phrase", "adjective-head"]
+  );
+});
+
+test("syntax loader rejects crossing constituent spans that cannot form a nested hierarchy", async () => {
+  const sentence = "The very old house fell.";
+  const row = {
+    schemaVersion: "1.0.0",
+    entryId: "crossing-constituents-en-001",
+    variantTag: "en",
+    sentence,
+    constituents: [
+      { text: "The very old", role: "constituent-a", startUtf16: 0, endUtf16: 12 },
+      { text: "old house", role: "constituent-b", startUtf16: 9, endUtf16: 18 }
+    ]
+  };
+  const loaded = await loadRows("en", [row]);
+  assert.equal(loaded.status, "rejected");
+  assert.equal(loaded.error.code, "syntax-entry-invalid");
+});

@@ -36,7 +36,7 @@ test("supports postposed character mentions after the quoted utterance", () => {
   assert.ok(result.candidates.some(x => x.linearPattern === "quote-before-reporting-verb-before-character"));
 });
 
-test("preserves ambiguity when multiple character mentions and speech turns share a sentence", () => {
+test("selects the nearest compatible speaker independently for each quote in a multi-turn sentence", () => {
   const s = snap("Ana dijo: “Hola”, y Luis respondió: “Adiós”.");
   const mentions = [
     { entityId:"ana", entityKind:"character", status:"supported", evidence:ev(s,0,3) },

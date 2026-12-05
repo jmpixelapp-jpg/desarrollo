@@ -309,3 +309,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se añadió regresión para adquisiciones futuras empatadas del emisor; deben seguir generando el hallazgo cuando el receptor adquirió antes.
 - Commits: `962ec3ec` (optimización inicial), `36663119` (conservación exacta del comportamiento en empates futuros), `9151f6c8` (regresión).
 - Validación CI del HEAD `9151f6c8` pendiente; no se afirma PASS hasta completar los workflows.
+
+## COMPRENSIÓN-30 — índice de contención diálogo–acontecimiento (2026-12-05)
+
+- `narrative-event-dialogue-bridge.ts` deja de recorrer todos los acontecimientos por cada turno. Agrupa spans por documento/revisión, ordena por inicio y precalcula máximos de fin; cada turno usa búsqueda binaria y poda de spans que no pueden contenerlo.
+- Se conserva la regla semántica: solo contiene si el acontecimiento cubre el span completo del turno en el mismo documento y revisión; coincidencias múltiples siguen ambiguas y no se infieren causalidad, comprensión del destinatario ni identidad del hablante.
+- Regresión sintética de 1.200 documentos/acontecimientos/turnos con coincidencia individual; no incorpora corpus externo.
+- Commits: implementación `b7aff87e`, prueba `75e097c4`. Validación CI del HEAD posterior pendiente; no declarar aprobado hasta completar los workflows.

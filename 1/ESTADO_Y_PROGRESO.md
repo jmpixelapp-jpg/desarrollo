@@ -1,3 +1,9 @@
+## 2026-12-05 — regresión de estructura Markdown con separadores Unicode
+
+- Se añadió una prueba sintética que combina encabezado, lista y párrafo separados por U+2028/U+2029.
+- Verifica clasificación de bloques, numeración física y reconstrucción literal; no normaliza ni modifica el manuscrito.
+- Próximo paso: validar esta regresión en la suite completa y ampliar casos de separadores mixtos en límites de bloques.
+
 ## 2026-12-05 — segmentación estructural con separadores Unicode
 
 - `structural-segmenter.ts` reconoce ahora U+2028 LINE SEPARATOR y U+2029 PARAGRAPH SEPARATOR como finales de línea físicos, además de LF, CRLF y CR.

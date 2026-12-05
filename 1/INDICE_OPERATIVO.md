@@ -493,3 +493,6 @@ RUNTIME-30 valida que cada token sintáctico tenga ID único, offsets UTF-16 seg
 
 
 RUNTIME-30 también rechaza candidatos con dependencias sintácticas cuyos extremos no existen o apuntan al mismo token. Se evita así producir roles semánticos a partir de grafos sintácticos incompletos. Regresión sintética añadida; commits `a518f01` y `dcceefc`; validación ejecutable pendiente.
+
+
+RUNTIME-30 descarta candidatos que contengan tokens o dependencias malformados, además de spans incorrectos y extremos colgantes. Los datos sintácticos externos se validan como registros antes de acceder a sus campos; se evita una excepción inesperada y la producción de roles semánticos inválidos. Regresión sintética añadida; commits `a7c7bd3` y `71d53c3`; CI pendiente.

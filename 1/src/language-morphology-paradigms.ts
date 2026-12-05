@@ -111,12 +111,18 @@ function validSuffix(value: unknown): value is string {
   if (typeof value !== "string" || value.length > 128) return false;
   for (let index = 0; index < value.length; index++) {
     const unit = value.charCodeAt(index);
-    if (unit < 0x20 || unit === 0x7f || /\p{White_Space}/u.test(value[index]!)) return false;
+    if (unit < 0x20 || unit === 0x7f) return false;
     if (unit >= 0xd800 && unit <= 0xdbff) {
       const next = value.charCodeAt(index + 1);
       if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      const codePoint = 0x10000 + ((unit - 0xd800) << 10) + (next - 0xdc00);
+      if (/\p{White_Space}/u.test(String.fromCodePoint(codePoint))) return false;
       index++;
-    } else if (unit >= 0xdc00 && unit <= 0xdfff) return false;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) {
+      return false;
+    } else if (/\p{White_Space}/u.test(value[index]!)) {
+      return false;
+    }
   }
   return true;
 }

@@ -1,0 +1,315 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import {
+  LANGUAGE_CATALOG,
+  analyzeLanguageSemanticContext,
+  combineApprovedLanguageSemanticContextEntries,
+  loadApprovedLanguageSemanticContextFromPackage,
+  processLanguageDocument
+} from "../dist/index.js";
+
+function makePackage(baseLanguage, rows, reviewStatus = "approved") {
+  const bytes = new TextEncoder().encode(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const language = LANGUAGE_CATALOG.find(item => item.tag === baseLanguage);
+  assert.ok(language, "language catalog entry exists: " + baseLanguage);
+  const resourceId = "semantic-context-" + baseLanguage;
+  return {
+    bytes,
+    resourceId,
+    manifest: {
+      schemaVersion: "1.0.0",
+      packageId: "semantic-context-test-" + baseLanguage,
+      packageVersion: "0.1.0",
+      baseLanguage,
+      displayName: "Project-owned semantic-context test " + baseLanguage,
+      targetVariantTags: [baseLanguage],
+      createdAt: "2026-12-04T12:00:00.000Z",
+      ownerReference: "project",
+      resources: [{
+        resourceId,
+        family: "lexicon",
+        relativePath: "semantic-context/" + baseLanguage + ".jsonl",
+        format: "jsonl",
+        byteLength: bytes.byteLength,
+        sha256,
+        languageTag: baseLanguage,
+        variantTags: [baseLanguage],
+        observedScripts: language.scripts,
+        direction: language.defaultDirection,
+        origin: "project-authored",
+        rightsHolderReference: "project",
+        rightsGrantReference: "grant:" + resourceId,
+        creatorReference: "project-test-author",
+        sourceReference: "project-authored-test:" + resourceId,
+        createdAt: "2026-12-04T12:00:00.000Z",
+        privacyStatus: "non-personal",
+        review: {
+          status: reviewStatus,
+          reviewerReferences: ["synthetic-reviewer-a", "synthetic-reviewer-b"],
+          evidenceReference: "synthetic-review-evidence:" + resourceId,
+          reviewedAt: "2026-12-04T12:00:00.000Z"
+        }
+      }]
+    }
+  };
+}
+
+const BANK_ROWS = [
+  {
+    schemaVersion: "1.0.0",
+    entryId: "en:bank:financial",
+    variantTag: "en",
+    surfaceForm: "bank",
+    senseId: "financial-institution",
+    senseLabel: "financial institution",
+    semanticDomain: "finance",
+    contextCues: ["deposit", "cash", "account", "north"],
+    counterCues: ["river", "shore", "water"],
+    minimumEvidenceHits: 1
+  },
+  {
+    schemaVersion: "1.0.0",
+    entryId: "en:bank:river-edge",
+    variantTag: "en",
+    surfaceForm: "bank",
+    senseId: "river-edge",
+    senseLabel: "land beside a river",
+    semanticDomain: "geography",
+    contextCues: ["river", "shore", "water", "north"],
+    counterCues: ["deposit", "cash", "account"],
+    minimumEvidenceHits: 1
+  }
+];
+
+async function loadEnglishBankEntries(rows = BANK_ROWS, reviewStatus = "approved") {
+  const resource = makePackage("en", rows, reviewStatus);
+  const loaded = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "en",
+    manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+  });
+  return { resource, loaded };
+}
+
+test("context scoring selects the financial sense and retains source evidence", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Mara deposited cash at the bank.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en",
+    startUtf16: 50,
+    text,
+    entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.coverage.occurrenceCount, 1);
+  assert.equal(result.coverage.resolvedCount, 1);
+  const occurrence = result.occurrences[0];
+  assert.equal(occurrence.decision, "resolved");
+  assert.equal(occurrence.selectedSenseId, "financial-institution");
+  assert.equal(text.slice(occurrence.startUtf16 - 50, occurrence.endUtf16 - 50), "bank");
+  const winner = occurrence.candidates.find(item => item.senseId === "financial-institution");
+  assert.ok(winner.positiveEvidence.some(item => item.cue === "cash"));
+  for (const evidence of winner.positiveEvidence) {
+    assert.equal(text.slice(evidence.startUtf16 - 50, evidence.endUtf16 - 50), evidence.cue);
+  }
+});
+
+test("context scoring selects the river sense rather than the financial sense", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const text = "Mara sat on the bank beside the river.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.occurrences[0].decision, "resolved");
+  assert.equal(result.occurrences[0].selectedSenseId, "river-edge");
+});
+
+test("equal contextual evidence stays ambiguous instead of being guessed", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const text = "Mara looked north at the bank.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.ambiguousCount, 1);
+  assert.equal(result.occurrences[0].decision, "ambiguous");
+  assert.equal(result.occurrences[0].selectedSenseId, null);
+});
+
+test("insufficient context produces an explicit abstention", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const text = "Mara walked past the bank.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.abstainedCount, 1);
+  assert.equal(result.occurrences[0].decision, "abstained");
+  assert.equal(result.occurrences[0].reason, "insufficient-context-evidence");
+});
+
+test("surface matching does not match a lexical substring inside a longer word", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text: "Mara is a banker.", entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.coverage.occurrenceCount, 0);
+});
+
+test("the exact locale is enforced and a missing locale resource is unavailable", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "es", startUtf16: 0, text: "Mara vio el banco.", entries: loaded.entries
+  });
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.warning, "no-approved-semantic-context-resource-for-exact-variant");
+});
+
+test("loader blocks a pending semantic resource", async () => {
+  const { loaded } = await loadEnglishBankEntries(BANK_ROWS, "pending");
+  assert.equal(loaded.status, "pending");
+  assert.equal(loaded.entries.length, 0);
+});
+
+test("loader detects modified resource bytes", async () => {
+  const resource = makePackage("en", BANK_ROWS);
+  const changed = new Uint8Array(resource.bytes);
+  changed[changed.length - 3] ^= 1;
+  const loaded = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "en",
+    manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: changed }]
+  });
+  assert.equal(loaded.status, "rejected");
+  assert.match(loaded.error.code, /integrity|mismatch/u);
+});
+
+test("unverified arrays cannot enter the semantic-context analyzer", () => {
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en",
+    startUtf16: 0,
+    text: "cash at the bank",
+    entries: BANK_ROWS
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-semantic-context-input");
+});
+
+test("combination accepts only collections returned by the package loader", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const secondResource = makePackage("es", [{
+    schemaVersion: "1.0.0",
+    entryId: "es:banco:financial",
+    variantTag: "es",
+    surfaceForm: "banco",
+    senseId: "financial-institution",
+    senseLabel: "institución financiera",
+    semanticDomain: "finanzas",
+    contextCues: ["depósito", "dinero"],
+    counterCues: ["río", "orilla"],
+    minimumEvidenceHits: 1
+  }]);
+  const second = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "es",
+    manifest: secondResource.manifest,
+    assets: [{ resourceId: secondResource.resourceId, bytes: secondResource.bytes }]
+  });
+  assert.equal(second.status, "loaded");
+  const combined = combineApprovedLanguageSemanticContextEntries([loaded.entries, second.entries]);
+  assert.ok(combined);
+  assert.equal(combined.length, 3);
+  assert.equal(combineApprovedLanguageSemanticContextEntries([BANK_ROWS]), null);
+});
+
+test("public document pipeline exposes contextual profiles with absolute source offsets", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const text = "Mara deposited cash at the bank.";
+  const result = processLanguageDocument({
+    projectId: "semantic-runtime-integration",
+    documentId: "english-bank-sense",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en",
+    approvedSemanticContextEntries: loaded.entries
+  });
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  assert.equal(result.semanticContextProfiles.length, 1);
+  const analysis = result.semanticContextProfiles[0].analysis;
+  assert.equal(analysis.status, "complete");
+  assert.equal(analysis.occurrences[0].selectedSenseId, "financial-institution");
+  const occurrence = analysis.occurrences[0];
+  assert.equal(text.slice(occurrence.startUtf16, occurrence.endUtf16), "bank");
+});
+
+test("the runtime rejects semantic entries whose locale is not declared by the document", async () => {
+  const spanishRows = [{
+    schemaVersion: "1.0.0",
+    entryId: "es:banco:financial",
+    variantTag: "es",
+    surfaceForm: "banco",
+    senseId: "financial-institution",
+    senseLabel: "institución financiera",
+    semanticDomain: "finanzas",
+    contextCues: ["depósito"],
+    counterCues: ["río"],
+    minimumEvidenceHits: 1
+  }];
+  const resource = makePackage("es", spanishRows);
+  const loaded = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "es",
+    manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+  });
+  assert.equal(loaded.status, "loaded");
+  const result = processLanguageDocument({
+    projectId: "semantic-runtime-locale-guard",
+    documentId: "english-only",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode("The bank is closed."),
+    languageTag: "en",
+    approvedSemanticContextEntries: loaded.entries
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "approved-semantic-context-language-mismatch");
+});
+
+test("technical package/runtime path is callable for each of the 30 catalogued base locales", async () => {
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  for (const language of LANGUAGE_CATALOG) {
+    const rows = [{
+      schemaVersion: "1.0.0",
+      entryId: language.tag + ":sample-sense",
+      variantTag: language.tag,
+      surfaceForm: "x",
+      senseId: "sample-sense",
+      senseLabel: "synthetic test sense",
+      semanticDomain: "synthetic-test",
+      contextCues: ["q"],
+      counterCues: [],
+      minimumEvidenceHits: 1
+    }];
+    const resource = makePackage(language.tag, rows);
+    const loaded = await loadApprovedLanguageSemanticContextFromPackage({
+      languageTag: language.tag,
+      manifest: resource.manifest,
+      assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+    });
+    assert.equal(loaded.status, "loaded", language.tag + ": verified package");
+    const result = analyzeLanguageSemanticContext({
+      languageTag: language.tag,
+      startUtf16: 0,
+      text: "q x q",
+      entries: loaded.entries
+    });
+    assert.equal(result.status, "complete", language.tag + ": runtime result");
+    assert.equal(result.coverage.resolvedCount, 1, language.tag + ": resolved synthetic contract case");
+    assert.equal(result.occurrences[0].selectedSenseId, "sample-sense", language.tag + ": selected synthetic sense");
+  }
+});

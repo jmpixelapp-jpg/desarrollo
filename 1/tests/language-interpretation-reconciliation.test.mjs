@@ -293,6 +293,7 @@ test("one interpretation ledger reconciles all six evidence dimensions for each 
     const result = reconcileLanguageInterpretationEvidence(fixture.input);
     assert.equal(result.status, "complete", locale.tag + ": " + JSON.stringify(result.error));
     assert.equal(result.language.tag, locale.tag);
+    assert.equal(result.schemaVersion, "1.1.0");
     assert.equal(result.coverage.allDimensionsComplete, true);
     assert.equal(result.coverage.morphology.alignedTokenCount, 2);
     assert.equal(result.coverage.grammaticalRelations.consistentCount, 1);

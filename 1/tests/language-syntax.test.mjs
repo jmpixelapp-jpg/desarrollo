@@ -307,7 +307,7 @@ test("syntax loader normalizes valid out-of-order constituent spans by UTF-16 po
     constituents: [
       { text: "La gardienne", role: "sujet", startUtf16: 0, endUtf16: 12 },
       { text: "referma", role: "noyau verbal", startUtf16: 13, endUtf16: 20 },
-      { text: "la porte du musée", role: "objeto directo", startUtf16: 31, endUtf16: 48 },
+      { text: "la porte du musée", role: "objet direct", startUtf16: 31, endUtf16: 48 },
       { text: "doucement", role: "modificateur de manière", startUtf16: 21, endUtf16: 30 }
     ]
   };
@@ -319,6 +319,6 @@ test("syntax loader normalizes valid out-of-order constituent spans by UTF-16 po
   assert.equal(analysis.status, "complete");
   assert.deepEqual(
     analysis.sentences[0].candidates[0].constituents.map(x => x.role),
-    ["sujet", "noyau verbal", "modificateur de manière", "objeto directo"]
+    ["sujet", "noyau verbal", "modificateur de manière", "objet direct"]
   );
 });

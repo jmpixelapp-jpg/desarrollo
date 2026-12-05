@@ -69,6 +69,14 @@ const KNOWLEDGE_STATES: readonly CharacterKnowledgeAtUtterance[] = [
   "known", "not-yet-known", "unknown"
 ];
 
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff &&
+    after >= 0xdc00 && after <= 0xdfff;
+}
+
 function requireIdentifier(value: unknown, label: string): asserts value is string {
   if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
     throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
@@ -141,6 +149,8 @@ export function auditCharacterDialogue(
         !Number.isSafeInteger(evidence.start) || !Number.isSafeInteger(evidence.end) ||
         evidence.start < 0 || evidence.end <= evidence.start ||
         evidence.end > snapshot.text.length ||
+        splitsSurrogatePair(snapshot.text, evidence.start) ||
+        splitsSurrogatePair(snapshot.text, evidence.end) ||
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
     }

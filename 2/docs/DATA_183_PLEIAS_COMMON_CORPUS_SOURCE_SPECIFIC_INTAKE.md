@@ -13,7 +13,7 @@
 
 La primera prueba conectada de adquisición consultó la API oficial `/rows` y recibió HTTP 422: un row group exigía leer 808.219.040 bytes, por encima del límite de 300.000.000 bytes del servicio. Reducir el tamaño de página no evita que el visor tenga que escanear ese row group. Por seguridad, el workflow ya no intenta adquirir texto por `/rows`.
 
-El filtro local de filas permanece como código experimental y pruebas unitarias: colección OpenCulture; Public Domain/CC0 por defecto; CC-BY-4.0 y ODC-By-1.0 únicamente con permiso de atribución explícito; NC/ND/SA/no reconocidas excluidas; identificador único; URL HTTPS; idioma/tag del catálogo; tamaño limitado; descarte preliminar de posibles emails/teléfonos; atribución conservada cuando aplica. Las pruebas unitarias usan fixtures y **no** son prueba de adquisición.
+El filtro local de filas permanece como código experimental y pruebas unitarias: open type OpenCulture y subcolección conservada; Public Domain/CC0 por defecto; CC-BY-4.0 y ODC-By-1.0 únicamente con permiso de atribución explícito; NC/ND/SA/no reconocidas excluidas; identificador único; URL HTTPS; idioma/tag del catálogo; tamaño limitado; descarte preliminar de posibles emails/teléfonos; atribución conservada cuando aplica. Las pruebas unitarias usan fixtures y **no** son prueba de adquisición.
 
 ## 3. Inspección de layout Parquet
 
@@ -62,7 +62,7 @@ El comando `acquire:pleias-common-corpus` permanece experimental y no debe ejecu
 
 1. Obtener el inventario completo y verificado por paginación, con tamaños/ETags o LFS hashes y resumen por directorio.
 2. Comprobar si existen particiones de OpenCulture separables antes de descargar un shard mixto; un nombre `subset_*` por sí solo no prueba colección ni licencia.
-3. Si hay un shard manejable, descargar solo ese archivo a staging privado, verificar hash exacto, leer Parquet por batches acotados y filtrar `collection`/`license` antes de persistir texto. No tratar el SHA del Hub como hash del contenido del shard.
+3. Si hay un shard manejable, descargar solo ese archivo a staging privado, verificar hash exacto, leer Parquet por batches acotados y filtrar `open type`/`license` antes de persistir texto y conservar `collection` como subcolección. No tratar el SHA del Hub como hash del contenido del shard.
 4. Comprobar consumo máximo de memoria, cobertura y calidad lingüística. El informe público/CI debe seguir excluyendo texto, IDs, URLs individuales y hashes por documento.
 5. Si no hay un recorrido pequeño y seguro, dejar PleIAs en estado bloqueado y priorizar otra fuente con mejor endpoint de acceso.
 

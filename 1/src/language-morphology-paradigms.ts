@@ -82,6 +82,24 @@ export type LanguageMorphologyParadigmsLoadResult =
   | LanguageMorphologyParadigmsLoaded
   | LanguageMorphologyParadigmsBlocked;
 
+export interface LanguageMorphologyParadigmRulesCombined {
+  readonly status: "combined";
+  readonly localeCount: number;
+  readonly ruleCount: number;
+  readonly rules: readonly LanguageMorphologyParadigmRule[];
+}
+
+export interface LanguageMorphologyParadigmRulesCombineFailure {
+  readonly status: "rejected";
+  readonly rules: readonly [];
+  readonly error: { readonly code: string; readonly message: string };
+}
+
+export type LanguageMorphologyParadigmRulesCombineResult =
+  | LanguageMorphologyParadigmRulesCombined
+  | LanguageMorphologyParadigmRulesCombineFailure;
+
+
 const VERIFIED_PARADIGM_RULE_COLLECTIONS = new WeakSet<object>();
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -176,6 +194,68 @@ export function isVerifiedLanguageMorphologyParadigmRuleCollection(
   value: unknown
 ): value is readonly LanguageMorphologyParadigmRule[] {
   return Array.isArray(value) && VERIFIED_PARADIGM_RULE_COLLECTIONS.has(value);
+}
+
+/** Combines verified exact-variant paradigm rule collections for mixed-language documents. */
+export function combineApprovedLanguageMorphologyParadigmRuleCollections(
+  input: unknown
+): LanguageMorphologyParadigmRulesCombineResult {
+  const rejected = (code: string, message: string): LanguageMorphologyParadigmRulesCombineFailure =>
+    Object.freeze({
+      status: "rejected",
+      rules: Object.freeze([]) as readonly [],
+      error: Object.freeze({ code, message })
+    });
+  if (!Array.isArray(input) || input.length === 0 || input.length > 128 ||
+      !input.every(item => Array.isArray(item) && VERIFIED_PARADIGM_RULE_COLLECTIONS.has(item))) {
+    return rejected("paradigm-collections-not-verified",
+      "Se requieren colecciones de paradigmas procedentes de cargadores verificados.");
+  }
+  const combined: LanguageMorphologyParadigmRule[] = [];
+  const identities = new Set<string>();
+  const resourceHashes = new Map<string, string>();
+  const variants = new Set<string>();
+  for (const collection of input as readonly (readonly LanguageMorphologyParadigmRule[])[]) {
+    for (const rule of collection) {
+      if (combined.length >= MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES) {
+        return rejected("paradigm-combined-rule-limit",
+          "La combinación supera el máximo global de reglas morfológicas.");
+      }
+      const locale = resolveLanguageTag(rule.variantTag);
+      if (locale.status !== "catalogued" || locale.canonicalTag !== rule.variantTag ||
+          locale.baseLanguage !== rule.languageTag) {
+        return rejected("paradigm-combined-locale-mismatch",
+          "Una regla combinada no corresponde a su variante BCP 47 exacta.");
+      }
+      const identity = rule.variantTag + "\u0000" + rule.ruleId;
+      if (identities.has(identity)) {
+        return rejected("paradigm-combined-rule-duplicate",
+          "La combinación contiene ruleId duplicado dentro de una variante exacta.");
+      }
+      identities.add(identity);
+      const resourceKey = rule.variantTag + "\u0000" + rule.resourceId;
+      const priorHash = resourceHashes.get(resourceKey);
+      if (priorHash !== undefined && priorHash !== rule.resourceSha256) {
+        return rejected("paradigm-combined-resource-hash-conflict",
+          "Un resourceId combinado declara hashes distintos para la misma variante.");
+      }
+      resourceHashes.set(resourceKey, rule.resourceSha256);
+      variants.add(rule.variantTag);
+      combined.push(rule);
+    }
+  }
+  if (combined.length === 0) {
+    return rejected("paradigm-combined-empty",
+      "La combinación no contiene reglas de paradigma.");
+  }
+  const frozen = Object.freeze(combined);
+  VERIFIED_PARADIGM_RULE_COLLECTIONS.add(frozen);
+  return Object.freeze({
+    status: "combined",
+    localeCount: variants.size,
+    ruleCount: frozen.length,
+    rules: frozen
+  });
 }
 
 /** Load reviewed project-authored paradigm JSONL after manifest, rights, review and SHA-256 checks. */

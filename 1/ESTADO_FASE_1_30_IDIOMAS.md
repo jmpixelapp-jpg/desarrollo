@@ -10,7 +10,9 @@
 
 **Pruebas específicas y completas:** CI del commit `ed5c460d7c4c0faa5c4b4e48c3aaec4280784f51`, run `47497436323`: **288/288 pruebas específicas aprobadas, 0 fallidas**, más **9/9 controles de política**. En ese log pasaron expresamente la tokenización automática, los separadores Unicode, la comparación de lema predicativo, ambos umbrales de contexto y el margen pragmático.
 
-CI integral del Área 1 en el commit `99612e05f96b6134f5a4cdea22ca3971dfb432d5`, run `47497643357`: compilación/type-check correctos; suite completa **2.263/2.263 aprobadas, 0 fallidas**; controles suplementarios **9/9**; Node.js 26 en Ubuntu, macOS y Windows aprobados. Al registrar esta entrada, el workflow seguía ejecutando auditorías de paquetes propios y preflight de QA de 30 idiomas; no confundir el PASS de la suite con el cierre del workflow completo.
+CI integral del Área 1 en el commit `99612e05f96b6134f5a4cdea22ca3971dfb432d5`, run `47497643357`: workflow global `success`; compilación/type-check correctos; suite completa **2.263/2.263 aprobadas, 0 fallidas**; controles suplementarios **9/9**; Node.js 26 en Ubuntu, macOS y Windows aprobados. También concluyeron con éxito la auditoría de paquetes propios y la verificación de muestras originales. El preflight y todos los pasos de adquisición/entrenamiento externo quedaron `skipped`, de acuerdo con la política vigente.
+
+**Resultado de auditoría de cobertura de paquetes (mismo run):** 30/30 paquetes base encontrados y scope completo; 97 variantes objetivo; 14 familias requeridas por variante (1.358 pares familia/variante requeridos); 90 pares declarados y con integridad verificada; **0 pares con revisión aprobada**; 1.268 pares ausentes/no verificados y 1.358 sin aprobación. Por tanto, la auditoría confirma inventario e integridad parcial, no cobertura lingüística productiva ni aceptación.
 
 **Documentación técnica:**
 - `docs/LANGUAGE_MORPHOLOGY_RUNTIME.md`

@@ -17,7 +17,7 @@ Estas capacidades son el trabajo prioritario activo, no una descripción de capa
 - `src/multilingual-lexical-relation-candidate-analysis.ts`: 60 pares de sinonimia aproximada y 60 de antonimia/conversión; ambos miembros deben aparecer en el texto para crear un candidato.
 - `src/multilingual-comprehension-candidate-pipeline.ts`: entrada unificada para ejecutar los cuatro módulos sobre un único snapshot y reunir cobertura, candidatos y revisión pendiente; no transforma evidencia en conocimiento aprobado.
 - CI Área 3 [#47451460645](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47451460645), SHA `78b28534`: **2.698/2.698 PASS**. La integración Runtime30→orquestador se encuentra añadida, pero el workflow global se canceló y el flujo Área2→Área3 aún está en curso.
-- CI Área 3 [#47450491461](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47450491461), SHA `d83054e9`: **2.694/2.694 pruebas PASS**. Las integraciones Runtime30→Área 3 están añadidas, pero sus ejecuciones más recientes fueron canceladas por commits simultáneos y necesitan una ejecución completa no cancelada.
+- CI Área 3 más reciente [#47451460645](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47451460645), SHA `78b28534`: **2.698/2.698 pruebas PASS**; incluye el orquestador unificado. La integración global RUNTIME-30→tubería unificada está añadida, pero el workflow 1→2→3 se canceló y Área 2→3 sigue pendiente.
 
 - `src/multilingual-morphosyntax-candidate-analysis.ts`: candidatos morfológicos, anotaciones sintácticas exactas, indicios contextuales, ambigüedades y tareas para revisión nativa doble.
 - `tests/multilingual-morphosyntax-candidate-analysis.test.mjs`: pruebas del registro propio de 120 borradores, dos morfológicos y dos sintácticos por idioma.

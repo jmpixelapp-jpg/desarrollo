@@ -1,3 +1,10 @@
+## 2026-12-05 — DATA-186: nueva señal tailandesa en revisión de Tomóchic
+
+- La repetición real DATA-185 #47477483147 confirmó que el recurso español Tomóchic contiene una aparición tailandesa aislada, además de las señales árabe/hebreo. Métrica agregada del recurso: 2 chunks árabes, 2 hebreos, 1 tailandés; 7 puntos árabes, 3 hebreos y 1 tailandés.
+- La cola `data/development-corpus/source-fit-review-queue.json` incorpora la observación exacta del último run y mantiene el estado pendiente; no se modifica ni elimina ningún carácter del original.
+- La ficha [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md) registra el hallazgo, la necesidad de localizar el glifo y su cotejo con la edición de 1911. No se asigna una línea candidata sin evidencia.
+- Próximo paso: localizar la aparición en la transcripción fijada y compararla con la página/folio de la edición original; documentar la decisión antes de cualquier corrección OCR.
+
 ## 2026-12-05 — DATA-188: lectura HTTP acotada durante la adquisición
 
 - Se corrigió el adaptador `scripts/acquire-authorized-development-corpus.mjs`: antes comprobaba el tamaño después de `response.arrayBuffer()`, con lo que un cuerpo demasiado grande podía consumirse íntegramente antes del rechazo.

@@ -11,6 +11,7 @@
 - [DATA-178 — procedimiento de adquisición y preparación en seis pasos](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md)
 - [DATA-179 — declaración de autoría humana e intake v2](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
+- [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -149,9 +150,9 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 - [DATA-87 — candidatos léxicos chinos del corpus propio](docs/DATA_87_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md)
 
 
-## Historial de pipelines externos — suspendidos por la política vigente
+## Historial de pipelines externos — estado histórico y guardas actuales
 
-Los comandos DATA-78 para preparar/entrenar corpus externos, descargar Tatoeba CC0 e importar Common Voice v27 se conservan como historial técnico, pero no deben ejecutarse para descargar, copiar, transformar, entrenar o generar perfiles con material de terceros. Las métricas que aparecen a continuación describen pruebas y ejecuciones anteriores; no constituyen permiso actual ni contenido autorizado de DATA-30/producto. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
+Los comandos DATA-78 y sus métricas se conservan como historial técnico. Su bloqueo refleja que esos importadores genéricos aún no se han adaptado a los controles actuales por fuente y documento; no refleja una prohibición general del propietario. La autorización vigente permite material externo en desarrollo, entrenamiento y evaluación cuando los derechos/licencias cubren cada operación. Para nuevas adquisiciones, usar una vía habilitada con manifiesto, procedencia, derechos, privacidad y guardas específicas (por ejemplo, DATA-148 para Wikisource); no reactivar scripts antiguos por analogía. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
@@ -159,13 +160,13 @@ DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpix
 **Registro histórico DATA-78:** la CI [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075) validó código antiguo de importador/entrenador. No habilita su ejecución hoy; el pipeline fue retirado por la política de referencia-only.
 
 
-**Histórico/no ejecutar:** DATA-78 probó anteriormente una exportación Tatoeba CC0 y un comando de descarga/entrenamiento. El comando `download:tatoeba-cc0-training` está bloqueado por la política vigente; el archivo CC0 no se descarga ni se reutiliza bajo la autorización general actual.
+**Estado Tatoeba:** los informes previos describen una ejecución histórica y no son una autorización para reutilizar artefactos antiguos. El comando heredado `download:tatoeba-cc0-training` continúa bloqueado hasta migrar sus controles al permiso y manifiesto por fuente vigentes. La autorización general sí permite evaluar nuevas adquisiciones CC0 documentadas, sin asumir que el antiguo comando esté habilitado.
 
 
 **Registro histórico DATA-78.1:** la CI [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214) validó parser/pruebas antiguas de Tatoeba. No ejecutar la descarga ni el entrenamiento real que se mencionaban como paso futuro.
 
 
-**Guía histórica DATA-78:** las instrucciones anteriores para descargar Common Voice v27.0, extraer locales y ejecutar `prepare:common-voice-30` están supersedidas y no deben ejecutarse. El comando permanece bloqueado. El catálogo puede leerse lícitamente como referencia, pero no se admiten descargas ni importaciones de transcripciones.
+**Guía histórica DATA-78:** las instrucciones anteriores para descargar Common Voice v27.0 y ejecutar `prepare:common-voice-30` están supersedidas. El comando sigue bloqueado hasta disponer de un flujo vigente con manifiesto por release/locale, revisión de licencia, privacidad, términos y procedencia; la autorización actual no sustituye esos controles. No se deben inferir permisos de una ficha general del catálogo.
 
 
 **Registro histórico DATA-78.2:** la CI [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456) probó código de importación multi-locale con fixtures. No representa paquetes reales importados ni autoriza descargarlos ahora.

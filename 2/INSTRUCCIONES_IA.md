@@ -1,3 +1,13 @@
+## DATA-189 — requisito de revisión por línea de escritura inesperada (5 de diciembre de 2026)
+
+- Para fuentes nuevas, calcular candidatos de línea desde el Markdown bruto fijado antes de la preparación/limpieza. Las líneas son base 1 e incluyen frontmatter.
+- Registrar solo nombre de escritura, puntos de código, líneas distintas y estado de truncamiento (máximo 256 líneas por escritura). No persistir glifos, superficies, excerpts, offsets ni contenido de línea.
+- Guardar estos datos únicamente en el manifiesto/índice privado DATA-185. No añadirlos a stdout, GitHub Step Summary, artefactos públicos ni informes por fuente.
+- Mantener compatibilidad con workspaces antiguos sin `sourceFitLineCandidates`.
+- Las advertencias de escritura requieren cotejo con facsímil/página/folio; no eliminar ni transliterar automáticamente caracteres.
+- Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md); implementación en `findUnexpectedScriptLineCandidates()`.
+- CI DATA-189 está pendiente; no declarar el diagnóstico en producción antes de su aprobación.
+
 ## DATA-186 — tratamiento de escrituras inesperadas en fuentes (5 de diciembre de 2026)
 
 - Toda nueva escritura inesperada detectada por DATA-185 debe añadirse a la cola de revisión con run de origen, escritura y conteo; nunca ocultarla ni convertirla en una corrección automática.

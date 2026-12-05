@@ -1,7 +1,7 @@
 # DATA-196 — adquisición privada del eBook danés Project Gutenberg 13175
 
 **Fecha de revisión:** 5 de diciembre de 2026.  
-**Estado:** implementación propuesta; adquisición real pendiente del workflow de push.
+**Estado:** adquisición real, auditoría y entrenamiento estadístico privado completados en GitHub Actions el 5 de diciembre de 2026.
 
 ## Finalidad
 
@@ -50,15 +50,41 @@ Para indicar un workspace privado concreto:
 npm --prefix 2 run acquire:project-gutenberg-danish-development -- --workspace=/RUTA/PRIVADA/data196
 ```
 
+## Resultado real del workflow (5 de diciembre de 2026)
+
+Run [#47505005758](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505005758): `success`. Build, 4 pruebas específicas DATA-196, suite completa de Área 2 (1.311/1.311) y adquisición real desde el mirror oficial terminaron correctamente.
+
+| Métrica | Resultado |
+|---|---:|
+| Bytes del texto preparado | 233.050 |
+| Puntos de código observados | 229.620 |
+| Unidades procesadas | 229.620 |
+| Chunks | 1 |
+| Párrafos | 2.851 |
+| Líneas | 7.549 |
+| Líneas con apariencia de diálogo | 1.303 |
+| Marcas de puntuación | 13.106 |
+| Segmentos de palabra ICU | 39.897 |
+| Segmentos de oración ICU | 8.933 |
+| Warnings | 26 |
+| Omisiones | 0 |
+| Completitud | `true` |
+| Ajuste idioma/escritura/dirección | `consistent / consistent / consistent` |
+| SHA-256 bruto/preparado | ambos verificados |
+
+Los SHA-256 exactos del archivo bruto y preparado se conservaron en `manifest.json` e `index.json` privados y se recalcularon en la auditoría. El informe público no imprime hashes por fuente; solo comunica la verificación y métricas agregadas. El perfil privado DATA-194/196 generó `derived/character-ngram-profile.json` con SHA-256 `ca05f6281e22a2b963ad292c01d0dc6e29276db7eed6c68405338eaf3048fc73`, 1 fuente, 1 idioma y 229.620 puntos; obtuvo `profile-audit-passed`.
+
+El workspace privado del runner, incluido el texto y el perfil, fue eliminado al finalizar. No hay una copia persistente en el repositorio. La siguiente ejecución incluirá categorías de warnings y conteos de escrituras para un diagnóstico más fino. La métrica 1.303 cuenta líneas con apariencia de diálogo, no turnos dialogales semánticamente validados.
+
 ## Cobertura acreditable
 
-Solo tag base `da`. **No acredita `da-DK`** por inferencia. No suma al corpus original propio, ni a G-DATA-30, producto, gold o RUNTIME-30. Si el workflow verifica la adquisición, podrá añadirse una fuente externa de desarrollo y un tag base observado; los contadores del corpus original permanecen sin cambios.
+Solo tag base `da`. **No acredita `da-DK`** por inferencia. No suma al corpus original propio, ni a G-DATA-30, producto, gold o RUNTIME-30. Esta adquisición externa acredita una fuente de desarrollo en un tag base; los contadores del corpus original permanecen sin cambios.
 
 ## Validación y próximos pasos
 
 1. Confirmar que el workflow efectúa una descarga real del mirror oficial y supera el parser de identidad.
 2. Verificar hashes, byteLength, completitud, idioma/escritura/dirección, warnings, omisiones y métricas estructurales.
-3. Solo entrenar si pasa todos los diagnósticos; después volver a auditar perfil y hash.
+3. **Completado:** se entrenó solo tras obtener observación completa, cero omisiones y ajuste consistente; el perfil fue vuelto a auditar con `profile-audit-passed`.
 4. Mantener una copia local privada fuera de Git si se necesita persistir el texto.
 5. Investigar fuentes individualizadas y derechos para los otros idiomas y variantes sin cobertura. No inferir variantes a partir del idioma base.
 6. No abrir la fase COMPRENSIÓN-30 ni alterar sus gates hasta demostrar adquisición de escritos originales en los 30 idiomas y 97 variantes.
@@ -66,3 +92,8 @@ Solo tag base `da`. **No acredita `da-DK`** por inferencia. No suma al corpus or
 ## Criterio de finalización
 
 El código y las pruebas sintéticas no cuentan como adquisición real. DATA-196 solo se marcará ejecutado después de una ejecución satisfactoria del workflow con descarga real, doble verificación de hashes, auditoría lingüística completa y perfil privado entrenado y auditado (siempre que los diagnósticos permitan entrenar).
+
+
+## Trazabilidad y persistencia de hashes
+
+Los hashes SHA-256 exactos del archivo fuente bruto y del texto preparado se guardan en `DATA196-DA-VED-VEJEN-13175/manifest.json` e `index.json` dentro del workspace privado. La CLI no imprime hashes individuales, de acuerdo con la política de informes agregados. En GitHub Actions el workspace se elimina después de la validación. Para conservar el escrito y consultar esos hashes, ejecutar localmente `npm --prefix 2 run acquire:project-gutenberg-danish-development`; el workspace `2/.private-pg-danish-corpus/` está excluido de Git. La copia local debe permanecer privada y fuera de cualquier commit.

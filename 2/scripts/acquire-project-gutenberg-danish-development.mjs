@@ -185,6 +185,7 @@ async function observe(text) {
   const pieces = chunksByGrapheme(text);
   const lang = [], script = [], direction = [];
   const scriptCounts = Object.create(null), warningLayers = Object.create(null);
+  const unexpectedScripts = Object.create(null);
   let complete = true, warnings = 0, omissions = 0, units = 0, codePoints = 0;
   for (let i = 0; i < pieces.length; i++) {
     const result = observeNarrativeSourceSurface({
@@ -202,6 +203,9 @@ async function observe(text) {
     codePoints += result.counts?.codePoints ?? 0;
     for (const [k,v] of Object.entries(result.counts?.scripts ?? {})) scriptCounts[k] = (scriptCounts[k] ?? 0) + v;
     for (const [k,v] of Object.entries(result.warningLayerCounts ?? {})) warningLayers[k] = (warningLayers[k] ?? 0) + v;
+    for (const scriptName of result.languageFit?.unexpectedScripts ?? []) {
+      unexpectedScripts[scriptName] = (unexpectedScripts[scriptName] ?? 0) + 1;
+    }
   }
   if (codePoints !== Array.from(text).length) throw new Error("La observación omitió puntos de código.");
   return Object.freeze({
@@ -210,7 +214,7 @@ async function observe(text) {
     observedCodePoints: codePoints, processedTextUnits: units, chunkCount: pieces.length,
     complete, languageFit: combineStatus(lang), scriptFit: combineStatus(script),
     directionFit: combineStatus(direction), warningCount: warnings, omissionCount: omissions,
-    scriptCounts, warningLayerCounts: warningLayers, sha256Verified: true,
+    scriptCounts, warningLayerCounts: warningLayers, unexpectedScripts, sha256Verified: true,
     structure: structureCounts(text)
   });
 }
@@ -466,7 +470,9 @@ function aggregate(result) {
       observedCodePoints: s.observedCodePoints, processedTextUnits: s.processedTextUnits,
       chunkCount: s.chunkCount, complete: s.complete, languageFit: s.languageFit,
       scriptFit: s.scriptFit, directionFit: s.directionFit, warningCount: s.warningCount,
-      omissionCount: s.omissionCount, structure: s.structure, sha256Verified: s.sha256Verified
+      warningLayerCounts: s.warningLayerCounts, unexpectedScripts: s.unexpectedScripts,
+      scriptCounts: s.scriptCounts, omissionCount: s.omissionCount,
+      structure: s.structure, sha256Verified: s.sha256Verified
     }
   };
 }

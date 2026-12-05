@@ -2305,3 +2305,9 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Cambio: ahora valida estados single-candidate/ambiguous/unresolved contra cardinalidad; exige IDs de personaje únicos, evidencia exacta del snapshot, forma literal coincidente, antecedente anterior al pronombre y distancia UTF-16 exacta. Rechaza datos incoherentes antes de cruzarlos con candidatos de hablante.
 - Regresiones: contradicción de cardinalidad para los tres estados y evidencia con forma, distancia o posición alteradas.
 - Commits: código cbad0357a25909261056c5bf14f056e26f9ca9dc; pruebas 064ae992a9f002b24d9ac098003a5421e0188ec2. CI pendiente.
+### Diagnóstico y corrección de regresiones — validación de antecedentes (2026-12-05)
+
+- Primera CI del cambio `cbad0357a25909261056c5bf14f056e26f9ca9dc` / `064ae992a9f002b24d9ac098003a5421e0188ec2`: TypeScript aprobado; suite 2.713 tests con 2.709 PASS y 4 FAIL.
+- Causa: dos fixtures legacy no respetaban la distancia UTF-16 real (uno declaraba distancia 0 entre «Marta» y «Yo»); el caso «pronombre fuera de la cita» usaba un span superpuesto con el antecedente; y el test trataba incorrectamente unresolved + cero candidatos como entrada inválida.
+- Correcciones de fixtures: `b7ded365a1891d0c215d08cacca851f02bf7d3e3` y `986ce1fc98de221361dba8ea3e34dc1258717cf8`. Ahora el caso externo al diálogo usa una aparición posterior del pronombre con distancia exacta; unresolved sin candidatos se conserva como válido y no atribuido; fixture de proyecto calcula distancia real.
+- Nueva CI Área 3 #47458839475 y Área 2→3 #47458845124 / transversal #47458845101: pendientes al registrar esta entrada. No declarar aprobado hasta ver resultados.

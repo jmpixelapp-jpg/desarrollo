@@ -10,7 +10,7 @@
 
 ## Permiso vigente para material externo
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo como referencia lícita para desarrollo independiente. No copiar, entrenar, distribuir ni incorporar a COMPRENSIÓN-30/producto. Los documentos de autorización externa de 2026-12-02 se conservan como historial y quedan supersedidos.
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): el propietario autoriza adquirir, almacenar, procesar y usar material externo en entrenamiento y/o evaluación cuando la licencia, el dominio público o el permiso del titular cubra cada operación. Cada fuente requiere auditoría, manifiesto, procedencia y atribución; lo no autorizado permanece en cuarentena. Los documentos de autorización externa de 2026-12-02 se conservan como historial y quedan supersedidos.
 
 ## Continuidad entre conversaciones y registro maestro
 

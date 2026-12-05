@@ -26,12 +26,25 @@ export interface NarrativeCharacterEvolutionIntegrationInput {
   readonly documentOrders: readonly CharacterEvolutionDocumentOrder[];
 }
 
+export interface NarrativeCharacterEvolutionDocumentCoverage {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly documentOrder: number;
+  readonly continuityGroups: number;
+  readonly facets: number;
+  readonly supportedFacets: number;
+  readonly ambiguousFacets: number;
+  readonly reviewRequiredFacets: number;
+  readonly facetsWithTimeline: number;
+}
+
 export interface NarrativeCharacterEvolutionIntegrationReport {
   readonly version: typeof NARRATIVE_CHARACTER_EVOLUTION_INTEGRATION_VERSION;
   readonly projectId: string;
   readonly evolution: NarrativeCrossDocumentCharacterEvolutionReport;
   readonly timelineComparison: NarrativeCharacterTimelineComparisonReport;
   readonly stateSynthesis: NarrativeCharacterStateSynthesisReport;
+  readonly documentCoverage: readonly NarrativeCharacterEvolutionDocumentCoverage[];
   readonly counts: Readonly<{
     continuityGroups: number;
     characterTimelines: number;
@@ -72,12 +85,37 @@ export function integrateNarrativeCharacterEvolution(
     throw new Error("Los informes integrados deben pertenecer al mismo proyecto.");
   }
 
+  const documentCoverage = input.documentOrders
+    .map(order => {
+      const matchingGroups = evolution.groups.filter(group =>
+        group.documents.some(document => document.documentId === order.documentId && document.revision === order.revision)
+      );
+      const facets = matchingGroups.flatMap(group =>
+        group.documents
+          .filter(document => document.documentId === order.documentId && document.revision === order.revision)
+          .flatMap(document => document.facets)
+      );
+      return Object.freeze({
+        documentId: order.documentId,
+        revision: order.revision,
+        documentOrder: order.documentOrder,
+        continuityGroups: matchingGroups.length,
+        facets: facets.length,
+        supportedFacets: facets.filter(facet => facet.status === "supported").length,
+        ambiguousFacets: facets.filter(facet => facet.status === "ambiguous").length,
+        reviewRequiredFacets: facets.filter(facet => facet.status === "review-required").length,
+        facetsWithTimeline: facets.filter(facet => Boolean(facet.timelineId)).length
+      });
+    })
+    .sort((a, b) => a.documentOrder - b.documentOrder);
+
   return Object.freeze({
     version: NARRATIVE_CHARACTER_EVOLUTION_INTEGRATION_VERSION,
     projectId: evolution.projectId,
     evolution,
     timelineComparison,
     stateSynthesis,
+    documentCoverage: Object.freeze(documentCoverage),
     counts: Object.freeze({
       continuityGroups: evolution.groups.length,
       characterTimelines: timelineComparison.counts.tracks,

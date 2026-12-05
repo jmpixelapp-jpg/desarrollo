@@ -2,7 +2,7 @@
 
 **Fecha:** 5 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** implementación y pruebas añadidas en rama; CI pendiente. La adquisición y el entrenamiento reales se ejecutan en el flujo DATA-185 tras integración o en un entorno local conectado.  
+**Estado:** implementación y pruebas específicas de DATA-194 aprobadas por CI; adquisición y entrenamiento reales ejecutados con éxito en workflow push #47501157455. El workspace real fue efímero y quedó limpiado al terminar.  
 **Autorización:** ampliación expresa del propietario del 5 de diciembre de 2026, DATA-159 y catálogo cerrado DATA-185.
 
 ## 1. Finalidad y límites
@@ -81,4 +81,4 @@ El entrenamiento no demuestra precisión de identificación de idioma, naturalid
 
 ## 7. Registro de ejecución
 
-Esta entrega de código todavía no equivale a una adquisición real en la rama. Las pruebas de PR usan fixtures sintéticos para comprobar el funcionamiento del adaptador y el entrenamiento; los cinco textos reales solo deben adquirirse en el flujo privado de DATA-185 al integrarse o mediante ejecución local autorizada. Hasta que esa ejecución termine, el número de fuentes realmente entrenadas en DATA-194 permanece **pendiente de ejecución real**.
+La adquisición y entrenamiento reales se ejecutaron en el workflow push #47501157455 sobre el commit 7ddd648303c4a305f54dbe809b43686ff3ba2c98. Los pasos Build Área 2, regresiones DATA-185/DATA-194, suite completa de Área 2, adquisición/auditoría/entrenamiento y limpieza del workspace terminaron **success**. La ejecución de PR #47501182636 también aprobó build, regresiones y suite completa de Área 2; en PR, la adquisición real quedó correctamente omitida para no descargar corpus en validaciones sintéticas. El runner de push eliminó el workspace privado al finalizar; no hay copia persistente en el repositorio. La API consultada confirma que el paso real terminó success, pero no expone aquí los contadores del resumen agregado; no se inventa el número de fuentes que superaron el filtro. La siguiente revisión debe leer ese agregado y registrar `trainedSourceCount` / `excludedSourceCount`.

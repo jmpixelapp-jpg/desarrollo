@@ -3370,3 +3370,12 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Enumerar entradas sin vínculo y preservar separación conocimiento/memoria.
 - [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
 - [ ] Integrar las alertas temporales con la revisión de referencias, causalidad y consecuencias de personajes.
+
+
+## 2026-12-05 — integración de estados de personajes con cronología
+
+- [x] Añadir contexto temporal a facetas de estado mediante `eventId` explícito.
+- [x] Validar correspondencia entre evento, documento y revisión; detectar ciclos y relaciones duplicadas.
+- [x] Cubrir enlaces, eventos no vinculados, ciclos y datos incompatibles con pruebas.
+- [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
+- [ ] Unificar esta salida con el contexto de personajes y la auditoría global de coherencia.

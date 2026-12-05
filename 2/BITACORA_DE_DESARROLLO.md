@@ -1,3 +1,14 @@
+## 2026-12-05 — DATA-30: preparación derivada versionada por documento
+
+- Se añadió `scripts/prepare-human-test-corpus.mjs` y el comando `npm --prefix 2 run prepare:human-test-corpus -- --workspace <workspace-privado>`.
+- La etapa lee el manifiesto y los bytes de cada obra desde staging privado; valida ruta, derechos/uso test-only, idioma/tag, longitud y SHA-256; decodifica UTF-8 estricto y rechaza BOM/NUL.
+- Conserva intacto el archivo fuente y produce un derivado separado con finales de línea LF y normalización Unicode NFC explícitas. El manifiesto del derivado enlaza hash/bytes del origen y de la preparación.
+- El artefacto `prepared/data30-prepared-v1.jsonl` conserva el texto preparado y estructura por documento: párrafos, candidatos de oración, spans citados sin atribución de hablantes, métricas de grafemas/unidades/puntuación, ajuste de escritura, advertencias y omisiones.
+- El lote `acquire:human-test-batch` ahora invoca automáticamente la etapa de preparación después de cada descarga; un documento que no termina de prepararse no se cuenta como adquisición completa en el informe del lote.
+- Se añadieron pruebas de normalización NFC/LF, límites de párrafo, segmentación por grafema y rechazo de NUL; las pruebas se conectan al workflow de DATA-30.
+- No se afirma que las siete fuentes estén descargadas en esta sesión; el entorno actual no dispone de acceso de red saliente. La ampliación 30/97 y la recepción de originales humanos propios siguen pendientes.
+- Próximo trabajo práctico: ampliar diagnósticos por documento/tag, ejecutar el lote en GitHub Actions, incorporar ingesta de los documentos propios firmados y desarrollar adquisición específica de las variantes regionales con evidencia.
+
 ## 2026-12-05 — DATA-30: mandato práctico y adquisición ejecutable por lote
 
 - Se fijó en DATA-185 que el objetivo de Área 2 es implementar y ejecutar los seis componentes prácticos: corpus de 30 idiomas/97 variantes; adquisición; preparación UTF-8/Unicode y estructura; calidad; trazabilidad; y validación real.

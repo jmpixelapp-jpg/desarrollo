@@ -8,7 +8,8 @@ import {processLanguageDocument} from "../dist/index.js";
 import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
-  finalizeCharacterNgramModel
+  finalizeCharacterNgramModel,
+  scoreTextWithCharacterNgramProfiles
 } from "./train-character-ngram-profiles.mjs";
 import {
   assertApprovedTrainingSource,
@@ -70,6 +71,8 @@ function sourceMetadata(source,acquired){
   sampleSha256:acquired.sampleSha256,
   rawSourceBytes:acquired.rawBytes,
   sampledCodePoints:acquired.sampledCodePoints,
+  trainingCodePoints:acquired.trainingCodePoints,
+  holdoutCodePoints:acquired.holdoutCodePoints,
   ocr:acquired.ocr??null
  };
 }
@@ -103,6 +106,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const accumulator=createCharacterNgramAccumulator();
  const sourceRows=[];
  const probeSamples=new Map();
+ const holdoutSamples=new Map();
  const languageSeen=new Set();
  const runtimeProbe=dependencies.runtimeProfileProbe??processLanguageDocument;
  const runtimeOptions={
@@ -118,10 +122,18 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    const sampleCodePoints=Array.from(sample).length;
    if(sampleCodePoints<MIN_CODE_POINTS||sampleCodePoints>maxCodePoints||acquired.sampledCodePoints!==sampleCodePoints)fail("Sample length or provenance count mismatch for "+source.languageBase,"SOURCE_SAMPLE_SIZE_INVALID");
    const sampleHash=sha256(new TextEncoder().encode(sample));
-   sourceRows.push(sourceMetadata(source,{...acquired,sampleSha256:sampleHash}));
    const codePoints=Array.from(sample);
-   for(let offset=0,chunkIndex=0;offset<codePoints.length;offset+=RECORD_CHUNK_CODE_POINTS,chunkIndex++){
-    const chunk=codePoints.slice(offset,offset+RECORD_CHUNK_CODE_POINTS).join("");
+   const trainingBoundary=Math.floor(codePoints.length*0.75);
+   const trainingCodePoints=codePoints.slice(0,trainingBoundary);
+   const holdoutCodePoints=codePoints.slice(trainingBoundary);
+   sourceRows.push(sourceMetadata(source,{
+    ...acquired,
+    sampleSha256:sampleHash,
+    trainingCodePoints:trainingCodePoints.length,
+    holdoutCodePoints:holdoutCodePoints.length
+   }));
+   for(let offset=0,chunkIndex=0;offset<trainingCodePoints.length;offset+=RECORD_CHUNK_CODE_POINTS,chunkIndex++){
+    const chunk=trainingCodePoints.slice(offset,offset+RECORD_CHUNK_CODE_POINTS).join("");
     if(chunk.length===0)continue;
     addCharacterNgramRecord(accumulator,{
      languageBase:source.languageBase,
@@ -131,8 +143,11 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
      license
     });
    }
-   const probe=Array.from(sample).slice(0,Math.min(2000,Array.from(sample).length)).join("");
+   const probe=trainingCodePoints.slice(0,Math.min(2000,trainingCodePoints.length)).join("");
+   const heldOut=holdoutCodePoints.join("");
+   if(probe.length===0||heldOut.length===0)fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
    probeSamples.set(source.languageBase,probe);
+   holdoutSamples.set(source.languageBase,heldOut);
    languageSeen.add(source.languageBase);
   }
  };
@@ -151,6 +166,37 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const profileJson=JSON.stringify(profile,null,2)+"\n";
  const profileSha256=sha256(profileJson);
  const profileBytes=Buffer.byteLength(profileJson,"utf8");
+ const perLanguageHoldout=[];
+ let holdoutTop1Correct=0,holdoutTop3Correct=0,holdoutRecordsScored=0;
+ for(const languageBase of EXPECTED_LANGUAGES){
+  const heldOut=holdoutSamples.get(languageBase);
+  if(typeof heldOut!=="string"||heldOut.length===0)fail("Missing same-work holdout sample for "+languageBase,"RUNTIME_HOLDOUT_SAMPLE_MISSING");
+  const ranked=scoreTextWithCharacterNgramProfiles(profile,heldOut)
+   .filter(candidate=>Number.isFinite(candidate.score))
+   .sort((left,right)=>right.score-left.score||left.languageBase.localeCompare(right.languageBase));
+  if(ranked.length!==30)fail("Holdout scorer did not rank all 30 language profiles for "+languageBase,"RUNTIME_HOLDOUT_SCORING_INCOMPLETE");
+  const top1=ranked[0]?.languageBase===languageBase;
+  const top3=ranked.slice(0,3).some(candidate=>candidate.languageBase===languageBase);
+  if(top1)holdoutTop1Correct++;
+  if(top3)holdoutTop3Correct++;
+  holdoutRecordsScored++;
+  perLanguageHoldout.push({languageBase,rankedTop1:ranked[0]?.languageBase??null,correctTop1:top1,correctTop3:top3,rankOfExpectedLanguage:ranked.findIndex(candidate=>candidate.languageBase===languageBase)+1});
+  holdoutSamples.delete(languageBase);
+ }
+ const withinWorkHoldoutEvaluation={
+  status:holdoutRecordsScored===30?"complete":"partial",
+  method:"non-overlapping-final-25-percent-of-each-source-sample",
+  scope:"same-source internal holdout; not independent external gold",
+  recordsEvaluated:holdoutRecordsScored,
+  languagesEvaluated:perLanguageHoldout.length,
+  top1Accuracy:Number((holdoutTop1Correct/Math.max(1,holdoutRecordsScored)).toFixed(6)),
+  top3Recall:Number((holdoutTop3Correct/Math.max(1,holdoutRecordsScored)).toFixed(6)),
+  perLanguage:perLanguageHoldout,
+  independentGoldValidation:false,
+  languageAssignmentCount:0,
+  rawTextStored:false,
+  rawTextPrinted:false
+ };
  const runtimeProfileChecks=[];
  for(const languageBase of EXPECTED_LANGUAGES){
   const probeText=probeSamples.get(languageBase);
@@ -171,7 +217,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   runtimeProfileChecks.push({languageBase,status:result.status,profileEvidenceBlocks:evidence.length,evidenceStatusCounts:{complete:evidence.length}});
   probeSamples.delete(languageBase);
  }
- if(profile.languageCount!==30||profile.totalRecords<120||!profile.languages.every(item=>item.recordCount>=4))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");
+ if(profile.languageCount!==30||profile.totalRecords<90||!profile.languages.every(item=>item.recordCount>=3))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
   schemaVersion:"runtime30-authorized-literature-training-report/1.0.0",
@@ -192,6 +238,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   profileNgramOrders:profile.ngramOrders,
   runtimeProfileChecks,
   runtimeProfileLanguagesVerified:runtimeProfileChecks.length,
+  withinWorkHoldoutEvaluation,
   neuralModelTrained:false,
   independentGoldValidation:false,
   independentHumanReview:false,
@@ -208,7 +255,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    "It supplies orthographic likelihood evidence only; it does not itself learn morphology, syntax, contextual semantics, semantic relations, idioms, pragmatics or cultural competence.",
    "One literary work per language does not represent dialect, period, genre or register diversity.",
    "Indonesian text is derived from OCR and has not received independent transcription review.",
-   "Runtime profile checks prove format acceptance and evidence execution, not language identification accuracy or linguistic acceptance."
+   "Runtime profile checks prove format acceptance and evidence execution, not language identification accuracy or linguistic acceptance.",
+   "The holdout is the final 25% of the same single literary source per language; it is an internal diagnostic, not independent gold or cross-source generalization."
   ]
  };
  const reportJson=JSON.stringify(report,null,2)+"\n";

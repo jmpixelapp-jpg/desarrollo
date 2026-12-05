@@ -9,11 +9,13 @@
 
 ## Estado de desarrollo RUNTIME-30 — 2026-12-05
 
-- Rama `main`, commit `41c38598dca4b389221a0077ef6a8085fc23d040`: motores morfológicos `0.7.0` y paradigmas `0.4.0`; incorpora plantillas explícitas de raíz por grafemas (`radicalTemplate`) y pruebas sintéticas de patrones árabes trilíteros y de radical duplicado.
-- Especificación de capacidad y límites: [LANGUAGE_MORPHOLOGY_RUNTIME.md](docs/LANGUAGE_MORPHOLOGY_RUNTIME.md).
-- CI: compilación/build y 151 regresiones sintéticas más 16 controles de política pasaron en [run 47479278537](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47479278537). Matriz Node.js 26 (Ubuntu, Windows y macOS) también pasó en [run 47479278526](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47479278526). La suite completa de Área 1 llegó a 2.233 pruebas, con 2.232 aprobadas y un fallo exclusivamente en esta comprobación de índice/estado por fechas e IDs obsoletos; se está corrigiendo y debe volver a ejecutarse antes de declarar suite completa aprobada.
-- No se ejecutó adquisición, importación ni entrenamiento de corpus externo; los pasos de ese workflow quedaron `skipped`.
-- La aceptación lingüística independiente sigue en 0/30 idiomas y 0/97 variantes; las fixtures árabes son sintéticas y no equivalen a validación por hablantes competentes.
+- Estado vigente: commit `99612e05f96b6134f5a4cdea22ca3971dfb432d5`; motores de morfología `0.8.0`, sintaxis `0.3.0`, contexto `0.3.0`, relaciones semánticas `0.3.0`, pragmática `0.4.0` y runtime documental `0.6.36`.
+- Mejoras: tokenización morfológica automática limitada a separación por espacios; normalización Unicode de separadores para lookup sintáctico exacto; margen mínimo de evidencia para sentidos y patrones pragmáticos; comparación de predicados semánticos con case folding por locale.
+- CI dirigido: [run 47497436323](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47497436323), 288/288 pruebas específicas y 9/9 controles de política PASS.
+- Suite completa Área 1: [run 47497643357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47497643357), 2.263/2.263 pruebas y 9/9 controles PASS; Node.js 26 Ubuntu/Windows/macOS PASS. El workflow aún estaba realizando auditorías de paquetes/QA 30 idiomas al registrar el estado detallado; consultar el run para su conclusión global.
+- Índice de especificaciones técnicas: morfología, sintaxis, contexto semántico, relaciones semánticas, pragmática y reconciliación.
+- No se ejecutó adquisición ni entrenamiento externo en esta tanda.
+- La aceptación lingüística independiente sigue en 0/30 idiomas y 0/97 variantes; las fixtures sintéticas no equivalen a validación por hablantes competentes.
 
 ## Política externa RUNTIME-30 — consulta de referencia solamente (2026-12-04)
 

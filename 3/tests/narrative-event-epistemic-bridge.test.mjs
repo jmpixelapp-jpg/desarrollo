@@ -7,10 +7,23 @@ const ev=(id,doc,start=0)=>({eventId:id,evidence:evidence(doc,start),incomingTem
 const entry=(id,g,doc,start=0,status="supported")=>({entryId:id,domain:"knowledge",continuityGroupId:g,sourceCharacterId:g,scopedCharacterId:doc+"@1::"+g,itemId:"secret",timelineId:"main",documentId:doc,revision:1,documentOrder:1,chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"fact",evidence:evidence(doc,start),sourceStatus:status,sequenceStatus:"ordered"});
 const evolution={...synthetic_test,version:"0.1.0",projectId:"p",tracks:[{trackId:"t",continuityGroupId:"ana",domain:"knowledge",itemId:"secret",timelineId:"main",entries:[entry("k1","ana","d1"),entry("k2","ana","d2",5)]}]};
 const trajectories={...synthetic_test,version:"0.2.0",projectId:"p",findings:[{findingId:"f",knowledgeId:"secret",timelineId:"main",status:"annotation-states-converge",checkpoints:[{leftEntryId:"k1",rightEntryId:"k2",leftEvidence:evidence("d1"),rightEvidence:evidence("d2",5),sameAnnotationState:true,comparable:true}]}]};
-const chains={...synthetic_test,version:"0.1.0",projectId:"p",nodes:[ev("e1","d1"),ev("e2","d2",5)]};
+const chains={...synthetic_test,version:"0.1.0",projectId:"p",nodes:[ev("e1","d1"),ev("e2","d2",5)],temporalEdges:[],causalEdges:[]};
 const run=(e=evolution,t=trajectories,c=chains)=>integrateNarrativeEventEpistemicBridge({evolution:e,trajectories:t,eventChains:c});
 test("links only exact evidence spans",()=>{const r=run();assert.deepEqual(r.observations.map(x=>x.eventId),["e1","e2"]);});
-test("connects observations to explicit temporal and causal edge IDs",()=>{const c={...chains,nodes:[{...ev("e1","d1"),outgoingTemporalEdgeIds:["t1"],outgoingCausalEdgeIds:["c1"]},ev("e2","d2",5)]};const r=run(evolution,trajectories,c);assert.deepEqual(r.observations[0].outgoingTemporalEdgeIds,["t1"]);assert.deepEqual(r.observations[0].outgoingCausalEdgeIds,["c1"]);});
+test("connects knowledge observations to directed temporal and causal edge evidence",()=>{
+ const c={...chains,
+  nodes:[{...ev("e1","d1"),outgoingTemporalEdgeIds:["t1"],incomingTemporalEdgeIds:[],outgoingCausalEdgeIds:["c1"],incomingCausalEdgeIds:[]},{...ev("e2","d2",5),incomingTemporalEdgeIds:["t1"],incomingCausalEdgeIds:["c1"]}],
+  temporalEdges:[{edgeId:"t1",fromEventId:"e1",toEventId:"e2",relation:"before",status:"candidate",evidence:evidence("d1",10,"temporal"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true}],
+  causalEdges:[{edgeId:"c1",fromEventId:"e1",toEventId:"e2",relation:"causes",status:"ambiguous",evidence:evidence("d2",10,"causal"),sourceDocumentId:"d1",targetDocumentId:"d2",crossDocument:true}]
+ };
+ const r=run(evolution,trajectories,c),left=r.observations.find(x=>x.eventId==="e1"),right=r.observations.find(x=>x.eventId==="e2");
+ assert.deepEqual(left.temporalEdges.map(x=>[x.edgeId,x.direction,x.relation,x.status]),[["t1","outgoing","before","candidate"]]);
+ assert.deepEqual(right.temporalEdges.map(x=>[x.edgeId,x.direction]),[["t1","incoming"]]);
+ assert.deepEqual(left.causalEdges.map(x=>[x.edgeId,x.direction,x.relation,x.status]),[["c1","outgoing","causes","ambiguous"]]);
+ assert.deepEqual(right.causalEdges.map(x=>[x.edgeId,x.direction]),[["c1","incoming"]]);
+ assert.deepEqual(left.outgoingTemporalEdgeIds,["t1"]);
+ assert.deepEqual(left.outgoingCausalEdgeIds,["c1"]);
+});
 test("retains ambiguous epistemic annotations",()=>{const e={...evolution,tracks:[{...evolution.tracks[0],entries:[entry("k1","ana","d1",0,"ambiguous")]}]};const r=run(e,trajectories,chains);assert.equal(r.observations[0].sourceStatus,"ambiguous");assert.equal(r.counts.ambiguousObservations,1);});
 test("reports unmatched knowledge entries without interpreting absence",()=>{const c={...chains,nodes:[ev("e1","other")]};const r=run(evolution,trajectories,c);assert.equal(r.unmatchedEntryIds.length,2);});
 test("does not compare valid knowledge entries when one has no matching event",()=>{const c={...chains,nodes:[ev("e1","d1")]};const r=run(evolution,trajectories,c);assert.equal(r.counts.trajectoryCheckpoints,1);assert.equal(r.comparisons.length,0);});

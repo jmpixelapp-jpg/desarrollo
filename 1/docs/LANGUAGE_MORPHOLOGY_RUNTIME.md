@@ -1,9 +1,9 @@
 # RUNTIME-30 — búsqueda morfológica por formas revisadas
 
-**Módulo:** `src/language-morphology.ts`  
+**Módulo:** `src/language-morphology.ts` y `src/language-morphology-paradigms.ts`  
 **Integración:** `processLanguageDocument(input)`  
-**Contrato del recurso:** `1.0.0` · **Motor:** `0.1.0`  
-**Estado:** lookup exacto integrado como capacidad opcional; no es todavía un analizador morfológico productivo completo.
+**Contrato de datos:** `1.0.0` · **Motor de lookup:** `0.5.0` · **Motor de paradigmas:** `0.2.0`  
+**Estado:** lookup revisado y generación productiva acotada por reglas explícitas; no es todavía un analizador morfológico completo.
 
 ## Qué ejecuta
 
@@ -12,6 +12,21 @@ La API opcional `approvedMorphologyEntries` recibe formas flexionadas que han si
 No elige arbitrariamente entre análisis homógrafos. Si una forma tiene lecturas distintas, conserva todos los candidatos. Una forma ausente en el recurso queda sin analizar; no se deduce un lema por semejanza ni se inventa una flexión.
 
 En zh/ja/th/vi el recurso exacto también puede aportar límites de palabras mediante coincidencia máxima de las formas aprobadas. Los fragmentos no cubiertos se conservan como desconocidos; esta ruta no declara una segmentación universal.
+
+## Reglas productivas de afijos revisadas
+
+El paquete opcional `morphology-paradigms` se carga mediante `loadApprovedLanguageMorphologyParadigmsFromPackage` y se conecta con `approvedMorphologyParadigmRules`.
+
+Cada regla declara idioma y variante exactos, UPOS, rasgos FEATS de origen/destino y cuatro operaciones explícitas:
+
+- `removePrefix` / `appendPrefix`;
+- `removeSuffix` / `appendSuffix`.
+
+Las dos operaciones de prefijo son opcionales en las filas antiguas y se interpretan como cadenas vacías para mantener compatibilidad con paquetes suffix-only. La regla debe cambiar al menos una de las dos operaciones (prefijo o sufijo). El runtime puede ejecutar una adición/reemplazo de prefijo, de sufijo o ambas operaciones en una sola derivación, por ejemplo `spielen → gespielt` mediante `ge-` + reemplazo de `-en` por `-t`.
+
+La regla solo se aplica cuando coinciden lema/UPOS/rasgos de origen y variante exacta. Se rechazan prefijos y sufijos que excedan o se solapen fuera de los límites de la forma base. La salida mantiene la forma original, el lema, los rasgos destino y la procedencia completa de la regla y del recurso. Las reglas no se encadenan sobre formas que el propio runtime acaba de generar.
+
+**Límites:** este mecanismo solo ejecuta reescrituras concatenativas declaradas. No deduce reglas, no cubre infijos, reduplicación, alternancias internas, morfología templática/no concatenativa, clíticos o composición no declarados. Una regla cargada y ejecutada no certifica la corrección de su análisis; necesita revisión lingüística independiente por variante.
 
 ## Contrato mínimo por entrada
 
@@ -42,4 +57,4 @@ La ausencia de recurso para `en-US`, por ejemplo, no se resuelve usando automát
 
 La nueva suite `tests/language-morphology.test.mjs` comprueba el recorrido por la API pública para los 30 códigos base, la preservación de spans, rasgos, ambigüedad, formas desconocidas, doble revisión, derechos y variante exacta. Sus textos son fixtures sintéticos de contrato: demuestran la ruta de ejecución, **no** la corrección lingüística de las formas ni aprobación gold.
 
-Esta capacidad cubre lookup de formas revisadas. No genera paradigmas productivos, no resuelve clíticos no presentes en el recurso, no ejecuta análisis sintáctico de dependencias, no desambigua por contexto y no sustituye la validación independiente por hablantes competentes.
+El lookup y las reglas de afijos cubren solo los recursos y transformaciones revisados que estén presentes. No infieren paradigmas no declarados, no cubren infijos/reduplicación/morfología templática, clíticos ausentes en el recurso, no ejecutan análisis sintáctico de dependencias, no desambiguan por contexto y no sustituyen la validación independiente por hablantes competentes.

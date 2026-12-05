@@ -55,6 +55,20 @@ test("converts reliance after forgetting with both chronological evidence passag
   ]);
 });
 
+test("converts reliance after explicit rejection with both passages", () => {
+  const result = convert([item("relied-on-after-rejection", {
+    relatedEventId: "reject-event",
+    relatedEvidence: evidence("Mara oyó el rumor.")
+  })]);
+  assert.equal(result.convertedReviewItemCount, 1);
+  assert.equal(result.skippedReviewItemCount, 0);
+  assert.equal(result.findings[0].value.category, "character-continuity");
+  assert.equal(result.findings[0].value.severity, "moderate");
+  assert.deepEqual(result.findings[0].evidence.map(value => value.excerpt), [
+    "Mara utilizó la clave.", "Mara oyó el rumor."
+  ]);
+});
+
 test("requires forgetting evidence for reliance-after-forgetting findings", () => {
   const result = convert([item("relied-on-after-forgetting")]);
   assert.equal(result.convertedReviewItemCount, 0);

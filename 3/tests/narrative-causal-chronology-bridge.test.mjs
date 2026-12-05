@@ -12,3 +12,9 @@ const causal={version:"0.1.0",projectId:"p",links:[
 test("cross-checks direct temporal direction and preserves annotation status",()=>{const r=buildNarrativeCausalChronologyBridge({chronology,causalLinks:causal});assert.equal(r.counts.temporallyCompatible,1);assert.equal(r.counts.temporalConflicts,1);assert.equal(r.counts.correlations,1);assert.deepEqual(r.links[0].temporalStatuses,["candidate"]);});
 test("rejects project and dangling-event mismatches",()=>{assert.throws(()=>buildNarrativeCausalChronologyBridge({chronology,causalLinks:{...causal,projectId:"q"}}),/proyectos distintos/u);assert.throws(()=>buildNarrativeCausalChronologyBridge({chronology,causalLinks:{...causal,links:[{...causal.links[0],causeEventId:"missing"}]}}),/evento ausente/u);});
 test("rejects temporal endpoint document mismatch",()=>{assert.throws(()=>buildNarrativeCausalChronologyBridge({chronology:{...chronology,edges:[{...chronology.edges[0],fromDocumentId:"wrong"}]},causalLinks:causal}),/inconsistentes/u);});
+
+test("orders cross-document causal links independently of host locale",()=>{
+ const links=["ä","a","Z"].map(linkId=>({...causal.links[0],linkId}));
+ const r=buildNarrativeCausalChronologyBridge({chronology,causalLinks:{...causal,links}});
+ assert.deepEqual(r.links.map(link=>link.linkId),["Z","a","ä"]);
+});

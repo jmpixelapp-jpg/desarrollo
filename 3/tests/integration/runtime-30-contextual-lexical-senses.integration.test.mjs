@@ -37,7 +37,8 @@ function hasSurface(text, form, language) {
     const rightBoundary = !(after && WORD.test(after));
     if ((leftBoundary && rightBoundary) ||
         UNSEGMENTED_LANGUAGES.has(language) ||
-        (ATTACHED_MORPHEME_LANGUAGES.has(language) && (leftBoundary || rightBoundary))) return true;
+        (ATTACHED_MORPHEME_LANGUAGES.has(language) &&
+          Array.from(normalizedForm).length >= 3 && (leftBoundary || rightBoundary))) return true;
     cursor = end;
   }
   return false;

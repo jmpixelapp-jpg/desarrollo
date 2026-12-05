@@ -2674,3 +2674,9 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Se estabilizó el orden de salida por IDs Unicode con comparación ordinal explícita.
 - Pruebas nuevas cubren relaciones duplicadas, ciclos colgantes y orden de entradas vinculadas/no vinculadas.
 - Los enlaces siguen siendo explícitos; el puente no infiere qué evento produjo el conocimiento.
+
+
+## 2026-12-05 — diagnóstico de regresiones de pruebas
+
+- La ejecución del Área 3 completó typecheck/build, pero falló 3 de 2.870 pruebas. Se inspeccionaron los logs y se aislaron tres causas en pruebas: el test de memoria mezclaba orden por posición y por ID; el test de diálogo reutilizaba evidencia de otro snapshot; el test de 400 adquisiciones esperaba orden numérico natural no implementado.
+- Se corrigieron los datos de prueba y la expectativa para reflejar los contratos reales. No se ocultaron fallos ni se declaró CI exitoso.

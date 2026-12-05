@@ -2014,5 +2014,16 @@ La prioridad maestra de 3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md 
 - Nuevos contadores: acontecimientos con contexto previo, total de observaciones previas y observaciones ambiguas que requieren revisión.
 - Prueba positiva/negativa añadida: incluye conocimiento/memoria previos y excluye otra persona, otro timeline, otro documento y observaciones posteriores.
 - La fuente LitBank se movió a Área 2; Área 3 consume `2/data/external-litbank/` mediante el evaluador.
-- CI Área 3 #47452298438 SUCCESS: type-check/build y 2.699/2.699 pruebas PASS, 0 fallos.
+- CI Área 3 #47452298438 SUCCESS: type-check/build y 2.702/2.702 pruebas PASS, 0 fallos.
 - Límite: contexto previo es evidencia candidata anotada, no prueba de que el personaje la recordara, la usara o actuara por ella. Comparación entre capítulos requiere orden global explícito y revisión humana.
+
+
+## 2026-12-05 — diálogo previo y enlace decisión→consecuencia con control causal explícito
+
+- Las decisiones anotadas ahora incorporan `precedingDialogueContext`: turnos anteriores del mismo personaje participante, timeline, documento y revisión. Se conservan hablante, destinatario, tipo de intervención, estado de coincidencia, fuente, resolución y evidencia.
+- Turnos apoyados con coincidencia única se marcan como contexto dialogal previo; turnos ambiguos o con atribución dudosa quedan `review-required` y activan señal propia. La precedencia no prueba influencia.
+- Se añadió `characterDecisionConsequenceLinks`: enlaza una decisión con una consecuencia solo cuando la anotación de decisión la referencia, pertenece al mismo personaje/timeline y la evidencia de la consecuencia está íntegramente contenida en su acontecimiento.
+- El estado causal se copia únicamente de una arista explícita causa→efecto: `annotated-supported`, `annotated-ambiguous`, `annotated-candidate` o `no-explicit-causal-edge`. Una relación entre anotaciones sin arista causal se mantiene explícitamente no causal.
+- Nuevos contadores y señales distinguen vínculos decisión-consecuencia apoyados, ambiguos y sin arista causal. Pruebas negativas cubren evidencia destino fuera del acontecimiento, turno posterior, otro personaje, timeline y documento.
+- CI Área 3 #47453097610 SUCCESS: 2.702/2.702 pruebas PASS, 0 fallos; type-check y build aprobados.
+- El piloto LitBank sigue siendo una muestra inglesa; StorySparkQA/FairytaleQA y CaTeRS/StoryCommonsense se consideran candidatos de investigación, no datos importados, hasta resolver derechos de cada fuente y obra.

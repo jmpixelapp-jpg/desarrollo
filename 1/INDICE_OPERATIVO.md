@@ -505,3 +505,6 @@ RUNTIME-30 comprueba que las colecciones `tokens` y `dependencies` sean arrays a
 
 
 RUNTIME-30: `analyzeLanguageSemanticRelations` descarta candidatos sintácticos nulos o primitivos antes de acceder a sus campos. Regresión añadida; commit `6fa1ef6`; CI pendiente.
+
+
+RUNTIME-30: extracción de roles semánticos exige `entryId` y anotación sintáctica `dependency-tree` o `hybrid`; las anotaciones de constituyentes/cláusulas no se tratan como árboles de dependencias. Pruebas sintéticas añadidas; commits `8978391`, `82e9d8b`; CI pendiente.

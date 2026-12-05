@@ -2,7 +2,7 @@
 
 **Fecha de revisión e implementación:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30 / DATA-163  
-**Estado de código:** catálogo, fixture de prueba y workflow añadidos en rama de trabajo; CI pendiente.  
+**Estado de código:** catálogo, fixture y workflows integrados en la rama v3 basada en el `main` más reciente. La adquisición DATA-163 inicial está confirmada en CI #47460633519; la revalidación completa de v3 queda pendiente.  
 **Uso autorizado en este flujo:** pruebas técnicas privadas de adquisición y extracción, únicamente.
 
 ## 1. Fuente concreta
@@ -56,7 +56,7 @@ La nota del manifiesto upstream describe una transcripción corregida/proofread 
 
 ## 6. Validación pendiente y siguientes pasos
 
-- [x] Abrir PR #345 y ejecutar CI DATA-163 para la nueva muestra checa.
+- [ ] Abrir PR #346 desde la rama v3 y comprobar las suites completas de integración.
 - [x] Confirmar descarga HTTP, revisión fijada, manifiesto, licencia CC0, extracción, SHA-256, auditoría y limpieza del staging.
 - [x] Registrar métricas reales y advertencias agregadas del observador, sin reinterpretarlas como aprobación nativa.
 - [ ] Triage humano nativo de las 52 advertencias, priorizando perfil, dirección, grafemas, superficie y estructura.
@@ -98,3 +98,9 @@ La nota del manifiesto upstream describe una transcripción corregida/proofread 
 - Los textos quedaron en staging efímero y se eliminaron: no se incorporan al corpus author-owned, entrenamiento, gold, runtime, producto o redistribución. DATA-30/G-DATA-30/G-EXTRACT-30 no cambian; COMPRENSIÓN-30 sigue bloqueada.
 
 **Evidencia:** [workflow DATA-163 #47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519).
+
+
+## 8. Revalidación pendiente de la rama v3
+
+La ejecución #47460633519 validó la descarga y auditoría del texto checo en la primera rama de implementación. La rama v3 traslada el cambio a la base actual de `main`, incorpora la corrección del guard transversal y preserva los últimos cambios de bitácora/catálogos. Debe repetirse DATA-163 y la integración 2→3 en v3; la evidencia de #47460633519 no se presenta como validación de este nuevo commit.
+

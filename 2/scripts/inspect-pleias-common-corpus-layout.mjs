@@ -34,8 +34,8 @@ async function getJson(fetchImpl, url, host, maxBytes = 16 * 1024 * 1024) {
   let parsed;
   try { parsed = JSON.parse(body); } catch { fail('el endpoint no devolvió JSON válido.'); }
   const linkHeader = response.headers?.get?.('link') ?? response.headers?.get?.('Link') ?? '';
-  const nextLinkPart = linkHeader.split(/,\\s*(?=<)/u)
-    .find(part => /\\brel\\s*=\\s*["']?next["']?/iu.test(part));
+  const nextLinkPart = linkHeader.split(/,\s*(?=<)/u)
+    .find(part => /\brel\s*=\s*["']?next["']?/iu.test(part));
   const nextMatch = nextLinkPart?.match(/<([^>]+)>/u) ?? null;
   let nextPage = null;
   if (nextMatch) {

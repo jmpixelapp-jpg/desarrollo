@@ -4,13 +4,29 @@
 **Área:** 2 — DATA-30  
 **Repositorio y rama:** `jmpixelapp-jpg/desarrollo` · `main`  
 **Alcance:** escritos originales del proyecto en 30 idiomas base y 97 tags BCP 47.  
-**Prioridad:** adquisición y preparación demostrable antes de cualquier desarrollo de COMPRENSIÓN-30.
+**Prioridad:** adquisición y preparación demostrable en paralelo con el desarrollo independiente de COMPRENSIÓN-30; los gates condicionan aceptación e integración, no el inicio del trabajo.
 
 ## Objetivo y límites
 
-Este procedimiento define la ruta para recibir, preparar, auditar y acreditar **escritos humanos originales propios** en el inventario DATA-30. El corpus de textos originales asistidos por IA permanece etiquetado como tal y no se cuenta como autoría humana ni gold. El intake humano es privado y separado.
+Este procedimiento define la ruta de recepción y auditoría de originales humanos propios. En paralelo, DATA-30 puede adquirir y procesar textos humanos externos PD/CC0 o con licencia compatible para pruebas y validación, mediante el circuito privado DATA-163/DATA-159. Son inventarios distintos: los textos externos no se declaran author-owned ni gold. El corpus asistido por IA también permanece separado.
 
 **Aclaración de alcance:** la política del propietario OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 también autoriza adquirir, almacenar y utilizar fuentes externas licenciadas en entrenamiento/evaluación cuando la licencia de cada obra, anotación, transcripción y archivo cubra la operación concreta. Esa vía auxiliar se tramita mediante su propio manifiesto, revisión por fuente y jurisdicción; **no** entra en el intake de originales humanos ni incrementa la cobertura de los 194 slots propios. Véase [DATA-159 — autorización para material externo licenciado](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
+
+## Adquisición de textos humanos externos autorizados — ruta DATA-163
+
+La autorización del propietario permite buscar, adquirir, descargar a staging privado y procesar textos humanos reales PD/CC0 o con licencia compatible para pruebas técnicas y validación de DATA-30 y COMPRENSIÓN-30. La ejecución debe ser real y reproducible, no una lista de fuentes pendientes.
+
+Comandos activos:
+```bash
+npm --prefix 2 run prepare:human-test-workspace
+npm --prefix 2 run acquire:human-test-sample -- --sample <sampleId>
+npm --prefix 2 run acquire:human-test-github-sample -- --sample <sampleId>
+npm --prefix 2 run audit:human-test-corpus
+```
+
+El staging `2/.private-human-test-corpus/` está excluido de Git. Cada muestra debe tener una ficha de derechos verificada para obra, edición y transcripción/OCR, idioma original, tag asignado con evidencia, licencia, jurisdicción, atribución, fecha, tamaño y SHA-256. El importador rechaza manifiestos incompletos, licencias no cubiertas, duplicados, rutas inseguras y discrepancias de hash. Los informes de CI son agregados y no publican textos.
+
+Las fuentes se procesan para probar adquisición, UTF-8/Unicode, estructura, párrafos, diálogos, signos, segmentación, advertencias, omisiones, escritura/dirección y calidad mecánica. `complete` acredita recorrido técnico íntegro, no naturalidad, autoría propia, gold ni validación dialectal. No elevar G-DATA-30/G-EXTRACT-30 solo por tener una obra externa.
 
 ## Los seis pasos obligatorios
 
@@ -82,7 +98,7 @@ Cada recurso completo necesita dos revisores humanos independientes, evidencia d
 
 Solo después de acreditar los requisitos de derechos, privacidad, revisión y firmas puede solicitarse la integración correspondiente. La cobertura técnica 30/97 no es aceptación lingüística gold. `G-DATA-30` y `G-EXTRACT-30` no se elevan por compilar, por pasar fixtures sintéticos ni por completar solo el inventario asistido por IA.
 
-**Salida:** expediente revisado y firmado, o estado explícito pendiente/bloqueado. COMPRENSIÓN-30 permanece bloqueado hasta que la adquisición y preparación requerida estén demostradas.
+**Salida:** expediente revisado y firmado, o estado explícito pendiente/bloqueado. La aceptación de COMPRENSIÓN-30 depende de sus propios criterios y de las entradas verificadas; su desarrollo independiente continúa en paralelo.
 
 ## Estado de implementación a 4 de diciembre de 2026
 

@@ -20,3 +20,8 @@ test("8. detecta etiquetas sin cambio",()=>{const x=input();const f=x.evolution.
 test("9. rechaza evidencia de otro proyecto aunque el tramo coincida",()=>{const x=input();x.evolution.groups[0].documents[1].facets[0].evidence.projectId="other-project";assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/evidencia coherente/u);});
 test("10. rechaza offsets negativos o vacíos antes de comparar checkpoints",()=>{const x=input();x.evolution.groups[0].documents[1].facets[0].evidence.start=-1;assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/evidencia coherente/u);});
 test("11. valida también facetas sin timeline explícito",()=>{const x=input();const f=x.evolution.groups[0].documents[0].facets[0];delete f.timelineId;f.itemIds=[];assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/contrato de anotación/u);});
+
+test("12. rechaza un projectId vacío antes de recorrer grupos",()=>{const x=input();x.evolution.projectId=" ";assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/projectId válido/u);});
+test("13. rechaza revisiones documentales no positivas",()=>{const x=input();x.evolution.groups[0].documents[1].revision=0;assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/checkpoint documental/u);});
+test("14. rechaza órdenes editoriales contradictorios para la misma revisión",()=>{const x=input();x.evolution.groups[0].documents.push({...x.evolution.groups[0].documents[0],documentOrder:7});assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/órdenes editoriales contradictorios/u);});
+test("15. rechaza grupos sin identidad de continuidad",()=>{const x=input();x.evolution.groups[0].continuityGroupId=" ";assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/identidad documental válida/u);});

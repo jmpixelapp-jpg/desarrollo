@@ -315,6 +315,34 @@ export function auditCharacterKnowledgeProgression(
     }
   }
 
+  // Precalcula la primera adquisición y los órdenes empatados de cada fuente.
+  // Evita volver a filtrar el historial completo por cada receptor.
+  const sourceAcquisitionSummaries = new Map<string, {
+    readonly earliestOrder: number;
+    readonly earliestEvent: CharacterKnowledgeEventInput;
+    readonly earliestOrderIsAmbiguous: boolean;
+  }>();
+  for (const [groupKey, sourceEvents] of groups) {
+    let earliestOrder = Number.POSITIVE_INFINITY;
+    let earliestEvent: CharacterKnowledgeEventInput | undefined;
+    let earliestOrderCount = 0;
+    for (const sourceEvent of sourceEvents) {
+      if (sourceEvent.eventKind !== "acquired") continue;
+      if (sourceEvent.chronologyOrder < earliestOrder) {
+        earliestOrder = sourceEvent.chronologyOrder;
+        earliestEvent = sourceEvent;
+        earliestOrderCount = 1;
+      } else if (sourceEvent.chronologyOrder === earliestOrder) {
+        earliestOrderCount += 1;
+      }
+    }
+    if (earliestEvent) sourceAcquisitionSummaries.set(groupKey, {
+      earliestOrder,
+      earliestEvent,
+      earliestOrderIsAmbiguous: earliestOrderCount > 1
+    });
+  }
+
   // Comprueba transmisiones explícitas solo cuando ambos personajes tienen adquisiciones anotadas.
   // La falta de eventos del emisor nunca se interpreta como desconocimiento.
   for (const recipientEvents of groups.values()) {
@@ -323,25 +351,11 @@ export function auditCharacterKnowledgeProgression(
       const sourceKey = JSON.stringify([
         recipientEvent.sourceId, recipientEvent.knowledgeId, recipientEvent.timelineId
       ]);
-      const sourceEvents = groups.get(sourceKey);
-      if (!sourceEvents) continue;
-      const sourceAcquisitions = sourceEvents.filter(event =>
-        event.eventKind === "acquired"
-      );
-      if (sourceAcquisitions.length === 0) continue;
-      const earliestSourceOrder = Math.min(...sourceAcquisitions.map(event => event.chronologyOrder));
-      const unorderedSourceAcquisitionMayPrecede = sourceAcquisitions.some(event =>
-        event.chronologyOrder <= recipientEvent.chronologyOrder &&
-        sourceAcquisitions.filter(candidate =>
-          candidate.chronologyOrder === event.chronologyOrder
-        ).length > 1
-      );
-      if (earliestSourceOrder <= recipientEvent.chronologyOrder ||
-          unorderedSourceAcquisitionMayPrecede) continue;
-      const sourceEvent = sourceAcquisitions.find(event =>
-        event.chronologyOrder === earliestSourceOrder
-      );
-      if (!sourceEvent) continue;
+      const sourceSummary = sourceAcquisitionSummaries.get(sourceKey);
+      if (!sourceSummary) continue;
+      if (sourceSummary.earliestOrder <= recipientEvent.chronologyOrder ||
+          sourceSummary.earliestOrderIsAmbiguous) continue;
+      const sourceEvent = sourceSummary.earliestEvent;
       reviewItems.push(Object.freeze({
         characterId: recipientEvent.characterId,
         knowledgeId: recipientEvent.knowledgeId,

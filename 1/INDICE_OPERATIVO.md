@@ -25,7 +25,7 @@
 - Nuevo ejecutor: scripts/train-approved-literature-runtime30.mjs; comando npm run train:approved-literature-runtime30.
 - Perfil estadístico Unicode n-gramas 1–3 con claves SHA-256; 4.000 puntos de código de muestra por idioma; integración y verificación del scorer del runtime en 30 tags.
 - El repositorio es público: no publicar artefactos, perfiles, informes de procedencia ni texto fuente. El runner los elimina tras la verificación.
-- Implementación y pruebas publicadas; **adquisición/entrenamiento real pendiente de confirmación CI**. Aceptación lingüística gold: 0/30 y 0/97.
+- **Entrenamiento real confirmado** por #47502984183: 30/30 idiomas, 90 registros, 120.000 puntos de código, 30/30 perfiles consumidos por runtime; temporales eliminados. Segunda ejecución #47503713294 verifica la versión posterior del runtime. Aceptación lingüística gold: 0/30 y 0/97.
 
 # ÍNDICE VIGENTE — 2026-12-05
 

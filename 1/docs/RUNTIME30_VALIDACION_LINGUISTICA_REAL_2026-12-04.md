@@ -40,6 +40,7 @@ Capacidades:
 - busca tanto las formas como las pistas contextuales sobre una proyección plegada por grafema y conserva un mapa a los offsets UTF-16 del original;
 - reconoce expansiones de plegado como `ß → ss` sin modificar el manuscrito ni los spans públicos;
 - exige límites de palabra para formas y pistas en idiomas segmentados por espacios, evitando falsos positivos dentro de palabras mayores.
+- exige que cada coincidencia plegada empiece y termine en límites de grafema; prohíbe tomar solo una parte de una expansión como `ss` procedente de `ß`.
 
 **Corrección de ejecución:** el motor contextual se actualizó a la versión `0.2.0`. Antes de esta corrección, el validador aceptaba entradas con equivalencia de case folding, pero la búsqueda en texto seguía siendo literal y sensible a mayúsculas. Esa inconsistencia quedó corregida en el runtime.
 
@@ -67,6 +68,8 @@ Está conectado al procesador público mediante \`approvedSemanticRelationEntrie
 ### 4. Expresiones idiomáticas, pragmática y matices culturales
 
 Nuevo módulo funcional: \`language-pragmatics.ts\`.
+
+El mapeo Unicode de esta capa también rechaza coincidencias que comiencen o terminen en medio de un grafema expandido por Full Case Folding; conserva los spans UTF-16 del manuscrito.
 
 Capacidades implementadas:
 - carga de patrones desde paquetes propios con revisión e integridad SHA-256;
@@ -122,6 +125,7 @@ Nuevo archivo \`tests/language-semantic-context.test.mjs\`:
 - no coincidencia de superficies ni pistas dentro de palabras más largas;
 - coincidencia de superficies/pistas en mayúsculas conservando spans originales (`BANK/CASH`);
 - expansión Unicode `Straße → strasse` y pista `groß → GROSS` con offsets UTF-16 fieles al origen;
+- rechazo de coincidencias de superficie y pistas que cubran solo la mitad de `ß → ss` en las capas semántica y pragmática;
 - restricción de locale exacto;
 - rechazo de paquete pendiente y bytes alterados;
 - rechazo de entradas que no vengan de un paquete verificado;
@@ -135,6 +139,7 @@ Nuevo archivo \`tests/language-pragmatics.test.mjs\`:
 - validación de integridad, locale exacto e integración con el procesador;
 - contratos sintéticos de ejecución para los 30 tags base;
 - mapeo de offsets originales después de expansión Unicode de case folding.
+- rechazo de expresiones y pistas que coincidan solo con una parte de una expansión de grafema (`ß → ss`).
 
 Nuevo archivo \`tests/language-semantic-relations.test.mjs\`:
 - asignación de roles \`agent\` y \`patient\` solo desde dependencias explícitas;
@@ -191,4 +196,4 @@ Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice 
 
 ## Declaración honesta de estado
 
-Esta entrega agrega reglas morfológicas productivas explícitas y combinadores de colecciones verificadas por variante, además de los módulos de sentido contextual, relaciones semánticas, pragmática/idiomas y evaluación gold ya implementados. También corrige el matching contextual Unicode para usar Full Case Folding con mapeo por grafema y agrega regresiones de mayúsculas, expansión `ß → ss` y límites de palabra. El runtime procesa recursos separados de inglés y español en el mismo documento sin cruzar reglas entre bloques. No termina los cinco frentes solicitados: falta una cobertura morfológica general, sintaxis generalizadora, amplitud semántica/pragmática, datos regionales revisados y validación humana independiente. La aceptación acreditada permanece en 0/30 y 0/97.
+Esta entrega agrega reglas morfológicas productivas explícitas y combinadores de colecciones verificadas por variante, además de los módulos de sentido contextual, relaciones semánticas, pragmática/idiomas y evaluación gold ya implementados. También corrige el matching contextual Unicode para usar Full Case Folding con mapeo por grafema y agrega regresiones de mayúsculas, expansión `ß → ss` y límites de palabra. También exige límites de grafema completos para evitar coincidencias parciales dentro de expansiones en las capas contextual y pragmática. El runtime procesa recursos separados de inglés y español en el mismo documento sin cruzar reglas entre bloques. No termina los cinco frentes solicitados: falta una cobertura morfológica general, sintaxis generalizadora, amplitud semántica/pragmática, datos regionales revisados y validación humana independiente. La aceptación acreditada permanece en 0/30 y 0/97.

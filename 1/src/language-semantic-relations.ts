@@ -613,6 +613,7 @@ function analyzeFrameCandidate(
   morphology: LanguageMorphologyResult | undefined,
   sentence: LanguageSyntaxSentenceResult
 ): LanguageSemanticRelationFrameCandidate | null {
+  if (!Array.isArray(syntaxCandidate.tokens) || !Array.isArray(syntaxCandidate.dependencies)) return null;
   const tokenIds = new Set<number>();
   for (const token of syntaxCandidate.tokens) {
     if (!isRecord(token) || !Number.isSafeInteger(token.id) ||

@@ -3,7 +3,8 @@
 - El auditor añade `diagnosticCode` y `recommendedAction` por slot para distinguir payload ausente, manifiesto ausente, metadatos corruptos y fallos de validación.
 - Los casos bloqueados indican preservar archivos y revisión manual; no hay reparación ni borrado automático.
 - Pruebas cubren recepción vacía, payload ausente, JSON corrupto, metadatos ausentes, slot vacío y hash incorrecto.
-- CI del nuevo código pendiente. Ficha: [DATA-188](docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md).
+- Workflow Área 2→3 #47469256614 SUCCESS: Área 2 1.297/1.297; Área 3 2.718/2.718; integración 2→3 16/16. El transversal compiló las tres áreas pero falló en tres tests de `1/tests/language-pragmatics.test.mjs`, ajenos a DATA-30.
+- Ficha: [DATA-188](docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md).
 
 ## DATA-187 — protección contra recepciones simultáneas (4 de diciembre de 2026)
 

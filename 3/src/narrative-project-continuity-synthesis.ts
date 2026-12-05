@@ -85,16 +85,17 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  if(eventConsequences){
   const consequenceEventIds=new Set<string>();
   for(const event of eventConsequences.events){
-   if(!eventIds.has(event.eventId)||eventDocuments.get(event.eventId)!==event.evidence.documentId)throw new RangeError("El contexto de consecuencias apunta a un evento o documento ausente en la cronología.");
+   if(!event||typeof event.eventId!=="string"||!event.evidence||!Array.isArray(event.characterImpacts)||!eventIds.has(event.eventId)||eventDocuments.get(event.eventId)!==event.evidence.documentId)throw new RangeError("El contexto de consecuencias apunta a un evento o documento ausente en la cronología.");
    if(consequenceEventIds.has(event.eventId))throw new RangeError("El puente de consecuencias repite eventId.");
    consequenceEventIds.add(event.eventId);
    for(const impact of event.characterImpacts){
-    if(!impact.impactId||consequenceImpactIds.has(impact.impactId))throw new RangeError("El puente de consecuencias contiene impactId ausente o duplicado.");
+    if(!impact||typeof impact.impactId!=="string"||!impact.impactId.trim()||consequenceImpactIds.has(impact.impactId)||(impact.status!=="supported"&&impact.status!=="ambiguous"))throw new RangeError("El puente de consecuencias contiene impactId ausente, duplicado o estado inválido.");
     consequenceImpactIds.add(impact.impactId);consequenceReviewIds.push(impact.impactId);
    }
   }
  }
  const reviewQueue:NarrativeProjectContinuitySynthesisReport["reviewQueue"][number][]=[];
+ if(consequenceReviewIds.length)reviewQueue.push(Object.freeze({kind:"character-consequence-review",referenceIds:Object.freeze(consequenceReviewIds.sort())}));
  if(referenceCoherence){
   const signalIds=new Set<string>();
   for(const signal of referenceCoherence.referenceSignals){

@@ -35,6 +35,9 @@ function slotNextAction(slot) {
     return "Recibir documentos originales creados para esta variante y familia; no traducir una semilla ni importar contenido de terceros.";
   }
   if (slot.status === "blocked") {
+    if (slot.recommendedAction === "manual-review-preserve-files") {
+      return "Preservar todos los archivos del slot sin modificarlos; no reintentar, truncar ni sobrescribir. Solicitar revisión manual de recuperación usando el código de diagnóstico.";
+    }
     return "Resolver el bloqueo de integridad indicado en los requisitos pendientes; conservar los bytes recibidos y no sobrescribir el slot.";
   }
   if (slot.status === "partial") {
@@ -101,6 +104,8 @@ export function buildOriginalSourceCoverageReport(audit) {
           languageTag,
           family,
           status: slot.status,
+          diagnosticCode: slot.diagnosticCode ?? "none",
+          recommendedAction: slot.recommendedAction ?? "none",
           documentCount: slot.documentCount,
           meetsStructuralMinimum: slot.meetsStructuralMinimum === true,
           missingRequirements: Object.freeze([...slot.missingRequirements]),
@@ -235,8 +240,8 @@ export function renderOriginalSourceCoverageMarkdown(report) {
     "",
     "## Cola exacta por variante y familia",
     "",
-    "| Idioma | Variante | Familia | Estado | Documentos | Mínimo estructural | Requisitos pendientes | Acción siguiente |",
-    "|---|---|---|---|---:|---|---|---|"
+    "| Idioma | Variante | Familia | Estado | Diagnóstico | Acción recomendada | Documentos | Mínimo estructural | Requisitos pendientes | Acción siguiente |",
+    "|---|---|---|---|---|---|---:|---|---|---|"
   );
   for (const slot of report.slots) {
     lines.push("| " + [
@@ -244,6 +249,8 @@ export function renderOriginalSourceCoverageMarkdown(report) {
       slot.languageTag,
       slot.family,
       slot.status,
+      slot.diagnosticCode,
+      slot.recommendedAction,
       slot.documentCount,
       slot.meetsStructuralMinimum ? "sí" : "no",
       slot.missingRequirements.length ? slot.missingRequirements.join("; ") : "—",
@@ -267,7 +274,7 @@ export function renderOriginalSourceCoverageMarkdown(report) {
 export function renderOriginalSourceCoverageTsv(report) {
   const escape = value => String(value ?? "").replaceAll("\\", "\\\\").replaceAll("\t", " ").replaceAll("\r", " ").replaceAll("\n", " ");
   const lines = [
-    ["baseLanguage","languageTag","family","status","documentCount","meetsStructuralMinimum","missingRequirements","nextAction"].join("\t")
+    ["baseLanguage","languageTag","family","status","diagnosticCode","recommendedAction","documentCount","meetsStructuralMinimum","missingRequirements","nextAction"].join("\t")
   ];
   for (const slot of report.slots) {
     lines.push([
@@ -275,6 +282,8 @@ export function renderOriginalSourceCoverageTsv(report) {
       slot.languageTag,
       slot.family,
       slot.status,
+      slot.diagnosticCode,
+      slot.recommendedAction,
       slot.documentCount,
       slot.meetsStructuralMinimum,
       slot.missingRequirements.join("; "),

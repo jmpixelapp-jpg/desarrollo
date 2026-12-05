@@ -58,7 +58,7 @@ El catálogo siguiente es una lista de **fuentes candidatas**, no una lista de o
 | ur | [Urdu Wikisource](https://ur.wikisource.org/) | El proyecto existe; debe revisarse el catálogo y cada etiqueta de derechos por separado. |
 | tr | [Turkish Wikisource](https://tr.wikisource.org/) | Revisión individual necesaria. |
 | pl | [Polish Wikisource](https://pl.wikisource.org/) y NBdigital | NBdigital registra pocos textos polacos; ampliar con títulos PD del proyecto lingüístico. |
-| sv | [Swedish Wikisource](https://sv.wikisource.org/) y NBdigital | NBdigital declara textos suecos CC0 dentro de su corpus. |
+| sv | [Swedish Wikisource](https://sv.wikisource.org/), [Litteraturbanken](https://litteraturbanken.se/) y NBdigital | DATA-176 revisa una obra concreta de Litteraturbanken: *Jerusalem I* de Selma Lagerlöf, edición de 1901, e-text CC0; solo pruebas privadas y solo tag base sv. |
 | fa | [Persian Wikisource](https://fa.wikisource.org/) | No confundir registros de farsi, dari u otras lenguas; exigir idioma original explícito. |
 | id | [Indonesian Wikisource](https://id.wikisource.org/) | Revisar por separado los textos gubernamentales y las obras literarias. |
 | vi | [Vietnamese Wikisource](https://vi.wikisource.org/) | Sus fichas separan derechos de obra original y traducción; para este corpus se prefieren obras originales vietnamitas. |

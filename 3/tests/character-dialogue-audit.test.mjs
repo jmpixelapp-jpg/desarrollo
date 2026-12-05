@@ -244,3 +244,10 @@ test("rejects dialogue evidence that splits a Unicode surrogate pair",()=>{
   requestId:"unicode-boundary",snapshot:emojiSnapshot,events:[invalidEvent]
  }),/snapshot exacto/u);
 });
+
+
+test("rejects linked question IDs on non-answer utterances",()=>{
+ assert.throws(()=>audit([event("not-answer","Ana menciona la clave.",{
+  eventKind:"reference",linkedQuestionId:"question"
+ })]),/solo se admite en una respuesta/u);
+});

@@ -2441,3 +2441,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Prueba sintética de escala con 1.200 observaciones distribuidas entre personajes y líneas temporales: comprueba que la decisión solo recibe las 50 observaciones anteriores de Ana en la línea principal, excluyendo posteriores y ajenas.
 - Commits: código `4c6f44f92385e5b6f76fe1cbf6c847208ef270e0`; prueba `4a79cad5374894eb2301e1db3df678bd40e6c1ed`. Validación CI pendiente.
 - Próximo paso: validar build y suites; después extender la misma integración a conocimiento adquirido a través de diálogo y referencias entre documentos, sin romper los límites de cronología ni identidad.
+
+- Revisión posterior del cambio: corregí el separador compuesto del índice para reutilizar exactamente la misma clave documental que el índice previo ya existente; commit `d39d30cd39b3aecbcea48b2a4949149abe28bffc`. Se detectó por inspección estática; no se presenta como validación de ejecución. CI pendiente.

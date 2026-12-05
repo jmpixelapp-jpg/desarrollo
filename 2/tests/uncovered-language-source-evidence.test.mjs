@@ -23,8 +23,15 @@ test("DATA-192 records source leads for the three uncovered base languages witho
     targetTags: 97
   });
   assert.equal(ledger.safety.sourceTextIncluded, false);
-  assert.equal(ledger.safety.workBodyDownloaded, false);
+  assert.equal(ledger.upstreamGap.sourceTextDownloaded, true);
+  assert.equal(ledger.upstreamGap.sourceDocumentsRetrievedDuringResearch, 1);
+  assert.equal(ledger.upstreamGap.sourceTextStored, false);
+  assert.equal(ledger.safety.workBodyDownloaded, true);
+  assert.equal(ledger.safety.retrievedSourceDocumentCount, 1);
+  assert.deepEqual(ledger.safety.retrievedSourceDocumentIds, ["DATA192-RO-ELTEC-ROM-ROM045"]);
+  assert.equal(ledger.safety.sourceTextPersistedToProject, false);
   assert.equal(ledger.safety.sourceTextStored, false);
+  assert.equal(ledger.ledgerSummary.ingestedTexts, 0);
 });
 
 test("DATA-192 every source remains unapproved until per-work rights and edition review", () => {
@@ -68,6 +75,9 @@ test("DATA-192 Romanian ELTeC exemplar is traceable to an XML blob and both prin
   assert.equal(source.exemplarWork.printSourceYear, 1942);
   assert.match(source.exemplarWork.upstreamGitBlobSha1, /^[a-f0-9]{40}$/u);
   assert.equal(source.exemplarWork.fileSizeBytes, 522143);
+  assert.equal(source.exemplarWork.xmlRetrievedDuringResearch, true);
+  assert.equal(source.exemplarWork.textPersistedToProject, false);
+  assert.equal(source.exemplarWork.admittedToAuthorizedCorpus, false);
   assert.equal(source.exemplarWork.reviewStatus, "strong-individual-candidate-facsimile-and-editorial-layer-review-pending");
   assert.equal(source.acquisitionAllowed, false);
 });

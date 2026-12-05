@@ -1,25 +1,23 @@
-# Área 1 — pruebas con material externo
+# Área 1 — política vigente de corpus externo para RUNTIME-30
 
-<badge color="warning">Política vigente: no descargar ni importar material externo para pruebas</badge>
+**Entrenamiento estadístico autorizado para la allowlist exacta de 30 fuentes.**
 
-Esta ficha sustituye cualquier instrucción anterior que permitiera usar Tatoeba CC0 u otro corpus externo en pruebas en memoria. La fuente normativa es [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md), con las instrucciones obligatorias en [AGENTS.md](../../AGENTS.md).
+La fuente normativa vigente es [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md), con las instrucciones obligatorias en [AGENTS.md](../../AGENTS.md).
 
-## Regla
+## Autorización concreta
 
-Se puede consultar lícitamente material externo —textos, corpus, diccionarios, traducciones, transcripciones, anotaciones, documentación de modelos/pesos y recursos lingüísticos publicados— únicamente como referencia para desarrollar nuestros propios componentes de forma independiente.
+El propietario permite adquirir y utilizar para entrenamiento estadístico únicamente las 30 fuentes registradas en `data/external-corpus/authorized-literature-sources-v1.json`. La política tiene identificador `OWNER-CC0-PD-TRAINING-2026-12-05`.
 
-No descargar, copiar, importar, guardar, procesar ni usar texto externo como fixture de prueba, aunque la fuente indique CC0 o dominio público. Tampoco entrenar/ajustar modelos, generar perfiles desde material de terceros, redistribuirlo ni incorporarlo al producto.
+Se permite entrenar perfiles privados derivados de n-gramas de caracteres Unicode, probarlos en el runtime y registrar procedencia/licencias/hashes/contadores. No se permite guardar ni imprimir texto bruto, frases, extractos, OCR ni n-gramas literales. Los artefactos privados pueden incluir claves SHA-256 y frecuencias derivadas.
 
-## Material de prueba autorizado
+## Exclusiones
 
-- Fixtures originales creados por el proyecto.
-- Ejemplos sintéticos generados para probar comportamiento técnico.
-- Textos escritos específicamente para la prueba por autores que cedan derechos de uso claros al proyecto.
+Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y los adaptadores antiguos/genéricos siguen bloqueados. No se admite ampliar la allowlist por analogía, y no se copia código de terceros.
 
-No utilizar frases, párrafos, traducciones, transcripciones, ejemplos o archivos descargados de sitios externos.
+## Interpretación correcta
 
-## Herramientas históricas
+El primer entrenamiento será un perfil ortográfico/estadístico, no un modelo neuronal. Es útil como evidencia candidata para el runtime, pero no equivale a un parser morfológico o sintáctico, un modelo semántico, una comprensión pragmática ni validación lingüística independiente. Mantener esos indicadores separados.
 
-Los ejecutores `acquire-cc0-test-corpus.mjs`, `acquire-tatoeba-corpus.mjs`, los importadores Common Voice y sus workflows se encuentran bloqueados. Su código y fixtures históricos se conservan para inspección estática, pero no se deben ejecutar para obtener o procesar texto externo.
+## Privacidad
 
-La existencia de un catálogo, licencia CC0, permiso de acceso o resultado de una ejecución anterior no reactiva estos ejecutores. Una excepción futura requiere autorización específica del propietario y revisión de derechos para la operación exacta.
+El texto bruto solo puede permanecer en memoria o en temporales privados durante la adquisición del escaneo OCR. Los temporales se eliminan al finalizar. No subir corpus bruto ni contenido fuente a GitHub Actions artifacts; se permite subir únicamente el perfil derivado hasheado y su informe de procedencia, con retención limitada.

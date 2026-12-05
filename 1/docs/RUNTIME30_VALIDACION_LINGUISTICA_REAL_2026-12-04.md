@@ -17,10 +17,10 @@ Las pruebas nuevas de esta entrega verifican contratos de ejecución con materia
 
 Se conserva y conecta el trabajo preexistente:
 - \`language-morphology.ts\`: búsqueda de formas revisadas con Unicode Full Case Folding; mantiene las formas originales y sus offsets, aplica el modo turco y conserva ambigüedades y formas no encontradas.
-- \`language-syntax.ts\`: análisis de oraciones que coinciden con anotaciones sintácticas exactas de un paquete propio verificado.
+- \`language-syntax.ts\`: consulta de anotaciones por oración completa mediante Unicode Full Case Folding; remapea tokens, constituyentes, cláusulas y conectores a los offsets UTF-16 originales. Si un límite cae dentro de un grafema expandido, descarta esa anotación en vez de aproximar el span.
 - \`language-morphosyntax-relations.ts\`: cruza la evidencia morfológica y sintáctica disponible sin inventar etiquetas.
 
-**Límite vigente:** todavía no hay generación morfológica productiva ni parser generalizador para oraciones no anotadas. Por eso no se declara comprensión morfosintáctica completa en ninguno de los 30 idiomas.
+**Límite vigente:** la morfología sigue siendo un lookup de formas revisadas y la sintaxis sigue necesitando una anotación estructural de la oración. El case folding solo elimina diferencias de capitalización; no genera flexiones ni analiza estructuras no anotadas. Por eso no se declara comprensión morfosintáctica completa en ninguno de los 30 idiomas.
 
 ### 2. Interpretación contextual real
 
@@ -139,13 +139,13 @@ Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime p
 
 ## Verificación de compilación y CI
 
-**Verificación cerrada sobre el commit \`6654bb7bc67c2db4881dffdf36b1ace0b3c6e1dd\` en \`main\`.**
+**Verificación cerrada sobre el commit \`46b438e0b537a4433f82a42cf13935e9a24de8b1\` en \`main\`.**
 
 - TypeScript typecheck y build: correcto.
 - Auditoría de normalización Unicode dependiente del host: correcta; no quedan llamadas prohibidas a APIs de normalización del host.
 - Verificación de tablas propias Unicode y full case folding: correcta.
 - Matriz Node.js 26 en Linux, macOS y Windows: los tres sistemas aprobaron typecheck/build, auditorías Unicode y pruebas multilingües.
-- Suite completa de Área 1: **2.192 pruebas aprobadas, 0 fallidas**; incluye cuatro regresiones morfológicas nuevas para case folding Unicode, turco, vietnamita y límites de grafema.
+- Suite completa de Área 1: **2.196 pruebas aprobadas, 0 fallidas**; incluye cuatro regresiones morfológicas y cuatro sintácticas para case folding Unicode, turco, vietnamita, expansión `ß → ss`, offsets y rechazo de spans no proyectables.
 - Benchmark de flujo de documentos: aprobado; escenarios de 16 MiB y 64 MiB reconstruyeron todo el texto con offsets contiguos y máximo de un fragmento de entrada pendiente.
 - Auditoría de los 30 paquetes lingüísticos propios: correcta.
 - Verificación de las muestras originales de los 30 idiomas: correcta.
@@ -153,7 +153,7 @@ Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime p
 
 Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice o UD quedaron omitidos. La política vigente permite consultar derechos/procedencia como referencia, pero no descargar, importar, guardar ni entrenar con esos corpus para este producto. No se alteró esa restricción.
 
-**Alcance de lo que demuestra CI:** los 2.192 tests prueban contratos, regresiones, muestras propias y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
+**Alcance de lo que demuestra CI:** los 2.196 tests prueban contratos, regresiones, muestras propias y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
 
 ## Riesgos y decisiones de calidad
 

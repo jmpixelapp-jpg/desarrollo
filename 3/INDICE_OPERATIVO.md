@@ -1,3 +1,9 @@
+## COMPRENSIÓN-30 — diálogo previo entre acontecimientos (2026-12-05)
+
+- `src/narrative-event-interpretation-synthesis.ts`: el contexto de diálogo previo a una decisión ahora recupera turnos anteriores del mismo documento/revisión, timeline y participante, aunque estén asignados a otro acontecimiento.
+- Regresión en `tests/narrative-event-interpretation-synthesis.test.mjs`: incluye un turno previo válido y excluye un turno del timeline alternativo.
+- Commits: `9513e0f`, `f4361fe`, `7f8eb43`. CI pendiente sobre el HEAD actual; no equivale a validación semántica humana.
+
 ## COMPRENSIÓN-30 — escalado de expedientes por acontecimiento (2026-12-04)
 
 - `src/narrative-event-interpretation-synthesis.ts`: índices por acontecimiento para relaciones temporales/causales, impactos, diálogo, perspectiva y revisiones retrospectivas; elimina recorridos globales repetidos por cada evento en esas colecciones.

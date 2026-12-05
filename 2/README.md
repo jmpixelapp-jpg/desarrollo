@@ -8,7 +8,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite consultar fuentes externas lícitamente solo como referencia técnica; no autoriza adquirir, descargar, copiar, importar, almacenar, procesar ni reutilizar corpus externos, tampoco para fixtures, evaluación o entrenamiento. Los materiales externos históricos permanecen en cuarentena y no cuentan como cobertura de los 194 slots propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). La documentación DATA-159 se conserva como historial y no concede permisos vigentes.
+**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. La política vigente `OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05` autoriza buscar, adquirir en staging privado y procesar textos humanos reales de dominio público/CC0 o con licencia compatible para desarrollo, pruebas y validación de DATA-30 y COMPRENSIÓN-30. Cada obra, edición, transcripción y compilación necesita revisión de derechos, jurisdicción, atribución, privacidad y términos de acceso. Los textos externos permanecen separados y no cuentan como originales propios de los 194 slots. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). La documentación DATA-159 se conserva como historial y no concede permisos vigentes.
 
 ## Punto de entrada
 
@@ -96,7 +96,7 @@ La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2
 
 **Frentes que siguen abiertos:**
 - Minería CJK: CI confirmado sobre 415 documentos (zh 283, ja 66, th 66): 43 candidatos n-grama y 179 palabras completas ICU por canales separados, con holdout documental y sin inserción automática. Véase `reports/data109-cjk-whole-word-mining-ci.json`.
-- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) se conserva **solo como referencia de metadatos**. La política vigente no autoriza descargar paquetes, importar transcripciones, extraer audio ni procesar esos datos en pipelines. No ejecutar instrucciones de DATA-78/126/127. Para desarrollo, consultar las fichas como referencia lícita y crear ejemplos/datos propios desde cero.
+- Common Voice v27: el catálogo histórico de disponibilidad (27/30 idiomas base en aquella captura) puede revisarse para una posible adquisición por locale, pero cada release, locale, licencia de dataset, privacidad y términos debe verificarse antes de descargar/importar. No se da por aprobada la colección completa ni se heredan licencias de una release a otra. Las fichas históricas no sustituyen un manifiesto de adquisición actual.
 - Tatoeba CC0: 86.952 registros y cinco perfiles fueron cifras de una ejecución anterior. **Resultado histórico/no reutilizable:** no usar esos archivos, registros ni perfiles; no se consideran recursos propios, material de producto ni permiso para repetir descargas o entrenamiento.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
 
@@ -120,7 +120,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Bajo la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`, los materiales externos solo se pueden consultar lícitamente como referencia técnica: no se pueden adquirir, incorporar, procesar, evaluar ni usar para entrenamiento. Los recursos externos históricos permanecen en cuarentena y separados del corpus original propio, del intake de autoría humana y de los conjuntos gold.
+El corpus propio DATA-30 contiene escritos asistidos por IA y sigue identificado como tal; no es escritura humana ni gold. La política vigente permite adquirir y procesar textos humanos externos con derechos compatibles para pruebas y validación, manteniéndolos separados del corpus original propio y sin elevar automáticamente los gates.el intake de autoría humana y de los conjuntos gold.
 
 ## Historial de entregas y métricas anteriores
 
@@ -262,11 +262,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
 - Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
 - Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
-- **Regla vigente (2026-12-05):** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. La autorización de uso externo del 4 de diciembre quedó supersedida. No adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos. Mantener materiales de terceros en cuarentena y continuar con datos originales propios y fixtures sintéticos.
+- **CORRECCIÓN DE POLÍTICA — 2026-12-05:** el bloqueo reference-only fue supersedido por `OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05`. Se autoriza adquisición y procesamiento de textos humanos PD/CC0 o con licencia compatible para pruebas/validación de DATA-30 y COMPRENSIÓN-30. Los antiguos hard-stops generales se eliminan de los entrypoints DATA-163; los demás adaptadores requieren revisión de licencia y manifiesto por fuente antes de habilitarse.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 
 
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+DATA-30 mantiene separado el corpus asistido por IA, los originales humanos propios y los textos humanos externos autorizados. Las fuentes externas se pueden adquirir y procesar para las pruebas/validaciones autorizadas tras verificar derechos, versión, privacidad y términos. LitBank, Tatoeba, Common Voice y otros recursos no quedan aprobados en bloque: revisar cada release/obra antes de utilizarla.

@@ -91,3 +91,35 @@ test("reports per-document coverage without promoting ambiguous or pending facet
     { documentId: "d2", continuityGroups: 1, facets: 2, supportedFacets: 0, ambiguousFacets: 1, reviewRequiredFacets: 1, facetsWithTimeline: 2 }
   ]);
 });
+
+test("aggregates document coverage across multiple eligible continuity groups", () => {
+  const input = fixture();
+  input.continuity.groups.push({
+    groupId: "g2",
+    memberScopedCharacterIds: ["d1@1::c", "d2@1::c"],
+    status: "reviewed-continuity"
+  });
+  input.eventState.events.push({
+    eventId: "e4",
+    evidence: evidence("d1", 1, "c"),
+    facets: [{
+      kind: "knowledge-observation",
+      itemIds: ["k4"],
+      characterIds: ["c"],
+      classification: "acquired",
+      status: "supported",
+      timelineId: "main",
+      evidence: evidence("d1", 1, "c")
+    }]
+  });
+  const report = integrateNarrativeCharacterEvolution(input);
+  assert.deepEqual(report.documentCoverage.map(item => ({
+    documentId: item.documentId,
+    continuityGroups: item.continuityGroups,
+    facets: item.facets,
+    supportedFacets: item.supportedFacets
+  })), [
+    { documentId: "d1", continuityGroups: 2, facets: 3, supportedFacets: 3 },
+    { documentId: "d2", continuityGroups: 1, facets: 2, supportedFacets: 0 }
+  ]);
+});

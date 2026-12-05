@@ -202,3 +202,11 @@ test("isolates matching timeline acquisitions from same-information events in al
 - La síntesis valida versión/proyecto, unicidad de señales y su clasificación de revisión; agrega contadores de señales y afirmaciones y genera una cola `global-reference-review` sin presentar variaciones o ciclos como contradicciones demostradas.
 - Pruebas añadidas para integración y discrepancia de proyecto. Typecheck/build/CI aún no confirmados.
 - Commits: integración `969836ed`; pruebas `cbb5ab37`.
+
+
+## 2026-12-05 — integración de contexto de cadenas de referencia
+
+- `narrative-global-reference-coherence.ts` acepta ahora opcionalmente `NarrativeReferenceChainContextReport` y agrega cada contexto con vínculos indirectos como señal de revisión global.
+- La señal conserva `findingId`, `candidateEntityId`, claim IDs, documentos relacionados y estado de ambigüedad/conflicto. La resolución permanece `not-confirmed`; no se declara correferencia ni identidad probada.
+- Se agregaron pruebas de integración, conteo de contextos ambiguos/conflictivos y rechazo de proyecto distinto.
+- Commits: integración `899bab59`; contrato `ff500219`; pruebas `72753871`. CI/build/typecheck todavía no confirmados.

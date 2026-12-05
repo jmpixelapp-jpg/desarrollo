@@ -184,13 +184,13 @@ export function auditNarrativeCausality(
     if (link.status !== "supported" && link.status !== "ambiguous") {
       throw new TypeError("link.status no admitido.");
     }
+    if (linkIds.has(link.linkId)) throw new RangeError("linkId duplicado.");
+    linkIds.add(link.linkId);
     validateEvidence(link.evidence, snapshot, "link.evidence");
     if (link.status === "ambiguous") {
       excludedAmbiguousLinks += 1;
       continue;
     }
-    if (linkIds.has(link.linkId)) throw new RangeError("linkId duplicado.");
-    linkIds.add(link.linkId);
     const cause = events.get(link.causeEventId);
     const effect = events.get(link.effectEventId);
     if (!cause || !effect) throw new RangeError("Los extremos del vínculo deben ser eventos supported de esta entrada.");

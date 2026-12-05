@@ -379,7 +379,10 @@ export async function auditOriginalSourceIntake({
           }
         }else{
           result.status="blocked";
-          result.diagnosticCode="slot-validation-failed";
+          result.diagnosticCode=error instanceof Error &&
+            /SHA-256 declarado no coincide con el archivo/u.test(error.message)
+            ?"resource-hash-mismatch"
+            :"slot-validation-failed";
           result.recommendedAction="manual-review-preserve-files";
           result.error=safeError(error);
           result.missingRequirements=[result.error];

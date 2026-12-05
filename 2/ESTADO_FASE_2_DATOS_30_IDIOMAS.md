@@ -1,10 +1,28 @@
+## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)
+
+**Trabajo práctico en `main`:** se añadió `2/scripts/human-authorship-attestation.mjs`, que valida declaraciones humanas, carga el trust store público y verifica firmas Ed25519; `2/scripts/sign-human-authorship-declaration.mjs`, que firma localmente; y el comando `sign:original-intake-author`. La firma liga los campos de la declaración a `resourceId`, familia, `languageTag` y SHA-256 exacto de `documents.jsonl`. Un cambio posterior en el manuscrito invalida la firma.
+
+**Integración real:** `prepare-original-source-intake.mjs` prepara el archivo privado `authority/creator-trust-store.json` inicialmente vacío; `ingest-source-corpus-jsonl.mjs` exige y verifica firma confiable antes de escribir; `audit-original-source-intake.mjs` verifica otra vez después de la persistencia. El auditor rechaza firma alterada, clave no inscrita, clave no Ed25519, creador no coincidente, vigencia inválida o bytes diferentes. La clave privada no se genera ni se guarda en el proyecto; el autor la conserva fuera del repo, y el responsable inscribe solo la clave pública tras comprobarla por canal independiente.
+
+**Tests añadidos:** 10 pruebas en `human-authorship-attestation.test.mjs`, 27 pruebas de workspace/intake y 10 pruebas CLI de ingesta en el corte consultado. Incluyen firma válida, firma cambiada, clave no confiada, reutilización de firma entre recursos, hash modificado, expiración, trust store inseguro y prohibición de sobrescritura. Las claves usadas son efímeras y sintéticas.
+
+**Correcciones encontradas durante revisión:** se arregló la normalización de la declaración para no intentar crear un payload sin binding; se importó `realpath` para la validación de rutas del trust store; se añadió una regresión end-to-end que cambia bytes del JSONL tras firmar.
+
+**CI:** las ejecuciones de integración generadas durante los commits consecutivos fueron canceladas antes de finalizar. La suite DATA-180 todavía no se declara PASS. La validación final debe mostrar build Área 2, workspace 30/97/194, auditoría vacía esperada y la suite completa sin fallos.
+
+**Cobertura real y próximos pasos:** el trust store está vacío hasta que el responsable inscriba una clave pública verificada; por tanto, aún no se ha recibido un escrito humano real mediante este circuito. El inventario sigue en **0/194 slots humanos recibidos**. Próximos pasos: (1) confirmar CI; (2) verificar e inscribir la primera clave pública de creador; (3) recibir el primer original humano firmado; (4) verificar SHA/idioma/tag/familia; (5) obtener dos revisiones independientes y firmas de revisión; (6) repetir por los 97 tags antes de abrir las puertas DATA-30/EXTRACT-30 y COMPRENSIÓN-30.
+
+Documentación: [DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md), [DATA-179](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md), [DATA-180](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md).
+
+---
+
 ## DATA-178 / DATA-179 — adquisición y preparación en seis pasos; intake humano v2 validado por CI (4 de diciembre de 2026)
 
 Se publicó el procedimiento operativo de seis pasos en [DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md): (1) elegibilidad/origen; (2) declaración de autoría y derechos; (3) recepción por idioma/tag/familia; (4) preparación íntegra; (5) auditoría de adquisición/calidad; (6) revisión independiente, firmas y puertas. El documento contiene las salidas esperadas y los comandos de operación, incluida la persistencia privada.
 
-**DATA-179 implementado y validado en Área 2.** El intake v2 usa `2/.private-source-intake-v2` (schema 0.2.0) y mantiene el workspace v1 sin migrarlo. La plantilla y el auditor exigen `authorshipDeclaration` con original humano, `humanAuthored=true`, `aiAssistance=none`, referencia interna del creador coincidente, referencia de declaración y timestamp ISO-8601. La declaración válida permanece `creator-declared-not-authenticated`; ausencia, datos inválidos o asistencia de IA bloquean antes de ingestión.
+**DATA-179 implementado y validado en Área 2.** El intake v2 usa `2/.private-source-intake-v2` (schema 0.2.0) y mantiene el workspace v1 sin migrarlo. La plantilla y el auditor exigen `authorshipDeclaration` con original humano, `humanAuthored=true`, `aiAssistance=none`, referencia interna del creador coincidente, referencia de declaración y timestamp ISO-8601. DATA-180 añade la firma Ed25519: el estado válido es `signature-verified-by-trusted-key`; declaraciones ausentes, firmas alteradas, claves no confiadas y cambios en los bytes firmados bloquean antes de ingestión. La firma acredita posesión de clave e integridad, no identidad ni humanidad.
 
-Se corrigieron los puentes del flujo: `audit-original-source-intake.mjs`, `ingest-source-corpus-jsonl.mjs`, `report-human-acquisition-queue.mjs` y `.github/workflows/area-2-3-integration.yml` ahora usan el workspace/schema v2. La opción `--store-private-intake` exige la declaración en el manifiesto y la conserva en el archivo privado; el análisis sin persistencia sigue siendo independiente. El workspace está bajo `2/` y queda ignorado por Git. Detalle: [DATA-179](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
+Se corrigieron los puentes del flujo: `audit-original-source-intake.mjs`, `ingest-source-corpus-jsonl.mjs`, `report-human-acquisition-queue.mjs` y `.github/workflows/area-2-3-integration.yml` ahora usan el workspace/schema v2. La opción `--store-private-intake` exige la declaración firmada en el manifiesto, la verifica con `authority/creator-trust-store.json` y la conserva en el archivo privado; además, la firma liga el SHA-256 del JSONL, el tag, la familia y el resourceId. El análisis sin persistencia sigue siendo independiente. El workspace está bajo `2/` y queda ignorado por Git. Detalle: [DATA-179](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
 
 **Validación CI — workflow Área 2–3 [run 47448574069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47448574069), commit probado `26174975427987cbafab680ae04f99708caebd73`:**
 - Build/typecheck de Área 2: **success**.

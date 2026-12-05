@@ -27,6 +27,7 @@ export interface NarrativeEventInterpretationDossier {
     entryId: string;
     domain: "knowledge" | "memory";
     continuityGroupId: string;
+    continuityGroupId: string;
     sourceCharacterId: string;
     itemId: string;
     timelineId: string;
@@ -162,6 +163,7 @@ export interface NarrativeEventInterpretationSynthesisReport {
     eventsWithPrecedingDialogueContext: number;
     precedingDialogueContextTurns: number;
     ambiguousPrecedingDialogueContextTurns: number;
+    crossDocumentPrecedingKnowledgeContextEntries: number;
     precedingKnowledgeContextEntries: number;
     ambiguousPrecedingKnowledgeContextEntries: number;
     eventsWithKnowledgeObservations: number;
@@ -436,6 +438,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       eventsWithPrecedingKnowledgeContext:count(d=>d.characterArcEntries.some(entry=>entry.kind==="decision"&&entry.precedingKnowledgeContext.length>0)),
       eventsWithPrecedingDialogueContext:count(d=>d.characterArcEntries.some(entry=>entry.kind==="decision"&&entry.precedingDialogueContext.length>0)),
       precedingDialogueContextTurns:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingDialogueContext.length,0),0),
+      crossDocumentPrecedingKnowledgeContextEntries:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingKnowledgeContext.filter(x=>x.contextStatus==="earlier-ordered-cross-document-observation").length,0),0),
       ambiguousPrecedingDialogueContextTurns:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingDialogueContext.filter(x=>x.contextStatus==="review-required").length,0),0),
       precedingKnowledgeContextEntries:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingKnowledgeContext.length,0),0),
       ambiguousPrecedingKnowledgeContextEntries:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingKnowledgeContext.filter(x=>x.contextStatus==="review-required").length,0),0),

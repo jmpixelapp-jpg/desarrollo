@@ -266,14 +266,14 @@ test("semantic role package and mapping contracts run technically for all 30 bas
     });
     assert.equal(loaded.status, "loaded", language.tag);
     const sentence = {
-      index: 0, startUtf16: 0, endUtf16: 6, text: "entity",
+      index: 0, startUtf16: 0, endUtf16: 11, text: "entity acts",
       status: "analyzed",
       candidates: [{
         entryId: "synthetic-syntax",
         annotationKind: "dependency-tree",
         tokens: [
           { id: 1, startUtf16: 0, endUtf16: 6, text: "entity", lemma: "entity", upos: "NOUN" },
-          { id: 2, startUtf16: 0, endUtf16: 4, text: "acts", lemma: "act", upos: "VERB" }
+          { id: 2, startUtf16: 7, endUtf16: 11, text: "acts", lemma: "act", upos: "VERB" }
         ],
         dependencies: [{ dependentId: 1, headId: 2, relation: "nsubj" }]
       }]

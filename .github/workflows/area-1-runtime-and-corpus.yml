@@ -738,6 +738,8 @@ jobs:
         run: |
           node --test \
             tests/language-document-runtime.test.mjs \
+            tests/language-morphology.test.mjs \
+            tests/language-syntax.test.mjs \
             tests/language-segmenter.test.mjs \
             tests/runtime-30-integration.test.mjs \
             tests/runtime-30-punctuation-integration.test.mjs \

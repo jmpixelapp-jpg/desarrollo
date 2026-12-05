@@ -85,26 +85,49 @@ export function integrateNarrativeCharacterEvolution(
     throw new Error("Los informes integrados deben pertenecer al mismo proyecto.");
   }
 
+  const coverageByDocument = new Map<string, {
+    readonly continuityGroupIds: Set<string>;
+    facets: number;
+    supportedFacets: number;
+    ambiguousFacets: number;
+    reviewRequiredFacets: number;
+    facetsWithTimeline: number;
+  }>();
+  for (const group of evolution.groups) {
+    for (const document of group.documents) {
+      const key = document.documentId + "\\u0000" + document.revision;
+      const coverage = coverageByDocument.get(key) ?? {
+        continuityGroupIds: new Set<string>(),
+        facets: 0,
+        supportedFacets: 0,
+        ambiguousFacets: 0,
+        reviewRequiredFacets: 0,
+        facetsWithTimeline: 0
+      };
+      coverage.continuityGroupIds.add(group.continuityGroupId);
+      for (const facet of document.facets) {
+        coverage.facets += 1;
+        if (facet.status === "supported") coverage.supportedFacets += 1;
+        if (facet.status === "ambiguous") coverage.ambiguousFacets += 1;
+        if (facet.status === "review-required") coverage.reviewRequiredFacets += 1;
+        if (facet.timelineId) coverage.facetsWithTimeline += 1;
+      }
+      coverageByDocument.set(key, coverage);
+    }
+  }
   const documentCoverage = input.documentOrders
     .map(order => {
-      const matchingGroups = evolution.groups.filter(group =>
-        group.documents.some(document => document.documentId === order.documentId && document.revision === order.revision)
-      );
-      const facets = matchingGroups.flatMap(group =>
-        group.documents
-          .filter(document => document.documentId === order.documentId && document.revision === order.revision)
-          .flatMap(document => document.facets)
-      );
+      const coverage = coverageByDocument.get(order.documentId + "\\u0000" + order.revision);
       return Object.freeze({
         documentId: order.documentId,
         revision: order.revision,
         documentOrder: order.documentOrder,
-        continuityGroups: matchingGroups.length,
-        facets: facets.length,
-        supportedFacets: facets.filter(facet => facet.status === "supported").length,
-        ambiguousFacets: facets.filter(facet => facet.status === "ambiguous").length,
-        reviewRequiredFacets: facets.filter(facet => facet.status === "review-required").length,
-        facetsWithTimeline: facets.filter(facet => Boolean(facet.timelineId)).length
+        continuityGroups: coverage?.continuityGroupIds.size ?? 0,
+        facets: coverage?.facets ?? 0,
+        supportedFacets: coverage?.supportedFacets ?? 0,
+        ambiguousFacets: coverage?.ambiguousFacets ?? 0,
+        reviewRequiredFacets: coverage?.reviewRequiredFacets ?? 0,
+        facetsWithTimeline: coverage?.facetsWithTimeline ?? 0
       });
     })
     .sort((a, b) => a.documentOrder - b.documentOrder);

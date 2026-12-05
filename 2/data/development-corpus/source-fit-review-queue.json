@@ -65,7 +65,31 @@
         "Distinguir error OCR, marca editorial, texto citado u otro caso antes de proponer una corrección.",
         "Registrar la evidencia de página/folio y la decisión individual sin sustituir el original silenciosamente."
       ],
-      "nextAction": "Compare each candidate against the 1911 scan; keep the source unchanged until evidence is recorded."
+      "nextAction": "Compare each candidate against the 1911 scan; keep the source unchanged until evidence is recorded.",
+      "metadataDiscrepancies": [
+        {
+          "field": "Wikimedia Commons structured-data Language",
+          "value": "French",
+          "expectedWorkLanguage": "Spanish",
+          "expectedSourceLocale": "es-MX",
+          "evidenceUrl": "https://commons.wikimedia.org/wiki/File:Tomochic;_novela_hist%C3%B3rica_mexicana_(IA_agn0784.0001.001.umich.edu).pdf",
+          "observedPageMetadata": {
+            "title": "Tomochic; novela histórica mexicana",
+            "author": "Heriberto Frías, 1870-1925",
+            "publicationYear": 1911,
+            "scanPageCount": 316,
+            "publicDomainTag": "United States"
+          },
+          "status": "unresolved-metadata-conflict",
+          "note": "La etiqueta French parece incompatible con el título y el locale es-MX. No se considera prueba de idioma de la obra; comprobar la ficha, el escaneo y los metadatos upstream."
+        }
+      ],
+      "scanInspection": {
+        "status": "not-yet-verified",
+        "scanPageViewerAccess": "unavailable-in-current-retrieval-session",
+        "pdfUrl": "https://archive.org/download/agn0784.0001.001.umich.edu/agn0784.0001.001.umich.edu.pdf",
+        "note": "La página de archivo confirma 316 páginas y publicación 1911; la inspección visual de páginas concretas aún está pendiente."
+      }
     },
     {
       "reviewId": "DATA186-IT-ICANTI-SCRIPT-FIT",

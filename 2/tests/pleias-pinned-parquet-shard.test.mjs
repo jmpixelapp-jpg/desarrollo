@@ -12,7 +12,7 @@ function response(url, payload, status = 200, headers = {}) {
     typeof payload === "string" ? payload : JSON.stringify(payload)
   );
   const result = new Response(body, { status, headers });
-  Object.defineProperty(result, "url", { value: url });
+  Object.defineProperty(result, "url", { value: url, configurable: true });
   return result;
 }
 function fakeMetadata() {

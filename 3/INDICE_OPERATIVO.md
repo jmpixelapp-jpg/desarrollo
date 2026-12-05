@@ -1,3 +1,10 @@
+## Incremento COMPRENSIÓN-30 — integridad de procedencia contextual (2026-12-04)
+
+- Fusión pronominal valida IDs de eventos, co-localización, candidatos e intervenciones de diálogo antes de calcular convergencia.
+- Commits: `33a2dd9b784d9008af2a0f5cc37623c614d65564`, `cee31d54b6ef7c9648434f64b5216baf3d9dfc50`.
+- La convergencia sigue siendo señal contextual, nunca resolución de identidad.
+- CI pendiente. Véase [bitácora](BITACORA_DE_DESARROLLO.md).
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. COMPRENSIÓN-30 desarrolla analizadores, razonamiento contextual, pruebas y documentación independientes sin esperar el cierre de RUNTIME-30 o DATA-30. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, nunca el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Los registros históricos de bloqueo quedan sustituidos como instrucciones operativas. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---

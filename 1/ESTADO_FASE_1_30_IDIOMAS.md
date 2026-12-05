@@ -1,3 +1,5 @@
+> **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 ## 2026-12-04 — RUNTIME-30: primer lookup morfológico integrado en la API pública
 
 **Commit funcional:** `c17feaa19aaab20a4d7982cebd651b1cf2c48450` · **motor:** `0.6.19` · **schema runtime:** `1.1.0` · **schema de recurso morfológico:** `1.0.0` · **motor morfológico:** `0.1.0`.
@@ -20,7 +22,7 @@ El importador privado valida la firma antes de escribir y el auditor la vuelve a
 
 **Límite de validación:** las ejecuciones de integración de esta tanda fueron canceladas por commits concurrentes; no se declara todavía PASS de DATA-180. La cobertura humana conocida sigue en **0/194 slots**; ningún texto sintético de prueba se cuenta como corpus humano. El trust store empieza vacío y necesita la primera clave pública real aprobada antes de poder recibir un manuscrito firmado.
 
-**Próximos pasos:** (1) obtener CI final del build y suite de Área 2; (2) inscribir la primera clave pública de creador con verificación independiente; (3) recibir y auditar un escrito original firmado; (4) conseguir dos revisiones independientes y firmas de revisión; (5) repetir por idioma/tag/familia y conservar COMPRENSIÓN-30 bloqueado hasta demostrar adquisición/preparación.
+**Próximos pasos:** (1) obtener CI final del build y suite de Área 2; (2) inscribir la primera clave pública de creador con verificación independiente; (3) recibir y auditar un escrito original firmado; (4) conseguir dos revisiones independientes y firmas de revisión; (5) repetir por idioma/tag/familia y mantener la aceptación integrada de COMPRENSIÓN-30 pendiente de entradas reales cuando corresponda; su desarrollo independiente continúa en paralelo.
 
 Referencias: [DATA-178](../2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md), [DATA-179](../2/docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md), [DATA-180](../2/docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md).
 

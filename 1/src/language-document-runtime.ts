@@ -301,6 +301,7 @@ interface ParsedRuntimeInput {
   readonly approvedMorphologyEntries?: readonly LanguageMorphologyEntry[];
   readonly approvedSyntaxEntries?: readonly LanguageSyntaxEntry[];
   readonly approvedSemanticContextEntries?: readonly LanguageSemanticContextEntry[];
+  readonly approvedSemanticRelationEntries?: readonly LanguageSemanticRelationEntry[];
   readonly characterNgramProfileScorer?: CharacterNgramProfileScorerSession;
   readonly limits: {
     readonly maxBytes: number;
@@ -329,7 +330,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
   grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics",
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
-  semanticRelations: "not-implemented",
+  semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
   idiomaticAndPragmaticInterpretation: "not-implemented",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",

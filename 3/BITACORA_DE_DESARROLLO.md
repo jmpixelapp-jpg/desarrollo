@@ -2650,3 +2650,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La continuidad entre documentos ahora exige que las observaciones locales tengan una identidad de origen estable y que las observaciones históricas coincidan con ese mismo `sourceCharacterId`, además de continuidad revisada y línea temporal coincidente.
 - La detección de contradicciones entre observaciones también exige identidad de origen coincidente.
 - Añadida regresión sintética: un segundo personaje comparte deliberadamente el grupo de continuidad, pero su conocimiento no debe aparecer en las decisiones del personaje original. Commits `e4a135c`, `27c471d`; ejecución pendiente.
+
+- La regresión también comprueba que el personaje ajeno no figure entre las observaciones previas usadas para justificar una contradicción declarada. Commit adicional `bd508f5`.

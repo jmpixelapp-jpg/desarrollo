@@ -1,5 +1,14 @@
 # ÍNDICE VIGENTE — 2026-12-05
 
+## RUNTIME-30 — reporte por capa sobre literatura real (2026-12-05)
+
+- El runner de literatura autorizado ahora registra estados por fragmento e idioma para morfología/sintaxis, significado contextual, relaciones gramaticales/semánticas y ambigüedad/pragmática.
+- La ausencia de paquetes revisados se informa como `not-executed-no-reviewed-resource`; el smoke test con texto real verifica ingestión y reconstrucción, no comprensión profunda sin esos paquetes.
+- Código/pruebas: commits `7bb0729` y `7b45ee3`; [reporte detallado](docs/RUNTIME30_REAL_TEXT_LAYER_COVERAGE_2026-12-05.md).
+- CI asociado: literatura #47498706263 pendiente; política/sintéticas #47498706279 PASS; integración #47498706320 en curso.
+- Aceptación lingüística sigue en 0/30 idiomas y 0/97 variantes. No entrenamiento ni datos externos derivados.
+
+
 ## RUNTIME-30 — indexación de líneas para validación estructural (2026-12-05)
 
 - `canonical-document-model.ts` ahora construye una sola tabla de inicios de línea (CRLF, CR y LF) y valida cada rango con búsqueda binaria. Se elimina el reescaneo del prefijo del documento por cada bloque, separador e ítem de lista.

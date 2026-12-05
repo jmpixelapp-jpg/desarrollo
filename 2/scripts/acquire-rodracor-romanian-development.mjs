@@ -61,7 +61,11 @@ function extractElement(xml, localName, context = xml) {
   return context.match(pattern)?.[1] ?? "";
 }
 function decodeXmlEntities(text) {
-  const decoded = text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/giu, (full, entity) => {
+  const allowed = /^(?:#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos)$/iu;
+  for (const match of text.matchAll(/&([^;\s]+);/gu)) {
+    if (!allowed.test(match[1])) throw new Error("Entidad XML no declarada o no admitida.");
+  }
+  return text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/giu, (full, entity) => {
     const lower = entity.toLowerCase();
     if (lower === "amp") return "&";
     if (lower === "lt") return "<";
@@ -77,8 +81,6 @@ function decodeXmlEntities(text) {
     }
     return String.fromCodePoint(number);
   });
-  if (/&(?:#|[A-Za-z])/u.test(decoded)) throw new Error("Entidad XML no declarada o no admitida.");
-  return decoded;
 }
 function tagText(xml, tagName) {
   return decodeXmlEntities(extractElement(xml, tagName).replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").trim());

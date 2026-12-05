@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - data30/data196-project-gutenberg-danish-13175
+      - data30/data197-combined-authorized-training
     paths:
       - "2/.gitignore"
       - "2/package.json"
@@ -19,6 +20,7 @@ on:
   push:
     branches:
       - data30/data197-combined-authorized-training
+      - data30/data199-rodracor-farmazonul-1840
     paths:
       - "2/.gitignore"
       - "2/package.json"

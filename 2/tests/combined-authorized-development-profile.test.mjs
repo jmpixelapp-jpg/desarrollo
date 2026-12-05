@@ -284,6 +284,7 @@ test("DATA-197 rejects cross-corpus duplicate source IDs and cleans the partial 
     () => combineAuthorizedDevelopmentProfiles({
       data185Workspace: fixtures.data185,
       data196Workspace: fixtures.data196,
+      data199Workspace: fixtures.data199,
       workspace: fixtures.combined,
       ...auditFns(fixtures)
     }),
@@ -360,18 +361,19 @@ test("DATA-199 parser exige el ID TEI, autor, edición 1840, source CC-BY y TEI 
     '<sourceDesc><bibl type="digitalSource"><ref>Biblioteca Metropolitană Bucureşti</ref><availability><licence target="https://creativecommons.org/licenses/by/3.0/ro/legalcode">CC-BY-3.0</licence></availability></bibl>',
     '<bibl type="originalSource"><title>La Cantora Foaiei Sătești, Iași, 1840</title><availability>public domain</availability></bibl></sourceDesc>',
     '</fileDesc></teiHeader>',
-    '<text><body><div><sp><speaker>LEONIL</speaker><p>O piesă românească. Personajele discută despre viața lor. </p><stage>Se ridică cortina.</stage></sp></div></body></text></TEI>'
+    '<text><body><div><sp><speaker>LEONIL</speaker><l>Prima replică în vers.</l><l>A doua replică în vers.</l><p>O piesă românească. Personajele discută despre viața lor. </p><stage>Se ridică cortina.</stage></sp></div></body></text></TEI>'
   ].join("");
   const parsed = parseRoDraCorFarmazonul(fixture.replace("O piesă românească. Personajele discută despre viața lor. ",
     "O piesă românească. Personajele discută despre viața lor. ".repeat(300)));
   assert.ok(parsed.codePoints > 10_000);
   assert.match(parsed.text, /LEONIL/u);
+  assert.match(parsed.text, /Prima replică în vers\.\s*\nA doua replică în vers\./u);
   assert.match(parsed.text, /Se ridică cortina/u);
   assert.equal(parsed.digitalSourceLicense, "CC-BY-3.0");
   assert.equal(parsed.datasetLicense, "CC0-1.0");
 });
 
-test("DATA-199 parser deniega una edición distinta o una licencia digital distinta", () => {
+test("DATA-199 parser deniega licencias distintas y ediciones fuera de la ficha 1840", () => {
   const fixture = [
     '<TEI xml:id="ro000021" xml:lang="ro">',
     '<teiHeader><fileDesc><titleStmt><title>Farmazonul din Hârlău</title><author><persName>Vasile Alecsandri</persName></author></titleStmt>',
@@ -379,6 +381,13 @@ test("DATA-199 parser deniega una edición distinta o una licencia digital disti
     '<sourceDesc><bibl type="digitalSource"><ref>Biblioteca Metropolitană Bucureşti</ref><availability><licence target="https://creativecommons.org/licenses/by/3.0/ro/legalcode">CC-BY-3.0</licence></availability></bibl>',
     '<bibl type="originalSource"><title>La Cantora Foaiei Sătești, Iași, 1840</title><availability>public domain</availability></bibl></sourceDesc>',
     '</fileDesc></teiHeader><text><body><p>text</p></body></text></TEI>'
-  ].join("").replace("CC-BY-3.0", "CC-BY-NC-3.0");
-  assert.throws(() => parseRoDraCorFarmazonul(fixture), /CC-BY-3.0|licencia/u);
+  ].join("");
+  assert.throws(
+    () => parseRoDraCorFarmazonul(fixture.replace("CC-BY-3.0", "CC-BY-NC-3.0")),
+    /CC-BY-3\.0|licencia/u
+  );
+  assert.throws(
+    () => parseRoDraCorFarmazonul(fixture.replace("Iași, 1840", "Iași, 1900")),
+    /edición 1840|obra allowlist/u
+  );
 });

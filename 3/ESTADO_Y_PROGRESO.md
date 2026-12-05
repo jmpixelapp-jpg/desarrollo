@@ -127,3 +127,15 @@ test("isolates matching timeline acquisitions from same-information events in al
 - Commits: implementación `6f55fd7b31d229255134a0b99cfd18f8b643a895`; pruebas `ba1cc88452a38346a36dd214ef4bec5fd3d39c1d`; documentación `8f53596cc2006e272518ab27d95c91470446e3f6`; exportación `a772b626ec33220d0778e2f5d7a83d9dc6b6fc06`.
 - **Validación pendiente:** no se ejecutó TypeScript/build/tests localmente; debe observarse CI del HEAD posterior antes de declarar el módulo aprobado.
 - No se añadieron dependencias, corpus externos ni cambios fuera de `3/`.
+
+
+## 2026-12-05 — auditoría temporal explícita entre documentos
+
+- Se añadió `src/narrative-cross-document-temporal-audit.ts` y su exportación pública.
+- Permite registrar enlaces temporales candidate/ambiguous entre eventos de documentos distintos, con evidencia validada exactamente contra snapshot y revisión.
+- Admite before/after/during/contains/overlaps/starts/finishes/equals; normaliza únicamente before/after como precedencia estricta y detecta ciclos contradictorios.
+- No deduce cronología desde el orden editorial, no confirma candidatos y no convierte relaciones temporales en causalidad.
+- Pruebas: admisión, ciclos, relaciones de intervalo, endpoints inválidos, IDs duplicados, evidencia incorrecta e inmutabilidad.
+- Documentación: `docs/AUDITORIA_TEMPORAL_ENTRE_DOCUMENTOS.md`.
+- Commits: código `87ec51175ee951c243735dda247ae816e180e14d`; pruebas `7abb1827974830ff118e5d259e3bcb871d54ba77`; documentación `02cd5eefcfe3965f207dbd47c546568bb48b1122`; exportación `a12964ebee085b6731523644236d3f7a3925b457`.
+- **CI/typecheck/build pendientes de confirmación**; no se declaran pruebas aprobadas.

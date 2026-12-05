@@ -3954,3 +3954,13 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - DATA-199 acredita únicamente el tag base `ro`; no acredita variantes regionales ni escritos originales propios, gold, producto o runtime. COMPRENSIÓN-30 permanece bloqueada hasta demostrar adquisición propia 30/97.
 
 **Próximos pasos:** buscar fuentes con derechos verificables para indonesio y otros idiomas no representados; continuar revisión de Tomóchic/I Canti sin correcciones automáticas; mantener el holdout separado del material de entrenamiento y evaluar el comparador DATA-198 con documentos independientes.
+
+
+## 2026-12-05 — DATA-200: soporte de sufijos largos y evaluación estructural
+
+- Se reforzó DATA-200 para dividir holdouts largos en bloques Unicode de máximo 200.000 puntos antes del scorer DATA-195 (límite 250.000) y combinar scores ponderando por ventanas n-grama.
+- La partición conserva fronteras de párrafo/línea/oración y no forma n-gramas a través del corte. No se devuelven segmentos.
+- Se revisó el catálogo oficial DATA-30: el idioma objetivo indonesio está registrado como base `id` con tags `id` y `id-ID`; `ind` puede aparecer como código bibliográfico de tres letras, pero el objetivo del proyecto es `id`.
+- DATA-201 se completó con URLs de Badan Bahasa, Biblioteca de Jakarta, Open Library/Harvard MARC, Wikisource, WIPO Lex y la ley brasileña. Se mantiene bloqueado hasta localizar un scan original 1920/1921 o transcripción abierta verificable.
+- El workflow DATA-197 ahora ejecuta DATA-200 después del entrenamiento combinado, reportando solo métricas agregadas, y limpia los workspaces al final.
+- Estado: implementación/test añadidos; el run real DATA-200 aún debe pasar CI en el nuevo commit.

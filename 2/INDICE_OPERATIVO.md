@@ -428,3 +428,13 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Run #47507857600: adquisición real exitosa y entrada en el perfil combinado tras ajuste consistente en `ro`.
 - Permisos separados: original/edición PD en Brasil; fuente digital CC-BY-3.0 con atribución; markup TEI RoDraCor CC0. Tag base `ro` solamente.
 - Perfil combinado actualizado: cinco idiomas base elegibles (da/en/fr/pt/ro), dos fuentes mixtas excluidas; SHA-256 `7058e87b25ca6ffea01a8568cc5af1f9add961676116555f6199038e2e7f8dcd`.
+
+
+### DATA-200 — evaluación interna 80/20
+- Comando: `npm --prefix 2 run evaluate:combined-authorized-development-holdout -- --workspace=...`.
+- Entrena temporalmente en prefijos de cada misma obra y puntúa sufijos; holdout no independiente de obra/autor, no gold ni validación nativa.
+- Sufijos largos se evalúan por bloques Unicode; el reporte no contiene texto y los workspaces temporales se eliminan.
+
+### DATA-201 — fuente candidata indonesio
+- Objetivo en catálogo de proyecto: `id` / `id-ID`; código bibliográfico `ind` no sustituye al código base esperado.
+- `Azab dan Sengsara` 1920/1921 aún no adquirido: reimpresión 2011 bloqueada por reserva editorial; falta scan original o transcripción independiente abierta verificable.

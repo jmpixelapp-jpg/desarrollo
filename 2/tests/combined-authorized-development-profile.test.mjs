@@ -15,6 +15,7 @@ import {
 } from "../scripts/train-combined-authorized-development-profile.mjs";
 import { DATA196_SOURCE_ID } from "../scripts/acquire-project-gutenberg-danish-development.mjs";
 import { DATA199_SOURCE_ID, parseRoDraCorFarmazonul } from "../scripts/acquire-rodracor-romanian-development.mjs";
+import { evaluateCombinedAuthorizedDevelopmentHoldout } from "../scripts/evaluate-combined-authorized-development-holdout.mjs";
 
 const DATA185_CORPUS = "AREA2-DATA185-LICENSED-DEVELOPMENT-CORPUS";
 const DATA196_CORPUS = "AREA2-DATA196-PG-DANISH-DEVELOPMENT-CORPUS";
@@ -182,8 +183,9 @@ async function fixtureWorkspaces({ includeMixed = false, duplicate = false } = {
   const data199 = await mkdtemp(join(tmpdir(), "data197-d199-"));
   const combined = await mkdtemp(join(tmpdir(), "data197-combined-"));
   const enId = "en-leaves-grass-1855-pd-cc0";
-  const enText = ("The people gathered beneath a wide sky. Each person described the work, " +
-    "the river, the road and the changing seasons. ").repeat(180);
+  const enText = Array.from({ length: 180 }, () =>
+    "The people gathered beneath a wide sky. Each person described the work, the river, the road and the changing seasons."
+  ).join("\n\n");
   await addSource(data185, enId, "prepared.txt", enText, data185Manifest(enId, "en", enText));
   const summaries185 = [makeSummary(enId, "en")];
   if (includeMixed) {
@@ -192,11 +194,15 @@ async function fixtureWorkspaces({ includeMixed = false, duplicate = false } = {
     await addSource(data185, esId, "prepared.txt", esText, data185Manifest(esId, "es", esText));
     summaries185.push(makeSummary(esId, "es", { scriptFit: "mixed" }));
   }
-  const daText = ("Dette er dansk tekst med æ, ø og å. Landsbyen samledes ved vejen. ").repeat(220);
+  const daText = Array.from({ length: 220 }, () =>
+    "Dette er dansk tekst med æ, ø og å. Landsbyen samledes ved vejen."
+  ).join("\n\n");
   const daId = duplicate ? enId : DATA196_SOURCE_ID;
   await addSource(data196, daId, "prepared-da.txt", daText,
     data196Manifest(daText));
-  const roText = ("Aceasta este o piesă românească. Personajele vorbesc pe scenă, iar indicațiile dramatice rămân în text. ").repeat(220);
+  const roText = Array.from({ length: 220 }, () =>
+    "Aceasta este o piesă românească. Personajele vorbesc pe scenă, iar indicațiile dramatice rămân în text."
+  ).join("\n\n");
   await addSource(data199, DATA199_SOURCE_ID, "prepared-ro.txt", roText, data199Manifest(roText));
   return {
     data185, data196, data199, combined, summaries185,
@@ -389,5 +395,68 @@ test("DATA-199 parser deniega licencias distintas y ediciones fuera de la ficha 
   assert.throws(
     () => parseRoDraCorFarmazonul(fixture.replace("Iași, 1840", "Iași, 1900")),
     /edición 1840|obra allowlist/u
+  );
+});
+
+
+test("DATA-200 evalúa holdout estructural 80/20 sin almacenar el sufijo del documento", async t => {
+  const fixtures = await fixtureWorkspaces();
+  await cleanup(t, fixtures);
+  await combineAuthorizedDevelopmentProfiles({
+    data185Workspace: fixtures.data185,
+    data196Workspace: fixtures.data196,
+    data199Workspace: fixtures.data199,
+    workspace: fixtures.combined,
+    ...auditFns(fixtures)
+  });
+
+  const result = await evaluateCombinedAuthorizedDevelopmentHoldout({
+    workspace: fixtures.combined
+  });
+
+  assert.equal(result.status, "within-document-holdout-evaluated");
+  assert.equal(result.protocol, "DATA-200-80-20-within-document-structural-boundary");
+  assert.equal(result.profileAuditStatus, "combined-profile-audit-passed");
+  assert.equal(result.evaluationProfileAuditStatus, "profile-audit-passed");
+  assert.equal(result.originalTrainedSourceCount, 3);
+  assert.equal(result.evaluatedSourceCount, 3);
+  assert.equal(result.evaluatedLanguageCount, 3);
+  assert.deepEqual(result.evaluatedLanguages, ["da", "en", "ro"]);
+  assert.ok(result.totalHoldoutCodePoints >= 3_000);
+  assert.ok(Number.isFinite(result.metrics.top1Accuracy));
+  assert.ok(result.metrics.top1Accuracy >= 0 && result.metrics.top1Accuracy <= 1);
+  assert.ok(Number.isFinite(result.metrics.meanExpectedRank));
+  assert.ok(Number.isFinite(result.metrics.meanReciprocalRank));
+  assert.equal(result.independentWorkHoldout, false);
+  assert.equal(result.independentAuthorHoldout, false);
+  assert.equal(result.goldEvaluation, false);
+  assert.equal(result.nativeValidation, false);
+  assert.equal(result.privacy.holdoutTextStored, false);
+  assert.equal(result.privacy.holdoutTextPrinted, false);
+  assert.equal(result.privacy.holdoutTextReturned, false);
+  assert.equal(result.privacy.temporaryTrainingSegmentsRemoved, true);
+  assert.match(result.evaluationProfileSha256, /^[a-f0-9]{64}$/u);
+  assert.equal(JSON.stringify(result).includes("The people gathered"), false);
+  assert.equal(JSON.stringify(result).includes("Dette er dansk tekst"), false);
+  assert.equal(JSON.stringify(result).includes("Aceasta este o piesă românească"), false);
+});
+
+test("DATA-200 rechaza una fuente alterada antes de crear el holdout", async t => {
+  const fixtures = await fixtureWorkspaces();
+  await cleanup(t, fixtures);
+  await combineAuthorizedDevelopmentProfiles({
+    data185Workspace: fixtures.data185,
+    data196Workspace: fixtures.data196,
+    data199Workspace: fixtures.data199,
+    workspace: fixtures.combined,
+    ...auditFns(fixtures)
+  });
+  const sourceDir = join(fixtures.combined, DATA199_SOURCE_ID);
+  const sourcePath = join(sourceDir, "prepared-ro.txt");
+  const original = await readFile(sourcePath, "utf8");
+  await writeFile(sourcePath, original.replace("Aceasta este", "Acesta este"), "utf8");
+  await assert.rejects(
+    evaluateCombinedAuthorizedDevelopmentHoldout({ workspace: fixtures.combined }),
+    /SHA-256|integridad|perfil|hash/iu
   );
 });

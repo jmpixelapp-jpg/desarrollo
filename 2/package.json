@@ -78,7 +78,8 @@
     "audit:combined-authorized-development-profile": "npm run build && node scripts/train-combined-authorized-development-profile.mjs --audit-only",
     "compare:combined-authorized-development-text": "npm run build && node scripts/compare-combined-authorized-development-text.mjs",
     "acquire:rodracor-romanian-development": "npm run build && node scripts/acquire-rodracor-romanian-development.mjs",
-    "audit:rodracor-romanian-development": "npm run build && node scripts/acquire-rodracor-romanian-development.mjs --audit-only"
+    "audit:rodracor-romanian-development": "npm run build && node scripts/acquire-rodracor-romanian-development.mjs --audit-only",
+    "evaluate:combined-authorized-development-holdout": "npm run build && node scripts/evaluate-combined-authorized-development-holdout.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

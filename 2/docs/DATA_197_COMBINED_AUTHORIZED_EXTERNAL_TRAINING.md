@@ -133,3 +133,10 @@ La adquisición rumana registró 53.331 bytes, 49.693 puntos de código/unidades
 SHA-256 del perfil: `7058e87b25ca6ffea01a8568cc5af1f9add961676116555f6199038e2e7f8dcd`. Se mantuvieron las exclusiones de Tomóchic (language/script/direction no consistentes) e I Canti (language/script no consistentes). No se cambió el texto para forzar su entrada.
 
 La ejecución pasó **1.318/1.318** pruebas de la suite Área 2 y siete regresiones DATA-197/199, re-adquirió siete fuentes, entrenó/auditó el perfil y borró los cuatro workspaces privados. Cobertura externa elegible de desarrollo: cinco idiomas base entrenados; DATA-30 original propio sigue sin recibir crédito de estas fuentes. El nuevo tag acreditable por DATA-199 es solo `ro`, no `ro-RO` ni `ro-MD`.
+
+
+## DATA-200 — holdout interno 80/20 por estructura
+
+Se añadió un evaluador que, después de reauditar DATA-197, divide cada fuente entrenada por párrafo/línea/oración. Entrena un perfil temporal solo con el prefijo de cada documento, puntúa el sufijo en memoria, y elimina los segmentos temporales y el segundo perfil. Los sufijos largos se procesan en bloques Unicode de hasta 200.000 puntos y sus puntuaciones se agregan ponderando las ventanas n-grama.
+
+**Advertencia metodológica:** este holdout es del mismo documento/autor, no independiente de obra/autor, no gold, no validación nativa y no demuestra generalización. El CI siguiente comprobará que el procedimiento se ejecuta y no filtra texto. Véase [DATA-200](DATA_200_WITHIN_DOCUMENT_HOLDOUT_EVALUATION.md).

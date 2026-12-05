@@ -49,3 +49,8 @@ Las dos pruebas DATA-198 confirmaron: (a) comparación de entrada después de re
 1. Probar el comparador con escritos de desarrollo independientes del material que entrenó el perfil, separando muestras de calibración y evaluación.
 2. Revisar puntuaciones atípicas manualmente y nunca promoverlas a detección automática o cobertura regional.
 3. Ampliar el corpus externo autorizado con nuevas obras individualmente revisadas para idiomas todavía no representados.
+
+
+## Evaluación interna DATA-200
+
+El pipeline DATA-197 añadirá una prueba estructural 80/20 de los mismos documentos. El evaluador reaudita los hashes, vuelve a observar ambos segmentos, entrena solo con el prefijo y puntúa el sufijo en memoria. Los sufijos largos se procesan por bloques Unicode. Esta prueba no es independiente de obra/autor ni gold; el resultado no se presenta como generalización lingüística. Véase [DATA-200](DATA_200_WITHIN_DOCUMENT_HOLDOUT_EVALUATION.md).

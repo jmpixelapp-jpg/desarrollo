@@ -132,6 +132,46 @@ test("la deduplicación Unicode conserva diferencias de mayúsculas",()=>{
   ]);
 });
 
+test("rechaza BOM UTF-8 en el recurso JSONL incluso cuando el hash coincide",()=>{
+  const text="\\uFEFF"+jsonl(validRows());
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource(makeResource(text)),
+    /JSON inválido en la línea 1/u
+  );
+});
+
+test("rechaza bytes UTF-8 inválidos aunque el manifiesto coincida con los bytes brutos",()=>{
+  const validText=jsonl(validRows());
+  const invalidBytes=Buffer.from(validText,"utf8");
+  const marker=invalidBytes.indexOf(Buffer.from("primera","utf8"));
+  assert.ok(marker>=0);
+  invalidBytes[marker]=0xff;
+  const replacementDecodedText=invalidBytes.toString("utf8");
+  const input=makeResource(replacementDecodedText);
+  const invalidInput={
+    ...input,
+    rawBytes:invalidBytes,
+    resource:{
+      ...input.resource,
+      byteLength:invalidBytes.byteLength,
+      sha256:sha256Bytes(invalidBytes)
+    }
+  };
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource(invalidInput),
+    /La decodificación UTF-8 del JSONL no representa exactamente sus bytes originales/u
+  );
+});
+
+test("rechaza sustitutos Unicode aislados dentro del texto de un documento",()=>{
+  const rows=validRows();
+  rows[0].text="Texto con sustituto aislado: \\uD800";
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),
+    /text vacío, mal formado o fuera del límite/u
+  );
+});
+
 test("rechaza traducciones, adaptaciones y origen desconocido",()=>{
   const rows=validRows();rows[0].sourceOrigin="translated";
   assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/origen original monolingüe/);

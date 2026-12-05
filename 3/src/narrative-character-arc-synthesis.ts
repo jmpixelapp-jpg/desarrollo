@@ -9,6 +9,8 @@ export interface NarrativeCharacterArcAnnotation {
   readonly kind: NarrativeCharacterArcAnnotationKind;
   readonly eventId: string;
   readonly chronologyOrder: number;
+  /** Orden editorial explícito entre documentos; no se infiere de IDs ni del orden de entrada. */
+  readonly documentOrder?: number;
   readonly timelineId: string;
   readonly status: "supported" | "ambiguous";
   readonly evidence: TextEvidence;
@@ -20,6 +22,7 @@ export interface NarrativeCharacterArcEntry {
   readonly kind: NarrativeCharacterArcAnnotationKind;
   readonly eventId: string;
   readonly chronologyOrder: number;
+  readonly documentOrder?: number;
   readonly timelineId: string;
   readonly status: "supported" | "ambiguous";
   readonly evidence: TextEvidence;
@@ -66,7 +69,7 @@ export function synthesizeNarrativeCharacterArcs(input: {
   for (const a of input.annotations) {
     id(a.annotationId, "annotationId"); id(a.characterId, "characterId"); id(a.eventId, "eventId"); id(a.timelineId, "timelineId");
     if (ids.has(a.annotationId)) throw new RangeError("annotationId duplicado."); ids.add(a.annotationId);
-    if (!["state-change", "decision", "consequence"].includes(a.kind) || !["supported", "ambiguous"].includes(a.status) || !Number.isSafeInteger(a.chronologyOrder)) throw new TypeError("Anotación de arco inválida.");
+    if (!["state-change", "decision", "consequence"].includes(a.kind) || !["supported", "ambiguous"].includes(a.status) || !Number.isSafeInteger(a.chronologyOrder) || (a.documentOrder !== undefined && (!Number.isSafeInteger(a.documentOrder) || a.documentOrder < 0))) throw new TypeError("Anotación de arco inválida.");
     const event = events.get(a.eventId), snapshot = event && snapshots.get(event.evidence.documentId);
     if (!event || !snapshot || event.evidence.revision !== snapshot.revision) throw new RangeError("La anotación apunta a un acontecimiento o revisión ausente.");
     if (!evidenceMatches(a.evidence, snapshot)) throw new RangeError("La evidencia de arco no coincide exactamente con el snapshot.");
@@ -79,7 +82,7 @@ export function synthesizeNarrativeCharacterArcs(input: {
     const related = a.relatedAnnotationIds ?? [];
     if (!Array.isArray(related) || related.some(x => typeof x !== "string" || !x.trim())) throw new TypeError("relatedAnnotationIds inválido.");
     normalized.push(Object.freeze({ annotationId: a.annotationId, kind: a.kind, eventId: a.eventId, chronologyOrder: a.chronologyOrder,
-      timelineId: a.timelineId, status: a.status, evidence: Object.freeze({ ...a.evidence }),
+      ...(a.documentOrder !== undefined ? { documentOrder: a.documentOrder } : {}), timelineId: a.timelineId, status: a.status, evidence: Object.freeze({ ...a.evidence }),
       ...(a.description !== undefined ? { description: a.description } : {}), relatedAnnotationIds: Object.freeze([...new Set(related)].sort()), relationStatus: "unlinked" }));
   }
   const byId = new Map(normalized.map(a => [a.annotationId, a]));
@@ -101,15 +104,26 @@ export function synthesizeNarrativeCharacterArcs(input: {
     grouped.set(characterId, bucket);
   }
   const dossiers = [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([characterId, list]) => {
-    list.sort((a,b) => a.chronologyOrder-b.chronologyOrder || a.evidence.documentId.localeCompare(b.evidence.documentId) || a.evidence.start-b.evidence.start || a.annotationId.localeCompare(b.annotationId));
+    list.sort((a,b) => {
+      // Narrative chronologyOrder is local to a document/timeline. Compare chapters only
+      // when both annotations carry an explicit editorial documentOrder.
+      if (a.evidence.documentId === b.evidence.documentId) {
+        return a.timelineId.localeCompare(b.timelineId) || a.chronologyOrder-b.chronologyOrder || a.evidence.start-b.evidence.start || a.annotationId.localeCompare(b.annotationId);
+      }
+      const aOrder = a.documentOrder, bOrder = b.documentOrder;
+      if (aOrder !== undefined && bOrder !== undefined && aOrder !== bOrder) return aOrder-bOrder;
+      if (aOrder !== undefined && bOrder === undefined) return -1;
+      if (aOrder === undefined && bOrder !== undefined) return 1;
+      return a.evidence.documentId.localeCompare(b.evidence.documentId) || a.evidence.start-b.evidence.start || a.annotationId.localeCompare(b.annotationId);
+    });
     const unresolvedRelations = list.filter(a => a.relationStatus !== "linked").length;
     return Object.freeze({ characterId, entries: Object.freeze(list), stateChanges: list.filter(a=>a.kind==="state-change").length,
       decisions: list.filter(a=>a.kind==="decision").length, consequences: list.filter(a=>a.kind==="consequence").length, unresolvedRelations });
   });
-  const chronologyConflicts = dossiers.reduce((n,d) => n + d.entries.filter(a => d.entries.some(b => b.timelineId===a.timelineId && b.chronologyOrder===a.chronologyOrder && b.annotationId!==a.annotationId)).length, 0);
+  const chronologyConflicts = dossiers.reduce((n,d) => n + d.entries.filter(a => d.entries.some(b => b.evidence.documentId===a.evidence.documentId && b.timelineId===a.timelineId && b.chronologyOrder===a.chronologyOrder && b.annotationId!==a.annotationId)).length, 0);
   const count = (kind: NarrativeCharacterArcAnnotationKind) => entries.filter(a=>a.kind===kind).length;
   return Object.freeze({ version: NARRATIVE_CHARACTER_ARC_SYNTHESIS_VERSION, projectId, dossiers: Object.freeze(dossiers),
     counts: Object.freeze({ characters: dossiers.length, annotations: entries.length, stateChanges: count("state-change"), decisions: count("decision"), consequences: count("consequence"),
       unresolvedRelations: entries.filter(a=>a.relationStatus!=="linked").length, chronologyConflicts }),
-    limitations: Object.freeze(["Solo se sintetizan cambios, decisiones y consecuencias anotados explícitamente con evidencia textual exacta.", "Cada anotación debe quedar contenida en la evidencia de su acontecimiento y el personaje debe figurar entre sus entidades coocurrentes; esto acredita anclaje estructural, no rol semántico.", "Una relación declarada no demuestra por sí sola causalidad; la causalidad requiere un vínculo causal independiente y auditado.", "No se infieren motivaciones, emociones, aprendizaje, intención, aceptación ni estados mentales.", "Los IDs de personaje y las líneas temporales deben estar fundamentados externamente; no se fusionan identidades entre documentos.", "Los empates cronológicos, relaciones ausentes y anotaciones ambiguas se conservan para revisión humana."]) });
+    limitations: Object.freeze(["Solo se sintetizan cambios, decisiones y consecuencias anotados explícitamente con evidencia textual exacta.", "Cada anotación debe quedar contenida en la evidencia de su acontecimiento y el personaje debe figurar entre sus entidades coocurrentes; esto acredita anclaje estructural, no rol semántico.", "Una relación declarada no demuestra por sí sola causalidad; la causalidad requiere un vínculo causal independiente y auditado.", "No se infieren motivaciones, emociones, aprendizaje, intención, aceptación ni estados mentales.", "Los IDs de personaje y las líneas temporales deben estar fundamentados externamente; no se fusionan identidades entre documentos.", "chronologyOrder solo se compara dentro del mismo documento y timeline; no se mezclan relojes narrativos de capítulos distintos.", "Entre documentos solo se establece orden cuando ambas anotaciones incluyen documentOrder editorial explícito; si falta, el orden de salida es estable pero no representa cronología.", "Los empates cronológicos, relaciones ausentes y anotaciones ambiguas se conservan para revisión humana."]) });
 }

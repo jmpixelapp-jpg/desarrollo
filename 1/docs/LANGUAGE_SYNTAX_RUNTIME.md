@@ -15,7 +15,7 @@ Cada entrada describe una oración completa y puede aportar uno de tres tipos de
 - **Constituyentes:** spans con rol gramatical explícito, por ejemplo sujeto, núcleo verbal, objeto directo o modificador. Se conserva el rol y el texto fuente; el runtime no inventa tokens ni dependencias que no estén anotados.
 - **Relaciones entre cláusulas:** spans de cláusulas principal/subordinada, etiqueta de relación (por ejemplo temporal, causal o concesiva) y conector cuando el borrador lo identifica.
 
-Las tres estructuras pueden combinarse en una anotación híbrida. Cada span se comprueba contra la oración literal y se normaliza por offset UTF-16 ascendente. El orden original de las filas de spans no tiene que estar ordenado; los spans que realmente se solapan se rechazan en esta versión, porque las anotaciones actuales representan intervalos hermanos y no árboles de constituyentes anidados.
+Las tres estructuras pueden combinarse en una anotación híbrida. Cada span se comprueba contra la oración literal y se normaliza por offset UTF-16 ascendente. El orden original de las filas de spans no tiene que estar ordenado. Se admiten spans totalmente anidados para representar jerarquías de constituyentes o cláusulas; se rechazan spans cruzados (solapamiento parcial no jerárquico).
 
 Cuando una oración del documento coincide exactamente con una plantilla aprobada, el runtime devuelve los datos disponibles con spans absolutos. Las lecturas múltiples se conservan como ambiguas. Una oración sin plantilla se marca `unmatched`; no se inventa un árbol sintáctico.
 

@@ -4,17 +4,17 @@
 
 # Desarrollo — Motor Literario y creador de mundos
 
-**Corte de estado:** 4 de diciembre de 2026. La fecha objetivo histórica del 3 de diciembre ya venció; no se declara el producto terminado.
+**Corte de estado:** 5 de diciembre de 2026. La fecha objetivo histórica del 3 de diciembre ya venció; no se declara el producto terminado.
 
 ## Continuidad del proyecto y evidencia humana
 
-Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente solo permite consultar lícitamente fuentes externas como referencia técnica; no permite adquirir, almacenar, procesar ni reutilizar corpus externos.
+Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente permite procesar únicamente las 30 fuentes concretas de la allowlist aprobada, con licencia o dominio público verificado por obra y jurisdicción. Las colecciones y adaptadores no incluidos siguen bloqueados.
 
 ## Alcance vigente del material externo
 
-La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` autoriza consultar lícitamente recursos externos como referencia técnica para desarrollar componentes propios e independientes. No autoriza descargar, importar, copiar, almacenar, procesar, evaluar, entrenar, adaptar, publicar, redistribuir ni incorporar corpus o anotaciones externas.
+La política vigente `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05` permite adquirir y procesar exclusivamente las 30 fuentes identificadas en `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 archivos CC0 1.0 con verificación de dominio público por obra, dos obras Project Gutenberg declaradas de dominio público y un escaneo indonesio de 1918 con prueba territorial. No es una autorización general.
 
-Los archivos y datasets externos ya presentes permanecen en cuarentena y no pueden alimentar ejecución, evaluación ni pruebas. Los tests usan textos originales o sintéticos identificados. No copiar código, modelos, pesos o programas de terceros.
+Los materiales históricos de Tatoeba, Common Voice, Universal Dependencies, LitBank y StorySparkQA siguen en cuarentena. El texto bruto no se versiona ni se publica en artefactos CI; solo se permiten perfiles privados de n-gramas hasheados, hashes, métricas y procedencia. No copiar código, modelos, pesos o programas de terceros.
 
 Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md).
 
@@ -38,7 +38,7 @@ El contador **0/30** de RUNTIME-30 es la aceptación lingüística integral pend
 - **Runtime técnico:** rutas de prueba para las 30 bases y las 97 etiquetas de locale catalogadas; build y suite de Área 1 aprobados en [workflow #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671). Matriz Node.js 26 Linux/Windows/macOS: success. La validación no equivale a revisión lingüística gold.
 - **Integración:** los workflows [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) pasaron en el HEAD observado `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
 - **Aceptación lingüística integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. No se promueve cobertura por catálogos, fixtures, borradores ni muestras sintéticas.
-- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente no autoriza adquisición ni reutilización de corpus externos; los materiales históricos de terceros permanecen en cuarentena y no se usan en el runtime, las pruebas, evaluación o entrenamiento.
+- **Datos:** los recursos originales en borrador no son corpus humano ni gold y siguen pendientes de revisión. Existe una allowlist específica de 30 fuentes CC0 o dominio público para el trabajo privado de RUNTIME-30; su autorización no equivale a descarga completada ni a aceptación lingüística. Los materiales históricos no incluidos permanecen en cuarentena.
 - **Brechas técnicas conocidas:** léxicos propios aprobados para zh/ja/th/vi; revisión nativa/gold por idioma/variante; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
 
 El estado detallado, los criterios y los pendientes están en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md) y [ESTADO_INICIAL_FASES_30_IDIOMAS.md](ESTADO_INICIAL_FASES_30_IDIOMAS.md).
@@ -61,7 +61,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- El producto usa componentes propios. Las fuentes externas pueden consultarse únicamente como referencia técnica; no se usan como corpus, fixtures, datos de evaluación ni entrenamiento bajo la política vigente. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
+- El producto usa componentes propios. Las fuentes externas solo pueden procesarse dentro de la allowlist CC0 o dominio público de RUNTIME-30 para pruebas, evaluación estadística interna y perfiles privados; no se incorporan textos brutos ni anotaciones externas al producto. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.
@@ -69,7 +69,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta externa de referencia y desarrollo original independiente. LitBank, Tatoeba, Common Voice y otros recursos externos históricos permanecen en cuarentena; no se usan como corpus, evaluación, entrenamiento ni datos del producto. Las áreas 1, 2 y 3 avanzan en paralelo con recursos propios y fixtures sintéticos.
+**Política vigente:** `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05` autoriza únicamente las 30 fuentes de la allowlist de RUNTIME-30 con derechos verificados por obra y jurisdicción. No autoriza corpus nuevos por analogía. Tatoeba, Common Voice, Universal Dependencies, LitBank y StorySparkQA permanecen bloqueados. Las áreas 1, 2 y 3 avanzan en paralelo y distinguen código propio, textos sintéticos y datos externos licenciados.
 
 ## Validación RUNTIME-30 y áreas narrativas — 5 de diciembre de 2026
 

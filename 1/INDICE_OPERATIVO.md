@@ -48,7 +48,7 @@
 
 - **RUNTIME-30 — segmentación numérica regional:** `src/language-segmenter.ts` aplica primero el override numérico exacto del tag regional y hereda la política base solo cuando no hay override. Regresión integrada para los 67 tags: `tests/regional-punctuation-runtime-coverage.test.mjs`; detalle en `docs/LANGUAGE_SEGMENTER.md`.
 
-> **POLÍTICA VIGENTE — 2026-12-05:** prevalecen `/AGENTS.md` y `PROJECT_PERMISSIONS.md`: `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. La consulta externa solo sirve como referencia técnica para desarrollo original independiente; no autoriza descarga, adquisición, almacenamiento, procesamiento como corpus, fixtures/datasets externos, evaluación ni entrenamiento. Los recursos de terceros permanecen en cuarentena y los entrypoints/workflows externos bloqueados. Los textos de prueba deben ser propios o sintéticos.
+> **POLÍTICA VIGENTE — 2026-12-05:** prevalecen `/AGENTS.md` y `PROJECT_PERMISSIONS.md`: `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05`. Solo se autorizan las 30 fuentes exactas de `data/external-corpus/authorized-literature-sources-v1.json`, CC0 1.0 o dominio público verificado por obra y jurisdicción. `acquire-train-approved-literature-runtime30.mjs` conserva la procedencia y solo genera perfiles privados de n-gramas hasheados, hashes y métricas; no se sube texto bruto. Tatoeba, Common Voice, UD, LitBank, StorySparkQA y los adaptadores genéricos/legacy siguen bloqueados.
 
 > **Validación terminal en main — 2026-12-04:** [Área 1 #47278461730](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461730) `success`, 2.005/2.005; matriz Node.js 26 Linux/Windows/macOS `success`. [Integración transversal #47278461668](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461668) `success`: Área 1 2.005/2.005, Área 2 1.204/1.204, Área 3 2.583/2.583, integración real 23/23. Guards [#47278461805](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461805), [#47278461678](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461678) y [#47278461629](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461629) `success`; adquisición/entrenamiento externo [#47278461768](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461768) `skipped`. Aceptación gold: 0/30 y 0/97; ver [estado detallado](ESTADO_FASE_1_30_IDIOMAS.md).
 
@@ -70,9 +70,9 @@ Primer recorrido opcional integrado: `processLanguageDocument(input)` puede ejec
 
 ## Permiso vigente para fuentes externas
 
-- [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): autorización del propietario para adquisición, almacenamiento, procesamiento, entrenamiento y evaluación solo cuando la licencia/derechos cubran cada operación concreta.
-- [AGENTS.md](../AGENTS.md): controles obligatorios por fuente: titular, versión, licencia, jurisdicción, atribución, privacidad, hashes, procedencia y usos permitidos.
-- [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md): resumen operativo vigente para Área 1; prevalecen siempre AGENTS.md y PROJECT_PERMISSIONS.md.
+- [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): permiso específico para la allowlist CC0/dominio público de 30 fuentes y salidas privadas limitadas.
+- [AGENTS.md](../AGENTS.md): allowlist, límites de privacidad y verificaciones obligatorias por fuente.
+- [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md): resumen operativo de permiso, bloqueos legacy y aceptación; prevalecen AGENTS.md y PROJECT_PERMISSIONS.md.
 - [Informe de corpus externo](INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md): resultados históricos; no prueban adquisición o persistencia en el estado actual.
 
 ## Herramientas externas históricas — sujetas a revisión de licencia y adaptación

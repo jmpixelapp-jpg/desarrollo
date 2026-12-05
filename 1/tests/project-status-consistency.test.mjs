@@ -30,19 +30,24 @@ test("el estado público separa cobertura técnica de aceptación lingüística"
   );
 });
 
-test("los documentos operativos reflejan la política reference-only y conservan bloqueos globales de corpus externo", async () => {
-  const [rootReadme, ownerInstructions, launcher, guard] = await Promise.all([
-    read("../../README.md"),
-    read("../../AGENTS.md"),
-    read("../ADQUIRIR_30_IDIOMAS.bat"),
-    read("../scripts/external-corpus-policy-block.mjs")
+test("los documentos reflejan la allowlist vigente y mantienen bloqueos legacy para corpus no autorizado", async () => {
+  const [rootReadme, ownerInstructions, permissions, launcher, guard, registryRaw] = await Promise.all([
+    read("../../README.md"), read("../../AGENTS.md"), read("../../PROJECT_PERMISSIONS.md"),
+    read("../ADQUIRIR_30_IDIOMAS.bat"), read("../scripts/external-corpus-policy-block.mjs"),
+    read("../data/external-corpus/authorized-literature-sources-v1.json")
   ]);
-
-  assert.match(rootReadme, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(ownerInstructions, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(ownerInstructions, /No autoriza.*descargar, importar, copiar, almacenar, procesar/isu);
-  assert.match(ownerInstructions, /no adquirir ni procesar corpus externo/u);
-
+  const registry = JSON.parse(registryRaw);
+  const policy = "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05";
+  assert.match(rootReadme, new RegExp(policy, "u"));
+  assert.match(ownerInstructions, new RegExp(policy, "u"));
+  assert.match(ownerInstructions, /únicamente desde la lista cerrada/u);
+  assert.match(ownerInstructions, /No se admiten CC BY, CC BY-SA, CC BY-NC, CC BY-ND/u);
+  assert.match(ownerInstructions, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
+  assert.match(permissions, new RegExp(policy, "u"));
+  assert.match(permissions, /perfiles privados propios de n-gramas de caracteres/u);
+  assert.equal(registry.policyId, policy);
+  assert.equal(registry.sources.length, 30);
+  assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, 30);
   assert.match(launcher, /exit \/b 9/u);
   assert.doesNotMatch(launcher, /\b(?:npm|node)\s/iu);
   assert.match(guard, /EXTERNAL CORPUS OPERATION BLOCKED/u);

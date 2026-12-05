@@ -2524,3 +2524,10 @@ Se amplió `narrative-project-continuity-synthesis.ts` para incorporar opcionalm
 Pruebas añadidas en `tests/narrative-project-continuity-synthesis.test.mjs` para señales integradas y discrepancias de proyecto. Typecheck/build/CI aún no confirmados.
 
 Commits: integración `969836edfdd00c50ecc4b6b7e55ac463ec734d54`; pruebas `cbb5ab37333d0742441b8762ac053000bed77b1e`.
+
+
+## 2026-12-05 — contexto de referencia conectado a coherencia global
+
+Se amplió `narrative-global-reference-coherence.ts` con la entrada opcional `chainContext`. Cada contexto con afirmaciones indirectas enlazadas se incorpora como `reference-chain-context`, preservando el ID del hallazgo, entidad candidata, IDs de afirmación y documentos relacionados. Se contabilizan contextos con conflicto de identidad y contextos ambiguos. La señal permanece en revisión y no confirma correferencia ni identidad.
+
+Se añadieron pruebas de integración y de rechazo de informes de otro proyecto. Commits: `899bab597710266725633411c4ddb3809fc04830`, `ff50021990edcf88688e8694df44773cdf3ffb6b`, `727538718258fa9a0d6008802395d0d3a6f1a499`. CI/build/typecheck todavía no confirmados.

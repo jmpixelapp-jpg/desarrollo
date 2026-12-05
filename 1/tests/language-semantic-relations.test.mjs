@@ -388,3 +388,36 @@ test("competing semantic roles for one dependency are preserved as ambiguous", a
     [false, false, true]
   );
 });
+
+
+test("semantic frame predicate matching uses locale-aware Unicode case folding", async () => {
+  const rows = [{
+    ...FRAME_ROWS[0],
+    predicateLemma: "OPEN"
+  }];
+  const syntax = await loadSyntax();
+  const { loaded } = await loadFrames(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const syntaxSentence = {
+    index: 0, startUtf16: 0, endUtf16: SENTENCE.length, text: SENTENCE,
+    status: "analyzed", candidates: [{
+      entryId: "en:mara-opened-gate", annotationKind: "dependency-tree",
+      tokens: TOKENS, dependencies: DEPENDENCIES, constituents: [], clauses: [],
+      resourceId: syntax.entries[0].resourceId,
+      provenance: {
+        sourceReference: "test-syntax",
+        reviewEvidenceReference: "test-review",
+        reviewerReferences: ["reviewer-a", "reviewer-b"],
+        reviewedAt: "2026-12-04T12:00:00.000Z",
+        resourceSha256: "a".repeat(64)
+      }
+    }]
+  };
+  const { analyzeLanguageSemanticRelations } = await import("../dist/index.js");
+  const result = analyzeLanguageSemanticRelations({
+    languageTag: "en", sentence: syntaxSentence, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete", JSON.stringify(result));
+  assert.equal(result.coverage.relationCount, 2);
+  assert.deepEqual(result.candidates[0].relations.map(item => item.semanticRole), ["agent", "patient"]);
+});

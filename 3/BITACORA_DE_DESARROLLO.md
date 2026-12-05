@@ -2451,4 +2451,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Se conserva la validación exacta de proyecto, documento, revisión, span anterior, timeline y participación como hablante o destinatario. Los turnos ambiguos siguen en `review-required`; no se infiere influencia causal ni comprensión.
 - Regresión sintética con 1.200 turnos irrelevantes, un turno pertinente y otro del timeline alternativo; el expediente debe conservar exclusivamente el turno pertinente.
 - Código y prueba incorporados en esta tanda. Validación de build, TypeScript y suites pendiente de CI sobre el HEAD resultante.
+- Secuencia de commits de esta tanda: `4e91f0c` (índice), `99d3fe9` (regresión), `9a16d8c`/`d884eed` (documentación), `81f2227` (separador compuesto correcto) y `d981664` (turnos de diálogo con tipos válidos en la prueba).
 - Próximo paso: enlazar diálogo con adquisición explícita de conocimiento solo cuando exista evidencia de transmisión y recepción anotada; mantener separados el acto de comunicar, el conocimiento adquirido y la decisión posterior.

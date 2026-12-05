@@ -140,7 +140,7 @@ No incluir solo el hash calculado de un texto sin conservar su procedencia. Un c
 
 ## 6. Puerta obligatoria G-DATA-30
 
-La fase de interpretación permanece BLOQUEADA hasta que se cumplan **todos** estos puntos:
+**Criterios históricos de aceptación integrada de interpretación:** los puntos siguientes pueden condicionar la aceptación basada en datos completos, pero no bloquean el desarrollo paralelo de COMPRENSIÓN-30.
 
 1. Los 30 idiomas de la tabla tienen un paquete de datos versionado; ninguno queda como `PENDIENTE`, `metadata-only` o sustituido por un idioma próximo.
 2. Todas las familias de recursos obligatorias están cubiertas o tienen una excepción aprobada y una alternativa de datos propia realmente incorporada. Una explicación de que «no se encontró» no cierra la brecha.
@@ -191,7 +191,7 @@ LNG-011A.2 es una tarea histórica de reconocimiento de fuentes, no el siguiente
 
 Siguiente tarea obligatoria: producción lingüística directa. Crear cuatro textos originales nuevos por cada uno de los 30 idiomas base (120 registros), con cuatro clases distintas y redacción directa en cada lengua. Después ampliar las 67 variantes con muestras específicas, no con un simple cambio de tag, y producir recursos de léxico, morfología, sintaxis, nombres/transliteración, escritura, puntuación, narrativa y diálogo. Guardar en data/own-language-packs/drafts/, con IDs únicos, idioma/tag, autoría asistida, revisión pendiente, byteLength y hashes.
 
-Los borradores asistidos son contenido original creado para el proyecto y se suman al contador de contenido propio producido. No se suman al contador separado de corpus empírico humano, gold o pares aprobados. Derechos, privacidad y revisión competente siguen siendo obligatorios antes de integrar/aprobar. No iniciar el motor de interpretación LNG-012 antes de G-DATA-30; sí crear desde ahora los datos estructurados que ese motor necesitará.
+Los borradores asistidos son contenido original creado para el proyecto y se suman al contador de contenido propio producido. No se suman al contador separado de corpus empírico humano, gold o pares aprobados. Derechos, privacidad y revisión competente siguen siendo obligatorios antes de integrar/aprobar. COMPRENSIÓN-30 se desarrolla en paralelo con contratos y datos disponibles; G-DATA-30 condiciona la aceptación de datos y las integraciones que requieran entradas completas, no el inicio del motor de interpretación.
 
 ## 10. Referencias de trabajo
 
@@ -263,7 +263,7 @@ Se implementó `scripts/stage-own-language-resource.mjs`, una entrada local para
 
 **Esto no cambia el estado de adquisición:** si no se han incorporado archivos reales y autorizados, los paquetes permanecen en 0/30. Las plantillas vacías y el snapshot CLDR externo de referencia no cuentan como contenido propio. El CLI deja revisiones en `pending` por defecto y exige adjudicación para gold; no crea corpus ni certifica calidad.
 
-La siguiente acción es suministrar/crear/encargar los archivos auténticos con derechos documentados por idioma y variante, incorporarlos con `stage:own-data`, ejecutar `audit:own-data` y revisar las brechas de las 14 familias. G-DATA-30 continúa BLOQUEADA y LNG-012 no debe iniciarse como fase de producto hasta el cierre 30/30.
+La siguiente acción es suministrar/crear/encargar los archivos auténticos con derechos documentados por idioma y variante, incorporarlos con `stage:own-data`, ejecutar `audit:own-data` y revisar las brechas de las 14 familias. G-DATA-30 continúa pendiente de aceptación; LNG-012 se desarrolla en paralelo y su integración/aceptación con datos completos espera únicamente las entradas que requiera.
 
 
 ## 15. LNG-011B.3 — corpus con inventario auténtico por documento (2026-11-30)

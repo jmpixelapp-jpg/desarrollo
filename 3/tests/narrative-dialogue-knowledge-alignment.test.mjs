@@ -36,3 +36,13 @@ test("keeps missing and multiple acquisition candidates unresolved",()=>{
 test("rejects evidence not matching the exact snapshot",()=>{
  assert.throws(()=>alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[{...dialogue,evidence:{...dialogue.evidence,revision:3}}],knowledgeEvents:[acquired]}),/snapshot exacto/u);
 });
+
+
+test("reports eligible answer/disclosure turns that lack an explicit information ID",()=>{
+ const unlinked={...dialogue,utteranceId:"reveal-unlinked",informationId:undefined};
+ const report=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue,unlinked],knowledgeEvents:[acquired]});
+ assert.equal(report.counts.eligibleUtterances,2);
+ assert.equal(report.counts.candidateUtterances,1);
+ assert.equal(report.counts.unlinkedUtterances,1);
+ assert.deepEqual(report.unlinkedUtteranceIds,["reveal-unlinked"]);
+});

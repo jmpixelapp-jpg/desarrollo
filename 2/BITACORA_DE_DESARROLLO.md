@@ -3865,3 +3865,9 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadieron tres pruebas de regresión para mapeo 30/97, estados no aprobados, ausencia de texto, rutas inseguras, URL no HTTPS, hash y conteos. Comando: `npm --prefix 2 run discover:development-source-candidates`.
 - Próximos pasos: revisar fuentes por obra/edición/transcripción; buscar fuentes alternativas para id/ro/da; no ampliar DATA-185 ni cobertura hasta completar derechos y pruebas de cada registro. Ficha: [DATA-191](docs/DATA_191_UPSTREAM_SOURCE_CANDIDATE_INVENTORY.md).
 
+### DATA-191 — verificación del inventario en CI
+
+- Se añadió el modo no destructivo `--check` al generador: descarga solo el manifiesto fijado, reconstruye el inventario en memoria con su timestamp guardado y compara los objetos canónicos contra el JSON versionado.
+- Nuevo comando: `npm --prefix 2 run verify:development-source-candidate-inventory`. El workflow `.github/workflows/area2-data185-authorized-development-corpus.yml` lo ejecuta después de Build Area 2 y se activará cuando cambien los artefactos DATA-191.
+- La verificación no reescribe el inventario y no descarga cuerpos de obras.
+

@@ -1,0 +1,104 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  auditData30ExternalPolicyConsistency,
+  DATA30_POLICY_DOCUMENTS
+} from "../scripts/audit-data30-external-policy.mjs";
+
+const rootPolicy = `# Policy
+**Ámbito:** exclusivamente RUNTIME-30 (1/).
+La autorización no se extiende a DATA-30.
+`;
+const rootAgents = `Política operativa central: RUNTIME-30 solamente.
+El permiso no habilita adquisición ni entrenamiento en DATA-30.
+`;
+const dataInstructionsWithBroadPermission = `# DATA-30
+El propietario autorizó buscar, adquirir, descargar y almacenar materiales externos para el desarrollo y entrenamiento de DATA-30.
+`;
+const data159WithBroadPermission = `# DATA-159
+El proyecto está autorizado a adquirir materiales lingüísticos externos para desarrollo y entrenamiento.
+`;
+const referenceOnly = `Los materiales externos solo pueden consultarse como referencia técnica.
+La consulta no autoriza adquirir, descargar o entrenar.
+`;
+const data187Conflict = `La documentación contiene instrucciones incompatibles y una inconsistencia entre políticas.
+`;
+
+async function createPolicyFixture(files) {
+  const root = await mkdtemp(join(tmpdir(), "data30-policy-audit-"));
+  for (const [path, content] of Object.entries(files)) {
+    const absolute = join(root, path);
+    await mkdir(join(absolute, ".."), { recursive: true });
+    await writeFile(absolute, content, "utf8");
+  }
+  return root;
+}
+
+test("detecta el conflicto de permisos existente en el repositorio", async () => {
+  const report = await auditData30ExternalPolicyConsistency();
+  assert.equal(report.status, "conflict");
+  assert.equal(report.effectiveExternalUse, "reference-only-no-data30-acquisition-or-training");
+  assert.equal(report.acquisitionAndTrainingEnabledByThisAudit, false);
+  assert.equal(report.rootPolicySignals.rootRestrictsData30ExternalUse, true);
+  assert.equal(report.data30PolicySignals.instructionsClaimExternalAcquisition, true);
+  assert.equal(report.data30PolicySignals.data159ClaimsOwnerAuthorization, true);
+  assert.ok(report.findings.some(item => item.code === "ROOT_SCOPE_CONFLICTS_WITH_DATA159"));
+  assert.ok(report.documents.every(item => /^[a-f0-9]{64}$/u.test(item.sha256)));
+  assert.equal(JSON.stringify(report).includes("buscar, adquirir, descargar"), false);
+});
+
+test("reconoce una política coherente de solo referencia", async () => {
+  const root = await createPolicyFixture({
+    "PROJECT_PERMISSIONS.md": rootPolicy,
+    "AGENTS.md": rootAgents,
+    "2/INSTRUCCIONES_IA.md": referenceOnly,
+    "2/README.md": referenceOnly,
+    "2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md": "Documento histórico sin autorización vigente.",
+    "2/docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md": "No hay discrepancias pendientes."
+  });
+  try {
+    const report = await auditData30ExternalPolicyConsistency({ repositoryRoot: root });
+    assert.equal(report.status, "aligned-reference-only");
+    assert.equal(report.effectiveExternalUse, "reference-only-no-data30-acquisition-or-training");
+    assert.equal(report.data30PolicySignals.instructionsClaimExternalAcquisition, false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("bloquea una decisión automática cuando falta un documento de política", async () => {
+  const files = Object.fromEntries(DATA30_POLICY_DOCUMENTS
+    .filter(path => path !== "AGENTS.md")
+    .map(path => [path, path === "PROJECT_PERMISSIONS.md" ? rootPolicy : referenceOnly]));
+  const root = await createPolicyFixture(files);
+  try {
+    const report = await auditData30ExternalPolicyConsistency({ repositoryRoot: root });
+    assert.equal(report.status, "unresolved");
+    assert.equal(report.effectiveExternalUse, "blocked-pending-policy-verification");
+    assert.ok(report.findings.some(item => item.code === "POLICY_DOCUMENT_MISSING_OR_INVALID"));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("registra los seis documentos de política con huellas SHA-256, sin copiar su contenido", async () => {
+  const root = await createPolicyFixture({
+    "PROJECT_PERMISSIONS.md": rootPolicy,
+    "AGENTS.md": rootAgents,
+    "2/INSTRUCCIONES_IA.md": referenceOnly,
+    "2/README.md": referenceOnly,
+    "2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md": "Sin permiso amplio activo.",
+    "2/docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md": "No hay discrepancias."
+  });
+  try {
+    const report = await auditData30ExternalPolicyConsistency({ repositoryRoot: root });
+    assert.equal(report.documents.length, 6);
+    assert.ok(report.documents.every(item => item.sha256.length === 64));
+    assert.ok(report.documents.every(item => !Object.hasOwn(item, "content")));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

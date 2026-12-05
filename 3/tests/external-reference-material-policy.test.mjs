@@ -95,16 +95,20 @@ test("standalone Area 3 test runner excludes quarantined source readers and cros
   assert.match(runner, /entry\.name === "integration"/u);
 });
 
-test("root owner policy limits external texts to temporary RUNTIME-30 tests and validation", async () => {
+test("the RUNTIME-30 owner grant is scoped to Area 1 and does not authorize Area 3 corpus use", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
+  const manifest = JSON.parse(await read("corpus/human/manifest.json"));
   for (const document of [permission, agentRules]) {
-    assert.match(document, /OWNER-CC0-PD-TEST-VALIDATION-2026-12-05/u);
-    assert.match(document, /authorized-literature-sources-v1\.json/u);
-    assert.match(document, /pruebas funcionales y validación del runtime/iu);
-    assert.match(document, /No se permite entrenar, ajustar, evaluar o crear modelos/u);
+    assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
+    assert.match(document, /exclusivamente RUNTIME-30 \\(\`1\/\`\\)/u);
+    assert.match(document, /authorized-literature-sources-v1\\.json/u);
     assert.match(document, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   }
-  assert.match(permission, /No se permite incorporar textos.*biblioteca.*producto/isu);
-  assert.match(permission, /dos hablantes competentes independientes/u);
+  assert.equal(manifest.policy.externalTextUseAllowed, false);
+  assert.equal(manifest.policy.sourceSpecificAuthorization.authorized, false);
+  assert.equal(manifest.policy.sourceSpecificAuthorization.externalImportAllowed, false);
+  assert.equal(manifest.policy.sourceSpecificAuthorization.modelTrainingAllowed, false);
+  assert.equal(manifest.summary.currentlyUsableRecordCount, 0);
+  assert.equal(manifest.summary.quarantinedRecordCount, 29);
 });

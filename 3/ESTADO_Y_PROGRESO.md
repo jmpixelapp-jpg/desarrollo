@@ -453,3 +453,13 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La síntesis global de continuidad ahora rechaza IDs de entradas de conocimiento no vinculadas vacíos o repetidos, además de impedir que una misma entrada figure simultáneamente vinculada y no vinculada.
 - Se añadieron pruebas de regresión para ambos casos.
 - La validación CI de estos cambios está pendiente; no se declara aceptación lingüística 30/97.
+
+
+## 2026-12-05 — integridad de evidencia diálogo-conocimiento y orden cronológico Unicode
+
+- Se corrigió una regresión del fixture de alineación diálogo-conocimiento: cada adquisición de la prueba de ordenación ahora usa evidencia del documento/snapshot que le corresponde.
+- En la síntesis cronológica se reemplazó `localeCompare` por comparación ordinal UTF-16 para ordenar relaciones y el índice de eventos.
+- Se añadió una regresión sintética con IDs Unicode `Z`, `a` y `ä` para ambas salidas.
+- Commits: fixture `a7755520`; implementación `b1002fca`; prueba `316c4254`.
+- CI del nuevo HEAD en ejecución; no se declara PASS hasta revisar los tres workflows.
+- No se ingirieron corpus externos ni se usaron como datos de entrenamiento; la aceptación lingüística independiente 30/97 sigue sin acreditarse.

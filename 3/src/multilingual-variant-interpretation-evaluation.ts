@@ -65,6 +65,11 @@ function nonEmpty(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value;
 }
 
+function isCorpusLanguage(value: unknown): value is CorpusLanguage {
+  return typeof value === "string" &&
+    (TARGET_CORPUS_LANGUAGES as readonly string[]).includes(value);
+}
+
 function variantKey(language: string, tag: string): string {
   return language + "\u0000" + tag;
 }
@@ -92,7 +97,7 @@ export function evaluateMultilingualInterpretationByVariant(
 
   for (const record of input.records) {
     if (!record || typeof record !== "object" || !nonEmpty(record.variantTag) ||
-        !TARGET_CORPUS_LANGUAGES.includes(record.language) ||
+        !isCorpusLanguage(record.language) ||
         !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language].includes(record.variantTag)) {
       throw new TypeError("Cada documento debe declarar una variante exacta del catálogo objetivo para su idioma.");
     }

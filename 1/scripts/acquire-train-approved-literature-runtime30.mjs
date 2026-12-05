@@ -138,13 +138,136 @@ async function acquire(source,proof,deps){
  if(source.sourceType==="commons-public-domain-scan")return acquireIndonesian(source,deps);
  fail("Source family is not allowlisted.","SOURCE_NOT_ALLOWLISTED");
 }
+
+const LAYER_NOT_EXECUTED = "not-executed-no-reviewed-resource";
+
+/** Summarize a public runtime profile without copying source text or annotations. */
+function summarizeProfileCollection(value) {
+  const profiles = Array.isArray(value) ? value : [];
+  if (profiles.length === 0) {
+    return Object.freeze({ status: LAYER_NOT_EXECUTED, profileCount: 0, statusCounts: Object.freeze({}) });
+  }
+  const counts = Object.create(null);
+  for (const profile of profiles) {
+    const status = typeof profile?.analysis?.status === "string"
+      ? profile.analysis.status
+      : "missing-status";
+    counts[status] = (counts[status] ?? 0) + 1;
+  }
+  const statuses = Object.keys(counts);
+  const status = counts.rejected > 0 ? "rejected"
+    : statuses.every(item => item === "complete") ? "complete"
+    : statuses.every(item => item === "unavailable") ? "unavailable"
+    : "partial";
+  return Object.freeze({
+    status,
+    profileCount: profiles.length,
+    statusCounts: Object.freeze({ ...counts })
+  });
+}
+
+function combineLayerSummaries(components) {
+  const statuses = components.map(([, item]) => item.status);
+  const status = statuses.every(item => item === LAYER_NOT_EXECUTED) ? LAYER_NOT_EXECUTED
+    : statuses.some(item => item === "rejected") ? "rejected"
+    : statuses.every(item => item === "complete") ? "complete"
+    : statuses.every(item => item === "unavailable") ? "unavailable"
+    : "partial";
+  return Object.freeze({
+    status,
+    components: Object.freeze(Object.fromEntries(components.map(([name, item]) => [name, item.status])))
+  });
+}
+
+/**
+ * Describe the five RUNTIME-30 fronts actually returned by one runtime call.
+ * Empty profile arrays are explicitly reported as not executed: the live
+ * literature smoke test intentionally supplies no unreviewed language assets.
+ */
+export function summarizeRuntime30LayerEvidence(result) {
+  const morphology = summarizeProfileCollection(result?.morphologyProfiles);
+  const syntax = summarizeProfileCollection(result?.syntaxProfiles);
+  const grammaticalRelations = summarizeProfileCollection(result?.grammaticalRelationProfiles);
+  const contextualMeaning = summarizeProfileCollection(result?.semanticContextProfiles);
+  const semanticRelations = summarizeProfileCollection(result?.semanticRelationProfiles);
+  const interpretation = summarizeProfileCollection(result?.interpretationProfiles);
+  const pragmatics = summarizeProfileCollection(result?.pragmaticsProfiles);
+
+  let culturalNoteCandidateCount = 0;
+  for (const profile of (Array.isArray(result?.pragmaticsProfiles) ? result.pragmaticsProfiles : [])) {
+    const occurrences = profile?.analysis?.occurrences;
+    if (!Array.isArray(occurrences)) continue;
+    for (const occurrence of occurrences) {
+      if (!Array.isArray(occurrence?.candidates)) continue;
+      culturalNoteCandidateCount += occurrence.candidates.filter(candidate =>
+        typeof candidate?.culturalNote === "string" && candidate.culturalNote.trim().length > 0
+      ).length;
+    }
+  }
+
+  return Object.freeze({
+    morphosyntax: combineLayerSummaries([
+      ["morphology", morphology], ["syntax", syntax], ["grammaticalRelations", grammaticalRelations]
+    ]),
+    contextualMeaning,
+    grammaticalSemanticRelations: combineLayerSummaries([
+      ["grammaticalRelations", grammaticalRelations], ["semanticRelations", semanticRelations]
+    ]),
+    ambiguityIdiomsPragmaticsCulturalNuance: Object.freeze({
+      status: combineLayerSummaries([
+        ["ambiguityReconciliation", interpretation], ["idiomsAndPragmatics", pragmatics]
+      ]).status,
+      components: Object.freeze({
+        ambiguityReconciliation: interpretation.status,
+        idiomsAndPragmatics: pragmatics.status
+      }),
+      culturalNotes: Object.freeze({
+        status: culturalNoteCandidateCount > 0 ? "cultural-note-present-in-reviewed-resource" :
+          pragmatics.profileCount > 0 ? "no-note-in-observed-candidates" : LAYER_NOT_EXECUTED,
+        candidateCount: culturalNoteCandidateCount
+      })
+    }),
+    independentHumanValidation: Object.freeze({
+      status: "not-performed-in-this-runtime-test",
+      goldCases: 0,
+      independentReviewers: 0,
+      adjudication: "not-performed",
+      credentialAuthentication: "not-performed"
+    })
+  });
+}
+
+function summarizeRuntimeLayerCoverage(runtimeRows) {
+  const layers = [
+    "morphosyntax",
+    "contextualMeaning",
+    "grammaticalSemanticRelations",
+    "ambiguityIdiomsPragmaticsCulturalNuance"
+  ];
+  return Object.freeze(Object.fromEntries(layers.map(layer => {
+    const observations = runtimeRows.flatMap(row =>
+      (row.layersByChunk ?? []).map(chunk => chunk[layer]?.status ?? "missing-status")
+    );
+    const statusCounts = Object.create(null);
+    for (const status of observations) statusCounts[status] = (statusCounts[status] ?? 0) + 1;
+    const executedLanguages = runtimeRows.filter(row =>
+      (row.layersByChunk ?? []).some(chunk => chunk[layer]?.status !== LAYER_NOT_EXECUTED)
+    ).length;
+    return [layer, Object.freeze({
+      chunkObservations: observations.length,
+      executedLanguages,
+      statusCounts: Object.freeze({ ...statusCounts })
+    })];
+  })));
+}
+
 export function executeRuntimeOnRealText(languageBase,value,chunkIndex=0){
  const points=Array.from(String(value));
  if(points.length===0||points.length>RUNTIME_CHUNK)fail("Runtime test chunk is outside the permitted size.","RUNTIME_CHUNK_SIZE_INVALID");
  const result=processLanguageDocument({projectId:"runtime30-real-text-validation",documentId:"pd-"+languageBase+"-"+chunkIndex,revision:1,fileName:"licensed-source-test.txt",bytes:new TextEncoder().encode(value),languageTag:languageBase});
  if(result.status==="rejected"||result.status==="unavailable")fail("Runtime rejected real text for "+languageBase,"RUNTIME_REJECTED_REAL_TEXT");
  if(result.source?.reconstructionExact!==true)fail("Exact reconstruction failed for "+languageBase,"RUNTIME_RECONSTRUCTION_FAILED");
- return {status:result.status,reconstructionExact:true,codePointsSubmitted:points.length};
+ return {status:result.status,reconstructionExact:true,codePointsSubmitted:points.length,layerEvidence:summarizeRuntime30LayerEvidence(result)};
 }
 async function loadRegistry(deps){
  const registry=deps.registry??JSON.parse(await readFile(REGISTRY,"utf8"));
@@ -176,7 +299,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    const codePoints=checks.reduce((sum,check)=>sum+check.codePointsSubmitted,0);
    const sampleSha256=hash(new TextEncoder().encode(sample));
    sources.push({languageBase:source.languageBase,languageName:source.languageName,sourceId:source.sourceId,title:source.title,author:source.author,locale:source.locale??source.expectedLanguage??source.languageBase,sourceType:source.sourceType,sourceUrl:acquired.sourceUrl,rightsProofUrl:acquired.proofUrl,license:acquired.license,jurisdiction:source.rightsJurisdiction??"United States",rawSourceSha256:acquired.rawSha256,normalizedTextSha256:acquired.textSha256,sampleSha256,rawSourceBytes:acquired.rawBytes,sampledCodePoints:samplePoints,ocr:acquired.ocr??null});
-   runtime.push({languageBase:source.languageBase,segmentsTested:checks.length,codePointsTested:codePoints,statuses:checks.reduce((counts,check)=>(counts[check.status]=(counts[check.status]??0)+1,counts),{}),allReconstructedExactly:checks.every(check=>check.reconstructionExact)});
+   runtime.push({languageBase:source.languageBase,segmentsTested:checks.length,codePointsTested:codePoints,statuses:checks.reduce((counts,check)=>(counts[check.status]=(counts[check.status]??0)+1,counts),{}),allReconstructedExactly:checks.every(check=>check.reconstructionExact),layersByChunk:checks.map((check,index)=>({chunkIndex:index,...(check.layerEvidence??summarizeRuntime30LayerEvidence(null))}))});
    totalBytes+=acquired.rawBytes;totalSampledCodePoints+=samplePoints;totalSegments+=checks.length;
   }finally{
    sample="";
@@ -186,11 +309,12 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  }
  if(sources.length!==30||runtime.length!==30||runtime.some(item=>!item.allReconstructedExactly))fail("Runtime functional validation did not complete for all 30 languages.","RUNTIME30_VALIDATION_INCOMPLETE");
  return {
-  schemaVersion:"runtime30-real-text-validation-report/1.0.0",
+  schemaVersion:"runtime30-real-text-validation-report/1.1.0",
   status:"validated-30-language-runtime-against-allowlisted-real-text",
   policyId:registry.policyId,registryId:registry.registryId,targetLanguages:30,
   languagesWithTemporaryText:sources.length,languagesRuntimeValidated:runtime.filter(item=>item.allReconstructedExactly).length,
   totalSourceBytes:totalBytes,totalSampledCodePoints,totalRuntimeSegmentsTested:totalSegments,
+  layerCoverage:summarizeRuntimeLayerCoverage(runtime),
   independentGoldValidation:false,independentHumanReview:false,
   trainingPerformed:false,externalModelCreated:false,derivedProfileCreated:false,productIncorporation:false,
   rawTextPersisted:false,rawTextPrinted:false,rawTextUploaded:false,rawTextCommitted:false,

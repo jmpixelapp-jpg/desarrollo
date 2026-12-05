@@ -282,3 +282,8 @@ test("rejects duplicate event IDs even when the first occurrence is ambiguous",(
   event("same","El pueblo quedó aislado.",2)
  ]),/eventId duplicado/u);
 });
+
+test("rejects duplicate causal link IDs even when the first link is ambiguous",()=>{
+ const events=[event("a","La tormenta destruyó el puente.",1),event("b","El pueblo quedó aislado.",2)];
+ assert.throws(()=>audit(events,[link("same","a","b","causes",{status:"ambiguous"}),link("same","a","b")]),/linkId duplicado/u);
+});

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,authorIdentityMatches,validateApprovedLiteratureRuntime30} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
+import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,authorIdentityMatches,validateApprovedLiteratureRuntime30,summarizeRuntime30LayerEvidence} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 import {assertApprovedTestValidationSource,assertExternalTrainingDisabled,EXTERNAL_CORPUS_POLICY_ID} from "../scripts/external-corpus-policy.mjs";
 
 test("extractors strip only metadata and transport markers",()=>{
@@ -51,6 +51,36 @@ test("Project Gutenberg author evidence accepts bibliography order but rejects f
  assert.equal(authorIdentityMatches("Adam","A. A."),false);
  assert.equal(authorIdentityMatches("","Ion Luca Caragiale"),false);
 });
+
+test("real-text layer report distinguishes absent reviewed resources from executed coverage",()=>{
+ const evidence=summarizeRuntime30LayerEvidence(null);
+ assert.equal(evidence.morphosyntax.status,"not-executed-no-reviewed-resource");
+ assert.equal(evidence.contextualMeaning.status,"not-executed-no-reviewed-resource");
+ assert.equal(evidence.grammaticalSemanticRelations.status,"not-executed-no-reviewed-resource");
+ assert.equal(evidence.ambiguityIdiomsPragmaticsCulturalNuance.status,"not-executed-no-reviewed-resource");
+ assert.equal(evidence.ambiguityIdiomsPragmaticsCulturalNuance.culturalNotes.status,"not-executed-no-reviewed-resource");
+ assert.equal(evidence.independentHumanValidation.status,"not-performed-in-this-runtime-test");
+});
+
+test("layer report preserves partial states and counts cultural notes without exposing text",()=>{
+ const evidence=summarizeRuntime30LayerEvidence({
+  morphologyProfiles:[{analysis:{status:"complete"}}],
+  syntaxProfiles:[{analysis:{status:"partial"}}],
+  grammaticalRelationProfiles:[],
+  semanticContextProfiles:[{analysis:{status:"unavailable"}}],
+  semanticRelationProfiles:[{analysis:{status:"complete"}}],
+  interpretationProfiles:[{analysis:{status:"partial"}}],
+  pragmaticsProfiles:[{analysis:{status:"complete",occurrences:[{candidates:[{culturalNote:"Regional note."},{interpretation:"no note"}]}]}}]
+ });
+ assert.equal(evidence.morphosyntax.status,"partial");
+ assert.equal(evidence.contextualMeaning.status,"unavailable");
+ assert.equal(evidence.grammaticalSemanticRelations.status,"partial");
+ assert.equal(evidence.ambiguityIdiomsPragmaticsCulturalNuance.status,"partial");
+ assert.equal(evidence.ambiguityIdiomsPragmaticsCulturalNuance.culturalNotes.status,"cultural-note-present-in-reviewed-resource");
+ assert.equal(evidence.ambiguityIdiomsPragmaticsCulturalNuance.culturalNotes.candidateCount,1);
+ assert.equal(JSON.stringify(evidence).includes("Regional note."),false);
+});
+
 test("real-text validation exercises every allowlisted language without training or persistence",async()=>{
  const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
  const sourceTextByLanguage=new Map();
@@ -77,6 +107,12 @@ test("real-text validation exercises every allowlisted language without training
  assert.equal(report.sources.length,30);
  assert.equal(report.runtime.length,30);
  assert.ok(report.totalRuntimeSegmentsTested>=30);
+ assert.equal(report.schemaVersion,"runtime30-real-text-validation-report/1.1.0");
+ assert.ok(report.runtime.every(row=>row.layersByChunk.every(chunk=>chunk.morphosyntax.status==="not-executed-no-reviewed-resource")));
+ assert.equal(report.layerCoverage.morphosyntax.executedLanguages,0);
+ assert.equal(report.layerCoverage.contextualMeaning.executedLanguages,0);
+ assert.equal(report.layerCoverage.grammaticalSemanticRelations.executedLanguages,0);
+ assert.equal(report.layerCoverage.ambiguityIdiomsPragmaticsCulturalNuance.executedLanguages,0);
  assert.equal(Object.hasOwn(report,"model"),false);
  assert.equal(Object.hasOwn(report,"profile"),false);
  assert.equal(JSON.stringify(report).includes("Runtime check for"),false);

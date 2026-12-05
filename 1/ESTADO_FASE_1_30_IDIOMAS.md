@@ -1,3 +1,19 @@
+## 2026-12-05 — RUNTIME-30: permiso vigente y estado de entrenamiento privado
+
+**Política prevalente:** OWNER-CC0-PD-TRAINING-2026-12-05, definida en PROJECT_PERMISSIONS.md y AGENTS.md. Autoriza exclusivamente las 30 fuentes exactas de data/external-corpus/authorized-literature-sources-v1.json para entrenamiento estadístico privado. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y fuentes fuera de la lista siguen bloqueados.
+
+**Cambios documentales ya integrados en main:** cinco capas lingüísticas (91eafb01e25af0b545024102f669ddece762cbcc); política de corpus (f9f8a3a7c0e3a2e0a69f13e5ace80c6c3b990a9c); corrección del reporte real (7d0223eb02448056bd4673cdf06763f29f306040); README e índice operativo corregidos para que los permisos históricos no se presenten como vigentes.
+
+**Workflow privado añadido:** .github/workflows/runtime30-authorized-literature-training.yml, commit 97fcf67b454c60d4961b6789e598157ac6e429e5, ejecución https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47502984183. En la última observación, instalación de herramientas, dependencias, build TypeScript y verificación de allowlist/contratos terminaron success. La adquisición/entrenamiento seguía in_progress y la limpieza pendiente. No registrar adquisición ni entrenamiento como completados hasta que el job termine en success. Perfil y reporte se mantienen en RUNNER_TEMP y se eliminan; no se publican artefactos.
+
+**Alcance del entrenamiento:** perfil estadístico ortográfico de n-gramas de caracteres Unicode hasheados, órdenes 1–3, muestra limitada por cada una de las 30 fuentes y holdout interno de la misma obra. No es un LLM, parser morfológico/sintáctico ni modelo semántico; no acredita comprensión abierta.
+
+**Brecha lingüística:** aceptación gold continúa en 0/30 idiomas y 0/97 variantes. La última auditoría técnica disponible registró 30 paquetes base, 97 variantes, 90 pares declarados/con integridad y 0 pares aprobados por revisión independiente. Morfología/sintaxis siguen limitadas por recursos revisados y lookup/plantillas; contexto y pragmática dependen de recursos exactos; las relaciones dependen de anotaciones sintácticas explícitas. Ninguna capa se promueve sin revisión.
+
+**Trabajo prioritario:** ampliar análisis generalizable por capa y variante con evidencia lingüística revisada; doble revisión independiente por unidad y adjudicación; ejecución en la API pública con recursos realmente aprobados; estados completos, parciales, no disponibles y abstención por fenómeno. No incrementar 0/30 ni 0/97 por compilación, conteo de ejemplos o un perfil ortográfico.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: tokenización morfológica verificada en 30 idiomas
 
 **Ampliación de la cobertura funcional:** la suite morfológica recorre ahora los 30 idiomas base sin spans de tokens suministrados. Verifica **26 rutas de tokenización automática** para idiomas con separación por espacios y **4 rutas de segmentación por diccionario** para zh/ja/th/vi. Cada ruta hace lookup únicamente de la forma aprobada, conserva texto y spans UTF-16 de origen y no inventa lemas ni rasgos. La prueba se llama `morphology token lookup covers all 30 base languages with automatic or dictionary segmentation`.

@@ -314,7 +314,7 @@ function compareAnnotatedFeature(
     for (const left of dependentCandidates) {
       for (const right of headCandidates) {
         if (left.length === 0 && right.length === 0) pairStatuses.push("not-applicable");
-        else if (left.length === 0 || right.length === 0) pairStatuses.push("unverified");
+        else if (left.length === 0 || right.length === 0) pairStatuses.push("not-applicable");
         else pairStatuses.push(left.some(value => right.includes(value)) ? "consistent" : "conflict");
       }
     }

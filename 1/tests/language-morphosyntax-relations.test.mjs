@@ -162,6 +162,7 @@ test("missing morphology yields unverified relationships, not guessed grammatica
   assert.equal(result.status, "partial");
   assert.equal(result.coverage.unverifiedCount, 3);
   assert.ok(result.warnings.includes("morphology-resource-not-available-for-cross-check"));
+  assert.equal(result.candidates[0].relations[0].featureCompatibilityChecks[0].status, "unverified");
 });
 
 test("multiple syntax analyses remain separate and keep the overall result partial", () => {
@@ -327,7 +328,7 @@ test("modifier-head comparison checks only explicitly annotated Number, Gender a
   assert.ok(checks.every(check => check.status === "consistent"));
 });
 
-test("one-sided feature annotation is unverified rather than contradictory", () => {
+test("a feature unmarked on one existing morphology entry is not-applicable, not a conflict", () => {
   const morphology = morphologyResult({
     tokens: [
       { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN"], features: { Number: ["Sing"] } },
@@ -340,8 +341,8 @@ test("one-sided feature annotation is unverified rather than contradictory", () 
     sentence: syntaxSentence(),
     morphology
   });
-  assert.equal(result.status, "partial");
-  assert.equal(result.candidates[0].relations[0].featureCompatibilityChecks[0].status, "unverified");
-  assert.ok(result.warnings.includes("some-dependency-feature-comparisons-lack-bilateral-annotations"));
+  assert.equal(result.status, "complete");
+  assert.equal(result.candidates[0].relations[0].featureCompatibilityChecks[0].status, "not-applicable");
+  assert.equal(result.warnings.includes("some-dependency-feature-comparisons-lack-bilateral-annotations"), false);
 });
 

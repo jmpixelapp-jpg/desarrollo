@@ -1,12 +1,18 @@
 # DATA-148 — importación privada de escritos Wikisource con revisión por obra
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **ESTADO ACTUAL — habilitado con límites por fuente (5 de diciembre de 2026):** la política OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 autoriza la adquisición/uso externo cuando la licencia cubre la operación exacta. El adaptador Wikisource está permitido solo porque el registro contiene una entrada específica `wikimedia-wikisource` aprobada con revisión por obra/jurisdicción. El importador mantiene archivos externos en staging privado y declara `data30InventoryEffect=none` y `productRuntimeIntake=false`. Cada página requiere su propio expediente de derechos y, si el tag es regional, revisión lingüística humana independiente. Los registros de revisión son atestaciones del operador y no se autentican automáticamente. Esta habilitación no permite usar el importador genérico sin control de licencia.
 
 
 **Fecha:** 3 de diciembre de 2026 (America/Sao_Paulo)  
 **Área:** 2 — DATA-30, adquisición externa auxiliar y trazabilidad  
-**Estado del código:** base DATA-148 integrada en `main` mediante PR #308; ampliación DATA-151 en revisión separada  
+**Estado del código:** adaptador específico habilitado mediante DATA-181; control de registro y revisión por obra añadido; ampliación DATA-151 conserva revisión separada  
 **Naturaleza:** fuente externa para entrenamiento auxiliar; nunca corpus original propio
+
+## Autorización específica y puerta de ejecución
+
+El comando `npm --prefix 2 run prepare:wikisource-training-corpus` ejecuta `2/scripts/prepare-wikisource-training-corpus.mjs` directamente, pero no abre la vía por defecto: antes lee `2/data/external-training-sources/registry.json` y exige que `wikimedia-wikisource` figure como `approved-with-per-work-license-review`, con `rightsReviewPolicy=per-work-and-jurisdiction-not-site-wide`, licencias de obra `public-domain`/`cc0-1.0`, revisión HTTPS por obra, revisión de edición/tag y límites `data30InventoryEffect=none` / `productRuntimeIntake=false`. Si el registro retira la fuente, amplía indebidamente sus efectos o pierde esos requisitos, el adaptador se bloquea. Los importadores genéricos siguen sin habilitarse por este cambio.
+
+La puerta de la fuente no sustituye el expediente de cada página. Se requiere que el operador/humano complete una revisión de derechos real y verificable para cada obra/jurisdicción; el software valida presencia/estructura, no identidad o competencia jurídica.
 
 ## Qué incorpora
 
@@ -96,4 +102,4 @@ El resultado queda en \`2/.private-training-corpus/wikimedia-wikisource/{dataset
 - `tests/wikisource-training-corpus.test.mjs` cubre extracción HTML, entidades Unicode, revisión obligatoria, tags regionales, redirecciones, deduplicación, revisión, licencia de transcripción y hash.
 - `tests/audit-wikisource-records.test.mjs` verifica admisión al comparador y rechazo de derechos no revisados.
 
-**Límite operativo:** los tests usan fixtures; todavía no se ha descargado ninguna obra Wikisource real. Para ello hace falta un manifiesto con obras seleccionadas y revisiones de derechos reales por obra.
+**Límite operativo al 5 de diciembre de 2026:** el adaptador y sus pruebas ya pueden ejecutar el flujo con un manifiesto; en este corte todavía no se ha descargado ninguna obra Wikisource real. El registro de fuente solo habilita el tipo de pipeline. Para preparar una página real hacen falta un manifiesto con edición/título exactos y revisiones de derechos reales por obra/jurisdicción; los tags regionales exigen además revisión lingüística humana específica. No se inventarán revisores ni atestaciones para superar el esquema.

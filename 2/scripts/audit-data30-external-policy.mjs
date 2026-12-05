@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_REPOSITORY_ROOT = resolve(SCRIPT_DIR, "../..");
 const MAX_POLICY_FILE_BYTES = 2 * 1024 * 1024;
+const DATA30_OWNER_POLICY_ID = "OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05";
 
 export const DATA30_POLICY_DOCUMENTS = Object.freeze([
   "PROJECT_PERMISSIONS.md",
@@ -92,6 +93,28 @@ function declaresOwnerData159(text) {
     value.includes("entrenamiento o ajuste");
 }
 
+function declaresCurrentData30OwnerPolicy(text) {
+  const value = text.toLocaleLowerCase("es");
+  return value.includes(DATA30_OWNER_POLICY_ID.toLocaleLowerCase("es")) &&
+    value.includes("data-30") &&
+    /autoriza[^\n]{0,300}(?:buscar|adquirir|adquisición)/u.test(value);
+}
+
+function declaresModelTrainingRightsCondition(text) {
+  const value = text.toLocaleLowerCase("es");
+  const rightsCondition =
+    /entrenamiento de modelos[\s\S]{0,260}derechos de cada capa permitan expresamente esa modalidad/u.test(value) ||
+    /entrenamiento requiere compatibilidad explícita con los derechos y condiciones de la fuente/u.test(value);
+  return rightsCondition &&
+    /finalidad[^.\n]{0,120}(?:documentad[oa]|registrad[oa])/u.test(value);
+}
+
+function declaresCurrentData30Readme(text) {
+  const value = text.toLocaleLowerCase("es");
+  return value.includes(DATA30_OWNER_POLICY_ID.toLocaleLowerCase("es")) &&
+    /autoriza[^.\n]{0,260}(?:desarrollo, pruebas y validación|desarrollo práctico de data-30)/u.test(value);
+}
+
 function summarizeDocument(documents, path) {
   const document = documents.find(item => item.path === path);
   if (!document || document.status !== "read") {
@@ -102,10 +125,8 @@ function summarizeDocument(documents, path) {
 
 /**
  * Compares the repository's root policy with DATA-30's area instructions.
- *
- * This is a documentation-consistency audit, not a legal opinion or a license
- * verifier. It never downloads or processes corpus content and never grants
- * permission. The root policy remains controlling when Area 2 says it does.
+ * This is a documentation-consistency audit, not a legal opinion or license
+ * verifier. It never downloads corpus content and never grants permission.
  */
 export async function auditData30ExternalPolicyConsistency({
   repositoryRoot = DEFAULT_REPOSITORY_ROOT
@@ -137,12 +158,31 @@ export async function auditData30ExternalPolicyConsistency({
     data159?.status === "read" && declaresOwnerData159(data159.content);
   const readmeDeclaresReferenceOnly =
     readme?.status === "read" && declaresReferenceOnly(readme.content);
+  const rootData30AcquisitionAuthorized =
+    projectPermissions?.status === "read" &&
+    declaresCurrentData30OwnerPolicy(projectPermissions.content);
+  const agentsData30AcquisitionAuthorized =
+    agents?.status === "read" &&
+    declaresCurrentData30OwnerPolicy(agents.content);
+  const rootTrainingRightsConditional =
+    projectPermissions?.status === "read" &&
+    declaresModelTrainingRightsCondition(projectPermissions.content);
+  const agentsTrainingRightsConditional =
+    agents?.status === "read" &&
+    declaresModelTrainingRightsCondition(agents.content);
+  const readmeHasCurrentData30Policy =
+    readme?.status === "read" && declaresCurrentData30Readme(readme.content);
   const data187RecordsConflict =
     data187?.status === "read" &&
     /instrucciones incompatibles|inconsistencia|contradictorias/u.test(data187.content.toLocaleLowerCase("es"));
 
   let status = "unresolved";
   let effectiveExternalUse = "blocked-pending-policy-verification";
+  const operationPolicy = {
+    externalAcquisitionForDevelopmentTestingAndValidation: "not-established",
+    modelTraining: "not-established",
+    productPublicationAndRedistribution: "not-established"
+  };
   const findings = [];
 
   if (missingOrInvalid.length > 0) {
@@ -155,6 +195,11 @@ export async function auditData30ExternalPolicyConsistency({
       (instructionsClaimExternalAcquisition || data159ClaimsOwnerAuthorization)) {
     status = "conflict";
     effectiveExternalUse = "reference-only-no-data30-acquisition-or-training";
+    operationPolicy.externalAcquisitionForDevelopmentTestingAndValidation =
+      "blocked-pending-root-policy-alignment";
+    operationPolicy.modelTraining = "blocked-pending-root-policy-alignment";
+    operationPolicy.productPublicationAndRedistribution =
+      "blocked-pending-rights-and-policy-review";
     findings.push({
       code: "ROOT_SCOPE_CONFLICTS_WITH_DATA159",
       severity: "error",
@@ -163,11 +208,35 @@ export async function auditData30ExternalPolicyConsistency({
     findings.push({
       code: "ROOT_POLICY_TAKES_PRECEDENCE",
       severity: "warning",
-      summary: "Las instrucciones de DATA-30 remiten a PROJECT_PERMISSIONS.md y AGENTS.md como autoridad; hasta resolver la discrepancia, no ejecutar adquisición ni entrenamiento externo en 2/."
+      summary: "Hasta alinear la política raíz con las instrucciones del área, no ejecutar adquisición ni entrenamiento externo en 2/."
+    });
+  } else if (rootData30AcquisitionAuthorized && agentsData30AcquisitionAuthorized &&
+      rootTrainingRightsConditional && agentsTrainingRightsConditional &&
+      readmeHasCurrentData30Policy && !readmeDeclaresReferenceOnly) {
+    status = "conditionally-aligned";
+    effectiveExternalUse = "source-specific-rights-review-required";
+    operationPolicy.externalAcquisitionForDevelopmentTestingAndValidation =
+      "conditionally-authorized-per-source-private-staging";
+    operationPolicy.modelTraining =
+      "requires-explicit-rights-for-each-layer-and-recorded-purpose";
+    operationPolicy.productPublicationAndRedistribution =
+      "requires-separate-explicit-rights-and-purpose-review";
+    findings.push({
+      code: "DATA30_ACQUISITION_AUTHORIZED_WITH_SOURCE_REVIEW",
+      severity: "info",
+      summary: "La política raíz permite adquisición y preparación privada para desarrollo, pruebas y validación, condicionadas a los derechos y términos de cada recurso."
+    });
+    findings.push({
+      code: "MODEL_TRAINING_REQUIRES_EXPLICIT_SOURCE_RIGHTS",
+      severity: "warning",
+      summary: "El permiso para adquirir o procesar una obra no habilita automáticamente entrenamiento; cada capa de derechos debe permitirlo expresamente y la finalidad debe constar en el manifiesto."
     });
   } else if (rootRestrictsData30ExternalUse && readmeDeclaresReferenceOnly) {
     status = "aligned-reference-only";
     effectiveExternalUse = "reference-only-no-data30-acquisition-or-training";
+    operationPolicy.externalAcquisitionForDevelopmentTestingAndValidation = "reference-only";
+    operationPolicy.modelTraining = "blocked";
+    operationPolicy.productPublicationAndRedistribution = "blocked";
     findings.push({
       code: "REFERENCE_ONLY_POLICY_ALIGNED",
       severity: "info",
@@ -177,7 +246,7 @@ export async function auditData30ExternalPolicyConsistency({
     findings.push({
       code: "DATA30_PERMISSION_NOT_EXPLICITLY_RESOLVED",
       severity: "error",
-      summary: "No se encontró una autorización raíz inequívoca y coherente para adquirir o entrenar con fuentes externas en DATA-30."
+      summary: "No se encontró una autorización raíz inequívoca y coherente para las operaciones externas de DATA-30."
     });
   }
 
@@ -192,25 +261,30 @@ export async function auditData30ExternalPolicyConsistency({
     findings.push({
       code: "DATA187_PREVIOUSLY_RECORDED_CONFLICT",
       severity: "info",
-      summary: "DATA-187 ya registra una discrepancia entre los documentos raíz y las instrucciones del área."
+      summary: "DATA-187 ya registra una discrepancia entre los documentos raíz y las instrucciones del área; comprobar si su nota sigue vigente después de la actualización de política."
     });
   }
 
   return Object.freeze({
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     auditId: "DATA30-EXTERNAL-POLICY-CONSISTENCY",
     status,
     effectiveExternalUse,
     acquisitionAndTrainingEnabledByThisAudit: false,
+    operationPolicy: Object.freeze(operationPolicy),
     rootPolicySignals: Object.freeze({
       projectPermissionsRuntimeOnly: rootProjectScopeIsRuntimeOnly,
       agentsRuntimeOnly: rootAgentScopeIsRuntimeOnly,
-      rootRestrictsData30ExternalUse
+      rootRestrictsData30ExternalUse,
+      projectPermissionsAuthorizesData30Acquisition: rootData30AcquisitionAuthorized,
+      agentsAuthorizeData30Acquisition: agentsData30AcquisitionAuthorized,
+      modelTrainingRightsConditional: rootTrainingRightsConditional && agentsTrainingRightsConditional
     }),
     data30PolicySignals: Object.freeze({
       instructionsClaimExternalAcquisition,
       data159ClaimsOwnerAuthorization,
       readmeDeclaresReferenceOnly,
+      readmeHasCurrentData30Policy,
       data187RecordsConflict
     }),
     documents: Object.freeze(
@@ -218,10 +292,10 @@ export async function auditData30ExternalPolicyConsistency({
     ),
     findings: Object.freeze(findings.map(item => Object.freeze(item))),
     requiredResolution: Object.freeze([
-      "Alinear PROJECT_PERMISSIONS.md y AGENTS.md con la decisión vigente del propietario para DATA-30.",
-      "Alinear 2/INSTRUCCIONES_IA.md y 2/README.md con esa misma decisión.",
-      "Mantener la revisión de licencia, titularidad, edición, transcripción, jurisdicción y uso previsto por fuente.",
-      "Solo después de la alineación, revisar cada guard y workflow antes de habilitar adquisiciones o entrenamiento externos."
+      "Alinear PROJECT_PERMISSIONS.md, AGENTS.md, 2/INSTRUCCIONES_IA.md y 2/README.md con una única decisión vigente.",
+      "Para desarrollo, pruebas y validación, revisar obra, edición, traducción, transcripción, compilación, licencia, jurisdicción, privacidad y términos de acceso por recurso.",
+      "Para entrenamiento, comprobar además que cada capa de derechos permita expresamente esa finalidad y registrarla en el manifiesto.",
+      "Revisar guards y workflows de cada adaptador antes de habilitar una operación concreta; nunca inferir gold ni autoría propia a partir de corpus externos."
     ])
   });
 }

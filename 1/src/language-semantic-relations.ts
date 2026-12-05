@@ -626,11 +626,16 @@ function analyzeFrameCandidate(
         sentence.text.slice(localStart, localEnd) !== token.text) return null;
     tokenIds.add(token.id);
   }
+  const dependencyKeys = new Set<string>();
   for (const dependency of syntaxCandidate.dependencies) {
     if (!isRecord(dependency) || !Number.isSafeInteger(dependency.headId) ||
         !Number.isSafeInteger(dependency.dependentId) || typeof dependency.relation !== "string" ||
+        dependency.relation.trim().length === 0 ||
         !tokenIds.has(dependency.headId) || !tokenIds.has(dependency.dependentId) ||
         dependency.headId === dependency.dependentId) return null;
+    const key = dependency.headId + "\\u0000" + dependency.dependentId + "\\u0000" + dependency.relation;
+    if (dependencyKeys.has(key)) return null;
+    dependencyKeys.add(key);
   }
   const predicateTokens = syntaxCandidate.tokens.filter(token => token.lemma === entry.predicateLemma);
   if (predicateTokens.length === 0) return null;

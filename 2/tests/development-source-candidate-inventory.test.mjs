@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
   buildDevelopmentSourceCandidateInventory,
@@ -143,4 +144,44 @@ test("DATA-191 rejects invalid manifest hashes and inconsistent declared invento
     ),
     /conteos/u
   );
+});
+
+
+test("DATA-191 committed inventory reconciles the pinned manifest digest, all 30 bases and 103 candidate records", async () => {
+  const inventory = JSON.parse(await readFile(
+    new URL("../data/development-corpus/upstream-source-candidate-inventory.json", import.meta.url),
+    "utf8"
+  ));
+  assert.equal(inventory.inventoryId, "AREA2-DATA191-UPSTREAM-SOURCE-CANDIDATES");
+  assert.equal(inventory.upstream.repository, "tideswellgroup/multilingual-classics-markdown");
+  assert.equal(inventory.upstream.pinnedCommit, "9b46e42725b2a7409d057eed93498682a3801099");
+  assert.equal(inventory.upstream.manifestSha256, "674239c8da6df51f7ecddfd9659979aa693f55a478f5120519864fac54f75865");
+  assert.equal(inventory.upstream.scannedBookCount, 144);
+  assert.equal(inventory.upstream.scannedLocaleCount, 66);
+  assert.equal(inventory.languages.length, 30);
+  assert.equal(inventory.projectTargets.candidateRecordCount, 103);
+  assert.equal(inventory.projectTargets.availableBaseLanguageCount, 27);
+  assert.deepEqual(inventory.projectTargets.missingBaseLanguages, ["id", "ro", "da"]);
+  assert.equal(inventory.projectTargets.approvedSourceCount, 0);
+  assert.equal(inventory.projectTargets.regionalVariantAttestations, 0);
+  assert.equal(inventory.languages.reduce((sum, item) => sum + item.candidateCount, 0), 103);
+  assert.equal(inventory.languages.every(item =>
+    item.candidates.length === item.candidateCount &&
+    item.candidates.every(candidate =>
+      candidate.reviewStatus === "metadata-only-not-rights-reviewed" &&
+      candidate.rightsReviewRequired === true &&
+      candidate.editionReviewRequired === true &&
+      candidate.transcriptionReviewRequired === true &&
+      candidate.developmentUseApproved === false &&
+      candidate.acquisitionAllowed === false &&
+      candidate.trainingAllowed === false &&
+      candidate.runtimeAllowed === false &&
+      candidate.productAllowed === false &&
+      candidate.goldAllowed === false &&
+      candidate.regionalVariantAttested === false
+    )
+  ), true);
+  const serialized = JSON.stringify(inventory);
+  assert.equal(/"text"\s*:/u.test(serialized), false);
+  assert.equal(/"body"\s*:/u.test(serialized), false);
 });

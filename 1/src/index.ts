@@ -840,6 +840,7 @@ export type {
   LanguageDocumentRuntimeBlockGrammaticalRelationProfile,
   LanguageDocumentRuntimeBlockSemanticContextProfile,
   LanguageDocumentRuntimeBlockSemanticRelationProfile,
+  LanguageDocumentRuntimeBlockPragmaticsProfile,
   LanguageDocumentRuntimeBlockLanguageDeclaration,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,

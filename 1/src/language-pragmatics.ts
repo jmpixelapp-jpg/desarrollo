@@ -15,6 +15,8 @@ import { resolveLanguageTag } from "./language-catalog.js";
 import {
   isUnicodeLetterMarkNumberCodePoint
 } from "./unicode-text-properties.js";
+import { foldUnicodeCase } from "./unicode-case-fold.js";
+import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 
 export const LANGUAGE_PRAGMATICS_SCHEMA_VERSION = "1.0.0" as const;
 export const LANGUAGE_PRAGMATICS_ENGINE_VERSION = "0.1.0" as const;
@@ -584,6 +586,51 @@ export function combineApprovedLanguagePragmaticsEntries(
   return frozen;
 }
 
+interface FoldedSource {
+  readonly text: string;
+  readonly sourceStarts: readonly number[];
+  readonly sourceEnds: readonly number[];
+  readonly caseFoldMode: "default" | "turkic";
+}
+
+function foldSourceText(text: string, baseLanguage: string): FoldedSource | null {
+  const caseFoldMode = baseLanguage === "tr" ? "turkic" as const : "default" as const;
+  const segmentation = segmentExtendedGraphemes(text, text.length);
+  if (segmentation === null) return null;
+  let foldedText = "";
+  const sourceStarts: number[] = [];
+  const sourceEnds: number[] = [];
+  for (let index = 0; index < segmentation.boundariesUtf16.length - 1; index++) {
+    const start = segmentation.boundariesUtf16[index]!;
+    const end = segmentation.boundariesUtf16[index + 1]!;
+    const folded = foldUnicodeCase(text.slice(start, end), caseFoldMode);
+    foldedText += folded;
+    for (let unit = 0; unit < folded.length; unit++) {
+      sourceStarts.push(start);
+      sourceEnds.push(end);
+    }
+  }
+  return Object.freeze({
+    text: foldedText,
+    sourceStarts: Object.freeze(sourceStarts),
+    sourceEnds: Object.freeze(sourceEnds),
+    caseFoldMode
+  });
+}
+
+function foldedSourceRange(
+  folded: FoldedSource,
+  start: number,
+  end: number
+): { readonly startUtf16: number; readonly endUtf16: number } | null {
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+      start < 0 || end <= start || end > folded.sourceStarts.length) return null;
+  return Object.freeze({
+    startUtf16: folded.sourceStarts[start]!,
+    endUtf16: folded.sourceEnds[end - 1]!
+  });
+}
+
 function isLetterMarkNumber(value: string): boolean {
   if (value.length === 0) return false;
   for (const scalar of value) {
@@ -603,6 +650,7 @@ function hasBoundaries(text: string, start: number, end: number, baseLanguage: s
 function findOccurrences(
   text: string,
   startUtf16: number,
+  folded: FoldedSource,
   entries: readonly LanguagePragmaticPatternEntry[],
   baseLanguage: string
 ): Array<{
@@ -625,18 +673,25 @@ function findOccurrences(
     entries: readonly LanguagePragmaticPatternEntry[];
   }> = [];
   for (const [expression, patternEntries] of expressions) {
+    const foldedExpression = foldUnicodeCase(expression, folded.caseFoldMode);
     let from = 0;
-    while (from < text.length) {
-      const at = text.indexOf(expression, from);
+    while (from < folded.text.length) {
+      const at = folded.text.indexOf(foldedExpression, from);
       if (at < 0) break;
-      const end = at + expression.length;
+      const end = at + foldedExpression.length;
       from = Math.max(end, at + 1);
-      if (!hasBoundaries(text, at, end, baseLanguage)) continue;
-      if (found.some(item => at < item.endUtf16 - startUtf16 && end > item.startUtf16 - startUtf16)) continue;
+      const sourceRange = foldedSourceRange(folded, at, end);
+      if (sourceRange === null) continue;
+      const localStart = sourceRange.startUtf16;
+      const localEnd = sourceRange.endUtf16;
+      if (!hasBoundaries(text, localStart, localEnd, baseLanguage)) continue;
+      if (found.some(item =>
+        localStart < item.endUtf16 - startUtf16 && localEnd > item.startUtf16 - startUtf16
+      )) continue;
       found.push({
         expression,
-        startUtf16: startUtf16 + at,
-        endUtf16: startUtf16 + end,
+        startUtf16: startUtf16 + localStart,
+        endUtf16: startUtf16 + localEnd,
         entries: Object.freeze([...patternEntries])
       });
     }
@@ -648,22 +703,28 @@ function findOccurrences(
 
 function cueEvidence(
   text: string,
+  folded: FoldedSource,
   cue: string,
   targetStart: number,
   targetEnd: number,
-  baseOffset: number
+  baseOffset: number,
+  baseLanguage: string
 ): LanguagePragmaticsCueEvidence | null {
+  const foldedCue = foldUnicodeCase(cue, folded.caseFoldMode);
   let from = 0;
-  while (from < text.length) {
-    const at = text.indexOf(cue, from);
+  while (from < folded.text.length) {
+    const at = folded.text.indexOf(foldedCue, from);
     if (at < 0) return null;
-    const end = at + cue.length;
+    const end = at + foldedCue.length;
     from = Math.max(end, at + 1);
-    if (end <= targetStart || at >= targetEnd) {
+    const sourceRange = foldedSourceRange(folded, at, end);
+    if (sourceRange === null) continue;
+    if (sourceRange.endUtf16 <= targetStart || sourceRange.startUtf16 >= targetEnd) {
+      if (!hasBoundaries(text, sourceRange.startUtf16, sourceRange.endUtf16, baseLanguage)) continue;
       return Object.freeze({
         cue,
-        startUtf16: baseOffset + at,
-        endUtf16: baseOffset + end
+        startUtf16: baseOffset + sourceRange.startUtf16,
+        endUtf16: baseOffset + sourceRange.endUtf16
       });
     }
   }
@@ -673,12 +734,14 @@ function cueEvidence(
 function scoreCandidate(
   entry: LanguagePragmaticPatternEntry,
   text: string,
+  folded: FoldedSource,
   targetStart: number,
   targetEnd: number,
-  baseOffset: number
+  baseOffset: number,
+  baseLanguage: string
 ): LanguagePragmaticsCandidate {
   const positiveEvidence = entry.contextCues
-    .map(cue => cueEvidence(text, cue, targetStart, targetEnd, baseOffset))
+    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
     .filter((item): item is LanguagePragmaticsCueEvidence => item !== null);
   const counterEvidence = entry.counterCues
     .map(cue => cueEvidence(text, cue, targetStart, targetEnd, baseOffset))
@@ -716,12 +779,14 @@ function decideOccurrence(
     readonly entries: readonly LanguagePragmaticPatternEntry[];
   },
   sentence: string,
-  sentenceStartUtf16: number
+  folded: FoldedSource,
+  sentenceStartUtf16: number,
+  baseLanguage: string
 ): LanguagePragmaticsOccurrence {
   const localStart = occurrence.startUtf16 - sentenceStartUtf16;
   const localEnd = occurrence.endUtf16 - sentenceStartUtf16;
   const candidates = occurrence.entries
-    .map(entry => scoreCandidate(entry, sentence, localStart, localEnd, sentenceStartUtf16))
+    .map(entry => scoreCandidate(entry, sentence, folded, localStart, localEnd, sentenceStartUtf16, baseLanguage))
     .sort((left, right) => right.score - left.score ||
       right.positiveCueHits - left.positiveCueHits || left.entryId.localeCompare(right.entryId));
   const eligible = candidates.filter(candidate =>
@@ -789,9 +854,12 @@ export function analyzeLanguagePragmatics(input: unknown): LanguagePragmaticsRes
     entry.languageTag === locale.baseLanguage && entry.variantTag === locale.canonicalTag
   );
   if (localeEntries.length === 0) return unavailable(locale, startUtf16, text);
+  const folded = foldSourceText(text, locale.baseLanguage);
+  if (folded === null) return failure("pragmatics-grapheme-segmentation-unavailable",
+    "The project-owned grapheme segmenter could not build a source-preserving case-fold map.");
 
-  const occurrences = findOccurrences(text, startUtf16, localeEntries, locale.baseLanguage)
-    .map(item => decideOccurrence(item, text, startUtf16));
+  const occurrences = findOccurrences(text, startUtf16, folded, localeEntries, locale.baseLanguage)
+    .map(item => decideOccurrence(item, text, folded, startUtf16, locale.baseLanguage));
   const recognizedCount = occurrences.filter(item => item.decision === "recognized").length;
   const ambiguousCount = occurrences.filter(item => item.decision === "ambiguous").length;
   const candidateCount = occurrences.filter(item => item.decision === "candidate").length;

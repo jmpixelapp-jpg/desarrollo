@@ -2,6 +2,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
 export const CHARACTER_DIALOGUE_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_DIALOGUE_EVENTS = 10_000;
+export const MAX_CHARACTER_DIALOGUE_TEXT_UNITS = 2_000_000;
 
 export type CharacterDialogueEventKind =
   | "question" | "answer" | "disclosure" | "secret"
@@ -98,6 +99,7 @@ export function auditCharacterDialogue(
   requireIdentifier(snapshot.documentId, "snapshot.documentId");
   if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
       typeof snapshot.text !== "string") throw new TypeError("snapshot inválido.");
+  if (snapshot.text.length > MAX_CHARACTER_DIALOGUE_TEXT_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
   if (!Array.isArray(input.events) || input.events.length > MAX_CHARACTER_DIALOGUE_EVENTS) {
     throw new RangeError("events debe contener hasta 10.000 intervenciones.");
   }

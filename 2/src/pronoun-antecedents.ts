@@ -175,11 +175,23 @@ function closestMentionsByEntity(
   const lowerBound = Math.max(paragraph.start, pronounStart - maxLookback);
   const closest = new Map<string, ExplicitMention>();
 
-  for (const finding of mentions) {
+  // discoverEntityMentions entrega hallazgos ordenados por start/end; busca
+  // directamente el primer span dentro de la ventana y evita recorrer todo
+  // el documento por cada pronombre en capítulos extensos.
+  let low = 0;
+  let high = mentions.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    const evidence = mentions[middle]?.evidence[0];
+    if (evidence && evidence.start < lowerBound) low = middle + 1;
+    else high = middle;
+  }
+
+  for (let index = low; index < mentions.length; index += 1) {
+    const finding = mentions[index]!;
     const evidence = finding.evidence[0];
-    if (!evidence ||
-        evidence.start < lowerBound ||
-        evidence.end > pronounStart ||
+    if (!evidence || evidence.start > pronounStart) break;
+    if (evidence.end > pronounStart ||
         evidence.start < paragraph.start ||
         evidence.end > paragraph.end) {
       continue;

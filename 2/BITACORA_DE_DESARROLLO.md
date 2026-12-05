@@ -1,3 +1,10 @@
+## 2026-12-05 — DATA-191: diagnósticos para conflictos de identidad entre variantes
+
+- Se detectó que la auditoría global bloqueaba duplicados de `sourceId`, texto exacto y `resourceId` después de auditar cada slot, pero dejaba `diagnosticCode=none` y `recommendedAction=none`.
+- Los conflictos ahora reciben `cross-variant-identity-conflict` y `manual-review-preserve-files` cuando no existe un diagnóstico más específico. Los códigos originales de errores previos se conservan.
+- Se ampliaron pruebas de los tres tipos de duplicación y ambos slots implicados.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_191_CROSS_VARIANT_CONFLICT_DIAGNOSTIC.md`.
+
 ## 2026-12-05 — DATA-190: propagar diagnósticos a la cola de adquisición humana
 
 - DATA-149 aún repetía el default del workspace y no exponía códigos de diagnóstico; clasificaba todo `blocked` con una acción genérica.

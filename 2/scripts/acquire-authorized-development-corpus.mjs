@@ -388,6 +388,7 @@ export function findUnexpectedScriptLineCandidates(
   const unexpectedScripts = Object.keys(SOURCE_SCRIPT_PATTERNS)
     .filter(script => !expected.has(script));
   const counts = new Map(unexpectedScripts.map(script => [script, 0]));
+  const lineCounts = new Map(unexpectedScripts.map(script => [script, 0]));
   const lineNumbers = new Map(unexpectedScripts.map(script => [script, []]));
   const seenOnLine = new Set();
 
@@ -401,6 +402,7 @@ export function findUnexpectedScriptLineCandidates(
         counts.set(script, counts.get(script) + 1);
         if (!seenOnLine.has(script)) {
           seenOnLine.add(script);
+          lineCounts.set(script, lineCounts.get(script) + 1);
           const positions = lineNumbers.get(script);
           if (positions.length < maxLineNumbersPerScript) positions.push(lineIndex + 1);
         }
@@ -414,12 +416,12 @@ export function findUnexpectedScriptLineCandidates(
     const codePointCount = counts.get(script);
     if (codePointCount === 0) continue;
     const positions = lineNumbers.get(script);
+    const lineCount = lineCounts.get(script);
     scripts[script] = Object.freeze({
       codePointCount,
+      lineCount,
       lineNumbers: Object.freeze(positions),
-      lineNumbersTruncated: codePointCount > positions.length
-        ? lines.reduce((total, line) => total + (SOURCE_SCRIPT_PATTERNS[script].test([...line].find(ch => UNICODE_LETTER.test(ch)) ?? "") ? 1 : 0), 0) > positions.length
-        : false
+      lineNumbersTruncated: lineCount > positions.length
     });
   }
 
@@ -453,9 +455,12 @@ function validatePrivateSourceFitLineCandidates(value, expectedScripts) {
     if (!Object.hasOwn(SOURCE_SCRIPT_PATTERNS, script) || expected.has(script) ||
         !isRecord(item) ||
         !Number.isSafeInteger(item.codePointCount) || item.codePointCount < 1 ||
+        !Number.isSafeInteger(item.lineCount) || item.lineCount < 1 ||
+        item.lineCount > item.codePointCount ||
         !Array.isArray(item.lineNumbers) ||
         item.lineNumbers.length > value.maxLineNumbersPerScript ||
-        typeof item.lineNumbersTruncated !== "boolean") {
+        typeof item.lineNumbersTruncated !== "boolean" ||
+        item.lineNumbersTruncated !== (item.lineCount > item.lineNumbers.length)) {
       throw new Error("Una candidatura privada de escritura/línea no es válida.");
     }
     let previous = 0;
@@ -465,13 +470,13 @@ function validatePrivateSourceFitLineCandidates(value, expectedScripts) {
       }
       previous = lineNumber;
     }
-    if (item.codePointCount < item.lineNumbers.length ||
-        (item.lineNumbersTruncated !== (item.codePointCount > item.lineNumbers.length) &&
-         item.codePointCount !== item.lineNumbers.length)) {
+    if (item.lineCount < item.lineNumbers.length ||
+        item.codePointCount < item.lineCount) {
       throw new Error("Los conteos de caracteres y líneas candidatas no son coherentes.");
     }
     validated[script] = Object.freeze({
       codePointCount: item.codePointCount,
+      lineCount: item.lineCount,
       lineNumbers: Object.freeze([...item.lineNumbers]),
       lineNumbersTruncated: item.lineNumbersTruncated
     });

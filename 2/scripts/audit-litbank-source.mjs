@@ -84,7 +84,9 @@ export async function auditLitBankSource() {
 }
 
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file://").href) {
-  assertExternalCorpusOperationDisabled("audit-litbank-source.mjs");
+  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
+    assertExternalCorpusOperationDisabled("audit-litbank-source.mjs");
+  }
   try {
     process.stdout.write(JSON.stringify(await auditLitBankSource(), null, 2) + "\n");
   } catch (error) {

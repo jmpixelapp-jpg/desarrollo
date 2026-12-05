@@ -97,7 +97,7 @@ test("gold evaluator scores exact JSON agreement and never certifies human accep
   const result = evaluateLanguageGoldCases({
     languageTag: "en",
     dimension: "contextual-sense",
-    cases: loaded.cases.filter(item => item.dimension === "contextual-sense"),
+    cases: loaded.cases,
     observations: [
       { caseId: "sense-1", observedValue: "financial-institution" },
       { caseId: "sense-2", observedValue: { confidenceBand: "reviewed", selected: "river-edge" } }
@@ -166,7 +166,8 @@ test("gold loader blocks pending review and detects modified bytes", async () =>
     manifest: pendingResource.manifest,
     assets: [{ resourceId: pendingResource.resourceId, bytes: pendingResource.bytes }]
   });
-  assert.equal(pending.status, "pending");
+  assert.equal(pending.status, "rejected");
+  assert.equal(pending.error.code, "invalid-language-data-package-gold-review-incomplete");
 
   const resource = makeGoldPackage("en", rows);
   const changed = new Uint8Array(resource.bytes);

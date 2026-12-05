@@ -132,9 +132,9 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   };
   let sampledOptions;
   const metadataRows = [
-    { collection: "LiterarySourceA", open_type: "Open Culture", license: "Public Domain", language: "en" },
-    { collection: "LiterarySourceB", open_type: "Open Culture", license: "CC BY 4.0", language: "pt" },
-    { collection: "WebSource", open_type: "OpenWeb", license: "CC BY-NC 4.0", language: "xx" }
+    { collection: "LiterarySourceA", open_type: "Open Culture", license: "Public Domain", language: "en", __index_level_0__: 0 },
+    { collection: "LiterarySourceB", open_type: "Open Culture", license: "CC BY 4.0", language: "pt", __index_level_0__: 1 },
+    { collection: "WebSource", open_type: "OpenWeb", license: "CC BY-NC 4.0", language: "xx", __index_level_0__: 2 }
   ];
   const report = await inspectPinnedPleiasParquetShard({
     fetchImpl,
@@ -168,7 +168,8 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.metadataSample.sampleRowEndExclusive, 500);
   assert.equal(report.metadataSample.physicalRowIndex.count, 3);
   assert.equal(report.metadataSample.physicalRowIndex.uniqueCount, 3);
-  assert.equal(report.metadataSample.physicalRowIndex.contiguousZeroBased, false);
+  assert.equal(report.metadataSample.physicalRowIndex.contiguousZeroBased, true);
+  assert.equal(report.metadataSample.physicalRowIndex.monotonic, true);
   assert.equal(report.metadataSample.openCultureRows, 2);
   assert.equal(report.metadataSample.openCulturePublicDomainOrCc0Rows, 1);
   assert.equal(report.metadataSample.requestedRowCount, 500);
@@ -229,7 +230,7 @@ test("DATA-183 reuses the exact path, size and LFS OID from the complete pinned-
       await file.slice(18, 26);
       return [{
         collection: "ArchiveA", open_type: "Open Culture",
-        license: "CC0-1.0", language: "ta"
+        license: "CC0-1.0", language: "ta", __index_level_0__: 0
       }];
     },
     sampleRowsLimit: 2

@@ -1,3 +1,12 @@
+## 2026-12-04 — DATA-186: unificar el workspace predeterminado de todo el intake
+
+- La revisión posterior a DATA-185 detectó constantes duplicadas adicionales en el preparador y en el importador JSONL.
+- Nuevo módulo `scripts/source-intake-workspace-path.mjs` con la única constante `DEFAULT_SOURCE_INTAKE_WORKSPACE`.
+- Preparador, auditor, ingesta JSONL y cobertura conservan sus exports existentes, pero delegan al módulo común.
+- Nueva prueba automatizada para las cuatro rutas y la opción explícita `--workspace` de ingesta.
+- No cambia ningún archivo de corpus, workspace privado, firma, hash, estado de revisión, gate ni permiso externo.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md`.
+
 ## 2026-12-04 — DATA-185: validación Área 2→3 aprobada
 
 - Workflow [#47467362562](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467362562), HEAD `1e3ffb9ce71bb8630678debde59d3a08c91e4378`: **SUCCESS**.

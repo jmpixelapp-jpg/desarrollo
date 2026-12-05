@@ -2,7 +2,8 @@
 
 - DATA-51 ahora comparte el `DEFAULT_WORKSPACE` exportado por el auditor de intake v2.
 - Se añadió regresión para impedir que el CLI use de nuevo `2/.private-source-intake` heredado.
-- Build/suite y workflows de PR #350 pendientes de resultado observado.
+- Área 2→3 #47467362562 SUCCESS: build y suites completas de Áreas 2/3, intake y auditorías aprobadas en HEAD `1e3ffb9ce71bb8630678debde59d3a08c91e4378`.
+- Transversal #47467362564 falló antes de Área 2 por errores TypeScript de Área 1; adquisición externa permaneció skipped.
 - Ficha: [DATA-185](docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md).
 
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)

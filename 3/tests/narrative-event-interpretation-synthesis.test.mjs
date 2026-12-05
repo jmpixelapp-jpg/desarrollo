@@ -515,3 +515,32 @@ test("rejects duplicate character and annotation identifiers instead of silently
   /dossiers duplicados/
  );
 });
+
+
+test("rejects orphan event references in dialogue and perspective annotations",()=>{
+ const dialogueBridge={projectId:"synthesis-project",matches:[{
+  utteranceId:"orphan-turn",eventCandidateIds:["missing-event"]
+ }]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work,dialogueBridge}),
+  /turno de diálogo apunta a un acontecimiento ausente/
+ );
+ const perspectiveClaims={projectId:"synthesis-project",groups:[{
+  eventIds:["missing-event"]
+ }]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work,perspectiveClaims}),
+  /grupo de perspectiva apunta a un acontecimiento ausente/
+ );
+});
+
+test("rejects duplicate dialogue utterance identifiers before building event context",()=>{
+ const dialogueBridge={projectId:"synthesis-project",matches:[
+  {utteranceId:"same-turn",eventCandidateIds:[]},
+  {utteranceId:"same-turn",eventCandidateIds:[]}
+ ]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work,dialogueBridge}),
+  /utteranceId duplicados/
+ );
+});

@@ -30,7 +30,7 @@ La salida de estas capas debe conservar el texto fuente y sus offsets UTF-16, de
 
 | Frente | Base existente comprobada | Brecha que sigue abierta |
 |---|---|---|
-| 1. Morfología y sintaxis | Hay borradores originales de 120 muestras base y 134 regionales, más un kit de revisión. Se añadió lookup morfológico opcional de formas exactas aprobadas, integrado en `processLanguageDocument`; las entradas requieren carga por manifiesto propio y verificación real de SHA-256. | El lookup no genera paradigmas ni analiza formas ausentes; faltan recursos lingüísticos reales aprobados, cobertura por variante, inferencia morfológica productiva, análisis sintáctico completo, revisión independiente y adjudicación. |
+| 1. Morfología y sintaxis | Se integró lookup morfológico exacto y una primera consulta sintáctica de árboles de dependencias por oración exacta en `processLanguageDocument`. Ambos exigen paquete propio verificado por manifiesto y SHA-256. | No generan paradigmas ni generalizan árboles a oraciones nuevas. Faltan recursos reales aprobados, análisis productivo/general, revisión independiente, cobertura regional y adjudicación. |
 | 2. Significado contextual | Existe un lote de 180 entradas contextuales originales, seis por idioma base. | Las entradas están en `drafts/`, fuera de manifiestos activos. No acreditan desambiguación automática de sentidos ni interpretación contextual end-to-end. |
 | 3. Relaciones gramaticales y semánticas | Hay muestras sintácticas anotadas con cláusulas, nexos, constituyentes y relaciones candidatas; existen pruebas de artefactos de revisión. | Falta demostrar extracción integrada y validada de dependencias, funciones/roles gramaticales y relaciones semánticas en contexto. |
 | 4. Ambigüedad, idioms, pragmática y cultura | Existen borradores originales de actos pragmáticos (aceptación/rechazo y advertencia/tranquilización, entre otros) con anotaciones y spans. | Los lotes son candidatos, no reglas del runtime. Falta cobertura probada de ambigüedad léxica/estructural, expresiones idiomáticas, intención, registro, cortesía, implicaturas y variación cultural/regional. |
@@ -46,6 +46,7 @@ La salida de estas capas debe conservar el texto fuente y sus offsets UTF-16, de
 - [Pragmática: advertencia y tranquilización — 60](OWN_ORIGINAL_PRAGMATICS_WARNING_REASSURANCE_60.md)
 - [Runtime público de documentos](LANGUAGE_DOCUMENT_RUNTIME.md)
 - [Lookup morfológico de formas revisadas](LANGUAGE_MORPHOLOGY_RUNTIME.md)
+- [Plantillas sintácticas exactas con dependencias](LANGUAGE_SYNTAX_RUNTIME.md)
 - [Estado maestro por idioma](../ESTADO_FASE_1_30_IDIOMAS.md)
 
 ## Plan de desarrollo práctico por frente

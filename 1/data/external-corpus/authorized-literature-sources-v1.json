@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "registryId": "RUNTIME-30-LITERATURE-TEST-VALIDATION-2026-12-05",
-  "policyId": "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05",
-  "purpose": "transient functional testing and runtime validation only using allowlisted human-authored CC0/public-domain literature",
+  "registryId": "RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
+  "policyId": "OWNER-CC0-PD-TRAINING-2026-12-05",
+  "purpose": "bounded statistical training of a private hashed Unicode character n-gram profile for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources",
   "requiredLanguageCount": 30,
   "deniedLicenses": [
     "CC-BY-2.0",
@@ -16,8 +16,8 @@
     "unknown",
     "unverified"
   ],
-  "rawTextPolicy": "in-memory only; Indonesian scan/PDF/OCR in private temporary storage deleted after each source test",
-  "outputPolicy": "no model, profile, n-gram, dataset, source text or derived content output; only SHA-256 hashes, source metadata and technical validation metrics",
+  "rawTextPolicy": "source text is transient in memory; Indonesian scan/PDF/OCR may use private temporary storage removed after acquisition; no raw text retention",
+  "outputPolicy": "private derived hashed Unicode character n-gram profile plus source metadata, SHA-256 hashes and aggregate metrics only; no source text, excerpts, literal n-gram strings, annotations or raw OCR in output",
   "sources": [
     {
       "languageBase": "en",
@@ -533,10 +533,17 @@
       "publicDomainVerified": true
     }
   ],
-  "trainingAllowed": false,
-  "modelCreationAllowed": false,
-  "derivedProfileCreationAllowed": false,
+  "trainingAllowed": true,
+  "modelCreationAllowed": true,
+  "derivedProfileCreationAllowed": true,
   "productIncorporationAllowed": false,
   "functionalTestingAllowed": true,
-  "runtimeValidationAllowed": true
+  "runtimeValidationAllowed": true,
+  "derivedProfileUseInRuntimeAllowed": true,
+  "independentGoldCreationAllowed": false,
+  "rawTextPersistenceAllowed": false,
+  "rawTextPrintedAllowed": false,
+  "rawTextUploadedAllowed": false,
+  "rawTextCommittedAllowed": false,
+  "derivedProfilePolicy": "private runtime-consumable orthographic baseline only; not a neural model, gold annotation, morphology parser, syntax parser, semantic model or proof of language acceptance"
 }

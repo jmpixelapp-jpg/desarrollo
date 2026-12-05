@@ -83,17 +83,17 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
  if(!story||!relations||!cycles||story.version!=="0.1.0"||relations.version!=="0.1.0"||cycles.version!=="0.1.0"||!Array.isArray(story.events)||!Array.isArray(story.characterImpacts)||!Array.isArray(relations.comparisons)||!Array.isArray(cycles.cycles))throw new TypeError("Se requieren informes compatibles de storyline, relaciones y ciclos.");
  if(!canonicalId(story.projectId)||story.projectId!==relations.projectId||story.projectId!==cycles.projectId)throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
  const eventIds=new Set<string>();
- for(const e of story.events){if(!e||!canonicalId(e.eventId)||eventIds.has(e.eventId)||!validEvidence(e.evidence,story.projectId)||(!Array.isArray(e.cooccurringEntityIds)||!e.cooccurringEntityIds.every(canonicalId)))throw new TypeError("Evento storyline inválido o duplicado.");eventIds.add(e.eventId);}
+ for(const e of story.events){if(!e||!canonicalId(e.eventId)||eventIds.has(e.eventId)||!validEvidence(e.evidence,story.projectId)||!canonicalList(e.cooccurringEntityIds))throw new TypeError("Evento storyline inválido o duplicado.");eventIds.add(e.eventId);}
  const eventById=new Map(story.events.map((event,index)=>[event.eventId,{event,index}] as const));
  const temporalIds=new Set<string>();
  const temporalTraces:NarrativeStorylineTemporalTrace[]=(story.temporalEdges??[]).map(edge=>{
-  if(!edge||!canonicalId(edge.relationId)||temporalIds.has(edge.relationId)||!eventIds.has(edge.fromEventId)||!eventIds.has(edge.toEventId)||!canonicalId(edge.relation)||!(edge.status==="candidate"||edge.status==="ambiguous")||!validEvidence(edge.evidence,story.projectId))throw new TypeError("Relación temporal storyline inválida o duplicada.");
+  if(!edge||!canonicalId(edge.relationId)||temporalIds.has(edge.relationId)||!eventIds.has(edge.fromEventId)||!eventIds.has(edge.toEventId)||edge.fromEventId===edge.toEventId||!canonicalId(edge.relation)||!(edge.status==="candidate"||edge.status==="ambiguous")||!validEvidence(edge.evidence,story.projectId))throw new TypeError("Relación temporal storyline inválida o duplicada.");
   temporalIds.add(edge.relationId);
   return Object.freeze({relationId:edge.relationId,fromEventId:edge.fromEventId,toEventId:edge.toEventId,relation:edge.relation,status:edge.status,evidence:Object.freeze({...edge.evidence})});
  });
  const causalIds=new Set<string>();
  const causalTraces:NarrativeStorylineCausalTrace[]=(story.causalEdges??[]).map(edge=>{
-  if(!edge||!canonicalId(edge.linkId)||causalIds.has(edge.linkId)||!eventIds.has(edge.causeEventId)||!eventIds.has(edge.effectEventId)||!canonicalId(edge.relation)||!(edge.status==="supported"||edge.status==="ambiguous")||!validEvidence(edge.evidence,story.projectId))throw new TypeError("Relación causal storyline inválida o duplicada.");
+  if(!edge||!canonicalId(edge.linkId)||causalIds.has(edge.linkId)||!eventIds.has(edge.causeEventId)||!eventIds.has(edge.effectEventId)||edge.causeEventId===edge.effectEventId||!canonicalId(edge.relation)||!(edge.status==="supported"||edge.status==="ambiguous")||!validEvidence(edge.evidence,story.projectId))throw new TypeError("Relación causal storyline inválida o duplicada.");
   causalIds.add(edge.linkId);
   return Object.freeze({linkId:edge.linkId,causeEventId:edge.causeEventId,effectEventId:edge.effectEventId,relation:edge.relation,status:edge.status,evidence:Object.freeze({...edge.evidence})});
  });

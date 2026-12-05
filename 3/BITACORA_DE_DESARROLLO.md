@@ -2680,3 +2680,9 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 
 - La ejecución del Área 3 completó typecheck/build, pero falló 3 de 2.870 pruebas. Se inspeccionaron los logs y se aislaron tres causas en pruebas: el test de memoria mezclaba orden por posición y por ID; el test de diálogo reutilizaba evidencia de otro snapshot; el test de 400 adquisiciones esperaba orden numérico natural no implementado.
 - Se corrigieron los datos de prueba y la expectativa para reflejar los contratos reales. No se ocultaron fallos ni se declaró CI exitoso.
+
+
+## 2026-12-05 — integridad de entradas huérfanas de conocimiento
+
+- Se cerró un hueco en la validación de integridad de la síntesis global: la lista de entradas no vinculadas aceptaba IDs vacíos y duplicados. Ahora valida identidad no vacía y unicidad global frente a entradas enlazadas y otras entradas huérfanas.
+- Se añadieron pruebas sintéticas negativas para los dos casos.

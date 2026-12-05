@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,authorIdentityMatches,validateApprovedLiteratureRuntime30,summarizeRuntime30LayerEvidence} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
+import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,splitRuntimeChunks,authorIdentityMatches,validateApprovedLiteratureRuntime30,summarizeRuntime30LayerEvidence} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 import {assertApprovedTestValidationSource,assertExternalTrainingDisabled,EXTERNAL_CORPUS_POLICY_ID} from "../scripts/external-corpus-policy.mjs";
 
 test("extractors strip only metadata and transport markers",()=>{
@@ -16,6 +16,39 @@ test("sampling is bounded by Unicode code points and preserves real text only in
  assert.equal(sample.includes("あ"),true);
  assert.equal(sample.includes("🙂"),true);
 });
+test("runtime chunks preserve locale-aware sentence boundaries and exact source reconstruction",()=>{
+ const first="A".repeat(7000)+". ";
+ const second="B".repeat(7000)+"!";
+ const english=first+second;
+ const englishChunks=splitRuntimeChunks(english,"en-GB");
+ assert.deepEqual(englishChunks,[first,second]);
+ assert.equal(englishChunks.join(""),english);
+ assert.ok(englishChunks.every(chunk=>Array.from(chunk).length<=12000));
+
+ const cjkFirst="字".repeat(7000)+"。";
+ const cjkSecond="語".repeat(7000)+"！";
+ const cjk=cjkFirst+cjkSecond;
+ const cjkChunks=splitRuntimeChunks(cjk,"zh-Hans");
+ assert.deepEqual(cjkChunks,[cjkFirst,cjkSecond]);
+ assert.equal(cjkChunks.join(""),cjk);
+});
+
+test("oversized sentences fall back to grapheme-safe Unicode chunks",()=>{
+ const emoji="👩‍💻";
+ const source=emoji.repeat(5000);
+ const chunks=splitRuntimeChunks(source,"en");
+ assert.equal(chunks.length,2);
+ assert.equal(chunks.join(""),source);
+ assert.ok(chunks.every(chunk=>Array.from(chunk).length<=12000));
+ assert.ok(chunks.every(chunk=>Array.from(chunk).length%3===0));
+
+ const combining="e\u0301".repeat(6500);
+ const combiningChunks=splitRuntimeChunks(combining,"fr-FR");
+ assert.equal(combiningChunks.join(""),combining);
+ assert.ok(combiningChunks.every(chunk=>Array.from(chunk).length<=12000));
+ assert.ok(combiningChunks.every(chunk=>Array.from(chunk).length%2===0));
+});
+
 test("CLI accepts only a bounded sample size and refuses model/output paths",()=>{
  assert.deepEqual(parseOptions([]),{maxCodePoints:120000});
  assert.equal(parseOptions(["--max-code-points=4000"]).maxCodePoints,4000);

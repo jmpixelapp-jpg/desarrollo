@@ -18,3 +18,13 @@ test("returns a frozen report and signal collection",()=>{const r=run();assert.o
 
 test("integrates unresolved indirect reference-chain context as a review signal",()=>{const chainContext={version:"0.1.0",projectId:"p",items:[{findingId:"finding-1",candidateEntityId:"entity-1",relatedDocumentIds:["d1","d2"],linkedIndirectClaims:[{claimId:"claim-1"}],chainContextStatus:"identity-conflict-context"},{findingId:"finding-2",candidateEntityId:"entity-2",relatedDocumentIds:["d3"],linkedIndirectClaims:[{claimId:"claim-2"}],chainContextStatus:"ambiguous-indirect-claims"}],counts:{},limitations:[]};const r=run({chainContext});assert.equal(r.counts.referenceChainContexts,2);assert.equal(r.counts.identityConflictContexts,1);assert.equal(r.counts.ambiguousChainContexts,1);assert.ok(r.referenceSignals.every(s=>s.interpretation==="review-required-not-proven-contradiction"));assert.ok(r.referenceSignals.some(s=>s.signalId==="global-reference:chain-context:finding-1"&&s.claimIds[0]==="claim-1"));});
 test("rejects reference-chain context from another project",()=>{const chainContext={version:"0.1.0",projectId:"other",items:[],counts:{},limitations:[]};assert.throws(()=>run({chainContext}),/mismo proyecto/u);});
+
+test("orders global reference signals by locale-independent ordinal order",()=>{
+ const comparisons=["ä","a","Z"].map(id=>({...relations.comparisons[0],entityPair:[id,"other"]}));
+ const r=run({relationComparison:{...relations,comparisons},cycleAudit:{...cycles,cycles:[],reciprocalPatterns:[]}});
+ assert.deepEqual(r.referenceSignals.map(x=>x.signalId),[
+  "global-reference:relation:Z::other",
+  "global-reference:relation:a::other",
+  "global-reference:relation:ä::other"
+ ]);
+});

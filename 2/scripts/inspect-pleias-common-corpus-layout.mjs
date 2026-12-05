@@ -173,7 +173,9 @@ export async function main() {
   return 0;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  assertExternalCorpusOperationDisabled("inspect-pleias-common-corpus-layout.mjs");
+  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
+    assertExternalCorpusOperationDisabled("inspect-pleias-common-corpus-layout.mjs");
+  }
   try { process.exitCode = await main(); }
   catch (error) { process.stderr.write(String(error.message ?? error) + '\n'); process.exitCode = 1; }
 }

@@ -38,6 +38,20 @@ export interface NarrativeEventInterpretationDossier {
     sourceEventId?: string;
     sourceRelation?: "transmitted" | "corroborated" | "contradicted" | "unknown";
   }>[];
+  readonly characterDecisionConsequenceLinks: readonly Readonly<{
+    decisionAnnotationId: string;
+    consequenceAnnotationId: string;
+    characterId: string;
+    timelineId: string;
+    decisionEventId: string;
+    consequenceEventId: string;
+    causalStatus: "annotated-supported" | "annotated-ambiguous" | "annotated-candidate" | "no-explicit-causal-edge";
+    causalLinkId?: string;
+    causalRelation?: string;
+    decisionEvidence: NarrativeCharacterArcSynthesisReport["dossiers"][number]["entries"][number]["evidence"];
+    consequenceEvidence: NarrativeCharacterArcSynthesisReport["dossiers"][number]["entries"][number]["evidence"];
+    causalEvidence?: NarrativeWorkContextReport["causalEdges"][number]["evidence"];
+  }>[];
   readonly characterArcEntries: readonly Readonly<{
     annotationId: string;
     characterId: string;
@@ -138,6 +152,10 @@ export interface NarrativeEventInterpretationSynthesisReport {
     eventsWithCharacterDecisions: number;
     eventsWithCharacterConsequences: number;
     eventsWithAmbiguousCharacterArcEntries: number;
+    eventsWithDecisionConsequenceLinks: number;
+    eventsWithAnnotatedDecisionConsequenceCausality: number;
+    eventsWithAmbiguousDecisionConsequenceCausality: number;
+    decisionConsequenceLinksWithoutExplicitCausality: number;
     eventsWithPrecedingKnowledgeContext: number;
     eventsWithPrecedingDialogueContext: number;
     precedingDialogueContextTurns: number;
@@ -248,6 +266,34 @@ export function synthesizeNarrativeEventInterpretation(input: {
           })):[])
       })))
       .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.characterId.localeCompare(b.characterId)||a.annotationId.localeCompare(b.annotationId));
+    const characterDecisionConsequenceLinks=characterArcEntries
+      .filter(decision=>decision.kind==="decision")
+      .flatMap(decision=>decision.relatedAnnotationIds.flatMap(annotationId=>{
+        const character=input.characterArcs?.dossiers.find(dossier=>dossier.characterId===decision.characterId);
+        const consequence=character?.entries.find(entry=>entry.annotationId===annotationId&&entry.kind==="consequence");
+        if(!consequence||consequence.timelineId!==decision.timelineId) return [];
+        const consequenceEvent=work.events.find(candidate=>candidate.eventId===consequence.eventId);
+        if(!consequenceEvent) return [];
+        const consequenceEvidence=consequence.evidence;
+        const relativeStart=consequenceEvidence.start-consequenceEvent.evidence.start;
+        const relativeEnd=consequenceEvidence.end-consequenceEvent.evidence.start;
+        if(consequenceEvidence.projectId!==projectId||consequenceEvidence.documentId!==consequenceEvent.evidence.documentId||
+          consequenceEvidence.revision!==consequenceEvent.evidence.revision||relativeStart<0||
+          relativeEnd>consequenceEvent.evidence.excerpt.length||
+          consequenceEvent.evidence.excerpt.slice(relativeStart,relativeEnd)!==consequenceEvidence.excerpt) return [];
+        const causalEdge=work.causalEdges.find(edge=>edge.causeEventId===decision.eventId&&edge.effectEventId===consequence.eventId);
+        const causalStatus=causalEdge?.status==="supported"?"annotated-supported" as const:
+          causalEdge?.status==="ambiguous"?"annotated-ambiguous" as const:
+          causalEdge?"annotated-candidate" as const:"no-explicit-causal-edge" as const;
+        return [Object.freeze({
+          decisionAnnotationId:decision.annotationId,consequenceAnnotationId:consequence.annotationId,
+          characterId:decision.characterId,timelineId:decision.timelineId,
+          decisionEventId:decision.eventId,consequenceEventId:consequence.eventId,causalStatus,
+          ...(causalEdge?{causalLinkId:causalEdge.linkId,causalRelation:causalEdge.relation,causalEvidence:causalEdge.evidence}:{}),
+          decisionEvidence:decision.evidence,consequenceEvidence:consequence.evidence
+        })];
+      }))
+      .sort((a,b)=>a.decisionAnnotationId.localeCompare(b.decisionAnnotationId)||a.consequenceAnnotationId.localeCompare(b.consequenceAnnotationId));
     const referenceChainFindings=(input.referenceChainContext?.items??[]).flatMap(context=>context.linkedIndirectClaims.flatMap(claim=>{
       const contains=(evidence:{projectId:string;documentId:string;revision:number;start:number;end:number})=>
         evidence.projectId===projectId&&evidence.documentId===event.evidence.documentId&&
@@ -281,6 +327,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     if(knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")) signals.push("character-knowledge-observation-order-tie");
     if(characterArcEntries.some(entry=>entry.precedingKnowledgeContext.some(observation=>observation.contextStatus==="review-required"))) signals.push("character-decision-prior-knowledge-review-required");
     if(characterArcEntries.some(entry=>entry.precedingDialogueContext.some(turn=>turn.contextStatus==="review-required"))) signals.push("character-decision-prior-dialogue-review-required");
+    if(characterDecisionConsequenceLinks.some(link=>link.causalStatus==="annotated-ambiguous"||link.causalStatus==="annotated-candidate")) signals.push("character-decision-consequence-causality-review-required");
     if(dialogue.some(match=>match.matchStatus==="ambiguous-containing-events")) signals.push("dialogue-event-location-ambiguous");
     if(dialogue.some(match=>match.matchStatus==="unmatched")) signals.push("dialogue-event-location-unmatched");
     if(exchanges.some(exchange=>exchange.status!=="linked-question-valid")) signals.push("dialogue-exchange-review-required");
@@ -299,6 +346,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       knowledgeObservations:Object.freeze(knowledgeObservations),
       referenceChainFindings:Object.freeze(referenceChainFindings),
       characterArcEntries:Object.freeze(characterArcEntries),
+      characterDecisionConsequenceLinks:Object.freeze(characterDecisionConsequenceLinks),
       dialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus==="unique-containing-event").map(match=>match.utteranceId).sort()),
       dialogueExchangeFindings:Object.freeze(exchanges.map(exchange=>Object.freeze(exchange)).sort((a,b)=>a.answerUtteranceId.localeCompare(b.answerUtteranceId)||a.roleInExchange.localeCompare(b.roleInExchange))),
       dialogueTurns:Object.freeze(dialogue.map(match=>Object.freeze({
@@ -331,6 +379,10 @@ export function synthesizeNarrativeEventInterpretation(input: {
       eventsWithCharacterDecisions:count(d=>d.characterArcEntries.some(entry=>entry.kind==="decision")),
       eventsWithCharacterConsequences:count(d=>d.characterArcEntries.some(entry=>entry.kind==="consequence")),
       eventsWithAmbiguousCharacterArcEntries:count(d=>d.characterArcEntries.some(entry=>entry.status==="ambiguous"||entry.relationStatus==="ambiguous"||entry.relationStatus==="unlinked")),
+      eventsWithDecisionConsequenceLinks:count(d=>d.characterDecisionConsequenceLinks.length>0),
+      eventsWithAnnotatedDecisionConsequenceCausality:count(d=>d.characterDecisionConsequenceLinks.some(link=>link.causalStatus==="annotated-supported")),
+      eventsWithAmbiguousDecisionConsequenceCausality:count(d=>d.characterDecisionConsequenceLinks.some(link=>link.causalStatus==="annotated-ambiguous"||link.causalStatus==="annotated-candidate")),
+      decisionConsequenceLinksWithoutExplicitCausality:dossiers.reduce((n,d)=>n+d.characterDecisionConsequenceLinks.filter(link=>link.causalStatus==="no-explicit-causal-edge").length,0),
       eventsWithPrecedingKnowledgeContext:count(d=>d.characterArcEntries.some(entry=>entry.kind==="decision"&&entry.precedingKnowledgeContext.length>0)),
       eventsWithPrecedingDialogueContext:count(d=>d.characterArcEntries.some(entry=>entry.kind==="decision"&&entry.precedingDialogueContext.length>0)),
       precedingDialogueContextTurns:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingDialogueContext.length,0),0),
@@ -352,6 +404,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Las observaciones de conocimiento y memoria se proyectan solo cuando su evidencia queda contenida en el span del acontecimiento y coincide documento/revisión; el vínculo no implica causalidad ni atribuye por sí solo un estado mental.",
       "Las cadenas de referencia indirecta se proyectan solo si la evidencia del extremo coincidente queda contenida en el acontecimiento con proyecto, documento y revisión exactos; se conservan candidatos, estado ambiguo y conflictos de identidad sin resolver correferencia ni causalidad.",
       "Las decisiones, cambios de estado y consecuencias de arcos de personaje se proyectan solo con evento, personaje y evidencia ya anotados; no se infieren motivos, causalidad ni evolución psicológica a partir de la secuencia.",
+      "Una relación entre anotaciones de decisión y consecuencia solo se considera causal si existe además una arista explícita causa→efecto entre sus acontecimientos; sin esa arista se registra como relación no causal, nunca se infiere causa por cronología.",
       "Las observaciones previas de conocimiento/memoria se adjuntan a decisiones solo si comparten personaje, timeline, documento y revisión y tienen orden cronológico anterior; son contexto candidato, no evidencia de motivo ni causa de la decisión.",
       "Los turnos de diálogo anteriores a una decisión se adjuntan solo si comparten personaje participante, timeline, documento y revisión; los turnos ambiguos permanecen marcados para revisión y la precedencia no demuestra influencia sobre la decisión.",
       "sourceEventId se conserva como procedencia declarada, no como vínculo causal; las observaciones ambiguas o con empate de orden activan revisión.",

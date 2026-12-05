@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-163 — prepara exclusivamente el workspace privado local para pruebas.
  * No descarga ni copia textos; crea solo instrucciones y un manifiesto vacío de plantilla.

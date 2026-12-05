@@ -3753,3 +3753,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Derechos: revisión documental separada de obra, edición y rendition Markdown CC0; la atestación es de proyecto y no dictamen jurídico.
 - Estado: CI real pendiente; no sumar la muestra como adquirida hasta verificar descarga, licencia, SHA-256, extracción, auditoría y limpieza.
 - Uso: test-only privado; no author-owned, training, gold, runtime, producto ni redistribución.
+
+### DATA-184 — adquisición privada checa: CI y métricas reales (4 de diciembre de 2026)
+
+- Workflow DATA-163 [#47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519): **SUCCESS**.
+- El adaptador obtuvo la edición fuente fijada y terminó con `sha256Verified=true`, `cc0EvidenceMatched=true` y `auditStatus=passed`.
+- Métricas preparadas: 477.114 bytes; 424.530 puntos de código/unidades observadas; 1 documento completo, 0 parciales y 0 omisiones; 2 fragmentos de observación y 1 frontera.
+- Advertencias: 52 (2 dirección heurística, 2 perfil lingüístico, 2 punto/unidad, 2 observación de escritura, 44 otras capas). Ninguna se elimina ni se interpreta como aprobación.
+- Build Área 2, pruebas de auditor/guardas, adquisición checa, resumen agregado y cleanup terminaron success. Workspace privado efímero eliminado.
+- Contabilización solo `cs`; no `cs-CZ`. Test-only privado, sin entrada a DATA-30 original, entrenamiento, gold, runtime, producto o redistribución. No modifica G-DATA-30/G-EXTRACT-30 ni desbloquea COMPRENSIÓN-30.
+- Falta triage nativo de las 52 advertencias y cotejo de transcripción; revisión de derechos documental no es dictamen jurídico.
+- Ficha detallada: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.

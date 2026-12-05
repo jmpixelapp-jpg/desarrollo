@@ -139,6 +139,36 @@ test("does not project character arc annotations with mismatched project, docume
  const report=synthesizeNarrativeEventInterpretation({work,characterArcs:invalid});
  assert.deepEqual(report.dossiers.find(x=>x.eventId==="e1").characterArcEntries,[]);
 });
+test("links character decisions to annotated consequences only when both endpoints and causal edge are explicit",()=>{
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-causes-alarm",kind:"decision",eventId:"e1",chronologyOrder:1,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:["alarm-consequence"],evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {annotationId:"alarm-consequence",kind:"consequence",eventId:"e2",chronologyOrder:2,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:["decision-causes-alarm"],evidence:evidence("chapter-2","La alarma sonó.")}
+ ]}]};
+ const supported=synthesizeNarrativeEventInterpretation({work,characterArcs});
+ const dossier=supported.dossiers.find(x=>x.eventId==="e1");
+ assert.equal(dossier.characterDecisionConsequenceLinks.length,1);
+ assert.equal(dossier.characterDecisionConsequenceLinks[0].causalStatus,"annotated-supported");
+ assert.equal(dossier.characterDecisionConsequenceLinks[0].causalLinkId,"c1");
+ assert.equal(dossier.characterDecisionConsequenceLinks[0].consequenceEventId,"e2");
+ assert.equal(supported.counts.eventsWithDecisionConsequenceLinks,1);
+ assert.equal(supported.counts.eventsWithAnnotatedDecisionConsequenceCausality,1);
+ assert.equal(supported.counts.decisionConsequenceLinksWithoutExplicitCausality,0);
+ const ambiguousWork={...work,causalEdges:[{...work.causalEdges[0],status:"ambiguous"}]};
+ const ambiguous=synthesizeNarrativeEventInterpretation({work:ambiguousWork,characterArcs});
+ assert.equal(ambiguous.dossiers.find(x=>x.eventId==="e1").characterDecisionConsequenceLinks[0].causalStatus,"annotated-ambiguous");
+ assert.ok(ambiguous.dossiers.find(x=>x.eventId==="e1").reviewSignals.includes("character-decision-consequence-causality-review-required"));
+ const noEdge=synthesizeNarrativeEventInterpretation({work:{...work,causalEdges:[]},characterArcs});
+ assert.equal(noEdge.dossiers.find(x=>x.eventId==="e1").characterDecisionConsequenceLinks[0].causalStatus,"no-explicit-causal-edge");
+ assert.equal(noEdge.counts.decisionConsequenceLinksWithoutExplicitCausality,1);
+});
+test("does not link decision-consequence annotations when the consequence evidence is outside its event",()=>{
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-invalid-target",kind:"decision",eventId:"e1",chronologyOrder:1,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:["invalid-consequence"],evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {annotationId:"invalid-consequence",kind:"consequence",eventId:"e2",chronologyOrder:2,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:[],evidence:evidence("chapter-2","texto ajeno")}
+ ]}]};
+ const report=synthesizeNarrativeEventInterpretation({work,characterArcs});
+ assert.deepEqual(report.dossiers.find(x=>x.eventId==="e1").characterDecisionConsequenceLinks,[]);
+});
 test("rejects reports from another project and causal links to missing events",()=>{
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,dialogueExchanges:{projectId:"other",findings:[]}}),/mismo proyecto/u);
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,dialogueBridge:{projectId:"other",matches:[]}}),/mismo proyecto/u);

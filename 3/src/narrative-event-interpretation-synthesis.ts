@@ -238,10 +238,10 @@ export function synthesizeNarrativeEventInterpretation(input: {
   // Cross-event transfer lookup: a character may acquire information in one chapter
   // and make a decision in a later event, within the same document revision.
   const dialogueByDocumentTimelineParticipant=new Map<string,NonNullable<typeof input.dialogueBridge>["matches"][number][]>();
-  const dialogueDocumentParticipantKey=(documentId:string,revision:number,timelineId:string,characterId:string)=>
-    documentId+"\u0000"+revision+"\u0000"+timelineId+"\u0000"+characterId;
+  const dialogueDocumentParticipantKey=(projectId:string,documentId:string,revision:number,timelineId:string,characterId:string)=>
+    projectId+"\u0000"+documentId+"\u0000"+revision+"\u0000"+timelineId+"\u0000"+characterId;
   for(const match of input.dialogueBridge?.matches??[]) for(const characterId of new Set([match.speakerId,match.recipientId])){
-    const key=dialogueDocumentParticipantKey(match.utteranceEvidence.documentId,match.utteranceEvidence.revision,match.timelineId,characterId);
+    const key=dialogueDocumentParticipantKey(match.utteranceEvidence.projectId,match.utteranceEvidence.documentId,match.utteranceEvidence.revision,match.timelineId,characterId);
     const bucket=dialogueByDocumentTimelineParticipant.get(key);
     if(bucket)bucket.push(match);else dialogueByDocumentTimelineParticipant.set(key,[match]);
   }
@@ -354,7 +354,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
         relationStatus:entry.relationStatus,relatedAnnotationIds:Object.freeze([...entry.relatedAnnotationIds]),
         ...(entry.description!==undefined?{description:entry.description}:{}),evidence:entry.evidence,
         precedingDialogueContext:Object.freeze(entry.kind==="decision"?(dialogueByDocumentTimelineParticipant.get(
-          dialogueDocumentParticipantKey(entry.evidence.documentId,entry.evidence.revision,entry.timelineId,characterId))??[])
+          dialogueDocumentParticipantKey(projectId,entry.evidence.documentId,entry.evidence.revision,entry.timelineId,characterId))??[])
           .filter(match=>match.utteranceEvidence.projectId===projectId&&
             match.utteranceEvidence.documentId===entry.evidence.documentId&&
             match.utteranceEvidence.revision===entry.evidence.revision&&

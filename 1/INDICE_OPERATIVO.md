@@ -406,3 +406,9 @@ El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del 
 
 [Nueva ficha técnica](docs/RUNTIME30_CROSS_LAYER_GRAMMATICAL_RELATIONS_2026-12-04.md). La API \`processLanguageDocument\` integra perfiles que cruzan UPOS morfológico con dependencias sintácticas exactas, preservando ambigüedades y absteniéndose cuando faltan recursos aprobados. Implementación commit \`f2cdaf7ee1e5afbe2e72b51929f4550b900cc64a\`; CI Área 1 #47458743871: 2.129/2.129 PASS y matriz Ubuntu/macOS/Windows success. El test end-to-end de dos paquetes verificados está añadido y pendiente de CI.
 
+
+
+### INGESTA-30 — offsets reversibles sin normalizar marcas combinantes
+
+- La prueba `byte-utf16-offset-map.test.mjs` cubre ahora `e\u0301`, emoji y CJK en un mismo documento, verificando offsets byte/UTF-16 exactos antes y después de la marca combinante.
+- Se preserva la forma Unicode original; no se normaliza el texto que sostiene la evidencia narrativa. Commit `094985d513c2ea54f4ae8ccbfaaedaf4cfda6f34`. CI pendiente.

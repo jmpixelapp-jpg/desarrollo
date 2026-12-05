@@ -31,7 +31,7 @@ export interface SourceStructureObservationOptions {
 
 export interface SourceStructureObservationResult {
   readonly extractor: "narrative-intelligence/source-structure-observations";
-  readonly version: "0.2.2";
+  readonly version: "0.2.3";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -76,7 +76,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_STRUCTURE_OBSERVATIONS_VERSION = "0.2.2" as const;
+export const SOURCE_STRUCTURE_OBSERVATIONS_VERSION = "0.2.3" as const;
 export const DEFAULT_MAX_SOURCE_STRUCTURE_TEXT_UNITS = 2_000_000;
 export const MAX_SOURCE_STRUCTURE_TEXT_UNITS = 2_000_000;
 export const DEFAULT_MAX_SOURCE_STRUCTURE_ITEMS = 100_000;
@@ -250,6 +250,12 @@ function scanLines(text: string, maxTextUnits: number, maxItems: number): {
     }
     const breakLength = isLineBreakAt(text, offset);
     if (breakLength > 0) {
+      // CRLF es un separador indivisible: no puede cruzar el presupuesto UTF-16.
+      if (offset + breakLength > maxTextUnits) {
+        partial = true;
+        unprocessedStart = lineStart;
+        break;
+      }
       const surface = text.slice(lineStart, offset);
       const breakEnd = offset + breakLength;
       lines.push(Object.freeze({
@@ -266,7 +272,15 @@ function scanLines(text: string, maxTextUnits: number, maxItems: number): {
     } else {
       const codePoint = text.codePointAt(offset);
       if (codePoint === undefined) break;
-      offset += codePoint > 0xffff ? 2 : 1;
+      const width = codePoint > 0xffff ? 2 : 1;
+      // No dividir pares sustitutos: la cola pendiente empieza en el inicio
+      // de la línea y nunca expone una unidad UTF-16 aislada como contenido.
+      if (offset + width > maxTextUnits) {
+        partial = true;
+        unprocessedStart = lineStart;
+        break;
+      }
+      offset += width;
     }
   }
 

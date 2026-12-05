@@ -194,3 +194,10 @@ La siguiente adquisición debe ejecutar el adaptador actualizado y usar las lín
 ## 13. Validación DATA-189 — PR #357
 
 El commit DATA-189 `1e1df4e2e193f0acd19d3a154007dbcaad945448` pasó el build y la suite completa de Área 2 en [#47478866184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866184). El workflow Área 2→3 [#47478866149](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866149) también terminó success, incluyendo suites completas de Áreas 2/3 y pruebas reales de integración. La transversal [#47478866206](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866206) falló exclusivamente en un test independiente de Área 1, con un `lemma` indefinido; los builds de las tres áreas y las suites de 2/3 pasaron. La adquisición real quedó skipped por el evento pull_request. Por tanto, el nuevo código de localización por línea está probado con fixtures y CI; sus líneas para los cinco textos todavía requieren una nueva ejecución privada.
+
+
+## 14. DATA-189 — coordenadas reales de escritura inesperada
+
+El escaneo puntual del 5 de diciembre volvió a leer los cinco archivos Markdown fijados en el commit upstream `9b46e42725b2a7409d057eed93498682a3801099`, sin conservar cuerpos ni excerpts. Tomóchic presenta candidatos árabes (7 puntos / 5 líneas), hebreos (3 / 2 líneas) y tailandés (1 / 1 línea); I Canti presenta griego (71 / 2 líneas) y cirílico (2 / 2 líneas). Los otros tres archivos no mostraron escrituras inesperadas dentro del catálogo de scripts conocido.
+
+Las líneas exactas y el Git blob SHA-1 están en [DATA-186](DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md) y en `data/development-corpus/source-fit-review-queue.json`. Son coordenadas del Markdown bruto, base 1, con frontmatter incluido; no son números de página/folio. El siguiente trabajo editorial es cotejar cada línea con el facsímil de 1911 o la edición Hoepli de 1920 y registrar una decisión por glifo antes de modificar cualquier transcripción.

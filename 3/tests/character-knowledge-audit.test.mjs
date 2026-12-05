@@ -445,3 +445,13 @@ test("rejects source chains on knowledge-use events",()=>{
   sourceRelation:"transmitted",sourceChain:["speaker:ana","document:archive"]
  },19)]),/adquisición o corrección/u);
 });
+
+test("rejects malformed and overlong knowledge source chains before indexing",()=>{
+ const make=(sourceChain,sourceId="speaker:ana")=>event("chain-check","Mara oye un rumor.",{
+  eventKind:"acquired",sourceId,sourceRelation:"transmitted",sourceChain
+ });
+ assert.throws(()=>audit([make([])]),/al menos dos fuentes/u);
+ assert.throws(()=>audit([make(["speaker:ana","speaker:ana"])]),/ciclos|duplicadas/u);
+ assert.throws(()=>audit([make(Array.from({length:33},(_,i)=>"source:"+i),"source:0")]),/máximo de 32/u);
+ assert.throws(()=>audit([make(["speaker:ana","document:archive"],"speaker:other")]),/coincidir/u);
+});

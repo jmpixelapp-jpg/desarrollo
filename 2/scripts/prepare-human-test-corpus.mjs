@@ -176,7 +176,7 @@ export function findLineInitialDashCandidates(text, offset = 0) {
     throw new TypeError("text y offset deben ser válidos.");
   }
   const candidates = [];
-  for (const match of text.matchAll(/^[ \\t]*(—|–)[ \\t]*(\\S[^\\n]*)/gmu)) {
+  for (const match of text.matchAll(/^[ \t]*(—|–)[ \t]*(\S[^\n]*)/gmu)) {
     const lineStart = match.index ?? 0;
     const markerIndex = match[0].indexOf(match[1]);
     const start = offset + lineStart + markerIndex;
@@ -632,6 +632,12 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
     preparedDocumentCount: preparedRecords.length,
     completeDocumentCount: completeCount,
     partialDocumentCount: preparedRecords.length - completeCount,
+    qualityWarningDocumentCount: preparedRecords.filter(record => record.diagnostics.qualityStatus === "review-recommended").length,
+    duplicateParagraphGroupCount: preparedRecords.reduce((sum, record) => sum + record.prepared.duplicateParagraphGroups.length, 0),
+    openQuoteCandidateCount: preparedRecords.reduce((sum, record) => sum + record.diagnostics.openQuoteCandidateCount, 0),
+    unmatchedQuoteClosingCount: preparedRecords.reduce((sum, record) => sum + record.diagnostics.unmatchedQuoteClosingCount, 0),
+    unterminatedSentenceCandidateCount: preparedRecords.reduce((sum, record) => sum + record.diagnostics.unterminatedSentenceCandidateCount, 0),
+    dialogueCandidateCount: preparedRecords.reduce((sum, record) => sum + record.diagnostics.dialogueCandidateCount, 0),
     representedBaseLanguageCount: languages.length,
     representedBaseLanguages: Object.freeze(languages),
     representedTagCount: tags.length,

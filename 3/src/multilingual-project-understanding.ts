@@ -9,6 +9,7 @@ import type { NarrativeReferenceChainCycleAuditReport } from "./narrative-refere
 import type { NarrativeStorylineContextReport } from "./narrative-storyline-context.js";
 import { adaptNarrativePronounAntecedents, type NarrativePronounAntecedentAdapterResult, type NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 import { adaptNarrativeDialogueParticipantWire, type NarrativeDialogueParticipantWireAdapterReport } from "./narrative-dialogue-participant-wire-adapter.js";
+import { analyzeMultilingualComprehensionCandidates, type MultilingualComprehensionCandidatePipelineInput, type MultilingualComprehensionCandidatePipelineReport } from "./multilingual-comprehension-candidate-pipeline.js";
 import type { MultilingualAnnotationChannel } from "./multilingual-document-interpretation-ledger.js";
 import { buildNarrativeCrossDocumentCausalLinks, type NarrativeCrossDocumentCausalLinkInput, type NarrativeCrossDocumentCausalLinksReport } from "./narrative-cross-document-causal-links.js";
 import {
@@ -43,11 +44,13 @@ export interface MultilingualProjectDocumentInput {
   readonly entityMentions?: readonly ProjectEntityMention[];
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
   readonly semanticAnnotations?: MultilingualDocumentUnderstandingOptions["semanticAnnotations"];
+  readonly comprehensionDrafts?: Omit<MultilingualComprehensionCandidatePipelineInput, "snapshot" | "baseUnderstanding">;
 }
 export interface MultilingualProjectUnderstandingReport {
   readonly version: typeof MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION;
   readonly projectId: string;
   readonly documents: readonly MultilingualDocumentUnderstandingReport[];
+  readonly comprehensionCandidatePipelines?: readonly Readonly<{documentId:string;revision:number;report:MultilingualComprehensionCandidatePipelineReport}>[];
   readonly continuity: NarrativeDocumentContinuityReport;
   readonly workContext: NarrativeWorkContextReport;
   readonly eventChainAudit: NarrativeEventChainAuditReport;
@@ -67,6 +70,9 @@ export interface MultilingualProjectUnderstandingReport {
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
+    comprehensionCandidateDocuments: number;
+    comprehensionCandidateModulesExecuted: number;
+    comprehensionHumanReviewTasks: number;
     languages: number;
     entityMentions: number;
     recurringCharacters: number;
@@ -198,6 +204,7 @@ export function understandMultilingualProject(input: {
   let mentionCount = 0;
   const languageCounts: Partial<Record<SupportedLanguage, number>> = {};
   const documents: MultilingualDocumentUnderstandingReport[] = [];
+  const comprehensionCandidatePipelines: Array<Readonly<{documentId:string;revision:number;report:MultilingualComprehensionCandidatePipelineReport}>> = [];
   const dialogueParticipantAssignments = input.dialogueParticipantAssignments === undefined ? undefined : adaptNarrativeDialogueParticipantWire({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), payload: input.dialogueParticipantAssignments });
   const importedReferencesByDocument = new Map((dialogueParticipantAssignments?.documents ?? []).map(item => [item.documentId, item.references]));
   if(input.pronounAntecedentDiscoveries!==undefined&&!Array.isArray(input.pronounAntecedentDiscoveries))throw new TypeError("pronounAntecedentDiscoveries debe ser una lista.");
@@ -257,6 +264,10 @@ export function understandMultilingualProject(input: {
       semanticAnnotations: item.semanticAnnotations
     });
     documents.push(report);
+    if (item.comprehensionDrafts !== undefined) {
+      const candidateReport = analyzeMultilingualComprehensionCandidates({ snapshot, baseUnderstanding: report, ...item.comprehensionDrafts });
+      comprehensionCandidatePipelines.push(Object.freeze({ documentId: snapshot.documentId, revision: snapshot.revision, report: candidateReport }));
+    }
     const language = snapshot.language as SupportedLanguage;
     languageCounts[language] = (languageCounts[language] ?? 0) + 1;
     continuityInputs.push({
@@ -368,6 +379,7 @@ export function understandMultilingualProject(input: {
     version: MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION,
     projectId: input.projectId,
     documents: Object.freeze(documents),
+    ...(comprehensionCandidatePipelines.length ? { comprehensionCandidatePipelines: Object.freeze(comprehensionCandidatePipelines) } : {}),
     continuity,
     workContext,
     eventChainAudit,
@@ -387,6 +399,9 @@ export function understandMultilingualProject(input: {
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
+      comprehensionCandidateDocuments: comprehensionCandidatePipelines.length,
+      comprehensionCandidateModulesExecuted: comprehensionCandidatePipelines.reduce((sum,item)=>sum+item.report.moduleCoverage.executedModuleCount,0),
+      comprehensionHumanReviewTasks: comprehensionCandidatePipelines.reduce((sum,item)=>sum+item.report.humanReviewQueue.totalTaskCount,0),
       languages: languages.length,
       entityMentions: mentionCount,
       recurringCharacters: continuity.recurringCharacters.length,

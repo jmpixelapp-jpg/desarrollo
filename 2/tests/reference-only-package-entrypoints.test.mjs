@@ -23,9 +23,10 @@ test("DATA-30 package entrypoints cannot acquire, inspect, or evaluate quarantin
   for (const name of guardedOperations) {
     const command = packageJson.scripts[name];
     assert.equal(typeof command, "string", name + " must remain defined");
-    assert.match(command, /external-corpus-policy-block\\.mjs/u, name + " must use the shared hard stop");
-    assert.match(command, /--operation=/u, name + " must identify the blocked operation");
-    assert.doesNotMatch(command, /scripts\\/(?:acquire|prepare|audit|verify|inspect)-[^ ]+\\.mjs/u,
-      name + " must not invoke an external-data implementation directly");
+    assert.ok(command.includes("external-corpus-policy-block.mjs"), name + " must use the shared hard stop");
+    assert.ok(command.includes("--operation="), name + " must identify the blocked operation");
+    assert.ok(!command.includes("scripts/acquire-") && !command.includes("scripts/prepare-") &&
+      !command.includes("scripts/audit-") && !command.includes("scripts/verify-") &&
+      !command.includes("scripts/inspect-"), name + " must not invoke an external-data implementation directly");
   }
 });

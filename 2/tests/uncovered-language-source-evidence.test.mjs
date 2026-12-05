@@ -101,7 +101,7 @@ test("DATA-192 broad Indonesian metadata dataset is not treated as a full-text l
   assert.ok(source);
   assert.equal(source.declaredWorkCount, 58);
   assert.equal(source.rightsEvidence.datasetLicense, "Creative Commons Attribution 4.0 International applies to the dataset metadata");
-  assert.match(source.rightsEvidence.fullTextDistribution, /not all full texts are openly distributable/u);
+  assert.match(source.rightsEvidence.fullTextDistribution, /full texts are not all openly distributable/u);
   assert.equal(source.acquisitionAllowed, false);
 });
 

@@ -3,7 +3,7 @@
 **Política vigente:** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`  
 **Ámbito:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30.
 
-**Regla operativa no negociable:** las tres carpetas trabajan simultáneamente y de forma continua. Ningún gate de una carpeta bloquea el inicio o la continuación del desarrollo independiente de otra. Los gates solo determinan aceptación y disponibilidad de entradas para integraciones dependientes. Las prioridades de producto ordenan integración, nunca una cola secuencial de trabajo.
+**Regla operativa no negociable:** las tres carpetas trabajan simultáneamente y de forma continua. Ningún gate de una carpeta bloquea el inicio o la continuación del desarrollo independiente de otra. Los gates solo determinan aceptación y disponibilidad de entradas para integraciones dependientes. Las prioridades de producto ordenan integración, nunca una cola secuencial de trabajo. Política completa y procedimiento para resolver dependencias: [política vinculante de desarrollo paralelo](DESARROLLO_PARALELO_3_AREAS.md).
 
 El propietario autoriza buscar, adquirir, descargar, almacenar, procesar y utilizar material externo en entrenamiento y/o evaluación cuando el acceso sea lícito y la licencia, el dominio público o el permiso del titular cubra cada operación concreta. **No limitar esta autorización a consulta de referencias ni volver a pedir permiso general.**
 

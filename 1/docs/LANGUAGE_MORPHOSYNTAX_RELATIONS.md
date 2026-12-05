@@ -1,0 +1,48 @@
+# RUNTIME-30 — reconciliación de relaciones morfosintácticas
+
+**Módulo:** `src/language-morphosyntax-relations.ts`  
+**Integración:** `processLanguageDocument(input)` → `grammaticalRelationProfiles`  
+**Schema:** `1.0.0` · **Motor:** `0.1.0`  
+**Runtime público:** schema `1.3.0` · engine `0.6.21`
+
+## Propósito
+
+Esta capa cruza dos anotaciones revisadas que ya existen por separado: las categorías UPOS de un análisis morfológico y los tokens/arcos de una anotación sintáctica. Su tarea es comprobar que ambas capas están alineadas y no se contradicen en cada token de una dependencia.
+
+La integración pública ocurre después de generar `morphologyProfiles` y `syntaxProfiles`. El resultado se devuelve por oración en `grammaticalRelationProfiles`.
+
+## Regla de alineación
+
+Una forma sintáctica y una morfológica solo se consideran el mismo token cuando coinciden exactamente sus tres componentes: `startUtf16`, `endUtf16` y texto original. No se usa similitud, lema aproximado, posición ordinal ni traducción para forzar una unión. Si no existe la coincidencia exacta, el token se marca no verificado.
+
+Para cada dependencia se comparan tanto el UPOS del dependiente como el del núcleo (si el head no es root). El arco original `dependentId`/`headId`/`relation` se conserva íntegro.
+
+## Estados de evidencia
+
+- `consistent`: todas las lecturas morfológicas disponibles coinciden con UPOS sintáctico.
+- `ambiguous`: la superficie tiene varias lecturas y solo una parte coincide.
+- `conflict`: ninguna lectura morfológica coincide con el UPOS anotado en sintaxis.
+- `unverified`: no hay lectura exacta aprobada, la palabra queda sin analizar o no se puede alinear el span.
+
+El perfil global es `complete` solo cuando todos los extremos de todas las dependencias están sustentados como consistentes. Cualquier ambigüedad, conflicto o falta de evidencia deja el perfil `partial`.
+
+## Qué no hace
+
+Esta capa no crea, corrige ni reordena dependencias; no elige una lectura homógrafa; no resuelve conflictos por mayoría; no convierte una anotación no verificada en un hecho.
+
+Tampoco valida concordancia de género/número/persona, selección semántica de argumentos, causalidad, temporalidad real, significado contextual, pragmática, matices culturales ni continuidad narrativa. Las etiquetas `nsubj`, `obj`, `root` u otras siguen siendo afirmaciones de la anotación sintáctica original: aquí solo se comprueba su compatibilidad local con UPOS.
+
+Una relación `consistent` significa **compatibilidad entre dos fuentes de anotación**, no comprensión lingüística certificada ni gold.
+
+## Recursos y revisión
+
+Tanto sintaxis como morfología deben proceder de paquetes propios aprobados y cargados mediante sus loaders, con variante BCP-47 exacta, revisión independiente y hashes de bytes verificados. No se admite construir a mano arrays con campos que se autodeclaren aprobados.
+
+Los fixtures usados en las pruebas son sintéticos. Prueban alineación exacta, conflicto, ambigüedad y abstención; no sustituyen validación independiente por hablantes competentes ni revisión de derechos.
+
+## Criterios de aceptación siguientes
+
+1. Añadir pruebas de integración del runtime público para concordancia, conflicto, homografía y ausencia de morfología.
+2. Aplicar los cruces a paquetes reales aprobados por idioma y variante.
+3. Ampliar la evidencia desde UPOS a rasgos de flexión y restricciones de concordancia, sin inferir reglas universales.
+4. Medir precisión/recall por idioma en un conjunto gold independiente antes de usar estas relaciones como conocimiento narrativo.

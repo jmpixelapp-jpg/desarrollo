@@ -8,3 +8,16 @@ test("links entries through explicit event references",()=>{const r=buildNarrati
 test("marks cycle relations for linked entries",()=>{const r=buildNarrativeKnowledgeChronologyBridge({chronology:{...chronology,precedenceCycles:[{eventIds:["e1","e2"],relationIds:["r1"]}]},evolution});assert.equal(r.counts.entriesInPrecedenceCycles,2);});
 test("rejects project mismatch, missing event and cross-document link",()=>{assert.throws(()=>buildNarrativeKnowledgeChronologyBridge({chronology,evolution:{...evolution,projectId:"x"}}),/proyectos distintos/u);assert.throws(()=>buildNarrativeKnowledgeChronologyBridge({chronology,evolution:{...evolution,tracks:[{domain:"knowledge",entries:[entry("bad","c1","missing")]}]}}),/no existe/u);assert.throws(()=>buildNarrativeKnowledgeChronologyBridge({chronology,evolution:{...evolution,tracks:[{domain:"knowledge",entries:[entry("bad","c2","e1")]}]}}),/otro documento/u);});
 test("excludes memory entries from knowledge links",()=>{const r=buildNarrativeKnowledgeChronologyBridge({chronology,evolution:{...evolution,tracks:[{domain:"memory",entries:[entry("m1","c1","e1")]}]}});assert.equal(r.counts.knowledgeEntries,0);assert.equal(r.links.length,0);});
+
+test("rejects duplicate temporal relation IDs and dangling cycle relations",()=>{
+ const duplicate={...chronology,edges:[...chronology.edges,{...chronology.edges[0],fromEventId:"e2",toEventId:"e1",fromDocumentId:"c2",toDocumentId:"c1"}]};
+ assert.throws(()=>buildNarrativeKnowledgeChronologyBridge({chronology:duplicate,evolution}),/relationId vacío o duplicado/u);
+ const dangling={...chronology,precedenceCycles:[{eventIds:["e1","e2"],relationIds:["missing-relation"]}]};
+ assert.throws(()=>buildNarrativeKnowledgeChronologyBridge({chronology:dangling,evolution}),/relación inexistente/u);
+});
+test("sorts linked and unlinked entries by locale-independent ordinal IDs",()=>{
+ const entries=[entry("ä","c1","e1"),entry("a","c1","e1"),entry("Z","c1","e1"),entry("unlinked-ä","c1",undefined),entry("unlinked-a","c1",undefined)];
+ const r=buildNarrativeKnowledgeChronologyBridge({chronology,evolution:{...evolution,tracks:[{domain:"knowledge",entries}]}});
+ assert.deepEqual(r.links.map(x=>x.entryId),["Z","a","ä"]);
+ assert.deepEqual(r.unlinkedEntryIds,["unlinked-a","unlinked-ä"]);
+});

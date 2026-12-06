@@ -340,7 +340,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   neuralCheckpoint,
   specialistCheckpoint:specialistCorpusCheckpoint
  };
- const checkpointBundleJson=JSON.stringify(checkpointBundle,null,2)+"\\n";
+ const checkpointBundleJson=JSON.stringify(checkpointBundle,null,2)+"\n";
  const checkpointBundleSha256=sha256(checkpointBundleJson);
  const checkpointBundleBytes=Buffer.byteLength(checkpointBundleJson,"utf8");
  const perLanguageHoldout=[];
@@ -489,6 +489,15 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
   trainingExecuted:true,
   trainingKind:"statistical-profile-neural-next-codepoint-and-nine-layer-specialist-self-supervised-pretraining",
+  statisticalTrainingMode:previousStatisticalProfile?(accumulator.totalRecords>0?"incremental-delta-merged":"reused-unchanged-checkpoint"):"full-rebuild",
+  statisticalNewSourceCount:[...accumulator.languages.values()].reduce((sum,bucket)=>sum+bucket.sources.size,0),
+  neuralTrainingMode:previousNeuralCheckpoint?(unseenNeuralDocuments.length>0?"incremental-checkpoint-resume":"reused-unchanged-checkpoint"):"initial-training",
+  neuralNewSourceCount:new Set(unseenNeuralDocuments.map(document=>document.sourceId)).size,
+  specialistTrainingMode:"full-corpus-rebuild",
+  checkpointBundlePath,
+  checkpointBundleSha256,
+  checkpointBundleBytes,
+  checkpointBundleMustRemainPrivate:true,
   trainingComponents:["statistical-character-ngram-profile","position-aware-neural-next-codepoint-model","specialist-morphology-pretraining","specialist-syntax-pretraining","specialist-grammatical-relations-pretraining","specialist-semantic-context-pretraining","specialist-semantic-relations-pretraining","specialist-pragmatics-pretraining","specialist-cultural-pragmatics-pretraining","specialist-idiom-candidate-pretraining","specialist-ambiguity-context-pretraining"],
   specialistCorpusPretrainingTrained:true,
   specialistCorpusPretraining:{schema:specialistCorpusCheckpoint.schema,trainingMode:specialistCorpusCheckpoint.trainingMode,languagesTrained:specialistCorpusCheckpoint.languagesTrained,documentsTrained:specialistCorpusCheckpoint.documentsTrained,layersTrained:specialistCorpusCheckpoint.layersTrained,checkpointSha256:specialistCheckpointSha256,checkpointBytes:specialistCheckpointBytes,checkpointPath:specialistCheckpointPath,checkpointMustRemainPrivate:true,perLanguage:specialistCorpusCheckpoint.languages.map(language=>({languageTag:language.languageTag,documentCount:language.documentCount,tokenizationStrategy:language.tokenizationStrategy,tokenCount:language.tokenCount,sentenceCount:language.sentenceCount,layerObservations:Object.fromEntries(Object.entries(language.layers).map(([name,layer])=>[name,layer.observations]))}))},
@@ -566,6 +575,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   await writePrivateFile(outputPath,profileJson,overwrite);written.push(outputPath);
   await writePrivateFile(neuralCheckpointPath,neuralCheckpointJson,overwrite);written.push(neuralCheckpointPath);
   await writePrivateFile(specialistCheckpointPath,specialistCheckpointJson,overwrite);written.push(specialistCheckpointPath);
+  await writePrivateFile(checkpointBundlePath,checkpointBundleJson,overwrite);written.push(checkpointBundlePath);
   await writePrivateFile(reportPath,reportJson,overwrite);written.push(reportPath);
  }catch(error){
   for(const target of written)await rm(target,{force:true});
@@ -609,6 +619,13 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   outputPath,
   reportPath,
   neuralCheckpointPath,
+  checkpointBundlePath,
+  checkpointBundleSha256,
+  checkpointBundleBytes,
+  statisticalTrainingMode:report.statisticalTrainingMode,
+  statisticalNewSourceCount:report.statisticalNewSourceCount,
+  neuralTrainingMode:report.neuralTrainingMode,
+  neuralNewSourceCount:report.neuralNewSourceCount,
   neuralCheckpointSha256,
   neuralCheckpointBytes,
   neuralTrainingExamples:neuralCheckpoint.training.examples,

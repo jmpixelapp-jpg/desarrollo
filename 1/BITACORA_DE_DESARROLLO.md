@@ -2840,3 +2840,13 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
+
+
+## 2026-12-06 — conexión de entrenamiento privado DATA-30 con RUNTIME-30
+
+- Se incorporó `scripts/train-data30-owned-neural-runtime30.mjs`: valida el registro y los 15 shards de DATA-30, cobertura 30 idiomas/97 tags, integridad SHA-256, duplicados, Unicode y procedencia; crea split determinista 16 train/4 holdout por tag; entrena el modelo propio y evalúa por variante.
+- Se añadieron seis pruebas focales, comando `npm run train:data30-owned-neural`, workflow privado con limpieza obligatoria y documentación de procedencia. Se mantiene explícito que DATA-30 original es sintético/no humano/no gold y no se mezcla con los 30 corpus externos autorizados.
+- Evidencia previa de entrenamiento externo: [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460), 30/30 fuentes, 180.000 puntos, 134.970 ejemplos train, 44.970 holdout; pérdida 2,570987 y NLL 3,050505. Checkpoint privado efímero eliminado.
+- Evidencia previa de entrenamiento DATA-30 propio: [#47626380850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47626380850), 1.940 documentos, 30 idiomas/97 tags, 429.448 ejemplos train, 108.082 holdout; NLL 5,3153 y top-1 12,58%. Diez tags con top-1 cero; checkpoint temporal eliminado.
+- Se incorporó experimento de mayor capacidad para DATA-30 (vocabulario 2.048, embedding 8) y se parametrizó el trainer externo para comparar 2 épocas/embedding 12/vocabulario 192. Ambos experimentos necesitan CI nueva y comparación por tag.
+- No se declara comprensión semántica, razonamiento general, cobertura lingüística validada ni modelo productivo. Próximos pasos: CI completa, experimentos de capacidad, baseline de frecuencia, tokenización CJK/greco/índica, auditoría de memorización y desarrollo paralelo de recursos lingüísticos y evaluación.

@@ -10,8 +10,8 @@ import type {
   Runtime30NeuralEngine as Runtime30NeuralEngineContract,
 } from "./language-engine-contracts.js";
 
-export const RUNTIME30_NEURAL_SCHEMA = "runtime30-char-context-window-v2";
-export const RUNTIME30_NEURAL_VERSION = "0.2.0";
+export const RUNTIME30_NEURAL_SCHEMA = "runtime30-position-aware-char-context-v3";
+export const RUNTIME30_NEURAL_VERSION = "0.3.0";
 export const RUNTIME30_NEURAL_CONTEXT_WINDOW = 4;
 
 export interface Runtime30TrainingDocument {
@@ -42,6 +42,8 @@ export interface Runtime30NeuralCheckpoint {
   readonly contextWindowSize: number;
   readonly embeddingSize: number;
   readonly languageEmbeddings: readonly number[];
+  /** Learned relative-position vectors, indexed by distance from the target. */
+  readonly positionEmbeddings: readonly number[];
   readonly embeddings: readonly number[];
   readonly outputWeights: readonly number[];
   readonly outputBias: readonly number[];
@@ -93,6 +95,7 @@ export function trainRuntime30NeuralModel(
   const vocabSize=vocabulary.length;
   const embeddings=new Float64Array(vocabSize*embeddingSize);
   const languageEmbeddings=new Float64Array(languageTags.length*embeddingSize);
+  const positionEmbeddings=new Float64Array(RUNTIME30_NEURAL_CONTEXT_WINDOW*embeddingSize);
   const outputWeights=new Float64Array(vocabSize*embeddingSize);
   const outputBias=new Float64Array(vocabSize);
   let randomState=seed>>>0;
@@ -100,6 +103,7 @@ export function trainRuntime30NeuralModel(
   const scale=Math.sqrt(2/embeddingSize);
   for(let i=0;i<embeddings.length;i++)embeddings[i]=(random()*2-1)*scale;
   for(let i=0;i<languageEmbeddings.length;i++)languageEmbeddings[i]=(random()*2-1)*scale;
+  for(let i=0;i<positionEmbeddings.length;i++)positionEmbeddings[i]=(random()*2-1)*scale;
   for(let i=0;i<outputWeights.length;i++)outputWeights[i]=(random()*2-1)*scale;
   const lossByEpoch:number[]=[];
   for(let epoch=0;epoch<epochs;epoch++){
@@ -113,7 +117,11 @@ export function trainRuntime30NeuralModel(
         let maxLogit=Number.NEGATIVE_INFINITY;
         for(let d=0;d<embeddingSize;d++){
           let activation=languageEmbeddings[languageOffset+d]??0;
-          for(const input of context)activation+=(embeddings[input*embeddingSize+d]??0)*contextScale;
+          for(let contextIndex=0;contextIndex<context.length;contextIndex++){
+            const input=context[contextIndex]??vocabSize-1;
+            const distance=context.length-1-contextIndex;
+            activation+=((embeddings[input*embeddingSize+d]??0)+(positionEmbeddings[distance*embeddingSize+d]??0))*contextScale;
+          }
           hidden[d]=Math.tanh(activation);
         }
         for(let token=0;token<vocabSize;token++){
@@ -137,7 +145,13 @@ export function trainRuntime30NeuralModel(
         for(let d=0;d<embeddingSize;d++){
           const value=hidden[d]??0,gradient=(hiddenGradient[d]??0)*(1-value*value);
           languageEmbeddings[languageOffset+d]=(languageEmbeddings[languageOffset+d]??0)-learningRate*gradient;
-          for(const input of context){const ei=input*embeddingSize+d;embeddings[ei]=(embeddings[ei]??0)-learningRate*gradient*contextScale;}
+          for(let contextIndex=0;contextIndex<context.length;contextIndex++){
+            const input=context[contextIndex]??vocabSize-1;
+            const distance=context.length-1-contextIndex;
+            const ei=input*embeddingSize+d,pi=distance*embeddingSize+d;
+            embeddings[ei]=(embeddings[ei]??0)-learningRate*gradient*contextScale;
+            positionEmbeddings[pi]=(positionEmbeddings[pi]??0)-learningRate*gradient*contextScale;
+          }
         }
         seen++;
       }
@@ -148,7 +162,7 @@ export function trainRuntime30NeuralModel(
     schema:RUNTIME30_NEURAL_SCHEMA,modelId:"runtime30-multilingual-context-window",modelVersion:RUNTIME30_NEURAL_VERSION,
     manifestSha256:options.manifestSha256.toLowerCase(),sourceIds,languageTags,seed,epochs,learningRate,vocabulary,
     contextWindowSize:RUNTIME30_NEURAL_CONTEXT_WINDOW,embeddingSize,embeddings:Array.from(embeddings),
-    languageEmbeddings:Array.from(languageEmbeddings),outputWeights:Array.from(outputWeights),outputBias:Array.from(outputBias),
+    languageEmbeddings:Array.from(languageEmbeddings),positionEmbeddings:Array.from(positionEmbeddings),outputWeights:Array.from(outputWeights),outputBias:Array.from(outputBias),
     training:{examples:exampleCount,finalLoss:lossByEpoch[lossByEpoch.length-1]??0,lossByEpoch},
   };
 }
@@ -172,7 +186,11 @@ export function predictRuntime30NextCodePoint(
   const languageOffset=languageIndex*embeddingSize;
   for(let d=0;d<embeddingSize;d++){
     let activation=checkpoint.languageEmbeddings[languageOffset+d]??0;
-    for(const input of inputs)activation+=(checkpoint.embeddings[input*embeddingSize+d]??0)*contextScale;
+    for(let contextIndex=0;contextIndex<inputs.length;contextIndex++){
+      const input=inputs[contextIndex]??checkpoint.vocabulary.length-1;
+      const distance=inputs.length-1-contextIndex;
+      activation+=((checkpoint.embeddings[input*embeddingSize+d]??0)+(checkpoint.positionEmbeddings[distance*embeddingSize+d]??0))*contextScale;
+    }
     hidden[d]=Math.tanh(activation);
   }
   const logits=vocabulary.map((_,token)=>{
@@ -243,10 +261,12 @@ function validateCheckpoint(checkpoint: Runtime30NeuralCheckpoint): void {
   if (checkpoint.embeddingSize < 2 || checkpoint.vocabulary.length < 2 ||
       checkpoint.contextWindowSize !== RUNTIME30_NEURAL_CONTEXT_WINDOW || checkpoint.languageTags.length === 0 ||
       new Set(checkpoint.languageTags).size !== checkpoint.languageTags.length ||
-      checkpoint.embeddings.length !== size || checkpoint.languageEmbeddings.length !== languageSize || checkpoint.outputWeights.length !== size ||
+      checkpoint.embeddings.length !== size || checkpoint.languageEmbeddings.length !== languageSize ||
+      checkpoint.positionEmbeddings.length !== checkpoint.contextWindowSize*checkpoint.embeddingSize || checkpoint.outputWeights.length !== size ||
       checkpoint.outputBias.length !== checkpoint.vocabulary.length ||
       !checkpoint.embeddings.every(Number.isFinite) ||
       !checkpoint.languageEmbeddings.every(Number.isFinite) ||
+      !checkpoint.positionEmbeddings.every(Number.isFinite) ||
       !checkpoint.outputWeights.every(Number.isFinite) ||
       !checkpoint.outputBias.every(Number.isFinite) ||
       !/^[a-f0-9]{64}$/iu.test(checkpoint.manifestSha256)) {
@@ -302,9 +322,12 @@ export function evaluateRuntime30NeuralModel(
       const contextScale=1/context.length,hidden=new Float64Array(checkpoint.embeddingSize);
       for(let dimension=0;dimension<checkpoint.embeddingSize;dimension++){
         let activation=checkpoint.languageEmbeddings[languageOffset+dimension]??0;
-        for(const point of context){
+        for(let contextIndex=0;contextIndex<context.length;contextIndex++){
+          const point=context[contextIndex]??"";
           const input=vocabulary.get(point)??unknownIndex;
-          activation+=(checkpoint.embeddings[input*checkpoint.embeddingSize+dimension]??0)*contextScale;
+          const distance=context.length-1-contextIndex;
+          activation+=((checkpoint.embeddings[input*checkpoint.embeddingSize+dimension]??0)+
+            (checkpoint.positionEmbeddings[distance*checkpoint.embeddingSize+dimension]??0))*contextScale;
         }
         hidden[dimension]=Math.tanh(activation);
       }

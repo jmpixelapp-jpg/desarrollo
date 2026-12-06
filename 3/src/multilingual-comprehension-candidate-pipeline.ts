@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { NarrativeNeuralEngine, type NarrativeNeuralPrediction, type NarrativeNeuralTask } from "./narrative-neural-engine.js";
 import type { DocumentSnapshot, EngineLanguage } from "./contracts.js";
 import { resolveMultilingualLocaleContext, type MultilingualLocaleContext } from "./multilingual-locale-context.js";
 import {
@@ -41,6 +42,8 @@ export interface MultilingualComprehensionCandidatePipelineInput {
   readonly contextualLexiconDrafts?: readonly unknown[];
   readonly polysemyDrafts?: readonly unknown[];
   readonly lexicalRelationDrafts?: readonly unknown[];
+  readonly neuralModel?: NarrativeNeuralEngine;
+  readonly neuralTasks?: readonly NarrativeNeuralTask[];
 }
 
 export interface MultilingualComprehensionCandidatePipelineReport {
@@ -58,6 +61,12 @@ export interface MultilingualComprehensionCandidatePipelineReport {
   readonly humanValidationStatus: "not-performed";
   readonly idiomaticExpressionCoverage: "no-reviewed-idiom-inventory";
   readonly baseUnderstanding: MultilingualDocumentUnderstandingReport;
+  readonly neuralEvidenceScores: Readonly<{
+    readonly predictions: readonly { readonly unitId: string; readonly task: NarrativeNeuralTask; readonly prediction: NarrativeNeuralPrediction }[];
+    readonly scoredUnitCount: number;
+    readonly omittedUnitCount: number;
+    readonly status: "advisory-hypotheses-not-confirmed";
+  }> | null;
   readonly morphosyntax: MultilingualMorphosyntaxCandidateAnalysisReport | null;
   readonly pragmaticFigurative: MultilingualPragmaticFigurativeCandidateAnalysisReport | null;
   readonly contextualLexicalSenses: MultilingualContextualLexicalSenseAnalysisReport | null;
@@ -178,6 +187,23 @@ export function analyzeMultilingualComprehensionCandidates(
     language: snapshot.language,
     ...(input.localeTag !== undefined ? { localeTag: input.localeTag } : {})
   });
+  const neuralEvidenceScores = input.neuralModel ? (() => {
+    const tasks = input.neuralTasks ?? Object.keys(input.neuralModel!.exportArtifact().heads) as NarrativeNeuralTask[];
+    const units = baseUnderstanding.sentenceUnits.units;
+    const selectedUnits = units.slice(0, 100);
+    const variant = localeContext.locale?.canonicalTag ?? snapshot.language;
+    const predictions = selectedUnits.flatMap(unit => tasks.map(task => ({
+      unitId: unit.unitId,
+      task,
+      prediction: input.neuralModel!.predict(task, unit.evidence.excerpt, 0.55, snapshot.language, variant)
+    })));
+    return Object.freeze({
+      predictions: Object.freeze(predictions),
+      scoredUnitCount: selectedUnits.length,
+      omittedUnitCount: Math.max(0, units.length - selectedUnits.length),
+      status: "advisory-hypotheses-not-confirmed" as const
+    });
+  })() : null;
 
   const morphosyntax = morphosyntaxDrafts.length > 0
     ? analyzeMultilingualMorphosyntaxCandidates({ snapshot, drafts: morphosyntaxDrafts })
@@ -236,6 +262,7 @@ export function analyzeMultilingualComprehensionCandidates(
     humanValidationStatus: "not-performed",
     idiomaticExpressionCoverage: "no-reviewed-idiom-inventory",
     baseUnderstanding,
+    neuralEvidenceScores,
     morphosyntax,
     pragmaticFigurative,
     contextualLexicalSenses,
@@ -277,7 +304,8 @@ export function analyzeMultilingualComprehensionCandidates(
       "Las preferencias de sentido y relaciones léxicas permanecen candidatas; los empates y falta de evidencia deben conservarse como ambigüedad o abstención.",
       "No hay inventario de modismos revisado ni interpretación cultural confirmada.",
       "La cola de revisión solicita dos revisores competentes independientes y adjudicación de desacuerdo; ninguna validación humana real se presume.",
-      "No se admite ningún resultado automáticamente al producto ni al corpus gold."
+      "No se admite ningún resultado automáticamente al producto ni al corpus gold.",
+      ...(neuralEvidenceScores ? ["Las salidas neuronales son hipótesis por segmento y tarea; no confirman por sí solas personajes, memoria, hablantes, referentes, eventos, cronología, causalidad ni coherencia."] : [])
     ])
   });
 }

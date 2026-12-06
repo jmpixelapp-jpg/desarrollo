@@ -135,3 +135,14 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` | Se armonizó el resumen de fases para indicar trabajo simultáneo y aceptación condicionada por gates. |
 
 **Commits:** `f402d13566ecb2e086f7b59af4ddbb2f3d75dc14`, `307ecd1fcd64310af1c93ee1fbaf892981080b54`, `62a8883bc7f723ae570b319839aac62f921d10d3`, `c6fc504aceb806fc5b175850b4ffe5c72071759a`.
+
+## 9. Novena tanda — documentos históricos, snapshots y adquisición propia
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md` | Se retiró el encabezado `reference-only` obsoleto como regla aplicable; quedó identificado como registro histórico de solicitud, sujeto a la política vigente de Área 3. |
+| `3/docs/VALIDACION_CONSUMO_SNAPSHOT_30_IDIOMAS.md` | Se aclaró que el alcance de Fase A de esta ficha no bloquea el desarrollo paralelo de interpretación. |
+| `3/docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` | Se armonizó la prioridad de adquisición con desarrollo paralelo y se incluyeron calibración/regresión entre los usos externos posibles, sujetos a licencia. |
+| `3/docs/CORPUS_SEMILLA_ORIGINAL_30_IDIOMAS.md` | Se explicitó que los textos redactados por el asistente no son contribuciones humanas ni gold independiente. |
+
+**Commits:** `09add67542dc36ebbf97a61c6f65c2403ba2cf7c`, `7c10b072ad383cad7ad3641bd2954d2e9661671a`, `2ebcccb3bc2e40d960d31b8d8fd94a95b91e422e`, `4a7970027bdd952fbdbb39c9bedf9813cb3e2acc`, `34bce4cf39f073a2a5bc8c31d237ba041d99e785`.

@@ -114,9 +114,9 @@ Esta política no reduce la meta: la obtención y preservación verificable (Fas
 **Esta política es una decisión de dirección del proyecto, no una afirmación de que toda la auditoría ya esté completada.**
 
 
-## 11. Enmienda del propietario — autorización expresa de corpus externo (2026-12-02)
+## 11. Enmienda histórica del propietario — autorización de corpus externo (2026-12-02; alcance transversal reafirmado 2026-12-06)
 
-El propietario autorizó expresamente el uso de corpus externos para acelerar el desarrollo multilingüe. Esta autorización modifica únicamente la restricción sobre el uso de **datos textuales externos**; no autoriza software, código, modelos, pesos, bibliotecas, APIs, servicios ni dependencias de terceros.
+El propietario autorizó expresamente el uso de corpus externos para acelerar el desarrollo multilingüe. El 2026-12-06 reafirmó que la autorización es transversal a las áreas 1, 2 y 3, conforme a [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md); esta sección conserva el detalle de su aplicación en Área 3. Esta autorización modifica únicamente la restricción sobre el uso de **datos textuales externos**; no autoriza software, código, modelos, pesos, bibliotecas, APIs, servicios ni dependencias de terceros.
 
 Usos autorizados, sujetos a licencia y trazabilidad:
 - análisis de patrones lingüísticos y narrativos como referencia de investigación;

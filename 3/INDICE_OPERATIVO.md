@@ -30,11 +30,11 @@
 
 ## Permiso vigente para material externo
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): el propietario autoriza adquirir, almacenar, procesar y usar material externo en entrenamiento y/o evaluación cuando la licencia, el dominio público o el permiso del titular cubra cada operación. Cada fuente requiere auditoría, manifiesto, procedencia y atribución; lo no autorizado permanece en cuarentena. Los documentos de autorización externa de 2026-12-02 se conservan como historial y quedan supersedidos.
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md): el propietario autoriza a COMPRENSIÓN-30 a usar datos externos para desarrollo, entrenamiento, calibración y evaluación cuando los derechos y términos de cada fuente cubran la operación. Cada fuente requiere auditoría, manifiesto, procedencia y atribución; lo no autorizado permanece bloqueado.
 
 ## Continuidad entre conversaciones y registro maestro
 
-- [Registro maestro de continuidad y referencias externas](docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md): autorización vigente de consulta externa (solo referencia), límites de uso, inventario de fuentes candidatas, estado de evidencia humana, cuarentena histórica y protocolo obligatorio para retomar el trabajo en conversaciones nuevas.
+- [Registro maestro de continuidad y referencias externas](docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md): autorización vigente para uso de corpus externos como datos, límites por fuente, inventario de candidatos, estado de evidencia y cuarentena histórica.
 
 ## Corpus humano de terceros — cuarentena histórica
 

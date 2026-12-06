@@ -126,3 +126,45 @@ test("redacts rejected runtime messages that may contain manuscript text",async(
  assert.doesNotMatch(JSON.stringify(result),new RegExp(secret));
  assert.match(result.diagnostics[0]??"",/details withheld to protect source text/);
 });
+
+
+test("skips specialist runtime execution when no specialist layer is requested",async()=>{
+ let calls=0;
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  runtime:()=>{calls++;throw new Error("must not run");}
+ });
+ const result=await engine.analyze({
+  text:"only orthography",languageTag:"en",requestedLayers:["orthography"]
+ });
+ assert.equal(calls,0);
+ assert.equal(result.evidence.length,0);
+ assert.match(result.diagnostics.join(" "),/parsing was skipped/);
+});
+
+test("uses distinct evidence IDs for repeated unavailable specialist analyses",async()=>{
+ const engine=new Runtime30LanguageDocumentSpecialistEngine();
+ const request={
+  text:"The old key opened the door.",languageTag:"en",
+  requestedLayers:["morphology","idioms"]
+ };
+ const first=await engine.analyze(request);
+ const second=await engine.analyze(request);
+ assert.equal(first.evidence.length,2);
+ assert.equal(second.evidence.length,2);
+ assert.notEqual(first.evidence[0]?.evidenceId,second.evidence[0]?.evidenceId);
+ assert.notEqual(first.evidence[1]?.evidenceId,second.evidence[1]?.evidenceId);
+});
+
+
+test("rejects unsupported and non-canonical language tags before invoking linguistic resources",async()=>{
+ let calls=0;
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  runtime:()=>{calls++;throw new Error("must not invoke resources for an invalid locale");}
+ });
+ for(const languageTag of ["xx","EN-us","es-MX"]){
+  const result=await engine.analyze({text:"test",languageTag,requestedLayers:["morphology"]});
+  assert.equal(result.evidence.length,0);
+  assert.match(result.diagnostics.join(" "),/not an exact canonical RUNTIME-30 catalogue entry/);
+ }
+ assert.equal(calls,0);
+});

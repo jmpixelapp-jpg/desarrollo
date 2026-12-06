@@ -224,3 +224,33 @@ test("assigns distinct neural evidence IDs to repeated identical requests",async
   const second=await engine.analyze(request);
   assert.notEqual(first.evidence[0]?.evidenceId,second.evidence[0]?.evidenceId);
 });
+
+
+test("reserves neural vocabulary entries for every language instead of letting frequent scripts dominate",()=>{
+  const multilingual=[
+    {sourceId:"source-en",languageTag:"en",text:"aaaaaaaaaa"},
+    {sourceId:"source-es",languageTag:"es",text:"bbbbbbbbbb"},
+    {sourceId:"source-zh",languageTag:"zh-Hans",text:"漢漢漢漢漢字字字字字"},
+    {sourceId:"source-ar",languageTag:"ar",text:"س".repeat(10)+"لام"},
+    {sourceId:"source-ta",languageTag:"ta",text:"த".repeat(10)+"மிழ்"},
+  ];
+  const checkpoint=trainRuntime30NeuralModel(multilingual,{
+    ...options,
+    authorizedSourceIds:new Set(multilingual.map(document=>document.sourceId)),
+    maxVocabulary:16,
+  });
+  for(const point of ["a","b","漢","س","த"])assert.ok(checkpoint.vocabulary.includes(point),`missing script code point: ${point}`);
+});
+
+test("requires enough neural vocabulary slots to represent every training language",()=>{
+  const multilingual=[
+    {sourceId:"source-en",languageTag:"en",text:"aaaaaaaa"},
+    {sourceId:"source-es",languageTag:"es",text:"bbbbbbbb"},
+    {sourceId:"source-zh",languageTag:"zh-Hans",text:"漢字漢字"},
+  ];
+  assert.throws(()=>trainRuntime30NeuralModel(multilingual,{
+    ...options,
+    authorizedSourceIds:new Set(multilingual.map(document=>document.sourceId)),
+    maxVocabulary:3,
+  }),/at least one code point for every training language/);
+});

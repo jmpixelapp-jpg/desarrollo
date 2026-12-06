@@ -1,0 +1,102 @@
+# DATA-214 — Puerta de preparación para entrenamiento conjunto de las nueve habilidades
+
+**Estado:** BLOQUEADO PARA ENTRENAMIENTO COMPLETO  
+**Área:** exclusivamente DATA-30 (`2/`)  
+**Motor objetivo:** `DATA30-SHARED-MULTITASK-NEURAL-ENGINE`  
+**Versión observada:** `0.1.0-experimental`  
+**Fecha de registro:** 2026-12-06
+
+## 1. Objetivo obligatorio
+
+Entrenar un único motor con parámetros compartidos y actualización multitarea coordinada para estas nueve habilidades:
+
+1. Reconocimiento de idioma.
+2. Morfología.
+3. Sintaxis.
+4. Semántica.
+5. Contexto.
+6. Comprensión.
+7. Generación.
+8. Traducción.
+9. Identificación y generación de variantes regionales.
+
+El entrenamiento integral solo se considera iniciado cuando las nueve tareas tienen ejemplos admisibles y aparecen activas en el mismo plan de entrenamiento. Entrenar siete tareas no satisface este requisito.
+
+## 2. Estado técnico observado en DATA-210/213
+
+- El motor define las nueve tareas y comparte embeddings, embeddings de tarea, codificador y decodificador.
+- El plan de entrenamiento puede equilibrar el número de actualizaciones por tarea activa.
+- El preparador de proxies DATA-213 deriva siete objetivos: reconocimiento de idioma, variante regional, generación, contexto, morfología (recuperación de palabra enmascarada), sintaxis (reordenamiento de tokens) y comprensión (cloze).
+- Semántica y traducción no reciben ejemplos en el preparador actual.
+- Los proxies de morfología, sintaxis y comprensión son tareas débiles de reconstrucción/denoising, no anotaciones lingüísticas expertas.
+- Las etiquetas de idioma y variante proceden de metadatos y pueden permitir atajos.
+- Los textos de origen son asistidos por IA, no escritos por humanos y no son gold; no sirven como evaluación independiente.
+- No se ha confirmado entrenamiento real ni checkpoint de nueve tareas.
+
+## 3. Requisitos de datos por objetivo
+
+| Objetivo | Evidencia mínima exigida antes de habilitarlo |
+|---|---|
+| Reconocimiento | Ejemplos con idioma/tag verificado y evaluación retenida, equilibrada por fuente y dominio |
+| Morfología | Formas y análisis morfológicos validados o tarea contrastiva explícita con alcance limitado y métricas propias |
+| Sintaxis | Estructuras/anotaciones sintácticas verificables o tareas estructurales definidas; no equiparar permutación de palabras con comprensión sintáctica |
+| Semántica | Pares o ejemplos con relaciones/etiquetas semánticas definidas, procedencia y criterios de adjudicación |
+| Contexto | Contextos y continuaciones coherentes, negativos controlados cuando aplique y evaluación de coherencia/discurso |
+| Comprensión | Preguntas, respuestas y evidencia textual verificable; cloze solo como objetivo auxiliar, no como prueba suficiente |
+| Generación | Texto objetivo separado de la entrada, licencia/procedencia verificable y evaluación retenida de calidad |
+| Traducción | Pares paralelos auténticos con idioma de origen y destino, alineación/validación y evaluación por dirección |
+| Variante regional | Tag regional exacto verificado y evaluación que evite aprender solamente pistas de fuente o metadatos |
+
+Cada registro de entrenamiento debe conservar: identificador de documento/fuente, hash, idioma y tag exactos, tarea, procedencia, licencia/permiso aplicable, partición y transformaciones efectuadas. No se admiten etiquetas inventadas ni traducciones generadas que se presenten como referencia humana.
+
+## 4. Particiones y prevención de fugas
+
+- Separar por documento y fuente antes de derivar ejemplos.
+- Mantener desarrollo, validación y prueba independientes.
+- Evitar que fragmentos, paráfrasis o duplicados de un mismo documento aparezcan en particiones distintas.
+- Reportar cobertura por los 30 idiomas base y los 97 tags exactos.
+- Reportar cobertura por dirección para traducción.
+- Mantener la prueba final fuera de selección de hiperparámetros y entrenamiento.
+- Evaluar sesgo de fuente, género, longitud y pistas de metadatos.
+
+## 5. Puerta de lanzamiento de las nueve tareas
+
+El lanzamiento integral queda autorizado técnicamente solo cuando todas las condiciones siguientes se cumplan:
+
+- [ ] Nueve tareas presentes y no vacías en el manifiesto.
+- [ ] Datos admisibles y trazables para cada tarea.
+- [ ] Semántica con objetivos y etiquetas verificables.
+- [ ] Traducción con pares paralelos y tags origen/destino verificados.
+- [ ] Particiones independientes sin fuga por documento/fuente.
+- [ ] Cobertura de idioma/tag declarada; carencias explícitas, sin simular cobertura.
+- [ ] Pruebas de validación de esquema, duplicados, procedencia y balance.
+- [ ] Plan del motor informa `shared-parameter-multitask` y contiene exactamente las nueve tareas.
+- [ ] Actualizaciones por tarea equilibradas y métricas independientes por tarea.
+- [ ] Checkpoint privado, hash, configuración, semilla, manifiesto y métricas archivados.
+- [ ] Evaluación retenida por tarea, idioma y variante antes de afirmar capacidad.
+
+La ausencia de una sola tarea bloquea el entrenamiento integral. Se permite realizar pruebas técnicas sintéticas aisladas, pero deben etiquetarse como pruebas del mecanismo y no como entrenamiento lingüístico.
+
+## 6. Restricción de corpus vigente
+
+La política de permisos del repositorio fechada 2026-12-05 establece uso de referencia para recursos externos no incluidos en la allowlist específica y bloquea las operaciones genéricas de adquisición, procesamiento, persistencia y entrenamiento. Esta documentación no cambia esa política ni la elude.
+
+Antes de habilitar corpus externos para DATA-30, el propietario debe confirmar explícitamente el cambio de política y el alcance permitido. Hasta entonces, no ejecutar adaptadores bloqueados ni reutilizar rutas deshabilitadas.
+
+## 7. Comando actual y por qué no satisface el objetivo
+
+El script `train:owned-multitask-proxies` prepara y entrena un subconjunto de siete tareas. No debe utilizarse como evidencia de entrenamiento completo de nueve habilidades. La validación del motor debe ejecutarse sin `--allow-task-subset` para exigir las nueve tareas cuando exista un manifiesto completo.
+
+## 8. Registro de estado y próximos pasos
+
+**Estado al registrar este documento:** preparación parcial; entrenamiento integral no iniciado; checkpoint integral inexistente.
+
+Próximos pasos:
+1. Resolver formalmente la política de corpus aplicable a DATA-30.
+2. Diseñar y validar objetivos semánticos y de traducción con datos admisibles.
+3. Completar el manifiesto de nueve tareas y las particiones independientes.
+4. Añadir pruebas de aceptación para la puerta integral y para la cobertura de 97 tags.
+5. Ejecutar el entrenamiento en un runner con capacidad de ejecución, una vez satisfechos los requisitos.
+6. Conservar checkpoint, hashes, métricas, logs y evaluación; actualizar esta bitácora con resultados reales.
+
+**Regla de comunicación:** nunca informar “entrenando”, “entrenado” o “habilidad adquirida” sin evidencia de ejecución, checkpoint y evaluación correspondiente.

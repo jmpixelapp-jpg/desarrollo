@@ -9,7 +9,7 @@ import {
   LEGACY_REFERENCE_ONLY_POLICY_ID
 } from "../scripts/external-corpus-policy.mjs";
 
-test("owner permission authorizes bounded statistical and private neural training only from the exact 30-source allowlist", async () => {
+test("owner permission authorizes statistical and private neural training from an expandable CC0/public-domain allowlist", async () => {
   const permission = await readFile(new URL("../../PROJECT_PERMISSIONS.md", import.meta.url), "utf8");
   const agent = await readFile(new URL("../../AGENTS.md", import.meta.url), "utf8");
   const evaluationPolicy = await readFile(new URL("../docs/RUNTIME30_AI_EVALUATION_POLICY.md", import.meta.url), "utf8");
@@ -63,7 +63,7 @@ test("external model/profile training and generic corpus operations fail closed"
   }
 });
 
-test("the exact training registry covers all 30 languages and permitted source families", async () => {
+test("the expandable training registry covers all 30 languages and permitted source families", async () => {
   const registry = JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
   const expected = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
   assert.equal(registry.policyId, EXTERNAL_CORPUS_POLICY_ID);
@@ -77,10 +77,11 @@ test("the exact training registry covers all 30 languages and permitted source f
   assert.equal(registry.rawTextUploadedAllowed, false);
   assert.equal(registry.rawTextCommittedAllowed, false);
   assert.equal(registry.runtimeValidationAllowed, true);
-  assert.deepEqual(registry.sources.map(item => item.languageBase), expected);
-  assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, 30);
+  assert.deepEqual([...new Set(registry.sources.map(item => item.languageBase))], expected);
+  assert.ok(registry.sources.length > 30);
+  assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, registry.sources.length);
   const types = registry.sources.reduce((map,item) => (map[item.sourceType]=(map[item.sourceType]??0)+1,map), {});
-  assert.deepEqual(types, {"cc0-repository-file":27,"project-gutenberg":2,"commons-public-domain-scan":1});
+  assert.deepEqual(types, {"cc0-repository-file":75,"project-gutenberg":2,"commons-public-domain-scan":1});
   for (const source of registry.sources) {
     assert.equal(assertApprovedTestValidationSource(source), true, source.languageBase);
   }

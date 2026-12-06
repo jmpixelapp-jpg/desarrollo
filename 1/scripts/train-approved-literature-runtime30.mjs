@@ -345,7 +345,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   });
   if(!result||!["complete","partial"].includes(result.status)||!Array.isArray(result.characterNgramEvidenceProfiles)||result.characterNgramEvidenceProfiles.length===0)fail("Trained profile was not consumed by runtime for "+languageBase,"RUNTIME_PROFILE_NOT_CONSUMED");
   const evidence=result.characterNgramEvidenceProfiles.map(item=>item?.evidence?.status);
-  if(evidence.some(status=>status!=="complete"))fail("Profile evidence did not complete for "+languageBase,"RUNTIME_PROFILE_EVIDENCE_INCOMPLETE");
+  if(evidence.some(status=>status!=="complete"))fail("Profile evidence did not complete for "+languageBase+": "+JSON.stringify(evidence),"RUNTIME_PROFILE_EVIDENCE_INCOMPLETE");
   runtimeProfileChecks.push({languageBase,status:result.status,profileEvidenceBlocks:evidence.length,evidenceStatusCounts:{complete:evidence.length}});
   const engineBundle=createRuntime30EngineBundle({
    statistical:{profileJson,profileSha256,projectId:"runtime30-trained-bundle",documentId:"runtime30-"+languageBase,revision:1},

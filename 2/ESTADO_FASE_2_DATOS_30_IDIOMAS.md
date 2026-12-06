@@ -601,3 +601,13 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+
+## DATA-189 — importador autenticado Common Voice v27 (2026-12-06)
+
+- Se añadió `scripts/acquire-common-voice-mdc.mjs`, `tests/acquire-common-voice-mdc.test.mjs` y el comando `acquire:common-voice-mdc`.
+- La ruta usa API oficial MDC, verifica los datos públicos del dataset y su metadata Croissant, descarga solo mediante URL firmada tras POST autenticado, valida tamaño/SHA-256 y extrae únicamente el TSV validado del locale solicitado.
+- Primer ID exacto: `nn-NO` / `cmu5ox9rt00ylmh073m7dl7ij`, CC0-1.0, 38,95 MB, 5.318 frases validadas publicadas. `th` está catalogado con 8,38 GB; `nb-NO` permanece sin ID individual fijado.
+- Se importa únicamente `sentence` después de `is_used=true` y `clips_count>=1`. No se conserva audio, TSV bruto ni el paquete. El staging y perfiles son privados; el informe no contiene texto fuente.
+- **No se ejecutó descarga en este corte:** el propietario debe aceptar términos en MDC y crear/configurar `MDC_API_KEY` localmente. Estado: 0 paquetes nuevos, 0 frases nuevas, 0 modelos Common Voice nuevos.
+- Guía: [DATA-189](docs/DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md). CI pendiente del HEAD final; no declarar PASS por anticipado.

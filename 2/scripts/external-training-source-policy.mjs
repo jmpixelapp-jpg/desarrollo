@@ -36,15 +36,15 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
         source.pinnedShard?.path !== "common_corpus_8/subset_72_10.parquet" ||
         source.pinnedShard?.sizeBytes !== 388062153 ||
         source.pinnedShard?.lfsOid !== "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055" ||
-        source.acquisitionMode !== "full pinned Parquet shard download with full SHA-256 verification, per-row CC0-only filtering, no Dataset Viewer or Mozilla credentials" ||
+        source.acquisitionMode !== "full pinned Parquet shard download with full SHA-256 verification, per-row exact Public Domain or CC0 filtering (US federal PD excluded), no Dataset Viewer or Mozilla credentials" ||
         !Array.isArray(source.defaultAllowedLicenses) ||
         !["public-domain", "cc0-1.0"].every(license => source.defaultAllowedLicenses.includes(license))) {
-      throw new Error("PleIAs CC0 shard approval or immutable source pin is incomplete.");
+      throw new Error("PleIAs Public Domain/CC0 shard approval or immutable source pin is incomplete.");
     }
     if (!["metadata-review", "training-pinned-shard"].includes(operation)) {
-      throw new Error("PleIAs operation is outside its pinned CC0-only Parquet-shard scope.");
+      throw new Error("PleIAs operation is outside its pinned Public Domain/CC0 Parquet-shard scope.");
     }
-    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "CC0-1.0-only-per-row", operation });
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "public-domain-or-CC0-per-row", operation });
   }
   if (datasetId === "wikidata-exact-language-tags") {
     if (source.status !== "approved-cc0-exact-rdf-language-tags" ||
@@ -85,7 +85,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, operation });
   }
-  // Generic PleIAs Dataset Viewer imports remain blocked; only the dedicated pinned-shard CC0 importer is allowed. Tatoeba's old provisional import is historical.
+  // Generic PleIAs Dataset Viewer imports remain blocked; only the dedicated pinned-shard Public Domain/CC0 importer is allowed. Tatoeba generic imports remain blocked.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
 }
 

@@ -1,6 +1,6 @@
 # Auditoría de procedencia, originalidad y continuidad de candidatos UD — 30 idiomas
 
-> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+ > **INFORME HISTÓRICO (30-11-2026):** este análisis documental de candidatos UD no es una política de prohibición ni una aprobación de adquisición. La restricción general reference-only citada entonces fue corregida el 06-12-2026. Cada treebank y texto fuente requiere auditoría individual de licencia, derechos, privacidad, procedencia, continuidad y finalidad antes de cualquier uso como dato.
 
 
 **Fecha:** 2026-11-30  

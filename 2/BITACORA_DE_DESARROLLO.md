@@ -3807,3 +3807,18 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+
+## DATA-210 — prototipo de motor neuronal multitarea compartido (2026-12-06)
+
+- Alcance exclusivo: DATA-30 (2/). No se modifican RUNTIME-30 (1/) ni COMPRENSIÓN-30 (3/).
+- Se añadió scripts/data30-multitask-neural-engine.mjs: prototipo neuronal CPU en JavaScript puro, con embeddings compartidos, codificador denso, decodificador autoregresivo y retropropagación.
+- Se definieron nueve objetivos coordinados: reconocimiento lingüístico, morfología, sintaxis, semántica, contexto, comprensión, generación, traducción y variantes regionales.
+- El plan round-robin intercala ejemplos de las nueve tareas y actualiza los mismos parámetros compartidos en cada época; se conservan métricas independientes por tarea.
+- El contrato exige tags exactos del catálogo DATA-30 y permite distinguir idioma fuente y destino para traducción. Se puede exigir cobertura de los 97 tags mediante requireAllTags.
+- Se añadió el comando npm run train:multitask-neural y pruebas unitarias para las nueve tareas, validación de tags y creación del checkpoint.
+- Checkpoints quedan destinados al workspace privado .private-training-corpus/neural-engine/; no se incorporan pesos ni textos de entrenamiento al repositorio.
+- Documentación: docs/DATA_210_SHARED_MULTITASK_NEURAL_ENGINE.md.
+- Estado real: prototipo de red entrenable añadido; build/type-check de Área 2 superado en la primera ejecución CI. La primera suite falló por una aserción con patrón textual desactualizado; se corrigió la aserción. La reejecución completa en esta rama basada directamente en main queda pendiente.
+- No se ejecutó entrenamiento con corpus lingüístico real ni se descargó/importó material externo durante DATA-210. Los fixtures de prueba son sintéticos y solo verifican el mecanismo numérico; no son evidencia de competencia lingüística.
+- Limitaciones: arquitectura compacta de referencia CPU, no Transformer ni modelo de producción; las tareas semánticas y de comprensión requieren pares supervisados de calidad; las frases sin etiquetas no bastan para supervisar las nueve tareas; no hay evidencia de cobertura o dominio de 30 idiomas/97 variantes.
+- Próximos pasos: (1) pasar CI completa y corregir fallos en 2/; (2) exigir manifiestos de procedencia/licencia por ejemplo y registrar anotaciones; (3) conectar corpus externos legítimos ya verificados y diseñar auto-supervisión/anotación para cada tarea; (4) crear particiones train/validation/test por documento y fuente; (5) añadir batching, clipping, checkpoints reanudables y control de memoria; (6) evaluar por tarea, idioma y variante con conjuntos retenidos; (7) escalar arquitectura solo con métricas que lo justifiquen.

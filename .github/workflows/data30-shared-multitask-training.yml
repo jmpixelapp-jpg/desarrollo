@@ -1,17 +1,6 @@
 name: DATA-30 shared neural engine — gated nine-task training
 
 on:
-  push:
-    branches:
-      - work/data30-neural-engine-main-20261206
-    paths:
-      - "2/scripts/audit-data30-nine-task-launch-readiness.mjs"
-      - "2/scripts/prepare-owned-multitask-proxies.mjs"
-      - "2/data/**"
-      - "2/package.json"
-      - "2/tsconfig.json"
-      - "2/src/**"
-      - "2/tests/**"
   workflow_dispatch:
 
 permissions:

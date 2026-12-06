@@ -441,6 +441,73 @@
       "currentAcquisition": {
         "status": "pending"
       }
+    },
+    {
+      "datasetId": "midvash-bible-data-pd",
+      "name": "midvash/bible-data — sourceVerified Public Domain editions only",
+      "sourceUrl": "https://github.com/midvash/bible-data",
+      "pinnedRevision": "9586bd8228a747962df1ee8692730422fb7eb2ec",
+      "status": "source-rights-approved; per-version-public-domain; sourceVerified-true-only; execution-pending",
+      "sourceKind": "scripture-domain-supplement",
+      "rightsBasis": "per-version public-domain only",
+      "defaultAllowedLicenses": [
+        "public-domain"
+      ],
+      "acquisitionMode": "Git sparse checkout of only 18 pinned version directories with metadata license=public-domain and sourceVerified=true; verify metadata, SOURCES.md and DATA-LICENSE.md; exclude CC-BY, unverified and jurisdictionally uncertain editions",
+      "allowedEditionCodes": [
+        "ar/svd",
+        "cs/bkr",
+        "de/elb1905",
+        "de/luth1912",
+        "en/asv",
+        "en/dra",
+        "en/geneva1599",
+        "en/web",
+        "fr/darby-fr",
+        "fr/martin1744",
+        "it/diodati",
+        "it/riveduta",
+        "nl/dutch1917",
+        "pl/bg",
+        "ru/synodal",
+        "sv/sv1917",
+        "uk/kp",
+        "vi/vi1934"
+      ],
+      "excludedEditionCodes": [
+        "en/kjv",
+        "fr/lsg",
+        "gr/tr",
+        "he/aleppo",
+        "he/wlc",
+        "nb/nb1930",
+        "pt/almeida-livre",
+        "ro/vdc",
+        "zh/cuv",
+        "zh/cuvs",
+        "eo/lsb",
+        "hu/kar",
+        "la/clem",
+        "la/vulg"
+      ],
+      "rightsEvidence": [
+        "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/SOURCES.md",
+        "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/DATA-LICENSE.md",
+        "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/README.md"
+      ],
+      "restrictions": [
+        "Only allowedEditionCodes may be sparse-checked-out or read.",
+        "Every imported version must have license=public-domain and sourceVerified=true in its pinned metadata.json.",
+        "Exclude CC-BY, WLC-license, sourceVerified=false and jurisdictionally uncertain versions.",
+        "The source is a religious-scripture supplement, not general narrative coverage.",
+        "Derived syntax, context, comprehension, generation and semantic tasks must remain marked machine-derived."
+      ],
+      "blockers": [
+        "Pinned importer and acquisition workflow are being integrated; no artifact has yet been published."
+      ],
+      "currentAcquisition": {
+        "status": "pending"
+      }
     }
   ],
   "storage": {

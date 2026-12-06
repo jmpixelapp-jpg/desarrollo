@@ -1,6 +1,6 @@
 # Ejecución privada de corpus externo y perfiles n-gram — 2026-12-03
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este protocolo de adquisición Tatoeba, descarga UD y entrenamiento de perfiles fue creado bajo una autorización anterior. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` no autoriza ejecutar el protocolo ni sus marcadores live, descargar/importar corpus, analizar texto externo, entrenar, publicar artefactos ni reutilizar sus resultados. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este protocolo de adquisición Tatoeba, descarga UD y entrenamiento de perfiles fue creado bajo una autorización anterior. La política `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` fue una restricción histórica y quedó supersedida como prohibición general por la autorización transversal de [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) el 2026-12-06. Este protocolo y sus marcadores live siguen archivados; no reactivarlos sin revisión específica de allowlist, derechos, privacidad y controles del pipeline RUNTIME-30. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
 
 ## Alcance de la ejecución

@@ -6,7 +6,7 @@
  */
 import {createCipheriv,createDecipheriv,createHash,randomBytes} from "node:crypto";
 import {gzipSync,gunzipSync} from "node:zlib";
-import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
+import {access,lstat,mkdir,readFile,realpath,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 
@@ -86,6 +86,12 @@ async function writePrivateFile(outputPath,content){
   }
   const directory=path.dirname(absolute);
   await mkdir(directory,{recursive:true,mode:0o700});
+  const [rootReal,directoryReal,directoryStat]=await Promise.all([realpath(ROOT),realpath(directory),lstat(directory)]);
+  const realRelative=path.relative(rootReal,directoryReal);
+  if(!directoryStat.isDirectory()||directoryStat.isSymbolicLink()||realRelative===""||
+     (realRelative!==".."&&!realRelative.startsWith(".."+path.sep)&&!path.isAbsolute(realRelative))){
+    throw new Error("Decrypted checkpoint directory must be a real directory outside the Git repository.");
+  }
   const temporary=absolute+".tmp-"+process.pid;
   try{await writeFile(temporary,content,{encoding:"utf8",flag:"wx",mode:0o600});await rename(temporary,absolute);}
   catch(error){await rm(temporary,{force:true});throw error;}

@@ -65,3 +65,10 @@ No se han descargado paquetes ni importado frases en estas ejecuciones de descub
 1. Examinar el artefacto del primer CI que incluya el cruce directo por ID, y confirmar que `nn-NO` y `th` coinciden en la API oficial.
 2. Actualizar el registro solo con IDs individuales, locales exactos y metadatos verificables; investigar los tags restantes.
 3. Ejecutar adquisiciones autenticadas lote por lote y reconciliar los recibos privados antes de contar frases importadas.
+
+
+## Verificación directa: regla de precedencia y rechazo (2026-12-06)
+
+La primera consulta general de MDC encontró 18/97 tags objetivo bajo sus filtros, pero omitió fichas que ya figuraban individualmente en el registro. La comprobación directa fue añadida y ejecutada en un primer intento; las dos fichas no pasaron el chequeo combinado ID/locale/release/licencia/Croissant, por lo que permanecen sin aprobación de descarga. El código posterior ahora informa exactamente qué nombres de campo discrepan y retira el match general para el mismo ID cuando la comprobación individual falla. Esta última mejora todavía requiere una ejecución CI nueva.
+
+La página pública oficial confirma que la ficha Thai corresponde al locale `th`, CC0-1.0, dataset ID `cmu5x5tj000f2nq0755h8qcy5`, release 27.0; la ficha Norwegian Nynorsk de catálogo identifica `nn-NO`, CC0-1.0, ID `cmu5ox9rt00ylmh073m7dl7ij`. Esa evidencia pública no sustituye la respuesta API/Croissant usada por el gate automático. No contar esos tags como adquisiciones ni afirmar que la importación esté desbloqueada hasta que la comprobación directa pase.

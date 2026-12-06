@@ -105,7 +105,7 @@ Si una respuesta no se conoce, el componente queda **PENDIENTE DE AUDITORÍA** y
 
 ## 9. Relación con la prioridad de 30 idiomas
 
-Esta política no reduce ni cambia el orden aprobado por el propietario: primero obtener y preservar datos reales en los 30 idiomas (G-DATA-30 y G-EXTRACT-30); solo después interpretar correctamente esos datos; finalmente evaluar los 870 pares direccionales de traducción. Cada extractor, analizador, recurso funcional y motor será desarrollo propio. No declarar cobertura por aceptar códigos, usar perfiles metadata-only, fixtures sintéticos o servicios externos.
+La prioridad RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena dependencias de integración y aceptación, no una secuencia que detenga el desarrollo independiente. RUNTIME-30 y DATA-30 deben avanzar en sus contratos y datos; COMPRENSIÓN-30 puede implementar, probar y evaluar en paralelo con entradas autorizadas y fixtures identificados. G-DATA-30/G-EXTRACT-30 condicionan la aceptación de los paquetes y las integraciones que dependan de ellos, no el inicio de la interpretación independiente. La evaluación de los 870 pares direccionales de traducción requiere datos y criterios apropiados y no se considera aprobada por el mero avance de otra área. Cada extractor, analizador, recurso funcional y motor será desarrollo propio. No declarar cobertura por aceptar códigos, usar perfiles metadata-only, fixtures sintéticos o servicios externos.
 
 ## 10. Estado honesto de cumplimiento de Área 1
 

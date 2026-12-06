@@ -497,7 +497,7 @@ export function understandMultilingualDocument(
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       ...readingContext.limitations,
       ...(neuralEvidence ? ["Las salidas neuronales clasifican evidencia ya propuesta; siguen siendo candidatas y no confirman personajes, recuerdos, acontecimientos, hablantes, referencias, cronología, causalidad ni coherencia."] : []),
-      ...(neuralEvidence && !neuralEvidence.languageSupported ? ["El checkpoint no contiene ejemplos de entrenamiento para el idioma base del snapshot; la inferencia neuronal se abstiene automáticamente."] : []),
+      ...(neuralEvidence && (!neuralEvidence.languageSupported || !neuralEvidence.variantSupported) ? ["El checkpoint no contiene ejemplos de entrenamiento para el idioma base y el tag exacto de variante del snapshot; la inferencia neuronal se abstiene automáticamente."] : []),
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])
   });

@@ -30,6 +30,7 @@ async function discover(){
  return found;
 }
 async function download(url,path){
+ try{const info=await stat(path);if(info.size>0)return {url,finalUrl:url,bytes:info.size,sha256:await digest(path),reusedExistingFile:true};}catch{}
  const r=await fetch(url,{redirect:"follow",headers:{"user-agent":"DATA-30-corpus-acquisition/1.0"}});
  if(!r.ok||!r.body)throw new Error("Download HTTP "+r.status+" for "+url);
  await pipeline(Readable.fromWeb(r.body),createWriteStream(path,{flags:"wx",mode:0o600}));
@@ -53,7 +54,7 @@ async function main(){
  const manifest={dataset:"United Nations Parallel Corpus v1.0",sourcePage:PAGE,acquiredAt:new Date().toISOString(),rightsBasis:"public-domain",rightsEvidence:"Official UN corpus page identifies official records and parliamentary documents as public domain; retain the UN disclaimer.",requiredAttribution:"Ziemski, M., Junczys-Dowmunt, M., and Pouliquen, B. (2016), The United Nations Parallel Corpus, LREC'16. Acknowledge the United Nations as source.",parts:[],archives:[],limitations:["Six official languages only: ar, zh, en, fr, ru, es.","Manually translated parallel text supports translation-pair supervision only; it does not supply verified labels for all nine DATA-30 tasks.","Does not establish coverage of the 97 exact DATA-30 tags.","Official test/dev archive is evaluation-only and must never be merged into training."]};
  const paths=[];
  for(const n of CHUNKS){const p=join(partDir,n);manifest.parts.push({name:n,...await download(links.get(n),p)});paths.push(p);}
- const archive=join(OUT,"UNv1.0.6way.tar.gz");await concatenate(paths,archive);
+ const archive=join(OUT,"UNv1.0.6way.tar.gz");try{const info=await stat(archive);if(!info.size)throw new Error("Empty existing archive");}catch{await concatenate(paths,archive);}
  manifest.archives.push({name:"UNv1.0.6way.tar.gz",bytes:(await stat(archive)).size,sha256:await digest(archive),role:"source corpus; no inferred task labels"});
  await extract(archive,join(OUT,"six-way-source"));
  const test=join(OUT,"UNv1.0.testsets.tar.gz");

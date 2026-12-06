@@ -24,24 +24,30 @@ function loadRegistry() {
 
 /** Admit only a source family whose current registry status permits this exact operation. */
 export function assertArea2ExternalDatasetAllowed(datasetId, operation = "training") {
-  const registry = loadRegistry();
-  const source = registry.sources.find(item => item?.datasetId === datasetId);
-  if (!source) throw new Error("DATA-30 external dataset is not registered: " + datasetId);
-  if (datasetId === "mozilla-common-voice") {
-    if (source.status !== "approved-text-only-bulk-directory-import" ||
-        source.verifiedRelease !== "v27.0" ||
+  if (datasetId === "pleias-common-corpus") {
+    if (source.status !== "source-rights-approved; pinned-full-shard-acquisition-adapter-added; execution-pending" ||
+        source.pinnedRevision !== "307910e4c5d040d6f318e6edf2a2b97849155771" ||
+        source.acquisitionMode !== "full pinned Parquet shard download with full SHA-256 verification, per-row CC0-only filtering, no Dataset Viewer or Mozilla credentials" ||
+        !Array.isArray(source.defaultAllowedLicenses) ||
+        !["public-domain", "cc0-1.0"].every(license => source.defaultAllowedLicenses.includes(license))) {
+      throw new Error("PleIAs CC0 shard approval or immutable source pin is incomplete.");
+    }
+    if (!["metadata-review", "training"].includes(operation)) {
+      throw new Error("PleIAs operation is outside its pinned CC0-only training scope.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "CC0-1.0-only-per-row", operation });
+  }
+  if (datasetId === "wikidata-exact-language-tags") {
+    if (source.status !== "approved-cc0-exact-rdf-language-tags" ||
         source.license !== "CC0-1.0" ||
-        !Array.isArray(source.importFields) || source.importFields.length !== 1 ||
-        source.importFields[0] !== "sentence" ||
-        source.requiresPerLocaleDatasetManifest !== true ||
-        !Array.isArray(source.excludedFields) ||
-        !["audio", "client_id", "age", "gender"].every(field => source.excludedFields.includes(field))) {
-      throw new Error("Common Voice source-specific approval is incomplete or has changed.");
+        source.rightsEvidence !== "https://www.wikidata.org/wiki/Wikidata:Licensing" ||
+        source.data30InventoryEffect !== "none" || source.productRuntimeIntake !== false) {
+      throw new Error("Wikidata exact-tag CC0 source approval is incomplete.");
     }
-    if (!["metadata-review", "text-import", "training", "evaluation"].includes(operation)) {
-      throw new Error("Common Voice operation is outside its approved text-only scope.");
+    if (!["metadata-review", "training"].includes(operation)) {
+      throw new Error("Wikidata exact-tag operation is outside its approved CC0 scope.");
     }
-    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: "v27.0", license: "CC0-1.0", operation });
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, license: "CC0-1.0", operation });
   }
   if (datasetId === "wikimedia-wikisource") {
     if (source.status !== "approved-with-per-work-license-review" ||

@@ -6,7 +6,7 @@
 
 ## Política aplicable
 
-Consultar [PROJECT_PERMISSIONS.md](../../../../PROJECT_PERMISSIONS.md) y la política específica [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](../../docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). **La cuarentena descrita aquí se aplica exclusivamente a los 29 archivos históricos de este directorio y sus informes derivados.** No representa una prohibición general de corpus externos en COMPRENSIÓN-30: los corpus externos nuevos pueden utilizarse como datos de desarrollo, entrenamiento, calibración, regresión y evaluación si cada fuente/release supera la revisión de derechos, licencia, privacidad, procedencia, finalidad y condiciones. `AGENTS.md` regula RUNTIME-30 (Área 1) y no sustituye la política de Área 3.
+Consultar [PROJECT_PERMISSIONS.md](../../../PROJECT_PERMISSIONS.md) y la política específica [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](../../docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). **La cuarentena descrita aquí se aplica exclusivamente a los 29 archivos históricos de este directorio y sus informes derivados.** No representa una prohibición general de corpus externos en COMPRENSIÓN-30: los corpus externos nuevos pueden utilizarse como datos de desarrollo, entrenamiento, calibración, regresión y evaluación si cada fuente/release supera la revisión de derechos, licencia, privacidad, procedencia, finalidad y condiciones. `AGENTS.md` regula RUNTIME-30 (Área 1) y no sustituye la política de Área 3.
 
 La autorización anterior de adquisición pública/CC0 está supersedida: [registro histórico de autorización](AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md).
 

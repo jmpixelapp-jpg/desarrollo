@@ -88,3 +88,19 @@ La versión 0.2.0 añade contexto local sensible al orden y un control de contam
 - La evaluación en inglés fue 64,50% y en `en-US` 59,03%; no se ocultan brechas por idioma/variante.
 - `goldEvaluation=false` y `productionEligible=false`: estas cifras miden concordancia con reglas léxicas/estructurales de weak supervision, no comprensión humana, generalización narrativa ni aceptación lingüística.
 - No se entrenó con corpus externo en esta ejecución. El registro de Área 2 incluye fuentes candidatas/auxiliares, pero no hay un paquete narrativo externo de Área 3 admitido y adquirido en esta ejecución. El lote histórico de 29 archivos de `3/corpus/human/` sigue en cuarentena.
+
+## Motor secuencial recurrente propio — versión 0.1.0
+
+- Implementación: `src/narrative-neural-sequence-engine.ts`; arquitectura `unicode-token-elman-rnn-bptt-multitask-v1`.
+- Algoritmo: RNN Elman entrenable con BPTT, embeddings de tokens Unicode con hashing determinista, ocho cabezas de clasificación compartidas, checkpoint rehidratable y evaluación por tarea/idioma/variante.
+- Integración: `src/narrative-neural-sequence-evidence-adapter.ts` clasifica spans exactos que ya proponen los analizadores; no crea spans ni confirma hechos.
+- Entrenamiento: [GitHub Actions run 47652319162](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47652319162), `success`; artefacto privado `15989081073`.
+- Datos: DATA-77, 1.940 escritos originales asistidos por IA; 5.152 ejemplos train, 10.368 holdout, 644 hashes de obra train; ocho tareas; 30 idiomas y 97 tags observados.
+- Métricas débiles: pérdida 0,319376; exactitud train 85,7725%; concordancia holdout 89,8148%. Por tarea: character 92,67%; memory 97,45%; event 95,68%; dialogue 84,95%; reference 67,90%; temporal 87,58%; causal 98,07%; coherence 94,21%.
+- Inglés 62,67%; `en-US` 56,94%. El holdout completo tiene 30 idiomas y 97 tags, pero esto solo describe presencia de ejemplos y concordancia con etiquetas débiles.
+- Los 5.152 ejemplos train excedieron `maxTokens=96` y fueron truncados a una ventana de inicio/final; el modelo no vio el cuerpo completo de esas unidades. La memoria recurrente se limita a 96 tokens.
+- Comparación: el MLP ordenado v0.2.0 obtuvo 92,13% de concordancia con las mismas etiquetas; el RNN v0.1.0 obtiene 89,81%. La RNN añade estado secuencial, pero no mejora todavía la métrica global y no se promueve como sustituto aceptado.
+- Validación: [Área 3 CI 47652319264](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47652319264), 2.897/2.897 pruebas aprobadas.
+- Datos externos: el contrato `docs/PAQUETE_EXTERNO_NARRATIVO_AREA2.md` y el validador `src/narrative-neural-external-package.ts` ya permiten consumir un JSONL privado con derechos del texto y de las anotaciones revisados por separado. En esta ejecución `externalExamples=0`; no se usó corpus externo.
+- `goldEvaluation=false` y `productionEligible=false`. No se ha demostrado comprensión narrativa humana, memoria intercapítulo ni cobertura lingüística cualitativa.
+

@@ -50,9 +50,9 @@ if(trainLanguages.size!==30||trainVariants.size<30||calibrationLanguages.size!==
   throw new Error("DATA-77 no acredita cobertura real de train/calibration/test para idiomas y variantes.");
 }
 const configs=[
-  {tokenSize:48,hiddenSize:16,maxTokens:64,epochs:2,learningRate:0.025,seed:3012026},
-  {tokenSize:48,hiddenSize:16,maxTokens:64,epochs:4,learningRate:0.025,seed:3012026},
-  {tokenSize:48,hiddenSize:16,maxTokens:64,epochs:6,learningRate:0.025,seed:3012026}
+  {tokenSize:48,hiddenSize:16,maxTokens:128,epochs:2,learningRate:0.025,seed:3012026},
+  {tokenSize:48,hiddenSize:16,maxTokens:128,epochs:4,learningRate:0.025,seed:3012026},
+  {tokenSize:48,hiddenSize:16,maxTokens:128,epochs:6,learningRate:0.025,seed:3012026}
 ];
 const candidates=[];let selected;
 for(const config of configs){

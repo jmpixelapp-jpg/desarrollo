@@ -310,8 +310,8 @@ async function verifyCommonVoiceMdcDatasetMetadata(attestation) {
   if (details?.id !== attestation.datasetId || details?.datasetUrl !== pageUrl ||
       details?.locale !== attestation.datasetLocale || details?.licenseAbbreviation !== "CC0-1.0" ||
       details?.task !== "ASR" || typeof details?.filename !== "string" ||
-      !details.filename.endsWith(".tar.gz") || !/common\\s*voice/i.test(description) ||
-      !/27(?:\\.0)?/u.test(description) ||
+      !details.filename.endsWith(".tar.gz") || !/common\s*voice/i.test(description) ||
+      !/27(?:\.0)?/u.test(description) ||
       croissant?.version !== "27.0" || croissant?.inLanguage !== attestation.datasetLocale ||
       croissant?.license !== "https://creativecommons.org/publicdomain/zero/1.0/" ||
       croissant?.url !== pageUrl || attestation.datasetName !== details.name) {

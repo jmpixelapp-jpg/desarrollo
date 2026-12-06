@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, type NarrativeNeuralSequenceMemoryState } from "./narrative-neural-sequence-engine.js";
 import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
 export interface NarrativeNeuralSequenceEvidenceUnit {
@@ -13,6 +13,11 @@ export interface NarrativeNeuralSequenceEvidenceReport {
   readonly documentId: string;
   readonly revision: number;
   readonly modelVersion: string;
+  readonly languageSupported: boolean;
+  readonly variantSupported: boolean;
+  readonly modelTrainingExamples: number;
+  readonly modelProvenanceCounts: Readonly<Record<string, number>>;
+  readonly nextMemoryState?: NarrativeNeuralSequenceMemoryState;
   readonly candidateCount: number;
   readonly abstainedCount: number;
   readonly productionEligible: false;
@@ -61,9 +66,9 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
     results:Object.freeze(results),
     limitations:Object.freeze([
       "El RNN clasifica evidencia ya propuesta; no extrae spans ni entidades desde el documento.",
-      "La memoria recurrente se limita a la ventana maxTokens del checkpoint.",
+      "El estado recurrente devuelto puede persistirse y pasarse al capítulo siguiente; el motor no dispone de almacenamiento persistente propio.",
       "Las salidas son candidatas y no modifican texto, canon, identidad o cronología.",
-      "El modelo solo está validado en las distribuciones e idiomas presentes en su entrenamiento."
+      "El modelo solo se aplica cuando el idioma base y el tag exacto de variante aparecen en su entrenamiento; de lo contrario se abstiene."
     ])
   });
 }

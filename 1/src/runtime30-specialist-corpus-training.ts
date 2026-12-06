@@ -6,7 +6,9 @@
  * trainers. These are corpus-derived hypotheses, NOT reviewed linguistic
  * annotations and MUST NOT be promoted to production parses without review.
  */
-export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.0.0" as const;
+import { Sha256 } from "./sha256.js";
+
+export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.1.0" as const;
 
 export const RUNTIME30_SPECIALIST_TRAINING_LAYERS = [
   "morphology",
@@ -89,14 +91,13 @@ const MAX_FEATURES_PER_LAYER_LANGUAGE = 20_000;
 const RETAINED_FEATURES_PER_LAYER_LANGUAGE = 256;
 const CJK_LANGUAGES = new Set(["zh", "ja", "th"]);
 
+const FEATURE_ENCODER = new TextEncoder();
+
 function hashFeature(value: string): string {
-  // FNV-1a is used only as a compact feature index, not as a security digest.
-  let hash = 0x811c9dc5;
-  for (const character of value) {
-    hash ^= character.codePointAt(0) ?? 0;
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0).toString(16).padStart(8, "0");
+  // SHA-256 keeps serialized feature keys fixed-width and avoids the practical
+  // collision rate of the previous 32-bit FNV index. Literal keys stay in
+  // transient memory only and are never returned in the training artifact.
+  return new Sha256().update(FEATURE_ENCODER.encode(value)).digestHex();
 }
 
 function createLayer(): MutableLayer {
@@ -129,12 +130,13 @@ function observe(language: MutableLanguage, layerName: Runtime30SpecialistTraini
   feature: string, documentId: string): void {
   const layer = language.layers[layerName];
   layer.observations++;
-  const keyHash = hashFeature(feature);
-  let item = layer.features.get(keyHash);
+  // Aggregate by the exact transient feature string so hash collisions can
+  // never merge distinct observations. Only the SHA-256 digest is serialized.
+  let item = layer.features.get(feature);
   if (!item) {
     if (layer.features.size >= MAX_FEATURES_PER_LAYER_LANGUAGE) return;
     item = { count: 0, documents: new Set() };
-    layer.features.set(keyHash, item);
+    layer.features.set(feature, item);
   }
   item.count++;
   item.documents.add(documentId);
@@ -153,8 +155,8 @@ function splitSentences(text: string): string[] {
 
 function layerSummary(layer: MutableLayer): Runtime30SpecialistLayerTrainingSummary {
   const features = [...layer.features.entries()]
-    .map(([keyHash, item]) => ({
-      keyHash,
+    .map(([literalFeature, item]) => ({
+      keyHash: hashFeature(literalFeature),
       occurrences: item.count,
       documentSupport: item.documents.size
     }))

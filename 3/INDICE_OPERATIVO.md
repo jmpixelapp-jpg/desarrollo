@@ -409,3 +409,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Se corrigió el [registro de fuentes](docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md): Common Voice ya no aparece limitado globalmente a evaluación y la auditoría histórica de 93 tags no se presenta como si hubiera auditado el catálogo posterior de 97 variantes.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Decimoquinta tanda de reconciliación (2026-12-06)
+
+- Se precisó en el [plan de trabajo](PLAN_DE_TRABAJO.md) que la integración transversal y evaluación con datos reales dependen de snapshots/DTOs, mientras que las pruebas de módulos independientes continúan en paralelo.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

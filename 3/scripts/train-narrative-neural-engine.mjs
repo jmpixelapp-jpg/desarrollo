@@ -28,11 +28,11 @@ if (examples.some(row => row.provenance?.origin === "synthetic-test")) {
   throw new Error("El entrenamiento real rechaza fixtures sintéticos; solo se admiten external-corpus o project-original.");
 }
 for (const row of examples) {
-  if (!row.documentId || !row.sourceDocumentId) throw new Error("Cada ejemplo requiere documentId y sourceDocumentId.");
+  if (!row.documentId || !row.sourceDocumentId || !row.provenance?.workId) throw new Error("Cada ejemplo requiere documentId, sourceDocumentId y provenance.workId.");
 }
-const trainSources = new Set(trainRows.map(row => row.sourceDocumentId));
-const leaked = testRows.find(row => trainSources.has(row.sourceDocumentId));
-if (leaked) throw new Error("Fuga de partición: sourceDocumentId aparece en train y test.");
+const trainWorks = new Set(trainRows.map(row => row.provenance.workId));
+const leaked = testRows.find(row => trainWorks.has(row.provenance.workId));
+if (leaked) throw new Error("Fuga de partición: workId aparece en train y test.");
 const allVariants = Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat();
 const model = NarrativeNeuralEngine.train(trainRows, {
   requireAllTasks: true,

@@ -50,13 +50,18 @@ npm --prefix 2 run discover:common-voice-v27-targets -- --output ./common-voice-
 
 El workflow Area 2-3 narrative integration ejecuta la misma consulta después del build independiente de Área 2 y publica el JSON metadata-only como artefacto con retención de 30 días. La consulta es pública y no necesita API key; no llama al endpoint de descarga.
 
-## 5. Estado y límites al crear DATA-190
+## 5. Evidencia de ejecución y límites
 
-- El código y las regresiones de paginación/coincidencia exacta están añadidos.
-- El primer ID individual confirmado manualmente continúa siendo nn-NO (cmu5ox9rt00ylmh073m7dl7ij); th también tiene ficha individual; nb-NO permanece pendiente de ID individual fijado.
-- No se ha recibido aún el informe real producido por el workflow nuevo en el HEAD que contiene DATA-190; no se adelanta el número de tags que aparecerán.
-- Los candidatos que salgan del descubrimiento pasan después por revisión de términos/condiciones, aceptación por el propietario en MDC, verificación de metadatos individuales y descarga autenticada DATA-189.
+**Primera ejecución real de la consulta general, run 47624137052, commit `bd2c4d9291a457e983a16b35bbf4cf0d3dea9f0f`:** la API pública devolvió 165 resultados en dos páginas; tras filtrar metadatos exactos, la consulta general encontró 18 tags objetivo y 16 idiomas base, con 79 tags sin coincidencia y 14 idiomas base sin coincidencia en esa búsqueda. Esto es el resultado de los filtros de catálogo utilizados, no una cobertura completa de Common Voice.
 
-## 6. Próximo paso
+La revisión reveló que el buscador general no devolvía dos fichas individuales previamente identificadas (`nn-NO` y `th`). DATA-190 se amplió para consultar directamente el detalle público y metadata Croissant de cada ID del registro con `evidenceKind=dataset-detail`. Una ficha solo se suma si la API confirma ID, URL canónica, locale exacto, release v27.0, CC0-1.0, task y archivo, y Croissant confirma `inLanguage`, licencia y URL exactos. Un locale diferente se rechaza, aunque el idioma base coincida. El workflow del HEAD actualizado debe volver a generar el artefacto para obtener el conteo revisado.
 
-Examinar el artefacto del primer CI de DATA-190; actualizar el registro solo con IDs individuales y locales comprobados, y priorizar los tags faltantes. Después, ejecutar adquisiciones autenticadas lote por lote y reconciliar recibos privados antes de contar frases importadas.
+Estado de autorización por ficha individual: `nn-NO` (cmu5ox9rt00ylmh073m7dl7ij) y `th` (cmu5x5tj000f2nq0755h8qcy5) tienen IDs y locales en el registro; `nb-NO` aparece solo en una ficha de catálogo y sigue sin ID individual. Ninguna ficha de metadata está aprobada para descarga automáticamente.
+
+No se han descargado paquetes ni importado frases en estas ejecuciones de descubrimiento. Los contadores de descarga/importación/entrenamiento continúan en cero. La descarga real exige aceptación humana de términos y credencial API del propietario, según DATA-189.
+
+## 6. Próximos pasos
+
+1. Examinar el artefacto del primer CI que incluya el cruce directo por ID, y confirmar que `nn-NO` y `th` coinciden en la API oficial.
+2. Actualizar el registro solo con IDs individuales, locales exactos y metadatos verificables; investigar los tags restantes.
+3. Ejecutar adquisiciones autenticadas lote por lote y reconciliar los recibos privados antes de contar frases importadas.

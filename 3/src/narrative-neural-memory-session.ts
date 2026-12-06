@@ -90,8 +90,6 @@ export class NarrativeNeuralSequenceMemorySession{
 
   async reset(snapshot:Pick<DocumentSnapshot,"projectId"|"documentId"|"narrativeId"|"language"|"variantTag">):Promise<void>{
     if(!snapshot.variantTag)return;
-    const engine=selectNarrativeNeuralSequenceEngineForDocument(this.engines,snapshot.language,snapshot.variantTag);
-    if(!engine)return;
     await this.repository.delete({
       projectId:snapshot.projectId,narrativeId:snapshot.narrativeId??snapshot.documentId,
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language:snapshot.language,variant:snapshot.variantTag

@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { annotateArea2OriginalWriting } from "../dist/narrative-neural-corpus-supervision.js";
+const valid = {
+  documentId: "A2-DATA77-en-NOTICE-001", sourceId: "A2-DATA77-en-SOURCE-NOTICE-001",
+  baseLanguage: "en", variantTag: "en", partition: "development", genre: "original-public-notice",
+  text: "Yesterday, Mara opened the archive because the report had arrived. She explained the delay.",
+  authorshipClass: "assistant-generated-original-project-writing", origin: "project-created",
+  humanAuthored: false, thirdPartyContentUsed: false, goldStatus: "not-gold"
+};
+test("creates all seven weakly supervised tasks from verified project-original writing", () => {
+  const examples = annotateArea2OriginalWriting(valid);
+  assert.equal(examples.length, 7);
+  assert.deepEqual(examples.map(x => x.task), ["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"]);
+  assert.ok(examples.every(x => x.provenance.origin === "project-original" && x.provenance.split === "train"));
+  assert.equal(examples.find(x => x.task === "temporal").label, "signal-present");
+  assert.equal(examples.find(x => x.task === "causal").label, "signal-present");
+  assert.equal(examples.find(x => x.task === "reference").label, "signal-present");
+});
+test("keeps source test partition out of training", () => {
+  const examples = annotateArea2OriginalWriting({ ...valid, partition: "test" });
+  assert.ok(examples.every(x => x.provenance.split === "test" && x.provenance.purpose === "evaluation"));
+});
+test("rejects non-project, human-mislabeled, or third-party source material", () => {
+  assert.throws(() => annotateArea2OriginalWriting({ ...valid, thirdPartyContentUsed: true }), /Solo se admite/u);
+  assert.throws(() => annotateArea2OriginalWriting({ ...valid, humanAuthored: true }), /Solo se admite/u);
+  assert.throws(() => annotateArea2OriginalWriting({ ...valid, origin: "external-corpus" }), /Solo se admite/u);
+});

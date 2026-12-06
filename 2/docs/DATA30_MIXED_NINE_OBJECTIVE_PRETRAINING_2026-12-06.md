@@ -9,8 +9,8 @@ Construir un único conjunto balanceado y trazable y entrenar un único modelo c
 | Objetivo | Fuente | Estado de supervisión | Alcance y límites |
 |---|---|---|---|
 | Reconocimiento lingüístico | Corpus original del proyecto | `machine-derived` | Etiquetas de idioma base tomadas de metadatos; proxy inicial, no prueba independiente. Common Voice queda como mejora pendiente. |
-| Morfología | Universal Dependencies 2.19 | `source-annotated` | Solo treebanks PD/CC0 y etiquetas de idioma base reconocidas. CoNLL-U: FORM, LEMMA, UPOS, XPOS, FEATS. |
-| Sintaxis | Universal Dependencies 2.19 | `source-annotated` | Solo treebanks PD/CC0; CoNLL-U: ID, HEAD, DEPREL, DEPS. |
+| Morfología | Universal Dependencies 2.19 | `source-annotated` | Solo treebanks PD/CC0 y CC BY 4.0 con atribución y etiquetas de idioma base reconocidas. CoNLL-U: FORM, LEMMA, UPOS, XPOS, FEATS. |
+| Sintaxis | Universal Dependencies 2.19 | `source-annotated` | Solo treebanks PD/CC0 y CC BY 4.0 con atribución; CoNLL-U: ID, HEAD, DEPREL, DEPS. |
 | Semántica | Wikidata CC0 | `source-annotated` | Predicción de relaciones RDF estructuradas. No equivale a comprensión semántica contextual de oraciones. |
 | Contexto | Corpus original del proyecto | `machine-derived` | Predicción de oración adyacente; proxy débil, no anotación discursiva experta. |
 | Comprensión | Corpus original del proyecto | `machine-derived` | Recuperación de fragmentos tipo cloze; no es QA ni comprensión gold. |

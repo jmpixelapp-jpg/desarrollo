@@ -87,6 +87,7 @@ export interface NarrativeNeuralTrainingReport {
   readonly provenanceCounts: Readonly<Record<NarrativeDataOrigin, number>>;
   readonly languageVariantCounts: Readonly<Record<string, number>>;
   readonly variantTaskCounts: Readonly<Record<string, number>>;
+  readonly provenanceSummary: readonly { readonly origin: NarrativeDataOrigin; readonly sourceId: string; readonly release: string; readonly licenseId: string; readonly checksumSha256?: string }[];
   readonly limitations: readonly string[];
 }
 
@@ -177,6 +178,8 @@ function encode(text: string, size: number, seed: number, language = "und", vari
     const index = hash % size;
     vector[index] = (vector[index] ?? 0) + ((hash & 1) === 0 ? weight : -weight);
   };
+  add("language:" + language, 0.8);
+  add("variant:" + variant, 1.0);
   for (const token of normalized.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)) {
     add("w:" + token, 1.5);
     const points = Array.from("^" + token + "$");
@@ -332,6 +335,12 @@ export class NarrativeNeuralEngine {
     const labelCounts: Record<string, number> = {};
     const languageVariantCounts: Record<string, number> = {};
     const variantTaskCounts: Record<string, number> = {};
+    const provenanceSummary = [...new Map(examples.map(example => {
+      const p = example.provenance;
+      const key = [p.origin, p.sourceId, p.release, p.licenseId].join("|");
+      return [key, { origin: p.origin, sourceId: p.sourceId, release: p.release, licenseId: p.licenseId,
+        ...(p.checksumSha256 ? { checksumSha256: p.checksumSha256 } : {}) }];
+    })).values()];
     const provenanceCounts: Record<NarrativeDataOrigin, number> = {
       "external-corpus": 0, "project-original": 0, "synthetic-test": 0
     };
@@ -355,7 +364,7 @@ export class NarrativeNeuralEngine {
       trainingAccuracy: correct / examples.length,
       languages: [...new Set(examples.map(item => item.language))].sort(),
       variants: [...new Set(examples.map(item => item.variant))].sort(),
-      provenanceCounts, languageVariantCounts, variantTaskCounts,
+      provenanceCounts, languageVariantCounts, variantTaskCounts, provenanceSummary,
       limitations: [
         "La exactitud informada es sobre entrenamiento; no es una métrica de generalización.",
         "El clasificador aprende etiquetas de unidades de evidencia, no extrae por sí solo eventos ni entidades desde una obra.",

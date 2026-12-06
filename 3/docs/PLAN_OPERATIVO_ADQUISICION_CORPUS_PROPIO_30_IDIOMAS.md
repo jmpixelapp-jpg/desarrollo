@@ -10,7 +10,7 @@
 
 ## 1. Objetivo
 
-Construir treinta paquetes lingüísticos con textos originales creados por el equipo o por colaboradores contratados/encargados expresamente para el proyecto, con derechos documentados a favor del proyecto. No usar corpus externos de terceros como sustituto de estos recursos propios. Los datasets externos (UD, Common Voice, OPUS u otros) pueden utilizarse por una vía separada para entrenamiento/evaluación de componentes propios cuando sus condiciones concretas lo permitan, conforme a docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. No sustituyen los paquetes originales propios ni el gold humano requerido por este plan.
+Construir treinta paquetes lingüísticos con textos originales creados por el equipo o por colaboradores contratados/encargados expresamente para el proyecto, con derechos documentados a favor del proyecto. No usar corpus externos de terceros como sustituto de estos recursos propios. Los datasets externos (UD, Common Voice, OPUS u otros) pueden utilizarse por una vía separada para desarrollo, entrenamiento, calibración, regresión y evaluación de componentes propios cuando sus condiciones concretas lo permitan, conforme a docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. No sustituyen los paquetes originales propios ni el gold humano requerido por este plan.
 
 El intake de Área 1 `stage:own-data` acepta archivos locales creados por el equipo o recibidos mediante encargo con derechos documentados a favor del proyecto. No descarga datos ni genera textos. Área 3 no debe implementar lectores, parsers ni recalcular hashes.
 

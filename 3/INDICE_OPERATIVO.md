@@ -109,12 +109,15 @@ Documento rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARR
 8. [Evaluación multilingüe gold](docs/EVALUACION_INTERPRETACION_MULTILINGUE_GOLD.md)
 9. Revisar analizadores, adaptadores, exports y pruebas por dominio.
 
-## Historial de autorizaciones externas — supersedidas
+## Política vigente de corpus externos — COMPRENSIÓN-30
 
-Los documentos siguientes registran conversaciones y solicitudes anteriores. No conceden permiso para adquirir, almacenar, entrenar o incorporar material externo bajo la política vigente. Consultar exclusivamente [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md) para el alcance actual.
-- [Autorización de uso de corpus externos](docs/AUTORIZACION_USO_CORPUS_EXTERNO_2026-12-02.md)
-- [Solicitud de paquetes de corpus a Área 2](docs/SOLICITUD_CORPUS_EXTERNO_A_AREA2_2026-12-02.md)
-- [Bitácora de autorización](docs/BITACORA_SESION_2026-12-02_CORPUS_EXTERNO.md)
+La autorización del propietario para utilizar corpus externos como datos de desarrollo, entrenamiento, calibración, regresión y evaluación está vigente, sujeta a la licencia y derechos de cada fuente. Consultar primero:
+- [Política operativa vigente](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md)
+- [Autorización del propietario reafirmada](docs/AUTORIZACION_USO_CORPUS_EXTERNO_2026-12-02.md)
+- [Política de desarrollo propio sin software de terceros](docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md)
+- [Registro de fuentes candidatas](docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md)
+
+La adquisición primaria sigue correspondiendo a Área 2. Los documentos y registros de 2026-12-02 se conservan como historial de la autorización, no como permisos por fuente. La política específica de Área 3 prevalece sobre las notas históricas reference-only; no libera automáticamente los 29 archivos en cuarentena.
 
 ## Optimizaciones recientes
 - [Escáner multilingüe de negación: rendimiento, límites y variantes tipográficas](docs/OPTIMIZACION_ESCANER_NEGACION_MULTILINGUE.md)

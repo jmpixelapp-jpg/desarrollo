@@ -126,3 +126,29 @@ test("does not copy exception text that could contain manuscript or corpus fragm
   assert.doesNotMatch(JSON.stringify(result.failures),new RegExp(secret));
   assert.match(result.failures[0].message,/withheld to protect source text/);
 });
+
+test("rejects evidence emitted for a different locale or unrequested layer",async()=>{
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[
+      {...evidence("statistical","candidate","syntax","wrong-locale"),languageTag:"fr"}
+    ])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,request);
+  assert.equal(result.status,"partial");
+  assert.deepEqual(result.executedEngines,["linguistic-specialist"]);
+  assert.deepEqual(result.unavailableEngines,["statistical"]);
+  assert.equal(result.evidence.length,0);
+});
+
+test("rejects duplicate evidence identifiers from one engine",async()=>{
+  const duplicate=evidence("statistical","candidate","syntax","duplicate-id");
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[duplicate,{...duplicate,payload:{reading:"second"}}])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,request);
+  assert.equal(result.status,"partial");
+  assert.deepEqual(result.unavailableEngines,["statistical"]);
+  assert.equal(result.evidence.length,0);
+});

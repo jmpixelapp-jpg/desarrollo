@@ -9,8 +9,9 @@ import type {
   Runtime30NeuralEngine as Runtime30NeuralEngineContract,
 } from "./language-engine-contracts.js";
 
-export const RUNTIME30_NEURAL_SCHEMA = "runtime30-char-context-v1";
-export const RUNTIME30_NEURAL_VERSION = "0.1.0";
+export const RUNTIME30_NEURAL_SCHEMA = "runtime30-char-context-window-v2";
+export const RUNTIME30_NEURAL_VERSION = "0.2.0";
+export const RUNTIME30_NEURAL_CONTEXT_WINDOW = 4;
 
 export interface Runtime30TrainingDocument {
   readonly sourceId: string;
@@ -37,7 +38,9 @@ export interface Runtime30NeuralCheckpoint {
   readonly epochs: number;
   readonly learningRate: number;
   readonly vocabulary: readonly string[];
+  readonly contextWindowSize: number;
   readonly embeddingSize: number;
+  readonly languageEmbeddings: readonly number[];
   readonly embeddings: readonly number[];
   readonly outputWeights: readonly number[];
   readonly outputBias: readonly number[];
@@ -68,144 +71,113 @@ export function trainRuntime30NeuralModel(
   if (documents.length === 0) throw new Error("Training requires at least one document.");
   if (!/^[a-f0-9]{64}$/iu.test(options.manifestSha256)) throw new Error("A SHA-256 manifest hash is required.");
   const sourceIds = [...new Set(documents.map((document) => document.sourceId))].sort();
-  if (sourceIds.some((id) => !options.authorizedSourceIds.has(id))) {
-    throw new Error("Training blocked: a source is not in the approved RUNTIME-30 allowlist.");
-  }
-  if (documents.some((document) => document.text.length === 0 || document.languageTag.length === 0)) {
-    throw new Error("Training documents must have non-empty text and language tags.");
-  }
-
-  const seed = options.seed ?? 30_120_626;
-  const epochs = options.epochs ?? 3;
-  const learningRate = options.learningRate ?? 0.025;
-  const embeddingSize = options.embeddingSize ?? 24;
-  const maxVocabulary = options.maxVocabulary ?? DEFAULT_MAX_VOCABULARY;
-  if (!Number.isInteger(epochs) || epochs < 1 || epochs > MAX_EPOCHS) throw new Error("epochs must be between 1 and 20.");
-  if (!Number.isFinite(learningRate) || learningRate <= 0 || learningRate > 1) throw new Error("learningRate must be in (0, 1].");
-  if (!Number.isInteger(embeddingSize) || embeddingSize < 2 || embeddingSize > MAX_EMBEDDING_SIZE) throw new Error("embeddingSize must be between 2 and 128.");
-  if (!Number.isInteger(maxVocabulary) || maxVocabulary < 8 || maxVocabulary > 4096) throw new Error("maxVocabulary must be between 8 and 4096.");
-
-  const allPoints = documents.flatMap((document) => Array.from(document.text.normalize("NFC")));
-  const counts = new Map<string, number>();
-  for (const point of allPoints) counts.set(point, (counts.get(point) ?? 0) + 1);
-  const vocabulary = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || compareOrdinal(a[0], b[0]))
-    .slice(0, maxVocabulary - 1)
-    .map(([point]) => point);
+  if (sourceIds.some((id) => !options.authorizedSourceIds.has(id))) throw new Error("Training blocked: a source is not in the approved RUNTIME-30 allowlist.");
+  if (documents.some((document) => document.text.length === 0 || document.languageTag.length === 0)) throw new Error("Training documents must have non-empty text and language tags.");
+  const seed=options.seed??30_120_626, epochs=options.epochs??3, learningRate=options.learningRate??0.025;
+  const embeddingSize=options.embeddingSize??24, maxVocabulary=options.maxVocabulary??DEFAULT_MAX_VOCABULARY;
+  if(!Number.isInteger(epochs)||epochs<1||epochs>MAX_EPOCHS)throw new Error("epochs must be between 1 and 20.");
+  if(!Number.isFinite(learningRate)||learningRate<=0||learningRate>1)throw new Error("learningRate must be in (0, 1].");
+  if(!Number.isInteger(embeddingSize)||embeddingSize<2||embeddingSize>MAX_EMBEDDING_SIZE)throw new Error("embeddingSize must be between 2 and 128.");
+  if(!Number.isInteger(maxVocabulary)||maxVocabulary<8||maxVocabulary>4096)throw new Error("maxVocabulary must be between 8 and 4096.");
+  const counts=new Map<string,number>();
+  for(const document of documents)for(const point of Array.from(document.text.normalize("NFC")))counts.set(point,(counts.get(point)??0)+1);
+  const vocabulary=[...counts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0])).slice(0,maxVocabulary-1).map(([point])=>point);
   vocabulary.push("<unk>");
-  const index = new Map(vocabulary.map((point, i) => [point, i]));
-  const sequences = documents.map((document) =>
-    Array.from(document.text.normalize("NFC"), (point) => index.get(point) ?? vocabulary.length - 1),
-  );
-  const exampleCount = sequences.reduce((sum, sequence) => sum + Math.max(0, sequence.length - 1), 0);
-  if (exampleCount < 1 || exampleCount > MAX_TRAINING_EXAMPLES) {
-    throw new Error("Training examples must be between 1 and " + MAX_TRAINING_EXAMPLES + ".");
-  }
-
-  const vocabSize = vocabulary.length;
-  const embeddings = new Float64Array(vocabSize * embeddingSize);
-  const outputWeights = new Float64Array(vocabSize * embeddingSize);
-  const outputBias = new Float64Array(vocabSize);
-  let randomState = seed >>> 0;
-  const random = () => {
-    randomState ^= randomState << 13;
-    randomState ^= randomState >>> 17;
-    randomState ^= randomState << 5;
-    return (randomState >>> 0) / 0x1_0000_0000;
-  };
-  const scale = Math.sqrt(2 / embeddingSize);
-  for (let i = 0; i < embeddings.length; i++) embeddings[i] = (random() * 2 - 1) * scale;
-  for (let i = 0; i < outputWeights.length; i++) outputWeights[i] = (random() * 2 - 1) * scale;
-
-  const lossByEpoch: number[] = [];
-  for (let epoch = 0; epoch < epochs; epoch++) {
-    let loss = 0;
-    let seen = 0;
-    for (const sequence of sequences) {
-      for (let position = 0; position < sequence.length - 1; position++) {
-        const input = sequence[position] ?? vocabSize - 1;
-        const target = sequence[position + 1] ?? vocabSize - 1;
-        const hidden = new Float64Array(embeddingSize);
-        const logits = new Float64Array(vocabSize);
-        let maxLogit = Number.NEGATIVE_INFINITY;
-        for (let d = 0; d < embeddingSize; d++) hidden[d] = Math.tanh(embeddings[input * embeddingSize + d] ?? 0);
-        for (let token = 0; token < vocabSize; token++) {
-          let value = outputBias[token] ?? 0;
-          for (let d = 0; d < embeddingSize; d++) value += (outputWeights[token * embeddingSize + d] ?? 0) * (hidden[d] ?? 0);
-          logits[token] = value;
-          if (value > maxLogit) maxLogit = value;
+  const index=new Map(vocabulary.map((point,i)=>[point,i]));
+  const languageTags=[...new Set(documents.map(document=>document.languageTag))].sort(compareOrdinal);
+  const languageIndex=new Map(languageTags.map((tag,i)=>[tag,i]));
+  const sequences=documents.map(document=>({language:languageIndex.get(document.languageTag)??0,points:Array.from(document.text.normalize("NFC"),point=>index.get(point)??vocabulary.length-1)}));
+  const exampleCount=sequences.reduce((sum,sequence)=>sum+Math.max(0,sequence.points.length-1),0);
+  if(exampleCount<1||exampleCount>MAX_TRAINING_EXAMPLES)throw new Error("Training examples must be between 1 and "+MAX_TRAINING_EXAMPLES+".");
+  const vocabSize=vocabulary.length;
+  const embeddings=new Float64Array(vocabSize*embeddingSize);
+  const languageEmbeddings=new Float64Array(languageTags.length*embeddingSize);
+  const outputWeights=new Float64Array(vocabSize*embeddingSize);
+  const outputBias=new Float64Array(vocabSize);
+  let randomState=seed>>>0;
+  const random=()=>{randomState^=randomState<<13;randomState^=randomState>>>17;randomState^=randomState<<5;return(randomState>>>0)/0x1_0000_0000;};
+  const scale=Math.sqrt(2/embeddingSize);
+  for(let i=0;i<embeddings.length;i++)embeddings[i]=(random()*2-1)*scale;
+  for(let i=0;i<languageEmbeddings.length;i++)languageEmbeddings[i]=(random()*2-1)*scale;
+  for(let i=0;i<outputWeights.length;i++)outputWeights[i]=(random()*2-1)*scale;
+  const lossByEpoch:number[]=[];
+  for(let epoch=0;epoch<epochs;epoch++){
+    let loss=0,seen=0;
+    for(const sequence of sequences){
+      for(let position=1;position<sequence.points.length;position++){
+        const target=sequence.points[position]??vocabSize-1;
+        const context=sequence.points.slice(Math.max(0,position-RUNTIME30_NEURAL_CONTEXT_WINDOW),position);
+        const contextScale=1/context.length,languageOffset=sequence.language*embeddingSize;
+        const hidden=new Float64Array(embeddingSize),logits=new Float64Array(vocabSize);
+        let maxLogit=Number.NEGATIVE_INFINITY;
+        for(let d=0;d<embeddingSize;d++){
+          let activation=languageEmbeddings[languageOffset+d]??0;
+          for(const input of context)activation+=(embeddings[input*embeddingSize+d]??0)*contextScale;
+          hidden[d]=Math.tanh(activation);
         }
-        let denominator = 0;
-        for (let token = 0; token < vocabSize; token++) {
-          const value = Math.exp((logits[token] ?? 0) - maxLogit);
-          logits[token] = value;
-          denominator += value;
+        for(let token=0;token<vocabSize;token++){
+          let value=outputBias[token]??0;
+          for(let d=0;d<embeddingSize;d++)value+=(outputWeights[token*embeddingSize+d]??0)*(hidden[d]??0);
+          logits[token]=value;if(value>maxLogit)maxLogit=value;
         }
-        loss -= Math.log(Math.max(Number.EPSILON, (logits[target] ?? 0) / denominator));
-        for (let token = 0; token < vocabSize; token++) {
-          const probability = (logits[token] ?? 0) / denominator;
-          const gradient = probability - (token === target ? 1 : 0);
-          outputBias[token] = (outputBias[token] ?? 0) - learningRate * gradient;
-          for (let d = 0; d < embeddingSize; d++) {
-            const weightIndex = token * embeddingSize + d;
-            const oldWeight = outputWeights[weightIndex] ?? 0;
-            const hiddenValue = hidden[d] ?? 0;
-            outputWeights[weightIndex] = oldWeight - learningRate * gradient * hiddenValue;
-            const embeddingIndex = input * embeddingSize + d;
-            const derivative = (1 - hiddenValue * hiddenValue) * gradient * oldWeight;
-            embeddings[embeddingIndex] = (embeddings[embeddingIndex] ?? 0) - learningRate * derivative;
+        let denominator=0;
+        for(let token=0;token<vocabSize;token++){const value=Math.exp((logits[token]??0)-maxLogit);logits[token]=value;denominator+=value;}
+        loss-=Math.log(Math.max(Number.EPSILON,(logits[target]??0)/denominator));
+        const hiddenGradient=new Float64Array(embeddingSize);
+        for(let token=0;token<vocabSize;token++){
+          const probability=(logits[token]??0)/denominator,gradient=probability-(token===target?1:0);
+          outputBias[token]=(outputBias[token]??0)-learningRate*gradient;
+          for(let d=0;d<embeddingSize;d++){
+            const wi=token*embeddingSize+d,oldWeight=outputWeights[wi]??0;
+            hiddenGradient[d]=(hiddenGradient[d]??0)+gradient*oldWeight;
+            outputWeights[wi]=oldWeight-learningRate*gradient*(hidden[d]??0);
           }
+        }
+        for(let d=0;d<embeddingSize;d++){
+          const value=hidden[d]??0,gradient=(hiddenGradient[d]??0)*(1-value*value);
+          languageEmbeddings[languageOffset+d]=(languageEmbeddings[languageOffset+d]??0)-learningRate*gradient;
+          for(const input of context){const ei=input*embeddingSize+d;embeddings[ei]=(embeddings[ei]??0)-learningRate*gradient*contextScale;}
         }
         seen++;
       }
     }
-    lossByEpoch.push(seen === 0 ? 0 : loss / seen);
+    lossByEpoch.push(seen===0?0:loss/seen);
   }
-
   return {
-    schema: RUNTIME30_NEURAL_SCHEMA,
-    modelId: "runtime30-char-context",
-    modelVersion: RUNTIME30_NEURAL_VERSION,
-    manifestSha256: options.manifestSha256.toLowerCase(),
-    sourceIds,
-    languageTags: [...new Set(documents.map((document) => document.languageTag))].sort(),
-    seed,
-    epochs,
-    learningRate,
-    vocabulary,
-    embeddingSize,
-    embeddings: Array.from(embeddings),
-    outputWeights: Array.from(outputWeights),
-    outputBias: Array.from(outputBias),
-    training: { examples: exampleCount, finalLoss: lossByEpoch[lossByEpoch.length - 1] ?? 0, lossByEpoch },
+    schema:RUNTIME30_NEURAL_SCHEMA,modelId:"runtime30-multilingual-context-window",modelVersion:RUNTIME30_NEURAL_VERSION,
+    manifestSha256:options.manifestSha256.toLowerCase(),sourceIds,languageTags,seed,epochs,learningRate,vocabulary,
+    contextWindowSize:RUNTIME30_NEURAL_CONTEXT_WINDOW,embeddingSize,embeddings:Array.from(embeddings),
+    languageEmbeddings:Array.from(languageEmbeddings),outputWeights:Array.from(outputWeights),outputBias:Array.from(outputBias),
+    training:{examples:exampleCount,finalLoss:lossByEpoch[lossByEpoch.length-1]??0,lossByEpoch},
   };
 }
 
 export function predictRuntime30NextCodePoint(
-  checkpoint: Runtime30NeuralCheckpoint,
-  context: string,
-  topK = 5,
+  checkpoint: Runtime30NeuralCheckpoint, context: string, topK = 5, languageTag?: string,
 ): readonly Runtime30NeuralPrediction[] {
   validateCheckpoint(checkpoint);
-  if (!Number.isInteger(topK) || topK < 1 || topK > 32) throw new Error("topK must be between 1 and 32.");
-  const points = Array.from(context.normalize("NFC"));
-  if (points.length === 0) return [];
-  const vocab = new Map(checkpoint.vocabulary.map((point, i) => [point, i]));
-  const input = vocab.get(points[points.length - 1] ?? "") ?? checkpoint.vocabulary.length - 1;
-  const { vocabulary, embeddingSize } = checkpoint;
-  const hidden = new Float64Array(embeddingSize);
-  for (let d = 0; d < embeddingSize; d++) hidden[d] = Math.tanh(checkpoint.embeddings[input * embeddingSize + d] ?? 0);
-  const logits = vocabulary.map((_, token) => {
-    let value = checkpoint.outputBias[token] ?? 0;
-    for (let d = 0; d < embeddingSize; d++) value += (checkpoint.outputWeights[token * embeddingSize + d] ?? 0) * (hidden[d] ?? 0);
+  if(!Number.isInteger(topK)||topK<1||topK>32)throw new Error("topK must be between 1 and 32.");
+  const points=Array.from(context.normalize("NFC"));if(points.length===0)return [];
+  const selectedLanguage=languageTag??checkpoint.languageTags[0];
+  const languageIndex=checkpoint.languageTags.indexOf(selectedLanguage??"");
+  if(languageIndex<0)throw new Error("Neural checkpoint has no parameters for language "+selectedLanguage+".");
+  const vocab=new Map(checkpoint.vocabulary.map((point,i)=>[point,i]));
+  const inputs=points.slice(-checkpoint.contextWindowSize).map(point=>vocab.get(point)??checkpoint.vocabulary.length-1);
+  const contextScale=1/inputs.length,{vocabulary,embeddingSize}=checkpoint,hidden=new Float64Array(embeddingSize);
+  const languageOffset=languageIndex*embeddingSize;
+  for(let d=0;d<embeddingSize;d++){
+    let activation=checkpoint.languageEmbeddings[languageOffset+d]??0;
+    for(const input of inputs)activation+=(checkpoint.embeddings[input*embeddingSize+d]??0)*contextScale;
+    hidden[d]=Math.tanh(activation);
+  }
+  const logits=vocabulary.map((_,token)=>{
+    let value=checkpoint.outputBias[token]??0;
+    for(let d=0;d<embeddingSize;d++)value+=(checkpoint.outputWeights[token*embeddingSize+d]??0)*(hidden[d]??0);
     return value;
   });
-  const maxLogit = Math.max(...logits);
-  const exp = logits.map((value) => Math.exp(value - maxLogit));
-  const denominator = exp.reduce((sum, value) => sum + value, 0);
-  return exp.map((value, i) => ({ codePoint: vocabulary[i] === "<unk>" ? "�" : vocabulary[i] ?? "�", score: value / denominator }))
-    .sort((a, b) => b.score - a.score || compareOrdinal(a.codePoint, b.codePoint))
-    .slice(0, topK);
+  const maxLogit=Math.max(...logits),exp=logits.map(value=>Math.exp(value-maxLogit)),denominator=exp.reduce((sum,value)=>sum+value,0);
+  return exp.map((value,i)=>({codePoint:vocabulary[i]==="<unk>"?"�":vocabulary[i]??"�",score:value/denominator}))
+    .sort((a,b)=>b.score-a.score||compareOrdinal(a.codePoint,b.codePoint)).slice(0,topK);
 }
 
 export function serializeRuntime30NeuralCheckpoint(checkpoint: Runtime30NeuralCheckpoint): string {
@@ -235,7 +207,7 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {
-    const predictions = predictRuntime30NextCodePoint(this.#checkpoint, request.text, this.#topK);
+    const predictions = predictRuntime30NextCodePoint(this.#checkpoint, request.text, this.#topK, request.languageTag);
     return {
       engine: "neural",
       engineVersion: this.modelVersion,
@@ -251,7 +223,7 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
         sourceKind: "runtime-observation",
         provenance: [this.modelId, this.#checkpoint.manifestSha256],
       }],
-      diagnostics: ["Character-context neural baseline; not a semantic or syntactic parser."],
+      diagnostics: ["Four-code-point multilingual context-window neural model with learned language embeddings; not yet a semantic or syntactic parser."],
     };
   }
 }
@@ -259,8 +231,10 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
 function validateCheckpoint(checkpoint: Runtime30NeuralCheckpoint): void {
   if (checkpoint.schema !== RUNTIME30_NEURAL_SCHEMA) throw new Error("Unsupported neural checkpoint schema.");
   const size = checkpoint.vocabulary.length * checkpoint.embeddingSize;
+  const languageSize = checkpoint.languageTags.length * checkpoint.embeddingSize;
   if (checkpoint.embeddingSize < 2 || checkpoint.vocabulary.length < 2 ||
-      checkpoint.embeddings.length !== size || checkpoint.outputWeights.length !== size ||
+      checkpoint.contextWindowSize !== RUNTIME30_NEURAL_CONTEXT_WINDOW || checkpoint.languageTags.length === 0 ||
+      checkpoint.embeddings.length !== size || checkpoint.languageEmbeddings.length !== languageSize || checkpoint.outputWeights.length !== size ||
       checkpoint.outputBias.length !== checkpoint.vocabulary.length ||
       !checkpoint.embeddings.every(Number.isFinite) ||
       !checkpoint.outputWeights.every(Number.isFinite) ||

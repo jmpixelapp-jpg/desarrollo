@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Acquire three small, datasheet-verified Mozilla Data Collective CC0 text corpora.
 
-Temporary acquisition housekeeping: allow the current workflow to free a stale WDQS runner.
-
 Datasets are admitted only after the public MDC API reports CC0-1.0 and their
 datasheets establish public-domain/CC0 rights for the underlying text. Derived
 continuation/context/fact examples are marked machine-derived, never gold.

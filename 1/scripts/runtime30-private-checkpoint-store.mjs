@@ -5,14 +5,16 @@
  * to a mode-0600 file outside the repository and remains transient on the runner.
  */
 import {createCipheriv,createDecipheriv,createHash,randomBytes} from "node:crypto";
+import {gzipSync,gunzipSync} from "node:zlib";
 import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 
-export const RUNTIME30_CHECKPOINT_ENVELOPE_SCHEMA="runtime30-encrypted-checkpoint-envelope/1";
+export const RUNTIME30_CHECKPOINT_ENVELOPE_SCHEMA="runtime30-encrypted-checkpoint-envelope/2";
 const AAD="RUNTIME30-PRIVATE-CHECKPOINT/1";
-const MAX_BYTES=50*1024*1024;
-const MAX_ENVELOPE_BYTES=Math.ceil(MAX_BYTES*4/3)+16_384;
+const MAX_COMPRESSED_BYTES=50*1024*1024;
+const MAX_PLAINTEXT_BYTES=128*1024*1024;
+const MAX_ENVELOPE_BYTES=Math.ceil(MAX_COMPRESSED_BYTES*4/3)+16_384;
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..","..");
 
 function sha256(value){return createHash("sha256").update(value).digest("hex");}
@@ -30,16 +32,20 @@ function validateEndpoint(value){
   return url.toString();
 }
 export function encryptRuntime30Checkpoint(plaintext,keyBase64){
-  if(typeof plaintext!=="string"||Buffer.byteLength(plaintext,"utf8")>MAX_BYTES)throw new Error("Checkpoint plaintext is invalid or exceeds the 50 MiB limit.");
+  if(typeof plaintext!=="string"||Buffer.byteLength(plaintext,"utf8")>MAX_PLAINTEXT_BYTES)throw new Error("Checkpoint plaintext is invalid or exceeds the 128 MiB safety limit.");
   JSON.parse(plaintext);
+  const compressed=gzipSync(Buffer.from(plaintext,"utf8"),{level:6});
+  if(compressed.length>MAX_COMPRESSED_BYTES)throw new Error("Compressed checkpoint exceeds the 50 MiB transport limit.");
   const key=requiredKey(keyBase64),nonce=randomBytes(12);
   const cipher=createCipheriv("aes-256-gcm",key,nonce);
   cipher.setAAD(Buffer.from(AAD,"utf8"));
-  const ciphertext=Buffer.concat([cipher.update(plaintext,"utf8"),cipher.final()]);
+  const ciphertext=Buffer.concat([cipher.update(compressed),cipher.final()]);
   const envelope={
     schema:RUNTIME30_CHECKPOINT_ENVELOPE_SCHEMA,
     algorithm:"AES-256-GCM",
+    compression:"gzip",
     aad:AAD,
+    plaintextSha256:sha256(Buffer.from(plaintext,"utf8")),
     nonce:nonce.toString("base64"),
     tag:cipher.getAuthTag().toString("base64"),
     ciphertextSha256:sha256(ciphertext),
@@ -51,19 +57,25 @@ export function decryptRuntime30Checkpoint(envelopeText,keyBase64){
   if(typeof envelopeText!=="string"||Buffer.byteLength(envelopeText,"utf8")>MAX_ENVELOPE_BYTES)throw new Error("Encrypted checkpoint envelope is invalid or too large.");
   let envelope;
   try{envelope=JSON.parse(envelopeText);}catch{throw new Error("Encrypted checkpoint envelope is not valid JSON.");}
-  if(envelope?.schema!==RUNTIME30_CHECKPOINT_ENVELOPE_SCHEMA||envelope.algorithm!=="AES-256-GCM"||envelope.aad!==AAD||
+  if(envelope?.schema!==RUNTIME30_CHECKPOINT_ENVELOPE_SCHEMA||envelope.algorithm!=="AES-256-GCM"||envelope.compression!=="gzip"||envelope.aad!==AAD||
      typeof envelope.nonce!=="string"||typeof envelope.tag!=="string"||typeof envelope.ciphertext!=="string"||
-     !/^[a-f0-9]{64}$/u.test(envelope.ciphertextSha256??""))throw new Error("Encrypted checkpoint envelope metadata is invalid.");
+     !/^[a-f0-9]{64}$/u.test(envelope.plaintextSha256??"")||! /^[a-f0-9]{64}$/u.test(envelope.ciphertextSha256??""))throw new Error("Encrypted checkpoint envelope metadata is invalid.");
   const ciphertext=Buffer.from(envelope.ciphertext,"base64");
-  if(ciphertext.length>MAX_BYTES||sha256(ciphertext)!==envelope.ciphertextSha256)throw new Error("Encrypted checkpoint ciphertext digest mismatch.");
+  if(ciphertext.length>MAX_COMPRESSED_BYTES||sha256(ciphertext)!==envelope.ciphertextSha256)throw new Error("Encrypted checkpoint ciphertext digest mismatch.");
   const nonce=Buffer.from(envelope.nonce,"base64"),tag=Buffer.from(envelope.tag,"base64");
   if(nonce.length!==12||tag.length!==16)throw new Error("Encrypted checkpoint nonce or authentication tag is invalid.");
   const decipher=createDecipheriv("aes-256-gcm",requiredKey(keyBase64),nonce);
   decipher.setAAD(Buffer.from(AAD,"utf8"));
   decipher.setAuthTag(tag);
-  let plaintext;
-  try{plaintext=Buffer.concat([decipher.update(ciphertext),decipher.final()]).toString("utf8");}
+  let compressed;
+  try{compressed=Buffer.concat([decipher.update(ciphertext),decipher.final()]);}
   catch{throw new Error("Checkpoint authentication failed: wrong key or modified ciphertext.");}
+  if(compressed.length>MAX_COMPRESSED_BYTES)throw new Error("Decrypted compressed checkpoint exceeds the transport limit.");
+  let plaintextBytes;
+  try{plaintextBytes=gunzipSync(compressed,{maxOutputLength:MAX_PLAINTEXT_BYTES});}
+  catch{throw new Error("Checkpoint decompression failed or exceeded the 128 MiB safety limit.");}
+  if(sha256(plaintextBytes)!==envelope.plaintextSha256)throw new Error("Decompressed checkpoint digest mismatch.");
+  const plaintext=plaintextBytes.toString("utf8");
   try{JSON.parse(plaintext);}catch{throw new Error("Decrypted checkpoint is not valid JSON.");}
   return plaintext;
 }

@@ -647,3 +647,8 @@ Los pasos de preparación y adquisición local de originales terminaron success 
 ## DATA-149 — cola humana medida
 
 El artefacto de cola confirmó 194/194 slots, 97 tags, 30 idiomas y dos familias. Todos estaban `not-received`, con 0 documentos humanos recibidos y 0/194 mínimos estructurales cumplidos.
+
+
+## Minería CJK sobre corpus propio — resultado real de run 47624137052
+
+El minero v5 procesó 421 documentos propios CJK con partición determinista por documento: `zh` 285 documentos (235 train / 50 holdout), `ja` 68 (58 / 10) y `th` 68 (48 / 20). El barrido produjo 51 candidatos n-gram elegibles y 190 candidatos de palabra completa ICU elegibles (por idioma: zh 3 + 150, ja 15 + 15, th 33 + 25). Los candidatos se derivan literalmente del corpus del proyecto y se verifican en holdout; son propuestas de revisión, no un diccionario aprobado. El minero no inserta candidatos automáticamente y el léxico productivo no se modifica por este resultado. El reporte contabilizó 13 tags CJK representados en esa extracción; no son 97 tags ni cobertura lingüística completa.

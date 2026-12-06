@@ -97,9 +97,14 @@ export function trainRuntime30NeuralModel(
   if(!Number.isFinite(learningRate)||learningRate<=0||learningRate>1)throw new Error("learningRate must be in (0, 1].");
   if(!Number.isInteger(embeddingSize)||embeddingSize<2||embeddingSize>MAX_EMBEDDING_SIZE)throw new Error("embeddingSize must be between 2 and 128.");
   if(!Number.isInteger(maxVocabulary)||maxVocabulary<8||maxVocabulary>4096)throw new Error("maxVocabulary must be between 8 and 4096.");
+  const previous=options.initialCheckpoint;
   const counts=new Map<string,number>();
   const countsByLanguage=new Map<string,Map<string,number>>();
-  const languageTags=[...new Set(documents.map(document=>document.languageTag))].sort(compareOrdinal);
+  const observedLanguageTags=[...new Set(documents.map(document=>document.languageTag))].sort(compareOrdinal);
+  const languageTags=previous?[...previous.languageTags]:observedLanguageTags;
+  if(previous&&observedLanguageTags.some(tag=>!languageTags.includes(tag))){
+    throw new Error("Incremental neural training cannot introduce a language absent from the existing 30-language checkpoint.");
+  }
   for(const document of documents){
     const languageCounts=countsByLanguage.get(document.languageTag)??new Map<string,number>();
     for(const point of Array.from(normalizeUnicodeCanonical(document.text))){

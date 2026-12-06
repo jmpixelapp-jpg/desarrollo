@@ -125,3 +125,13 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md` | Se aclaró que sus cinco líneas lingüísticas son un desglose técnico parcial de las siete capacidades normativas; se consolidó el registro duplicado de CI como snapshot histórico, no estado actual. |
 
 **Commits:** `f9b7d7b19bb936c3183d257d77060aa1b83d2737`, `abda8a4e5cd9e50f5784125d68f8c84923daa8a1`, `7097057d6a5a47a19308674584c71f78d47bfe26`.
+
+## 8. Octava tanda — reconciliación de planes de adquisición y elegibilidad externa
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md` | Se sustituyó el orden «adquisición antes de interpretación» y la etiqueta «Fase B bloqueada» por trabajo paralelo con puertas de aceptación separadas. |
+| `3/docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md` | Se aclaró que el título y el propósito inicial de evaluación de esta ficha no limitan los usos autorizados de los datos; cada finalidad requiere revisión de derechos por documento/release. |
+| `3/docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` | Se armonizó el resumen de fases para indicar trabajo simultáneo y aceptación condicionada por gates. |
+
+**Commits:** `f402d13566ecb2e086f7b59af4ddbb2f3d75dc14`, `307ecd1fcd64310af1c93ee1fbaf892981080b54`, `62a8883bc7f723ae570b319839aac62f921d10d3`, `c6fc504aceb806fc5b175850b4ffe5c72071759a`.

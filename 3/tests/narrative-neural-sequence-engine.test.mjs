@@ -25,6 +25,18 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("carries recurrent memory state across sequential chapter chunks",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
+  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");
+  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first);
+  const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
+  assert.equal(first.processedChunks,1);
+  assert.equal(second.processedChunks,2);
+  assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
+  assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
+});
+
 test("keeps calibration separate from both training and final test",()=>{
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     example("cal-"+task+"-a",task,"class-a","calibration","calibration-work-a"),

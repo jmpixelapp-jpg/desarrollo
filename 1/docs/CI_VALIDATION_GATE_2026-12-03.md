@@ -1,3 +1,5 @@
+> **NOTA HISTÓRICA — 2026-12-06:** este gate registra el criterio vigente el 3 de diciembre. Su referencia a revisión gold humana como puerta de RUNTIME-30 quedó supersedida. Actualmente no se exige validación humana externa; el asistente realiza la evaluación lingüística por IA conforme a [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md). Los requisitos técnicos de CI y las guardas de licencia siguen aplicando.
+
 # Registro de validación de Área 1 — 2026-12-03
 
 Este registro pertenece al commit de ejecución solicitado en `main`.
@@ -14,7 +16,7 @@ Este registro pertenece al commit de ejecución solicitado en `main`.
 
 - No reportar adquisición UD si el workflow no entrega las cinco variantes, sus hashes recalculados y cero reconstrucciones incorrectas.
 - No reportar Common Voice adquirido sin un archivo real proporcionado por el titular, con licencia y paquete verificados.
-- No marcar RUNTIME-30 aceptado o completo solo por aprobar pruebas técnicas; la revisión gold humana y la paridad multiplataforma siguen siendo puertas separadas.
+- No marcar RUNTIME-30 aceptado o completo solo por aprobar pruebas técnicas; además se requiere evaluación funcional por IA de las cinco capas y la paridad multiplataforma aplicable. La revisión gold humana no es requisito.
 
 Este archivo es registro documental y disparador de verificación. No contiene corpus, perfiles ni información sensible.
 

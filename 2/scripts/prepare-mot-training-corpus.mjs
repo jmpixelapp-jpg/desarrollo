@@ -223,7 +223,6 @@ async function run(argv) {
     }
   } finally { jsonl.end(); attributionStream.end(); await Promise.all([once(jsonl,"finish"), once(attributionStream,"finish")]); }
   if (!preparedRecords) throw new Error("El asset no produjo documentos textuales elegibles; revisar el formato sin inferir cobertura.");
-  await writeFile(attributionPath, JSON.stringify(attributions,null,2)+"\n", { flag:"wx", mode:0o600 });
   const report = {
     datasetId:"multilingual-open-text-mot", release:RELEASE, releaseId:RELEASE_ID,
     languageCode:code, baseLanguage, languageTag:exactBaseTag.languageTag,

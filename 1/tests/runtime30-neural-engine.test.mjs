@@ -107,6 +107,40 @@ test("evaluates disjoint holdout data with per-language metrics and provenance g
   ]),/not in the checkpoint provenance/);
 });
 
+test("evaluates genuinely disjoint approved holdout sources and rejects training leakage",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const holdout=[
+    {sourceId:"holdout-en",languageTag:"en",text:"the quiet cat sleeps"},
+    {sourceId:"holdout-es",languageTag:"es",text:"el gato tranquilo duerme"},
+  ];
+  const authorizedEvaluationSourceIds=new Set(["holdout-en","holdout-es"]);
+  const report=evaluateRuntime30NeuralModel(checkpoint,holdout,{
+    authorizedEvaluationSourceIds,requireDisjointSources:true
+  });
+  assert.equal(report.languagesEvaluated,2);
+  assert.ok(report.examples>0);
+  assert.throws(()=>evaluateRuntime30NeuralModel(checkpoint,[
+    {...holdout[0],sourceId:"source-en"}
+  ],{authorizedEvaluationSourceIds:new Set(["source-en"]),requireDisjointSources:true}),
+  /disjoint from checkpoint training sources/);
+  assert.throws(()=>evaluateRuntime30NeuralModel(checkpoint,holdout,{
+    authorizedEvaluationSourceIds
+  }),/requireDisjointSources=true/);
+  assert.throws(()=>evaluateRuntime30NeuralModel(checkpoint,holdout,{
+    authorizedEvaluationSourceIds:new Set(["holdout-en"]),requireDisjointSources:true
+  }),/not in the checkpoint provenance/);
+});
+
+test("measures vocabulary coverage on disjoint approved holdout sources",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const report=evaluateRuntime30NeuralVocabularyCoverage(checkpoint,[
+    {sourceId:"holdout-en",languageTag:"en",text:"the quiet cat sleeps"},
+  ],{authorizedEvaluationSourceIds:new Set(["holdout-en"]),requireDisjointSources:true});
+  assert.equal(report.languagesEvaluated,1);
+  assert.ok(report.codePoints>0);
+  assert.ok(report.codePointCoverage>=0&&report.codePointCoverage<=1);
+});
+
 test("conditions shared neural predictions on a eight-codepoint context and language embedding",()=>{
   const checkpoint=trainRuntime30NeuralModel(docs,options);
   const english=predictRuntime30NextCodePoint(checkpoint,"the c",5,"en");

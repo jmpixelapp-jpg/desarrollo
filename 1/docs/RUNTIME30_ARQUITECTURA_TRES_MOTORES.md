@@ -9,7 +9,7 @@
 RUNTIME-30 se desarrollará como un sistema híbrido compuesto por tres motores cooperantes. Ninguno sustituye a los otros y los tres se desarrollan en paralelo, conectados mediante contratos tipados, evidencia trazable y pruebas de regresión.
 
 1. **Motor estadístico:** aprende regularidades cuantificables de los corpus autorizados. La capacidad ya ejecutada es un perfil privado de n-gramas Unicode de caracteres 1–3. En el futuro puede incorporar estadísticas lingüísticas adicionales si existe autorización, datos adecuados y una evaluación que demuestre utilidad. Sus puntuaciones son evidencia candidata, no etiquetas lingüísticas ni comprensión.
-2. **Motor neuronal multilingüe:** componente propio entrenable. La versión v0.3.0 implementa embeddings compartidos de caracteres, embeddings de idioma y posición relativa, proyección tanh y cabeza softmax para predecir el siguiente punto de código en una ventana de cuatro puntos. Ya existen entrenamiento SGD determinista, inferencia top-k, evaluación holdout por idioma y serialización/validación de checkpoint. Su alcance actual es ortográfico local; no debe describirse como comprensión semántica o sintáctica. No se incorporan código, APIs, servicios, pesos ni modelos preentrenados de terceros. El entrenamiento real con corpus solo se acredita al terminar el workflow privado con métricas, trazabilidad y consumo por runtime.
+2. **Motor neuronal multilingüe:** componente propio implementado en `runtime30-neural-engine.ts`, versión v0.4.0. La arquitectura actual usa embeddings de caracteres, idioma y posición relativa, proyección tanh y softmax para predecir el siguiente punto de código dentro de una ventana de cuatro puntos; incluye entrenamiento SGD determinista, inferencia top-k, generación autoregresiva con temperatura/semilla reproducible, evaluación holdout por idioma y serialización/validación de checkpoints. Es un baseline neuronal generativo de capacidad limitada: no equivale a un LLM, parser general ni comprensión semántica/sintáctica abierta. La generación debe evaluarse por idioma y no puede presentarse como texto gramaticalmente correcto sin pruebas. El código y las pruebas unitarias acreditan implementación; el entrenamiento con corpus externos, el consumo del checkpoint en el pipeline productivo y la evaluación en 30 idiomas/97 variantes solo se acreditan con workflows y métricas verificables. No se incorporan modelos, pesos, código ni APIs neuronales de terceros.
 3. **Motor lingüístico especializado:** integra y razona sobre morfología, sintaxis, semántica, relaciones gramaticales y semánticas, ambigüedad, pragmática, modismos y matices culturales. Conserva alternativas, offsets, procedencia y explicaciones; puede abstenerse cuando no hay evidencia suficiente.
 
 ## Flujo cooperativo
@@ -89,12 +89,12 @@ Los resultados de CI demuestran propiedades técnicas, no comprensión universal
 - Se añadió `1/src/language-engine-contracts.ts`: contratos TypeScript para los motores estadístico, neuronal y lingüístico especializado; petición común; evidencia con idioma/capa/versión/procedencia/spans UTF-16; bundle de motores; y reconciliación conservadora inicial.
 - La reconciliación conserva todo el ledger, no selecciona por puntuaciones crudas, deja múltiples lecturas como ambiguas, detecta contradicción superpuesta y se abstiene si no hay evidencia `supported`.
 - Se añadió `1/tests/language-engine-contracts.test.mjs` con casos de selección única, ambigüedad, contradicción y abstención.
-- Estos contratos son el primer punto de integración, no una afirmación de que el modelo neuronal ya exista ni de que los motores estén conectados al pipeline documental de producción. La integración real y la ejecución de CI quedan pendientes de verificación.
+- Estos contratos son el punto común de integración. El baseline neuronal propio ya existe en código y dispone de pruebas de entrenamiento, inferencia y checkpoint; su conexión con el pipeline documental productivo y la validación cruzada de los tres motores siguen siendo trabajos separados que requieren CI verificable.
 
 ## Estado inicial de incorporación — 2026-12-06
 
 - Motor estadístico: **implementado en alcance acotado**; el perfil Unicode n-grama 1–3 se entrenó con 30/30 fuentes/idiomas autorizados y fue consumido por el runtime. No equivale a un modelo lingüístico completo.
-- Motor neuronal multilingüe: **aprobado como componente de arquitectura; no implementado ni entrenado todavía**.
+- Motor neuronal multilingüe: **baseline propio implementado** (v0.4.0 en esta rama, tras añadir generación autoregresiva); el entrenamiento externo reproducible está implementado en el pipeline, pero no se declara completado hasta verificar el workflow privado y el checkpoint resultante.
 - Motor lingüístico especializado: **implementación parcial existente** en morfología, sintaxis, semántica, relaciones, pragmática y reconciliación; persisten límites de cobertura y de análisis abierto.
 - Evaluación IA: política aprobada; medición por idioma/variante/capa pendiente de completar y registrar.
 - Desarrollo: los cuatro frentes anteriores son simultáneos y deben reflejarse en bitácora, cambios de código, pruebas y estado.
@@ -103,8 +103,8 @@ Los resultados de CI demuestran propiedades técnicas, no comprensión universal
 
 1. Establecer contratos neutrales entre motores y puntos de integración en runtime.
 2. En paralelo, ampliar análisis especializado y evaluación IA; mantener el entrenamiento estadístico autorizado reproducible.
-3. Crear baseline neuronal propio (encoder y tokenizer/segmentador iniciales) sin dependencias ni pesos externos; ejecutar pruebas de forma, Unicode, batching, determinismo y consumo de recursos.
-4. Preparar pipeline de entrenamiento neuronal aislado y reproducible, pero no ejecutar con corpus externo hasta que exista autorización específica.
+3. Ampliar el baseline neuronal propio desde predicción local de caracteres hacia objetivos contextuales más largos, tokenización/segmentación multilingüe y cabezas multitarea; medir transferencia y sesgo por idioma/variante.
+4. Ejecutar y auditar el pipeline privado de entrenamiento neuronal ya autorizado para las 30 fuentes exactas de la allowlist; verificar manifiesto, splits sin fuga, checkpoint privado, evaluación por idioma y pruebas de memorización antes de afirmar entrenamiento completado o distribuir artefactos.
 5. Integrar salidas de los motores mediante reconciliación conservadora y pruebas de contradicción/ambigüedad.
 6. Actualizar el estado real con commits, workflows, métricas, limitaciones y siguientes cambios funcionales.
 
@@ -127,3 +127,15 @@ Se añadieron regresiones para tags desconocidos/no canónicos, variantes exacta
 El orquestador admite ahora un plazo independiente por motor (5.000 ms por defecto; rango configurable de 1 a 60.000 ms). Si un motor no responde dentro del plazo, se registra como fallo `ENGINE_TIMEOUT`; los resultados de los otros motores se conservan y el resultado global queda `partial`, sin bloquear indefinidamente el análisis del editor. La cancelación física del trabajo interno no se promete: el deadline limita la espera del orquestador, no aborta una operación que no implemente cancelación.
 
 Se añadieron pruebas con un motor que nunca resuelve, comprobando que los otros dos motores devuelven evidencia y que los límites de configuración se validan.
+
+
+## Incremento RUNTIME-30 — generación neuronal autoregresiva v0.4.0 (2026-12-06)
+
+- Se amplió `runtime30-neural-engine.ts` con `generateRuntime30Text`, una API de generación autoregresiva que reutiliza la distribución neuronal de siguiente punto de código.
+- La API admite idioma BCP 47 canónico, máximo de puntos generados, top-k, temperatura y semilla; la semilla usa un generador pseudoaleatorio local determinista.
+- La respuesta separa el prompt normalizado del texto generado e informa longitud, idioma, modelo, versión, semilla, temperatura y top-k.
+- Se mantienen límites estrictos: 1–512 puntos nuevos, top-k 1–32 y temperatura 0.1–2. No se aceptan prompts vacíos, idiomas no canónicos ni parámetros inválidos.
+- Se añadieron pruebas de determinismo, conservación del prompt, validación de parámetros y generación con escritura china sin dividir pares sustitutos.
+- La generación es una capacidad funcional de bajo nivel del baseline; no demuestra calidad literaria, comprensión semántica, razonamiento ni cobertura de 97 variantes.
+- Validación: pendiente de CI sobre esta rama. No se afirma aún PASS ni entrenamiento externo nuevo.
+- Próximos pasos simultáneos: ejecutar CI focal; evaluar la generación con holdouts disjuntos por idioma; ampliar tokenizer/contexto y objetivos de entrenamiento; continuar DATA-30 en Área 2 sin alterar sus ramas ni sus datos.

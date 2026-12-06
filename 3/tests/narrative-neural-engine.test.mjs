@@ -72,6 +72,9 @@ test("keeps holdout evaluation separate from training", () => {
   assert.ok(result.accuracy >= 0 && result.accuracy <= 1);
   assert.equal(result.byTask.character.examples, 2);
   assert.equal(result.byTaskAndVariant["character|es-ES"].examples, 2);
+  assert.equal(result.byLanguage.es.examples, 2);
+  assert.equal(result.byVariant["es-ES"].examples, 2);
+  assert.equal(result.byLanguageVariant["es/es-ES"].examples, 2);
   assert.throws(() => engine.evaluate([training[0]]), /no admite ejemplos de entrenamiento/u);
 });
 
@@ -106,6 +109,8 @@ test("abstains when prediction confidence is below the configured threshold", ()
 test("rejects variants outside the audited 97-tag target catalogue", () => {
   const invalidVariant = training.map((row, index) => ({ ...row, id: "bad-variant-" + index, variant: "en-NZ" }));
   assert.throws(() => NarrativeNeuralEngine.train(invalidVariant), /Variante fuera del catálogo objetivo de 97/u);
+  const invalidLanguage = training.map((row, index) => ({ ...row, id: "bad-language-" + index, language: "xx", variant: "xx" }));
+  assert.throws(() => NarrativeNeuralEngine.train(invalidLanguage), /Idioma base fuera del catálogo/u);
 });
 
 test("accepts externally licensed training examples only with complete provenance", () => {
@@ -122,4 +127,15 @@ test("accepts externally licensed training examples only with complete provenanc
   const model = NarrativeNeuralEngine.train(licensed, { inputSize: 128, hiddenSize: 16, epochs: 2 });
   assert.equal(model.exportArtifact().training.provenanceCounts["external-corpus"], 2);
   assert.equal(model.exportArtifact().training.provenanceSummary[0].licenseId, "CC0-1.0");
+});
+
+
+test("serializes and reloads a validated private neural checkpoint", () => {
+  const engine = NarrativeNeuralEngine.train(training, { inputSize: 128, hiddenSize: 24, epochs: 3, seed: 31 });
+  const artifact = JSON.parse(JSON.stringify(engine.exportArtifact()));
+  const reloaded = NarrativeNeuralEngine.fromArtifact(artifact);
+  assert.equal(reloaded.exportArtifact().format, "comprension30-neural-model");
+  const malformed = { ...artifact, encoderWeights: [[Number.NaN]] };
+  assert.throws(() => NarrativeNeuralEngine.fromArtifact(malformed), /dimensiones o pesos inválidos/u);
+  assert.equal(JSON.stringify(artifact).includes(training[0].text), false);
 });

@@ -39,7 +39,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly languages: readonly string[];
   readonly variants: readonly string[];
   readonly provenanceCounts: Readonly<Record<string, number>>;
-  readonly truncatedExamples: number;
+  readonly sampledExamples: number;
+  readonly averageTokenCoverage: number;
   readonly limitations: readonly string[];
 }
 export interface NarrativeNeuralSequenceArtifact {
@@ -102,8 +103,18 @@ function validate(example: NarrativeNeuralExample, split: "train" | "evaluation"
 function tokenize(text: string, maxTokens: number): string[] {
   const all = text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   if (all.length <= maxTokens) return all;
-  const first = Math.ceil(maxTokens / 2);
-  return [...all.slice(0, first), ...all.slice(all.length - (maxTokens - first))];
+  // Uniform ordered sampling spans the whole document instead of dropping its middle.
+  const sampled: string[] = [];
+  for (let i = 0; i < maxTokens; i += 1) {
+    const index = Math.round(i * (all.length - 1) / (maxTokens - 1));
+    sampled.push(all[index]!);
+  }
+  return sampled;
+}
+export function sampleNarrativeSequenceTokens(text: string, maxTokens: number): readonly string[] {
+  invariant(typeof text === "string" && Number.isSafeInteger(maxTokens) && maxTokens >= 8 && maxTokens <= 256,
+    "Texto o límite de muestreo inválido.");
+  return Object.freeze(tokenize(text, maxTokens));
 }
 function tokenVector(token: string, size: number, seed: number): number[] {
   const result = new Array<number>(size).fill(0);
@@ -150,7 +161,7 @@ export class NarrativeNeuralSequenceEngine {
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};
-    let truncatedExamples=0;
+    let sampledExamples=0, totalTokens=0, retainedTokens=0;
     for (const ex of examples) {
       validate(ex,"train");
       invariant(!ids.has(ex.id),"ID de entrenamiento duplicado: "+ex.id); ids.add(ex.id);
@@ -241,10 +252,11 @@ export class NarrativeNeuralSequenceEngine {
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       taskCounts,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
-      variants:[...new Set(examples.map(x=>x.variant))].sort(),provenanceCounts,truncatedExamples,
+      variants:[...new Set(examples.map(x=>x.variant))].sort(),provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La memoria efectiva está limitada por maxTokens y puede sufrir olvido del gradiente en secuencias largas.",
+        "La muestra uniforme conserva el orden y cubre principio, medio y final; los tokens omitidos aún pueden contener hechos relevantes.",
+        "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]

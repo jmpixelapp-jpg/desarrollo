@@ -381,3 +381,13 @@ test("does not claim trained status or validation accuracy for insufficient data
   assert.equal(model.holdoutEvaluation.status, "insufficient-trained-language-profiles");
   assert.equal(model.holdoutEvaluation.overall.top1Accuracy, null);
 });
+
+
+test("DATA-184 source authorization permits only exact registered CC0 sources", async () => {
+  const { validateExternalTrainingSourceAuthorization } = await import("../scripts/prepare-external-training-corpus.mjs");
+  const registry = JSON.parse(await readFile(new URL("../data/external-training-sources/registry.json", import.meta.url), "utf8"));
+  assert.equal(validateExternalTrainingSourceAuthorization(registry, "tatoeba-cc0").license, "CC0-1.0");
+  assert.equal(validateExternalTrainingSourceAuthorization(registry, "mozilla-common-voice").status, "approved-text-only-bulk-directory-import");
+  assert.throws(() => validateExternalTrainingSourceAuthorization(registry, "pleias-common-corpus"), /no tiene autorización DATA-30 vigente/u);
+  assert.throws(() => validateExternalTrainingSourceAuthorization({ ...registry, registryId: "wrong" }, "tatoeba-cc0"), /registro de fuentes externas DATA-30 no es válido/u);
+});

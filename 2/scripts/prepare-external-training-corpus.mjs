@@ -201,7 +201,7 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     const lang = mapExternalLanguage(row.language, catalog);
     if (!lang) { rejected.push({ index, reason: "language-outside-30-language-catalog" }); continue; }
     const license = classifyExternalLicense(row.license, { allowAttribution });
-    if (["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) && license.licenseId !== "cc0-1.0") {
+    if (datasetId === "tatoeba-cc0" && license.licenseId !== "cc0-1.0") {
       rejected.push({ index, reason: "common-voice-text-must-be-cc0" }); continue;
     }
     if (license.status !== "approved") { rejected.push({ index, reason: license.reason }); continue; }
@@ -224,7 +224,7 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
       baseLanguage: lang.baseLanguage, languageTag: lang.languageTag, languageTagWasExplicit: lang.exactTag,
       sourceLanguageCode: row.language,
       sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
-      textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" : "document",
+      textType: datasetId === "tatoeba-cc0" ? "sentence" : "document",
       collection: typeof row.collection === "string" ? row.collection : "",
       title, creator, sourceRecordId, sourceUrl, license: license.licenseId,
       attributionRequired: license.attributionRequired,
@@ -610,7 +610,7 @@ export async function main(argv = process.argv.slice(2)) {
       "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --license-manifest ./cv-v27-licenses.json --input ./validated_sentences.tsv",
       "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
       "Common Voice multiidioma: npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root --license-manifest ./cv-v27-licenses.json",
-      "CC-BY/ODC-By: añade --allow-attribution.",
+      "CC-BY/ODC-By: blocked by owner policy; only Public Domain/CC0 is allowed.",
       "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
       "Common Voice importa solo sentence de validated_sentences.tsv cuando is_used=true y clips_count>=1; nunca audio, IDs de hablante ni demografía.",
       "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256.",

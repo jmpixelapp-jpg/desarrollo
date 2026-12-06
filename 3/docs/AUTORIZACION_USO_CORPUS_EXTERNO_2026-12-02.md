@@ -1,6 +1,6 @@
 # Área 3 — autorización del propietario para corpus externos
 
-<badge color="success">VIGENTE — REAFIRMADA EL 2026-12-06</badge>
+**ESTADO: VIGENTE — REAFIRMADA EL 2026-12-06**
 
 El propietario confirma que la autorización expresa registrada el 2 de diciembre de 2026 sigue vigente para COMPRENSIÓN-30 y la reafirmó el 6 de diciembre de 2026. **No es una autorización limitada a consulta bibliográfica.** Permite utilizar datos textuales externos para desarrollar y entrenar componentes propios, además de calibración, regresión y evaluación, cuando los derechos y términos de cada fuente permitan el uso concreto.
 

@@ -90,7 +90,7 @@ COMPRENSIÓN-30 solo podrá declararse terminado cuando las siete capacidades es
 
 ## 7. Restricciones de integridad
 
-Cumplir siempre las políticas vigentes de `PROJECT_PERMISSIONS.md`, `AGENTS.md` y las directivas específicas de cada área sobre fuentes, corpus, derechos, privacidad y uso de datos. No interpretar esta especificación funcional como permiso para importar corpus, textos, modelos o recursos externos. No copiar obras ni incorporar datos fuera de las vías autorizadas. No inventar anotadores, firmas, procedencias, resultados ni validaciones.
+Cumplir siempre las políticas vigentes de `PROJECT_PERMISSIONS.md` y `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md` para COMPRENSIÓN-30, así como las directivas aplicables de cada área. El propietario autoriza el uso de corpus externos como datos de desarrollo, entrenamiento, calibración, regresión y evaluación cuando los derechos y términos de cada fuente cubran la operación concreta. Esta autorización no permite incorporar software, código, modelos, pesos ni servicios de terceros. No copiar obras ni incorporar datos fuera de las vías autorizadas. No inventar anotadores, firmas, procedencias, resultados ni validaciones.
 
 ## 8. Documentos y seguimiento
 

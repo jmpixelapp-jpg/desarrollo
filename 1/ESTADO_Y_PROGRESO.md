@@ -2,6 +2,16 @@
 
 ## 2026-12-06 — los tres motores ya tienen adaptadores al contrato común
 
+### Nueva iteración neuronal v0.2.0 — implementación pendiente de CI
+
+- Sustituido el predictor de contexto de un único carácter por una arquitectura propia de ventana de cuatro puntos de código, embeddings compartidos de caracteres y embeddings aprendidos por idioma, proyección `tanh` y cabeza softmax.
+- La inferencia y el evaluador holdout usan ahora el mismo contexto de cuatro puntos y el embedding de idioma; se valida la presencia del idioma en el checkpoint.
+- El checkpoint cambia de `runtime30-char-context-v1` a `runtime30-char-context-window-v2`; los pesos v1 no se reinterpretan ni migran.
+- Añadidas pruebas de esquema, embeddings por idioma, rechazo de idioma ausente y condicionamiento multilingüe. El cambio está en main en commits `001e5eca`, `45203a0f`, `d73c9dc8`, `114c987a` y `57909f92`.
+- **No declarar todavía la nueva arquitectura compilada ni aprobada:** CI está ejecutándose. El modelo continúa limitado a predicción ortográfica local; no equivale a comprensión semántica o sintáctica.
+- El workflow de adquisición/entrenamiento con las 30 fuentes exactas `47613339752` permanece en ejecución en el paso de adquisición/entrenamiento. No se ha obtenido un reporte final ni un checkpoint verificable de esa ejecución.
+
+
 ## 2026-12-06 — regresiones de motores y políticas aprobadas
 - Repetición completa `47613605644`: **PASS**, TypeScript/type-check, compilación y `npm test`; **2.339 pruebas aprobadas, 0 fallidas**, más 9 guardas de autorización/política aprobadas. Quedaron verificadas las pruebas de adaptadores estadístico y lingüístico, orquestación concurrente, preservación de contradicciones, bundle de tres motores y evaluación neuronal holdout. Los dos fallos previos de sintaxis JavaScript y de expectativa de diagnóstico ya están corregidos.
 - El entrenamiento con textos reales sigue en el paso de adquisición/entrenamiento del workflow `47613339752`; compilación y verificación de la allowlist pasaron. Aún no hay resultado final de adquisición ni checkpoint validado.

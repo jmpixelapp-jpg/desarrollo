@@ -29,7 +29,8 @@ test("DATA-30 admits Wikidata exact BCP-47 labels only under the CC0 source regi
 });
 
 test("DATA-30 admits only the pinned PleIAs CC0 shard training path", () => {
-  const approval = assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training");
+  const approval = assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training-pinned-shard");
+  assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /outside its pinned CC0-only Parquet-shard scope/u);
   assert.equal(approval.policyId, AREA2_EXTERNAL_DATA_POLICY_ID);
   assert.equal(approval.license, "CC0-1.0-only-per-row");
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "bulk-site-scrape"), /outside its pinned CC0-only training scope/u);

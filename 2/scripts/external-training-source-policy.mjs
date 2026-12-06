@@ -78,7 +78,7 @@ export function assertArea2CommonVoicePreparedRecords(records) {
     let url;
     try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Common Voice record has no valid source URL."); }
     if (url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
-        !/^\\/datasets\\/[A-Za-z0-9_-]+\\/?$/u.test(url.pathname) || url.search || url.hash) {
+        !/^\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(url.pathname) || url.search || url.hash) {
       throw new Error("Prepared Common Voice record source URL is not an exact official dataset page.");
     }
     const actualHash = createHash("sha256").update(record.text, "utf8").digest("hex");

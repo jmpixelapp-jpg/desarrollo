@@ -60,43 +60,46 @@ async function inspectCandidate(file,catalog,library){
   rowStart:0,rowEnd:rowsToScan,includeRowIndex:true
  });
  const summary=summarizePleiasMetadataRows(rows,catalog);
- const cc0ByTag=Object.create(null),cc0ByBase=Object.create(null),rawLicenseCounts=Object.create(null);
- let cc0Rows=0,eligibleCc0Rows=0,cc0WithHttps=0,cc0WithTitleCreator=0;
- let cc0ExactTagRows=0;
+ const eligibleByTag=Object.create(null),eligibleByBase=Object.create(null);
+ const rawLicenseCounts=Object.create(null),eligibleLicenseCounts=Object.create(null);
+ let publicDomainRows=0,cc0Rows=0,eligibleRows=0,eligibleWithHttps=0,eligibleWithTitleCreator=0;
+ let eligibleExactTagRows=0;
  for(const row of rows){
   if(!row||row.open_type!=="Open Culture")continue;
   const license=classifyPleiasLicense(typeof row.license==="string"?row.license.trim():"");
-  if(license.licenseId!=="cc0-1.0"||!license.accepted)continue;
-  cc0Rows++;
+  if(!license.accepted||!["public-domain","cc0-1.0"].includes(license.licenseId))continue;
+  if(license.licenseId==="public-domain")publicDomainRows++;
+  if(license.licenseId==="cc0-1.0")cc0Rows++;
   const licenseKey=typeof row.license==="string"?row.license.trim():"(missing)";
   rawLicenseCounts[licenseKey]=(rawLicenseCounts[licenseKey]??0)+1;
+  eligibleLicenseCounts[license.licenseId]=(eligibleLicenseCounts[license.licenseId]??0)+1;
   const identifier=typeof row.identifier==="string"?row.identifier.trim():"";
   const hasHttps=/^https:\/\//iu.test(identifier);
-  if(hasHttps)cc0WithHttps++;
+  if(hasHttps)eligibleWithHttps++;
   const hasTitleCreator=typeof row.title==="string"&&!!row.title.trim()&&
    typeof row.creator==="string"&&!!row.creator.trim();
-  if(hasTitleCreator)cc0WithTitleCreator++;
+  if(hasTitleCreator)eligibleWithTitleCreator++;
   const mapped=mapPleiasLanguage(typeof row.language==="string"?row.language.trim():"",catalog);
   if(!mapped||!hasHttps||!hasTitleCreator)continue;
-  eligibleCc0Rows++;
-  cc0ByTag[mapped.languageTag]=(cc0ByTag[mapped.languageTag]??0)+1;
-  cc0ByBase[mapped.baseLanguage]=(cc0ByBase[mapped.baseLanguage]??0)+1;
-  if(mapped.languageTagWasExact&&mapped.languageTag!==mapped.baseLanguage)cc0ExactTagRows++;
+  eligibleRows++;
+  eligibleByTag[mapped.languageTag]=(eligibleByTag[mapped.languageTag]??0)+1;
+  eligibleByBase[mapped.baseLanguage]=(eligibleByBase[mapped.baseLanguage]??0)+1;
+  if(mapped.languageTagWasExact&&mapped.languageTag!==mapped.baseLanguage)eligibleExactTagRows++;
  }
- const exactTags=Object.keys(cc0ByTag).sort();
+ const exactTags=Object.keys(eligibleByTag).sort();
  const regionalTags=exactTags.filter(tag=>catalog.targets.find(item=>item.languageTag===tag)?.baseLanguage!==tag);
  return {
   path:file.path,sizeBytes:file.sizeBytes,lfsOid:file.lfsOid,
   rowCount,metadataRowsScanned:rows.length,metadataScanComplete:rows.length===rowCount,
   rangeBytesTransferred:rangeFile.transferredBytes,rangeRequests:rangeFile.requestCount,
   openCultureRows:summary.openCultureRows,
-  cc0Rows,eligibleCc0Rows,cc0WithHttps,cc0WithTitleCreator,
-  cc0ExactRegionalRows:cc0ExactTagRows,
-  cc0ExactTagCount:exactTags.length,cc0ExactTags:exactTags,
-  cc0RegionalTags:regionalTags,cc0BaseLanguageCount:Object.keys(cc0ByBase).length,
-  cc0BaseLanguages:Object.keys(cc0ByBase).sort(),
-  cc0RowsByTag:cc0ByTag,cc0RowsByBase:cc0ByBase,
-  rawCc0LicenseLabels:rawLicenseCounts,
+  publicDomainRows,cc0Rows,eligiblePublicDomainOrCc0Rows:eligibleRows,
+  eligibleWithHttps,eligibleWithTitleCreator,eligibleExactRegionalRows:eligibleExactTagRows,
+  eligibleExactTagCount:exactTags.length,eligibleExactTags:exactTags,
+  eligibleRegionalTags:regionalTags,eligibleBaseLanguageCount:Object.keys(eligibleByBase).length,
+  eligibleBaseLanguages:Object.keys(eligibleByBase).sort(),
+  eligibleRowsByTag:eligibleByTag,eligibleRowsByBase:eligibleByBase,
+  eligibleLicenseCounts,rawEligibleLicenseLabels:rawLicenseCounts,
   metadataLicenseCounts:summary.openCultureLicenses,
   metadataOnly:true,sourceTextRead:false,
   candidateLfsSha256Verified:false
@@ -126,20 +129,20 @@ async function main(){
   (b.eligibleCc0Rows-a.eligibleCc0Rows)||
   (a.sizeBytes-b.sizeBytes)
  );
- const eligible=results.filter(item=>item.eligibleCc0Rows>0);
+ const eligible=results.filter(item=>item.eligiblePublicDomainOrCc0Rows>0);
  const report={
-  status:eligible.length?"PLEIAS_CC0_SHARD_CANDIDATES_FOUND":"NO_CC0_CANDIDATE_IN_SCANNED_SAMPLE",
+  status:eligible.length?"PLEIAS_PD_CC0_SHARD_CANDIDATES_FOUND":"NO_PD_CC0_CANDIDATE_IN_SCANNED_SAMPLE",
   datasetId:PLEIAS_DATASET_ID,datasetRevision:PLEIAS_DATASET_REVISION,
   datasetApiUrl:PLEIAS_DATASET_API_URL,
   treePaginationComplete:layout.treePaginationComplete,
   treePageCount:layout.treePageCount,treeEntryCount:layout.treeEntryCount,
   totalParquetFiles:layout.parquetFileCount,
   candidatesSelected:candidates.length,candidatesScanned:results.length,
-  eligibleCc0CandidateCount:eligible.length,
+  eligiblePdCc0CandidateCount:eligible.length,
   targetBaseLanguageCount:catalog.baseLanguageCount,targetTagCount:catalog.targetVariantCount,
   candidates:results,scanErrors:errors,
   metadataOnly:true,sourceTextDownloaded:false,trainingCorpusCreated:false,
-  selectionRule:"Only individual CC0-1.0 rows with Open Culture type, HTTPS source identifier, title, creator and a mapped DATA-30 tag qualify. No US-only public-domain rows are accepted.",
+  selectionRule:"Only exact per-document Public Domain or CC0-1.0 rows with Open Culture type, HTTPS source identifier, title, creator and a mapped DATA-30 tag qualify. US federal PD, misspelled labels and unknown licenses are excluded.",
   nextAction:eligible.length
    ?"Pin the best eligible shard(s), full-download and verify each complete LFS SHA-256, then import only the qualifying CC0 rows."
    :"Expand the metadata-only scan to additional shards/directories; do not relax the CC0-only or source-URL requirements."

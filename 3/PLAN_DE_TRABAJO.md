@@ -3516,8 +3516,17 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Añadir adaptador de clasificación neuronal de spans exactos y conservar abstención/estado candidato.
 - [x] Añadir contrato y validador para JSONL externo con revisión independiente de derechos del texto y de anotaciones.
 - [x] Ejecutar entrenamiento RNN y evaluación holdout; CI Área 3 2.897/2.897.
-- [ ] Eliminar truncamiento masivo de secuencias: los 5.152 ejemplos train excedieron la ventana de 96 tokens.
+- [x] Corregir medición y aplicar muestreo uniforme ordenado; 80/5.152 ejemplos train requieren muestreo y la cobertura media es 99,6687%.
 - [ ] Mejorar referencia (67,90%) e inglés (`en-US` 56,94%) con datos y etiquetas independientes.
-- [ ] Recibir de Área 2 un paquete narrativo externo licenciado y usar el path privado del contrato; no existe aún una ejecución con `externalExamples>0`.
+- [ ] Recibir de Área 2 un paquete narrativo externo con manifiesto por obra y usar el path privado del contrato; no existe aún una ejecución con `externalExamples>0`.
 - [ ] Integrar el adaptador secuencial en la orquestación de comprensión documental/proyecto y cargar el checkpoint privado de forma controlada.
 - [ ] Evaluar personajes, memoria, referencias, diálogo, eventos, cronología, causalidad y coherencia con gold humano independiente y obras completas.
+
+## Estado de la secuencia RNN — 2026-12-06
+
+- [x] Muestreo uniforme de tokens a lo largo del documento con cobertura agregada registrada.
+- [x] Suite final de Área 3: 2.899/2.899 aprobadas.
+- [x] Manifiesto de derechos externos reforzado con checksums, licencias, permisos, privacidad, retención, atribución y revisión de variante.
+- [ ] Recibir y entrenar con corpus narrativo externo real; `externalExamples=0` en los runs actuales.
+- [ ] Mejorar referencia (67,90%) e inglés (`en-US` 56,94%) con anotación independiente.
+- [ ] Extender memoria de documento a continuidad entre capítulos y obras completas.

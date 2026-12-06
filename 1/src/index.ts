@@ -1315,6 +1315,7 @@ export {
   evaluateRuntime30NeuralModel,
   trainRuntime30NeuralModel,
   predictRuntime30NextCodePoint,
+  generateRuntime30Text,
   serializeRuntime30NeuralCheckpoint,
   parseRuntime30NeuralCheckpoint,
   RUNTIME30_NEURAL_SCHEMA,
@@ -1325,10 +1326,19 @@ export type {
   Runtime30NeuralTrainingOptions,
   Runtime30NeuralCheckpoint,
   Runtime30NeuralPrediction,
+  Runtime30NeuralGenerationOptions,
+  Runtime30NeuralGenerationResult,
   Runtime30NeuralEngineOptions,
   Runtime30NeuralEvaluationDocument,
   Runtime30NeuralEvaluationReport,
 } from "./runtime30-neural-engine.js";
+
+export { Runtime30NeuralMemory } from "./runtime30-neural-memory.js";
+export type {
+  Runtime30NeuralMemoryOptions,
+  Runtime30NeuralMemoryInput,
+  Runtime30NeuralMemoryHit,
+} from "./runtime30-neural-memory.js";
 
 export {
   analyzeWithRuntime30Engines,

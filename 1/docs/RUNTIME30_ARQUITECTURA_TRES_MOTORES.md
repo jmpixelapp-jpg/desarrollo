@@ -1,7 +1,7 @@
 # RUNTIME-30 — arquitectura integrada de tres motores
 
 **Fecha:** 2026-12-06  
-**Estado:** arquitectura híbrida incorporada. Los adaptadores estadístico, neuronal y lingüístico y el orquestador concurrente están implementados; el motor neuronal propio v0.3.0 dispone de entrenamiento, inferencia y checkpoint verificable. La ejecución [47618690814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690814) completó adquisición y entrenamiento real 30/30 (30 fuentes, 180.000 puntos de código), consumió el perfil y el bundle de motores en 30/30 y eliminó los artefactos privados al terminar. Una repetición [47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) está en curso para validar la versión actual del validador de checkpoints. No hay pesos persistentes disponibles: el checkpoint de CI fue efímero y no se publicó.  
+**Estado:** arquitectura híbrida incorporada. Los adaptadores estadístico, neuronal y lingüístico y el orquestador concurrente están implementados; el motor neuronal propio v0.3.0 dispone de entrenamiento, inferencia y checkpoint verificable. La ejecución [47618690814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690814) completó adquisición y entrenamiento real 30/30 (30 fuentes, 180.000 puntos de código), consumió el perfil y el bundle de motores en 30/30 y eliminó los artefactos privados al terminar. La repetición [47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) terminó SUCCESS y validó el validador actual de checkpoints. No hay pesos persistentes disponibles: el checkpoint de CI fue efímero y no se publicó.  
 **Ámbito:** exclusivamente `1/` (RUNTIME-30), 30 idiomas y 97 variantes catalogadas.
 
 ## Decisión de arquitectura

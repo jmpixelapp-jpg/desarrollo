@@ -50,7 +50,9 @@ function failureOf(engine: Runtime30EngineFailure["engine"], error: unknown): Ru
     code: typeof (error as { code?: unknown })?.code === "string"
       ? String((error as { code: string }).code)
       : "ENGINE_EXECUTION_FAILED",
-    message: value.message.slice(0, 500),
+    // Engine exceptions can accidentally include manuscript/corpus fragments.
+    // Keep diagnostics useful without copying potentially sensitive input text.
+    message: "Engine execution failed; exception details were withheld to protect source text.",
   });
 }
 

@@ -51,8 +51,8 @@ test("encodes word order, directional context and document position deterministi
 
 test("tracks training-language coverage and abstains on unsupported languages", () => {
   const model = NarrativeNeuralEngine.train([
-    example("en-a", "character", "PERSON", "en"),
-    example("en-b", "character", "PLACE", "en")
+    { ...example("en-a", "character", "Mara is a person.", "PERSON"), language: "en", variant: "en" },
+    { ...example("en-b", "character", "London is a place.", "PLACE"), language: "en", variant: "en" }
   ], { inputSize: 128, hiddenSize: 16, epochs: 1, seed: 44 });
   assert.equal(model.supportsLanguage("en"), true);
   assert.equal(model.supportsLanguage("es"), false);

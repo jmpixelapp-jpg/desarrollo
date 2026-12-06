@@ -34,7 +34,7 @@ Configuración recomendada:
 1. Crear en GitHub un repositorio **privado** separado llamado `runtime30-private-checkpoints` (no usar `desarrollo`, que es público) y crear su rama `main`.
 2. Crear un fine-grained Personal Access Token limitado exclusivamente a ese repositorio, con permiso **Contents: Read and write**.
 3. En **desarrollo → Settings → Secrets and variables → Actions**, crear estos tres secrets (nunca los compartas en el chat):
-   - `RUNTIME30_CHECKPOINT_STORE_URL`: `https://api.github.com/repos/jmpixelapp-jpg/runtime30-private-checkpoints/contents/runtime30/neural-checkpoint.json`
+   - `RUNTIME30_CHECKPOINT_STORE_URL`: `https://api.github.com/repos/jmpixelapp-jpg/runtime30-private-checkpoints/contents/runtime30/checkpoint-bundle.json`
    - `RUNTIME30_CHECKPOINT_STORE_TOKEN`: el fine-grained token anterior.
    - `RUNTIME30_CHECKPOINT_ENCRYPTION_KEY`: Base64 de 32 bytes aleatorios, independiente del token. Puedes generarla localmente en PowerShell con `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`; guárdala directamente como secret y no la publiques.
 

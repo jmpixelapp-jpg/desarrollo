@@ -103,15 +103,24 @@ export async function discoverCommonVoiceCandidates({fetchImpl=fetch}={}) {
   }
   const candidates = summaries.filter(verifySummary);
   const detailed = [];
+  const summaryLocaleCounts = Object.create(null);
+  const detailRejected = [];
+  const metadataRejected = [];
   for (const target of TARGETS) {
     for (const locale of target.locales) {
       const matches = candidates.filter(item => item.locale === locale);
+      summaryLocaleCounts[locale] = matches.length;
       for (const summary of matches) {
-        const [detail, metadata] = await Promise.all([
-          getJson(safeApiUrl(API+"/datasets/"+encodeURIComponent(summary.id)),fetchImpl),
-          getJson(safeApiUrl(API+"/datasets/"+encodeURIComponent(summary.id)+"/metadata"),fetchImpl)
-        ]);
-        if (!verifyDetail(detail,summary) || !verifyCroissant(metadata,detail)) continue;
+        const detail = await getJson(safeApiUrl(API+"/datasets/"+encodeURIComponent(summary.id)),fetchImpl);
+        if (!verifyDetail(detail,summary)) {
+          if (detailRejected.length < 5) detailRejected.push({id:summary.id,summaryName:summary.name,summaryLocale:summary.locale,summaryLicense:summary.licenseAbbreviation,detailName:detail?.name,detailLocale:detail?.locale,detailLicense:detail?.licenseAbbreviation,detailTask:detail?.task});
+          continue;
+        }
+        const metadata = await getJson(safeApiUrl(API+"/datasets/"+encodeURIComponent(summary.id)+"/metadata"),fetchImpl);
+        if (!verifyCroissant(metadata,detail)) {
+          if (metadataRejected.length < 5) metadataRejected.push({id:summary.id,name:detail.name,locale:detail.locale,type:metadata?.["@type"],inLanguage:metadata?.inLanguage,license:metadata?.license,version:metadata?.version,encodingFormat:metadata?.encodingFormat});
+          continue;
+        }
         detailed.push({
           languageBase:target.language,
           locale,
@@ -148,6 +157,9 @@ export async function discoverCommonVoiceCandidates({fetchImpl=fetch}={}) {
     targetLanguageCount:TARGETS.length,
     catalogDatasetCount:summaries.length,
     releaseCandidateCount:candidates.length,
+    summaryLocaleCounts,
+    detailRejected,
+    metadataRejected,
     languagesWithVerifiedCatalogMetadata:coverage.size,
     languagesMissing:TARGETS.filter(target=>!coverage.has(target.language)).map(target=>target.language),
     acquisitionStatus:"not-acquired",
@@ -166,6 +178,9 @@ async function main() {
     release:result.release,
     catalogDatasetCount:result.catalogDatasetCount,
     releaseCandidateCount:result.releaseCandidateCount,
+    summaryLocaleCounts:result.summaryLocaleCounts,
+    detailRejected:result.detailRejected,
+    metadataRejected:result.metadataRejected,
     languagesWithVerifiedCatalogMetadata:result.languagesWithVerifiedCatalogMetadata,
     targetLanguageCount:result.targetLanguageCount,
     languagesMissing:result.languagesMissing,

@@ -125,8 +125,13 @@ export function createRuntime30AIEvaluationReport(
     const passedCases = selected.filter(item => item.outcome === "pass").length;
     const failedCases = selected.filter(item => item.outcome === "fail").length;
     const inconclusiveCases = selected.filter(item => item.outcome === "inconclusive").length;
+    // Contract fixtures and unannotated real text can exercise the pipeline,
+    // but cannot establish linguistic correctness. Only reviewed project/AI
+    // originals or rights-verified authorized external cases count as passes.
     const passingCells = new Set(selected.filter(item =>
       item.outcome === "pass" &&
+      item.sourceClass !== "synthetic-contract" &&
+      item.sourceClass !== "real-unannotated" &&
       item.implementationStatus === "implemented" &&
       item.runtimeExecutionStatus === "executed" &&
       item.technicalCiStatus === "passed"

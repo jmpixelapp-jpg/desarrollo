@@ -286,3 +286,19 @@ Condiciones operativas de las fichas MDC: no intentar identificar hablantes y no
 - Adquisición y filtrado de transcripciones: **no ejecutados**.
 - Entrenamiento con Common Voice: **no ejecutado**.
 - No se añaden todavía al registro de entrenamiento; el adaptador MDC, la extracción selectiva de TSV, la auditoría de procedencia por fila y la limpieza segura siguen pendientes.
+
+
+## 14. Common Voice text-only sentence-collector — CC0 verificable
+
+Se inspeccionó el repositorio oficial `common-voice/common-voice` y su carpeta `server/data`. La licencia `server/data/LICENSE` es CC0 1.0 Universal. El README oficial identifica las frases de `/server/data` como texto CC0 aportado por usuarios o extraído mediante el proceso Common Voice y separa explícitamente los archivos `europarl-VERSION-LANG.txt`, que no se admiten por esta ruta. La política de contribución de Common Voice exige frases PD/CC0, cita pertinente y revisión antes de incorporarlas al conjunto.
+
+Se encontró el archivo exacto `sentence-collector.txt` en **30/30 idiomas objetivo**, con 31 archivos por las dos variantes noruegas. Los archivos se fijaron al commit `f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8`; la suma de tamaños del Git tree es **108.035.184 bytes (~108,0 MB)**. Se registraron para cada archivo locale, ruta, blob SHA-1 de Git, tamaño, commit, licencia CC0 y enlaces a la prueba de licencia, README y política de frases.
+
+Se implementó una familia explícita `common-voice-sentence-collector` en el validador y en el adquiridor RUNTIME-30. La adquisición comprueba los documentos CC0 fijados, descarga solo el archivo de frases de cada locale, verifica el tamaño y Git blob SHA-1, decodifica UTF-8 y mantiene el texto transitorio. El muestreador se optimizó para recorrer archivos grandes sin materializar una matriz de todos los puntos de código. Se excluyen Europarl y cualquier archivo distinto de `sentence-collector.txt`; no se incorpora código del repositorio Common Voice.
+
+**Estado de esta nueva familia:** 31 fuentes incorporadas a la allowlist (no son aún 31 adquisiciones completadas). El pipeline de CI iniciado con la nueva allowlist debe terminar con éxito antes de contar los textos como adquiridos/validados. No se publican frases, texto bruto, OCR ni archivos de audio.
+
+Fuentes oficiales:
+- CC0 de datos: https://github.com/common-voice/common-voice/blob/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/LICENSE
+- README de procedencia y excepción Europarl: https://github.com/common-voice/common-voice/blob/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/README.md
+- Guía de frases: https://common-voice.github.io/common-voice-docs/en/contribute/guidelines/sentences/

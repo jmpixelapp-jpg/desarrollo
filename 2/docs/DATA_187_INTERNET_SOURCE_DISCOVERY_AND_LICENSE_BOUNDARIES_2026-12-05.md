@@ -1,5 +1,7 @@
 # DATA-187 — descubrimiento de fuentes web y límites de licencia (2026-12-05)
 
+> **Actualización de política — 2026-12-06:** esta investigación es un snapshot histórico del 5 de diciembre y no debe interpretarse como la política vigente. La autorización transversal posterior [DATA-159](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) permite adquisición, preparación y entrenamiento cuando la licencia/condiciones de cada recurso lo permitan. El estado operativo actualizado está en [DATA-188](DATA_188_CURRENT_EXTERNAL_CORPUS_EXECUTION_PLAN_2026-12-06.md). Las referencias históricas a importadores suspendidos o a política `reference-only` describen el estado anterior y no revocan la autorización actual. La revisión de derechos por obra/documento y las limitaciones técnicas de adquisición siguen vigentes.
+
 **Área:** DATA-30 (carpeta 2)  
 **Estado:** investigación de fuentes oficiales; no es recibo de adquisición ni aprobación de derechos por obra.  
 **Finalidad:** identificar fuentes que pueden acelerar la preparación y validación de datos multilingües, conservando separadas las fuentes externas, los escritos propios humanos y los escritos originales asistidos por IA.

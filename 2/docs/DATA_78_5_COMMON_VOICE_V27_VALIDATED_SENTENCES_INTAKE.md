@@ -1,5 +1,8 @@
 # DATA-78.5 — intake Common Voice v27.0 desde validated_sentences.tsv
 
+> **Actualización de política — 2026-12-06 (este aviso prevalece):** esta ficha conserva el estado normativo anterior al permiso transversal actualizado. La afirmación histórica de que Common Voice solo podía consultarse como referencia y no podía descargarse/importarse/entrenarse ya no es la política vigente. Ahora DATA-30 puede utilizar exclusivamente `validated_sentences.tsv` de Common Voice Scripted Speech v27.0, texto CC0-1.0 con attestation y revisión por locale, según [DATA-159](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [DATA-188](DATA_188_CURRENT_EXTERNAL_CORPUS_EXECUTION_PLAN_2026-12-06.md). Audio, `client_id`, metadatos de hablantes y datos demográficos siguen excluidos. Esta actualización de política no significa que se hayan descargado archivos: el estado de adquisición Common Voice en DATA-30 sigue siendo cero hasta recibir y verificar paquetes reales.
+
+
 > **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
 
 

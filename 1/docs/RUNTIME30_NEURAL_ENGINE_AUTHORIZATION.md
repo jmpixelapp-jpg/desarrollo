@@ -3,7 +3,7 @@
 **Identificador:** `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`  
 **Fecha de aprobación:** 2026-12-06  
 **Ámbito exclusivo:** RUNTIME-30, carpeta `1/`, repositorio `jmpixelapp-jpg/desarrollo`.  
-**Estado:** autorización concedida por el propietario; entrenamiento privado v0.3 y verificación del bundle 30/30 completados en CI #47617808857. La retención persistente del checkpoint sigue pendiente; la repetición con fronteras de secuencia corregidas está pendiente.
+**Estado:** autorización concedida y dos entrenamientos privados reales completados con las 30 fuentes exactas de la allowlist. La ejecución inicial [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) terminó SUCCESS con NLL 3,050505. La repetición ampliada [#47627296394](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627296394) terminó SUCCESS con 2 épocas, embedding 12, vocabulario 192, learning rate 0,02, 134.640 ejemplos train, 44.880 holdout y NLL 2,992838. Ambas verificaron el bundle de tres motores en 30/30 idiomas. Checkpoints privados temporales eliminados; retención persistente y auditoría de memorización siguen pendientes.
 
 ## 1. Autorización
 
@@ -88,3 +88,8 @@ Esta aprobación permite el desarrollo y entrenamiento privado del motor neurona
 ## 9. Registro y rendición de cuentas
 
 Mantener esta autorización como referencia canónica junto con `PROJECT_PERMISSIONS.md`, `AGENTS.md`, `1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` y `1/docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`. Toda ejecución debe actualizar `1/ESTADO_Y_PROGRESO.md` y la bitácora técnica con commit, cambios, fuentes/artefactos utilizados, pruebas, resultados, limitaciones y siguiente trabajo. No declarar implementación, entrenamiento, integración o éxito de CI sin evidencia verificable.
+
+
+## 8. Experimento de capacidad ampliada — 2026-12-06
+
+El trainer externo admite hiperparámetros acotados: épocas 1–5, embedding 2–32, vocabulario 32–512 y learning rate (0, 0,1]. El workflow de la rama de integración propone 6.000 puntos por obra, 2 épocas, embedding 12, vocabulario 192 y learning rate 0,02. El entrenamiento ampliado [#47627296394](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627296394) terminó SUCCESS: 30/30 idiomas, 180.000 puntos muestreados, 360 registros de entrenamiento, 134.640 ejemplos train y 44.880 holdout; pérdida train 2,562339 y NLL holdout 2,992838. Checkpoint 105.986 bytes, SHA-256 `7180a750da420fa51770661abe8e7cdf69a12ca01a0a0446c1f3ad6449438a6e`, eliminado tras verificar consumo por runtime; no se publicó ni persistió. El reporte confirma `rawTextPersisted=false`, `rawTextUploaded=false` e `independentGoldValidation=false`.

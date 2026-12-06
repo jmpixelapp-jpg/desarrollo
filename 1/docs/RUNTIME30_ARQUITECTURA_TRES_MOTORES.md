@@ -127,3 +127,12 @@ Se añadieron regresiones para tags desconocidos/no canónicos, variantes exacta
 El orquestador admite ahora un plazo independiente por motor (5.000 ms por defecto; rango configurable de 1 a 60.000 ms). Si un motor no responde dentro del plazo, se registra como fallo `ENGINE_TIMEOUT`; los resultados de los otros motores se conservan y el resultado global queda `partial`, sin bloquear indefinidamente el análisis del editor. La cancelación física del trabajo interno no se promete: el deadline limita la espera del orquestador, no aborta una operación que no implemente cancelación.
 
 Se añadieron pruebas con un motor que nunca resuelve, comprobando que los otros dos motores devuelven evidencia y que los límites de configuración se validan.
+
+
+## Evidencia de entrenamiento y nuevas capacidades — 2026-12-06
+
+- Entrenamiento externo RUNTIME-30: [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) SUCCESS, 30/30 obras exactas, 134.970 ejemplos train y 44.970 holdout, NLL 3,050505; bundle de tres motores verificado 30/30. Checkpoint temporal eliminado.
+- Entrenamiento DATA-30 propio: [#47627514891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627514891) SUCCESS, 1.940 documentos sintéticos, 30 idiomas/97 tags, 429.448 ejemplos train y 108.082 holdout. Configuración 2.048/8: NLL 3,90944; top-1 global 13,2002%; macro 12,3542%.
+- Baseline estadístico de frecuencia [#47627792145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627792145): top-1 15,2939% global y 14,5453% macro. La red 2.048/8 sigue por debajo; no se declara ganadora.
+- Se añade generación autoregresiva experimental top-k/temperatura/semilla y memoria vectorial efímera por similitud coseno sobre embeddings de caracteres. Ninguna de estas funciones demuestra comprensión semántica ni razonamiento general.
+- El experimento externo de capacidad [#47627296394](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627296394) terminó SUCCESS: 2 épocas, embedding 12, vocabulario 192, 134.640 ejemplos train, 44.880 holdout, NLL 2,992838; checkpoint temporal eliminado. El tercer experimento DATA-30 (3 épocas, 2.048/8, LR 0,01) sigue pendiente de CI.

@@ -18,7 +18,7 @@ on:
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
-      - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs tests/narrative-neural-memory-session.test.mjs"
+      - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
       - "3/tests/narrative-neural-memory-session.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   push:

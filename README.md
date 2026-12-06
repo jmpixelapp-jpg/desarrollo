@@ -12,13 +12,13 @@
 
 ## Continuidad del proyecto y evidencia del proyecto
 
-Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente permite procesar únicamente las 30 fuentes concretas de la allowlist aprobada, con licencia o dominio público verificado por obra y jurisdicción. Las colecciones y adaptadores no incluidos siguen bloqueados.
+Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente permite procesar únicamente las 30 fuentes concretas de la allowlist aprobada, con licencia o dominio público verificado por obra y jurisdicción. Desde 2026-12-06, esas mismas fuentes están autorizadas tanto para entrenamiento estadístico como para entrenamiento neuronal privado de un modelo propio, bajo sus políticas específicas. Las colecciones y adaptadores no incluidos siguen bloqueados.
 
 ## Alcance vigente del material externo
 
-La política vigente `OWNER-CC0-PD-TRAINING-2026-12-05` permite adquirir y usar para entrenamiento estadístico privado exclusivamente las 30 fuentes exactas de `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 obras CC0 1.0 con dominio público verificado por obra, dos obras concretas Project Gutenberg y un escaneo indonesio de 1918 con evidencia territorial. No es una autorización general.
+Las políticas vigentes `OWNER-CC0-PD-TRAINING-2026-12-05` y `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` permiten adquirir y usar para entrenamiento estadístico y neuronal privado de un modelo propio exclusivamente las 30 fuentes exactas de `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 obras CC0 1.0 con dominio público verificado por obra, dos obras concretas Project Gutenberg y un escaneo indonesio de 1918 con evidencia territorial. No es una autorización general.
 
-Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CC BY y toda fuente fuera de la allowlist siguen bloqueados. El entrenamiento autorizado produce únicamente un perfil privado de n-gramas Unicode hasheados, no un modelo neuronal ni comprensión morfosintáctica/semántica completa. El texto bruto, perfil y reporte detallado permanecen fuera de GitHub; los temporales se eliminan. No incorporar el perfil al producto o biblioteca automáticamente.
+Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CC BY y toda fuente fuera de la allowlist siguen bloqueados. El entrenamiento estadístico ya ejecutado produjo un perfil privado de n-gramas Unicode hasheados, no un modelo neuronal. El entrenamiento neuronal propio está ahora autorizado, pero no debe declararse realizado hasta que exista un checkpoint verificable y evaluación documentada. El texto bruto, perfil y reporte detallado permanecen fuera de GitHub; los temporales se eliminan. No incorporar el perfil al producto o biblioteca automáticamente.
 
 Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md).
 
@@ -65,7 +65,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- El producto usa componentes propios. Para RUNTIME-30, el propietario autoriza entrenamiento estadístico privado solo con las 30 obras CC0/dominio público exactas de la allowlist. El texto fuente y los perfiles/reportes detallados permanecen fuera de GitHub y se eliminan del runner; no se incorpora automáticamente el perfil al producto o biblioteca. Fuentes no allowlisted y código de terceros siguen excluidos. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
+- El producto usa componentes propios. Para RUNTIME-30, el propietario autoriza entrenamiento estadístico y entrenamiento neuronal privado de un modelo propio solo con las 30 obras CC0/dominio público exactas de la allowlist. El texto fuente y los perfiles/reportes detallados permanecen fuera de GitHub y se eliminan del runner; no se incorpora automáticamente el perfil al producto o biblioteca. Fuentes no allowlisted y código de terceros siguen excluidos. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.
@@ -73,7 +73,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05` permite entrenamiento estadístico privado solo con las 30 fuentes exactas de la allowlist RUNTIME-30. El workflow dedicado adquiere los textos en un runner temporal y entrena/verifica el perfil de n-gramas Unicode; no publica los textos ni el perfil y elimina la salida temporal. La autorización no habilita otras colecciones ni equivale a aceptación lingüística. La aceptación gold permanece separada.
+**Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05` autoriza entrenamiento estadístico y `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` autoriza entrenamiento neuronal privado del modelo propio, ambos solo con las 30 fuentes exactas de la allowlist RUNTIME-30. El segundo permiso no convierte el perfil n-grama ya entrenado en modelo neuronal. El workflow dedicado adquiere los textos en un runner temporal y entrena/verifica el perfil de n-gramas Unicode; no publica los textos ni el perfil y elimina la salida temporal. La autorización no habilita otras colecciones ni equivale a aceptación lingüística. La aceptación gold permanece separada.
 
 ## Validación RUNTIME-30 y áreas narrativas — 5 de diciembre de 2026
 

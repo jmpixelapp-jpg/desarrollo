@@ -1,0 +1,272 @@
+{
+  "datasetId": "midvash-bible-data-pd",
+  "repository": "midvash/bible-data",
+  "pinnedCommit": "9586bd8228a747962df1ee8692730422fb7eb2ec",
+  "repositoryLicenseScope": "MIT covers only repository code/schema. Bible data retains the individual per-version license declared in metadata.json. This importer uses only versions with license=public-domain and sourceVerified=true.",
+  "canonicalRightsReferences": [
+    "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/SOURCES.md",
+    "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/DATA-LICENSE.md",
+    "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/README.md"
+  ],
+  "allowedEditions": [
+    {
+      "language": "ar",
+      "slug": "svd",
+      "languageTag": "ar",
+      "name": "Smith–Van Dyck Arabic Bible 1865",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/ar/svd/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "cs",
+      "slug": "bkr",
+      "languageTag": "cs",
+      "name": "Bible kralická 1613",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/cs/bkr/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "de",
+      "slug": "elb1905",
+      "languageTag": "de",
+      "name": "Elberfelder Bibel 1905",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/de/elb1905/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "de",
+      "slug": "luth1912",
+      "languageTag": "de",
+      "name": "Lutherbibel 1912",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/de/luth1912/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "en",
+      "slug": "asv",
+      "languageTag": "en",
+      "name": "American Standard Version 1901",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/en/asv/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "en",
+      "slug": "dra",
+      "languageTag": "en",
+      "name": "Douay-Rheims American Edition 1899",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/en/dra/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "en",
+      "slug": "geneva1599",
+      "languageTag": "en",
+      "name": "Geneva Bible 1599",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/en/geneva1599/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "en",
+      "slug": "web",
+      "languageTag": "en",
+      "name": "World English Bible 2000",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/en/web/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "fr",
+      "slug": "darby-fr",
+      "languageTag": "fr",
+      "name": "Bible Darby Française 1885",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/fr/darby-fr/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "fr",
+      "slug": "martin1744",
+      "languageTag": "fr",
+      "name": "Bible David Martin 1744",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/fr/martin1744/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "it",
+      "slug": "diodati",
+      "languageTag": "it",
+      "name": "Bibbia Diodati 1649 / 1885 revision",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/it/diodati/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "it",
+      "slug": "riveduta",
+      "languageTag": "it",
+      "name": "Bibbia Riveduta 1927",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/it/riveduta/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "nl",
+      "slug": "dutch1917",
+      "languageTag": "nl",
+      "name": "De Heilige Schrift 1917",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/nl/dutch1917/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "pl",
+      "slug": "bg",
+      "languageTag": "pl",
+      "name": "Biblia Gdańska 1632",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/pl/bg/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "ru",
+      "slug": "synodal",
+      "languageTag": "ru",
+      "name": "Russian Synodal Translation 1876",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/ru/synodal/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "sv",
+      "slug": "sv1917",
+      "languageTag": "sv",
+      "name": "Bibeln 1917",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/sv/sv1917/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "uk",
+      "slug": "kp",
+      "languageTag": "uk",
+      "name": "Kulish-Pulyuy 1903–1905",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/uk/kp/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    },
+    {
+      "language": "vi",
+      "slug": "vi1934",
+      "languageTag": "vi",
+      "name": "Vietnamese Bible 1923 NT / 1934 complete edition",
+      "license": "public-domain",
+      "sourceVerified": true,
+      "metadataPath": "versions/vi/vi1934/metadata.json",
+      "rightsEvidence": "Per-version metadata declares license=public-domain and sourceVerified=true; canonical SOURCES.md identifies this edition and its upstream provenance; DATA-LICENSE.md explains per-version rights."
+    }
+  ],
+  "excludedEditions": [
+    {
+      "path": "versions/en/kjv",
+      "reason": "sourceVerified=false; exclude even though metadata labels it Public Domain."
+    },
+    {
+      "path": "versions/fr/lsg",
+      "reason": "sourceVerified=false; exclude even though metadata labels it Public Domain."
+    },
+    {
+      "path": "versions/gr/tr",
+      "reason": "sourceVerified=false; Greek code is also nonstandard for target tag el."
+    },
+    {
+      "path": "versions/he/aleppo",
+      "reason": "sourceVerified=false."
+    },
+    {
+      "path": "versions/he/wlc",
+      "reason": "wlc-license is not Public Domain or CC0."
+    },
+    {
+      "path": "versions/nb/nb1930",
+      "reason": "sourceVerified=false; Norwegian copyright status explicitly unconfirmed."
+    },
+    {
+      "path": "versions/pt/almeida-livre",
+      "reason": "CC BY 4.0; incompatible with the project's PD/CC0-only intake."
+    },
+    {
+      "path": "versions/ro/vdc",
+      "reason": "Although sourceVerified=true, the translator died in 1975; jurisdictional PD status is not sufficiently clear for this project's conservative global intake."
+    },
+    {
+      "path": "versions/zh/cuv",
+      "reason": "Metadata says PD in most jurisdictions but records a rights claim in some regions; exclude pending jurisdiction-specific confirmation."
+    },
+    {
+      "path": "versions/zh/cuvs",
+      "reason": "Metadata says PD in most jurisdictions but records a rights claim in some regions; exclude pending jurisdiction-specific confirmation."
+    },
+    {
+      "path": "versions/eo/lsb",
+      "reason": "Esperanto is not one of DATA-30's 30 base languages."
+    },
+    {
+      "path": "versions/hu/kar",
+      "reason": "Hungarian is not one of DATA-30's 30 base languages."
+    },
+    {
+      "path": "versions/la/clem",
+      "reason": "Latin is not one of DATA-30's 30 base languages and sourceVerified=false."
+    },
+    {
+      "path": "versions/la/vulg",
+      "reason": "Latin is not one of DATA-30's 30 base languages; edition provenance is unverified."
+    }
+  ],
+  "baseLanguagesRepresented": [
+    "ar",
+    "cs",
+    "de",
+    "en",
+    "fr",
+    "it",
+    "nl",
+    "pl",
+    "ru",
+    "sv",
+    "uk",
+    "vi"
+  ],
+  "domain": "religious-scripture",
+  "limitations": [
+    "Supplemental scripture-domain data only; not general narrative coverage.",
+    "Only listed sourceVerified Public Domain editions may be checked out or read.",
+    "No CC-BY, WLC-license, sourceVerified=false, or jurisdictionally uncertain edition may be included.",
+    "Derived syntax, context, comprehension, generation and semantic tasks are machine-derived weak supervision, not expert annotations."
+  ]
+}

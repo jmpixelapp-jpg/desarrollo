@@ -235,3 +235,11 @@ Se cotejaron nuevamente los documentos rectores y los puntos de entrada que pued
 **Correcciones aplicadas en esta revisión:** el README raíz ahora distingue explícitamente las políticas de corpus por área y atribuye el estado 0/30–0/97 al gate de COMPRENSIÓN-30; el índice de Área 3 ahora advierte que sus entradas son snapshots fechados y fija la precedencia documental; esta auditoría registra exactamente el alcance revisado.
 
 **Límite:** esta revisión sigue siendo focalizada. No se ha inspeccionado de principio a fin cada uno de los 347 Markdown del inventario ni todos los enlaces, scripts, workflows y referencias cruzadas. Por tanto, no certifica ausencia total de contradicciones. La auditoría integral permanece abierta y debe cerrarse mediante inventario por archivo, resultado de cotejo, correcciones y verificación final.
+
+
+### Correcciones adicionales de instrucciones secuenciales
+
+- `3/INSTRUCCIONES_IA.md`: las órdenes históricas «no iniciar interpretación profunda» quedaron marcadas expresamente como sustituidas por el desarrollo paralelo. Se conservan los requisitos de no declarar aceptación sin evidencia y de no descargar desde Área 3 cuando la adquisición corresponda a Área 2.
+- `3/PLAN_DE_TRABAJO.md`: el checklist antiguo «superar Puerta A antes de iniciar Fase B» quedó marcado como histórico/sustituido. La Puerta A sigue siendo necesaria para aceptación e integración dependiente, pero no bloquea el desarrollo independiente de Fase B.
+
+Estas modificaciones eliminan dos instrucciones operativas contradictorias localizadas en documentos extensos. No alteran los gates de aceptación ni acreditan cobertura lingüística adicional.

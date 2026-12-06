@@ -275,7 +275,7 @@ test("large Unicode corpus sampling keeps exact code-point budget and eight sepa
  const source="A🙂漢字—".repeat(12000);
  const sample=sampleTextEvenly(source,4000);
  assert.equal(Array.from(sample).length,4000);
- assert.equal(sample.split("\\n").length,8);
+ assert.equal(sample.split("\n").length,8);
  assert.ok(sample.includes("🙂"));
  assert.ok(sample.includes("漢"));
 });

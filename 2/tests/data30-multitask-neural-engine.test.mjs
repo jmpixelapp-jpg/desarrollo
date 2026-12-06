@@ -77,3 +77,16 @@ test("deriva objetivos proxy identificados sin inventar semántica ni traducció
   assert.equal(tasks.has("translation"), false);
   assert.ok(derived.every(x => typeof x.objective === "string" && x.objective.length > 0));
 });
+
+test("equilibra actualizaciones por tarea sin descartar ejemplos minoritarios", () => {
+  const uneven = [
+    {task:"generation",languageTag:"es",inputText:"la casa azul",targetText:"está junto al río"},
+    {task:"generation",languageTag:"es",inputText:"el perro pequeño",targetText:"corre por el parque"},
+    {task:"context",languageTag:"es",inputText:"la tarde está tranquila",targetText:"comienza a llover"}
+  ];
+  const plan = createTrainingPlan(uneven, {epochs:1});
+  assert.equal(plan.updatesPerTaskPerEpoch, 2);
+  assert.deepEqual(plan.schedule, ["context","generation","context","generation"]);
+  const trained = trainData30MultiTask(uneven, catalog, {requireAllTasks:false,epochs:1,embeddingSize:8,seed:"DATA213-balanced"});
+  assert.deepEqual(trained.metrics[0].updatesByTask,{context:2,generation:2});
+});

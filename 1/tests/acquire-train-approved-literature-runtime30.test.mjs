@@ -196,15 +196,22 @@ test("unknown or malformed layer states never inflate executed coverage",()=>{
 test("real-text validation exercises every allowlisted language without training or persistence",async()=>{
  const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
  const sourceTextByLanguage=new Map();
- const report=await validateApprovedLiteratureRuntime30({maxCodePoints:16000},{
+ let activeAcquisitions=0,maxObservedAcquisitions=0;
+ const report=await validateApprovedLiteratureRuntime30({maxCodePoints:16000,maxConcurrentSources:3},{
   registry,cc0Proof:{manifest:{books:[]}},
   acquireImpl:async source=>{
+   activeAcquisitions++;
+   maxObservedAcquisitions=Math.max(maxObservedAcquisitions,activeAcquisitions);
+   await new Promise(resolve=>setTimeout(resolve,2));
    const text=("Runtime check for "+source.languageBase+" — 真实文本🙂. ").repeat(1500);
    sourceTextByLanguage.set(source.languageBase,text);
+   activeAcquisitions--;
    return {text,rawSha256:"a".repeat(64),textSha256:"b".repeat(64),rawBytes:1234,license:source.collectionLicense??source.workLicense,sourceUrl:"https://example.invalid/test",proofUrl:"https://example.invalid/rights",ocr:null};
   },
   runtimeImpl:(languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
  });
+ assert.equal(maxObservedAcquisitions,3,"source acquisition must use the configured bounded concurrency");
+ assert.equal(report.maxConcurrentSources,3);
  assert.equal(report.languagesWithTemporaryText,30);
  assert.equal(report.languagesRuntimeValidated,30);
  assert.equal(report.trainingPerformed,false);

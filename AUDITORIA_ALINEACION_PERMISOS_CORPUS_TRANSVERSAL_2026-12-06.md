@@ -1,0 +1,65 @@
+# Auditoría de reconciliación documental — autorización transversal de corpus externos
+
+**Fecha de corte:** 2026-12-06  
+**Rama:** `docs/final-reconciliation-main-current-20261206`  
+**Ámbito:** autoridad documental, instrucciones operativas, políticas de corpus, planes, índices y registros históricos de RUNTIME-30, DATA-30 y COMPRENSIÓN-30.  
+**Estado:** reconciliación focalizada aplicada; no se declara una auditoría integral de todos los archivos.
+
+## 1. Regla canónica
+
+El propietario autoriza a todo el proyecto —áreas 1, 2, 3 y componentes compartidos— a utilizar textos, obras, corpus y datos lingüísticos externos para desarrollar componentes propios. Según los derechos y términos de cada fuente/release, los usos incluyen adquisición, descarga, almacenamiento privado, preparación, procesamiento, análisis, entrenamiento/ajuste, calibración, pruebas, regresión y evaluación.
+
+No existe una prohibición general «reference-only» o «test-only». La autorización del propietario no sustituye los derechos de terceros: cada obra, edición, traducción, transcripción/OCR, anotación, compilación y release requiere revisión de licencia/permiso, jurisdicción, atribución, privacidad, condiciones de acceso, finalidad, particiones y retención.
+
+La autorización es para datos, no implementaciones. No permite copiar código, software, bibliotecas, APIs, servicios, motores, modelos preentrenados o pesos de terceros. Los corpus externos no se convierten en originales humanos propios ni en gold automáticamente.
+
+## 2. Distinciones que deben mantenerse
+
+- **RUNTIME-30 (Área 1):** las autorizaciones de entrenamiento estadístico y neuronal privado mantienen su allowlist específica de 30 fuentes. Esa restricción aplica a esos pipelines, no a DATA-30 ni a COMPRENSIÓN-30.
+- **DATA-30 (Área 2):** puede adquirir y utilizar materiales externos conforme a DATA-159 y a la matriz/registro por fuente. Los originales humanos propios mantienen un intake separado; los corpus externos no incrementan los 194 slots propios.
+- **COMPRENSIÓN-30 (Área 3):** puede utilizar corpus externos admitidos para desarrollo, entrenamiento/calibración, pruebas, regresión y evaluación. La adquisición/custodia compartida sigue los contratos y responsabilidades de DATA-30.
+- **Lotes históricos específicos:** los 19 documentos del lote test-only DATA-154 y los 29 archivos históricos en cuarentena de Área 3 conservan sus límites concretos. La autorización transversal no los libera retroactivamente.
+- **Fuentes/release concretos:** Common Voice v27 se limita a los textos CC0 con manifiesto exacto por locale; Wikisource requiere pin de obra/revisión/licencia; PleIAs full-text sigue limitado por su bloqueo técnico de lectura segura; fuentes sin derechos suficientes quedan bloqueadas para la operación afectada.
+- **Entrypoints antiguos:** los guards de importadores y workflows que siguen desactivados son restricciones técnicas de esos comandos hasta adaptar manifiestos, procedencia, privacidad y controles. No deben describirse como prohibición general del propietario.
+
+## 3. Documentación reconciliada
+
+Se actualizaron **49 archivos existentes** y se añadió **1 auditoría nueva** (**50 archivos en total**) en las siguientes familias:
+
+- **Raíz:** `PROJECT_PERMISSIONS.md`, `AGENTS.md`, `README.md`, `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, `ESTADO_INICIAL_FASES_30_IDIOMAS.md` y `DESARROLLO_PARALELO_3_AREAS.md`.
+- **Área 1:** README, índice, instrucciones, plan, estado de fase y progreso, políticas de desarrollo propio, políticas específicas RUNTIME-30 y protocolos/registros históricos Tatoeba, Common Voice y corpus externos.
+- **Área 2:** README, índice, instrucciones, plan, estado, DATA-78, DATA-151/152, DATA-153, DATA-155, DATA-159, DATA-163, DATA-178, DATA-179, prioridad P0 y política de desarrollo propio.
+- **Área 3:** README, índice, política de corpus externos, política de desarrollo propio y plan de cierre de validación.
+- **Auditorías:** se aclaró que las auditorías fechadas del 4/5 de diciembre registran la política vigente en esos cortes y que sus prohibiciones generales quedaron supersedidas el 6 de diciembre.
+
+## 4. Desarrollo paralelo y gates
+
+Las tres áreas desarrollan en paralelo. G-DATA-30 y G-EXTRACT-30 condicionan la aceptación de DATA-30 y las integraciones que necesiten sus entradas; no bloquean la implementación o evaluación independiente de COMPRENSIÓN-30. Los documentos de Área 2 que atribuían a DATA-30 la interpretación o exigían «adquirir primero e interpretar después» se marcaron como históricos/supersedidos o se corrigieron.
+
+Los estados de 0/30, 0/97, 0/291, falta de gold y revisión humana se conservan como snapshots fechados cuando describen hechos de sus cortes. No se convierten en una prohibición de desarrollo independiente.
+
+## 5. Cambios técnicos no realizados
+
+Esta PR es documental. No modifica scripts, importadores, guards, workflows, manifiestos ni allowlists ejecutables. Por tanto:
+
+- los entrypoints DATA-78/126/127 y otros flujos heredados que hoy están desactivados no se han reactivado;
+- los launchers Windows históricos siguen sujetos a hard-stop; el test de CI distingue ese bloqueo de los flujos dedicados permitidos, como el entrenador de literatura de RUNTIME-30, que conserva su allowlist exacta;
+- el workflow de integración Área 2→3 todavía muestra el paso «External corpus overlap audit (retired by reference-only owner policy)» como omitido. La etiqueta «reference-only owner policy» es histórica y no describe la autorización vigente; el paso omitido tampoco demuestra que todos los usos externos estén bloqueados;
+- la allowlist de entrenamiento de RUNTIME-30 no se ha ampliado;
+- no se afirma que se haya descargado, procesado o entrenado ningún corpus por el hecho de existir autorización;
+- las cuarentenas source-specific siguen vigentes.
+
+La documentación distingue ahora autorización legal del propietario, derechos de terceros, aceptación de cada fuente y habilitación técnica de cada pipeline.
+
+## 6. Validación y límites
+
+- Inventario del árbol de la rama (incluida esta auditoría): **1.049 archivos Markdown**.
+- Revisión focalizada de documentos de política, README, instrucciones, índices, planes y corpus externos: **156 documentos relevantes**, además de una revisión dirigida de documentos de arquitectura, responsabilidad y estado.
+- Relectura de los documentos rectores modificados y cotejo de las diferencias respecto de `main`.
+- La rama se sincronizó con el HEAD vigente de `main` mediante commits de integración de dos padres, preservando los cambios concurrentes de código y pruebas. Último commit de sincronización comprobado: `f2ffb78438108fe06e97941df206a941647b9c68` (primer padre `d390fb8fa779ca7863c29cacbff52f968ce2013f`); el estado RUNTIME-30 se tomó del `main` correspondiente y se añadió la nota de precedencia transversal.
+- CI y workflows de esta rama deben verificarse sobre su HEAD final antes de declarar aprobación.
+- **No se afirma que los 1.049 Markdown hayan sido leídos individualmente ni que se haya certificado ausencia absoluta de contradicciones en todo archivo, código, workflow o manifiesto.** Los documentos históricos y técnicos no seleccionados requieren auditoría integral posterior.
+
+## 7. Criterio de cierre
+
+La documentación rectora y los conflictos conocidos de permisos transversales quedan reconciliados en esta rama. El cierre integral del repositorio requiere revisar el resto del inventario Markdown, los workflows, scripts, guards, manifiestos y referencias cruzadas; resolver cada hallazgo en el archivo propietario; ejecutar CI sobre el HEAD final; y verificar que ninguna restricción técnica se describa como prohibición general ni que una autorización general se presente como permiso automático para una fuente concreta.

@@ -1,3 +1,5 @@
+> **PRECEDENCIA VIGENTE — 2026-12-06:** esta bitácora acumulativa registra decisiones históricas de RUNTIME-30. Las notas fechadas «reference-only», fuentes bloqueadas o pipelines omitidos describen sus respectivos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
+
 ## 2026-12-06 — cierre de la validación de locale del adaptador especializado
 
 - El adaptador del motor lingüístico especializado vuelve a validar la etiqueta exacta contra el catálogo canónico antes de ejecutar el runtime. Las etiquetas desconocidas o variantes no aprobadas se abstienen sin invocar recursos.
@@ -2237,7 +2239,7 @@ Se añadió el verificador `scripts/verify-ucd-reference-data.mjs`, el comando `
 
 ## 2026-11-30 — Auditoría de adquisición propia y regla estricta de originalidad
 
-- **Mandato confirmado:** no incorporar contenido de terceros. Se suspende la descarga/ingreso de datasets externos incluso para evaluación. Los inventarios externos previos se conservan únicamente como antecedentes documentales.
+- **Mandato histórico confirmado al 2026-11-30; alcance general supersedido el 2026-12-06:** en ese corte se prohibió incorporar contenido de terceros incluso para evaluación. Esa prohibición ya no rige como política general: PROJECT_PERMISSIONS.md autoriza el uso de corpus externos admitidos para desarrollo en las áreas 1/2/3, sujeto a derechos y términos de cada fuente/release. Este registro conserva el snapshot de que, en aquel corte, los inventarios externos se trataban únicamente como antecedentes. La exigencia de materiales originales propios sigue aplicando solo a los intake DATA-10/DATA-11 y no excluye el uso externo autorizado en otros flujos.
 - **Verificación del snapshot:** los 30 paquetes propios permanecen como manifiestos sin recursos; no se encontraron archivos originales listos para staging. La cobertura objetivo es 97 variantes × 14 familias = 1.358 pares; adquisición aprobada: 0/30.
 - **Hallazgo de repositorio:** hay 125 archivos de referencia de terceros almacenados fuera de los paquetes propios (91 CLDR, 31 UCD, 3 IANA). No cuentan como adquisición; permanecen aislados de los paquetes funcionales, pero impiden afirmar que el repositorio completo esté libre de contenido de terceros. Se registran para una limpieza coordinada posterior sin romper los verificadores/tests que dependen de ellos.
 - **No se fabricaron corpus, derechos, fuentes ni revisiones.** No se incorporó ningún dato este turno porque no había archivos originales con procedencia y derechos verificables.

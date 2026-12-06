@@ -1,3 +1,14 @@
+## 2026-12-06 — autorización expresa para el motor neuronal y desarrollo simultáneo
+
+- El propietario amplió expresamente los permisos RUNTIME-30 mediante `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`: se autoriza diseñar, implementar, entrenar, ajustar, evaluar, ejecutar e integrar un motor neuronal multilingüe propio.
+- El entrenamiento neuronal privado puede utilizar exclusivamente las mismas 30 fuentes exactas de la allowlist `1/data/external-corpus/authorized-literature-sources-v1.json`, con verificación individual de licencia/procedencia. No se habilitan nuevas fuentes ni colecciones externas.
+- Se autorizan checkpoints/pesos propios privados y trazables. Publicar o distribuirlos requiere auditoría específica de licencia, privacidad y memorización/regurgitación. Se prohíben modelos, pesos, código, APIs y servicios neuronales de terceros.
+- Documento normativo: [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). Referencias actualizadas: `AGENTS.md`, `PROJECT_PERMISSIONS.md`, `docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` y `docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`.
+- Desarrollo simultáneo obligatorio: (A) motor estadístico, (B) motor neuronal propio, (C) motor lingüístico especializado, (D) integración y evaluación IA. Ningún frente espera a que termine otro; cada tanda debe registrar commits, pruebas, métricas, límites y siguiente trabajo.
+- Estado de implementación: autorización concedida y documentada; el modelo neuronal aún no está implementado/entrenado. No contabilizar permiso como avance técnico ni afirmar entrenamiento hasta disponer de checkpoint reproducible, evaluación por idioma/variante y CI verificable.
+
+---
+
 ## 2026-12-06 — directiva vigente y deuda técnica de evaluación
 
 - No habrá validación humana externa obligatoria. El asistente asume evaluación IA, revisión adversarial, corrección y regresiones en las cinco capas para 30 idiomas y 97 variantes.

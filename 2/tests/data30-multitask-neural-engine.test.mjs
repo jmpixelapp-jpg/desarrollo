@@ -4,6 +4,7 @@ import {
   TASKS, ENGINE_ID, validateTrainingExamples, createTrainingPlan,
   trainData30MultiTask, generateData30Text
 } from "../scripts/data30-multitask-neural-engine.mjs";
+import { createExamplesForDocument } from "../scripts/prepare-owned-multitask-proxies.mjs";
 
 const catalog = {
   baseLanguageCount: 30,
@@ -59,4 +60,20 @@ test("permite una etapa declarada de objetivo único sin fingir pérdidas de tar
   assert.equal(subset.metrics[0].taskLosses.comprehension, null);
   assert.equal(subset.metrics[0].activeTasks.length, 1);
   assert.equal(Number.isFinite(subset.metrics[0].meanLoss), true);
+});
+
+test("deriva objetivos proxy identificados sin inventar semántica ni traducción", () => {
+  const derived = createExamplesForDocument({
+    documentId: "fixture-doc-1",
+    baseLanguage: "es",
+    variantTag: "es",
+    text: "La niña encontró una pequeña llave junto al viejo puente. Después regresó a casa y escribió una carta para su familia."
+  });
+  const tasks = new Set(derived.map(x => x.task));
+  for (const task of ["language-recognition","regional-variant","generation","morphology","syntax","comprehension","context"]) {
+    assert.ok(tasks.has(task), "debe derivar " + task);
+  }
+  assert.equal(tasks.has("semantics"), false);
+  assert.equal(tasks.has("translation"), false);
+  assert.ok(derived.every(x => typeof x.objective === "string" && x.objective.length > 0));
 });

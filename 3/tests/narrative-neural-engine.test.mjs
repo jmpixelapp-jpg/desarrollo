@@ -155,9 +155,10 @@ test("rejects language variants outside the canonical 30-language 97-tag target 
 
 test("private training CLI trains all seven narrative skills in one multitask run", async () => {
   const directory = await mkdtemp(join(tmpdir(), "comprension30-neural-"));
-  const tasks = ["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+  const tasks = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
   const labels = [
     ["character-centered", "event-centered"],
+    ["retained-fact", "updated-or-forgotten-fact"],
     ["physical-action", "mental-state"],
     ["direct-speech", "reported-speech"],
     ["entity-reference", "anaphoric-reference"],

@@ -272,3 +272,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
 DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+
+
+## DATA-187 — importador privado MOT v1.11
+
+Se añadió `scripts/prepare-mot-training-corpus.mjs` y el comando `npm run prepare:mot-training-corpus -- --asset eng_voanews.tgz`. Procesa un asset por ejecución, limita la selección a los 16 nombres/bytes del manifiesto v1.11, descarga por HTTPS desde GitHub Releases, verifica host final y tamaño exacto, calcula SHA-256 local, rechaza rutas tar inseguras, links/PAX/sparse y JSON individuales mayores de 16 MiB, y escribe JSONL y atribuciones CC-BY-4.0 en `2/.private-training-corpus/`. No publica textos ni los agrega al corpus original. El hash calculado es recibo local; el release consultado no aportó checksum upstream con el que compararlo. Estado: implementado, pendiente de ejecución y prueba con archivos reales; no sumar documentos ni idiomas a cobertura hasta tener recibos.
+
+Common Voice v27 permanece en hold hasta implementar el canal oficial MDC autenticado; no usar mirrors ni la antigua ruta de carpetas bulk.

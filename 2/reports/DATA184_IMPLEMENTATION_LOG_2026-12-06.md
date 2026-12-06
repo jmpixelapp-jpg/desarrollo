@@ -82,3 +82,10 @@
 - El entrenador valida licencia exacta por registro y, para CC-BY, exige `attributionRequired=true` y cita bibliográfica no vacía en cada registro. El modelo y el informe conservan un aviso de atribución por dataset/versión y el número de registros atribuibles.
 - Se añadió prueba de que MOT pasa la autorización con CC-BY, mientras Common Voice sigue rechazado por estado hold y PleIAs sigue bloqueado.
 - Aún no se ha ejecutado importador MOT contra asset real, por lo que no existe lote apto para entrenar. El próximo paso es validar formato real con el asset griego más pequeño y después ejecutar entrenamiento con holdout.
+
+
+## DATA-192 — verificación de identidad del release MOT (2026-12-06)
+
+- Antes de descargar un asset, el importador consulta la API oficial de GitHub Releases y exige el ID de release `217453338`, tag `v1.11`, nombre exacto, tamaño exacto y URL canónica del asset fijados en el manifiesto local.
+- El host final de descarga se restringe a dominios HTTPS oficiales de GitHub Releases. El SHA-256 local sigue siendo recibo de integridad del archivo recibido, no una comparación con checksum upstream publicado.
+- La verificación evita aceptar silenciosamente un asset cambiado bajo el mismo tag. Sigue pendiente ejecutar con el asset griego más pequeño y comprobar si el tar real usa únicamente los tipos de entrada admitidos.

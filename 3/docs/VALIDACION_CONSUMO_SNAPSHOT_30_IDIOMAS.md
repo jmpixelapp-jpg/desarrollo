@@ -1,7 +1,7 @@
 # Validación del consumidor documental para 30 idiomas
 
 **Área:** 3 — análisis literario  
-**Prioridad:** Fase A (obtención/preservación), nunca interpretación  
+**Alcance de esta ficha:** validación del consumidor de snapshots de Fase A. La limitación de alcance de este documento no prohíbe ni bloquea el desarrollo de interpretación de Fase B, que avanza en paralelo.  
 **Fecha:** 2026-11-30  
 **Alcance:** aceptación y preservación de snapshots canónicos ya producidos por Área 1/2.
 

@@ -49,7 +49,7 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Wait for six PD/CC0 source artifacts (UN, Wikidata, Lexemes, exact Wikidata tags, Tatoeba CC0 original sentences and the no-Mozilla PleIAs CC0 shard; UD has no compatible DATA-30 tags)
+      - name: Wait for five required PD/CC0 source artifacts (UN, Wikidata, Lexemes, exact Wikidata tags and Tatoeba CC0 original sentences; PleIAs is optional until a shard with eligible CC0 rows is found)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -78,9 +78,9 @@ jobs:
               fi
               RUN_IDS["$workflow"]="$run_id"
             done
-            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 6 ]]; then break; fi
+            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 5 ]]; then break; fi
             if [[ "$attempt" -eq 120 ]]; then
-              echo "::error::Timed out waiting for the six active PD/CC0 source acquisition workflows."
+              echo "::error::Timed out waiting for the five required PD/CC0 source acquisition workflows."
               exit 1
             fi
             sleep 30
@@ -97,7 +97,6 @@ jobs:
           download_artifact "data30-acquire-un-corpus.yml" "${RUN_IDS[data30-acquire-un-corpus.yml]}" "$RUNNER_TEMP/data30/sources/un"
           download_artifact "data30-acquire-wikidata.yml" "${RUN_IDS[data30-acquire-wikidata.yml]}" "$RUNNER_TEMP/data30/sources/wikidata"
           download_artifact "data30-acquire-wikidata-lexemes.yml" "${RUN_IDS[data30-acquire-wikidata-lexemes.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"
-          download_artifact "data30-acquire-pleias-cc0-parquet.yml" "${RUN_IDS[data30-acquire-pleias-cc0-parquet.yml]}" "$RUNNER_TEMP/data30/sources/pleias"
           download_artifact "data30-acquire-wikidata-language-tags.yml" "${RUN_IDS[data30-acquire-wikidata-language-tags.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-tags"
           download_artifact "data30-acquire-tatoeba-cc0.yml" "${RUN_IDS[data30-acquire-tatoeba-cc0.yml]}" "$RUNNER_TEMP/data30/sources/tatoeba"
       - name: Resolve source task datasets and build one balanced nine-task dataset
@@ -127,6 +126,16 @@ jobs:
           WIKIDATA_TAG_DIR="$(dirname "$WIKIDATA_TAG_TRAIN")"
           TATOEBA_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/tatoeba" "*/train.jsonl")"
           TATOEBA_DIR="$(dirname "$TATOEBA_TRAIN")"
+          PLEIAS_DIR="-"
+          PLEIAS_RUN_ID="$(gh run list --workflow data30-acquire-pleias-cc0-parquet.yml --branch work/data30-neural-engine-main-20261206 --limit 100 --json databaseId,conclusion --jq '[.[] | select(.conclusion == "success") | .databaseId] | first // ""')"
+          if [[ -n "$PLEIAS_RUN_ID" ]] && gh run download "$PLEIAS_RUN_ID" --dir "$RUNNER_TEMP/data30/sources/pleias"; then
+            if PLEIAS_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/pleias" "*/task-examples/train.jsonl" 2>/dev/null)"; then
+              PLEIAS_DIR="$(dirname "$(dirname "$PLEIAS_TRAIN")")"
+              echo "Optional verified PleIAs CC0 shard artifact included from run $PLEIAS_RUN_ID."
+            fi
+          else
+            echo "::notice::No successful, individually-CC0-verified PleIAs shard is available; Tatoeba supplies the weak intra-sentence context objective."
+          fi
           BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$WIKIDATA_TAG_DIR" "$LEXEME_DIR" "$PLEIAS_DIR" "$TATOEBA_DIR")
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
       - name: Audit all nine objectives, source rights, supervision status and split integrity

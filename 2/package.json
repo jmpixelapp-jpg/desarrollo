@@ -23,7 +23,6 @@
     "prepare:external-training-corpus": "node scripts/prepare-external-training-corpus.mjs",
     "train:external-language-profiles": "node scripts/prepare-external-training-corpus.mjs --mode train",
     "download:tatoeba-cc0-training": "node ../1/scripts/external-corpus-policy-block.mjs --operation=download:tatoeba-cc0-training",
-    "prepare:common-voice-30": "node scripts/prepare-external-training-corpus.mjs --mode prepare-common-voice-directory",
     "prepare:original-diary-supplement-30": "npm run build && node scripts/prepare-original-diary-supplement-30.mjs",
     "prepare:original-dialogue-supplement-30": "npm run build && node scripts/prepare-original-dialogue-supplement-30.mjs",
     "prepare:original-procedure-supplement-30": "npm run build && node scripts/prepare-original-procedure-supplement-30.mjs",
@@ -75,7 +74,9 @@
     "train:owned-text-continuation": "npm run prepare:owned-text-continuation && node scripts/data30-multitask-neural-engine.mjs .private-training-corpus/neural-engine/owned-text-continuation/development.jsonl --allow-task-subset --epochs=8",
     "prepare:owned-multitask-proxies": "node scripts/prepare-owned-multitask-proxies.mjs",
     "train:owned-multitask-proxies": "npm run prepare:owned-multitask-proxies && node scripts/data30-multitask-neural-engine.mjs .private-training-corpus/neural-engine/multitask-proxies/development.jsonl --allow-task-subset --require-all-tags --epochs=8 --seed=DATA213-v1 --provenance=DATA213-owned-AI-assisted-corpus-not-gold-metadata-labels-denoising-proxies",
-    "audit:multitask-launch-readiness": "node scripts/audit-data30-nine-task-launch-readiness.mjs"
+    "audit:multitask-launch-readiness": "node scripts/audit-data30-nine-task-launch-readiness.mjs",
+    "acquire:pleias-cc0-parquet-shard": "node scripts/acquire-pleias-cc0-parquet-shard.mjs",
+    "acquire:wikidata-exact-language-tags": "node scripts/acquire-wikidata-exact-language-tags.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

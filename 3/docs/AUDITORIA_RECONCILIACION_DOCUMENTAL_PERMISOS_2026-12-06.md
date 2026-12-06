@@ -71,3 +71,16 @@ La documentación solo podrá declararse reconciliada integralmente cuando se ha
 - README de cuarentena: `6afb99f5b478075350836bb895cabb5975d9d533`.
 
 Esta tanda corrige dos ambigüedades de alcance detectadas al releer los documentos completos. No implica que se hayan revisado los 347 Markdown ni que la auditoría integral esté cerrada. Siguen pendientes el cotejo semántico del resto del inventario y la comprobación sistemática de enlaces relativos.
+
+## 7. Tercera tanda — separación de intake humano y corpus externos
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md` | El registro histórico de candidatos ahora distingue sus contadores fechados (descargas, admisiones, 0/30 y 0/97) del permiso general vigente. Se aclara que las cifras no son una prohibición ni un estado actual sin revalidación; la autorización tampoco incrementa contadores sin evidencia. |
+| `3/docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md` | Explicitado que el procedimiento gobierna el intake de originales propios y evidencia humana. Las expresiones `admitted-reference-only` y `countsAsHumanCorpus: false` se circunscriben a ese flujo y no restringen el carril independiente de corpus externos autorizados. |
+
+**Commits:**
+- Registro de fuentes: `b09e48f2bd199d48460b09b5c65dbe251e997959`.
+- Procedimiento de intake: `5e5c36ec7e59d1e28711a60b18bde8a82d319d61`.
+
+La revisión global de los 347 Markdown y la comprobación de todos sus enlaces permanecen abiertas.

@@ -238,10 +238,10 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
  dependencies.onProgress?.(Object.freeze({event:"neural-training-completed",languageCount:neuralCheckpoint.languageTags.length,trainingExamples:neuralCheckpoint.training.examples,epochs:neuralCheckpoint.epochs,finalLoss:neuralCheckpoint.training.finalLoss,holdoutExamples:neuralHoldoutEvaluation.examples,holdoutNll:neuralHoldoutEvaluation.meanNegativeLogLikelihood}));
  neuralHoldoutDocuments.length=0;
- dependencies.onProgress?.(Object.freeze({event:"specialist-corpus-training-started",languageCount:30,trainingDocuments:specialistTrainingDocuments.length,layers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","idioms","ambiguity"],trainingMode:"self-supervised-distributional-pretraining"}));
+ dependencies.onProgress?.(Object.freeze({event:"specialist-corpus-training-started",languageCount:30,trainingDocuments:specialistTrainingDocuments.length,layers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","cultural-pragmatics","idioms","ambiguity"],trainingMode:"self-supervised-distributional-pretraining"}));
  const specialistCorpusCheckpoint=trainRuntime30SpecialistCorpusProfiles(specialistTrainingDocuments);
  specialistTrainingDocuments.length=0;
- if(specialistCorpusCheckpoint.languagesTrained!==30||specialistCorpusCheckpoint.layersTrained.length!==8||specialistCorpusCheckpoint.languages.some(language=>Object.values(language.layers).some(layer=>layer.observations===0)))fail("Specialist corpus pretraining did not cover all eight layers in all 30 languages.","SPECIALIST_CORPUS_TRAINING_INCOMPLETE");
+ if(specialistCorpusCheckpoint.languagesTrained!==30||specialistCorpusCheckpoint.layersTrained.length!==9||specialistCorpusCheckpoint.languages.some(language=>Object.values(language.layers).some(layer=>layer.observations===0)))fail("Specialist corpus pretraining did not cover all eight layers in all 30 languages.","SPECIALIST_CORPUS_TRAINING_INCOMPLETE");
  const specialistCheckpointJson=JSON.stringify(specialistCorpusCheckpoint,null,2)+"\n";
  const specialistCheckpointSha256=sha256(specialistCheckpointJson);
  const specialistCheckpointBytes=Buffer.byteLength(specialistCheckpointJson,"utf8");

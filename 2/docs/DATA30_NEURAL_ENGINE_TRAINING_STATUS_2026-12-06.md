@@ -93,3 +93,15 @@ El workflow ejecuta pruebas primero, entrena después, publica por 14 días el c
 3. Corregir cualquier fallo antes de iniciar otra ejecución.
 4. Ampliar el corpus con supervisión real para semántica y traducción y activar los nueve objetivos en un único plan de parámetros compartidos solo cuando pase la auditoría de datos.
 5. Añadir evaluación independiente por idioma, variante, documento y tarea antes de afirmar que una habilidad fue aprendida.
+
+
+## Nueva revisión — 2026-12-06 (sondeo posterior)
+
+- Se volvió a consultar el run `47638027343` / job `146045642965`: permanece `in_progress`.
+- Las 1.324 pruebas siguen verificadas como exitosas; el paso combinado de preparación y entrenamiento sigue activo. Los pasos de checkpoint y publicación están pendientes.
+- El endpoint de logs devolvió `BlobNotFound` y el listado de artefactos está vacío en este momento. Por ello no hay evidencia suficiente para afirmar que se hayan actualizado pesos.
+- No se disparó otro run: hacerlo mientras el actual está activo duplicaría trabajo y no resolvería las dos tareas bloqueadas.
+- Se amplió el plan de activación con fuentes primarias candidatas: UN Parallel Corpus (seis idiomas oficiales, documentos públicos y alineación de oraciones), recursos JRC-Acquis/DGT-Acquis/DCEP (verificación legal obligatoria) y el catálogo Global WordNet de corpus anotados (licencias y accesos diferentes por recurso). También se precisó UD 2.19 y su licencia por treebank.
+- La revisión de fuentes no equivale a descarga ni ingestión. Aún no se han incorporado estos corpus ni se ha superado la auditoría de nueve tareas.
+- Commit de ampliación del plan: `028034b035195255f6f211a582ddb124243439db`.
+- Próximo paso: dejar finalizar el run actual; después auditar el resultado y comenzar la adquisición/ingestión trazable de fuentes que pasen los controles de licencia, alineación y cobertura. Solo entonces lanzar el entrenamiento único de las nueve tareas.

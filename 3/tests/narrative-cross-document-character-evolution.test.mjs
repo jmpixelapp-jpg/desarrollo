@@ -58,5 +58,7 @@ test("uses locale-independent ordinal ordering for Unicode group and event IDs",
  const x=input({continuity:{version:"0.1.0",projectId:"p",groups},eventState:{version:"0.1.0",projectId:"p",events}});
  const result=buildNarrativeCrossDocumentCharacterEvolution(x);
  assert.deepEqual(result.groups.map(group=>group.continuityGroupId),["Z","a","ä"]);
- assert.deepEqual(result.groups[0].documents[0].facets.map(facet=>facet.eventId),["Z"]);
+ const oneGroup=input({continuity:{version:"0.1.0",projectId:"p",groups:[{groupId:"Z",memberScopedCharacterIds:["d1@1::c","d2@1::c"],status:"reviewed-continuity"}]},eventState:{version:"0.1.0",projectId:"p",events:ids.map(id=>({eventId:id,evidence:evidence("d1",1),facets:[{kind:"knowledge-observation",itemIds:["item-"+id],characterIds:["Z"],classification:"known",status:"supported",evidence:evidence("d1",1)}]}))}});
+ const oneGroupResult=buildNarrativeCrossDocumentCharacterEvolution(oneGroup);
+ assert.deepEqual(oneGroupResult.groups[0].documents[0].facets.map(facet=>facet.eventId),["Z","a","ä"]);
 });

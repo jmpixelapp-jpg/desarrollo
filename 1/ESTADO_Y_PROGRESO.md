@@ -1,3 +1,14 @@
+## 2026-12-06 — segmentación por palabra en preentrenamiento especializado
+
+- Se mejoró `1/src/runtime30-specialist-corpus-training.ts`: chino, japonés y tailandés usan ahora `Intl.Segmenter` con granularidad `word` cuando está disponible, en vez de tratar cada punto de código como token. Si el runtime no ofrece segmentador, se mantiene un fallback explícito por punto de código.
+- El resumen por idioma registra `tokenizationStrategy` para que la procedencia del tokenizado sea visible y auditable. El esquema de checkpoint de preentrenamiento especializado cambia a `runtime30-specialist-corpus-pretraining/1.2.0`.
+- Se amplió `1/tests/runtime30-specialist-corpus-training.test.mjs` para verificar estrategia, conteo de tokens y segmentación de oraciones sin espacios.
+- Esto mejora la extracción de candidatos distribucionales para morfología, sintaxis, relaciones y secuencias; no convierte la segmentación ICU en análisis morfológico revisado ni en comprensión semántica.
+- Commits: `1a43885bef48635032f017b6269a782e85fa9eb6` (implementación), `0d67fccc80a69f405b666e67f7527583fa144168` (pruebas).
+- Verificación pendiente: los nuevos cambios dispararon CI; no se declara build/regresión aprobados hasta observar el resultado del workflow. El entrenamiento real previo continúa en su workflow propio y no debe atribuirse a esta nueva versión hasta que se ejecute con el commit actualizado.
+
+---
+
 ## 2026-12-06 — regresiones de fuga en cobertura de vocabulario neuronal
 
 - Se amplió `1/tests/runtime30-neural-engine.test.mjs` para cubrir tres condiciones de `evaluateRuntime30NeuralVocabularyCoverage`: holdout externo permitido, rechazo de una fuente presente en el checkpoint de entrenamiento y rechazo de IDs externos sin `requireDisjointSources: true`.

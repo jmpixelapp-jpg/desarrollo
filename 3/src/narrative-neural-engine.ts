@@ -29,10 +29,13 @@ export type NarrativeDataOrigin = "external-corpus" | "project-original" | "synt
 export interface NarrativeNeuralProvenance {
   readonly origin: NarrativeDataOrigin;
   readonly sourceId: string;
+  readonly workId: string;
   readonly release: string;
   readonly licenseId: string;
   readonly rightsVerified: boolean;
   readonly sourceUrl?: string;
+  readonly rightsEvidenceUrl?: string;
+  readonly jurisdiction?: string;
   readonly checksumSha256?: string;
   readonly privacyReviewed?: boolean;
   readonly trainingAllowed?: boolean;
@@ -135,7 +138,7 @@ function validateExample(example: NarrativeNeuralExample, operation: "training" 
   invariant(example && typeof example === "object", "Cada ejemplo debe ser un objeto.");
   for (const [value, name] of [[example.id, "id"], [example.text, "text"],
     [example.label, "label"], [example.language, "language"], [example.variant, "variant"],
-    [example.provenance?.sourceId, "sourceId"], [example.provenance?.release, "release"],
+    [example.provenance?.sourceId, "sourceId"], [example.provenance?.workId, "workId"], [example.provenance?.release, "release"],
     [example.provenance?.licenseId, "licenseId"]] as const) {
     invariant(typeof value === "string" && value.trim().length > 0 && value === value.trim(),
       name + " debe ser una cadena canónica no vacía.");
@@ -152,7 +155,7 @@ function validateExample(example: NarrativeNeuralExample, operation: "training" 
     example.provenance.purpose === "evaluation", "Finalidad de datos no admitida.");
   if (example.provenance.origin === "external-corpus") {
     invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
-      typeof example.provenance.sourceUrl === "string" && /^https:\/\//u.test(example.provenance.sourceUrl) &&
+      typeof example.provenance.sourceUrl === "string" && /^https:\/\//u.test(example.provenance.sourceUrl) &&\n      typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl) &&
       typeof example.provenance.checksumSha256 === "string" && /^[a-f0-9]{64}$/iu.test(example.provenance.checksumSha256) &&
       example.provenance.privacyReviewed === true &&
       (operation === "training" ? example.provenance.trainingAllowed === true : example.provenance.evaluationAllowed === true) &&

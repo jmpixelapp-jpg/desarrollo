@@ -276,3 +276,86 @@ function isCheckpoint(value: unknown): value is Runtime30NeuralCheckpoint {
 function compareOrdinal(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
+
+export interface Runtime30NeuralEvaluationDocument {
+  readonly sourceId: string;
+  readonly languageTag: string;
+  readonly text: string;
+}
+export interface Runtime30NeuralEvaluationReport {
+  readonly examples: number;
+  readonly meanNegativeLogLikelihood: number;
+  readonly nextCodePointTop1Accuracy: number;
+  readonly languagesEvaluated: number;
+  readonly perLanguage: readonly {
+    readonly languageTag: string;
+    readonly examples: number;
+    readonly meanNegativeLogLikelihood: number;
+    readonly nextCodePointTop1Accuracy: number;
+  }[];
+}
+
+/** Evaluate next-code-point prediction on a caller-supplied disjoint holdout. */
+export function evaluateRuntime30NeuralModel(
+  checkpoint: Runtime30NeuralCheckpoint,
+  documents: readonly Runtime30NeuralEvaluationDocument[],
+): Runtime30NeuralEvaluationReport {
+  validateCheckpoint(checkpoint);
+  const approved = new Set(checkpoint.sourceIds);
+  const vocabulary = new Map(checkpoint.vocabulary.map((point, index) => [point, index]));
+  const unknownIndex = checkpoint.vocabulary.length - 1;
+  const perLanguage = new Map<string, {examples:number;loss:number;correct:number}>();
+  for (const document of documents) {
+    if (!approved.has(document.sourceId)) throw new Error("Evaluation blocked: source is not in the checkpoint provenance.");
+    if (!checkpoint.languageTags.includes(document.languageTag)) throw new Error("Evaluation language is not represented by the checkpoint.");
+    const points = Array.from(document.text.normalize("NFC"));
+    if (points.length < 2) continue;
+    const metrics = perLanguage.get(document.languageTag) ?? {examples:0,loss:0,correct:0};
+    for (let position = 0; position < points.length - 1; position++) {
+      const input = vocabulary.get(points[position] ?? "") ?? unknownIndex;
+      const target = vocabulary.get(points[position + 1] ?? "") ?? unknownIndex;
+      const hidden = new Float64Array(checkpoint.embeddingSize);
+      for (let dimension = 0; dimension < checkpoint.embeddingSize; dimension++) {
+        hidden[dimension] = Math.tanh(checkpoint.embeddings[input * checkpoint.embeddingSize + dimension] ?? 0);
+      }
+      const logits = new Float64Array(checkpoint.vocabulary.length);
+      let maximum = Number.NEGATIVE_INFINITY;
+      let bestIndex = 0;
+      for (let token = 0; token < checkpoint.vocabulary.length; token++) {
+        let value = checkpoint.outputBias[token] ?? 0;
+        for (let dimension = 0; dimension < checkpoint.embeddingSize; dimension++) {
+          value += (checkpoint.outputWeights[token * checkpoint.embeddingSize + dimension] ?? 0) * (hidden[dimension] ?? 0);
+        }
+        logits[token] = value;
+        if (value > maximum) { maximum = value; bestIndex = token; }
+      }
+      let denominator = 0;
+      for (let token = 0; token < logits.length; token++) {
+        const probability = Math.exp((logits[token] ?? 0) - maximum);
+        logits[token] = probability;
+        denominator += probability;
+      }
+      metrics.loss -= Math.log(Math.max(Number.EPSILON, (logits[target] ?? 0) / denominator));
+      if (bestIndex === target) metrics.correct++;
+      metrics.examples++;
+    }
+    perLanguage.set(document.languageTag, metrics);
+  }
+  const rows = [...perLanguage.entries()].sort(([left],[right]) => compareOrdinal(left,right)).map(([languageTag,metrics]) => ({
+    languageTag,
+    examples:metrics.examples,
+    meanNegativeLogLikelihood:metrics.loss / Math.max(1,metrics.examples),
+    nextCodePointTop1Accuracy:metrics.correct / Math.max(1,metrics.examples),
+  }));
+  const examples = rows.reduce((sum,row)=>sum+row.examples,0);
+  const totalLoss = rows.reduce((sum,row)=>sum+row.meanNegativeLogLikelihood*row.examples,0);
+  const totalCorrect = rows.reduce((sum,row)=>sum+row.nextCodePointTop1Accuracy*row.examples,0);
+  if (examples === 0) throw new Error("Neural holdout evaluation requires at least one next-code-point example.");
+  return Object.freeze({
+    examples,
+    meanNegativeLogLikelihood:totalLoss/examples,
+    nextCodePointTop1Accuracy:totalCorrect/examples,
+    languagesEvaluated:rows.length,
+    perLanguage:Object.freeze(rows),
+  });
+}

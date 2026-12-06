@@ -275,8 +275,8 @@ export function trainRuntime30SpecialistCorpusProfiles(
         typeof document.text !== "string" || !document.text.trim()) {
       throw new TypeError("Specialist pretraining document metadata and text are required.");
     }
-    const language = resolveLanguageTag(document.languageTag);
-    if (language.status !== "catalogued" || language.canonicalTag !== document.languageTag) {
+    const languageResolution = resolveLanguageTag(document.languageTag);
+    if (languageResolution.status !== "catalogued" || languageResolution.canonicalTag !== document.languageTag) {
       throw new TypeError("Specialist pretraining requires an exact canonical RUNTIME-30 language tag.");
     }
     const documentId = document.sourceId + ":" + document.languageTag + ":" + seenDocuments.size;

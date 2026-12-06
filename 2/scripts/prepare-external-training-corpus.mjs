@@ -287,11 +287,16 @@ export async function findCommonVoiceValidatedSentencesTsvFiles(inputDirectory, 
 /** Alias de compatibilidad para consumidores anteriores del nombre del scanner. */
 export const findCommonVoiceValidatedTsvFiles = findCommonVoiceValidatedSentencesTsvFiles;
 
+export function buildCommonVoiceMdcMetadataApiUrl(path) {
+  if (typeof path !== "string" || !path.trim()) throw new TypeError("MDC metadata path must be non-empty.");
+  const relativePath = path.replace(/^\\/+|^\\/+/u, "");
+  return new URL(relativePath, "https://mozilladatacollective.com/api/");
+}
+
 async function verifyCommonVoiceMdcDatasetMetadata(attestation) {
-  const apiBase = "https://mozilladatacollective.com/api";
   const encodedId = encodeURIComponent(attestation.datasetId);
   async function getJson(path) {
-    const response = await fetch(new URL(path, apiBase + "/"), {
+    const response = await fetch(buildCommonVoiceMdcMetadataApiUrl(path), {
       headers: { accept: "application/json" },
       signal: AbortSignal.timeout(30000)
     });

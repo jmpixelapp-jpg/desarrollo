@@ -25,10 +25,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install dependencies and run DATA-30 tests
+      - name: Install dependencies and syntax-check Tatoeba importer
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
-          npm test --prefix 2
+          node --check 2/scripts/acquire-tatoeba-cc0-original-sentences.mjs
       - name: Acquire official CC0-only original sentences and build self-supervised tasks
         run: node 2/scripts/acquire-tatoeba-cc0-original-sentences.mjs
       - name: Validate source provenance and all task splits

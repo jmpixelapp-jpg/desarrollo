@@ -4,9 +4,11 @@
 **Rama:** `main`  
 **Alcance declarado:** 30 idiomas, 97 variantes  
 **Estado de partida registrado:** 0 documentos originales recibidos; 0/97 variantes admitidas  
-**Tipo de documento:** contrato operativo y bitácora de preparación; no acredita adquisición de corpus.
+**Tipo de documento:** contrato operativo para admisión de corpus original propio/humano; no define la política general de corpus externos ni acredita adquisición.
 
 ## 1. Propósito y límites de Área 3
+
+**Alcance de este documento:** admisión de corpus originales propios y evidencia humana. No impone una prohibición general de corpus externos; estos se rigen por docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md.
 
 Área 3 analiza snapshots y evidencias que le entrega el anfitrión/Área 1. No rastrea fuentes externas, no descarga textos, no crea documentos de autores en nombre de terceros y no sustituye la cadena de custodia de la ingesta.
 
@@ -23,7 +25,7 @@ Solo puede tratarse como corpus real de producción un documento:
 5. conservado íntegro, con hash criptográfico y metadatos de versión;
 6. revisado por una persona competente en el idioma y variante correspondientes.
 
-No se admiten como corpus real: textos generados por IA, traducciones automáticas, textos de demostración, ejemplos inventados, material público de terceros, corpus descargados, fragmentos de libros ajenos ni contenido cuya procedencia/derechos no estén demostrados. Los fixtures sintéticos solo pueden existir en pruebas y deben estar etiquetados inequívocamente como sintéticos; nunca cuentan para cobertura de corpus.
+No se admiten como **corpus original propio ni como gold humano independiente**: textos generados por IA, traducciones automáticas, textos de demostración, ejemplos inventados, material público de terceros, corpus descargados o fragmentos de libros ajenos. Los corpus externos pueden utilizarse por separado para entrenamiento/evaluación de componentes propios conforme a docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md, pero no se convierten por ello en originales propios ni en gold humano adjudicado. Los fixtures sintéticos solo pueden existir en pruebas y deben estar etiquetados inequívocamente como sintéticos; nunca cuentan para cobertura de corpus.
 
 ## 3. Evidencia mínima que Área 3 exige por documento
 

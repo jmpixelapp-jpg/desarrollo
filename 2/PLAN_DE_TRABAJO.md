@@ -504,7 +504,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 ## Próxima tarea obligatoria — prioridad P0
 
-La siguiente tanda no debe ampliar el grafo semántico. Debe auditar la adquisición real de datos: mapear por cada uno de los 30 idiomas qué señales se obtienen, qué recursos se usan, qué corpus y pruebas lo respaldan, qué módulos participan y qué queda sin cubrir. Después cerrar brechas con extracción funcional y métricas. La interpretación sigue bloqueada hasta G-DATA-30 y G-EXTRACT-30.
+La siguiente tanda debe auditar la adquisición real de datos y mapear por idioma las señales, recursos, corpus, pruebas, módulos y brechas. DATA-30 y COMPRENSIÓN-30 continúan en paralelo: G-DATA-30 y G-EXTRACT-30 condicionan la aceptación de sus respectivas capacidades y las integraciones que requieren esas entradas, no el inicio ni la continuidad de la interpretación independiente.
 
 ## Historial técnico previo — no desplaza la prioridad P0
 

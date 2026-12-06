@@ -1,5 +1,8 @@
 # Contrato de evidencia de corpus — productor Área 1 → aceptación Área 3
 
+> **Nota de alcance (2026-12-06):** este contrato describe el intercambio y la admisión de evidencia del intake propio de Área 1; no es una prohibición general de corpus externos. Los datasets externos autorizados para COMPRENSIÓN-30 deben usar una ruta/DTO externo separado y cumplir [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). Las restricciones específicas de Common Voice que aparecen en el historial de este documento se refieren a esa fuente, su acceso y sus términos; no deben generalizarse a otros corpus. El estado `candidate-ready` tampoco acredita derechos ni adquisición certificada.
+
+
 **Estado:** propuesta de DTO consumidor; no modifica ni presupone cambios en Área 1.  
 **Consumidor:** `src/multilingual-corpus-readiness.ts`  
 **Versión del evaluador readiness:** 0.3.0

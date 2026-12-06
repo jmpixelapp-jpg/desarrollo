@@ -5,6 +5,7 @@
 import { resolveLanguageTag } from "./language-catalog.js";
 import {
   createCharacterNgramProfileJsonScorer,
+  DEFAULT_CHARACTER_NGRAM_EVIDENCE_TEXT_UNITS,
   type CharacterNgramProfileScorerSession,
 } from "./character-ngram-profile-evidence.js";
 import type {
@@ -68,12 +69,12 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
     const contextBefore = request.contextBefore ?? "";
     const contextAfter = request.contextAfter ?? "";
     const scoringText = contextBefore + request.text + contextAfter;
-    if (scoringText.length > 1_048_576) {
+    if (scoringText.length > DEFAULT_CHARACTER_NGRAM_EVIDENCE_TEXT_UNITS) {
       return {
         engine: "statistical",
         engineVersion: this.#session.profile.schemaVersion,
         evidence: [],
-        diagnostics: ["Statistical scoring abstained: text and surrounding context exceed the one-megacharacter evidence limit."],
+        diagnostics: ["Statistical scoring abstained: text and surrounding context exceed the configured statistical evidence text limit."],
       };
     }
     const result = this.#session.scoreBlock({

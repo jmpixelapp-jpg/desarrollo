@@ -1,3 +1,13 @@
+## 2026-12-06 — límites de latencia por motor y trazabilidad de fallback neuronal
+
+- Integración: el orquestador ahora impone un deadline independiente por motor (5.000 ms por defecto, configurable 1–60.000 ms). Un motor lento produce `ENGINE_TIMEOUT`; las evidencias de los motores que sí respondieron se conservan y el resultado se marca parcial. El deadline no afirma cancelar físicamente un trabajo que no admita cancelación.
+- Neuronal: la inferencia ahora distingue locale de entrenamiento exacto frente a fallback por lengua base. El payload expone `requestedLanguageTag`, `modelLanguageTag` y `languageResolution`; sin embedding exacto ni de la misma base, el motor se abstiene. Esto evita contabilizar un fallback como entrenamiento de variante.
+- Regresiones añadidas para timeout aislado, validación de límites, fallback regional explícito y abstención por falta de embedding.
+- Commits: `f44229b656afb239a7d94d16d6d3aa6c620599a9`, `795b18d169f56dba03ff008a47f1b6f6bdc25d6e`, `9eeba5c5e2baaebcaeea96d0a74479b90adb7899`, `8856acbc582f016bc144e9f7897deba9649bc214`.
+- CI de estas modificaciones está pendiente de ejecución final. El workflow de adquisición/entrenamiento de las 30 fuentes CC0/dominio público continúa en cola/ejecución según GitHub Actions; no se afirma nuevo checkpoint validado hasta obtener resultado terminal.
+
+---
+
 ## 2026-12-06 — endurecimiento de integración y ejecución multilingüe
 
 - Orquestador: `createRuntime30EngineRequest` valida tags BCP 47 canónicos exactos del catálogo, capas soportadas, tipos de texto/contexto y límites (1.048.576 unidades UTF-16 para texto; 65.536 para contexto combinado). No permite fallback a idioma base ni variantes desconocidas.

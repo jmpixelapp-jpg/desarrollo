@@ -105,7 +105,7 @@ test("Area 3 has a separate new-source corpus grant while the historical 29-reco
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
   assert.match(permission, /Ámbito.*exclusivamente RUNTIME-30/u);
-  assert.match(agentRules, /RUNTIME-30 solamente/u);
+  assert.match(agentRules, /las áreas 1 \(RUNTIME-30\), 2 \(DATA-30\) y 3 \(COMPRENSIÓN-30\) se desarrollan en paralelo/u);
   for (const document of [permission, agentRules]) {
     assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
     

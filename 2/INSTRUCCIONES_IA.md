@@ -4,6 +4,8 @@
 
 ---
 
+> **ACLARACIÓN TRANSVERSAL VIGENTE — 2026-12-06:** los bloques fechados que registran estados `BLOQUEADA`, instrucciones «no iniciar interpretación» o restricciones `reference-only` son snapshots históricos, no mandatos operativos actuales. La autorización de corpus externos de todo el proyecto se rige por [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md); la operación DATA-30, por [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). DATA-163 conserva su alcance limitado al lote de prueba que identifica, sin restringir otras finalidades externas admitidas.
+
 > **REGLA OPERATIVA TRANSVERSAL VIGENTE — 2026-12-04:** DATA-30 trabaja simultáneamente con RUNTIME-30 y COMPRENSIÓN-30. No esperar al cierre de Área 1 ni ordenar a Área 3 que espere al cierre de DATA-30. Los gates miden aceptación y evidencia, no autorizan el inicio de otras áreas. Las entradas upstream faltantes limitan solo integraciones concretas; continuar tareas independientes. Esta regla prevalece sobre cualquier mandato secuencial histórico que permanezca en esta bitácora.
 
 # DIRECTIVA OPERATIVA VIGENTE DATA-30 — originales propios y materiales externos licenciados

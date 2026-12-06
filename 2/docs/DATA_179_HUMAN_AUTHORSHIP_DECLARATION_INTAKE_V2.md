@@ -34,7 +34,7 @@ La recepción no incluye identificación civil ni datos personales. Las referenc
 - Declaración ausente, alterada, con clave no confiada o expirada: slot `blocked`, cero documentos ingeridos y estado `invalid-or-untrusted`.
 - La asistencia de IA distinta de `none` se rechaza en el circuito exclusivo de originales humanos.
 - El informe añade conteos agregados de atestaciones verificadas; no expone claves, firmas ni identificadores internos.
-- `humanAuthorshipAuthenticated` permanece siempre `false`: la firma prueba posesión de una clave previamente confiada e integridad de la declaración, no identidad humana ni competencia lingüística. También permanecen `productIntakeEligible=false`, `gateEffect=none` e interpretación bloqueada.
+- `humanAuthorshipAuthenticated` permanece siempre `false`: la firma prueba posesión de una clave previamente confiada e integridad de la declaración, no identidad humana ni competencia lingüística. También permanecen `productIntakeEligible=false` y `gateEffect=none`: esta declaración no admite por sí sola un recurso ni modifica los gates. Este estado del intake humano no bloquea el desarrollo independiente de COMPRENSIÓN-30 ni el uso separado de corpus externos autorizados conforme a PROJECT_PERMISSIONS y DATA-159.
 
 El CLI verifica la firma antes de persistir bytes; el auditor vuelve a verificarla después de la recepción. Revisión lingüística, adjudicación, derechos, privacidad y firmas de revisores son controles independientes. Véase [DATA-180 — firma Ed25519 y trust store](DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md).
 
@@ -128,4 +128,4 @@ Próximos pasos priorizados:
 2. Auditar cada tanda y resolver procedencia, derechos, privacidad, duplicación, Unicode y mínimos documentales.
 3. Obtener dos revisiones independientes, evidencia de adjudicación y firmas Ed25519 verificables.
 4. Acreditar cobertura y calidad pertinente para 30 idiomas / 97 tags antes de modificar G-DATA-30 o G-EXTRACT-30.
-5. Mantener COMPRENSIÓN-30 bloqueado hasta completar la fase de adquisición/preparación y sus puertas.
+5. Mantener los gates DATA-30/EXTRACT-30 hasta acreditar sus propios requisitos. COMPRENSIÓN-30 continúa en paralelo; solo se aplaza la integración concreta que dependa de paquetes o evidencia aún no disponibles.

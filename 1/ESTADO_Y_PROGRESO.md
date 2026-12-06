@@ -1,12 +1,4 @@
-## 2026-12-06 — validación estricta de idioma y procedencia en el entrenamiento neuronal
-
-- El entrenador propio ahora rechaza identificadores de fuente vacíos, texto vacío, tags desconocidos y tags no canónicos antes de crear vocabulario o parámetros.
-- La validación usa el catálogo local RUNTIME-30; no incorpora servicios ni modelos externos y no amplía la allowlist de fuentes.
-- Se añadieron regresiones para tags mal formados/no catalogados y sourceId vacío incluso si aparece en el conjunto permitido suministrado.
-- Commits: `e401700b45074bac63bd3b6b2f518a3bdd03139e` (implementación) y `8d91ad864b18b04533780d3f0eca1db57b0c21b4` (pruebas).
-- **CI pendiente:** no hay todavía un resultado de build/type-check ni de la suite neuronal para estos commits; no se declara validado hasta consultar Actions.
-
----
+> **PRECEDENCIA VIGENTE — 2026-12-06:** este archivo es una bitácora acumulativa de RUNTIME-30. Sus entradas fechadas de «reference-only», fuentes bloqueadas o pipelines omitidos describen decisiones y ejecuciones de aquellos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
 ## 2026-12-06 — reconciliación por capa para evitar falsos conflictos entre motores
 

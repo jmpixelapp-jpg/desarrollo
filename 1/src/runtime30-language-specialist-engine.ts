@@ -9,6 +9,7 @@ import {
   processLanguageDocument,
   type LanguageDocumentRuntimeInput,
   type LanguageDocumentRuntimeComplete,
+  type LanguageDocumentRuntimeFailure,
   type LanguageDocumentRuntimeResult,
 } from "./language-document-runtime.js";
 import type {
@@ -83,19 +84,21 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       languageTag: request.languageTag,
     });
     if (result.status === "rejected" || result.status === "unavailable") {
+      const failure = result as LanguageDocumentRuntimeFailure;
       return {
         engine: "linguistic-specialist",
-        engineVersion: result.engineVersion,
+        engineVersion: failure.engineVersion,
         evidence: [],
-        diagnostics: [result.error.code + ": " + result.error.message],
+        diagnostics: [failure.error.code + ": " + failure.error.message],
       };
     }
+    const complete = result as LanguageDocumentRuntimeComplete;
 
     const requested = new Set(request.requestedLayers);
     const evidence: Runtime30Evidence[] = [];
     for (const descriptor of PROFILE_LAYERS) {
       if (!requested.has(descriptor.layer)) continue;
-      const profiles = result[descriptor.key] as readonly {
+      const profiles = complete[descriptor.key] as readonly {
         readonly nodeId: string;
         readonly startUtf16: number;
         readonly endUtf16: number;
@@ -107,7 +110,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         evidence.push({
           evidenceId: "specialist:" + descriptor.layer + ":" + profile.nodeId + ":" + index,
           engine: "linguistic-specialist",
-          engineVersion: result.engineVersion,
+          engineVersion: complete.engineVersion,
           languageTag: request.languageTag,
           layer: descriptor.layer,
           status: statusForAnalysis(profile.analysis.status),
@@ -115,19 +118,19 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
           payload: profile.analysis,
           scoreMeaning: "resource-backed rule/lexicon analysis status; not a calibrated probability",
           sourceKind: "project-owned",
-          provenance: ["language-document-runtime@" + result.engineVersion, profile.nodeId],
+          provenance: ["language-document-runtime@" + complete.engineVersion, profile.nodeId],
           ...(profile.analysis.status === "unavailable" ? {abstentionReason:"No reviewed resource produced an analysis."} : {}),
         });
       }
     }
     const diagnostics = [
-      ...result.warnings,
-      ...result.limitations,
+      ...complete.warnings,
+      ...complete.limitations,
       ...(evidence.length === 0 ? ["No requested linguistic layer produced evidence; the specialist abstained because reviewed resources were absent or did not match."] : []),
     ];
     return {
       engine: "linguistic-specialist",
-      engineVersion: result.engineVersion,
+      engineVersion: complete.engineVersion,
       evidence,
       diagnostics,
     };

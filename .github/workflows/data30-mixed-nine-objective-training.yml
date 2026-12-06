@@ -141,8 +141,6 @@ jobs:
           fi
           LEXEME_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-lexemes" '*/train.jsonl')"
           LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
-          LEXEME_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-lexemes" '*/train.jsonl')"
-          LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
           MCD_DIR=""
           if [[ -d "$RUNNER_TEMP/data30/sources/mcd" ]]; then
             MCD_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcd" '*/train.jsonl')"

@@ -282,7 +282,7 @@ export function createData30OwnedTrainingPlan(corpus, holdoutPerTag = HOLDOUT_DO
       text: document.text,
     }))),
     holdoutDocuments: Object.freeze(split.holdout.map(document => Object.freeze({
-      sourceId: document.sourceId,
+      sourceId: corpus.registry.datasetId,
       languageTag: document.variantTag,
       text: document.text,
     }))),

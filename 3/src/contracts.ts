@@ -12,6 +12,8 @@ export interface DocumentSnapshot {
   readonly documentId: string;
   readonly revision: number;
   readonly language: EngineLanguage;
+  /** Regional/script tag from ingestion; required for variant-aware neural inference. */
+  readonly variantTag?: string;
   readonly title?: string;
   readonly text: string;
   readonly sourceFormat: "txt" | "md" | "epub" | "pdf" | "docx" | "html" | "unknown";

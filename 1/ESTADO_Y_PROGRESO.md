@@ -1,3 +1,12 @@
+## 2026-12-06 — resultado verificable del holdout estratificado
+
+- CI `47622184814` terminó en `success`: TypeScript/build y guardas de política aprobados; suite reportó `349 pass / 0 fail`.
+- El commit validado incluye el split intercalado 16 bloques/25% holdout y las pruebas de no pérdida, no duplicación y cobertura de varias regiones del texto.
+- El pipeline privado de entrenamiento real desde las 30 fuentes exactas tiene una ejecución dedicada pendiente/encolada `47622165056`; la ejecución anterior `47621199460` seguía activa al consultar GitHub. No atribuir a este nuevo split un checkpoint final hasta que termine la ejecución de entrenamiento.
+- La repetición de validación de runtime y QA multiplataforma continúa separada de la suite sintética; los tres motores no se declaran lingüísticamente completos por haber pasado regresiones de infraestructura.
+
+---
+
 ## 2026-12-06 — límites de latencia por motor y trazabilidad de fallback neuronal
 
 - Integración: el orquestador ahora impone un deadline independiente por motor (5.000 ms por defecto, configurable 1–60.000 ms). Un motor lento produce `ENGINE_TIMEOUT`; las evidencias de los motores que sí respondieron se conservan y el resultado se marca parcial. El deadline no afirma cancelar físicamente un trabajo que no admita cancelación.

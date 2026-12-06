@@ -3,7 +3,7 @@
 # Plan operativo de adquisición de corpus propios — 30 idiomas
 
 **Fecha:** 2026-11-30  
-**Prioridad:** P0 — obtención de datos reales antes de interpretación.  
+**Prioridad:** P0 para el frente de obtención de datos originales propios. La adquisición avanza en paralelo con interpretación y otras tareas independientes; los gates condicionan la aceptación dependiente, no el inicio de desarrollo.  
 **Área responsable de adquisición:** 1.  
 **Área 3:** especifica evidencia, audita y acepta/rechaza.  
 **Estado:** plan y expediente de solicitud; no acredita que autores hayan sido contactados, que existan encargos ni que se hayan recibido documentos.

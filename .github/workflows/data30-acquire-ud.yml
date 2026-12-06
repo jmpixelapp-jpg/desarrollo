@@ -1,4 +1,4 @@
-name: DATA-30 acquire UD 2.19 and train source-annotated morphology + syntax
+name: DATA-30 acquire and import UD 2.19 source annotations
 on:
   push:
     branches:
@@ -29,26 +29,15 @@ jobs:
         run: node 2/scripts/acquire-ud-2.19.mjs
       - name: Audit source-annotated PD CC0 examples and preserved splits
         run: node 2/scripts/audit-ud-source-annotated-import.mjs 2/.private-training-corpus/sources/ud-v2.19/source-annotated
-      - name: Train shared neural engine on source-annotated morphology and syntax
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/data30-ud"
-          chmod 700 "$RUNNER_TEMP/data30-ud"
-          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/ud-v2.19/source-annotated/train.jsonl --allow-task-subset --epochs=2 --seed=DATA30-UD219-v1 --provenance=UD-2.19-PD-CC0-source-annotated-morphology-syntax 2>&1 | tee "$RUNNER_TEMP/data30-ud/training.log"
-          CHECKPOINT="$(find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | sort | tail -n 1)"
-          test -n "$CHECKPOINT"
-          cp "$CHECKPOINT" "$RUNNER_TEMP/data30-ud/"
       - name: Publish compact inventory, source annotations, checkpoint and evidence
         uses: actions/upload-artifact@v4
         with:
-          name: data30-ud-2.19-source-annotated-training-${{ github.run_id }}
+          name: data30-ud-2.19-source-annotated-data-${{ github.run_id }}
           path: |
             2/.private-training-corpus/sources/ud-v2.19/UD-2.19-INVENTORY.json
             2/.private-training-corpus/sources/ud-v2.19/source-annotated/*.jsonl
-            ${{ runner.temp }}/data30-ud/*
           if-no-files-found: error
           retention-days: 30
-      - name: Remove private downloaded source and checkpoint files
+      - name: Remove private downloaded source files
         if: always()
-        run: rm -rf 2/.private-training-corpus "${{ runner.temp }}/data30-ud"
+        run: rm -rf 2/.private-training-corpus

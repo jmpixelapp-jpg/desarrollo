@@ -64,14 +64,14 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(progress.some(event=>event.event==="neural-training-completed"),true);
  assert.equal(progress.at(-1)?.event,"specialist-corpus-training-completed");
  assert.equal(progress.find(event=>event.event==="specialist-corpus-training-started")?.languageCount,30);
- assert.equal(progress.find(event=>event.event==="specialist-corpus-training-completed")?.layersTrained.length,8);
+ assert.equal(progress.find(event=>event.event==="specialist-corpus-training-completed")?.layersTrained.length,9);
  assert.equal(progress.find(event=>event.event==="neural-training-started")?.languageCount,30);
  assert.ok(progress.filter(event=>event.event==="source-acquired-and-validated").every(event=>!Object.hasOwn(event,"text")&&!Object.hasOwn(event,"sample")));
  assert.equal(result.status,"trained-and-runtime-verified");
- assert.equal(result.trainingKind,"statistical-profile-neural-next-codepoint-and-eight-layer-specialist-self-supervised-pretraining");
+ assert.equal(result.trainingKind,"statistical-profile-neural-next-codepoint-and-nine-layer-specialist-self-supervised-pretraining");
  assert.equal(result.specialistCorpusPretrainingTrained,true);
  assert.equal(result.specialistLanguagesTrained,30);
- assert.equal(result.specialistLayersTrained.length,8);
+ assert.equal(result.specialistLayersTrained.length,9);
  assert.ok(result.specialistCheckpointBytes>0);
  assert.match(result.specialistCheckpointSha256,/^[a-f0-9]{64}$/u);
  assert.equal(result.languagesTrained,30);
@@ -109,10 +109,10 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  const specialist=JSON.parse(await readFile(specialistPath,"utf8"));
  assert.equal(specialist.languagesTrained,30);
  assert.equal(specialist.documentsTrained,360);
- assert.equal(specialist.layersTrained.length,8);
+ assert.equal(specialist.layersTrained.length,9);
  assert.equal(specialist.privacy.rawTextStored,false);
  assert.equal(specialist.privacy.literalFeaturesStored,false);
- assert.ok(specialist.languages.every(language=>Object.values(language.layers).length===8&&Object.values(language.layers).every(layer=>layer.observations>0&&layer.retainedFeatureCount>0)));
+ assert.ok(specialist.languages.every(language=>Object.values(language.layers).length===9&&Object.values(language.layers).every(layer=>layer.observations>0&&layer.retainedFeatureCount>0)));
  const profile=JSON.parse(await readFile(outputPath,"utf8"));
  const report=JSON.parse(await readFile(reportPath,"utf8"));
  assert.equal(profile.languageCount,30);
@@ -124,9 +124,9 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.5.0");
  assert.equal(report.specialistCorpusPretrainingTrained,true);
  assert.equal(report.specialistCorpusPretraining.languagesTrained,30);
- assert.equal(report.specialistCorpusPretraining.layersTrained.length,8);
+ assert.equal(report.specialistCorpusPretraining.layersTrained.length,9);
  assert.equal(report.specialistCorpusPretraining.perLanguage.length,30);
- assert.ok(report.specialistCorpusPretraining.perLanguage.every(language=>Object.values(language.layerObservations).length===8&&Object.values(language.layerObservations).every(count=>count>0)));
+ assert.ok(report.specialistCorpusPretraining.perLanguage.every(language=>Object.values(language.layerObservations).length===9&&Object.values(language.layerObservations).every(count=>count>0)));
  assert.equal(report.trainingExecuted,true);
  assert.deepEqual(report.holdoutSplit,{
   strategy:"interleaved-contiguous-blocks-with-separate-sequences",

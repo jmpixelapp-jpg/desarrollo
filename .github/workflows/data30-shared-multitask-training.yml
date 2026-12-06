@@ -1,0 +1,75 @@
+name: DATA-30 shared neural engine — seven available objectives
+
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - ".github/workflows/data30-shared-multitask-training.yml"
+      - "2/scripts/data30-multitask-neural-engine.mjs"
+      - "2/scripts/prepare-owned-multitask-proxies.mjs"
+      - "2/data/original-written-corpus-30/**"
+      - "2/package.json"
+      - "2/tsconfig.json"
+      - "2/src/**"
+      - "2/tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-shared-multitask-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  train-seven-available-objectives:
+    name: Prepare owned corpus and jointly train shared DATA-30 neural engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install DATA-30 dependencies
+        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+
+      - name: Run DATA-30 tests and type checks
+        run: npm test --prefix 2
+
+      - name: Prepare provenance-checked private multitask examples and train shared model
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/data30"
+          chmod 700 "$RUNNER_TEMP/data30"
+          npm run train:owned-multitask-proxies --prefix 2 2>&1 | tee "$RUNNER_TEMP/data30/training.log"
+
+      - name: Verify checkpoint and training report exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s 2/.private-training-corpus/neural-engine/multitask-proxies/manifest.json
+          find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | grep -q .
+          grep -q '"trainingMode": "shared-parameter-task-subset"' "$RUNNER_TEMP/data30/training.log"
+          grep -q '"activeTasks"' "$RUNNER_TEMP/data30/training.log"
+
+      - name: Publish private-model checkpoint and aggregate training evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-shared-neural-seven-objectives-${{ github.run_id }}
+          path: |
+            2/.private-training-corpus/neural-engine/data30-multitask-*.json
+            2/.private-training-corpus/neural-engine/multitask-proxies/manifest.json
+            ${{ runner.temp }}/data30/training.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove local private training data and checkpoints
+        if: always()
+        run: rm -rf 2/.private-training-corpus "${{ runner.temp }}/data30"

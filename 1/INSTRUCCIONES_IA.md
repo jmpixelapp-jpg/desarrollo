@@ -17,9 +17,9 @@ Esta carpeta debe trabajarse mediante **cambios reales sobre el repositorio**, n
 - Consultar [la directiva de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md) antes de retomar la ejecución.
 
 
-> **POLÍTICA VIGENTE — 2026-12-04 (PREVALECE SOBRE ESTE HISTORIAL):**
+> **POLÍTICA TRANSVERSAL VIGENTE — 2026-12-06 (PREVALECE SOBRE ESTE HISTORIAL):**
 >
-> Leer primero /AGENTS.md y /PROJECT_PERMISSIONS.md. El propietario autoriza adquisición, almacenamiento, procesamiento, entrenamiento y evaluación de material externo para las áreas 1/2/3 solo si el acceso es lícito y la licencia, dominio público verificado o permiso del titular cubre cada operación concreta. Verificar titular, versión, licencia, jurisdicción, atribución, privacidad y derechos de los textos subyacentes; registrar manifiesto, hashes, usos permitidos, idioma/variante y splits separados. Fuentes o usos inciertos quedan en cuarentena. No eludir controles de acceso ni condiciones de servicio.
+> Leer primero /AGENTS.md y /PROJECT_PERMISSIONS.md. El propietario autoriza a las áreas 1/2/3 a utilizar textos y corpus externos para desarrollar componentes propios, incluyendo adquisición, almacenamiento, procesamiento, entrenamiento/ajuste, calibración, pruebas, regresión y evaluación, siempre que el acceso sea lícito y la licencia, dominio público verificado o permiso del titular cubra cada operación concreta. La allowlist de 30 fuentes se mantiene como restricción específica de los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no restringe DATA-30 ni COMPRENSIÓN-30. Verificar titular, versión, licencia, jurisdicción, atribución, privacidad y derechos de los textos subyacentes; registrar manifiesto, hashes, usos permitidos, idioma/variante y splits separados. Fuentes o usos inciertos quedan en cuarentena. No eludir controles de acceso ni condiciones de servicio.
 >
 > Esta autorización de datos no concede permiso general para copiar código, pesos o software de terceros. Mantener separados datos externos licenciados, sintéticos propios, datos humanos propios y anotaciones externas. No presentar datasets de terceros como creados por el proyecto ni sus anotaciones como validación humana propia. Los fixtures y lotes sintéticos no son gold.
 >
@@ -28,7 +28,7 @@ Esta carpeta debe trabajarse mediante **cambios reales sobre el repositorio**, n
 
 ## Política histórica revocada — autorización externa del 2026-12-02 (solo trazabilidad; no ejecutar)
 
-La autorización histórica descrita en esta sección fue modificada y posteriormente revocada/sustituida. No interpretar las reglas antiguas como política actual. Desde OWNER-LICENSED-EXTERNAL-DATA-2026-12-04, el permiso general actual es el descrito al inicio de este documento y en /PROJECT_PERMISSIONS.md: puede haber adquisición y uso de fuentes lícitas cuando la licencia cubra cada operación concreta, con auditoría y manifiesto obligatorios. Esta sección solo conserva la trazabilidad de decisiones anteriores; sus comandos no deben ejecutarse sin adaptar y verificar primero los controles vigentes.
+La autorización histórica descrita en esta sección fue modificada y posteriormente revocada/sustituida. No interpretar las reglas antiguas como política actual. Desde OWNER-LICENSED-EXTERNAL-DATA-2026-12-04, reafirmado y aclarado transversalmente el 2026-12-06, el permiso general actual es el descrito al inicio de este documento y en /PROJECT_PERMISSIONS.md: puede haber adquisición y uso de fuentes lícitas cuando la licencia cubra cada operación concreta, con auditoría y manifiesto obligatorios. Esta sección solo conserva la trazabilidad de decisiones anteriores; sus comandos no deben ejecutarse sin adaptar y verificar primero los controles vigentes.
 
 Reglas obligatorias:
 - Verificar fuente oficial, versión exacta, locale, licencia y condiciones de uso antes de cada adquisición.

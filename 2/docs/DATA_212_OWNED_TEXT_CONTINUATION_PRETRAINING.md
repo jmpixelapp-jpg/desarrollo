@@ -16,16 +16,20 @@ Se añadió `scripts/prepare-owned-text-continuation.mjs`, que lee los 15 shards
 
 Para cada documento crea un par de continuación: prefijo como entrada y sufijo como objetivo. Usa segmentación Unicode por idioma cuando está disponible. El manifiesto conserva ID de documento/fuente, shard, partición, tag, género, hash SHA-256 y clasificación de autoría.
 
-## Particiones observadas en los 15 shards
+## Particiones y cobertura por tag
 
-| Partición | Documentos | Uso |
+La inspección detectó que las particiones heredadas no sirven para entrenar variantes: los 450 documentos `development` cubren solo los 30 tags base; los 194 `validation` y 1.296 `test` sí incluyen los 97 tags. Entrenar con el campo heredado dejaría fuera del optimizador las 67 variantes regionales.
+
+Para evitar ese sesgo, el preparador **no reutiliza el split heredado como split final**. Crea una partición nueva, determinista y estratificada por cada tag exacto: 14 documentos para desarrollo/entrenamiento, 3 para validación y 3 para test, en cada uno de los 97 tags.
+
+| Partición DATA-212-v1 | Documentos | Cobertura |
 |---|---:|---|
-| development | 450 | Única partición de entrenamiento |
-| validation | 194 | Reservada; no se pasa al optimizador |
-| test | 1.296 | Reservada; no se pasa al optimizador |
-| **Total** | **1.940** | |
+| development / entrenamiento | 1.358 | 97/97 tags, 14 por tag |
+| validation | 291 | 97/97 tags, 3 por tag |
+| test | 291 | 97/97 tags, 3 por tag |
+| **Total** | **1.940** | **97/97 tags** |
 
-El preparador genera archivos separados `development.jsonl`, `validation.jsonl` y `test.jsonl` en el workspace privado `.private-training-corpus/neural-engine/owned-text-continuation/`. El manifiesto también queda privado. Los datos y checkpoints no se incorporan a Git.
+El manifiesto conserva el valor heredado como `originalPartition` y registra la política `DATA212-v1`, hashes y tag exacto. Los archivos separados se guardan en `.private-training-corpus/neural-engine/owned-text-continuation/`; validation y test no se pasan al optimizador. Los datos y checkpoints no se incorporan a Git.
 
 ## Motor y comandos
 
@@ -43,7 +47,7 @@ npm --prefix 2 run prepare:owned-text-continuation
 npm --prefix 2 run train:owned-text-continuation
 ```
 
-El segundo comando prepara los archivos y ejecuta ocho épocas sobre los 450 documentos de `development`, únicamente con la tarea `generation`. La ejecución debe realizarse en una máquina con Node.js y el repositorio disponible. La validación y el test permanecen excluidos del optimizador.
+El segundo comando prepara los archivos y ejecuta ocho épocas sobre los 1.358 documentos de `development`, con cobertura 97/97 tags, únicamente con la tarea `generation`. La ejecución debe realizarse en una máquina con Node.js y el repositorio disponible. La validación y el test permanecen excluidos del optimizador.
 
 ## Interpretación correcta
 

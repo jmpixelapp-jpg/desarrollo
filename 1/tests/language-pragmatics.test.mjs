@@ -271,6 +271,31 @@ test("an ineligible pragmatic pattern cannot veto a supported interpretation", a
   assert.equal(rejectedCompetitor.minimumEvidenceHits, 2);
 });
 
+test("equal-evidence pragmatic candidates use locale-independent ordinal ordering", async () => {
+  const rows = ["ä", "Z", "a"].map(entryId => ({
+    schemaVersion: "1.1.0",
+    entryId,
+    variantTag: "en",
+    expression: "you know",
+    patternType: "discourse-marker",
+    interpretation: "shared-knowledge appeal",
+    register: "informal",
+    contextCues: ["explain"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }));
+  const { loaded } = await loadEntries(rows);
+  const result = analyzeLanguagePragmatics({
+    languageTag: "en",
+    startUtf16: 0,
+    text: "You know, I should explain this.",
+    entries: loaded.entries
+  });
+  assert.equal(result.status, "partial", JSON.stringify(result));
+  assert.deepEqual(result.occurrences[0].candidates.map(item => item.entryId), ["Z", "a", "ä"]);
+  assert.equal(result.occurrences[0].decision, "ambiguous");
+});
+
 test("same expression with equal evidence remains ambiguous", async () => {
   const rows = [
     {

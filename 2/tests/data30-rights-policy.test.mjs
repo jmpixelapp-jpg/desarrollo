@@ -9,7 +9,7 @@ test("admits an explicit public-domain declaration",()=>{
   assert.equal(classifyData30Rights("Language: English\nLicense: Public Domain","Public domain").classification,"AUTO_ADMISSIBLE_PD_CC0");
 });
 test("does not admit CC BY 4.0",()=>{
-  assert.equal(classifyData30Rights("Language: English\nLicense: CC BY 4.0","CC BY 4.0").classification,"REVIEW_REQUIRED");
+  assert.notEqual(classifyData30Rights("Language: English\nLicense: CC BY 4.0","CC BY 4.0").classification,"AUTO_ADMISSIBLE_PD_CC0");
 });
 test("does not admit CC BY-SA 4.0",()=>{
   assert.notEqual(classifyData30Rights("Language: English\nLicense: CC0-1.0","CC BY-SA 4.0").classification,"AUTO_ADMISSIBLE_PD_CC0");

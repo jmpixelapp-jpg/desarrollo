@@ -32,7 +32,7 @@ Esta regla se aplica a cada obra, treebank, archivo, registro y componente de da
 - Ficha oficial de Mozilla Data Collective: https://mozilladatacollective.com/datasets/cmj8ddapc02c8mb07l6wyr882
 - La ficha declara CC0-1.0 y 19 millones de frases etiquetadas de más de 300 lenguas.
 - El script `2/scripts/acquire-mozilla-common-voice-lid.py` verifica además que la API oficial devuelva exactamente `CC0-1.0`, conserva solo coincidencias exactas con los 97 tags DATA-30 y mantiene train/dev/test separados.
-- Supervisión: reconocimiento de idioma únicamente; el campo `lang` no se reutiliza como etiqueta dialectal, regional, semántica o de traducción.
+- Supervisión: reconocimiento por etiqueta `lang`; variante regional solo cuando el valor coincide exactamente con un tag no base; además crea proxies machine-derived de sintaxis (orden de tokens), cloze y continuación. No se infiere ninguna región desde el idioma base.
 - Bloqueo operativo: la descarga requiere `MDC_API_KEY` como secreto de GitHub Actions y aceptación de las condiciones de acceso del dataset. No se debe pegar el token en el chat ni versionarlo. El workflow manual ya existe: `.github/workflows/data30-acquire-mcv-lid.yml`. No se declara adquirido hasta que el workflow produzca un artefacto.
 
 ### Universal Dependencies 2.19 — solo subconjunto PD/CC0

@@ -177,10 +177,10 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   embeddingSize:8,
   maxVocabulary:128
  });
- const neuralCheckpointJson=serializeRuntime30NeuralCheckpoint(neuralCheckpoint)+"\\n";
+ const neuralCheckpointJson=serializeRuntime30NeuralCheckpoint(neuralCheckpoint)+"\n";
  const neuralCheckpointSha256=sha256(neuralCheckpointJson);
  const neuralCheckpointBytes=Buffer.byteLength(neuralCheckpointJson,"utf8");
- const neuralCheckpointPath=outputPath.replace(/\\.json$/iu,".neural-checkpoint.json");
+ const neuralCheckpointPath=outputPath.replace(/\.json$/iu,".neural-checkpoint.json");
  if(neuralCheckpointPath===outputPath||neuralCheckpointPath===reportPath)fail("Neural checkpoint path collides with another private output.","OUTPUT_PATH_COLLISION");
  const perLanguageHoldout=[];
  const confusionCounts=new Map();

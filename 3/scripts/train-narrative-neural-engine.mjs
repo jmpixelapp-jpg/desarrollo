@@ -10,7 +10,7 @@ const inputPath = resolve(process.argv[2] ?? resolve(privateRoot, "training.json
 const outputPath = resolve(process.argv[3] ?? resolve(privateRoot, "checkpoint.json"));
 function insidePrivateRoot(path) {
   const rel = relative(privateRoot, path);
-  return rel !== "" && rel !== ".." && !rel.startsWith(".." + sep) && !resolve(path).startsWith(areaRoot + sep);
+  return rel !== "" && rel !== ".." && !rel.startsWith(".." + sep);
 }
 if (!insidePrivateRoot(inputPath) || !insidePrivateRoot(outputPath)) {
   throw new Error("Corpus y checkpoint deben permanecer fuera del repositorio, dentro de 3/.private-training-corpus/comprehension30/.");

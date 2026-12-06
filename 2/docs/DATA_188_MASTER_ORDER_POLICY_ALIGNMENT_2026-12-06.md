@@ -82,3 +82,19 @@ Se añadió el adaptador `scripts/acquire-common-voice-mdc.mjs` y el comando `np
 Se añadió una consulta paginada de API pública al catálogo MDC, filtrada por Common Voice Scripted Speech 27.0, ASR, CC0-1.0 y MP3. El parser solo cuenta coincidencia cuando `locale` es idéntico a uno de los 97 tags; deja los locales ajenos separados y múltiples matches en revisión. El workflow Área 2→3 conserva el informe metadata-only, sin texto ni URLs firmadas. No se requiere API key para descubrir catálogo, pero cada descarga sigue dependiendo de los términos y acceso del dataset.
 
 Ficha: [DATA-190](DATA_190_COMMON_VOICE_V27_EXACT_TARGET_DISCOVERY_2026-12-06.md). El estado de cobertura de los 97 tags queda pendiente del primer artefacto de CI; no se declaran resultados antes de recibirlo.
+
+
+## DATA-149 — resultado real de la cola de recepción humana (run 47624137052)
+
+El artefacto `area2-human-acquisition-queue` se descargó e inspeccionó: contiene exactamente **194 filas**, 97 tags únicos, 30 idiomas base y dos familias (97 literarios + 97 dialogales). Todas las filas están en estado `not-received`; `documentsReceived=0` en todas; `meetsStructuralMinimum=true` en 0/194. Esto confirma el estado del intake: hay 194 espacios preparados, pero todavía no hay textos humanos originales recibidos ni revisados. No contar la cola como corpus.
+
+## DATA-188 — primer resultado de CI y corrección (2026-12-06)
+
+Run Área 2→3 `47624137052`:
+- Build/typecheck Área 2: success; build/typecheck Área 3: success.
+- DATA-190 catálogo metadata-only: success (el primer barrido general halló 18/97 tags objetivo bajo su consulta; DATA-190 añade después cruces directos por ID para `nn-NO` y `th`).
+- DATA-101/102 CJK, DATA-110, preflight privado 30/97/194, export/publicación de cola humana, calidad de escritos originales, DATA-134 overlap read-only, QA original e integración 2→3: success.
+- Suite Área 3: 2.874 passed / 0 failed. Integración real 2→3: 19 passed / 0 failed.
+- Suite Área 2: **1.322 passed / 2 failed**. Se aislaron dos defectos de prueba, no de los módulos de adquisición: (1) la prueba consideraba fuga que el informe nombrara `sentence_id` en su lista de campos excluidos; (2) el paginador aceptaba una página vacía antes del total anunciado.
+
+Ambos defectos se corrigieron en la rama: la prueba ahora distingue un nombre de campo excluido de un ID/texto filtrado, y la paginación falla al detectar una página vacía antes de completar el total. Se añadió además una prueba para que la ficha `nn-NO` solo se cuente si el detalle de MDC y Croissant confirman `nn-NO`, release v27.0 y CC0. El nuevo CI del HEAD que contiene estas correcciones debe confirmar el resultado final; no marcar aún Área 2 como PASS.

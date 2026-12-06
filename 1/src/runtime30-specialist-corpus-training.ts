@@ -329,7 +329,7 @@ export function trainRuntime30SpecialistCorpusProfiles(
       "These are corpus-derived self-supervised distributional signals, not gold morphological, syntactic, semantic, pragmatic or cultural annotations.",
       "Idiomaticity, grammatical function, semantic roles and cultural meaning cannot be inferred reliably from co-occurrence alone.",
       "Cultural-pragmatics features are locale-conditioned distributional observations only; they are not cultural interpretations or generalizations about communities.",
-      "Feature hashes are compact indexes, not cryptographic identifiers; retain the checkpoint privately.",
+      "Feature keys use SHA-256 digests, but hashes are not anonymization and common short features may be dictionary-guessed; keep every checkpoint private and access-controlled.",
       "The profile is a pretraining input for reviewed specialist-resource development and does not by itself authorize production linguistic claims."
     ])
   });

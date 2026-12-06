@@ -48,6 +48,10 @@ function splitForEntity(entityId){
 }
 
 async function main(){
+ if (process.argv.slice(2).includes("--help")) {
+  process.stdout.write("DATA-30 exact BCP-47 language labels and regional tags from Wikidata CC0.\n");
+  return;
+ }
  assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags","training");
  const catalog=await loadArea2SourceCorpusTargetCatalog();
  const output={train:[],dev:[],test:[]};

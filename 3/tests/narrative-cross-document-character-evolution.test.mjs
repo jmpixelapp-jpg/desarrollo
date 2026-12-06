@@ -49,3 +49,14 @@ test("routes facets through an indexed set of eligible continuity groups", () =>
  assert.equal(result.counts.facets,size);
  assert.equal(result.groups[0].facetCount,1);
 });
+
+
+test("uses locale-independent ordinal ordering for Unicode group and event IDs",()=>{
+ const ids=["ä","Z","a"];
+ const groups=ids.map((id)=>({groupId:id,memberScopedCharacterIds:["d1@1::"+id,"d2@1::"+id],status:"reviewed-continuity"}));
+ const events=ids.map((id)=>({eventId:id,evidence:evidence("d1",1),facets:[{kind:"knowledge-observation",itemIds:["item-"+id],characterIds:[id],classification:"known",status:"supported",evidence:evidence("d1",1)}]}));
+ const x=input({continuity:{version:"0.1.0",projectId:"p",groups},eventState:{version:"0.1.0",projectId:"p",events}});
+ const result=buildNarrativeCrossDocumentCharacterEvolution(x);
+ assert.deepEqual(result.groups.map(group=>group.continuityGroupId),["Z","a","ä"]);
+ assert.deepEqual(result.groups[0].documents[0].facets.map(facet=>facet.eventId),["Z"]);
+});

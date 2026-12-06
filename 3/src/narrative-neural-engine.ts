@@ -28,9 +28,13 @@ export type NarrativeDataOrigin = "external-corpus" | "project-original" | "synt
 export interface NarrativeNeuralProvenance {
   readonly origin: NarrativeDataOrigin;
   readonly sourceId: string;
+  /** Stable work-level identity used to keep chapters/segments in one split. */
+  readonly workId: string;
   readonly release: string;
   readonly licenseId: string;
   readonly rightsVerified: boolean;
+  readonly rightsEvidenceUrl?: string;
+  readonly jurisdiction?: string;
   readonly purpose: "training" | "calibration" | "evaluation";
   readonly split: "train" | "calibration" | "test";
 }
@@ -118,8 +122,8 @@ function validateExample(example: NarrativeNeuralExample): void {
   invariant(example && typeof example === "object", "Cada ejemplo debe ser un objeto.");
   for (const [value, name] of [[example.id, "id"], [example.text, "text"],
     [example.label, "label"], [example.language, "language"], [example.variant, "variant"],
-    [example.provenance?.sourceId, "sourceId"], [example.provenance?.release, "release"],
-    [example.provenance?.licenseId, "licenseId"]] as const) {
+    [example.provenance?.sourceId, "sourceId"], [example.provenance?.workId, "workId"],
+    [example.provenance?.release, "release"], [example.provenance?.licenseId, "licenseId"]] as const) {
     invariant(typeof value === "string" && value.trim().length > 0 && value === value.trim(),
       name + " debe ser una cadena canónica no vacía.");
   }
@@ -137,8 +141,10 @@ function validateExample(example: NarrativeNeuralExample): void {
   invariant(example.provenance.purpose === "training" || example.provenance.purpose === "calibration" ||
     example.provenance.purpose === "evaluation", "Finalidad de datos no admitida.");
   if (example.provenance.origin === "external-corpus") {
-    invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown",
-      "Corpus externo bloqueado: derechos y licencia deben estar verificados.");
+    invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
+      typeof example.provenance.rightsEvidenceUrl === "string" &&
+      /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
+      "Corpus externo bloqueado: derechos, licencia y evidencia HTTPS deben estar verificados.");
   }
   if (example.provenance.origin === "synthetic-test") {
     invariant(example.provenance.split !== "train" || example.provenance.purpose === "training",

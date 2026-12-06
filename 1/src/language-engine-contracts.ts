@@ -115,45 +115,50 @@ export function reconcileRuntime30Evidence(
 ): Runtime30ReconciliationResult {
   const supported = evidence.filter((item) => item.status === "supported");
   const contradicted = evidence.filter((item) => item.status === "contradicted");
-  const hasConflict = supported.some((candidate) =>
-    contradicted.some((counter) =>
-      candidate.layer === counter.layer &&
-      candidate.languageTag === counter.languageTag &&
-      spansOverlap(candidate.span, counter.span),
-    ),
-  );
+  const conflicts = new Set<string>();
 
-  if (hasConflict || supported.length > 1) {
+  // Evidence from different layers is complementary, not contradictory.
+  // Only readings for the same language/layer and overlapping spans compete.
+  for (let leftIndex = 0; leftIndex < supported.length; leftIndex++) {
+    const left = supported[leftIndex];
+    if (left === undefined) continue;
+    for (let rightIndex = leftIndex + 1; rightIndex < supported.length; rightIndex++) {
+      const right = supported[rightIndex];
+      if (right === undefined) continue;
+      if (sameEvidenceScope(left, right) && spansOverlap(left.span, right.span)) {
+        conflicts.add(left.evidenceId);
+        conflicts.add(right.evidenceId);
+      }
+    }
+    for (const counter of contradicted) {
+      if (sameEvidenceScope(left, counter) && spansOverlap(left.span, counter.span)) {
+        conflicts.add(left.evidenceId);
+        conflicts.add(counter.evidenceId);
+      }
+    }
+  }
+
+  if (conflicts.size > 0) {
     return {
       evidence,
       selectedEvidenceIds: [],
       unresolvedEvidenceIds: evidence.map((item) => item.evidenceId),
       status: "ambiguous",
-      explanation: hasConflict
-        ? "Conflicting supported and contradicted evidence remains unresolved."
-        : "Multiple supported readings remain; no unique interpretation was forced.",
+      explanation: "Competing readings or contradictory evidence overlap within the same language and analysis layer; all evidence remains unresolved.",
     };
   }
 
-  if (supported.length === 1) {
-    const selected = supported[0];
-    if (selected === undefined) {
-      return {
-        evidence,
-        selectedEvidenceIds: [],
-        unresolvedEvidenceIds: evidence.map((item) => item.evidenceId),
-        status: "insufficient-evidence",
-        explanation: "No safely selectable evidence was available.",
-      };
-    }
+  if (supported.length > 0) {
+    const selectedIds = supported.map((item) => item.evidenceId);
+    const selected = new Set(selectedIds);
     return {
       evidence,
-      selectedEvidenceIds: [selected.evidenceId],
+      selectedEvidenceIds: selectedIds,
       unresolvedEvidenceIds: evidence
-        .filter((item) => item.evidenceId !== selected.evidenceId)
+        .filter((item) => !selected.has(item.evidenceId))
         .map((item) => item.evidenceId),
       status: "resolved",
-      explanation: "Exactly one supported reading exists and no supported contradiction overlaps it.",
+      explanation: "All supported evidence is non-conflicting within its language, layer and span; independent layers may be selected together.",
     };
   }
 
@@ -164,6 +169,10 @@ export function reconcileRuntime30Evidence(
     status: "insufficient-evidence",
     explanation: "No evidence reached supported status; abstention is preserved.",
   };
+}
+
+function sameEvidenceScope(left: Runtime30Evidence, right: Runtime30Evidence): boolean {
+  return left.layer === right.layer && left.languageTag === right.languageTag;
 }
 
 function spansOverlap(left?: Runtime30Span, right?: Runtime30Span): boolean {

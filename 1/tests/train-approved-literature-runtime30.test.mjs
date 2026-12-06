@@ -89,9 +89,14 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(profile.privacy.rawSentencesStored,false);
  assert.equal(profile.privacy.ngramStringsStored,false);
  assert.equal(profile.privacy.outputMustRemainPrivate,true);
- assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.3.0");
+ assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.4.0");
  assert.equal(report.trainingExecuted,true);
- assert.deepEqual(report.holdoutSplit,{strategy:"interleaved-contiguous-blocks",blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,scope:"within-each-allowlisted-work",disjoint:true});
+ assert.deepEqual(report.holdoutSplit,{
+  strategy:"interleaved-contiguous-blocks-with-separate-sequences",
+  blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,
+  scope:"within-each-allowlisted-work",disjoint:true,
+  sequenceBoundaryPolicy:"each-contiguous-block-is-a-separate-training-record-and-neural-sequence"
+ });
  assert.equal(report.neuralModelTrained,true);
  assert.equal(report.neuralModel.languageCount,30);
  assert.ok(report.neuralModel.trainingExamples>0);
@@ -108,9 +113,9 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.allThreeEnginesExecuted&&item.failureCount===0));
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses.idioms?.unavailable===1));
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses["cultural-pragmatics"]?.unavailable===1));
- assert.equal(report.withinWorkHoldoutEvaluation.method,"interleaved-16-contiguous-blocks-reserving-every-fourth-block");
+ assert.equal(report.withinWorkHoldoutEvaluation.method,"interleaved-16-contiguous-blocks-reserving-every-fourth-block-with-boundary-preservation");
  assert.equal(report.withinWorkHoldoutEvaluation.scope,"same-source interleaved internal holdout; not independent external gold");
- assert.equal(report.neuralModel.holdoutScope,"interleaved 25 percent of each same allowlisted literary work per language; internal diagnostic, not independent gold");
+ assert.equal(report.neuralModel.holdoutScope,"interleaved 25 percent of each same allowlisted literary work per language; each contiguous block evaluated as a separate sequence; internal diagnostic, not independent gold");
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");
  assert.ok(report.limitations.some(item=>item.includes("every fourth block across 16 contiguous blocks")));
  assert.ok(report.limitations.every(item=>!item.includes("final 25%")));
@@ -190,6 +195,15 @@ test("interleaved holdout samples all regions without losing or duplicating code
  assert.equal(split.holdoutCodePoints,1000);
  assert.equal(split.blockCount,16);
  assert.equal(split.holdoutEvery,4);
+ assert.equal(split.trainingSegments.length,12);
+ assert.equal(split.holdoutSegments.length,4);
+ assert.deepEqual(split.trainingSegments.flat(),split.training);
+ assert.deepEqual(split.holdoutSegments.flat(),split.holdout);
+ for(const segment of [...split.trainingSegments,...split.holdoutSegments]){
+  const start=points.indexOf(segment[0]);
+  assert.ok(start>=0);
+  assert.deepEqual(segment,points.slice(start,start+segment.length),"each segment must remain one contiguous source span");
+ }
  assert.equal(split.training.length+split.holdout.length,points.length);
  assert.equal(new Set([...split.training,...split.holdout]).size,points.length);
  assert.notEqual(split.holdout[0],points[3000],"holdout must include earlier regions, not only the tail");

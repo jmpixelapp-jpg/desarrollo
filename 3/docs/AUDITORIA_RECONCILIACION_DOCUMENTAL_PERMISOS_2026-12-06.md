@@ -58,3 +58,16 @@ Queda pendiente:
 ## 5. Criterio de cierre
 
 La documentación solo podrá declararse reconciliada integralmente cuando se haya revisado cada archivo aplicable del inventario, resuelto los conflictos, comprobado los enlaces pertinentes y registrado el resultado. La corrección de los documentos principales es un avance parcial verificable, no una certificación global.
+
+## 6. Segunda tanda — reorganización del punto de entrada y alcance de cuarentena
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/README.md` | Reorganizado como punto de entrada único: autoridad vigente, siete capacidades, estado real, política de corpus, cuarentena, responsabilidades y enlaces principales. Retirada la duplicación que presentaba cinco capacidades lingüísticas como objetivo completo. Las cifras de CI quedan identificadas como instantáneas de un SHA concreto. |
+| `3/corpus/human/README.md` | Precisado que la regla de usar solo textos propios/sintéticos se limita al lote histórico de 29 archivos. Las pruebas nuevas pueden usar corpus externos distintos si han sido admitidos individualmente conforme a la política vigente. |
+
+**Commits de esta tanda:**
+- README principal: `436a36374146c2189b63647b45a7bd3500f64f03`.
+- README de cuarentena: `6afb99f5b478075350836bb895cabb5975d9d533`.
+
+Esta tanda corrige dos ambigüedades de alcance detectadas al releer los documentos completos. No implica que se hayan revisado los 347 Markdown ni que la auditoría integral esté cerrada. Siguen pendientes el cotejo semántico del resto del inventario y la comprobación sistemática de enlaces relativos.

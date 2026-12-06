@@ -1,9 +1,16 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
+import { createHash } from "node:crypto";
+import path from "node:path";
+import { assertApprovedNarrativeCorpusSource, assertSha1 } from "./narrative-external-corpus-source-policy.mjs";
 
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
-const dataPath = name => fileURLToPath(new URL("../../2/data/external-litbank/alice/" + name, import.meta.url));
+const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../2/data/external-litbank");
+const dataPath = name => path.join(sourceRoot, "alice", name);
+const manifestPath = path.join(sourceRoot, "manifest.json");
+function gitBlobSha(bytes) {
+  return createHash("sha1").update(Buffer.concat([Buffer.from("blob " + bytes.length + "\0"), bytes])).digest("hex");
+}
 
 async function readUtf8(name) {
   return new TextDecoder("utf-8", { fatal: true }).decode(await readFile(dataPath(name)));
@@ -53,11 +60,27 @@ function parseQuotationAttributions(source) {
  * inventory. This checks annotation alignment, not COMPRENSIÓN-30 model accuracy.
  */
 export async function evaluateLitBankSample() {
-  assertExternalCorpusOperationDisabled("LitBank evaluation");
-  const [text, corefRaw, entityRaw, eventRaw, quotationRaw] = await Promise.all([
-    readUtf8("chapter-1.txt"), readUtf8("coreference.ann"), readUtf8("entities.ann"),
-    readUtf8("events.ann"), readUtf8("quotations.ann")
-  ]);
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  const provenance = assertApprovedNarrativeCorpusSource(manifest, "litbank");
+  const expected = new Map(manifest.files.map(entry => [entry.path, entry]));
+  const names = ["chapter-1.txt", "coreference.ann", "entities.ann", "events.ann", "quotations.ann"];
+  const bytesByName = new Map();
+  for (const name of names) {
+    const relativePath = "2/data/external-litbank/alice/" + name;
+    const entry = expected.get(relativePath);
+    if (!entry) throw new Error("LitBank manifest is missing " + relativePath);
+    assertSha1(entry.gitBlobSha);
+    const bytes = await readFile(dataPath(name));
+    if (bytes.length !== entry.bytes || gitBlobSha(bytes) !== entry.gitBlobSha) {
+      throw new Error("LitBank source bytes do not match the pinned manifest: " + name);
+    }
+    bytesByName.set(name, bytes);
+  }
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytesByName.get("chapter-1.txt"));
+  const corefRaw = new TextDecoder("utf-8", { fatal: true }).decode(bytesByName.get("coreference.ann"));
+  const entityRaw = new TextDecoder("utf-8", { fatal: true }).decode(bytesByName.get("entities.ann"));
+  const eventRaw = new TextDecoder("utf-8", { fatal: true }).decode(bytesByName.get("events.ann"));
+  const quotationRaw = new TextDecoder("utf-8", { fatal: true }).decode(bytesByName.get("quotations.ann"));
   const coreference = parseBratTextAnnotations(corefRaw, text, "coreference");
   const entities = parseBratTextAnnotations(entityRaw, text, "entities");
   const events = parseBratTextAnnotations(eventRaw, text, "events");
@@ -65,9 +88,13 @@ export async function evaluateLitBankSample() {
   if (quotations.quoteCount === 0 || quotations.quoteCount !== quotations.attributedQuoteCount) {
     throw new Error("LitBank quotation speaker attribution coverage is incomplete.");
   }
+  const checksumSha256 = createHash("sha256").update(
+    names.map(name => name + ":" + createHash("sha256").update(bytesByName.get(name)).digest("hex")).join("\n"),
+    "utf8"
+  ).digest("hex");
   return Object.freeze({
     dataset: "LitBank",
-    revision: "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8",
+    revision: manifest.sourceRevision,
     language: "en",
     license: "CC-BY-4.0",
     textCharacters: Array.from(text).length,
@@ -78,17 +105,18 @@ export async function evaluateLitBankSample() {
     speakerAttributions: quotations.attributedQuoteCount,
     spanIntegrity: "all-annotations-aligned",
     speakerAttributionCoverage: 1,
+    provenance: Object.freeze({ ...provenance, checksumSha256 }),
     limitations: Object.freeze([
       "One English-language excerpt only; this is not multilingual validation.",
-      "The report validates source annotation alignment and import readiness, not COMPRENSIÓN-30 prediction accuracy.",
-      "LitBank labels require an explicit mapping to internal task contracts before model-quality scoring."
+      "The report validates pinned source and annotation integrity, not COMPRENSIÓN-30 prediction accuracy.",
+      "LitBank labels require an explicit mapping to internal task contracts before model-quality scoring.",
+      "CC BY 4.0 attribution and the underlying-work public-domain review must accompany any permitted reuse."
     ])
   });
 }
 
 
-// Reference-only policy: this legacy script is retained for provenance/history,
-// but it must never read or evaluate external corpus material.
+// COMPRENSIÓN-30-specific source gate: only the exact reviewed LitBank release is admitted.
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file://").href) {
   try {
     await evaluateLitBankSample();

@@ -165,3 +165,8 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/SPRINT_ENTREGA_48_HORAS.md` | Se marcó explícitamente como transcurrida la fecha límite del sprint y se aclaró que la referencia a snapshots de Área 2 no prohíbe el carril separado de corpus externos autorizados. |
 
 **Commits:** `cac5b0f778693d1f55cc7f6c44ef62edd207c0d3`, `3f59238c67547ff8a3d9d0111e4fc21d12836c8e`, `ccc18c70c21a191e130fc763327b5e85a9889b32`, `c4982c1e44af670b378056b3e4b984e0e5b0f9ca`.
+
+## 12. Duodécima tanda — consistencia del inventario documental
+
+- `3/INDICE_OPERATIVO.md`: se corrigió la cifra residual de 346 a **347 archivos Markdown** para coincidir con el árbol `main` inventariado. Se mantiene explícito que la auditoría semántica integral de los 347 archivos sigue pendiente.
+- Commit: `53def21665159c67d2242fba0db0d5a93f915a7f`.

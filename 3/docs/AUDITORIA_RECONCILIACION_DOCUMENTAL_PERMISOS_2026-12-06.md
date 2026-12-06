@@ -189,3 +189,8 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md` | Se eliminó la etiqueta residual `external-evaluation-only` como restricción general para Common Voice; se reconocen los usos de datos permitidos por release, manteniendo las restricciones específicas de no identificar hablantes/no redistribuir. Se corrigió la falsa atribución de 97 tags a la auditoría histórica de 2026-11-30, que documentó 93; el catálogo vigente de 97 se mantiene separado. |
 
 **Commit:** `1102e5dc83588836851e791ef26e86096b32071f`.
+
+## 15. Decimoquinta tanda — distinción entre pruebas paralelas e integración con datos reales
+
+- `3/PLAN_DE_TRABAJO.md`: se aclaró que la recepción de snapshots/DTOs habilita la integración transversal y evaluación con datos reales; no suspende las pruebas independientes de módulos con fixtures sintéticos identificados.
+- Commit: `d011ff6775222e1569a81febf8f8d100680b55a3`.

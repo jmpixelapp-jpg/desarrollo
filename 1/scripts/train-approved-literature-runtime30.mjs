@@ -241,7 +241,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  dependencies.onProgress?.(Object.freeze({event:"specialist-corpus-training-started",languageCount:30,trainingDocuments:specialistTrainingDocuments.length,layers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","cultural-pragmatics","idioms","ambiguity"],trainingMode:"self-supervised-distributional-pretraining"}));
  const specialistCorpusCheckpoint=trainRuntime30SpecialistCorpusProfiles(specialistTrainingDocuments);
  specialistTrainingDocuments.length=0;
- if(specialistCorpusCheckpoint.languagesTrained!==30||specialistCorpusCheckpoint.layersTrained.length!==9||specialistCorpusCheckpoint.languages.some(language=>Object.values(language.layers).some(layer=>layer.observations===0)))fail("Specialist corpus pretraining did not cover all eight layers in all 30 languages.","SPECIALIST_CORPUS_TRAINING_INCOMPLETE");
+ if(specialistCorpusCheckpoint.languagesTrained!==30||specialistCorpusCheckpoint.layersTrained.length!==9||specialistCorpusCheckpoint.languages.some(language=>Object.values(language.layers).some(layer=>layer.observations===0)))fail("Specialist corpus pretraining did not cover all nine layers in all 30 languages.","SPECIALIST_CORPUS_TRAINING_INCOMPLETE");
  const specialistCheckpointJson=JSON.stringify(specialistCorpusCheckpoint,null,2)+"\n";
  const specialistCheckpointSha256=sha256(specialistCheckpointJson);
  const specialistCheckpointBytes=Buffer.byteLength(specialistCheckpointJson,"utf8");
@@ -388,8 +388,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   policyId:EXTERNAL_CORPUS_POLICY_ID,
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
   trainingExecuted:true,
-  trainingKind:"statistical-profile-neural-next-codepoint-and-eight-layer-specialist-self-supervised-pretraining",
-  trainingComponents:["statistical-character-ngram-profile","position-aware-neural-next-codepoint-model","specialist-morphology-pretraining","specialist-syntax-pretraining","specialist-grammatical-relations-pretraining","specialist-semantic-context-pretraining","specialist-semantic-relations-pretraining","specialist-pragmatics-pretraining","specialist-idiom-candidate-pretraining","specialist-ambiguity-context-pretraining"],
+  trainingKind:"statistical-profile-neural-next-codepoint-and-nine-layer-specialist-self-supervised-pretraining",
+  trainingComponents:["statistical-character-ngram-profile","position-aware-neural-next-codepoint-model","specialist-morphology-pretraining","specialist-syntax-pretraining","specialist-grammatical-relations-pretraining","specialist-semantic-context-pretraining","specialist-semantic-relations-pretraining","specialist-pragmatics-pretraining","specialist-cultural-pragmatics-pretraining","specialist-idiom-candidate-pretraining","specialist-ambiguity-context-pretraining"],
   specialistCorpusPretrainingTrained:true,
   specialistCorpusPretraining:{schema:specialistCorpusCheckpoint.schema,trainingMode:specialistCorpusCheckpoint.trainingMode,languagesTrained:specialistCorpusCheckpoint.languagesTrained,documentsTrained:specialistCorpusCheckpoint.documentsTrained,layersTrained:specialistCorpusCheckpoint.layersTrained,checkpointSha256:specialistCheckpointSha256,checkpointBytes:specialistCheckpointBytes,checkpointPath:specialistCheckpointPath,checkpointMustRemainPrivate:true,perLanguage:specialistCorpusCheckpoint.languages.map(language=>({languageTag:language.languageTag,documentCount:language.documentCount,tokenCount:language.tokenCount,sentenceCount:language.sentenceCount,layerObservations:Object.fromEntries(Object.entries(language.layers).map(([name,layer])=>[name,layer.observations]))}))},
   modelType:profile.modelType,

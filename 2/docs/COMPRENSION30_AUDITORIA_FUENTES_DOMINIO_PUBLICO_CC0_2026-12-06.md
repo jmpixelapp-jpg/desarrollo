@@ -254,6 +254,24 @@ Fuente:
 Fuente:
 - https://huggingface.co/datasets/oahegiaerhg/common_corpus
 
+### 4.17 MM Long Storytelling Bench — verificación adicional de la versión v4 y del subconjunto `sourced/`
+
+Esta revisión precisa y restringe la conclusión provisional de 4.15:
+
+- La tarjeta pública identifica v4 (2026-09-29), 1.749 preguntas, 146 novelas, 329 contextos y licencia declarada CC0-1.0 para el paquete. Expone los campos `supporting_quotes`, `reasoning`, `board_status`, `source` y `story_ids`; por tanto, es posible auditar evidencia textual y separar por obra.
+- La misma tarjeta informa que 1.013/1.749 preguntas están en `Awaiting verification`. Define `Submitted` como aprobado por revisión de dos lectores, `Compiled` como construido a partir de partes revisadas y `Sheet` como escrito y verificado por un estudiante en una hoja compartida. Esos estados son pistas de flujo de revisión declaradas por el proveedor, no verificación independiente de calidad.
+- Historial visible: v3 retiró del benchmark 756 preguntas redactadas por modelo y las conservó en archivo; la versión v4 actualizó los archivos de preguntas. No inferir que todas las preguntas actuales son humanas solo por esa corrección.
+- Inspección del subconjunto `sourced/`: su README lo califica explícitamente como borrador/preview y dice que las preguntas candidatas fueron generadas automáticamente (`drafted_by: auto-gpt4o`), no escritas ni verificadas por humanos. Por lo tanto, **todas las preguntas de ese subconjunto quedan excluidas de gold humano y evaluación oficial**, aunque la tarjeta del paquete declare CC0. Las historias de ese subconjunto son textos fuente de Project Gutenberg declarados PD en EE. UU.; su elegibilidad en Brasil sigue requiriendo auditoría obra por obra.
+- El archivo `provenance.md` identifica seis novelas/extractos (Louis Tracy, M. P. Shiel, George Griffith, Fred M. White, Guy Boothby y J. S. Fletcher) y cinco relatos de Barry Pain, pero algunos registros son extractos de unas 3.000 palabras, no obras completas. Debe fijarse la edición exacta y la procedencia de cada transcripción.
+- Uso potencial limitado: la estructura de preguntas con citas y razonamiento puede inspirar el formato de un futuro protocolo de evaluación de lectura extensa; no habilita reutilizar las preguntas auto-generadas ni afirmar que cubre `memory`/`coherence` gold.
+- Decisión revisada: **no importar ni usar para entrenamiento**. Mantener el paquete en cuarentena. Si se evalúa más adelante, considerar únicamente preguntas no pertenecientes a `sourced/`, con estado de revisión explícito, verificación independiente de la respuesta contra la obra, auditoría PD Brasil por texto/edición y partición por `workId`. Las filas `Awaiting verification` quedan excluidas.
+
+Fuentes primarias inspeccionadas:
+- Tarjeta v4 y estados: https://huggingface.co/datasets/luoojason/mm-long-storytelling-bench
+- Historial y archivos v2/v3/v4: https://huggingface.co/datasets/luoojason/mm-long-storytelling-bench/tree/main/data
+- README del subconjunto sourced: https://huggingface.co/datasets/luoojason/mm-long-storytelling-bench/blob/main/sourced/README.md
+- Manifiesto de procedencia: https://huggingface.co/datasets/luoojason/mm-long-storytelling-bench/resolve/main/sourced/provenance.md
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |

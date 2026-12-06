@@ -357,3 +357,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se corrigió el [registro de fuentes](docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md): la elegibilidad de corpus externos se determina individualmente por fuente/release y finalidad; no se impone una limitación general a evaluación.
 - Las restricciones específicas de Common Voice se mantienen donde corresponden.
 - Evidencia y commits: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Séptima tanda de reconciliación (2026-12-06)
+
+- Se alineó el [resumen de responsabilidad](PRODUCTO_Y_RESPONSABILIDAD_AREA_3.md) con el desarrollo simultáneo.
+- Se corrigió la [puerta de evidencia](docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md): no bloquea el desarrollo paralelo, pero sí la aceptación dependiente.
+- Se alineó la [prioridad lingüística](PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md) con las siete capacidades normativas y se identificó el estado de CI como snapshot histórico.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

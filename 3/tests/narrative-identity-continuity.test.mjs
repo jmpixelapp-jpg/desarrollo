@@ -51,3 +51,10 @@ test("handles a long descending identity chain without recursive stack growth", 
   assert.equal(result.groups[0].memberScopedCharacterIds.length, size);
   assert.equal(result.groups[0].status, "reviewed-continuity");
 });
+
+
+test("orders identity groups with locale-independent Unicode comparison",()=>{
+ const characters=["ä","Z","a"].map((id,index)=>({scopedCharacterId:id,sourceCharacterId:id,documentId:"unicode-doc-"+index,revision:1,cooccurringEventIds:[],sourceImpactIds:[],targetImpactIds:[],identityStatus:"not-cross-document-verified"}));
+ const result=buildNarrativeIdentityContinuity({work:{projectId:"p",characters},review:review([])});
+ assert.deepEqual(result.groups.map(group=>group.groupId),["identity-group:Z","identity-group:a","identity-group:ä"]);
+});

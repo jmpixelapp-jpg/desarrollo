@@ -42,16 +42,19 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Wait for all six required PD/CC0-only acquisition artifacts
+      - name: Wait for the five selected PD/CC0 training-source artifacts (UD has no compatible DATA-30 tags)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/data30/sources/ud" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/mcv" "$RUNNER_TEMP/data30/sources/mcd"
+          mkdir -p "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/mcv" "$RUNNER_TEMP/data30/sources/mcd"
+          : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/train.jsonl"
+          : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/dev.jsonl"
+          : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/test.jsonl"
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
-          WORKFLOWS=("data30-acquire-ud.yml" "data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-mcv-lid.yml" "data30-acquire-mcd-cc0-text.yml")
+          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-mcv-lid.yml" "data30-acquire-mcd-cc0-text.yml")
           for attempt in $(seq 1 120); do
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do
@@ -68,9 +71,9 @@ jobs:
               fi
               RUN_IDS["$workflow"]="$run_id"
             done
-            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 6 ]]; then break; fi
+            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 5 ]]; then break; fi
             if [[ "$attempt" -eq 120 ]]; then
-              echo "::error::Timed out waiting for all six required PD/CC0 source acquisition workflows."
+              echo "::error::Timed out waiting for all five selected PD/CC0 source acquisition workflows. Common Voice and MCD require MDC_API_KEY and successful artifact publication."
               exit 1
             fi
             sleep 30
@@ -84,7 +87,6 @@ jobs:
             gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$destination"
             echo "Downloaded $workflow run $run_id artifact $name"
           }
-          download_artifact "data30-acquire-ud.yml" "${RUN_IDS[data30-acquire-ud.yml]}" "$RUNNER_TEMP/data30/sources/ud"
           download_artifact "data30-acquire-un-corpus.yml" "${RUN_IDS[data30-acquire-un-corpus.yml]}" "$RUNNER_TEMP/data30/sources/un"
           download_artifact "data30-acquire-wikidata.yml" "${RUN_IDS[data30-acquire-wikidata.yml]}" "$RUNNER_TEMP/data30/sources/wikidata"
           download_artifact "data30-acquire-wikidata-lexemes.yml" "${RUN_IDS[data30-acquire-wikidata-lexemes.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"

@@ -3942,3 +3942,17 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - **Resultado:** investigación documentada; adquisición no ejecutada, datos no admitidos al entrenamiento y ningún checkpoint creado. No se declara el motor entrenando.
 - **Próximos pasos:** adquirir y revisar el corpus ONU; comprobar derechos por documento; ampliar fuentes paralelas elegibles; resolver anotaciones semánticas; generar manifiesto integral 9 tareas × 97 tags; superar DATA-218 y solo entonces lanzar entrenamiento simultáneo.
 - Alcance conservado: únicamente `2/`; sin cambios en `1/` ni `3/`.
+
+
+## 2026-12-06 — DATA-220: endurecimiento de la puerta 9 tareas × 97 tags
+
+- Revisión del código real de `source-corpus-target-catalog.mjs`: se confirmó que el catálogo devuelve `targets[]` con `languageTag`, por lo que el acceso del gate DATA-218 al catálogo es correcto.
+- Se detectó una debilidad de cobertura en DATA-218: agrupaba tags de origen y destino. Se corrigió para exigir 97 tags de origen **y** 97 tags de destino, de forma independiente, en cada una de las nueve tareas.
+- El reporte de la auditoría ahora distingue `exactSourceTagsCoveredPerTask` y `exactTargetTagsCoveredPerTask`.
+- Se agregó `tests/audit-data30-nine-task-launch-readiness.test.mjs` con fixture completo contractual y fixture negativo que simula targets concentrados en un solo tag.
+- Se actualizó `docs/DATA_215_PUBLIC_DOMAIN_CORPUS_AND_TRAINING_LAUNCH_STATUS.md`.
+- Commits DATA-220: `5cfc7937a4649efb162a56a80ea9d46ac0499255` (gate), `0c0f51f11415129512251843c33e12f6b525cca0` (tests), `36d6f23bbeeb14003c47845c6c44167ad6e8ba96` (documentación).
+- **Validación pendiente:** el test no se ejecutó localmente ni en CI desde esta conexión; no se declara verde.
+- **Entrenamiento:** no iniciado. No existe aún un JSONL admisible con las nueve tareas y los 97 tags; semántica y traducción siguen sin datos suficientes/verificados. La conexión GitHub no ofrece dispatch ni ejecución de comandos.
+- Próximos pasos: ejecutar los tests de DATA-220 en CI; adquirir y verificar material paralelo PD/CC0; conseguir anotaciones semánticas verificables; construir y auditar el manifiesto integral; ejecutar el motor con las nueve tareas activas en un runner privado y registrar checkpoint/métricas.
+- Alcance: solo `2/`; sin cambios en `1/` o `3/`.

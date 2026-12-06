@@ -287,11 +287,47 @@ export async function findCommonVoiceValidatedSentencesTsvFiles(inputDirectory, 
 /** Alias de compatibilidad para consumidores anteriores del nombre del scanner. */
 export const findCommonVoiceValidatedTsvFiles = findCommonVoiceValidatedSentencesTsvFiles;
 
+async function verifyCommonVoiceMdcDatasetMetadata(attestation) {
+  const apiBase = "https://mozilladatacollective.com/api";
+  const encodedId = encodeURIComponent(attestation.datasetId);
+  async function getJson(path) {
+    const response = await fetch(new URL(path, apiBase + "/"), {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(30000)
+    });
+    if (!response.ok) {
+      throw new Error("MDC metadata API HTTP " + response.status + " para " + attestation.languageTag + ".");
+    }
+    return response.json();
+  }
+  const [details, croissant] = await Promise.all([
+    getJson("/datasets/" + encodedId),
+    getJson("/datasets/" + encodedId + "/metadata")
+  ]);
+  const pageUrl = "https://mozilladatacollective.com/datasets/" + attestation.datasetId;
+  const description = [details?.name, details?.shortDescription, details?.longDescription, details?.slug]
+    .filter(Boolean).join(" ");
+  if (details?.id !== attestation.datasetId || details?.datasetUrl !== pageUrl ||
+      details?.locale !== attestation.datasetLocale || details?.licenseAbbreviation !== "CC0-1.0" ||
+      details?.task !== "ASR" || typeof details?.filename !== "string" ||
+      !details.filename.endsWith(".tar.gz") || !/common\\s*voice/i.test(description) ||
+      !/27(?:\\.0)?/u.test(description) ||
+      croissant?.version !== "27.0" || croissant?.inLanguage !== attestation.datasetLocale ||
+      croissant?.license !== "https://creativecommons.org/publicdomain/zero/1.0/" ||
+      croissant?.url !== pageUrl || attestation.datasetName !== details.name) {
+    throw new Error("MDC no confirma ID, título, locale, release 27.0 y licencia CC0 exactos para " +
+      attestation.languageTag + ".");
+  }
+  return true;
+}
+
 async function loadCommonVoiceLicenseManifest(manifestPath, { catalog, datasetVersion, requiredTags = [] }) {
   let manifest;
   try { manifest = JSON.parse(await readSafeFile(resolve(manifestPath))); }
   catch (error) { throw new Error("No se pudo leer el manifiesto CC0 de Common Voice: " + error.message); }
-  return validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion, requiredTags });
+  const attestations = validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion, requiredTags });
+  await Promise.all([...attestations.values()].map(verifyCommonVoiceMdcDatasetMetadata));
+  return attestations;
 }
 
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {

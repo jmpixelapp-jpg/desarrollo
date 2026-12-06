@@ -274,7 +274,7 @@ test("short works are accepted when their combined language sample reaches the m
  const english=base.sources.find(source=>source.sourceType==="cc0-repository-file"&&source.languageBase==="en");
  assert.ok(english,"fixture must clone a source from the pinned CC0 literary family");
  const secondEnglish={...english,sourceId:"mcm-test-second-short-en-work",title:"Second short approved English work",path:"books/en-test/second-short-work.md"};
- const registry={...base,sources:[...firstByLanguage.values(),secondEnglish]};
+ const registry={...base,sources:[...base.sources.filter(source=>source.languageBase!=="en"),english,secondEnglish]};
  const acquiredLengths=new Map();
  const report=await validateApprovedLiteratureRuntime30({maxCodePoints:120000},{
   registry,cc0Proof:{manifest:{books:[]}},
@@ -297,7 +297,7 @@ test("combined text below the language minimum is rejected after all short works
  const english=base.sources.find(source=>source.sourceType==="cc0-repository-file"&&source.languageBase==="en");
  assert.ok(english,"fixture must clone a source from the pinned CC0 literary family");
  const secondEnglish={...english,sourceId:"mcm-test-second-insufficient-en-work",title:"Second insufficient English work",path:"books/en-test/second-insufficient-work.md"};
- const registry={...base,sources:[...firstByLanguage.values(),secondEnglish]};
+ const registry={...base,sources:[...base.sources.filter(source=>source.languageBase!=="en"),english,secondEnglish]};
  await assert.rejects(()=>validateApprovedLiteratureRuntime30({maxCodePoints:120000},{
   registry,cc0Proof:{manifest:{books:[]}},
   acquireImpl:async source=>{

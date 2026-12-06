@@ -22,7 +22,7 @@ test("trains the original neural heads on rights-verified LitBank annotations in
   assert.equal(artifact.training.provenanceCounts["external-corpus"], prepared.examples.length);
   assert.ok(artifact.training.finalTrainingLoss >= 0);
   assert.equal(artifact.training.languages.join(","), "en");
-  assert.equal(artifact.training.variants.join(","), "en");
+  assert.equal(artifact.training.variants.join(","), "en-GB");
   assert.ok(!JSON.stringify(artifact).includes(prepared.examples[0].text));
   assert.equal(prepared.audit.spanIntegrity, "all-annotations-aligned");
 });

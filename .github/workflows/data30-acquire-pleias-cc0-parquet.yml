@@ -8,6 +8,8 @@ on:
       - "2/scripts/acquire-pleias-common-corpus.mjs"
       - "2/scripts/inspect-pleias-pinned-parquet-shard.mjs"
       - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "2/data/source-corpus-intake/target-registry.json"
       - ".github/workflows/data30-acquire-pleias-cc0-parquet.yml"
   workflow_dispatch:

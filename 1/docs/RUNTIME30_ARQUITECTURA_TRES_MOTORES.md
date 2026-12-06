@@ -1,0 +1,102 @@
+# RUNTIME-30 — arquitectura integrada de tres motores
+
+**Fecha:** 2026-12-06  
+**Estado:** arquitectura aprobada e incorporada como objetivo de producto; implementación neuronal todavía no realizada.  
+**Ámbito:** exclusivamente `1/` (RUNTIME-30), 30 idiomas y 97 variantes catalogadas.
+
+## Decisión de arquitectura
+
+RUNTIME-30 se desarrollará como un sistema híbrido compuesto por tres motores cooperantes. Ninguno sustituye a los otros y los tres se desarrollan en paralelo, conectados mediante contratos tipados, evidencia trazable y pruebas de regresión.
+
+1. **Motor estadístico:** aprende regularidades cuantificables de los corpus autorizados. La capacidad ya ejecutada es un perfil privado de n-gramas Unicode de caracteres 1–3. En el futuro puede incorporar estadísticas lingüísticas adicionales si existe autorización, datos adecuados y una evaluación que demuestre utilidad. Sus puntuaciones son evidencia candidata, no etiquetas lingüísticas ni comprensión.
+2. **Motor neuronal multilingüe:** componente propio, entrenable, destinado a aprender representaciones contextuales y ayudar a interpretar estructuras, significados y contexto. Debe ser una implementación del proyecto; no se incorporarán código, APIs, servicios, pesos ni modelos preentrenados de terceros. Se investigarán y compararán arquitecturas pequeñas y eficientes antes de fijar una. No se afirmará que existe un modelo entrenado hasta disponer de artefactos reproducibles, datos/licencias trazables, métricas y pruebas de inferencia.
+3. **Motor lingüístico especializado:** integra y razona sobre morfología, sintaxis, semántica, relaciones gramaticales y semánticas, ambigüedad, pragmática, modismos y matices culturales. Conserva alternativas, offsets, procedencia y explicaciones; puede abstenerse cuando no hay evidencia suficiente.
+
+## Flujo cooperativo
+
+- El motor estadístico aporta señales de distribución, escritura y regularidades observadas.
+- El motor neuronal aporta representaciones y puntuaciones contextuales, siempre con versión, procedencia y límites conocidos.
+- El motor especializado aporta análisis explícitos, reglas y recursos por idioma/variante, relaciones tipadas y restricciones lingüísticas.
+- Un reconciliador compara evidencias, detecta contradicciones, conserva lecturas alternativas y decide si existe soporte suficiente para emitir una interpretación.
+- Ninguna puntuación estadística o neuronal puede sobrescribir silenciosamente evidencia lingüística explícita ni forzar una lectura única ante ambigüedad.
+
+## Desarrollo simultáneo: frentes permanentes
+
+Los siguientes frentes avanzan en paralelo; no se espera que uno termine para iniciar los demás:
+
+### A. Motor estadístico
+- Mantener y auditar el pipeline autorizado existente.
+- Mejorar cobertura y robustez de perfiles sin conservar texto fuente ni n-gramas literales.
+- Medir sesgo por tamaño de muestra, género, época, escritura y variante.
+- Exponer puntuaciones como evidencia calibrable/diagnóstica, no como certeza.
+
+### B. Motor neuronal multilingüe
+- Definir interfaces de encoder, tokenizer/segmentador, cabezas de tarea, entrenamiento, inferencia y serialización.
+- Diseñar un baseline pequeño propio y comparar objetivos autosupervisados y multitarea; documentar coste, memoria, latencia y cobertura de escrituras.
+- Mantener separación por idioma/variante cuando sea necesaria y compartir parámetros solo cuando las pruebas demuestren transferencia útil.
+- Crear un pipeline reproducible con semillas, splits, hashes, manifiestos, versionado de arquitectura y evaluación adversarial.
+- No descargar ni integrar modelos/pesos de terceros.
+- **Límite de autorización vigente:** la autorización `OWNER-CC0-PD-TRAINING-2026-12-05` para RUNTIME-30 permite entrenamiento estadístico acotado con las 30 fuentes exactas de la allowlist; no autoriza expresamente entrenamiento neuronal con esos textos. Por tanto, el diseño y el código propio pueden avanzar, pero el entrenamiento neuronal con corpus externos queda bloqueado hasta una ampliación expresa y documentada del permiso. No reutilizar el corpus permitido para estadísticas como si la autorización cubriera cualquier tipo de entrenamiento.
+
+### C. Motor lingüístico especializado
+- Extender análisis morfológico y sintáctico más allá de coincidencias de plantillas.
+- Ampliar interpretación contextual, papeles semánticos, negación, modalidad, tiempo, causalidad y correferencia.
+- Fortalecer relaciones gramaticales/semánticas y reconciliación entre capas.
+- Ampliar pragmática, actos de habla, registro, idiomatismos, ironía, metáfora y variación cultural.
+- Tratar explícitamente segmentación y recursos específicos para chino, japonés, tailandés y vietnamita, además de escrituras mixtas y variantes.
+
+### D. Integración y evaluación IA
+- Mantener pruebas por idioma base, variante, escritura, fenómeno y capa.
+- Evaluar casos normales, negativos, ambiguos, adversariales, ruido, mezcla de idiomas y abstención.
+- Ejecutar una evaluación principal y una revisión adversarial; documentar desacuerdos e incertidumbre.
+- Medir precisión/recall/F1 solo con referencias adecuadas; en otro caso informar cobertura, consistencia, errores y abstención.
+- No etiquetar casos IA como `human-gold` o `independent-gold`.
+- Ejecutar regresiones cruzadas cada vez que cambie cualquiera de los tres motores.
+
+## Contratos e integración
+
+Las interfaces deben evitar acoplamiento directo entre implementaciones. Cada evidencia intercambiada debe declarar, como mínimo:
+- `engine` y `engineVersion`;
+- `languageTag` y variante aplicable;
+- `layer` y tipo de evidencia;
+- offsets y unidad de offset (UTF-16 en las APIs actuales);
+- `sourceKind`, procedencia y versión del recurso/modelo;
+- puntuación y significado de esa puntuación (sin llamar probabilidad a una puntuación no calibrada);
+- alternativas, contraevidencia, incertidumbre y motivo de abstención.
+
+La salida consolidada debe preservar el ledger de evidencia y permitir reconstruir por qué se eligió, mantuvo o rechazó cada interpretación.
+
+## Política de datos, licencias y privacidad
+
+- Para el motor estadístico, seguir estrictamente `AGENTS.md`, `PROJECT_PERMISSIONS.md`, `1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` y la allowlist exacta `1/data/external-corpus/authorized-literature-sources-v1.json`.
+- La autorización estadística actual no se amplía por esta arquitectura.
+- Antes de entrenar el motor neuronal con material externo, obtener una ampliación expresa que mencione ese uso, revisar licencia/procedencia por obra y registrar la decisión.
+- Los datos sintéticos originales pueden usarse para pruebas de contrato y desarrollo, pero no deben presentarse como exposición lingüística auténtica ni como gold.
+- No almacenar ni subir corpus bruto, extractos, OCR, frases fuente o datos privados. No copiar código de terceros.
+
+## Criterios de avance verificable
+
+Un motor no se considera terminado por tener documentación o compilar:
+- **Estadístico:** pipeline real reproducible, procedencia/licencia verificada, artefacto derivado privado, consumo por runtime y evaluación de sesgo/calidad.
+- **Neuronal:** arquitectura propia implementada, entrenamiento reproducible autorizado, checkpoint propio, inferencia integrada, evaluación por idioma/variante/tarea, robustez y mediciones de recursos.
+- **Especializado:** capacidades ejecutadas en runtime con recursos versionados, cobertura explícita y pruebas lingüísticas funcionales por fenómeno.
+- **Integración:** trazabilidad entre motores, resolución conservadora de conflictos, abstención correcta y regresiones cruzadas aprobadas.
+
+Los resultados de CI demuestran propiedades técnicas, no comprensión universal. No publicar porcentajes de capacidad sin una medición reproducible y su denominador.
+
+## Estado inicial de incorporación — 2026-12-06
+
+- Motor estadístico: **implementado en alcance acotado**; el perfil Unicode n-grama 1–3 se entrenó con 30/30 fuentes/idiomas autorizados y fue consumido por el runtime. No equivale a un modelo lingüístico completo.
+- Motor neuronal multilingüe: **aprobado como componente de arquitectura; no implementado ni entrenado todavía**.
+- Motor lingüístico especializado: **implementación parcial existente** en morfología, sintaxis, semántica, relaciones, pragmática y reconciliación; persisten límites de cobertura y de análisis abierto.
+- Evaluación IA: política aprobada; medición por idioma/variante/capa pendiente de completar y registrar.
+- Desarrollo: los cuatro frentes anteriores son simultáneos y deben reflejarse en bitácora, cambios de código, pruebas y estado.
+
+## Orden inmediato de implementación (sin serializar los frentes)
+
+1. Establecer contratos neutrales entre motores y puntos de integración en runtime.
+2. En paralelo, ampliar análisis especializado y evaluación IA; mantener el entrenamiento estadístico autorizado reproducible.
+3. Crear baseline neuronal propio (encoder y tokenizer/segmentador iniciales) sin dependencias ni pesos externos; ejecutar pruebas de forma, Unicode, batching, determinismo y consumo de recursos.
+4. Preparar pipeline de entrenamiento neuronal aislado y reproducible, pero no ejecutar con corpus externo hasta que exista autorización específica.
+5. Integrar salidas de los motores mediante reconciliación conservadora y pruebas de contradicción/ambigüedad.
+6. Actualizar el estado real con commits, workflows, métricas, limitaciones y siguientes cambios funcionales.

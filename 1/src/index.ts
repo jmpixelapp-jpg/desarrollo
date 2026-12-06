@@ -1335,3 +1335,10 @@ export type {
   Runtime30EngineFailure,
   Runtime30MultiEngineResult,
 } from "./runtime30-multi-engine-orchestrator.js";
+
+export {
+  Runtime30CharacterNgramStatisticalEngine,
+} from "./runtime30-statistical-engine.js";
+export type {
+  Runtime30StatisticalProfileEngineOptions,
+} from "./runtime30-statistical-engine.js";

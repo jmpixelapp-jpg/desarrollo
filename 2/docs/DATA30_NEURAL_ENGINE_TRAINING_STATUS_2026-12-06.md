@@ -162,3 +162,12 @@ Se sustituyó el workflow anterior, que entrenaba automáticamente siete objetiv
 - El workflow verifica que las nueve tareas estén activas en el checkpoint/log, pero eso acredita ejecución técnica, no competencia lingüística.
 
 **Estado después del cambio:** ruta de lanzamiento de nueve tareas configurada y protegida; dataset real de nueve tareas, ingestión, evaluación independiente y validación de calidad siguen pendientes. No se ha declarado ningún entrenamiento nuevo como completado.
+
+
+### Ejecución creada por la nueva puerta
+
+- Run nuevo: `47638939755` — [ver ejecución en GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47638939755).
+- Evento: push del workflow actualizado; commit del workflow `1ea1cd18e6f679e3dbf38dafa080701eede19b95`.
+- Estado observado: `pending`. Está encolado porque el run previo `47638027343` todavía figura `in_progress`; la concurrencia está configurada para no cancelar el anterior.
+- Este run nuevo solo podrá llegar al entrenamiento si el dataset privado de nueve tareas existe y supera la auditoría. Si falta, terminará como bloqueado antes de modificar pesos.
+- La documentación de este estado quedó actualizada en el commit `432f0d939f9fd774ffcce4af20273f532dd5e70d`.

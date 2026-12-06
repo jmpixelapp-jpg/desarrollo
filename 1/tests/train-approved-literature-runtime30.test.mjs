@@ -39,6 +39,18 @@ async function fakeValidation(_options,dependencies){
 test("training options are bounded and require private output outside the repository",()=>{
  const parsed=parseApprovedTrainingOptions(["--max-code-points=4000"]);
  assert.equal(parsed.maxCodePoints,4000);
+ assert.equal(parsed.neuralEpochs,2);
+ assert.equal(parsed.neuralEmbeddingSize,12);
+ assert.equal(parsed.neuralMaxVocabulary,192);
+ const configured=parseApprovedTrainingOptions(["--max-code-points=6000","--neural-epochs=3","--neural-embedding-size=16","--neural-max-vocabulary=256","--neural-learning-rate=0.015"]);
+ assert.equal(configured.neuralEpochs,3);
+ assert.equal(configured.neuralEmbeddingSize,16);
+ assert.equal(configured.neuralMaxVocabulary,256);
+ assert.equal(configured.neuralLearningRate,0.015);
+ assert.throws(()=>parseApprovedTrainingOptions(["--neural-epochs=6"]),{code:"INVALID_ARGUMENT"});
+ assert.throws(()=>parseApprovedTrainingOptions(["--neural-embedding-size=1"]),{code:"INVALID_ARGUMENT"});
+ assert.throws(()=>parseApprovedTrainingOptions(["--neural-max-vocabulary=600"]),{code:"INVALID_ARGUMENT"});
+ assert.throws(()=>parseApprovedTrainingOptions(["--neural-learning-rate=0.2"]),{code:"INVALID_ARGUMENT"});
  assert.equal(parseApprovedTrainingOptions(["--max-code-points=6000"]).maxCodePoints,6000);
  assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=6001"]),{code:"INVALID_ARGUMENT"});
  assert.equal(parsed.overwrite,false);
@@ -54,7 +66,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  const neuralPath=path.join(root,"runtime30-profile.neural-checkpoint.json");
  const progress=[];
  const result=await trainApprovedLiteratureRuntime30({
-  outputPath,reportPath,maxCodePoints:4000,overwrite:false
+  outputPath,reportPath,maxCodePoints:4000,neuralEpochs:1,neuralEmbeddingSize:8,neuralMaxVocabulary:128,neuralLearningRate:0.02,overwrite:false
  },{
   validateImpl:fakeValidation,
   onProgress:event=>progress.push(event)
@@ -92,6 +104,9 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  const neural=JSON.parse(await readFile(neuralPath,"utf8"));
  assert.equal(neural.schema,"runtime30-position-aware-char-context-v3");
  assert.equal(neural.contextWindowSize,4);
+ assert.equal(neural.epochs,1);
+ assert.equal(neural.embeddingSize,8);
+ assert.equal(neural.vocabulary.length<=128,true);
  assert.equal(neural.languageEmbeddings.length,neural.languageTags.length*neural.embeddingSize);
  assert.equal(neural.positionEmbeddings.length,neural.contextWindowSize*neural.embeddingSize);
  assert.equal(neural.languageTags.length,30);

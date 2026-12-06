@@ -1,6 +1,12 @@
 name: DATA-30 acquire Mozilla Common Voice language identification CC0
 on:
   workflow_dispatch:
+    inputs:
+      enable_download:
+        description: Confirm that the dataset terms have been accepted and MDC_API_KEY secret is configured
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -8,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   acquire-mcv-lid:
-    if: ${{ secrets.MDC_API_KEY != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.enable_download == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:

@@ -172,7 +172,7 @@ async function main() {
   const args=process.argv.slice(2);
   const outputArg=args.find(value=>value.startsWith("--output="));
   if(args.some(value=>value!=="--check"&&!value.startsWith("--output="))) fail("Only --check and --output=PATH are supported.","INVALID_ARGUMENT");
-  const result=await discoverCommonVoiceCandidates();
+  const result=await discoverCommonVoiceSpontaneousCandidates();
   const json=JSON.stringify(result,null,2)+"\n";
   if(outputArg) await writeFile(outputArg.slice("--output=".length),json,{encoding:"utf8",flag:"wx",mode:0o600});
   process.stdout.write(JSON.stringify({

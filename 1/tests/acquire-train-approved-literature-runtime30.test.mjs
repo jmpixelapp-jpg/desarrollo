@@ -255,8 +255,8 @@ test("runtime validation aggregates multiple individually allowlisted works unde
  assert.equal(report.languagesRuntimeValidated,30);
  assert.equal(report.sources.length,registry.sources.length);
  assert.equal(report.runtime.length,30);
- assert.equal(report.runtime.find(row=>row.languageBase==="en").sourceCount,2);
- assert.equal(report.runtime.find(row=>row.languageBase==="en").sourceIds.length,2);
+ assert.equal(report.runtime.find(row=>row.languageBase==="en").sourceCount,base.sources.filter(source=>source.languageBase==="en").length+1);
+ assert.equal(report.runtime.find(row=>row.languageBase==="en").sourceIds.length,base.sources.filter(source=>source.languageBase==="en").length+1);
 });
 
 test("evenly distributed sampling never duplicates overlapping source windows",()=>{

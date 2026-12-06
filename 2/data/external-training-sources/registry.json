@@ -14,12 +14,6 @@
         "public-domain",
         "cc0-1.0"
       ],
-      "optionalAttributionLicenses": [
-        "cc-by-3.0",
-        "cc-by-4.0",
-        "cc-by-sa-3.0",
-        "cc-by-sa-4.0"
-      ],
       "requires": [
         "exact Wikisource edition declared per page and mapped to the target base language",
         "per-work license evidence URL",
@@ -55,11 +49,6 @@
         "public-domain",
         "cc0-1.0"
       ],
-      "optionalAttributionLicenses": [
-        "cc-by-4.0",
-        "odc-by-1.0"
-      ],
-      "optionalLicenseFlag": "--allow-attribution",
       "requires": [
         "document-license",
         "original-source-url",
@@ -73,7 +62,7 @@
         "unique row identifier and HTTPS original-source URL for every accepted row",
         "source text within the 2 MiB per-document cap and at least 1000 Unicode code points",
         "exact target base/tag mapping from the local 30-language/97-tag catalog; never infer regional variants",
-        "Public Domain/CC0 default; CC-BY-4.0/ODC-By-1.0 only with explicit attribution flag and retained creator/title/source/license",
+        "Only exact Public Domain or CC0-1.0 document licenses are eligible; CC-BY and ODC-By are excluded even when attribution is available.",
         "private JSONL staging, aggregate-only report, and no DATA-30 owned-inventory or product-runtime admission"
       ],
       "coverageNote": "Published dataset card reports 33 languages above one billion tokens; exact 30-language coverage must be measured from imported rows.",
@@ -86,7 +75,7 @@
       "restrictions": [
         "never import rows whose open_type is not exactly Open Culture; never relabel the specific collection subcollection",
         "never accept NC, ND, SA, unknown or unrecognized document licenses",
-        "never enable attribution licenses without the explicit --allow-attribution flag",
+        "Never accept attribution licenses such as CC-BY or ODC-By; only exact Public Domain or CC0-1.0.",
         "never infer regional language tags from a base-language label",
         "never interpret the Hub metadata fence as a cryptographic per-row revision attestation; the rows API does not expose one",
         "never publish private text, row identifiers, source URLs or per-document text hashes in CI artifacts or aggregate reports",
@@ -581,5 +570,19 @@
   "excludedDatasets": [
     "mozilla-common-voice"
   ],
-  "excludedDatasetReason": "Explicit owner exclusion: no Common Voice/Mozilla acquisition, import, training, calibration or evaluation."
+  "excludedDatasetReason": "Explicit owner exclusion: no Common Voice/Mozilla acquisition, import, training, calibration or evaluation.",
+  "ownerLicenseLimit": {
+    "allowed": [
+      "public-domain",
+      "cc0-1.0"
+    ],
+    "excluded": [
+      "cc-by-3.0",
+      "cc-by-4.0",
+      "cc-by-sa-3.0",
+      "cc-by-sa-4.0",
+      "odc-by-1.0"
+    ],
+    "attributionLicensesAllowed": false
+  }
 }

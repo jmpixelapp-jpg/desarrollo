@@ -115,3 +115,13 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md` | Se eliminó la clasificación global de UD/OPUS/Common Voice como «solo referencias/evaluación». La admisión y los usos se determinan por fuente/release y derechos; Common Voice mantiene sus restricciones particulares documentadas. |
 
 **Commits:** `5b7a3194f894ca13f28fdf390f59186edceb64a6`, `375439dc1ff97e2789b856025c5dfbbb887d5bb4` y `18978015a7d17f0aa6f8b388dd8b05a1753cae37`.
+
+## 7. Séptima tanda — coherencia de mandato, gates y snapshots
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/PRODUCTO_Y_RESPONSABILIDAD_AREA_3.md` | Se marcó explícitamente como histórica la frase que posponía el trabajo hasta cerrar RUNTIME-30 y DATA-30; el mandato ahora remite a desarrollo simultáneo. |
+| `3/docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md` | Se eliminó la contradicción entre «Fase B bloqueada»/«no pasar a interpretación» y el mandato de desarrollo simultáneo. La evidencia sigue siendo obligatoria para aceptación, no para iniciar desarrollo. |
+| `3/PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md` | Se aclaró que sus cinco líneas lingüísticas son un desglose técnico parcial de las siete capacidades normativas; se consolidó el registro duplicado de CI como snapshot histórico, no estado actual. |
+
+**Commits:** `f9b7d7b19bb936c3183d257d77060aa1b83d2737`, `abda8a4e5cd9e50f5784125d68f8c84923daa8a1`, `7097057d6a5a47a19308674584c71f78d47bfe26`.

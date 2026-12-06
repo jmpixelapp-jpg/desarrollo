@@ -2,6 +2,15 @@
 
 ## 2026-12-06 — los tres motores ya tienen adaptadores al contrato común
 
+## 2026-12-06 — regresiones de motores y políticas aprobadas
+
+- CI de RUNTIME-30: workflow `47613339720` completado con éxito; compilación/type-check y **349 pruebas aprobadas, 0 fallidas** en el job `Build, synthetic RUNTIME-30 regressions and license-aware policy guards`.
+- CI de guardas de política: workflow `47613339750` completado con éxito; las pruebas sintácticas y de política de fuentes bloqueadas pasaron.
+- La batería incluye cobertura de los 30 idiomas y pruebas de catálogo/runtime para los 97 tags regionales. Esto prueba que los tags se ejecutan en las pruebas del runtime; no demuestra que cada variante tenga recursos lingüísticos profundos, datos externos propios o generalización validada.
+- El workflow de adquisición/entrenamiento de las 30 fuentes exactas sigue pendiente de ejecución en la cola de Actions; por eso todavía no se reportan textos adquiridos, perfil estadístico real ni checkpoint neuronal entrenado en esta tanda.
+
+
+
 - Añadido `Runtime30CharacterNgramStatisticalEngine`: valida el perfil privado y devuelve candidatos ortográficos trazables sin asignar idioma ni convertir log-likelihood en confianza.
 - Añadido `Runtime30LanguageDocumentSpecialistEngine`: conecta el runtime lingüístico propio y convierte resultados de morfología, sintaxis, relaciones gramaticales, semántica contextual/relacional, pragmática y reconciliación en evidencias. Si faltan recursos revisados, se abstiene explícitamente.
 - Añadido `createRuntime30EngineBundle`: construye los tres motores propios con activos privados verificados. El orquestador los ejecuta en paralelo y conserva discrepancias y fallos parciales.

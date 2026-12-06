@@ -68,11 +68,13 @@ test("connects all eight RNN heads to document analysis as exact-span candidates
   assert.equal(report.counts.neuralEvidenceCandidates,report.neuralEvidence.candidateCount);
   assert.ok(report.limitations.some(x=>x.includes("no confirman personajes")));
   assert.ok(report.neuralMemoryState && report.neuralMemoryState.processedChunks > 0);
+  assert.equal(report.neuralMemoryState.chaptersSeen,1);
   const nextChapter=understandMultilingualDocument(snapshot("es","Mara volvió al pueblo al amanecer."),{
     neuralEngine:engine,neuralMemoryState:report.neuralMemoryState
   });
   assert.ok(nextChapter.neuralMemoryState);
   assert.ok(nextChapter.neuralMemoryState.processedChunks>report.neuralMemoryState.processedChunks);
+  assert.equal(nextChapter.neuralMemoryState.chaptersSeen,2);
 });
 
 test("routes English to the external specialist and other trained variants to the multilingual project model",()=>{

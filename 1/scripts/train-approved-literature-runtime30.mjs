@@ -261,6 +261,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   rawTextPrinted:false
  };
  const runtimeProfileChecks=[];
+ const runtimeEngineBundleChecks=[];
  for(const languageBase of EXPECTED_LANGUAGES){
   const probeText=probeSamples.get(languageBase);
   if(typeof probeText!=="string"||probeText.length===0)fail("Missing transient runtime probe for "+languageBase,"RUNTIME_PROFILE_PROBE_MISSING");
@@ -316,6 +317,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   probeSamples.delete(languageBase);
  }
  if(profile.languageCount!==30||profile.totalRecords<90||!profile.languages.every(item=>item.recordCount>=3))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");
+ const runtimeEngineBundleLanguagesVerified=runtimeEngineBundleChecks.filter(item=>item.allThreeEnginesExecuted&&item.failureCount===0).length;
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
   schemaVersion:"runtime30-authorized-literature-training-report/1.1.0",

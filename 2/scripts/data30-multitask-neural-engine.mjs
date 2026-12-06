@@ -177,10 +177,14 @@ function normalizeOptions(options = {}) {
   if (typeof merged.learningRate !== "number" || !Number.isFinite(merged.learningRate) || merged.learningRate <= 0 || merged.learningRate > 0.5) throw new Error("learningRate fuera del rango permitido.");
   return merged;
 }
-export function validateTrainingExamples(examples, catalog, { requireAllTasks = true, requireAllTags = false } = {}) {
+export function validateTrainingExamples(examples, catalog, { requireAllTasks = true, requireAllTags = false, requireAllBaseLanguages = false } = {}) {
   if (!Array.isArray(examples) || !examples.length) throw new Error("Se requiere un conjunto de entrenamiento no vacío.");
   const allowedTags = new Set(catalog.targets.map(x => x.languageTag));
+  const baseByTag = new Map(catalog.targets.map(x => [x.languageTag, x.baseLanguage]));
+  const expectedBaseLanguages = new Set(catalog.packages?.keys?.() ?? catalog.targets.map(x => x.baseLanguage));
   const foundTasks = new Set(), foundTags = new Set();
+  const foundBaseByTask = new Map(TASKS.map(task => [task, new Set()]));
+  const foundRegionalTags = new Set();
   const normalized = examples.map((item, index) => {
     assertObject(item, "Ejemplo " + index);
     if (!TASKS.includes(item.task)) throw new Error("Tarea no admitida en ejemplo " + index + ".");
@@ -188,7 +192,13 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
     const targetLanguageTag = item.targetLanguageTag ?? item.languageTag;
     if (typeof sourceLanguageTag !== "string" || !allowedTags.has(sourceLanguageTag) || typeof targetLanguageTag !== "string" || !allowedTags.has(targetLanguageTag)) throw new Error("El ejemplo " + index + " debe usar tags de origen y destino exactos del catálogo DATA-30.");
     if (typeof item.inputText !== "string" || !item.inputText.trim() || typeof item.targetText !== "string" || !item.targetText.trim()) throw new Error("El ejemplo " + index + " requiere inputText y targetText.");
+    const sourceBase = baseByTag.get(sourceLanguageTag), targetBase = baseByTag.get(targetLanguageTag);
     foundTasks.add(item.task); foundTags.add(sourceLanguageTag); foundTags.add(targetLanguageTag);
+    foundBaseByTask.get(item.task).add(sourceBase); foundBaseByTask.get(item.task).add(targetBase);
+    if (item.task === "regional-variant") {
+      if (sourceLanguageTag !== sourceBase) foundRegionalTags.add(sourceLanguageTag);
+      if (targetLanguageTag !== targetBase) foundRegionalTags.add(targetLanguageTag);
+    }
     return Object.freeze({ task:item.task, languageTag:sourceLanguageTag, sourceLanguageTag, targetLanguageTag, inputText:item.inputText.normalize("NFC"), targetText:item.targetText.normalize("NFC") });
   });
   if (requireAllTasks) {
@@ -199,7 +209,22 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
     const missing = catalog.targets.map(x=>x.languageTag).filter(tag=>!foundTags.has(tag));
     if (missing.length) throw new Error("Cobertura de entrenamiento incompleta; faltan tags: " + missing.join(", "));
   }
-  return Object.freeze({ examples:Object.freeze(normalized), taskCount:foundTasks.size, tagCount:foundTags.size, exampleCount:normalized.length });
+  if (requireAllBaseLanguages) {
+    const missing = [];
+    for (const task of TASKS.filter(task => task !== "regional-variant")) {
+      const found = foundBaseByTask.get(task);
+      for (const base of expectedBaseLanguages) if (!found.has(base)) missing.push(task + " source/target:" + base);
+    }
+    if (missing.length) throw new Error("Cobertura de idiomas base incompleta; faltan idiomas en tareas: " + missing.join(", "));
+    if (!foundTasks.has("regional-variant") || foundRegionalTags.size === 0) throw new Error("La tarea regional-variant requiere al menos un tag regional exacto documentado por la fuente.");
+  }
+  const observedBaseLanguages = new Set();
+  for (const tags of foundBaseByTask.values()) for (const base of tags) observedBaseLanguages.add(base);
+  return Object.freeze({
+    examples:Object.freeze(normalized),taskCount:foundTasks.size,tagCount:foundTags.size,
+    baseLanguageCount:observedBaseLanguages.size,regionalTagCount:foundRegionalTags.size,
+    exampleCount:normalized.length
+  });
 }
 export function createTrainingPlan(examples, options = {}) {
   const byTask = Object.fromEntries(TASKS.map(task => [task, examples.filter(x => x.task === task).length]));
@@ -213,7 +238,7 @@ export function createTrainingPlan(examples, options = {}) {
 }
 export function trainData30MultiTask(examples, catalog, options = {}) {
   const config = normalizeOptions(options);
-  const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: options.requireAllTasks !== false, requireAllTags: options.requireAllTags === true });
+  const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: options.requireAllTasks !== false, requireAllTags: options.requireAllTags === true, requireAllBaseLanguages: options.requireAllBaseLanguages === true });
   const vocab = buildVocabulary(validation.examples, config);
   const model = initialize(vocab.tokens.length, config, options.seed ?? "DATA30-v0.1");
   const plan = createTrainingPlan(validation.examples, config);
@@ -234,7 +259,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
     metrics.push({epoch, taskLosses, activeTasks:[...plan.activeTasks], updatesByTask:Object.fromEntries(plan.activeTasks.map(task=>[task,losses[task].length])), meanLoss:Number((activeLosses.reduce((a,b)=>a+b,0)/activeLosses.length).toFixed(6))});
   }
   return {
-    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.1",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,trainingDataIncludesMachineDerivedProxies:options.trainingDataIncludesMachineDerivedProxies === true,supervisionProfile:options.supervisionProfile ?? "not-specified-by-caller",limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
+    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,observedBaseLanguages:validation.baseLanguageCount,observedRegionalTags:validation.regionalTagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.1",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,trainingDataIncludesMachineDerivedProxies:options.trainingDataIncludesMachineDerivedProxies === true,supervisionProfile:options.supervisionProfile ?? "not-specified-by-caller",limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
     vocabulary:vocab.tokens,
     model,
     metrics,
@@ -275,11 +300,11 @@ export async function trainFromJsonlFile(inputPath, options = {}) {
   return {checkpointPath:target,metrics:checkpoint.metrics,metadata:checkpoint.metadata};
 }
 async function main(argv=process.argv.slice(2)){
-  if(argv.includes("--help")){process.stdout.write("Uso: node scripts/data30-multitask-neural-engine.mjs <training-examples.jsonl> [--epochs=N] [--embedding-size=N] [--max-vocabulary=N] [--max-target-tokens=N] [--learning-rate=N] [--allow-task-subset] [--require-all-tags]\nPor defecto exige las nueve tareas. El modo subset registra solo las tareas presentes; --require-all-tags exige cobertura de los 97 tags.\n");return;}
+  if(argv.includes("--help")){process.stdout.write("Uso: node scripts/data30-multitask-neural-engine.mjs <training-examples.jsonl> [--epochs=N] [--embedding-size=N] [--max-vocabulary=N] [--max-target-tokens=N] [--learning-rate=N] [--allow-task-subset] [--require-all-tags] [--require-all-base-languages]\nPor defecto exige las nueve tareas. --require-all-base-languages exige cobertura de los 30 idiomas base en cada objetivo (regional-variant requiere tags regionales exactos disponibles). --require-all-tags mantiene la comprobación estricta de los 97 tags.\n");return;}
   const input=argv.find(x=>!x.startsWith("--"));if(!input)throw new Error("Indica el JSONL privado de ejemplos multitarea.");
   const epochsArg=argv.find(x=>x.startsWith("--epochs="));
   const numericOption=(prefix,fallback)=>{const value=argv.find(x=>x.startsWith(prefix+"="));return value?Number(value.slice(prefix.length+1)):fallback;};
-  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs,embeddingSize:numericOption("--embedding-size",DEFAULTS.embeddingSize),maxVocabulary:numericOption("--max-vocabulary",DEFAULTS.maxVocabulary),maxTargetTokens:numericOption("--max-target-tokens",DEFAULTS.maxTargetTokens),learningRate:numericOption("--learning-rate",DEFAULTS.learningRate),requireAllTasks:!argv.includes("--allow-task-subset"),requireAllTags:argv.includes("--require-all-tags"),seed:argv.find(x=>x.startsWith("--seed="))?.slice(7)??"DATA30-v0.1",corpusProvenance:argv.find(x=>x.startsWith("--provenance="))?.slice(13)??"not-specified-by-caller",trainingDataIncludesMachineDerivedProxies:argv.includes("--includes-machine-derived-proxies"),supervisionProfile:argv.find(x=>x.startsWith("--supervision-profile="))?.slice(22)??"not-specified-by-caller"});
+  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs,embeddingSize:numericOption("--embedding-size",DEFAULTS.embeddingSize),maxVocabulary:numericOption("--max-vocabulary",DEFAULTS.maxVocabulary),maxTargetTokens:numericOption("--max-target-tokens",DEFAULTS.maxTargetTokens),learningRate:numericOption("--learning-rate",DEFAULTS.learningRate),requireAllTasks:!argv.includes("--allow-task-subset"),requireAllTags:argv.includes("--require-all-tags"),requireAllBaseLanguages:argv.includes("--require-all-base-languages"),seed:argv.find(x=>x.startsWith("--seed="))?.slice(7)??"DATA30-v0.1",corpusProvenance:argv.find(x=>x.startsWith("--provenance="))?.slice(13)??"not-specified-by-caller",trainingDataIncludesMachineDerivedProxies:argv.includes("--includes-machine-derived-proxies"),supervisionProfile:argv.find(x=>x.startsWith("--supervision-profile="))?.slice(22)??"not-specified-by-caller"});
   process.stdout.write(JSON.stringify(result,null,2)+"\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{process.stderr.write((error?.stack??String(error))+"\n");process.exitCode=1;});

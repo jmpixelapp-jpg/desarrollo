@@ -2714,3 +2714,14 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Este cambio fortalece el eje personajes/identidad/evolución y la reproducibilidad de la cronología editorial usada por la síntesis global. No infiere identidad, causa ni evolución psicológica.
 - Commits: implementación `740832b2aa3b34bbf99fb0a8075c503576bb0302`; pruebas `a956f0b6259155cbbd042b6157efa155a4a4d76d` y `604eade7731061b05456eb5ac2b988923a832f2a`.
 - No se ejecutó la suite local; la consulta de workflows para el HEAD no devolvió ejecuciones. CI y regresión quedan pendientes de verificación. No se usaron corpus externos, ni para entrenamiento ni para pruebas.
+
+
+## 2026-12-06 — determinismo de identidad interdocumental y control de calidad
+
+- Se corrigió `src/narrative-identity-continuity.ts`: la ordenación de grupos ya no depende de `localeCompare`; utiliza comparación ordinal estable.
+- Se añadió regresión con IDs Unicode `Z`, `a`, `ä` en `tests/narrative-identity-continuity.test.mjs`.
+- La corrección previa de `src/narrative-cross-document-character-evolution.ts` y su prueba Unicode permanecen en el mismo conjunto de cambios.
+- Commits: `d3853f628adb0809f773bce5b352700e5a242436` (implementación identidad); `8420b00c302ce82dfddfcab6e6f3184343dee635` (prueba identidad).
+- GitHub Actions, workflow `Area 3 Literary Analysis Quality`, run `47608117446`: type-check SUCCESS y build/tests SUCCESS.
+- En el mismo push, `Cross-area contract integration` terminó CANCELLED y `Area 2-3 narrative integration` seguía PENDING al último chequeo. No se declara integración transversal aprobada.
+- Los cambios y pruebas usan datos sintéticos propios. La autorización de corpus listada en `PROJECT_PERMISSIONS.md` corresponde solo a RUNTIME-30 (`1/`), no a COMPRENSIÓN-30 (`3/`); no se utilizó corpus externo para entrenamiento, evaluación o fixtures.

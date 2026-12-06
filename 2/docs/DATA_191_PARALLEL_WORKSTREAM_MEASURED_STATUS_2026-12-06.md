@@ -95,3 +95,12 @@ El HEAD que contiene estas últimas correcciones requiere build, suite Área 2, 
 - La suite Área 2 que había fallado 1.322/1.324 en el run anterior quedó verde en el commit probado: **1.326/1.326**.
 
 **Límite de validez:** tras el commit probado se agregaron cambios posteriores al descubrimiento directo de locale, el rechazo de inferencia base→regional, el diagnóstico de campos MDC y el conteo de filas TSV. El HEAD actual de la PR es posterior; no existe aún un run completo que pruebe ese HEAD exacto. Mantener la PR sin fusionar hasta su revalidación.
+
+
+## Actualización posterior — comprobaciones estrictas de Common Voice y límites de CI (2026-12-06)
+
+- Se endureció la igualdad literal entre el tag objetivo y el locale del dataset en registro, descarga y descubrimiento. Un locale base (por ejemplo nn) no se asigna a nn-NO.
+- El downloader ahora informa filas totales del TSV, filas descartadas por flags del proveedor, filas elegibles y registros aceptados, sin incluir IDs de sentencia ni texto en el recibo agregado.
+- DATA-190 realiza la verificación directa de cada ficha individual registrada. Si la verificación live de detalles/Croissant falla, elimina cualquier match más débil del buscador general para ese mismo ID. El diagnóstico enumera los nombres de los campos que no coinciden.
+- La descarga/importación/entrenamiento Common Voice sigue en 0; no hubo API key ni aceptación de términos por el titular en esta sesión.
+- Los runs exitosos 47624881037 y 47624881011 prueban el commit 066363b74f2ed4ab2b72c5cd206c0a5cc186def0, anterior a estos endurecimientos y al diagnóstico de metadata. La suite Área 2, suite Área 3 e integraciones pasaron en ese commit, pero no son PASS del HEAD actual. La rama actual requiere revalidación específica.

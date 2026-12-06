@@ -24,8 +24,18 @@ jobs:
           node-version: "22"
       - name: Syntax-check Wikidata CC0 acquisition script
         run: node --check 2/scripts/acquire-wikidata-cc0.mjs
-      - name: Query Wikidata structured CC0 data and lexemes
+      - name: Query Wikidata structured CC0 entity relations
         run: node 2/scripts/acquire-wikidata-cc0.mjs
+      - name: Validate non-empty CC0 structured-data snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import {readFile} from 'node:fs/promises';
+          const m=JSON.parse(await readFile('2/.private-training-corpus/sources/wikidata-structured/WIKIDATA-CC0-MANIFEST.json','utf8'));
+          if(m.rightsBasis!=='CC0-1.0'||m.entityRelationRows<1) throw new Error('No admissible CC0 Wikidata entity relations were acquired.');
+          console.log(JSON.stringify({status:m.status,completedLanguages:m.completedLanguages.length,processedLanguages:m.processedLanguages?.length,entityRelationRows:m.entityRelationRows,errors:m.errors},null,2));
+          NODE
       - name: Prepare source-annotated structured semantic relation examples
         run: node 2/scripts/prepare-wikidata-semantic-relations.mjs 2/.private-training-corpus/sources/wikidata-structured/entity-relations.jsonl
       - uses: actions/upload-artifact@v4

@@ -3,7 +3,7 @@
 **Versión del evaluador:** 0.2.0  
 **Fecha:** 2026-11-30  
 **Alcance:** contrato de consumo de evidencias serializadas de Área 1.  
-**Estado de adquisición:** 0/30 idiomas acreditados con corpus real completo; Puerta A abierta; Fase B bloqueada.
+**Estado de adquisición (corte histórico del informe):** 0/30 idiomas acreditados con corpus real completo; Puerta A abierta. La puerta mantiene bloqueada la aceptación dependiente de evidencia completa, pero **no bloquea el desarrollo paralelo de interpretación**.
 
 ## Objetivo
 
@@ -35,7 +35,7 @@ Separar proveedor de fuente y titular de derechos cuando sean entidades distinta
 
 ## Siguiente paso
 
-Solicitar a Área 1 un DTO versionado con todos los campos requeridos y paquetes serializados de evidencia vinculados a corpus auténticos y producidos por el lector real. Contrastar originales y custodia sin imports entre áreas, y repetir el procedimiento para cada idioma. No pasar a interpretación hasta 30/30.
+Solicitar a Área 1 un DTO versionado con todos los campos requeridos y paquetes serializados de evidencia vinculados a corpus auténticos y producidos por el lector real. Contrastar originales y custodia sin imports entre áreas, y repetir el procedimiento para cada idioma. No declarar aceptación integral ni integración dependiente hasta cumplir la evidencia requerida; desarrollar interpretación en paralelo con contratos, fixtures sintéticos identificados y datos externos admitidos individualmente.
 
 
 ## Validación CI observada — readiness 0.2.0
@@ -50,7 +50,7 @@ La primera ejecución del evaluador falló en typecheck por límites de índices
 | Área 2→3 #46552439047 | SUCCESS — Área 2 699/699, Área 3 1120/1120, integración 15/15 |
 | Global 1→2→3 #46552439067 | SUCCESS — Área 1 892/892, Área 2 699/699, Área 3 1120/1120, integración 21/21 |
 
-Estas suites validan el software y sus fixtures, no los originales, su custodia, licencias ni gold labels. La cobertura de corpus reales sigue siendo 0/30; no se abre interpretación.
+Estas suites validan el software y sus fixtures, no los originales, su custodia, licencias ni gold labels. La cobertura de corpus propios completos registrada en este corte sigue siendo 0/30; ese dato no impide el desarrollo paralelo y no acredita aceptación lingüística.
 
 
 ## Cobertura de variantes — readiness 0.4.0

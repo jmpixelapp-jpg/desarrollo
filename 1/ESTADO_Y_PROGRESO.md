@@ -1,3 +1,14 @@
+## 2026-12-06 — RUNTIME-30: determinismo estadístico y evidencia de CI
+
+- Motor estadístico: se sustituyó `localeCompare` en la serialización del perfil, el orden de idiomas/licencias, los desempates de ranking y los resúmenes por comparación ordinal explícita. El scorer de evidencia también usa el mismo orden estable para empates. Esto elimina variaciones de artefactos/rankings causadas por ICU o locale del host.
+- Se añadió una regresión que invierte el orden de entrada y exige perfiles serializados idénticos; también verifica que los empates estadísticos se ordenen de forma ordinal estable.
+- Commits: `0774084ec703848ba792ca739a35ef5ca10145a2` (entrenador estadístico), `aeec5f6e718949c734ef730f140ba585c5ec35b9` (scorer) y `0ed79fe3e2434992d5193d12c4f494a7e999d800` (pruebas).
+- Validación de la revisión estadística: CI de Área 1 #47639609807 en ejecución; suite de regresiones/política #47639609822 en ejecución; integración transversal #47639609805 pendiente. Ubuntu ya completó build/type-check de la nueva revisión; Windows y macOS y la suite completa seguían ejecutándose. No se declara PASS antes del cierre.
+- En la revisión anterior, #47639463715 completó Node.js 26 en Ubuntu, macOS y Windows (3/3), pero su suite completa fue cancelada por el siguiente push; #47639463663 (regresiones sintéticas y guardas de política), #47639463661 (hard-stop de lanzadores Windows) y #47639463693 (guardas Common Voice/reference-only) terminaron SUCCESS. Esos resultados no sustituyen la CI de la revisión estadística nueva.
+- Esta mejora aumenta reproducibilidad del motor estadístico; no añade corpus, no modifica pesos ni datos de entrenamiento y no eleva por sí sola la cobertura lingüística/variant ni la comprensión semántica.
+
+---
+
 ## 2026-12-06 — RUNTIME-30: determinismo del preentrenamiento especialista y sincronización de permisos
 
 - Se eliminó la dependencia de `localeCompare` para ordenar las claves hash de características y los resúmenes por idioma del preentrenamiento especialista. El orden del checkpoint ahora usa comparación ordinal explícita y no depende de la configuración regional del host.

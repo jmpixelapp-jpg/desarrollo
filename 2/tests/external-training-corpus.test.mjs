@@ -41,12 +41,12 @@ test("license screening defaults to Public Domain and CC0 only", () => {
   assert.equal(classifyExternalLicense("unknown").status, "blocked");
   assert.equal(classifyExternalLicense("https://creativecommons.org/publicdomain/zero/1.0/").licenseId, "cc0-1.0");
   assert.equal(classifyExternalLicense("https://creativecommons.org/licenses/by/4.0/").status, "blocked");
-  assert.equal(classifyExternalLicense("https://opendatacommons.org/licenses/by/1-0/", { allowAttribution: true }).licenseId, "odc-by-1.0");
+  assert.equal(classifyExternalLicense("https://opendatacommons.org/licenses/by/1-0/", { allowAttribution: true }).status, "blocked");
 });
 
-test("explicit attribution switch accepts CC-BY/ODC-By only with attribution", () => {
-  assert.equal(classifyExternalLicense("CC BY 4.0", { allowAttribution: true }).attributionRequired, true);
-  assert.equal(classifyExternalLicense("ODC-By-1.0", { allowAttribution: true }).licenseId, "odc-by-1.0");
+test("CC-BY and ODC-By remain blocked even when attribution is offered", () => {
+  assert.equal(classifyExternalLicense("CC BY 4.0", { allowAttribution: true }).status, "blocked");
+  assert.equal(classifyExternalLicense("ODC-By-1.0", { allowAttribution: true }).status, "blocked");
 });
 
 test("normalizes Common Corpus metadata and hashes long IDs to safe deterministic IDs", () => {
@@ -164,15 +164,15 @@ test("reports exact regional-tag coverage separately from base-language fallback
   assert.equal(result.report.missingTargetLanguageTags.includes("en-US"), false);
 });
 
-test("CC-BY/ODC-By records retain attribution metadata when explicitly enabled", () => {
+test("CC-BY/ODC-By records are rejected even when attribution is supplied", () => {
   const result = prepareExternalTrainingRecords([{
     sourceRecordId: "by-1", sourceUrl: "https://example.org/by-1", language: "en",
     license: "CC BY 4.0", creator: "Author", title: "Open text",
     text: "This licensed text has sufficient length for the training intake."
   }], { datasetId: "pleias-common-corpus", datasetVersion: "v1", allowAttribution: true, catalog });
-  assert.equal(result.accepted.length, 1);
-  assert.equal(result.accepted[0].attributionRequired, true);
-  assert.equal(result.accepted[0].attribution.sourceUrl, "https://example.org/by-1");
+  assert.equal(result.accepted.length, 0);
+  assert.equal(result.rejected.length, 1);
+  assert.equal(result.rejected[0].reason, "license-outside-owner-pd-cc0-allowlist");
 });
 
 test("character n-gram trainer builds a provisional profile and scores text without retaining source text", () => {
@@ -205,8 +205,8 @@ test("deduplicates normalized text across source datasets before train/holdout s
   const duplicateText = records[0].text.toLowerCase();
   const duplicate = {
     schemaVersion: "1.0.0", documentId: "pleias-copy", datasetId: "pleias-common-corpus",
-    datasetVersion: "v1", baseLanguage: "en", license: "cc-by-4.0",
-    attributionRequired: true, textSha256: sha256(duplicateText), text: duplicateText
+    datasetVersion: "v1", baseLanguage: "en", license: "cc0-1.0",
+    textSha256: sha256(duplicateText), text: duplicateText
   };
   const model = trainCharacterNgramProfiles([...records, duplicate]);
   const reversedModel = trainCharacterNgramProfiles([duplicate, ...records.slice().reverse()]);

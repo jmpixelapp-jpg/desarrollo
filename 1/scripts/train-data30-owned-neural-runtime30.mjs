@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   evaluateRuntime30NeuralModel,
+  normalizeUnicodeCanonical,
   resolveLanguageTag,
   serializeRuntime30NeuralCheckpoint,
   trainRuntime30NeuralModel,
@@ -323,6 +324,67 @@ async function writePrivateFile(target, content, overwrite) {
   }
 }
 
+/**
+ * Context-free per-tag majority-character baseline. It is intentionally
+ * weaker than the neural context model and gives a reproducible floor for
+ * interpreting next-code-point accuracy without claiming linguistic quality.
+ */
+export function evaluateData30PerTagFrequencyBaseline(trainingDocuments, holdoutDocuments) {
+  if (!Array.isArray(trainingDocuments) || trainingDocuments.length === 0 ||
+      !Array.isArray(holdoutDocuments) || holdoutDocuments.length === 0) {
+    fail("Frequency baseline requires non-empty train and holdout documents.", "DATA30_BASELINE_INPUT_INVALID");
+  }
+  const countsByTag = new Map();
+  for (const document of trainingDocuments) {
+    if (!document || typeof document.languageTag !== "string" || typeof document.text !== "string") {
+      fail("Frequency baseline training document is malformed.", "DATA30_BASELINE_INPUT_INVALID");
+    }
+    const counts = countsByTag.get(document.languageTag) ?? new Map();
+    for (const point of Array.from(normalizeUnicodeCanonical(document.text))) {
+      counts.set(point, (counts.get(point) ?? 0) + 1);
+    }
+    countsByTag.set(document.languageTag, counts);
+  }
+  const predictionByTag = new Map();
+  for (const [tag, counts] of countsByTag) {
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    if (!ranked[0]) fail("Frequency baseline has no character for " + tag, "DATA30_BASELINE_INPUT_INVALID");
+    predictionByTag.set(tag, ranked[0][0]);
+  }
+  const metricsByTag = new Map();
+  for (const document of holdoutDocuments) {
+    if (!document || typeof document.languageTag !== "string" || typeof document.text !== "string") {
+      fail("Frequency baseline holdout document is malformed.", "DATA30_BASELINE_INPUT_INVALID");
+    }
+    const prediction = predictionByTag.get(document.languageTag);
+    if (prediction === undefined) fail("Frequency baseline has no train partition for " + document.languageTag, "DATA30_BASELINE_TAG_MISSING");
+    const points = Array.from(normalizeUnicodeCanonical(document.text));
+    const row = metricsByTag.get(document.languageTag) ?? { examples: 0, correct: 0 };
+    for (let index = 1; index < points.length; index++) {
+      row.examples++;
+      if (points[index] === prediction) row.correct++;
+    }
+    metricsByTag.set(document.languageTag, row);
+  }
+  const perLanguage = [...metricsByTag.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([languageTag, row]) => ({
+    languageTag,
+    examples: row.examples,
+    nextCodePointTop1Accuracy: row.examples === 0 ? 0 : row.correct / row.examples,
+  }));
+  const examples = perLanguage.reduce((sum, row) => sum + row.examples, 0);
+  const correct = perLanguage.reduce((sum, row) => sum + row.examples * row.nextCodePointTop1Accuracy, 0);
+  return Object.freeze({
+    kind: "per-tag-unigram-majority-character",
+    examples,
+    nextCodePointTop1Accuracy: examples === 0 ? 0 : correct / examples,
+    macroNextCodePointTop1Accuracy: perLanguage.length === 0 ? 0 :
+      perLanguage.reduce((sum, row) => sum + row.nextCodePointTop1Accuracy, 0) / perLanguage.length,
+    languagesEvaluated: perLanguage.length,
+    perLanguage: Object.freeze(perLanguage),
+    interpretation: "Context-free most-frequent training character per exact tag; diagnostic baseline only, not a language-quality metric.",
+  });
+}
+
 export function parseData30NeuralTrainingArgs(args) {
   const options = {
     outputPath: DEFAULT_OUTPUT,
@@ -373,6 +435,7 @@ export async function trainData30OwnedNeuralRuntime30(options = {}) {
     maxVocabulary: options.maxVocabulary ?? 512,
   });
   const evaluation = evaluateRuntime30NeuralModel(checkpoint, plan.holdoutDocuments);
+  const frequencyBaseline = evaluateData30PerTagFrequencyBaseline(plan.trainingDocuments, plan.holdoutDocuments);
   const checkpointJson = serializeRuntime30NeuralCheckpoint(checkpoint) + "\n";
   const checkpointSha256 = sha256(checkpointJson);
   const report = Object.freeze({
@@ -416,6 +479,11 @@ export async function trainData30OwnedNeuralRuntime30(options = {}) {
     languageTags: checkpoint.languageTags,
     training: checkpoint.training,
     evaluation,
+    frequencyBaseline,
+    comparisonToFrequencyBaseline: {
+      top1AccuracyDifference: evaluation.nextCodePointTop1Accuracy - frequencyBaseline.nextCodePointTop1Accuracy,
+      macroTop1AccuracyDifference: evaluation.perLanguage.reduce((sum, row) => sum + row.nextCodePointTop1Accuracy, 0) / Math.max(1, evaluation.perLanguage.length) - frequencyBaseline.macroNextCodePointTop1Accuracy,
+    },
     interpretation: "Internal evaluation on a disjoint holdout from the same project-authored synthetic dataset; not independent linguistic gold and not evidence of human-authentic coverage.",
   });
   const outputPath = path.resolve(options.outputPath ?? DEFAULT_OUTPUT);

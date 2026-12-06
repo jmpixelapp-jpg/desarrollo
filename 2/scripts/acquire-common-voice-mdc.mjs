@@ -6,7 +6,7 @@
  * El archivo TAR original y el TSV bruto se eliminan al terminar.
  * Nunca se extrae audio, client_id, edad, género, acentos ni datos de hablantes.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { lstat, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
@@ -92,8 +92,8 @@ async function loadApprovedLocale(datasetId,languageTag){
      !Array.isArray(source.excludedFields)||
      !["audio","client_id","age","gender","accents","path"].every(x=>source.excludedFields.includes(x))||
      !Array.isArray(source.restrictions)||
-     !source.restrictions.some(x=>/not.*identify.*speaker/i.test(x))||
-     !source.restrictions.some(x=>/not.*re.host|not.*re.share/i.test(x))){
+     !source.restrictions.some(x=>/(never|not).*identify.*speaker/i.test(x))||
+     !source.restrictions.some(x=>/(never|not).*re.host|(never|not).*re.share/i.test(x))){
     fail("la autorización actual de Common Voice v27 no cumple la política text-only / no rehost.");
   }
   const locale=source.releaseDiscovery?.verifiedPublishedLocales?.find(item=>
@@ -206,7 +206,7 @@ export async function extractValidatedSentencesFromTarGz(archivePath,{
           if(["L","K","x","g","S","s","M"].includes(item.type))fail("el TAR usa extensiones no admitidas: "+item.type+".");
           if(item.type==="0"||item.type==="\0"){
             if(item.name.endsWith("/"))fail("entrada TAR regular con sufijo de directorio inválido.");
-            const target=item.parts.at(-1)==="validated_sentences.tsv"&&item.parts.at(-2)===localeDirectory;
+            const target=item.parts.at(-1)==="validated_sentences.tsv"&&[localeDirectory,expectedLocale].includes(item.parts.at(-2));
             if(target){
               found+=1;
               if(found>1)fail("el TAR contiene más de un validated_sentences.tsv para el locale esperado.");
@@ -299,7 +299,7 @@ async function downloadArchive(downloadUrl,destination,{maxBytes,expectedBytes,e
   });
   try{
     await pipeline(Readable.fromWeb(response.body),meter,createWriteStream(destination,{flags:"wx",mode:0o600}));
-  }catch(error){await rm(destination,{force:true});throw error;}
+  }catch(error){throw error;}
   const actualSha=hash.digest("hex");
   if(received!==expectedBytes)fail("bytes recibidos no coinciden con el tamaño anunciado por MDC.");
   if(expectedSha256&&/^[a-f0-9]{64}$/u.test(expectedSha256)&&actualSha!==expectedSha256){
@@ -370,7 +370,7 @@ export async function acquireCommonVoiceMdc({
   const targetDirectory=resolve(root,"mozilla-common-voice",RELEASE,languageTag);
   if(!within(root,targetDirectory))fail("ruta de locale fuera del staging privado.");
   await mkdir(targetDirectory,{recursive:true,mode:0o700});
-  const archivePath=resolve(targetDirectory,".source-package.partial.tar.gz");
+  const archivePath=resolve(targetDirectory,"."+randomUUID()+".source-package.partial.tar.gz");
   const finalPreparedPath=resolve(targetDirectory,"prepared-training.jsonl");
   const modelPath=resolve(targetDirectory,"character-ngram-profiles.json");
   const reportPath=resolve(targetDirectory,"preparation-report.json");

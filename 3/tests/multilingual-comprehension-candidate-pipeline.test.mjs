@@ -200,7 +200,7 @@ test("neural model scores narrative sentence units inside COMPRENSIÓN-30 withou
   const morphRows = await load(SOURCES.morphosyntax);
   const morph = morphRows.find(row => row.entryId === "own-ms-en-001");
   const provenance = {
-    origin: "synthetic-test", sourceId: "pipeline-neural-fixture", release: "1",
+    origin: "synthetic-test", sourceId: "pipeline-neural-fixture", workId: "pipeline-neural-work", release: "1",
     licenseId: "project-fixture", rightsVerified: true, purpose: "training", split: "train"
   };
   const tasks = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];

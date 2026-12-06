@@ -1,3 +1,11 @@
+## 2026-12-06 — identidad estable de evidencias estadísticas
+
+- El adaptador estadístico asigna ahora un identificador incremental a cada análisis, incluso cuando el mismo texto/idioma se procesa varias veces en una misma sesión.
+- Esto evita colisiones de IDs al acumular evidencias de ediciones repetidas y mejora la trazabilidad del ledger sin alterar las puntuaciones del perfil.
+- Se añadió una regresión para dos análisis idénticos consecutivos.
+- Commits: `5aa200562ca09045ad9d7310514b982daf1dda07` (implementación) y `3669a5dab5a1f313726c6fc0de53e058e07c8a66` (pruebas).
+- CI pendiente para el commit de pruebas.
+
 ## 2026-12-06 — corrección de compilación detectada por CI
 
 - El workflow `RUNTIME-30 — reference-only policy and regression verification` (run `47622683642`) detectó un error TypeScript en la validación de tags del entrenador neuronal: el acceso a `canonicalTag` no estaba correctamente estrechado por el tipo discriminado.

@@ -45,7 +45,7 @@ const artifact = engine.exportArtifact();
 - **Capacidades entrenadas en la misma ejecución:** character, memory, event, dialogue, reference, temporal, causal y coherence.
 - **Pérdida final de entrenamiento:** 0.28018.
 - **Concordancia global en holdout con weak labels:** 92.197%.
-- **Checkpoint y reporte agregado:** artefacto privado de Actions `15986875908`, retención hasta 2027-01-05.
+- **Checkpoint y reporte agregado:** artefacto de GitHub Actions (no versionado en el repositorio) `15986875908`, retención hasta 2027-01-05.
 - **Elegibilidad de producción:** no; el reporte establece `productionEligible: false`.
 - **Anotación gold humana:** no; las etiquetas son reglas léxicas/estructurales y el corpus no es de autoría humana.
 - **Generalización multilingüe y comprensión integral:** no demostradas.

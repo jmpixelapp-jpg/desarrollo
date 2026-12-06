@@ -16,7 +16,7 @@ const MCM="tideswellgroup/multilingual-classics-markdown";
 const PIN="9b46e42725b2a7409d057eed93498682a3801099";
 const COMMON_VOICE="common-voice/common-voice";
 const COMMON_VOICE_PIN="f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8";
-const MIN=4000,DEFAULT_MAX=120000,RUNTIME_CHUNK=12000;
+const MIN=4000,MIN_SOURCE_SAMPLE=16,DEFAULT_MAX=120000,RUNTIME_CHUNK=12000;
 const LANGS=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const HOSTS=new Set(["raw.githubusercontent.com","www.gutenberg.org","gutenberg.org","upload.wikimedia.org","commons.wikimedia.org","id.wikisource.org","www.wipo.int","commonvoice.mozilla.org"]);
 function fail(message,code="RUNTIME30_TEXT_VALIDATION_FAILED"){throw Object.assign(new Error(message),{code});}
@@ -493,6 +493,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  const sources=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
  const runtimeByLanguage=new Map();
+ const sampledCodePointsByLanguage=new Map();
  for(const source of registry.sources){
   let acquired=null,sample="";
   try{
@@ -501,7 +502,8 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    const rawText=acquired.text;
    sample=sampleTextEvenly(rawText,options.maxCodePoints??DEFAULT_MAX);
    const samplePoints=Array.from(sample).length;
-   if(samplePoints<MIN)fail("Source sample too short for "+source.languageBase,"SOURCE_TEXT_TOO_SHORT");
+   if(samplePoints<MIN_SOURCE_SAMPLE)fail("Source sample too short to split safely for "+source.languageBase,"SOURCE_TEXT_TOO_SHORT");
+   sampledCodePointsByLanguage.set(source.languageBase,(sampledCodePointsByLanguage.get(source.languageBase)??0)+samplePoints);
    if(typeof deps.onAcquiredSample==="function")await deps.onAcquiredSample(source,sample,{rawSha256:acquired.rawSha256,textSha256:acquired.textSha256,rawBytes:acquired.rawBytes,recordCount:acquired.recordCount??null,license:acquired.license,sourceUrl:acquired.sourceUrl,proofUrl:acquired.proofUrl,ocr:acquired.ocr??null,sampledCodePoints:samplePoints});
    const chunks=splitRuntimeChunks(sample,source.locale??source.expectedLanguage??source.languageBase),checks=[];
    for(let index=0;index<chunks.length;index++){
@@ -521,6 +523,9 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    if(acquired&&typeof acquired==="object")acquired.text="";
    acquired=null;
   }
+ }
+ for(const languageBase of LANGS){
+  if((sampledCodePointsByLanguage.get(languageBase)??0)<MIN)fail("Combined source text is insufficient for "+languageBase,"LANGUAGE_TEXT_TOO_SHORT");
  }
  const runtime=[...runtimeByLanguage.entries()].sort((a,b)=>LANGS.indexOf(a[0])-LANGS.indexOf(b[0])).map(([languageBase,rows])=>({
   languageBase,sourceCount:rows.length,sourceIds:rows.map(row=>row.sourceId),

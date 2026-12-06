@@ -1,9 +1,9 @@
 # Bitácora de sesión — 2026-12-02 — autorización de corpus externo
 
-> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **BITÁCORA HISTÓRICA — NO ES ESTADO OPERATIVO ACTUAL:** esta sesión registró la autorización original del propietario para corpus externos en COMPRENSIÓN-30. La restricción reference-only que se añadió después fue corregida y el propietario reafirmó la autorización el 2026-12-06. Consultar [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
 
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **REGISTRO DE DECISIONES HISTÓRICAS:** describe la autorización y el plan de adquisición de 2026-12-02. No acredita que se hayan recibido o admitido datos. La política operativa actual está en [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
 
 
 ## Objetivo

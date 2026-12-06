@@ -20,7 +20,6 @@
     "observe:source-text": "npm run build && node scripts/observe-source-text.mjs",
     "ingest:source-corpus-jsonl": "npm run build && node scripts/ingest-source-corpus-jsonl.mjs",
     "prepare:written-corpus-30": "npm run build && node scripts/prepare-written-corpus-30.mjs",
-    "prepare:external-training-corpus": "node scripts/prepare-external-training-corpus.mjs",
     "download:tatoeba-cc0-training": "node ../1/scripts/external-corpus-policy-block.mjs --operation=download:tatoeba-cc0-training",
     "prepare:original-diary-supplement-30": "npm run build && node scripts/prepare-original-diary-supplement-30.mjs",
     "prepare:original-dialogue-supplement-30": "npm run build && node scripts/prepare-original-dialogue-supplement-30.mjs",

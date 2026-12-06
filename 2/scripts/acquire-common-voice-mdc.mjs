@@ -262,34 +262,41 @@ export async function extractValidatedSentencesFromTarGz(archivePath,{
   catch{fail("validated_sentences.tsv contiene UTF-8 inválido.");}
   return Object.freeze({bytes:output,byteLength:output.byteLength,sha256:sha256(output),expandedBytes:totalExpanded});
 }
-async function ensurePrivateRoot(){
+async function ensurePrivateRoot(rootPath=PRIVATE_ROOT){
   try{
-    const info=await lstat(PRIVATE_ROOT);
+    const info=await lstat(rootPath);
     if(info.isSymbolicLink()||!info.isDirectory())fail("workspace privado inseguro.");
   }catch(error){
     if(error?.code!=="ENOENT")throw error;
-    await mkdir(PRIVATE_ROOT,{recursive:true,mode:0o700});
+    await mkdir(rootPath,{recursive:true,mode:0o700});
+    const info=await lstat(rootPath);
+    if(info.isSymbolicLink()||!info.isDirectory())fail("workspace privado inseguro tras su creación.");
   }
-  const root=await realpath(PRIVATE_ROOT);
-  return root;
+  return realpath(rootPath);
 }
-async function writePrivateNew(path,content){
-  const root=await ensurePrivateRoot(),target=resolve(path);
+async function writePrivateNew(path,content,{privateRoot=PRIVATE_ROOT}={}){
+  const root=await ensurePrivateRoot(privateRoot),target=resolve(path);
   if(!within(root,target))fail("la salida queda fuera del staging privado.");
-  await mkdir(dirname(target),{recursive:true,mode:0o700});
   let cursor=root;
   for(const segment of relative(root,dirname(target)).split(sep).filter(Boolean)){
     cursor=resolve(cursor,segment);
-    const info=await lstat(cursor);
-    if(info.isSymbolicLink()||!info.isDirectory())fail("ruta privada con componente no seguro.");
+    try{
+      const info=await lstat(cursor);
+      if(info.isSymbolicLink()||!info.isDirectory())fail("ruta privada con componente no seguro.");
+    }catch(error){
+      if(error?.code!=="ENOENT")throw error;
+      await mkdir(cursor,{mode:0o700});
+      const info=await lstat(cursor);
+      if(info.isSymbolicLink()||!info.isDirectory())fail("componente privado inseguro tras su creación.");
+    }
   }
   await writeFile(target,content,{encoding:"utf8",flag:"wx",mode:0o600});
 }
-async function downloadArchive(downloadUrl,destination,{maxBytes,expectedBytes,expectedSha256}){
+async function downloadArchive(downloadUrl,destination,{maxBytes,expectedBytes,expectedSha256,fetchImpl=fetch}){
   let url;
   try{url=new URL(downloadUrl);}catch{fail("URL presigned inválida.");}
   if(url.protocol!=="https:"||url.username||url.password)fail("MDC entregó una URL de descarga no HTTPS o con credenciales embebidas.");
-  const response=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(MAX_HTTP_MS)});
+  const response=await fetchImpl(url,{redirect:"follow",signal:AbortSignal.timeout(MAX_HTTP_MS)});
   if(!response.ok||!response.body)fail("la descarga del almacenamiento MDC falló con HTTP "+response.status+".");
   const lengthHeader=response.headers.get("content-length");
   if(lengthHeader&&/^\d+$/u.test(lengthHeader)&&Number(lengthHeader)!==expectedBytes){
@@ -329,7 +336,7 @@ function buildHelp(){
 export async function acquireCommonVoiceMdc({
   datasetId,languageTag,maxDownloadBytes=MAX_DEFAULT_DOWNLOAD_BYTES,
   apiKey=process.env.MDC_API_KEY,confirmTermsAccepted=false,
-  fetchImpl=fetch
+  fetchImpl=fetch,privateRoot=PRIVATE_ROOT
 }={}){
   if(typeof datasetId!=="string"||!/^[A-Za-z0-9_-]{8,100}$/u.test(datasetId))fail("datasetId inválido.");
   if(!safeLocale(languageTag))fail("languageTag inválido.");
@@ -369,11 +376,11 @@ export async function acquireCommonVoiceMdc({
   }
   const expectedHash=typeof download.checksum==="string"&&/^[a-f0-9]{64}$/iu.test(download.checksum)
     ?download.checksum.toLowerCase():verified.expectedPackageSha256;
-  if(!expectedHash)fail("MDC no proporcionó SHA-256 del paquete; no se descarga un archivo sin integridad verificable.");
+  if(typeof expectedHash!=="string"||!/^[a-f0-9]{64}$/iu.test(expectedHash))fail("MDC no proporcionó un SHA-256 válido del paquete; no se descarga un archivo sin integridad verificable.");
   let expiresAt;
   try{expiresAt=new Date(download.expiresAt);}catch{fail("presigned URL sin expiración válida.");}
   if(!Number.isFinite(expiresAt.valueOf())||expiresAt.valueOf()<=Date.now())fail("URL presigned expirada o inválida.");
-  const root=await ensurePrivateRoot();
+  const root=await ensurePrivateRoot(privateRoot);
   const targetDirectory=resolve(root,"mozilla-common-voice",RELEASE,languageTag);
   if(!within(root,targetDirectory))fail("ruta de locale fuera del staging privado.");
   await mkdir(targetDirectory,{recursive:true,mode:0o700});
@@ -383,7 +390,7 @@ export async function acquireCommonVoiceMdc({
   const reportPath=resolve(targetDirectory,"preparation-report.json");
   try{
     const packageReceipt=await downloadArchive(download.downloadUrl,archivePath,{
-      maxBytes:maxDownloadBytes,expectedBytes,expectedSha256:expectedHash
+      maxBytes:maxDownloadBytes,expectedBytes,expectedSha256:expectedHash,fetchImpl
     });
     const extracted=await extractValidatedSentencesFromTarGz(archivePath,{expectedLocale:approvedLocale.datasetLocale});
     const tsv=new TextDecoder("utf-8",{fatal:true}).decode(extracted.bytes);
@@ -404,8 +411,8 @@ export async function acquireCommonVoiceMdc({
     model.trainingOnly=true;
     model.sourceLocale=approvedLocale.datasetLocale;
     model.sourceModelScope="provisional-base-language-surface-profile";
-    await writePrivateNew(finalPreparedPath,prepared.accepted.map(item=>JSON.stringify(item)).join("\n")+"\n");
-    await writePrivateNew(modelPath,JSON.stringify(model,null,2)+"\n");
+    await writePrivateNew(finalPreparedPath,prepared.accepted.map(item=>JSON.stringify(item)).join("\n")+"\n",{privateRoot});
+    await writePrivateNew(modelPath,JSON.stringify(model,null,2)+"\n",{privateRoot});
     const report={
       schemaVersion:"1.0.0",
       reportId:"DATA189-COMMON-VOICE-MDC-ACQUISITION",
@@ -430,7 +437,7 @@ export async function acquireCommonVoiceMdc({
       data30InventoryEffect:"none",originalWrittenCorpusEffect:"none",
       productRuntimeIntake:false,gateEffect:"none"
     };
-    await writePrivateNew(reportPath,JSON.stringify(report,null,2)+"\n");
+    await writePrivateNew(reportPath,JSON.stringify(report,null,2)+"\n",{privateRoot});
     return Object.freeze(report);
   }finally{
     await rm(archivePath,{force:true});

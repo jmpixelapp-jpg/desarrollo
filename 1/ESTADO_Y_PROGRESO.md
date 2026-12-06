@@ -1,3 +1,15 @@
+## 2026-12-06 — motor neuronal propio: SGD multilingüe con orden de secuencias reproducible
+
+- Se modificó `1/src/runtime30-neural-engine.ts`: cada época ahora recorre las secuencias de entrenamiento en un orden Fisher–Yates pseudoaleatorio, derivado de la semilla de entrenamiento. Las secuencias contiguas se mantienen intactas; no se mezclan caracteres entre límites de documento ni se destruye el holdout.
+- El generador del orden de épocas es independiente del generador que inicializa los pesos. Así, la permutación de ejemplos no altera accidentalmente la inicialización y una misma semilla reproduce el mismo checkpoint y trayectoria de entrenamiento.
+- Se añadió una regresión para comprobar reproducibilidad con igual semilla, variación de trayectoria con semilla distinta y conservación del número de ejemplos.
+- Commits: `8c330b1341b723477bfd6df13937d133484b5ac8` (entrenador) y `2ef1f93672941ec7d9b019993ead4f141721d831` (regresión).
+- Estado de validación de esta modificación: todavía no hay una ejecución CI asociada a estos commits; por tanto, el cambio está implementado pero no se declara compilado/testeado en CI ni entrenado con las 30 fuentes en esta revisión.
+- Evidencia histórica separada: workflow #47617808857 SUCCESS entrenó con las 30 fuentes reales autorizadas, generó perfiles y checkpoints privados, y verificó el consumo runtime en los 30 idiomas. Sus artefactos privados se eliminaron del runner; el workflow no publicó artefactos. Esa ejecución antecede a este cambio de orden por épocas y no lo valida.
+- Los cuatro frentes siguen abiertos: estadística determinista y perfiles; red neuronal de siguiente grafema (no LLM ni parser); especialista de nueve capas con límites de cobertura explícitos; orquestación que preserva evidencia/contradicciones y abstenciones. Las 97 variantes están catalogadas/ruteadas, pero esto no equivale a evaluación humana ni validación lingüística profunda de cada variante.
+
+---
+
 ## 2026-12-06 — cierre de CI para la revisión estadística determinista
 
 - La revisión `0ed79fe3e2434992d5193d12c4f494a7e999d800` quedó validada por CI de Área 1 #47639609807: build/type-check, suite completa y benchmark SUCCESS; matriz Node.js 26 en Ubuntu, macOS y Windows SUCCESS (3/3).

@@ -18,7 +18,9 @@ async function temporaryDirectory(){
 async function fakeValidation(_options,dependencies){
  for(const source of registry.sources){
   const unit="Proyecto propio de prueba "+source.languageBase+" — परीक्षण 語言🙂. ";
-  const sample=Array.from(unit.repeat(300)).slice(0,4000).join("");
+  const sourcesForLanguage=registry.sources.filter(item=>item.languageBase===source.languageBase).length;
+  const perSourceTarget=Math.max(16,Math.ceil(4000/sourcesForLanguage));
+  const sample=Array.from(unit.repeat(perSourceTarget)).slice(0,perSourceTarget).join("");
   await dependencies.onAcquiredSample(source,sample,{
    rawSha256:hash("raw:"+source.sourceId),
    textSha256:hash(sample),
@@ -190,7 +192,15 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.equal(report.authorizedSourceCount,registry.sources.length);
  assert.equal(report.worksTrained,registry.sources.length);
  assert.ok(report.sourcesPerLanguage.en>1);
- assert.ok(report.sources.every(row=>row.trainingCodePoints===3000&&row.holdoutCodePoints===1000));
+ const languageTotals=new Map();
+ for(const row of report.sources){
+  const current=languageTotals.get(row.languageBase)??{training:0,holdout:0};
+  current.training+=row.trainingCodePoints;current.holdout+=row.holdoutCodePoints;
+  languageTotals.set(row.languageBase,current);
+ }
+ assert.equal(languageTotals.size,30);
+ assert.ok([...languageTotals.values()].every(total=>total.training>=3000&&total.holdout>=1000));
+ assert.ok(report.sources.some(row=>row.trainingCodePoints<3000),"short individual works must contribute to the combined language training set");
  assert.equal(report.independentGoldValidation,false);
  assert.equal(report.productIncorporation,false);
  assert.equal(report.rawTextPersisted,false);

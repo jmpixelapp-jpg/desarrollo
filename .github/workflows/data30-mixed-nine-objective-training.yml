@@ -38,7 +38,7 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Wait for the five selected PD/CC0 training-source artifacts (UD has no compatible DATA-30 tags)
+      - name: Wait for the three active non-Mozilla PD/CC0 source artifacts (UD has no compatible DATA-30 tags)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

@@ -6,6 +6,7 @@ import { PLEIAS_DATASET_API_URL, PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION, PLE
 import { PLEIAS_PINNED_SHARD, PLEIAS_SHARD_RESOLVE_BASE } from "./inspect-pleias-pinned-parquet-shard.mjs";
 import { preparePleiasRows } from "./acquire-pleias-common-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
 
 const USER_AGENT = "DATA-30-CC0-Parquet-Acquisition/1.0";
 const OUT = resolve("2/.private-training-corpus/sources/pleias-cc0-parquet");
@@ -126,6 +127,7 @@ function makeTaskExamples(record, split) {
   return rows.filter(Boolean);
 }
 async function main() {
+  assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training");
   const revisionBefore = await verifyHubRevision();
   const { bytes, sha256 } = await downloadAndVerifyShard();
   const { parquetMetadataAsync, parquetSchema, parquetReadObjects } = await import("hyparquet");

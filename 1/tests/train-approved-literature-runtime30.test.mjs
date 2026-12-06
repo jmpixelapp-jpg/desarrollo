@@ -51,6 +51,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  const root=await temporaryDirectory();
  const outputPath=path.join(root,"runtime30-profile.json");
  const reportPath=path.join(root,"runtime30-profile.report.json");
+ const neuralPath=path.join(root,"runtime30-profile.neural-checkpoint.json");
  const result=await trainApprovedLiteratureRuntime30({
   outputPath,reportPath,maxCodePoints:4000,overwrite:false
  },{
@@ -63,7 +64,15 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.ok(result.recordsUsedForTraining>=90);
  assert.equal(result.rawTextPersisted,false);
  assert.equal(result.rawTextUploaded,false);
- assert.equal(result.neuralModelTrained,false);
+ assert.equal(result.neuralModelTrained,true);
+ assert.equal(result.neuralLanguagesTrained,30);
+ assert.ok(result.neuralTrainingExamples>0);
+ const neural=JSON.parse(await readFile(neuralPath,"utf8"));
+ assert.equal(neural.schema,"runtime30-char-context-v1");
+ assert.equal(neural.languageTags.length,30);
+ assert.equal(neural.sourceIds.length,30);
+ assert.ok(neural.training.examples>0);
+ assert.equal(neural.manifestSha256,report.provenanceSha256);
  const profile=JSON.parse(await readFile(outputPath,"utf8"));
  const report=JSON.parse(await readFile(reportPath,"utf8"));
  assert.equal(profile.languageCount,30);
@@ -74,6 +83,10 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(profile.privacy.outputMustRemainPrivate,true);
  assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.1.0");
  assert.equal(report.trainingExecuted,true);
+ assert.equal(report.neuralModelTrained,true);
+ assert.equal(report.neuralModel.languageCount,30);
+ assert.ok(report.neuralModel.trainingExamples>0);
+ assert.equal(report.neuralModel.checkpointMustRemainPrivate,true);
  assert.equal(report.languagesTrained,30);
  assert.equal(report.runtimeProfileLanguagesVerified,30);
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");
@@ -103,7 +116,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(report.rawTextCommitted,false);
  assert.equal(report.literalNgramStringsStored,false);
  assert.ok(report.sources.every(row=>/^[a-f0-9]{64}$/u.test(row.sampleSha256)));
- const serialized=JSON.stringify({profile,report});
+ const serialized=JSON.stringify({profile,report,neural});
  assert.equal(serialized.includes("Proyecto propio de prueba"),false);
  assert.equal(serialized.includes("語言"),false);
  assert.equal(serialized.includes("ngram"),true);

@@ -1,6 +1,6 @@
 # RUNTIME-30 — baseline neuronal propio v0.1.0
 
-**Estado:** implementación inicial de arquitectura neuronal y entrenamiento local incorporada; entrenamiento real con la allowlist, checkpoint privado y CI aún pendientes de ejecución verificable.
+**Estado:** arquitectura propia implementada e integrada al pipeline dedicado de adquisición y entrenamiento con las 30 fuentes exactas autorizadas. La ejecución real depende del workflow de GitHub Actions; no se afirma éxito hasta revisar sus resultados. El checkpoint se escribe únicamente en el directorio privado temporal del runner y se elimina al finalizar CI.
 
 ## Qué se implementó
 

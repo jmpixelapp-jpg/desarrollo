@@ -319,6 +319,145 @@
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
       }
+    },
+    {
+      "datasetId": "multilingual-open-text-mot",
+      "datasetUrl": "https://github.com/bltlab/mot/releases/tag/v1.11",
+      "repositoryUrl": "https://github.com/bltlab/mot",
+      "releaseTag": "v1.11",
+      "releaseId": 217453338,
+      "releasePublishedAt": "2025-05-08",
+      "collectionLicense": "CC-BY-4.0",
+      "sourceMaterialRights": "VOA source material described as public domain; collection distributed under CC BY 4.0",
+      "use": "private multilingual text development and provisional language-profile training with attribution",
+      "status": "source-reviewed-importer-pending",
+      "attributionRequired": true,
+      "requiredCitation": "Palen-Michel, Kim and Lignos (2022), Multilingual Open Text Release 1: Public Domain News in 44 Languages, LREC 2022, pp. 2080-2089",
+      "languageCoverage": {
+        "baseLanguages": [
+          "bn",
+          "zh",
+          "el",
+          "en",
+          "fa",
+          "fr",
+          "id",
+          "ko",
+          "pt",
+          "ru",
+          "es",
+          "th",
+          "tr",
+          "uk",
+          "ur",
+          "vi"
+        ],
+        "targetBaseLanguageCount": 16,
+        "regionalVariantCoverage": 0,
+        "mappingPolicy": "explicit ISO-639-3 asset prefix to DATA-30 base language only; never infer regional tags"
+      },
+      "assets": [
+        {
+          "languageCode": "ben",
+          "baseLanguage": "bn",
+          "name": "ben_voabangla.tgz",
+          "sizeBytes": 106095407
+        },
+        {
+          "languageCode": "cmn",
+          "baseLanguage": "zh",
+          "name": "cmn_voachinese.tgz",
+          "sizeBytes": 757528067
+        },
+        {
+          "languageCode": "ell",
+          "baseLanguage": "el",
+          "name": "ell_gr_voanews.tgz",
+          "sizeBytes": 43205160
+        },
+        {
+          "languageCode": "eng",
+          "baseLanguage": "en",
+          "name": "eng_voanews.tgz",
+          "sizeBytes": 916062539
+        },
+        {
+          "languageCode": "fas",
+          "baseLanguage": "fa",
+          "name": "fas_ir_voanews.tgz",
+          "sizeBytes": 384135156
+        },
+        {
+          "languageCode": "fra",
+          "baseLanguage": "fr",
+          "name": "fra_voaafrique.tgz",
+          "sizeBytes": 118514957
+        },
+        {
+          "languageCode": "ind",
+          "baseLanguage": "id",
+          "name": "ind_voaindonesia.tgz",
+          "sizeBytes": 287744924
+        },
+        {
+          "languageCode": "kor",
+          "baseLanguage": "ko",
+          "name": "kor_voakorea.tgz",
+          "sizeBytes": 343095260
+        },
+        {
+          "languageCode": "por",
+          "baseLanguage": "pt",
+          "name": "por_voaportugues.tgz",
+          "sizeBytes": 90729276
+        },
+        {
+          "languageCode": "rus",
+          "baseLanguage": "ru",
+          "name": "rus_golosameriki.tgz",
+          "sizeBytes": 444157097
+        },
+        {
+          "languageCode": "spa",
+          "baseLanguage": "es",
+          "name": "spa_voanoticias.tgz",
+          "sizeBytes": 158451847
+        },
+        {
+          "languageCode": "tha",
+          "baseLanguage": "th",
+          "name": "tha_voathai.tgz",
+          "sizeBytes": 60610755
+        },
+        {
+          "languageCode": "tur",
+          "baseLanguage": "tr",
+          "name": "tur_voaturkce.tgz",
+          "sizeBytes": 264239626
+        },
+        {
+          "languageCode": "ukr",
+          "baseLanguage": "uk",
+          "name": "ukr_ukrainian_voanews.tgz",
+          "sizeBytes": 126059076
+        },
+        {
+          "languageCode": "urd",
+          "baseLanguage": "ur",
+          "name": "urd_urduvoa.tgz",
+          "sizeBytes": 267439194
+        },
+        {
+          "languageCode": "vie",
+          "baseLanguage": "vi",
+          "name": "vie_voatiengviet.tgz",
+          "sizeBytes": 356287673
+        }
+      ],
+      "importerStatus": "not-implemented",
+      "privateOutput": ".private-training-corpus/multilingual-open-text/",
+      "data30OwnedInventoryEffect": "none",
+      "productRuntimeIntake": false
     }
   ],
   "storage": {

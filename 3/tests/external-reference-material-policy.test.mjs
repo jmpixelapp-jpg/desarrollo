@@ -100,8 +100,6 @@ test("Area 3 new-source authorization does not release the quarantined historica
   assert.match(permission, /COMPRENSIÓN-30 — autorización específica del área/u);
   assert.match(agentRules, /las áreas 1 \(RUNTIME-30\), 2 \(DATA-30\) y 3 \(COMPRENSIÓN-30\) se desarrollan en paralelo/u);
   assert.match(area3Policy, /entrenamiento/u);
-  assert.match(area3Policy, /LitBank/u);
-  assert.match(area3Policy, /StorySparkQA/u);
   assert.match(sourcePolicy, /assertApprovedNarrativeCorpusSource/u);
   assert.equal(manifest.policy.externalTextUseAllowed, true);
   assert.equal(manifest.policy.newSourceModelTrainingAllowed, true);

@@ -394,6 +394,53 @@
       "rightsEvidence": "https://www.wikidata.org/wiki/Wikidata:Licensing",
       "data30InventoryEffect": "none",
       "productRuntimeIntake": false
+    },
+    {
+      "datasetId": "pd-text-corpus-bible",
+      "name": "PD Text Corpus — per-edition Public Domain / CC0 Bible translations",
+      "sourceUrl": "https://github.com/sangchy1972/pd-text-corpus",
+      "pinnedRevision": "0bf4ed97ed6f115a37d9254d75f94bf97d0eab92",
+      "status": "source-rights-approved; pinned-edition-manifest; execution-pending",
+      "sourceKind": "scripture-domain-supplement",
+      "rightsBasis": "per-edition Public Domain or CC0-1.0 only",
+      "defaultAllowedLicenses": [
+        "public-domain",
+        "CC0-1.0"
+      ],
+      "acquisitionMode": "Git sparse-checkout of only seven pinned Public Domain/CC0 edition directories; per-edition index and README rights verification; exact commit; no CC-BY or rights-uncertain editions",
+      "allowedEditionCodes": [
+        "en",
+        "en-bsb",
+        "zh-Hant",
+        "zh-Hans",
+        "de",
+        "fr",
+        "es"
+      ],
+      "excludedEditionCodes": [
+        "pt",
+        "es-bes",
+        "es-pddpt",
+        "pt-blivre"
+      ],
+      "rightsEvidence": [
+        "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/README.md",
+        "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/bibles/manifest.json",
+        "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/LICENSE"
+      ],
+      "restrictions": [
+        "Only allowedEditionCodes may be sparse-checked-out or read.",
+        "The Portuguese Almeida edition is excluded because the repository README itself requests additional edition-specific rights verification.",
+        "All CC-BY 3.0/4.0 editions are excluded.",
+        "The source is a religious-scripture domain supplement and must not be represented as general narrative coverage.",
+        "Derived syntax, context, comprehension, generation and semantic tasks must remain marked machine-derived, not expert-reviewed."
+      ],
+      "blockers": [
+        "Pinned importer and source workflow are being integrated; no corpus artifact has yet been published."
+      ],
+      "currentAcquisition": {
+        "status": "pending"
+      }
     }
   ],
   "storage": {

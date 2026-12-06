@@ -63,9 +63,9 @@ Estas herramientas son excepciones de infraestructura explícitas y visibles, no
 
 - Priorizar corpus, fixtures, anotaciones gold, léxicos y recursos lingüísticos creados o curados por el propio proyecto.
 - No incorporar diccionarios, modelos, pesos, reglas ejecutables ni bases de conocimiento de terceros como implementación funcional del producto.
-- Material externo de evaluación solo podrá usarse después de registrar origen, autor/proveedor, licencia, versión, fecha, checksum, permisos, idioma/variante y finalidad, y confirmar que el uso concreto está permitido.
-- Los datos externos de evaluación deben mantenerse separados del código y de los recursos funcionales del runtime.
-- Consultar documentación, estándares y publicaciones como referencia técnica no autoriza a copiar código, modelos o conjuntos de datos.
+- Los textos y corpus externos pueden utilizarse para desarrollo, procesamiento, entrenamiento/calibración, pruebas, regresión y evaluación de componentes propios conforme a la autorización transversal de `../../PROJECT_PERMISSIONS.md` y siempre que los derechos/términos de cada fuente/release cubran el uso concreto.
+- Mantener los datos externos separados del código y de los recursos funcionales del runtime; su uso como dato no autoriza a incorporar la implementación, software, modelos o pesos de terceros.
+- La consulta de documentación como referencia, por sí sola, no concede derechos de reutilización; la autorización de datos externos proviene de `PROJECT_PERMISSIONS.md` y de las licencias/permisos aplicables.
 - Un manuscrito del usuario no se convierte en corpus de entrenamiento o evaluación por el mero hecho de ser procesado. Hace falta autorización expresa y específica.
 
 ## 6. Diseño de algoritmos propios

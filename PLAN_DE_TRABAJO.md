@@ -35,7 +35,7 @@ Para cada idioma:
 
 Latinos y vietnamita (en, es, pt, fr, de, it, nl, tr, pl, sv, id, vi, ro, cs, da, no); cirílico/griego (ru, uk, el); CJK/coreano (zh, ja, ko); RTL (ar, ur, fa, he); índicos (hi, bn, ta); tailandés (th). Cada idioma se valida individualmente; el grupo no se suma de una sola vez.
 
-No dedicar sesiones completas a nuevas auditorías auxiliares, versionados o cambios de metadatos mientras el runtime esté por debajo de 30/30, salvo que un defecto impida el funcionamiento o la verificación de datos. No esperar corpus externo para implementar el runtime, y no usar contenido/programas de terceros. Fixtures propios sirven para comprobar código, pero no son corpus ni gold.
+No dedicar sesiones completas a nuevas auditorías auxiliares, versionados o cambios de metadatos mientras el runtime esté por debajo de 30/30, salvo que un defecto impida el funcionamiento o la verificación de datos. No esperar corpus externo para implementar el runtime. Los datos externos pueden utilizarse conforme a `PROJECT_PERMISSIONS.md` y a los derechos/términos de cada fuente/release; no copiar ni incorporar programas, código, bibliotecas, modelos o pesos funcionales de terceros. Fixtures propios sirven para comprobar código, pero no son corpus humano ni gold.
 
 G-DATA-30, G-EXTRACT-30 e interpretación permanecen como contadores independientes. RUNTIME-30 acredita implementación funcional básica, no validez lingüística empírica integral ni interpretación correcta.
 

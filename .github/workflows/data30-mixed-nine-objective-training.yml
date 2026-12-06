@@ -130,7 +130,7 @@ jobs:
           PLEIAS_RUN_ID="$(gh run list --workflow data30-acquire-pleias-cc0-parquet.yml --branch work/data30-neural-engine-main-20261206 --limit 100 --json databaseId,conclusion --jq '[.[] | select(.conclusion == "success") | .databaseId] | first // ""')"
           if [[ -n "$PLEIAS_RUN_ID" ]] && gh run download "$PLEIAS_RUN_ID" --dir "$RUNNER_TEMP/data30/sources/pleias"; then
             if PLEIAS_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/pleias" "*/task-examples/train.jsonl" 2>/dev/null)"; then
-              PLEIAS_DIR="$(dirname "$(dirname "$PLEIAS_TRAIN")")"
+              PLEIAS_DIR="$(dirname "$PLEIAS_TRAIN")"
               echo "Optional verified PleIAs CC0 shard artifact included from run $PLEIAS_RUN_ID."
             fi
           else

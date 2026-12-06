@@ -254,3 +254,27 @@ test("requires enough neural vocabulary slots to represent every training langua
     maxVocabulary:3,
   }),/at least one code point for every training language/);
 });
+
+
+test("neural inference abstains for unsupported or non-canonical locale tags",async()=>{
+  const checkpoint=trainRuntime30NeuralModel([
+    {sourceId:"source-en",languageTag:"en",text:"the quick brown fox"},
+  ],{...options,authorizedSourceIds:new Set(["source-en"])});
+  const engine=new Runtime30NeuralEngine({checkpoint});
+  for(const languageTag of ["xx","EN-us","en-XX","es-MX"]){
+    const result=await engine.analyze({text:"the cat",languageTag,requestedLayers:["orthography"]});
+    assert.equal(result.evidence.length,0);
+    assert.match(result.diagnostics.join(" "),/not an exact canonical RUNTIME-30 catalogue entry/);
+  }
+});
+
+test("neural inference retains approved regional fallback only for catalogued variants",async()=>{
+  const checkpoint=trainRuntime30NeuralModel([
+    {sourceId:"source-en",languageTag:"pt-PT",text:"A rapariga abriu a janela."},
+  ],{...options,authorizedSourceIds:new Set(["source-en"])});
+  const engine=new Runtime30NeuralEngine({checkpoint});
+  const approved=await engine.analyze({text:"A menina",languageTag:"pt-BR",requestedLayers:["orthography"]});
+  assert.equal(approved.evidence[0]?.payload.modelLanguageTag,"pt-PT");
+  const unsupported=await engine.analyze({text:"A menina",languageTag:"pt-AO",requestedLayers:["orthography"]});
+  assert.equal(unsupported.evidence.length,0);
+});

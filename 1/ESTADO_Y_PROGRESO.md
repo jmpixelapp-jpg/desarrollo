@@ -1,3 +1,12 @@
+## 2026-12-06 — validación de variantes en inferencia neuronal
+
+- La inferencia neuronal ahora consulta el catálogo canónico antes de seleccionar el embedding. Una variante no registrada ya no puede heredar silenciosamente el embedding de su idioma base.
+- Se conserva la compatibilidad regional únicamente para variantes explícitamente catalogadas: por ejemplo, `pt-BR` puede utilizar un checkpoint `pt-PT` y declarar el fallback; `pt-AO` debe abstenerse mientras no esté aprobado en el catálogo.
+- Se añadieron regresiones para etiquetas desconocidas, formas no canónicas, variantes no aprobadas y fallback regional autorizado.
+- El cambio activa nuevamente la validación de Area 1 y el pipeline de corpus al tocar el motor neuronal. Compilación, pruebas y entrenamiento de esta revisión quedan pendientes de CI.
+
+---
+
 ## 2026-12-06 — guardas de locale antes del análisis lingüístico especializado
 
 - El adaptador del motor especializado valida ahora la etiqueta contra el catálogo canónico de RUNTIME-30 antes de invocar el runtime o acceder a recursos lingüísticos.

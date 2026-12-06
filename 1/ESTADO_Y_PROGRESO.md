@@ -1,3 +1,15 @@
+## 2026-12-06 — RUNTIME-30: determinismo del preentrenamiento especialista y sincronización de permisos
+
+- Se eliminó la dependencia de `localeCompare` para ordenar las claves hash de características y los resúmenes por idioma del preentrenamiento especialista. El orden del checkpoint ahora usa comparación ordinal explícita y no depende de la configuración regional del host.
+- Se añadió una regresión que entrena el mismo conjunto de documentos en orden directo e inverso y exige resultados idénticos, incluidos el orden de idiomas y las características retenidas.
+- Se alinearon los mensajes de las guardas de corpus con la autorización neuronal privada vigente del 2026-12-06: continúan bloqueados los adaptadores genéricos y todas las fuentes fuera de la allowlist exacta; se reconoce expresamente el entrenamiento estadístico y neuronal propio autorizado con las mismas 30 obras verificadas. No se modificó ni amplió la allowlist.
+- Commits en `main`: `9fca64452f45c3470adffadbf11498c257b5a5e8` (orden determinista), `e4c1dd1e20ffb61678f117afecaeafcd3099349a` (regresión), `90cba4b18731db9d7f999cc42f7036f6f9e17972` y `9315a06d948927de4cb2f644fe5b6985b482ee3d` (alineación de guardas).
+- Evidencia parcial de CI para el commit `9315a06`: regresiones sintéticas y guardas de política #47639463663 SUCCESS; hard-stop de lanzadores Windows #47639463661 SUCCESS; guardas históricas Common Voice/reference-only #47639463693 SUCCESS. La suite completa de Área 1 #47639463715, entrenamiento privado de las 30 fuentes #47639463666 e integración transversal #47639463623 seguían pendientes al registrar esta nota. Una ejecución anterior de Área 1 #47639420646 fue cancelada al actualizar `main`; no se cuenta como aprobada.
+- El entrenamiento privado previamente confirmado #47617808857 completó adquisición, entrenamiento y prueba de consumo del perfil en los 30 idiomas; el documento de autorización registra que la retención persistente del checkpoint y la repetición con fronteras de secuencia corregidas siguen pendientes. Esta evidencia histórica no se atribuye automáticamente al código de los commits nuevos.
+- Alcance: esta tanda mejora reproducibilidad y coherencia de permisos; no añade capacidades lingüísticas nuevas, no valida comprensión profunda y no aumenta el conteo de variantes evaluadas.
+
+---
+
 ## 2026-12-06 — reporte privado del entrenamiento por idioma
 
 - El JSON privado de entrenamiento incorpora ahora `tokenizationStrategy` en cada entrada de `specialistCorpusPretraining.perLanguage`, junto con conteos de tokens, oraciones y observaciones por capa.

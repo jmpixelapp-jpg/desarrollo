@@ -53,7 +53,6 @@ test("the shared hard stop executes for every quarantined package entrypoint wit
 });
 
 const guardedDirectScripts = [
-  "prepare-external-training-corpus.mjs",
   "audit-external-training-coverage.mjs",
   "audit-common-voice-locale-intake.mjs",
   "audit-human-test-corpus.mjs",
@@ -93,4 +92,18 @@ test("Wikisource DATA-30 intake uses its source-specific authorization instead o
   assert.notEqual(source.status, 0, "missing reviewed manifest must fail closed");
   assert.match(source.stderr, /--manifest y --dataset-version son obligatorios/u);
   assert.doesNotMatch(source.stderr, /EXTERNAL CORPUS OPERATION BLOCKED|reference-only external-resource policy/u);
+});
+
+
+test("DATA-30 enables only source-registered CC0 acquisition and training entrypoints", async () => {
+  const scripts = packageJson.scripts;
+  assert.equal(scripts["prepare:external-training-corpus"], "node scripts/prepare-external-training-corpus.mjs");
+  assert.equal(scripts["train:external-language-profiles"], "node scripts/prepare-external-training-corpus.mjs --mode train");
+  assert.equal(scripts["download:tatoeba-cc0-training"], "node scripts/prepare-external-training-corpus.mjs --mode download-tatoeba-cc0");
+  assert.equal(scripts["prepare:common-voice-30"], "node scripts/prepare-external-training-corpus.mjs --mode prepare-common-voice-directory");
+  const policy = await import("../scripts/prepare-external-training-corpus.mjs");
+  const registry = JSON.parse(await readFile(new URL("../data/external-training-sources/registry.json", import.meta.url), "utf8"));
+  assert.equal(policy.validateExternalTrainingSourceAuthorization(registry, "tatoeba-cc0").license, "CC0-1.0");
+  assert.equal(policy.validateExternalTrainingSourceAuthorization(registry, "mozilla-common-voice").license, "CC0-1.0");
+  assert.throws(() => policy.validateExternalTrainingSourceAuthorization(registry, "pleias-common-corpus"), /no tiene autorización DATA-30 vigente/u);
 });

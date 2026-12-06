@@ -421,9 +421,9 @@ export function selectNarrativeNeuralSequenceEngineForDocument(
   if (!Array.isArray(engines) || !variant) return undefined;
   const eligible=engines.filter(engine=>engine.supportsLanguage(language)&&engine.supportsVariant(variant));
   if(eligible.length===0)return undefined;
-  const preferredOrigin=language==="en"?"external-corpus":"project-original";
-  const preferred=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts[preferredOrigin]??0)>0);
-  const candidates=preferred.length?preferred:eligible;
+  const external=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["external-corpus"]??0)>0);
+  const project=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["project-original"]??0)>0);
+  const candidates=external.length?external:project.length?project:eligible;
   return [...candidates].sort((a,b)=>b.exportArtifact().training.examplesSeen-a.exportArtifact().training.examplesSeen)[0];
 }
 function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):number[]{

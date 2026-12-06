@@ -3968,3 +3968,16 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - Documento actualizado: `docs/DATA_219_EXTERNAL_CORPORA_FOR_SEMANTICS_TRANSLATION_AND_VARIANTS.md`.
 - **Resultado:** especificación de adquisición más precisa; descarga y admisión todavía no ejecutadas. Esta fuente cubre seis idiomas base y no los 97 tags, por lo que no permite por sí sola el lanzamiento multitarea integral.
 - Próximos pasos: obtener los archivos desde un runner autorizado, validar fragmentos y alineaciones, mantener 2015 como holdout, y continuar la búsqueda de anotaciones semánticas genuinas y cobertura faltante.
+
+
+## 2026-12-06 — DATA-222: corrección de normalización por idioma en entrenamiento
+
+- En una revisión directa del motor se detectó que el vocabulario se construía tokenizando `inputText` con `sourceLanguageTag`, pero el paso de entrenamiento volvía a tokenizar la entrada con `languageTag`. Cuando el ejemplo especificaba tags diferentes, la tokenización podía usar el locale equivocado y convertir tokens válidos en `<unk>`.
+- Se corrigió `trainOne` para utilizar `sourceLanguageTag` en el texto de entrada y `targetLanguageTag` en el objetivo, con fallback al campo heredado `languageTag`.
+- Se exportó el tokenizador y se añadió una prueba de regresión de localización turca frente a inglesa (`I` → `ı` en tr y `i` en en).
+- Archivos: `scripts/data30-multitask-neural-engine.mjs`, `tests/data30-multitask-neural-engine.test.mjs`.
+- Commits: `e1a8317213da9d513a9580bdcca67731967d27e7` (corrección), `6b27acd08f9930693c9a5925caab3091ac4d4281` (export del tokenizador), `aad1363bbe62cc91411502a8b9d38d5f1c8f632f` (prueba).
+- **Validación pendiente:** no se pudo ejecutar Node ni el conjunto de pruebas desde la conexión GitHub; no se declara el test aprobado.
+- **Entrenamiento:** no iniciado. La corrección mejora la fidelidad de tokenización, pero no reemplaza la falta de corpus válidos para semántica y traducción, ni la cobertura 9 tareas × 97 tags.
+- Próximos pasos: ejecutar CI; adquirir corpus paralelos y datos semánticos admisibles; producir el manifiesto íntegro; lanzar las nueve tareas en una corrida compartida en runner privado y verificar checkpoint/métricas.
+- Alcance: únicamente `2/`; no se modifican `1/` ni `3/`.

@@ -282,6 +282,84 @@ export function finalizeCharacterNgramModel(accumulator, options = {}) {
   };
 }
 
+/**
+ * Merge a delta model into a previously trained hashed n-gram profile.
+ * Both inputs contain hashes/counts only; no literal n-gram text is recoverable.
+ * The caller must pass only source versions absent from the previous ledger.
+ */
+export function mergeCharacterNgramModels(previous, delta, options = {}) {
+  const expectedSchema = MODEL_SCHEMA;
+  for (const [label, model] of [["previous", previous], ["delta", delta]]) {
+    if (model?.schemaVersion !== expectedSchema || model?.modelType !== MODEL_TYPE ||
+        !Array.isArray(model.languages) || !Array.isArray(model.ngramOrders) ||
+        model.ngramOrders.join(",") !== NGRAM_ORDERS.join(",") ||
+        model.normalization !== previous?.normalization ||
+        model.tokenization !== previous?.tokenization ||
+        model.smoothing?.method !== "additive" ||
+        model.smoothing?.alpha !== previous?.smoothing?.alpha) {
+      throw new TypeError("Cannot merge incompatible " + label + " character n-gram profile.");
+    }
+  }
+  const manifestSha256 = options.manifestSha256 ?? delta.manifestSha256;
+  if (typeof manifestSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(manifestSha256)) {
+    throw new TypeError("Merged profile requires a valid SHA-256 provenance manifest.");
+  }
+  const byLanguage = new Map();
+  for (const language of previous.languages) byLanguage.set(language.languageBase, language);
+  for (const language of delta.languages) {
+    const old = byLanguage.get(language.languageBase);
+    if (!old) {
+      byLanguage.set(language.languageBase, language);
+      continue;
+    }
+    const orders = {};
+    for (const order of NGRAM_ORDERS) {
+      const oldOrder = old.orders[String(order)];
+      const deltaOrder = language.orders[String(order)];
+      if (!oldOrder || !deltaOrder) throw new TypeError("Cannot merge incomplete n-gram orders.");
+      const counts = new Map(Object.entries(oldOrder.countsBySha256));
+      for (const [hash, count] of Object.entries(deltaOrder.countsBySha256)) {
+        if (!/^[a-f0-9]{64}$/u.test(hash) || !Number.isSafeInteger(count) || count < 1) {
+          throw new TypeError("Cannot merge invalid hashed n-gram counts.");
+        }
+        counts.set(hash, (counts.get(hash) ?? 0) + count);
+      }
+      const countsBySha256 = Object.fromEntries([...counts.entries()].sort(([a], [b]) => compareOrdinal(a, b)));
+      orders[String(order)] = {
+        order,
+        totalNgrams: oldOrder.totalNgrams + deltaOrder.totalNgrams,
+        vocabularySize: counts.size,
+        countsBySha256
+      };
+    }
+    const licenses = new Map(Object.entries(old.licenses ?? {}));
+    for (const [license, count] of Object.entries(language.licenses ?? {})) {
+      licenses.set(license, (licenses.get(license) ?? 0) + count);
+    }
+    byLanguage.set(language.languageBase, {
+      languageBase: language.languageBase,
+      sourceLanguageCodes: [...new Set([...old.sourceLanguageCodes, ...language.sourceLanguageCodes])].sort(compareOrdinal),
+      sources: [...new Set([...old.sources, ...language.sources])].sort(compareOrdinal),
+      licenses: Object.fromEntries([...licenses.entries()].sort(([a], [b]) => compareOrdinal(a, b))),
+      recordCount: old.recordCount + language.recordCount,
+      totalCodePoints: old.totalCodePoints + language.totalCodePoints,
+      orders
+    });
+  }
+  const languages = [...byLanguage.values()].sort((a, b) => compareOrdinal(a.languageBase, b.languageBase));
+  return {
+    ...previous,
+    normalizationRuntime: delta.normalizationRuntime,
+    smoothing: previous.smoothing,
+    totalRecords: previous.totalRecords + delta.totalRecords,
+    languageCount: languages.length,
+    manifestSha256,
+    languages,
+    privacy: previous.privacy,
+    limitations: previous.limitations
+  };
+}
+
 export function scoreTextWithCharacterNgramProfile(model, languageBase, value, options = {}) {
   if (model?.schemaVersion !== MODEL_SCHEMA || model?.modelType !== MODEL_TYPE) {
     throw new TypeError("Perfil no admitido.");

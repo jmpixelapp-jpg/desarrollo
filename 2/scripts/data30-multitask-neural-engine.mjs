@@ -242,10 +242,10 @@ export async function trainFromJsonlFile(inputPath, options = {}) {
   return {checkpointPath:target,metrics:checkpoint.metrics,metadata:checkpoint.metadata};
 }
 async function main(argv=process.argv.slice(2)){
-  if(argv.includes("--help")){process.stdout.write("Uso: node scripts/data30-multitask-neural-engine.mjs <training-examples.jsonl> [--epochs=N]\nSe requieren ejemplos supervisados para las nueve tareas; los datos brutos no se etiquetan automáticamente.\n");return;}
+  if(argv.includes("--help")){process.stdout.write("Uso: node scripts/data30-multitask-neural-engine.mjs <training-examples.jsonl> [--epochs=N] [--allow-task-subset] [--require-all-tags]\nPor defecto exige las nueve tareas. El modo subset registra solo las tareas presentes; --require-all-tags exige cobertura de los 97 tags.\n");return;}
   const input=argv.find(x=>!x.startsWith("--"));if(!input)throw new Error("Indica el JSONL privado de ejemplos multitarea.");
   const epochsArg=argv.find(x=>x.startsWith("--epochs="));
-  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs,requireAllTasks:!argv.includes("--allow-task-subset"),corpusProvenance:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS; assistant-generated-original-project-writing; not-gold; text-continuation-pretraining"});
+  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs,requireAllTasks:!argv.includes("--allow-task-subset"),requireAllTags:argv.includes("--require-all-tags"),seed:argv.find(x=>x.startsWith("--seed="))?.slice(7)??"DATA30-v0.1",corpusProvenance:argv.find(x=>x.startsWith("--provenance="))?.slice(13)??"not-specified-by-caller"});
   process.stdout.write(JSON.stringify(result,null,2)+"\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{process.stderr.write((error?.stack??String(error))+"\n");process.exitCode=1;});

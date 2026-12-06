@@ -1,7 +1,8 @@
 # DATA-159 — autorización expresa para utilizar materiales lingüísticos externos en el desarrollo
 
-**Fecha de aclaración del propietario:** 4 de diciembre de 2026  
-**Área responsable:** Carpeta 2 — DATA-30 (aplicable también a los componentes lingüísticos del proyecto cuando corresponda).  
+**Fecha de autorización original:** 4 de diciembre de 2026  
+**Alcance transversal reafirmado:** 6 de diciembre de 2026  
+**Área responsable del procedimiento:** Carpeta 2 — DATA-30. La autorización de datos externos que aquí se desarrolla es transversal a las áreas 1, 2 y 3, conforme a PROJECT_PERMISSIONS.  
 **Estado:** autorización del propietario documentada; no sustituye la verificación de derechos de cada recurso.  
 **Norma principal:** [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
@@ -9,7 +10,7 @@
 
 **Sí: el proyecto está autorizado a utilizar materiales lingüísticos reales externos para desarrollar el programa.** El permiso no se limita a pruebas, experimentos, investigación preliminar ni entrenamiento interno. Comprende su uso en el trabajo real de DATA-30 y en el desarrollo de los componentes lingüísticos del Motor Literario para los 30 idiomas y 97 tags.
 
-El propietario confirma que se pueden buscar, consultar, descargar, adquirir, preparar y utilizar, según los derechos/licencias aplicables:
+El propietario confirma que todo el proyecto puede buscar, consultar, descargar, adquirir, preparar y utilizar, según los derechos/licencias aplicables:
 
 - **Textos y escritos:** obras literarias, narraciones, diálogos, documentación, textos informativos, entrevistas, escritos históricos y otros ejemplos auténticos.
 - **Corpus:** monolingües, multilingües, paralelos, comparables, anotados, conversacionales, literarios, especializados y colecciones de textos.

@@ -158,6 +158,7 @@ test("parses bounded and deterministic training arguments", () => {
   assert.equal(parseData30NeuralTrainingArgs(["--seed=7"]).seed, 7);
   assert.throws(() => parseData30NeuralTrainingArgs(["--epochs=21"]), /outside their supported limits/);
   assert.throws(() => parseData30NeuralTrainingArgs(["--max-vocabulary=7"]), /outside their supported limits/);
+  assert.throws(() => parseData30NeuralTrainingArgs(["--max-vocabulary=97"]), /outside their supported limits/);
   assert.throws(() => parseData30NeuralTrainingArgs(["--seed=1.2"]), /outside their supported limits/);
   assert.throws(() => parseData30NeuralTrainingArgs(["--epochs=1", "--epochs=2"]), /duplicate option/);
 });

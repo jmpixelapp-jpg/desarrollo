@@ -865,7 +865,8 @@ function decideOccurrence(
     .map(entry => scoreCandidate(entry, contextText, contextFolded,
       targetStartInContextUtf16, targetEndInContextUtf16, contextStartUtf16, baseLanguage))
     .sort((left, right) => right.score - left.score ||
-      right.positiveCueHits - left.positiveCueHits || left.entryId.localeCompare(right.entryId));
+      right.positiveCueHits - left.positiveCueHits ||
+      (left.entryId < right.entryId ? -1 : left.entryId > right.entryId ? 1 : 0));
   // Counter-evidence lowers a candidate's score but does not erase the fact
   // that it met its minimum positive-evidence threshold. Keep it in margin
   // comparisons; exclude only readings that fail their own evidence minimum.

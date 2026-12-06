@@ -2,7 +2,7 @@
 
 ## Exclusión expresa de fuentes
 
-**Common Voice y Mozilla están excluidos de las áreas 1, 2 y 3 por instrucción expresa del propietario.** No buscar, consultar, descargar, adquirir, validar, importar, entrenar, calibrar ni evaluar con datos de Common Voice/Mozilla. No reintroducir entradas de esas fuentes en registros, allowlists, manifests ni workflows, aunque se alegue CC0. Los entrenadores deben rechazar estas fuentes de forma fail-closed.
+**Common Voice y Mozilla están excluidos de las áreas 1, 2 y 3 por instrucción expresa del propietario.** No buscar, consultar, descargar, adquirir, validar, importar, entrenar, calibrar ni evaluar con datos de Common Voice/Mozilla. No reintroducir entradas de esas fuentes en registros, allowlists, manifests ni workflows, aunque se alegue CC0. Los entrenadores deben rechazar estas fuentes de forma fail-closed. Para cualquier otro corpus externo, solo se admiten licencias individuales verificadas de dominio público o CC0-1.0; CC BY, CC BY-SA, ODC-By y otras licencias de atribución están excluidas aunque permitan uso con atribución.
 
 # Instrucciones obligatorias del propietario
 

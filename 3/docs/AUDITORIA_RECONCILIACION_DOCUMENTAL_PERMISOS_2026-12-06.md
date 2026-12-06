@@ -84,3 +84,16 @@ Esta tanda corrige dos ambigüedades de alcance detectadas al releer los documen
 - Procedimiento de intake: `5e5c36ec7e59d1e28711a60b18bde8a82d319d61`.
 
 La revisión global de los 347 Markdown y la comprobación de todos sus enlaces permanecen abiertas.
+
+## 8. Cuarta tanda — limpieza de afirmaciones históricas que parecían reglas vigentes
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md` | La frase que atribuía los pasos `skipped` de DATA-101/110/149 a una supuesta exigencia de la política vigente se cambió por una nota histórica del run. El resultado de ese workflow no constituye una prohibición actual. |
+| `3/BITACORA_DE_DESARROLLO.md` | La entrada previa a la reafirmación de permisos ya no afirma que `PROJECT_PERMISSIONS.md` solo autorizaba RUNTIME-30. Se conserva el hecho de que aquella ejecución usó fixtures sintéticos, y se marca como supersedida la interpretación de permisos. |
+
+**Commits:**
+- Estado de fase: `a9679a9df7c9de79443115f44ab5ca272cfa300c`.
+- Bitácora: `928e1891de00770dd87bed8c27584f358836b0c2`.
+
+También se revisaron los encabezados y restricciones relevantes de `POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`, `POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md`, `CORPUS_HUMANO_FUENTES_PUBLICAS.md`, `corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md`, la solicitud histórica a Área 2 y el plan de corpus propio. Sus restricciones restantes están delimitadas a software, lote histórico, solicitud/fecha o corpus propio; no se identificó en esa lectura una prohibición general vigente para datos externos.

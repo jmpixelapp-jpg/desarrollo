@@ -1,6 +1,8 @@
-# PRIORIDAD CORREGIDA — FASE 3 / COMPRENSIÓN-30
+# REGISTRO HISTÓRICO DE SPRINT — FASE 3 / COMPRENSIÓN-30
 
-Carpeta 3 es responsable de comprender los escritos adquiridos en los 30 idiomas, después de las puertas RUNTIME-30 y DATA-30. Debe incluir comprensión lingüística y narrativa, diálogos, entidades, acciones, interacciones, relaciones, tramas, cronologías y continuidad. Seguir [plan de Fase 3](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Las métricas descriptivas y fixtures sintéticos mencionados abajo no acreditan comprensión completa.
+> **Precedencia vigente (2026-12-06):** este sprint conserva su planificación, resultados y decisiones de la fecha original. La frase histórica «después de las puertas RUNTIME-30 y DATA-30» no ordena esperar para iniciar desarrollo: Área 3 trabaja simultáneamente con Áreas 1 y 2; las puertas condicionan únicamente integración y aceptación que dependan de sus entradas. La autorización vigente permite utilizar corpus externos como datos para desarrollo, entrenamiento propio, calibración, regresión y evaluación cuando los derechos y términos del release concreto lo permitan. Ver [política de corpus externos](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md) y [regla de desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md).
+
+Carpeta 3 es responsable de comprender los escritos en los 30 idiomas. Debe incluir comprensión lingüística y narrativa, diálogos, entidades, acciones, interacciones, relaciones, tramas, cronologías y continuidad. Seguir [plan de Fase 3](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Las métricas descriptivas y fixtures sintéticos mencionados abajo no acreditan comprensión completa.
 
 ---
 

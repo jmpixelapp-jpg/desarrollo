@@ -16,6 +16,7 @@ import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 
 export type NarrativeNeuralTask =
   | "character"
+  | "memory"
   | "event"
   | "dialogue"
   | "reference"
@@ -128,7 +129,7 @@ function validateExample(example: NarrativeNeuralExample): void {
       name + " debe ser una cadena canónica no vacía.");
   }
   invariant(example.text.length <= 16_384, "La unidad supera el límite de 16.384 unidades UTF-16.");
-  invariant(["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(example.task),
+  invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(example.task),
     "Tarea neuronal no admitida.");
   invariant(["external-corpus", "project-original", "synthetic-test"].includes(example.provenance.origin),
     "Origen de datos no admitido.");
@@ -215,7 +216,7 @@ export class NarrativeNeuralEngine {
     invariant(artifact.heads && typeof artifact.heads === "object" &&
       Object.keys(artifact.heads).length > 0, "El checkpoint no contiene cabezas de tarea.");
     for (const [task, head] of Object.entries(artifact.heads)) {
-      invariant(["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(task),
+      invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(task),
         "Cabeza de tarea no reconocida.");
       invariant(Array.isArray(head.labels) && head.labels.length >= 2 &&
         head.labels.every(label => typeof label === "string" && label.trim() === label && label.length > 0) &&
@@ -342,7 +343,7 @@ export class NarrativeNeuralEngine {
       limitations: [
         "La exactitud informada es sobre entrenamiento; no es una métrica de generalización.",
         "El clasificador aprende etiquetas de unidades de evidencia, no extrae por sí solo eventos ni entidades desde una obra.",
-        "La codificación de n-gramas no representa todavía orden narrativo largo, memoria persistente ni razonamiento causal composicional.",
+        "La codificación de n-gramas no representa todavía orden narrativo largo ni razonamiento causal composicional; la cabeza memory clasifica evidencias anotadas, no implementa por sí sola memoria persistente.",
         "La cobertura de idiomas y variantes equivale únicamente a los ejemplos realmente presentes.",
         "Se requiere evaluación holdout independiente por idioma, variante y tarea antes de cualquier aceptación."
       ]

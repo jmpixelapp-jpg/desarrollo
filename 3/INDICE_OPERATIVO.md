@@ -404,3 +404,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se reconciliaron en [instrucciones IA](INSTRUCCIONES_IA.md) los registros históricos de Common Voice y de las 93 etiquetas auditadas frente al catálogo vigente de 97 variantes.
 - Se retiraron dos órdenes de bloqueo obsoletas del [plan de trabajo](PLAN_DE_TRABAJO.md).
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Decimocuarta tanda de reconciliación (2026-12-06)
+
+- Se corrigió el [registro de fuentes](docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md): Common Voice ya no aparece limitado globalmente a evaluación y la auditoría histórica de 93 tags no se presenta como si hubiera auditado el catálogo posterior de 97 variantes.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

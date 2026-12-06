@@ -2859,3 +2859,13 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - El experimento ampliado reduce NLL en aproximadamente 9,69% y mejora macro top-1 en 1,3576 puntos porcentuales. No se interpreta como comprensión ni competencia lingüística general: holdout sintético interno, no gold independiente.
 - Checkpoints privados temporales: 103.476 bytes (baseline, SHA-256 `8c30cb87fdc772af7a7ca09d71714b74540f9a4c09e73dfd9ee37e443a4b343a`) y 729.547 bytes (2.048/8, SHA-256 `08d15bf7783e30a1b5c6f12dd67a95db16e5a670861442a642c569b445dfb92c`); ambos eliminados tras evaluación.
 - Siguiente: comparar contra baseline de frecuencia; revisar tags `ja`, chino, griego, tailandés y hebreo; ampliar épocas/contexto con validación de sobreajuste; auditoría de memorización; conectar adquisición externa DATA-30 con este pipeline manteniendo fuentes/licencias separadas.
+
+
+## 2026-12-06 — baseline de frecuencia ejecutado en DATA-30
+
+- Workflow [#47627792145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627792145) terminó SUCCESS, incluyendo build, seis pruebas focales, dos entrenamientos, reportes y limpieza privada.
+- Se calculó un baseline de carácter mayoritario por tag, entrenado exclusivamente sobre los 1.552 documentos train y evaluado sobre los mismos 388 documentos holdout (108.082 ejemplos).
+- Baseline frecuencia: top-1 global 15,2939%; macro top-1 14,5453%.
+- Modelo neuronal 512/4: 12,3018% global y 10,9966% macro. Modelo 2.048/8: 13,2002% global y 12,3542% macro. El modelo mayor mejora al baseline neuronal pequeño, pero todavía queda 2,0938 pp global y 2,1911 pp macro por debajo del baseline estadístico.
+- Decisión: no promover el modelo como mejor que el baseline. Investigar objetivo, inicialización, optimizador, regularización, más épocas/contexto y tokenización por escritura; mantener separación de datos y evaluación por tag.
+- Checkpoints de ambos experimentos fueron eliminados tras evaluación. Ningún texto ni peso se publicó.

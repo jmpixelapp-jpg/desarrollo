@@ -1,4 +1,11 @@
-## 2026-12-06 — entrega inicial del motor neuronal y corrección de guardia de permisos
+## 2026-12-06 — entrenamiento neuronal conectado al corpus autorizado e integración concurrente de motores
+
+- El pipeline dedicado `scripts/train-approved-literature-runtime30.mjs` ahora conserva en memoria solo la partición de entrenamiento del 75% de cada una de las 30 obras verificadas y la entrega al entrenador neuronal propio. La partición final del 25% permanece holdout; el texto bruto no se escribe, imprime ni sube.
+- El mismo pipeline produce el perfil estadístico Unicode y el checkpoint neuronal separado, con SHA-256, manifiesto de procedencia, idiomas/variantes, cantidad de ejemplos, épocas y pérdida. Ambos artefactos se escriben con permisos privados fuera del repositorio. Los checkpoints de CI se eliminan al terminar el job; no se afirma persistencia privada de largo plazo.
+- Añadido `src/runtime30-multi-engine-orchestrator.ts`: ejecuta estadístico, neuronal y especialista lingüístico en paralelo, conserva el libro completo de evidencias y contradicciones, y registra fallos parciales sin elegir ganador por puntuaciones sin calibrar. Añadidas pruebas contractuales y exportación pública.
+- El workflow `area-1-runtime30-licensed-literature-training.yml` ya está configurado para activarse por cambios del pipeline autorizado; la ejecución de esta tanda fue observada en estado pendiente/iniciado. Falta revisar su conclusión y los logs antes de declarar entrenamiento real completado.
+
+
 
 - Implementación añadida en `src/runtime30-neural-engine.ts`: modelo neuronal propio de contexto de un carácter (embedding, tanh, softmax), entrenamiento SGD determinista, inferencia top-k, serialización/validación de checkpoint e integración con el contrato común. Exports en `src/index.ts`.
 - Suite añadida en `tests/runtime30-neural-engine.test.mjs`: determinismo, descenso de pérdida, bloqueo de fuentes no allowlisted, Unicode, round-trip de checkpoint e integración como evidencia candidata ortográfica.

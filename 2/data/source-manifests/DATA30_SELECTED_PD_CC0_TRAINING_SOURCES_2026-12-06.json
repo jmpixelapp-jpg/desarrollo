@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "registryId": "DATA30-SELECTED-PD-CC0-TRAINING-SOURCES",
   "policy": "Only source material with verified public-domain status or CC0-1.0 dedication may enter DATA-30 training. Source packaging or annotation licenses do not override underlying text rights.",
-  "selectionDecision": "Mozilla Common Voice and Mozilla Data Collective are explicitly rejected and must never be used. Five non-Mozilla PD/CC0 source families are now wired: United Nations Parallel Corpus, Wikidata structured data, Wikidata Lexemes, exact-tag Wikidata labels, and a pinned CC0-only PleIAs Parquet shard. Acquisition runs and per-task coverage determine what can train; no tag or capability is inferred. The official Tatoeba CC0-only original-sentence export is also approved through a dedicated importer; it does not supply translations or regional tags.",
+  "selectionDecision": "Mozilla Common Voice and Mozilla Data Collective are explicitly rejected and must never be used. Five non-Mozilla PD/CC0 source families are now wired: United Nations Parallel Corpus, Wikidata structured data, Wikidata Lexemes, exact-tag Wikidata labels, and a pinned CC0-only PleIAs Parquet shard. Acquisition runs and per-task coverage determine what can train; no tag or capability is inferred. The official Tatoeba CC0-only original-sentence export is also approved through a dedicated importer; it does not supply translations or regional tags. Initial training gate is 30 base languages per objective, not all 97 regional tags; regional-variant examples must carry exact source-attested tags.",
   "requiredSources": [
     {
       "id": "un-parallel-v1",
@@ -157,7 +157,7 @@
     "translation": "source-acquired-un-public-domain-six-way",
     "regional-variant": "Wikidata and PleIAs exact source-attested BCP-47 tags acquisition-in-progress; no inference"
   },
-  "trainingGate": "Joint training requires all nine objectives and the exact 97-tag coverage gate to pass. Five core source families are required: UN, Wikidata structured CC0, Wikidata Lexemes CC0, Wikidata exact BCP-47 tags CC0, and Tatoeba CC0 original sentences. PleIAs is optional and may contribute only exact per-document Public Domain or CC0-1.0 records from a full-SHA-verified pinned shard; US federal PD and unrecognized labels remain excluded.",
+  "trainingGate": "Joint training requires all nine objectives and verified source/target coverage of all 30 DATA-30 base languages in every objective except regional-variant. The regional-variant objective requires exact source-attested regional BCP-47 tags where available; no regional tag may be inferred. Five core source families are required: UN, Wikidata structured CC0, Wikidata Lexemes CC0, Wikidata exact BCP-47 tags CC0, and Tatoeba CC0 original sentences. PleIAs is optional and may contribute only exact per-document Public Domain or CC0-1.0 records from a full-SHA-verified pinned shard; US federal PD and unrecognized labels remain excluded. The 97-tag registry remains the exact-tag reference, not a blocker for initial 30-base-language acquisition.",
   "rejectedSources": [
     {
       "id": "mozilla-common-voice-lid-cc0",

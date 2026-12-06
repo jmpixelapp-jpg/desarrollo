@@ -169,7 +169,7 @@ function layerSummary(layer: MutableLayer): Runtime30SpecialistLayerTrainingSumm
 }
 
 /**
- * All eight specialist learning objectives are updated during one traversal
+ * All nine specialist learning objectives are updated during one traversal
  * of the same approved, training-only documents. The held-out sequences must
  * never be passed to this function.
  */

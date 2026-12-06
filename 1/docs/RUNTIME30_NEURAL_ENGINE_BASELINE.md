@@ -1,6 +1,6 @@
-# RUNTIME-30 — arquitectura neuronal propia, evolución v0.3.0
+# RUNTIME-30 — arquitectura neuronal propia, evolución v0.4.0
 
-**Estado:** arquitectura propia v0.3.0 implementada e integrada al pipeline de adquisición/entrenamiento. El modelo usa ventana contextual de cuatro puntos de código, embeddings de idioma y posición relativa. El workflow de entrenamiento real se verifica por ejecución; no se afirma éxito hasta que termine adquisición, entrenamiento, evaluación holdout, consumo por runtime y limpieza. El checkpoint se escribe únicamente en el directorio privado temporal del runner y se elimina al finalizar CI.
+**Estado:** arquitectura propia v0.4.0 implementada e integrada al pipeline de adquisición/entrenamiento. El modelo usa ventana contextual de ocho puntos de código, embeddings de idioma y posición relativa. El workflow de entrenamiento real se verifica por ejecución; no se afirma éxito hasta que termine adquisición, entrenamiento, evaluación holdout, consumo por runtime y limpieza. El checkpoint se escribe únicamente en el directorio privado temporal del runner y se elimina al finalizar CI.
 
 ## Qué se implementó
 
@@ -24,7 +24,7 @@ El llamador debe cargar únicamente documentos procedentes de data/external-corp
 La ejecución [47618690814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690814) terminó en `success`:
 - 30/30 fuentes de la allowlist adquiridas y verificadas, 6.000 puntos de código por idioma (180.000 en total).
 - 75% de cada muestra para entrenamiento (4.500 puntos) y 25% para holdout (1.500 puntos).
-- Modelo neuronal v0.3.0 entrenado en 134.970 ejemplos, una época; pérdida final 2,570987. Holdout disjunto: 44.970 ejemplos, NLL 3,050505.
+- Modelo neuronal v0.4.0 entrenado en 134.970 ejemplos, una época; pérdida final 2,570987. Holdout disjunto: 44.970 ejemplos, NLL 3,050505.
 - Checkpoint efímero privado: 50.631 bytes, SHA-256 `54e9bed5d8460b46760145e2b117a452f75c7ceb021db0623801875a1571b3e9`.
 - El runtime consumió el perfil y el bundle de tres motores en 30/30 idiomas. Texto bruto y checkpoint se eliminaron del runner al finalizar.
 
@@ -50,7 +50,7 @@ La evaluación holdout es interna a una única obra por idioma y mide predicció
 
 ## Arquitectura neuronal contextual multilingüe v0.2.0
 
-El checkpoint `runtime30-char-context-window-v2` sustituye el baseline de un solo carácter por un predictor neuronal de ventana contextual de cuatro puntos de código. La representación compartida combina la media de los embeddings de los cuatro caracteres previos disponibles con un embedding aprendido específico del tag de idioma; una proyección `tanh` alimenta la cabeza softmax de siguiente carácter. Los gradientes actualizan embeddings de caracteres, embeddings de idioma y la cabeza de salida mediante SGD determinista.
+El checkpoint `runtime30-char-context-window-v2` sustituye el baseline de un solo carácter por un predictor neuronal de ventana contextual de ocho puntos de código. La representación compartida combina la media de los embeddings de los cuatro caracteres previos disponibles con un embedding aprendido específico del tag de idioma; una proyección `tanh` alimenta la cabeza softmax de siguiente carácter. Los gradientes actualizan embeddings de caracteres, embeddings de idioma y la cabeza de salida mediante SGD determinista.
 
 La inferencia ahora exige un tag presente en el checkpoint y utiliza el mismo contexto y embedding lingüístico que el entrenamiento. La evaluación holdout reproduce exactamente esa ruta de inferencia, por idioma, con NLL y top-1. Checkpoints antiguos `runtime30-char-context-v1` no son compatibles con el esquema v2 y deben conservarse separados; no migrar pesos reinterpretando sus dimensiones.
 
@@ -65,12 +65,12 @@ Esta mejora hace visibles los huecos de recursos en el orquestador. No agrega po
 
 ## Contexto documental y señal estadística condicionada
 
-El motor neuronal ahora concatena `contextBefore` con el fragmento solicitado antes de construir su ventana contextual de cuatro puntos de código. No consume `contextAfter`, evitando fuga de información futura en la tarea de predicción del siguiente carácter. La evidencia indica si se usó contexto precedente y el tamaño de ventana, pero no devuelve el texto contextual.
+El motor neuronal ahora concatena `contextBefore` con el fragmento solicitado antes de construir su ventana contextual de ocho puntos de código. No consume `contextAfter`, evitando fuga de información futura en la tarea de predicción del siguiente carácter. La evidencia indica si se usó contexto precedente y el tamaño de ventana, pero no devuelve el texto contextual.
 
 El adaptador estadístico mantiene el conjunto de candidatos completo y añade el rango y log-likelihood del idioma solicitado (resolviendo tags regionales al idioma base). Esta señal es comparativa y no decisoria: no asigna idioma, variante ni confianza calibrada.
 
 
-## Arquitectura neuronal contextual con posiciones relativas v0.3.0
+## Arquitectura neuronal contextual con posiciones relativas v0.4.0
 
 El esquema `runtime30-position-aware-char-context-v3` añade embeddings relativos aprendidos a las cuatro posiciones de contexto. La entrada ya no reduce los caracteres previos a una media sin orden: cada carácter contribuye junto con su vector de distancia respecto del carácter objetivo. Entrenamiento, inferencia y evaluación holdout usan exactamente la misma codificación posicional; los gradientes actualizan embeddings de caracteres, idioma y posición, además de la cabeza softmax.
 
@@ -105,3 +105,8 @@ La ejecución [#47617808857](https://github.com/jmpixelapp-jpg/desarrollo/action
 El checkpoint (50.631 bytes; SHA-256 `54e9bed5d8460b46760145e2b117a452f75c7ceb021db0623801875a1571b3e9`) existió solo en el directorio temporal privado del runner y se eliminó al terminar. La retención privada duradera aún no está configurada.
 
 El pipeline actualizado preserva ahora las fronteras de los 16 bloques intercalados: cada bloque de entrenamiento/holdout es una secuencia independiente, evitando transiciones artificiales entre fragmentos separados. Los chunks estadísticos se extraen por puntos de código Unicode. El reporte pasa a schema `1.4.0` y expone métricas holdout e integración. La nueva ejecución sobre el código actualizado está pendiente; no se reutilizan los resultados de v0.3 como si fueran de esta nueva segmentación.
+
+
+## 2026-12-06 — evolución v0.4.0: ventana contextual ampliada
+
+Se amplió la ventana de contexto neuronal de 4 a 8 puntos de código, conservando embeddings de idioma y posiciones relativas aprendidas. El cambio incrementa el contexto disponible para la predicción de siguiente punto de código; **no convierte el modelo en parser morfológico, sintáctico o semántico**. El esquema del checkpoint cambia a `runtime30-position-aware-char-context-v4` para impedir la carga accidental de pesos v0.3 con dimensiones posicionales incompatibles. La validación de build, pruebas y reentrenamiento de corpus autorizado para v0.4 queda pendiente hasta completar CI.

@@ -1,7 +1,7 @@
 # RUNTIME-30 — arquitectura integrada de tres motores
 
 **Fecha:** 2026-12-06  
-**Estado:** arquitectura híbrida incorporada. Los adaptadores estadístico, neuronal y lingüístico y el orquestador concurrente están implementados; el motor neuronal propio v0.3.0 dispone de entrenamiento, inferencia y checkpoint verificable. La ejecución [47618690814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690814) completó adquisición y entrenamiento real 30/30 (30 fuentes, 180.000 puntos de código), consumió el perfil y el bundle de motores en 30/30 y eliminó los artefactos privados al terminar. Una repetición [47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) está en curso para validar la versión actual del validador de checkpoints. No hay pesos persistentes disponibles: el checkpoint de CI fue efímero y no se publicó.  
+**Estado:** arquitectura híbrida incorporada. Los adaptadores estadístico, neuronal y lingüístico y el orquestador concurrente están implementados; el motor neuronal propio v0.3.0 dispone de entrenamiento, inferencia y checkpoint verificable. La ejecución [47618690814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690814) completó adquisición y entrenamiento real 30/30 (30 fuentes, 180.000 puntos de código), consumió el perfil y el bundle de motores en 30/30 y eliminó los artefactos privados al terminar. La repetición [47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) terminó SUCCESS y validó el validador actual de checkpoints. No hay pesos persistentes disponibles: el checkpoint de CI fue efímero y no se publicó.  
 **Ámbito:** exclusivamente `1/` (RUNTIME-30), 30 idiomas y 97 variantes catalogadas.
 
 ## Decisión de arquitectura
@@ -127,3 +127,8 @@ Se añadieron regresiones para tags desconocidos/no canónicos, variantes exacta
 El orquestador admite ahora un plazo independiente por motor (5.000 ms por defecto; rango configurable de 1 a 60.000 ms). Si un motor no responde dentro del plazo, se registra como fallo `ENGINE_TIMEOUT`; los resultados de los otros motores se conservan y el resultado global queda `partial`, sin bloquear indefinidamente el análisis del editor. La cancelación física del trabajo interno no se promete: el deadline limita la espera del orquestador, no aborta una operación que no implemente cancelación.
 
 Se añadieron pruebas con un motor que nunca resuelve, comprobando que los otros dos motores devuelven evidencia y que los límites de configuración se validan.
+
+
+## Entrenamiento externo autorizado — nuevo experimento
+
+La ejecución [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) adquirió las 30 fuentes exactas, muestreó 180.000 puntos de código y entrenó el perfil estadístico y el predictor neuronal propio: 134.970 ejemplos de entrenamiento, 44.970 de holdout, pérdida 2,570987 y NLL 3,050505. El checkpoint neuronal privado (50.631 bytes) se eliminó tras verificar el bundle de los tres motores en los 30 idiomas. Se añadieron opciones de capacidad acotadas y un nuevo workflow con 6.000 puntos por obra, 2 épocas, embedding 12 y vocabulario 192; sus resultados están pendientes. No se amplía la allowlist ni se mezclan las métricas de DATA-30 sintético con las de corpus externo.

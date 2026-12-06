@@ -1379,3 +1379,5 @@ export type {
   Runtime30AIEvaluationUnit,
   Runtime30AIEvaluationReport,
 } from "./runtime30-ai-evaluation-ledger.js";
+
+// RUNTIME-30: public export for the per-language AI evaluation evidence ledger.

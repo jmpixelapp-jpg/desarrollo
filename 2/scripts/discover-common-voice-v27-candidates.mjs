@@ -61,8 +61,25 @@ export function normalizeCommonVoiceCandidate(item) {
   });
 }
 
-/** Fetch public catalog pages; the caller can inject fetch for deterministic tests. */
-export async function fetchCommonVoiceCatalog({ fetchImpl = fetch, maxPages = MAX_PAGES } = {}) {
+/** Require the public detail endpoint to agree with every catalog identity field. */
+export function verifyCommonVoiceDatasetDetail(candidate, detail) {
+  if (!candidate || !isPlainObject(detail)) return false;
+  const detailUrl = typeof detail.datasetUrl === "string" ? detail.datasetUrl : "";
+  let parsed;
+  try { parsed = new URL(detailUrl); } catch { return false; }
+  return detail.id === candidate.datasetId &&
+    detail.name === candidate.name &&
+    detail.locale === candidate.languageTag &&
+    detail.licenseAbbreviation === "CC0-1.0" &&
+    RELEASE_PATTERN.test(detail.name) &&
+    parsed.protocol === "https:" &&
+    parsed.hostname === "mozilladatacollective.com" &&
+    parsed.pathname === "/datasets/" + candidate.datasetId &&
+    !parsed.search && !parsed.hash;
+}
+
+/** Fetch public catalog pages and independently verify each candidate detail record. */
+export async function fetchCommonVoiceCatalog({ fetchImpl = fetch, maxPages = MAX_PAGES, maxDetailChecks = 500 } = {}) {
   const records = [];
   const seen = new Set();
   let expectedTotal = null;
@@ -93,7 +110,35 @@ export async function fetchCommonVoiceCatalog({ fetchImpl = fetch, maxPages = MA
     if (payload.items.length === 0 || page * PAGE_SIZE >= expectedTotal) break;
     if (page === maxPages) throw new Error("Catalog exceeds the configured pagination safety limit.");
   }
-  return { catalogTotal: expectedTotal ?? 0, candidateRecords: records };
+  if (records.length > maxDetailChecks) {
+    throw new Error("Common Voice candidate count exceeds the safe public-detail verification limit.");
+  }
+  const verifiedRecords = [];
+  const rejectedDetails = [];
+  for (const candidate of records) {
+    const detailUrl = new URL(API_URL + "/" + encodeURIComponent(candidate.datasetId));
+    const response = await fetchImpl(detailUrl, { method: "GET", headers: { accept: "application/json" } });
+    if (!response || response.status !== 200) {
+      rejectedDetails.push({ datasetId: candidate.datasetId, reason: "detail-endpoint-http-" + (response?.status ?? "unknown") });
+      continue;
+    }
+    const detail = await response.json();
+    if (!verifyCommonVoiceDatasetDetail(candidate, detail)) {
+      rejectedDetails.push({ datasetId: candidate.datasetId, reason: "catalog-detail-mismatch" });
+      continue;
+    }
+    verifiedRecords.push(Object.freeze({
+      ...candidate,
+      detailEvidenceUrl: detailUrl.toString(),
+      detailVerified: true,
+      status: "candidate-metadata-detail-crosschecked-needs-file-and-terms-review"
+    }));
+  }
+  return {
+    catalogTotal: expectedTotal ?? 0,
+    candidateRecords: verifiedRecords,
+    rejectedDetails
+  };
 }
 
 export function buildCoverageReport({ catalog, candidates, generatedAt = new Date().toISOString() }) {
@@ -123,6 +168,7 @@ export function buildCoverageReport({ catalog, candidates, generatedAt = new Dat
       release: "v27.0",
       licenseFilter: "CC0-1.0",
       accessMode: "public-metadata-only-no-authenticated-download",
+      publicDetailCrossCheck: "performed-for-returned-candidates",
       rawDatasetContentAcquired: false
     },
     targetCoverage: {
@@ -134,7 +180,7 @@ export function buildCoverageReport({ catalog, candidates, generatedAt = new Dat
     candidates: candidates.length,
     targets,
     limitations: [
-      "A catalog match is not a dataset-specific license attestation.",
+      "A catalog and detail match is still not an independent legal license attestation.",
       "A catalog match does not prove validated_sentences.tsv is present in the downloadable archive.",
       "No dataset archive or sentence text was downloaded or imported.",
       "No locale variant may be inferred from a base-language match.",
@@ -179,9 +225,12 @@ export async function main(argv = process.argv.slice(2)) {
     return 0;
   }
   const catalog = await loadArea2SourceCorpusTargetCatalog();
-  const { catalogTotal, candidateRecords } = await fetchCommonVoiceCatalog();
+  const { catalogTotal, candidateRecords, rejectedDetails } = await fetchCommonVoiceCatalog();
   const report = buildCoverageReport({ catalog, candidates: candidateRecords });
   report.source.catalogTotal = catalogTotal;
+  report.source.rejectedDetailCount = rejectedDetails.length;
+  report.source.detailCrossCheck = "public-detail-endpoint";
+  report.rejectedDetails = rejectedDetails;
   const outputDirectory = resolve(PRIVATE_ROOT, "mozilla-common-voice", "v27-discovery");
   await ensurePrivateRoot();
   await ensurePrivateDirectory(outputDirectory);
@@ -190,6 +239,7 @@ export async function main(argv = process.argv.slice(2)) {
   const summary = {
     catalogTotal,
     candidateDatasets: candidateRecords.length,
+    rejectedDetailRecords: rejectedDetails.length,
     targetLanguages: catalog.baseLanguageCount,
     targetTags: catalog.targetVariantCount,
     exactCandidateTags: report.targetCoverage.candidateTagsWithExactMatch,

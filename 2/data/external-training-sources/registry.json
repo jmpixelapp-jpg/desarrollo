@@ -47,6 +47,144 @@
       "productRuntimeIntake": false
     },
     {
+      "datasetId": "pleias-common-corpus",
+      "datasetUrl": "https://huggingface.co/datasets/PleIAs/common_corpus",
+      "use": "long-form model training only",
+      "rightsStrategy": "per-document-license-filter",
+      "defaultAllowedLicenses": [
+        "public-domain",
+        "cc0-1.0"
+      ],
+      "optionalAttributionLicenses": [
+        "cc-by-4.0",
+        "odc-by-1.0"
+      ],
+      "optionalLicenseFlag": "--allow-attribution",
+      "requires": [
+        "document-license",
+        "original-source-url",
+        "language",
+        "source-record-id",
+        "creator-and-title-when-attribution-applies",
+        "exact dataset repository revision pinned to pinnedRevision",
+        "Hugging Face Hub repository SHA must match before and after metadata-only layout inspection",
+        "Dataset Viewer /rows row-group scan limit can block full-text access; never imply the Hub SHA fence attests each individual row",
+        "Parquet field row.open_type must equal Open Culture (exact casing and space); preserve concrete row.collection subcollection name",
+        "unique row identifier and HTTPS original-source URL for every accepted row",
+        "source text within the 2 MiB per-document cap and at least 1000 Unicode code points",
+        "exact target base/tag mapping from the local 30-language/97-tag catalog; never infer regional variants",
+        "Public Domain/CC0 default; CC-BY-4.0/ODC-By-1.0 only with explicit attribution flag and retained creator/title/source/license",
+        "private JSONL staging, aggregate-only report, and no DATA-30 owned-inventory or product-runtime admission"
+      ],
+      "coverageNote": "Published dataset card reports 33 languages above one billion tokens; exact 30-language coverage must be measured from imported rows.",
+      "status": "source-rights-approved; pinned-full-shard-acquisition-adapter-added; acquired-success",
+      "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
+      "snapshotDate": "2026-05-06",
+      "acquisitionAdapter": "scripts/inspect-pleias-common-corpus-layout.mjs",
+      "acquisitionMode": "full pinned Parquet shard download with full SHA-256 verification, per-row exact Public Domain or CC0 filtering (US federal PD excluded), no Dataset Viewer or Mozilla credentials",
+      "privateOutput": ".private-training-corpus/pleias-common-corpus/",
+      "restrictions": [
+        "never import rows whose open_type is not exactly Open Culture; never relabel the specific collection subcollection",
+        "never accept NC, ND, SA, unknown or unrecognized document licenses",
+        "never enable attribution licenses without the explicit --allow-attribution flag",
+        "never infer regional language tags from a base-language label",
+        "never interpret the Hub metadata fence as a cryptographic per-row revision attestation; the rows API does not expose one",
+        "never publish private text, row identifiers, source URLs or per-document text hashes in CI artifacts or aggregate reports",
+        "never count these records as original project writing, human authorship, gold or DATA-30 owned-corpus coverage",
+        "No Mozilla account, token, or Mozilla Data Collective dependency is used.",
+        "Accept only exact per-document Public Domain or CC0-1.0 labels; exclude US federal/Public Domain (US), misspelled, unknown and incompatible license labels.",
+        "The PleIAs dataset card distinguishes uncopyrighted Public Domain and CC0 data from US federal public domain; retain the exact per-row license text and original source URL."
+      ],
+      "blockers": [
+        "The first pinned shard yields only 18 usable per-document Public Domain records after text, source URL, creator/title, language and quality filters; all are German.",
+        "Metadata-only scan is evaluating additional pinned shard candidates by exact tag coverage, base-language breadth and long-document metadata.",
+        "Do not infer full dataset coverage from one shard."
+      ],
+      "metadataProbeScript": "scripts/inspect-pleias-pinned-parquet-shard.mjs",
+      "pinnedProbeShard": {
+        "path": "common_corpus_8/subset_72_10.parquet",
+        "sizeBytes": 388062153,
+        "lfsOid": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055"
+      },
+      "parquetProbe": {
+        "method": "HTTP Range footer-only via hyparquet",
+        "maxSingleRangeBytes": 8388608,
+        "maxTotalBytes": 33554432,
+        "maxRequests": 128,
+        "requiresStatus": 206,
+        "requiresExactContentRange": true
+      },
+      "fullTreeInventoryEvidence": {
+        "workflowRunId": 47457211294,
+        "commit": "611b4f6784aef5b4f8b95c0efacc057f744cc843",
+        "treePaginationComplete": true,
+        "treePageCount": 201,
+        "treeEntryCount": 10031,
+        "parquetFileCount": 10000,
+        "totalParquetBytes": 4489486652558,
+        "status": "verified-metadata-only"
+      },
+      "allowedOpenTypes": [
+        "Open Culture"
+      ],
+      "pinnedShard": {
+        "path": "common_corpus_8/subset_72_10.parquet",
+        "sizeBytes": 388062153,
+        "lfsOid": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055"
+      },
+      "rightsEvidence": [
+        "https://huggingface.co/datasets/PleIAs/common_corpus",
+        "https://huggingface.co/datasets/PleIAs/common_corpus/blob/main/README.md"
+      ],
+      "currentAcquisition": {
+        "status": "acquired-success-2026-12-06",
+        "workflowRun": 47650999532,
+        "artifactName": "data30-pleias-pd-cc0-task-examples-47650999532",
+        "datasetRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
+        "shardPath": "common_corpus_8/subset_72_10.parquet",
+        "shardSha256": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055",
+        "shardLfsOidMatched": true,
+        "acceptedDocuments": 18,
+        "publicDomainDocuments": 18,
+        "cc0Documents": 0,
+        "baseLanguagesRepresented": [
+          "de"
+        ],
+        "exactRegionalTagsRepresented": [],
+        "taskCounts": {
+          "language-recognition": {
+            "train": 16,
+            "dev": 1,
+            "test": 1
+          },
+          "syntax": {
+            "train": 58,
+            "dev": 3,
+            "test": 0
+          },
+          "context": {
+            "train": 80,
+            "dev": 5,
+            "test": 5
+          },
+          "comprehension": {
+            "train": 58,
+            "dev": 3,
+            "test": 0
+          },
+          "generation": {
+            "train": 58,
+            "dev": 3,
+            "test": 0
+          }
+        },
+        "limitations": [
+          "This pinned shard adds German only and does not materially expand 30-language coverage.",
+          "No regional-variant supervision was found in this shard."
+        ]
+      }
+    },
+    {
       "datasetId": "huggingface-fineweb-2",
       "datasetUrl": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
       "datasetLicense": "ODC-By-1.0",

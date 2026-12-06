@@ -1,5 +1,15 @@
 > **PRECEDENCIA VIGENTE — 2026-12-06:** esta bitácora acumulativa registra decisiones históricas de RUNTIME-30. Las notas fechadas «reference-only», fuentes bloqueadas o pipelines omitidos describen sus respectivos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
+## 2026-12-06 — corrección de separación real entre entrenamiento y holdout neuronal
+
+- Auditoría del evaluador neuronal detectó una contradicción: la función se describía como evaluación de holdout disjunto, pero solo aceptaba `sourceId` ya incluidos en el checkpoint de entrenamiento. La prueba anterior reutilizaba los mismos IDs, por lo que no demostraba independencia de fuentes.
+- Corregido `1/src/runtime30-neural-engine.ts`: ambos evaluadores (`evaluateRuntime30NeuralModel` y `evaluateRuntime30NeuralVocabularyCoverage`) admiten ahora una allowlist separada `authorizedEvaluationSourceIds` y exigen `requireDisjointSources: true`. Rechazan IDs vacíos, fuentes que se solapan con el entrenamiento y documentos que no pertenecen a la allowlist de evaluación. El comportamiento antiguo estricto se mantiene cuando no se pasan opciones.
+- Añadidas regresiones con IDs de holdout independientes para dos idiomas y prueba de cobertura de vocabulario; también se verifica el rechazo explícito de fuga de datos y de configuración incompleta.
+- Commits: `7d177ea36016e3a0cb3e2e356aadd7ea7483683c` (código) y `3cbfb416b76390975f76d587e5f6e857710f2828` (pruebas).
+- Importante: el script de entrenamiento debe pasar en adelante una allowlist de IDs de evaluación realmente separada del conjunto de entrenamiento. Hasta verificar ese cableado y los resultados por idioma, no se declara holdout independiente ni evaluación neuronal validada.
+ 
+---
+
 ## 2026-12-06 — scoring estadístico contextual y nueva tanda de CI
 
 - El adaptador estadístico ahora puntúa fragmentos con el texto objetivo más el contexto anterior y posterior del mismo idioma solicitado. Es una tarea de evidencia ortográfica/documental, por lo que ambos lados son válidos; no se reutiliza el contexto futuro para la predicción neuronal del siguiente grafema.

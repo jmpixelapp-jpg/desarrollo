@@ -111,3 +111,9 @@ test("rejects TAR path traversal, links and checksum corruption",async()=>{
     await rm(directory,{recursive:true,force:true});
   }
 });
+
+
+test("MDC API endpoints stay beneath the documented /api base path",()=>{
+  assert.equal(buildMdcApiUrl("/datasets/example-id").href,"https://mozilladatacollective.com/api/datasets/example-id");
+  assert.equal(buildMdcApiUrl("/datasets/example-id/metadata").href,"https://mozilladatacollective.com/api/datasets/example-id/metadata");
+});

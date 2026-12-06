@@ -34,7 +34,7 @@ function contextFor(text, start, end) {
 function record(id, task, text, label, provenance) {
   if (!text.trim()) return null;
   return Object.freeze({
-    id, task, text: text.trim(), label, language: "en", variant: "en",
+    id, task, text: text.trim(), label, language: "en", variant: "en-GB",
     documentId: "litbank-alice-chapter-1",
     sourceDocumentId: "litbank-alice-chapter-1",
     provenance

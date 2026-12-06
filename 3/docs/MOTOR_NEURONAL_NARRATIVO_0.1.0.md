@@ -3,7 +3,8 @@
 **Versión inicial:** 0.1.0  
 **Arquitectura:** `unicode-ngram-mlp-multitask-v1`  
 **Implementación:** `src/narrative-neural-engine.ts`  
-**Pruebas:** `tests/narrative-neural-engine.test.mjs`
+**Pruebas:** `tests/narrative-neural-engine.test.mjs`  
+**Entrenador privado:** `scripts/train-narrative-neural-engine.mjs`
 
 ## Alcance de esta primera implementación
 
@@ -36,6 +37,12 @@ const prediction = engine.predict("dialogue", evidenceText, 0.55);
 const holdout = engine.evaluate(testExamples);
 const artifact = engine.exportArtifact();
 ```
+
+## Ejecución del entrenamiento privado
+
+Comando: `npm run neural:train -- <train.jsonl> <test.jsonl> <checkpoint-privado.json> [epochs]`.
+
+El ejecutor valida procedencia y evidencia HTTPS, exige IDs y `workId` disjuntos entre train/test, calcula métricas por tarea, idioma base y variante exacta, y guarda checkpoint/métricas agregadas fuera del repositorio con permisos privados. No imprime ni persiste los textos fuente dentro del checkpoint.
 
 ## Estado honesto
 

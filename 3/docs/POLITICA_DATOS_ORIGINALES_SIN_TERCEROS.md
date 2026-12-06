@@ -1,53 +1,50 @@
-# Política vinculante de datos originales y exclusión de terceros
+# Política histórica de datos originales — sustituida para uso de corpus externos
 
-**Versión:** 1.0.0  
-**Fecha:** 2026-12-01  
-**Ámbito:** Carpeta 3 y su corpus de desarrollo/evaluación  
-**Estado:** obligatoria
+<badge color="warning">SUSTITUIDA PARCIALMENTE — consultar política vigente</badge>
 
-## 1. Decisión
+**Ámbito histórico:** Área 3 / COMPRENSIÓN-30  
+**Fecha de la política original:** 2026-12-01  
+**Estado actual:** sus prohibiciones generales de adquirir, procesar, entrenar o evaluar con datos externos ya no están vigentes.
 
-Este proyecto no incorporará, descargará, copiará, transformará, derivará ni usará como datos de entrenamiento o evaluación textos, corpus, diccionarios, traducciones, modelos, anotaciones ni recursos lingüísticos creados o publicados por terceros.
+## 1. Corrección de la decisión
 
-Los análisis de catálogos o fichas de terceros que existan en documentación histórica son únicamente antecedentes de investigación. No autorizan adquisición, descarga, importación, uso indirecto ni sustitución de datos originales propios. No deben convertirse en dependencias, fixtures ni referencias de contenido.
+La regla original de este documento prohibía cualquier uso de textos o corpus de terceros. Esa prohibición general fue modificada por la autorización expresa del propietario del 2026-12-02 y reafirmada el 2026-12-06.
 
-## 2. Clases permitidas
+La política vigente es [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). COMPRENSIÓN-30 puede utilizar corpus externos como datos de desarrollo, entrenamiento, calibración, regresión y evaluación cuando la licencia, los derechos, la privacidad y los términos de la fuente cubran la operación concreta.
 
-1. **Pruebas sintéticas:** textos redactados específicamente para probar el software. Deben marcarse como sintéticos/no empíricos y permanecer excluidos de cualquier métrica de adquisición, readiness, gold o representatividad.
-2. **Obras originales del proyecto:** textos creados expresamente para el proyecto. Permanecen como ORIGINAL_AUTHORED_UNREVIEWED hasta que se demuestre la titularidad/derechos y completen revisión lingüística independiente. No se describen como datos humanos auténticos si fueron redactados por el asistente.
-3. **Documentos humanos originales encargados al proyecto:** solo se admiten después de recibir el archivo original, acreditar autoría y cesión/licencia directa al proyecto, registrar la custodia y los hashes, completar revisión de privacidad y obtener dos revisiones lingüísticas independientes con adjudicación.
+## 2. Qué partes siguen vigentes
 
-## 3. Prohibiciones de integridad
+Se mantienen los controles de integridad que no contradicen la autorización:
+- no fabricar autores, titulares, contratos, permisos, revisores, firmas, hashes verificados ni aprobaciones;
+- no etiquetar como nativo o validado un texto sin evidencia;
+- no presentar traducciones o textos sintéticos como originales humanos independientes;
+- no elevar automáticamente textos sintéticos o asistidos a corpus empírico;
+- no copiar código, modelos, pesos ni implementaciones de terceros;
+- mantener procedencia, derechos, privacidad, custodia y particiones verificables.
 
-- No fabricar autores, hablantes, titulares, contratos, permisos, revisores, firmas, fuentes, hashes verificados ni aprobaciones.
-- No etiquetar como nativo/validado un texto por el mero hecho de estar redactado en un idioma o variante.
-- No traducir una semilla común y presentarla como composición original independiente.
-- No elevar textos sintéticos o asistidos a corpus empírico.
-- No copiar muestras de repositorios, páginas, libros, treebanks, datasets, benchmarks ni documentación ajena.
-- No incorporar paquetes, herramientas, modelos o dependencias de terceros para generar o validar contenido lingüístico.
+## 3. Originales propios y datos externos: carriles distintos
 
-## 4. Puertas de admisión
+1. **Pruebas sintéticas:** creadas para probar software; se identifican como sintéticas y no cuentan como corpus auténtico ni gold humano.
+2. **Obras originales del proyecto:** se identifican según autoría y revisión real; no se presentan como contribuciones humanas independientes si fueron generadas por IA.
+3. **Documentos humanos encargados:** requieren autoría, derechos, privacidad y revisión según el protocolo correspondiente.
+4. **Corpus externos:** se rigen por la autorización vigente y la auditoría por fuente, release y finalidad. No sustituyen automáticamente originales propios ni gold independiente.
 
-Cada documento humano recibido debe tener procedencia verificable, identificador de obra y autor, referencia privada de derechos, clasificación de privacidad, original recuperable, SHA-256 de bytes originales y texto canónico, longitudes exactas, idioma/variante revisados, separación documental de particiones y snapshot trazable. La revisión gold requiere dos revisores independientes y adjudicación documentada. La evidencia pública no debe exponer datos personales ni contratos.
+## 4. Puertas de admisión y evaluación
 
-La puerta de readiness seguirá bloqueada mientras falte cualquiera de los requisitos. Los 157 textos actualmente redactados en el proyecto (30 idiomas base y 97 etiquetas de variante cubiertas) son material de prueba/desarrollo no validado: no equivalen a corpus empírico, autoría humana independiente ni gold.
+Cada fuente externa debe superar la revisión de derechos, licencia, procedencia, privacidad, condiciones de acceso y finalidad prevista antes de procesarse. Los corpus y anotaciones se separan de las obras propias y de los fixtures sintéticos. Una fuente externa no se considera gold por el mero hecho de estar anotada o publicada.
 
-## 5. Ruta de trabajo autorizada
+Los documentos humanos originales y la evaluación gold mantienen sus propios requisitos de autoría, revisores y adjudicación cuando se utilicen para certificación independiente del proyecto.
 
-1. Mantener y ampliar el software de intake, validación, trazabilidad y evaluación usando fixtures sintéticos claramente segregados.
-2. Preparar briefs y contratos de encargo, sin fingir que se contactó o contrató a nadie.
-3. Recibir documentos humanos originales por una vía privada y local; no subir contratos ni datos personales al repositorio público.
-4. Validar con herramientas propias y remitir evidencias al evaluador de Carpeta 3.
-5. Informar por separado: textos sintéticos, textos originales asistidos no revisados, documentos humanos recibidos, documentos admitidos y readiness empírico.
+## 5. Ruta de trabajo vigente
 
-## 6. Regla para documentación histórica
+1. Mantener el software de intake, validación, trazabilidad y evaluación.
+2. Solicitar a Área 2 los paquetes externos que se hayan aprobado para una finalidad concreta.
+3. Recibir manifiesto, derechos, versión, checksum, idioma/variante y restricciones.
+4. Consumir únicamente los paquetes cuya evidencia cubra el uso previsto.
+5. Informar por separado datos sintéticos, originales propios, documentos humanos y corpus externos.
 
-Las auditorías de Common Corpus, Universal Dependencies, Common Voice, Leipzig u otros catálogos que aparezcan en la bitácora se consideran investigación histórica no operativa. No son fuentes aprobadas ni datos admitidos. No se debe avanzar su descarga o integración. Si se conserva su documentación, debe quedar claro que no se incorporó ningún material y que la política vigente excluye su uso.
+## 6. Estado histórico
 
-## 7. Estado inicial de esta política
+Los recuentos de esta política (157 textos propios, 0 documentos humanos recibidos, 0 corpus externos admitidos) describían el estado a la fecha de su redacción. No son una prohibición ni una declaración del estado actual. Actualizar las cifras solo con evidencia verificable.
 
-- Material propio redactado: 157 textos; 97/97 etiquetas cubiertas.
-- Documentos humanos originales recibidos y acreditados: 0.
-- Documentos admitidos como corpus empírico: 0.
-- Variantes con readiness empírico: 0/97.
-- Recursos de terceros incorporados: 0.
+Las instrucciones de este documento que decían que no se debía avanzar en la descarga o uso de corpus externos quedan sustituidas. Para el detalle normativo, consultar la política vigente enlazada en la sección 1.

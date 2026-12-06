@@ -2,6 +2,8 @@
 
 ## Automatizaciones añadidas
 
+- Mozilla Common Voice Text Language Identification: `2/scripts/acquire-mozilla-common-voice-lid.py` + `.github/workflows/data30-acquire-mcv-lid.yml`. La ficha oficial describe 19 millones de frases en más de 300 idiomas, columnas `sentence`, `lang`, `style`, `split`, licencia CC0-1.0. El importador verifica la licencia vía API pública MDC, conserva solo etiquetas `lang` que coincidan exactamente con los 97 tags DATA-30, muestrea de forma reproducible y balanceada por tag/split y preserva train/dev/test. Supervisa exclusivamente `language-recognition`; no extrapola etiquetas regionales. **Bloqueo de acceso:** el workflow requiere que el titular acepte los términos de ese dataset en Mozilla Data Collective y guarde una clave `MDC_API_KEY` como GitHub Actions secret. No pegar la clave en el repo ni en el chat. No se ha ejecutado todavía.
+
 - ONU: `2/scripts/acquire-un-parallel-corpus.mjs` + `.github/workflows/data30-acquire-un-corpus.yml`. Descarga el subcorpus plenamente alineado de seis idiomas y conserva el set oficial test/dev por separado, hashes y atribución.
 - Universal Dependencies 2.19: `2/scripts/acquire-ud-2.19.mjs` + `.github/workflows/data30-acquire-ud.yml`. Descarga el release desde el handle LINDAT, recorre directorios UD, lee README/LICENSE por treebank, cuenta anotaciones CoNLL-U por split y clasifica licencias. Solo PD/CC0 es auto-admisible; CC BY/SA queda pendiente de revisión; NC/ND se excluye.
 - Wikidata: `2/scripts/acquire-wikidata-cc0.mjs` + `.github/workflows/data30-acquire-wikidata.yml`. Recupera relaciones estructuradas y lemas CC0 en 30 códigos base, conservando URIs, idioma, conteos y hashes.
@@ -20,6 +22,10 @@ Se corrigieron tres puntos y se provocaron ejecuciones reales mediante commits a
 - ONU: `7323a600d9551b15ec51641f4f6ea24fc573901b` añade reutilización de archivos ya descargados en reintentos. Run `47640066044`: el paso `Acquire, hash, and safely extract official UN corpus` terminó con `success`; el paso de publicación del artefacto seguía `in_progress` y aún no se veía el artefacto en la API al último chequeo. Esto confirma adquisición y extracción completadas en el runner, pero todavía falta verificar el artefacto descargable y su manifiesto.
 
 El run de siete proxies (`47638027343`) seguía `in_progress` en el paso de preparación/entrenamiento; no había checkpoint ni artefactos publicados. El run estricto de nueve tareas (`47638939755`) seguía `pending` sin jobs. No se ha generado un checkpoint verificado de nueve tareas. Los runs y sus artefactos deben consultarse de nuevo antes de importar datos o declarar entrenamiento.
+
+## Common Voice — requisitos de ejecución
+
+El conjunto es CC0-1.0 según la ficha del proveedor y el SDK oficial requiere una clave `MDC_API_KEY` y aceptación previa de las condiciones específicas del dataset. El workflow está preparado, pero permanece manual y no se activa sin el secreto. La clave se debe crear en el perfil del titular en Mozilla Data Collective y añadirse en GitHub → Settings → Secrets and variables → Actions → New repository secret. No se debe compartir la clave en mensajes ni incorporarla a archivos versionados. Tras aceptar las condiciones y crear el secreto, ejecutar `.github/workflows/data30-acquire-mcv-lid.yml` desde Actions.
 
 ## Próximas acciones bloqueantes
 

@@ -941,7 +941,13 @@ export async function main(argv = process.argv.slice(2)) {
   if (!prepared.length || trainingDatasetIds.length === 0 || prepared.some(item => !item?.datasetId)) {
     throw new Error("El entrenamiento requiere registros no vacíos con datasetId verificable.");
   }
-  for (const datasetId of trainingDatasetIds) await loadExternalTrainingSourceAuthorization(datasetId);
+  for (const datasetId of trainingDatasetIds) {
+    const source = await loadExternalTrainingSourceAuthorization(datasetId);
+    const expectedLicense = source.license.toLowerCase();
+    if (prepared.some(item => item.datasetId === datasetId && String(item.license).toLowerCase() !== expectedLicense)) {
+      throw new Error("El lote de entrenamiento contiene una licencia que no coincide con el registro de " + datasetId + ".");
+    }
+  }
   const model = trainCharacterNgramProfiles(prepared);
   model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
   model.licenses = [...new Set(prepared.map(item => item.license))].sort();

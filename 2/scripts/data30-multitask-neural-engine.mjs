@@ -172,10 +172,11 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
 }
 export function createTrainingPlan(examples, options = {}) {
   const byTask = Object.fromEntries(TASKS.map(task => [task, examples.filter(x => x.task === task).length]));
+  const activeTasks = TASKS.filter(task => byTask[task] > 0);
   const maximum = Math.max(...Object.values(byTask));
   const schedule = [];
-  for (let i=0;i<maximum;i++) for (const task of TASKS) if (i < byTask[task]) schedule.push(task);
-  return Object.freeze({ mode:"shared-parameter-multitask", taskOrder:Object.freeze([...TASKS]), schedule:Object.freeze(schedule), examplesByTask:Object.freeze(byTask), epochs:options.epochs ?? DEFAULTS.epochs });
+  for (let i=0;i<maximum;i++) for (const task of activeTasks) if (i < byTask[task]) schedule.push(task);
+  return Object.freeze({ mode:activeTasks.length === TASKS.length ? "shared-parameter-multitask" : "shared-parameter-task-subset", taskOrder:Object.freeze([...activeTasks]), activeTasks:Object.freeze([...activeTasks]), schedule:Object.freeze(schedule), examplesByTask:Object.freeze(byTask), epochs:options.epochs ?? DEFAULTS.epochs });
 }
 export function trainData30MultiTask(examples, catalog, options = {}) {
   const config = normalizeOptions(options);
@@ -195,11 +196,12 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
       const loss = trainOne(model, vocab, selected, config);
       losses[task].push(loss);
     }
-    const taskLosses = Object.fromEntries(TASKS.map(task => [task, Number((losses[task].reduce((sum,x)=>sum+x,0) / Math.max(1,losses[task].length)).toFixed(6))]));
-    metrics.push({epoch, taskLosses, meanLoss:Number((Object.values(taskLosses).reduce((a,b)=>a+b,0)/TASKS.length).toFixed(6))});
+    const taskLosses = Object.fromEntries(TASKS.map(task => [task, losses[task].length ? Number((losses[task].reduce((sum,x)=>sum+x,0) / losses[task].length).toFixed(6)) : null]));
+    const activeLosses = plan.activeTasks.map(task => taskLosses[task]);
+    metrics.push({epoch, taskLosses, activeTasks:[...plan.activeTasks], meanLoss:Number((activeLosses.reduce((a,b)=>a+b,0)/activeLosses.length).toFixed(6))});
   }
   return {
-    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:"shared-parameter-multitask",taskOrder:[...TASKS],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.1",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
+    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.1",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
     vocabulary:vocab.tokens,
     model,
     metrics,
@@ -243,7 +245,7 @@ async function main(argv=process.argv.slice(2)){
   if(argv.includes("--help")){process.stdout.write("Uso: node scripts/data30-multitask-neural-engine.mjs <training-examples.jsonl> [--epochs=N]\nSe requieren ejemplos supervisados para las nueve tareas; los datos brutos no se etiquetan automáticamente.\n");return;}
   const input=argv.find(x=>!x.startsWith("--"));if(!input)throw new Error("Indica el JSONL privado de ejemplos multitarea.");
   const epochsArg=argv.find(x=>x.startsWith("--epochs="));
-  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs});
+  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs,requireAllTasks:!argv.includes("--allow-task-subset"),corpusProvenance:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS; assistant-generated-original-project-writing; not-gold; text-continuation-pretraining"});
   process.stdout.write(JSON.stringify(result,null,2)+"\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{process.stderr.write((error?.stack??String(error))+"\n");process.exitCode=1;});

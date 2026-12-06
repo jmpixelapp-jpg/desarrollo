@@ -371,3 +371,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se aclaró la ficha de [Common Corpus](docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md): su etiqueta inicial de evaluación no restringe globalmente los usos que autorice la licencia de cada documento.
 - Se armonizó la [política de desarrollo propio](docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md) con la regla de fases simultáneas.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Novena tanda de reconciliación (2026-12-06)
+
+- Se retiró una cabecera `reference-only` obsoleta de la [solicitud histórica a Área 1](docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md), sin convertirla en una autorización ni en prueba de entrega.
+- Se aclaró que la [validación de snapshots](docs/VALIDACION_CONSUMO_SNAPSHOT_30_IDIOMAS.md) no bloquea Fase B.
+- Se armonizó el [plan de corpus propios](docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md) con las fases simultáneas y los usos externos autorizados por fuente.
+- Se identificó explícitamente el [corpus semilla](docs/CORPUS_SEMILLA_ORIGINAL_30_IDIOMAS.md) como contenido no humano y no gold.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

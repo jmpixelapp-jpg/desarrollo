@@ -1,3 +1,14 @@
+## 2026-12-06 — reconciliación por capa para evitar falsos conflictos entre motores
+
+- Se corrigió `src/language-engine-contracts.ts`: la reconciliación ya no considera que dos evidencias compatibles de capas distintas (por ejemplo, morfología y sintaxis) sean automáticamente ambiguas.
+- Ahora compara conflictos entre evidencias solo cuando comparten idioma, capa y spans superpuestos. Las lecturas competidoras dentro de una misma capa siguen provocando abstención conservadora; una contradicción superpuesta también bloquea la selección.
+- Cuando hay evidencia `supported` no conflictiva en capas independientes, se pueden seleccionar conjuntamente y el ledger completo se conserva.
+- Se añadieron dos regresiones en `tests/language-engine-contracts.test.mjs`: selección simultánea de capas independientes y conflicto limitado a la misma capa.
+- Commits en `main`: `70e5d8fc7ebcbd52269772690ff910c87f363a3e` (implementación) y `0993e8af572d7f418302ff93b8f7b70b11dcdb9a` (pruebas).
+- **Validación pendiente:** aún no hay resultado de CI asociado al commit de pruebas; no se declara build ni pruebas aprobadas para este cambio hasta verificar Actions.
+
+---
+
 ## 2026-12-06 — resultado verificable del holdout estratificado
 
 - CI `47622184814` terminó en `success`: TypeScript/build y guardas de política aprobados; suite reportó `349 pass / 0 fail`.

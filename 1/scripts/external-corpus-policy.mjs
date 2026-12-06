@@ -1,7 +1,7 @@
 /**
- * Owner authorization for bounded RUNTIME-30 statistical training from the exact CC0/public-domain literature allowlist.
- * Raw source text remains transient; generic and legacy corpus adapters remain blocked.
- * Generic and legacy corpus adapters remain blocked.
+ * Owner authorization for bounded RUNTIME-30 statistical and private neural training
+ * from the exact CC0/public-domain literature allowlist. Raw source text remains
+ * transient; generic and legacy corpus adapters remain blocked.
  */
 export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-CC0-PD-TRAINING-2026-12-05";
 export const LEGACY_REFERENCE_ONLY_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03";
@@ -43,8 +43,8 @@ export function assertExternalTrainingDisabled(operation = "generic external tex
 /** Block broad adapters; they are not covered by the narrow testing grant. */
 export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
-    "BLOCKED: " + operation + " is outside the reference-only external-resource policy for non-allowlisted sources and outside the RUNTIME-30 owner grant " +
-    EXTERNAL_CORPUS_POLICY_ID + ". Only the exact 30-source CC0/public-domain allowlist may enter the dedicated statistical-profile training path. Generic Tatoeba/Common Voice/UD and historical adapters remain disabled; raw source text must never be persisted, printed, uploaded or committed."
+    "BLOCKED: " + operation + " is outside the exact-source RUNTIME-30 owner grant " +
+    EXTERNAL_CORPUS_POLICY_ID + ". Only the dedicated statistical trainer and the privately authorized project-owned neural trainer may use the exact 30-source CC0/public-domain allowlist. Generic Tatoeba/Common Voice/UD, LitBank, StorySparkQA and historical adapters remain disabled; raw source text must never be persisted, printed, uploaded or committed."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
   throw error;

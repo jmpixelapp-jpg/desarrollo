@@ -106,3 +106,12 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/SPRINT_ENTREGA_48_HORAS.md` | La cabecera ordenaba iniciar comprensión después de las puertas de Áreas 1 y 2. Se conserva el sprint como registro histórico y se aclara que el desarrollo es simultáneo; las puertas condicionan solo integración/aceptación dependiente. |
 
 **Commits:** `71c440906545822d09742f9c344f04641b88ab17` y `07e950f96aad0a623096d7366e8e0f6fb128fbb6`.
+
+## 6. Sexta tanda — puertas de fase y clasificación de fuentes externas
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/PLAN_DE_TRABAJO.md` | Se corrigió la instrucción histórica «Fase B bloqueada hasta Puerta A»: la interpretación se desarrolla en paralelo; Puerta A limita la aceptación integral y la integración dependiente, no el inicio del trabajo. |
+| `3/docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md` | Se eliminó la clasificación global de UD/OPUS/Common Voice como «solo referencias/evaluación». La admisión y los usos se determinan por fuente/release y derechos; Common Voice mantiene sus restricciones particulares documentadas. |
+
+**Commits:** `5b7a3194f894ca13f28fdf390f59186edceb64a6`, `375439dc1ff97e2789b856025c5dfbbb887d5bb4` y `18978015a7d17f0aa6f8b388dd8b05a1753cae37`.

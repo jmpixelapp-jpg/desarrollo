@@ -93,34 +93,13 @@ Nuevo test: \`tests/language-pragmatics.test.mjs\`. Comprueba modismo con lectur
 
 **Límite vigente:** reconoce patrones que existan en recursos revisados. No ejecuta inferencia pragmática abierta, ni entiende automáticamente sarcasmo, ironía, implicaturas o intención privada. Sin patrones regionales revisados, el sistema se abstiene o deja la expresión como candidata.
 
-### 5. Validación independiente por hablantes competentes
+### 5. Evaluación interna por IA — política vigente 2026-12-06
 
-**El evaluador técnico ya está implementado; la acreditación humana sigue pendiente y no hay aceptación nativa contabilizable.**
+El módulo histórico `language-independent-validation.ts` implementa la importación de colecciones `gold-evaluation` que exigen `independent-human-adjudicated`, dos referencias de revisores y adjudicación. Ese contrato solo representa una ruta opcional para evidencia gold humana externa; **no es un requisito ni una puerta de aceptación de RUNTIME-30**.
 
-Nuevo módulo: \`language-independent-validation.ts\`.
+La ruta operativa vigente es la evaluación interna por IA definida en [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md). El asistente debe ejecutar evaluación principal y adversarial, medir las cinco capas, documentar errores/abstenciones/incertidumbre, corregir problemas y repetir regresiones por idioma y variante. Los conjuntos creados o anotados por IA se etiquetan `ai-reference` o `internal-evaluation`; no se les asigna `human-gold` ni `independent-gold`.
 
-Capacidades:
-- carga de recursos \`gold-evaluation\` por tag BCP-47 exacto;
-- exige que cada caso declare \`independent-human-adjudicated\`, dos referencias distintas de revisores, referencia de adjudicación, referencia de evidencia y fecha;
-- verifica bytes, tamaño y SHA-256 antes de aceptar los casos gold;
-- separa seis dimensiones: morfología, sintaxis, sentido contextual, relaciones semánticas, idiomático y pragmática;
-- compara valores JSON canónicos y calcula exactitud, cobertura, acuerdos, faltantes, extras y casos discordantes;
-- aplica umbrales técnicos configurables (por defecto, 50 casos y 0,95 de exactitud);
-- bloquea colecciones no verificadas y mezcla de variantes.
-
-El campo \`humanValidation.status\` permanece siempre \`not-certified\`: el código no autentica identidades, no prueba la competencia lingüística de los revisores y no verifica por sí mismo las referencias de adjudicación. Superar el umbral de métricas no cambia la aceptación acreditada.
-
-Nuevo test: \`tests/language-independent-validation.test.mjs\`. Comprueba métricas exactas, casos incorrectos/faltantes/extras, paquetes pendientes o alterados, colecciones sin verificación, restricción de locale y contratos sintéticos para los 30 idiomas.
-
-Para cada variante que solicite aceptación:
-- conjunto gold separado de los recursos funcionales;
-- mínimo dos revisores competentes identificados por referencia no pública;
-- revisión ciega, registro de desacuerdos y adjudicación;
-- métricas separadas para morfología, sintaxis, sentido contextual, relaciones semánticas, idiomatismos y pragmática;
-- errores por género textual, registro, región y sistema de escritura;
-- resultado versionado con muestras, hashes, cobertura y límites de confianza;
-- autenticación humana y auditoría de la competencia por un procedimiento independiente;
-- prohibido convertir una prueba sintética o una traducción automática en evidencia de hablante nativo.
+El campo histórico `humanValidation.status` y la ruta de autenticación humana pueden permanecer como compatibilidad para futuros datos humanos, pero no bloquean el producto. No se inventan revisores, credenciales, adjudicaciones ni consenso. La certificación humana externa queda `not-required` / `not-in-scope`.
 
 ## Pruebas incorporadas en esta entrega
 

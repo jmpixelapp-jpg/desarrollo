@@ -18,7 +18,8 @@
     "corpus:public-domain-analyze": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-analyze",
     "eval:litbank": "node ../1/scripts/external-corpus-policy-block.mjs --operation=eval:litbank",
     "eval:storysparkqa": "node ../1/scripts/external-corpus-policy-block.mjs --operation=eval:storysparkqa",
-    "train:neural-rnn": "npm run build && node scripts/train-narrative-neural-multitask.mjs"
+    "train:neural-rnn": "npm run build && node scripts/train-narrative-neural-multitask.mjs",
+    "train:external-specialist": "npm run build && node scripts/train-narrative-external-specialist.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

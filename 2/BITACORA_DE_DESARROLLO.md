@@ -3897,3 +3897,14 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - No se ha lanzado entrenamiento real. La integración GitHub disponible en esta sesión no ofrece dispatch de workflows ni ejecución de shell/runner. El último commit de la rama es `3278b9e01883d91a79dfbb28085837c8cbec3a93`; PR #395 continúa abierto y sin runs de CI visibles para ese HEAD al consultar.
 - No se habilitaron rutas legacy bloqueadas ni se modificaron las carpetas `1/` o `3/`. No se descargaron ni almacenaron corpus brutos en el repositorio.
 - Próximos pasos: adaptar importadores source-specific PD/CC0 dentro de `2/`; obtener pares paralelos auténticos y datos semánticos verificables; completar manifiesto de nueve tareas/97 tags; validar particiones y privacidad; ejecutar en runner real; conservar checkpoint y métricas independientes.
+
+
+## 2026-12-06 — DATA-216: revalidación CI y decisión de lanzamiento de nueve objetivos
+
+- Se revisó el HEAD `19b073c3537feb3d94945c329e52fe379f06bda4` de PR #395. Build/type-check de Área 2: success. Suite completa de Área 2: success.
+- Workflow Área 2→3 [47634403541](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634403541): failure en el paso de suite de Área 3; build de Área 3 pasó y la integración real 2→3 pasó. Se respeta el límite del encargo: no se modifica `3/`.
+- Workflow transversal [47634403630](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634403630) seguía in_progress en la última consulta; no se contabiliza como aprobado.
+- No hay workflow dedicado de entrenamiento DATA-30 en la rama. CI de compilación/pruebas no equivale a entrenar.
+- El motor tiene nueve objetivos en código, pero el dataset preparado DATA-213 solo cubre siete; semántica y traducción carecen todavía de datos/targets admisibles. No se ejecuta el modo subset ni se fabrican etiquetas.
+- **Resultado:** entrenamiento integral no iniciado; no existe run de entrenamiento ni checkpoint. Se mantiene el gate de nueve tareas, 97 tags exactos, procedencia/licencia, particiones sin fuga y evaluación retenida.
+- **Próximos pasos:** (1) resolver la suite fallida de Área 3 con el responsable de esa carpeta, sin modificarla desde DATA-30; (2) continuar adquisición source-specific PD/CC0 dentro de `2/`; (3) obtener datos semánticos verificables y pares paralelos auténticos; (4) cerrar el manifiesto de nueve tareas/97 tags; (5) preparar runner seguro y lanzar solo cuando el gate integral pase.

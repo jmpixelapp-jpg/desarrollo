@@ -342,8 +342,9 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
-    invariant(state.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&state.hiddenState.length===this.#artifact.hiddenSize&&
-      state.hiddenState.every(Number.isFinite)&&Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0,
+    invariant(state.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&this.supportsLanguage(state.language)&&this.supportsVariant(state.variant)&&
+      state.hiddenState.length===this.#artifact.hiddenSize&&state.hiddenState.every(Number.isFinite)&&
+      Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0,
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");

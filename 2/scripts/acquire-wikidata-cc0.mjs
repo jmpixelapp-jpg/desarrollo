@@ -34,7 +34,7 @@ async function main(){
  await mkdir(entityDir,{recursive:true,mode:0o700});
  await mkdir(lexemeDir,{recursive:true,mode:0o700});
  const manifestPath=join(OUT,"WIKIDATA-CC0-MANIFEST.json");
- let manifest={dataset:"Wikidata structured data and Lexeme namespace",endpoint:ENDPOINT,queryLanguageCodes:LANGS,properties:PROPS,acquiredAt:new Date().toISOString(),rightsBasis:"CC0-1.0",rightsEvidence:"Wikidata official licensing policy: structured data in main, Property, Lexeme and EntitySchema namespaces is public domain under CC0.",attribution:"Wikidata / Wikimedia contributors; preserve entity URIs and query snapshot timestamp.",status:"ACQUISITION_IN_PROGRESS",completedLanguages:[],coverage:{},limitations:["Structured entity relations are not contextual sentence-level semantic annotations.","Lexeme availability is uneven; zero retrieved rows does not mean a language has no lexemes.","ISO base language codes do not establish coverage of all 97 exact regional BCP-47 tags.","This snapshot does not provide human-annotated discourse context, evidence-grounded QA or natural-language continuations.","Do not convert triples into fabricated sentences; preserve structured records until a faithful adapter and task-specific evaluation exist."]};
+ let manifest={dataset:"Wikidata structured data and Lexeme namespace",endpoint:ENDPOINT,queryLanguageCodes:LANGS,properties:PROPS,acquiredAt:new Date().toISOString(),rightsBasis:"CC0-1.0",rightsEvidence:"Wikidata official licensing policy: structured data in main, Property, Lexeme and EntitySchema namespaces is public domain under CC0.",attribution:"Wikidata / Wikimedia contributors; preserve entity URIs and query snapshot timestamp.",status:"ACQUISITION_IN_PROGRESS",completedLanguages:[],coverage:{},lexemeQueryErrors:{},limitations:["Structured entity relations are not contextual sentence-level semantic annotations.","Lexeme availability is uneven; zero retrieved rows does not mean a language has no lexemes.","ISO base language codes do not establish coverage of all 97 exact regional BCP-47 tags.","This snapshot does not provide human-annotated discourse context, evidence-grounded QA or natural-language continuations.","Do not convert triples into fabricated sentences; preserve structured records until a faithful adapter and task-specific evaluation exist."]};
  try{manifest=JSON.parse(await readFile(manifestPath,"utf8"));}catch{}
  const completed=new Set(manifest.completedLanguages??[]);
  for(const lang of LANGS){
@@ -44,7 +44,7 @@ async function main(){
   }
   const entityQuery='SELECT ?item ?label ?description ?property ?value ?valueLabel WHERE { ?item ?property ?value . VALUES ?property { wdt:P31 wdt:P279 wdt:P361 wdt:P17 wdt:P131 } ?item rdfs:label ?label . FILTER(LANG(?label)="'+lang+'") OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description)="'+lang+'") } OPTIONAL { ?value rdfs:label ?valueLabel . FILTER(LANG(?valueLabel)="'+lang+'") } } LIMIT 300';
   const lexemeQuery='SELECT ?lexeme ?lemma WHERE { ?lexeme a ontolex:LexicalEntry; wikibase:lemma ?lemma; dct:language/wdt:P218 "'+lang+'" . } LIMIT 300';
-  const entities=await query(entityQuery);await sleep(5000);const lexemes=await query(lexemeQuery);
+  const entities=await query(entityQuery);await sleep(5000);let lexemes={results:{bindings:[]}};try{lexemes=await query(lexemeQuery);}catch(error){manifest.lexemeQueryErrors??={};manifest.lexemeQueryErrors[lang]=String(error?.message??error);process.stderr.write("Optional lexeme query failed for "+lang+"; retaining entity relations: "+manifest.lexemeQueryErrors[lang]+"\\n");}
   const e=entities.results.bindings,l=lexemes.results.bindings;
   const entityRows=e.map(row=>({languageCode:lang,entityId:val(row.item)?.split("/").at(-1),entityUri:val(row.item),label:val(row.label),description:val(row.description),propertyUri:val(row.property),propertyId:val(row.property)?.split("/").at(-1),valueUri:val(row.value),valueId:val(row.value)?.split("/").at(-1),valueLabel:val(row.valueLabel),source:"Wikidata structured data",rights:"CC0-1.0"}));
   const lexemeRows=l.map(row=>({languageCode:lang,lexemeId:val(row.lexeme)?.split("/").at(-1),lexemeUri:val(row.lexeme),lemma:val(row.lemma),source:"Wikidata Lexeme namespace",rights:"CC0-1.0"}));
@@ -53,7 +53,7 @@ async function main(){
   await writeAtomic(lexemeFile,toJsonl(lexemeRows));
   completed.add(lang);
   manifest.completedLanguages=[...completed].sort();
-  manifest.coverage[lang]={entityRelationRows:e.length,lexemeRows:l.length};
+  manifest.coverage[lang]={entityRelationRows:e.length,lexemeRows:l.length};manifest.lexemeQueryErrors??={};
   manifest.entityRelationRows=Object.values(manifest.coverage).reduce((n,x)=>n+x.entityRelationRows,0);
   manifest.lexemeRows=Object.values(manifest.coverage).reduce((n,x)=>n+x.lexemeRows,0);
   manifest.status="ACQUISITION_IN_PROGRESS";

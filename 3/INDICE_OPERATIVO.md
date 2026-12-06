@@ -338,3 +338,9 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Cambios y límites de auditoría: [auditoría de reconciliación documental](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
 - Enlaces relativos comprobados en los tres documentos modificados: 21 revisados, 0 destinos inexistentes.
 - El inventario actual contiene **347 archivos Markdown** bajo 3/. La revisión global de contenido y enlaces sigue abierta; esta tanda no certifica los 347 archivos.
+
+## Cuarta tanda de reconciliación documental (2026-12-06)
+
+- Se corrigieron dos afirmaciones históricas que podían leerse como política vigente: el motivo atribuido a pasos de adquisición `skipped` en [estado de fase](ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md) y la antigua interpretación del alcance de `PROJECT_PERMISSIONS.md` en la [bitácora](BITACORA_DE_DESARROLLO.md).
+- Se conservan los resultados reales de esas ejecuciones; se sustituye únicamente la interpretación normativa obsoleta.
+- Se registró la revisión de documentos de desarrollo propio, corpus originales, corpus humano y solicitud a Área 2 en la [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

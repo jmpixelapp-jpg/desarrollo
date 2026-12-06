@@ -89,6 +89,8 @@ La lectura de los mandatos operativos de ambas áreas detectó una ambigüedad r
 
 El árbol `main` consultado en esta pasada contiene 1.050 archivos Markdown. Esta segunda pasada modifica quince documentos operativos adicionales, además de actualizar este informe (16 archivos Markdown en el diff), y sigue siendo focalizada: no se presenta como lectura línea por línea de los 1.050 archivos. La PR resultante requiere comprobar CI sobre su HEAD final; no se afirma que se haya descargado, procesado o entrenado corpus por realizar estos cambios documentales.
 
+**Comprobación de referencias:** se revisaron los enlaces Markdown relativos de los 16 archivos del diff contra el árbol actual del repositorio. Se encontraron cuatro destinos rotos en el plan raíz que se corrigieron para apuntar a los documentos reales de `2/`; la segunda comprobación terminó con **0 enlaces relativos rotos** en esos 16 archivos. Esta comprobación no cubre todos los enlaces de los otros 1.034 Markdown.
+
 **Aclaración RUNTIME-30 añadida en esta revisión:** `1/INSTRUCCIONES_IA.md` distingue el permiso transversal de datos de la allowlist de 30 fuentes aplicable exclusivamente a los pipelines estadístico/neural de RUNTIME-30. También marca como snapshot histórico la antigua prioridad CONTENIDO-30 para que no detenga el trabajo vigente de runtime. La política de desarrollo propio continúa prohibiendo incorporar implementaciones funcionales de terceros.
 
 ## 8. Criterio de cierre

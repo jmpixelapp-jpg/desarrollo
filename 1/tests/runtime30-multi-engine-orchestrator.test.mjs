@@ -59,3 +59,33 @@ test("validates and deduplicates requested layers without inventing context",()=
   assert.equal(request.contextAfter,undefined);
   assert.throws(()=>createRuntime30EngineRequest({text:"",languageTag:"en",requestedLayers:["syntax"]}),/must not be empty/);
 });
+
+
+test("rejects unknown or non-canonical locale tags instead of silently falling back",()=>{
+  for(const languageTag of ["en-ZZ","EN","und","mul","xx"]) {
+    assert.throws(
+      ()=>createRuntime30EngineRequest({text:"hello",languageTag,requestedLayers:["syntax"]}),
+      /exact canonical tag/,
+    );
+  }
+  assert.equal(createRuntime30EngineRequest({text:"hello",languageTag:"pt-BR",requestedLayers:["syntax"]}).languageTag,"pt-BR");
+});
+
+test("rejects unsupported layers, malformed context and oversized requests",()=>{
+  assert.throws(
+    ()=>createRuntime30EngineRequest({text:"hello",languageTag:"en",requestedLayers:["translation"]}),
+    /layer is not supported/,
+  );
+  assert.throws(
+    ()=>createRuntime30EngineRequest({text:"hello",languageTag:"en",requestedLayers:["syntax"],contextBefore:42}),
+    /contextBefore must be a string/,
+  );
+  assert.throws(
+    ()=>createRuntime30EngineRequest({text:"x".repeat(1_048_577),languageTag:"en",requestedLayers:["syntax"]}),
+    /analysis limit/,
+  );
+  assert.throws(
+    ()=>createRuntime30EngineRequest({text:"hello",languageTag:"en",requestedLayers:["syntax"],contextBefore:"x".repeat(65_537)}),
+    /context limit/,
+  );
+});

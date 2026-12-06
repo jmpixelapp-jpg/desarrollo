@@ -97,13 +97,13 @@ Si una respuesta no se conoce, el componente queda **PENDIENTE DE AUDITORÍA** y
 2. Leer `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, `CONTRATO_INTEGRACION.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md`.
 3. Revisar el HEAD de `main` y los cambios recientes; no sobrescribir trabajo concurrente ni editar fuera de `2/`.
 4. Ejecutar primero la auditoría de cumplimiento `OWN-01-01` de manifiestos, lockfiles, imports, carga dinámica, procesos externos, workflows y recursos. No borrar ni sustituir dependencias sin revisar consumidores y pruebas.
-5. Continuar la prioridad P0 de recursos reales y propios de los 30 idiomas. Los datos externos solo se admiten como referencia/evaluación separada, tras revisar derechos; nunca como software ni como recurso funcional de runtime. No saltar a interpretación.
+5. Continuar en paralelo la prioridad de recursos propios y el uso de corpus externos autorizados para desarrollar componentes propios. Los permisos generales de datos externos no eliminan la allowlist específica que rige los pipelines de entrenamiento estadístico/neural de RUNTIME-30. No integrar software ni modelos de terceros.
 6. Implementar la solución propia dentro de `2/`, añadir pruebas, ejecutar validaciones y documentar resultados exactos.
 7. Si una capacidad requiere otra área, documentar el contrato o propuesta dentro de `2/`; no editar archivos ajenos.
 
 ## 9. Relación con la prioridad de 30 idiomas
 
-Esta política no reduce ni cambia el orden aprobado por el propietario: primero obtener y preservar datos reales en los 30 idiomas (G-DATA-30 y G-EXTRACT-30); solo después interpretar correctamente esos datos; finalmente evaluar los 870 pares direccionales de traducción. Cada extractor, analizador, recurso funcional y motor será desarrollo propio. No declarar cobertura por aceptar códigos, usar perfiles metadata-only, fixtures sintéticos o servicios externos.
+Esta política exige desarrollo propio y no establece una secuencia que detenga otras áreas: RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan en paralelo. G-DATA-30 y G-EXTRACT-30 condicionan la aceptación de sus capacidades y las integraciones dependientes; no bloquean el trabajo independiente. Cada extractor, analizador, recurso funcional y motor será desarrollo propio. No declarar cobertura por aceptar códigos, usar perfiles metadata-only, fixtures sintéticos o servicios externos.
 
 ## 10. Estado honesto de cumplimiento de Área 1
 

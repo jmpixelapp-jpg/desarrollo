@@ -1,3 +1,24 @@
+# Autorización transversal del propietario — corpus y textos externos en todo el proyecto
+
+**Vigencia:** 2026-12-06 · **Ámbito:** repositorio completo, áreas 1 (RUNTIME-30), 2 (DATA-30), 3 (COMPRENSIÓN-30) y componentes compartidos.
+
+El propietario autoriza a todo el proyecto a utilizar textos, obras, corpus y otros datos lingüísticos externos como insumos del desarrollo de componentes propios. Según los derechos y términos aplicables a cada recurso, el uso puede comprender búsqueda, adquisición, descarga, almacenamiento privado, catalogación, preparación, procesamiento, análisis, extracción de señales, desarrollo, entrenamiento o ajuste de componentes propios, calibración, pruebas, regresión y evaluación. Esta autorización no es «reference-only» ni «test-only» de forma general y no está limitada a una sola carpeta o área.
+
+La autorización del propietario es transversal, pero **no sustituye ni amplía los derechos de terceros**: cada fuente, obra, edición, traducción, transcripción/OCR, anotación, compilación y release debe revisarse para la operación concreta. Registrar procedencia, versión, licencia/permiso, jurisdicción cuando corresponda, atribución, condiciones de acceso, privacidad, finalidad, particiones, retención y checksum. Si un derecho o término no cubre el uso previsto, bloquear esa fuente para esa operación concreta y buscar una alternativa; no convertir un bloqueo puntual en prohibición global.
+
+Esta autorización cubre datos, no implementaciones: no autoriza copiar ni incorporar código, software, bibliotecas, APIs, servicios funcionales, motores, modelos preentrenados o pesos de terceros. Los componentes del proyecto siguen siendo propios. Tampoco convierte datos externos en escritos originales del proyecto, autoría propia, corpus humano propio ni etiquetas gold; no libera cuarentenas históricas ni acredita operaciones no ejecutadas.
+
+## Reglas de alcance entre áreas
+
+- **Regla general para las áreas 1, 2 y 3:** pueden utilizar fuentes externas admitidas para desarrollar y mejorar sus componentes propios, cada una dentro de sus responsabilidades y contratos.
+- **DATA-30 (2/):** DATA-159 documenta el circuito de adquisición y uso de materiales lingüísticos externos; el intake de originales humanos propios continúa separado y conserva sus propios requisitos de autoría, firmas y aceptación.
+- **COMPRENSIÓN-30 (3/):** la política específica de Área 3 desarrolla esta autorización transversal y mantiene la cuarentena de sus 29 archivos históricos.
+- **RUNTIME-30 (1/):** la autorización general permite el uso de datos externos en tareas de desarrollo compatibles; las autorizaciones específicas de entrenamiento estadístico/neural del runtime mantienen su allowlist de 30 fuentes para esos pipelines y checkpoints mientras no exista una ampliación versionada de esa autorización específica. Esta limitación de un pipeline de RUNTIME-30 no restringe el uso autorizado de datos en DATA-30, COMPRENSIÓN-30 u otros componentes.
+
+En caso de conflicto, aplicar esta autorización transversal para el permiso general de desarrollo de datos externos y conservar las reglas más específicas de cada pipeline, fuente, release, privacidad, seguridad y distribución cuando regulen una operación concreta. Las notas históricas «reference-only», «solo referencia», «test-only» o «no corpus externos» quedan sustituidas como prohibiciones generales; se conservan como registros de lo que regía en su fecha. Los estados de cuarentena, exclusiones de fuentes concretas y bloqueos técnicos específicos permanecen vigentes hasta que exista una decisión documentada que los cambie.
+
+---
+
 # Permiso del propietario — RUNTIME-30
 
 **Ampliación expresa del 2026-12-06:** el propietario autoriza el diseño, implementación y entrenamiento privado de un motor neuronal multilingüe propio con las mismas 30 fuentes exactas de la allowlist. La autorización completa, sus límites de licencia, privacidad, checkpoints, evaluación y publicación están en [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). Esta ampliación modifica el límite anterior que restringía el entrenamiento externo al perfil estadístico: desde esta fecha también se permite entrenamiento neuronal propio, sin ampliar las fuentes autorizadas.

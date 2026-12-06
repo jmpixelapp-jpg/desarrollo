@@ -85,7 +85,7 @@ const DEFAULT_RATE = 0.025;
 const TASK_SET = new Set<string>(NARRATIVE_NEURAL_TASKS);
 
 function assertNonEmpty(value: unknown, name: string): asserts value is string {
-  if (typeof value !== "string" || !value.trim() || value.trim() !== value) {
+  if (typeof value !== "string" || !value.trim()) {
     throw new TypeError(name + " debe ser texto no vacío y sin espacios exteriores.");
   }
 }
@@ -159,7 +159,7 @@ function features(text: string, languageTag: string, size: number): number[] {
   return vector.map(value => value / norm);
 }
 function seededRandom(seed: string): () => number {
-  let state = Number.parseInt(createHash("sha256").update(seed).digest("hex").slice(0, 8), 16) || 1;
+  let state = Number.parseInt(createHash("sha256").update(seed, "utf8").digest("hex").slice(0, 8), 16) || 1;
   return () => {
     state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
     return ((state >>> 0) / 0xffffffff) * 2 - 1;
@@ -269,7 +269,7 @@ export function trainNarrativeNeuralModel(
     }
     epochReports.push({ epoch, meanCrossEntropy: Number((totalLoss / Math.max(1, trained)).toFixed(6)) });
   }
-  const digest = createHash("sha256").update(JSON.stringify(records)).digest("hex");
+  const digest = createHash("sha256").update(JSON.stringify(records), "utf8").digest("hex");
   const model: NarrativeNeuralModel = Object.freeze({
     engineId: NARRATIVE_NEURAL_ENGINE_ID,
     version: NARRATIVE_NEURAL_ENGINE_VERSION,

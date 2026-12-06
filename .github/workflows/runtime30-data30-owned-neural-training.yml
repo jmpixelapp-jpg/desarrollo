@@ -5,6 +5,9 @@ on:
     paths:
       - "1/scripts/train-data30-owned-neural-runtime30.mjs"
       - "1/src/runtime30-neural-engine.ts"
+      - "1/src/runtime30-neural-memory.ts"
+      - "1/src/index.ts"
+      - "1/tests/runtime30-neural-memory.test.mjs"
       - "1/package.json"
       - "2/data/original-written-corpus-30/**"
       - "2/data/source-corpus-intake/target-registry.json"

@@ -8,6 +8,7 @@ import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
 export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.2.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "unicode-token-elman-rnn-bptt-multitask-v1" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
@@ -319,7 +320,7 @@ export class NarrativeNeuralSequenceEngine {
 
   advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguage(language)&&this.supportsVariant(variant),"El modelo no cubre el idioma/variante solicitado.");
-    invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de memoria vacío o demasiado largo.");
+    invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de memoria vacío o demasiado largo.");
     let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
     let processedChunks=previousState?.processedChunks??0;
     const chaptersSeen=(previousState?.chaptersSeen??0)+1;
@@ -329,7 +330,7 @@ export class NarrativeNeuralSequenceEngine {
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
-    const tokens=tokenize(text,16384);
+    const tokens=tokenize(text,16_384);
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
       const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
@@ -365,7 +366,7 @@ export class NarrativeNeuralSequenceEngine {
   predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
     threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequencePrediction{
     if(!this.supportsLanguage(language)||!variant||!this.supportsVariant(variant)){
-      invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
+      invariant(typeof text==="string"&&text.trim().length>0&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de inferencia vacío o demasiado largo.");
       invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
       invariant(this.#artifact.heads[task],"No existe cabeza entrenada para "+task+".");
       return Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});

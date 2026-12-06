@@ -7,6 +7,7 @@ on:
       - ".github/workflows/data30-mixed-nine-objective-training.yml"
       - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
       - "2/scripts/audit-data30-mixed-nine-task-dataset.mjs"
+      - "2/scripts/audit-data30-nine-task-launch-readiness.mjs"
       - "2/scripts/data30-rights-policy.mjs"
       - "2/scripts/external-training-source-policy.mjs"
       - "2/data/external-training-sources/registry.json"

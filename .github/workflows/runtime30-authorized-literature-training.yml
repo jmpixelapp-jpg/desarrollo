@@ -1,23 +1,10 @@
 name: RUNTIME-30 — expandable authorized 30-language multi-engine training
 
 on:
+  # Manual fallback only. The canonical automatic/scheduled trainer is
+  # area-1-runtime30-licensed-literature-training.yml; keeping two automatic
+  # acquisition jobs caused duplicate downloads and competing private training.
   workflow_dispatch:
-  # Run private acquisition and all three own-model training tracks when their
-  # implementation or authorization inputs change on main.
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/runtime30-authorized-literature-training.yml"
-      - "1/src/runtime30-neural-engine.ts"
-      - "1/src/runtime30-statistical-engine.ts"
-      - "1/src/runtime30-specialist-corpus-training.ts"
-      - "1/src/runtime30-language-specialist-engine.ts"
-      - "1/src/runtime30-multi-engine-orchestrator.ts"
-      - "1/scripts/train-approved-literature-runtime30.mjs"
-      - "1/scripts/acquire-train-approved-literature-runtime30.mjs"
-      - "1/scripts/external-corpus-policy.mjs"
-      - "1/data/external-corpus/authorized-literature-sources-v1.json"
-
 permissions:
   contents: read
 

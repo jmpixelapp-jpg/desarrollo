@@ -88,7 +88,8 @@ test("exact target metadata is discovered without inferring variants or claiming
 
 test("discovery refuses to report a complete scan after pagination is truncated",async()=>{
   const catalog=await loadArea2SourceCorpusTargetCatalog();
-  const fetchImpl=async()=>new Response(JSON.stringify({total:5000,items:[]}),{
+  const items=Array.from({length:100},(_,index)=>item("other-"+String(index).padStart(8,"0"),"zz-ZZ"));
+  const fetchImpl=async()=>new Response(JSON.stringify({total:5000,items}),{
     status:200,headers:{"content-type":"application/json"}
   });
   await assert.rejects(

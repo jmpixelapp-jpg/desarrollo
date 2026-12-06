@@ -1,5 +1,16 @@
 > **PRECEDENCIA VIGENTE — 2026-12-06:** este archivo es una bitácora acumulativa de RUNTIME-30. Sus entradas fechadas de «reference-only», fuentes bloqueadas o pipelines omitidos describen decisiones y ejecuciones de aquellos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
+## 2026-12-06 — endurecimiento de integración y ejecución multilingüe
+
+- Orquestador: `createRuntime30EngineRequest` valida tags BCP 47 canónicos exactos del catálogo, capas soportadas, tipos de texto/contexto y límites (1.048.576 unidades UTF-16 para texto; 65.536 para contexto combinado). No permite fallback a idioma base ni variantes desconocidas.
+- Se añadieron pruebas adversariales para tags inválidos/no canónicos, variantes exactas, capas no soportadas, contexto mal tipado y exceso de límites. Se exportaron los límites como parte de la API pública.
+- La arquitectura especialista sigue usando recursos aprobados por variante exacta y contexto explícito; cuando falta recurso conserva estado unavailable/abstention en vez de inventar un análisis. El orquestador conserva evidencias contradictorias de los tres motores.
+- Commits de este bloque: `57693e2a3d9e7a73bec4664c88653a0548850bd5`, `77f23242cbafbce8a9e6170185e0d30c441284b1`, `78d205b9e9603d37d038f9141e67879df0459a47`, `ab0bb466f9bac52ab5d9c49d460528da125382ec`.
+- Entrenamiento externo: el permiso vigente corresponde solo a las 30 obras exactas del manifiesto CC0/dominio público verificable. El workflow privado `47621199460` sigue ejecutando adquisición, entrenamiento y verificación; no se amplía la allowlist. Textos brutos y checkpoints permanecen fuera del repositorio.
+- CI de este nuevo commit todavía debe concluir; no se atribuye PASS hasta revisar los resultados.
+
+---
+
 ## 2026-12-06 — primera adquisición y entrenamiento neuronal privado 30/30 verificados; ledger IA implementado
 
 ### Entrenamiento real completado

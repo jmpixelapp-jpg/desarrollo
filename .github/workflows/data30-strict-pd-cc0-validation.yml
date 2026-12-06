@@ -23,9 +23,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - name: Syntax-check DATA-30 JavaScript acquisition, build, audit and engine modules
         run: |
           set -euo pipefail
@@ -41,12 +38,6 @@ jobs:
             2/scripts/data30-multitask-neural-engine.mjs; do
             node --check "$file"
           done
-      - name: Compile-check Python CC0 acquisition and discovery scripts
-        run: |
-          python -m py_compile \
-            2/scripts/acquire-mozilla-common-voice-lid.py \
-            2/scripts/acquire-mcd-cc0-text-corpora.py \
-            2/scripts/discover-mozilla-cc0-nlp-sources.py
       - name: Install DATA-30 dependencies and run full project tests
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund

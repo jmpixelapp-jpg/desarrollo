@@ -24,7 +24,7 @@ No utiliza modelos, pesos, código, bibliotecas, APIs ni servicios neuronales de
 
 ## Uso mínimo
 
-Los ejemplos deben incluir tarea, etiqueta, idioma, variante y procedencia completa. Para datos externos se exige `origin: "external-corpus"`, `rightsVerified: true`, licencia identificada y partición/finalidad coherentes. Los datos sintéticos se etiquetan `synthetic-test` y nunca se cuentan como corpus auténtico.
+Los ejemplos deben incluir tarea, etiqueta, idioma, variante y procedencia completa, incluido `workId` estable para agrupar capítulos/fragmentos de una misma obra. Para datos externos se exige `origin: "external-corpus"`, `rightsVerified: true`, licencia identificada y partición/finalidad coherentes. Los datos sintéticos se etiquetan `synthetic-test` y nunca se cuentan como corpus auténtico.
 
 ```ts
 const engine = NarrativeNeuralEngine.train(trainingExamples, {
@@ -65,7 +65,7 @@ Añadir un codificador secuencial neuronal con contexto de oración/documento, e
 
 ## Entrenamiento privado e integración en la tubería
 
-El comando `npm run neural:train` consume un JSONL privado en `3/.private-training-corpus/comprehension30/training.jsonl` (o rutas explícitas dentro de ese directorio). Cada línea es un ejemplo `NarrativeNeuralExample` con `provenance.split` igual a `train` o `test`. Las particiones deben estar separadas por `sourceDocumentId`; los ejemplos externos requieren URL HTTPS, checksum SHA-256, licencia, derechos verificados, permisos diferenciados de entrenamiento/evaluación y revisión de privacidad. El CLI rechaza fixtures sintéticos.
+El comando `npm run neural:train` consume un JSONL privado en `3/.private-training-corpus/comprehension30/training.jsonl` (o rutas explícitas dentro de ese directorio). Cada línea es un ejemplo `NarrativeNeuralExample` con `provenance.split` igual a `train` o `test`. Las particiones deben estar separadas por `workId` (además de conservar `sourceDocumentId` y `documentId`); los ejemplos externos requieren URL HTTPS, URL de evidencia de derechos, checksum SHA-256, licencia, derechos verificados, permisos diferenciados de entrenamiento/evaluación y revisión de privacidad. El CLI rechaza fixtures sintéticos.
 
 Para exigir las ocho tareas en las 97 variantes: `npm run neural:train -- --require-all-97`. El checkpoint se escribe en el mismo espacio privado y nunca se versiona. El artefacto contiene pesos y metadatos agregados, no textos.
 

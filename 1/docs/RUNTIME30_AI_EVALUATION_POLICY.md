@@ -72,3 +72,17 @@ Esta política no amplía ni sustituye `PROJECT_PERMISSIONS.md`, `AGENTS.md` ni 
 ## Documentos históricos
 
 Las referencias anteriores a validación humana obligatoria, doble revisión, adjudicación externa, autenticación de hablantes o contadores 0/30 y 0/97 se conservan únicamente como registro histórico de la política anterior. No son tareas pendientes, no son puertas de aceptación y no pueden bloquear el desarrollo actual. Si un documento operativo contradice esta política, esta política vigente prevalece y el documento contradictorio debe actualizarse.
+
+
+## Implementación del ledger de evaluación por IA — 2026-12-06
+
+Se incorporó `src/runtime30-ai-evaluation-ledger.ts` y su exportación pública. El componente deriva el estado por tag exacto del catálogo, sin heredar aceptación desde el idioma base hacia una variante ni en sentido inverso.
+
+- Universo de evaluación: los 30 idiomas base y los tags regionales catalogados (97 tags en total).
+- Matriz por tag: seis dimensiones (`morphology`, `syntax`, `semantics`, `pragmatics`, `integration`, `robustness)) y cinco escenarios (`ordinary`, `negative`, `ambiguous`, `adversarial`, `abstention`): 30 celdas requeridas por tag.
+- Cada registro exige clasificación de procedencia, resultado, estado de implementación, ejecución real del runtime, estado de CI, referencias de evidencia, commit y versión del runtime. No almacena texto bruto.
+- `accepted-internal` solo se deriva si las 30 celdas tienen evidencia aprobada y, además, implementación completa, ejecución real y CI aprobada. Fallos, CI fallida o ejecución rechazada impiden la aceptación; casos inconclusos no se cuentan como aprobados.
+- Los tags base y variantes se contabilizan por separado. Un caso `pt` no aprueba `pt-BR`, por ejemplo.
+- La suite del ledger prueba catálogo, estados pendientes/parciales/fallidos, aceptación exacta de una variante, IDs duplicados, referencias ausentes y el bloqueo por CI fallida.
+
+**Límite actual:** la implementación del ledger y sus pruebas no equivalen a haber completado las evaluaciones lingüísticas. No se deben contabilizar tags como aceptados hasta cargar casos reales de evaluación IA con sus referencias y regresiones. Los casos generados por IA siguen clasificados como evaluación interna, nunca como gold humano independiente.

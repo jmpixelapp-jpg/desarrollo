@@ -53,26 +53,18 @@ export function mapExternalLanguage(value, catalog) {
   return { baseLanguage: alias, languageTag: alias, exactTag: false };
 }
 
-export function classifyExternalLicense(value, { allowAttribution = false } = {}) {
+export function classifyExternalLicense(value) {
   if (typeof value !== "string" || !value.trim()) {
     return { status: "blocked", licenseId: "unknown", attributionRequired: false, reason: "missing-license" };
   }
-  const text = value.toLowerCase().replaceAll("_", "-").replace(/\s+/g, " ").trim();
-  if (/public domain|public-domain|u\.s\. federal.*public domain|us federal.*public domain/.test(text)) {
+  const text = value.toLowerCase().replaceAll("_", "-").replace(/\\s+/g, " ").trim();
+  if (/public domain|public-domain|u\\.s\\. federal.*public domain|us federal.*public domain/.test(text)) {
     return { status: "approved", licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
   }
-  if (/cc0(?:-1\.0| 1\.0)?|creative commons zero|creativecommons\.org\/publicdomain\/zero\/1\.0/.test(text)) {
+  if (/cc0(?:-1\\.0| 1\\.0)?|creative commons zero|creativecommons\\.org\\/publicdomain\\/zero\\/1\\.0/.test(text)) {
     return { status: "approved", licenseId: "cc0-1.0", attributionRequired: false, reason: "cc0" };
   }
-  if (/cc[\s-]*by[\s-]*4\.0|creative commons attribution 4\.0|creativecommons\.org\/licenses\/by\/4\.0/.test(text)) {
-    return { status: allowAttribution ? "approved" : "blocked", licenseId: "cc-by-4.0", attributionRequired: true,
-      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
-  }
-  if (/odc[\s-]*by[\s-]*1\.0|open data commons attribution license 1\.0|opendatacommons\.org\/licenses\/by\/1-0/.test(text)) {
-    return { status: allowAttribution ? "approved" : "blocked", licenseId: "odc-by-1.0", attributionRequired: true,
-      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
-  }
-  return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-initial-allowlist" };
+  return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-owner-pd-cc0-allowlist" };
 }
 
 const isHttps = value => {
@@ -278,9 +270,7 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
 
 const TRAINING_LICENSE_PRIORITY = Object.freeze({
   "public-domain": 0,
-  "cc0-1.0": 1,
-  "cc-by-4.0": 2,
-  "odc-by-1.0": 3
+  "cc0-1.0": 1
 });
 
 function compareTrainingSourcePreference(left, right) {
@@ -434,7 +424,7 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
 
   for (const record of holdoutRecords) {
     if (!record || record.schemaVersion !== "1.0.0" ||
-        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"].includes(record.license) ||
+        !["public-domain", "cc0-1.0"].includes(record.license) ||
         typeof record.documentId !== "string" || !record.documentId.trim() ||
         typeof record.baseLanguage !== "string" || !Object.hasOwn(ALIASES, record.baseLanguage) ||
         typeof record.text !== "string" || !record.text.trim() ||
@@ -571,7 +561,7 @@ function parseArguments(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--help") { args.help = true; continue; }
-    if (arg === "--allow-attribution") { args.allowAttribution = true; continue; }
+    if (arg === "--allow-attribution") throw Object.assign(new Error("Attribution licenses are excluded; only Public Domain/CC0 are permitted."), {code:"SOURCE_LICENSE_DENIED"});
     const value = argv[i + 1];
     if (!value || value.startsWith("--")) throw new Error("Falta valor para " + arg + ".");
     if (arg === "--mode") args.mode = value;
@@ -608,6 +598,7 @@ function parseArguments(argv) {
 
 export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
+  if (args.allowAttribution) throw Object.assign(new Error("Attribution licenses are excluded; only Public Domain/CC0 are permitted."), {code:"SOURCE_LICENSE_DENIED"});
   if (args.mode === "prepare-common-voice-directory" || args.mode === "train" ||
       (args.mode === "prepare" && args.format === "common-voice-tsv")) {
     throw Object.assign(new Error("Common Voice/Mozilla is explicitly excluded by owner policy."), {code:"SOURCE_NOT_ALLOWLISTED"});

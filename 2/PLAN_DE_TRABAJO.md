@@ -64,7 +64,7 @@
 5. La salida excluye textos, IDs documentales/de fuente y hashes individuales.
 
 ## Límites
-El resultado certifica integridad mecánica, no calidad nativa ni comprensión. No altera corpus, gates, datos externos o runtime; COMPRENSIÓN-30 sigue bloqueada hasta cumplir la prioridad de adquisición DATA-30.
+El resultado certifica integridad mecánica, no calidad nativa ni comprensión. No altera corpus ni gates. La falta de paquetes reales puede limitar la aceptación de DATA-30 y las integraciones dependientes, pero no bloquea el desarrollo independiente de COMPRENSIÓN-30, que continúa en paralelo.
 ---
 
 # DATA-114 — cola de revisión CJK con evidencia por tag — INTEGRADO (3 de diciembre de 2026)
@@ -299,9 +299,9 @@ Se incorporaron 35 candidatos chinos desde 180 escritos (`zh` y ocho tags region
 3. Priorizar después zh y ja por volumen residual (15.252 y 3.193 grafemas desconocidos, respectivamente) y continuar la ampliación por idioma/tag, con pruebas de spans y del handler real.
 4. Mantener CI para los 1.940 escritos mediante `acquireSourceText`, comprobando agregados globales y por idioma/tag.
 5. Mantener separados RUNTIME-30, G-DATA-30 y G-EXTRACT-30. Los escritos originales asistidos por IA no son corpus humano ni gold.
-6. Texto externo solo bajo DATA-78, con licencia verificada, para entrenamiento auxiliar privado aislado; nunca se mezcla con DATA-30, QA ni gold.
+6. Los textos y corpus externos admitidos se utilizan conforme a DATA-159 y PROJECT_PERMISSIONS, con finalidad, derechos y procedencia registrados. Se mantienen separados de originales humanos propios, QA sintético y gold; los bloqueos de los antiguos entrypoints DATA-78 son técnicos y no una prohibición general.
 
-No iniciar interpretación narrativa mientras las puertas P0 sigan pendientes.
+No declarar aceptación integral ni cerrar las integraciones que dependan de entradas ausentes mientras los gates P0 sigan pendientes. El desarrollo de interpretación narrativa independiente continúa en paralelo.
 ---
 
 # PRIORIDAD REASIGNADA — DATA-30 (PREVALECE SOBRE EL HISTORIAL)
@@ -504,7 +504,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 ## Próxima tarea obligatoria — prioridad P0
 
-La siguiente tanda no debe ampliar el grafo semántico. Debe auditar la adquisición real de datos: mapear por cada uno de los 30 idiomas qué señales se obtienen, qué recursos se usan, qué corpus y pruebas lo respaldan, qué módulos participan y qué queda sin cubrir. Después cerrar brechas con extracción funcional y métricas. La interpretación sigue bloqueada hasta G-DATA-30 y G-EXTRACT-30.
+Esta nota de prioridad de adquisición corresponde a un corte histórico y no bloquea el desarrollo de comprensión. Continuar auditando la adquisición real por idioma —señales, recursos, corpus, pruebas, módulos y brechas— y cerrar brechas con extracción funcional y métricas. DATA-30 y COMPRENSIÓN-30 trabajan en paralelo; G-DATA-30/G-EXTRACT-30 condicionan aceptación e integración dependiente, no el inicio o continuidad de interpretación independiente.
 
 ## Historial técnico previo — no desplaza la prioridad P0
 

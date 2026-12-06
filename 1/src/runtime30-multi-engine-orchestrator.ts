@@ -95,11 +95,23 @@ export async function analyzeWithRuntime30Engines(
     const job = jobs[index];
     if (!result || !job) continue;
     if (result.status === "fulfilled") {
-      if (result.value.engine !== job.name) {
-        failures.push(failureOf(job.name, new Error("Engine response kind does not match its registered slot.")));
+      const response = result.value;
+      const evidenceIds = new Set<string>();
+      const invalidEvidence = response.evidence.some(item => {
+        const invalid = item.engine !== job.name ||
+          item.languageTag !== request.languageTag ||
+          !request.requestedLayers.includes(item.layer) ||
+          typeof item.evidenceId !== "string" ||
+          item.evidenceId.trim().length === 0 ||
+          evidenceIds.has(item.evidenceId);
+        if (typeof item.evidenceId === "string") evidenceIds.add(item.evidenceId);
+        return invalid;
+      });
+      if (response.engine !== job.name || invalidEvidence) {
+        failures.push(failureOf(job.name, new Error("Engine response violates the registered engine, requested language/layers, or evidence identity contract.")));
         continue;
       }
-      responses.push(result.value);
+      responses.push(response);
       executedEngines.push(job.name);
     } else {
       failures.push(failureOf(job.name, result.reason));

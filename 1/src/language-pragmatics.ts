@@ -885,7 +885,9 @@ function decideOccurrence(
   const tied = eligible.filter(candidate =>
     candidate.score === top.score && candidate.positiveCueHits === top.positiveCueHits
   );
-  const runnerUp = candidates.find(candidate => candidate.entryId !== top.entryId);
+  // A pattern that fails its own minimum-evidence threshold is not a
+  // competing interpretation and must not veto a supported speech act/idiom.
+  const runnerUp = eligible.find(candidate => candidate.entryId !== top.entryId);
   const requiredMargin = Math.max(
     top.minimumScoreMargin,
     runnerUp?.minimumScoreMargin ?? top.minimumScoreMargin

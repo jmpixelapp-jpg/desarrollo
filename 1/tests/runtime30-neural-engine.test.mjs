@@ -5,6 +5,7 @@ import {
   evaluateRuntime30NeuralModel,
   parseRuntime30NeuralCheckpoint,
   predictRuntime30NextCodePoint,
+  generateRuntime30Text,
   serializeRuntime30NeuralCheckpoint,
   trainRuntime30NeuralModel,
 } from "../dist/runtime30-neural-engine.js";
@@ -53,6 +54,41 @@ test("blocks any source outside the exact caller-supplied allowlist", () => {
     () => trainRuntime30NeuralModel([{ ...docs[0], sourceId: "unapproved" }], options),
     /not in the approved RUNTIME-30 allowlist/,
   );
+});
+
+test("generates deterministic autoregressive Unicode text while preserving the prompt",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const generationOptions={languageTag:"en",maxNewCodePoints:24,topK:5,temperature:0.8,seed:20261206};
+  const first=generateRuntime30Text(checkpoint,"the ",generationOptions);
+  const second=generateRuntime30Text(checkpoint,"the ",generationOptions);
+  assert.deepEqual(first,second);
+  assert.ok(first.text.startsWith("the "));
+  assert.equal(first.generatedCodePoints,24);
+  assert.equal(Array.from(first.generatedText).length,24);
+  assert.equal(first.languageTag,"en");
+  assert.equal(first.modelVersion,"0.4.0");
+  assert.ok(first.generatedText.length>0);
+});
+
+test("generation validates language tags, prompt, length, temperature, topK and seed",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  assert.throws(()=>generateRuntime30Text(checkpoint," ",{languageTag:"en"}),/at least one Unicode code point/);
+  assert.throws(()=>generateRuntime30Text(checkpoint,"hello",{languageTag:"EN"}),/exact canonical RUNTIME-30 language tag/);
+  assert.throws(()=>generateRuntime30Text(checkpoint,"hello",{languageTag:"en",maxNewCodePoints:0}),/maxNewCodePoints/);
+  assert.throws(()=>generateRuntime30Text(checkpoint,"hello",{languageTag:"en",temperature:0}),/temperature/);
+  assert.throws(()=>generateRuntime30Text(checkpoint,"hello",{languageTag:"en",topK:33}),/topK/);
+  assert.throws(()=>generateRuntime30Text(checkpoint,"hello",{languageTag:"en",seed:1.5}),/safe integer/);
+  assert.throws(()=>generateRuntime30Text(checkpoint,"hello",{languageTag:"fr"}),/no parameters for language/);
+});
+
+test("supports generation from a non-Latin language checkpoint without splitting surrogate pairs",()=>{
+  const checkpoint=trainRuntime30NeuralModel([
+    {sourceId:"source-zh",languageTag:"zh-Hans",text:"春天的河流穿过古老的城市。春天的河流很安静。"},
+  ],{...options,authorizedSourceIds:new Set(["source-zh"])});
+  const result=generateRuntime30Text(checkpoint,"春天",{languageTag:"zh-Hans",maxNewCodePoints:12,seed:9});
+  assert.equal(result.generatedCodePoints,12);
+  assert.ok(Array.from(result.generatedText).every(point=>Array.from(point).length===1));
+  assert.ok(result.text.startsWith("春天"));
 });
 
 test("rejects checkpoints containing unknown or non-canonical language tags", () => {

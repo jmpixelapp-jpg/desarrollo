@@ -25,7 +25,16 @@ const examples = source.split(/\r?\n/u).filter(line => line.trim()).map((line, i
 });
 const trainRows = examples.filter(row => row.provenance?.split === "train");
 const testRows = examples.filter(row => row.provenance?.split === "test");
+const requiredTasks = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
 if (!trainRows.length || !testRows.length) throw new Error("Se requieren particiones provenance.split=train y test.");
+for (const task of requiredTasks) {
+  if (!trainRows.some(row => row.task === task)) {
+    throw new Error("Falta la tarea obligatoria " + task + " en train; no se inicia entrenamiento parcial.");
+  }
+  if (!testRows.some(row => row.task === task)) {
+    throw new Error("Falta la tarea obligatoria " + task + " en test; no se acepta evaluación incompleta.");
+  }
+}
 if (examples.some(row => row.provenance?.origin === "synthetic-test")) {
   throw new Error("El entrenamiento real rechaza fixtures sintéticos; solo se admiten external-corpus o project-original.");
 }
@@ -41,6 +50,12 @@ const model = NarrativeNeuralEngine.train(trainRows, {
   ...(requireAll97 ? { requiredVariants: allVariants, requireAllTasksPerVariant: true } : {})
 });
 const evaluation = model.evaluate(testRows);
+const trainedArtifact = model.exportArtifact();
+for (const row of testRows) {
+  if (!trainedArtifact.heads[row.task]?.labels.includes(row.label)) {
+    throw new Error("Etiqueta de test no aprendida en train para la tarea " + row.task + "; revisar particiones y anotaciones.");
+  }
+}
 const artifact = model.exportArtifact();
 await mkdir(dirname(outputPath), { recursive: true, mode: 0o700 });
 await writeFile(outputPath, JSON.stringify(artifact), { mode: 0o600 });

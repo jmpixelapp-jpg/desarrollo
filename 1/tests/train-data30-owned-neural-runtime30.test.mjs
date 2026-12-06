@@ -26,6 +26,9 @@ const registry = {
   documentCount: 97 * 20,
   variantCount: 97,
   documentsPerTag: 20,
+  baseLanguageDocumentCount: 600,
+  regionalVariantDocumentCount: 1340,
+  corpusShardCount: 15,
   provenance: {
     authorshipClass: "assistant-generated-original-project-writing",
     origin: "project-created",

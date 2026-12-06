@@ -478,7 +478,7 @@ export async function acquirePleiasCommonCorpus({
   runId = "run-001",
   minDocumentCodePoints = MIN_DOCUMENT_CODE_POINTS,
   maxDocumentBytes = MAX_DOCUMENT_BYTES
-19062} = {}) {
+} = {}) {
   if (allowAttribution) fail("Attribution licenses are excluded; only Public Domain/CC0 are permitted.");
   safeId(datasetVersion, "datasetVersion");
   safeId(runId, "runId");

@@ -8,6 +8,7 @@ on:
       - "2/tests/**"
       - "2/package.json"
       - "2/data/external-training-sources/registry.json"
+      - "2/data/source-manifests/**"
       - ".github/workflows/data30-strict-pd-cc0-validation.yml"
   workflow_dispatch:
 permissions:
@@ -45,6 +46,7 @@ jobs:
             2/scripts/audit-data30-mixed-nine-task-dataset.mjs \
             2/scripts/audit-data30-nine-task-launch-readiness.mjs \
             2/scripts/acquire-pd-bible-corpus.mjs \
+            2/scripts/acquire-midvash-bible-data.mjs \
             2/scripts/acquire-tatoeba-cc0-original-sentences.mjs \
             2/scripts/acquire-pleias-cc0-parquet-shard.mjs \
             2/scripts/scan-pleias-cc0-shard-candidates.mjs \

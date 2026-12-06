@@ -17,6 +17,10 @@ const EXTERNAL_TRAINING_SOURCE_POLICY = Object.freeze({
   "mozilla-common-voice": Object.freeze({
     status: "approved-text-only-bulk-directory-import",
     license: "CC0-1.0"
+  }),
+  "multilingual-open-text-mot": Object.freeze({
+    status: "approved-private-training-with-attribution",
+    license: "CC-BY-4.0"
   })
 });
 
@@ -947,8 +951,18 @@ export async function main(argv = process.argv.slice(2)) {
     if (prepared.some(item => item.datasetId === datasetId && String(item.license).toLowerCase() !== expectedLicense)) {
       throw new Error("El lote de entrenamiento contiene una licencia que no coincide con el registro de " + datasetId + ".");
     }
+    if (expectedLicense === "cc-by-4.0" && prepared.some(item => item.datasetId === datasetId &&
+        (item.attributionRequired !== true || typeof item.attribution?.citation !== "string" || !item.attribution.citation.trim()))) {
+      throw new Error("El lote CC-BY requiere atribución por registro y cita bibliográfica conservada: " + datasetId + ".");
+    }
   }
+  const attributionNotices = [...new Map(prepared.filter(item => item.attributionRequired === true)
+    .map(item => [item.datasetId + "@" + item.datasetVersion, {
+      datasetId:item.datasetId, datasetVersion:item.datasetVersion, license:item.license,
+      citation:item.attribution?.citation || null, attributionRecordCount:prepared.filter(record => record.datasetId === item.datasetId).length
+    }])).values()];
   const model = trainCharacterNgramProfiles(prepared);
+  model.attributionNotices = attributionNotices;
   model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
   model.licenses = [...new Set(prepared.map(item => item.license))].sort();
   model.trainingOnly = true;
@@ -958,7 +972,7 @@ export async function main(argv = process.argv.slice(2)) {
   await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
   const summary = {
     modelId: model.modelId, modelType: model.modelType, purpose: model.purpose,
-    datasets: model.datasets, licenses: model.licenses, languages: Object.keys(model.languages),
+    datasets: model.datasets, licenses: model.licenses, attributionNotices, languages: Object.keys(model.languages),
     trainedLanguages: Object.entries(model.languages).filter(([, item]) => item.status === "trained-provisional").map(([lang]) => lang),
     lowVolumeLanguages: Object.entries(model.languages).filter(([, item]) => item.status !== "trained-provisional").map(([lang]) => lang),
     trainingDocuments: model.trainingDocuments, holdoutDocuments: model.holdoutDocuments, modelPath,

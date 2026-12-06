@@ -3088,3 +3088,11 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Añadida regresión para las siete capas especializadas (morfología, sintaxis, relaciones gramaticales, semántica, relaciones semánticas, pragmática y ambigüedad).
 - Esta mejora es observabilidad/contrato, no una afirmación de que existan recursos lingüísticos profundos para los 30 idiomas.
 
+
+
+### Integración de contexto y evaluación estadística — nueva iteración
+
+- El motor neuronal incorpora `contextBefore` al contexto del fragmento y excluye `contextAfter` para evitar fuga futura. Se conserva el tamaño de ventana y se informa únicamente si se usó contexto previo, nunca el texto.
+- El adaptador estadístico expone rango y log-likelihood del idioma base solicitado, incluso para tags regionales como `en-GB`, manteniendo el conjunto de candidatos y sin asignar idioma ni confianza.
+- Añadidas regresiones para ranking estadístico por idioma y resolución regional, y para uso de contexto previo sin fuga de contexto futuro.
+- Estos cambios están en main; sus gates de CI están ejecutándose. No se declaran aprobados hasta que finalicen las suites completas.

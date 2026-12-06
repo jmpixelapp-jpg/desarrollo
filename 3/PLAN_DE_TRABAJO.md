@@ -2716,7 +2716,7 @@ La prueba de imports directos se ejecutó en el workflow Área 3 #46547545851: t
 - [ ] Coordinar con Área 1 campos/attestations de originalidad y adjudicación gold; separar proveedor y titular.
 - [ ] Recibir paquetes serializados de corpus auténtico, con revisión humana, permisos y procedencia trazables, por cada idioma.
 - [ ] Ejecutar CI y revisar typecheck, build y pruebas del snapshot.
-- [ ] Mantener Puerta A abierta y Fase B bloqueada hasta evidencia 30/30.
+- [ ] Mantener Puerta A abierta y no declarar aceptación integral hasta evidencia 30/30. **La puerta no bloquea el desarrollo paralelo de Fase B**; solo limita la aceptación y la integración que dependan de esos paquetes.
 
 Las casillas completadas describen trabajo escrito; la validación CI debe verificarse en el commit resultante.
 

@@ -25,6 +25,10 @@
 - No se modificaron código, datos, corpus, manifiestos, allowlists, scripts, guards ni workflows.
 - No se declara CI aprobada hasta observar checks de la PR. Tampoco se afirma que se haya ejecutado adquisición o entrenamiento.
 
+## Precisión adicional de alcance
+
+En la revisión posterior de esta misma pasada se aclaró en `PRIORIDAD_MAESTRA_30_IDIOMAS.md` que el lote original/sintético de DATA-30 es una línea de trabajo propia y no una prohibición de adquirir o utilizar corpus externos autorizados. En `2/SPRINT_ENTREGA_48_HORAS.md` se delimitó de igual modo la instrucción «sin contenido de terceros» al lote sintético específico, preservando el permiso transversal de `PROJECT_PERMISSIONS.md` y DATA-159. El total de documentos distintos modificados sigue siendo nueve.
+
 ## Archivos modificados
 
 - `README.md`

@@ -177,6 +177,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   embeddingSize:8,
   maxVocabulary:128
  });
+ neuralTrainingDocuments.length=0;
  const neuralCheckpointJson=serializeRuntime30NeuralCheckpoint(neuralCheckpoint)+"\n";
  const neuralCheckpointSha256=sha256(neuralCheckpointJson);
  const neuralCheckpointBytes=Buffer.byteLength(neuralCheckpointJson,"utf8");

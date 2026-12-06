@@ -1,16 +1,6 @@
 name: RUNTIME-30 — private training from DATA-30 owned corpus
 
 on:
-  push:
-    branches:
-      - runtime30/data30-owned-corpus-training-20261206
-    paths:
-      - "1/scripts/train-data30-owned-neural-runtime30.mjs"
-      - "1/src/runtime30-neural-engine.ts"
-      - "1/package.json"
-      - "2/data/original-written-corpus-30/**"
-      - "2/data/source-corpus-intake/target-registry.json"
-      - ".github/workflows/runtime30-data30-owned-neural-training.yml"
   pull_request:
     paths:
       - "1/scripts/train-data30-owned-neural-runtime30.mjs"
@@ -25,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: runtime30-data30-owned-neural-training-${{ github.ref }}
-  cancel-in-progress: false
+  group: runtime30-data30-owned-neural-training-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   train-private:

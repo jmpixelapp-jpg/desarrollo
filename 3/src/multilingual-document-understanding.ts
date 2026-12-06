@@ -24,7 +24,7 @@ import type { MultilingualPropositionFrameIntegrationReport } from "./multilingu
 import type { MultilingualEventParticipantBridgeReport } from "./multilingual-event-participant-bridge.js";
 import type { MultilingualEventFrameConcordanceReport } from "./multilingual-event-frame-concordance.js";
 import { buildMultilingualDocumentReadingContext, type MultilingualDocumentReadingContextReport } from "./multilingual-document-reading-context.js";
-import { selectNarrativeNeuralSequenceEngineForDocument, type NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import { selectNarrativeNeuralSequenceEngineForDocument, type NarrativeNeuralSequenceEngine, type NarrativeNeuralSequenceMemoryState } from "./narrative-neural-sequence-engine.js";
 import { classifyNarrativeEvidenceWithSequenceEngine, type NarrativeNeuralSequenceEvidenceReport, type NarrativeNeuralSequenceEvidenceUnit } from "./narrative-neural-sequence-evidence-adapter.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
@@ -64,6 +64,8 @@ export interface MultilingualDocumentUnderstandingOptions {
   readonly neuralEngine?: NarrativeNeuralSequenceEngine;
   /** Optional pool: prefers the external specialist for English and project model for other languages. */
   readonly neuralEngines?: readonly NarrativeNeuralSequenceEngine[];
+  /** Pass the previous chapter state; persist report.neuralMemoryState for the next chapter. */
+  readonly neuralMemoryState?: NarrativeNeuralSequenceMemoryState;
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -94,6 +96,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly eventContextGraph: NarrativeEventContextGraphReport;
   readonly readingContext: MultilingualDocumentReadingContextReport;
   readonly neuralEvidence?: NarrativeNeuralSequenceEvidenceReport;
+  readonly neuralMemoryState?: NarrativeNeuralSequenceMemoryState;
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
@@ -403,7 +406,7 @@ export function understandMultilingualDocument(
     }
     if (snapshot.text.length > 0) pushUnit("coherence", "coherence:document",
       evidence(snapshot, 0, snapshot.text.length));
-    neuralEvidence = classifyNarrativeEvidenceWithSequenceEngine({ snapshot, engine: neuralEngine, units });
+    neuralEvidence = classifyNarrativeEvidenceWithSequenceEngine({ snapshot, engine: neuralEngine, units, memoryState: options.neuralMemoryState });
   }
 
   return Object.freeze({
@@ -430,6 +433,7 @@ export function understandMultilingualDocument(
     eventContextGraph,
     readingContext,
     ...(neuralEvidence !== undefined ? { neuralEvidence } : {}),
+    ...(neuralEvidence?.nextMemoryState !== undefined ? { neuralMemoryState: neuralEvidence.nextMemoryState } : {}),
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
@@ -501,7 +505,7 @@ export function understandMultilingualDocument(
       "Las relaciones temporales se proponen a partir de marcadores explícitos y eventos candidatos previos; no constituyen una cronología absoluta y conservan referentes ambiguos.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       ...readingContext.limitations,
-      ...(neuralEvidence ? ["Las salidas neuronales clasifican evidencia ya propuesta; siguen siendo candidatas y no confirman personajes, recuerdos, acontecimientos, hablantes, referencias, cronología, causalidad ni coherencia."] : []),
+      ...(neuralEvidence ? ["Las salidas neuronales clasifican evidencia ya propuesta; siguen siendo candidatas y no confirman personajes, recuerdos, acontecimientos, hablantes, referencias, cronología, causalidad ni coherencia. El estado recurrente devuelto debe persistirse y reenviarse para continuar la memoria entre capítulos."] : []),
       ...(neuralEvidence && (!neuralEvidence.languageSupported || !neuralEvidence.variantSupported) ? ["El checkpoint no contiene ejemplos de entrenamiento para el idioma base y el tag exacto de variante del snapshot; la inferencia neuronal se abstiene automáticamente."] : []),
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])

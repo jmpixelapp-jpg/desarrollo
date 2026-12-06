@@ -233,6 +233,26 @@
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
       }
+    },
+    {
+      "datasetId": "wikidata-exact-language-tags",
+      "datasetUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "use": "CC0 language-recognition and exact BCP-47 regional-tag supervision",
+      "status": "approved-cc0-exact-rdf-language-tags",
+      "license": "CC0-1.0",
+      "requires": [
+        "exact RDF literal xml:lang matched case-insensitively to one of the 97 canonical DATA-30 BCP-47 tags",
+        "Wikidata entity URI and exact language-tag evidence per record",
+        "source-document split grouped by Wikidata entity to prevent leakage"
+      ],
+      "restrictions": [
+        "never infer a regional tag from a base-language label",
+        "labels/descriptions are lexical metadata, not long-form prose or native-speaker quality evidence",
+        "no speaker, demographic or personal data is acquired"
+      ],
+      "rightsEvidence": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
     }
   ],
   "storage": {

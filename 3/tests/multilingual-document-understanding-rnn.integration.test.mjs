@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
 
 const labels={
@@ -19,7 +19,34 @@ function trainedEngine(){
   ]);
   return NarrativeNeuralSequenceEngine.train(examples,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:77});
 }
-function snapshot(language,text){
+
+function sourceModel(origin, variants) {
+  const examples=[];
+  for(const [language,variant] of variants){
+    for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+      for(let i=0;i<2;i+=1){
+        const provenance={origin,sourceId:origin==="external-corpus"?"litbank-fixture":"project-fixture",
+          workId:origin+"-"+language+"-"+task+"-"+i,release:"1.0.0",
+          licenseId:origin==="external-corpus"?"CC-BY-4.0":"project-created-internal",
+          rightsVerified:true,
+          ...(origin==="external-corpus"?{rightsEvidenceUrl:"https://creativecommons.org/licenses/by/4.0/"}:{}),
+          purpose:"training",split:"train"};
+        examples.push({
+          id:origin+":"+language+":"+task+":"+i,task,
+          text:"Narrative sequence training example "+task+" "+i,
+          label:i===0?"label-a":"label-b",language,variant,provenance,
+          ...(origin==="external-corpus"?{annotationProvenance:{
+            status:"source-annotation",method:"fixture-only annotation contract",
+            licenseId:"CC-BY-4.0",rightsVerified:true,
+            rightsEvidenceUrl:"https://creativecommons.org/licenses/by/4.0/"
+          }}:{})
+        });
+      }
+    }
+  }
+  return NarrativeNeuralSequenceEngine.train(examples,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,learningRate:0.025,seed:81});
+}
+\nfunction snapshot(language,text){
   return {projectId:"rnn-integration",documentId:"story-1",revision:1,language,
     variantTag:language==="es"?"es-ES":"en",text,sourceFormat:"txt"};
 }
@@ -40,7 +67,18 @@ test("connects all eight RNN heads to document analysis as exact-span candidates
   assert.equal(report.counts.neuralEvidenceCandidates,report.neuralEvidence.candidateCount);
   assert.ok(report.limitations.some(x=>x.includes("no confirman personajes")));
 });
-test("abstains when a document's language or exact variant was not present in training",()=>{
+
+test("routes English to the external specialist and other trained variants to the multilingual project model",()=>{
+  const external=sourceModel("external-corpus",[["en","en"]]);
+  const project=sourceModel("project-original",[["en","en"],["es","es-ES"]]);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"en","en"),external);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-ES"),project);
+  const english=understandMultilingualDocument(snapshot("en",'Mara said: “I will return because it is safe.” Later, she left.'),{neuralEngines:[project,external]});
+  assert.ok((english.neuralEvidence?.modelProvenanceCounts["external-corpus"]??0)>0);
+  const spanish=understandMultilingualDocument(snapshot("es",'Mara dijo: “Volveré porque es necesario”. Después, ella salió.'),{neuralEngines:[project,external]});
+  assert.ok((spanish.neuralEvidence?.modelProvenanceCounts["project-original"]??0)>0);
+});
+\ntest("abstains when a document's language or exact variant was not present in training",()=>{
   const report=understandMultilingualDocument(snapshot("en",'Mara said: “I will return because it is safe.” Later, she left.'),{
     neuralEngine:trainedEngine()
   });

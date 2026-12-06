@@ -1,3 +1,5 @@
+> **AVISO DE VIGENCIA — DOCUMENTO HISTÓRICO (corte 2026-12-01):** este archivo conserva un plan y una prioridad de sprint cuyo plazo objetivo del 3 de diciembre de 2026 ya venció. Las instrucciones de trabajo secuencial que aparecen en el cuerpo —incluidos «trabajar exclusivamente en la primera fase incompleta», «no trabajar en Fase 2 mientras Fase 1 esté incompleta» y «no trabajar en Fase 3 mientras Fase 2 esté incompleta»— están **supersedidas y no son mandatos operativos**. Actualmente RUNTIME-30 (Área 1), DATA-30 (Área 2) y COMPRENSIÓN-30 (Área 3) desarrollan en paralelo. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 solo organiza aceptación e integración de dependencias concretas; no bloquea trabajo independiente. La fuente vigente es [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md), junto con los README, planes y políticas actuales de cada área. Se conserva este archivo para trazabilidad del objetivo, catálogo y estado inicial; no usarlo para decidir la prioridad operativa actual.
+
 
 # Prioridad maestra del proyecto: 30 idiomas, datos originales e interpretación
 
@@ -63,9 +65,10 @@ Consumir los registros persistidos de la Fase 2. Ejecutar análisis por idioma: 
 
 **Puerta de salida:** informes reproducibles de interpretación para los 30 idiomas, con resultados, errores, límites y cobertura por idioma.
 
-## Reglas
-- No trabajar en la Fase 2 mientras la Fase 1 tenga idiomas sin implementar o probar.
-- No trabajar en la Fase 3 mientras la Fase 2 no tenga datos almacenados y auditados para los 30 idiomas.
+## Reglas del plan original (históricas; no operativas)
+- La regla histórica «no trabajar en la Fase 2 mientras la Fase 1 tenga idiomas sin implementar o probar» quedó sustituida por el desarrollo paralelo.
+- La regla histórica «no trabajar en la Fase 3 mientras la Fase 2 no tenga datos almacenados y auditados para los 30 idiomas» quedó sustituida por el desarrollo paralelo.
+- Los gates siguen determinando aceptación de la capacidad medida y las integraciones que dependan de entradas concretas; no detienen el desarrollo independiente.
 - No priorizar variantes regionales, nuevas taxonomías o infraestructura secundaria antes de completar las tres fases base.
 - Los fixtures y lotes anteriores de 97 variantes se conservan como QA histórico; no amplían el alcance oficial ni cuentan automáticamente como adquisición de la nueva Fase 2.
 - No presentar pruebas sintéticas como corpus humano.
@@ -78,8 +81,8 @@ Consumir los registros persistidos de la Fase 2. Ejecutar análisis por idioma: 
 - Carpeta 2: existen scripts de ingestión y un piloto asistido por IA de 291 filas para 97 variantes. El piloto reutiliza textos base entre variantes y declara revisión nativa pendiente, no gold y exclusión del intake productivo. No se contabiliza como lote nuevo de adquisición 30/30.
 - Carpeta 3: existen analizadores y fixtures multilingües; su propio README advierte que no son corpus humano y que algunas integraciones siguen parciales. No hay evidencia en esta auditoría de interpretación ejecutada sobre un nuevo lote base de 30 idiomas.
 
-## Instrucción para continuar
-Leer esta prioridad antes de cualquier tarea. Consultar el estado real de los 30 idiomas. Trabajar exclusivamente en la primera fase incompleta. Producir el siguiente resultado tangible, probarlo y registrar rutas, cantidades y commit. La prioridad es el resultado lingüístico almacenado y ejecutado, no el volumen de documentación.
+## Instrucción original para continuar (histórica; sustituida)
+La instrucción de trabajar exclusivamente en la primera fase incompleta ya no rige. Para seleccionar trabajo actual, consultar primero [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md), los estados y planes vigentes de las tres áreas y los gates específicos. Cada área debe producir resultados ejecutables y evidencia en paralelo; un gate solo limita su propia aceptación y las integraciones dependientes.
 
 
 ## Distribución operativa definitiva entre las carpetas

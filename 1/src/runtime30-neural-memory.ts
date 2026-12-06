@@ -67,10 +67,20 @@ export class Runtime30NeuralMemory {
   constructor(checkpoint: Runtime30NeuralCheckpoint, options: Runtime30NeuralMemoryOptions = {}) {
     if (!checkpoint || checkpoint.schema !== RUNTIME30_NEURAL_SCHEMA ||
         !Array.isArray(checkpoint.vocabulary) || checkpoint.vocabulary.length < 2 ||
+        new Set(checkpoint.vocabulary).size !== checkpoint.vocabulary.length ||
+        !checkpoint.vocabulary.includes("<unk>") ||
         !Array.isArray(checkpoint.languageTags) || checkpoint.languageTags.length === 0 ||
+        new Set(checkpoint.languageTags).size !== checkpoint.languageTags.length ||
+        !checkpoint.languageTags.every(tag => {
+          const resolved = resolveLanguageTag(tag);
+          return resolved.status === "catalogued" && resolved.canonicalTag === tag;
+        }) ||
         !Number.isInteger(checkpoint.embeddingSize) || checkpoint.embeddingSize < 2 ||
+        !Array.isArray(checkpoint.embeddings) || !Array.isArray(checkpoint.languageEmbeddings) ||
         checkpoint.embeddings.length !== checkpoint.vocabulary.length * checkpoint.embeddingSize ||
-        checkpoint.languageEmbeddings.length !== checkpoint.languageTags.length * checkpoint.embeddingSize) {
+        checkpoint.languageEmbeddings.length !== checkpoint.languageTags.length * checkpoint.embeddingSize ||
+        !checkpoint.embeddings.every(Number.isFinite) ||
+        !checkpoint.languageEmbeddings.every(Number.isFinite)) {
       throw new Error("Neural memory requires a structurally valid RUNTIME-30 checkpoint.");
     }
     const maxEntries = options.maxEntries ?? DEFAULT_MAX_ENTRIES;

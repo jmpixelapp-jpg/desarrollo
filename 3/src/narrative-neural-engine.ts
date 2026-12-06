@@ -389,6 +389,26 @@ export class NarrativeNeuralEngine {
       encoderWeights, encoderBias, heads, training: report });
   }
 
+  /** True only for a base language represented in the actual training partition. */
+  supportsLanguage(language: string): boolean {
+    return this.#artifact.training.languages.includes(language);
+  }
+
+  /** Language-aware inference abstains instead of applying an unsupported language checkpoint. */
+  predictForLanguage(task: NarrativeNeuralTask, text: string, language: string, threshold = 0.55): NarrativeNeuralPrediction {
+    if (!this.supportsLanguage(language)) {
+      invariant(typeof text === "string" && text.trim().length > 0 && text.length <= 16_384,
+        "El texto de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");
+      invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "threshold fuera de rango.");
+      invariant(this.#artifact.heads[task], "El modelo no tiene una cabeza entrenada para la tarea " + task + ".");
+      return deepFreeze({
+        task, label: "", confidence: 0, alternatives: [],
+        modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION, abstained: true
+      });
+    }
+    return this.predict(task, text, threshold);
+  }
+
   predict(task: NarrativeNeuralTask, text: string, threshold = 0.55): NarrativeNeuralPrediction {
     invariant(typeof text === "string" && text.trim().length > 0 && text.length <= 16_384,
       "El texto de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");

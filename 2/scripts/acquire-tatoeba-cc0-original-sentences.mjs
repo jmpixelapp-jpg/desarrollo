@@ -76,12 +76,18 @@ function makeExamples(id,tag,text,split,archiveSha,lastModified){
   rows.push(createRow("generation",tag,text.slice(0,pivot),text.slice(pivot),prov,"continuation","machine-derived",
    "Continue the original CC0 sentence from its preceding prefix.",
    "Deterministic prefix/continuation split of the original Tatoeba CC0 sentence."));
-  const clause=text.search(/[;:—]/u);
-  if(clause>20&&clause<text.length-20){
+  const boundary=[...text.matchAll(/[,;:—]/gu)].find(match=>{
+   const position=match.index??-1;
+   const before=words.filter(word=>word.index<position).length;
+   const after=words.filter(word=>word.index>position).length;
+   return before>=3&&after>=3;
+  });
+  if(boundary){
+   const clause=boundary.index??-1;
    rows.push(createRow("context",tag,text.slice(0,clause+1),text.slice(clause+1),prov,
     "intra-sentence-clause-continuation","machine-derived",
-    "Predict the following clause from the preceding clause within the same original sentence; not document-level discourse context.",
-    "Deterministic split at a source-present semicolon, colon or em dash."));
+    "Predict the following clause from a source-present comma, semicolon, colon or em dash within the same original sentence; not document-level discourse context.",
+    "Deterministic split at source punctuation with at least three lexical tokens on each side."));
   }
  }
  return rows.filter(Boolean);

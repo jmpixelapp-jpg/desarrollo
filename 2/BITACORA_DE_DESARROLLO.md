@@ -3918,3 +3918,14 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - No existe en la rama un workflow dedicado con manifiesto completo, entrada de datos de nueve tareas y almacenamiento privado de checkpoints. La integración actual no puede sustituirlo.
 - **Resultado:** no se lanzó entrenamiento; no hay run ni checkpoint. No hay acción disponible en la conexión para despachar un workflow. Se evita iniciar una corrida incompleta.
 - **Próximos pasos:** (1) terminar corpus y ejemplos verificables de semántica/traducción; (2) completar cobertura 97/97 y manifiesto único; (3) implementar workflow dedicado con validación estricta, permisos mínimos y workspace privado; (4) ejecutar en runner autorizado; (5) registrar run, checkpoint y métricas por tarea/tag.
+
+
+## 2026-12-06 — DATA-218: puerta ejecutable de lanzamiento multitarea 9/9
+
+- Se implementó `scripts/audit-data30-nine-task-launch-readiness.mjs` y se expuso como `npm run audit:multitask-launch-readiness -- <training.jsonl>`.
+- La puerta exige en un único JSONL las nueve tareas y cobertura de los 97 tags en cada tarea; tags exactos del catálogo; entrada/objetivo; procedencia por registro (URL HTTPS, sourceId, documentId, SHA-256, evidencia de derechos y base PD verificable o CC0-1.0); split train; y supervisión específica verificada para cada tarea.
+- Los contratos de supervisión distinguen reconocimiento, análisis morfológico, análisis sintáctico, relación semántica, contexto discursivo, QA con evidencia, continuación, traducción paralela y atestación regional. No acepta texto monolingüe como traducción ni proxies genéricos como prueba de semántica.
+- El comando solo audita y emite contadores agregados; no descarga corpus, no altera textos, no inicia entrenamiento y no genera checkpoints.
+- Se añadió la descripción y el estado en `docs/DATA_215_PUBLIC_DOMAIN_CORPUS_AND_TRAINING_LAUNCH_STATUS.md`.
+- **Resultado:** nueva puerta fail-closed incorporada; no se ha ejecutado con un corpus integral válido y no se ha iniciado entrenamiento. No hay checkpoint. La implementación reduce el riesgo de lanzar con corpus incompleto o etiquetas inventadas, pero no sustituye revisión lingüística ni evaluación independiente.
+- **Próximos pasos:** conseguir/acceder a registros admisibles con anotación específica para semántica y traducción, completar 9/9 × 97/97, ejecutar esta auditoría en runner, conectar después el JSONL privado al CLI estricto y verificar run/checkpoint/métricas. Mantener intactas las áreas `1/` y `3/`.

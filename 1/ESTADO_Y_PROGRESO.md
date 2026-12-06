@@ -3096,3 +3096,12 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - El adaptador estadístico expone rango y log-likelihood del idioma base solicitado, incluso para tags regionales como `en-GB`, manteniendo el conjunto de candidatos y sin asignar idioma ni confianza.
 - Añadidas regresiones para ranking estadístico por idioma y resolución regional, y para uso de contexto previo sin fuga de contexto futuro.
 - Estos cambios están en main; sus gates de CI están ejecutándose. No se declaran aprobados hasta que finalicen las suites completas.
+
+
+## 2026-12-06 — verificación de la iteración contextual y entrenamiento real en ejecución
+
+- **RUNTIME-30 completo:** CI `47615458733` terminó en éxito: 2.343 pruebas de Área 1 aprobadas, 0 fallidas; build/type-check y conformidad Unicode en Linux, Windows y macOS. Incluye regresiones del contexto neuronal precedente sin fuga futura y el rango estadístico por idioma/tag regional.
+- **COMPRENSIÓN-30:** CI `47615661154` terminó en éxito: 2.874 pruebas aprobadas, 0 fallidas. Se alineó el manifiesto del lote histórico de 29 documentos para que su cuarentena no se confunda con la autorización general de nuevas fuentes externas.
+- **Entrenamiento real de las 30 obras:** workflow `47615458721` pasó compilación, verificación de allowlist y creación de almacenamiento temporal privado; está ejecutando adquisición de las 30 fuentes, entrenamiento estadístico/neural y verificación de runtime. No hay aún un reporte final ni se publican métricas de adquisición hasta que termine.
+- La ejecución anterior `47613339752` quedó sin actualización durante un periodo prolongado; se aisló el grupo de concurrencia del entrenamiento actual para que la nueva ejecución no dependa de esa cola antigua. La ejecución vigente no sube texto bruto ni checkpoints al repositorio y elimina los archivos privados temporales al finalizar.
+- **No declarar todavía entrenamiento real terminado:** el paso de adquisición/entrenamiento sigue activo; el 75/25 holdout es interno a cada obra, no gold independiente.

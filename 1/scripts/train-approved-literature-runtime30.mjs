@@ -51,6 +51,24 @@ export function parseApprovedTrainingOptions(args){
  if(isWithin(REPOSITORY_ROOT,output))fail("Derived profile must be written outside the Git repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),maxCodePoints,overwrite,help});
 }
+/**
+ * Deterministic interleaved holdout: reserve every fourth contiguous block.
+ * This samples the beginning, middle and end of each work instead of testing
+ * only the final quarter. The held-out code points never enter either trainer.
+ */
+export function splitRuntime30TrainingHoldout(codePoints, holdoutEvery=4, blockCount=16){
+ if(!Array.isArray(codePoints)||codePoints.length<4)fail("A split requires at least four code points.","RUNTIME_HOLDOUT_SPLIT_INVALID");
+ if(!Number.isInteger(holdoutEvery)||holdoutEvery<2||!Number.isInteger(blockCount)||blockCount<holdoutEvery||blockCount>64||blockCount%holdoutEvery!==0)fail("Holdout split configuration is invalid.","RUNTIME_HOLDOUT_SPLIT_INVALID");
+ const training=[],holdout=[];
+ for(let block=0;block<blockCount;block++){
+  const start=Math.floor(block*codePoints.length/blockCount);
+  const end=Math.floor((block+1)*codePoints.length/blockCount);
+  const target=block%holdoutEvery===holdoutEvery-1?holdout:training;
+  for(let index=start;index<end;index++)target.push(codePoints[index]);
+ }
+ if(training.length===0||holdout.length===0||training.length+holdout.length!==codePoints.length)fail("Training/holdout split lost or omitted code points.","RUNTIME_HOLDOUT_SPLIT_INVALID");
+ return Object.freeze({training:Object.freeze(training),holdout:Object.freeze(holdout),trainingCodePoints:training.length,holdoutCodePoints:holdout.length,blockCount,holdoutEvery});
+}
 function sourceMetadata(source,acquired){
  return {
   languageBase:source.languageBase,
@@ -125,9 +143,9 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    if(sampleCodePoints<MIN_CODE_POINTS||sampleCodePoints>maxCodePoints||acquired.sampledCodePoints!==sampleCodePoints)fail("Sample length or provenance count mismatch for "+source.languageBase,"SOURCE_SAMPLE_SIZE_INVALID");
    const sampleHash=sha256(new TextEncoder().encode(sample));
    const codePoints=Array.from(sample);
-   const trainingBoundary=Math.floor(codePoints.length*0.75);
-   const trainingCodePoints=codePoints.slice(0,trainingBoundary);
-   const holdoutCodePoints=codePoints.slice(trainingBoundary);
+   const split=splitRuntime30TrainingHoldout(codePoints);
+   const trainingCodePoints=split.training;
+   const holdoutCodePoints=split.holdout;
    sourceRows.push(sourceMetadata(source,{
     ...acquired,
     sampleSha256:sampleHash,

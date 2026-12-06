@@ -158,3 +158,80 @@ La versión v27.0 fue anunciada el 18-09-2026 con datasets de 295 idiomas y 32.3
 4. Ingerir primero solo TSV/frases para el motor lingüístico; audio se mantiene en un pipeline especializado y separado. Aplicar deduplicación, normalización Unicode conservadora, detección de idioma/variante, calidad y filtros de datos personales.
 5. Ejecutar pruebas con fixtures sintéticos y después adquisición controlada; registrar hashes/contadores, nunca frases ni audio en Git/CI/artifacts.
 6. La adquisición solo se cuenta como tal cuando el recurso se descarga realmente desde MDC, pasa la validación de licencia/identidad/checksum y se procesa correctamente. El entrenamiento solo se cuenta después de ejecutar y verificar el entrenador correspondiente.
+
+
+## 10. Corrección de cobertura y condiciones de acceso MDC (revisión posterior del 2026-12-06)
+
+La revisión ampliada del catálogo público corrige el apartado 8: **Common Voice Scripted Speech v27.0 muestra candidatos para los 30 idiomas objetivo**, no 28/30. Coreano `ko` sí aparece (208.48 MB en el catálogo) y noruego aparece en dos variantes: Bokmål `nb-NO` (52.40 MB) y Nynorsk `nn-NO` (38.95 MB). La tabla anterior debe interpretarse con esta corrección; los 30/30 son presencia de candidatos en catálogo, no adquisición ni cobertura lingüística completa.
+
+| Idioma objetivo | Locale candidato v27.0 | Observación |
+|---|---|---|
+| Inglés | en | candidato CC0-1.0 |
+| Chino mandarín | zh-CN | Chinese (China); no sustituir por yue/zh-HK/zh-TW |
+| Español | es | candidato CC0-1.0 |
+| Francés | fr | candidato CC0-1.0 |
+| Alemán | de | candidato CC0-1.0 |
+| Ruso | ru | candidato CC0-1.0 |
+| Japonés | ja | candidato CC0-1.0 |
+| Portugués | pt | candidato CC0-1.0 |
+| Italiano | it | candidato CC0-1.0 |
+| Árabe | ar | candidato CC0-1.0 |
+| Coreano | ko | localizado en catálogo; 208.48 MB |
+| Neerlandés | nl | candidato CC0-1.0 |
+| Hindi | hi | candidato CC0-1.0 |
+| Bengalí | bn | candidato CC0-1.0 |
+| Urdu | ur | candidato CC0-1.0 |
+| Turco | tr | candidato CC0-1.0 |
+| Polaco | pl | candidato CC0-1.0 |
+| Sueco | sv-SE | candidato CC0-1.0 |
+| Persa | fa | candidato CC0-1.0 |
+| Indonesio | id | candidato CC0-1.0 |
+| Vietnamita | vi | candidato CC0-1.0 |
+| Griego | el | candidato CC0-1.0 |
+| Hebreo | he | candidato CC0-1.0 |
+| Ucraniano | uk | candidato CC0-1.0 |
+| Rumano | ro | candidato CC0-1.0 |
+| Checo | cs | candidato CC0-1.0 |
+| Tailandés | th | candidato CC0-1.0 |
+| Danés | da | candidato CC0-1.0 |
+| Noruego | nb-NO, nn-NO | Bokmål y Nynorsk; ambos localizados |
+| Tamil | ta | candidato CC0-1.0 |
+
+### Contenido de los archivos y distinción de modalidades
+
+La documentación oficial Common Voice describe cada entrada como un MP3 único y una fila TSV con el texto y la ruta del audio. En páginas de datasets MDC se documentan archivos como `validated_sentences.tsv` y `unvalidated_sentences.tsv`, con columnas de texto, variante, dominio de frase, fuente, validación y clips asociados. Por tanto, el contenido textual puede ser una fuente para el motor estadístico/lingüístico y el audio un recurso separado para ASR/fonética. No asumir que todas las releases ofrecen exactamente los mismos nombres de archivo: comprobar el manifiesto de cada release.
+
+### Verificación de licencia y condiciones de acceso
+
+- La documentación Common Voice declara que las frases y grabaciones de los datasets lingüísticos se publican bajo CC0; advierte que un dataset domain-specific puede tener otra licencia, por lo que se debe comprobar la licencia del conjunto concreto.
+- El catálogo/API pública de MDC permite buscar datasets, filtrar por locale/licencia/formato, recuperar el detalle y obtener metadatos Croissant sin autenticación. Registrar para cada release: ID/slug, locale, nombre, versión, licencia y URL CC0, task, formato, checksum, tamaño, fecha, restrictions, forbiddenUsage y additionalConditions si aparecen.
+- La descarga completa es un endpoint autenticado y exige que la cuenta haya completado perfil, aceptado términos, recibido aprobación si procede y pagado si el dataset es de pago. La licencia CC0 no implica descarga gratuita ni elimina requisitos de acceso de la plataforma. No almacenar API keys en Git ni logs.
+- Respetar la condición de Common Voice de no intentar identificar a los hablantes. Excluir del pipeline RUNTIME-30 cualquier metadato demográfico opcional (edad, sexo/género, acento) por no ser necesario para la adquisición textual y por privacidad.
+- La documentación Common Voice también indica que no se deben redistribuir ni espejar datasets en otras plataformas; no subir archivos, transcripciones, frases, audio ni muestras a GitHub, CI o artefactos.
+
+### Estado operativo tras la corrección
+
+- Catálogo v27.0: candidatos observados para 30/30 idiomas objetivo.
+- Derechos: la política general de Common Voice documenta CC0 para datasets lingüísticos y frases/grabaciones; aún debe validarse el detalle Croissant y las condiciones del release exacto de cada locale antes de marcarlo como verificado en el registro del proyecto.
+- IDs MDC, checksums, tamaño, terms/restrictions por release: pendientes de captura desde la API pública para los 30 locales.
+- Descarga: no ejecutada; requiere acceso MDC y credenciales autorizadas.
+- Adquisición textual: no ejecutada.
+- Entrenamiento nuevo a partir de Common Voice: no ejecutado.
+- Integración de adaptador: pendiente; el validador de fuente del proyecto aún no admite esta familia.
+
+### Endpoints públicos de descubrimiento (sin credenciales)
+
+Base: `https://mozilladatacollective.com/api`
+- `GET /datasets?locale={locale}&license=CC0-1.0&limit={n}&page={p}` — buscar catálogo filtrado.
+- `GET /datasets/{datasetId}` — detalle público.
+- `GET /datasets/{datasetId}/metadata` — Croissant JSON-LD público con licencia, idioma, versión y formato.
+- `GET /datasets/filters` — filtros disponibles.
+
+El endpoint de descarga `POST /datasets/{datasetId}/download` requiere API key y acceso aprobado. No intentar automatizar la descarga hasta que el usuario complete los requisitos de acceso en MDC y proporcione el mecanismo de credenciales de forma segura; nunca pedir ni registrar el secreto en el repositorio.
+
+Referencias oficiales:
+- https://common-voice.github.io/common-voice-docs/en/datasets/
+- https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/
+- https://mozilladatacollective.com/api-reference/docs
+- https://commonvoice.mozilla.org/ko/datasets (catálogo coreano)
+- https://commonvoice.mozilla.org/dav/datasets (catálogo noruego y otros idiomas)

@@ -284,7 +284,7 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Prueba contextual: el límite de token se calcula desde el span realmente hallado; para hindi, una frase completa puede tener límites observables aunque se permita búsqueda flexible.
 - Área 3 #47464515305: **2.718/2.718 PASS**; repetición en HEAD documental #47464659145: **2.718/2.718 PASS**.
 - Área 2→3 #47464515329: SUCCESS; suites y pruebas reales productor-consumidor aprobadas.
-- LitBank/StorySparkQA permanecen en cuarentena y bloqueados antes de leer datos; no se usa corpus externo.
+- LitBank/StorySparkQA permanecen en cuarentena como fuentes concretas; esta entrega no las utilizó. Otras fuentes externas admitidas pueden usarse conforme a PROJECT_PERMISSIONS y a la revisión de derechos por release.
 - La validación por hablantes/gold de 30 bases y 97 variantes continúa pendiente; los borradores no son recursos aprobados de producto.
 
 ## COMPRENSIÓN-30 — aislamiento epistemológico ante conflictos de identidad (2026-12-05)

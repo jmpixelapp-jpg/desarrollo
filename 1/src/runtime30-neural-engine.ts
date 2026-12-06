@@ -234,9 +234,11 @@ function validateCheckpoint(checkpoint: Runtime30NeuralCheckpoint): void {
   const languageSize = checkpoint.languageTags.length * checkpoint.embeddingSize;
   if (checkpoint.embeddingSize < 2 || checkpoint.vocabulary.length < 2 ||
       checkpoint.contextWindowSize !== RUNTIME30_NEURAL_CONTEXT_WINDOW || checkpoint.languageTags.length === 0 ||
+      new Set(checkpoint.languageTags).size !== checkpoint.languageTags.length ||
       checkpoint.embeddings.length !== size || checkpoint.languageEmbeddings.length !== languageSize || checkpoint.outputWeights.length !== size ||
       checkpoint.outputBias.length !== checkpoint.vocabulary.length ||
       !checkpoint.embeddings.every(Number.isFinite) ||
+      !checkpoint.languageEmbeddings.every(Number.isFinite) ||
       !checkpoint.outputWeights.every(Number.isFinite) ||
       !checkpoint.outputBias.every(Number.isFinite) ||
       !/^[a-f0-9]{64}$/iu.test(checkpoint.manifestSha256)) {

@@ -59,6 +59,14 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
+export interface NarrativeNeuralSequenceMemoryState {
+  readonly modelVersion: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly hiddenState: readonly number[];
+  readonly processedChunks: number;
+  readonly chaptersSeen: number;
+}
 export interface NarrativeNeuralSequencePrediction {
   readonly task: NarrativeNeuralTask;
   readonly label: string;

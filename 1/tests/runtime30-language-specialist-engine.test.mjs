@@ -10,8 +10,10 @@ test("runs the project-owned linguistic runtime and abstains without reviewed re
   requestedLayers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity"],
  });
  assert.equal(result.engine,"linguistic-specialist");
- assert.equal(result.evidence.length,0);
- assert.ok(result.diagnostics.some(item=>item.includes("No requested linguistic layer produced evidence")));
+ assert.equal(result.evidence.length,7);
+ assert.ok(result.evidence.every(item=>item.status==="unavailable"));
+ assert.deepEqual(result.evidence.map(item=>item.layer),["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity"]);
+ assert.ok(result.diagnostics.some(item=>item.includes("explicit abstentions are preserved")));
  assert.ok(result.diagnostics.length>0);
 });
 

@@ -62,7 +62,7 @@ test("registry has the exact 30 base languages and only allowlisted source famil
  assert.equal(EXTERNAL_CORPUS_POLICY_ID,"OWNER-CC0-PD-TRAINING-2026-12-05");
  assert.equal(registry.registryId,"RUNTIME-30-LITERATURE-TRAINING-2026-12-05");
  assert.equal(registry.policyId,EXTERNAL_CORPUS_POLICY_ID);
- assert.equal(registry.purpose,"bounded statistical profile training and private own-neural-model training for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources");
+ assert.equal(registry.purpose,"unbounded-by-source-count statistical, private own-neural-model and specialist pretraining for RUNTIME-30 across 30 target languages, using any individually verified CC0/public-domain works in the versioned allowlist");
  assert.equal(registry.neuralTrainingPolicyId,"OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06");
  assert.equal(registry.neuralTrainingAllowed,true);
  assert.equal(registry.neuralCheckpointCreationAllowed,true);
@@ -78,10 +78,12 @@ test("registry has the exact 30 base languages and only allowlisted source famil
  assert.equal(registry.rawTextCommittedAllowed,false);
  assert.equal(registry.productIncorporationAllowed,false);
  assert.match(registry.outputPolicy,/hashed Unicode character n-gram profile/i);
- assert.deepEqual(registry.sources.map(source=>source.languageBase),expected);
- assert.equal(new Set(registry.sources.map(source=>source.sourceId)).size,30);
+ assert.deepEqual([...new Set(registry.sources.map(source=>source.languageBase))],expected);
+ assert.ok(registry.sources.length>30,"the owner allowlist must support more than one source per language");
+ assert.equal(new Set(registry.sources.map(source=>source.sourceId)).size,registry.sources.length);
+ assert.equal(registry.sources.filter(source=>source.languageBase==="en").length>1,true);
  const types=registry.sources.reduce((counts,source)=>(counts[source.sourceType]=(counts[source.sourceType]??0)+1,counts),{});
- assert.deepEqual(types,{"cc0-repository-file":27,"project-gutenberg":2,"commons-public-domain-scan":1});
+ assert.deepEqual(types,{"cc0-repository-file":75,"project-gutenberg":2,"commons-public-domain-scan":1});
  for(const source of registry.sources)assert.equal(assertApprovedTestValidationSource(source),true,source.languageBase);
 });
 test("unlisted, CC-BY, unpinned and generic external-training operations are rejected",()=>{

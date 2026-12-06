@@ -29,6 +29,13 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+const trainingWorks=new Set(training.map(x=>x.provenance.workId));
+const calibrationWorks=new Set(calibration.map(x=>x.provenance.workId));
+const evaluationWorks=new Set(evaluation.map(x=>x.provenance.workId));
+if(training.length===0||calibration.length===0||evaluation.length===0)throw new Error("Las tres particiones deben contener ejemplos.");
+for(const work of calibrationWorks)if(trainingWorks.has(work))throw new Error("Fuga train/calibration por obra: "+work);
+for(const work of evaluationWorks)if(trainingWorks.has(work)||calibrationWorks.has(work))throw new Error("Fuga train/test o calibration/test por obra: "+work);
+
 for(const task of tasks){
   const trainLabels=new Set(training.filter(x=>x.task===task).map(x=>x.label));
   const calibrationExamples=calibration.filter(x=>x.task===task);

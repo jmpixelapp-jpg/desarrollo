@@ -10,7 +10,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite consultar fuentes externas lícitamente solo como referencia técnica; no autoriza adquirir, descargar, copiar, importar, almacenar, procesar ni reutilizar corpus externos, tampoco para fixtures, evaluación o entrenamiento. Los materiales externos históricos permanecen en cuarentena y no cuentan como cobertura de los 194 slots propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). La documentación DATA-159 se conserva como historial y no concede permisos vigentes.
+**Prioridad DATA-30:** desarrollar en paralelo la adquisición real en 30 idiomas/97 variantes, la creación de corpus propios, la integración de corpus externos licenciados, la preparación, auditoría, evaluación y entrenamiento permitidos. La autorización externa vigente para DATA-30 está en [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y la orden maestra posterior en [DATA-184](docs/DATA_184_OWNER_MASTER_DEVELOPMENT_ORDER.md). Verificar derechos por recurso/obra/edición/transcripción y finalidad; conservar procedencia, licencia, hash y restricciones. Los corpus externos no cuentan como escritos originales propios ni como cobertura de slots author-owned. DATA-163 sigue siendo exclusivamente test-only para su lote histórico. Las restricciones específicas de RUNTIME-30 en `PROJECT_PERMISSIONS.md` y `AGENTS.md` no se extienden automáticamente a DATA-30.
 
 ## Punto de entrada
 

@@ -68,3 +68,18 @@ El propietario confirma y reafirma el 6 de diciembre de 2026 la autorización pa
 Esta autorización es independiente de la allowlist cerrada de RUNTIME-30 descrita arriba: no la amplía ni la modifica. Tampoco autoriza incorporar software, código, bibliotecas, APIs, servicios, motores, modelos preentrenados o pesos de terceros. Los algoritmos y componentes funcionales de COMPRENSIÓN-30 siguen siendo propios.
 
 La autorización del propietario no equivale a aprobación automática de todas las fuentes. Cada obra, release, anotación y finalidad debe pasar la revisión individual de procedencia, licencia, privacidad, condiciones de acceso y custodia descrita en la política específica de Área 3. Los materiales históricos en cuarentena no quedan liberados automáticamente.
+
+
+---
+
+# Autorización del propietario — DATA-30 (Área 2)
+
+**Identificador:** OWNER-DATA30-MASTER-DEVELOPMENT-2026-12-06  
+**Ámbito:** exclusivamente `2/` — DATA-30.  
+**Autoridad:** orden maestra expresa del propietario recibida el 6 de diciembre de 2026; complementa DATA-159.
+
+El propietario autoriza buscar, obtener, descargar, adquirir, almacenar privadamente, preparar, organizar, auditar y utilizar corpus externos de dominio público o con licencias compatibles para el desarrollo de DATA-30, incluyendo desarrollo, pruebas, evaluación y entrenamiento cuando la licencia y las condiciones del recurso permitan esa finalidad. También autoriza crear, ampliar, corregir y mantener corpus propios en los 30 idiomas y 97 variantes, así como producir textos originales y desarrollar las herramientas necesarias.
+
+Esta autorización no convierte obras de terceros en propiedad del proyecto ni sustituye la revisión por recurso, obra, edición, traducción, transcripción, anotación, compilación y jurisdicción. Cada adquisición debe conservar procedencia, versión, URL, licencia, atribución, finalidad, hash, transformaciones, restricciones y particiones. Mantener separados corpus externos, originales humanos propios, textos asistidos/generados por IA, fixtures sintéticos y referencias de evaluación. No infringir privacidad, términos de acceso, cuotas ni obligaciones de atribución/ShareAlike/NC/ND; no copiar código ni software de terceros.
+
+Las restricciones anteriores de este archivo sobre la allowlist de 30 fuentes y el entrenamiento neuronal/estadístico descrito en la primera sección son **exclusivas de RUNTIME-30 (`1/`)**. No limitan DATA-30 (`2/`). Para DATA-30 rigen DATA-159 y DATA-184. Esta autorización no amplía la allowlist de RUNTIME-30 ni modifica las reglas de COMPRENSIÓN-30.

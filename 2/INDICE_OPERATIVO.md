@@ -83,6 +83,12 @@ DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro d
 ---
 # Índice operativo — Carpeta 2
 
+## Orden maestra y estado actual
+
+- [DATA-184 — orden maestra de desarrollo integral](docs/DATA_184_OWNER_MASTER_DEVELOPMENT_ORDER.md)
+- [Registro de implementación DATA-184 — 6 de diciembre de 2026](reports/DATA184_IMPLEMENTATION_LOG_2026-12-06.md)
+
+
 - **DATA-30 — fechas UTC:** las regresiones cubren el 29 de febrero válido en año bisiesto y el 29 de febrero inválido en año no bisiesto. No autentica la declaración del revisor.
 
 **P0 de Carpeta 2: adquisición propia en 30 idiomas.** El desarrollo y la validación técnica de esta carpeta no esperan a otras áreas.

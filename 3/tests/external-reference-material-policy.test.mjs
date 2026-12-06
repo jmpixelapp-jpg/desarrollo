@@ -38,9 +38,9 @@ test("old Area 3 acquisition instructions are superseded and no longer invite re
   const authorization = await read("corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md");
   const readme = await read("corpus/human/README.md");
   const inventory = await read("CORPUS_HUMANO_FUENTES_PUBLICAS.md");
-  assert.match(authorization, /SUPLANTADA — CUARENTENA — NO EJECUTAR/u);
-  assert.match(authorization, /quedó \*\*supersedida\*\*/u);
-  assert.match(authorization, /no se autoriza seguir buscando\/descargando/u);
+  assert.match(authorization, /la prohibición general de uso de corpus externos quedó sustituida por la autorización reafirmada/u);
+  assert.match(authorization, /La cuarentena del lote de 29 archivos de este documento permanece vigente/u);
+  assert.match(authorization, /este lote concreto no se autoriza para continuar su descarga, importación o procesamiento/u);
   assert.match(readme, /CUARENTENA HISTÓRICA — NO USAR NI PROCESAR/u);
   assert.match(readme, /Corpus activo utilizable: \*\*0\*\*/u);
   assert.match(inventory, /HISTÓRICO \/ CUARENTENA — NO EJECUTAR/u);

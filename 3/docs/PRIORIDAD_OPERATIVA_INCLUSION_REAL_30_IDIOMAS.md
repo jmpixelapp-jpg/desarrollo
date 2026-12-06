@@ -88,7 +88,7 @@ Leer esta prioridad antes de cualquier tarea. Consultar el estado real de los 30
 
 
 ## Responsabilidad específica de Carpeta 3
-Carpeta 3 solo lidera la Fase 3: interpretar datos originales persistidos por Carpeta 2. No debe desplazar las Fases 1 y 2 ni confundir módulos, fixtures o datos sintéticos con corpus humano auténtico.
+Carpeta 3 es propietaria de la interpretación lingüística y contextual de COMPRENSIÓN-30: desarrolla las siete capacidades funcionales, integra evidencias y razona sobre escritos completos. La adquisición primaria, custodia y emisión de snapshots de datos corresponde a Carpeta 2/Área 1 según sus contratos; esta separación de responsabilidades no obliga a Carpeta 3 a esperar esos paquetes para desarrollar o probar trabajo independiente. Puede avanzar con fixtures propios/sintéticos claramente etiquetados, entradas disponibles y corpus externos admitidos por la política específica de Área 3. Cuando los paquetes originales persistidos estén disponibles, los consume mediante los contratos acordados y los usa para las pruebas e integraciones que dependan de ellos. Nunca contabiliza datos sintéticos o externos como corpus humano propio ni como gold.
 
 
 ## Decisión operativa posterior — desarrollo paralelo y datasets externos autorizados

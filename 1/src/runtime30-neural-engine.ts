@@ -76,13 +76,13 @@ export function trainRuntime30NeuralModel(
   if (!/^[a-f0-9]{64}$/iu.test(options.manifestSha256)) throw new Error("A SHA-256 manifest hash is required.");
   const sourceIds = [...new Set(documents.map((document) => document.sourceId))].sort();
   if (sourceIds.some((id) => !options.authorizedSourceIds.has(id))) throw new Error("Training blocked: a source is not in the approved RUNTIME-30 allowlist.");
-  if (documents.some((document) =>
-    typeof document.sourceId !== "string" || document.sourceId.trim().length === 0 ||
-    typeof document.text !== "string" || document.text.length === 0 ||
-    typeof document.languageTag !== "string" ||
-    resolveLanguageTag(document.languageTag).status !== "catalogued" ||
-    resolveLanguageTag(document.languageTag).canonicalTag !== document.languageTag
-  )) {
+  if (documents.some((document) => {
+    if (typeof document.sourceId !== "string" || document.sourceId.trim().length === 0 ||
+        typeof document.text !== "string" || document.text.length === 0 ||
+        typeof document.languageTag !== "string") return true;
+    const language = resolveLanguageTag(document.languageTag);
+    return language.status !== "catalogued" || language.canonicalTag !== document.languageTag;
+  })) {
     throw new Error("Training documents require non-empty source IDs/text and exact canonical RUNTIME-30 language tags.");
   }
   const seed=options.seed??30_120_626, epochs=options.epochs??3, learningRate=options.learningRate??0.025;

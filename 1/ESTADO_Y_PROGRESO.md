@@ -1,5 +1,32 @@
 > **PRECEDENCIA VIGENTE — 2026-12-06:** esta bitácora acumulativa registra decisiones históricas de RUNTIME-30. Las notas fechadas «reference-only», fuentes bloqueadas o pipelines omitidos describen sus respectivos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
+## 2026-12-06 — precisión del informe de holdout del entrenamiento
+
+- Corregí una limitación textual obsoleta del informe: describía el holdout como el último 25% del libro, aunque el código ya separa un bloque de cada cuatro en 16 bloques distribuidos por toda la obra.
+- La prueba del informe ahora exige que la descripción coincida con la separación intercalada y rechaza la descripción antigua.
+- No cambia el algoritmo ni los datos: evita que los informes del futuro entrenamiento real contradigan el método efectivamente ejecutado.
+- Pendiente de CI.
+
+---
+
+## 2026-12-06 — validación de variantes en inferencia neuronal
+
+- La inferencia neuronal ahora consulta el catálogo canónico antes de seleccionar el embedding. Una variante no registrada ya no puede heredar silenciosamente el embedding de su idioma base.
+- Se conserva la compatibilidad regional únicamente para variantes explícitamente catalogadas: por ejemplo, `pt-BR` puede utilizar un checkpoint `pt-PT` y declarar el fallback; `pt-AO` debe abstenerse mientras no esté aprobado en el catálogo.
+- Se añadieron regresiones para etiquetas desconocidas, formas no canónicas, variantes no aprobadas y fallback regional autorizado.
+- El cambio activa nuevamente la validación de Area 1 y el pipeline de corpus al tocar el motor neuronal. Compilación, pruebas y entrenamiento de esta revisión quedan pendientes de CI.
+
+---
+
+## 2026-12-06 — guardas de locale antes del análisis lingüístico especializado
+
+- El adaptador del motor especializado valida ahora la etiqueta contra el catálogo canónico de RUNTIME-30 antes de invocar el runtime o acceder a recursos lingüísticos.
+- Etiquetas desconocidas, variantes no aprobadas y formas no canónicas generan abstención explícita; las pruebas verifican que no se ejecuta el runtime en esos casos.
+- Esto complementa la validación ya incorporada al motor estadístico y evita que una llamada directa al adaptador eluda la validación que normalmente realiza el orquestador.
+- Cambios pendientes de compilación y CI al momento de esta anotación; no se declara validación aprobada hasta que termine la ejecución.
+  
+---
+
 ## 2026-12-06 — cobertura multiescritura y validación del motor estadístico
 
 - El vocabulario neuronal deja de construirse únicamente con el top global de caracteres: ahora reserva una cuota de puntos de código por cada idioma de entrenamiento antes de completar los espacios restantes por frecuencia global. Esto evita que los caracteres frecuentes de unos pocos idiomas expulsen escrituras completas del vocabulario compartido.

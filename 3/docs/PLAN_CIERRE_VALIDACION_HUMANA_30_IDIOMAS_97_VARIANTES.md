@@ -34,7 +34,7 @@ El estado publicado en el catálogo operativo al corte es **0/97 variantes READY
 Aplicar siempre `PROJECT_PERMISSIONS.md` y `AGENTS.md`:
 
 - Corpus externos: su uso como datos de desarrollo, entrenamiento, calibración y evaluación de componentes propios está autorizado por el propietario conforme a la política específica de COMPRENSIÓN-30 y sujeto a derechos/licencias por fuente. No se deben confundir estos datos con originales propios ni con gold humano independiente.
-- La etiqueta CC0/dominio público no amplía el permiso interno. No importar material externo como dataset.
+- Una etiqueta CC0/dominio público no sustituye la verificación de titularidad, alcance, privacidad, procedencia y condiciones de la fuente. El uso de corpus externos como datos está autorizado para Área 3 cuando la revisión individual documente que la licencia y los términos cubren la finalidad prevista; no confundirlos con corpus propio ni gold humano.
 - Los 29 archivos históricos de `3/corpus/human/` permanecen en cuarentena: no abrir, procesar, auditar ni reutilizar sus resultados.
 - Admitir únicamente textos originales del proyecto o contribuciones nuevas aportadas directamente por sus autores/titulares con autorización específica, verificable y compatible con el uso previsto.
 - Mantener consentimientos e identidades fuera de Git. El repositorio solo recibe identificadores seudónimos y metadatos no sensibles necesarios.

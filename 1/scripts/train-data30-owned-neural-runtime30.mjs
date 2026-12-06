@@ -269,7 +269,7 @@ export function createData30OwnedTrainingPlan(corpus, holdoutPerTag = HOLDOUT_DO
   return Object.freeze({
     ...split,
     trainingDocuments: Object.freeze(split.training.map(document => Object.freeze({
-      sourceId: document.sourceId,
+      sourceId: corpus.registry.datasetId,
       languageTag: document.variantTag,
       text: document.text,
     }))),
@@ -346,7 +346,7 @@ export function parseData30NeuralTrainingArgs(args) {
 export async function trainData30OwnedNeuralRuntime30(options = {}) {
   const corpus = await loadData30OwnedCorpus(options);
   const plan = createData30OwnedTrainingPlan(corpus, options.holdoutPerTag ?? HOLDOUT_DOCUMENTS_PER_TAG);
-  const authorizedSourceIds = new Set(corpus.documents.map(document => document.sourceId));
+  const authorizedSourceIds = new Set([corpus.registry.datasetId]);
   const checkpoint = trainRuntime30NeuralModel(plan.trainingDocuments, {
     authorizedSourceIds,
     manifestSha256: corpus.manifestSha256,

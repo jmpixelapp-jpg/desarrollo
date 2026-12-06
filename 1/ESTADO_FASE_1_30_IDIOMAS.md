@@ -1862,9 +1862,9 @@ Este corte separa la ejecución técnica del runtime de la aceptación lingüís
 |---|---:|---|
 | Cobertura técnica de rutas base | 30/30 probadas | La API y sus rutas técnicas se ejercitan con fixtures originales/sintéticos. No es aceptación lingüística. |
 | Cobertura técnica de etiquetas catalogadas | 97/97 probadas | Se prueba el enrutamiento de locale catalogado; no valida cada variante con gold independiente. |
-| Aceptación lingüística integral | 0/30 bases; 0/97 variantes | No se promueve sin revisión independiente/gold y los demás criterios de aceptación. |
-| Léxico de producción aprobado para zh/ja/th/vi | Pendiente | Requiere recursos propios por variante, mínimo de entradas y evidencia de revisión nativa conforme al esquema. |
-| Adquisición externa autorizada por la política vigente | No autorizada | Los corpus externos solo pueden consultarse lícitamente como referencia; no descargarlos, importarlos, usarlos como fixtures, entrenar con ellos ni integrarlos. |
+| Evaluación IA por idioma/variante/capa | Pendiente de medición | No se publica cobertura sin ejecutar el protocolo AI-led y registrar resultados por unidad. |
+| Recursos lingüísticos AI-reviewed para zh/ja/th/vi | Pendiente | Requiere recursos propios por variante, mínimo de entradas, procedencia y evaluación IA; los loaders aún requieren adaptación. |
+| Entrenamiento externo autorizado | Limitado a 30 fuentes exactas | Solo CC0/dominio público verificable de la allowlist; entrenamiento estadístico privado y temporales eliminados según PROJECT_PERMISSIONS.md. |
 
 ### Bloqueos reales para declarar el cierre
 

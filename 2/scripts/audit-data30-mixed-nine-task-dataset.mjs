@@ -9,7 +9,7 @@ async function main(){
  const dir=resolve(process.argv[2]??"");
  const info=await lstat(dir);if(info.isSymbolicLink()||!info.isDirectory())fail("Expected dataset directory.");
  const manifest=JSON.parse(await readFile(join(dir,"MIXED-NINE-TASK-MANIFEST.json"),"utf8"));
- if(manifest.status!=="MIXED_NINE_OBJECTIVE_DATASET_READY_FOR_INITIAL_JOINT_PRETRAINING")fail("Dataset manifest status mismatch.");
+ if(manifest.status!=="MIXED_NINE_OBJECTIVE_PD_CC0_DATASET_READY_FOR_JOINT_PRETRAINING")fail("Dataset manifest status mismatch.");
  const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
  const counts={};const coverage={};const docs=new Map();const statuses={};
  for(const split of ["train","dev","test"]){
@@ -24,8 +24,7 @@ async function main(){
    const p=row.provenance,s=row.supervision;
    if(!p||p.split!==split||!p.sourceId||!p.documentId||!/^[a-f0-9]{64}$/u.test(p.sha256)||!p.sourceUrl?.startsWith("https://")||!p.rightsEvidence)fail("Incomplete provenance in "+path+":"+(i+1));
    if(!s||!["source-annotated","machine-derived"].includes(s.reviewStatus)||!s.kind||!s.annotationSource)fail("Missing honest supervision status in "+path+":"+(i+1));
-   if(s.reviewStatus==="source-annotated"&&!["public-domain","CC0-1.0"].includes(p.rightsBasis))fail("Source-annotated external record lacks an explicitly admissible rights basis (PD/CC0/CC BY 4.0).");
-   if(s.reviewStatus==="machine-derived"&&!["project-owned-original","public-domain","CC0-1.0"].includes(p.rightsBasis))fail("Machine-derived example must trace to project-owned, public-domain or CC0 source material.");
+   if(!["public-domain","CC0-1.0"].includes(p.rightsBasis))fail("Every training record, including machine-derived rows, must originate from public-domain or CC0 source material.");
    const key=p.sourceId+"::"+p.documentId,prior=docs.get(key);if(prior&&prior!==split)fail("Cross-split document leakage: "+key);docs.set(key,split);
    counts[split][row.task]++;coverage[split][row.task].source.add(row.sourceLanguageTag);coverage[split][row.task].target.add(row.targetLanguageTag);
    statuses[s.reviewStatus]=(statuses[s.reviewStatus]??0)+1;

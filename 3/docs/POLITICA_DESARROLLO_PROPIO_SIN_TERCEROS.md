@@ -134,3 +134,10 @@ Condiciones obligatorias:
 7. No afirmar que se ha entrenado un modelo por el mero hecho de consultar o evaluar un corpus. Todo entrenamiento real exige código propio, datos autorizados, protocolo, recursos computacionales, métricas y resultados reproducibles.
 
 La autorización no elimina la obligación de mantener el código, la arquitectura y los algoritmos funcionales propios. El corpus aporta **datos**, no código ni capacidad de ejecución. Esta enmienda prevalece sobre la prohibición anterior de uso de corpus externos únicamente dentro del alcance aquí descrito.
+
+
+## 12. Reafirmación del propietario — COMPRENSIÓN-30 (2026-12-06)
+
+El propietario reafirmó que Área 3 está autorizada a utilizar corpus y datos textuales externos como datos de desarrollo, entrenamiento de componentes propios, calibración, regresión y evaluación, siempre sujeto a los derechos y términos de cada fuente. La autorización no se limita a consulta técnica/bibliográfica.
+
+El alcance operativo, los controles por fuente, la custodia y la precedencia documental están definidos en [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). Esta autorización de datos no modifica las prohibiciones de software, código, modelos, pesos, bibliotecas, APIs, servicios ni dependencias funcionales de terceros establecidas en esta política.

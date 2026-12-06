@@ -10,10 +10,13 @@ on:
       - "2/scripts/data30-rights-policy.mjs"
       - "2/scripts/acquire-wikidata-lexemes-cc0.mjs"
       - "2/scripts/acquire-mcd-cc0-text-corpora.py"
+      - "2/scripts/acquire-mozilla-common-voice-lid.py"
+      - "2/scripts/acquire-ud-2.19.mjs"
+      - "2/scripts/acquire-wikidata-cc0.mjs"
+      - "2/scripts/import-un-parallel-translation.mjs"
       - ".github/workflows/data30-acquire-mcd-cc0-text.yml"
       - ".github/workflows/data30-acquire-wikidata-lexemes.yml"
       - "2/tests/data30-rights-policy.test.mjs"
-      - "2/scripts/prepare-owned-multitask-proxies.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
       - "2/data/**"
   workflow_dispatch:
@@ -45,7 +48,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/data30/sources/ud" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/mcd"
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
-          WORKFLOWS=("data30-acquire-ud.yml" "data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml")
+          WORKFLOWS=("data30-acquire-ud.yml" "data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-mcv-lid.yml" "data30-acquire-mcd-cc0-text.yml")
           for attempt in $(seq 1 120); do
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do
@@ -62,9 +65,9 @@ jobs:
               fi
               RUN_IDS["$workflow"]="$run_id"
             done
-            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 4 ]]; then break; fi
+            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 6 ]]; then break; fi
             if [[ "$attempt" -eq 120 ]]; then
-              echo "::error::Timed out waiting for all three source acquisition workflows."
+              echo "::error::Timed out waiting for all six required PD/CC0 source acquisition workflows."
               exit 1
             fi
             sleep 30
@@ -82,37 +85,8 @@ jobs:
           download_artifact "data30-acquire-un-corpus.yml" "${RUN_IDS[data30-acquire-un-corpus.yml]}" "$RUNNER_TEMP/data30/sources/un"
           download_artifact "data30-acquire-wikidata.yml" "${RUN_IDS[data30-acquire-wikidata.yml]}" "$RUNNER_TEMP/data30/sources/wikidata"
           download_artifact "data30-acquire-wikidata-lexemes.yml" "${RUN_IDS[data30-acquire-wikidata-lexemes.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"
-          # Optional additional CC0 source; acquisition needs an MDC_API_KEY secret and accepted terms.
-          mcv_response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/data30-acquire-mcv-lid.yml/runs?branch=$GITHUB_REF_NAME&per_page=20")"
-          mcv_success="$(jq -c '[.workflow_runs[] | select(.conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$mcv_response")"
-          if [[ -n "$mcv_success" ]]; then
-            mcv_run_id="$(jq -r '.id' <<< "$mcv_success")"
-            mcv_artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$mcv_run_id/artifacts")"
-            mcv_artifact_name="$(jq -r '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .name // empty' <<< "$mcv_artifacts")"
-            if [[ -n "$mcv_artifact_name" ]]; then
-              download_artifact "data30-acquire-mcv-lid.yml" "$mcv_run_id" "$RUNNER_TEMP/data30/sources/mcv"
-            else
-              echo "Latest Common Voice run had no artifact (likely no MDC_API_KEY); continue with the documented language-recognition proxy."
-            fi
-          else
-            echo "Common Voice CC0 artifact not found; continue with the documented language-recognition proxy."
-          fi
-          mcd_response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/data30-acquire-mcd-cc0-text.yml/runs?branch=$GITHUB_REF_NAME&per_page=20")"
-          mcd_success="$(jq -c '[.workflow_runs[] | select(.conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$mcd_response")"
-          if [[ -n "$mcd_success" ]]; then
-            mcd_run_id="$(jq -r '.id' <<< "$mcd_success")"
-            mcd_artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$mcd_run_id/artifacts")"
-            mcd_artifact_name="$(jq -r '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .name // empty' <<< "$mcd_artifacts")"
-            if [[ -n "$mcd_artifact_name" ]]; then
-              download_artifact "data30-acquire-mcd-cc0-text.yml" "$mcd_run_id" "$RUNNER_TEMP/data30/sources/mcd"
-            else
-              echo "Selected CC0 text-corpus run has no artifact (likely no MDC_API_KEY); continue without it."
-            fi
-          else
-            echo "Selected CC0 text-corpus artifact not found; continue without it."
-          fi
-      - name: Prepare owned-corpus proxy objectives
-        run: node 2/scripts/prepare-owned-multitask-proxies.mjs
+          download_artifact "data30-acquire-mcv-lid.yml" "${RUN_IDS[data30-acquire-mcv-lid.yml]}" "$RUNNER_TEMP/data30/sources/mcv"
+          download_artifact "data30-acquire-mcd-cc0-text.yml" "${RUN_IDS[data30-acquire-mcd-cc0-text.yml]}" "$RUNNER_TEMP/data30/sources/mcd"
       - name: Resolve source task datasets and build one balanced nine-task dataset
         shell: bash
         run: |
@@ -132,22 +106,13 @@ jobs:
           UD_DIR="$(dirname "$UD_TRAIN")"
           UN_DIR="$(dirname "$UN_TRAIN")"
           WIKI_DIR="$(dirname "$WIKI_TRAIN")"
-          BUILD_ARGS=(2/.private-training-corpus/neural-engine/multitask-proxies "$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed)
-          MCV_DIR=""
-          if [[ -d "$RUNNER_TEMP/data30/sources/mcv" ]]; then
-            MCV_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcv" '*/train.jsonl')"
-            MCV_DIR="$(dirname "$MCV_TRAIN")"
-            echo "Including optional Mozilla Common Voice CC0 language-identification annotations."
-          fi
+          MCV_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcv" '*/train.jsonl')"
+          MCV_DIR="$(dirname "$MCV_TRAIN")"
           LEXEME_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-lexemes" '*/train.jsonl')"
           LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
-          MCD_DIR=""
-          if [[ -d "$RUNNER_TEMP/data30/sources/mcd" ]]; then
-            MCD_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcd" '*/train.jsonl')"
-            MCD_DIR="$(dirname "$MCD_TRAIN")"
-            echo "Including CC0 Spanish/Polish/English text-derived objectives."
-          fi
-          BUILD_ARGS+=("$MCV_DIR" "$LEXEME_DIR" "$MCD_DIR")
+          MCD_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcd" '*/train.jsonl')"
+          MCD_DIR="$(dirname "$MCD_TRAIN")"
+          BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$MCV_DIR" "$LEXEME_DIR" "$MCD_DIR")
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"

@@ -3,7 +3,8 @@ import test from "node:test";
 import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
 import {
   Runtime30NeuralEngine,
-  evaluateRuntime30NeuralModel,\n  evaluateRuntime30NeuralVocabularyCoverage,
+  evaluateRuntime30NeuralModel,
+  evaluateRuntime30NeuralVocabularyCoverage,
   parseRuntime30NeuralCheckpoint,
   predictRuntime30NextCodePoint,
   serializeRuntime30NeuralCheckpoint,

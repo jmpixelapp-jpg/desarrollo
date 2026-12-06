@@ -49,6 +49,19 @@ test("encodes word order, directional context and document position deterministi
   assert.throws(() => encodeNarrativeSequence("texto", 8, 1), /tamaño del vector/u);
 });
 
+test("tracks training-language coverage and abstains on unsupported languages", () => {
+  const model = NarrativeNeuralEngine.train([
+    example("en-a", "character", "PERSON", "en"),
+    example("en-b", "character", "PLACE", "en")
+  ], { inputSize: 128, hiddenSize: 16, epochs: 1, seed: 44 });
+  assert.equal(model.supportsLanguage("en"), true);
+  assert.equal(model.supportsLanguage("es"), false);
+  const unsupported = model.predictForLanguage("character", "Mara entered the room.", "es");
+  assert.equal(unsupported.abstained, true);
+  assert.equal(unsupported.confidence, 0);
+  assert.equal(unsupported.label, "");
+});
+
 test("defines an original trainable multi-task neural architecture", () => {
   assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-positioned-sequence-mlp-multitask-v2");
   const engine = NarrativeNeuralEngine.train(training, {

@@ -620,3 +620,12 @@ G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
 - El workflow Área 2→3 publica el informe metadata-only con 30 días de retención. No pide API key, no obtiene URL firmada, no descarga archivos y no incluye texto.
 - Estado de cobertura real: pendiente del primer CI que ejecute DATA-190. Las cifras de descarga/importación/entrenamiento siguen en cero hasta recibos de DATA-189.
 - Ficha: [DATA-190](docs/DATA_190_COMMON_VOICE_V27_EXACT_TARGET_DISCOVERY_2026-12-06.md).
+
+
+## DATA-149 — auditoría real de disponibilidad humana (run 47624137052)
+
+Artefacto `area2-human-acquisition-queue`: **194/194** espacios, 97 tags únicos y 30 idiomas base; 97 slots literarios y 97 dialogales. Estado de todos los slots: `not-received`; documentos recibidos: **0**; mínimos estructurales cumplidos: **0/194**. La cola acredita preparación técnica de la recepción, no cobertura de corpus humano.
+
+## DATA-188 — primer CI completo y corrección focal (2026-12-06)
+
+Run Área 2→3 [47624137052](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47624137052): build/typecheck de Áreas 2 y 3 success; DATA-101/102 CJK, DATA-110, preflight 30/97/194, publicación de cola humana, auditoría de calidad, overlap de solo lectura, QA de originales e integración 2→3 success; suite Área 3 2.874/2.874 y pruebas reales 2→3 19/19. La suite Área 2 fue **1.322 pass / 2 fail**. Los dos fallos se diagnosticaron y corrigieron en pruebas DATA-189/190: (a) confusión entre declarar `sentence_id` en la lista de campos excluidos y conservar valores de IDs; (b) paginación que terminaba silenciosamente ante una página vacía antes del total anunciado. El CI del HEAD posterior debe confirmar la corrección y completar la revalidación; hasta entonces, suite Área 2 permanece pendiente.

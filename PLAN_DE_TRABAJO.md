@@ -1,3 +1,5 @@
+> **ALCANCE DEL ARCHIVO — 2026-12-06:** este archivo raíz conserva un plan heredado de DATA-30. El plan operativo detallado de esa área está en `2/PLAN_DE_TRABAJO.md`; los estados, cifras y órdenes fechados del cuerpo se leen como snapshots históricos y no sustituyen los planes/estados actuales de cada área ni las políticas rectoras. Para permisos de datos externos prevalecen `PROJECT_PERMISSIONS.md` y DATA-159; para secuencia de trabajo, `DESARROLLO_PARALELO_3_AREAS.md`.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente y de forma continua. Ninguna espera el cierre o gate de otra para iniciar/continuar tareas independientes. RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan la aceptación de su propia área y la integración que realmente dependa de una entrada faltante. Las órdenes históricas de espera o bloqueo quedan sustituidas como instrucciones operativas. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
 
 ---

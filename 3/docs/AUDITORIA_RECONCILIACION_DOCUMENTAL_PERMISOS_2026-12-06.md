@@ -214,3 +214,8 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 
 - `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`: se convirtió la cifra 0/93 en snapshot histórico del 2026-11-30 y se vinculó el estado vigente al catálogo de 97 variantes. Se aclaró que el dato 0/97 se refiere a aceptación de corpus humano original, no al uso separado de corpus externos.
 - Commit: `f33c096f91e94f5cf8322537b6e49a8c513c2256`.
+
+## 19. Decimonovena tanda — nomenclatura de frentes lingüísticos
+
+- `3/PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md`: se cambió la nomenclatura de «cinco capacidades» a «cinco frentes lingüísticos» para evitar confundir el desglose técnico con las siete capacidades funcionales obligatorias.
+- Commit: `10464760f27089b2210bb9bcd0736ec12cbcffb5`.

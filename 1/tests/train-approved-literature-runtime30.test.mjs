@@ -108,6 +108,9 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.allThreeEnginesExecuted&&item.failureCount===0));
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses.idioms?.unavailable===1));
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses["cultural-pragmatics"]?.unavailable===1));
+ assert.equal(report.withinWorkHoldoutEvaluation.method,"interleaved-16-contiguous-blocks-reserving-every-fourth-block");
+ assert.equal(report.withinWorkHoldoutEvaluation.scope,"same-source interleaved internal holdout; not independent external gold");
+ assert.equal(report.neuralModel.holdoutScope,"interleaved 25 percent of each same allowlisted literary work per language; internal diagnostic, not independent gold");
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");
  assert.equal(report.withinWorkHoldoutEvaluation.recordsEvaluated,30);
  assert.equal(report.withinWorkHoldoutEvaluation.languagesEvaluated,30);

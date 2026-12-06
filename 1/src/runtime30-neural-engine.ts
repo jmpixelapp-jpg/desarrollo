@@ -203,7 +203,7 @@ export function predictRuntime30NextCodePoint(
   const maxLogit = Math.max(...logits);
   const exp = logits.map((value) => Math.exp(value - maxLogit));
   const denominator = exp.reduce((sum, value) => sum + value, 0);
-  return exp.map((value, i) => ({ codePoint: vocabulary[i] ?? "<unk>", score: value / denominator }))
+  return exp.map((value, i) => ({ codePoint: vocabulary[i] === "<unk>" ? "�" : vocabulary[i] ?? "�", score: value / denominator }))
     .sort((a, b) => b.score - a.score || compareOrdinal(a.codePoint, b.codePoint))
     .slice(0, topK);
 }

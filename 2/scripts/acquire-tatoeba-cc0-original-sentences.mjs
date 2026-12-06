@@ -109,7 +109,8 @@ async function main(){
  if(!response.ok)fail("CC0 archive HTTP "+response.status);
  const finalUrl=new URL(response.url);
  if(finalUrl.protocol!=="https:"||finalUrl.hostname!=="downloads.tatoeba.org")fail("archive redirected outside downloads.tatoeba.org.");
- const declared=Number(response.headers.get("content-length"));
+ const contentLengthHeader=response.headers.get("content-length");
+ const declared=contentLengthHeader?Number(contentLengthHeader):NaN;
  const archive=Buffer.from(await response.arrayBuffer());
  if(!archive.length||archive.length>MAX_ARCHIVE_BYTES||(Number.isFinite(declared)&&declared!==archive.length))fail("archive size/content-length is invalid.");
  const archiveSha=hash(archive),lastModified=response.headers.get("last-modified")??"unknown";

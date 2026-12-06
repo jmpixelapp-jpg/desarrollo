@@ -1,7 +1,7 @@
 # Registro maestro de continuidad — COMPRENSIÓN-30 / evidencia humana
 
 **Versión:** 1.0.0  
-**Actualizado:** 2026-12-04  
+**Actualizado:** 2026-12-06  
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
 **Rama:** `main`  
 **Estado:** registro persistente creado; no equivale a recepción ni validación de nuevas contribuciones.
@@ -29,7 +29,7 @@ Siempre que la consulta sea lícita y respete acceso, privacidad, términos y de
 - registrar metadatos bibliográficos y notas propias breves, sin copiar pasajes ni estructuras sustanciales;
 - traducir las observaciones generales en requisitos propios;
 - desarrollar desde cero código, algoritmos, reglas, perfiles, diccionarios, ejemplos y pruebas originales;
-- utilizar únicamente fixtures propios o sintéticos creados por el proyecto para las pruebas.
+- utilizar fixtures propios o sintéticos para pruebas deterministas de ingeniería; para pruebas funcionales, regresión, calibración y evaluación con datos externos, aplicar la política específica de corpus externos y aprobar individualmente la fuente/release/finalidad. Los fixtures sintéticos no sustituyen datos reales ni gold humano.
 
 No eludir paywalls, autenticación, cuotas, controles técnicos ni restricciones de proveedores. El almacenamiento de corpus externos solo se permite en ubicaciones privadas y con controles/retención compatibles con la licencia, conforme a la política vigente; no subir corpus bruto al repositorio público.
 

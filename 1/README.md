@@ -703,3 +703,6 @@ La referencia operativa es [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMA
 ## Registro histórico de permisos RUNTIME-30 — 2026-12-05
 
 En el corte del 2026-12-05 se describía una autorización temporal de entrenamiento/evaluación RUNTIME-30 para un pipeline Tatoeba específico. Esa configuración quedó sustituida por las autorizaciones específicas de RUNTIME-30 del 2026-12-05/06 y su allowlist exacta de 30 fuentes. No debe leerse como permiso vigente para entrenar RUNTIME-30 con CC BY 2.0 FR ni como límite del permiso transversal de DATA-30/COMPRENSIÓN-30. La autorización transversal actual está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md); los usos se determinan por fuente/release y finalidad.
+
+
+Memoria neuronal en desarrollo: [contrato de memoria vectorial efímera](docs/RUNTIME30_NEURAL_MEMORY.md).

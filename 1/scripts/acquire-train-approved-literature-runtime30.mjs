@@ -14,6 +14,8 @@ const AREA=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const REGISTRY=path.join(AREA,"data","external-corpus","authorized-literature-sources-v1.json");
 const MCM="tideswellgroup/multilingual-classics-markdown";
 const PIN="9b46e42725b2a7409d057eed93498682a3801099";
+const COMMON_VOICE="common-voice/common-voice";
+const COMMON_VOICE_PIN="f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8";
 const MIN=4000,DEFAULT_MAX=120000,RUNTIME_CHUNK=12000;
 const LANGS=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const HOSTS=new Set(["raw.githubusercontent.com","www.gutenberg.org","gutenberg.org","upload.wikimedia.org","commons.wikimedia.org","id.wikisource.org","www.wipo.int"]);
@@ -159,6 +161,62 @@ async function cc0Proof(deps){
  if(parsed.corpus!=="multilingual-classics-markdown"||parsed.books?.length!==144)fail("Pinned corpus manifest mismatch.","SOURCE_MANIFEST_INVALID");
  return {manifest:parsed,manifestSha256:hash(manifest.bytes),licenseSha256:hash(license.bytes)};
 }
+async function commonVoiceProof(deps){
+ const base="https://raw.githubusercontent.com/"+COMMON_VOICE+"/"+COMMON_VOICE_PIN+"/";
+ const [license,readme]=await Promise.all([
+  getText(base+"server/data/LICENSE","Common Voice data CC0 licence",100000,deps),
+  getText(base+"README.md","Common Voice data provenance README",200000,deps)
+ ]);
+ if(!license.text.startsWith("CC0 1.0 Universal")||
+    !readme.text.includes("The majority of our sentence text in `/server/data`")||
+    !readme.text.includes("released under a [CC0 public domain Creative Commons license]")||
+    !readme.text.includes("europarl-VERSION-LANG.txt")) {
+  fail("Common Voice sentence-collector CC0/source-scope proof is incomplete.","SOURCE_LICENSE_UNVERIFIED");
+ }
+ return {
+  commit:COMMON_VOICE_PIN,
+  licenseSha256:hash(license.bytes),
+  readmeSha256:hash(readme.bytes),
+  licenseUrl:"https://github.com/"+COMMON_VOICE+"/blob/"+COMMON_VOICE_PIN+"/server/data/LICENSE",
+  readmeUrl:"https://github.com/"+COMMON_VOICE+"/blob/"+COMMON_VOICE_PIN+"/README.md"
+ };
+}
+function commonVoiceUrl(source){
+ return "https://raw.githubusercontent.com/"+COMMON_VOICE+"/"+COMMON_VOICE_PIN+"/"+source.path.split("/").map(encodeURIComponent).join("/");
+}
+function gitBlobSha1(bytes){
+ const header=new TextEncoder().encode("blob "+bytes.length+"\0");
+ const blob=new Uint8Array(header.length+bytes.length);
+ blob.set(header,0);blob.set(bytes,header.length);
+ return createHash("sha1").update(blob).digest("hex");
+}
+async function acquireCommonVoiceSentenceCollector(source,proof,deps){
+ assertApprovedTestValidationSource(source);
+ if(!proof||proof.commit!==COMMON_VOICE_PIN||
+    source.licenseProofUrl!==proof.licenseUrl||source.sourceProofUrl!==proof.readmeUrl) {
+  fail("Common Voice CC0 proof does not match the pinned source registry.","SOURCE_LICENSE_UNVERIFIED");
+ }
+ const file=await getText(commonVoiceUrl(source),source.sourceId,70*1024*1024,deps);
+ if(file.bytes.length!==source.blobSize||gitBlobSha1(file.bytes)!==source.blobSha) {
+  fail("Common Voice sentence-collector file does not match the pinned Git blob.","SOURCE_HASH_MISMATCH");
+ }
+ const text=file.text.replace(/\r\n?/gu,"\n").trim();
+ if(Array.from(text).length<MIN||text.split("\n").filter(line=>line.trim().length>0).length<100) {
+  fail("Common Voice sentence-collector file is too small or has too few lines.","SOURCE_TEXT_TOO_SHORT");
+ }
+ return {
+  text,
+  rawSha256:hash(file.bytes),
+  textSha256:hash(new TextEncoder().encode(text)),
+  rawBytes:file.bytes.length,
+  license:"CC0-1.0",
+  sourceUrl:commonVoiceUrl(source),
+  proofUrl:source.licenseProofUrl,
+  sourceProofUrl:source.sourceProofUrl,
+  sentencePolicyUrl:source.sentencePolicyUrl,
+  ocr:null
+ };
+}
 async function acquireCc0(source,proof,deps){
  assertApprovedTestValidationSource(source);
  const item=proof.manifest.books.find(entry=>entry.path===source.path);
@@ -204,6 +262,7 @@ async function acquireIndonesian(source,deps){
 }
 async function acquire(source,proof,deps){
  if(source.sourceType==="cc0-repository-file")return acquireCc0(source,proof,deps);
+ if(source.sourceType==="common-voice-sentence-collector")return acquireCommonVoiceSentenceCollector(source,proof.commonVoice,deps);
  if(source.sourceType==="project-gutenberg")return acquireGutenberg(source,deps);
  if(source.sourceType==="commons-public-domain-scan")return acquireIndonesian(source,deps);
  fail("Source family is not allowlisted.","SOURCE_NOT_ALLOWLISTED");
@@ -395,7 +454,12 @@ async function loadRegistry(deps){
  return registry;
 }
 export async function validateApprovedLiteratureRuntime30(options={},deps={}){
- const registry=await loadRegistry(deps),proof=deps.cc0Proof??await cc0Proof(deps),sources=[];
+ const registry=await loadRegistry(deps);
+ const baseProof=deps.cc0Proof??await cc0Proof(deps);
+ const hasCommonVoice=registry.sources.some(source=>source.sourceType==="common-voice-sentence-collector");
+ const commonVoice=hasCommonVoice?(deps.commonVoiceProof??(deps.acquireImpl?null:await commonVoiceProof(deps))):null;
+ const proof={...baseProof,commonVoice};
+ const sources=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
  const runtimeByLanguage=new Map();
  for(const source of registry.sources){
@@ -416,7 +480,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    }
    const codePoints=checks.reduce((sum,check)=>sum+check.codePointsSubmitted,0);
    const sampleSha256=hash(new TextEncoder().encode(sample));
-   sources.push({languageBase:source.languageBase,languageName:source.languageName,sourceId:source.sourceId,title:source.title,author:source.author,locale:source.locale??source.expectedLanguage??source.languageBase,sourceType:source.sourceType,sourceUrl:acquired.sourceUrl,rightsProofUrl:acquired.proofUrl,license:acquired.license,jurisdiction:source.rightsJurisdiction??"United States",rawSourceSha256:acquired.rawSha256,normalizedTextSha256:acquired.textSha256,sampleSha256,rawSourceBytes:acquired.rawBytes,sampledCodePoints:samplePoints,ocr:acquired.ocr??null});
+   sources.push({languageBase:source.languageBase,languageName:source.languageName,sourceId:source.sourceId,title:source.title,author:source.author,locale:source.locale??source.expectedLanguage??source.languageBase,sourceType:source.sourceType,sourceUrl:acquired.sourceUrl,rightsProofUrl:acquired.proofUrl,sourceProofUrl:acquired.sourceProofUrl??source.sourceProofUrl??null,sentencePolicyUrl:acquired.sentencePolicyUrl??source.sentencePolicyUrl??null,license:acquired.license,jurisdiction:source.rightsJurisdiction??"United States",rawSourceSha256:acquired.rawSha256,normalizedTextSha256:acquired.textSha256,sampleSha256,rawSourceBytes:acquired.rawBytes,sampledCodePoints:samplePoints,ocr:acquired.ocr??null});
    const row={languageBase:source.languageBase,sourceId:source.sourceId,segmentsTested:checks.length,codePointsTested:codePoints,statuses:checks.reduce((counts,check)=>(counts[check.status]=(counts[check.status]??0)+1,counts),{}),allReconstructedExactly:checks.every(check=>check.reconstructionExact),layersByChunk:checks.map((check,index)=>({sourceId:source.sourceId,chunkIndex:index,...(check.layerEvidence??summarizeRuntime30LayerEvidence(null))}))};
    const rows=runtimeByLanguage.get(source.languageBase)??[];
    rows.push(row);runtimeByLanguage.set(source.languageBase,rows);

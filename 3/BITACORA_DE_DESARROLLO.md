@@ -2755,3 +2755,14 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - El artefacto privado `15987829030` contiene checkpoint v0.2.0 y reporte agregado. No contiene corpus bruto ni fue publicado en Git.
 - La fuente es escritura original asistida por IA, no corpus externo ni gold. La ejecución no demuestra comprensión narrativa generalizable; `productionEligible=false`.
 - Workflow de Área 3 `47651741315`: type-check y suite aprobados. Integraciones Área 2→3 y transversal seguían en ejecución al registrar esta entrada.
+
+## 2026-12-06 — RNN secuencial propia y paquete externo
+
+- Se añadió `src/narrative-neural-sequence-engine.ts`: RNN Elman con BPTT, codificación Unicode determinista, ocho cabezas multitarea, checkpoint y holdout aislado por hashes de obra.
+- Se añadió `src/narrative-neural-sequence-evidence-adapter.ts` para clasificar evidencia exacta de analizadores sin confirmar hechos ni alterar canon.
+- Se añadió `src/narrative-neural-external-package.ts` y contrato JSONL para paquetes de Área 2; verifica derechos del texto y de las etiquetas por separado. El script acepta `COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL` y solo reporta agregados.
+- CI Área 3 `47652319264`: 2.897/2.897 pruebas aprobadas. Entrenamiento `47652319162`: éxito; artefacto privado `15989081073`.
+- DATA-77: 5.152 train / 10.368 holdout, ocho tareas, 30 idiomas/97 tags. RNN: 89,8148% holdout débil, loss 0,319376; reference 67,90%, inglés 62,67%, `en-US` 56,94%.
+- Todos los ejemplos de entrenamiento fueron truncados a 96 tokens; la RNN no comprende el documento completo ni conserva memoria entre capítulos.
+- El MLP 0.2.0 conserva mejor concordancia holdout (92,13%). La RNN es un incremento arquitectónico experimental, no una mejora validada ni una sustitución aceptada.
+- No se incorporó corpus externo en esta ejecución (`externalExamples=0`). Los 29 archivos históricos en cuarentena siguen bloqueados.

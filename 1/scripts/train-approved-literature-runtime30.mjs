@@ -126,6 +126,7 @@ export function capRuntime30NeuralTrainingDocuments(documents,maxCodePointBudget
  const selected=[];
  let codePointsUsed=0;
  for(const [sourceId,sourceDocuments] of grouped){
+  const sourceStart=selected.length;
   const perDocumentBudget=Math.max(2,Math.floor(perSourceBudget/sourceDocuments.length));
   for(const document of sourceDocuments){
    const points=Array.from(document.text);
@@ -136,10 +137,11 @@ export function capRuntime30NeuralTrainingDocuments(documents,maxCodePointBudget
    selected.push({...document,text});
    codePointsUsed+=take;
   }
-  if(selected.filter(document=>document.sourceId===sourceId).length===0){
+  if(selected.length===sourceStart){
    fail("Neural sampling omitted a new source version.","NEURAL_SAMPLING_SOURCE_DROPPED");
   }
  }
+ if(codePointsUsed>maxCodePointBudget)fail("Balanced neural sampling exceeded its cumulative code-point budget.","NEURAL_SAMPLING_BUDGET_EXCEEDED");
  return Object.freeze({
   documents:selected,
   sourceCount:grouped.size,

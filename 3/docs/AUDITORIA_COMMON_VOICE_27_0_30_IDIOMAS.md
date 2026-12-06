@@ -1,6 +1,6 @@
 # Auditoría de Common Voice 27.0 como fuente complementaria para los 30 idiomas
 
-> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+ > **INFORME HISTÓRICO (30-11-2026):** esta auditoría documenta disponibilidad catalográfica y no una adquisición. La restricción general reference-only que se citaba entonces fue corregida el 06-12-2026. Common Voice puede evaluarse como fuente de datos solo tras revisar la ficha, release, licencia, privacidad y finalidad de cada recurso. Este informe no constituye aprobación de descarga ni de uso.
 
 
 **Fecha de revisión:** 2026-11-30  

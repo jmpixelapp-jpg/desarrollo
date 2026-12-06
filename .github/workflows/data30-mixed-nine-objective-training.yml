@@ -9,13 +9,9 @@ on:
       - "2/scripts/audit-data30-mixed-nine-task-dataset.mjs"
       - "2/scripts/data30-rights-policy.mjs"
       - "2/scripts/acquire-wikidata-lexemes-cc0.mjs"
-      - "2/scripts/acquire-mcd-cc0-text-corpora.py"
-      - "2/scripts/acquire-mozilla-common-voice-lid.py"
       - "2/scripts/acquire-ud-2.19.mjs"
       - "2/scripts/acquire-wikidata-cc0.mjs"
       - "2/scripts/import-un-parallel-translation.mjs"
-      - ".github/workflows/data30-acquire-mcd-cc0-text.yml"
-      - ".github/workflows/data30-acquire-mcv-lid.yml"
       - ".github/workflows/data30-acquire-wikidata-lexemes.yml"
       - "2/tests/data30-rights-policy.test.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
@@ -48,13 +44,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/mcv" "$RUNNER_TEMP/data30/sources/mcd"
+          mkdir -p "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"
           : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/train.jsonl"
           : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/dev.jsonl"
           : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/test.jsonl"
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
-          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-mcv-lid.yml" "data30-acquire-mcd-cc0-text.yml")
+          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml")
           for attempt in $(seq 1 120); do
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do
@@ -71,9 +67,9 @@ jobs:
               fi
               RUN_IDS["$workflow"]="$run_id"
             done
-            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 5 ]]; then break; fi
+            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 3 ]]; then break; fi
             if [[ "$attempt" -eq 120 ]]; then
-              echo "::error::Timed out waiting for all five selected PD/CC0 source acquisition workflows. Common Voice and MCD require MDC_API_KEY and successful artifact publication."
+              echo "::error::Timed out waiting for the three active non-Mozilla PD/CC0 source acquisition workflows."
               exit 1
             fi
             sleep 30
@@ -90,8 +86,6 @@ jobs:
           download_artifact "data30-acquire-un-corpus.yml" "${RUN_IDS[data30-acquire-un-corpus.yml]}" "$RUNNER_TEMP/data30/sources/un"
           download_artifact "data30-acquire-wikidata.yml" "${RUN_IDS[data30-acquire-wikidata.yml]}" "$RUNNER_TEMP/data30/sources/wikidata"
           download_artifact "data30-acquire-wikidata-lexemes.yml" "${RUN_IDS[data30-acquire-wikidata-lexemes.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"
-          download_artifact "data30-acquire-mcv-lid.yml" "${RUN_IDS[data30-acquire-mcv-lid.yml]}" "$RUNNER_TEMP/data30/sources/mcv"
-          download_artifact "data30-acquire-mcd-cc0-text.yml" "${RUN_IDS[data30-acquire-mcd-cc0-text.yml]}" "$RUNNER_TEMP/data30/sources/mcd"
       - name: Resolve source task datasets and build one balanced nine-task dataset
         shell: bash
         run: |
@@ -111,13 +105,9 @@ jobs:
           UD_DIR="$(dirname "$UD_TRAIN")"
           UN_DIR="$(dirname "$UN_TRAIN")"
           WIKI_DIR="$(dirname "$WIKI_TRAIN")"
-          MCV_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcv" '*/train.jsonl')"
-          MCV_DIR="$(dirname "$MCV_TRAIN")"
           LEXEME_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-lexemes" '*/train.jsonl')"
           LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
-          MCD_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcd" '*/train.jsonl')"
-          MCD_DIR="$(dirname "$MCD_TRAIN")"
-          BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$MCV_DIR" "$LEXEME_DIR" "$MCD_DIR")
+          BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "-" "$LEXEME_DIR" "-")
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"

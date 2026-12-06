@@ -1,3 +1,17 @@
+## DATA-188 — orden maestra, alineación de permisos y auditoría externa de solo lectura (2026-12-06)
+
+La orden maestra del propietario exige desarrollo simultáneo, adquisición real con licencias verificables, separación de procedencias y ausencia de cobertura ficticia. En la rama `data30/master-order-audit-fix-2026-12-06` se corrigieron las referencias de Área 2 que aún atribuían a RUNTIME-30 el bloqueo general de los datos externos. El cambio no modifica `PROJECT_PERMISSIONS.md`, `AGENTS.md` ni el guard de Área 1.
+
+- `INDICE_OPERATIVO.md`, `README.md` y `DATA-187` se alinean con `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`: Common Voice v27 texto CC0 con manifiesto exacto por locale; Wikisource por obra/jurisdicción/revisión; PleIAs full-text bloqueado por límite técnico; imports históricos Tatoeba no reutilizables; FineWeb-2 pendiente de derechos por documento.
+- La auditoría de solapamiento DATA-134 es una operación de lectura privada, no una vía de adquisición o entrenamiento. Se quitó su dependencia del hard-stop genérico de Área 1 y su comando vuelve a invocar el auditor propio de Área 2.
+- Se incorporó una regresión aislada para comprobar que la auditoría devuelve `not-run` cuando no hay corpus privado. Un `not-run` no es un resultado limpio ni evidencia de que haya cero solapamientos.
+- Descubrimiento oficial Common Voice v27: locale `th` (CC0-1.0, página `https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5`) y `nn-NO` (CC0-1.0, página `https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij`); `nb-NO` aparece en el catálogo oficial, pero aún falta fijar la ficha exacta antes de importarlo. No se descargó ni importó ningún paquete en esta entrega.
+- Los 1.940 escritos de `original-written-corpus-30` siguen clasificados como originales asistidos por IA, no autoría humana ni gold. El inventario humano del circuito DATA-180 permanece en cero hasta recepción y firma real.
+
+**Validación pendiente de CI:** la rama debe pasar build/typecheck y suite Área 2 antes de integrar. No se declara PASS por la mera creación del cambio.
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)

@@ -72,7 +72,9 @@
     "train:multitask-neural": "node scripts/data30-multitask-neural-engine.mjs",
     "train:multitask-neural:help": "node scripts/data30-multitask-neural-engine.mjs --help",
     "prepare:owned-text-continuation": "node scripts/prepare-owned-text-continuation.mjs",
-    "train:owned-text-continuation": "npm run prepare:owned-text-continuation && node scripts/data30-multitask-neural-engine.mjs .private-training-corpus/neural-engine/owned-text-continuation/development.jsonl --allow-task-subset --epochs=8"
+    "train:owned-text-continuation": "npm run prepare:owned-text-continuation && node scripts/data30-multitask-neural-engine.mjs .private-training-corpus/neural-engine/owned-text-continuation/development.jsonl --allow-task-subset --epochs=8",
+    "prepare:owned-multitask-proxies": "node scripts/prepare-owned-multitask-proxies.mjs",
+    "train:owned-multitask-proxies": "npm run prepare:owned-multitask-proxies && node scripts/data30-multitask-neural-engine.mjs .private-training-corpus/neural-engine/multitask-proxies/development.jsonl --allow-task-subset --require-all-tags --epochs=8 --seed=DATA213-v1 --provenance=DATA213-owned-AI-assisted-corpus;metadata-labels-and-denoising-proxies;not-gold"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

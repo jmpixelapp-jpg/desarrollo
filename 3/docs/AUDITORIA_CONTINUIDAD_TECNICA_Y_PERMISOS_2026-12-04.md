@@ -53,7 +53,7 @@ El registro maestro mantiene como requisitos de recepción humana: 194 revisione
 ## 5. Próximos frentes paralelos
 
 - **Runtime (Área 1):** cerrar brechas reales por idioma/variante, empezando por los idiomas con léxicos propios aprobados pendientes y pruebas integradas en el pipeline principal. No promover perfiles sintéticos a cobertura lingüística.
-- **Escritos (Área 2):** desarrollar el flujo de recepción de obras originales aportadas directamente por autores/propietario, con consentimiento, permisos, privacidad, seudonimización y cadena de custodia. No usar corpus externo como sustituto.
+- **Escritos (Área 2):** desarrollar el flujo de recepción de obras originales aportadas directamente por autores/propietario, con consentimiento, permisos, privacidad, seudonimización y cadena de custodia. Los corpus externos no sustituyen esos originales ni el gold humano; su uso separado como datos para componentes propios de Área 3 se rige por la política reafirmada el 2026-12-06 y por los derechos de cada fuente/release.
 - **Comprensión (Área 3):** continuar analizadores y contratos con fixtures originales/sintéticos; mantener resultados como candidatos hasta evaluación competente.
 - **Validación humana:** preparar convocatoria y revisión doble ciega para las 97 variantes; no crear identidades, respuestas ni revisiones ficticias.
 - **CI y política:** mantener los hard stops y ejecutar regresiones de código propio; verificar cada workflow por commit antes de afirmar que la integración completa está aprobada.

@@ -1,4 +1,4 @@
-> Política operativa central: las áreas 1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) se desarrollan en paralelo conforme a [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md). Las autorizaciones y restricciones son independientes por área: no extender la allowlist de RUNTIME-30 a DATA-30 ni aplicar sus bloqueos genéricos a los intake específicos aprobados de Área 2/3.
+> Política operativa central: las áreas 1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) se desarrollan en paralelo conforme a [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md). La autorización transversal de textos y corpus externos para desarrollar componentes propios está en [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) y aplica a las tres áreas, sujeta a derechos y términos por fuente/release. No volver a pedir autorización general al propietario; revisar la fuente, el release y la operación concreta y escalar solo incertidumbres reales de derechos o acceso. Las autorizaciones específicas de entrenamiento y allowlists de RUNTIME-30 restringen esos pipelines, no el uso autorizado de datos en DATA-30/COMPRENSIÓN-30.
 
 # Instrucciones obligatorias del propietario
 
@@ -6,7 +6,7 @@
 
 **Políticas vigentes de datos y entrenamiento RUNTIME-30:** estadísticas `OWNER-CC0-PD-TRAINING-2026-12-05`; motor neuronal propio `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`. La autorización neuronal está documentada en `1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md`.
 
-El propietario autoriza usar textos auténticos escritos por personas únicamente desde la lista cerrada `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 obras CC0 1.0 con derechos de la obra verificados, dos obras Project Gutenberg declaradas de dominio público en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial.
+Para los pipelines específicos de entrenamiento estadístico/neural de RUNTIME-30, los textos auténticos escritos por personas se admiten únicamente desde la lista cerrada `1/data/external-corpus/authorized-literature-sources-v1.json`, conforme a la autorización expresa del propietario: 27 obras CC0 1.0 con derechos de la obra verificados, dos obras Project Gutenberg declaradas de dominio público en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial.
 
 **Uso permitido:** pruebas funcionales, validación del runtime y entrenamiento estadístico acotado con la lista exacta de 30 fuentes; además, desde 2026-12-06, entrenamiento privado de un motor neuronal multilingüe propio con esas mismas 30 fuentes exactas. Se permiten checkpoints/pesos propios privados y trazables, sujetos a pruebas de memorización y auditoría antes de cualquier distribución. No se habilitan colecciones ni adaptadores externos genéricos. El perfil estadístico existente sigue siendo ortográfico y no equivale a modelo neuronal ni comprensión morfosintáctica, semántica o pragmática.
 

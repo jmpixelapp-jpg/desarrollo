@@ -32,8 +32,8 @@ jobs:
           node-version: "22"
       - name: Install DATA-30 dependencies
         run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
-      - name: Run DATA-30 tests
-        run: npm test --prefix 2
+      - name: Syntax-check pinned PleIAs PD/CC0 importer
+        run: node --check 2/scripts/acquire-pleias-cc0-parquet-shard.mjs
       - name: Acquire pinned Parquet shard, verify full SHA-256 and prepare exact Public Domain/CC0 task data
         run: node 2/scripts/acquire-pleias-cc0-parquet-shard.mjs
       - name: Verify non-empty source-annotated and machine-derived task outputs

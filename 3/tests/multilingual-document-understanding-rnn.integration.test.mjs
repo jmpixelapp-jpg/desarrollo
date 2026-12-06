@@ -63,7 +63,8 @@ test("connects all eight RNN heads to full-document analysis and returns persist
     neuralEngine:engine,neuralMemoryState:report.neuralMemoryState
   });
   assert.equal(next.neuralMemoryState?.chaptersSeen,2);
-  assert.ok(next.neuralMemoryState!.processedChunks>report.neuralMemoryState!.processedChunks);
+  assert.ok(next.neuralMemoryState);
+  assert.ok(next.neuralMemoryState.processedChunks>report.neuralMemoryState.processedChunks);
 });
 test("abstains when exact language or variant is absent from the training checkpoint",()=>{
   const report=understandMultilingualDocument(snapshot("en",'Mara said: “I will return because it is safe.” Later, she left.'),{

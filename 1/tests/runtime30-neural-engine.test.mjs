@@ -137,6 +137,9 @@ test("uses preceding document context for fragment prediction and never consumes
   const withBefore=await engine.analyze({text:"the ",contextBefore:"a quiet garden beside ",contextAfter:"future words",languageTag:"en",requestedLayers:["orthography"]});
   const withoutFuture=await engine.analyze({text:"the ",contextBefore:"a quiet garden beside ",languageTag:"en",requestedLayers:["orthography"]});
   assert.deepEqual(withBefore.evidence[0]?.payload,withoutFuture.evidence[0]?.payload);
+  // Evidence IDs are intentionally unique per request, so compare the stable
+  // prediction payload rather than the request-sequence-bearing envelope.
+  assert.notEqual(withBefore.evidence[0]?.evidenceId,withoutFuture.evidence[0]?.evidenceId);
   assert.equal(withBefore.evidence[0]?.payload.precedingContextUsed,true);
   assert.equal(base.evidence[0]?.payload.precedingContextUsed,false);
   assert.equal(withBefore.evidence[0]?.payload.contextWindowSize,8);

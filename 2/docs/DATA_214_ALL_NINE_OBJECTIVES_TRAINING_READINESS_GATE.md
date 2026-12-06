@@ -77,11 +77,15 @@ El lanzamiento integral queda autorizado técnicamente solo cuando todas las con
 
 La ausencia de una sola tarea bloquea el entrenamiento integral. Se permite realizar pruebas técnicas sintéticas aisladas, pero deben etiquetarse como pruebas del mecanismo y no como entrenamiento lingüístico.
 
-## 6. Restricción de corpus vigente
+## 6. Autorización de corpus y precedencia vigente
 
-La política de permisos del repositorio fechada 2026-12-05 establece uso de referencia para recursos externos no incluidos en la allowlist específica y bloquea las operaciones genéricas de adquisición, procesamiento, persistencia y entrenamiento. Esta documentación no cambia esa política ni la elude.
+La autorización transversal de `PROJECT_PERMISSIONS.md` y la autorización específica DATA-159 permiten a DATA-30 buscar, adquirir, descargar, almacenar de forma privada, preparar, procesar y utilizar materiales lingüísticos externos para desarrollo, entrenamiento y evaluación cuando los derechos y términos de la fuente concreta cubran la operación. El propietario reafirmó expresamente el 2026-12-06 el uso de textos de Internet y corpus externos de dominio público.
 
-Antes de habilitar corpus externos para DATA-30, el propietario debe confirmar explícitamente el cambio de política y el alcance permitido. Hasta entonces, no ejecutar adaptadores bloqueados ni reutilizar rutas deshabilitadas.
+Para esta tanda, el alcance operativo elegido es **dominio público verificable y CC0-1.0**, sin ampliar por inferencia a licencias con atribución, ShareAlike, NC o ND. La revisión debe distinguir obra, edición, traducción, transcripción/OCR y compilación; registrar jurisdicción, evidencia HTTPS, release/revisión exacta, URL, fecha, idioma/tag, SHA-256 y condiciones de acceso. Una obra de dominio público no convierte automáticamente en PD una edición, traducción o transcripción moderna.
+
+La autorización del propietario no libera cuarentenas históricas, no permite eludir autenticación/cuotas ni sustituye derechos de terceros. Las restricciones específicas de RUNTIME-30 y COMPRENSIÓN-30 permanecen en sus respectivas áreas y no se modifican desde DATA-30.
+
+**Bloqueo técnico distinto del permiso:** varios entrypoints heredados de Área 2 siguen protegidos por guards o workflows desactivados. La autorización no los reactiva automáticamente. Deben auditarse y adaptarse dentro de `2/` con manifiestos source-specific, procedencia y privacidad; no se deben eludir guards ni invocar rutas legacy bloqueadas.
 
 ## 7. Comando actual y por qué no satisface el objetivo
 
@@ -89,11 +93,11 @@ El script `train:owned-multitask-proxies` prepara y entrena un subconjunto de si
 
 ## 8. Registro de estado y próximos pasos
 
-**Estado al registrar este documento:** preparación parcial; entrenamiento integral no iniciado; checkpoint integral inexistente.
+**Estado al registrar este documento:** autorización de uso externo para DATA-30 confirmada; preparación parcial; entrenamiento integral no iniciado; checkpoint integral inexistente. La confirmación de permiso no acredita adquisición ni ejecución.
 
 Próximos pasos:
-1. Resolver formalmente la política de corpus aplicable a DATA-30.
-2. Diseñar y validar objetivos semánticos y de traducción con datos admisibles.
+1. Auditar los guards y workflows de Área 2, separando permiso documental ya concedido de habilitación técnica; adaptar únicamente pipelines source-specific autorizados para PD/CC0.
+2. Obtener datos PD/CC0 admisibles que permitan objetivos semánticos verificables y pares paralelos auténticos para traducción; no fabricar gold ni pares.
 3. Completar el manifiesto de nueve tareas y las particiones independientes.
 4. Añadir pruebas de aceptación para la puerta integral y para la cobertura de 97 tags.
 5. Ejecutar el entrenamiento en un runner con capacidad de ejecución, una vez satisfechos los requisitos.

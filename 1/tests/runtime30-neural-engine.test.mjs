@@ -64,7 +64,7 @@ test("exposes neural evidence to the common runtime contract without claiming se
   assert.equal(response.engine, "neural");
   assert.equal(response.evidence[0]?.layer, "orthography");
   assert.equal(response.evidence[0]?.status, "candidate");
-  assert.match(response.diagnostics[0] ?? "", /not a semantic or syntactic parser/);
+  assert.match(response.diagnostics[0] ?? "", /not yet a semantic or syntactic parser/);
 });
 
 test("evaluates disjoint holdout data with per-language metrics and provenance guard",()=>{

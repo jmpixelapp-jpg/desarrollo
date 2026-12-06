@@ -83,11 +83,8 @@ test("stores only encrypted checkpoint blobs in a separate private GitHub reposi
     url,token:"github-fine-grained-token-with-sufficient-length",key,outputPath,
     fetchImpl:async(_url,init)=>{
       assert.equal(init.method,"GET");
-      assert.equal(init.headers.accept,"application/vnd.github+json");
-      return new Response(JSON.stringify({
-        encoding:"base64",
-        content:Buffer.from(storedEnvelope,"utf8").toString("base64")
-      }),{status:200});
+      assert.equal(init.headers.accept,"application/vnd.github.raw+json");
+      return new Response(storedEnvelope,{status:200});
     }
   });
   assert.equal(restored.found,true);

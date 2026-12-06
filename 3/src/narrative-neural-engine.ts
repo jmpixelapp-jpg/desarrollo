@@ -8,8 +8,8 @@
  * El modelo clasifica unidades de evidencia anotadas; no sustituye todavía la
  * extracción de eventos ni demuestra comprensión integral de una obra.
  */
-export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.1.0" as const;
-export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ngram-mlp-multitask-v1" as const;
+export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.2.0" as const;
+export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-sequence-context-mlp-multitask-v2" as const;
 
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
@@ -153,26 +153,43 @@ function validateExample(example: NarrativeNeuralExample): void {
   }
 }
 
-/** Codificación determinista, independiente del idioma y basada en puntos Unicode. */
+/**
+ * Codificador secuencial contextual entrenable de extremo a extremo.
+ * Conserva rasgos Unicode y añade orden, posición y ventanas contextuales
+ * direccionales. El vector resultante alimenta el MLP cuya capa compartida
+ * sí recibe retropropagación desde las ocho cabezas multitarea.
+ */
 function encode(text: string, size: number, seed: number): number[] {
   const vector = new Array<number>(size).fill(0);
   const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  const tokens = normalized.split(/[\\s\\p{P}\\p{S}]+/u).filter(Boolean);
   const chars = Array.from(normalized);
   const add = (feature: string, weight: number) => {
     const hash = stableHash(seed.toString(36) + ":" + feature);
     const index = hash % size;
     vector[index] = (vector[index] ?? 0) + ((hash & 1) === 0 ? weight : -weight);
   };
-  for (const token of normalized.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)) {
-    add("w:" + token, 1.5);
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i]!;
+    add("w:" + token, 0.8);
     const points = Array.from("^" + token + "$");
     for (let n = 2; n <= 4; n += 1) {
-      for (let i = 0; i + n <= points.length; i += 1) add("c:" + points.slice(i, i + n).join(""), 0.55);
+      for (let j = 0; j + n <= points.length; j += 1) add("c:" + points.slice(j, j + n).join(""), 0.28);
     }
+    const bucket = Math.min(7, Math.floor((i / Math.max(1, tokens.length)) * 8));
+    add("pos:" + bucket + ":" + token, 0.32);
+    for (let distance = 1; distance <= 3; distance += 1) {
+      const left = tokens[i - distance];
+      const right = tokens[i + distance];
+      if (left) add("ctx:L" + distance + ":" + left + ">" + token, 0.42 / distance);
+      if (right) add("ctx:R" + distance + ":" + token + ">" + right, 0.42 / distance);
+    }
+    if (i + 1 < tokens.length) add("seq:2:" + token + ">" + tokens[i + 1], 0.62);
+    if (i + 2 < tokens.length) add("seq:3:" + token + ">" + tokens[i + 1] + ">" + tokens[i + 2], 0.38);
   }
   for (let i = 0; i < chars.length; i += 1) {
-    add("p:" + chars[i], 0.12);
-    if (i + 1 < chars.length) add("b:" + chars[i] + chars[i + 1], 0.2);
+    add("p:" + chars[i], 0.08);
+    if (i + 1 < chars.length) add("b:" + chars[i] + ">" + chars[i + 1], 0.16);
   }
   const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0)) || 1;
   return vector.map(value => value / norm);

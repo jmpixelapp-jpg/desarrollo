@@ -83,9 +83,17 @@ test("registry has the exact 30 base languages and only allowlisted source famil
  assert.equal(new Set(registry.sources.map(source=>source.sourceId)).size,registry.sources.length);
  assert.equal(registry.sources.filter(source=>source.languageBase==="en").length>1,true);
  const types=registry.sources.reduce((counts,source)=>(counts[source.sourceType]=(counts[source.sourceType]??0)+1,counts),{});
- assert.deepEqual(types,{"cc0-repository-file":102,"common-voice-sentence-collector":31,"project-gutenberg":2,"commons-public-domain-scan":1});
+ assert.deepEqual(types,{"cc0-repository-file":102,"project-gutenberg":2,"commons-public-domain-scan":1});
+ assert.equal(types["common-voice-sentence-collector"]??0,0);
+ assert.ok(registry.sources.every(source=>!/common-voice|mozilla/i.test(JSON.stringify(source))));
  for(const source of registry.sources)assert.equal(assertApprovedTestValidationSource(source),true,source.languageBase);
 });
+test("Common Voice and Mozilla are rejected even if reintroduced into the runtime registry",async()=>{
+ const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
+ const forbidden={...registry.sources[0],sourceId:"common-voice-sentence-collector-en",sourceType:"common-voice-sentence-collector",sourceRepo:"common-voice/common-voice",termsProofUrl:"https://commonvoice.mozilla.org/terms/en.html"};
+ await assert.rejects(validateApprovedLiteratureRuntime30({}, {registry:{...registry,sources:[...registry.sources,forbidden]},cc0Proof:{manifest:{books:[]}},acquireImpl:async()=>({text:"must not download"})}),{code:"SOURCE_NOT_ALLOWLISTED"});
+});
+
 test("unlisted, CC-BY, unpinned and generic external-training operations are rejected",()=>{
  assert.throws(()=>assertApprovedTestValidationSource({sourceId:"tatoeba",languageBase:"en",sourceType:"tatoeba"}),{code:"SOURCE_NOT_ALLOWLISTED"});
  const base={sourceId:"x",languageBase:"en",sourceType:"cc0-repository-file",collectionLicense:"CC0-1.0",workLicense:"Public domain in the United States",publicDomainVerified:true,sourceRepo:"tideswellgroup/multilingual-classics-markdown",sourceCommit:"9b46e42725b2a7409d057eed93498682a3801099",path:"books/en/x.md",licenseProofUrl:"https://example.invalid/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"};

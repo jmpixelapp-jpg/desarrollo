@@ -1,5 +1,9 @@
 > Política operativa central: las áreas 1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) se desarrollan en paralelo conforme a [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md). La autorización transversal de textos y corpus externos para desarrollar componentes propios está en [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) y aplica a las tres áreas, sujeta a derechos y términos por fuente/release. No volver a pedir autorización general al propietario; revisar la fuente, el release y la operación concreta y escalar solo incertidumbres reales de derechos o acceso. Las autorizaciones específicas de entrenamiento y allowlists de RUNTIME-30 restringen esos pipelines, no el uso autorizado de datos en DATA-30/COMPRENSIÓN-30.
 
+## Exclusión expresa de fuentes
+
+**Common Voice y Mozilla están excluidos de las áreas 1, 2 y 3 por instrucción expresa del propietario.** No buscar, consultar, descargar, adquirir, validar, importar, entrenar, calibrar ni evaluar con datos de Common Voice/Mozilla. No reintroducir entradas de esas fuentes en registros, allowlists, manifests ni workflows, aunque se alegue CC0. Los entrenadores deben rechazar estas fuentes de forma fail-closed.
+
 # Instrucciones obligatorias del propietario
 
 **Evaluación vigente:** [política de evaluación lingüística por IA](1/docs/RUNTIME30_AI_EVALUATION_POLICY.md). El propietario decidió expresamente que no habrá validación humana externa obligatoria. El asistente de IA asume la evaluación lingüística, detección de errores, correcciones, regresiones y registro de resultados. No esperar revisores, hablantes nativos ni adjudicadores externos.
@@ -18,7 +22,7 @@ Texto bruto solo en memoria; PDF e imágenes OCR solo en temporales privados que
 
 ## Fuentes que siguen bloqueadas
 
-Para RUNTIME-30, Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier fuente no verificada permanecen bloqueados hasta que cada obra/recurso supere los controles CC0/dominio público y se registre en la allowlist ampliable. Para DATA-30, Common Voice v27.0 solo se admite como texto CC0 con attestation por locale; Wikisource requiere revisión por obra/jurisdicción y pin exacto; PleIAs full-text y Tatoeba histórico siguen bloqueados según el registro de Área 2. COMPRENSIÓN-30 se rige por su política específica. No extender permisos por analogía ni eludir autenticación, paywalls, límites API o condiciones de acceso.
+Para RUNTIME-30, Tatoeba, Universal Dependencies, LitBank, StorySparkQA y cualquier fuente no verificada permanecen bloqueados hasta que cada obra/recurso supere los controles CC0/dominio público y se registre en la allowlist ampliable. Para DATA-30, Wikisource requiere revisión por obra/jurisdicción y pin exacto; PleIAs full-text y Tatoeba histórico siguen bloqueados según el registro de Área 2. COMPRENSIÓN-30 se rige por su política específica. No extender permisos por analogía ni eludir autenticación, paywalls, límites API o condiciones de acceso.
 
 ## Cinco desarrollos RUNTIME-30 en paralelo
 

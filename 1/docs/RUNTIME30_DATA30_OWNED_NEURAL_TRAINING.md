@@ -114,6 +114,10 @@ El mismo workflow #47627792145 añadió un baseline sin contexto: por cada tag p
 
 Por tanto, el modelo 2.048/8 mejora frente al modelo neuronal pequeño, pero todavía queda por debajo del baseline de frecuencia en 2,0938 puntos porcentuales globales y 2,1911 puntos macro. No se promueve ninguna configuración como ganadora. El NLL neuronal no es directamente comparable con el baseline mayoritario, que solo emite una clase y no una distribución probabilística.
 
+### Siguiente experimento de convergencia
+
+El workflow añade una tercera configuración sobre el mismo split: vocabulario 2.048, embedding 8, tres épocas, learning rate 0,01 y semilla 30120628. Su objetivo es comprobar si más pasos de optimización cierran la brecha con el baseline de frecuencia. El resultado está pendiente de CI; no se presupone que más épocas mejoren generalización.
+
 
 Ambos checkpoints (SHA-256 baseline `8c30cb87fdc772af7a7ca09d71714b74540f9a4c09e73dfd9ee37e443a4b343a`; ampliado `08d15bf7783e30a1b5c6f12dd67a95db16e5a670861442a642c569b445dfb92c`) se mantuvieron solo en el runner privado y se eliminaron después del informe. No se publicaron pesos ni textos.
 

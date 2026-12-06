@@ -12,6 +12,7 @@ import {
 test("owner permission authorizes bounded statistical training only from the exact 30-source allowlist", async () => {
   const permission = await readFile(new URL("../../PROJECT_PERMISSIONS.md", import.meta.url), "utf8");
   const agent = await readFile(new URL("../../AGENTS.md", import.meta.url), "utf8");
+  const evaluationPolicy = await readFile(new URL("../docs/RUNTIME30_AI_EVALUATION_POLICY.md", import.meta.url), "utf8");
   assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-TRAINING-2026-12-05");
   assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   for (const document of [permission, agent]) {
@@ -21,8 +22,12 @@ test("owner permission authorizes bounded statistical training only from the exa
     assert.match(document, /perfiles privados derivados/u);
     assert.match(document, /no versionar.*corpus bruto|No versionar.*corpus bruto/isu);
   }
-  assert.match(permission, /dos (?:revisores|hablantes)/u);
-  assert.match(permission, /adjudicación/u);
+  assert.match(permission, /No habrá validación humana externa obligatoria/u);
+  assert.match(permission, /not-required.*not-in-scope/u);
+  assert.match(agent, /asistente de IA.*evaluación lingüística/u);
+  assert.match(evaluationPolicy, /no tendrá validación humana externa como requisito/u);
+  assert.match(evaluationPolicy, /AI-evaluated/u);
+  assert.doesNotMatch(permission, /La aceptación por idioma\/variante exige casos gold, dos hablantes competentes/u);
 });
 
 test("only exact allowlisted CC0/public-domain sources pass the test/validation source guard", () => {

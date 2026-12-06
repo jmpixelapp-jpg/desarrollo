@@ -3883,3 +3883,17 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - La política de corpus externa vigente no se modifica ni se elude. Se requiere confirmación explícita del propietario para cambiarla.
 - **Estado:** documentación de preparación añadida; no se inició entrenamiento; no existe checkpoint integral. No se declara capacidad lingüística.
 - **Próximos pasos:** resolver la política aplicable; desarrollar datos válidos de semántica y traducción; completar manifiesto y particiones; probar la puerta de nueve tareas; ejecutar en runner autorizado y registrar checkpoint/métricas/evaluación.
+
+
+---
+
+## 2026-12-06 — DATA-215: permiso PD/CC0 reafirmado y auditoría del lanzamiento neuronal
+
+- El propietario confirmó expresamente el uso de textos de Internet y corpus externos de dominio público para DATA-30.
+- Se cotejó la autorización con `PROJECT_PERMISSIONS.md` y DATA-159: DATA-30 ya dispone de autorización general para uso externo sujeto a derechos por fuente; no se requiere alterar una prohibición global.
+- Se corrigió DATA-214 para no repetir como vigente la restricción documental histórica del 5 de diciembre. Se distingue autorización de datos de los guards/workflows que siguen técnicamente desactivados.
+- Se añadió `2/docs/DATA_215_PUBLIC_DOMAIN_CORPUS_AND_TRAINING_LAUNCH_STATUS.md` con el estado de los nueve objetivos, requisitos de adquisición y evaluación, límites por fuente y próximos pasos.
+- Estado técnico: reconocimiento, variante, generación, contexto y tres proxies débiles (morfología, sintaxis y comprensión) tienen preparación parcial; semántica y traducción siguen sin datos/targets admisibles suficientes para el objetivo integral.
+- No se ha lanzado entrenamiento real. La integración GitHub disponible en esta sesión no ofrece dispatch de workflows ni ejecución de shell/runner. El último commit de la rama es `3278b9e01883d91a79dfbb28085837c8cbec3a93`; PR #395 continúa abierto y sin runs de CI visibles para ese HEAD al consultar.
+- No se habilitaron rutas legacy bloqueadas ni se modificaron las carpetas `1/` o `3/`. No se descargaron ni almacenaron corpus brutos en el repositorio.
+- Próximos pasos: adaptar importadores source-specific PD/CC0 dentro de `2/`; obtener pares paralelos auténticos y datos semánticos verificables; completar manifiesto de nueve tareas/97 tags; validar particiones y privacidad; ejecutar en runner real; conservar checkpoint y métricas independientes.

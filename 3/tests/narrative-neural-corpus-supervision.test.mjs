@@ -18,6 +18,10 @@ test("creates all eight weakly supervised tasks from verified project-original w
   assert.equal(examples.find(x => x.task === "causal").label, "signal-present");
   assert.equal(examples.find(x => x.task === "reference").label, "signal-present");
 });
+test("keeps validation documents in calibration and out of training", () => {
+  const examples = annotateArea2OriginalWriting({ ...valid, partition: "validation" });
+  assert.ok(examples.every(x => x.provenance.split === "calibration" && x.provenance.purpose === "calibration"));
+});
 test("keeps source test partition out of training", () => {
   const examples = annotateArea2OriginalWriting({ ...valid, partition: "test" });
   assert.ok(examples.every(x => x.provenance.split === "test" && x.provenance.purpose === "evaluation"));

@@ -120,3 +120,10 @@ El orquestador de los tres motores valida ahora la entrada antes de ejecutar tra
 - conserva la ejecución concurrente, el ledger completo de evidencias y las contradicciones sin forzar una interpretación única.
 
 Se añadieron regresiones para tags desconocidos/no canónicos, variantes exactas, capas inválidas, tipos de contexto y límites de tamaño. Esto fortalece integración y seguridad de entrada; no demuestra por sí solo cobertura lingüística para los 97 tags.
+
+
+## Aislamiento de latencia entre motores — 2026-12-06
+
+El orquestador admite ahora un plazo independiente por motor (5.000 ms por defecto; rango configurable de 1 a 60.000 ms). Si un motor no responde dentro del plazo, se registra como fallo `ENGINE_TIMEOUT`; los resultados de los otros motores se conservan y el resultado global queda `partial`, sin bloquear indefinidamente el análisis del editor. La cancelación física del trabajo interno no se promete: el deadline limita la espera del orquestador, no aborta una operación que no implemente cancelación.
+
+Se añadieron pruebas con un motor que nunca resuelve, comprobando que los otros dos motores devuelven evidencia y que los límites de configuración se validan.

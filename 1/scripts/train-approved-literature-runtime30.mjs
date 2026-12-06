@@ -126,10 +126,13 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  if(isWithin(REPOSITORY_ROOT,outputPath)||isWithin(REPOSITORY_ROOT,reportPath))fail("Profile and report must remain outside the repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  if(outputPath===reportPath)fail("Profile and provenance report must be separate files.","OUTPUT_PATH_COLLISION");
  const ownerRegistry=JSON.parse(await readFile(OWNER_ALLOWLIST,"utf8"));
- if(ownerRegistry?.policyId!==EXTERNAL_CORPUS_POLICY_ID||ownerRegistry.registryId!=="RUNTIME-30-LITERATURE-TRAINING-2026-12-05"||ownerRegistry.neuralTrainingPolicyId!=="OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06"||ownerRegistry.neuralTrainingAllowed!==true||ownerRegistry.neuralCheckpointCreationAllowed!==true||ownerRegistry.neuralCheckpointPublicArtifactsAllowed!==false||ownerRegistry.neuralCheckpointRepositoryCommitAllowed!==false||ownerRegistry.trainingAllowed!==true||ownerRegistry.rawTextPersistenceAllowed!==false||ownerRegistry.rawTextUploadedAllowed!==false||ownerRegistry.rawTextCommittedAllowed!==false||ownerRegistry.requiredLanguageCount!==30||ownerRegistry.sources?.length!==30)fail("Canonical owner training allowlist is invalid.","SOURCE_REGISTRY_INVALID");
- if(EXPECTED_LANGUAGES.some((language,index)=>ownerRegistry.sources[index]?.languageBase!==language))fail("Canonical owner training allowlist language sequence is invalid.","SOURCE_LANGUAGE_COVERAGE_INVALID");
+ if(ownerRegistry?.policyId!==EXTERNAL_CORPUS_POLICY_ID||ownerRegistry.registryId!=="RUNTIME-30-LITERATURE-TRAINING-2026-12-05"||ownerRegistry.neuralTrainingPolicyId!=="OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06"||ownerRegistry.neuralTrainingAllowed!==true||ownerRegistry.neuralCheckpointCreationAllowed!==true||ownerRegistry.neuralCheckpointPublicArtifactsAllowed!==false||ownerRegistry.neuralCheckpointRepositoryCommitAllowed!==false||ownerRegistry.trainingAllowed!==true||ownerRegistry.rawTextPersistenceAllowed!==false||ownerRegistry.rawTextUploadedAllowed!==false||ownerRegistry.rawTextCommittedAllowed!==false||ownerRegistry.requiredLanguageCount!==30||!Array.isArray(ownerRegistry.sources)||ownerRegistry.sources.length<30)fail("Canonical owner training allowlist is invalid.","SOURCE_REGISTRY_INVALID");
+ const sourceIds=ownerRegistry.sources.map(source=>source.sourceId);
+ const sourceLanguages=ownerRegistry.sources.map(source=>source.languageBase);
  const allowedSources=new Map(ownerRegistry.sources.map(source=>[source.sourceId,source]));
- if(allowedSources.size!==30)fail("Canonical owner training allowlist contains duplicate or missing source IDs.","SOURCE_REGISTRY_INVALID");
+ if(allowedSources.size!==ownerRegistry.sources.length||sourceIds.some(id=>typeof id!=="string"||id.length===0))fail("Canonical owner training allowlist contains duplicate or missing source IDs.","SOURCE_REGISTRY_INVALID");
+ const presentLanguages=new Set(sourceLanguages);
+ if(EXPECTED_LANGUAGES.some(language=>!presentLanguages.has(language))||sourceLanguages.some(language=>!EXPECTED_LANGUAGES.includes(language)))fail("Canonical owner training allowlist must cover the 30 target languages and may contain multiple works per language.","SOURCE_LANGUAGE_COVERAGE_INVALID");
  const accumulator=createCharacterNgramAccumulator();
  const sourceRows=[];
  const neuralTrainingDocuments=[];
@@ -145,7 +148,6 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    const canonicalSource=allowedSources.get(source?.sourceId);
    if(!canonicalSource||JSON.stringify(canonicalSource)!==JSON.stringify(source))fail("Source is not an exact entry of the owner allowlist.","SOURCE_NOT_ALLOWLISTED");
    if(!assertApprovedTrainingSource(source))fail("Source rights/provenance validation failed.","SOURCE_NOT_ALLOWLISTED");
-   if(languageSeen.has(source.languageBase))fail("Duplicate source language: "+source.languageBase,"DUPLICATE_SOURCE_LANGUAGE");
    if(!EXPECTED_LANGUAGES.includes(source.languageBase)||!source.iso6393)fail("Source language or ISO 639-3 code missing.","SOURCE_LANGUAGE_INVALID");
    const license=source.collectionLicense??source.workLicense;
    if(!license)fail("Source license missing.","SOURCE_LICENSE_MISSING");
@@ -185,8 +187,10 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    }
    const probe=split.trainingSegments[0]?.slice(0,2000).join("")??"";
    if(probe.length===0||heldOutSegments.length===0||heldOutSegments.some(segment=>segment.length===0))fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
-   probeSamples.set(source.languageBase,probe);
-   holdoutSamples.set(source.languageBase,heldOutSegments);
+   const existingProbe=probeSamples.get(source.languageBase)??"";
+   probeSamples.set(source.languageBase,(existingProbe+"\n"+probe).slice(0,12000));
+   const existingHoldout=holdoutSamples.get(source.languageBase)??[];
+   holdoutSamples.set(source.languageBase,[...existingHoldout,...heldOutSegments]);
    languageSeen.add(source.languageBase);
    dependencies.onProgress?.(Object.freeze({
     event:"source-acquired-and-validated",
@@ -206,11 +210,11 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   ...dependencies.validationDependencies,
   onAcquiredSample:runtimeOptions.onAcquiredSample
  });
- if(validation.languagesRuntimeValidated!==30||validation.languagesWithTemporaryText!==30||validation.trainingPerformed!==false)fail("Source ingestion did not complete the 30-language validation pass.","RUNTIME30_ACQUISITION_INCOMPLETE");
- if(languageSeen.size!==30||sourceRows.length!==30||accumulator.languages.size!==30)fail("Training input coverage is not exactly 30/30.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
- for(let index=0;index<EXPECTED_LANGUAGES.length;index++){
-  if(sourceRows[index]?.languageBase!==EXPECTED_LANGUAGES[index])fail("Training source order/coverage mismatch.","RUNTIME30_TRAINING_COVERAGE_INVALID");
- }
+ if(validation.languagesRuntimeValidated!==30||validation.trainingPerformed!==false)fail("Source ingestion did not complete the 30-language validation pass.","RUNTIME30_ACQUISITION_INCOMPLETE");
+ if(languageSeen.size!==30||sourceRows.length!==ownerRegistry.sources.length||accumulator.languages.size!==30)fail("Training input coverage does not match the complete authorized source registry.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
+ const observedSourceIds=new Set(sourceRows.map(row=>row.sourceId));
+ if(observedSourceIds.size!==ownerRegistry.sources.length||ownerRegistry.sources.some(source=>!observedSourceIds.has(source.sourceId)))fail("Not every authorized source contributed to training.","RUNTIME30_TRAINING_SOURCE_COVERAGE_INCOMPLETE");
+ if(EXPECTED_LANGUAGES.some(language=>!languageSeen.has(language)))fail("One or more target languages have no acquired training source.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
  const metadataCanonical=JSON.stringify(sourceRows);
  const provenanceSha256=sha256(metadataCanonical);
  const profile=finalizeCharacterNgramModel(accumulator,{alpha:0.1,manifestSha256:provenanceSha256});
@@ -259,7 +263,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  let holdoutTop1Correct=0,holdoutTop3Correct=0,holdoutRecordsScored=0,top1MarginTotal=0;
  for(const languageBase of EXPECTED_LANGUAGES){
   const heldOutSegments=holdoutSamples.get(languageBase);
-  if(!Array.isArray(heldOutSegments)||heldOutSegments.length!==4||heldOutSegments.some(segment=>typeof segment!=="string"||segment.length===0))fail("Missing same-work holdout segments for "+languageBase,"RUNTIME_HOLDOUT_SAMPLE_MISSING");
+  if(!Array.isArray(heldOutSegments)||heldOutSegments.length<4||heldOutSegments.length%4!==0||heldOutSegments.some(segment=>typeof segment!=="string"||segment.length===0))fail("Missing same-work holdout segments for "+languageBase,"RUNTIME_HOLDOUT_SAMPLE_MISSING");
   const weightedScores=new Map();
   let totalHoldoutWeight=0;
   for(const segment of heldOutSegments){
@@ -380,7 +384,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   });
   probeSamples.delete(languageBase);
  }
- if(profile.languageCount!==30||profile.totalRecords<90||!profile.languages.every(item=>item.recordCount>=3))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");
+ if(profile.languageCount!==30||profile.totalRecords<sourceRows.length*3||!profile.languages.every(item=>item.recordCount>=3))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");
  const runtimeEngineBundleLanguagesVerified=runtimeEngineBundleChecks.filter(item=>item.allThreeEnginesExecuted&&item.failureCount===0).length;
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
@@ -407,6 +411,9 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   runtimeProfileLanguagesVerified:runtimeProfileChecks.length,
   runtimeEngineBundleChecks,
   runtimeEngineBundleLanguagesVerified,
+  authorizedSourceCount:ownerRegistry.sources.length,
+  worksTrained:sourceRows.length,
+  sourcesPerLanguage:Object.fromEntries(EXPECTED_LANGUAGES.map(language=>[language,sourceRows.filter(row=>row.languageBase===language).length])),
   allThreeEnginesExecutedPerLanguage:runtimeEngineBundleLanguagesVerified===30,
   withinWorkHoldoutEvaluation,
   holdoutSplit:{

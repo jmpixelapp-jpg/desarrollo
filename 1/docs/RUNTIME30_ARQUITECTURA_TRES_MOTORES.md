@@ -36,7 +36,7 @@ Los siguientes frentes avanzan en paralelo; no se espera que uno termine para in
 - Mantener separación por idioma/variante cuando sea necesaria y compartir parámetros solo cuando las pruebas demuestren transferencia útil.
 - Crear un pipeline reproducible con semillas, splits, hashes, manifiestos, versionado de arquitectura y evaluación adversarial.
 - No descargar ni integrar modelos/pesos de terceros.
-- **Límite de autorización vigente:** la autorización `OWNER-CC0-PD-TRAINING-2026-12-05` para RUNTIME-30 permite entrenamiento estadístico acotado con las 30 fuentes exactas de la allowlist; no autoriza expresamente entrenamiento neuronal con esos textos. Por tanto, el diseño y el código propio pueden avanzar, pero el entrenamiento neuronal con corpus externos queda bloqueado hasta una ampliación expresa y documentada del permiso. No reutilizar el corpus permitido para estadísticas como si la autorización cubriera cualquier tipo de entrenamiento.
+- **Autorización neuronal expresa vigente:** desde 2026-12-06, `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` permite entrenar privadamente el modelo neuronal propio con las mismas 30 fuentes exactas de la allowlist. No amplía el conjunto de fuentes ni autoriza modelos/pesos/código/APIs de terceros. Checkpoints privados y trazables; distribución bloqueada hasta auditoría específica de licencia, privacidad y memorización. Ver [autorización neuronal](RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md).
 
 ### C. Motor lingüístico especializado
 - Extender análisis morfológico y sintáctico más allá de coincidencias de plantillas.

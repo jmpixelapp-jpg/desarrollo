@@ -6,7 +6,7 @@ import {
 } from "./narrative-neural-engine.js";
 
 export const NARRATIVE_NEURAL_REQUIRED_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
-  "character", "event", "dialogue", "reference", "temporal", "causal", "coherence"
+  "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
 
 export interface CompleteNarrativeNeuralTrainingResult {

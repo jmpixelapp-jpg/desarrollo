@@ -3351,3 +3351,37 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Se corrigió el README raíz para mostrar ese estado explícitamente y se reforzó el test para comprobar la línea exacta.
 - Commit de corrección documental: `7b540ab261e8855a1b6404b0d687550f57afe4e4`; regresión de coherencia: `c3842b8d8a0a0df0157c2bd41d0d7d38bbe0ba2a`.
 - La repetición de CI debe ejecutarse sobre el commit posterior a estas correcciones. El fallo inicial queda conservado como fallo, no se transforma retroactivamente en PASS.
+
+
+## 2026-12-06 — entrenamiento real v0.3, límites y corrección de fronteras del corpus
+
+### Evidencia de entrenamiento ya completado
+
+La ejecución [RUNTIME-30 training #47617808857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47617808857) terminó en **success** sobre el commit `0243509273d9c8a9f06cbef6475fd6fd3036cbc2`. El job adquirió temporalmente las 30 obras exactas de la allowlist, validó 30/30 idiomas, entrenó el perfil estadístico y el modelo neuronal propio, probó el bundle y eliminó los archivos privados en el paso de limpieza.
+
+- Muestra: 6.000 puntos de código por idioma; 180.000 en total. División intercalada: 4.500 para entrenamiento y 1.500 para holdout por idioma.
+- Motor estadístico: 30 perfiles lingüísticos, 150 registros n-gram y perfil privado de 6.898.255 bytes.
+- Motor neuronal v0.3: 30 etiquetas de entrenamiento, 134.970 ejemplos de siguiente punto de código, 1 época, pérdida final 2,570987; holdout interno de 44.970 ejemplos, NLL 3,050505.
+- Integración: perfil estadístico consumido en 30/30 idiomas; bundle de los tres motores ejecutado sin fallos en 30/30 idiomas.
+- Checkpoint neuronal: 50.631 bytes, SHA-256 `54e9bed5d8460b46760145e2b117a452f75c7ceb021db0623801875a1571b3e9`. Se creó únicamente en almacenamiento temporal privado del runner y se eliminó al terminar el job. **No existe todavía retención persistente en un almacén privado duradero**; esa parte permanece pendiente.
+- No hubo validación gold independiente. El holdout es del mismo texto de cada obra, no prueba generalización entre obras, dialectos o géneros.
+
+### Límites que permanecen
+
+El modelo neuronal es un predictor propio de siguiente punto de código con ventana de cuatro caracteres, embeddings de idioma y posición; no es un LLM ni un parser semántico/sintáctico. Se entrenó una etiqueta por idioma base/fuente, no las 97 variantes por separado. La evaluación lingüística AI-evaluated por idioma, variante y capa sigue pendiente de medición. El especialista continúa dependiendo de recursos lingüísticos exactos revisados y debe abstenerse cuando no existen; el bundle ejecutado no equivale a que todas las capas estén cubiertas.
+
+### Mejoras incorporadas después de esa ejecución
+
+- Checkpoint: la carga ahora rechaza etiquetas de idioma desconocidas o no canónicas; se añadió regresión para `en-ZZ`.
+- Allowlist: se mantiene exactamente la lista cerrada de 30 fuentes; ahora registra explícitamente `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`, creación privada de checkpoints permitida y publicación/commit público prohibidos.
+- Integridad del corpus: el holdout intercalado conserva cada bloque contiguo como secuencia independiente. Los bloques de entrenamiento ya no se concatenan artificialmente entre huecos del holdout, evitando n-gramas y transiciones neuronales inventadas entre fragmentos no contiguos. Los chunks estadísticos se cortan por puntos de código Unicode, no por unidades UTF-16.
+- Reporte de entrenamiento: schema `1.4.0`; expone métricas holdout estadístico, NLL neuronal, número de secuencias y política de fronteras.
+
+### CI comprobada y CI pendiente
+
+- [Regresión sintética/política #47626457831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47626457831): **349/349 pruebas, 0 fallos**.
+- [Regresión sintética/política #47626514925](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47626514925): **349/349 pruebas, 0 fallos**, incluyendo la nueva metadata de autorización.
+- En el commit `46fcf29601151ffd26a407ac7cef5fea7eb2b1ae`, build, normalización Unicode y matriz Node.js 26 en Ubuntu, Windows y macOS pasaron. La suite completa de Área 1 y la integración transversal se interrumpieron por commits posteriores; la validación del código más reciente `82204190ec0e7fbb58886e70795a8b37bfc3be1a` está pendiente.
+- La repetición del entrenamiento con el registro y la segmentación corregidos está en cola detrás de una ejecución anterior; no se atribuyen sus resultados a la versión nueva hasta que termine.
+
+Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb0aedf884`, `46fcf29601151ffd26a407ac7cef5fea7eb2b1ae`, `2743194c4e4537d02a44f19aad9b04dc9d0459f6`, `82204190ec0e7fbb58886e70795a8b37bfc3be1a`.

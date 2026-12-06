@@ -129,7 +129,7 @@ function randomGenerator(seed: number): () => number {
   };
 }
 const TARGET_LANGUAGE_SET = new Set<string>(TARGET_CORPUS_LANGUAGES);
-const TARGET_VARIANT_SCOPE = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE as Readonly<Record<string, readonly string[]>>;
+const TARGET_VARIANT_SCOPE: ReadonlyMap<string, readonly string[]> = new Map(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE));
 
 function validateExample(example: NarrativeNeuralExample, operation: "training" | "evaluation" = "training"): void {
   invariant(example && typeof example === "object", "Cada ejemplo debe ser un objeto.");
@@ -144,7 +144,7 @@ function validateExample(example: NarrativeNeuralExample, operation: "training" 
   invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(example.task),
     "Tarea neuronal no admitida.");
   invariant(TARGET_LANGUAGE_SET.has(example.language), "Idioma base fuera del catálogo COMPRENSIÓN-30.");
-  invariant(TARGET_VARIANT_SCOPE[example.language]?.includes(example.variant), "Variante fuera del catálogo objetivo de 97 tags.");
+  invariant(TARGET_VARIANT_SCOPE.get(example.language)?.includes(example.variant), "Variante fuera del catálogo objetivo de 97 tags.");
   invariant(["external-corpus", "project-original", "synthetic-test"].includes(example.provenance.origin),
     "Origen de datos no admitido.");
   invariant(["train", "calibration", "test"].includes(example.provenance.split), "Partición no admitida.");
@@ -385,7 +385,7 @@ export class NarrativeNeuralEngine {
     const head = this.#artifact.heads[task];
     invariant(head, "El modelo no tiene una cabeza entrenada para la tarea " + task + ".");
     if (language !== "und") invariant(TARGET_LANGUAGE_SET.has(language), "Idioma de inferencia fuera del catálogo.");
-    if (variant !== "und") invariant(TARGET_VARIANT_SCOPE[language]?.includes(variant), "Variante de inferencia fuera del catálogo de 97 tags.");
+    if (variant !== "und") invariant(TARGET_VARIANT_SCOPE.get(language)?.includes(variant), "Variante de inferencia fuera del catálogo de 97 tags.");
     const vector = encode(text, this.#artifact.inputSize, this.#artifact.encoderSeed, language, variant);
     const hidden = forward(vector, this.#artifact.encoderWeights, this.#artifact.encoderBias);
     const probabilities = softmax(head.outputWeights.map((row, index) =>

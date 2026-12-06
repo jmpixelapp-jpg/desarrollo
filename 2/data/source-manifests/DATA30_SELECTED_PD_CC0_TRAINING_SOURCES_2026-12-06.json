@@ -158,9 +158,9 @@
       "workflow": "data30-acquire-pleias-cc0-parquet.yml",
       "rightsBasis": "Public Domain or CC0-1.0 per document",
       "source": "PleIAs Common Corpus pinned Parquet shard; only Open Culture rows with individual CC0-1.0 license",
-      "artifactRun": null,
-      "artifactName": null,
-      "status": "optional-acquisition-pending-PD-CC0-per-row",
+      "artifactRun": 47650532141,
+      "artifactName": "data30-pleias-pd-cc0-task-examples-47650532141",
+      "status": "acquired-success-limited-coverage",
       "taskScopes": [
         "language-recognition",
         "syntax",
@@ -175,7 +175,42 @@
         "Syntax is weak word-order reconstruction, comprehension is cloze, and context/generation are machine-derived, not expert gold.",
         "Regional labels are emitted only when the source row contains an exact target BCP-47 tag.",
         "Accept only exact provider-declared Public Domain or CC0-1.0 labels; exclude US federal Public Domain, misspellings and unknown labels."
-      ]
+      ],
+      "shardSha256": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055",
+      "acceptedDocuments": 18,
+      "publicDomainDocuments": 18,
+      "cc0Documents": 0,
+      "baseLanguagesRepresented": [
+        "de"
+      ],
+      "exactRegionalTagsRepresented": [],
+      "taskCounts": {
+        "language-recognition": {
+          "train": 16,
+          "dev": 1,
+          "test": 1
+        },
+        "syntax": {
+          "train": 58,
+          "dev": 3,
+          "test": 0
+        },
+        "context": {
+          "train": 80,
+          "dev": 5,
+          "test": 5
+        },
+        "comprehension": {
+          "train": 58,
+          "dev": 3,
+          "test": 0
+        },
+        "generation": {
+          "train": 58,
+          "dev": 3,
+          "test": 0
+        }
+      }
     }
   ]
 }

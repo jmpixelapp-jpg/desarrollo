@@ -41,3 +41,12 @@
 5. Continuar corpus originales humanos/IA separados, adquisición por 30 idiomas y 97 tags, preparación Unicode/grafemas/párrafos/diálogos/segmentación y auditorías.
 6. Añadir evaluación interna IA por tag, con holdouts por documento, evidencias y limitaciones; no presentarla como validación humana independiente.
 7. Obtener CI verde y revisar conflictos concurrentes antes de integrar a main.
+
+
+## DATA-186 — corrección de distribución Common Voice (2026-12-06)
+
+- Revisión de documentación oficial: desde Common Voice 23.0 los datasets se descargan exclusivamente mediante Mozilla Data Collective (MDC). Los términos legales vigentes desde 2025-10-31 piden no publicar, redistribuir ni crear mirrors en otras plataformas; también prohíben intentar identificar hablantes.
+- El importador anterior de carpetas locales `validated_sentences.tsv` no constituye por sí mismo una ruta actual de adquisición autorizada. El registro `mozilla-common-voice` se cambió a `hold-until-mozilla-data-collective-api-adapter-and-terms-check`; la validación por fuente rechaza ese estado. Se añadió una regresión para impedir que se vuelva a habilitar accidentalmente.
+- Próxima implementación: adaptador autenticado a la API oficial MDC (crear sesión de descarga y descargar el paquete de la ficha exacta), sin rehosting ni redistribución; extracción privada en el runner; seleccionar solo `sentence`, eliminar audio/IDs/demografía y generar recibos agregados. No se ejecutó descarga porque no hay credencial MDC configurada ni adaptador probado.
+- Fuentes oficiales revisadas: https://common-voice.github.io/common-voice-docs/en/datasets/ ; https://commonvoice.mozilla.org/en/terms ; https://community.mozilladatacollective.com/faq-can-i-get-the-common-voice-or-other-mdc-datasets-from-other-platforms-like-github-or-hugging-face/ .
+- Este cambio no modifica la autorización Tatoeba CC0, Wikisource por obra ni el inventario MOT; tampoco cuenta idiomas nuevos.

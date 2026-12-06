@@ -9,7 +9,7 @@
 
 El propietario confirma que autorizó a todo el proyecto —incluidas las áreas 1, 2 y 3— a utilizar corpus y datos textuales externos. Esta política concreta el uso en COMPRENSIÓN-30 y no es la fuente exclusiva ni el límite del permiso. Esta autorización no se limita a consultar bibliografía: incluye, cuando los derechos de la fuente lo permitan, adquirir, descargar, almacenar bajo controles adecuados, procesar y utilizar contenido como datos de desarrollo, entrenamiento, calibración, regresión y evaluación de analizadores y modelos desarrollados por el proyecto.
 
-Esta política aclara y corrige las notas internas que habían reducido el permiso a uso exclusivamente bibliográfico. La autorización del propietario es general para el Área 3; **no convierte automáticamente cualquier corpus en utilizable** ni reemplaza las licencias, permisos, condiciones de acceso o derechos de terceros.
+Esta política aclara y corrige las notas internas que habían reducido el permiso a uso exclusivamente bibliográfico. La autorización del propietario es transversal a las áreas 1, 2 y 3; **no convierte automáticamente cualquier corpus en utilizable** ni reemplaza las licencias, permisos, condiciones de acceso o derechos de terceros.
 
 ## 2. Usos de datos permitidos
 

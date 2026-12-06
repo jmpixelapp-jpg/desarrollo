@@ -155,8 +155,8 @@ async function ensurePrivateRoot() {
 
 export async function main(argv = process.argv.slice(2)) {
   if (argv.includes("--help")) {
-    process.stdout.write("DATA-200: node scripts/discover-common-voice-v27-candidates.mjs\\n" +
-      "Reads public MDC catalog metadata only; does not download datasets or accept terms.\\n");
+    process.stdout.write("DATA-200: node scripts/discover-common-voice-v27-candidates.mjs\n" +
+      "Reads public MDC catalog metadata only; does not download datasets or accept terms.\n");
     return 0;
   }
   const catalog = await loadArea2SourceCorpusTargetCatalog();
@@ -167,7 +167,7 @@ export async function main(argv = process.argv.slice(2)) {
   await ensurePrivateRoot();
   await mkdir(outputDirectory, { recursive: true, mode: 0o700 });
   const outputPath = resolve(outputDirectory, "public-catalog-discovery.json");
-  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\\n", { encoding: "utf8", flag: "w", mode: 0o600 });
+  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", { encoding: "utf8", flag: "w", mode: 0o600 });
   const summary = {
     catalogTotal,
     candidateDatasets: candidateRecords.length,
@@ -179,13 +179,13 @@ export async function main(argv = process.argv.slice(2)) {
     reportSha256: sha256(JSON.stringify(report)),
     reportPath: outputPath
   };
-  process.stdout.write(JSON.stringify(summary, null, 2) + "\\n");
+  process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
   return 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().then(code => { process.exitCode = code; }).catch(error => {
-    process.stderr.write((error?.stack ?? String(error)) + "\\n");
+    process.stderr.write((error?.stack ?? String(error)) + "\n");
     process.exitCode = 1;
   });
 }

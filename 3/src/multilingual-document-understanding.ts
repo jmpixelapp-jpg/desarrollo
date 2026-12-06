@@ -24,7 +24,7 @@ import type { MultilingualPropositionFrameIntegrationReport } from "./multilingu
 import type { MultilingualEventParticipantBridgeReport } from "./multilingual-event-participant-bridge.js";
 import type { MultilingualEventFrameConcordanceReport } from "./multilingual-event-frame-concordance.js";
 import { buildMultilingualDocumentReadingContext, type MultilingualDocumentReadingContextReport } from "./multilingual-document-reading-context.js";
-import type { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import { selectNarrativeNeuralSequenceEngineForDocument, type NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
 import { classifyNarrativeEvidenceWithSequenceEngine, type NarrativeNeuralSequenceEvidenceReport, type NarrativeNeuralSequenceEvidenceUnit } from "./narrative-neural-sequence-evidence-adapter.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
@@ -62,6 +62,8 @@ export interface MultilingualDocumentUnderstandingOptions {
   readonly semanticAnnotations?: MultilingualDocumentSemanticAnnotations;
   /** RNN propio entrenado; sus predicciones son candidatas y nunca confirman hechos. */
   readonly neuralEngine?: NarrativeNeuralSequenceEngine;
+  /** Optional pool: prefers the external specialist for English and project model for other languages. */
+  readonly neuralEngines?: readonly NarrativeNeuralSequenceEngine[];
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -365,7 +367,10 @@ export function understandMultilingualDocument(
     connectives.candidates.filter(candidate => candidate.kind === kind).length;
 
   let neuralEvidence: NarrativeNeuralSequenceEvidenceReport | undefined;
-  if (options.neuralEngine !== undefined) {
+  const neuralEngine = options.neuralEngine ??
+    selectNarrativeNeuralSequenceEngineForDocument(options.neuralEngines ?? [], snapshot.language, snapshot.variantTag) ??
+    options.neuralEngines?.[0];
+  if (neuralEngine !== undefined) {
     const units: NarrativeNeuralSequenceEvidenceUnit[] = [];
     const pushUnit = (task: NarrativeNeuralSequenceEvidenceUnit["task"], unitId: string, item: TextEvidence) => {
       if (item && item.start >= 0 && item.end > item.start &&
@@ -398,7 +403,7 @@ export function understandMultilingualDocument(
     }
     if (snapshot.text.length > 0) pushUnit("coherence", "coherence:document",
       evidence(snapshot, 0, snapshot.text.length));
-    neuralEvidence = classifyNarrativeEvidenceWithSequenceEngine({ snapshot, engine: options.neuralEngine, units });
+    neuralEvidence = classifyNarrativeEvidenceWithSequenceEngine({ snapshot, engine: neuralEngine, units });
   }
 
   return Object.freeze({

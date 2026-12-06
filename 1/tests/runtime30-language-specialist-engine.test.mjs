@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Runtime30LanguageDocumentSpecialistEngine } from "../dist/runtime30-language-specialist-engine.js";
+import { trainRuntime30SpecialistCorpusProfiles } from "../dist/runtime30-specialist-corpus-training.js";
 
 test("runs the project-owned linguistic runtime and abstains without reviewed resources",async()=>{
  const engine=new Runtime30LanguageDocumentSpecialistEngine();
@@ -186,4 +187,42 @@ test("allows exact catalogue variants to reach the specialist runtime",async()=>
  assert.equal(calls,1);
  assert.equal(result.evidence.length,1);
  assert.equal(result.evidence[0]?.status,"unavailable");
+});
+
+
+test("consumes private corpus pretraining as provisional distributional evidence only",async()=>{
+ const text="The quiet cat follows the old road.";
+ const corpusPretraining=trainRuntime30SpecialistCorpusProfiles([
+  {sourceId:"authorized-fixture-en",languageTag:"en",text},
+  {sourceId:"authorized-fixture-en-2",languageTag:"en",text:"The old road follows the quiet river."},
+ ]);
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  corpusPretraining,
+  corpusPretrainingSha256:"a".repeat(64),
+ });
+ const result=await engine.analyze({
+  text,languageTag:"en",
+  requestedLayers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","cultural-pragmatics","idioms","ambiguity"],
+ });
+ const distributional=result.evidence.filter(item=>item.sourceKind==="authorized-statistical-profile");
+ assert.equal(distributional.length,9);
+ assert.ok(distributional.every(item=>item.status==="candidate"||item.status==="abstained"));
+ assert.ok(distributional.every(item=>item.payload.evidenceKind==="self-supervised-distributional-observation"));
+ assert.ok(distributional.every(item=>item.payload.interpretation.includes("not a")));
+ assert.ok(distributional.every(item=>item.provenance.some(value=>value==="checkpoint-sha256:"+"a".repeat(64))));
+ assert.ok(distributional.every(item=>item.score===undefined));
+});
+
+test("marks corpus profile reuse across a regional variant as base-language fallback",async()=>{
+ const corpusPretraining=trainRuntime30SpecialistCorpusProfiles([
+  {sourceId:"authorized-fixture-pt",languageTag:"pt-PT",text:"A menina chegou cedo."},
+ ]);
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({corpusPretraining});
+ const result=await engine.analyze({
+  text:"A menina chegou cedo.",languageTag:"pt-BR",requestedLayers:["morphology"],
+ });
+ const signal=result.evidence.find(item=>item.sourceKind==="authorized-statistical-profile");
+ assert.equal(signal?.payload.profileResolution,"base-language-fallback");
+ assert.equal(signal?.payload.profileLanguageTag,"pt-PT");
+ assert.equal(signal?.status,"candidate");
 });

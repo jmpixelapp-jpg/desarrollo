@@ -6,6 +6,11 @@
  * resource sets produce explicit abstention diagnostics, never invented parses.
  */
 import { MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS } from "./language-pragmatics.js";
+import {
+  trainRuntime30SpecialistCorpusProfiles,
+  type Runtime30SpecialistCorpusTrainingResult,
+  type Runtime30SpecialistTrainingLayer,
+} from "./runtime30-specialist-corpus-training.js";
 import { resolveLanguageTag } from "./language-catalog.js";
 import {
   processLanguageDocument,
@@ -38,6 +43,10 @@ export interface Runtime30LanguageSpecialistEngineOptions {
   readonly runtime?: (input: LanguageDocumentRuntimeInput) => LanguageDocumentRuntimeResult;
   readonly projectId?: string;
   readonly documentIdPrefix?: string;
+  /** Private corpus-pretraining checkpoint. Its features remain provisional, never gold parses. */
+  readonly corpusPretraining?: Runtime30SpecialistCorpusTrainingResult;
+  /** SHA-256 of the private checkpoint artifact, when supplied by the loader. */
+  readonly corpusPretrainingSha256?: string;
 }
 
 const PROFILE_LAYERS: readonly {
@@ -66,6 +75,8 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
   readonly #runtime: (input: LanguageDocumentRuntimeInput) => LanguageDocumentRuntimeResult;
   readonly #projectId: string;
   readonly #documentIdPrefix: string;
+  readonly #corpusPretraining?: Runtime30SpecialistCorpusTrainingResult;
+  readonly #corpusPretrainingSha256?: string;
   #requestSequence = 0;
 
   constructor(options: Runtime30LanguageSpecialistEngineOptions = {}) {
@@ -73,6 +84,12 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     this.#runtime = options.runtime ?? processLanguageDocument;
     this.#projectId = options.projectId ?? "runtime30-specialist";
     this.#documentIdPrefix = options.documentIdPrefix ?? "analysis";
+    this.#corpusPretraining = options.corpusPretraining;
+    if (options.corpusPretrainingSha256 !== undefined &&
+        !/^[a-f0-9]{64}$/i.test(options.corpusPretrainingSha256)) {
+      throw new TypeError("Specialist corpus checkpoint SHA-256 must be a 64-character hexadecimal digest.");
+    }
+    this.#corpusPretrainingSha256 = options.corpusPretrainingSha256?.toLowerCase();
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {
@@ -245,6 +262,14 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         });
       }
     }
+    // Corpus pretraining is consumed only as hash-matched distributional evidence.
+    // It cannot create reviewed parses, resolve contradictions, or become "supported".
+    if (this.#corpusPretraining) {
+      const distributional = this.#buildDistributionalEvidence(
+        request, requestSequence, complete.engineVersion,
+      );
+      evidence.push(...distributional);
+    }
     const diagnostics = [
       ...complete.warnings,
       ...complete.limitations,
@@ -258,5 +283,76 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       evidence,
       diagnostics,
     };
+  }
+
+  #buildDistributionalEvidence(
+    request: Runtime30EngineRequest,
+    requestSequence: number,
+    runtimeVersion: string,
+  ): Runtime30Evidence[] {
+    const checkpoint = this.#corpusPretraining;
+    if (!checkpoint) return [];
+    const requested = new Set(request.requestedLayers);
+    const profile = checkpoint.languages.find(item => item.languageTag === request.languageTag)
+      ?? checkpoint.languages.find(item =>
+        item.languageTag.split("-")[0] === request.languageTag.split("-")[0]
+      );
+    if (!profile) return [];
+    const profileResolution = profile.languageTag === request.languageTag
+      ? "exact-locale"
+      : "base-language-fallback";
+    const observed = trainRuntime30SpecialistCorpusProfiles([{
+      sourceId: "runtime-inference",
+      languageTag: profile.languageTag,
+      text: request.text,
+    }]);
+    const observedLanguage = observed.languages[0];
+    if (!observedLanguage) return [];
+    const layers: readonly Runtime30SpecialistTrainingLayer[] = [
+      "morphology", "syntax", "grammatical-relations", "semantics",
+      "semantic-relations", "pragmatics", "cultural-pragmatics", "idioms", "ambiguity",
+    ];
+    const output: Runtime30Evidence[] = [];
+    for (const layer of layers) {
+      if (!requested.has(layer)) continue;
+      const stored = profile.layers[layer];
+      const current = observedLanguage.layers[layer];
+      const storedHashes = new Set(stored.features.map(item => item.keyHash));
+      const matches = current.features.filter(item => storedHashes.has(item.keyHash));
+      const status: Runtime30Evidence["status"] = matches.length > 0 ? "candidate" : "abstained";
+      output.push({
+        evidenceId: "specialist:distributional:" + layer + ":" + requestSequence,
+        engine: "linguistic-specialist",
+        engineVersion: runtimeVersion + "+corpus-pretraining@" + checkpoint.schema,
+        languageTag: request.languageTag,
+        layer,
+        status,
+        payload: {
+          evidenceKind: "self-supervised-distributional-observation",
+          profileLanguageTag: profile.languageTag,
+          profileResolution,
+          matchedFeatureCount: matches.length,
+          inputFeatureCount: current.features.length,
+          profileFeatureCount: stored.features.length,
+          profileSourceCount: profile.sourceCount,
+          profileDocumentCount: profile.documentCount,
+          featureHashes: matches.map(item => item.keyHash),
+          interpretation: "Unlabelled corpus co-occurrence only; not a morphology, syntax, semantic, pragmatic, idiom or cultural parse.",
+          scoreCalibrated: false,
+        },
+        scoreMeaning: "count of matching SHA-256 feature keys; not a probability, correctness score, or linguistic confidence",
+        sourceKind: "authorized-statistical-profile",
+        resourceVersion: checkpoint.schema,
+        provenance: [
+          "authorized-CC0-or-public-domain-corpus-pretraining",
+          "profile-language:" + profile.languageTag,
+          "profile-resolution:" + profileResolution,
+          ...(this.#corpusPretrainingSha256 ? ["checkpoint-sha256:" + this.#corpusPretrainingSha256] : []),
+        ],
+        uncertainty: "Distributional matches are provisional candidates and must not resolve contradictions or be promoted to reviewed linguistic facts.",
+        ...(matches.length === 0 ? {abstentionReason:"No feature hash matched the selected private corpus profile."} : {}),
+      });
+    }
+    return output;
   }
 }

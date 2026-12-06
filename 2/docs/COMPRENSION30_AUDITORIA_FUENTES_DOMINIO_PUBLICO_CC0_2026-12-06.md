@@ -430,6 +430,51 @@ Fuente:
 Fuente:
 - https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/
 
+### 4.33 Igbo Natural Language Processing Tasks I y II — confirmar CC0, separar narrativas de metadatos personales
+
+- Registros Dataverse:
+  - https://doi.org/10.7910/DVN/RXBNCZ
+  - https://doi.org/10.7910/DVN/YB9FWK
+- Las fichas declaran CC0 1.0. Describen 110 grabaciones de narrativas orales Igbo, con 38.8075 horas en el conjunto de audio; archivos ELAN gold de 90 minutos (19,722 palabras / 2,761 oraciones) con transcripción fonética y ortográfica, traducción al inglés, glosas y POS; el resto tiene transcripción ortográfica y traducción. La ficha dice que se obtuvo consentimiento de los consultores para publicar el conjunto en acceso abierto.
+- El material etiquetado se orienta a transcripción, traducción, glosas y POS; no contiene evidencia de etiquetas gold para character, memory, event, dialogue, reference, temporal, causal o coherence.
+- La ficha también identifica archivos Excel de metadatos demográficos de consultores y dominios de habla. Esos metadatos personales quedan excluidos de cualquier ingestión; no descargar ni procesar audio/identidad para DATA-30. El consentimiento descrito para acceso abierto no sustituye una revisión de minimización de datos.
+- Decisión: **candidato CC0 solo para investigación lingüística auxiliar, no para DATA-30 narrativo**. No importar hasta revisar ficheros individuales, alcance de la dedicación CC0, permisos de cada capa y política interna. En caso de evaluación lingüística futura, usar solo texto anonimizado estrictamente necesario; no audio ni metadatos demográficos.
+
+Fuentes:
+- https://doi.org/10.7910/DVN/RXBNCZ
+- https://doi.org/10.7910/DVN/YB9FWK
+
+### 4.34 US-PD-Books (Internet Archive OCR) — CC0 del dataset no cubre los textos
+
+- Ficha: https://huggingface.co/datasets/storytracer/US-PD-Books
+- Declara 653,983 filas y 87.4 MB. El propio card separa expresamente: los textos completos se presumen de dominio público **en Estados Unidos**, según las instituciones aportantes; el dataset como estructura/datos, excluyendo los textos completos, está bajo CC0.
+- Los textos OCR se obtienen de Internet Archive; la calidad varía y la ficha asigna al usuario la responsabilidad de cumplir la ley de su jurisdicción.
+- Decisión: **no incorporar el corpus en bloque**. El CC0 de metadatos/estructura no convierte los textos en CC0; PD de EE. UU. no demuestra PD en Brasil. Solo una obra concreta podrá pasar a candidato tras revisar autor, fallecimiento, coautoría, traducción, edición y OCR.
+- No se descargó ni procesó el corpus.
+
+Fuente:
+- https://huggingface.co/datasets/storytracer/US-PD-Books
+
+### 4.35 empathyai/books-ner-dataset — CC0 declarado para el catálogo, no para obras literarias
+
+- Ficha: https://huggingface.co/datasets/empathyai/books-ner-dataset
+- El card justifica CC0 para títulos y nombres de autores como hechos bibliográficos; esto no demuestra que el texto íntegro de los libros esté bajo CC0 ni que el dataset constituya un corpus narrativo anotado.
+- Decisión: **no incorporar para entrenamiento narrativo**. Puede servir como referencia de metadatos bibliográficos, sujeto a verificación de la procedencia/licencia de cada campo. No usar su declaración CC0 para autorizar libros enlazados.
+
+Fuente:
+- https://huggingface.co/datasets/empathyai/books-ner-dataset
+
+### 4.36 CR4-Interact y NarraDetect — corpus anotados encontrados; licencia PD/CC0 no demostrada
+
+- Catálogo del laboratorio: https://txtlab.org/data-sets/
+- CR4-Interact declara 13,395 pasajes etiquetados por 1,915 participantes para interacciones entre personajes.
+- NarraDetect declara más de 13,000 pasajes y un subconjunto de 400 pasajes anotados manualmente para narratividad.
+- La página consultada describe contenido y anotación, pero no acredita una licencia CC0 ni dominio público para textos, anotaciones y contribuciones de participantes.
+- Decisión: **bloqueados, no descargar ni incorporar** hasta obtener una declaración de derechos explícita, verificable y aplicable a cada capa. El valor técnico de una anotación no reemplaza la licencia.
+
+Fuente:
+- https://txtlab.org/data-sets/
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |

@@ -243,7 +243,7 @@ Se añadió `1/scripts/discover-common-voice-cc0-candidates.mjs` y el comando `n
 
 Se añadieron pruebas de guardarraíles en `1/tests/common-voice-discovery.test.mjs` y workflow `.github/workflows/runtime30-common-voice-cc0-catalog.yml`. El workflow consulta solo metadatos públicos y puede conservar durante siete días un artefacto con metadatos públicos (sin frases, transcripciones, audio, datos demográficos ni claves). La descarga de archivos de Common Voice no está implementada por este script.
 
-**Estado:** código y workflow creados en `main`; ejecución CI aún pendiente de observar. No se debe declarar que el catálogo API ha devuelto 30/30 IDs hasta que el workflow termine correctamente y su artefacto se revise.
+**Estado:** el workflow de catálogo terminó correctamente (run #9, 2026-12-06); las dos suites de pruebas de metadatos pasaron. El artefacto público se revisó y confirmó 30/30 locales para Scripted Speech v27.0 y 10/30 idiomas para Spontaneous Speech v5.0. No se descargaron ni entrenaron estos datasets.
 
 
 ## 12. Ampliación efectiva del registro literario — 2026-12-06
@@ -253,3 +253,36 @@ Se revisó el manifiesto fijado del repositorio multilingüe (144 obras en 53 id
 **Resultado del inventario:** 105 fuentes totales = 102 archivos del repositorio multilingüe CC0/PD, dos obras Project Gutenberg y un escaneo indonesio. Se añadieron 4 obras japonesas, 1 coreana, 2 tailandesas y 7 chinas. No se añadió la obra mexicana por la salvedad de derechos. Las fuentes añadidas están autorizadas por registro, pero su adquisición y entrenamiento no se cuentan hasta la ejecución satisfactoria del pipeline.
 
 La comprobación de frontmatter se realizó sobre las primeras líneas de los 14 archivos; no se copiaron sus textos al repositorio RUNTIME-30. Las fuentes mantienen la calificación de dominio público en EE. UU. más la dedicación CC0 de la colección; esto no debe describirse como dominio público universal por jurisdicción.
+
+
+## 13. Resultado comprobado de los catálogos Common Voice — 2026-12-06
+
+El workflow [RUNTIME-30 Common Voice CC0 catalog discovery, run #9](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47642723318) terminó `success`. Pasaron las pruebas de guardarraíles para ambos descubridores y se publicó el artefacto `runtime30-common-voice-public-metadata` durante siete días. El artefacto contiene IDs MDC, locales, versión, licencia SPDX, URLs de dataset/metadata, tamaño y SHA-256; no contiene textos, transcripciones, audio ni datos de hablantes.
+
+### Scripted Speech v27.0
+
+- **30/30 idiomas objetivo verificados en catálogo**, con 31 datasets porque noruego tiene dos variantes (Bokmål `nb-NO` y Nynorsk `nn-NO`); sueco está publicado como `sv-SE`, chino como `zh-CN`.
+- Los 31 detalles MDC coinciden con la versión 27.0, tarea ASR, licencia `CC0-1.0` y Croissant metadata con licencia SPDX `https://spdx.org/licenses/CC0-1.0.html` y formato `audio/mpeg`.
+- Tamaño combinado anunciado: **368.790.324.805 bytes (~368,79 GB)**. No se debe descargar todo el audio para un objetivo de entrenamiento textual sin evaluar primero si el archivo de distribución permite extraer solo los TSV; el dataset inglés muestra un archivo tar.gz de 88,43 GB.
+
+### Spontaneous Speech v5.0
+
+- **10/30 idiomas objetivo** con metadata CC0 comprobada: inglés, chino mandarín (China), español, francés, alemán, ruso, neerlandés, turco, tailandés y danés.
+- No localizados en esta release: japonés, portugués, italiano, árabe, coreano, hindi, bengalí, urdu, polaco, sueco, persa, indonesio, vietnamita, griego, hebreo, ucraniano, rumano, checo, noruego y tamil.
+- Diez datasets; tamaño combinado anunciado: **778.426.186 bytes (~778,43 MB)**. Es una fuente complementaria de habla espontánea y puede aportar muestras más conversacionales que Scripted Speech.
+
+### Revisión de derechos y uso admisible
+
+La página de cada release y la política oficial declaran CC0-1.0 para datasets lingüísticos, frases y grabaciones. La guía de contribución exige que cada frase sea de dominio público/CC0, incluya cita pertinente y haya sido revisada antes de entrar en el conjunto; los propietarios pueden firmar una renuncia CC0. Referencias: https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/ y https://common-voice.github.io/common-voice-docs/en/contribute/guidelines/sentences/.
+
+La ficha inglesa expone 1.682.617 frases validadas y distribuye la procedencia agregada como `wiki`, `sentence-collector`, `covost2-xx_en` y `other`. Aunque la política Common Voice afirma que las frases incorporadas deben ser CC0/PD, el TSV público no expone por sí solo una cita individual completa por fila. Para la primera ingesta se debe conservar la columna `source`, excluir cualquier fila con fuente no documentada o incompatible y no inferir que la licencia de un paquete libera material ajeno. Si la distribución no permite verificar la procedencia de una fila concreta, esa fila se descarta.
+
+Condiciones operativas de las fichas MDC: no intentar identificar hablantes y no re-alojar ni redistribuir los datasets. No incorporar metadatos demográficos (edad, género, acento) al runtime RUNTIME-30. Mantener audio y texto en canales separados y usar solo el texto validado que supere los controles de procedencia.
+
+### Estado real
+
+- Catálogo/metadata: **verificado** para 31 datasets Scripted y 10 datasets Spontaneous.
+- Descarga: **no ejecutada** (MDC requiere cuenta/perfil, aceptación de términos y acceso aprobado; los archivos completos pueden ser grandes).
+- Adquisición y filtrado de transcripciones: **no ejecutados**.
+- Entrenamiento con Common Voice: **no ejecutado**.
+- No se añaden todavía al registro de entrenamiento; el adaptador MDC, la extracción selectiva de TSV, la auditoría de procedencia por fila y la limpieza segura siguen pendientes.

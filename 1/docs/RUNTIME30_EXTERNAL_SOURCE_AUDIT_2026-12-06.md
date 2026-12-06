@@ -107,3 +107,54 @@ Cada nuevo registro deberá incluir:
 - Wikisource copyright policy: https://wikisource.org/wiki/Wikisource:Copyright_policy
 - Wikisource reuse: https://en.wikisource.org/wiki/Wikisource:Reusing_Wikisource_content
 - Library of Congress South Asian collections: https://guides.loc.gov/south-asian-collection/digital-collections
+
+
+## 8. Catálogo Common Voice Scripted Speech v27.0: cobertura observada
+
+La página pública del catálogo Mozilla Data Collective muestra releases Scripted Speech v27.0 etiquetados CC0-1.0. La revisión de resultados indexados localizó candidatos para **28/30 idiomas objetivo**. Esto es una lectura del catálogo, no una descarga ni una verificación independiente de cada archivo; antes de adquisición, volver a consultar el registro exacto en MDC y capturar su ID, locale, licencia, versión, restricciones, checksum y tamaño.
+
+| Idioma objetivo | Locale MDC v27.0 | Estado en esta revisión |
+|---|---|---|
+| Inglés | en | listado CC0-1.0 |
+| Chino mandarín | zh-CN | listado CC0-1.0 (Chinese China; no confundir con zh-HK/zh-TW) |
+| Español | es | listado CC0-1.0 |
+| Francés | fr | listado CC0-1.0 |
+| Alemán | de | listado CC0-1.0 |
+| Ruso | ru | listado CC0-1.0 |
+| Japonés | ja | listado CC0-1.0 |
+| Portugués | pt | listado CC0-1.0 |
+| Italiano | it | listado CC0-1.0 |
+| Árabe | ar | listado CC0-1.0 |
+| Coreano | ko | no localizado en esta revisión; buscar en catálogo/API MDC |
+| Neerlandés | nl | listado CC0-1.0 |
+| Hindi | hi | listado CC0-1.0 |
+| Bengalí | bn | listado CC0-1.0 |
+| Urdu | ur | listado CC0-1.0 |
+| Turco | tr | listado CC0-1.0 |
+| Polaco | pl | listado CC0-1.0 |
+| Sueco | sv-SE | listado CC0-1.0 |
+| Persa (farsi) | fa | listado CC0-1.0 |
+| Indonesio | id | listado CC0-1.0 |
+| Vietnamita | vi | listado CC0-1.0 |
+| Griego | el | listado CC0-1.0 |
+| Hebreo | he | listado CC0-1.0 |
+| Ucraniano | uk | listado CC0-1.0 |
+| Rumano | ro | listado CC0-1.0 |
+| Checo | cs | listado CC0-1.0 |
+| Tailandés | th | listado CC0-1.0 |
+| Danés | da | listado CC0-1.0 |
+| Noruego | no | no localizado en esta revisión; buscar en catálogo/API MDC |
+| Tamil | ta | listado CC0-1.0 |
+
+**Cobertura de catálogo preliminar: 28/30 (93,3 %).** Este porcentaje no es cobertura de adquisición, corpus textual literario, cantidad de frases útiles ni entrenamiento. Los conjuntos Scripted Speech se publican principalmente como recursos ASR de audio y metadatos de transcripción; para RUNTIME-30 se deberá separar la ingestión de texto de la de audio y no presentar un corpus de frases de voz como sustituto de prosa narrativa.
+
+La versión v27.0 fue anunciada el 18-09-2026 con datasets de 295 idiomas y 32.349.999 clips; el anuncio confirma la escala de la versión, pero no implica que los 30 idiomas objetivo estén todos disponibles en ella. Fuente: https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490
+
+## 9. Próxima adquisición técnica obligatoria
+
+1. Consultar el catálogo/API pública de MDC y recuperar los IDs exactos de los 28 locales candidatos, junto con los registros de coreano y noruego para buscar otras versiones/tipos de dataset.
+2. Inspeccionar metadatos Croissant y página de cada dataset: licencia CC0-1.0, versión, restricciones, términos adicionales, task, locale, fecha y checksum. Rechazar cualquier dataset domain-specific con licencia diferente o condiciones incompatibles.
+3. Implementar el adaptador MDC en una familia nueva y explícita; no relajar el validador actual a URLs genéricas. La API documenta catálogo/metadatos públicos y endpoints autenticados para descarga; el acceso depende de términos, perfil, autorizaciones y, si aplica, pago.
+4. Ingerir primero solo TSV/frases para el motor lingüístico; audio se mantiene en un pipeline especializado y separado. Aplicar deduplicación, normalización Unicode conservadora, detección de idioma/variante, calidad y filtros de datos personales.
+5. Ejecutar pruebas con fixtures sintéticos y después adquisición controlada; registrar hashes/contadores, nunca frases ni audio en Git/CI/artifacts.
+6. La adquisición solo se cuenta como tal cuando el recurso se descarga realmente desde MDC, pasa la validación de licencia/identidad/checksum y se procesa correctamente. El entrenamiento solo se cuenta después de ejecutar y verificar el entrenador correspondiente.

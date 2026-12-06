@@ -2695,3 +2695,13 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Regresión sintética con IDs `Z`, `a` y `ä`; verifica tanto orden de relaciones como de eventos.
 - Commits: `a7755520`, `b1002fca`, `316c4254`, documentación `645edc3f`.
 - No se importaron ni procesaron corpus externos; no se ejecutó entrenamiento de modelos. CI pendiente de resultado del HEAD documentado.
+
+
+## 2026-12-06 — base técnica externa de referencia para COMPRENSIÓN-30
+
+- Se consultó bibliografía pública de lingüística computacional y comprensión narrativa para orientar siete líneas simultáneas: personajes/identidad, conocimiento/memoria, referencias/diálogo, acontecimientos/tiempo, causalidad/contradicciones, coherencia global y evaluación por variante.
+- Se documentaron decisiones de arquitectura propias y referencias bibliográficas en `docs/BASE_TECNICA_REFERENCIAS_NARRATIVAS_MULTILINGUES.md`.
+- Las fuentes se usaron únicamente como referencia conceptual. No se descargó, leyó, almacenó, procesó, anotó ni incorporó corpus; no se copiaron implementaciones, dependencias, modelos ni pesos.
+- La allowlist CC0/dominio público de `PROJECT_PERMISSIONS.md` aplica exclusivamente a RUNTIME-30 (`1/`), no a COMPRENSIÓN-30 (`3/`). Se mantiene vigente para esta carpeta la política reference-only; los corpus históricos permanecen en cuarentena.
+- Commit documental: `32eeeacb0fd1e229fbdfa980a279f8516d079816`.
+- No se ha ejecutado TypeScript/build/tests para este cambio documental; no se declara CI aprobada ni avance de validación humana.

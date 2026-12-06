@@ -2725,3 +2725,15 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - GitHub Actions, workflow `Area 3 Literary Analysis Quality`, run `47608117446`: type-check SUCCESS y build/tests SUCCESS.
 - En el mismo push, `Cross-area contract integration` terminó CANCELLED y `Area 2-3 narrative integration` seguía PENDING al último chequeo. No se declara integración transversal aprobada.
 - Los cambios y pruebas usan datos sintéticos propios. La autorización de corpus listada en `PROJECT_PERMISSIONS.md` corresponde solo a RUNTIME-30 (`1/`), no a COMPRENSIÓN-30 (`3/`); no se utilizó corpus externo para entrenamiento, evaluación o fixtures.
+
+
+## 2026-12-06 — corrección de contradicciones sobre autorización de corpus externos
+
+- Se detectó que la enmienda del propietario del 2026-12-02 autorizaba corpus externos para entrenamiento, calibración y evaluación, pero documentos posteriores habían reducido el alcance a consulta bibliográfica.
+- El propietario reafirmó expresamente el permiso para COMPRENSIÓN-30 el 2026-12-06.
+- Se creó docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md como política operativa central y se actualizó PROJECT_PERMISSIONS.md con un apartado independiente para Área 3.
+- Se corrigieron los documentos de autorización, política de datos, registro de continuidad, registro de fuentes, instrucciones de IA, índice operativo, objetivo funcional y estado del proyecto.
+- La autorización cubre datos para desarrollo, entrenamiento de componentes propios, calibración, regresión y evaluación, siempre sujeta a derechos/licencias y condiciones por fuente.
+- No autoriza software, código, bibliotecas, APIs, servicios, modelos preentrenados ni pesos de terceros.
+- Área 2 conserva la adquisición primaria. Los 29 archivos históricos en cuarentena siguen bloqueados hasta revisión individual.
+- Resultado: corrección documental; no se descargó ni procesó corpus, no se ejecutó entrenamiento y no se declara ninguna fuente aprobada.

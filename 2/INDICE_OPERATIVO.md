@@ -25,7 +25,7 @@ Puertas vigentes por fuente: Common Voice v27, texto CC0 únicamente y locale ex
 
 La auditoría de solapamiento `DATA-134` es una operación privada de solo lectura: compara corpus ya preparados con `original-written-*`, emite únicamente métricas agregadas y no autoriza adquirir, entrenar, reexportar ni integrar fuentes. Comando: `npm --prefix 2 run audit:cross-source-owned-overlap`.
 
-[DATA-189](docs/DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md) describe el downloader oficial Common Voice v27 por API; primer locale fijado `nn-NO`. No declarar importación hasta que exista un recibo local tras aceptación de términos y API key privada.
+[DATA-189](docs/DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md) y [DATA-191](docs/DATA_191_PARALLEL_WORKSTREAM_MEASURED_STATUS_2026-12-06.md) registra las métricas reales y la frontera del último commit validado describe el downloader oficial Common Voice v27 por API; primer locale fijado `nn-NO`. No declarar importación hasta que exista un recibo local tras aceptación de términos y API key privada.
 [DATA-190](docs/DATA_190_COMMON_VOICE_V27_EXACT_TARGET_DISCOVERY_2026-12-06.md) ejecuta descubrimiento metadata-only del catálogo contra los 97 tags exactos; la salida de CI se conserva como artefacto sin texto fuente ni cobertura adquirida.
 
 La alineación y el estado verificable de esta orden se registran en [DATA-188 — orden maestra y fuentes autorizadas](docs/DATA_188_MASTER_ORDER_POLICY_ALIGNMENT_2026-12-06.md). La prueba DATA-134 de solo lectura queda incluida en la suite normal; las suites heredadas dependientes de corpus históricos siguen excluidas.

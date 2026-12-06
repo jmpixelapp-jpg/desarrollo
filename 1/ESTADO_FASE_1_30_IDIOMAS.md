@@ -1,3 +1,5 @@
+> **PRECEDENCIA DOCUMENTAL — 2026-12-06:** este archivo conserva cortes históricos de RUNTIME-30. Las declaraciones fechadas «reference-only» describen la política de aquel momento y quedaron supersedidas como prohibición general por [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). RUNTIME-30 conserva su allowlist específica para sus pipelines de entrenamiento; esa limitación no restringe el permiso transversal de DATA-30 ni COMPRENSIÓN-30. Los registros de workflows skipped siguen siendo hechos históricos y no se convierten en órdenes de prohibición general.
+
 ## 2026-12-06 — directiva operativa de evaluación por IA
 
 - El propietario confirmó que RUNTIME-30 no tendrá validación humana externa obligatoria. El asistente asume evaluación lingüística, revisión adversarial, corrección y regresiones para morfología, sintaxis, semántica, relaciones, pragmática e integración.
@@ -553,7 +555,7 @@ Optimizar el preflight del adaptador para no ejecutar la segmentación, las evid
 - Pasaron `typecheck`, `build`, auditoría de normalización Unicode, verificación de tablas Unicode, suite completa de Área 1 más benchmarks, auditoría de los 30 paquetes propios y verificación de muestras originales (30 idiomas).
 - Matriz Node.js 26: Linux, macOS y Windows terminaron `success` en sus pasos de compilación, auditoría Unicode y conformidad multilingüe.
 - La suite completa de Área 1 terminó `success`; el resumen de jobs consultado no expuso el conteo total de subtests de esa ejecución, por lo que no se atribuye un nuevo total numérico aquí.
-- El workflow de adquisición/entrenamiento externo [#47442471471](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47442471471) terminó `skipped`. Los pasos heredados de adquisición/entrenamiento del workflow Área 1 también fueron `skipped`, como exige la política vigente reference-only.
+- El workflow de adquisición/entrenamiento externo [#47442471471](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47442471471) terminó `skipped`. Los pasos heredados de adquisición/entrenamiento del workflow Área 1 también fueron `skipped`, conforme a la política reference-only que estaba vigente en ese corte; esa prohibición general quedó supersedida el 2026-12-06 por PROJECT_PERMISSIONS, mientras los guards específicos de RUNTIME-30 siguen aplicando a sus pipelines.
 - La integración transversal [#47442471281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47442471281) se inició con el commit de código, pero los cambios documentales posteriores dispararon nuevas ejecuciones y pudieron cancelar la anterior. No se atribuye un resultado `success` a ese workflow; consultar la ejecución más reciente en Actions antes de declarar integración transversal aprobada.
 
 ### Límites y próximos pasos priorizados
@@ -562,9 +564,9 @@ Optimizar el preflight del adaptador para no ejecutar la segmentación, las evid
 2. Ejecutar la integración transversal actual y registrar el estado final real de build/suites/contratos.
 3. Mantener cerrados los paquetes `pending`; esperar dos revisiones nativas independientes y evidencia por variante antes de activar entradas.
 4. Mantener zh/ja/th/vi en `unclassified/partial` cuando no exista paquete léxico aprobado para la variante exacta.
-5. Continuar morfología, sintaxis, cláusulas, diálogo y detección calibrada con abstención, usando solo recursos originales/sintéticos y manteniendo la aceptación gold separada de la cobertura técnica.
+5. Continuar morfología, sintaxis, cláusulas, diálogo y detección calibrada con abstención, usando recursos originales/sintéticos y corpus externos admitidos cuando los derechos de la fuente cubran la operación, manteniendo la aceptación gold separada de la cobertura técnica.
 
-**Permisos y procedencia:** no se descargó, importó ni usó corpus externo. La prueba utiliza manifiestos propios preexistentes y texto sintético creado para el proyecto. La política `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permanece vigente.
+**Permisos y procedencia:** no se descargó, importó ni usó corpus externo. La prueba utiliza manifiestos propios preexistentes y texto sintético creado para el proyecto. La política `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` estuvo vigente en ese corte y quedó supersedida como prohibición general el 2026-12-06; ver PROJECT_PERMISSIONS.md. Este registro confirma únicamente que aquella ejecución no descargó ni utilizó corpus externos.
 
 ## RUNTIME-30 — adaptador de paquetes léxicos verificados 1.0.0 — VALIDADO (2026-12-04)
 

@@ -35,17 +35,21 @@ jobs:
         run: node 2/scripts/prepare-mot-training-corpus.mjs --help
       - name: Acquire and normalize official MOT v1.11 Greek asset
         run: npm --prefix 2 run prepare:mot-training-corpus -- --asset ell_gr_voanews.tgz
-      - name: Train provisional CC-BY profile with per-record citation
+      - name: Acquire official Tatoeba CC0 comparison corpus
+        run: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-12-06
+      - name: Train multilingual comparison profiles with per-record CC-BY citation
         run: >-
           npm --prefix 2 run train:external-language-profiles --
           --input .private-training-corpus/multilingual-open-text/v1.11/el/ell_gr_voanews/prepared-training.jsonl
-          --run-id mot-el-pilot-2026-12-06
+          --input .private-training-corpus/tatoeba-cc0/2026-12-06/prepared-training.jsonl
+          --run-id mot-el-tatoeba-mixed-2026-12-06
       - name: Publish aggregate reports only (never corpus text or model)
         uses: actions/upload-artifact@v4
         with:
           name: data30-mot-el-pilot-reports-${{ github.run_id }}
           path: |
             2/.private-training-corpus/multilingual-open-text/v1.11/el/ell_gr_voanews/intake-report.json
-            2/.private-training-corpus/models/mot-el-pilot-2026-12-06/training-report.json
+            2/.private-training-corpus/tatoeba-cc0/2026-12-06/preparation-report.json
+            2/.private-training-corpus/models/mot-el-tatoeba-mixed-2026-12-06/training-report.json
           if-no-files-found: error
           retention-days: 90

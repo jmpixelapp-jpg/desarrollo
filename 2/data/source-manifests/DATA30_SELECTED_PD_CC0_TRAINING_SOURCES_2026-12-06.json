@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "DATA30-SELECTED-PD-CC0-TRAINING-SOURCES",
+  "policy": "Only source material with verified public-domain status or CC0-1.0 dedication may enter DATA-30 training. Source packaging or annotation licenses do not override underlying text rights.",
+  "selectionDecision": "Five acquisition workflows are selected as training inputs. UD 2.19 is excluded from the training gate because its only admissible treebank has no DATA-30 tag match; its inventory remains audit-only.",
+  "requiredSources": [
+    {
+      "id": "un-parallel-v1",
+      "workflow": "data30-acquire-un-corpus.yml",
+      "rightsBasis": "public-domain",
+      "source": "United Nations Parallel Corpus v1.0",
+      "artifactRun": 47642274267,
+      "artifactName": "data30-un-parallel-corpus-v1-47642274267",
+      "status": "acquired",
+      "taskScopes": [
+        "translation"
+      ],
+      "limitations": [
+        "Six base languages only: ar, zh, en, fr, ru, es.",
+        "Official train sample is source-aligned; official dev/test kept separate."
+      ]
+    },
+    {
+      "id": "wikidata-structured-cc0",
+      "workflow": "data30-acquire-wikidata.yml",
+      "rightsBasis": "CC0-1.0",
+      "source": "Wikidata structured data main namespace",
+      "artifactRun": null,
+      "artifactName": null,
+      "status": "acquisition-in-progress",
+      "taskScopes": [
+        "semantics"
+      ],
+      "limitations": [
+        "Structured relations only, not contextual semantics or QA.",
+        "Must contain both subject and object labels before semantic import."
+      ]
+    },
+    {
+      "id": "wikidata-lexeme-cc0",
+      "workflow": "data30-acquire-wikidata-lexemes.yml",
+      "rightsBasis": "CC0-1.0",
+      "source": "Wikidata Lexeme namespace",
+      "artifactRun": 47643566602,
+      "artifactName": "data30-wikidata-lexemes-cc0-47643566602",
+      "status": "acquired",
+      "taskScopes": [
+        "morphology"
+      ],
+      "limitations": [
+        "27/30 base language codes have rows; hi, ur and no had no rows.",
+        "Not full 97 regional-tag coverage."
+      ]
+    },
+    {
+      "id": "mozilla-common-voice-lid-cc0",
+      "workflow": "data30-acquire-mcv-lid.yml",
+      "rightsBasis": "CC0-1.0",
+      "source": "Mozilla Data Collective Text Language Identification",
+      "artifactRun": null,
+      "artifactName": null,
+      "status": "blocked-no-MDC_API_KEY-no-data-artifact",
+      "taskScopes": [
+        "language-recognition",
+        "regional-variant"
+      ],
+      "limitations": [
+        "Exact source tags only; base-language labels cannot be promoted to regional variants.",
+        "Requires dataset terms acceptance and MDC_API_KEY GitHub secret."
+      ]
+    },
+    {
+      "id": "mdc-selected-cc0-text-corpora",
+      "workflow": "data30-acquire-mcd-cc0-text.yml",
+      "rightsBasis": "CC0-1.0-or-public-domain-per-source-datasheet",
+      "source": "Finance Sentences North American Spanish; Polish Public Domain 20th Century Literature; World Factbook JSON",
+      "artifactRun": null,
+      "artifactName": null,
+      "status": "blocked-no-MDC_API_KEY-no-data-artifact",
+      "taskScopes": [
+        "context",
+        "generation",
+        "semantics"
+      ],
+      "limitations": [
+        "Only per-datasheet verified sources are admissible.",
+        "Machine-derived context/generation examples are weak proxies, not gold supervision."
+      ]
+    }
+  ],
+  "excludedFromTraining": [
+    {
+      "id": "universal-dependencies-2.19",
+      "rightsBasis": "mixed-by-treebank",
+      "status": "inventory-only-no-compatible-pd-cc0-dat30-treebank",
+      "lastRun": 47643072407,
+      "admissibleTreebanks": 1,
+      "compatibleData30Tags": 0,
+      "taskScopes": [],
+      "reason": "The sole PD/CC0 treebank identified was Old Turkish and has no exact DATA-30 target tag. Do not pass its empty placeholder as a training source."
+    }
+  ],
+  "taskReadiness": {
+    "language-recognition": "blocked-until-common-voice-artifact",
+    "morphology": "source-acquired-wikidata-lexeme-cc0",
+    "syntax": "no-authentic-pd-cc0-source-yet; do-not-invent-labels",
+    "semantics": "blocked-until-wikidata-structured-artifact-and-mcd-artifact",
+    "context": "blocked-until-mcd-artifact; weak-proxy-only",
+    "comprehension": "no-authentic-pd-cc0-supervision-yet; do-not-invent-labels",
+    "generation": "blocked-until-mcd-artifact; weak-proxy-only",
+    "translation": "source-acquired-un-public-domain-six-way",
+    "regional-variant": "blocked-until-common-voice-exact-regional-tag-rows"
+  },
+  "trainingGate": "Do not start the nine-objective joint training until each of the nine task datasets has at least one valid PD/CC0 train row, and dev/test splits and provenance pass audit. Empty or unavailable task datasets must never be filled with fabricated examples."
+}

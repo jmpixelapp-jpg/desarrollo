@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  TASKS, ENGINE_ID, validateTrainingExamples, createTrainingPlan,
+  TASKS, ENGINE_ID, ENGINE_VERSION, validateTrainingExamples, createTrainingPlan,
   trainData30MultiTask, generateData30Text, tokenize
 } from "../scripts/data30-multitask-neural-engine.mjs";
 import { createExamplesForDocument } from "../scripts/prepare-owned-multitask-proxies.mjs";
@@ -43,6 +43,8 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
     seed: "DATA30-test-deterministic"
   });
   assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
+  assert.equal(checkpoint.metadata.engineVersion, ENGINE_VERSION);
+  assert.equal(ENGINE_VERSION, "0.1.2-experimental");
   assert.equal(checkpoint.metadata.pretrainedWeights, false);
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
   assert.equal(checkpoint.metrics.length, 12);

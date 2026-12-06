@@ -33,9 +33,9 @@ test("the historical Tatoeba registry remains independently suspended", async ()
   assert.equal(tatoeba.languageCodes.length, 30);
 });
 
-test("the dedicated real-text workflow trains a private profile and never uploads source texts", async () => {
+test("the dedicated real-text workflow trains every individually verified registry work and never uploads source texts", async () => {
   const workflow = await read("../../.github/workflows/area-1-runtime30-licensed-literature-training.yml");
-  assert.match(workflow, /train from the exact 30 approved CC0\/public-domain literature sources/u);
+  assert.match(workflow, /acquire all individually verified CC0\/public-domain works and train all own engines/u);
   assert.match(workflow, /train:approved-literature-runtime30/u);
   assert.doesNotMatch(workflow, /upload-artifact|source text.*upload|raw-text.*artifact/u);
   assert.match(workflow, /rm -rf "\$TEMP_TRAINING_DIR"/u);

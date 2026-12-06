@@ -70,17 +70,32 @@ export function stripMarkdownFrontmatter(v){return String(v).replace(/^\uFEFF/u,
 export function stripProjectGutenberg(v){const s=String(v).replace(/^\uFEFF/u,"");const start=/\*{3}\s*START OF (?:THE )?PROJECT GUTENBERG EBOOK[^\n]*\*{3}/iu.exec(s);if(!start)fail("Gutenberg start marker missing.","SOURCE_FORMAT_INVALID");const body=s.slice(start.index+start[0].length);const end=/\*{3}\s*END OF (?:THE )?PROJECT GUTENBERG EBOOK/iu.exec(body);if(!end)fail("Gutenberg end marker missing.","SOURCE_FORMAT_INVALID");return body.slice(0,end.index).trim();}
 export function sampleTextEvenly(value,max=DEFAULT_MAX){
  if(!Number.isSafeInteger(max)||max<MIN)fail("Sample size is invalid.","INVALID_ARGUMENT");
- const points=Array.from(String(value).replace(/\u0000/gu,"").trim());
- if(points.length<=max)return points.join("");
- const windows=8,contentBudget=max-(windows-1),baseWindowSize=Math.floor(contentBudget/windows),remainder=contentBudget%windows,gapBudget=points.length-contentBudget,sample=[];
+ const source=String(value).replace(/\u0000/gu,"").trim();
+ let totalPoints=0;
+ for(const point of source){void point;totalPoints++;}
+ if(totalPoints<=max)return source;
+ const windows=8,contentBudget=max-(windows-1),baseWindowSize=Math.floor(contentBudget/windows),remainder=contentBudget%windows,gapBudget=totalPoints-contentBudget,ranges=[];
  let consumed=0;
  for(let i=0;i<windows;i++){
   const windowSize=baseWindowSize+(i<remainder?1:0);
   const distributedGap=Math.floor(i*gapBudget/(windows-1));
   const start=consumed+distributedGap;
-  sample.push(points.slice(start,start+windowSize).join(""));
+  ranges.push([start,start+windowSize]);
   consumed+=windowSize;
  }
+ const sample=[],parts=[];
+ let pointIndex=0,rangeIndex=0;
+ for(const point of source){
+  const [start,end]=ranges[rangeIndex];
+  if(pointIndex>=start&&pointIndex<end)parts.push(point);
+  if(pointIndex+1===end&&rangeIndex<windows-1){
+   sample.push(parts.join(""));
+   parts.length=0;
+   rangeIndex++;
+  }
+  pointIndex++;
+ }
+ sample.push(parts.join(""));
  return sample.join("\n");
 }
 function codePointLength(value){
@@ -201,7 +216,8 @@ async function acquireCommonVoiceSentenceCollector(source,proof,deps){
   fail("Common Voice sentence-collector file does not match the pinned Git blob.","SOURCE_HASH_MISMATCH");
  }
  const text=file.text.replace(/\r\n?/gu,"\n").trim();
- if(Array.from(text).length<MIN||text.split("\n").filter(line=>line.trim().length>0).length<100) {
+ let lineCount=0;for(let index=0;index<text.length;index++)if(text.charCodeAt(index)===10)lineCount++;
+ if(text.length<MIN||lineCount<99) {
   fail("Common Voice sentence-collector file is too small or has too few lines.","SOURCE_TEXT_TOO_SHORT");
  }
  return {

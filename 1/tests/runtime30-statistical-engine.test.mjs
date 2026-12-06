@@ -53,3 +53,12 @@ test("resolves a regional request to its base-language evidence without assignin
  assert.equal(typeof requested.rank,"number");
  assert.equal(result.evidence[0]?.payload.languageAssignmentProduced,false);
 });
+
+test("assigns a distinct evidence identifier to repeated analyses with identical text",async()=>{
+ const {profileJson,profileSha256}=makeProfile();
+ const engine=new Runtime30CharacterNgramStatisticalEngine({profileJson,profileSha256});
+ const input={text:"the quiet garden glows beside the old stone wall",languageTag:"en",requestedLayers:["orthography"]};
+ const first=await engine.analyze(input);
+ const second=await engine.analyze(input);
+ assert.notEqual(first.evidence[0]?.evidenceId,second.evidence[0]?.evidenceId);
+});

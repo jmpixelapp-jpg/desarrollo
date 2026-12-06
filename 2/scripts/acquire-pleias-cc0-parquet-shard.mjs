@@ -131,7 +131,7 @@ async function main() {
     process.stdout.write("DATA-30 PleIAs CC0-only pinned Parquet shard acquisition; no Mozilla credentials.\n");
     return;
   }
-  assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training");
+  assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training-pinned-shard");
   const revisionBefore = await verifyHubRevision();
   const { bytes, sha256 } = await downloadAndVerifyShard();
   const { parquetMetadataAsync, parquetSchema, parquetReadObjects } = await import("hyparquet");

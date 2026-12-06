@@ -50,6 +50,9 @@ test("defines an original trainable multi-task neural architecture", () => {
   assert.ok(artifact.training.finalTrainingLoss >= 0);
   assert.equal(artifact.training.provenanceCounts["synthetic-test"], training.length);
   assert.equal(artifact.training.provenanceCounts["external-corpus"], 0);
+  assert.ok(artifact.training.languageVariantCounts["es|es-ES"] > 0);
+  assert.ok(artifact.training.variantTaskCounts["memory|es-ES"] > 0);
+  assert.equal(NarrativeNeuralEngine.fromArtifact(JSON.parse(JSON.stringify(artifact))).exportArtifact().format, "comprension30-neural-model");
   assert.ok(engine.predict("dialogue", "—Volveré mañana —dijo Ana.").confidence > 0);
   assert.ok(Object.isFrozen(artifact));
 });
@@ -95,4 +98,26 @@ test("abstains when prediction confidence is below the configured threshold", ()
   });
   const prediction = engine.predict("character", "Una escena sin relación con las clases.", 1);
   assert.equal(prediction.abstained, true);
+});
+
+
+test("rejects variants outside the audited 97-tag target catalogue", () => {
+  const invalidVariant = training.map((row, index) => ({ ...row, id: "bad-variant-" + index, variant: "en-NZ" }));
+  assert.throws(() => NarrativeNeuralEngine.train(invalidVariant), /Variante fuera del catálogo/u);
+});
+
+test("accepts externally licensed training examples only with complete provenance", () => {
+  const provenance = {
+    origin: "external-corpus", sourceId: "licensed-source", release: "1.0.0",
+    licenseId: "CC0-1.0", rightsVerified: true, sourceUrl: "https://example.org/corpus",
+    checksumSha256: "b".repeat(64), privacyReviewed: true, trainingAllowed: true,
+    evaluationAllowed: true, purpose: "training", split: "train"
+  };
+  const licensed = [
+    { ...training[0], id: "licensed-a", provenance, documentId: "doc-a", sourceDocumentId: "doc-a" },
+    { ...training[2], id: "licensed-b", provenance, documentId: "doc-b", sourceDocumentId: "doc-b" }
+  ];
+  const model = NarrativeNeuralEngine.train(licensed, { inputSize: 128, hiddenSize: 16, epochs: 2 });
+  assert.equal(model.exportArtifact().training.provenanceCounts["external-corpus"], 2);
+  assert.equal(model.exportArtifact().training.provenanceSummary[0].licenseId, "CC0-1.0");
 });

@@ -1,3 +1,12 @@
+## 2026-12-06 — reporte privado del entrenamiento por idioma
+
+- El JSON privado de entrenamiento incorpora ahora `tokenizationStrategy` en cada entrada de `specialistCorpusPretraining.perLanguage`, junto con conteos de tokens, oraciones y observaciones por capa.
+- La prueba de integración valida que esos campos existan en los 30 idiomas y no contiene texto bruto ni vocabulario literal.
+- Commits: `1aa7b3b3d27712a5d86d77d80142b9a85ab69e50` (reporte), `92b9c1271d4a1590022941199644e57f726e3309` (test).
+- La ejecución de entrenamiento de la revisión anterior fue cancelada al actualizar la rama. Se requiere que el workflow se ejecute sobre el commit que contiene la corrección de regex y este reporte para validar el entrenamiento con la implementación actual.
+
+---
+
 ## 2026-12-06 — trazabilidad del tokenizado durante entrenamiento privado
 
 - El entrenador `1/scripts/train-approved-literature-runtime30.mjs` devuelve ahora un resumen por cada uno de los 30 idiomas con estrategia de tokenización, cantidad de tokens y oraciones; no incluye textos ni tokens literales.

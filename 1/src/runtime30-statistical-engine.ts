@@ -1,0 +1,95 @@
+/**
+ * RUNTIME-30 — statistical engine adapter for the private hashed n-gram profile.
+ * Scores orthographic evidence only; it never assigns a language or confidence.
+ */
+import {
+  createCharacterNgramProfileJsonScorer,
+  type CharacterNgramProfileScorerSession,
+} from "./character-ngram-profile-evidence.js";
+import type {
+  Runtime30EngineRequest,
+  Runtime30EngineResponse,
+  Runtime30StatisticalEngine,
+} from "./language-engine-contracts.js";
+
+export interface Runtime30StatisticalProfileEngineOptions {
+  readonly profileJson: string;
+  readonly profileSha256: string;
+  readonly projectId?: string;
+  readonly documentId?: string;
+  readonly revision?: number;
+}
+
+export class Runtime30CharacterNgramStatisticalEngine implements Runtime30StatisticalEngine {
+  readonly kind = "statistical" as const;
+  readonly #session: CharacterNgramProfileScorerSession;
+  readonly #projectId: string;
+  readonly #documentId: string;
+  readonly #revision: number;
+
+  constructor(options: Runtime30StatisticalProfileEngineOptions) {
+    const session = createCharacterNgramProfileJsonScorer({
+      profileJson: options.profileJson,
+      profileSha256: options.profileSha256,
+    });
+    if (session.status !== "ready") {
+      throw new Error("Statistical profile rejected: " + session.error.code);
+    }
+    this.#session = session;
+    this.#projectId = options.projectId ?? "runtime30";
+    this.#documentId = options.documentId ?? "runtime30-live-document";
+    this.#revision = options.revision ?? 1;
+  }
+
+  async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {
+    if (!request.requestedLayers.includes("orthography")) {
+      return {
+        engine: "statistical",
+        engineVersion: this.#session.profile.schemaVersion,
+        evidence: [],
+        diagnostics: ["Orthography was not requested; statistical profile scoring was skipped."],
+      };
+    }
+    const result = this.#session.scoreBlock({
+      projectId: this.#projectId,
+      documentId: this.#documentId,
+      revision: this.#revision,
+      blockId: "runtime30-analysis-block",
+      startUtf16: 0,
+      text: request.text,
+    });
+    if (result.status === "rejected") {
+      return {
+        engine: "statistical",
+        engineVersion: this.#session.profile.schemaVersion,
+        evidence: [],
+        diagnostics: ["Statistical evidence rejected: " + result.error.code],
+      };
+    }
+    const top = result.candidates[0];
+    return {
+      engine: "statistical",
+      engineVersion: this.#session.profile.schemaVersion,
+      evidence: top ? [{
+        evidenceId: "statistical-ngram:" + request.languageTag + ":" + request.text.length,
+        engine: "statistical",
+        engineVersion: this.#session.profile.schemaVersion,
+        languageTag: request.languageTag,
+        layer: "orthography",
+        status: "candidate",
+        payload: {
+          candidates: result.candidates,
+          profileLanguageCount: result.profile.languageCount,
+          profileManifestSha256: result.profile.manifestSha256,
+          calibrated: false,
+          languageAssignmentProduced: false,
+        },
+        ...(top.logLikelihoodScore === null ? {} : { score: top.logLikelihoodScore }),
+        scoreMeaning: "weighted mean log-likelihood of hashed Unicode character n-grams; not a probability or calibrated confidence",
+        sourceKind: "authorized-statistical-profile",
+        provenance: [result.profile.modelSha256, result.profile.manifestSha256],
+      }] : [],
+      diagnostics: [...result.warnings],
+    };
+  }
+}

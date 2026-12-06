@@ -9,13 +9,18 @@ const PROPS=["P31","P279","P361","P17","P131"];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function query(q){
  const url=ENDPOINT+"?query="+encodeURIComponent(q)+"&format=json";
- for(let attempt=0;attempt<5;attempt++){
-  const r=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":"DATA-30-Wikidata-CC0-acquisition/1.0 (research corpus)"}});
-  if(r.status===429||r.status>=500){await sleep(1500*(attempt+1));continue;}
-  if(!r.ok)throw new Error("Wikidata SPARQL HTTP "+r.status);
-  return await r.json();
+ for(let attempt=0;attempt<8;attempt++){
+  const r=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":"DATA-30-Wikidata-CC0-acquisition/1.1 (research corpus)"}});
+  if(r.ok)return await r.json();
+  const body=(await r.text()).slice(0,500);
+  const transient=[429,500,502,503,504,509].includes(r.status)||/rate.?limit|too many requests|query timeout/iu.test(body);
+  if(!transient)throw new Error("Wikidata SPARQL HTTP "+r.status+": "+body);
+  const retryAfter=Number(r.headers.get("retry-after"));
+  const delay=Number.isFinite(retryAfter)&&retryAfter>0?Math.min(60000,retryAfter*1000):Math.min(60000,3000*(attempt+1)*(attempt+1));
+  process.stderr.write("Wikidata SPARQL transient HTTP "+r.status+"; retrying in "+delay+" ms (attempt "+(attempt+1)+"/8).\n");
+  await sleep(delay);
  }
- throw new Error("Wikidata SPARQL retry limit reached");
+ throw new Error("Wikidata SPARQL retry limit reached after transient rate limiting.");
 }
 const val=x=>x?.value??null;
 async function writeAtomic(path,text){
@@ -37,9 +42,9 @@ async function main(){
   if(completed.has(lang)){
    try{await readFile(entityFile);await readFile(lexemeFile);continue;}catch{completed.delete(lang);}
   }
-  const entityQuery='SELECT ?item ?label ?description ?property ?value ?valueLabel WHERE { ?item ?property ?value . VALUES ?property { wdt:P31 wdt:P279 wdt:P361 wdt:P17 wdt:P131 } ?item rdfs:label ?label . FILTER(LANG(?label)="'+lang+'") OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description)="'+lang+'") } OPTIONAL { ?value rdfs:label ?valueLabel . FILTER(LANG(?valueLabel)="'+lang+'") } } LIMIT 1500';
-  const lexemeQuery='SELECT ?lexeme ?lemma WHERE { ?lexeme a ontolex:LexicalEntry; wikibase:lemma ?lemma; dct:language/wdt:P218 "'+lang+'" . } LIMIT 1000';
-  const [entities,lexemes]=await Promise.all([query(entityQuery),query(lexemeQuery)]);
+  const entityQuery='SELECT ?item ?label ?description ?property ?value ?valueLabel WHERE { ?item ?property ?value . VALUES ?property { wdt:P31 wdt:P279 wdt:P361 wdt:P17 wdt:P131 } ?item rdfs:label ?label . FILTER(LANG(?label)="'+lang+'") OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description)="'+lang+'") } OPTIONAL { ?value rdfs:label ?valueLabel . FILTER(LANG(?valueLabel)="'+lang+'") } } LIMIT 300';
+  const lexemeQuery='SELECT ?lexeme ?lemma WHERE { ?lexeme a ontolex:LexicalEntry; wikibase:lemma ?lemma; dct:language/wdt:P218 "'+lang+'" . } LIMIT 300';
+  const entities=await query(entityQuery);await sleep(5000);const lexemes=await query(lexemeQuery);
   const e=entities.results.bindings,l=lexemes.results.bindings;
   const entityRows=e.map(row=>({languageCode:lang,entityId:val(row.item)?.split("/").at(-1),entityUri:val(row.item),label:val(row.label),description:val(row.description),propertyUri:val(row.property),propertyId:val(row.property)?.split("/").at(-1),valueUri:val(row.value),valueId:val(row.value)?.split("/").at(-1),valueLabel:val(row.valueLabel),source:"Wikidata structured data",rights:"CC0-1.0"}));
   const lexemeRows=l.map(row=>({languageCode:lang,lexemeId:val(row.lexeme)?.split("/").at(-1),lexemeUri:val(row.lexeme),lemma:val(row.lemma),source:"Wikidata Lexeme namespace",rights:"CC0-1.0"}));
@@ -53,7 +58,7 @@ async function main(){
   manifest.lexemeRows=Object.values(manifest.coverage).reduce((n,x)=>n+x.lexemeRows,0);
   manifest.status="ACQUISITION_IN_PROGRESS";
   await writeAtomic(manifestPath,JSON.stringify(manifest,null,2)+"\n");
-  await sleep(1100);
+  await sleep(5000);
  }
  const combine=async dir=>{
   const chunks=[];

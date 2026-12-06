@@ -243,3 +243,13 @@ Se cotejaron nuevamente los documentos rectores y los puntos de entrada que pued
 - `3/PLAN_DE_TRABAJO.md`: el checklist antiguo «superar Puerta A antes de iniciar Fase B» quedó marcado como histórico/sustituido. La Puerta A sigue siendo necesaria para aceptación e integración dependiente, pero no bloquea el desarrollo independiente de Fase B.
 
 Estas modificaciones eliminan dos instrucciones operativas contradictorias localizadas en documentos extensos. No alteran los gates de aceptación ni acreditan cobertura lingüística adicional.
+
+
+## Revisión adicional — órdenes secuenciales residuales y alcance del README raíz (2026-12-06)
+
+- `README.md` raíz: se precisó una frase del resumen de continuidad que podía leerse como una allowlist global. La lista cerrada de 30 fuentes y sus bloqueos se atribuyen expresamente a RUNTIME-30 (Área 1); COMPRENSIÓN-30 (Área 3) mantiene su autorización independiente y DATA-30 sus contratos propios.
+- `3/PLAN_DE_TRABAJO.md`: se marcaron como históricas/sustituidas las instrucciones residuales que condicionaban la ampliación de heurísticas o el inicio de trabajo de Fase 3 al cierre de Fase 1. Se preservan las puertas de aceptación y la dependencia de datos reales para las pruebas que los necesiten.
+- El bloque de prioridad P0 de producción sintética se reclasificó como registro histórico para que no suspenda las otras seis capacidades; la producción de contenido puede continuar como línea paralela y sus textos no se convierten en gold.
+- Se alineó el lenguaje de inventario de esta auditoría: el universo declarado es de 347 Markdown; la cifra 346 solo permanece donde se describe el recuento anterior corregido.
+
+**Verificación posterior:** el plan fue releído y una búsqueda de frases secuenciales no encontró órdenes activas incompatibles; las coincidencias restantes están etiquetadas como históricas/sustituidas o describen la regla vigente de desarrollo paralelo. Esta comprobación cubre los documentos indicados, no todos los Markdown del repositorio.

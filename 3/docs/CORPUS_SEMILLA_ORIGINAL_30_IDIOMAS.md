@@ -1,7 +1,7 @@
 # Corpus semilla original — 30 idiomas
 
 **Creación:** 2026-11-30  
-**Estado:** ORIGINAL_AUTHORED_UNREVIEWED  
+**Estado:** ORIGINAL_AUTHORED_UNREVIEWED — textos sintéticos/originales redactados por el asistente; no son contribuciones humanas, no son gold independiente y no acreditan aceptación lingüística.  
 **Regla de procedencia:** contenido redactado expresamente para este proyecto; no se incorporó material de terceros.
 
 ## Entrega

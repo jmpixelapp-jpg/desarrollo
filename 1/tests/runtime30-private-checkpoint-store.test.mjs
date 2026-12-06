@@ -58,6 +58,41 @@ test("pushes only authenticated ciphertext to the configured HTTPS endpoint",asy
   assert.equal(uploaded.includes("private-test"),false);
   assert.deepEqual(JSON.parse(decryptRuntime30Checkpoint(uploaded,key)),JSON.parse(payload));
 });
+test("stores only encrypted checkpoint blobs in a separate private GitHub repository",async()=>{
+  const inputPath=path.join(temp,"github-checkpoint.json");
+  const outputPath=path.join(temp,"github-restored.json");
+  await writeFile(inputPath,payload,{mode:0o600});
+  const url="https://api.github.com/repos/owner/runtime30-private-checkpoints/contents/runtime30/neural-checkpoint.json";
+  let putBody;
+  const pushed=await pushRuntime30Checkpoint({
+    url,token:"github-fine-grained-token-with-sufficient-length",key,inputPath,
+    fetchImpl:async(_url,init)=>{
+      if(init.method==="GET")return new Response(JSON.stringify({sha:"existing-blob-sha"}),{status:200});
+      assert.equal(init.method,"PUT");
+      assert.equal(init.headers.accept,"application/vnd.github+json");
+      putBody=JSON.parse(init.body);
+      assert.equal(putBody.sha,"existing-blob-sha");
+      assert.equal(putBody.branch,"main");
+      return new Response(JSON.stringify({content:{sha:"new-blob-sha"}}),{status:200});
+    }
+  });
+  assert.equal(pushed.uploaded,true);
+  const storedEnvelope=Buffer.from(putBody.content,"base64").toString("utf8");
+  assert.equal(storedEnvelope.includes("private-test"),false);
+  const restored=await pullRuntime30Checkpoint({
+    url,token:"github-fine-grained-token-with-sufficient-length",key,outputPath,
+    fetchImpl:async(_url,init)=>{
+      assert.equal(init.method,"GET");
+      assert.equal(init.headers.accept,"application/vnd.github+json");
+      return new Response(JSON.stringify({
+        encoding:"base64",
+        content:Buffer.from(storedEnvelope,"utf8").toString("base64")
+      }),{status:200});
+    }
+  });
+  assert.equal(restored.found,true);
+  assert.deepEqual(JSON.parse(await readFile(outputPath,"utf8")),JSON.parse(payload));
+});
 test("rejects non-HTTPS endpoints, malformed keys and repository-local plaintext paths",async()=>{
   assert.throws(()=>encryptRuntime30Checkpoint(payload,Buffer.alloc(16).toString("base64")),/exactly 32 random bytes/u);
   await assert.rejects(()=>pullRuntime30Checkpoint({

@@ -57,3 +57,37 @@ Entrenar las nueve tareas declaradas por `TASKS` en el mismo motor de parámetro
 
 ## Definición de éxito
 El motor solo se declarará en entrenamiento conjunto de las nueve habilidades cuando el manifiesto de entrenamiento contenga ejemplos válidos para las nueve, la auditoría de procedencia/supervisión/cobertura pase y el proceso de entrenamiento registre actualizaciones de pesos para cada tarea. Un checkpoint o una pérdida descendente no demuestra por sí solo comprensión, semántica o traducción competentes.
+
+
+## Ampliación de fuentes verificadas — 2026-12-06
+
+Se revisaron fuentes primarias adicionales para convertir las dos tareas bloqueadas en conjuntos supervisados reales. Esta revisión identifica candidatos; **no significa que los archivos se hayan descargado, auditado o incorporado todavía**.
+
+### Traducción: corpus paralelos candidatos
+- **United Nations Parallel Corpus v1.0**: documentos oficiales en árabe, chino, inglés, francés, ruso y español, con traducciones manuales y alineaciones a nivel de oración. La ONU declara que los documentos incluidos son de dominio público y requiere reconocer a Naciones Unidas como fuente. Descargar únicamente desde su página oficial, conservar IDs/alineaciones y validar integridad de los fragmentos: https://www.un.org/dgacm/content/uncorpus y https://www.un.org/dgacm/content/uncorpus/Download
+- **JRC-Acquis**: corpus paralelo alineado en 22 idiomas de la UE, con traducciones manuales. Antes de usarlo, comprobar y registrar los términos de distribución y las restricciones aplicables a la versión concreta: https://joint-research-centre.ec.europa.eu/language-technology-resources_en
+- **DGT-Acquis / DCEP**: candidatos adicionales de alineación multilingüe; confirmar licencia, derechos del texto original y calidad de alineación antes de admisión. La descripción institucional informa cobertura de 23 idiomas para DGT-Acquis y 24 para DCEP: https://joint-research-centre.ec.europa.eu/language-technology-resources_en
+
+### Semántica: corpus y recursos candidatos
+- **Global WordNet Association — WordNet Annotated Corpora**: catálogo de corpus con anotaciones de sentidos y alineación a WordNet. La tabla especifica licencias distintas por recurso; por ejemplo, MultiSemCor+ figura como CC-BY 3.0 con formulario requerido, mientras que otros recursos son solo consultables o tienen restricciones no comerciales. Seleccionar solo los subconjuntos cuya licencia y acceso permitan el uso previsto: https://globalwordnet.github.io/resources/wordnet-annotated-corpora
+- **Open Multilingual Wordnet** sigue siendo candidato para synsets, glosas y relaciones; verificar licencia y atribución de cada wordnet constituyente por separado. No tratar relaciones léxicas como anotaciones completas de comprensión.
+
+### Morfología y sintaxis
+- **Universal Dependencies 2.19** ofrece más de 200 treebanks en más de 150 lenguas, con anotaciones morfológicas y dependencias sintácticas. Cada treebank tiene sus propios términos; la licencia debe revisarse por treebank, junto con los derechos del texto fuente. La cobertura y calidad son desiguales: https://universaldependencies.org/ y https://universaldependencies.org/contributing/licensing.html
+
+### Restricción de cobertura
+Estas fuentes no garantizan las 30 lenguas ni las 97 variantes del proyecto. El UN Corpus solo cubre seis idiomas oficiales; JRC cubre 22 idiomas de la UE; UD y WordNet tienen cobertura desigual y licencias heterogéneas. La ingestión debe medir cobertura real y mantener las celdas faltantes como faltantes, sin traducir automáticamente ni duplicar etiquetas para simular cobertura.
+
+## Estado de ejecución actualizado
+- Run `47638027343` continúa activo al último sondeo.
+- Pruebas: 1.324/1.324 completadas con éxito.
+- Preparación + entrenamiento de siete objetivos proxy: paso combinado aún en ejecución; los logs no están disponibles en la consulta actual y no hay artefactos publicados.
+- No iniciar una ejecución paralela mientras este job esté activo.
+- No se ha lanzado todavía un entrenamiento completo de nueve objetivos. La puerta sigue cerrada hasta descargar, validar y manifestar datos semánticos y paralelos que cumplan cobertura y licencia.
+
+## Acciones concretas siguientes
+1. Esperar el cierre del run activo y verificar manifiesto, métricas, actualizaciones de pesos y checkpoint.
+2. Implementar ingestores reproducibles para UN Corpus (alineaciones seis idiomas), UD por treebank y los recursos semánticos individuales que superen revisión de licencia.
+3. Añadir JRC/DGT/DCEP solo después de verificar condiciones legales de uso y distribución.
+4. Medir brechas de idioma/variante frente a los 97 tags, construir una matriz de cobertura y priorizar fuentes adicionales para las brechas.
+5. Hacer pasar el auditor estricto de nueve tareas y lanzar entonces un único entrenamiento multitarea de nueve objetivos, compartiendo parámetros y alternando minibatches de las nueve tareas.

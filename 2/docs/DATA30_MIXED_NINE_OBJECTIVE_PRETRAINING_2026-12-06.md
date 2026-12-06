@@ -50,7 +50,7 @@ Los dos workflows de MDC omiten la descarga si falta el secreto, pero el workflo
 - ONU run `47642274267`: adquisición/importación completadas; 60.000 pares de traducción en el artefacto.
 - Catálogo MDC CC0 run `47643162995`: inventariados 47 candidatos NLP; tres fuentes pequeñas seleccionadas tras revisar los derechos del contenido subyacente.
 - Common Voice runs `47642961798` y `47643558408`: no descargaron porque `MDC_API_KEY` está vacío.
-- Wikidata Lexeme run `47643029461`: success; 10.391 train, 375 dev y 813 test en 27/30 idiomas base; artefacto CC0 publicado.
+- Wikidata Lexeme run `47643566602`: success; 10.280 train, 657 dev y 642 test en 27/30 idiomas base; artefacto CC0 publicado.
 - UD 2.19 run `47643072407`: inventario completo, un treebank PD/CC0 (Old Turkish) sin tag DATA-30 y cero ejemplos importables.
 - Wikidata estructurado run `47642435156`: consulta aún en curso, sin artefacto al último chequeo.
 - Lexeme CC0 sí tiene artefacto; tres códigos base (hi, ur, no) no devolvieron filas.

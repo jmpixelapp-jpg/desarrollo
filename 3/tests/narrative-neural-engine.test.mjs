@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
+import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, encodeNarrativeSequence, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
 
 function example(id, task, text, label, split = "train", origin = "synthetic-test") {
   return {
@@ -38,8 +38,19 @@ const training = [
   example("t4", "temporal", "La próxima semana comenzará el viaje.", "future-time")
 ];
 
+test("encodes word order, directional context and document position deterministically", () => {
+  const forward = encodeNarrativeSequence("Mara salva a Elena después de la tormenta.", 4096, 3012026);
+  const reversed = encodeNarrativeSequence("Elena salva a Mara después de la tormenta.", 4096, 3012026);
+  const repeated = encodeNarrativeSequence("Mara salva a Elena después de la tormenta.", 4096, 3012026);
+  assert.equal(forward.length, 4096);
+  assert.ok(forward.every(Number.isFinite));
+  assert.deepEqual(forward, repeated);
+  assert.notDeepEqual(forward, reversed);
+  assert.throws(() => encodeNarrativeSequence("texto", 8, 1), /tamaño del vector/u);
+});
+
 test("defines an original trainable multi-task neural architecture", () => {
-  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ngram-mlp-multitask-v1");
+  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-positioned-sequence-mlp-multitask-v2");
   const engine = NarrativeNeuralEngine.train(training, {
     inputSize: 128, hiddenSize: 24, epochs: 30, learningRate: 0.06, seed: 42
   });

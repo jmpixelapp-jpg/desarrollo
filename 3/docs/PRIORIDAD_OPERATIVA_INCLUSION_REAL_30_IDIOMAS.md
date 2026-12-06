@@ -62,7 +62,7 @@ En paralelo con las Fases 1 y 2, desarrollar componentes, integrar anotaciones y
 
 ## Reglas de ejecución
 - Trabajar en las tres áreas simultáneamente; las dependencias solo limitan el uso de datos o la declaración de cobertura que todavía no esté validada, nunca el desarrollo independiente.
-- No priorizar variantes regionales, nuevas taxonomías o infraestructura secundaria antes de completar las tres fases base de los 30 idiomas.
+- La secuencia base 30/30 establece el mínimo de prioridad de cobertura, pero no prohíbe desarrollar en paralelo soporte regional, taxonomías ni infraestructura que sea necesaria para las siete capacidades. Las 97 variantes siguen formando parte del objetivo y de la aceptación final; ningún avance en los 30 códigos base debe presentarse como cobertura de las 97 variantes.
 - No contar fixtures antiguos como nuevos datos ni duplicar textos para inflar métricas.
 - No presentar pruebas sintéticas como corpus humano.
 - No declarar CI, pruebas, hashes o commits como exitosos sin observar su resultado.

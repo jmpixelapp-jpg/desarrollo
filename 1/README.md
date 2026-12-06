@@ -22,7 +22,7 @@ El propietario decidió que no habrá validación humana externa obligatoria. El
 - Regresiones nuevas: método sintáctico sin coincidencia y orden determinista Unicode de candidatos pragmáticos.
 - CI específica de política y regresiones: [#47608158035](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47608158035) SUCCESS; build/type-check y **349/349 pruebas PASS**, con **9/9** controles de autorización/licencia.
 - La suite general de Área 1 [#47608158048](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47608158048) estaba en ejecución al registrar esta nota; no se anticipa su resultado.
-- La autorización de corpus sigue limitada a las 30 fuentes exactas CC0/dominio público de la allowlist. No se amplía a Universal Dependencies: sus treebanks tienen licencias individuales y la colección no es uniformemente CC0; las licencias CC BY-SA/NC-SA están excluidas por la política del propietario.
+- El conjunto de fuentes sigue limitado a las 30 entradas exactas CC0/dominio público verificable de la allowlist. Desde 2026-12-06, el permiso de uso de esas mismas fuentes cubre entrenamiento estadístico y entrenamiento neuronal privado de un modelo propio. No se amplía a Universal Dependencies: sus treebanks tienen licencias individuales y la colección no es uniformemente CC0; las licencias CC BY-SA/NC-SA están excluidas por la política del propietario.
 - Estos cambios corrigen trazabilidad y reproducibilidad; no convierten las capas de morfología/sintaxis en un parser general ni elevan la aceptación lingüística. Gold continúa en **0/30 idiomas y 0/97 variantes**.
 
 ---

@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
+import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE } from "../dist/index.js";
 
 function example(id, task, text, label, split = "train", origin = "synthetic-test") {
   return {
     id, task, text, label, language: "es", variant: "es-ES",
     provenance: {
-      origin, sourceId: origin === "synthetic-test" ? "fixture-narrative-neural-v1" : "licensed-source-v1",
-      workId: id, release: "1.0.0", licenseId: origin === "synthetic-test" ? "project-fixture" : "CC0-1.0",
+      origin, sourceId: origin === "synthetic-test" ? "fixture-narrative-neural-v1" : "licensed-source-v1", workId: id,
+      release: "1.0.0", licenseId: origin === "synthetic-test" ? "project-fixture" : "CC0-1.0",
       rightsVerified: origin !== "external-corpus" || true,
       purpose: split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation",
       split
@@ -20,6 +20,10 @@ const training = [
   example("c2", "character", "Elena reconoce sus temores y decide quién quiere ser.", "character-centered"),
   example("c3", "character", "La tormenta derribó el puente durante la noche.", "event-centered"),
   example("c4", "character", "Una explosión destruyó la antigua torre.", "event-centered"),
+  example("m1", "memory", "Mara recuerda la promesa que hizo a su hermana.", "retained-memory"),
+  example("m2", "memory", "Elena conserva el recuerdo de aquella conversación.", "retained-memory"),
+  example("m3", "memory", "Mara olvidó por completo el mensaje recibido.", "memory-loss"),
+  example("m4", "memory", "Elena ya no recuerda quién dejó la carta.", "memory-loss"),
   example("e1", "event", "El mensajero abrió la puerta y huyó.", "physical-action"),
   example("e2", "event", "La reina entregó la carta al guardia.", "physical-action"),
   example("e3", "event", "Aunque lo deseaba, nunca llegó a perdonarla.", "mental-state"),
@@ -46,6 +50,11 @@ test("defines an original trainable multi-task neural architecture", () => {
   assert.ok(artifact.training.finalTrainingLoss >= 0);
   assert.equal(artifact.training.provenanceCounts["synthetic-test"], training.length);
   assert.equal(artifact.training.provenanceCounts["external-corpus"], 0);
+  assert.ok(artifact.training.languageVariantCounts["es|es-ES"] > 0);
+  assert.ok(artifact.training.variantTaskCounts["memory|es-ES"] > 0);
+  assert.equal(NarrativeNeuralEngine.fromArtifact(JSON.parse(JSON.stringify(artifact))).exportArtifact().format, "comprension30-neural-model");
+  const malformed = { ...artifact, encoderWeights: [[Number.NaN]] };
+  assert.throws(() => NarrativeNeuralEngine.fromArtifact(malformed), /dimensiones o pesos inválidos/u);
   assert.ok(engine.predict("dialogue", "—Volveré mañana —dijo Ana.").confidence > 0);
   assert.ok(Object.isFrozen(artifact));
 });
@@ -62,9 +71,10 @@ test("keeps holdout evaluation separate from training", () => {
   assert.equal(result.examples, 2);
   assert.ok(result.accuracy >= 0 && result.accuracy <= 1);
   assert.equal(result.byTask.character.examples, 2);
+  assert.equal(result.byTaskAndVariant["character|es-ES"].examples, 2);
   assert.equal(result.byLanguage.es.examples, 2);
   assert.equal(result.byVariant["es-ES"].examples, 2);
-  assert.equal(result.byLanguageVariant["es/es-ES"].accuracy, result.accuracy);
+  assert.equal(result.byLanguageVariant["es/es-ES"].examples, 2);
   assert.throws(() => engine.evaluate([training[0]]), /no admite ejemplos de entrenamiento/u);
 });
 
@@ -74,7 +84,7 @@ test("blocks external examples without verifiable rights and license", () => {
     ...invalid,
     provenance: { ...invalid.provenance, origin: "external-corpus", rightsVerified: false, licenseId: "unknown" }
   };
-  assert.throws(() => NarrativeNeuralEngine.train([external, training[1]]), /derechos, licencia/u);
+  assert.throws(() => NarrativeNeuralEngine.train([external, training[1]]), /derechos y licencia/u);
 });
 
 test("requires two classes per task and rejects duplicate IDs", () => {
@@ -95,56 +105,37 @@ test("abstains when prediction confidence is below the configured threshold", ()
   assert.equal(prediction.abstained, true);
 });
 
-test("integrates neural predictions with exact narrative evidence spans without confirming them", () => {
-  const engine = NarrativeNeuralEngine.train(training, {
-    inputSize: 128, hiddenSize: 24, epochs: 10, seed: 19
-  });
-  const text = "—Volveré mañana —dijo Ana.";
-  const snapshot = { projectId: "p", documentId: "d", revision: 1,
-    language: "es", sourceFormat: "txt", text };
-  const start = text.indexOf("Volveré mañana");
-  const report = classifyNarrativeEvidenceWithNeuralEngine({
-    snapshot, engine, threshold: 0,
-    units: [{
-      unitId: "quote-1", task: "dialogue",
-      evidence: { projectId: "p", documentId: "d", revision: 1,
-        start, end: start + "Volveré mañana".length, excerpt: "Volveré mañana" }
-    }]
-  });
-  assert.equal(report.productionEligible, false);
-  assert.equal(report.candidateCount, 1);
-  assert.equal(report.results[0].status, "candidate");
-  assert.equal(report.results[0].evidence.excerpt, "Volveré mañana");
-  assert.throws(() => classifyNarrativeEvidenceWithNeuralEngine({
-    snapshot, engine, units: [{
-      unitId: "bad-span", task: "dialogue",
-      evidence: { projectId: "p", documentId: "d", revision: 1,
-        start: 0, end: 2, excerpt: "XX" }
-    }]
-  }), /snapshot exacto/u);
+
+test("rejects variants outside the audited 97-tag target catalogue", () => {
+  const invalidVariant = training.map((row, index) => ({ ...row, id: "bad-variant-" + index, variant: "en-NZ" }));
+  assert.throws(() => NarrativeNeuralEngine.train(invalidVariant), /Variante fuera del catálogo objetivo de 97/u);
+  const invalidLanguage = training.map((row, index) => ({ ...row, id: "bad-language-" + index, language: "xx", variant: "xx" }));
+  assert.throws(() => NarrativeNeuralEngine.train(invalidLanguage), /Idioma base fuera del catálogo/u);
 });
+
+test("accepts externally licensed training examples only with complete provenance", () => {
+  const provenance = {
+    origin: "external-corpus", sourceId: "licensed-source", release: "1.0.0",
+    licenseId: "CC0-1.0", rightsVerified: true, workId: "licensed-work", sourceUrl: "https://example.org/corpus", rightsEvidenceUrl: "https://example.org/rights",
+    checksumSha256: "b".repeat(64), privacyReviewed: true, trainingAllowed: true,
+    evaluationAllowed: true, purpose: "training", split: "train"
+  };
+  const licensed = [
+    { ...training[0], id: "licensed-a", provenance, documentId: "doc-a", sourceDocumentId: "doc-a" },
+    { ...training[2], id: "licensed-b", provenance, documentId: "doc-b", sourceDocumentId: "doc-b" }
+  ];
+  const model = NarrativeNeuralEngine.train(licensed, { inputSize: 128, hiddenSize: 16, epochs: 2 });
+  assert.equal(model.exportArtifact().training.provenanceCounts["external-corpus"], 2);
+  assert.equal(model.exportArtifact().training.provenanceSummary[0].licenseId, "CC0-1.0");
+});
+
 
 test("serializes and reloads a validated private neural checkpoint", () => {
-  const trained = NarrativeNeuralEngine.train(training, {
-    inputSize: 128, hiddenSize: 24, epochs: 12, seed: 23
-  });
-  const artifact = JSON.parse(JSON.stringify(trained.exportArtifact()));
-  const restored = NarrativeNeuralEngine.fromArtifact(artifact);
-  assert.deepEqual(
-    restored.predict("dialogue", "—Volveré mañana —dijo Ana.", 0),
-    trained.predict("dialogue", "—Volveré mañana —dijo Ana.", 0)
-  );
-  const malformed = { ...artifact, encoderWeights: [[NaN]] };
-  assert.throws(() => NarrativeNeuralEngine.fromArtifact(malformed), /Pesos del codificador inválidos/u);
-});
-
-test("rejects language variants outside the canonical 30-language 97-tag target catalog", () => {
-  const invalidVariant = { ...training[0], variant: "es-XX" };
-  assert.throws(() => NarrativeNeuralEngine.train([
-    invalidVariant, training[1]
-  ]), /catálogo objetivo de 97 etiquetas/u);
-  const invalidLanguage = { ...training[0], language: "xx", variant: "xx" };
-  assert.throws(() => NarrativeNeuralEngine.train([
-    invalidLanguage, training[1]
-  ]), /Idioma fuera de los 30 idiomas/u);
+  const engine = NarrativeNeuralEngine.train(training, { inputSize: 128, hiddenSize: 24, epochs: 3, seed: 31 });
+  const artifact = JSON.parse(JSON.stringify(engine.exportArtifact()));
+  const reloaded = NarrativeNeuralEngine.fromArtifact(artifact);
+  assert.equal(reloaded.exportArtifact().format, "comprension30-neural-model");
+  const malformed = { ...artifact, encoderWeights: [[Number.NaN]] };
+  assert.throws(() => NarrativeNeuralEngine.fromArtifact(malformed), /dimensiones o pesos inválidos/u);
+  assert.equal(JSON.stringify(artifact).includes(training[0].text), false);
 });

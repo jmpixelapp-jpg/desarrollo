@@ -66,6 +66,7 @@ export function assertApprovedNarrativeCorpusSource(manifest, sourceKey) {
     throw new Error("StorySparkQA MIT notice or underlying-work rights review is incomplete.");
   }
   return Object.freeze({
+    origin: "external-corpus",
     sourceId: expected.datasetId,
     release: expected.sourceRevision,
     licenseId: expected.licenseId,

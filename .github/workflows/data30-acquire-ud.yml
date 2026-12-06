@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/data30-ud"
           chmod 700 "$RUNNER_TEMP/data30-ud"
-          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/ud-v2.19/source-annotated/train.jsonl --allow-task-subset --epochs=8 --seed=DATA30-UD219-v1 --provenance=UD-2.19-PD-CC0-source-annotated-morphology-syntax 2>&1 | tee "$RUNNER_TEMP/data30-ud/training.log"
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/ud-v2.19/source-annotated/train.jsonl --allow-task-subset --epochs=2 --seed=DATA30-UD219-v1 --provenance=UD-2.19-PD-CC0-source-annotated-morphology-syntax 2>&1 | tee "$RUNNER_TEMP/data30-ud/training.log"
           CHECKPOINT="$(find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | sort | tail -n 1)"
           test -n "$CHECKPOINT"
           cp "$CHECKPOINT" "$RUNNER_TEMP/data30-ud/"

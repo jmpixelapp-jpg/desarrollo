@@ -3592,3 +3592,14 @@ El modelo neuronal es un predictor propio de siguiente punto de código con vent
 - La repetición del entrenamiento con el registro y la segmentación corregidos está en cola detrás de una ejecución anterior; no se atribuyen sus resultados a la versión nueva hasta que termine.
 
 Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb0aedf884`, `46fcf29601151ffd26a407ac7cef5fea7eb2b1ae`, `2743194c4e4537d02a44f19aad9b04dc9d0459f6`, `82204190ec0e7fbb58886e70795a8b37bfc3be1a`.
+
+
+## 2026-12-06 — ejecución simultánea y estado verificable de RUNTIME-30
+
+- Catálogo de adquisición: el registro vigente `1/data/external-corpus/authorized-literature-sources-v1.json` contiene **136 fuentes** y cubre los **30 idiomas base**. Su política declara entrenamiento estadístico y neuronal propio permitido; cada obra sigue sometida a validación individual de derechos, idioma, procedencia y hash. Este recuento describe la allowlist, no obras ya descargadas ni ejemplos ya entrenados.
+- Motor estadístico, motor neuronal propio y preentrenamiento especialista: el workflow de adquisición/entrenamiento `#47649398007` continúa ejecutándose sobre un commit anterior (`0a78856`); su etapa de adquisición/entrenamiento no ha terminado y los logs/artifacts no están disponibles mediante la consulta actual. No se atribuyen sus resultados a `main` actual ni se afirma checkpoint persistente sin confirmación.
+- Integración: workflow transversal `#47650511715` en ejecución sobre `c74eba7`; resultado pendiente.
+- Calidad de código: workflow `#47650511680` finalizó SUCCESS con compilación/guardas y **352/352 pruebas** aprobadas. Esto valida regresiones del runtime, no comprensión lingüística completa ni entrenamiento con 136 fuentes.
+- Nuevo entrenamiento para `c74eba7`: workflow `#47650511678` está en cola; aún no tiene jobs visibles. La ejecución anterior de entrenamiento y esta nueva ejecución no se cuentan como finalizadas.
+- Los cuatro frentes continúan en paralelo: (1) adquisición y perfiles estadísticos; (2) entrenamiento neuronal propio; (3) señales lingüísticas especializadas; (4) orquestación y evaluación. La cobertura de catálogo no equivale a evaluación de las 97 variantes; las capacidades semánticas, pragmáticas y culturales requieren evaluación anotada adicional.
+- Privacidad: no se publican textos de corpus, OCR, perfiles privados ni checkpoints en el repositorio o artefactos de CI.

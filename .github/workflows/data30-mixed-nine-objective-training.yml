@@ -66,16 +66,21 @@ jobs:
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do
               response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=$GITHUB_REF_NAME&per_page=20")"
-              latest="$(jq -c '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_branch == env.GITHUB_REF_NAME)] | sort_by(.created_at) | last // empty' <<< "$response")"
-              if [[ -z "$latest" ]]; then all_ready=false; continue; fi
-              run_id="$(jq -r '.id' <<< "$latest")"
-              status="$(jq -r '.status' <<< "$latest")"
-              conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
-              if [[ "$status" != "completed" ]]; then all_ready=false; continue; fi
-              if [[ "$conclusion" != "success" ]]; then
-                echo "::error::Latest source acquisition $workflow run $run_id completed with conclusion $conclusion."
+              latest_success="$(jq -c '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_branch == env.GITHUB_REF_NAME and .status == "completed" and .conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$response")"
+              latest_active="$(jq -c '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_branch == env.GITHUB_REF_NAME and .status != "completed")] | sort_by(.created_at) | last // empty' <<< "$response")"
+              if [[ -n "$latest_active" ]]; then
+                active_created="$(jq -r '.created_at' <<< "$latest_active")"
+                success_created="$(jq -r '.created_at // ""' <<< "$latest_success")"
+                if [[ -z "$latest_success" || "$active_created" > "$success_created" ]]; then
+                  all_ready=false
+                  continue
+                fi
+              fi
+              if [[ -z "$latest_success" ]]; then
+                echo "::error::No successful or active source acquisition found for $workflow."
                 exit 1
               fi
+              run_id="$(jq -r '.id' <<< "$latest_success")"
               RUN_IDS["$workflow"]="$run_id"
             done
             if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 5 ]]; then break; fi

@@ -225,6 +225,52 @@ test("Turkic case folding matches dotted/dotless I and keeps original offsets", 
   ), "PARA");
 });
 
+test("an ineligible pragmatic pattern cannot veto a supported interpretation", async () => {
+  const rows = [
+    {
+      schemaVersion: "1.1.0",
+      entryId: "en:could-you:supported-request",
+      variantTag: "en",
+      expression: "could you",
+      patternType: "speech-act",
+      interpretation: "indirect request",
+      register: "polite",
+      contextCues: ["please", "close"],
+      counterCues: [],
+      minimumEvidenceHits: 2,
+      minimumScoreMargin: 3
+    },
+    {
+      schemaVersion: "1.1.0",
+      entryId: "en:could-you:unsupported-hypothetical",
+      variantTag: "en",
+      expression: "could you",
+      patternType: "speech-act",
+      interpretation: "hypothetical question",
+      register: "neutral",
+      contextCues: ["wonder"],
+      counterCues: [],
+      minimumEvidenceHits: 2,
+      minimumScoreMargin: 8
+    }
+  ];
+  const { loaded } = await loadEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Could you please close the window?";
+  const result = analyzeLanguagePragmatics({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete", JSON.stringify(result));
+  const occurrence = result.occurrences[0];
+  assert.equal(occurrence.decision, "recognized");
+  assert.equal(occurrence.interpretation, "indirect request");
+  const rejectedCompetitor = occurrence.candidates.find(item =>
+    item.interpretation === "hypothetical question"
+  );
+  assert.equal(rejectedCompetitor.positiveCueHits, 0);
+  assert.equal(rejectedCompetitor.minimumEvidenceHits, 2);
+});
+
 test("same expression with equal evidence remains ambiguous", async () => {
   const rows = [
     {

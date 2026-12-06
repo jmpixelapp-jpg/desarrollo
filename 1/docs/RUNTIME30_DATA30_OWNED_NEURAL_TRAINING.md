@@ -3,7 +3,7 @@
 **Fecha de autorización:** 2026-12-06  
 **Área ejecutora:** RUNTIME-30 (carpeta 1)  
 **Entrada:** corpus original propio DATA-30 (carpeta 2)  
-**Estado:** pipeline implementado; ejecución completa de entrenamiento pendiente de CI/runner verificable.
+**Estado:** pipeline implementado y primera ejecución real completada en runner efímero; checkpoint eliminado tras evaluación, sin retención ni publicación.
 
 ## 1. Alcance autorizado
 
@@ -70,7 +70,25 @@ El pipeline y las pruebas de integridad no demuestran que el entrenamiento haya 
 
 La evaluación es interna y sobre datos sintéticos del mismo proyecto. No equivale a gold independiente, comprensión universal, ni validación humana.
 
-## 7. Próximos pasos
+## 7. Primera ejecución real — 2026-12-06
+
+**Workflow:** [RUNTIME-30 private training from DATA-30 owned corpus #47626380850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47626380850) — **success**. El runner completó build, pruebas del puente, entrenamiento, evaluación y limpieza de checkpoint/temporales.
+
+- Datos validados: 1.940 documentos; 30 idiomas base; 97 tags.
+- Partición exacta: 1.552 documentos de entrenamiento (16 por tag) y 388 holdout (4 por tag).
+- Ejemplos: 429.448 de entrenamiento y 108.082 de evaluación.
+- Modelo: `runtime30-multilingual-context-window`, versión 0.3.0, checkpoint schema `runtime30-position-aware-char-context-v3`.
+- Configuración: semilla 30120626; una época; learning rate 0,02; embedding 4; vocabulario máximo 512.
+- Pérdida final de entrenamiento: 3,1765266.
+- Holdout: NLL 5,3153156; exactitud top-1 global 12,5849%; macro promedio top-1 por tag 12,0266%.
+- Diez tags tuvieron top-1 igual a cero en este baseline: `el`, `el-GR`, `ja`, `ja-JP`, `zh-CN`, `zh-Hans-CN`, `zh-Hant`, `zh-Hant-TW`, `zh-HK` y `zh-TW`. Se observan brechas severas que requieren trabajo de tokenización, representación y capacidad, especialmente en griego, japonés y variantes chinas.
+- Checkpoint generado: 103.077 bytes; SHA-256 `27bec83692dd5bdfc29ea31bb156447b58386adebc215c8eb472675526f9c8dc`. Manifiesto SHA-256 `53d88e7c7de039164b309c2510739b368609bc34812a01bf0cba70d23257b4ef`.
+- El checkpoint solo existió en el almacenamiento privado temporal del runner; se eliminó correctamente y no se subió como artefacto. El hash permite identificar la salida, pero no recuperar el checkpoint eliminado.
+
+**Interpretación:** queda demostrada una ejecución de aprendizaje neuronal propia sobre 30/97 tags y evaluación disjunta por documento. Las métricas son débiles y proceden de textos sintéticos originales del proyecto; no demuestran comprensión, razonamiento, competencia regional humana ni generalización a textos auténticos. La exactitud top-1 no se comparó todavía con un baseline estadístico de frecuencia; no debe presentarse como mejora relativa.
+
+## 8. Próximos pasos
+
 
 - Ejecutar type-check, suite focal y suite completa de Área 1.
 - Ejecutar el entrenamiento privado real y registrar el resultado exacto.

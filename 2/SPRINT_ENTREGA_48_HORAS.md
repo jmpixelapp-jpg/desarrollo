@@ -30,7 +30,7 @@ La ingesta ya informa por separado la cobertura de los idiomas base: **30/30 idi
 [GitHub Actions #4193](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382) ejecutó con éxito la ingesta local de los 30 manifiestos: **60 recursos léxicos / 1.440 entradas**, **30 recursos ortográficos / 180 muestras**, más 960 candidatos de borrador léxico auditados por separado. Estado global: `partial`; 60 recursos léxicos y 30 ortográficos siguen pendientes de revisión, hay **0 documentos de corpus** y 97 variantes objetivo. No se falsea el estado ni se convierten borradores sintéticos en corpus empírico.
 
 ## Trabajo P0
-1. Preparar un lote base original para los 30 idiomas (sin contenido de terceros).
+1. Preparar el lote base original/sintético propio para los 30 idiomas. Este punto se refiere exclusivamente a ese lote; no limita la adquisición ni el uso de corpus externos autorizados por `PROJECT_PERMISSIONS.md` y DATA-159, sujetos a derechos y términos por fuente/release.
 2. Cada registro debe identificar idioma, ID estable, texto, tipo de muestra, autoría sintética del proyecto, versión y hash.
 3. Ejecutar `npm run ingest:own-data --prefix 2` con el registro/paquetes locales completos y un identificador explícito de proyecto.
 4. Ejecutar auditoría de ingesta y registrar por idioma: recursos encontrados, documentos, unidades de texto, entradas, revisión y errores.

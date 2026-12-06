@@ -1,4 +1,4 @@
-> Política operativa central: **RUNTIME-30 solamente**. El desarrollo simultáneo se realiza dentro de sus cinco capas lingüísticas en `1/`; este proceso no modifica DATA-30 ni COMPRENSIÓN-30.
+> Política operativa central: las áreas 1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) se desarrollan en paralelo conforme a [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md). Las autorizaciones y restricciones son independientes por área: no extender la allowlist de RUNTIME-30 a DATA-30 ni aplicar sus bloqueos genéricos a los intake específicos aprobados de Área 2/3.
 
 # Instrucciones obligatorias del propietario
 
@@ -18,7 +18,7 @@ Texto bruto solo en memoria; PDF e imágenes OCR solo en temporales privados que
 
 ## Fuentes que siguen bloqueadas
 
-Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier colección o adaptador que no esté en la allowlist permanecen bloqueados. La autorización no se extiende por analogía a una fuente nueva. No eludir autenticación, paywalls, límites API ni condiciones de acceso.
+Para RUNTIME-30, Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier fuente fuera de su allowlist exacta permanecen bloqueados. Para DATA-30, Common Voice v27.0 solo se admite como texto CC0 con attestation por locale; Wikisource requiere revisión por obra/jurisdicción y pin exacto; PleIAs full-text y Tatoeba histórico siguen bloqueados según el registro de Área 2. COMPRENSIÓN-30 se rige por su política específica. No extender permisos por analogía ni eludir autenticación, paywalls, límites API o condiciones de acceso.
 
 ## Cinco desarrollos RUNTIME-30 en paralelo
 
@@ -37,7 +37,7 @@ La aceptación operativa usa evaluación interna por IA conforme a `1/docs/RUNTI
 
 ## Separación de políticas por área
 
-Este archivo y la allowlist descrita arriba regulan **exclusivamente RUNTIME-30 (1/)**. No extienden sus restricciones de corpus a COMPRENSIÓN-30. Para el permiso y las condiciones de uso de datos externos en Área 3, consultar el apartado “Autorización del propietario — COMPRENSIÓN-30” en PROJECT_PERMISSIONS.md y la política específica 3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. La autorización de Área 3 no amplía la allowlist de RUNTIME-30 ni modifica las políticas de DATA-30.
+Este archivo y la allowlist descrita arriba regulan **exclusivamente RUNTIME-30 (1/)**. DATA-30 (2/) tiene autorización independiente `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`, documentada en `PROJECT_PERMISSIONS.md` y `2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md`, con registro source-specific en `2/data/external-training-sources/registry.json`. COMPRENSIÓN-30 (3/) tiene autorización independiente `OWNER-CORPUS-USE-COMPRENSION-30-2026-12-06` en `PROJECT_PERMISSIONS.md` y `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`. Ninguna autorización amplía la allowlist de otra área ni libera lotes históricos en cuarentena.
 
 ## Arquitectura integrada obligatoria de RUNTIME-30
 

@@ -1965,7 +1965,7 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Solución: índices de adyacencia por origen/destino y por evento de impacto; cada enlace se indexa una vez por extremo y cada impacto una vez.
 - Prueba: 1.400 eventos, 1.399 enlaces causales, 1.400 impactos; comprueba grados de entrada/salida y asociación local.
 - No se añaden inferencias ni se confunde tiempo, coaparición, correlación o causalidad.
-- Se corrigieron los pasos de CI de adquisición/exportación para mantener la política reference-only.
+- **Decisión histórica del 2026-12-04, supersedida el 2026-12-06:** se corrigieron entonces los pasos de CI de adquisición/exportación para mantener una interpretación reference-only. No conservar esa decisión como regla operativa vigente; consultar `docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`.
 - Diseño: `docs/INDICE_RELACIONES_CONTEXTO_HISTORIA.md`.
 
 - CI validada sobre el código de esta ronda: Área 3 #47299775570 SUCCESS (2.612/2.612); Área 2–3 #47299775569 SUCCESS, build de Áreas 2/3, suites y 16/16 pruebas de integración. Los pasos de adquisición/exportación y auditoría de corpus externo aparecen skipped.
@@ -2367,7 +2367,7 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Área 3 #47464515305:** SUCCESS; type-check y suite completa **2.718/2.718 PASS**, cero fallos. La repetición sobre HEAD documental posterior #47464659145 también terminó SUCCESS con **2.718/2.718 PASS**.
 - **Área 2→3 #47464515329:** SUCCESS; builds de las áreas 2/3, suites, auditorías de intake/originales y pruebas reales de integración productor-consumidor PASS.
 - La corrección concurrente de cuarentena de evaluadores externos (commits `3a0b671e0b454fd712909f616df5b8d3acbdf69b` y `fc10a9dc2d219345b3af46bb4e523fbdd75d9f81`) mantiene LitBank/StorySparkQA bloqueados antes de leer los datos históricos.
-- No se elevan borradores a gold, no se marca ningún idioma como validado por hablantes y no se introduce material de terceros. Los evaluadores y corpus externos permanecen bloqueados/cuarentenados conforme a `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+- **Estado histórico del 2026-12-05, supersedido en cuanto a corpus externos el 2026-12-06:** no se elevaron borradores a gold ni se marcaron idiomas como validados por hablantes. En aquella ejecución, los entrypoints LitBank/StorySparkQA estaban bloqueados bajo la interpretación reference-only entonces aplicada. Ese bloqueo general fue corregido; solo sigue en cuarentena el lote histórico concreto de 29 archivos. No inferir que corpus externos nuevos están prohibidos.
 - En la última consulta, la integración global de las tres áreas #47464515387 seguía ejecutando las suites; los workflows nuevos disparados por el commit documental #84a08bd6 también estaban en curso. No declarar esos gates globales aprobados hasta verificar su conclusión.
 
 2026-12-05 — narrative-knowledge-transmission ahora aísla por scopedCharacterId adquisiciones de grupos identity-conflict/unlinked; solo reviewed-continuity comparte historial epistemológico entre documentos. Dos regresiones añadidas. Commits: 190d4ad, 5b876d2; índice 646bea5. Typecheck/build/CI pendientes.
@@ -2701,8 +2701,8 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 
 - Se consultó bibliografía pública de lingüística computacional y comprensión narrativa para orientar siete líneas simultáneas: personajes/identidad, conocimiento/memoria, referencias/diálogo, acontecimientos/tiempo, causalidad/contradicciones, coherencia global y evaluación por variante.
 - Se documentaron decisiones de arquitectura propias y referencias bibliográficas en `docs/BASE_TECNICA_REFERENCIAS_NARRATIVAS_MULTILINGUES.md`.
-- Las fuentes se usaron únicamente como referencia conceptual. No se descargó, leyó, almacenó, procesó, anotó ni incorporó corpus; no se copiaron implementaciones, dependencias, modelos ni pesos.
-- La allowlist CC0/dominio público de `PROJECT_PERMISSIONS.md` aplica exclusivamente a RUNTIME-30 (`1/`), no a COMPRENSIÓN-30 (`3/`). Se mantiene vigente para esta carpeta la política reference-only; los corpus históricos permanecen en cuarentena.
+- En esa sesión las fuentes se usaron únicamente como referencia conceptual. No se descargó, leyó, almacenó, procesó, anotó ni incorporó corpus; no se copiaron implementaciones, dependencias, modelos ni pesos. Esta es una descripción de lo que ocurrió en esa sesión, no una limitación del permiso actual.
+- **Interpretación de permisos de esa fecha, supersedida el 2026-12-06:** se afirmó que Área 3 estaba limitada a reference-only. Esa conclusión fue incorrecta y quedó sustituida por la política específica `docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md` y la sección de Área 3 de `PROJECT_PERMISSIONS.md`. La cuarentena de los 29 archivos históricos sí permanece.
 - Commit documental: `32eeeacb0fd1e229fbdfa980a279f8516d079816`.
 - No se ha ejecutado TypeScript/build/tests para este cambio documental; no se declara CI aprobada ni avance de validación humana.
 

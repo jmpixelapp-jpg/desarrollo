@@ -199,7 +199,7 @@ test("multi-source allowlisted training aggregates works across 30 languages and
   languageTotals.set(row.languageBase,current);
  }
  assert.equal(languageTotals.size,30);
- assert.ok([...languageTotals.values()].every(total=>total.training>=3000&&total.holdout>=1000));
+ assert.ok([...languageTotals.values()].every(total=>total.training+total.holdout>=4000&&total.training>total.holdout*2));
  assert.ok(report.sources.some(row=>row.trainingCodePoints<3000),"short individual works must contribute to the combined language training set");
  assert.equal(report.independentGoldValidation,false);
  assert.equal(report.productIncorporation,false);

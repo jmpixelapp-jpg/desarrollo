@@ -162,6 +162,12 @@ jobs:
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"
+      - name: Check acquisition coverage for the 30 base languages
+        shell: bash
+        run: |
+          set -euo pipefail
+          node 2/scripts/audit-data30-nine-task-launch-readiness.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed/train.jsonl | tee "$RUNNER_TEMP/data30/base-language-gate.json"
+          grep -q '"status": "READY_FOR_ENGINE_PREFLIGHT_NOT_TRAINED"' "$RUNNER_TEMP/data30/base-language-gate.json"
       - name: Train one shared neural model with all nine objectives interleaved
         shell: bash
         run: |

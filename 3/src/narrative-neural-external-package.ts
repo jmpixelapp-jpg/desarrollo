@@ -1,5 +1,32 @@
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
+  readonly rightsManifest: {
+    readonly provider: string;
+    readonly title: string;
+    readonly authorOrRightsholder: string;
+    readonly sourceUrl: string;
+    readonly release: string;
+    readonly retrievedAt: string;
+    readonly checksumSha256: string;
+    readonly textLicenseId: string;
+    readonly annotationLicenseId: string;
+    readonly jurisdiction: string;
+    readonly permissions: {
+      readonly download: boolean;
+      readonly storage: boolean;
+      readonly processing: boolean;
+      readonly training: boolean;
+      readonly evaluation: boolean;
+      readonly commercialUse: boolean;
+      readonly redistribution: boolean;
+    };
+    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string };
+    readonly retention: string;
+    readonly accessControl: string;
+    readonly attributionRequired: boolean;
+    readonly attributionText?: string;
+  };
+  readonly variantReview?: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly method: string; readonly evidenceUrl: string };
   readonly annotationProvenance: {
     readonly status: "weak" | "source-annotation";
     readonly method: string;
@@ -19,6 +46,31 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       !item.provenance.licenseId || item.provenance.licenseId === "unknown" ||
       typeof item.provenance.rightsEvidenceUrl !== "string" || !/^https:\/\//u.test(item.provenance.rightsEvidenceUrl)) {
       throw new TypeError("Derechos/procedencia del texto externo no verificados en línea " + (i + 1) + ".");
+    }
+    const manifest = item.rightsManifest;
+    const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/u;
+    const https = (value: unknown): value is string => typeof value === "string" && /^https:\\/\\//u.test(value);
+    if (!manifest || !manifest.provider?.trim() || !manifest.title?.trim() || !manifest.authorOrRightsholder?.trim() ||
+        !https(manifest.sourceUrl) || manifest.release !== item.provenance.release ||
+        !Number.isFinite(Date.parse(manifest.retrievedAt)) || !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256) ||
+        manifest.textLicenseId !== item.provenance.licenseId || !manifest.jurisdiction?.trim() ||
+        !manifest.permissions || manifest.permissions.download !== true || manifest.permissions.storage !== true ||
+        manifest.permissions.processing !== true || manifest.permissions.training !== true ||
+        manifest.permissions.evaluation !== true || typeof manifest.permissions.commercialUse !== "boolean" ||
+        typeof manifest.permissions.redistribution !== "boolean" ||
+        manifest.privacyReview?.status !== "approved" || !manifest.privacyReview.reviewerReference?.trim() ||
+        !datePattern.test(manifest.privacyReview.reviewedAt) || !https(manifest.privacyReview.evidenceUrl) ||
+        !manifest.retention?.trim() || !manifest.accessControl?.trim() ||
+        typeof manifest.attributionRequired !== "boolean" ||
+        (manifest.attributionRequired && !manifest.attributionText?.trim())) {
+      throw new TypeError("Manifiesto de derechos, privacidad o uso incompleto en línea " + (i + 1) + ".");
+    }
+    if (item.variant !== item.language) {
+      const review = item.variantReview;
+      if (!review || review.status !== "approved" || !review.reviewerReference?.trim() ||
+          !datePattern.test(review.reviewedAt) || !review.method?.trim() || !https(review.evidenceUrl)) {
+        throw new TypeError("Revisión de variante ausente o no aprobada en línea " + (i + 1) + ".");
+      }
     }
     const annotation = item.annotationProvenance;
     if (!annotation || (annotation.status !== "weak" && annotation.status !== "source-annotation") ||

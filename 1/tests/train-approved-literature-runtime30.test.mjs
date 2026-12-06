@@ -47,7 +47,7 @@ test("training options are bounded and require private output outside the reposi
  assert.throws(()=>parseApprovedTrainingOptions(["--output="+path.resolve("dist/profile.json")]),{code:"OUTPUT_PATH_INSIDE_REPOSITORY"});
  assert.throws(()=>parseApprovedTrainingOptions(["--download=true"]),{code:"INVALID_ARGUMENT"});
 });
-test("30-source allowlisted training builds and verifies a private runtime-consumable orthographic profile",async()=>{
+test("multi-source allowlisted training aggregates works across 30 languages and verifies private runtime engines",async()=>{
  const root=await temporaryDirectory();
  const outputPath=path.join(root,"runtime30-profile.json");
  const reportPath=path.join(root,"runtime30-profile.report.json");
@@ -60,7 +60,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
   validateImpl:fakeValidation,
   onProgress:event=>progress.push(event)
  });
- assert.equal(progress.filter(event=>event.event==="source-acquired-and-validated").length,30);
+ assert.equal(progress.filter(event=>event.event==="source-acquired-and-validated").length,registry.sources.length);
  assert.equal(progress.some(event=>event.event==="neural-training-completed"),true);
  assert.equal(progress.at(-1)?.event,"specialist-corpus-training-completed");
  assert.equal(progress.find(event=>event.event==="specialist-corpus-training-started")?.languageCount,30);
@@ -115,11 +115,11 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(neural.languageEmbeddings.length,neural.languageTags.length*neural.embeddingSize);
  assert.equal(neural.positionEmbeddings.length,neural.contextWindowSize*neural.embeddingSize);
  assert.equal(neural.languageTags.length,30);
- assert.equal(neural.sourceIds.length,30);
+ assert.equal(neural.sourceIds.length,registry.sources.length);
  assert.ok(neural.training.examples>0);
  const specialist=JSON.parse(await readFile(specialistPath,"utf8"));
  assert.equal(specialist.languagesTrained,30);
- assert.equal(specialist.documentsTrained,360);
+ assert.equal(specialist.documentsTrained,registry.sources.length*12);
  assert.equal(specialist.layersTrained.length,9);
  assert.equal(specialist.privacy.rawTextStored,false);
  assert.equal(specialist.privacy.literalFeaturesStored,false);
@@ -185,7 +185,10 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
 
  assert.equal(report.withinWorkHoldoutEvaluation.independentGoldValidation,false);
  assert.equal(report.withinWorkHoldoutEvaluation.rawTextStored,false);
- assert.equal(report.sources.length,30);
+ assert.equal(report.sources.length,registry.sources.length);
+ assert.equal(report.authorizedSourceCount,registry.sources.length);
+ assert.equal(report.worksTrained,registry.sources.length);
+ assert.ok(report.sourcesPerLanguage.en>1);
  assert.ok(report.sources.every(row=>row.trainingCodePoints===3000&&row.holdoutCodePoints===1000));
  assert.equal(report.independentGoldValidation,false);
  assert.equal(report.productIncorporation,false);

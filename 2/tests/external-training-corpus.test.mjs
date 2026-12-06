@@ -391,3 +391,16 @@ test("DATA-184 source authorization permits only exact registered CC0 sources", 
   assert.throws(() => validateExternalTrainingSourceAuthorization(registry, "pleias-common-corpus"), /no tiene autorización DATA-30 vigente/u);
   assert.throws(() => validateExternalTrainingSourceAuthorization({ ...registry, registryId: "wrong" }, "tatoeba-cc0"), /registro de fuentes externas DATA-30 no es válido/u);
 });
+
+
+test("MOT v1.11 intake exposes help and rejects assets outside the pinned allowlist", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { resolve } = await import("node:path");
+  const script = resolve(new URL("../scripts/prepare-mot-training-corpus.mjs", import.meta.url).pathname);
+  const help = spawnSync(process.execPath, [script, "--help"], { encoding:"utf8", timeout:5000 });
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /MOT v1\.11/u);
+  const invalid = spawnSync(process.execPath, [script, "--asset", "../outside.tgz"], { encoding:"utf8", timeout:5000 });
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /16 nombres exactos del allowlist/u);
+});

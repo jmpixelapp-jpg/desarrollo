@@ -59,15 +59,24 @@ export function parseApprovedTrainingOptions(args){
 export function splitRuntime30TrainingHoldout(codePoints, holdoutEvery=4, blockCount=16){
  if(!Array.isArray(codePoints)||codePoints.length<4)fail("A split requires at least four code points.","RUNTIME_HOLDOUT_SPLIT_INVALID");
  if(!Number.isInteger(holdoutEvery)||holdoutEvery<2||!Number.isInteger(blockCount)||blockCount<holdoutEvery||blockCount>64||blockCount%holdoutEvery!==0)fail("Holdout split configuration is invalid.","RUNTIME_HOLDOUT_SPLIT_INVALID");
- const training=[],holdout=[];
+ const training=[],holdout=[],trainingSegments=[],holdoutSegments=[];
  for(let block=0;block<blockCount;block++){
   const start=Math.floor(block*codePoints.length/blockCount);
   const end=Math.floor((block+1)*codePoints.length/blockCount);
-  const target=block%holdoutEvery===holdoutEvery-1?holdout:training;
-  for(let index=start;index<end;index++)target.push(codePoints[index]);
+  const segment=Object.freeze(codePoints.slice(start,end));
+  const isHoldout=block%holdoutEvery===holdoutEvery-1;
+  const target=isHoldout?holdout:training;
+  const targetSegments=isHoldout?holdoutSegments:trainingSegments;
+  target.push(...segment);
+  targetSegments.push(segment);
  }
  if(training.length===0||holdout.length===0||training.length+holdout.length!==codePoints.length)fail("Training/holdout split lost or omitted code points.","RUNTIME_HOLDOUT_SPLIT_INVALID");
- return Object.freeze({training:Object.freeze(training),holdout:Object.freeze(holdout),trainingCodePoints:training.length,holdoutCodePoints:holdout.length,blockCount,holdoutEvery});
+ if(trainingSegments.flat().join("")!==training.join("")||holdoutSegments.flat().join("")!==holdout.join(""))fail("Training/holdout segment boundaries are inconsistent.","RUNTIME_HOLDOUT_SPLIT_INVALID");
+ return Object.freeze({
+  training:Object.freeze(training),holdout:Object.freeze(holdout),
+  trainingSegments:Object.freeze(trainingSegments),holdoutSegments:Object.freeze(holdoutSegments),
+  trainingCodePoints:training.length,holdoutCodePoints:holdout.length,blockCount,holdoutEvery
+ });
 }
 function sourceMetadata(source,acquired){
  return {
@@ -152,24 +161,29 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
     trainingCodePoints:trainingCodePoints.length,
     holdoutCodePoints:holdoutCodePoints.length
    }));
-   for(let offset=0,chunkIndex=0;offset<trainingCodePoints.length;offset+=RECORD_CHUNK_CODE_POINTS,chunkIndex++){
-    const chunk=trainingCodePoints.slice(offset,offset+RECORD_CHUNK_CODE_POINTS).join("");
-    if(chunk.length===0)continue;
-    addCharacterNgramRecord(accumulator,{
-     languageBase:source.languageBase,
-     sourceLanguageCode:source.iso6393,
-     text:chunk,
-     source:source.sourceId,
-     license
-    });
+   for(const segment of split.trainingSegments){
+    const segmentText=segment.join("");
+    for(let offset=0;offset<segmentText.length;offset+=RECORD_CHUNK_CODE_POINTS){
+     const chunk=segmentText.slice(offset,offset+RECORD_CHUNK_CODE_POINTS);
+     if(chunk.length===0)continue;
+     addCharacterNgramRecord(accumulator,{
+      languageBase:source.languageBase,
+      sourceLanguageCode:source.iso6393,
+      text:chunk,
+      source:source.sourceId,
+      license
+     });
+    }
+    neuralTrainingDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:segmentText});
    }
-   neuralTrainingDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:trainingCodePoints.join("")});
-   neuralHoldoutDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:holdoutCodePoints.join("")});
-   const probe=trainingCodePoints.slice(0,Math.min(2000,trainingCodePoints.length)).join("");
-   const heldOut=holdoutCodePoints.join("");
-   if(probe.length===0||heldOut.length===0)fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
+   const heldOutSegments=split.holdoutSegments.map(segment=>segment.join(""));
+   for(const segmentText of heldOutSegments){
+    neuralHoldoutDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:segmentText});
+   }
+   const probe=split.trainingSegments[0]?.slice(0,2000).join("")??"";
+   if(probe.length===0||heldOutSegments.length===0||heldOutSegments.some(segment=>segment.length===0))fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
    probeSamples.set(source.languageBase,probe);
-   holdoutSamples.set(source.languageBase,heldOut);
+   holdoutSamples.set(source.languageBase,heldOutSegments);
    languageSeen.add(source.languageBase);
    dependencies.onProgress?.(Object.freeze({
     event:"source-acquired-and-validated",
@@ -201,7 +215,13 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const profileSha256=sha256(profileJson);
  const profileBytes=Buffer.byteLength(profileJson,"utf8");
  dependencies.onProgress?.(Object.freeze({event:"statistical-profile-trained",languageCount:profile.languageCount,trainingRecords:profile.totalRecords,profileSha256,profileBytes}));
- dependencies.onProgress?.(Object.freeze({event:"neural-training-started",languageCount:neuralTrainingDocuments.length,trainingDocuments:neuralTrainingDocuments.length,contextWindowSize:4}));
+ dependencies.onProgress?.(Object.freeze({
+  event:"neural-training-started",
+  languageCount:30,
+  trainingDocuments:neuralTrainingDocuments.length,
+  contiguousSequencesPerLanguage:12,
+  contextWindowSize:4
+ }));
  const neuralCheckpoint=trainRuntime30NeuralModel(neuralTrainingDocuments,{
   authorizedSourceIds:new Set(allowedSources.keys()),
   manifestSha256:provenanceSha256,
@@ -224,12 +244,24 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const confusionCounts=new Map();
  let holdoutTop1Correct=0,holdoutTop3Correct=0,holdoutRecordsScored=0,top1MarginTotal=0;
  for(const languageBase of EXPECTED_LANGUAGES){
-  const heldOut=holdoutSamples.get(languageBase);
-  if(typeof heldOut!=="string"||heldOut.length===0)fail("Missing same-work holdout sample for "+languageBase,"RUNTIME_HOLDOUT_SAMPLE_MISSING");
-  const ranked=scoreTextWithCharacterNgramProfiles(profile,heldOut)
-   .filter(candidate=>Number.isFinite(candidate.score))
+  const heldOutSegments=holdoutSamples.get(languageBase);
+  if(!Array.isArray(heldOutSegments)||heldOutSegments.length!==4||heldOutSegments.some(segment=>typeof segment!=="string"||segment.length===0))fail("Missing same-work holdout segments for "+languageBase,"RUNTIME_HOLDOUT_SAMPLE_MISSING");
+  const weightedScores=new Map();
+  let totalHoldoutWeight=0;
+  for(const segment of heldOutSegments){
+   const weight=Array.from(segment).length;
+   const segmentScores=scoreTextWithCharacterNgramProfiles(profile,segment)
+    .filter(candidate=>Number.isFinite(candidate.score));
+   if(segmentScores.length!==30)fail("Holdout scorer did not rank all 30 language profiles for "+languageBase,"RUNTIME_HOLDOUT_SCORING_INCOMPLETE");
+   for(const candidate of segmentScores){
+    weightedScores.set(candidate.languageBase,(weightedScores.get(candidate.languageBase)??0)+candidate.score*weight);
+   }
+   totalHoldoutWeight+=weight;
+  }
+  const ranked=[...weightedScores.entries()]
+   .map(([languageBase,weightedScore])=>({languageBase,score:weightedScore/totalHoldoutWeight}))
    .sort((left,right)=>right.score-left.score||left.languageBase.localeCompare(right.languageBase));
-  if(ranked.length!==30)fail("Holdout scorer did not rank all 30 language profiles for "+languageBase,"RUNTIME_HOLDOUT_SCORING_INCOMPLETE");
+  if(ranked.length!==30||!Number.isFinite(totalHoldoutWeight)||totalHoldoutWeight===0)fail("Holdout scorer did not rank all 30 language profiles for "+languageBase,"RUNTIME_HOLDOUT_SCORING_INCOMPLETE");
   const top=ranked[0],runnerUp=ranked[1],expected=ranked.find(candidate=>candidate.languageBase===languageBase);
   if(!top||!runnerUp||!expected)fail("Holdout ranking omitted a required language score for "+languageBase,"RUNTIME_HOLDOUT_SCORING_INCOMPLETE");
   const top1=top.languageBase===languageBase;
@@ -260,7 +292,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  }
  const withinWorkHoldoutEvaluation={
   status:holdoutRecordsScored===30?"complete":"partial",
-  method:"interleaved-16-contiguous-blocks-reserving-every-fourth-block",
+  method:"interleaved-16-contiguous-blocks-reserving-every-fourth-block-with-boundary-preservation",
   scope:"same-source interleaved internal holdout; not independent external gold",
   scoreInterpretation:"unnormalized ranking diagnostics; score margins are not calibrated probabilities or confidence",
   recordsEvaluated:holdoutRecordsScored,
@@ -338,7 +370,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const runtimeEngineBundleLanguagesVerified=runtimeEngineBundleChecks.filter(item=>item.allThreeEnginesExecuted&&item.failureCount===0).length;
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
-  schemaVersion:"runtime30-authorized-literature-training-report/1.3.0",
+  schemaVersion:"runtime30-authorized-literature-training-report/1.4.0",
   status:"trained-and-runtime-verified",
   policyId:EXTERNAL_CORPUS_POLICY_ID,
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
@@ -361,7 +393,12 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   runtimeEngineBundleLanguagesVerified,
   allThreeEnginesExecutedPerLanguage:runtimeEngineBundleLanguagesVerified===30,
   withinWorkHoldoutEvaluation,
-  holdoutSplit:{strategy:"interleaved-contiguous-blocks",blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,scope:"within-each-allowlisted-work",disjoint:true},
+  holdoutSplit:{
+   strategy:"interleaved-contiguous-blocks-with-separate-sequences",
+   blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,
+   scope:"within-each-allowlisted-work",disjoint:true,
+   sequenceBoundaryPolicy:"each-contiguous-block-is-a-separate-training-record-and-neural-sequence"
+  },
   neuralModelTrained:true,
   neuralModel:{
    modelId:neuralCheckpoint.modelId,
@@ -374,7 +411,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    finalLoss:neuralCheckpoint.training.finalLoss,
    lossByEpoch:neuralCheckpoint.training.lossByEpoch,
    holdoutEvaluation:neuralHoldoutEvaluation,
-   holdoutScope:"interleaved 25 percent of each same allowlisted literary work per language; internal diagnostic, not independent gold",
+   holdoutScope:"interleaved 25 percent of each same allowlisted literary work per language; each contiguous block evaluated as a separate sequence; internal diagnostic, not independent gold",
    manifestSha256:neuralCheckpoint.manifestSha256,
    checkpointSha256:neuralCheckpointSha256,
    checkpointBytes:neuralCheckpointBytes,
@@ -398,7 +435,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    "One literary work per language does not represent dialect, period, genre or register diversity.",
    "Indonesian text is derived from OCR and has not received independent transcription review.",
    "Runtime profile checks prove format acceptance and evidence execution, not language identification accuracy or linguistic acceptance.",
-   "The holdout reserves every fourth block across 16 contiguous blocks from the same single literary source per language; it is an internal diagnostic, not independent gold or cross-source generalization."
+   "The holdout reserves every fourth block across 16 contiguous blocks from the same single literary source per language; training and evaluation preserve each block boundary to avoid artificial cross-block n-grams or neural transitions. It remains an internal diagnostic, not independent gold or cross-source generalization."
   ]
  };
  const reportJson=JSON.stringify(report,null,2)+"\n";

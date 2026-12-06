@@ -59,6 +59,9 @@ async function loadVerifiedLocaleAttestations(){
     item.release==="v27.0"&&item.license==="CC0-1.0");
 }
 async function fetchPublicDatasetAttestation(item,fetchImpl){
+  if(item.datasetLocale!==item.languageTag){
+    throw new Error("El locale publicado no coincide literalmente con el languageTag objetivo.");
+  }
   const encodedId=encodeURIComponent(item.datasetId);
   const base=API_BASE;
   async function getJson(path){

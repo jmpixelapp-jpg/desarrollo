@@ -1,6 +1,6 @@
 # Registro de fuentes candidatas para corpus auténticos — 30 idiomas
 
-> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **REGISTRO DE CANDIDATOS — USO CONDICIONADO:** la autorización del propietario para COMPRENSIÓN-30 permite utilizar corpus externos como datos de desarrollo, entrenamiento, calibración y evaluación. Este registro no aprueba por sí solo ninguna fuente. Antes de descargar o procesar, verificar derechos del texto y de las anotaciones, licencia, jurisdicción, privacidad, finalidad, procedencia y condiciones de acceso. Política: [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
 
 
 **Fecha:** 2026-11-30  

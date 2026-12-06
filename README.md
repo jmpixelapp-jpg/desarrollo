@@ -58,7 +58,7 @@ El estado detallado, los criterios y los pendientes están en [1/ESTADO_FASE_1_3
 
 ## Alcance integral del producto
 
-El programa también contempla crear idiomas ficticios, mundos, mapas, personajes, animales, criaturas, objetos, lugares e imágenes, y gestionar interacciones, cronologías, tramas y subtramas. Estas funciones permanecen en el alcance general, pero no desplazan el orden prioritario 30 idiomas → adquisición de escritos → comprensión.
+El programa también contempla crear idiomas ficticios, mundos, mapas, personajes, animales, criaturas, objetos, lugares e imágenes, y gestionar interacciones, cronologías, tramas y subtramas. Estas funciones permanecen en el alcance general. Para la integración y aceptación de dependencias, el orden de referencia es RUNTIME-30 → DATA-30 → COMPRENSIÓN-30; ese orden no es una secuencia de desarrollo ni permite detener tareas independientes. Las tres áreas avanzan en paralelo conforme a [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
 
 ## Reglas de trabajo
 

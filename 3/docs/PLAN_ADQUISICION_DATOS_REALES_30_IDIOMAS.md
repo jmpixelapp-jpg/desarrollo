@@ -123,7 +123,7 @@ Solo VALIDADO-ADQUISICIÓN cuenta para Puerta A. No sumar registros de varios id
 
 En el repositorio consultado existe un validador de manifiestos y evaluación de corpus en Área 1, pero no se encontró un conjunto de archivos de corpus auténtico para los 30 idiomas. No voy a fabricar ejemplos, hashes, licencias ni revisiones gold. Para pasar de especificación a incorporar corpus real hace falta acceso a las fuentes originales autorizadas (o a un almacenamiento/carpeta de corpus del proyecto) y sus condiciones de uso. Si ya existen fuera del repositorio, el equipo debe exportar los manifiestos/snapshots con las referencias de acceso correspondientes.
 
-**No se afirma cobertura 30/30. Puerta A abierta. Fase B bloqueada.**
+**No se afirma cobertura 30/30. Puerta A abierta.** La aceptación integral dependiente de evidencia permanece bloqueada; Fase B continúa desarrollándose en paralelo.**
 
 
 ## Control adicional de independencia documental — 2026-12-01

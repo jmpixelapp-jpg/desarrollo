@@ -42,13 +42,14 @@ test("old Area 3 acquisition instructions are superseded and no longer invite re
   const authorization = await read("corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md");
   const readme = await read("corpus/human/README.md");
   const inventory = await read("CORPUS_HUMANO_FUENTES_PUBLICAS.md");
-  assert.match(authorization, /SUPLANTADA — CUARENTENA — NO EJECUTAR/u);
-  assert.match(authorization, /quedó \*\*supersedida\*\*/u);
-  assert.match(authorization, /no se autoriza seguir buscando\/descargando/u);
+  assert.match(authorization, /ESTADO HISTÓRICO/u);
+  assert.match(authorization, /autorización general de COMPRENSIÓN-30/u);
+  assert.match(authorization, /29 archivos concretos no se autorizan/u);
   assert.match(readme, /CUARENTENA HISTÓRICA — NO USAR NI PROCESAR/u);
+  assert.match(readme, /corpus externos nuevos pueden utilizarse como datos de desarrollo/u);
   assert.match(readme, /Corpus activo utilizable: \*\*0\*\*/u);
   assert.match(inventory, /HISTÓRICO \/ CUARENTENA — NO EJECUTAR/u);
-  assert.match(inventory, /Resultados históricos no reutilizables/u);
+  assert.match(inventory, /corpus externos nuevos pueden utilizarse conforme a la política vigente/u);
 });
 
 test("historic reports are explicitly non-reusable and not valid current evaluation", async () => {

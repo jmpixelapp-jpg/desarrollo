@@ -96,3 +96,12 @@ El informe privado de entrenamiento usa schema 1.3.0 y registra explícitamente 
 ## Checkpoint locale integrity — 2026-12-06
 
 Checkpoint loading now verifies every stored language tag against the exact canonical RUNTIME-30 language catalogue. Unknown and non-canonical tags are rejected before inference. Regression coverage mutates a serialized checkpoint to `en-ZZ` and verifies parser rejection. Implementation commit: `0367ab35d7883819c170b1158f7bef1bef932771`; regression commit: `154678b5770184b4a94fc25a06fe387b766b9c66`. CI status is pending until the corresponding workflow reports completion.
+
+
+## 2026-12-06 — entrenamiento real y preservación de fronteras
+
+La ejecución [#47617808857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47617808857) entrenó el perfil estadístico y el modelo neuronal propio v0.3 con 30 obras allowlisted: 180.000 puntos de código muestreados, 150 registros estadísticos, 134.970 ejemplos neuronales, una época, pérdida 2,570987 y holdout interno de 44.970 ejemplos con NLL 3,050505. El runtime verificó el perfil y el bundle de tres motores en 30/30 idiomas. No fue una validación gold independiente ni demuestra comprensión semántica o sintáctica.
+
+El checkpoint (50.631 bytes; SHA-256 `54e9bed5d8460b46760145e2b117a452f75c7ceb021db0623801875a1571b3e9`) existió solo en el directorio temporal privado del runner y se eliminó al terminar. La retención privada duradera aún no está configurada.
+
+El pipeline actualizado preserva ahora las fronteras de los 16 bloques intercalados: cada bloque de entrenamiento/holdout es una secuencia independiente, evitando transiciones artificiales entre fragmentos separados. Los chunks estadísticos se extraen por puntos de código Unicode. El reporte pasa a schema `1.4.0` y expone métricas holdout e integración. La nueva ejecución sobre el código actualizado está pendiente; no se reutilizan los resultados de v0.3 como si fueran de esta nueva segmentación.

@@ -32,9 +32,10 @@ function reservoir(state,row,task,split){
  else{const j=Math.floor(state.rng[split][task]()*state.counts[split][task]);if(j<cap)bucket[j]=row;}
 }
 async function main(){
- const [proxyDir,udDir,unDir,wikidataDir,outDir,mcvDirArg]=process.argv.slice(2);
+ const [proxyDir,udDir,unDir,wikidataDir,outDir,mcvDirArg,lexemeDirArg]=process.argv.slice(2);
  const [proxyRoot,udRoot,unRoot,wikiRoot,outRoot]=[proxyDir,udDir,unDir,wikidataDir,outDir].map(x=>x?resolve(x):null);
  const mcvRoot=mcvDirArg?resolve(mcvDirArg):null;
+ const lexemeRoot=lexemeDirArg?resolve(lexemeDirArg):null;
  if([proxyRoot,udRoot,unRoot,wikiRoot,outRoot].some(x=>!x))throw new Error("Usage: <proxy-dir> <ud-source-annotated-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> [optional-mcv-lid-dir]");
  const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
  const state={};for(const split of Object.keys(CAPS)){state[split]=Object.fromEntries(TASKS.map(t=>[t,[]]));}
@@ -62,6 +63,7 @@ async function main(){
  for(const split of ["train"])await ingest(join(unRoot,split+".jsonl"),split,"united-nations-parallel-corpus-v1");
  for(const split of ["train","dev","test"])await ingest(join(wikiRoot,split+".jsonl"),split,"wikidata-cc0-structured-relations");
  if(mcvRoot){for(const split of ["train","dev","test"])await ingest(join(mcvRoot,split+".jsonl"),split,"mozilla-common-voice-lid-cc0");}
+ if(lexemeRoot){for(const split of ["train","dev","test"])await ingest(join(lexemeRoot,split+".jsonl"),split,"wikidata-cc0-lexeme-morphology");}
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Cannot start joint nine-objective training; missing real/proxy objective data: "+missing.join(", "));
  const selected={},tagCoverage={},supervisionProfile={};

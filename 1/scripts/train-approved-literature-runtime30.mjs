@@ -4,7 +4,7 @@ import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
-import {processLanguageDocument} from "../dist/index.js";
+import {processLanguageDocument,trainRuntime30NeuralModel,serializeRuntime30NeuralCheckpoint} from "../dist/index.js";
 import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
@@ -105,6 +105,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  if(allowedSources.size!==30)fail("Canonical owner training allowlist contains duplicate or missing source IDs.","SOURCE_REGISTRY_INVALID");
  const accumulator=createCharacterNgramAccumulator();
  const sourceRows=[];
+ const neuralTrainingDocuments=[];
  const probeSamples=new Map();
  const holdoutSamples=new Map();
  const languageSeen=new Set();
@@ -143,6 +144,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
      license
     });
    }
+   neuralTrainingDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:trainingCodePoints.join("")});
    const probe=trainingCodePoints.slice(0,Math.min(2000,trainingCodePoints.length)).join("");
    const heldOut=holdoutCodePoints.join("");
    if(probe.length===0||heldOut.length===0)fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
@@ -166,6 +168,20 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const profileJson=JSON.stringify(profile,null,2)+"\n";
  const profileSha256=sha256(profileJson);
  const profileBytes=Buffer.byteLength(profileJson,"utf8");
+ const neuralCheckpoint=trainRuntime30NeuralModel(neuralTrainingDocuments,{
+  authorizedSourceIds:new Set(allowedSources.keys()),
+  manifestSha256:provenanceSha256,
+  seed:30120626,
+  epochs:1,
+  learningRate:0.02,
+  embeddingSize:8,
+  maxVocabulary:128
+ });
+ const neuralCheckpointJson=serializeRuntime30NeuralCheckpoint(neuralCheckpoint)+"\\n";
+ const neuralCheckpointSha256=sha256(neuralCheckpointJson);
+ const neuralCheckpointBytes=Buffer.byteLength(neuralCheckpointJson,"utf8");
+ const neuralCheckpointPath=outputPath.replace(/\\.json$/iu,".neural-checkpoint.json");
+ if(neuralCheckpointPath===outputPath||neuralCheckpointPath===reportPath)fail("Neural checkpoint path collides with another private output.","OUTPUT_PATH_COLLISION");
  const perLanguageHoldout=[];
  const confusionCounts=new Map();
  let holdoutTop1Correct=0,holdoutTop3Correct=0,holdoutRecordsScored=0,top1MarginTotal=0;
@@ -266,7 +282,23 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   runtimeProfileChecks,
   runtimeProfileLanguagesVerified:runtimeProfileChecks.length,
   withinWorkHoldoutEvaluation,
-  neuralModelTrained:false,
+  neuralModelTrained:true,
+  neuralModel:{
+   modelId:neuralCheckpoint.modelId,
+   modelVersion:neuralCheckpoint.modelVersion,
+   schema:neuralCheckpoint.schema,
+   sourceCount:neuralCheckpoint.sourceIds.length,
+   languageCount:neuralCheckpoint.languageTags.length,
+   trainingExamples:neuralCheckpoint.training.examples,
+   epochs:neuralCheckpoint.epochs,
+   finalLoss:neuralCheckpoint.training.finalLoss,
+   lossByEpoch:neuralCheckpoint.training.lossByEpoch,
+   manifestSha256:neuralCheckpoint.manifestSha256,
+   checkpointSha256:neuralCheckpointSha256,
+   checkpointBytes:neuralCheckpointBytes,
+   checkpointPath:neuralCheckpointPath,
+   checkpointMustRemainPrivate:true
+  },
   independentGoldValidation:false,
   independentHumanReview:false,
   productIncorporation:false,
@@ -287,9 +319,15 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   ]
  };
  const reportJson=JSON.stringify(report,null,2)+"\n";
- await writePrivateFile(outputPath,profileJson,overwrite);
- try{await writePrivateFile(reportPath,reportJson,overwrite);}
- catch(error){await rm(outputPath,{force:true});throw error;}
+ const written=[];
+ try{
+  await writePrivateFile(outputPath,profileJson,overwrite);written.push(outputPath);
+  await writePrivateFile(neuralCheckpointPath,neuralCheckpointJson,overwrite);written.push(neuralCheckpointPath);
+  await writePrivateFile(reportPath,reportJson,overwrite);written.push(reportPath);
+ }catch(error){
+  for(const target of written)await rm(target,{force:true});
+  throw error;
+ }
  return {
   status:report.status,
   trainingKind:report.trainingKind,
@@ -301,9 +339,14 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   runtimeProfileLanguagesVerified:report.runtimeProfileLanguagesVerified,
   outputPath,
   reportPath,
+  neuralCheckpointPath,
+  neuralCheckpointSha256,
+  neuralCheckpointBytes,
+  neuralTrainingExamples:neuralCheckpoint.training.examples,
+  neuralLanguagesTrained:neuralCheckpoint.languageTags.length,
   rawTextPersisted:false,
   rawTextUploaded:false,
-  neuralModelTrained:false,
+  neuralModelTrained:true,
   independentGoldValidation:false
  };
 }
@@ -311,7 +354,7 @@ export function approvedTrainingUsage(){
  return [
   "Entrenamiento estadístico privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
   "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
-  "La salida contiene hashes de n-gramas y frecuencias, nunca texto fuente ni n-gramas literales.",
+  "La salida estadística contiene hashes de n-gramas; el checkpoint neuronal propio se guarda por separado en la misma carpeta privada.",
   "El perfil se verifica con processLanguageDocument en los 30 idiomas; no es un modelo neuronal ni gold lingüístico."
  ].join("\n");
 }

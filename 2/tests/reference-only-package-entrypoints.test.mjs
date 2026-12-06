@@ -82,10 +82,10 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
 
  
 test("Common Voice/Mozilla commands are removed while approved PD/CC0 preparation remains", () => {
-  assert.match(packageJson.scripts["prepare:external-training-corpus"], /scripts\/prepare-external-training-corpus\\.mjs/u);
+  assert.match(packageJson.scripts["prepare:external-training-corpus"], /scripts\/prepare-external-training-corpus\.mjs/u);
   assert.equal(packageJson.scripts["prepare:common-voice-30"], undefined);
   assert.equal(packageJson.scripts["train:external-language-profiles"], undefined);
-  assert.match(packageJson.scripts["prepare:wikisource-training-corpus"], /scripts\/prepare-wikisource-training-corpus\\.mjs/u);
+  assert.match(packageJson.scripts["prepare:wikisource-training-corpus"], /scripts\/prepare-wikisource-training-corpus\.mjs/u);
 
   const generic = spawnSync(process.execPath, [resolve(area2Root,"scripts","prepare-external-training-corpus.mjs"),"--help"], {
     cwd:area2Root,encoding:"utf8",timeout:5000

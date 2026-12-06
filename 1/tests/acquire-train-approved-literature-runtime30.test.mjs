@@ -62,7 +62,12 @@ test("registry has the exact 30 base languages and only allowlisted source famil
  assert.equal(EXTERNAL_CORPUS_POLICY_ID,"OWNER-CC0-PD-TRAINING-2026-12-05");
  assert.equal(registry.registryId,"RUNTIME-30-LITERATURE-TRAINING-2026-12-05");
  assert.equal(registry.policyId,EXTERNAL_CORPUS_POLICY_ID);
- assert.equal(registry.purpose,"bounded statistical training of a private hashed Unicode character n-gram profile for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources");
+ assert.equal(registry.purpose,"bounded statistical profile training and private own-neural-model training for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources");
+ assert.equal(registry.neuralTrainingPolicyId,"OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06");
+ assert.equal(registry.neuralTrainingAllowed,true);
+ assert.equal(registry.neuralCheckpointCreationAllowed,true);
+ assert.equal(registry.neuralCheckpointPublicArtifactsAllowed,false);
+ assert.equal(registry.neuralCheckpointRepositoryCommitAllowed,false);
  assert.equal(registry.trainingAllowed,true);
  assert.equal(registry.modelCreationAllowed,true);
  assert.equal(registry.derivedProfileCreationAllowed,true);

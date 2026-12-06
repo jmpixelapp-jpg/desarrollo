@@ -177,13 +177,13 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
       license
      });
     }
-    const trainingDocument={sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:segmentText};
+    const trainingDocument={sourceId:source.sourceId,languageTag:source.languageBase,text:segmentText};
     neuralTrainingDocuments.push(trainingDocument);
     specialistTrainingDocuments.push(trainingDocument);
    }
    const heldOutSegments=split.holdoutSegments.map(segment=>segment.join(""));
    for(const segmentText of heldOutSegments){
-    neuralHoldoutDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:segmentText});
+    neuralHoldoutDocuments.push({sourceId:source.sourceId,languageTag:source.languageBase,text:segmentText});
    }
    const probe=split.trainingSegments[0]?.slice(0,2000).join("")??"";
    if(probe.length===0||heldOutSegments.length===0||heldOutSegments.some(segment=>segment.length===0))fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");

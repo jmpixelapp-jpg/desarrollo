@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+/**
+ * DATA-30 shared multi-task neural engine (experimental v0.1).
+ * Pure JavaScript CPU reference implementation; no pretrained weights or external
+ * model are bundled. All nine objectives share embeddings and encoder weights.
+ */
+import { createHash } from "node:crypto";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+
+export const ENGINE_ID = "DATA30-SHARED-MULTITASK-NEURAL-ENGINE";
+export const ENGINE_VERSION = "0.1.0-experimental";
+export const TASKS = Object.freeze([
+  "language-recognition", "morphology", "syntax", "semantics", "context",
+  "comprehension", "generation", "translation", "regional-variant"
+]);
+export const SPECIAL_TOKENS = Object.freeze(["<pad>", "<unk>", "<bos>", "<eos>"]);
+const DEFAULTS = Object.freeze({ embeddingSize: 24, maxVocabulary: 2048, learningRate: 0.025, epochs: 8, maxTargetTokens: 96 });
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../.private-training-corpus/neural-engine");
+
+const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
+function assertObject(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError(label + " debe ser un objeto.");
+}
+function tokenize(text, languageTag) {
+  if (typeof text !== "string" || !text.trim()) throw new Error("Cada ejemplo requiere texto de entrada no vacío.");
+  if (typeof Intl.Segmenter === "function") {
+    const segmenter = new Intl.Segmenter(languageTag, { granularity: "word" });
+    return [...segmenter.segment(text.normalize("NFC"))].filter(x => x.isWordLike || !/^\s+$/u.test(x.segment)).map(x => x.segment.toLocaleLowerCase(languageTag));
+  }
+  return text.normalize("NFC").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu)?.map(x => x.toLocaleLowerCase(languageTag)) ?? [];
+}
+function seeded(seed) {
+  let state = Number.parseInt(hash(seed).slice(0, 8), 16) || 1;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
+function zeros(rows, cols) { return Array.from({ length: rows }, () => new Float64Array(cols)); }
+function softmax(logits) {
+  let max = -Infinity;
+  for (const x of logits) if (x > max) max = x;
+  const values = new Float64Array(logits.length);
+  let sum = 0;
+  for (let i = 0; i < logits.length; i++) { values[i] = Math.exp(logits[i] - max); sum += values[i]; }
+  if (!Number.isFinite(sum) || sum <= 0) throw new Error("Softmax produjo una normalización no finita.");
+  for (let i = 0; i < values.length; i++) values[i] /= sum;
+  return values;
+}
+function buildVocabulary(examples, options) {
+  const counts = new Map();
+  for (const ex of examples) {
+    for (const token of [...tokenize(ex.inputText, ex.languageTag), ...tokenize(ex.targetText, ex.languageTag)]) {
+      counts.set(token, (counts.get(token) ?? 0) + 1);
+    }
+  }
+  const ordered = [...counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0], "und")).slice(0, options.maxVocabulary - SPECIAL_TOKENS.length).map(x => x[0]);
+  const tokens = [...SPECIAL_TOKENS, ...ordered];
+  return { tokens, ids: new Map(tokens.map((token, i) => [token, i])) };
+}
+function initialize(vocabSize, options, seed) {
+  const random = seeded(seed), d = options.embeddingSize;
+  const scale = 0.18;
+  const matrix = (rows, cols) => Array.from({length:rows}, () => Float64Array.from({length:cols}, () => (random() * 2 - 1) * scale));
+  return {
+    embeddings: matrix(vocabSize, d),
+    taskEmbeddings: matrix(TASKS.length, d),
+    encoderWeights: matrix(d, d),
+    encoderBias: new Float64Array(d),
+    decoderWeights: matrix(vocabSize, d),
+    decoderBias: new Float64Array(vocabSize),
+    embeddingSize: d,
+    vocabularySize: vocabSize
+  };
+}
+function forwardEncoder(model, sourceIds, taskIndex) {
+  const d = model.embeddingSize, mean = new Float64Array(d);
+  for (const id of sourceIds) for (let j=0;j<d;j++) mean[j] += model.embeddings[id][j] / sourceIds.length;
+  const combined = Float64Array.from(mean, (v,j) => v + model.taskEmbeddings[taskIndex][j]);
+  const hidden = new Float64Array(d);
+  for (let i=0;i<d;i++) {
+    let sum = model.encoderBias[i];
+    for (let j=0;j<d;j++) sum += model.encoderWeights[i][j] * combined[j];
+    hidden[i] = Math.tanh(sum);
+  }
+  return { mean, combined, hidden };
+}
+function trainOne(model, vocab, example, options) {
+  const taskIndex = TASKS.indexOf(example.task);
+  const source = tokenize(example.inputText, example.languageTag).map(t => vocab.ids.get(t) ?? 1);
+  const target = tokenize(example.targetText, example.languageTag).map(t => vocab.ids.get(t) ?? 1).slice(0, options.maxTargetTokens);
+  if (!source.length || !target.length) throw new Error("Ejemplo sin tokens después de tokenización.");
+  const { combined, hidden } = forwardEncoder(model, source, taskIndex);
+  const d = model.embeddingSize, v = model.vocabularySize;
+  const hiddenGradient = new Float64Array(d);
+  let loss = 0;
+  let previous = 2;
+  for (let step=0;step<target.length;step++) {
+    const state = new Float64Array(d);
+    for (let j=0;j<d;j++) state[j] = hidden[j] + model.embeddings[previous][j];
+    const logits = new Float64Array(v);
+    for (let k=0;k<v;k++) {
+      let score = model.decoderBias[k];
+      for (let j=0;j<d;j++) score += model.decoderWeights[k][j] * state[j];
+      logits[k] = score;
+    }
+    const probabilities = softmax(logits), expected = target[step];
+    loss -= Math.log(Math.max(probabilities[expected], 1e-12));
+    const stateGradient = new Float64Array(d);
+    for (let k=0;k<v;k++) {
+      const gradient = probabilities[k] - (k === expected ? 1 : 0);
+      model.decoderBias[k] -= options.learningRate * gradient / target.length;
+      for (let j=0;j<d;j++) {
+        model.decoderWeights[k][j] -= options.learningRate * gradient * state[j] / target.length;
+        stateGradient[j] += gradient * model.decoderWeights[k][j] / target.length;
+      }
+    }
+    for (let j=0;j<d;j++) {
+      hiddenGradient[j] += stateGradient[j];
+      model.embeddings[previous][j] -= options.learningRate * stateGradient[j];
+    }
+    previous = expected;
+  }
+  const preActivationGradient = new Float64Array(d);
+  for (let j=0;j<d;j++) preActivationGradient[j] = hiddenGradient[j] * (1 - hidden[j] * hidden[j]);
+  for (let i=0;i<d;i++) {
+    model.encoderBias[i] -= options.learningRate * preActivationGradient[i];
+    for (let j=0;j<d;j++) {
+      model.encoderWeights[i][j] -= options.learningRate * preActivationGradient[i] * combined[j];
+      const contribution = model.encoderWeights[i][j] * preActivationGradient[i];
+      model.taskEmbeddings[taskIndex][j] -= options.learningRate * contribution;
+      const perSource = options.learningRate * contribution / source.length;
+      for (const sourceId of source) model.embeddings[sourceId][j] -= perSource;
+    }
+  }
+  return loss / target.length;
+}
+function normalizeOptions(options = {}) {
+  const merged = { ...DEFAULTS, ...options };
+  for (const key of ["embeddingSize","maxVocabulary","epochs","maxTargetTokens"]) {
+    if (!Number.isSafeInteger(merged[key]) || merged[key] < 1 || merged[key] > (key === "maxVocabulary" ? 10000 : 512)) throw new Error("Configuración inválida: " + key);
+  }
+  if (typeof merged.learningRate !== "number" || !Number.isFinite(merged.learningRate) || merged.learningRate <= 0 || merged.learningRate > 0.5) throw new Error("learningRate fuera del rango permitido.");
+  return merged;
+}
+export function validateTrainingExamples(examples, catalog, { requireAllTasks = true, requireAllTags = false } = {}) {
+  if (!Array.isArray(examples) || !examples.length) throw new Error("Se requiere un conjunto de entrenamiento no vacío.");
+  const allowedTags = new Set(catalog.targets.map(x => x.languageTag));
+  const foundTasks = new Set(), foundTags = new Set();
+  const normalized = examples.map((item, index) => {
+    assertObject(item, "Ejemplo " + index);
+    if (!TASKS.includes(item.task)) throw new Error("Tarea no admitida en ejemplo " + index + ".");
+    if (typeof item.languageTag !== "string" || !allowedTags.has(item.languageTag)) throw new Error("El ejemplo " + index + " debe usar un tag exacto del catálogo DATA-30.");
+    if (typeof item.inputText !== "string" || !item.inputText.trim() || typeof item.targetText !== "string" || !item.targetText.trim()) throw new Error("El ejemplo " + index + " requiere inputText y targetText.");
+    foundTasks.add(item.task); foundTags.add(item.languageTag);
+    return Object.freeze({ task:item.task, languageTag:item.languageTag, inputText:item.inputText.normalize("NFC"), targetText:item.targetText.normalize("NFC") });
+  });
+  if (requireAllTasks) {
+    const missing = TASKS.filter(task => !foundTasks.has(task));
+    if (missing.length) throw new Error("Entrenamiento multitarea incompleto; faltan tareas: " + missing.join(", "));
+  }
+  if (requireAllTags) {
+    const missing = catalog.targets.map(x=>x.languageTag).filter(tag=>!foundTags.has(tag));
+    if (missing.length) throw new Error("Cobertura de entrenamiento incompleta; faltan tags: " + missing.join(", "));
+  }
+  return Object.freeze({ examples:Object.freeze(normalized), taskCount:foundTasks.size, tagCount:foundTags.size, exampleCount:normalized.length });
+}
+export function createTrainingPlan(examples, options = {}) {
+  const byTask = Object.fromEntries(TASKS.map(task => [task, examples.filter(x => x.task === task).length]));
+  const maximum = Math.max(...Object.values(byTask));
+  const schedule = [];
+  for (let i=0;i<maximum;i++) for (const task of TASKS) if (i < byTask[task]) schedule.push(task);
+  return Object.freeze({ mode:"shared-parameter-multitask", taskOrder:Object.freeze([...TASKS]), schedule:Object.freeze(schedule), examplesByTask:Object.freeze(byTask), epochs:options.epochs ?? DEFAULTS.epochs });
+}
+export function trainData30MultiTask(examples, catalog, options = {}) {
+  const config = normalizeOptions(options);
+  const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: options.requireAllTasks !== false, requireAllTags: options.requireAllTags === true });
+  const vocab = buildVocabulary(validation.examples, config);
+  const model = initialize(vocab.tokens.length, config, options.seed ?? "DATA30-v0.1");
+  const plan = createTrainingPlan(validation.examples, config);
+  const metrics = [];
+  for (let epoch=1;epoch<=config.epochs;epoch++) {
+    const losses = Object.fromEntries(TASKS.map(task => [task, []]));
+    for (const task of plan.schedule) {
+      const example = validation.examples.find((item, index) => item.task === task && !losses[task].some(x=>x.index===index));
+      // The round-robin schedule is task-balanced; cycle through each task's own examples.
+      const taskExamples = validation.examples.filter(item=>item.task===task);
+      const seen = losses[task].length;
+      const selected = taskExamples[seen % taskExamples.length];
+      const loss = trainOne(model, vocab, selected, config);
+      losses[task].push({index:seen,loss});
+      void example;
+    }
+    const taskLosses = Object.fromEntries(TASKS.map(task => [task, Number((losses[task].reduce((sum,x)=>sum+x.loss,0) / Math.max(1,losses[task].length)).toFixed(6))]));
+    metrics.push({epoch, taskLosses, meanLoss:Number((Object.values(taskLosses).reduce((a,b)=>a+b,0)/TASKS.length).toFixed(6))});
+  }
+  return {
+    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:"shared-parameter-multitask",taskOrder:[...TASKS],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.1",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
+    vocabulary:vocab.tokens,
+    model,
+    metrics,
+    trainingPlan:plan
+  };
+}
+export function generateData30Text(checkpoint, { task, languageTag, inputText, maxTokens = 48 } = {}) {
+  if (!checkpoint?.model || !Array.isArray(checkpoint.vocabulary) || !TASKS.includes(task)) throw new Error("Checkpoint o tarea inválidos.");
+  const options = normalizeOptions({embeddingSize:checkpoint.model.embeddingSize,maxVocabulary:checkpoint.vocabulary.length,epochs:1,maxTargetTokens:maxTokens,learningRate:0.01});
+  const ids = new Map(checkpoint.vocabulary.map((token,i)=>[token,i]));
+  const source = tokenize(inputText, languageTag).map(t=>ids.get(t)??1);
+  if (!source.length) throw new Error("Entrada vacía.");
+  const taskIndex=TASKS.indexOf(task), model=checkpoint.model, d=model.embeddingSize, v=model.vocabularySize;
+  const {hidden}=forwardEncoder(model,source,taskIndex);
+  const output=[]; let previous=2;
+  for(let step=0;step<Math.min(maxTokens,options.maxTargetTokens);step++){
+    const logits=new Float64Array(v);
+    for(let k=0;k<v;k++){let score=model.decoderBias[k];for(let j=0;j<d;j++)score+=model.decoderWeights[k][j]*(hidden[j]+model.embeddings[previous][j]);logits[k]=score;}
+    const probabilities=softmax(logits);let best=0;for(let i=1;i<v;i++)if(probabilities[i]>probabilities[best])best=i;
+    if(best===3)break;
+    output.push(checkpoint.vocabulary[best]);previous=best;
+  }
+  return output.join(" ");
+}
+export async function trainFromJsonlFile(inputPath, options = {}) {
+  const absolute=resolve(inputPath), info=await lstat(absolute);
+  if(info.isSymbolicLink()||!info.isFile()||info.size<=0||info.size>256*1024*1024)throw new Error("El archivo de ejemplos debe ser regular, no vacío y menor de 256 MiB.");
+  const raw=await readFile(absolute,"utf8");
+  const examples=raw.split(/\r?\n/u).filter(Boolean).map((line,index)=>{try{return JSON.parse(line);}catch{throw new Error("JSONL inválido en línea "+(index+1)+".");}});
+  const catalog=await loadArea2SourceCorpusTargetCatalog();
+  const checkpoint=trainData30MultiTask(examples,catalog,options);
+  const root=resolve(options.outputDirectory??ROOT);
+  await mkdir(root,{recursive:true,mode:0o700});
+  const rootInfo=await lstat(root);if(rootInfo.isSymbolicLink()||!rootInfo.isDirectory())throw new Error("La carpeta privada de checkpoints no es segura.");
+  const target=resolve(root,"data30-multitask-"+Date.now()+".json");
+  const rel=relative(root,target);if(rel===".."||rel.startsWith(".."+sep)||isAbsolute(rel))throw new Error("Ruta de checkpoint fuera del workspace.");
+  await writeFile(target,JSON.stringify(checkpoint,null,2)+"\n",{encoding:"utf8",flag:"wx",mode:0o600});
+  return {checkpointPath:target,metrics:checkpoint.metrics,metadata:checkpoint.metadata};
+}
+async function main(argv=process.argv.slice(2)){
+  if(argv.includes("--help")){process.stdout.write("Uso: node scripts/data30-multitask-neural-engine.mjs <training-examples.jsonl> [--epochs=N]\nSe requieren ejemplos supervisados para las nueve tareas; los datos brutos no se etiquetan automáticamente.\n");return;}
+  const input=argv.find(x=>!x.startsWith("--"));if(!input)throw new Error("Indica el JSONL privado de ejemplos multitarea.");
+  const epochsArg=argv.find(x=>x.startsWith("--epochs="));
+  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs});
+  process.stdout.write(JSON.stringify(result,null,2)+"\n");
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{process.stderr.write((error?.stack??String(error))+"\n");process.exitCode=1;});

@@ -99,7 +99,7 @@ Al iniciar una sesión:
 
 ## 9. Relación con la prioridad de 30 idiomas
 
-Esta política no reduce la meta: primero obtención y preservación verificable de los 30 idiomas (Fase A), luego interpretación (Fase B), y finalmente evaluación de los 870 pares direccionales de traducción. Cada capacidad se desarrollará internamente. No declarar cobertura por aceptar códigos, usar un paquete externo o ejecutar un servicio remoto.
+Esta política no reduce la meta: la obtención y preservación verificable (Fase A), la interpretación (Fase B) y la evaluación de los 870 pares direccionales de traducción son frentes coordinados que avanzan en paralelo en las tareas independientes. Las puertas de salida condicionan la aceptación y la integración dependiente, no el inicio de una fase. Cada capacidad se desarrollará internamente. No declarar cobertura por aceptar códigos, usar un paquete externo o ejecutar un servicio remoto.
 
 ## 10. Estado de cumplimiento de Área 3 al crear esta política
 

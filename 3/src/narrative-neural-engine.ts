@@ -76,6 +76,7 @@ export interface NarrativeNeuralTrainingReport {
   readonly epochs: number;
   readonly finalTrainingLoss: number;
   readonly trainingAccuracy: number;
+  readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
   readonly provenanceCounts: Readonly<Record<NarrativeDataOrigin, number>>;
@@ -337,13 +338,20 @@ export class NarrativeNeuralEngine {
       finalLoss = loss / examples.length;
     }
     let correct = 0;
+    const taskAccuracy: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     for (let i = 0; i < examples.length; i += 1) {
       const example = examples[i]!;
       const head = heads[example.task]!;
       const hidden = forward(vectors[i]!, encoderWeights, encoderBias);
       const probabilities = softmax(head.outputWeights.map((row, index) =>
         row.reduce((sum, value, h) => sum + value * hidden[h]!, head.outputBias[index]!)));
-      if (head.labels[probabilities.indexOf(Math.max(...probabilities))] === example.label) correct += 1;
+      const matched = head.labels[probabilities.indexOf(Math.max(...probabilities))] === example.label;
+      if (matched) correct += 1;
+      const stats = taskAccuracy[example.task] ?? { examples: 0, correct: 0, accuracy: 0 };
+      stats.examples += 1;
+      if (matched) stats.correct += 1;
+      stats.accuracy = stats.correct / stats.examples;
+      taskAccuracy[example.task] = stats;
     }
     const taskCounts: Record<string, number> = {};
     const labelCounts: Record<string, number> = {};
@@ -364,6 +372,7 @@ export class NarrativeNeuralEngine {
       architecture: NARRATIVE_NEURAL_ARCHITECTURE, modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION,
       examplesSeen: examples.length, taskCounts, labelCounts, epochs, finalTrainingLoss: finalLoss,
       trainingAccuracy: correct / examples.length,
+      trainingAccuracyByTask: taskAccuracy,
       languages: [...new Set(examples.map(item => item.language))].sort(),
       variants: [...new Set(examples.map(item => item.variant))].sort(),
       provenanceCounts,

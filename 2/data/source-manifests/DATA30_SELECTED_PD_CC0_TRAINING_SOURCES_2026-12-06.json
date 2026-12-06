@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "registryId": "DATA30-SELECTED-PD-CC0-TRAINING-SOURCES",
   "policy": "Only source material with verified public-domain status or CC0-1.0 dedication may enter DATA-30 training. Source packaging or annotation licenses do not override underlying text rights.",
-  "selectionDecision": "Five acquisition workflows are selected as training inputs. UD 2.19 is excluded from the training gate because its only admissible treebank has no DATA-30 tag match; its inventory remains audit-only.",
+  "selectionDecision": "Mozilla Common Voice and Mozilla Data Collective are explicitly rejected and must never be used. Three non-Mozilla source families remain selected: United Nations Parallel Corpus, Wikidata structured data, and Wikidata Lexemes. Additional independent PD/CC0 sources must be found before all nine tasks can train.",
   "requiredSources": [
     {
       "id": "un-parallel-v1",
@@ -51,41 +51,6 @@
         "27/30 base language codes have rows; hi, ur and no had no rows.",
         "Not full 97 regional-tag coverage."
       ]
-    },
-    {
-      "id": "mozilla-common-voice-lid-cc0",
-      "workflow": "data30-acquire-mcv-lid.yml",
-      "rightsBasis": "CC0-1.0",
-      "source": "Mozilla Data Collective Text Language Identification",
-      "artifactRun": null,
-      "artifactName": null,
-      "status": "blocked-no-MDC_API_KEY-no-data-artifact",
-      "taskScopes": [
-        "language-recognition",
-        "regional-variant"
-      ],
-      "limitations": [
-        "Exact source tags only; base-language labels cannot be promoted to regional variants.",
-        "Requires dataset terms acceptance and MDC_API_KEY GitHub secret."
-      ]
-    },
-    {
-      "id": "mdc-selected-cc0-text-corpora",
-      "workflow": "data30-acquire-mcd-cc0-text.yml",
-      "rightsBasis": "CC0-1.0-or-public-domain-per-source-datasheet",
-      "source": "Finance Sentences North American Spanish; Polish Public Domain 20th Century Literature; World Factbook JSON",
-      "artifactRun": null,
-      "artifactName": null,
-      "status": "blocked-no-MDC_API_KEY-no-data-artifact",
-      "taskScopes": [
-        "context",
-        "generation",
-        "semantics"
-      ],
-      "limitations": [
-        "Only per-datasheet verified sources are admissible.",
-        "Machine-derived context/generation examples are weak proxies, not gold supervision."
-      ]
     }
   ],
   "excludedFromTraining": [
@@ -101,15 +66,29 @@
     }
   ],
   "taskReadiness": {
-    "language-recognition": "blocked-until-common-voice-artifact",
+    "language-recognition": "blocked-search-for-independent-PD-CC0-corpora",
     "morphology": "source-acquired-wikidata-lexeme-cc0",
-    "syntax": "blocked-until-common-voice-artifact; then machine-derived shuffled-token proxy only",
-    "semantics": "Wikidata-structured-artifact-in-progress-plus-MCD-world-factbook-artifact-pending",
-    "context": "blocked-until-MCD-artifact; adjacent-sentence continuation proxy only",
-    "comprehension": "blocked-until-common-voice-artifact; then machine-derived single-token cloze proxy only",
-    "generation": "blocked-until-common-voice-and-MCD-artifacts; machine-derived continuation only",
+    "syntax": "blocked-search-for-independent-PD-CC0-annotated-or-derivable-data",
+    "semantics": "Wikidata-structured-CC0-acquisition-in-progress",
+    "context": "blocked-search-for-independent-PD-CC0-contextual-text",
+    "comprehension": "blocked-search-for-independent-PD-CC0-comprehension-data",
+    "generation": "blocked-search-for-independent-PD-CC0-text",
     "translation": "source-acquired-un-public-domain-six-way",
-    "regional-variant": "blocked-until-common-voice-exact-regional-tag-rows"
+    "regional-variant": "blocked-search-for-exact-source-attested-regional-tags"
   },
-  "trainingGate": "Do not start the nine-objective joint training until each of the nine task datasets has at least one valid PD/CC0 train row, and dev/test splits and provenance pass audit. Empty or unavailable task datasets must never be filled with fabricated examples."
+  "trainingGate": "Do not start joint nine-objective training until each task has valid PD/CC0 train/dev/test data and provenance passes audit. Mozilla Common Voice and Mozilla Data Collective are prohibited for this project. Never fabricate examples or infer regional tags.",
+  "rejectedSources": [
+    {
+      "id": "mozilla-common-voice-lid-cc0",
+      "source": "Mozilla Common Voice / Mozilla Data Collective",
+      "status": "rejected-by-owner-instruction",
+      "reason": "The project owner explicitly stated that no Mozilla source, account, terms acceptance, API key, or download will be used. Do not request MDC_API_KEY."
+    },
+    {
+      "id": "mdc-selected-cc0-text-corpora",
+      "source": "Mozilla Data Collective selected corpora",
+      "status": "rejected-by-owner-instruction",
+      "reason": "Same explicit exclusion; do not use Mozilla Data Collective."
+    }
+  ]
 }

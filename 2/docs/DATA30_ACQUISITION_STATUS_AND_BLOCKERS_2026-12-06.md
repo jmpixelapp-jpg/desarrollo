@@ -2,7 +2,7 @@
 
 ## Decisión obligatoria del propietario: no utilizar Mozilla
 
-El propietario ha indicado expresamente que no hará nada con Mozilla. Por tanto, **Mozilla Common Voice y Mozilla Data Collective quedan descartados**. No solicitar, generar ni utilizar `MDC_API_KEY`; no pedir aceptación de condiciones, creación de cuenta ni intervención del propietario en servicios Mozilla. Sus workflows y scripts anteriores quedan como legado pendiente de retirar o sustituir y no son fuentes válidas para el plan activo.
+El propietario ha indicado expresamente que no hará nada con Mozilla. Por tanto, **Mozilla Common Voice y Mozilla Data Collective quedan descartados**. No solicitar, generar ni utilizar `MDC_API_KEY`; no pedir aceptación de condiciones, creación de cuenta ni intervención del propietario en servicios Mozilla. Sus tres workflows de adquisición/descubrimiento y sus tres scripts fueron retirados de la rama de trabajo; tampoco quedan como dependencias de validación. No se volverán a ejecutar.
 
 La selección activa se limita por ahora a fuentes independientes: ONU Parallel Corpus v1.0 (dominio público), Wikidata estructurado (CC0-1.0) y Wikidata Lexeme (CC0-1.0). Esta selección no basta para entrenar las nueve capacidades. Se deben localizar nuevas fuentes no Mozilla, de dominio público o CC0 verificable, con procedencia, idioma/tag exacto, hash y splits auditables.
 
@@ -34,7 +34,7 @@ No iniciar ni declarar entrenamiento conjunto de las nueve capacidades hasta que
 
 ## Próximos pasos
 
-1. Retirar Mozilla del plan activo y eliminar cualquier dependencia operativa de `MDC_API_KEY`.
+1. COMPLETADO: retirar Mozilla del plan activo, eliminar los tres workflows y los tres scripts, y quitar sus comprobaciones del workflow de validación. No existe dependencia operativa de `MDC_API_KEY`.
 2. Buscar y verificar fuentes alternativas no Mozilla: dominio público o CC0 explícito para el contenido subyacente y, cuando aplique, para las anotaciones.
 3. Priorizar adquisición multilingüe auténtica y etiquetas regionales exactas; no inventar ni extrapolar tags.
 4. Completar Wikidata estructurado y auditar el artefacto.
@@ -46,7 +46,7 @@ No iniciar ni declarar entrenamiento conjunto de las nueve capacidades hasta que
 
 ## Registro histórico
 
-El texto histórico detallado de auditorías y fuentes anteriores se conserva abajo como rastro técnico. Cualquier mención a Mozilla en esa sección describe intentos pasados y queda supersedida por la decisión de exclusión de esta actualización.
+El texto histórico detallado de auditorías y fuentes anteriores se conserva abajo como rastro técnico. Cualquier mención a Mozilla en esa sección describe intentos pasados y queda supersedida por la decisión de exclusión. Los scripts/workflows Mozilla fueron eliminados de la rama activa; no deben restaurarse.
 
 # DATA-30 — estado real de adquisición, derechos y entrenamiento (2026-12-06)
 

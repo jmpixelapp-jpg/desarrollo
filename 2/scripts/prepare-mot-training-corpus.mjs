@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { createGunzip } from "node:zlib";
 import { createReadStream, createWriteStream } from "node:fs";
-import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { once } from "node:events";
@@ -165,10 +165,10 @@ async function run(argv) {
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const exactBaseTag = catalog.targets.find(item => item.languageTag === baseLanguage);
   const jsonlPath = join(output, "prepared-training.jsonl");
-  const attributionPath = join(output, "attributions.json");
+  const attributionPath = join(output, "attributions.jsonl");
   const reportPath = join(output, "intake-report.json");
   const jsonl = createWriteStream(jsonlPath, { flags:"wx", mode:0o600 });
-  const attributions = [];
+  const attributionStream = createWriteStream(attributionPath, { flags:"wx", mode:0o600 });
   let jsonFiles = 0, preparedRecords = 0, rejectedFiles = 0, bytesOfText = 0;
   try {
     for await (const entry of readTarEntries(createReadStream(archivePath).pipe(createGunzip()))) {
@@ -193,11 +193,11 @@ async function run(argv) {
         attributionRequired:true, attribution, text
       };
       await writeLine(jsonl, record);
-      attributions.push({ sourceRecordId:record.sourceRecordId, ...attribution });
+      await writeLine(attributionStream, { sourceRecordId:record.sourceRecordId, ...attribution });
       preparedRecords += 1;
       bytesOfText += Buffer.byteLength(text,"utf8");
     }
-  } finally { jsonl.end(); await once(jsonl,"finish"); }
+  } finally { jsonl.end(); attributionStream.end(); await Promise.all([once(jsonl,"finish"), once(attributionStream,"finish")]); }
   if (!preparedRecords) throw new Error("El asset no produjo documentos textuales elegibles; revisar el formato sin inferir cobertura.");
   await writeFile(attributionPath, JSON.stringify(attributions,null,2)+"\n", { flag:"wx", mode:0o600 });
   const report = {

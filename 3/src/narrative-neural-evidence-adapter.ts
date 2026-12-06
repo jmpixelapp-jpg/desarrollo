@@ -27,6 +27,7 @@ export interface NarrativeNeuralEvidenceReport {
   readonly revision: number;
   readonly modelVersion: string;
   readonly languageSupported: boolean;
+  readonly variantSupported: boolean;
   readonly candidateCount: number;
   readonly abstainedCount: number;
   readonly productionEligible: false;
@@ -69,6 +70,7 @@ export function classifyNarrativeEvidenceWithNeuralEngine(input: {
     throw new RangeError("threshold debe estar entre 0 y 1.");
   }
   const languageSupported = input.engine.supportsLanguage(snapshot.language);
+  const variantSupported = !!snapshot.variantTag && input.engine.supportsVariant(snapshot.variantTag);
   const ids = new Set<string>();
   const results = input.units.map(unit => {
     if (!unit || typeof unit.unitId !== "string" || !unit.unitId.trim() ||
@@ -80,7 +82,7 @@ export function classifyNarrativeEvidenceWithNeuralEngine(input: {
       throw new RangeError("La evidencia de " + unit.unitId + " no coincide con el snapshot exacto.");
     }
     const evidence = Object.freeze({ ...unit.evidence });
-    const prediction = input.engine.predictForLanguage(unit.task, evidence.excerpt, snapshot.language, threshold);
+    const prediction = input.engine.predictForDocument(unit.task, evidence.excerpt, snapshot.language, snapshot.variantTag, threshold);
     return Object.freeze({
       unitId: unit.unitId, task: unit.task, evidence, prediction,
       status: prediction.abstained ? "insufficient-evidence" as const : "candidate" as const
@@ -89,14 +91,14 @@ export function classifyNarrativeEvidenceWithNeuralEngine(input: {
   return Object.freeze({
     version: NARRATIVE_NEURAL_EVIDENCE_ADAPTER_VERSION,
     projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision,
-    modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION, languageSupported, candidateCount: results.length,
+    modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION, languageSupported, variantSupported, candidateCount: results.length,
     abstainedCount: results.filter(result => result.prediction.abstained).length,
     productionEligible: false as const, results: Object.freeze(results),
     limitations: Object.freeze([
       "El adaptador clasifica spans propuestos por analizadores existentes; no realiza extracción neuronal de spans.",
       "Las etiquetas y confianzas son candidatas, no hechos confirmados ni adjudicación gold.",
       "La validez depende de la distribución, idioma, variante y procedencia del entrenamiento.",
-      "Si el idioma base del snapshot no aparece en la partición de entrenamiento del checkpoint, todas las unidades se abstienen automáticamente.",
+      "Si el idioma base o el tag exacto de variante no aparece en la partición de entrenamiento, todas las unidades se abstienen automáticamente.",
       "El adaptador no altera texto, canon, cronología, memoria ni identidad de personajes.",
       "No demuestra comprensión integral ni cobertura de los 30 idiomas y 97 variantes."
     ])

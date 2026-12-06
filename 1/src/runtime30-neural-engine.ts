@@ -146,7 +146,8 @@ export function trainRuntime30NeuralModel(
   const languageIndex=new Map(languageTags.map((tag,i)=>[tag,i]));
   const sequences=documents.map(document=>({language:languageIndex.get(document.languageTag)??0,points:Array.from(normalizeUnicodeCanonical(document.text),point=>index.get(point)??vocabulary.length-1)}));
   const exampleCount=sequences.reduce((sum,sequence)=>sum+Math.max(0,sequence.points.length-1),0);
-  if(exampleCount<1||exampleCount>MAX_TRAINING_EXAMPLES)throw new Error("Training examples must be between 1 and "+MAX_TRAINING_EXAMPLES+".");
+  const cumulativeExampleCount=(previous?.training.examples??0)+exampleCount;
+  if(exampleCount<1||cumulativeExampleCount>MAX_TRAINING_EXAMPLES)throw new Error("Cumulative training examples must be between 1 and "+MAX_TRAINING_EXAMPLES+".");
   const vocabSize=vocabulary.length;
   if(previous){
     validateCheckpoint(previous);
@@ -254,7 +255,7 @@ export function trainRuntime30NeuralModel(
     manifestSha256:options.manifestSha256.toLowerCase(),sourceIds:[...new Set([...(previous?.sourceIds??[]),...sourceIds])].sort(compareOrdinal),languageTags,seed,epochs:(previous?.epochs??0)+epochs,learningRate,vocabulary,
     contextWindowSize:RUNTIME30_NEURAL_CONTEXT_WINDOW,embeddingSize,embeddings:Array.from(embeddings),
     languageEmbeddings:Array.from(languageEmbeddings),positionEmbeddings:Array.from(positionEmbeddings),outputWeights:Array.from(outputWeights),outputBias:Array.from(outputBias),
-    training:{examples:(previous?.training.examples??0)+exampleCount,finalLoss:lossByEpoch[lossByEpoch.length-1]??0,lossByEpoch},
+    training:{examples:cumulativeExampleCount,finalLoss:lossByEpoch[lossByEpoch.length-1]??0,lossByEpoch},
   };
 }
 

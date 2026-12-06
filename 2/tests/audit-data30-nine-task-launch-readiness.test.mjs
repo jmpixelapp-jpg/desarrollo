@@ -66,5 +66,5 @@ test("launch gate accepts nine tasks when source and target cover all 30 base la
 test("launch gate rejects a false 30-language claim when targets collapse to one base language", async()=>{
   const result=await run(fixture({collapseTargets:true}));
   assert.notEqual(result.status,0);
-  assert.match(result.stderr,/Cobertura 97\/97 no alcanzada/);
+  assert.match(result.stderr,/Cobertura 30\/30 de idiomas base no alcanzada/);
 });

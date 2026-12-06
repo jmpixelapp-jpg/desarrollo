@@ -350,3 +350,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se corrigió el alcance demasiado estrecho de datos externos en el [plan de adquisición de datos reales](docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md).
 - Se convirtió el sprint de 48 horas en registro histórico con precedencia explícita de desarrollo simultáneo y política actual: [SPRINT_ENTREGA_48_HORAS.md](SPRINT_ENTREGA_48_HORAS.md).
 - Detalle y commits en la [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Sexta tanda de reconciliación (2026-12-06)
+
+- Se alineó el [plan de trabajo](PLAN_DE_TRABAJO.md): Fase B se desarrolla en paralelo; Puerta A controla aceptación e integración dependiente, no el inicio del desarrollo.
+- Se corrigió el [registro de fuentes](docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md): la elegibilidad de corpus externos se determina individualmente por fuente/release y finalidad; no se impone una limitación general a evaluación.
+- Las restricciones específicas de Common Voice se mantienen donde corresponden.
+- Evidencia y commits: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

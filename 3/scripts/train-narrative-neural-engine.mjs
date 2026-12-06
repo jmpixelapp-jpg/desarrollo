@@ -1,0 +1,67 @@
+import { chmod, readFile, writeFile } from "node:fs/promises";
+import { isAbsolute, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { NarrativeNeuralEngine } from "../dist/narrative-neural-engine.js";
+
+function usage() {
+  throw new Error("Uso: node scripts/train-narrative-neural-engine.mjs <train.jsonl> <test.jsonl> <checkpoint-privado.json> [epochs]");
+}
+function parseJsonl(content, label) {
+  const rows = content.split(/\r?\n/u).filter(line => line.trim().length > 0);
+  if (rows.length === 0) throw new Error(label + " no contiene ejemplos.");
+  return rows.map((line, index) => {
+    try { return JSON.parse(line); }
+    catch { throw new Error(label + " contiene JSON inválido en la línea " + (index + 1) + "."); }
+  });
+}
+function assertPrivateOutput(path) {
+  const absolute = resolve(path);
+  const rel = relative(resolve(process.cwd()), absolute);
+  if (!isAbsolute(path) && (rel === "" || (!rel.startsWith(".." ) && !isAbsolute(rel)))) {
+    throw new Error("El checkpoint debe guardarse fuera del directorio del paquete para evitar versionar pesos privados.");
+  }
+  if (isAbsolute(path) && !absolute.startsWith("/tmp/") && !absolute.startsWith("/var/tmp/")) {
+    throw new Error("Para una ruta absoluta, use un directorio temporal privado (/tmp o /var/tmp).");
+  }
+  return absolute;
+}
+async function main() {
+  const [, , trainPath, testPath, outputPath, epochsArg] = process.argv;
+  if (!trainPath || !testPath || !outputPath) usage();
+  const epochs = epochsArg === undefined ? 24 : Number(epochsArg);
+  if (!Number.isSafeInteger(epochs) || epochs < 1 || epochs > 500) {
+    throw new Error("epochs debe ser un entero entre 1 y 500.");
+  }
+  const checkpointPath = assertPrivateOutput(outputPath);
+  const [trainText, testText] = await Promise.all([
+    readFile(resolve(trainPath), "utf8"), readFile(resolve(testPath), "utf8")
+  ]);
+  const training = parseJsonl(trainText, "train.jsonl");
+  const testing = parseJsonl(testText, "test.jsonl");
+  // Do not print or persist source text; only model weights and aggregate metrics leave memory.
+  const engine = NarrativeNeuralEngine.train(training, { epochs });
+  const evaluation = engine.evaluate(testing);
+  const artifact = JSON.stringify(engine.exportArtifact());
+  await writeFile(checkpointPath, artifact, { encoding: "utf8", mode: 0o600, flag: "wx" });
+  await chmod(checkpointPath, 0o600);
+  const metricsPath = checkpointPath.replace(/\.json$/u, "") + ".metrics.json";
+  const metrics = {
+    architecture: engine.exportArtifact().architecture,
+    modelVersion: engine.exportArtifact().version,
+    examplesSeen: training.length,
+    testExamples: evaluation.examples,
+    testAccuracy: evaluation.accuracy,
+    testCorrect: evaluation.correct,
+    byTask: evaluation.byTask,
+    trainingProvenanceCounts: engine.exportArtifact().training.provenanceCounts,
+    checkpointFile: checkpointPath,
+    checkpointContainsSourceText: false
+  };
+  await writeFile(metricsPath, JSON.stringify(metrics, null, 2), { encoding: "utf8", mode: 0o600, flag: "wx" });
+  await chmod(metricsPath, 0o600);
+  process.stdout.write(JSON.stringify(metrics) + "\n");
+}
+main().catch(error => {
+  process.stderr.write((error instanceof Error ? error.message : "Error de entrenamiento") + "\n");
+  process.exitCode = 1;
+});

@@ -181,3 +181,11 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/PLAN_DE_TRABAJO.md` | Se retiraron dos instrucciones históricas que aún decían mantener Fase B bloqueada hasta Puerta A; la puerta queda limitada a aceptación e integración dependiente. |
 
 **Commits:** `86abb069a47197b7bbe191cf2f0811c64e7b62ce`, `6e78850ff1ac4d56df3127736b8316ea063ba4d3`, `e4a92b93e86ce5c47ba1ea366cd2f9637f284319`, `7d8c56cbf701bc9f75007266c58a89a1939efa6a`.
+
+## 14. Decimocuarta tanda — reconciliación de Common Voice y catálogo de variantes
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md` | Se eliminó la etiqueta residual `external-evaluation-only` como restricción general para Common Voice; se reconocen los usos de datos permitidos por release, manteniendo las restricciones específicas de no identificar hablantes/no redistribuir. Se corrigió la falsa atribución de 97 tags a la auditoría histórica de 2026-11-30, que documentó 93; el catálogo vigente de 97 se mantiene separado. |
+
+**Commit:** `1102e5dc83588836851e791ef26e86096b32071f`.

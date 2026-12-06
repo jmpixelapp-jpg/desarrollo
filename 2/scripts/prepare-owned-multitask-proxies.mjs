@@ -71,4 +71,4 @@ async function main(){
  const mp=resolve(OUT,"manifest.json");await writeFile(mp,JSON.stringify(manifest,null,2)+"\n",{encoding:"utf8",mode:0o600});
  process.stdout.write(JSON.stringify({status:"prepared-not-trained",outputDirectory:OUT,manifestPath:mp,documents:docs.length,tags:97,partitions:Object.fromEntries(Object.entries(outputs).map(([k,v])=>[k,{examples:v.examples,tasks:v.tasks}])),trainedObjectives:manifest.trainedObjectives,blockedObjectives,warning:"No training is launched by this preparation command. Proxy objectives are not evidence of full linguistic skills."},null,2)+"\n");
 }
-main().catch(e=>{process.stderr.write((e?.stack??String(e))+"\n");process.exitCode=1;});
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(e=>{process.stderr.write((e?.stack??String(e))+"\n");process.exitCode=1;});

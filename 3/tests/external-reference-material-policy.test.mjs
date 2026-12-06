@@ -13,11 +13,15 @@ async function read(relative) {
 
 test("the historic 29-document third-party corpus is quarantined and not currently usable", async () => {
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
-  assert.equal(manifest.policy.currentPolicyId, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
-  assert.equal(manifest.policy.currentStatus, "historical-records-quarantined-under-reference-only-policy");
-  assert.equal(manifest.policy.externalTextUseAllowed, false);
+  assert.equal(manifest.policy.currentPolicyId, "OWNER-CORPUS-USE-COMPRENSION-30-2026-12-06");
+  assert.match(manifest.policy.currentStatus, /new-sources-authorized/u);
+  assert.equal(manifest.policy.externalTextUseAllowed, true);
+  assert.equal(manifest.policy.newSourceModelTrainingAllowed, true);
+  assert.equal(manifest.policy.newSourceEvaluationAllowed, true);
+  assert.equal(manifest.policy.newSourceUseRequiresIndividualRightsReview, true);
+  assert.equal(manifest.policy.historicalRecordUseAllowed, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.authorized, false);
-  assert.equal(manifest.policy.sourceSpecificAuthorization.status, "not-authorized-under-reference-only-policy");
+  assert.equal(manifest.policy.sourceSpecificAuthorization.status, "historical-lot-quarantined");
   assert.equal(manifest.summary.historicalRecordCount, 29);
   assert.equal(manifest.summary.quarantinedRecordCount, 29);
   assert.equal(manifest.summary.currentlyUsableRecordCount, 0);
@@ -95,7 +99,7 @@ test("standalone Area 3 test runner excludes quarantined source readers and cros
   assert.match(runner, /entry\.name === "integration"/u);
 });
 
-test("the RUNTIME-30 owner grant is scoped to Area 1 and does not authorize Area 3 corpus use", async () => {
+test("Area 3 has a separate new-source corpus grant while the historical 29-record lot stays quarantined", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
@@ -107,7 +111,9 @@ test("the RUNTIME-30 owner grant is scoped to Area 1 and does not authorize Area
     assert.ok(document.includes("authorized-literature-sources-v1.json"));
     assert.match(document, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   }
-  assert.equal(manifest.policy.externalTextUseAllowed, false);
+  assert.equal(manifest.policy.externalTextUseAllowed, true);
+  assert.equal(manifest.policy.newSourceModelTrainingAllowed, true);
+  assert.equal(manifest.policy.newSourceEvaluationAllowed, true);
   assert.equal(manifest.policy.sourceSpecificAuthorization.authorized, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.externalImportAllowed, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.modelTrainingAllowed, false);

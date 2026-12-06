@@ -184,6 +184,20 @@ test("abstains when the checkpoint has no exact or same-base language embedding"
   assert.match(result.diagnostics.join(" "),/abstained/);
 });
 
+test("rejects unapproved regional locales before same-base neural fallback", () => {
+  const checkpoint=trainRuntime30NeuralModel([
+    {sourceId:"source-en",languageTag:"pt-PT",text:"A rapariga abriu a janela."},
+  ],{...options,authorizedSourceIds:new Set(["source-en"])});
+  assert.throws(
+    () => predictRuntime30NextCodePoint(checkpoint,"A menina",5,"pt-AO"),
+    /exact canonical RUNTIME-30 language tag/,
+  );
+  assert.throws(
+    () => predictRuntime30NextCodePoint(checkpoint,"A menina",5,"PT-pt"),
+    /exact canonical RUNTIME-30 language tag/,
+  );
+});
+
 test("rejects unknown and non-canonical language tags before training", () => {
   assert.throws(
     () => trainRuntime30NeuralModel([{ ...docs[0], languageTag: "EN-us" }], options),

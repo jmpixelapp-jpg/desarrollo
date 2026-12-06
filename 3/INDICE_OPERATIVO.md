@@ -364,3 +364,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se corrigió la [puerta de evidencia](docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md): no bloquea el desarrollo paralelo, pero sí la aceptación dependiente.
 - Se alineó la [prioridad lingüística](PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md) con las siete capacidades normativas y se identificó el estado de CI como snapshot histórico.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Octava tanda de reconciliación (2026-12-06)
+
+- Se corrigió el [plan de adquisición](docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md): Fase A y Fase B avanzan en paralelo; los gates no paralizan desarrollo independiente.
+- Se aclaró la ficha de [Common Corpus](docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md): su etiqueta inicial de evaluación no restringe globalmente los usos que autorice la licencia de cada documento.
+- Se armonizó la [política de desarrollo propio](docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md) con la regla de fases simultáneas.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

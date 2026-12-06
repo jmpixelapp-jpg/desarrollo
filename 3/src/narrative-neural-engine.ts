@@ -212,6 +212,27 @@ export class NarrativeNeuralEngine {
   readonly #artifact: NarrativeNeuralModelArtifact;
   private constructor(artifact: NarrativeNeuralModelArtifact) { this.#artifact = deepFreeze(artifact); }
 
+  static fromArtifact(artifact: NarrativeNeuralModelArtifact): NarrativeNeuralEngine {
+    invariant(artifact && artifact.format === "comprension30-neural-model" &&
+      artifact.version === NARRATIVE_NEURAL_ENGINE_VERSION &&
+      artifact.architecture === NARRATIVE_NEURAL_ARCHITECTURE,
+      "Checkpoint neuronal incompatible o no reconocido.");
+    invariant(Number.isSafeInteger(artifact.inputSize) && artifact.inputSize >= 64 &&
+      Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 8 &&
+      artifact.encoderWeights.length === artifact.hiddenSize &&
+      artifact.encoderWeights.every(row => row.length === artifact.inputSize && row.every(Number.isFinite)) &&
+      artifact.encoderBias.length === artifact.hiddenSize && artifact.encoderBias.every(Number.isFinite),
+      "Checkpoint neuronal con dimensiones o pesos inválidos.");
+    for (const [task, head] of Object.entries(artifact.heads)) {
+      invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(task) &&
+        head.labels.length >= 2 && head.outputWeights.length === head.labels.length &&
+        head.outputWeights.every(row => row.length === artifact.hiddenSize && row.every(Number.isFinite)) &&
+        head.outputBias.length === head.labels.length && head.outputBias.every(Number.isFinite),
+        "Cabeza neuronal inválida: " + task);
+    }
+    return new NarrativeNeuralEngine(artifact);
+  }
+
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralConfig = {}): NarrativeNeuralEngine {
     invariant(Array.isArray(examples) && examples.length >= 2 && examples.length <= 250_000,
       "Se requieren entre 2 y 250.000 ejemplos de entrenamiento.");

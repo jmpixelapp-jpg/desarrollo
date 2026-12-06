@@ -204,3 +204,8 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` | Se alineó la clasificación de uso potencial con la política vigente y se corrigió la referencia de 93 a 97 variantes, dejando 93 como snapshot histórico. |
 
 **Commits:** `186c7f9c20e3f413773278ee747023a43d0aade5`, `f19ee5ce2286014b7912fd523f945869721d8e04`, `2e0f85ab63eb4738c000532573dc4e831acaca0a`.
+
+## 17. Decimoséptima tanda — registro maestro de continuidad
+
+- `3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md`: se actualizó la fecha de revisión a 2026-12-06 y se eliminó la frase «utilizar únicamente fixtures propios o sintéticos» como restricción de toda prueba. Se distinguió entre fixtures para pruebas deterministas y uso de datos externos autorizados para pruebas funcionales, regresión, calibración y evaluación.
+- Commit: `dac151a07b55b0ec459582752a37ece710001e73`.

@@ -99,3 +99,16 @@ Las ocho obras P0 proporcionan materia prima para diseñar anotaciones sobre:
 - Próximo bloqueo: completar expedientes por obra, resolver la edición de Don Quijote, obtener revisión humana multilingüe y crear anotaciones CC0 originales.
 
 La selección reduce el universo de búsqueda a un primer lote manejable sin rebajar el requisito de dominio público o CC0 verificable.
+
+
+## 9. Manifiesto definitivo de selección
+
+La allowlist operativa queda cerrada en el manifiesto JSON:
+
+`2/docs/COMPRENSION30_MANIFIESTO_SELECCION_PD_CC0_V1_2026-12-06.json`
+
+Contiene **siete obras seleccionadas** y únicamente esas siete autorizadas para la siguiente fase de expediente y preparación de intake: *A Escrava Isaura*, *Memorias Posthumas de Braz Cubas*, *Lazarillo de Tormes*, *Der Sandmann*, *Die Verwandlung*, la selección de tres relatos *Boule de Suif* y *Le avventure di Pinocchio*. Cada registro fija locale, fuente, URL exacta, commit del corpus, ruta, blob Git, conteo de palabras, fundamento preliminar de dominio público en Brasil y notas de edición.
+
+**Don Quijote queda fuera de la allowlist v1** hasta que se resuelva la edición/transcripción exacta de Project Gutenberg #2000. Las reservas anteriores siguen excluidas.
+
+No se permite descargar o incorporar ningún otro libro del manifiesto upstream. La selección v1 no convierte los textos en gold ni autoriza entrenamiento: primero deben archivarse evidencias, obtenerse bytes exactos y SHA-256, completar control lingüístico y crear anotaciones humanas originales para las ocho tareas.

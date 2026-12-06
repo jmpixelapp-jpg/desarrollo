@@ -28,3 +28,15 @@ La detección se restringe al bloque/oración procesado y a las expresiones/pist
 ## Pruebas
 
 `tests/language-pragmatics.test.mjs` comprueba expresiones con capitalización equivalente, rechazo de pistas duplicadas tras el plegado, evidencia insuficiente, ambigüedad y el nuevo margen de evidencia. Los fixtures verifican el contrato técnico; no son gold ni aceptación lingüística.
+
+
+## Integración RUNTIME-30: idioms, pragmática cultural y contexto adyacente
+
+El adaptador especialista expone por separado las capas `pragmatics`, `idioms` y `cultural-pragmatics` a partir de `approvedPragmaticsEntries`:
+- `idioms` conserva solo patrones revisados `idiom` y `figurative-expression`, con sus ocurrencias, alternativas y evidencia contextual.
+- `cultural-pragmatics` conserva únicamente `culturalNote` explícitas o registros marcados como `region-marked`, junto con recurso, SHA-256, referencia de fuente, revisión y locale. Nunca generaliza una nota a toda una comunidad.
+- `pragmatics` conserva la lectura completa de actos de habla, marcadores discursivos, cortesía e ironía.
+
+La solicitud del motor especialista puede incluir `contextBefore` y `contextAfter`. Se incorporan al documento de análisis solo si el conjunto cabe en el límite UTF-16 de la capa; de lo contrario se omiten y se informa el motivo. Los spans de evidencia se recortan al texto objetivo y se normalizan a sus offsets. El contexto aportado se trata como perteneciente al mismo `languageTag`; el runtime no detecta automáticamente mezcla de locales.
+
+La ausencia de recursos exactos por variante produce `unavailable`/abstención. Un recurso disponible sin coincidencias produce una evaluación sin match, no una afirmación de que la expresión o matiz no exista en el idioma.

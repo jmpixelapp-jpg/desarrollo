@@ -163,8 +163,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    }));
    for(const segment of split.trainingSegments){
     const segmentText=segment.join("");
-    for(let offset=0;offset<segmentText.length;offset+=RECORD_CHUNK_CODE_POINTS){
-     const chunk=segmentText.slice(offset,offset+RECORD_CHUNK_CODE_POINTS);
+    for(let offset=0;offset<segment.length;offset+=RECORD_CHUNK_CODE_POINTS){
+     const chunk=segment.slice(offset,offset+RECORD_CHUNK_CODE_POINTS).join("");
      if(chunk.length===0)continue;
      addCharacterNgramRecord(accumulator,{
       languageBase:source.languageBase,

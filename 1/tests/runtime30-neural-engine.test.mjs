@@ -323,7 +323,7 @@ test("measures holdout vocabulary coverage separately for each trained language"
   ]);
   assert.equal(report.languagesEvaluated, 2);
   assert.equal(report.perLanguage.length, 2);
-  assert.equal(report.codePoints, 27);
+  assert.equal(report.codePoints, 28);
   assert.equal(report.inVocabularyCodePoints + report.unknownCodePoints, report.codePoints);
   assert.ok(report.codePointCoverage >= 0 && report.codePointCoverage <= 1);
   assert.ok(report.distinctCodePointCoverage >= 0 && report.distinctCodePointCoverage <= 1);

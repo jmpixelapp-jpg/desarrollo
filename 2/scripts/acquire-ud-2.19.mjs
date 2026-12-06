@@ -16,6 +16,7 @@ import {promisify} from "node:util";
 const exec=promisify(execFile);
 const HANDLE="https://hdl.handle.net/11234/1-6316";
 const REGISTRY=resolve("2/data/source-corpus-intake/target-registry.json");
+const MAX_ROWS_PER_TASK_SPLIT={train:5000,dev:1000,test:1000};
 const LANGUAGE_ALIASES={english:"en",chinese:"zh",mandarin:"zh",spanish:"es",french:"fr",german:"de",russian:"ru",japanese:"ja",portuguese:"pt",italian:"it",arabic:"ar",korean:"ko",dutch:"nl",hindi:"hi",bengali:"bn",urdu:"ur",turkish:"tr",polish:"pl",swedish:"sv",persian:"fa",indonesian:"id",vietnamese:"vi",greek:"el",hebrew:"he",ukrainian:"uk",romanian:"ro",czech:"cs",thai:"th",danish:"da",norwegian:"no",tamil:"ta"};
 const LANDING="https://universaldependencies.org/download.html";
 const ARCHIVE="ud-treebanks-v2.19.tgz";
@@ -92,6 +93,13 @@ function conlluSentences(text) {
  }
  return out;
 }
+function sampleRows(rows,cap,seed){
+ let state=parseInt(createHash("sha256").update(seed).digest("hex").slice(0,8),16)>>>0;
+ const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/0x100000000;};
+ const kept=[];
+ for(let i=0;i<rows.length;i++){if(i<cap)kept.push(rows[i]);else{const j=Math.floor(random()*(i+1));if(j<cap)kept[j]=rows[i];}}
+ return kept;
+}
 async function importSourceAnnotations(treebanks, root) {
  const registry=JSON.parse(await readFile(REGISTRY,"utf8")), baseTags=new Set(registry.languages.map(x=>x.baseLanguage));
  const rows={train:{morphology:[],syntax:[]},dev:{morphology:[],syntax:[]},test:{morphology:[],syntax:[]}},coverage={};
@@ -118,8 +126,9 @@ async function importSourceAnnotations(treebanks, root) {
  for(const split of ["train","dev","test"]){
   const combined=[];
   for(const task of ["morphology","syntax"]){
-   const file=join(outputDir,split+"-"+task+".jsonl"),body=rows[split][task].map(x=>JSON.stringify(x)).join("\n")+(rows[split][task].length?"\n":"");
-   await writeFile(file,body,{mode:0o600});combined.push(...rows[split][task]);totals[split]??={};totals[split][task]=rows[split][task].length;
+   const selected=sampleRows(rows[split][task],MAX_ROWS_PER_TASK_SPLIT[split],"UD-2.19:"+split+":"+task);
+   const file=join(outputDir,split+"-"+task+".jsonl"),body=selected.map(x=>JSON.stringify(x)).join("\n")+(selected.length?"\n":"");
+   await writeFile(file,body,{mode:0o600});combined.push(...selected);totals[split]??={};totals[split][task]={available:rows[split][task].length,selected:selected.length};
   }
   await writeFile(join(outputDir,split+".jsonl"),combined.map(x=>JSON.stringify(x)).join("\n")+(combined.length?"\n":""),{mode:0o600});
  }

@@ -1,4 +1,4 @@
-> **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente y de forma continua. Ninguna espera el cierre o gate de otra para iniciar/continuar tareas independientes. RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan la aceptación de su propia área y la integración que realmente dependa de una entrada faltante. Las órdenes históricas de espera o bloqueo quedan sustituidas como instrucciones operativas. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
+> **PRECEDENCIA OPERATIVA VIGENTE — 2026-12-06:** este documento conserva instrucciones de Área 2 de distintos cortes. Aplicar primero [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md), [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md), [2/README.md](2/README.md), [3/README.md](3/README.md) y las políticas específicas vigentes. DATA-30 es responsable de adquisición, preparación, almacenamiento, versionado y trazabilidad; COMPRENSIÓN-30 es responsable de la interpretación lingüística/narrativa. Ningún gate de otra área detiene el desarrollo independiente. Las órdenes históricas de «solo después», «no iniciar interpretación» o «interpretación bloqueada» que aparezcan más abajo son snapshots de su fecha, no mandatos actuales. Los datos externos pueden usarse transversalmente conforme a PROJECT_PERMISSIONS y a los derechos/términos de cada fuente/release; las allowlists y bloqueos source-specific conservan su alcance concreto. Esta regla no altera la separación entre corpus externo, escritos propios, originales humanos y gold. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
 
 ---
 
@@ -8,9 +8,9 @@
 
 ---
 
-# MANDATO DE PRODUCTO — ENTREGA 3 DE DICIEMBRE DE 2026 (PRIORIDAD P0)
+## Registro histórico de prioridad de producto — 2026-12-03
 
-Lee obligatoriamente `PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md` y `../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md`. Área 2 es propietaria del constructor de universo/mundo, entidades (personajes, animales, criaturas, objetos, lugares, especies, culturas y organizaciones), relaciones, eventos, acciones, diálogos, estados, conocimiento, tiempo, causalidad y grafo narrativo. También debe definir e implementar el modelo cartográfico (geometrías, capas, regiones, rutas, fronteras, escalas, leyendas, mapas históricos) y el catálogo/vínculo de activos visuales. Un modelo de datos o metadato de imagen no equivale a render de mapas ni generación de imágenes. No declarar esas funciones listas sin flujo ejecutable, integración anfitriona y tests. Área 1 prepara documentos y lenguas; Área 3 interpreta y evalúa. Integrar por contratos, no copiar código. El P0 de estas 48 horas es entregar una ruta funcional de extremo a extremo del producto; el trabajo de 30 idiomas sigue activo pero no puede desplazar la integración del producto. Mantener las restricciones de desarrollo propio, privacidad, evidencia y canon del escritor.
+El mandato de entrega de 48 horas y la asignación histórica de responsabilidades que siguen a continuación documentan un corte anterior. No prevalecen sobre la distribución vigente: Área 1 desarrolla RUNTIME-30, Área 2 desarrolla DATA-30 y Área 3 desarrolla COMPRENSIÓN-30, en paralelo. Las prioridades de producto pueden orientar la integración, pero no reasignan por sí solas la propiedad de los componentes ni detienen el desarrollo independiente. Consultar la arquitectura y los README de cada área antes de ejecutar cualquier tarea.
 
 ---
 
@@ -29,7 +29,7 @@ El Motor Literario completo (áreas 1, 2 y 3) es desarrollo propio: diseñamos y
 
 ## RESPONSABILIDAD VIGENTE — DATA-30
 
-La inclusión funcional de los 30 idiomas en runtime pertenece a Carpeta 1. La comprensión de escritos pertenece a Carpeta 3. La misión de esta carpeta es la adquisición, preparación, almacenamiento y versionado de escritos en los 30 idiomas, una vez superada la puerta RUNTIME-30. Se mantienen los requisitos de contenido original, procedencia, derechos, privacidad y separación de muestras sintéticas frente a corpus humanos. Seguir RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md y docs/REUBICACION_RESPONSABILIDADES.md.
+La misión de Carpeta 2 es adquirir/producir conforme a sus contratos, preparar, validar, almacenar, versionar y trazar materiales escritos para los 30 idiomas y 97 tags. Desarrolla esas tareas en paralelo con RUNTIME-30 y COMPRENSIÓN-30; no espera el gate de RUNTIME-30. La inclusión funcional del runtime lingüístico pertenece a Carpeta 1 y la interpretación lingüística/narrativa pertenece a Carpeta 3. DATA-30 entrega datos y evidencia con procedencia, incertidumbre y límites explícitos; disponibilidad o volumen no equivalen a comprensión validada. Los textos propios asistidos por IA, corpus externos licenciados, originales humanos propios y gold deben conservar categorías y derechos separados. Los materiales externos pueden usarse conforme a PROJECT_PERMISSIONS y a los derechos/términos de cada fuente/release; no copiar código, software, modelos ni pesos de terceros. Seguir [RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md](2/RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [DATA-159](2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 
 ## INSTRUCCIÓN DE ARRANQUE PARA LA IA
 
@@ -115,9 +115,9 @@ Estas reglas son obligatorias incluso si una solución parece más rápida modif
 - Preferir algoritmos deterministas, pruebas reproducibles y errores explícitos.
 - No declarar completado lo que no se haya implementado y probado.
 
-## Meta estratégica obligatoria: 30 idiomas
+## Meta estratégica vigente: desarrollo paralelo en 30 idiomas
 
-La meta oficial comprende los 30 idiomas del catálogo de docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. El orden obligatorio es: (1) obtener señales reales del texto fuente en los 30 idiomas, conservando evidencia, variantes, recursos, procedencia y métricas; (2) solo después de superar G-DATA-30 (recursos de Área 1) y G-EXTRACT-30 (extracción de Área 2) interpretar correctamente esos datos en los 30 idiomas. No extrapoles gramática ni recursos entre idiomas. Mantén cada variante y límite explícito. Consulta siempre docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md y no priorices nuevas capacidades de interpretación mientras la puerta siga cerrada.
+Las áreas 1, 2 y 3 desarrollan simultáneamente sus responsabilidades. DATA-30 adquiere/prepara datos; RUNTIME-30 desarrolla el procesamiento lingüístico; COMPRENSIÓN-30 desarrolla interpretación y razonamiento narrativo. G-DATA-30, G-EXTRACT-30 y los gates de las demás áreas condicionan únicamente la aceptación de la capacidad medida y las integraciones que dependan realmente de esa entrada. No son requisitos para comenzar ni continuar tareas independientes. No extrapolar gramática, recursos o cobertura entre idiomas/variantes; registrar evidencia, procedencia, incertidumbre y métricas por idioma/tag. Consultar [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md) y la política vigente de cada área.
 
 ## 5. Documentación obligatoria de cada avance
 
@@ -183,20 +183,23 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 - No edites un contrato compartido en las otras carpetas. Si propones cambiarlo, registra la propuesta dentro de tu carpeta y espera coordinación.
 - No asumas que porque una carpeta ajena está vacía o incompleta puedes trabajar en ella.
 
-## 11. Prioridad inmediata
+## 11. Prioridad operativa vigente
 
-Consulta `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md` y el estado de `OWN-02-01`; no repitas controles ya ejecutados salvo que haya cambios de manifiestos, imports, recursos o workflows. Completa los subcontroles pendientes (transitivas, procedencia de tablas, normalización Unicode propia y CI) sin instalar ni borrar paquetes. El segmentador inicial está en `src/grapheme-segmentation.ts`; continúa ampliando DATA-03 con léxicos internos trazables por variante y corpus propios auténticos revisados; distingue tokens ortográficos, sílabas, unidades eojeol, candidatos léxicos y tramos no resueltos. No conviertas una semilla léxica en cobertura lingüística ni abras interpretación. Después retoma la prioridad P0. Consulta `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`, `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y la matriz. La siguiente tarea debe contribuir a la obtención real de datos en los 30 idiomas: ampliar DATA-01/02/03 con estructura del libro canónico, palabras/unidades por escritura, recursos propios y corpus auténticos revisados por variantes; luego cubrir léxico/morfología, diálogo, acciones, tiempo/espacio y discurso con métricas por idioma. No ampliar la interpretación hasta superar ambas puertas de adquisición 30/30. No te limites a planificar: entrega extracción funcional, pruebas y métricas.
+Antes de elegir una tarea, revisar el HEAD de `main`, el estado real de CI y los documentos rectores actuales. Continuar con la siguiente tarea DATA-30 pendiente y ejecutable: adquisición/preparación con derechos verificados, trazabilidad por fuente/release, cobertura por idioma/tag, integridad, privacidad, deduplicación y contratos de entrega. No reactivar automáticamente entrypoints antiguos: verificar sus guards, manifiestos y controles técnicos; la autorización documental no los habilita por sí sola. No esperar a RUNTIME-30 ni detener COMPRENSIÓN-30. No copiar software ni modelos de terceros. Mantener separados los materiales externos, originales humanos propios, borradores asistidos por IA, fixtures sintéticos y gold. Registrar qué operación ocurrió realmente; no afirmar descarga, procesamiento, entrenamiento o aceptación sin artefacto/evidencia verificable.
 
 
 ## 12. Gobierno del desarrollo integral
-Lee docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md antes de tareas nuevas. Las tres carpetas son el espacio completo del programa. Implementa responsabilidad, adaptadores, fixtures, pruebas y documentación de tu área. Independencia significa propiedad exclusiva y no imports cruzados, no desconexión. Coordina mediante contratos versionados. En Área 2, la adquisición 30/30 es P0 y bloquea la interpretación. Los 870 pares de traducción son un objetivo separado y posterior; no sustituyen las puertas de adquisición. Sigue G0–G6.
+
+Las tres áreas trabajan en paralelo bajo responsabilidades distintas y contratos versionados. Una dependencia debe declararse con su artefacto exacto, responsable y efecto acotado; mientras tanto, desarrollar y probar la parte independiente con fixtures claramente etiquetados. Los gates no se rebajan ni se falsean, pero tampoco se convierten en bloqueos generales de fase. Los objetivos de traducción, adquisición, extracción y comprensión conservan sus métricas y criterios propios. Consultar la arquitectura vigente y la documentación de responsabilidad de cada área; los planes fechados antiguos son antecedentes, no una reasignación vigente.
 
 
 ## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
 Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.
 
 
-## 14. Continuidad vigente — DATA-13 y siguiente prioridad P0 (2026-12-01)
+> **ARCHIVO HISTÓRICO — NO USAR COMO INSTRUCCIÓN ACTUAL (cortes 2026-12-01 a 2026-12-02):** las secciones de continuidad DATA-13 y siguientes conservan el estado, los gates y las instrucciones del momento en que se escribieron. Sus frases «no abrir interpretación», «interpretación bloqueada», «solo después de 30/30», «no incorporar contenido de terceros» o similares no son mandatos actuales. La política actual es desarrollo paralelo; DATA-30 y COMPRENSIÓN-30 pueden avanzar independientemente. La autorización transversal de datos externos se rige por [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) y [DATA-159](2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md), con revisión de derechos por fuente/release. No se borran estos registros porque documentan decisiones y resultados históricos.
+
+## 14. Continuidad DATA-13 — snapshot histórico (2026-12-01)
 
 Paquete Área 2 actual: 0.12.46. DATA-13 ya implementa y conecta la recepción separada de la familia orthography-unicode. El escáner procesa recursos lexicon y orthography-unicode desde los 30 manifiestos. Inventario de Área 1 verificado: 60 JSONL léxicos / 1.440 entradas (core 16 e expanded 32 por idioma) y 30 JSONL ortográficos / 180 muestras (seis tipos por idioma). Los 90 recursos son AI-assisted y pending-native-speaker-review; no equivalen a corpus humano ni gold.
 

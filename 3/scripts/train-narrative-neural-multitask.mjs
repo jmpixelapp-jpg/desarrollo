@@ -22,6 +22,10 @@ let externalExamples=[];
 if(externalPath){
   const raw=await readFile(resolve(externalPath),"utf8");
   externalExamples=validateNarrativeNeuralExternalPackage(raw.split(/\r?\n/u).filter(x=>x.trim()).map(x=>JSON.parse(x)));
+  if(externalExamples.some(x=>x.rightsManifest.permissions.commercialUse!==true||
+    x.rightsManifest.permissions.redistribution!==true)){
+    throw new Error("El entrenamiento integrado exige permiso comercial y de redistribución explícitos.");
+  }
 }
 const examples=[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");

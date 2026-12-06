@@ -26,7 +26,7 @@ Esta capacidad está protegida por pruebas automatizadas y ya está conectada al
 
 ## Continuación neuronal y almacenamiento privado cifrado
 
-El entrenador de corpus ahora acepta `--resume-neural-checkpoint=RUTA_PRIVADA`. Cada obra queda identificada en el ledger neuronal mediante `sourceId@SHA256(muestra)`; una ejecución posterior filtra las versiones ya presentes y no vuelve a aplicarles gradientes. El vocabulario y los 30 embeddings lingüísticos del checkpoint se mantienen estables: los caracteres nuevos que no estaban en el vocabulario se asignan a `<unk>`. Una fuente modificada produce una nueva versión identificable y puede incorporarse como dato nuevo.
+El entrenador acepta `--resume-checkpoint-bundle=RUTA_PRIVADA`. Cada obra queda identificada por ID, SHA-256 de la muestra y huella de licencia. El motor estadístico incorpora únicamente fuentes nuevas mediante fusión de conteos de n-gramas hasheados; el motor neuronal filtra las versiones ya procesadas y continúa SGD desde los pesos guardados. El vocabulario y los 30 embeddings lingüísticos se mantienen estables: los caracteres nuevos fuera del vocabulario se asignan a `<unk>`. Si una fuente previamente entrenada se elimina, cambia o cambia su identidad de licencia, el checkpoint se descarta y los agregados se reconstruyen desde el corpus vigente para no conservar contribuciones obsoletas.
 
 El transporte remoto se implementa en `1/scripts/runtime30-private-checkpoint-store.mjs`: AES-256-GCM, clave de 32 bytes, autenticación Bearer sobre HTTPS, validación de digest y escritura local con permisos privados. Admite un endpoint HTTPS GET/PUT propio o, de forma directa, la API de contenidos de un repositorio GitHub privado separado. La segunda opción evita desplegar un servicio adicional y guarda únicamente ciphertext en el historial privado.
 
@@ -42,13 +42,13 @@ El adaptador consulta el SHA del archivo privado antes de actualizarlo, por lo q
 
 El workflow comprueba que estén configurados los tres o ninguno. Con los tres, restaura el checkpoint neuronal antes de entrenar y cifra/guarda la versión nueva después. Con ninguno, ejecuta desde cero y lo informa; una configuración parcial falla de forma cerrada. El código no guarda checkpoints en el repositorio público, artifacts, caché de Actions ni logs.
 
-**Alcance que sigue pendiente:** esta integración persistente reanuda únicamente el motor neuronal. El motor estadístico y los nueve especialistas todavía se vuelven a entrenar desde el corpus completo en cada ejecución; sus acumuladores no se fusionan aún con snapshots anteriores. El endpoint privado también debe desplegarse y configurarse por el propietario antes de que la persistencia remota quede activa. No se declara aprendizaje incremental integral de los tres motores hasta cerrar esas dos tareas y probar recuperación/rollback.
+**Alcance que sigue pendiente:** el motor estadístico ya fusiona deltas; el neuronal reanuda SGD. Las nueve capas especialistas siguen reconstruyéndose desde el corpus completo en cada ejecución (no existe todavía un estado de optimizador o acumulador incremental para ellas). El repositorio privado y los tres secrets deben configurarse por el propietario antes de que la persistencia remota quede activa. Falta completar la continuación de especialistas y probar una ida/vuelta real, recuperación y rollback. Por tanto, aún no se declara aprendizaje incremental integral de los tres motores.
 
 ## Siguiente fase obligatoria para aprendizaje incremental persistente
 
 1. Definir almacenamiento privado de checkpoints, independiente del repositorio público.
 2. Cifrar checkpoints antes de transferirlos y verificar autenticidad, versión de esquema, hash, tamaño y compatibilidad del runtime al recuperarlos.
-3. Completar la continuación persistente del motor estadístico y de las nueve capas especialistas; la reanudación neuronal ya está implementada y conectada al workflow.
+3. Completar la continuación incremental de las nueve capas especialistas; los motores estadístico y neuronal ya tienen continuación desde el bundle.
 4. Mantener un ledger de fuentes procesadas por identificador, versión y hash; incorporar solo fuentes nuevas o modificadas que vuelvan a superar la verificación legal.
 5. Entrenar en un candidato aislado, evaluar en holdout no usado para entrenamiento y comparar con el modelo estable; promover únicamente si supera las puertas de calidad para los 30 idiomas.
 6. Mantener rollback al último checkpoint estable y recuperación idempotente ante interrupciones.

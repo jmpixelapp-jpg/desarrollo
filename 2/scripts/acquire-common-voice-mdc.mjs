@@ -171,7 +171,7 @@ function validateTarHeader(header){
   const fullName=prefix?prefix+"/"+name:name;
   const type=String.fromCharCode(header[156]||0);
   const size=parseTarOctal(header.subarray(124,136),"size");
-  const normalizedName=type==="5"?fullName.replace(/\\/$/u,""):fullName;
+  const normalizedName=type==="5"?fullName.replace(/\/$/u,""):fullName;
   const parts=normalizedName.replaceAll("\\","/").split("/");
   if(normalizedName.startsWith("/")||parts.some(part=>part===".."||part==="."||part==="")){
     fail("ruta insegura en cabecera TAR.");

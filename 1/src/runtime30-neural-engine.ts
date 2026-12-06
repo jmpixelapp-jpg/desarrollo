@@ -114,7 +114,6 @@ export function trainRuntime30NeuralModel(
     countsByLanguage.set(document.languageTag,languageCounts);
   }
   const usableVocabularySize=maxVocabulary-1;
-  const previous=options.initialCheckpoint;
   const vocabulary: string[] = previous
     ? [...previous.vocabulary]
     : (() => {

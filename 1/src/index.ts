@@ -1330,6 +1330,13 @@ export type {
   Runtime30NeuralEvaluationReport,
 } from "./runtime30-neural-engine.js";
 
+export { Runtime30NeuralMemory } from "./runtime30-neural-memory.js";
+export type {
+  Runtime30NeuralMemoryOptions,
+  Runtime30NeuralMemoryInput,
+  Runtime30NeuralMemoryHit,
+} from "./runtime30-neural-memory.js";
+
 export {
   analyzeWithRuntime30Engines,
   createRuntime30EngineRequest,

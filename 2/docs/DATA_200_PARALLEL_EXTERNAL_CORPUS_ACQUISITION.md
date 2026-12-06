@@ -32,14 +32,15 @@ npm run discover:common-voice-v27
 El proceso:
 - consulta únicamente el endpoint público del catálogo oficial;
 - pagina resultados y valida el esquema básico;
-- acepta como candidato solo nombre de release v27.0, licencia CC0-1.0, ID y URL canónica;
+- consulta además el endpoint público de detalle de cada candidato y exige coincidencia exacta de ID, nombre de release, locale, licencia y URL canónica;
+- acepta como candidato solo nombre de release v27.0, licencia CC0-1.0, ID y URL canónica; solo conserva candidatos cuyo detalle público confirma esos mismos campos;
 - compara el locale publicado con los 97 tags exactos del catálogo DATA-30;
 - no infiere variantes regionales a partir de un idioma base;
 - produce un informe privado en `2/.private-training-corpus/mozilla-common-voice/v27-discovery/`;
 - marca todos los resultados como candidatos de metadatos, no como datasets aprobados;
 - no descarga archivos, no procesa texto y no afirma cobertura adquirida.
 
-Se añadieron pruebas unitarias para filtrado de licencia/release/URL, paginación, deduplicación y ausencia de inferencia de tags regionales. La suite de CI aún debe confirmar su ejecución.
+Se añadieron pruebas unitarias para filtrado de licencia/release/URL, verificación cruzada del endpoint de detalle, paginación, deduplicación y ausencia de inferencia de tags regionales. La suite de CI aún debe confirmar su ejecución.
 
 ## Estado real al cierre de esta entrada
 
@@ -47,7 +48,7 @@ Se añadieron pruebas unitarias para filtrado de licencia/release/URL, paginaci�
 |---|---|
 | Autorización general de DATA-30 | Documentada y vigente |
 | Importador Common Voice v27 texto-only | Ya existía en DATA-30 |
-| Descubrimiento automatizado de metadatos | Implementación DATA-200 añadida; CI pendiente |
+| Descubrimiento automatizado de metadatos | Implementación DATA-200 añadida, incluida verificación cruzada de detalles públicos; CI pendiente |
 | Cobertura exacta de 30 idiomas / 97 tags | Aún no medida por la nueva ejecución |
 | Descarga de corpus Common Voice | No realizada en esta sesión |
 | Preparación/importación de texto externo | No ejecutada en esta sesión |
@@ -76,3 +77,11 @@ No se declara que DATA-30 haya adquirido ni entrenado con un corpus nuevo. El nu
 - No incorporar corpus externos al inventario de originales propios ni a los 194 slots de autoría propia.
 - No declarar entrenamiento, calidad o cobertura completados sin logs y métricas reproducibles.
 - Mantener corpus brutos y artefactos privados fuera del repositorio público, salvo que una licencia permita expresamente redistribuirlos.
+
+
+## Referencias técnicas públicas consultadas
+
+- Mozilla Data Collective API: catálogo y detalle de datasets son endpoints públicos sin autenticación; la creación de descargas requiere API key y que el usuario haya completado perfil, aceptación de términos y requisitos de acceso: https://mozilladatacollective.com/api-reference/docs
+- MediaWiki REST API: la ficha de página expone identificadores de página/revisión y la licencia configurada para la wiki; el HTML de una revisión puede recuperarse por ID: https://www.mediawiki.org/wiki/API:REST_API/Reference/en
+
+Estas referencias describen la interfaz técnica, no sustituyen la revisión legal individual ni la evidencia del contenido de cada archivo.

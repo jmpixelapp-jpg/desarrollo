@@ -1,6 +1,6 @@
 # Solicitud técnica de paquete de adquisición real — Área 1 → Área 3
 
-> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **REGISTRO HISTÓRICO — NO ES UNA AUTORIZACIÓN NI UNA ORDEN OPERATIVA:** esta solicitud se redactó bajo una interpretación anterior de permisos `reference-only` que ya no rige para COMPRENSIÓN-30. La autorización vigente del propietario y sus condiciones están en [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). Esta ficha conserva la petición técnica original a Área 1; no acredita que se haya recibido un paquete ni modifica la responsabilidad de adquisición de Área 2. Las reglas de `AGENTS.md` pertenecen al ámbito que ese archivo declara y no sustituyen la política específica de Área 3.
 
 
 **Solicitante:** Área 3 (consumidor y evaluador de readiness)  

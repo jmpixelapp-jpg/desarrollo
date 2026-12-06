@@ -139,9 +139,15 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   previousCheckpointBundle=JSON.parse(await readFile(options.resumeCheckpointBundlePath,"utf8"));
   if(previousCheckpointBundle?.schema!=="runtime30-private-checkpoint-bundle/1"||
      !Array.isArray(previousCheckpointBundle.sourceLedger)||
-     !previousCheckpointBundle.statisticalProfile||
+     previousCheckpointBundle.sourceLedger.some(item=>typeof item?.sourceVersionId!=="string"||!item.sourceVersionId)||
+     previousCheckpointBundle.statisticalProfile?.schemaVersion!=="unicode-character-ngram-profile/1.1.0"||
+     previousCheckpointBundle.statisticalProfile?.modelType!=="hashed-unicode-character-ngram-frequency-profile"||
+     !Array.isArray(previousCheckpointBundle.statisticalProfile?.languages)||
+     previousCheckpointBundle.statisticalProfile.languages.length!==30||
      !previousCheckpointBundle.neuralCheckpoint||
-     !previousCheckpointBundle.specialistCheckpoint)fail("Private checkpoint bundle schema or required engine snapshots are invalid.","CHECKPOINT_BUNDLE_INVALID");
+     previousCheckpointBundle.specialistCheckpoint?.schema!=="runtime30-specialist-corpus-pretraining/1.2.0"||
+     previousCheckpointBundle.specialistCheckpoint?.languagesTrained!==30||
+     previousCheckpointBundle.specialistCheckpoint?.layersTrained?.length!==9)fail("Private checkpoint bundle schema or required engine snapshots are invalid.","CHECKPOINT_BUNDLE_INVALID");
   previousNeuralCheckpoint=parseRuntime30NeuralCheckpoint(JSON.stringify(previousCheckpointBundle.neuralCheckpoint));
   previousStatisticalProfile=previousCheckpointBundle.statisticalProfile;
  }else if(options.resumeNeuralCheckpointPath){

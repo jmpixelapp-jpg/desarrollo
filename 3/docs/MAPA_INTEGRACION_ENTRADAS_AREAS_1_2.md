@@ -80,7 +80,7 @@ Este puente permite que futuras auditorías consuman candidatos pronominales sin
 
 ## Registro de capacidades de Carpeta 3
 
-`literaryQualityAdapter.getCapabilities()` anuncia los 27 IDs de operación de la lista única `LITERARY_OPERATION_IDS`. `validateRequest()` valida identidad, documentos, opciones, presupuestos y rechaza IDs desconocidos.
+`literaryQualityAdapter.getCapabilities()` anuncia las operaciones conectadas en el registro snapshot-first. `getSnapshotLiteraryHandlerCoverage()` expone dinámicamente las operaciones implementadas y pendientes contra `LITERARY_OPERATION_IDS`; `validateRequest()` valida identidad, documentos, opciones, presupuestos y rechaza IDs desconocidos.
 
 `dispatchLiteraryOperation(request, handlers)` selecciona e invoca exclusivamente el handler correspondiente a `request.operation`; congela una copia de la solicitud y rechaza operaciones sin handler registrado. No ejecuta otros handlers ni inicia análisis por sí mismo. El anfitrión debe proporcionar el registro de handlers; el mapeo por defecto de las 27 firmas especializadas todavía está pendiente.
 

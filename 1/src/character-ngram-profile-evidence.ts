@@ -28,6 +28,10 @@ const MODEL_PRIVACY_NGRAM_KEYS =
 const LANGUAGE_CODES = new Set<string>(LANGUAGE_CATALOG.map(item => item.tag));
 const SHA256_HEX = /^[a-f0-9]{64}$/u;
 
+function compareOrdinal(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 const SHA256_INITIAL = new Uint32Array([
   0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
   0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
@@ -593,7 +597,7 @@ function scoreValidatedProfileBlock(
   candidates.sort((left, right) =>
     (right.logLikelihoodScore ?? Number.NEGATIVE_INFINITY) -
       (left.logLikelihoodScore ?? Number.NEGATIVE_INFINITY) ||
-    left.baseLanguage.localeCompare(right.baseLanguage)
+    compareOrdinal(left.baseLanguage, right.baseLanguage)
   );
   const sampled = candidates.some(candidate =>
     MODEL_NGRAM_ORDERS.some(order =>

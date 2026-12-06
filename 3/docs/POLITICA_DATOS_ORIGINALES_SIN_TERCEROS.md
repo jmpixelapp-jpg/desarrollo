@@ -1,6 +1,6 @@
 # Política histórica de datos originales — sustituida para uso de corpus externos
 
-<badge color="warning">SUSTITUIDA PARCIALMENTE — consultar política vigente</badge>
+**ESTADO: SUSTITUIDA PARCIALMENTE — consultar política vigente**
 
 **Ámbito histórico:** Área 3 / COMPRENSIÓN-30  
 **Fecha de la política original:** 2026-12-01  

@@ -7,7 +7,7 @@ function example(id, task, text, label, split = "train", origin = "synthetic-tes
     id, task, text, label, language: "es", variant: "es-ES",
     provenance: {
       origin, sourceId: origin === "synthetic-test" ? "fixture-narrative-neural-v1" : "licensed-source-v1",
-      release: "1.0.0", licenseId: origin === "synthetic-test" ? "project-fixture" : "CC0-1.0",
+      workId: id, release: "1.0.0", licenseId: origin === "synthetic-test" ? "project-fixture" : "CC0-1.0",
       rightsVerified: origin !== "external-corpus" || true,
       purpose: split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation",
       split

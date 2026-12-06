@@ -1,12 +1,26 @@
 name: COMPRENSIÓN-30 neural multitask training
 
 on:
+  pull_request:
+    paths:
+      - "2/data/external-litbank/**"
+      - "2/data/external-storysparkqa/**"
+      - "3/src/narrative-approved-external-supervision.ts"
+      - "3/scripts/train-narrative-external-multitask.mjs"
+      - "3/tests/narrative-approved-external-supervision.test.mjs"
+      - "3/package.json"
+      - ".github/workflows/comprension30-neural-training.yml"
   push:
     branches: [main]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
+      - "2/data/external-litbank/**"
+      - "2/data/external-storysparkqa/**"
+      - "3/src/narrative-approved-external-supervision.ts"
+      - "3/scripts/train-narrative-external-multitask.mjs"
+      - "3/tests/narrative-approved-external-supervision.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
@@ -33,6 +47,12 @@ jobs:
         run: npm run build
       - name: Train and evaluate on DATA-77 project-original writing
         run: node 3/scripts/train-narrative-neural-multitask.mjs
+      - name: Test source-specific external annotation mapping
+        working-directory: 3
+        run: node --test tests/narrative-approved-external-supervision.test.mjs tests/narrative-neural-engine.test.mjs
+      - name: Train all eight heads on reviewed external corpora
+        working-directory: 3
+        run: node scripts/train-narrative-external-multitask.mjs
       - name: Upload model checkpoint and aggregate report
         uses: actions/upload-artifact@v4
         with:
@@ -40,5 +60,7 @@ jobs:
           path: |
             3/artifacts/comprension30-neural-model.json
             3/artifacts/comprension30-neural-training-report.json
+            3/artifacts/comprension30-external-neural-model.json
+            3/artifacts/comprension30-external-neural-training-report.json
           if-no-files-found: error
           retention-days: 30

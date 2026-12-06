@@ -9,7 +9,7 @@
 3. **Desarrollo simultáneo de las tres áreas:** [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 4. **Índice de evidencia, decisiones y estado:** [INDICE_OPERATIVO.md](INDICE_OPERATIVO.md) y [ESTADO_Y_PROGRESO.md](ESTADO_Y_PROGRESO.md).
 
-La autorización del propietario permite utilizar **datos de corpus externos** para desarrollo, adquisición responsable, procesamiento, entrenamiento de componentes propios, calibración, regresión y evaluación, sujeto a los derechos, licencias, privacidad y términos de cada fuente y release. No autoriza incorporar software, código, bibliotecas, APIs, servicios funcionales, motores, modelos preentrenados ni pesos de terceros. La autorización general no aprueba automáticamente ninguna fuente ni release.
+La autorización transversal del propietario, aplicable a todo el proyecto (áreas 1, 2 y 3), permite utilizar **datos de corpus externos** para desarrollo, adquisición responsable, procesamiento, entrenamiento de componentes propios, calibración, regresión y evaluación, sujeto a los derechos, licencias, privacidad y términos de cada fuente y release. Esta política de Área 3 concreta ese permiso para sus flujos y no implica que el Área 3 sea la única área autorizada. No autoriza incorporar software, código, bibliotecas, APIs, servicios funcionales, motores, modelos preentrenados ni pesos de terceros. La autorización general no aprueba automáticamente ninguna fuente ni release.
 
 AGENTS.md regula RUNTIME-30 (Área 1); no debe extrapolarse como política de Área 3. La adquisición primaria y los contratos de DATA-30 siguen bajo responsabilidad de Área 2. Área 3 documenta sus necesidades y consume datos cuya admisión y uso estén justificados.
 

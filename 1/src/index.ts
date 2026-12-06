@@ -1326,6 +1326,8 @@ export type {
   Runtime30NeuralCheckpoint,
   Runtime30NeuralPrediction,
   Runtime30NeuralEngineOptions,
+  Runtime30NeuralEvaluationDocument,
+  Runtime30NeuralEvaluationReport,
 } from "./runtime30-neural-engine.js";
 
 export {

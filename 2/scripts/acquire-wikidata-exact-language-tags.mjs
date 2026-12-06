@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+/**
+ * DATA-30: exact BCP-47 language-tag supervision from Wikidata CC0 labels.
+ * No Mozilla account, token, speech metadata or inferred locale is used.
+ * Regional-variant rows are emitted only when Wikidata itself stores the
+ * literal with that exact language tag.
+ */
+import {createHash} from "node:crypto";
+import {mkdir,writeFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {loadArea2SourceCorpusTargetCatalog} from "./source-corpus-target-catalog.mjs";
+
+const ENDPOINT="https://query.wikidata.org/sparql";
+const OUT=resolve("2/.private-training-corpus/sources/wikidata-language-tags");
+const USER_AGENT="DATA-30-Wikidata-CC0-Language-Tags/1.0 (multilingual corpus research)";
+const RIGHTS_URL="https://www.wikidata.org/wiki/Wikidata:Licensing";
+const TASKS=["language-recognition","regional-variant"];
+const hash=value=>createHash("sha256").update(value,"utf8").digest("hex");
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const fail=message=>{throw new Error("DATA-30 Wikidata language tags: "+message);};
+
+async function queryTag(tag){
+ const query='SELECT ?item ?label ?description WHERE { ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE("'+tag+'")) OPTIONAL { ?item schema:description ?description . FILTER(LCASE(LANG(?description)) = LCASE("'+tag+'")) } } LIMIT 500';
+ const url=ENDPOINT+"?query="+encodeURIComponent(query)+"&format=json";
+ for(let attempt=0;attempt<4;attempt++){
+  let response;
+  try{
+   response=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":USER_AGENT},signal:AbortSignal.timeout(60_000)});
+  }catch(error){
+   if(attempt===3)throw error;
+   await sleep(3000*(attempt+1));continue;
+  }
+  if(response.ok)return await response.json();
+  const detail=(await response.text()).slice(0,300);
+  if(![429,500,502,503,504,509].includes(response.status)||attempt===3){
+   fail("SPARQL HTTP "+response.status+" para "+tag+": "+detail);
+  }
+  const retry=Number(response.headers.get("retry-after"));
+  await sleep(Number.isFinite(retry)&&retry>0?Math.min(60_000,retry*1000):5000*(attempt+1));
+ }
+ fail("se agotaron los reintentos para "+tag);
+}
+
+function splitForEntity(entityId){
+ const value=Number.parseInt(hash(entityId).slice(0,8),16)>>>0;
+ const bucket=value%100;
+ return bucket<90?"train":bucket<95?"dev":"test";
+}
+
+async function main(){
+ const catalog=await loadArea2SourceCorpusTargetCatalog();
+ const output={train:[],dev:[],test:[]};
+ const tagCounts=Object.fromEntries(catalog.targets.map(target=>[target.languageTag,0]));
+ const taskCounts=Object.fromEntries(TASKS.map(task=>[task,{train:0,dev:0,test:0}]));
+ const errors={};
+ let queriesCompleted=0;
+ for(const target of catalog.targets){
+  let data;
+  try{data=await queryTag(target.languageTag);}
+  catch(error){errors[target.languageTag]=String(error?.message??error);await sleep(2000);continue;}
+  queriesCompleted++;
+  const bindings=data?.results?.bindings??[];
+  for(const binding of bindings){
+   const item=binding.item?.value,label=binding.label?.value,rawTag=binding.label?.["xml:lang"];
+   if(typeof item!=="string"||!/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/u.test(item)||
+      typeof label!=="string"||!label.trim()||typeof rawTag!=="string"||
+      rawTag.toLowerCase()!==target.languageTag.toLowerCase())continue;
+   const description=binding.description?.value;
+   const inputText=(label+(typeof description==="string"&&description.trim()?" — "+description:"")).slice(0,1200);
+   const split=splitForEntity(item),documentId=item.split("/").at(-1);
+   const digest=hash(target.languageTag+"\u0000"+inputText);
+   const common={
+    sourceLanguageTag:target.languageTag,targetLanguageTag:target.languageTag,
+    inputText,targetText:target.languageTag,
+    provenance:{
+     rightsBasis:"CC0-1.0",
+     rightsEvidence:"Wikidata structured data and labels are dedicated to the public domain under CC0-1.0; exact RDF literal language tag matched "+target.languageTag+"; "+RIGHTS_URL,
+     sourceUrl:item,sourceId:"Wikidata-CC0-exact-language-tag-labels",
+     documentId,sha256:digest,split
+    },
+    supervision:{
+     reviewStatus:"source-annotated",
+     annotationSource:"Wikidata RDF rdfs:label literal with exact xml:lang="+rawTag+(description?" and matching schema:description":""),
+     definition:"Language label classification using the exact language tag recorded in the source."
+    }
+   };
+   output[split].push({...common,task:"language-recognition",supervision:{...common.supervision,kind:"language-label"}});
+   taskCounts["language-recognition"][split]++;
+   tagCounts[target.languageTag]++;
+   if(target.languageTag!==target.baseLanguage){
+    output[split].push({...common,task:"regional-variant",supervision:{...common.supervision,kind:"regional-attestation",definition:"Exact regional BCP-47 language-tag classification; source RDF language tag is the label, no regional inference."}});
+    taskCounts["regional-variant"][split]++;
+   }
+  }
+  await sleep(2000);
+ }
+ await mkdir(OUT,{recursive:true,mode:0o700});
+ for(const split of ["train","dev","test"]){
+  const rows=output[split],body=rows.map(row=>JSON.stringify(row)).join("\n")+(rows.length?"\n":"");
+  await writeFile(join(OUT,split+".jsonl"),body,{mode:0o600});
+ }
+ const exactTags=Object.entries(tagCounts).filter(([,count])=>count>0).map(([tag])=>tag).sort();
+ const regionalTags=exactTags.filter(tag=>catalog.targets.find(target=>target.languageTag===tag)?.baseLanguage!==tag);
+ const manifest={
+  status:"WIKIDATA_CC0_EXACT_LANGUAGE_TAGS_ACQUIRED",
+  source:"Wikidata RDF labels and descriptions",
+  sourceUrl:ENDPOINT,rightsBasis:"CC0-1.0",rightsEvidence:RIGHTS_URL,
+  baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,
+  exactTagQueriesCompleted:queriesCompleted,exactTagsRepresented:exactTags,
+  exactRegionalTagsRepresented:regionalTags,
+  missingExactTags:Object.keys(tagCounts).filter(tag=>tagCounts[tag]===0).sort(),
+  recordsByExactTag:tagCounts,taskCounts,queryErrors:errors,
+  sourceAnnotated:true,regionalTagsInferred:false,rawLabelsIncludedInManifest:false,
+  limitations:[
+   "Wikidata labels/descriptions are short lexical metadata, not long-form prose.",
+   "Only exact RDF language tags are used; base-language labels are never upgraded to regional variants.",
+   "This supervises language-tag recognition, not dialect generation or native-speaker quality."
+  ]
+ };
+ await writeFile(join(OUT,"ACQUISITION-MANIFEST.json"),JSON.stringify(manifest,null,2)+"\n",{mode:0o600});
+ process.stdout.write(JSON.stringify({...manifest,outputDirectory:"private"},null,2)+"\n");
+}
+main().catch(error=>{process.stderr.write("DATA-30 WIKIDATA TAG ACQUISITION FAILED: "+(error?.stack??String(error))+"\n");process.exitCode=1;});

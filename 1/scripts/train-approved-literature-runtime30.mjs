@@ -224,7 +224,43 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   onAcquiredSample:runtimeOptions.onAcquiredSample
  });
  if(validation.languagesRuntimeValidated!==30||validation.trainingPerformed!==false)fail("Source ingestion did not complete the 30-language validation pass.","RUNTIME30_ACQUISITION_INCOMPLETE");
- if(languageSeen.size!==30||sourceRows.length!==ownerRegistry.sources.length||accumulator.languages.size!==30)fail("Training input coverage does not match the complete authorized source registry.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
+ if(languageSeen.size!==30||sourceRows.length!==ownerRegistry.sources.length)fail("Training input coverage does not match the complete authorized source registry.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
+ const currentSourceVersionIds=new Set(sourceRows.map(row=>{
+  const source=allowedSources.get(row.sourceId);
+  const license=source?.collectionLicense??source?.workLicense??"";
+  return row.sourceId+"@"+row.sampleSha256+"@"+sha256(license).slice(0,16);
+ }));
+ const previousVersionIds=new Set([
+  ...(previousCheckpointBundle?.sourceLedger??[]).map(item=>item?.sourceVersionId).filter(value=>typeof value==="string"),
+  ...(previousNeuralCheckpoint?.sourceIds??[]),
+  ...(previousStatisticalProfile?.languages??[]).flatMap(language=>language?.sources??[])
+ ]);
+ const staleCheckpointSources=[...previousVersionIds].filter(sourceVersionId=>!currentSourceVersionIds.has(sourceVersionId));
+ if(staleCheckpointSources.length>0){
+  previousNeuralCheckpoint=null;
+  previousStatisticalProfile=null;
+  previousCheckpointBundle=null;
+  dependencies.onProgress?.(Object.freeze({event:"checkpoint-reset-source-set-changed",staleSourceVersions:staleCheckpointSources.length,reason:"a previously trained source was removed, changed, or had its license identity changed; old aggregates cannot be subtracted safely"}));
+ }
+ const previousStatisticalSourceIds=new Set((previousStatisticalProfile?.languages??[]).flatMap(language=>language.sources??[]));
+ for(const document of specialistTrainingDocuments){
+  if(previousStatisticalSourceIds.has(document.sourceId))continue;
+  const sourceId=document.sourceId.slice(0,document.sourceId.indexOf("@"));
+  const source=allowedSources.get(sourceId);
+  if(!source)fail("Versioned statistical training document is not in the owner allowlist.","SOURCE_NOT_ALLOWLISTED");
+  const characters=Array.from(document.text);
+  for(let offset=0;offset<characters.length;offset+=RECORD_CHUNK_CODE_POINTS){
+   const chunk=characters.slice(offset,offset+RECORD_CHUNK_CODE_POINTS).join("");
+   if(!chunk)continue;
+   addCharacterNgramRecord(accumulator,{
+    languageBase:source.languageBase,
+    sourceLanguageCode:source.iso6393,
+    text:chunk,
+    source:document.sourceId,
+    license:source.collectionLicense??source.workLicense
+   });
+  }
+ }
  for(const languageBase of EXPECTED_LANGUAGES){
   if((languageSampleCodePoints.get(languageBase)??0)<MIN_CODE_POINTS)fail("Combined training text is insufficient for "+languageBase,"LANGUAGE_TEXT_TOO_SHORT");
  }
@@ -233,7 +269,20 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  if(EXPECTED_LANGUAGES.some(language=>!languageSeen.has(language)))fail("One or more target languages have no acquired training source.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
  const metadataCanonical=JSON.stringify(sourceRows);
  const provenanceSha256=sha256(metadataCanonical);
- const profile=finalizeCharacterNgramModel(accumulator,{alpha:0.1,manifestSha256:provenanceSha256});
+ let profile;
+ if(accumulator.totalRecords>0){
+  const deltaProfile=finalizeCharacterNgramModel(accumulator,{alpha:0.1,manifestSha256:provenanceSha256});
+  profile=previousStatisticalProfile
+   ?mergeCharacterNgramModels(previousStatisticalProfile,deltaProfile,{manifestSha256:provenanceSha256})
+   :deltaProfile;
+ }else if(previousStatisticalProfile){
+  profile={...previousStatisticalProfile,manifestSha256:provenanceSha256};
+ }else{
+  fail("No statistical source records were available for either a first training or a checkpoint delta.","STATISTICAL_TRAINING_EMPTY");
+ }
+ if(profile.languageCount!==30||profile.languages.length!==30||EXPECTED_LANGUAGES.some(language=>!profile.languages.some(item=>item.languageBase===language))){
+  fail("Merged statistical checkpoint does not cover all 30 required languages.","STATISTICAL_TRAINING_COVERAGE_INCOMPLETE");
+ }
  const profileJson=JSON.stringify(profile,null,2)+"\n";
  const profileSha256=sha256(profileJson);
  const profileBytes=Buffer.byteLength(profileJson,"utf8");

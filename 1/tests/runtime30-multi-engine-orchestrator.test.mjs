@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeWithRuntime30Engines, createRuntime30EngineRequest } from "../dist/runtime30-multi-engine-orchestrator.js";
+
+const request=createRuntime30EngineRequest({
+  text:"The old key opened the door.",
+  languageTag:"en",
+  requestedLayers:["morphology","syntax","semantics","ambiguity"],
+  contextBefore:"She found a key.",
+});
+const evidence=(engine,status,layer="semantics",id=engine)=>({
+  evidenceId:id,engine,engineVersion:"test-1",languageTag:"en",layer,status,
+  payload:{reading:id},score:0.9,scoreMeaning:"test score, not calibrated",
+  sourceKind:"project-owned",provenance:[engine],
+});
+const response=(engine,items)=>({engine,engineVersion:"test-1",evidence:items,diagnostics:[]});
+
+test("runs all three engines concurrently and retains their complete evidence ledger",async()=>{
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[evidence("statistical","candidate")])},
+    neural:{kind:"neural",modelId:"own-model",modelVersion:"0.1",analyze:async()=>response("neural",[evidence("neural","candidate")])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[evidence("linguistic-specialist","candidate","syntax")])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,request);
+  assert.equal(result.status,"complete");
+  assert.deepEqual(result.executedEngines,["statistical","neural","linguistic-specialist"]);
+  assert.equal(result.evidence.length,3);
+  assert.equal(result.reconciliation.evidence.length,3);
+  assert.equal(result.reconciliation.status,"insufficient-evidence");
+});
+
+test("does not discard contradictions when engines disagree",async()=>{
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[evidence("statistical","supported","semantics","literal")])},
+    neural:{kind:"neural",modelId:"own-model",modelVersion:"0.1",analyze:async()=>response("neural",[evidence("neural","contradicted","semantics","figurative")])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,request);
+  assert.equal(result.reconciliation.status,"ambiguous");
+  assert.equal(result.evidence.length,2);
+  assert.deepEqual(result.reconciliation.unresolvedEvidenceIds,["literal","figurative"]);
+});
+
+test("returns partial evidence if one engine fails and does not hide its failure",async()=>{
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[evidence("statistical","candidate")])},
+    neural:{kind:"neural",modelId:"own-model",modelVersion:"0.1",analyze:async()=>{throw new Error("checkpoint unavailable");}},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,request);
+  assert.equal(result.status,"partial");
+  assert.deepEqual(result.unavailableEngines,["neural"]);
+  assert.match(result.failures[0].message,/checkpoint unavailable/);
+  assert.equal(result.evidence.length,1);
+});
+
+test("validates and deduplicates requested layers without inventing context",()=>{
+  assert.deepEqual(request.requestedLayers,["morphology","syntax","semantics","ambiguity"]);
+  assert.equal(request.contextAfter,undefined);
+  assert.throws(()=>createRuntime30EngineRequest({text:"",languageTag:"en",requestedLayers:["syntax"]}),/must not be empty/);
+});

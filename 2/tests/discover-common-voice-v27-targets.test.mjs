@@ -177,3 +177,27 @@ test("individual locale attestations are rejected when the live metadata reports
   assert.equal(report.individualVerificationFailures[0].languageTag,"nn-NO");
   assert.ok(report.summary.missingTargetTags.includes("nn-NO"));
 });
+
+
+test("does not infer a regional tag from a base-language dataset locale in the registry",async()=>{
+  const catalog=await loadArea2SourceCorpusTargetCatalog();
+  const datasetId="regional-mismatch-123456";
+  const attestation={
+    evidenceKind:"dataset-detail",datasetId,languageTag:"nn-NO",
+    datasetLocale:"nn",release:"v27.0",license:"CC0-1.0",
+    datasetUrl:"https://mozilladatacollective.com/datasets/"+datasetId
+  };
+  const requested=[];
+  const fetchImpl=async(input)=>{
+    const url=new URL(String(input));requested.push(url.href);
+    return new Response(JSON.stringify({total:0,items:[]}),{status:200});
+  };
+  const report=await discoverCommonVoiceV27Targets({
+    catalog,fetchImpl,maxPages:1,verifiedLocaleAttestations:[attestation]
+  });
+  assert.equal(requested.length,1,"the mismatched per-locale attestation must be rejected before details API calls");
+  assert.equal(report.matches.some(item=>item.languageTag==="nn-NO"),false);
+  assert.equal(report.individualVerificationFailures.length,1);
+  assert.match(report.individualVerificationFailures[0].reason,/locale publicado no coincide/u);
+  assert.ok(report.summary.missingTargetTags.includes("nn-NO"));
+});

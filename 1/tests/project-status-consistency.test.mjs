@@ -12,6 +12,7 @@ test("el estado público separa cobertura técnica de aceptación lingüística"
   ]);
   assert.match(rootReadme, /rutas de prueba para las 30 bases y las 97 etiquetas/u);
   assert.match(rootReadme, /Evaluación lingüística RUNTIME-30:.*pendiente de medición AI-evaluated/u);
+  assert.match(rootReadme, /Evaluación lingüística RUNTIME-30: pendiente de medición AI-evaluated/u);
   assert.match(phaseStatus, /Cobertura técnica de rutas base \| 30\/30 probadas/u);
   assert.match(phaseStatus, /Cobertura técnica de etiquetas catalogadas \| 97\/97 probadas/u);
   assert.match(phaseStatus, /Evaluación IA por idioma\/variante\/capa \| Pendiente de medición/u);

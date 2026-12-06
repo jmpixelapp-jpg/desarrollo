@@ -39,7 +39,8 @@ async function downloadAndVerifyShard() {
       !(finalUrl.hostname === "huggingface.co" || finalUrl.hostname.endsWith(".huggingface.co") || finalUrl.hostname.endsWith(".hf.co"))) {
     fail("la descarga redirigió a un host no permitido.");
   }
-  const declared = Number(response.headers.get("content-length"));
+  const contentLengthHeader = response.headers.get("content-length");
+  const declared = contentLengthHeader ? Number(contentLengthHeader) : NaN;
   if (Number.isFinite(declared) && declared !== PLEIAS_PINNED_SHARD.sizeBytes) fail("Content-Length no coincide con el tamaño fijado.");
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.byteLength !== PLEIAS_PINNED_SHARD.sizeBytes || bytes.byteLength > MAX_DOWNLOAD_BYTES) fail("el tamaño descargado no coincide con el shard fijado.");

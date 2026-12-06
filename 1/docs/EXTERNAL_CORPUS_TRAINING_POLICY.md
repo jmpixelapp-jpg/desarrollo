@@ -2,7 +2,7 @@
 
 # Política operativa de corpus externo — RUNTIME-30
 
-> **Ampliación de autorización — 2026-12-06:** además del entrenamiento estadístico descrito en esta política, el propietario autoriza el entrenamiento privado de un motor neuronal multilingüe propio usando exclusivamente las mismas 30 fuentes exactas de la allowlist. Aplican controles de licencia por obra, privacidad, trazabilidad, evaluación y no publicación automática de checkpoints. La política normativa completa es [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). Esta ampliación no libera Tatoeba, Common Voice, UD ni ninguna otra fuente fuera de la allowlist.
+> **Ampliación de autorización — 2026-12-06:** el propietario autoriza entrenamiento estadístico y neuronal privado con una cantidad ilimitada de obras/fuentes, siempre que cada obra/recurso supere una verificación individual CC0 1.0 o de dominio público comprobable, se incorpore a la allowlist versionada y exista un adaptador de adquisición seguro. Las 30 entradas iniciales no son un límite. La política normativa neuronal es [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). La autorización no convierte en libres los textos de una colección por el hecho de que su empaquetado o índice sea CC0.
 
 **Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05`  
 **Alcance:** únicamente RUNTIME-30 (`1/`).  
@@ -10,13 +10,13 @@
 
 ## Autorización vigente
 
-Se autoriza adquirir y procesar para entrenamiento estadístico privado exactamente las 30 fuentes/idiomas del registro canónico:
+Se autoriza adquirir y procesar para entrenamiento estadístico privado todas las fuentes que se incorporen al registro canónico después de verificar cada obra/recurso. No existe un límite máximo de fuentes ni de obras por idioma. El registro inicial contiene 78 entradas en 30 idiomas; ese número es el estado del inventario, no el alcance máximo de la autorización:
 
 - 27 obras del repositorio `tideswellgroup/multilingual-classics-markdown`, fijado al commit `9b46e42725b2a7409d057eed93498682a3801099`, con colección CC0 1.0 y verificación de dominio público de cada obra en EE. UU.
 - Dos obras concretas de Project Gutenberg, declaradas de dominio público en EE. UU. y verificadas por ficha/obra.
 - Un escaneo indonesio de 1918, con evidencia específica de dominio público en Indonesia; su OCR permanece señalado como no revisado.
 
-La lista es cerrada, ordenada y única por idioma base. Esta autorización sustituye el permiso anterior de solo pruebas, pero **no** habilita otras obras del mismo sitio, otros libros, colecciones completas ni adaptadores genéricos. La autorización del propietario no reemplaza la comprobación de derechos de cada fuente.
+El registro es una allowlist versionada y ampliable, no una lista cerrada. La autorización permite añadir obras y repositorios sin pedir permiso adicional por cada fuente, pero **no** habilita la adquisición automática de colecciones completas ni el uso de un adaptador genérico sin auditoría. Cada obra/recurso nuevo necesita evidencia propia de licencia, titularidad/dominio público, jurisdicción, identidad, idioma, edición y procedencia. La autorización del propietario no reemplaza la comprobación de derechos de cada fuente.
 
 ## Qué entrenamiento se permite
 
@@ -28,7 +28,7 @@ Este resultado es **un perfil estadístico ortográfico**, no un modelo neuronal
 
 Solo se aceptan CC0 1.0 o dominio público verificado por obra y jurisdicción. Permanecen rechazados CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier derecho dudoso.
 
-Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier fuente/adaptador fuera de la allowlist permanecen bloqueados. Una fuente nueva requiere revisión de licencia, identidad, jurisdicción y procedencia, incorporación explícita al registro y autorización específica antes de adquirirla. No copiar código de terceros.
+Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier fuente no auditada permanecen bloqueados hasta demostrar CC0 1.0 o dominio público por obra/recurso. Una fuente nueva no requiere autorización adicional del propietario: requiere revisión de licencia, identidad, jurisdicción y procedencia, incorporación explícita al registro y un adaptador seguro antes de adquirirla. No copiar código de terceros. Una licencia CC0 aplicada solo al empaquetado/índice de un dataset no libera los textos subyacentes.
 
 ## Privacidad, persistencia y salidas
 

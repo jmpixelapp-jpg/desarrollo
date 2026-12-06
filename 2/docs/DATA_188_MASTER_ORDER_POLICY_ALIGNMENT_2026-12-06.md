@@ -75,3 +75,10 @@ Se añadió el adaptador `scripts/acquire-common-voice-mdc.mjs` y el comando `np
 **La descarga real no se ha ejecutado en esta sesión:** requiere API key privada del titular y que este acepte previamente los términos del dataset en la interfaz MDC. La herramienta no puede aceptar términos por el propietario ni usar una clave que no se le haya entregado de forma segura. Por tanto, Common Voice continúa con 0 nuevos paquetes, 0 nuevas frases y 0 perfiles nuevos importados/entrenados en este corte. La orden, el adaptador y las pruebas sí están implementados. Ver [DATA-189](DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md) para los pasos locales y la clave como variable de entorno; nunca pegarla en el chat ni guardarla en Git.
 
 **Pruebas añadidas:** extracción única por locale; rechazo de tag incorrecto, traversal, enlaces y checksum TAR; normalización de rutas API bajo `/api`. La aprobación final queda pendiente de CI del HEAD actual y de una primera ejecución autenticada real.
+
+
+## DATA-190 — descubrimiento metadata-only del catálogo 30/97 (2026-12-06)
+
+Se añadió una consulta paginada de API pública al catálogo MDC, filtrada por Common Voice Scripted Speech 27.0, ASR, CC0-1.0 y MP3. El parser solo cuenta coincidencia cuando `locale` es idéntico a uno de los 97 tags; deja los locales ajenos separados y múltiples matches en revisión. El workflow Área 2→3 conserva el informe metadata-only, sin texto ni URLs firmadas. No se requiere API key para descubrir catálogo, pero cada descarga sigue dependiendo de los términos y acceso del dataset.
+
+Ficha: [DATA-190](DATA_190_COMMON_VOICE_V27_EXACT_TARGET_DISCOVERY_2026-12-06.md). El estado de cobertura de los 97 tags queda pendiente del primer artefacto de CI; no se declaran resultados antes de recibirlo.

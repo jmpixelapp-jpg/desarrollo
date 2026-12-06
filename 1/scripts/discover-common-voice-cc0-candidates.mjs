@@ -2,7 +2,7 @@
 import {writeFile} from "node:fs/promises";
 
 const API = "https://mozilladatacollective.com/api";
-const CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/";
+const CC0_URLS = new Set(["https://creativecommons.org/publicdomain/zero/1.0/","https://spdx.org/licenses/CC0-1.0.html"]);
 const TARGETS = [
   {language:"en", locales:["en"]},
   {language:"zh", locales:["zh-CN"]},
@@ -84,8 +84,8 @@ function verifyDetail(detail, summary) {
 function verifyCroissant(metadata, detail) {
   return metadata?.["@type"] === "sc:Dataset" &&
     metadata?.inLanguage === detail.locale &&
-    metadata?.license === CC0_URL &&
-    metadata?.version === "27.0" &&
+    CC0_URLS.has(metadata?.license) &&
+    typeof metadata?.name === "string" && RELEASE.test(metadata.name) &&
     Array.isArray(metadata?.encodingFormat) &&
     metadata.encodingFormat.includes("audio/mpeg");
 }
@@ -128,6 +128,7 @@ export async function discoverCommonVoiceCandidates({fetchImpl=fetch}={}) {
           slug:detail.slug ?? null,
           name:detail.name,
           version:"27.0",
+          croissantSchemaVersion:metadata.version ?? null,
           licenseAbbreviation:detail.licenseAbbreviation,
           licenseUrl:metadata.license,
           task:detail.task,

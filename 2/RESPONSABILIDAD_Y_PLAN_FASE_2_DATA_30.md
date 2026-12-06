@@ -41,6 +41,23 @@
 **Tecnología:** TypeScript/JavaScript puro.  
 **Regla de alcance:** todos los archivos de implementación, pruebas, recursos, informes y documentación de esta continuidad permanecen dentro de 2/.
 
+## Orden maestra de trabajo simultáneo — 2026-12-06
+
+El propietario ordena desarrollar en paralelo todas las líneas de DATA-30. Ninguna línea debe esperar a que otra termine por completo; solo la integración que depende de una entrada concreta queda condicionada por esa entrada.
+
+Líneas simultáneas obligatorias:
+1. **Adquisición original propia:** ampliar borradores originales asistidos por IA con etiqueta de procedencia; mantener separado el intake de originales humanos firmados.
+2. **Adquisición externa autorizada:** descubrir, revisar licencias/términos, descargar e importar solo las fuentes que tengan autorización específica para el uso concreto. Mantener staging privado, versiones, hashes y trazabilidad.
+3. **Preparación lingüística:** UTF-8, Unicode, grafemas, scripts, direcciones, líneas, párrafos, diálogos, puntuación, números, spans y segmentación por lengua/escritura.
+4. **Calidad e integridad:** deduplicación exacta/normalizada/cercana, validación de hashes, registros incompletos, procedencia, presupuestos y controles anti-symlink/path traversal.
+5. **Entrenamiento y evaluación:** perfiles y componentes propios alimentados solo con corpora cuyas licencias permitan esa operación; particiones train/validation/holdout por documento y tag; informes de rendimiento por idioma.
+6. **Validación lingüística por IA:** ejecutar diagnósticos propios por idioma/tag, registrar incertidumbre y abstención, separar calidad superficial de juicio semántico/dialectal y no presentar al modelo como revisión humana o gold.
+7. **Documentación e integración:** registrar cada cambio, prueba, artefacto, limitación, resultado y próximo paso; integrar contratos conforme existan entradas válidas.
+
+Los 30 idiomas y 97 tags son el catálogo objetivo, no una afirmación de cobertura. Una tarea puede procesar una parte del catálogo y declarar exactamente qué tags faltan. Los gates son criterios de aceptación, nunca excusas para suspender tareas independientes.
+
+---
+
 ## Responsabilidad
 
 Construir el recorrido propio que recibe texto fuente con idioma y variante declarados y obtiene, conserva y versiona señales de adquisición para los 30 idiomas. Incluye:
@@ -60,9 +77,14 @@ El desarrollo de esta área no espera a RUNTIME-30, G-DATA-30, manifiestos, paqu
 
 La integración con otros paquetes puede realizarse posteriormente mediante contratos versionados; no es un requisito previo para implementar o probar el recorrido de adquisición de 2/.
 
-## Qué significa dato real
+## Qué significa dato real y cómo separar las procedencias
 
-Un texto sintético creado para una prueba técnica no es texto humano ni corpus empírico. Debe etiquetarse como propio/sintético y no puede contabilizarse como gold. Un manuscrito o fragmento humano solo entra como corpus humano cuando su autoría, autorización, procedencia y revisión están acreditadas. No importar libros, corpus, artículos, diccionarios, traducciones, datasets ni código de terceros; no inventar autores, permisos, revisores ni procedencia.
+- **Fixtures sintéticos de QA:** datos fabricados para comprobar el software. Solo cuentan como pruebas; nunca como corpus ni cobertura lingüística.
+- **Originales del proyecto asistidos por IA:** contenido redactado para el proyecto y etiquetado como `assistant-generated-original-project-writing`. Es original del proyecto, pero no autoría humana, revisión nativa, gold ni certificación lingüística.
+- **Material externo licenciado:** textos realmente adquiridos de la fuente oficial bajo una licencia y términos que permitan la operación concreta. Se registran en su propio manifiesto, con fuente, ID/obra/edición/revisión, licencia, jurisdicción, locale exacto, versión, fecha, hash, transformación, finalidad y partición. Se mantienen separados de `original-written-*`, del intake humano y de gold. Solo se usan las rutas y guards aprobados por el registro DATA-30; una licencia CC0/PD no elimina condiciones de acceso o prohibiciones de re-host/redistribución del proveedor.
+- **Originales humanos propios:** solo entran en el corpus humano tras acreditar autoría, derechos/consentimiento, procedencia, firma exigida, tag exacto y revisiones independientes. No se inventan autores, firmas, claves confiables, revisores ni adjudicaciones.
+
+La prohibición histórica de importar materiales externos quedó sustituida para DATA-30 por `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` y DATA-159. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [DATA-159 autorización externa](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y `data/external-training-sources/registry.json`. No ejecutar pipelines legacy si no cumplen los controles actuales de fuente/operación.
 
 ## Contadores separados
 
@@ -79,10 +101,12 @@ Un idioma se considera con perfil implementado cuando: (1) tiene una entrada pro
 
 El estado de perfil implementado no significa que todas las particularidades dialectales, léxicas, morfológicas o sintácticas estén cubiertas.
 
-## Próxima secuencia
+## Próximos trabajos simultáneos y dependencias
 
-1. Ampliar perfiles de escritura a variantes/tags regionales sin heredar cobertura no demostrada.
-2. Desarrollar reglas propias de límites, signos y unidades específicas por idioma y escritura.
-3. Conectar el contraste de perfil con los recibos de lotes y las métricas por documento/variante.
-4. Aumentar pruebas adversariales y mediciones por cada idioma, conservando spans y abstenciones.
-5. Incorporar corpus originales autorizados y gold revisado únicamente cuando exista esa evidencia.
+- Continuar ampliando perfiles y reglas por idioma/variante sin inferir cobertura que no esté demostrada.
+- Mantener activos en paralelo importadores externos autorizados y sus revisiones por fuente, junto con la adquisición y preparación de originales propios.
+- Ejecutar sobre cada lote disponible UTF-8/Unicode, grafemas, párrafos, diálogos, puntuación, segmentación, integridad, duplicados y métricas por tag.
+- Entrenar y evaluar perfiles/componentes propios en cuanto exista un volumen y partición válidos para la fuente, idioma y tarea; los perfiles de bajo volumen permanecen provisionales.
+- Ejecutar diagnóstico lingüístico por IA sobre muestras y resultados por idioma; los dictámenes que exijan hablantes nativos, autoría humana o revisión jurídica quedan pendientes de personas reales.
+- Documentar continuamente cada cambio, prueba, métricas, fallo y próximo paso. No esperar a cerrar una línea para avanzar las otras.
+- Integrar contratos y abrir gates solo cuando se cumplan sus pruebas y evidencias específicas. La falta de una fuente, credencial o revisión humana no detiene trabajos técnicos independientes.

@@ -41,7 +41,7 @@ test("wires the private specialist pretraining checkpoint through the public thr
  const acc=createCharacterNgramAccumulator();
  addCharacterNgramRecord(acc,{languageBase:"en",sourceLanguageCode:"eng",text:"the quiet garden glows beside the old stone wall",source:"fixture",license:"project-owned"});
  const profile=finalizeCharacterNgramModel(acc,{alpha:0.1,manifestSha256:"c".repeat(64)});
- const profileJson=JSON.stringify(profile,null,2)+"\\n";
+ const profileJson=JSON.stringify(profile,null,2)+"\n";
  const checkpoint=trainRuntime30NeuralModel([
   {sourceId:"fixture-en",languageTag:"en",text:"the cat sleeps"},
  ],{authorizedSourceIds:new Set(["fixture-en"]),manifestSha256:"d".repeat(64),epochs:1,embeddingSize:4,maxVocabulary:32});

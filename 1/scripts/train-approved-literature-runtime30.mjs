@@ -446,6 +446,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   limitations:[
    "The statistical component is a hashed Unicode character n-gram profile; the separate own neural component is a small position-aware next-codepoint predictor, not an LLM or general language model.",
    "Neither statistical nor next-codepoint neural prediction establishes morphology, syntax, contextual semantics, semantic relations, idioms, pragmatics or cultural competence; those layers depend on the specialist runtime and reviewed resources.",
+   "This run now creates self-supervised distributional pretraining profiles for all nine specialist layers; these profiles are not reviewed linguistic annotations and are not activated as production parses until exact-language specialist resources receive the required review.",
    "The three-engine bundle is exercised on real source-derived probes; specialist layers without reviewed resources emit explicit unavailable/abstained evidence rather than invented analyses.",
    "One literary work per language does not represent dialect, period, genre or register diversity.",
    "Indonesian text is derived from OCR and has not received independent transcription review.",
@@ -510,7 +511,8 @@ export function approvedTrainingUsage(){
   "Entrenamiento estadístico y neuronal privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
   "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
   "Se generan perfil estadístico, checkpoint neuronal posicional, checkpoint privado de preentrenamiento autosupervisado de las ocho capas especialistas y reporte; todos se escriben fuera del repositorio con permisos privados.",
-  "El bundle ejercita estadístico, neuronal y especialista en los 30 idiomas, incluidas morfología, sintaxis, relaciones, semántica, pragmática, idioms, matices culturales y ambigüedad.",
+  "El bundle ejecuta los tres motores en los 30 idiomas y genera un checkpoint privado de preentrenamiento autosupervisado para las nueve capas especialistas.",
+  "Los perfiles especialistas son señales de distribución extraídas del corpus; no son anotaciones lingüísticas revisadas ni se activan como análisis de producción sin revisión lingüística exacta por idioma.",
   "El modelo neuronal sigue siendo un predictor de siguiente punto de código, no un LLM; las capas especialistas sin recursos exactos revisados deben abstenerse."
  ].join("\n");
 }

@@ -483,10 +483,10 @@ Orden requerido:
 
 ## 8. Estado real a la fecha
 
-- Fuentes externas inspeccionadas y decisiones registradas; ver comentarios del issue #405.
+- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.32 e incluye NorNENARC, anotaciones narrativas españolas, el catálogo NLTK y el alcance CC0 de Common Voice; ver comentarios del issue #405.
 - GerDraCor-Coref: auditoría técnica de commit/árbol y muestra CoNLL/DIRNDL; aprobación legal por obra pendiente.
 - Novel Dialogues / *A Study in Scarlet*: candidato provisional PD Brasil + CC0 anotaciones; parser, edición y paquete privado pendientes.
-- BYOB y Common Corpus: fuentes potenciales de texto, no gold; no lote admitido.
+- BYOB y Common Corpus: fuentes potenciales de texto, no gold; no lote admitido. NorNENARC queda bloqueado por la restricción de no redistribución de textos base; el dataset español de dos anotadores queda excluido por CC BY 4.0; Common Voice solo es auxiliar de idioma/segmentación.
 - No se descargó ni se incorporó ningún nuevo corpus de esta auditoría.
 - No se creó DATA-30 narrativo validado.
 - No se ejecutó el entrenamiento de ocho habilidades ni se produjo checkpoint de COMPRENSIÓN-30.

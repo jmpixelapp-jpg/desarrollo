@@ -50,7 +50,8 @@ test("returns partial evidence if one engine fails and does not hide its failure
   const result=await analyzeWithRuntime30Engines(bundle,request);
   assert.equal(result.status,"partial");
   assert.deepEqual(result.unavailableEngines,["neural"]);
-  assert.match(result.failures[0].message,/checkpoint unavailable/);
+  assert.match(result.failures[0].message,/details were withheld/);
+  assert.doesNotMatch(result.failures[0].message,/checkpoint unavailable/);
   assert.equal(result.evidence.length,1);
 });
 
@@ -112,4 +113,16 @@ test("validates per-engine execution deadlines",async()=>{
   };
   await assert.rejects(()=>analyzeWithRuntime30Engines(bundle,request,{timeoutMs:0}),/between 1 and 60000/);
   await assert.rejects(()=>analyzeWithRuntime30Engines(bundle,request,{timeoutMs:60_001}),/between 1 and 60000/);
+});
+
+test("does not copy exception text that could contain manuscript or corpus fragments into diagnostics",async()=>{
+  const secret="PRIVATE-MANUSCRIPT-FRAGMENT-DO-NOT-LOG";
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>{throw new Error("parser failed near "+secret);}},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,request);
+  assert.equal(result.status,"partial");
+  assert.doesNotMatch(JSON.stringify(result.failures),new RegExp(secret));
+  assert.match(result.failures[0].message,/withheld to protect source text/);
 });

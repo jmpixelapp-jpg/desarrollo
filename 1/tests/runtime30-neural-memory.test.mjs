@@ -72,7 +72,7 @@ test("memory rejects invalid tags, empty text, oversized entries and invalid bou
 
   const memory = new Runtime30NeuralMemory(checkpoint(), { maxTextCodePoints: 2 });
   assert.throws(() => memory.remember({ memoryId: "bad", languageTag: "en", text: "" }), /empty or exceeds/);
-  assert.throws(() => memory.remember({ memoryId: "bad", languageTag: "en-US", text: "a" }), /exact canonical/);
+  assert.throws(() => memory.remember({ memoryId: "bad", languageTag: "en-XX", text: "a" }), /exact canonical/);
   assert.throws(() => memory.remember({ memoryId: "bad", languageTag: "en", text: "abc" }), /empty or exceeds/);
   assert.throws(() => memory.recall("a", "en", 0), /topK/);
 });

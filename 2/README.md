@@ -20,6 +20,7 @@
 - [Mandato de trabajo](INSTRUCCIONES_IA.md)
 - [Plan y criterios de aceptación](PLAN_DE_TRABAJO.md)
 - [DATA-159 — autorización y trazabilidad de materiales externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md)
+- [DATA-188 — estado ejecutable de corpus externos autorizados y plan paralelo](docs/DATA_188_CURRENT_EXTERNAL_CORPUS_EXECUTION_PLAN_2026-12-06.md)
 - [DATA-178 — procedimiento de adquisición y preparación en seis pasos](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md)
 - [DATA-179 — declaración de autoría humana e intake v2](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)

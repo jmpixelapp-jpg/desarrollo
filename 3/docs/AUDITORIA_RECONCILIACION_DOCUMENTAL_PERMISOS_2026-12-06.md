@@ -298,3 +298,13 @@ Estos workflows pertenecen al commit anterior, no al último commit documental `
 Esas frases contradicen la directiva raíz vigente `DESARROLLO_PARALELO_3_AREAS.md`, la arquitectura maestra y los encabezados actuales de `2/README.md`/`2/INSTRUCCIONES_IA.md` que ya ordenan trabajo simultáneo. No se editaron archivos de propiedad de Área 2 desde esta rama de Área 3; requieren reconciliación por el responsable de DATA-30. Hasta esa corrección, la regla raíz de desarrollo paralelo tiene precedencia y los gates DATA-30 solo limitan aceptación e integración dependiente.
 
 **Límite adicional:** esta tanda sigue siendo una revisión focalizada de documentos rectores y archivos de alta propagación; no equivale a cotejar semánticamente los 347 Markdown uno por uno.
+
+
+## Estado posterior de workflows (snapshot de commit anterior, 2026-12-06)
+
+En el commit `aa8d6583a8c307a5a55f67c7924676c4ff2e4df9` se observaron:
+- Área 3 Literary Analysis Quality (#47615111141): `failure`; type-check pasó y falló el paso combinado de build/tests.
+- Área 2→3 narrative integration (#47615111096): `cancelled`.
+- Cross-area contract integration (#47615111129): `cancelled`.
+
+Estos resultados corresponden a un commit anterior al HEAD documental actual (`fedec48b6fd1ba27819df678fe8d5a4228479b61`). Para este HEAD la consulta no devolvió runs. No atribuir los fallos/cancelaciones a los cambios de documentación: las modificaciones de esta rama son archivos Markdown; tampoco declarar CI aprobada.

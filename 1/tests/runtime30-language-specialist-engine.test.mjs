@@ -7,12 +7,12 @@ test("runs the project-owned linguistic runtime and abstains without reviewed re
  const result=await engine.analyze({
   text:"The old key opened the door.",
   languageTag:"en",
-  requestedLayers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity"],
+  requestedLayers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity","idioms","cultural-pragmatics"],
  });
  assert.equal(result.engine,"linguistic-specialist");
- assert.equal(result.evidence.length,7);
+ assert.equal(result.evidence.length,9);
  assert.ok(result.evidence.every(item=>item.status==="unavailable"));
- assert.deepEqual(result.evidence.map(item=>item.layer),["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity"]);
+ assert.deepEqual(result.evidence.map(item=>item.layer),["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity","idioms","cultural-pragmatics"]);
  assert.ok(result.diagnostics.some(item=>item.includes("explicit abstentions are preserved")));
  assert.ok(result.diagnostics.length>0);
 });
@@ -44,4 +44,75 @@ test("preserves runtime rejection as a diagnostic rather than inventing evidence
  const result=await engine.analyze({text:"x",languageTag:"en",requestedLayers:["syntax"]});
  assert.equal(result.evidence.length,0);
  assert.match(result.diagnostics[0]??"",/bad-input/);
+});
+
+
+test("passes caller-supplied adjacent context into the runtime and clips evidence spans to the requested text",async()=>{
+ let observedText="";
+ let observedDocumentId="";
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  runtime:input=>{
+   observedText=new TextDecoder().decode(input.bytes);
+   observedDocumentId=input.documentId;
+   return {
+    status:"complete",engineVersion:"context-runtime",warnings:[],limitations:[],
+    morphologyProfiles:[{nodeId:"m-context",startUtf16:6,endUtf16:10,analysis:{status:"complete",lemma:"word"}}],
+    syntaxProfiles:[],grammaticalRelationProfiles:[],semanticContextProfiles:[],
+    semanticRelationProfiles:[],pragmaticsProfiles:[],interpretationProfiles:[]
+   };
+  }
+ });
+ const result=await engine.analyze({
+  text:"word",contextBefore:"prior!",contextAfter:"after",
+  languageTag:"en",requestedLayers:["morphology"]
+ });
+ assert.equal(observedText,"prior!wordafter");
+ assert.ok(observedDocumentId.includes("1"));
+ assert.deepEqual(result.evidence[0].span,{start:0,end:4});
+ assert.ok(result.diagnostics.some(item=>item.includes("Caller-supplied context")));
+});
+
+test("separates idiom evidence from explicit cultural notes without universalizing culture",async()=>{
+ const provenance={
+  resourceId:"own-pragmatics-en-v1",resourceSha256:"a".repeat(64),
+  sourceReference:"project-owned:en:idiom-pack",reviewEvidenceReference:"ai-review:en:idiom-pack",
+  reviewerReferences:["ai-reviewer:runtime30"],reviewedAt:"2026-12-06T00:00:00.000Z"
+ };
+ const candidate={
+  entryId:"en-spill-beans",expression:"spill the beans",patternType:"idiom",
+  interpretation:"reveal a secret",literalInterpretation:"spill beans",
+  culturalNote:"A figurative expression recorded for this exact locale and register.",
+  register:"colloquial",score:3,positiveCueHits:2,counterCueHits:0,
+  positiveEvidence:[],counterEvidence:[],minimumEvidenceHits:2,minimumScoreMargin:1,provenance
+ };
+ const analysis={
+  schemaVersion:"1.1.0",engineVersion:"0.5.0",operation:"analyze-language-pragmatics",
+  status:"complete",language:{tag:"en",baseLanguage:"en",resolution:"exact-variant"},
+  source:{startUtf16:0,endUtf16:15,textLengthUtf16:15},
+  contextWindow:{startUtf16:0,endUtf16:15,textLengthUtf16:15,scope:"target-sentence"},
+  method:"reviewed-expression-match-with-context-evidence-abstention-and-score-margin",
+  coverage:{occurrenceCount:1,recognizedCount:1,ambiguousCount:0,candidateCount:0,complete:true},
+  occurrences:[{expression:"spill the beans",startUtf16:0,endUtf16:15,decision:"recognized",
+    interpretationStatus:"figurative",selectedEntryId:"en-spill-beans",candidates:[candidate],
+    reason:"context-evidence-supports-one-reviewed-pattern"}],
+  warnings:[],limitations:[]
+ };
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  runtime:()=>({
+   status:"complete",engineVersion:"idiom-runtime",warnings:[],limitations:[],
+   morphologyProfiles:[],syntaxProfiles:[],grammaticalRelationProfiles:[],
+   semanticContextProfiles:[],semanticRelationProfiles:[],
+   pragmaticsProfiles:[{nodeId:"p-idiom",sentenceIndex:0,startUtf16:0,endUtf16:15,analysis}],
+   interpretationProfiles:[]
+  })
+ });
+ const result=await engine.analyze({text:"spill the beans",languageTag:"en",requestedLayers:["idioms","cultural-pragmatics"]});
+ const idioms=result.evidence.find(item=>item.layer==="idioms");
+ const culture=result.evidence.find(item=>item.layer==="cultural-pragmatics");
+ assert.equal(idioms?.status,"candidate");
+ assert.equal(idioms?.payload.matchCount,1);
+ assert.equal(culture?.status,"candidate");
+ assert.equal(culture?.payload.matchCount,1);
+ assert.match(culture?.payload.culturalNotes[0]??"",/exact locale/u);
+ assert.ok(culture?.provenance.includes("own-pragmatics-en-v1"));
 });

@@ -45,10 +45,10 @@ La adquisición primaria y los paquetes que requieren los contratos de Área 2 s
 
 ## 4. Límites de esta auditoría
 
-El árbol de `3/` contiene 347 archivos Markdown en el inventario actualizado del 2026-12-06. Esta tanda corrigió los documentos de entrada y un conjunto focalizado de políticas, planes, auditorías de fuentes y registros históricos de decisión. **No se han leído ni cotejado los 346 archivos completos**, ni se han validado todos los enlaces relativos, referencias cruzadas, scripts, workflows y documentos históricos. Por tanto, esta auditoría no certifica ausencia total de contradicciones en todo el repositorio.
+El árbol de `3/` contiene 347 archivos Markdown en el inventario actualizado del 2026-12-06. Esta tanda corrigió los documentos de entrada y un conjunto focalizado de políticas, planes, auditorías de fuentes y registros históricos de decisión. **No se han leído ni cotejado de forma integral los 347 archivos Markdown**, ni se han validado todos los enlaces relativos, referencias cruzadas, scripts, workflows y documentos históricos. Por tanto, esta auditoría no certifica ausencia total de contradicciones en todo el repositorio.
 
 Queda pendiente:
-1. recorrer los 346 Markdown de Área 3 y clasificar cada mención de corpus, permisos, entrenamiento, evaluación, gold y cuarentena;
+1. recorrer los 347 Markdown de Área 3 y clasificar cada mención de corpus, permisos, entrenamiento, evaluación, gold y cuarentena;
 2. revisar referencias cruzadas y enlaces relativos;
 3. distinguir restricciones específicas de fuente/intake/contrato de la autorización general;
 4. revisar si las reglas de Área 1/2 se atribuyen incorrectamente a Área 3;

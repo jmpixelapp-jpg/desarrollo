@@ -11,11 +11,26 @@
 - UD 2.19: `9b6d9c829ba2e862a2b8e928a3c01f8a3a6e5dfb`, `04a27500163bf0fe8511f6ea0a0e72f444ed7dcd`, `7f6c849805a9225d60ef6439761bede2ad0fa841`, corrección de descubrimiento/metadata `922410b8d83d266bfa1ba2d8f5063f8186f49dc2`.
 - Wikidata CC0: `7e0b705eb651a32d7d7112cc06ebfead2fbd308b`, `7eed6f93516984244ecbec5e615169aa396fd790`, `31f862e1e79eecb13d2c51f71ecb91ea62d1f11e`.
 
-## Verificación al cierre de esta sesión
+## Verificación de ejecución y cambios posteriores (2026-12-06)
 
-Los tres scripts y workflows existen en la rama y sus archivos fueron recuperados nuevamente desde GitHub. No aparece un run de Actions asociado a los commits de adquisición. En este entorno no hay una acción GitHub disponible para ejecutar `workflow_dispatch`, ni un runner/terminal con salida HTTPS que permita bajar los corpus directamente. Por ello no se afirma que los archivos de datos ya estén descargados ni que se hayan producido inventarios.
+Se corrigieron tres puntos y se provocaron ejecuciones reales mediante commits a la rama:
 
-El run previo de siete proxies (`47638027343`) seguía `in_progress` en su job principal; el paso de preparación/entrenamiento no había terminado y no había artefactos publicados. El run de nueve tareas (`47638939755`) no tenía jobs activos al consultarlo. No se ha generado un checkpoint verificado de nueve tareas.
+- Wikidata: `aeb38f20b4669456b6f98849aba0e256900fd2de`. El recolector ahora escribe shards por idioma y actualiza un manifiesto incremental; puede reanudar idiomas completos y evita perder todos los resultados si una consulta posterior falla. Run `47640426830` quedó `pending` en la última consulta. Un run anterior `47640304998` seguía ejecutando la versión anterior; todavía no había artefacto visible.
+- UD 2.19: `314ef28d113efe365c1ad21e49fb4faad2e61e82` corrigió el nombre del contador de idiomas. Run `47640433625` falló porque la página de redirección LINDAT no exponía el archivo como enlace HTML. El log confirmó el fallo. Se reemplazó el descubrimiento por la API oficial DSpace de metadatabitstreams/bitstreams, tomando el nombre y el ID del archivo desde el registro, en commit `6ed3cfbac11defb45decc2a2cddd641089d5699c`. Run `47640471162` estaba `queued`/iniciando al último chequeo. No se declara todavía una descarga UD completada.
+- ONU: `7323a600d9551b15ec51641f4f6ea24fc573901b` añade reutilización de archivos ya descargados en reintentos. Run `47640066044`: el paso `Acquire, hash, and safely extract official UN corpus` terminó con `success`; el paso de publicación del artefacto seguía `in_progress` y aún no se veía el artefacto en la API al último chequeo. Esto confirma adquisición y extracción completadas en el runner, pero todavía falta verificar el artefacto descargable y su manifiesto.
+
+El run de siete proxies (`47638027343`) seguía `in_progress` en el paso de preparación/entrenamiento; no había checkpoint ni artefactos publicados. El run estricto de nueve tareas (`47638939755`) seguía `pending` sin jobs. No se ha generado un checkpoint verificado de nueve tareas. Los runs y sus artefactos deben consultarse de nuevo antes de importar datos o declarar entrenamiento.
+
+## Próximas acciones bloqueantes
+
+1. Recuperar el artefacto ONU cuando termine la publicación; verificar manifiesto, hashes, tamaños, seis idiomas y separación de test/dev.
+2. Confirmar que la API DSpace resuelve y descarga UD 2.19; corregir el parser si el registro devuelve una estructura distinta y revisar inventario/licencias.
+3. Esperar la adquisición incremental de Wikidata y verificar cobertura/filas por código e integridad de hashes.
+4. Importar solo ejemplos fuente-admitidos de UD y ONU en datasets de tareas específicas, sin inventar etiquetas ni convertir triples Wikidata en frases.
+5. Obtener corpus anotados adicionales para las tareas no cubiertas y variantes regionales exactas.
+6. Ampliar el auditor y el motor para que cada una de las nueve habilidades tenga objetivo especializado y evaluación independiente.
+
+
 
 ## Uso real permitido de cada fuente
 

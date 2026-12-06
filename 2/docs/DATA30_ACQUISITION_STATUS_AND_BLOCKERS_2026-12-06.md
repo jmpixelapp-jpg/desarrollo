@@ -31,7 +31,7 @@ El workflow espera los artefactos de UD, ONU y Wikidata, prepara los siete objet
 
 ## Derechos y límites de interpretación
 
-- UD: licencia evaluada por treebank; no asumir que los 402 comparten licencia. CC BY/SA no se incorpora automáticamente.
+- UD: licencia evaluada por treebank; no asumir que los 402 comparten licencia. CC BY 4.0 se admite con atribución explícita; CC BY-SA y C-UDA siguen en revisión; NC/ND se excluyen.
 - ONU: los documentos son traducciones manuales alineadas de seis idiomas oficiales; test/dev oficial se mantiene fuera del train.
 - Wikidata: datos estructurados CC0; relaciones RDF no equivalen a comprensión contextual.
 - Corpus propio: las etiquetas derivadas de metadatos y los objetivos cloze/continuación/contexto siguen siendo proxies.

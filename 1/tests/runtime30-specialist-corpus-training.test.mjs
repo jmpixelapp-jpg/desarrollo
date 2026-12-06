@@ -24,7 +24,7 @@ test("all eight specialist objectives receive language-specific corpus signals i
   assert.equal(result.privacy.literalFeaturesStored,false);
   assert.equal(result.languages.length,30);
   for(const language of result.languages){
-    assert.equal(Object.keys(language.layers).length,8);
+    assert.equal(Object.keys(language.layers).length,9);
     for(const layer of Object.values(language.layers)){
       assert.ok(layer.observations>0);
       assert.ok(layer.distinctFeatureCount>0);

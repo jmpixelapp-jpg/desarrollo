@@ -32,6 +32,11 @@
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md): el propietario autoriza a COMPRENSIÓN-30 a usar datos externos para desarrollo, entrenamiento, calibración y evaluación cuando los derechos y términos de cada fuente cubran la operación. Cada fuente requiere auditoría, manifiesto, procedencia y atribución; lo no autorizado permanece bloqueado.
 
+## Auditoría documental y política de corpus externos — 2026-12-06
+
+- [Auditoría de reconciliación documental](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md): cambios aplicados, autoridad vigente, documentos revisados y alcance pendiente. La revisión es focalizada; no certifica todavía los 346 Markdown.
+- Política operativa: [uso de corpus externos en COMPRENSIÓN-30](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
+
 ## Continuidad entre conversaciones y registro maestro
 
 - [Registro maestro de continuidad y referencias externas](docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md): autorización vigente para uso de corpus externos como datos, límites por fuente, inventario de candidatos, estado de evidencia y cuarentena histórica.

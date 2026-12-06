@@ -16,6 +16,8 @@ export type Runtime30Layer =
   | "grammatical-relations"
   | "semantic-relations"
   | "pragmatics"
+  | "idioms"
+  | "cultural-pragmatics"
   | "ambiguity"
   | "integration";
 

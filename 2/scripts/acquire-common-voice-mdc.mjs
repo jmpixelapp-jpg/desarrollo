@@ -32,7 +32,8 @@ const REGISTRY_PATH=resolve(HERE,"../data/external-training-sources/registry.jso
 const MDC_API="https://mozilladatacollective.com/api";
 export function buildMdcApiUrl(path){
   if(typeof path!=="string"||!path.trim())throw new TypeError("MDC API path must be a non-empty string.");
-  const relativePath=path.replace(/^\\/+|^\\/+/u,"");
+  let relativePath=path;
+  while(relativePath.startsWith("/"))relativePath=relativePath.slice(1);
   return new URL(relativePath,MDC_API.replace(/\\/+$/u,"")+"/");
 }
 const MDC_SITE="https://mozilladatacollective.com";

@@ -425,3 +425,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Se actualizó el [registro maestro de continuidad](docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md) con la fecha y el alcance vigente de uso de datos externos en pruebas, sin confundir fixtures sintéticos con corpus externos admitidos.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Decimoctava tanda de reconciliación (2026-12-06)
+
+- Se alineó el [plan de adquisición de datos reales](docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md) con el catálogo vigente de 97 variantes, dejando el recuento 93 como snapshot histórico del 2026-11-30.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

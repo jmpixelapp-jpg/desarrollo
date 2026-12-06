@@ -63,6 +63,11 @@ async function main() {
     testAccuracy: evaluation.accuracy,
     testCorrect: evaluation.correct,
     byTask: evaluation.byTask,
+    byLanguage: evaluation.byLanguage,
+    byVariant: evaluation.byVariant,
+    byLanguageVariant: evaluation.byLanguageVariant,
+    trainingLanguages: engine.exportArtifact().training.languages,
+    trainingVariants: engine.exportArtifact().training.variants,
     trainingProvenanceCounts: engine.exportArtifact().training.provenanceCounts,
     checkpointFile: checkpointPath,
     checkpointContainsSourceText: false

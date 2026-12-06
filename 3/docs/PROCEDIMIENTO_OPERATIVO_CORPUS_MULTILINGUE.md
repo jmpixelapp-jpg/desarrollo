@@ -4,11 +4,11 @@
 **Estado:** especificación operativa; no declara adquisiciones recibidas  
 **Versión:** 1.0.0  
 **Alcance:** 30 idiomas base y 97 etiquetas BCP-47  
-**Procedencia:** únicamente material original creado específicamente para el proyecto; no incorporar corpus, traducciones, ejemplos ni documentos de terceros.
+**Procedencia de este intake:** únicamente material original creado específicamente para el proyecto. Este procedimiento no incorpora corpus externos al corpus original propio; los datasets externos para entrenamiento/evaluación se gestionan por separado según docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md.
 
 ## 1. Objetivo y límites
 
-Este procedimiento convierte la futura recepción de textos humanos originales en un proceso trazable. Área 3 procesa documentos creados para el proyecto y entregados con declaración verificable de autoría y derechos.
+Este procedimiento convierte la futura recepción de textos humanos originales en un proceso trazable. Su alcance es el corpus original propio y la evidencia humana; no sustituye ni prohíbe la vía separada de datos externos autorizados para entrenamiento/evaluación.
 
 Los fixtures redactados por el asistente son **datos sintéticos de ingeniería**. Sirven para comprobar lectura, Unicode, enrutamiento y rechazo de evidencia falsa. No son textos humanos, no representan hablantes regionales y no pueden elevar el estado de readiness.
 

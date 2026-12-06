@@ -6,6 +6,14 @@ El propietario ha indicado expresamente que no hará nada con Mozilla. Por tanto
 
 La selección activa se limita por ahora a fuentes independientes: ONU Parallel Corpus v1.0 (dominio público), Wikidata estructurado (CC0-1.0) y Wikidata Lexeme (CC0-1.0). Esta selección no basta para entrenar las nueve capacidades. Se deben localizar nuevas fuentes no Mozilla, de dominio público o CC0 verificable, con procedencia, idioma/tag exacto, hash y splits auditables.
 
+
+## Validación posterior a retirar Mozilla
+
+- Commit de limpieza de código/workflow: `bca63c8b118074073de95a1f23d0ae07fa683e67`.
+- Ejecución GitHub Actions `47646946844`: **SUCCESS**. Comprobación sintáctica JavaScript: SUCCESS; `npm test --prefix 2`: SUCCESS; limpieza final: SUCCESS.
+- Se verificó además que el PR #395 ya no contiene archivos con nombres `mozilla`, `mcv-lid` ni `mcd-cc0`.
+- La limpieza de documentación quedó registrada en el commit `0e3b3044fc9f67d3af088f138cf6136ec654678d`.
+
 ## Estado actual y límites
 
 - ONU Parallel Corpus v1.0: adquisición completada; seis idiomas base y datos paralelos para traducción.

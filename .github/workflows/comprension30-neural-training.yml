@@ -60,7 +60,7 @@ jobs:
         run: npm run build
       - name: Test RNN architecture, calibration isolation and narrative integration
         working-directory: 3
-        run: node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs
+        run: node --check scripts/train-narrative-external-specialist.mjs && node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs
       - name: Train and evaluate on DATA-77 with validation calibration
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Train external specialist only when Area 2 has admitted a complete rights-reviewed package

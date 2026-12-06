@@ -33,7 +33,11 @@ async function main(){
    }
   }
  }
- if(!counts.train.morphology||!counts.train.syntax)fail("No train examples for both source tasks.");
- process.stdout.write(JSON.stringify({status:"SOURCE_ANNOTATED_SUBSET_AUDITED_NOT_NINE_TASK_READY",counts,sourceTagsByTask:{morphology:[...tags.morphology].sort(),syntax:[...tags.syntax].sort()},sourceTagCoverageIsBaseLanguageOnly:true,reviewStatus:"source-annotated",rights:"only explicit public-domain/CC0 treebanks",documents:docs.size,strictNineTaskGate:"unchanged-and-still-required-for-nine-task-run"},null,2)+"\n");
+ const admittedTreebanks=eligible.size;
+ const matchedSourceTags={morphology:[...tags.morphology].sort(),syntax:[...tags.syntax].sort()};
+ const status=counts.train.morphology&&counts.train.syntax
+  ?"SOURCE_ANNOTATED_SUBSET_AUDITED_NOT_NINE_TASK_READY"
+  :"NO_DATA30_TAG_MATCHING_PD_CC0_TREEBANKS";
+ process.stdout.write(JSON.stringify({status,counts,admittedTreebanks,sourceTagsByTask:matchedSourceTags,sourceTagCoverageIsBaseLanguageOnly:true,reviewStatus:"source-annotated",rights:"only explicit public-domain/CC0 treebanks",documents:docs.size,strictNineTaskGate:"unchanged-and-still-required-for-nine-task-run",limitation:"An empty eligible subset is a documented source-coverage result, not permission to substitute non-PD/CC0 data."},null,2)+"\n");
 }
 main().catch(e=>{process.stderr.write("UD SOURCE-ANNOTATION AUDIT FAILED: "+(e?.stack??String(e))+"\n");process.exitCode=1;});

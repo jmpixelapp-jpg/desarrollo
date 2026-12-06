@@ -1,3 +1,5 @@
+> **Aclaración de alcance — 2026-12-06:** este plan describe una ruta de trabajo e integración concreta y no limita la autorización transversal de corpus externos de COMPRENSIÓN-30. DATA-30 mantiene el intake primario de paquetes compartidos; Área 3 puede investigar, seleccionar y usar fuentes externas admitidas, y solo adquiere directamente cuando el contrato/ficha de la fuente y la política aplicable se lo asignen expresamente. La recepción mediante snapshots/DTO de Área 1 o paquetes compartidos de Área 2 es una ruta de integración, no una prohibición de otras fuentes asignadas. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [política de corpus externos de COMPRENSIÓN-30](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
+
 # Plan operativo de adquisición de datos reales — 30 idiomas
 
 **Fecha de apertura:** 2026-11-30  

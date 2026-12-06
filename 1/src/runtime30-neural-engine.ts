@@ -213,6 +213,12 @@ export function predictRuntime30NextCodePoint(
   if(!Number.isInteger(topK)||topK<1||topK>32)throw new Error("topK must be between 1 and 32.");
   const points=Array.from(normalizeUnicodeCanonical(context));if(points.length===0)return [];
   const selectedLanguage=languageTag??checkpoint.languageTags[0];
+  if (selectedLanguage !== undefined) {
+    const resolution = resolveLanguageTag(selectedLanguage);
+    if (resolution.status !== "catalogued" || resolution.canonicalTag !== selectedLanguage) {
+      throw new Error("Neural inference requires an exact canonical RUNTIME-30 language tag.");
+    }
+  }
   let languageIndex=checkpoint.languageTags.indexOf(selectedLanguage??"");
   if(languageIndex<0&&selectedLanguage){
     const requestedBase=selectedLanguage.split("-")[0]?.toLowerCase();

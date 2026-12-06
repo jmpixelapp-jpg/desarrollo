@@ -170,6 +170,10 @@ export class NarrativeNeuralSequenceEngine {
       taskCounts[ex.task]=(taskCounts[ex.task] ?? 0)+1;
       labelCounts[ex.task+":"+ex.label]=(labelCounts[ex.task+":"+ex.label] ?? 0)+1;
       provenanceCounts[ex.provenance.origin]=(provenanceCounts[ex.provenance.origin] ?? 0)+1;
+      const tokenCount=ex.text.normalize("NFKC").match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu)?.length ?? 0;
+      totalTokens+=tokenCount;
+      retainedTokens+=Math.min(tokenCount,maxTokens);
+      if(tokenCount>maxTokens) sampledExamples+=1;
       if (ex.text.normalize("NFKC").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu)?.length ?? 0 > maxTokens) truncatedExamples+=1;
       if (ex.provenance.origin==="synthetic-test" && config.allowSyntheticTestData!==true) {
         throw new TypeError("Datos sintéticos solo permitidos con allowSyntheticTestData=true.");

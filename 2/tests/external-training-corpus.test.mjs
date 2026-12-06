@@ -35,6 +35,7 @@ test("maps ISO-639-1/3 and never invents a regional tag", () => {
 
 test("license screening defaults to Public Domain and CC0 only", () => {
   assert.equal(classifyExternalLicense("Public Domain").status, "approved");
+  assert.equal(classifyExternalLicense("U.S. federal public domain").status, "blocked");
   assert.equal(classifyExternalLicense("CC0-1.0").status, "approved");
   assert.equal(classifyExternalLicense("CC-BY-4.0").status, "blocked");
   assert.equal(classifyExternalLicense("CC-BY-NC-4.0", { allowAttribution: true }).status, "blocked");

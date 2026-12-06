@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const ENGINE_ID = "DATA30-SHARED-MULTITASK-NEURAL-ENGINE";
-export const ENGINE_VERSION = "0.1.0-experimental";
+export const ENGINE_VERSION = "0.1.1-experimental";
 export const TASKS = Object.freeze([
   "language-recognition", "morphology", "syntax", "semantics", "context",
   "comprehension", "generation", "translation", "regional-variant"
@@ -98,6 +98,11 @@ function trainOne(model, vocab, example, options) {
   const { combined, hidden } = forwardEncoder(model, source, taskIndex);
   const d = model.embeddingSize, v = model.vocabularySize;
   const hiddenGradient = new Float64Array(d);
+  // Backpropagation must propagate through the weights used by the forward pass.
+  // Keep immutable snapshots; updating a matrix before using it for the chain rule
+  // silently changes the gradient being calculated.
+  const decoderWeightsBeforeUpdate = model.decoderWeights.map(row => Float64Array.from(row));
+  const encoderWeightsBeforeUpdate = model.encoderWeights.map(row => Float64Array.from(row));
   let loss = 0;
   let previous = 2;
   for (let step=0;step<target.length;step++) {
@@ -115,7 +120,7 @@ function trainOne(model, vocab, example, options) {
     for (let k=0;k<v;k++) {
       const gradient = probabilities[k] - (k === expected ? 1 : 0);
       for (let j=0;j<d;j++) {
-        stateGradient[j] += gradient * model.decoderWeights[k][j] / target.length;
+        stateGradient[j] += gradient * decoderWeightsBeforeUpdate[k][j] / target.length;
         model.decoderWeights[k][j] -= options.learningRate * gradient * state[j] / target.length;
       }
       model.decoderBias[k] -= options.learningRate * gradient / target.length;
@@ -132,7 +137,7 @@ function trainOne(model, vocab, example, options) {
     model.encoderBias[i] -= options.learningRate * preActivationGradient[i];
     for (let j=0;j<d;j++) {
       model.encoderWeights[i][j] -= options.learningRate * preActivationGradient[i] * combined[j];
-      const contribution = model.encoderWeights[i][j] * preActivationGradient[i];
+      const contribution = encoderWeightsBeforeUpdate[i][j] * preActivationGradient[i];
       model.taskEmbeddings[taskIndex][j] -= options.learningRate * contribution;
       const perSource = options.learningRate * contribution / source.length;
       for (const sourceId of source) model.embeddings[sourceId][j] -= perSource;

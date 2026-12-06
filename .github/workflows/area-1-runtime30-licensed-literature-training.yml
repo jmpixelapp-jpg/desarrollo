@@ -78,14 +78,41 @@ jobs:
           TEMP_TRAINING_DIR="$(mktemp -d)"
           chmod 700 "$TEMP_TRAINING_DIR"
           echo "TEMP_TRAINING_DIR=$TEMP_TRAINING_DIR" >> "$GITHUB_ENV"
-      - name: Acquire every approved work, train all private engines and test runtime integration
+      - name: Acquire approved works, resume neural training when private storage is configured, and verify runtime
         env:
           TMPDIR: ${{ runner.temp }}
+          RUNTIME30_CHECKPOINT_STORE_URL: ${{ secrets.RUNTIME30_CHECKPOINT_STORE_URL }}
+          RUNTIME30_CHECKPOINT_STORE_TOKEN: ${{ secrets.RUNTIME30_CHECKPOINT_STORE_TOKEN }}
+          RUNTIME30_CHECKPOINT_ENCRYPTION_KEY: ${{ secrets.RUNTIME30_CHECKPOINT_ENCRYPTION_KEY }}
         run: |
           set -euo pipefail
-          npm run train:approved-literature-runtime30 --prefix 1 -- \
-            --max-code-points=120000 \
-            --output="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.json"
+          CHECKPOINT_SCRIPT="1/scripts/runtime30-private-checkpoint-store.mjs"
+          PREVIOUS_NEURAL="$TEMP_TRAINING_DIR/previous-neural-checkpoint.json"
+          TRAIN_ARGS=(--max-code-points=120000 --output="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.json")
+          CONFIGURED=0
+          for value in "$RUNTIME30_CHECKPOINT_STORE_URL" "$RUNTIME30_CHECKPOINT_STORE_TOKEN" "$RUNTIME30_CHECKPOINT_ENCRYPTION_KEY"; do
+            if [ -n "$value" ]; then CONFIGURED=$((CONFIGURED+1)); fi
+          done
+          if [ "$CONFIGURED" -ne 0 ] && [ "$CONFIGURED" -ne 3 ]; then
+            echo "Checkpoint storage is partially configured; refusing unsafe fallback."
+            exit 1
+          fi
+          if [ "$CONFIGURED" -eq 3 ]; then
+            node "$CHECKPOINT_SCRIPT" pull --output="$PREVIOUS_NEURAL"
+            if [ -f "$PREVIOUS_NEURAL" ]; then
+              TRAIN_ARGS+=(--resume-neural-checkpoint="$PREVIOUS_NEURAL")
+              echo "A private authenticated neural checkpoint was restored."
+            else
+              echo "No previous checkpoint exists; this is the first private training cycle."
+            fi
+          else
+            echo "Private checkpoint storage is not configured; this run trains from scratch and does not claim incremental persistence."
+          fi
+          npm run train:approved-literature-runtime30 --prefix 1 -- "${TRAIN_ARGS[@]}"
+          if [ "$CONFIGURED" -eq 3 ]; then
+            node "$CHECKPOINT_SCRIPT" push --input="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.neural-checkpoint.json"
+            echo "The updated neural checkpoint was encrypted and stored remotely."
+          fi
       - name: Remove source text, OCR and derived private profile from the public runner
         if: always()
         run: |

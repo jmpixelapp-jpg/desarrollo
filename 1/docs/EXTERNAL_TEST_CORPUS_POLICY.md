@@ -1,3 +1,5 @@
+> **Aclaración de alcance — 2026-12-06:** este documento regula exclusivamente el flujo de corpus de prueba privado que identifica y sus restricciones de privacidad. Su finalidad «test-only» no limita otros usos de corpus externos autorizados para desarrollo en RUNTIME-30, DATA-30 o COMPRENSIÓN-30. La autorización transversal de datos está en [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md); los pipelines de entrenamiento de RUNTIME-30 conservan sus políticas y allowlist específicas.
+
 > **AVISO DE VIGENCIA — 2026-12-06:** este documento describe el permiso estadístico original. Su frase «únicamente entrenamiento estadístico» queda ampliada por `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`: también se autoriza entrenamiento privado de un motor neuronal propio con las mismas 30 fuentes exactas. No habilita otras fuentes ni modelos de terceros. La norma completa es [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md).
 
 # Área 1 — política vigente de corpus externo para RUNTIME-30

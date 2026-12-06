@@ -394,9 +394,15 @@ export class NarrativeNeuralEngine {
     return this.#artifact.training.languages.includes(language);
   }
 
-  /** Language-aware inference abstains instead of applying an unsupported language checkpoint. */
-  predictForLanguage(task: NarrativeNeuralTask, text: string, language: string, threshold = 0.55): NarrativeNeuralPrediction {
-    if (!this.supportsLanguage(language)) {
+  /** True only for an exact variant tag represented in the actual training partition. */
+  supportsVariant(variantTag: string): boolean {
+    return this.#artifact.training.variants.includes(variantTag);
+  }
+
+  /** Language- and variant-aware inference abstains on unknown or unseen tags. */
+  predictForDocument(task: NarrativeNeuralTask, text: string, language: string,
+    variantTag: string | undefined, threshold = 0.55): NarrativeNeuralPrediction {
+    if (!this.supportsLanguage(language) || !variantTag || !this.supportsVariant(variantTag)) {
       invariant(typeof text === "string" && text.trim().length > 0 && text.length <= 16_384,
         "El texto de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");
       invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "threshold fuera de rango.");

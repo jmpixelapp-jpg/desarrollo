@@ -1,3 +1,5 @@
+> **DIRECTIVA VIGENTE — 2026-12-06:** RUNTIME-30 no tendrá validación humana externa obligatoria. El asistente asume la evaluación lingüística por IA, la revisión adversarial, la corrección y las regresiones en las cinco capas y las variantes. Las menciones posteriores en este plan a revisores humanos, doble revisión, adjudicación, autenticación o aceptación nativa son registros/requisitos históricos de otras rutas y no pueden bloquear RUNTIME-30. La política operativa vigente es [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Las autorizaciones de corpus no cambian.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Ninguna espera el cierre/gate de otra para desarrollar tareas independientes. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, nunca el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Las instrucciones históricas incompatibles quedan sustituidas. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---

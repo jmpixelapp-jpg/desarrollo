@@ -1,3 +1,14 @@
+## 2026-12-06 — entrega inicial del motor neuronal y corrección de guardia de permisos
+
+- Implementación añadida en `src/runtime30-neural-engine.ts`: modelo neuronal propio de contexto de un carácter (embedding, tanh, softmax), entrenamiento SGD determinista, inferencia top-k, serialización/validación de checkpoint e integración con el contrato común. Exports en `src/index.ts`.
+- Suite añadida en `tests/runtime30-neural-engine.test.mjs`: determinismo, descenso de pérdida, bloqueo de fuentes no allowlisted, Unicode, round-trip de checkpoint e integración como evidencia candidata ortográfica.
+- Guía añadida: `docs/RUNTIME30_NEURAL_ENGINE_BASELINE.md`.
+- El baseline es un primer modelo neuronal acotado; no es LLM/Transformer, parser, ni comprensión contextual profunda. **No se ha ejecutado entrenamiento sobre las 30 obras ni existe checkpoint real validado**. El módulo de entrenamiento aún debe conectarse al cargador autorizado y ejecutarse de forma privada.
+- La primera CI observada (#47612374525) compiló y pasó type-check, pero falló en una regresión de política obsoleta que aún afirmaba que solo se permitía entrenamiento estadístico. Se actualizó `tests/project-external-corpus-authorization.test.mjs` para reflejar el permiso neuronal del 2026-12-06. La suite de regresiones quedó omitida por el fallo previo; no se declara PASS. Los workflows principales de esa tanda fueron cancelados por commits posteriores y la última revisión no tiene todavía resultado CI consultable.
+- Los cambios están en `main`; no se creó rama. El código, pruebas y documentación se incorporaron mediante commits individuales. Próximo gate: CI completa verde y corrección de cualquier fallo del baseline antes de conectar corpus y custodiar checkpoints privados.
+
+---
+
 ## 2026-12-06 — primera implementación neuronal propia incorporada
 
 - Añadido `src/runtime30-neural-engine.ts`: baseline neuronal entrenable de siguiente punto de código Unicode (embedding, capa tanh y softmax), entrenamiento SGD determinista, inferencia top-k, serialización/validación de checkpoint e implementación del contrato del motor neuronal.

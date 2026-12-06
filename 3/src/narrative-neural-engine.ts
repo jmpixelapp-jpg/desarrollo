@@ -183,6 +183,42 @@ export class NarrativeNeuralEngine {
   readonly #artifact: NarrativeNeuralModelArtifact;
   private constructor(artifact: NarrativeNeuralModelArtifact) { this.#artifact = deepFreeze(artifact); }
 
+  /** Rehydrates a project-owned checkpoint after strict shape and finite-value checks. */
+  static fromArtifact(artifact: NarrativeNeuralModelArtifact): NarrativeNeuralEngine {
+    invariant(artifact && artifact.format === "comprension30-neural-model" &&
+      artifact.version === NARRATIVE_NEURAL_ENGINE_VERSION &&
+      artifact.architecture === NARRATIVE_NEURAL_ARCHITECTURE,
+      "El checkpoint no pertenece a esta arquitectura/version.");
+    invariant(Number.isSafeInteger(artifact.inputSize) && artifact.inputSize >= 64 && artifact.inputSize <= 4096 &&
+      Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 8 && artifact.hiddenSize <= 512,
+      "Dimensiones del checkpoint fuera de rango.");
+    invariant(Number.isSafeInteger(artifact.encoderSeed), "Semilla del checkpoint inválida.");
+    invariant(Array.isArray(artifact.encoderWeights) && artifact.encoderWeights.length === artifact.hiddenSize &&
+      artifact.encoderWeights.every(row => Array.isArray(row) && row.length === artifact.inputSize &&
+        row.every(Number.isFinite)), "Pesos del codificador inválidos.");
+    invariant(Array.isArray(artifact.encoderBias) && artifact.encoderBias.length === artifact.hiddenSize &&
+      artifact.encoderBias.every(Number.isFinite), "Sesgos del codificador inválidos.");
+    invariant(artifact.heads && typeof artifact.heads === "object" &&
+      Object.keys(artifact.heads).length > 0, "El checkpoint no contiene cabezas de tarea.");
+    for (const [task, head] of Object.entries(artifact.heads)) {
+      invariant(["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(task),
+        "Cabeza de tarea no reconocida.");
+      invariant(Array.isArray(head.labels) && head.labels.length >= 2 &&
+        head.labels.every(label => typeof label === "string" && label.trim() === label && label.length > 0) &&
+        new Set(head.labels).size === head.labels.length, "Etiquetas del checkpoint inválidas.");
+      invariant(Array.isArray(head.outputWeights) && head.outputWeights.length === head.labels.length &&
+        head.outputWeights.every(row => Array.isArray(row) && row.length === artifact.hiddenSize &&
+          row.every(Number.isFinite)), "Pesos de salida inválidos.");
+      invariant(Array.isArray(head.outputBias) && head.outputBias.length === head.labels.length &&
+        head.outputBias.every(Number.isFinite), "Sesgos de salida inválidos.");
+    }
+    invariant(artifact.training && artifact.training.architecture === NARRATIVE_NEURAL_ARCHITECTURE &&
+      Number.isSafeInteger(artifact.training.examplesSeen) && artifact.training.examplesSeen >= 2,
+      "Metadatos de entrenamiento inválidos.");
+    const copy = JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralModelArtifact;
+    return new NarrativeNeuralEngine(copy);
+  }
+
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralConfig = {}): NarrativeNeuralEngine {
     invariant(Array.isArray(examples) && examples.length >= 2 && examples.length <= 250_000,
       "Se requieren entre 2 y 250.000 ejemplos de entrenamiento.");

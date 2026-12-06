@@ -50,3 +50,13 @@
 - Próxima implementación: adaptador autenticado a la API oficial MDC (crear sesión de descarga y descargar el paquete de la ficha exacta), sin rehosting ni redistribución; extracción privada en el runner; seleccionar solo `sentence`, eliminar audio/IDs/demografía y generar recibos agregados. No se ejecutó descarga porque no hay credencial MDC configurada ni adaptador probado.
 - Fuentes oficiales revisadas: https://common-voice.github.io/common-voice-docs/en/datasets/ ; https://commonvoice.mozilla.org/en/terms ; https://community.mozilladatacollective.com/faq-can-i-get-the-common-voice-or-other-mdc-datasets-from-other-platforms-like-github-or-hugging-face/ .
 - Este cambio no modifica la autorización Tatoeba CC0, Wikisource por obra ni el inventario MOT; tampoco cuenta idiomas nuevos.
+
+
+## DATA-187 — importador privado MOT v1.11 (2026-12-06)
+
+- Añadido `scripts/prepare-mot-training-corpus.mjs` y el comando `prepare:mot-training-corpus`.
+- La selección se restringe a 16 nombres exactos de assets del release v1.11 y a sus tamaños registrados; solo se procesa un asset por ejecución. Descarga HTTPS, host final limitado a GitHub Releases, tamaño exacto, SHA-256 local, límite de 1 GiB por asset, extracción tar en streaming con máximo 8 GiB expandidos y 16 MiB por JSON, checksum de cabecera, rechazo de links/PAX/sparse, traversal y rutas absolutas.
+- Los documentos con `paragraphs` o `sentences` se preparan como JSONL privado con licencia CC-BY-4.0 y cita de Palen-Michel, Kim y Lignos (LREC 2022); las atribuciones se escriben en flujo JSONL separado para evitar acumularlas en memoria. Solo se emite un tag base exacto presente en el catálogo. No se infieren variantes regionales.
+- El SHA-256 registrado se calcula durante la descarga; no existe checksum upstream verificado en el manifiesto revisado, por lo que el valor no acredita por sí solo autenticidad del editor.
+- Añadida prueba CLI para ayuda y rechazo de assets fuera de allowlist. No se ha ejecutado el script contra un asset real ni las suites CI; el importador queda registrado como implementado-no-ejecutado. No se contabiliza cobertura ni entrenamiento.
+- Próximo paso: ejecutar primero el asset griego de menor tamaño en un runner con espacio privado, revisar formato real/tar entries y resultado de extracción; corregir parser si el release usa extensiones tar no contempladas. Después integrar registros CC-BY al entrenador con atribución preservada y holdout por documento.

@@ -68,9 +68,9 @@ La salida consolidada debe preservar el ledger de evidencia y permitir reconstru
 
 ## Política de datos, licencias y privacidad
 
-- Para el motor estadístico, seguir estrictamente `AGENTS.md`, `PROJECT_PERMISSIONS.md`, `1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` y la allowlist exacta `1/data/external-corpus/authorized-literature-sources-v1.json`.
-- La autorización estadística actual no se amplía por esta arquitectura.
-- Antes de entrenar el motor neuronal con material externo, obtener una ampliación expresa que mencione ese uso, revisar licencia/procedencia por obra y registrar la decisión.
+- Para el motor estadístico y el neuronal, seguir estrictamente `AGENTS.md`, `PROJECT_PERMISSIONS.md`, `1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md`, `1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md` y la allowlist exacta `1/data/external-corpus/authorized-literature-sources-v1.json`.
+- El motor estadístico usa la autorización `OWNER-CC0-PD-TRAINING-2026-12-05`; el motor neuronal propio usa la ampliación `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`. Ambos permisos cubren solo las mismas 30 fuentes exactas y no habilitan fuentes nuevas.
+- El entrenamiento neuronal privado con esas 30 fuentes ya está autorizado; no solicitar una autorización adicional para ese uso. Comprobar licencia/procedencia por obra antes de cada adquisición y registrar cada ejecución.
 - Los datos sintéticos originales pueden usarse para pruebas de contrato y desarrollo, pero no deben presentarse como exposición lingüística auténtica ni como gold.
 - No almacenar ni subir corpus bruto, extractos, OCR, frases fuente o datos privados. No copiar código de terceros.
 

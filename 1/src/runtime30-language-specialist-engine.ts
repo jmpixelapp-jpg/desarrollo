@@ -75,6 +75,17 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {
+    const requested = new Set(request.requestedLayers);
+    const supportedRequestedLayers = PROFILE_LAYERS.some(item => requested.has(item.layer)) ||
+      requested.has("idioms") || requested.has("cultural-pragmatics");
+    if (!supportedRequestedLayers) {
+      return {
+        engine: "linguistic-specialist",
+        engineVersion: "language-document-runtime@not-invoked",
+        evidence: [],
+        diagnostics: ["No linguistic-specialist layer was requested; specialist parsing was skipped."],
+      };
+    }
     const contextBefore = request.contextBefore ?? "";
     const contextAfter = request.contextAfter ?? "";
     const combinedText = contextBefore + request.text + contextAfter;
@@ -105,7 +116,6 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     }
     const complete = result as LanguageDocumentRuntimeComplete;
 
-    const requested = new Set(request.requestedLayers);
     const evidence: Runtime30Evidence[] = [];
     for (const descriptor of PROFILE_LAYERS) {
       if (!requested.has(descriptor.layer)) continue;
@@ -118,7 +128,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       const targetProfiles = profiles.filter(profile => profile.startUtf16 < targetEndUtf16 && profile.endUtf16 > targetStartUtf16);
       if (targetProfiles.length === 0) {
         evidence.push({
-          evidenceId: "specialist:" + descriptor.layer + ":unavailable:" + request.languageTag,
+          evidenceId: "specialist:" + descriptor.layer + ":unavailable:" + request.languageTag + ":" + requestSequence,
           engine: "linguistic-specialist",
           engineVersion: complete.engineVersion,
           languageTag: request.languageTag,
@@ -136,7 +146,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         const profile = targetProfiles[index];
         if (!profile) continue;
         evidence.push({
-          evidenceId: "specialist:" + descriptor.layer + ":" + profile.nodeId + ":" + index + ":" + profile.startUtf16,
+          evidenceId: "specialist:" + descriptor.layer + ":" + requestSequence + ":" + profile.nodeId + ":" + index + ":" + profile.startUtf16,
           engine: "linguistic-specialist",
           engineVersion: complete.engineVersion,
           languageTag: request.languageTag,
@@ -158,7 +168,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       if (!requested.has(layer)) continue;
       if (pragmaticsProfiles.length === 0) {
         evidence.push({
-          evidenceId: "specialist:" + layer + ":unavailable:" + request.languageTag,
+          evidenceId: "specialist:" + layer + ":unavailable:" + request.languageTag + ":" + requestSequence,
           engine: "linguistic-specialist",
           engineVersion: complete.engineVersion,
           languageTag: request.languageTag,
@@ -199,7 +209,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         }
         const unavailable = analysis.status === "unavailable";
         evidence.push({
-          evidenceId: "specialist:" + layer + ":" + profile.nodeId + ":" + profile.sentenceIndex,
+          evidenceId: "specialist:" + layer + ":" + requestSequence + ":" + profile.nodeId + ":" + profile.sentenceIndex,
           engine: "linguistic-specialist",
           engineVersion: complete.engineVersion,
           languageTag: request.languageTag,

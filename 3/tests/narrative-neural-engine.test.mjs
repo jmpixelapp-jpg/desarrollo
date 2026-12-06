@@ -39,7 +39,7 @@ const training = [
 ];
 
 test("defines an original trainable multi-task neural architecture", () => {
-  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ngram-mlp-multitask-v1");
+  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-sequence-context-mlp-multitask-v2");
   const engine = NarrativeNeuralEngine.train(training, {
     inputSize: 128, hiddenSize: 24, epochs: 30, learningRate: 0.06, seed: 42
   });
@@ -152,4 +152,19 @@ test("rejects language variants outside the canonical 30-language 97-tag target 
   assert.throws(() => NarrativeNeuralEngine.train([
     invalidLanguage, training[1]
   ]), /Idioma fuera de los 30 idiomas/u);
+});
+
+test("v2 encoder distinguishes reversed event order", () => {
+  const examples = [
+    example("ctx-1", "causal", "La lluvia causó el derrumbe.", "cause-effect"),
+    example("ctx-2", "causal", "El derrumbe causó la lluvia.", "counterfactual"),
+    example("ctx-3", "causal", "La tormenta provocó el apagón.", "cause-effect"),
+    example("ctx-4", "causal", "El apagón provocó la tormenta.", "counterfactual")
+  ];
+  const engine = NarrativeNeuralEngine.train(examples, { epochs: 40, seed: 712 });
+  assert.equal(engine.exportArtifact().architecture, "unicode-sequence-context-mlp-multitask-v2");
+  assert.notEqual(
+    engine.predict("causal", "La lluvia causó el derrumbe.").label,
+    engine.predict("causal", "El derrumbe causó la lluvia.").label
+  );
 });

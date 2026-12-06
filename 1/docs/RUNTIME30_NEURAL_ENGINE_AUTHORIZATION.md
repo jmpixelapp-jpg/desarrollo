@@ -12,21 +12,22 @@ El propietario autoriza expresamente diseñar, implementar, entrenar, ajustar, e
 La autorización incluye:
 - diseñar e implementar desde cero la arquitectura del modelo, encoder, segmentador/tokenizer propio, objetivos de entrenamiento, cabezas de tarea, optimizador, bucles de entrenamiento, inferencia, serialización y evaluación;
 - entrenar y ajustar parámetros propios mediante aprendizaje autosupervisado y/o multitarea;
-- utilizar para ese entrenamiento los textos auténticos de las **30 fuentes exactas** de la allowlist canónica `1/data/external-corpus/authorized-literature-sources-v1.json`, y únicamente esas fuentes mientras no exista una ampliación posterior;
+- utilizar para ese entrenamiento textos auténticos de **tantas fuentes externas como sean necesarias**, sin límite máximo de fuentes ni límite de una fuente por idioma, siempre que cada obra/recurso se verifique individualmente como CC0 1.0 o dominio público comprobable y se registre en la allowlist versionada `1/data/external-corpus/authorized-literature-sources-v1.json`;
 - crear y conservar de forma privada checkpoints, pesos, vocabularios/segmentaciones derivados, manifiestos, métricas y artefactos técnicos del modelo, con hashes, versiones y trazabilidad;
 - utilizar los datos propios/sintéticos del proyecto para pruebas de contratos, depuración y evaluación interna, identificándolos correctamente y sin presentarlos como corpus auténtico ni gold;
 - conectar el motor neuronal con los motores estadístico y lingüístico especializado mediante los contratos de `1/docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`.
 
-Esta autorización amplía expresamente el permiso anterior de RUNTIME-30, que cubría entrenamiento estadístico pero no neuronal. La autorización neuronal **no se extiende** a otras fuentes, repositorios, áreas o proyectos.
+Esta autorización amplía expresamente el permiso anterior de RUNTIME-30, que cubría entrenamiento estadístico pero no neuronal. Para RUNTIME-30, el propietario autoriza agregar nuevas fuentes y repositorios sin solicitar una autorización adicional por cada fuente. El permiso no se extiende a otras áreas o proyectos.
 
 ## 2. Fuentes y licencias
 
-Para entrenamiento neuronal externo se permite exclusivamente el contenido de las 30 entradas exactas de la allowlist vigente. Se mantienen todas las comprobaciones por obra: identidad, autoría, idioma/variante, edición, procedencia, jurisdicción, licencia, integridad y calidad/OCR.
+Para entrenamiento estadístico y neuronal externo se permite ampliar la allowlist con cualquier cantidad de obras y recursos adicionales. Las 30 entradas iniciales son el punto de partida, no un techo. Cada entrada nueva debe superar las comprobaciones por obra: identidad, autoría, idioma/variante, edición, procedencia, jurisdicción, licencia, integridad y calidad/OCR.
 
 - Aceptar únicamente las obras cuya entrada individual haya sido verificada como CC0 1.0 o dominio público en la jurisdicción pertinente.
-- No extender el permiso a otras obras del mismo repositorio, colecciones completas, nuevas ediciones, traducciones o fuentes parecidas.
-- Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier fuente fuera de la allowlist siguen bloqueados para adquisición y entrenamiento.
-- Una fuente adicional requiere nueva autorización expresa, actualización versionada de la allowlist y auditoría de licencia/procedencia antes de descargarla.
+- No dar por autorizada una colección completa por el mero hecho de que una obra de ella sea CC0/PD: cada obra/recurso debe tener evidencia propia de derechos y procedencia.
+- No usar material CC-BY, CC-BY-SA, CC-BY-NC, CC-BY-ND, licencias desconocidas o derechos no verificables. No usar traducciones/ediciones modernas protegidas.
+- La autorización del propietario ya cubre nuevas fuentes; no se requiere pedir permiso adicional por cada una. Sí es obligatorio incorporarlas a la allowlist versionada y completar la auditoría de licencia/procedencia antes de adquirirlas.
+- Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier otra fuente deben evaluarse individualmente; quedan fuera hasta que se demuestre CC0 1.0 o dominio público verificable. No se aceptan automáticamente por nombre de corpus.
 - Esta autorización no permite copiar ni adaptar código de terceros.
 
 ## 3. Implementación propia y exclusión de modelos de terceros
@@ -83,7 +84,7 @@ Cada tanda de trabajo debe tocar más de un frente cuando sea técnicamente razo
 
 ## 8. Límites de esta autorización
 
-Esta aprobación permite el desarrollo y entrenamiento privado del motor neuronal propio con las fuentes enumeradas. No garantiza que el modelo alcance comprensión completa, no equivale a una certificación lingüística, no aprueba la publicación de pesos y no libera ninguna fuente externa adicional. Los permisos legales/licencias por obra siguen siendo condición previa de uso.
+Esta aprobación permite el desarrollo y entrenamiento privado de los motores propios estadístico y neuronal con un número ilimitado de fuentes adicionales, sujeto a verificación individual CC0 1.0/dominio público y registro de procedencia. No garantiza comprensión completa, no equivale a certificación lingüística, no aprueba publicación de pesos y no elimina la obligación de verificar derechos por obra.
 
 ## 9. Registro y rendición de cuentas
 

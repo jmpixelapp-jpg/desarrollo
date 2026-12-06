@@ -3,9 +3,11 @@
 > **REGISTRO DE CANDIDATOS — USO CONDICIONADO:** la autorización del propietario para COMPRENSIÓN-30 permite utilizar corpus externos como datos de desarrollo, entrenamiento, calibración y evaluación. Este registro no aprueba por sí solo ninguna fuente. Antes de descargar o procesar, verificar derechos del texto y de las anotaciones, licencia, jurisdicción, privacidad, finalidad, procedencia y condiciones de acceso. Política: [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
 
 
-**Fecha:** 2026-11-30  
-**Estado:** investigación de fuentes; no se declara ninguna colección descargada ni autorizada para incorporación.  
-**Política:** datos externos solo para evaluación cuando la licencia, finalidad y custodia estén verificadas; código y analizadores del producto siguen siendo propios.
+**Fecha del registro base:** 2026-11-30  
+**Naturaleza:** bitácora de investigación y snapshots de candidatos; sus conteos describen las verificaciones realizadas en cada fecha y no deben presentarse como estado actual sin revalidación.  
+**Política vigente:** corpus externos como datos pueden evaluarse para desarrollo, entrenamiento, calibración, regresión y evaluación conforme a `POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`; cada fuente/release/finalidad requiere admisión individual. El código y los analizadores del producto siguen siendo propios.
+
+> **Aclaración de alcance:** los valores históricos `0 descargados`, `0 admitidos`, `0/30` y `0/97` son fotografías del inventario al momento de cada auditoría. No constituyen una prohibición general ni certifican el estado presente. La autorización del propietario no cambia por sí sola esos contadores: solo se actualizan con evidencia de adquisición, revisión de derechos, admisión y uso. Los requisitos de originales propios y gold humano se contabilizan por separado y no se sustituyen automáticamente con corpus externos.
 
 ## Fuentes generales investigadas
 

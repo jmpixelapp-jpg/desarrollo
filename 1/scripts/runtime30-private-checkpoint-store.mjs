@@ -11,7 +11,8 @@ import {fileURLToPath,pathToFileURL} from "node:url";
 
 export const RUNTIME30_CHECKPOINT_ENVELOPE_SCHEMA="runtime30-encrypted-checkpoint-envelope/1";
 const AAD="RUNTIME30-PRIVATE-CHECKPOINT/1";
-const MAX_BYTES=128*1024*1024;
+const MAX_BYTES=50*1024*1024;
+const MAX_ENVELOPE_BYTES=Math.ceil(MAX_BYTES*4/3)+16_384;
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..","..");
 
 function sha256(value){return createHash("sha256").update(value).digest("hex");}
@@ -29,7 +30,7 @@ function validateEndpoint(value){
   return url.toString();
 }
 export function encryptRuntime30Checkpoint(plaintext,keyBase64){
-  if(typeof plaintext!=="string"||Buffer.byteLength(plaintext,"utf8")>MAX_BYTES)throw new Error("Checkpoint plaintext is invalid or exceeds the 128 MiB limit.");
+  if(typeof plaintext!=="string"||Buffer.byteLength(plaintext,"utf8")>MAX_BYTES)throw new Error("Checkpoint plaintext is invalid or exceeds the 50 MiB limit.");
   JSON.parse(plaintext);
   const key=requiredKey(keyBase64),nonce=randomBytes(12);
   const cipher=createCipheriv("aes-256-gcm",key,nonce);
@@ -47,7 +48,7 @@ export function encryptRuntime30Checkpoint(plaintext,keyBase64){
   return JSON.stringify(envelope)+"\n";
 }
 export function decryptRuntime30Checkpoint(envelopeText,keyBase64){
-  if(typeof envelopeText!=="string"||Buffer.byteLength(envelopeText,"utf8")>MAX_BYTES+16_384)throw new Error("Encrypted checkpoint envelope is invalid or too large.");
+  if(typeof envelopeText!=="string"||Buffer.byteLength(envelopeText,"utf8")>MAX_ENVELOPE_BYTES)throw new Error("Encrypted checkpoint envelope is invalid or too large.");
   let envelope;
   try{envelope=JSON.parse(envelopeText);}catch{throw new Error("Encrypted checkpoint envelope is not valid JSON.");}
   if(envelope?.schema!==RUNTIME30_CHECKPOINT_ENVELOPE_SCHEMA||envelope.algorithm!=="AES-256-GCM"||envelope.aad!==AAD||

@@ -138,6 +138,8 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(report.specialistCorpusPretraining.layersTrained.length,9);
  assert.equal(report.specialistCorpusPretraining.perLanguage.length,30);
  assert.ok(report.specialistCorpusPretraining.perLanguage.every(language=>Object.values(language.layerObservations).length===9&&Object.values(language.layerObservations).every(count=>count>0)));
+ assert.ok(report.specialistCorpusPretraining.perLanguage.every(language=>
+  typeof language.tokenizationStrategy==="string"&&language.tokenCount>0&&language.sentenceCount>0));
  assert.equal(report.trainingExecuted,true);
  assert.deepEqual(report.holdoutSplit,{
   strategy:"interleaved-contiguous-blocks-with-separate-sequences",

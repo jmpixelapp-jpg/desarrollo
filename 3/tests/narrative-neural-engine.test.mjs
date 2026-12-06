@@ -63,6 +63,9 @@ test("keeps holdout evaluation separate from training", () => {
   assert.equal(result.examples, 2);
   assert.ok(result.accuracy >= 0 && result.accuracy <= 1);
   assert.equal(result.byTask.character.examples, 2);
+  assert.equal(result.byLanguage.es.examples, 2);
+  assert.equal(result.byVariant["es-ES"].examples, 2);
+  assert.equal(result.byLanguageVariant["es/es-ES"].accuracy, result.accuracy);
   assert.throws(() => engine.evaluate([training[0]]), /no admite ejemplos de entrenamiento/u);
 });
 

@@ -260,8 +260,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  }
  const withinWorkHoldoutEvaluation={
   status:holdoutRecordsScored===30?"complete":"partial",
-  method:"non-overlapping-final-25-percent-of-each-source-sample",
-  scope:"same-source internal holdout; not independent external gold",
+  method:"interleaved-16-contiguous-blocks-reserving-every-fourth-block",
+  scope:"same-source interleaved internal holdout; not independent external gold",
   scoreInterpretation:"unnormalized ranking diagnostics; score margins are not calibrated probabilities or confidence",
   recordsEvaluated:holdoutRecordsScored,
   languagesEvaluated:perLanguageHoldout.length,
@@ -374,7 +374,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    finalLoss:neuralCheckpoint.training.finalLoss,
    lossByEpoch:neuralCheckpoint.training.lossByEpoch,
    holdoutEvaluation:neuralHoldoutEvaluation,
-   holdoutScope:"final 25 percent of the same allowlisted literary work per language; internal diagnostic, not independent gold",
+   holdoutScope:"interleaved 25 percent of each same allowlisted literary work per language; internal diagnostic, not independent gold",
    manifestSha256:neuralCheckpoint.manifestSha256,
    checkpointSha256:neuralCheckpointSha256,
    checkpointBytes:neuralCheckpointBytes,

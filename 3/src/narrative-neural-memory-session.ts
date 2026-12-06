@@ -2,7 +2,7 @@ import type { DocumentSnapshot } from "./contracts.js";
 import {
   NARRATIVE_NEURAL_SEQUENCE_VERSION,
   selectNarrativeNeuralSequenceEngineForDocument,
-  type NarrativeNeuralSequenceEngine,
+  NarrativeNeuralSequenceEngine,
   type NarrativeNeuralSequenceMemoryState
 } from "./narrative-neural-sequence-engine.js";
 import {
@@ -65,7 +65,7 @@ export class NarrativeNeuralSequenceMemorySession{
     readonly engines:readonly NarrativeNeuralSequenceEngine[]
   ){
     if(!repository||!Array.isArray(engines)||engines.length===0||
-      engines.some(engine=>!(engine instanceof Object)))throw new TypeError("Se requieren repositorio y motores neuronales.");
+      engines.some(engine=>!(engine instanceof NarrativeNeuralSequenceEngine)))throw new TypeError("Se requieren repositorio y motores neuronales.");
   }
 
   async analyzeChapter(

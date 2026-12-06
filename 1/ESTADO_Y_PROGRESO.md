@@ -1,3 +1,13 @@
+## 2026-12-06 — validación de etiquetas en preentrenamiento especialista
+
+- Se corrigió un hueco real en el motor lingüístico: el preentrenamiento de corpus aceptaba cualquier etiqueta no vacía, aunque no perteneciera al catálogo o fuera una variante no aprobada. Ahora exige una etiqueta canónica exacta del catálogo RUNTIME-30 antes de incorporar documentos.
+- Se añadieron regresiones para idioma desconocido, variante no aprobada y etiqueta con espacios externos.
+- Commits: `0a76372d341fe9b33516b9807b06661ee30942ea` (validación) y `af7d034decd3120b8e7b010db99abfb63782339f`, `d88765788057cc5fdc1ae7e66ed910794c213476` (prueba y ajuste de caso).
+- Validación pendiente: estos commits aún requieren CI/build y ejecución de la suite. No se declara PASS hasta obtener los resultados.
+- El cambio no añade corpus ni altera pesos: evita contaminar los perfiles especializados con documentos asignados a idiomas o variantes no admitidos.
+
+---
+
 ## 2026-12-06 — orden determinista del ledger de checkpoints privados
 
 - Motor estadístico / trazabilidad: el bundle privado ya no ordena las versiones de fuente mediante `localeCompare`, que puede variar con ICU/locale del host. El ledger ahora usa comparación ordinal estable por `sourceVersionId`.

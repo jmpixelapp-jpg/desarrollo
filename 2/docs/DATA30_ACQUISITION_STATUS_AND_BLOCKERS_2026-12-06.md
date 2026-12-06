@@ -30,7 +30,7 @@ La selección activa ahora incorpora cinco familias no Mozilla: ONU Parallel Cor
 - La exportación oficial documenta que las frases CC0 son originales y no traducciones. El importador registra hash del archivo, fecha Last-Modified, ID por frase, hash por texto, licencia y splits.
 - Workflow: `.github/workflows/data30-acquire-tatoeba-cc0.yml`; artefacto privado con train/dev/test y manifiesto. La ejecución inicial falló únicamente por una aserción de test antigua que esperaba el bloqueo histórico; se corrigió para conservar el bloqueo genérico y admitir solo el export oficial. Reejecución en cola.
 - PleIAs: el primer shard Parquet completo se descargó y verificó correctamente, pero sus filas Open Culture no contenían documentos CC0 elegibles. No se aceptaron sus filas Public Domain (US). Se añadió `scan-pleias-cc0-shard-candidates.mjs`, que consulta solo columnas de metadatos mediante HTTP Range, sin leer ni descargar el texto, para encontrar shards con CC0 individual y tags exactos. Workflow de escaneo: `data30-scan-pleias-cc0-shards.yml`.
-- El constructor mixto ahora acepta seis familias PD/CC0, incluida Tatoeba, y documenta las limitaciones de cada fuente. El workflow de entrenamiento espera seis artefactos y mantiene el gate estricto de 97 tags; no comienza si falta cobertura.
+- El constructor mixto ahora acepta Tatoeba CC0 y seis familias no Mozilla en total. El workflow requiere cinco artefactos centrales (ONU, Wikidata, Lexemes, tags exactos y Tatoeba) y consume PleIAs solo si existe un artefacto de shard CC0 verificado. Mantiene el gate estricto de nueve objetivos y 97 tags; no comienza si falta cobertura.
 
 ## Estado actual y límites
 

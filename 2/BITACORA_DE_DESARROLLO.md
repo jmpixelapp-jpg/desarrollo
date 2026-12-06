@@ -3981,3 +3981,15 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - **Entrenamiento:** no iniciado. La corrección mejora la fidelidad de tokenización, pero no reemplaza la falta de corpus válidos para semántica y traducción, ni la cobertura 9 tareas × 97 tags.
 - Próximos pasos: ejecutar CI; adquirir corpus paralelos y datos semánticos admisibles; producir el manifiesto íntegro; lanzar las nueve tareas en una corrida compartida en runner privado y verificar checkpoint/métricas.
 - Alcance: únicamente `2/`; no se modifican `1/` ni `3/`.
+
+
+## 2026-12-06 — DATA-223: auditoría de objetivos y bloqueo de lanzamiento integral
+
+- Se auditó directamente `scripts/data30-multitask-neural-engine.mjs`. El planificador sí alterna tareas y comparte parámetros, pero `trainOne()` aplica la misma pérdida de predicción de tokens a todas; no consume `supervision` ni optimiza objetivos específicos de clasificación, análisis morfológico/sintáctico, relaciones semánticas, QA con evidencia, traducción paralela o variante regional.
+- El encoder promedia embeddings y pierde orden/estructura; el decoder es una referencia autoregresiva compacta. El propio código declara que es experimental y sin pesos preentrenados. No se debe presentar como motor de razonamiento/ comprensión de producción.
+- Esta diferencia es bloqueante: nueve nombres de tarea y nueve curvas de pérdida no demuestran nueve habilidades aprendidas.
+- Creado `docs/DATA_223_MULTITASK_ENGINE_TRAINING_BLOCKERS_AND_EXECUTION_PLAN.md` con hallazgos, criterios de arquitectura, adquisición, ejecución privada y prueba de finalización.
+- Commit DATA-223: `a4fd4a5c90a10c5d74d42adf2091046056b02d6d`.
+- **Entrenamiento no lanzado**: esta sesión no dispone de despacho de workflow ni runner/terminal Node con acceso al corpus privado. La búsqueda de ejecuciones del commit previo no encontró runs; no se fabricó un checkpoint.
+- Próximos pasos obligatorios: (1) arquitectura contextual y pérdidas/cabezas específicas por tarea; (2) ingestión verificable del corpus ONU y otras fuentes elegibles; (3) supervisión auténtica para semántica, morfología, sintaxis y demás tareas; (4) gate unificado 9 tareas × 97 tags; (5) runner privado con CI, checkpoint y métricas auditables.
+- Alcance respetado: solo Área 2 / DATA-30; sin cambios en `1/` ni `3/`.

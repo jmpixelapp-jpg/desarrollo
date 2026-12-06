@@ -2,7 +2,7 @@
 
 **Ampliación expresa del 2026-12-06:** el propietario autoriza el diseño, implementación y entrenamiento privado de un motor neuronal multilingüe propio con las mismas 30 fuentes exactas de la allowlist. La autorización completa, sus límites de licencia, privacidad, checkpoints, evaluación y publicación están en [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). Esta ampliación modifica el límite anterior que restringía el entrenamiento externo al perfil estadístico: desde esta fecha también se permite entrenamiento neuronal propio, sin ampliar las fuentes autorizadas.
 
-**Política de corpus vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05`  
+**Políticas de corpus y entrenamiento vigentes:** `OWNER-CC0-PD-TRAINING-2026-12-05` (estadístico) y `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` (motor neuronal propio)  
 **Política de evaluación vigente:** `1/docs/RUNTIME30_AI_EVALUATION_POLICY.md`  
 **Ámbito:** exclusivamente RUNTIME-30 (`1/`).
 
@@ -18,8 +18,9 @@ Esta autorización sustituye la restricción anterior de uso exclusivo para prue
 
 ## Usos permitidos
 
-- Adquirir los 30 textos exactos de la allowlist y utilizarlos para entrenamiento estadístico y extracción de señales lingüísticas de RUNTIME-30.
-- Crear perfiles privados derivados, incluyendo el perfil de frecuencias de n-gramas de caracteres Unicode que el runtime ya puede consumir como evidencia ortográfica.
+- Adquirir los 30 textos exactos de la allowlist y utilizarlos para entrenamiento estadístico y entrenamiento privado del motor neuronal propio de RUNTIME-30, conforme a las autorizaciones específicas.
+- Crear perfiles estadísticos privados derivados, incluyendo el perfil de frecuencias de n-gramas Unicode que el runtime ya consume como evidencia ortográfica.
+- Entrenar checkpoints y pesos de un modelo neuronal multilingüe propio en entorno privado, con trazabilidad y controles de memorización, conforme a `1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md`.
 - Ejecutar pruebas del runtime con los textos auténticos y verificar la integración del perfil entrenado.
 - Conservar en la salida derivada metadatos de procedencia, licencias, jurisdicción, hashes SHA-256, contadores y métricas agregadas.
 - Usar el perfil como **evidencia candidata** del runtime; nunca convertir automáticamente sus puntuaciones en asignación de idioma o en validación lingüística.
@@ -27,7 +28,7 @@ Esta autorización sustituye la restricción anterior de uso exclusivo para prue
 ## Límites obligatorios
 
 - La autorización de entrenamiento no convierte estos libros en corpus anotado ni en etiquetas gold. El material no anotado sirve para exposición, análisis exploratorio y pruebas de ejecución, no como referencia automática de corrección.
-- El primer perfil es ortográfico/estadístico: no es un modelo neuronal ni aprende por sí solo morfología, sintaxis, semántica, traducción, pragmática o competencia cultural.
+- El perfil estadístico ya entrenado es ortográfico: no es un modelo neuronal ni aprende por sí solo morfología, sintaxis, semántica, traducción, pragmática o competencia cultural. El motor neuronal propio está autorizado por separado, pero no se considera implementado ni entrenado hasta que existan artefactos y evaluación verificables.
 - La muestra indonesia procede de OCR sin revisión independiente; debe quedar identificada como tal.
 - Un solo libro por idioma no proporciona diversidad suficiente de género, dialecto, época ni registro para declarar capacidad general.
 - No copiar código de terceros. Los modelos y scripts del proyecto deben ser implementaciones propias.
@@ -41,8 +42,8 @@ Solo CC0 1.0 o dominio público verificable por obra y jurisdicción. Se excluye
 - Texto bruto solo en memoria; PDF/imágenes OCR solo en temporales privados con permisos restrictivos.
 - Eliminar los textos temporales al completar la adquisición/entrenamiento.
 - No versionar, imprimir ni subir corpus bruto, frases, extractos, OCR o anotaciones derivadas.
-- Se permite conservar un perfil derivado que contenga únicamente hashes de n-gramas y frecuencias, junto con metadatos/licencias y métricas agregadas. Debe permanecer privado y separado de los textos fuente.
-- Los artefactos CI pueden contener el perfil derivado y el informe de procedencia, nunca los textos fuente. La retención debe ser limitada y documentada.
+- Se permite conservar perfiles estadísticos derivados con hashes de n-gramas/frecuencias y checkpoints/pesos neuronales propios, junto con metadatos, licencias, hashes y métricas agregadas. Todos permanecen privados y separados de los textos fuente; los pesos requieren auditoría de memorización antes de distribuirse.
+- Los artefactos CI públicos no pueden contener corpus, perfiles privados ni checkpoints/pesos; solo hashes, metadatos no sensibles y métricas agregadas. Los artefactos privados de entrenamiento se retienen de forma limitada y documentada.
 - No incorporar automáticamente el perfil al producto empaquetado: primero validar el formato, la integridad y su comportamiento en el runtime.
 
 ## Evaluación y aceptación del producto

@@ -24,7 +24,7 @@ No utiliza modelos, pesos, código, bibliotecas, APIs ni servicios neuronales de
 
 ## Uso mínimo
 
-Los ejemplos deben incluir tarea, etiqueta, idioma, variante y procedencia completa. Para datos externos se exige `origin: "external-corpus"`, `rightsVerified: true`, licencia identificada y partición/finalidad coherentes. Los datos sintéticos se etiquetan `synthetic-test` y nunca se cuentan como corpus auténtico.
+Los ejemplos deben incluir tarea, etiqueta, idioma, variante y procedencia completa, incluido `workId` estable para agrupar capítulos/fragmentos de una misma obra. Para datos externos se exige `origin: "external-corpus"`, `rightsVerified: true`, `rightsEvidenceUrl` HTTPS, licencia identificada y partición/finalidad coherentes. Los datos sintéticos se etiquetan `synthetic-test` y nunca se cuentan como corpus auténtico.
 
 ```ts
 const engine = NarrativeNeuralEngine.train(trainingExamples, {
@@ -41,7 +41,7 @@ const artifact = engine.exportArtifact();
 
 ## Entrenamiento reproducible
 
-El comando `npm run neural:train -- <train.jsonl> <test.jsonl> <checkpoint-privado.json> [epochs]` compila el paquete, entrena con ejemplos JSONL previamente admitidos, evalúa en un archivo holdout separado y guarda checkpoint/métricas agregadas con permisos privados. El checkpoint se crea fuera del directorio del paquete (rutas absolutas limitadas a `/tmp` o `/var/tmp`) y no incluye textos fuente. La entrada debe contener los campos definidos por `NarrativeNeuralExample`, incluida procedencia y finalidad. El proceso no descarga corpus ni elude las puertas de DATA-30.
+El comando `npm run neural:train -- <train.jsonl> <test.jsonl> <checkpoint-privado.json> [epochs]` compila el paquete, entrena con ejemplos JSONL previamente admitidos, rechaza IDs y `workId` compartidos entre train/test, evalúa en un holdout por obra y guarda checkpoint/métricas agregadas con permisos privados. El checkpoint se crea fuera del directorio del paquete (rutas absolutas limitadas a `/tmp` o `/var/tmp`) y no incluye textos fuente. La entrada debe contener los campos definidos por `NarrativeNeuralExample`, incluida procedencia y finalidad. El proceso no descarga corpus ni elude las puertas de DATA-30.
 
 El adaptador `classifyNarrativeEvidenceWithNeuralEngine` aplica las cabezas entrenadas a spans propuestos por analizadores existentes y verifica offsets exactos contra el snapshot. Las salidas permanecen en estado candidato/insuficiente; no confirma hablantes, identidades, eventos ni causas.
 

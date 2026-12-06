@@ -1,0 +1,112 @@
+name: RUNTIME-30 — neural baseline + nine specialist objectives (private training)
+
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - ".github/workflows/runtime30-neural-nine-layer-branch-training.yml"
+      - "1/data/external-corpus/authorized-literature-sources-v1.json"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/scripts/acquire-train-approved-literature-runtime30.mjs"
+      - "1/scripts/train-approved-literature-runtime30.mjs"
+      - "1/src/runtime30-neural-engine.ts"
+      - "1/src/runtime30-specialist-corpus-training.ts"
+      - "1/tests/runtime30-neural-engine.test.mjs"
+      - "1/tests/runtime30-specialist-corpus-training.test.mjs"
+      - "1/tests/train-approved-literature-runtime30.test.mjs"
+      - "1/package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime30-private-neural-nine-layer-branch-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    name: Acquire 30 approved works, train neural model and nine specialist profiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: ""
+      - name: Install OCR tools for the Indonesian public-domain scan
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ind
+      - name: Install project dependencies
+        run: npm install --prefix 1 --no-audit --no-fund
+      - name: Compile and verify the exact owner allowlist and training gates
+        run: |
+          npm run build --prefix 1
+          npm run verify:approved-literature-runtime30 --prefix 1
+          npm run test:runtime30:engines --prefix 1
+      - name: Create private ephemeral training directory
+        run: |
+          set -euo pipefail
+          TEMP_TRAINING_DIR="$(mktemp -d)"
+          chmod 700 "$TEMP_TRAINING_DIR"
+          echo "TEMP_TRAINING_DIR=$TEMP_TRAINING_DIR" >> "$GITHUB_ENV"
+      - name: Train 30-language neural baseline and all nine specialist corpus objectives
+        run: |
+          set -euo pipefail
+          npm run train:approved-literature-runtime30 --prefix 1 -- \
+            --max-code-points=6000 \
+            --output="$TEMP_TRAINING_DIR/runtime30-private-profile.json"
+      - name: Print privacy-safe training summary
+        run: |
+          node --input-type=module - "$TEMP_TRAINING_DIR/runtime30-private-profile.report.json" <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.argv[2], "utf8"));
+          const summary = {
+            status: report.status,
+            trainingKind: report.trainingKind,
+            languagesTrained: report.languagesTrained,
+            neuralModelTrained: report.neuralModelTrained,
+            neuralLanguages: report.neuralModel?.languageCount,
+            neuralExamples: report.neuralModel?.trainingExamples,
+            neuralEpochs: report.neuralModel?.epochs,
+            neuralTrainingLoss: report.neuralModel?.finalLoss,
+            neuralHoldoutExamples: report.neuralModel?.holdoutEvaluation?.examples,
+            neuralHoldoutNll: report.neuralModel?.holdoutEvaluation?.meanNegativeLogLikelihood,
+            specialistPretrainingTrained: report.specialistCorpusPretrainingTrained,
+            specialistLanguages: report.specialistCorpusPretraining?.languagesTrained,
+            specialistDocuments: report.specialistCorpusPretraining?.documentsTrained,
+            specialistLayers: report.specialistCorpusPretraining?.layersTrained,
+            engineBundleLanguagesVerified: report.runtimeEngineBundleLanguagesVerified,
+            allThreeEnginesExecutedPerLanguage: report.allThreeEnginesExecutedPerLanguage,
+            rawTextPersisted: report.rawTextPersisted,
+            rawTextUploaded: report.rawTextUploaded,
+            rawTextCommitted: report.rawTextCommitted,
+            independentGoldValidation: report.independentGoldValidation,
+            privateCheckpoints: true
+          };
+          console.log(JSON.stringify(summary, null, 2));
+          if (summary.status !== "trained-and-runtime-verified" ||
+              summary.languagesTrained !== 30 ||
+              summary.neuralModelTrained !== true ||
+              summary.specialistPretrainingTrained !== true ||
+              summary.specialistLanguages !== 30 ||
+              summary.specialistLayers?.length !== 9 ||
+              summary.engineBundleLanguagesVerified !== 30 ||
+              summary.rawTextPersisted !== false ||
+              summary.rawTextUploaded !== false ||
+              summary.rawTextCommitted !== false) {
+            throw new Error("RUNTIME-30 private training did not satisfy all required coverage/privacy gates.");
+          }
+          NODE
+      - name: Delete raw corpus staging and private checkpoints from ephemeral runner
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -n "${TEMP_TRAINING_DIR:-}" ] && [ -d "$TEMP_TRAINING_DIR" ]; then
+            rm -rf "$TEMP_TRAINING_DIR"
+          fi

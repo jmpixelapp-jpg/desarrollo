@@ -2861,3 +2861,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Bundle de los tres motores ejecutado y verificado en 30/30 idiomas; perfil estadístico top-1 y top-3 de identificación lingüística 100% sobre su holdout (métrica del perfil de idioma, no exactitud del predictor neuronal).
 - Checkpoint neuronal privado 105.986 bytes, SHA-256 `7180a750da420fa51770661abe8e7cdf69a12ca01a0a0446c1f3ad6449438a6e`; eliminado tras verificación. `rawTextPersisted=false`, `rawTextUploaded=false`, `independentGoldValidation=false`.
 - No se infiere calidad lingüística general ni comprensión por la verificación de runtime. Se conserva el límite de 30 obras exactas y la auditoría de memorización/retención sigue pendiente.
+
+
+## 2026-12-06 — corrección de validación del resumen de entrenamiento externo
+
+- **Error detectado por CI:** la prueba del trainer externo esperaba `result.neuralModel.contextWindowSize`, pero el contrato del resultado era un resumen plano; la suite falló por leer una propiedad inexistente. No fue un fallo de entrenamiento ni de adquisición.
+- **Corrección:** se añadieron al resumen sanitizado los campos `neuralEpochs`, `neuralEmbeddingSize`, `neuralVocabularySize`, `neuralLearningRate` y `neuralContextWindowSize`; la prueba ahora valida esas propiedades de nivel superior.
+- **Verificación posterior:** build, suite focal DATA-30, generación y memoria completaron SUCCESS; matriz Node.js 26 en Ubuntu/Windows/macOS SUCCESS. La suite completa y los workflows de entrenamiento se repiten sobre el HEAD actual.

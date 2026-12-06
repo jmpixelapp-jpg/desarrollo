@@ -62,7 +62,7 @@ Los 120/240/180/60 registros fuente continúan pendientes de revisión y no-gold
 
 ## Política y aceptación
 
-- Adquisición/minería externa DATA-101/DATA-110, publicación de cola DATA-149 y auditoría de solapamiento externo: `skipped`, como exige la política vigente. No se incorporó corpus externo.
+- **Registro histórico de esa ejecución:** adquisición/minería externa DATA-101/DATA-110, publicación de cola DATA-149 y auditoría de solapamiento externo terminaron `skipped`; no se incorporó corpus externo en ese run. La frase «como exige la política vigente» queda retirada: desde la reafirmación de permisos del 2026-12-06, COMPRENSIÓN-30 puede usar corpus externos como datos si cada fuente/release/finalidad supera la revisión aplicable. El resultado `skipped` describe el run, no una prohibición operativa actual.
 - Intake privado de originales propios, auditoría de disponibilidad/integridad y de calidad/duplicados de recursos locales: success.
 - La aceptación lingüística permanece **0/30 idiomas y 0/97 variantes**. Los tests de código, muestras sintéticas y E2E no sustituyen corpus humano original, revisión nativa, anotación doble y adjudicación.
 

@@ -1,6 +1,8 @@
 import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
 import type { NarrativeCrossDocumentIdentityReviewReport } from "./narrative-cross-document-identity-review.js";
 
+function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
+
 export const NARRATIVE_IDENTITY_CONTINUITY_VERSION = "0.1.0" as const;
 export interface NarrativeIdentityContinuityGroup {
  readonly groupId: string;
@@ -55,7 +57,7 @@ export function buildNarrativeIdentityContinuity(input: {
   memberIds.sort();const accepted=(acceptedByRoot.get(root)??[]).sort();const conflicts=(conflictsByRoot.get(root)??[]).sort();
   const status=conflicts.length?"identity-conflict":memberIds.length>1?"reviewed-continuity":"unlinked";
   return Object.freeze({groupId:"identity-group:"+memberIds[0],memberScopedCharacterIds:Object.freeze(memberIds),acceptedDecisionIds:Object.freeze(accepted),conflictingDecisionIds:Object.freeze(conflicts),status});
- }).sort((a,b)=>a.groupId.localeCompare(b.groupId));
+ }).sort((a,b)=>compareOrdinal(a.groupId,b.groupId));
  const linkedCharacters=groups.filter(g=>g.status!=="unlinked").reduce((n,g)=>n+g.memberScopedCharacterIds.length,0);
  return Object.freeze({version:NARRATIVE_IDENTITY_CONTINUITY_VERSION,projectId:input.work.projectId,groups:Object.freeze(groups),
   unresolvedDecisionIds:Object.freeze(unresolved.sort()),

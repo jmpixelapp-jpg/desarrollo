@@ -198,6 +198,8 @@ test("authenticated MDC v27 intake validates API, checksum, text-only filter and
     assert.equal(report.targetLanguageTag,"nn-NO");
     assert.equal(report.datasetLocale,"nn-NO");
     assert.equal(report.downloadedPackageSha256,checksum);
+    assert.equal(report.sourceCandidateRows,3);
+    assert.equal(report.rowsExcludedByProviderFlags,2);
     assert.equal(report.eligibleSentenceRows,1);
     assert.equal(report.acceptedTrainingRecords,1);
     assert.equal(report.modelBaseLanguageCount,1);

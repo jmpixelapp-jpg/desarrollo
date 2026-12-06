@@ -8,6 +8,7 @@ on:
       - "2/scripts/source-corpus-target-catalog.mjs"
       - "2/scripts/external-training-source-policy.mjs"
       - "2/data/external-training-sources/registry.json"
+      - "2/tests/**"
       - "2/data/source-corpus-intake/target-registry.json"
       - ".github/workflows/data30-acquire-wikidata-language-tags.yml"
   workflow_dispatch:

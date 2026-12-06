@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {createHash} from "node:crypto";
-import {mkdir,writeFile} from "node:fs/promises";
+import {mkdir,readFile,rename,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 const ENDPOINT="https://query.wikidata.org/sparql";
 const OUT=resolve(process.env.DATA30_ACQUISITION_DIR??"2/.private-training-corpus/sources/wikidata-structured");
@@ -18,25 +18,58 @@ async function query(q){
  throw new Error("Wikidata SPARQL retry limit reached");
 }
 const val=x=>x?.value??null;
+async function writeAtomic(path,text){
+ const temp=path+"."+process.pid+".tmp";
+ await writeFile(temp,text,{flag:"w",mode:0o600});
+ await rename(temp,path);
+}
 async function main(){
  await mkdir(OUT,{recursive:true,mode:0o700});
- const entityRows=[],lexemeRows=[],coverage={};
+ const entityDir=join(OUT,"entity-relations-by-language"),lexemeDir=join(OUT,"lexemes-by-language");
+ await mkdir(entityDir,{recursive:true,mode:0o700});
+ await mkdir(lexemeDir,{recursive:true,mode:0o700});
+ const manifestPath=join(OUT,"WIKIDATA-CC0-MANIFEST.json");
+ let manifest={dataset:"Wikidata structured data and Lexeme namespace",endpoint:ENDPOINT,queryLanguageCodes:LANGS,properties:PROPS,acquiredAt:new Date().toISOString(),rightsBasis:"CC0-1.0",rightsEvidence:"Wikidata official licensing policy: structured data in main, Property, Lexeme and EntitySchema namespaces is public domain under CC0.",attribution:"Wikidata / Wikimedia contributors; preserve entity URIs and query snapshot timestamp.",status:"ACQUISITION_IN_PROGRESS",completedLanguages:[],coverage:{},limitations:["Structured entity relations are not contextual sentence-level semantic annotations.","Lexeme availability is uneven; zero retrieved rows does not mean a language has no lexemes.","ISO base language codes do not establish coverage of all 97 exact regional BCP-47 tags.","This snapshot does not provide human-annotated discourse context, evidence-grounded QA or natural-language continuations.","Do not convert triples into fabricated sentences; preserve structured records until a faithful adapter and task-specific evaluation exist."]};
+ try{manifest=JSON.parse(await readFile(manifestPath,"utf8"));}catch{}
+ const completed=new Set(manifest.completedLanguages??[]);
  for(const lang of LANGS){
+  const entityFile=join(entityDir,lang+".jsonl"),lexemeFile=join(lexemeDir,lang+".jsonl");
+  if(completed.has(lang)){
+   try{await readFile(entityFile);await readFile(lexemeFile);continue;}catch{completed.delete(lang);}
+  }
   const entityQuery='SELECT ?item ?label ?description ?property ?value ?valueLabel WHERE { ?item ?property ?value . VALUES ?property { wdt:P31 wdt:P279 wdt:P361 wdt:P17 wdt:P131 } ?item rdfs:label ?label . FILTER(LANG(?label)="'+lang+'") OPTIONAL { ?item schema:description ?description . FILTER(LANG(?description)="'+lang+'") } OPTIONAL { ?value rdfs:label ?valueLabel . FILTER(LANG(?valueLabel)="'+lang+'") } } LIMIT 1500';
   const lexemeQuery='SELECT ?lexeme ?lemma WHERE { ?lexeme a ontolex:LexicalEntry; wikibase:lemma ?lemma; dct:language/wdt:P218 "'+lang+'" . } LIMIT 1000';
   const [entities,lexemes]=await Promise.all([query(entityQuery),query(lexemeQuery)]);
   const e=entities.results.bindings,l=lexemes.results.bindings;
-  for(const row of e)entityRows.push({languageCode:lang,entityId:val(row.item)?.split("/").at(-1),entityUri:val(row.item),label:val(row.label),description:val(row.description),propertyUri:val(row.property),propertyId:val(row.property)?.split("/").at(-1),valueUri:val(row.value),valueId:val(row.value)?.split("/").at(-1),valueLabel:val(row.valueLabel),source:"Wikidata structured data",rights:"CC0-1.0"});
-  for(const row of l)lexemeRows.push({languageCode:lang,lexemeId:val(row.lexeme)?.split("/").at(-1),lexemeUri:val(row.lexeme),lemma:val(row.lemma),source:"Wikidata Lexeme namespace",rights:"CC0-1.0"});
-  coverage[lang]={entityRelationRows:e.length,lexemeRows:l.length};
+  const entityRows=e.map(row=>({languageCode:lang,entityId:val(row.item)?.split("/").at(-1),entityUri:val(row.item),label:val(row.label),description:val(row.description),propertyUri:val(row.property),propertyId:val(row.property)?.split("/").at(-1),valueUri:val(row.value),valueId:val(row.value)?.split("/").at(-1),valueLabel:val(row.valueLabel),source:"Wikidata structured data",rights:"CC0-1.0"}));
+  const lexemeRows=l.map(row=>({languageCode:lang,lexemeId:val(row.lexeme)?.split("/").at(-1),lexemeUri:val(row.lexeme),lemma:val(row.lemma),source:"Wikidata Lexeme namespace",rights:"CC0-1.0"}));
+  const toJsonl=rows=>rows.map(x=>JSON.stringify(x)).join("\n")+(rows.length?"\n":"");
+  await writeAtomic(entityFile,toJsonl(entityRows));
+  await writeAtomic(lexemeFile,toJsonl(lexemeRows));
+  completed.add(lang);
+  manifest.completedLanguages=[...completed].sort();
+  manifest.coverage[lang]={entityRelationRows:e.length,lexemeRows:l.length};
+  manifest.entityRelationRows=Object.values(manifest.coverage).reduce((n,x)=>n+x.entityRelationRows,0);
+  manifest.lexemeRows=Object.values(manifest.coverage).reduce((n,x)=>n+x.lexemeRows,0);
+  manifest.status="ACQUISITION_IN_PROGRESS";
+  await writeAtomic(manifestPath,JSON.stringify(manifest,null,2)+"\n");
   await sleep(1100);
  }
- const toJsonl=rows=>rows.map(x=>JSON.stringify(x)).join("\n")+"\n";
- const entityText=toJsonl(entityRows),lexemeText=toJsonl(lexemeRows);
- await writeFile(join(OUT,"entity-relations.jsonl"),entityText,{flag:"wx",mode:0o600});
- await writeFile(join(OUT,"lexemes.jsonl"),lexemeText,{flag:"wx",mode:0o600});
- const manifest={dataset:"Wikidata structured data and Lexeme namespace",endpoint:ENDPOINT,queryLanguageCodes:LANGS,properties:PROPS,acquiredAt:new Date().toISOString(),rightsBasis:"CC0-1.0",rightsEvidence:"Wikidata official licensing policy: structured data in main, Property, Lexeme and EntitySchema namespaces is public domain under CC0.",attribution:"Wikidata / Wikimedia contributors; preserve entity URIs and query snapshot timestamp.",entityRelationRows:entityRows.length,lexemeRows:lexemeRows.length,coverage,sha256:{entityRelations:createHash("sha256").update(entityText).digest("hex"),lexemes:createHash("sha256").update(lexemeText).digest("hex")},limitations:["Structured entity relations are not contextual sentence-level semantic annotations.","Lexeme availability is uneven; zero retrieved rows does not mean a language has no lexemes.","ISO base language codes do not establish coverage of all 97 exact regional BCP-47 tags.","This snapshot does not provide human-annotated discourse context, evidence-grounded QA or natural-language continuations.","Do not convert triples into fabricated sentences; preserve structured records until a faithful adapter and task-specific evaluation exist."]};
- await writeFile(join(OUT,"WIKIDATA-CC0-MANIFEST.json"),JSON.stringify(manifest,null,2)+"\n",{flag:"wx",mode:0o600});
- process.stdout.write(JSON.stringify({status:"ACQUIRED_CC0_STRUCTURED_SNAPSHOT",outputDirectory:OUT,entityRelationRows:entityRows.length,lexemeRows:lexemeRows.length,coverage,trainingReadiness:"SOURCE_DATA_ONLY_NOT_NINE_TASK_TRAINING"},null,2)+"\n");
+ const combine=async dir=>{
+  const chunks=[];
+  for(const lang of LANGS)chunks.push(await readFile(join(dir,lang+".jsonl"),"utf8"));
+  return chunks.join("");
+ };
+ const entityText=await combine(entityDir),lexemeText=await combine(lexemeDir);
+ await writeAtomic(join(OUT,"entity-relations.jsonl"),entityText);
+ await writeAtomic(join(OUT,"lexemes.jsonl"),lexemeText);
+ manifest.status="ACQUIRED_CC0_STRUCTURED_SNAPSHOT";
+ manifest.acquiredAt=new Date().toISOString();
+ manifest.completedLanguages=LANGS;
+ manifest.entityRelationRows=entityText.split("\n").filter(Boolean).length;
+ manifest.lexemeRows=lexemeText.split("\n").filter(Boolean).length;
+ manifest.sha256={entityRelations:createHash("sha256").update(entityText).digest("hex"),lexemes:createHash("sha256").update(lexemeText).digest("hex")};
+ await writeAtomic(manifestPath,JSON.stringify(manifest,null,2)+"\n");
+ process.stdout.write(JSON.stringify({status:manifest.status,outputDirectory:OUT,completedLanguages:manifest.completedLanguages.length,entityRelationRows:manifest.entityRelationRows,lexemeRows:manifest.lexemeRows,coverage:manifest.coverage,trainingReadiness:"SOURCE_DATA_ONLY_NOT_NINE_TASK_TRAINING"},null,2)+"\n");
 }
 main().catch(e=>{process.stderr.write("WIKIDATA ACQUISITION FAILED: "+(e?.stack??String(e))+"\n");process.exitCode=1;});

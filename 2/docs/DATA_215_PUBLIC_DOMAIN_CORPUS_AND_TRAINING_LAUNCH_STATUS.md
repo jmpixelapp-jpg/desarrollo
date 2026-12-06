@@ -71,3 +71,15 @@ El entrenamiento solo se declarará iniciado cuando exista un run real con los n
 - [ ] Registrar run, checkpoint, hashes, métricas y evaluación en la bitácora DATA-30.
 
 **Regla de comunicación:** el permiso está confirmado; la adquisición, la preparación completa y el entrenamiento no se consideran realizados hasta que haya evidencia de ejecución.
+
+
+## 7. Revisión CI posterior y decisión de no lanzar (2026-12-06)
+
+Se consultaron las ejecuciones asociadas al HEAD `19b073c3537feb3d94945c329e52fe379f06bda4` de la PR #395:
+
+- Workflow `Area 2-3 narrative integration`, run [47634403541](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634403541): **failure**. El build/type-check independiente de Área 2 pasó y la suite de Área 2 pasó; el fallo ocurrió en el paso de suite de Área 3. La prueba real de integración 2→3 terminó success. No se modifica ni se diagnostica código de `3/` dentro de este alcance DATA-30.
+- Workflow `Cross-area contract integration`, run [47634403630](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634403630): seguía **in_progress** en la última consulta; no se contabiliza como aprobado.
+- No existe en el inventario de workflows de esta rama un workflow dedicado a entrenar DATA-30 con las nueve tareas. Los workflows de CI observados compilan y prueban; no son entrenamiento neuronal.
+- La inspección del motor confirma que el CLI por defecto exige las nueve tareas, pero los datos disponibles preparados por DATA-213 solo contienen siete objetivos y semántica/traducción siguen bloqueadas. Ejecutar el modo subset o inventar etiquetas no satisface la orden.
+
+**Decisión:** no se inicia entrenamiento con los datos actuales. Un workflow manual sin corpus validado solo automatizaría una corrida incompleta o fallida; no se crea una falsa ruta de lanzamiento. El gate sigue exigiendo manifiesto completo, evidencia de derechos por registro, datos válidos para las nueve tareas, cobertura exacta 97/97 y particiones sin fuga.

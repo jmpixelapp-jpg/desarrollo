@@ -29,7 +29,7 @@ async function main(){
  const [udDir,unDir,wikidataDir,outDir,wikidataTagsArg,lexemeDir,pleiasArg,tatoebaArg]=process.argv.slice(2);
  const wikidataTagsDir=wikidataTagsArg&&wikidataTagsArg!=="-"?wikidataTagsArg:null,pleiasDir=pleiasArg&&pleiasArg!=="-"?pleiasArg:null,tatoebaDir=tatoebaArg&&tatoebaArg!=="-"?tatoebaArg:null;
  const [udRoot,unRoot,wikiRoot,outRoot,wikidataTagsRoot,lexemeRoot,pleiasRoot,tatoebaRoot]=[udDir,unDir,wikidataDir,outDir,wikidataTagsDir,lexemeDir,pleiasDir,tatoebaDir].map(x=>x?resolve(x):null);
- if([udRoot,unRoot,wikiRoot,outRoot,lexemeRoot].some(x=>!x))throw new Error("Usage: <ud-inventory-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> <mcv-dir-or-dash> <wikidata-lexeme-dir> <mcd-dir-or-dash> <tatoeba-dir-or-dash>");
+ if([udRoot,unRoot,wikiRoot,outRoot,lexemeRoot].some(x=>!x))throw new Error("Usage: <ud-inventory-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> <wikidata-exact-tags-dir-or-dash> <wikidata-lexeme-dir> <pleias-cc0-dir-or-dash> <tatoeba-dir-or-dash>");
  const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
  const state={};for(const split of Object.keys(CAPS))state[split]=Object.fromEntries(TASKS.map(t=>[t,[]]));
  const counts={};for(const split of Object.keys(CAPS))counts[split]=Object.fromEntries(TASKS.map(t=>[t,0]));

@@ -77,3 +77,10 @@ El esquema `runtime30-position-aware-char-context-v3` añade embeddings relativo
 La migración es deliberadamente incompatible con v2: los checkpoints anteriores no contienen la matriz de posiciones y no se reinterpretan como v3. La validación estructural comprueba dimensiones y finitud de los tensores, esquema, vocabulario, tags de idioma, IDs de fuente, hiperparámetros y ledger de pérdidas por época. Las pruebas cubren determinismo, posiciones, predicción, round-trip, evaluación y rechazo de metadatos corruptos.
 
 **Límite:** el cambio preserva el objetivo de predicción de siguiente punto de código. Aporta orden local al contexto, pero no constituye todavía un modelo de morfemas, sintaxis, semántica, pragmática ni comprensión narrativa. Esas capacidades siguen siendo responsabilidad del especialista lingüístico y de COMPRENSIÓN-30, con recursos y evaluación separados.
+
+
+## Transparencia de locale en inferencia — 2026-12-06
+
+La inferencia neuronal ya no oculta la diferencia entre una variante solicitada y la etiqueta presente en los embeddings de entrenamiento. Si no existe tag exacto, puede utilizar el embedding de la misma lengua base, pero informa en el payload `languageResolution: "base-language-fallback"`, `requestedLanguageTag` y `modelLanguageTag`, además de un diagnóstico explícito. Si no existe embedding exacto ni de la misma base, se abstiene y no devuelve predicciones.
+
+Por tanto, entrenar una obra en `pt-PT` no cuenta como entrenamiento específico de `pt-BR`; el fallback permite una predicción candidata, pero no valida la variante. Se añadieron pruebas para fallback visible, locale exacto y abstención sin embedding.

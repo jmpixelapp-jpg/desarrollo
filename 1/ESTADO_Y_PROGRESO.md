@@ -3335,3 +3335,11 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - El informe de entrenamiento pasa a schema 1.3.0 e incluye estrategia, proporciones y disjunción de muestras.
 - Pruebas añadidas para comprobar cobertura del inicio, medio y final, ausencia de pérdida/duplicación y configuración inválida.
 - Limitación conservada: el holdout es de la misma obra, por lo que no sustituye validación independiente por obras/autores ni evaluación humana.
+
+
+## 2026-12-06 — integridad de locales en checkpoints neuronales
+
+- **Implementación:** `1/src/runtime30-neural-engine.ts` ahora valida que cada etiqueta de idioma almacenada en un checkpoint sea una etiqueta canónica exacta del catálogo RUNTIME-30. Se rechazan etiquetas desconocidas o no canónicas al cargar/validar el checkpoint; ya no basta con que el campo sea una cadena no vacía.
+- **Regresión añadida:** `1/tests/runtime30-neural-engine.test.mjs` modifica un checkpoint serializado para introducir `en-ZZ` y comprueba que el parser lo rechace por integridad.
+- **Commits en main:** implementación `0367ab35d7883819c170b1158f7bef1bef932771`; prueba `154678b5770184b4a94fc25a06fe387b766b9c66`.
+- **Estado de validación:** la modificación está subida a `main`; CI/build/typecheck y la suite específica deben confirmarse en los workflows disparados por estos commits. No se declara todavía PASS ni se atribuye este cambio a una mejora de calidad lingüística.

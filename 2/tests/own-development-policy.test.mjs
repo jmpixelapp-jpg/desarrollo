@@ -124,7 +124,7 @@ test("DATA-30 permits only owner-approved non-Mozilla CC0 and per-work intake pa
   assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "text-import"));
   assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training-pinned-shard"));
   assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags", "training"));
-  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /outside its dedicated CC0-only original-sentence export scope/u);
   await assert.rejects(prepareExternalTrainingMain(["--mode", "download-tatoeba-cc0", "--dataset-version", "v1"]), /not currently admitted/u);
   await assert.rejects(prepareExternalTrainingMain(["--mode", "prepare", "--format", "common-corpus-jsonl", "--dataset-version", "v1", "--input", "/tmp/blocked.jsonl"]), /outside its pinned CC0-only Parquet-shard scope/u);
   await assert.rejects(auditCommonVoiceLocaleIntake({}), /inputDirectory es obligatorio/u);

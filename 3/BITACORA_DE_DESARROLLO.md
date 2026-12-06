@@ -2705,3 +2705,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - La allowlist CC0/dominio público de `PROJECT_PERMISSIONS.md` aplica exclusivamente a RUNTIME-30 (`1/`), no a COMPRENSIÓN-30 (`3/`). Se mantiene vigente para esta carpeta la política reference-only; los corpus históricos permanecen en cuarentena.
 - Commit documental: `32eeeacb0fd1e229fbdfa980a279f8516d079816`.
 - No se ha ejecutado TypeScript/build/tests para este cambio documental; no se declara CI aprobada ni avance de validación humana.
+
+
+## 2026-12-06 — determinismo interdocumental de evolución de personajes
+
+- Se eliminó `localeCompare` de los desempates de facetas y grupos en `narrative-cross-document-character-evolution.ts`; ambos usan comparación ordinal UTF-16 explícita, independiente del locale del host.
+- Se añadió regresión sintética original que comprueba el orden estable de IDs Unicode `Z`, `a` y `ä` tanto en grupos como en eventos/facetas.
+- Este cambio fortalece el eje personajes/identidad/evolución y la reproducibilidad de la cronología editorial usada por la síntesis global. No infiere identidad, causa ni evolución psicológica.
+- Commits: implementación `740832b2aa3b34bbf99fb0a8075c503576bb0302`; pruebas `a956f0b6259155cbbd042b6157efa155a4a4d76d` y `604eade7731061b05456eb5ac2b988923a832f2a`.
+- No se ejecutó la suite local; la consulta de workflows para el HEAD no devolvió ejecuciones. CI y regresión quedan pendientes de verificación. No se usaron corpus externos, ni para entrenamiento ni para pruebas.

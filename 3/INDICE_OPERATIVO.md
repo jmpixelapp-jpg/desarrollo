@@ -414,3 +414,9 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Se precisó en el [plan de trabajo](PLAN_DE_TRABAJO.md) que la integración transversal y evaluación con datos reales dependen de snapshots/DTOs, mientras que las pruebas de módulos independientes continúan en paralelo.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Decimosexta tanda de reconciliación (2026-12-06)
+
+- Se armonizó la [selección preliminar de UD](docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md) con la autorización vigente, sin aprobar automáticamente treebanks ni sus textos fuente.
+- Se corrigieron restricciones de uso `evaluation-only` ya superadas en las [auditorías Common Voice](docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md) y [locales MDC](docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md), manteniendo los límites específicos del proveedor.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

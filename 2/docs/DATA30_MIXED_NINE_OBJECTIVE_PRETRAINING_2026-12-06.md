@@ -28,7 +28,7 @@ Construir un único conjunto balanceado y trazable y entrenar un único modelo c
 
 ## Balance y entrenamiento
 
-El constructor `2/scripts/build-data30-mixed-nine-task-dataset.mjs` combina las nueve tareas en un JSONL único, limita la muestra a 2.000 ejemplos por tarea en train y 500 por tarea en dev/test, y conserva el perfil de supervisión y procedencia de cada registro.
+El constructor `2/scripts/build-data30-mixed-nine-task-dataset.mjs` combina las nueve tareas en un JSONL único, limita la muestra a 2.000 ejemplos por tarea proxy/UD, hasta 3.000 para semántica y traducción (para preservar más idiomas/direcciones), 500 en dev/test y hasta 1.000 para semántica, y conserva el perfil de supervisión y procedencia de cada registro.
 
 El workflow `.github/workflows/data30-mixed-nine-objective-training.yml`:
 1. espera artefactos exitosos de UD, ONU y Wikidata de esta rama;

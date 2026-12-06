@@ -114,3 +114,6 @@ Inventario actualizado: **136 fuentes** = 102 MCM CC0/PD + 31 Common Voice sente
 
 
 La ejecución RUNTIME-30 con 136 fuentes usa `--max-code-points=120000` por fuente, no 6.000. El muestreo distribuido conserva ventanas de inicio/centro/final y opera por iteración Unicode sin materializar matrices completas, para evitar picos de memoria con los archivos grandes de Common Voice. El límite es un máximo por fuente, no una afirmación de que se utilicen todos los bytes de cada archivo.
+
+
+El adaptador Common Voice sentence-collector exige además los términos legales oficiales de Mozilla: cada contribución debe ser creación propia, no infringir derechos de terceros y quedar bajo CC0; el dataset no se puede re-alojar ni redistribuir. Se comprueban en ejecución la licencia `server/data/LICENSE`, el README fijado y `https://commonvoice.mozilla.org/terms/en.html`; se registran hashes de prueba, sin copiar los términos ni los textos fuente al runtime.

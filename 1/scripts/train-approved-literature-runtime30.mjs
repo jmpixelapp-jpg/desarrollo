@@ -4,7 +4,7 @@ import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
-import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,serializeRuntime30NeuralCheckpoint,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest} from "../dist/index.js";
+import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,serializeRuntime30NeuralCheckpoint,trainRuntime30SpecialistCorpusProfiles,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest} from "../dist/index.js";
 import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
@@ -133,6 +133,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const accumulator=createCharacterNgramAccumulator();
  const sourceRows=[];
  const neuralTrainingDocuments=[];
+ const specialistTrainingDocuments=[];
  const neuralHoldoutDocuments=[];
  const probeSamples=new Map();
  const holdoutSamples=new Map();
@@ -174,7 +175,9 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
       license
      });
     }
-    neuralTrainingDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:segmentText});
+    const trainingDocument={sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:segmentText};
+    neuralTrainingDocuments.push(trainingDocument);
+    specialistTrainingDocuments.push(trainingDocument);
    }
    const heldOutSegments=split.holdoutSegments.map(segment=>segment.join(""));
    for(const segmentText of heldOutSegments){
@@ -235,6 +238,16 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
  dependencies.onProgress?.(Object.freeze({event:"neural-training-completed",languageCount:neuralCheckpoint.languageTags.length,trainingExamples:neuralCheckpoint.training.examples,epochs:neuralCheckpoint.epochs,finalLoss:neuralCheckpoint.training.finalLoss,holdoutExamples:neuralHoldoutEvaluation.examples,holdoutNll:neuralHoldoutEvaluation.meanNegativeLogLikelihood}));
  neuralHoldoutDocuments.length=0;
+ dependencies.onProgress?.(Object.freeze({event:"specialist-corpus-training-started",languageCount:30,trainingDocuments:specialistTrainingDocuments.length,layers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","idioms","ambiguity"],trainingMode:"self-supervised-distributional-pretraining"}));
+ const specialistCorpusCheckpoint=trainRuntime30SpecialistCorpusProfiles(specialistTrainingDocuments);
+ specialistTrainingDocuments.length=0;
+ if(specialistCorpusCheckpoint.languagesTrained!==30||specialistCorpusCheckpoint.layersTrained.length!==8||specialistCorpusCheckpoint.languages.some(language=>Object.values(language.layers).some(layer=>layer.observations===0)))fail("Specialist corpus pretraining did not cover all eight layers in all 30 languages.","SPECIALIST_CORPUS_TRAINING_INCOMPLETE");
+ const specialistCheckpointJson=JSON.stringify(specialistCorpusCheckpoint,null,2)+"\n";
+ const specialistCheckpointSha256=sha256(specialistCheckpointJson);
+ const specialistCheckpointBytes=Buffer.byteLength(specialistCheckpointJson,"utf8");
+ const specialistCheckpointPath=outputPath.replace(/\.json$/iu,".specialist-corpus-checkpoint.json");
+ if(specialistCheckpointPath===outputPath||specialistCheckpointPath===reportPath)fail("Specialist checkpoint path collides with another private output.","OUTPUT_PATH_COLLISION");
+ dependencies.onProgress?.(Object.freeze({event:"specialist-corpus-training-completed",languageCount:specialistCorpusCheckpoint.languagesTrained,documentCount:specialistCorpusCheckpoint.documentsTrained,layersTrained:specialistCorpusCheckpoint.layersTrained,checkpointSha256:specialistCheckpointSha256,checkpointBytes:specialistCheckpointBytes}));
  const neuralCheckpointJson=serializeRuntime30NeuralCheckpoint(neuralCheckpoint)+"\n";
  const neuralCheckpointSha256=sha256(neuralCheckpointJson);
  const neuralCheckpointBytes=Buffer.byteLength(neuralCheckpointJson,"utf8");
@@ -370,13 +383,15 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const runtimeEngineBundleLanguagesVerified=runtimeEngineBundleChecks.filter(item=>item.allThreeEnginesExecuted&&item.failureCount===0).length;
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
-  schemaVersion:"runtime30-authorized-literature-training-report/1.4.0",
+  schemaVersion:"runtime30-authorized-literature-training-report/1.5.0",
   status:"trained-and-runtime-verified",
   policyId:EXTERNAL_CORPUS_POLICY_ID,
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
   trainingExecuted:true,
-  trainingKind:"statistical-profile-and-neural-next-codepoint-model",
-  trainingComponents:["statistical-character-ngram-profile","position-aware-neural-next-codepoint-model"],
+  trainingKind:"statistical-profile-neural-next-codepoint-and-eight-layer-specialist-self-supervised-pretraining",
+  trainingComponents:["statistical-character-ngram-profile","position-aware-neural-next-codepoint-model","specialist-morphology-pretraining","specialist-syntax-pretraining","specialist-grammatical-relations-pretraining","specialist-semantic-context-pretraining","specialist-semantic-relations-pretraining","specialist-pragmatics-pretraining","specialist-idiom-candidate-pretraining","specialist-ambiguity-context-pretraining"],
+  specialistCorpusPretrainingTrained:true,
+  specialistCorpusPretraining:{schema:specialistCorpusCheckpoint.schema,trainingMode:specialistCorpusCheckpoint.trainingMode,languagesTrained:specialistCorpusCheckpoint.languagesTrained,documentsTrained:specialistCorpusCheckpoint.documentsTrained,layersTrained:specialistCorpusCheckpoint.layersTrained,checkpointSha256:specialistCheckpointSha256,checkpointBytes:specialistCheckpointBytes,checkpointPath:specialistCheckpointPath,checkpointMustRemainPrivate:true,perLanguage:specialistCorpusCheckpoint.languages.map(language=>({languageTag:language.languageTag,documentCount:language.documentCount,tokenCount:language.tokenCount,sentenceCount:language.sentenceCount,layerObservations:Object.fromEntries(Object.entries(language.layers).map(([name,layer])=>[name,layer.observations]))}))},
   modelType:profile.modelType,
   targetLanguages:30,
   languagesTrained:profile.languageCount,
@@ -443,6 +458,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  try{
   await writePrivateFile(outputPath,profileJson,overwrite);written.push(outputPath);
   await writePrivateFile(neuralCheckpointPath,neuralCheckpointJson,overwrite);written.push(neuralCheckpointPath);
+  await writePrivateFile(specialistCheckpointPath,specialistCheckpointJson,overwrite);written.push(specialistCheckpointPath);
   await writePrivateFile(reportPath,reportJson,overwrite);written.push(reportPath);
  }catch(error){
   for(const target of written)await rm(target,{force:true});
@@ -451,6 +467,12 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  return {
   status:report.status,
   trainingKind:report.trainingKind,
+  specialistCorpusPretrainingTrained:report.specialistCorpusPretrainingTrained,
+  specialistLayersTrained:specialistCorpusCheckpoint.layersTrained,
+  specialistLanguagesTrained:specialistCorpusCheckpoint.languagesTrained,
+  specialistCheckpointPath,
+  specialistCheckpointSha256,
+  specialistCheckpointBytes,
   languagesTrained:report.languagesTrained,
   recordsUsedForTraining:report.recordsUsedForTraining,
   totalSampledCodePoints:report.totalSampledCodePoints,
@@ -487,7 +509,7 @@ export function approvedTrainingUsage(){
  return [
   "Entrenamiento estadístico y neuronal privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
   "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
-  "Se generan perfil estadístico, checkpoint neuronal posicional y reporte; todos se escriben fuera del repositorio con permisos privados.",
+  "Se generan perfil estadístico, checkpoint neuronal posicional, checkpoint privado de preentrenamiento autosupervisado de las ocho capas especialistas y reporte; todos se escriben fuera del repositorio con permisos privados.",
   "El bundle ejercita estadístico, neuronal y especialista en los 30 idiomas, incluidas morfología, sintaxis, relaciones, semántica, pragmática, idioms, matices culturales y ambigüedad.",
   "El modelo neuronal sigue siendo un predictor de siguiente punto de código, no un LLM; las capas especialistas sin recursos exactos revisados deben abstenerse."
  ].join("\n");

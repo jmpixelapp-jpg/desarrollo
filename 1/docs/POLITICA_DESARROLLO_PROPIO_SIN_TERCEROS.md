@@ -61,12 +61,14 @@ Estas herramientas son excepciones de infraestructura explícitas y visibles, no
 
 ## 5. Datos, corpus y propiedad intelectual
 
-- Priorizar corpus, fixtures, anotaciones gold, léxicos y recursos lingüísticos creados o curados por el propio proyecto.
+> **Enmienda transversal vigente — 2026-12-06:** [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) autoriza a las áreas 1, 2 y 3 a utilizar datos lingüísticos externos para desarrollo, preparación, procesamiento, entrenamiento/ajuste, calibración, pruebas, regresión y evaluación, siempre que los derechos y términos de cada fuente/release cubran la operación. En RUNTIME-30, los pipelines específicos de entrenamiento estadístico y neuronal privado siguen limitados a las 30 fuentes exactas de su allowlist; esta limitación no se extiende a DATA-30 ni COMPRENSIÓN-30. La autorización cubre datos, no código ni implementaciones de terceros.
+
+- Priorizar corpus, fixtures, anotaciones gold, léxicos y recursos lingüísticos creados o curados por el propio proyecto, sin excluir los datos externos admitidos por la política vigente.
 - No incorporar diccionarios, modelos, pesos, reglas ejecutables ni bases de conocimiento de terceros como implementación funcional del producto.
-- Material externo de evaluación solo podrá usarse después de registrar origen, autor/proveedor, licencia, versión, fecha, checksum, permisos, idioma/variante y finalidad, y confirmar que el uso concreto está permitido.
-- Los datos externos de evaluación deben mantenerse separados del código y de los recursos funcionales del runtime.
-- Consultar documentación, estándares y publicaciones como referencia técnica no autoriza a copiar código, modelos o conjuntos de datos.
-- Un manuscrito del usuario no se convierte en corpus de entrenamiento o evaluación por el mero hecho de ser procesado. Hace falta autorización expresa y específica.
+- Antes de usar material externo, registrar origen, autor/proveedor, licencia, release, fecha, checksum, permisos, idioma/variante, finalidad, privacidad y condiciones de acceso; confirmar que la operación concreta está permitida.
+- Mantener los datos externos separados del código y de los recursos funcionales del runtime, con procedencia y restricciones preservadas.
+- Consultar documentación, estándares y publicaciones como referencia técnica no autoriza a copiar código, modelos, software o implementaciones de terceros.
+- Un manuscrito del usuario no se convierte en corpus de entrenamiento o evaluación por el mero hecho de ser procesado. Hace falta autorización expresa y específica compatible con sus derechos.
 
 ## 6. Diseño de algoritmos propios
 
@@ -97,13 +99,13 @@ Si una respuesta no se conoce, el componente queda **PENDIENTE DE AUDITORÍA** y
 2. Leer `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, `CONTRATO_INTEGRACION.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md`.
 3. Revisar el HEAD de `main` y los cambios recientes; no sobrescribir trabajo concurrente ni editar fuera de `2/`.
 4. Ejecutar primero la auditoría de cumplimiento `OWN-01-01` de manifiestos, lockfiles, imports, carga dinámica, procesos externos, workflows y recursos. No borrar ni sustituir dependencias sin revisar consumidores y pruebas.
-5. Continuar la prioridad P0 de recursos reales y propios de los 30 idiomas. Los datos externos solo se admiten como referencia/evaluación separada, tras revisar derechos; nunca como software ni como recurso funcional de runtime. No saltar a interpretación.
+5. Continuar la prioridad P0 de RUNTIME-30 y utilizar los datos externos de sus pipelines de entrenamiento únicamente desde la allowlist exacta de 30 fuentes, con revisión por obra/release. Otros datos externos pueden utilizarse para desarrollo cuando los derechos lo permitan, pero no se incorporan al entrenamiento RUNTIME-30 sin admisión específica. No integrar software funcional de terceros.
 6. Implementar la solución propia dentro de `2/`, añadir pruebas, ejecutar validaciones y documentar resultados exactos.
 7. Si una capacidad requiere otra área, documentar el contrato o propuesta dentro de `2/`; no editar archivos ajenos.
 
 ## 9. Relación con la prioridad de 30 idiomas
 
-Esta política no reduce ni cambia el orden aprobado por el propietario: primero obtener y preservar datos reales en los 30 idiomas (G-DATA-30 y G-EXTRACT-30); solo después interpretar correctamente esos datos; finalmente evaluar los 870 pares direccionales de traducción. Cada extractor, analizador, recurso funcional y motor será desarrollo propio. No declarar cobertura por aceptar códigos, usar perfiles metadata-only, fixtures sintéticos o servicios externos.
+La prioridad RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena dependencias de integración y aceptación, no una secuencia que detenga el desarrollo independiente. RUNTIME-30 y DATA-30 deben avanzar en sus contratos y datos; COMPRENSIÓN-30 puede implementar, probar y evaluar en paralelo con entradas autorizadas y fixtures identificados. G-DATA-30/G-EXTRACT-30 condicionan la aceptación de los paquetes y las integraciones que dependan de ellos, no el inicio de la interpretación independiente. La evaluación de los 870 pares direccionales de traducción requiere datos y criterios apropiados y no se considera aprobada por el mero avance de otra área. Cada extractor, analizador, recurso funcional y motor será desarrollo propio. No declarar cobertura por aceptar códigos, usar perfiles metadata-only, fixtures sintéticos o servicios externos.
 
 ## 10. Estado honesto de cumplimiento de Área 1
 
@@ -117,14 +119,14 @@ Comprobación documental del manifiesto de Área 1 en la revisión actual:
 
 **Esta política es una decisión de dirección del proyecto y una regla obligatoria de trabajo. No es una afirmación de que todas las auditorías del repositorio estén terminadas.**
 
-## 11. Adenda autorizada — corpus externos únicamente para entrenamiento (2026-12-02)
+## 11. Autorización vigente de corpus externos — alcance específico de RUNTIME-30 (2026-12-06)
 
-El propietario ha concedido autorización expresa para utilizar corpus lingüísticos externos como datos de entrenamiento del modelo multilingüe de 30 idiomas. Esta adenda prevalece únicamente sobre las frases de esta política que prohibían la incorporación de corpus externos para ese fin.
+El propietario autoriza el uso de textos y corpus externos en el proyecto conforme a [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md). Para los pipelines de entrenamiento estadístico y neuronal privado de RUNTIME-30, la autorización operativa se limita a las 30 fuentes exactas de `1/data/external-corpus/authorized-literature-sources-v1.json`, con derechos verificados por obra y jurisdicción. No se amplía esa allowlist por analogía.
 
-El alcance se limita a datos textuales o de voz cuya licencia concreta permita el uso y entrenamiento previsto, con registro de procedencia, licencia, atribución, versión, fecha de adquisición y hash. Para el primer importador de Área 1 se admiten exclusivamente Tatoeba CC0 1.0 y CC BY 2.0 FR, con exclusión de registros PROBLEM, no aprobados, huérfanos o sin titular identificado. El audio no queda autorizado por esta adenda: necesita revisión de licencia por grabación.
+Las referencias históricas a Tatoeba, Common Voice, CC BY 2.0 FR u otros importadores no constituyen admisión vigente para los pipelines RUNTIME-30. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier fuente no incluida exactamente en la allowlist siguen bloqueados para esos pipelines, sin perjuicio de las autorizaciones específicas de otras áreas.
 
-Esta excepción **no** autoriza código ajeno, bibliotecas, frameworks, dependencias funcionales, modelos o pesos preentrenados, APIs de inferencia ni servicios externos como componentes del producto. La API oficial de la fuente solo se usa durante el proceso de adquisición de datos, no en el runtime del Motor Literario. El importador se implementa con código propio y herramientas nativas de Node.
+Esta autorización **no** permite incorporar código ajeno, bibliotecas, frameworks, dependencias funcionales, modelos o pesos preentrenados, APIs de inferencia ni servicios externos como componentes del producto. Los importadores, entrenadores y componentes funcionales deben ser propios.
 
-Los datos externos se almacenan separados de los recursos propios y fuera de los commits públicos. No se cuentan como producción original, corpus propio, datos humanos revisados ni gold; tampoco cierran por sí solos DATA-30, RUNTIME-30 o COMPRENSIÓN-30. No se mezclan los datos de entrenamiento con validation/test.
+Los datos externos se almacenan separados de los recursos propios y fuera de los commits públicos, según los controles de privacidad, retención y artefactos de las políticas RUNTIME-30. No se cuentan como producción original, corpus propio, datos humanos revisados ni gold; tampoco cierran por sí solos DATA-30, RUNTIME-30 o COMPRENSIÓN-30. No se mezclan los datos de entrenamiento con validation/test.
 
-La adenda aplica al flujo de adquisición y entrenamiento autorizado de Área 1. No modifica por sí sola los contratos ni las políticas propietarias de las áreas 2 y 3. Cualquier transferencia de estos datos a otras áreas deberá conservar exactamente su procedencia y licencia, respetar sus contratos y mantener la distinción entre datos externos y desarrollo propio.
+La transferencia de datos entre áreas debe conservar procedencia, licencia, finalidad y restricciones y respetar los contratos de custodia. La autorización transversal no elimina las responsabilidades específicas de adquisición/preparación de DATA-30 ni las condiciones de consumo de COMPRENSIÓN-30.

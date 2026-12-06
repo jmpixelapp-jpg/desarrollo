@@ -30,6 +30,29 @@ test("adapts the verified statistical profile to the common engine contract",asy
  assert.match(result.evidence[0]?.scoreMeaning??"",/not a probability/);
 });
 
+test("uses adjacent same-locale document context for fragment orthographic scoring without returning raw context",async()=>{
+ const {profileJson,profileSha256}=makeProfile();
+ const engine=new Runtime30CharacterNgramStatisticalEngine({profileJson,profileSha256});
+ const before="A quiet garden stood behind ";
+ const target="the old stone wall";
+ const after=" beside the house.";
+ const result=await engine.analyze({
+  text:target,contextBefore:before,contextAfter:after,
+  languageTag:"en",requestedLayers:["orthography"]
+ });
+ const context=result.evidence[0]?.payload.contextualScoring;
+ assert.deepEqual(context,{
+  used:true,
+  contextBeforeLengthUtf16:before.length,
+  targetLengthUtf16:target.length,
+  contextAfterLengthUtf16:after.length,
+  totalScoredLengthUtf16:before.length+target.length+after.length,
+  policy:"both adjacent contexts contribute to orthographic likelihood; no raw context is returned",
+ });
+ assert.equal(JSON.stringify(result).includes(before),false);
+ assert.equal(JSON.stringify(result).includes(after),false);
+});
+
 test("does not perform orthographic scoring when the layer was not requested",async()=>{
  const {profileJson,profileSha256}=makeProfile();
  const engine=new Runtime30CharacterNgramStatisticalEngine({profileJson,profileSha256});

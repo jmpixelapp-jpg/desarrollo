@@ -170,3 +170,14 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 
 - `3/INDICE_OPERATIVO.md`: se corrigió la cifra residual de 346 a **347 archivos Markdown** para coincidir con el árbol `main` inventariado. Se mantiene explícito que la auditoría semántica integral de los 347 archivos sigue pendiente.
 - Commit: `53def21665159c67d2242fba0db0d5a93f915a7f`.
+
+## 13. Decimotercera tanda — cinco frentes técnicos, siete capacidades y estados históricos
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md` | Se explicitó que sus cinco frentes técnicos son parciales y no sustituyen las siete capacidades normativas; el criterio de cierre ahora remite a la aceptación global 30 idiomas/97 variantes. |
+| `3/ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md` | Se ajustó el mandato local para no presentar las cinco líneas técnicas como el alcance completo del producto. |
+| `3/INSTRUCCIONES_IA.md` | Se precisó que la solicitud histórica `external-evaluation-only` para Common Voice no restringe por sí misma las finalidades que autorice la política vigente; se fechó como histórico el inventario de 93 tags frente al catálogo funcional actual de 97 variantes. |
+| `3/PLAN_DE_TRABAJO.md` | Se retiraron dos instrucciones históricas que aún decían mantener Fase B bloqueada hasta Puerta A; la puerta queda limitada a aceptación e integración dependiente. |
+
+**Commits:** `86abb069a47197b7bbe191cf2f0811c64e7b62ce`, `6e78850ff1ac4d56df3127736b8316ea063ba4d3`, `e4a92b93e86ce5c47ba1ea366cd2f9637f284319`, `7d8c56cbf701bc9f75007266c58a89a1939efa6a`.

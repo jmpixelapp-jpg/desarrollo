@@ -1,3 +1,14 @@
+## 2026-12-06 — ampliación expresa de autorización de fuentes para RUNTIME-30
+
+- Corrección confirmada por el propietario: las 30 fuentes originales no son un límite. Se autoriza incorporar y utilizar tantas fuentes adicionales como sean necesarias para el desarrollo y entrenamiento privado de los motores estadístico y neuronal propios.
+- No hace falta solicitar una autorización adicional por cada nueva fuente. Sí es obligatorio verificar cada obra/recurso individualmente como CC0 1.0 o dominio público comprobable, registrar procedencia, idioma/variante, jurisdicción, evidencia de derechos, versión y hashes, y añadirla a la allowlist versionada antes de adquirirla.
+- Se mantiene la exclusión de licencias no compatibles/no verificadas, código/modelos/pesos de terceros, texto bruto en el repositorio público o logs, y publicación de checkpoints privados.
+- Documento de autorización actualizado en el commit `e9bd2ea1cf8009fe10f4ee147aca137b22b9fbb4`.
+- Estado de implementación: la política documental ya refleja el permiso ampliado; los validadores y entrenadores todavía contienen supuestos de exactamente 30 fuentes (una por idioma) y deben generalizarse para múltiples fuentes por idioma antes de que el entrenamiento pueda consumir la ampliación. No se declara todavía que la adquisición ampliada esté implementada ni ejecutada.
+- Inspección inicial de la colección CC0 fijada `tideswellgroup/multilingual-classics-markdown`: manifiesto de 144 obras; 103 entradas candidatas corresponden a los 30 idiomas objetivo tras excluir notas de derechos problemáticas, pero muchas son demasiado breves para el mínimo actual de muestra y requieren filtrado/validación individual. No se han añadido ni entrenado todavía esas 103 entradas.
+
+---
+
 ## 2026-12-06 — Evaluación lingüística: calidad de evidencia por idioma/variante
 
 - El informe IA ya no permite que fixtures sintéticos de contrato ni texto real sin anotación acrediten celdas lingüísticas aprobadas. Pueden seguir midiendo funcionamiento del pipeline, robustez y ejecución, pero no comprensión correcta.

@@ -132,6 +132,53 @@
           "test": 995
         }
       }
+    },
+    {
+      "id": "pd-text-corpus-bible-per-edition-pd-cc0",
+      "dataset": "sangchy1972/pd-text-corpus",
+      "status": "pinned-per-edition-rights-verified-acquisition-pending",
+      "workflow": ".github/workflows/data30-acquire-pd-bible-corpus.yml",
+      "artifactWorkflowRun": null,
+      "sourceCommit": "0bf4ed97ed6f115a37d9254d75f94bf97d0eab92",
+      "rightsManifest": "2/data/source-manifests/PD_TEXT_CORPUS_BIBLE_RIGHTS_2026-12-06.json",
+      "rightsBasis": "Per-edition Public Domain or CC0-1.0; only exact approved edition codes",
+      "allowedEditions": [
+        "en",
+        "en-bsb",
+        "zh-Hant",
+        "zh-Hans",
+        "de",
+        "fr",
+        "es"
+      ],
+      "excludedEditions": [
+        "pt",
+        "es-bes",
+        "es-pddpt",
+        "pt-blivre"
+      ],
+      "baseLanguages": [
+        "en",
+        "zh",
+        "de",
+        "fr",
+        "es"
+      ],
+      "taskScopes": [
+        "language-recognition",
+        "syntax",
+        "context",
+        "comprehension",
+        "generation",
+        "translation",
+        "semantics",
+        "regional-variant"
+      ],
+      "domain": "religious-scripture",
+      "limitations": [
+        "Supplemental scripture domain only; not general narrative coverage.",
+        "Derived tasks are machine-derived weak supervision, not expert annotations."
+      ]
     }
   ],
   "excludedFromTraining": [
@@ -157,7 +204,7 @@
     "translation": "source-acquired-un-public-domain-six-way",
     "regional-variant": "Wikidata and PleIAs exact source-attested BCP-47 tags acquisition-in-progress; no inference"
   },
-  "trainingGate": "Joint training requires all nine objectives and verified source/target coverage of all 30 DATA-30 base languages in every objective except regional-variant. The regional-variant objective requires exact source-attested regional BCP-47 tags where available; no regional tag may be inferred. Five core source families are required: UN, Wikidata structured CC0, Wikidata Lexemes CC0, Wikidata exact BCP-47 tags CC0, and Tatoeba CC0 original sentences. PleIAs is optional and may contribute only exact per-document Public Domain or CC0-1.0 records from a full-SHA-verified pinned shard; US federal PD and unrecognized labels remain excluded. The 97-tag registry remains the exact-tag reference, not a blocker for initial 30-base-language acquisition.",
+  "trainingGate": "Joint training requires all nine objectives and verified source/target coverage of all 30 DATA-30 base languages in every objective except regional-variant. The regional-variant objective requires exact source-attested regional BCP-47 tags where available; no regional tag may be inferred. Six core source families are required: UN public-domain parallel corpus, Wikidata structured CC0, Wikidata Lexemes CC0, Wikidata exact BCP-47 tags CC0, Tatoeba CC0 original sentences, and the pinned per-edition Public Domain/CC0 scripture supplement. PleIAs remains optional and may contribute only exact per-document Public Domain or CC0-1.0 records from a full-SHA-verified pinned shard; US federal PD and unrecognized labels remain excluded. The 97-tag registry remains the exact-tag reference, not a blocker for initial 30-base-language acquisition.",
   "rejectedSources": [
     {
       "id": "mozilla-common-voice-lid-cc0",

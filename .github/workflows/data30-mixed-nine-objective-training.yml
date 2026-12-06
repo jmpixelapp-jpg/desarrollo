@@ -9,6 +9,8 @@ on:
       - "2/scripts/audit-data30-mixed-nine-task-dataset.mjs"
       - "2/scripts/data30-rights-policy.mjs"
       - "2/scripts/acquire-wikidata-lexemes-cc0.mjs"
+      - "2/scripts/acquire-mcd-cc0-text-corpora.py"
+      - ".github/workflows/data30-acquire-mcd-cc0-text.yml"
       - ".github/workflows/data30-acquire-wikidata-lexemes.yml"
       - "2/tests/data30-rights-policy.test.mjs"
       - "2/scripts/prepare-owned-multitask-proxies.mjs"
@@ -40,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/data30/sources/ud" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"
+          mkdir -p "$RUNNER_TEMP/data30/sources/ud" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/mcd"
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
           WORKFLOWS=("data30-acquire-ud.yml" "data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml")
@@ -95,6 +97,20 @@ jobs:
           else
             echo "Common Voice CC0 artifact not found; continue with the documented language-recognition proxy."
           fi
+          mcd_response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/data30-acquire-mcd-cc0-text.yml/runs?branch=$GITHUB_REF_NAME&per_page=20")"
+          mcd_success="$(jq -c '[.workflow_runs[] | select(.conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$mcd_response")"
+          if [[ -n "$mcd_success" ]]; then
+            mcd_run_id="$(jq -r '.id' <<< "$mcd_success")"
+            mcd_artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$mcd_run_id/artifacts")"
+            mcd_artifact_name="$(jq -r '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .name // empty' <<< "$mcd_artifacts")"
+            if [[ -n "$mcd_artifact_name" ]]; then
+              download_artifact "data30-acquire-mcd-cc0-text.yml" "$mcd_run_id" "$RUNNER_TEMP/data30/sources/mcd"
+            else
+              echo "Selected CC0 text-corpus run has no artifact (likely no MDC_API_KEY); continue without it."
+            fi
+          else
+            echo "Selected CC0 text-corpus artifact not found; continue without it."
+          fi
       - name: Prepare owned-corpus proxy objectives
         run: node 2/scripts/prepare-owned-multitask-proxies.mjs
       - name: Resolve source task datasets and build one balanced nine-task dataset
@@ -125,7 +141,15 @@ jobs:
           fi
           LEXEME_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-lexemes" '*/train.jsonl')"
           LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
-          BUILD_ARGS+=("$MCV_DIR" "$LEXEME_DIR")
+          LEXEME_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-lexemes" '*/train.jsonl')"
+          LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
+          MCD_DIR=""
+          if [[ -d "$RUNNER_TEMP/data30/sources/mcd" ]]; then
+            MCD_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcd" '*/train.jsonl')"
+            MCD_DIR="$(dirname "$MCD_TRAIN")"
+            echo "Including CC0 Spanish/Polish/English text-derived objectives."
+          fi
+          BUILD_ARGS+=("$MCV_DIR" "$LEXEME_DIR" "$MCD_DIR")
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"

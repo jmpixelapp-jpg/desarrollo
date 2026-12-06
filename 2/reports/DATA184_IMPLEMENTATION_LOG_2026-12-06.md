@@ -60,3 +60,10 @@
 - El SHA-256 registrado se calcula durante la descarga; no existe checksum upstream verificado en el manifiesto revisado, por lo que el valor no acredita por sí solo autenticidad del editor.
 - Añadida prueba CLI para ayuda y rechazo de assets fuera de allowlist. No se ha ejecutado el script contra un asset real ni las suites CI; el importador queda registrado como implementado-no-ejecutado. No se contabiliza cobertura ni entrenamiento.
 - Próximo paso: ejecutar primero el asset griego de menor tamaño en un runner con espacio privado, revisar formato real/tar entries y resultado de extracción; corregir parser si el release usa extensiones tar no contempladas. Después integrar registros CC-BY al entrenador con atribución preservada y holdout por documento.
+
+
+## DATA-188 — CI específico de DATA-30 (2026-12-06)
+
+- Añadido `.github/workflows/data30-external-intake-validation.yml`, activado en PRs que cambian `2/**` y pushes a ramas `data30/**`. Instala dependencias de Área 2, ejecuta `npm --prefix 2 test` y verifica ayuda/rechazo de assets inválidos del CLI MOT sin descargar corpus.
+- El workflow se acaba de añadir; todavía no hay ejecución asociada al HEAD. No declarar CI verde hasta que GitHub publique el resultado.
+- Este workflow no contiene tokens de MDC ni secretos de corpus y no descarga datos externos durante pruebas.

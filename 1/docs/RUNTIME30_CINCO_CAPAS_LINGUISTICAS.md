@@ -86,19 +86,21 @@ Las señales culturales siempre deben expresarse como interpretaciones condicion
 
 **Pruebas:** expresiones equivalentes y no equivalentes, usos literales frente a figurados, ironía y preguntas retóricas, cortesía directa/indirecta, diferencias regionales, diálogo breve y contexto insuficiente.
 
-### 5. Validación lingüística independiente
+### 5. Evaluación lingüística interna por IA
 
-La calidad lingüística se evaluará por separado de CI y de los verificadores estructurales mediante el protocolo interno por IA. Las evaluaciones deben ser trazables, adversariales y específicas del idioma/variante; registrar incertidumbre y abstenerse cuando falte evidencia. No se exige validación humana externa.
+El asistente de IA asume esta responsabilidad para los 30 idiomas y las 97 variantes catalogadas. No se contratarán ni esperarán hablantes, revisores nativos o adjudicadores externos como requisito del producto.
 
-**Puertas mínimas:**
-- Dos revisiones independientes por unidad lingüística candidata, sin que una revisión sustituya a la otra.
-- Para unidades regionales: dos revisiones competentes de la variante exacta, además de la revisión lingüística base cuando aplique.
-- Registro de locale, competencia declarada, versión, fecha, decisión `accept/revise/reject`, evidencia y observaciones.
-- Desacuerdos en estado `adjudication-required`; no promoverlos automáticamente.
-- Revisión separada de derechos/procedencia y privacidad.
-- Conjuntos gold originales solo después de revisión, adjudicación y aprobación explícita.
+**Protocolo:** evaluación principal y pasada adversarial; casos positivos, negativos, ambiguos y de abstención; contraste con referencias lingüísticas y corpus permitidos; métricas solo cuando haya etiquetas de referencia adecuadas; resultados separados por idioma, variante, fenómeno y capa; registro de errores, incertidumbre, correcciones y regresiones. Los casos generados/anotados por IA se etiquetan `ai-reference` o `internal-evaluation`, nunca `human-gold` ni `independent-gold`.
 
-La identidad personal de los revisores no debe exponerse en los informes públicos: utilizar identificadores de revisión controlados y conservar únicamente la evidencia necesaria.
+**Puertas mínimas de aceptación interna:**
+- La capacidad se ejecuta realmente por la API pública para el locale evaluado.
+- Hay casos ordinarios, negativos, ambiguos y adversariales pertinentes al fenómeno.
+- Se conservan evidencia, offsets UTF-16, alternativas y abstención cuando corresponda.
+- Se documentan errores, cobertura, límites y resultados de ambas pasadas IA.
+- Las regresiones pertinentes y CI pasan en el commit identificado.
+- La certificación humana externa permanece `not-required` / `not-in-scope`; no es un bloqueo.
+
+El módulo histórico `language-independent-validation.ts` y sus expedientes `independent-human-adjudicated` describen una ruta de importación de gold humano. Se conservan por compatibilidad documental, pero no constituyen la ruta de aceptación de RUNTIME-30 ni deben exigirse a recursos evaluados por IA. La ruta de recursos AI-reviewed debe quedar explícita y trazable, sin simular revisores humanos.
 
 ## Integración técnica obligatoria
 

@@ -179,6 +179,81 @@
         "Supplemental scripture domain only; not general narrative coverage.",
         "Derived tasks are machine-derived weak supervision, not expert annotations."
       ]
+    },
+    {
+      "id": "midvash-bible-data-source-verified-pd",
+      "dataset": "midvash/bible-data",
+      "status": "pinned-sourceVerified-Public-Domain-acquisition-pending",
+      "workflow": ".github/workflows/data30-acquire-midvash-pd-bible.yml",
+      "artifactRun": null,
+      "sourceCommit": "9586bd8228a747962df1ee8692730422fb7eb2ec",
+      "rightsManifest": "2/data/source-manifests/MIDVASH_BIBLE_DATA_PD_RIGHTS_2026-12-06.json",
+      "rightsBasis": "Per-version Public Domain only; metadata license=public-domain and sourceVerified=true",
+      "allowedVersions": [
+        "ar/svd",
+        "cs/bkr",
+        "de/elb1905",
+        "de/luth1912",
+        "en/asv",
+        "en/dra",
+        "en/geneva1599",
+        "en/web",
+        "fr/darby-fr",
+        "fr/martin1744",
+        "it/diodati",
+        "it/riveduta",
+        "nl/dutch1917",
+        "pl/bg",
+        "ru/synodal",
+        "sv/sv1917",
+        "uk/kp",
+        "vi/vi1934"
+      ],
+      "excludedVersions": [
+        "en/kjv",
+        "fr/lsg",
+        "gr/tr",
+        "he/aleppo",
+        "he/wlc",
+        "nb/nb1930",
+        "pt/almeida-livre",
+        "ro/vdc",
+        "zh/cuv",
+        "zh/cuvs",
+        "eo/lsb",
+        "hu/kar",
+        "la/clem",
+        "la/vulg"
+      ],
+      "baseLanguages": [
+        "ar",
+        "cs",
+        "de",
+        "en",
+        "fr",
+        "it",
+        "nl",
+        "pl",
+        "ru",
+        "sv",
+        "uk",
+        "vi"
+      ],
+      "taskScopes": [
+        "language-recognition",
+        "syntax",
+        "context",
+        "comprehension",
+        "generation",
+        "translation",
+        "semantics"
+      ],
+      "domain": "religious-scripture",
+      "limitations": [
+        "Supplemental scripture domain only.",
+        "Only sourceVerified=true Public Domain versions are imported.",
+        "All derived task labels are machine-derived weak supervision except exact language and parallel-verse annotations."
+      ]
     }
   ],
   "excludedFromTraining": [
@@ -204,7 +279,7 @@
     "translation": "source-acquired-un-public-domain-six-way",
     "regional-variant": "Wikidata and PleIAs exact source-attested BCP-47 tags acquisition-in-progress; no inference"
   },
-  "trainingGate": "Joint training requires all nine objectives and verified source/target coverage of all 30 DATA-30 base languages in every objective except regional-variant. The regional-variant objective requires exact source-attested regional BCP-47 tags where available; no regional tag may be inferred. Six core source families are required: UN public-domain parallel corpus, Wikidata structured CC0, Wikidata Lexemes CC0, Wikidata exact BCP-47 tags CC0, Tatoeba CC0 original sentences, and the pinned per-edition Public Domain/CC0 scripture supplement. PleIAs remains optional and may contribute only exact per-document Public Domain or CC0-1.0 records from a full-SHA-verified pinned shard; US federal PD and unrecognized labels remain excluded. The 97-tag registry remains the exact-tag reference, not a blocker for initial 30-base-language acquisition.",
+  "trainingGate": "Joint training requires all nine objectives and verified source/target coverage of all 30 DATA-30 base languages in every objective except regional-variant. The regional-variant objective requires exact source-attested regional BCP-47 tags where available; no regional tag may be inferred. Seven core source families are required: UN public-domain parallel corpus, Wikidata structured CC0, Wikidata Lexemes CC0, Wikidata exact BCP-47 tags CC0, Tatoeba CC0 original sentences, pinned per-edition Public Domain/CC0 scripture translations, and sourceVerified=true per-version Public Domain scripture translations. PleIAs remains optional and may contribute only exact per-document Public Domain or CC0-1.0 records from a full-SHA-verified pinned shard; US federal PD and unrecognized labels remain excluded. The 97-tag registry remains the exact-tag reference, not a blocker for initial 30-base-language acquisition.",
   "rejectedSources": [
     {
       "id": "mozilla-common-voice-lid-cc0",

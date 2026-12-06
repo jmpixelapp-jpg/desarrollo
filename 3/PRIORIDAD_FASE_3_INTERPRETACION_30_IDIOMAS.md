@@ -4,7 +4,7 @@
 
 Estas cinco líneas describen el frente lingüístico de implementación; son un desglose técnico parcial de las siete capacidades funcionales normativas de [OBJETIVO_FUNCIONAL_COMPRENSION_30.md](OBJETIVO_FUNCIONAL_COMPRENSION_30.md), no una reducción ni sustitución de ese alcance. La validación independiente se aplica a las siete capacidades.
 
-Esta carpeta desarrolla de forma práctica y verificable las cinco capacidades lingüísticas: 
+Esta carpeta desarrolla de forma práctica y verificable los cinco frentes lingüísticos: 
 
 1. **Comprensión morfológica y sintáctica completa.**
 2. **Interpretación de significados según el contexto.**
@@ -12,7 +12,7 @@ Esta carpeta desarrolla de forma práctica y verificable las cinco capacidades l
 4. **Ambigüedad, expresiones idiomáticas, pragmática y matices culturales.**
 5. **Validación lingüística independiente por hablantes competentes.**
 
-Estas capacidades son el trabajo prioritario activo, no una descripción de capacidades ya terminadas. El estado actual es parcial: existen analizadores de indicios y una primera ruta candidata morfosintáctica/contextual; no existe todavía comprensión completa validada en los 30 idiomas. La aceptación permanece en 0/30 idiomas y 0/97 variantes.
+Estos frentes técnicos son el trabajo prioritario activo, no una descripción de capacidades ya terminadas. El estado actual es parcial: existen analizadores de indicios y una primera ruta candidata morfosintáctica/contextual; no existe todavía comprensión completa validada en los 30 idiomas. La aceptación permanece en 0/30 idiomas y 0/97 variantes.
 
 ## Implementación práctica actual
 

@@ -100,7 +100,7 @@ Solo después de acreditar los requisitos de derechos, privacidad, revisión y f
 2. Recibir originales humanos internos por idioma/tag/familia y ejecutar el preflight por tanda.
 3. Resolver cada bloqueo de procedencia, integridad, duplicación, privacidad o variante antes de contar el slot.
 4. Obtener dos revisiones independientes y firmas válidas para cada recurso que supere el preflight.
-5. Mantener sin cambios las puertas DATA-30/EXTRACT-30 y COMPRENSIÓN-30 hasta que la evidencia requerida cubra los 30 idiomas y 97 tags.
+5. Mantener las puertas DATA-30/EXTRACT-30 hasta acreditar sus propios requisitos; COMPRENSIÓN-30 continúa en paralelo y solo aplaza las integraciones que necesiten evidencia real aún no disponible.
 
 ## Referencias internas
 

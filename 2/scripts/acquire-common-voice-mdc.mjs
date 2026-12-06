@@ -274,6 +274,24 @@ async function ensurePrivateRoot(rootPath=PRIVATE_ROOT){
   }
   return realpath(rootPath);
 }
+async function ensurePrivateDirectory(directory,{privateRoot=PRIVATE_ROOT}={}){
+  const root=await ensurePrivateRoot(privateRoot),target=resolve(directory);
+  if(!within(root,target))fail("el directorio de salida queda fuera del staging privado.");
+  let cursor=root;
+  for(const segment of relative(root,target).split(sep).filter(Boolean)){
+    cursor=resolve(cursor,segment);
+    try{
+      const info=await lstat(cursor);
+      if(info.isSymbolicLink()||!info.isDirectory())fail("directorio privado con componente no seguro.");
+    }catch(error){
+      if(error?.code!=="ENOENT")throw error;
+      await mkdir(cursor,{mode:0o700});
+      const info=await lstat(cursor);
+      if(info.isSymbolicLink()||!info.isDirectory())fail("directorio privado inseguro tras su creación.");
+    }
+  }
+  return target;
+}
 async function writePrivateNew(path,content,{privateRoot=PRIVATE_ROOT}={}){
   const root=await ensurePrivateRoot(privateRoot),target=resolve(path);
   if(!within(root,target))fail("la salida queda fuera del staging privado.");
@@ -383,7 +401,7 @@ export async function acquireCommonVoiceMdc({
   const root=await ensurePrivateRoot(privateRoot);
   const targetDirectory=resolve(root,"mozilla-common-voice",RELEASE,languageTag);
   if(!within(root,targetDirectory))fail("ruta de locale fuera del staging privado.");
-  await mkdir(targetDirectory,{recursive:true,mode:0o700});
+  await ensurePrivateDirectory(targetDirectory,{privateRoot});
   const archivePath=resolve(targetDirectory,"."+randomUUID()+".source-package.partial.tar.gz");
   const finalPreparedPath=resolve(targetDirectory,"prepared-training.jsonl");
   const modelPath=resolve(targetDirectory,"character-ngram-profiles.json");

@@ -38,3 +38,7 @@ La aceptación operativa usa evaluación interna por IA conforme a `1/docs/RUNTI
 ## Separación de políticas por área
 
 Este archivo y la allowlist descrita arriba regulan **exclusivamente RUNTIME-30 (1/)**. No extienden sus restricciones de corpus a COMPRENSIÓN-30. Para el permiso y las condiciones de uso de datos externos en Área 3, consultar el apartado “Autorización del propietario — COMPRENSIÓN-30” en PROJECT_PERMISSIONS.md y la política específica 3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. La autorización de Área 3 no amplía la allowlist de RUNTIME-30 ni modifica las políticas de DATA-30.
+
+## Arquitectura integrada obligatoria de RUNTIME-30
+
+La arquitectura objetivo incorpora tres motores cooperantes: motor estadístico, motor neuronal multilingüe propio y motor lingüístico especializado. Su especificación operativa es `1/docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`. Los tres motores y la evaluación IA avanzan en paralelo mediante contratos tipados y reconciliación conservadora; no presentar el motor neuronal como existente hasta implementarlo, entrenarlo con datos autorizados y evaluarlo. La autorización estadística vigente no autoriza entrenamiento neuronal externo: no entrenar un modelo neuronal con corpus externos hasta que exista una ampliación expresa del propietario. No usar modelos, pesos, código, APIs ni servicios de terceros.

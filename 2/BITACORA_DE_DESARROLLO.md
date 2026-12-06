@@ -3868,3 +3868,7 @@ Se endureció el preparador: ahora rechaza cualquier `sourceId` duplicado en el 
 - **Estado:** preparación de código incorporada; CI pendiente. No se ejecutó aún entrenamiento real en runner y no existe checkpoint DATA-213 confirmado.
 - Documentación: `docs/DATA_213_SHARED_MULTIOBJECTIVE_PRETRAINING.md`.
 - Próximos pasos: pasar CI; ejecutar en runner autorizado; evaluar validation por tarea/tag y mantener test sellado; adquirir pares paralelos licenciados y crear anotaciones semánticas revisadas; sustituir proxies débiles por tareas lingüísticas válidas y lanzar las nueve juntas cuando estén disponibles.
+
+### DATA-213 — equilibrio de actualizaciones entre tareas activas
+
+Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo número de actualizaciones (máximo de ejemplos de una tarea); los conjuntos menores se recorren cíclicamente y no se descartan. Las métricas ahora registran `updatesByTask`. Se añadió regresión para un conjunto deliberadamente desbalanceado. Esto evita que el objetivo con más ejemplos domine automáticamente el número de pasos, aunque no elimina diferencias de dificultad/calidad ni sustituye la ponderación basada en evaluación.

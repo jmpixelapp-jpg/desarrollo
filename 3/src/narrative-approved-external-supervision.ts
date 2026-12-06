@@ -76,7 +76,7 @@ function makeExample(input: {
   invariant(input.text.trim().length > 0 && input.text.length <= 16_384, "External example text is empty or too long.");
   invariant(input.label.trim().length > 0, "External example label is empty.");
   return Object.freeze({
-    id: input.id, task: input.task, text: input.text, label: input.label,
+    id: input.id, task: input.task, text: input.text.trim(), label: input.label.trim(),
     language: "en", variant: "en", supervisionType: input.supervisionType,
     provenance: Object.freeze({
       origin: "external-corpus" as const,

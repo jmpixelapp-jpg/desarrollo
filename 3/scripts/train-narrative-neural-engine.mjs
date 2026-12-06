@@ -40,6 +40,14 @@ async function main() {
   ]);
   const training = parseJsonl(trainText, "train.jsonl");
   const testing = parseJsonl(testText, "test.jsonl");
+  const trainingIds = new Set(training.map(example => example.id));
+  const trainingWorks = new Set(training.map(example => example.provenance?.workId));
+  for (const example of testing) {
+    if (trainingIds.has(example.id)) throw new Error("Fuga de evaluación: ID de ejemplo repetido entre train y test.");
+    if (trainingWorks.has(example.provenance?.workId)) {
+      throw new Error("Fuga de evaluación: una misma obra aparece en train y test; separar por workId.");
+    }
+  }
   // Do not print or persist source text; only model weights and aggregate metrics leave memory.
   const engine = NarrativeNeuralEngine.train(training, { epochs });
   const evaluation = engine.evaluate(testing);

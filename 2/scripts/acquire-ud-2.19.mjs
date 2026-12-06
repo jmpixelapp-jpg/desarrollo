@@ -13,6 +13,7 @@ import {pipeline} from "node:stream/promises";
 import {Readable} from "node:stream";
 import {execFile} from "node:child_process";
 import {promisify} from "node:util";
+import {classifyData30Rights} from "./data30-rights-policy.mjs";
 const exec=promisify(execFile);
 const HANDLE="https://hdl.handle.net/11234/1-6316";
 const REGISTRY=resolve("2/data/source-corpus-intake/target-registry.json");
@@ -41,18 +42,7 @@ async function findArchive(){
  return {url,landingUrl:api.toString(),archiveName:selected.name,bitstreamId:selected.id};
 }
 function safePaths(list){for(const raw of list.split(/\r?\n/u).filter(Boolean)){const p=raw.replace(/\\/gu,"/");if(p.startsWith("/")||/^[A-Za-z]:/u.test(p)||p.split("/").includes(".."))throw new Error("Ruta insegura en tar: "+p);}}
-function readLicense(readme,license){
- const m=readme.match(/^\s*(?:\*\*)?License(?:\*\*)?\s*:\s*(.+?)\s*$/imu);
- const readmeValue=m?.[1]?.trim()??"";
- const licenseText=license.trim().slice(0,12000);
- const label=(readmeValue||licenseText.split(/\r?\n/u).slice(0,16).join(" ")).trim();
- const normalized=label.toLowerCase();
- let classification="REVIEW_REQUIRED";
- const rightsText=(readme+"\n"+license).toLowerCase();
- if(/\b(?:nc|non[ -]?commercial|nd|no[ -]?derivatives)\b/iu.test(rightsText))classification="EXCLUDED_RESTRICTIVE_OR_NONCOMMERCIAL";
- else if(/^(?:public domain|public-domain|pd|cc0(?:[- ]1\.0)?(?: universal)?|creative commons zero)$/iu.test(normalized))classification="AUTO_ADMISSIBLE_PD_CC0";
- return {readmeLicense:readmeValue,licenseFileExcerpt:licenseText,classification};
-}
+
 function parseConllu(text){
  let sentences=0,tokens=0,annotated=0;
  for(const block of text.split(/\r?\n\s*\r?\n/u)){
@@ -152,7 +142,7 @@ async function main(){
   const readmeName=files.find(x=>/^README(?:\.md|\.txt)?$/iu.test(x)),licenseName=files.find(x=>/^LICENSE(?:\.txt|\.md)?$/iu.test(x));
   const readme=readmeName?await readFile(join(folder,readmeName),"utf8"):"";
   const license=licenseName?await readFile(join(folder,licenseName),"utf8"):"";
-  const lic=readLicense(readme,license);
+  const lic=classifyData30Rights(readme,license);
   const splits={};
   for(const split of ["train","dev","test"]){
    const file=files.find(x=>x.toLowerCase().endsWith("-ud-"+split+".conllu"));

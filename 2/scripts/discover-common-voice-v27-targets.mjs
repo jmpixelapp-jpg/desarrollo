@@ -189,11 +189,18 @@ export async function discoverCommonVoiceV27Targets({
   let individualDetailsRequestCount=0;
   for(const attestation of attestations){
     if(!targets.has(attestation.languageTag))continue;
-    if(byId.has(attestation.datasetId))continue;
     try{
       const verified=await fetchPublicDatasetAttestation(attestation,fetchImpl);
       individualDetailsRequestCount+=2;
       const baseLanguage=targets.get(attestation.languageTag);
+      // A per-ID details + Croissant check is more authoritative than the
+      // search listing. Replace any looser listing for the same dataset ID.
+      for(let index=matches.length-1;index>=0;index-=1){
+        if(matches[index].datasetId===attestation.datasetId)matches.splice(index,1);
+      }
+      for(let index=unmapped.length-1;index>=0;index-=1){
+        if(unmapped[index].datasetId===attestation.datasetId)unmapped.splice(index,1);
+      }
       byId.set(verified.datasetId,verified);
       matches.push(Object.freeze({
         ...verified,baseLanguage,languageTag:attestation.languageTag,

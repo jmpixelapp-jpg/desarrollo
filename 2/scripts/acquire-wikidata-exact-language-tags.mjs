@@ -21,15 +21,15 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const fail=message=>{throw new Error("DATA-30 Wikidata language tags: "+message);};
 
 async function queryTag(tag){
- const query='SELECT ?item ?label ?description WHERE { ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE("'+tag+'")) OPTIONAL { ?item schema:description ?description . FILTER(LCASE(LANG(?description)) = LCASE("'+tag+'")) } } LIMIT 500';
+ const query='SELECT ?item ?label ?description WHERE { ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE("'+tag+'")) OPTIONAL { ?item schema:description ?description . FILTER(LCASE(LANG(?description)) = LCASE("'+tag+'")) } } LIMIT 30';
  const url=ENDPOINT+"?query="+encodeURIComponent(query)+"&format=json";
- for(let attempt=0;attempt<4;attempt++){
+ for(let attempt=0;attempt<3;attempt++){
   let response;
   try{
-   response=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":USER_AGENT},signal:AbortSignal.timeout(60_000)});
+   response=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":USER_AGENT},signal:AbortSignal.timeout(20_000)});
   }catch(error){
    if(attempt===3)throw error;
-   await sleep(3000*(attempt+1));continue;
+   await sleep(1500*(attempt+1));continue;
   }
   if(response.ok)return await response.json();
   const detail=(await response.text()).slice(0,300);
@@ -37,7 +37,7 @@ async function queryTag(tag){
    fail("SPARQL HTTP "+response.status+" para "+tag+": "+detail);
   }
   const retry=Number(response.headers.get("retry-after"));
-  await sleep(Number.isFinite(retry)&&retry>0?Math.min(60_000,retry*1000):5000*(attempt+1));
+  await sleep(Number.isFinite(retry)&&retry>0?Math.min(30_000,retry*1000):3000*(attempt+1));
  }
  fail("se agotaron los reintentos para "+tag);
 }
@@ -60,45 +60,50 @@ async function main(){
  const taskCounts=Object.fromEntries(TASKS.map(task=>[task,{train:0,dev:0,test:0}]));
  const errors={};
  let queriesCompleted=0;
- for(const target of catalog.targets){
-  let data;
-  try{data=await queryTag(target.languageTag);}
-  catch(error){errors[target.languageTag]=String(error?.message??error);await sleep(2000);continue;}
-  queriesCompleted++;
-  const bindings=data?.results?.bindings??[];
-  for(const binding of bindings){
-   const item=binding.item?.value,label=binding.label?.value,rawTag=binding.label?.["xml:lang"];
-   if(typeof item!=="string"||!/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/u.test(item)||
-      typeof label!=="string"||!label.trim()||typeof rawTag!=="string"||
-      rawTag.toLowerCase()!==target.languageTag.toLowerCase())continue;
-   const description=binding.description?.value;
-   const inputText=(label+(typeof description==="string"&&description.trim()?" — "+description:"")).slice(0,1200);
-   const split=splitForEntity(item),documentId=item.split("/").at(-1);
-   const digest=hash(target.languageTag+"\u0000"+inputText);
-   const common={
-    sourceLanguageTag:target.languageTag,targetLanguageTag:target.languageTag,
-    inputText,targetText:target.languageTag,
-    provenance:{
-     rightsBasis:"CC0-1.0",
-     rightsEvidence:"Wikidata structured data and labels are dedicated to the public domain under CC0-1.0; exact RDF literal language tag matched "+target.languageTag+"; "+RIGHTS_URL,
-     sourceUrl:item,sourceId:"Wikidata-CC0-exact-language-tag-labels",
-     documentId,sha256:digest,split
-    },
-    supervision:{
-     reviewStatus:"source-annotated",
-     annotationSource:"Wikidata RDF rdfs:label literal with exact xml:lang="+rawTag+(description?" and matching schema:description":""),
-     definition:"Language label classification using the exact language tag recorded in the source."
+ const targets=catalog.targets;
+ const CONCURRENCY=3;
+ for(let offset=0;offset<targets.length;offset+=CONCURRENCY){
+  const batch=targets.slice(offset,offset+CONCURRENCY);
+  await Promise.all(batch.map(async target=>{
+   let data;
+   try{data=await queryTag(target);}
+   catch(error){errors[target.languageTag]=String(error?.message??error);return;}
+   queriesCompleted++;
+   const bindings=data?.results?.bindings??[];
+   for(const binding of bindings){
+    const item=binding.item?.value,label=binding.label?.value,rawTag=binding.label?.["xml:lang"];
+    if(typeof item!=="string"||!/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/u.test(item)||
+       typeof label!=="string"||!label.trim()||typeof rawTag!=="string"||
+       rawTag.toLowerCase()!==target.languageTag.toLowerCase())continue;
+    const description=binding.description?.value;
+    const inputText=(label+(typeof description==="string"&&description.trim()?" — "+description:"")).slice(0,1200);
+    const split=splitForEntity(item),documentId=item.split("/").at(-1);
+    const digest=hash(target.languageTag+"\u0000"+inputText);
+    const common={
+     sourceLanguageTag:target.languageTag,targetLanguageTag:target.languageTag,
+     inputText,targetText:target.languageTag,
+     provenance:{
+      rightsBasis:"CC0-1.0",
+      rightsEvidence:"Wikidata structured data and labels are dedicated to the public domain under CC0-1.0; exact RDF literal language tag matched "+target.languageTag+"; "+RIGHTS_URL,
+      sourceUrl:item,sourceId:"Wikidata-CC0-exact-language-tag-labels",
+      documentId,sha256:digest,split
+     },
+     supervision:{
+      reviewStatus:"source-annotated",
+      annotationSource:"Wikidata RDF rdfs:label literal with exact xml:lang="+rawTag+(description?" and matching schema:description":""),
+      definition:"Language label classification using the exact language tag recorded in the source."
+     }
+    };
+    output[split].push({...common,task:"language-recognition",supervision:{...common.supervision,kind:"language-label"}});
+    taskCounts["language-recognition"][split]++;
+    tagCounts[target.languageTag]++;
+    if(target.languageTag!==target.baseLanguage){
+     output[split].push({...common,task:"regional-variant",supervision:{...common.supervision,kind:"regional-attestation",definition:"Exact regional BCP-47 language-tag classification; source RDF language tag is the label, no regional inference."}});
+     taskCounts["regional-variant"][split]++;
     }
-   };
-   output[split].push({...common,task:"language-recognition",supervision:{...common.supervision,kind:"language-label"}});
-   taskCounts["language-recognition"][split]++;
-   tagCounts[target.languageTag]++;
-   if(target.languageTag!==target.baseLanguage){
-    output[split].push({...common,task:"regional-variant",supervision:{...common.supervision,kind:"regional-attestation",definition:"Exact regional BCP-47 language-tag classification; source RDF language tag is the label, no regional inference."}});
-    taskCounts["regional-variant"][split]++;
    }
-  }
-  await sleep(2000);
+  }));
+  await sleep(1000);
  }
  await mkdir(OUT,{recursive:true,mode:0o700});
  for(const split of ["train","dev","test"]){
@@ -112,7 +117,7 @@ async function main(){
   source:"Wikidata RDF labels and descriptions",
   sourceUrl:ENDPOINT,rightsBasis:"CC0-1.0",rightsEvidence:RIGHTS_URL,
   baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,
-  exactTagQueriesCompleted:queriesCompleted,exactTagsRepresented:exactTags,
+  exactTagQueriesCompleted:queriesCompleted,maxLabelsPerExactTag:30,exactTagsRepresented:exactTags,
   exactRegionalTagsRepresented:regionalTags,
   missingExactTags:Object.keys(tagCounts).filter(tag=>tagCounts[tag]===0).sort(),
   recordsByExactTag:tagCounts,taskCounts,queryErrors:errors,

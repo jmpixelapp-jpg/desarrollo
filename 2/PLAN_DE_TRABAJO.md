@@ -335,7 +335,7 @@ Para cada idioma:
 
 Latinos y vietnamita (en, es, pt, fr, de, it, nl, tr, pl, sv, id, vi, ro, cs, da, no); cirílico/griego (ru, uk, el); CJK/coreano (zh, ja, ko); RTL (ar, ur, fa, he); índicos (hi, bn, ta); tailandés (th). Cada idioma se valida individualmente; el grupo no se suma de una sola vez.
 
-Priorizar una brecha funcional concreta por idioma/escritura en cada continuidad. No esperar resultados de otras carpetas. No incorporar contenido ni programas de terceros. Fixtures propios sirven para comprobar código, pero no son corpus ni gold.
+Priorizar una brecha funcional concreta por idioma/escritura en cada continuidad. No esperar resultados de otras carpetas. Los corpus externos solo se incorporan tras la revisión de derechos, términos, privacidad y procedencia por fuente/release conforme a `PROJECT_PERMISSIONS.md` y DATA-159; no incorporar código ni programas funcionales de terceros. Fixtures propios sirven para comprobar código, pero no son corpus humano ni gold.
 
 G-DATA-30, G-EXTRACT-30 e interpretación permanecen como contadores independientes. RUNTIME-30 acredita implementación funcional básica, no validez lingüística empírica integral ni interpretación correcta.
 

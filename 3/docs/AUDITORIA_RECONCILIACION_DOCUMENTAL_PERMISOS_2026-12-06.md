@@ -155,3 +155,13 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md` | El estado «bloqueado» quedó fechado como observación del 2026-12-01 y no como afirmación del estado actual sin verificación de CI. |
 
 **Commits:** `8c2d1a05da2a45b2556122d18fd06aa34f0294f2`, `69dfb73731a79724586b16803d59100d412ad3d9`.
+
+## 11. Undécima tanda — vencimiento de sprint y alcance de capacidades
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/INSTRUCCIONES_IA.md` | Se reclasificó la orden P0 para la entrega del 3 de diciembre como registro histórico, subordinado al mandato vigente de siete capacidades y al desarrollo paralelo. |
+| `3/ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md` | Se aclaró que las cinco líneas del informe son el frente lingüístico técnico y no reducen las siete capacidades normativas. |
+| `3/SPRINT_ENTREGA_48_HORAS.md` | Se marcó explícitamente como transcurrida la fecha límite del sprint y se aclaró que la referencia a snapshots de Área 2 no prohíbe el carril separado de corpus externos autorizados. |
+
+**Commits:** `cac5b0f778693d1f55cc7f6c44ef62edd207c0d3`, `3f59238c67547ff8a3d9d0111e4fc21d12836c8e`, `ccc18c70c21a191e130fc763327b5e85a9889b32`, `c4982c1e44af670b378056b3e4b984e0e5b0f9ca`.

@@ -50,3 +50,11 @@ El workflow ejecuta pruebas primero, entrena después, publica por 14 días el c
 2. Si pasa, descargar/verificar el artefacto y registrar pérdidas por tarea, cobertura y limitaciones.
 3. Obtener corpus paralelo autorizado y anotación semántica validada para activar los dos objetivos restantes en el mismo motor compartido.
 4. Añadir la siguiente ejecución conjunta de nueve objetivos solo cuando la puerta de calidad verifique supervisión válida para ambos.
+
+
+## Incidencia de la primera ejecución y corrección
+
+- Ejecución inicial: `47637605480` (fallida antes del entrenamiento). Las 1.324 pruebas del proyecto finalizaron correctamente; la preparación del corpus falló al validar `A2-DATA30-nb-VAR-001` porque el preparador derivaba el idioma base tomando el primer segmento del tag. Esto es incorrecto para `nb` y `nn`, que el catálogo canónico agrupa bajo `no`.
+- Corrección aplicada en `2/scripts/prepare-owned-multitask-proxies.mjs`, commit `12a12362cafd1aec4641c8fe6524a1b7f75797d9`: la validación ahora consulta el par exacto `languageTag/baseLanguage` del catálogo oficial de 30 idiomas y 97 variantes, sin inferir el idioma base a partir del tag.
+- Nueva ejecución activada automáticamente por el cambio: run `47637903429`. Estado al documentar: en ejecución; dependencias instalándose, pruebas y entrenamiento pendientes. Por tanto, todavía no se declara que los pesos hayan sido actualizados.
+- Si supera la preparación, esta ejecución entrenará conjuntamente los siete objetivos proxy disponibles sobre parámetros compartidos. Semántica y traducción siguen bloqueadas hasta incorporar anotaciones semánticas validadas y un corpus paralelo fiable. Los proxies de morfología, sintaxis, cloze y contexto no equivalen a competencias lingüísticas demostradas.

@@ -22,3 +22,17 @@ El llamador debe cargar únicamente documentos procedentes de data/external-corp
 ## Evidencia de esta entrega
 
 La suite tests/runtime30-neural-engine.test.mjs cubre determinismo, descenso de pérdida, bloqueo de fuente no autorizada, predicción Unicode, round-trip de checkpoint e integración contractual. Debe ejecutarse en CI antes de considerar validado el módulo. No se afirma entrenamiento sobre corpus externo en esta entrega.
+
+## Integración de entrenamiento real con la allowlist
+
+El pipeline dedicado `scripts/train-approved-literature-runtime30.mjs` entrega al entrenador neuronal propio la partición de entrenamiento (75%) de cada texto adquirido/verificado de la allowlist exacta de 30 obras. La partición final del 25% queda separada y se usa mediante `evaluateRuntime30NeuralModel` para calcular pérdida negativa media y exactitud top-1 de siguiente punto de código por variante/idioma. El entrenador produce un checkpoint JSON separado y privado, con hash SHA-256, IDs de fuentes, idiomas/variantes, hash de procedencia, semilla, hiperparámetros y pérdida por época.
+
+Comando de ejecución controlada (la salida debe estar en una carpeta privada fuera del repositorio):
+
+```bash
+npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=/ruta/privada/runtime30-profile.json
+```
+
+La ejecución genera junto al perfil el archivo `.neural-checkpoint.json` y el informe `.report.json`. El workflow público de CI los mantiene solo en el runner temporal y los elimina al terminar; por tanto, CI valida adquisición/entrenamiento/reproducibilidad, pero no conserva un checkpoint reutilizable a largo plazo. No se suben pesos ni textos a GitHub.
+
+La evaluación holdout es interna a una única obra por idioma y mide predicción ortográfica de siguiente carácter. No acredita comprensión, generalización a otros géneros ni gold independiente.

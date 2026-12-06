@@ -1,5 +1,17 @@
 ## 2026-12-06 — entrenamiento neuronal conectado al corpus autorizado e integración concurrente de motores
 
+## 2026-12-06 — los tres motores ya tienen adaptadores al contrato común
+
+- Añadido `Runtime30CharacterNgramStatisticalEngine`: valida el perfil privado y devuelve candidatos ortográficos trazables sin asignar idioma ni convertir log-likelihood en confianza.
+- Añadido `Runtime30LanguageDocumentSpecialistEngine`: conecta el runtime lingüístico propio y convierte resultados de morfología, sintaxis, relaciones gramaticales, semántica contextual/relacional, pragmática y reconciliación en evidencias. Si faltan recursos revisados, se abstiene explícitamente.
+- Añadido `createRuntime30EngineBundle`: construye los tres motores propios con activos privados verificados. El orquestador los ejecuta en paralelo y conserva discrepancias y fallos parciales.
+- Añadido `evaluateRuntime30NeuralModel`: evalúa un holdout disjunto y registra pérdida y exactitud top-1 por idioma/variante; el pipeline de entrenamiento conserva solo el 75% para entrenar y evalúa el 25% restante.
+- Las nuevas suites cubren el adaptador estadístico, el adaptador lingüístico, la composición de tres motores, la reconciliación de contradicciones y la evaluación neuronal.
+- La ejecución CI de adquisición/entrenamiento de esta tanda está encolada/pendiente al momento del registro. Hasta que finalice no se declara corpus adquirido ni modelo neuronal entrenado con datos reales.
+- Cobertura objetivo de 97 variantes no equivale a cobertura demostrada: la allowlist contiene 30 obras (una por idioma base); la generalización regional, dialectal, temporal y de registro sigue sin demostrar.
+
+
+
 - El pipeline dedicado `scripts/train-approved-literature-runtime30.mjs` ahora conserva en memoria solo la partición de entrenamiento del 75% de cada una de las 30 obras verificadas y la entrega al entrenador neuronal propio. La partición final del 25% permanece holdout; el texto bruto no se escribe, imprime ni sube.
 - El mismo pipeline produce el perfil estadístico Unicode y el checkpoint neuronal separado, con SHA-256, manifiesto de procedencia, idiomas/variantes, cantidad de ejemplos, épocas y pérdida. Ambos artefactos se escriben con permisos privados fuera del repositorio. Los checkpoints de CI se eliminan al terminar el job; no se afirma persistencia privada de largo plazo.
 - Añadido `src/runtime30-multi-engine-orchestrator.ts`: ejecuta estadístico, neuronal y especialista lingüístico en paralelo, conserva el libro completo de evidencias y contradicciones, y registra fallos parciales sin elegir ganador por puntuaciones sin calibrar. Añadidas pruebas contractuales y exportación pública.

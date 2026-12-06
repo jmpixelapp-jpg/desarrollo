@@ -45,12 +45,14 @@ export function parseApprovedTrainingOptions(args){
   if(!match||seen.has(match[1]))fail("Unsupported or duplicate option: "+arg,"INVALID_ARGUMENT");
   seen.add(match[1]);
   if(match[1]==="output")output=path.resolve(match[2]);
+  else if(match[1]==="resume-neural-checkpoint")resumeNeuralCheckpointPath=path.resolve(match[2]);
   else maxCodePoints=Number(match[2]);
  }
  if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("max-code-points must be between 4000 and 120000.","INVALID_ARGUMENT");
  if(!output||path.extname(output).toLowerCase()!==".json")fail("Output must be a .json file.","INVALID_ARGUMENT");
- if(isWithin(REPOSITORY_ROOT,output))fail("Derived profile must be written outside the Git repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
- return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),maxCodePoints,overwrite,help});
+ if(isWithin(REPOSITORY_ROOT,output)||(resumeNeuralCheckpointPath&&isWithin(REPOSITORY_ROOT,resumeNeuralCheckpointPath)))fail("Profiles and checkpoints must remain outside the Git repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
+ if(resumeNeuralCheckpointPath&&path.extname(resumeNeuralCheckpointPath).toLowerCase()!==".json")fail("Resume checkpoint must be a .json file.","INVALID_ARGUMENT");
+ return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),resumeNeuralCheckpointPath,maxCodePoints,overwrite,help});
 }
 /**
  * Deterministic interleaved holdout: reserve every fourth contiguous block.

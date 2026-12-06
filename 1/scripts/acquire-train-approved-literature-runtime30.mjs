@@ -517,7 +517,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
  const runtimeByLanguage=new Map();
  const sampledCodePointsByLanguage=new Map();
- await mapSourcesWithConcurrency(registry.sources,maxConcurrentSources,async source=>{
+ await mapSourcesWithConcurrency(registry.sources,maxConcurrentSources,async (source,sourceIndex)=>{
   let acquired=null,sample="";
   try{
    acquired=await(deps.acquireImpl??acquire)(source,proof,deps);
@@ -536,7 +536,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    }
    const codePoints=checks.reduce((sum,check)=>sum+check.codePointsSubmitted,0);
    const sampleSha256=hash(new TextEncoder().encode(sample));
-   sources.push({languageBase:source.languageBase,languageName:source.languageName,sourceId:source.sourceId,title:source.title,author:source.author,locale:source.locale??source.expectedLanguage??source.languageBase,sourceType:source.sourceType,sourceUrl:acquired.sourceUrl,rightsProofUrl:acquired.proofUrl,sourceProofUrl:acquired.sourceProofUrl??source.sourceProofUrl??null,sentencePolicyUrl:acquired.sentencePolicyUrl??source.sentencePolicyUrl??null,termsProofUrl:source.termsProofUrl??null,license:acquired.license,jurisdiction:source.rightsJurisdiction??"United States",rawSourceSha256:acquired.rawSha256,normalizedTextSha256:acquired.textSha256,sampleSha256,rawSourceBytes:acquired.rawBytes,recordCount:acquired.recordCount??null,sampledCodePoints:samplePoints,ocr:acquired.ocr??null});
+   sources[sourceIndex]={languageBase:source.languageBase,languageName:source.languageName,sourceId:source.sourceId,title:source.title,author:source.author,locale:source.locale??source.expectedLanguage??source.languageBase,sourceType:source.sourceType,sourceUrl:acquired.sourceUrl,rightsProofUrl:acquired.proofUrl,sourceProofUrl:acquired.sourceProofUrl??source.sourceProofUrl??null,sentencePolicyUrl:acquired.sentencePolicyUrl??source.sentencePolicyUrl??null,termsProofUrl:source.termsProofUrl??null,license:acquired.license,jurisdiction:source.rightsJurisdiction??"United States",rawSourceSha256:acquired.rawSha256,normalizedTextSha256:acquired.textSha256,sampleSha256,rawSourceBytes:acquired.rawBytes,recordCount:acquired.recordCount??null,sampledCodePoints:samplePoints,ocr:acquired.ocr??null};
    const row={languageBase:source.languageBase,sourceId:source.sourceId,segmentsTested:checks.length,codePointsTested:codePoints,statuses:checks.reduce((counts,check)=>(counts[check.status]=(counts[check.status]??0)+1,counts),{}),allReconstructedExactly:checks.every(check=>check.reconstructionExact),layersByChunk:checks.map((check,index)=>({sourceId:source.sourceId,chunkIndex:index,...(check.layerEvidence??summarizeRuntime30LayerEvidence(null))}))};
    const rows=runtimeByLanguage.get(source.languageBase)??[];
    rows.push(row);runtimeByLanguage.set(source.languageBase,rows);
@@ -550,8 +550,9 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  for(const languageBase of LANGS){
   if((sampledCodePointsByLanguage.get(languageBase)??0)<MIN)fail("Combined source text is insufficient for "+languageBase,"LANGUAGE_TEXT_TOO_SHORT");
  }
+ const sourceOrder=new Map(registry.sources.map((source,index)=>[source.sourceId,index]));
  const runtime=[...runtimeByLanguage.entries()].sort((a,b)=>LANGS.indexOf(a[0])-LANGS.indexOf(b[0])).map(([languageBase,rows])=>({
-  languageBase,sourceCount:rows.length,sourceIds:rows.map(row=>row.sourceId),
+  languageBase,sourceCount:rows.length,sourceIds:rows.sort((left,right)=>sourceOrder.get(left.sourceId)-sourceOrder.get(right.sourceId)).map(row=>row.sourceId),
   segmentsTested:rows.reduce((sum,row)=>sum+row.segmentsTested,0),
   codePointsTested:rows.reduce((sum,row)=>sum+row.codePointsTested,0),
   allReconstructedExactly:rows.every(row=>row.allReconstructedExactly),

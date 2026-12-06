@@ -91,3 +91,8 @@ Por tanto, entrenar una obra en `pt-PT` no cuenta como entrenamiento específico
 El pipeline de las 30 fuentes autorizadas dejó de reservar únicamente el último 25% de cada muestra. Ahora divide cada obra en 16 bloques contiguos deterministas y reserva cada cuarto bloque para holdout, distribuyendo la evaluación por inicio, zonas intermedias y final del texto. Los otros 12 bloques alimentan el perfil estadístico y el modelo neuronal. Los conjuntos son disjuntos por puntos de código y los textos se mantienen transitorios.
 
 El informe privado de entrenamiento usa schema 1.3.0 y registra explícitamente la estrategia, fracciones 75/25, número de bloques y separación. Este diseño reduce el sesgo de evaluar solo el cierre de cada obra; no convierte el holdout en un conjunto independiente de autores/obras ni en gold lingüístico.
+
+
+## Checkpoint locale integrity — 2026-12-06
+
+Checkpoint loading now verifies every stored language tag against the exact canonical RUNTIME-30 language catalogue. Unknown and non-canonical tags are rejected before inference. Regression coverage mutates a serialized checkpoint to `en-ZZ` and verifies parser rejection. Implementation commit: `0367ab35d7883819c170b1158f7bef1bef932771`; regression commit: `154678b5770184b4a94fc25a06fe387b766b9c66`. CI status is pending until the corresponding workflow reports completion.

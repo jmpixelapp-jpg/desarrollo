@@ -233,6 +233,8 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  const bundle=JSON.parse(await readFile(bundlePath,"utf8"));
  assert.equal(bundle.schema,"runtime30-private-checkpoint-bundle/1");
  assert.equal(bundle.sourceLedger.length,registry.sources.length);
+ const sourceVersionIds=bundle.sourceLedger.map(item=>item.sourceVersionId);
+ assert.deepEqual(sourceVersionIds,[...sourceVersionIds].sort((a,b)=>a<b?-1:a>b?1:0));
  assert.equal(bundle.statisticalProfile.languageCount,30);
  assert.equal(bundle.specialistCheckpoint.languagesTrained,30);
  assert.equal(resumedNeural.epochs,neural.epochs,"unchanged source versions must not be trained twice");

@@ -7,7 +7,7 @@ on:
         description: "Version label for the official Tatoeba CC0 snapshot"
         required: true
         type: string
-        default: "2026-12-03"
+        default: "2026-12-06"
   push:
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
@@ -20,11 +20,11 @@ permissions:
 jobs:
   acquire-tatoeba-cc0:
     name: Download and prepare official Tatoeba CC0 text for auxiliary training
-    if: false # Disabled by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03; third-party material is reference-only.
+    # DATA-159 / DATA-184 explicitly authorize this official CC0-only DATA-30 intake.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-03' }}
+      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-06' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,12 +40,10 @@ jobs:
       - name: Download official CC0-only export and prepare auxiliary profiles
         run: npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION"
 
-      - name: Publish aggregate report and auxiliary n-gram model only
+      - name: Publish aggregate preparation report only (no source text or model artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: tatoeba-cc0-auxiliary-model-and-report-${{ env.DATASET_VERSION }}
-          path: |
-            2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
-            2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/character-ngram-profiles.json
+          name: tatoeba-cc0-aggregate-report-${{ env.DATASET_VERSION }}
+          path: 2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
           if-no-files-found: error
           retention-days: 90

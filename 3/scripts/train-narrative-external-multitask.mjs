@@ -152,6 +152,7 @@ const report = {
     epochs: model.training.epochs,
     finalTrainingLoss: model.training.finalTrainingLoss,
     inSampleTrainingAccuracy: model.training.trainingAccuracy,
+    inSampleTrainingAccuracyByTask: model.training.trainingAccuracyByTask,
     taskCounts: supervision.countsByTask,
     sourceCounts: supervision.countsBySource,
     supervisionCounts: supervision.countsBySupervision,
@@ -179,5 +180,6 @@ process.stdout.write(JSON.stringify({
   sourceCounts: report.training.sourceCounts, supervisionCounts: report.training.supervisionCounts,
   finalTrainingLoss: report.training.finalTrainingLoss,
   inSampleTrainingAccuracy: report.training.inSampleTrainingAccuracy,
+  inSampleTrainingAccuracyByTask: report.training.inSampleTrainingAccuracyByTask,
   taskHeads: report.training.taskHeads, heldoutMetricsReported: false
 }, null, 2) + "\n");

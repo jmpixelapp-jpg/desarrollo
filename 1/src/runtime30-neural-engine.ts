@@ -289,11 +289,18 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
     // future context is deliberately excluded to prevent prediction leakage.
     const contextualInput = (request.contextBefore ?? "") + request.text;
     const requestedTag = request.languageTag;
-    const requestedBase = requestedTag.split("-")[0]?.toLowerCase();
-    const exactTrainingTag = this.#checkpoint.languageTags.includes(requestedTag);
+    const languageResolutionResult = resolveLanguageTag(requestedTag);
+    const exactTrainingTag = languageResolutionResult.status === "catalogued" &&
+      languageResolutionResult.canonicalTag === requestedTag &&
+      this.#checkpoint.languageTags.includes(requestedTag);
+    const resolvedBaseTag = languageResolutionResult.status === "catalogued"
+      ? languageResolutionResult.baseLanguage
+      : undefined;
     const modelLanguageTag = exactTrainingTag
       ? requestedTag
-      : this.#checkpoint.languageTags.find(tag => tag.split("-")[0]?.toLowerCase() === requestedBase);
+      : resolvedBaseTag !== undefined && this.#checkpoint.languageTags.includes(resolvedBaseTag)
+        ? resolvedBaseTag
+        : undefined;
     if (modelLanguageTag === undefined) {
       return {
         engine: "neural",

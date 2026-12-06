@@ -20,7 +20,7 @@ La ficha visible declara actualmente los códigos `en, fr, de, zh, it, es, ja, p
 
 **No suficiente por sí solo para:** gold de idioma/variante (el idioma está descrito como detectado automáticamente), calidad narrativa completa si el documento carece de estructura original, evaluación de formatos binarios originales o evidencia de fidelidad de OCR/decodificación.
 
-La ficha describe que parte de la curación incluye corrección de texto digitalizado mediante modelos externos, filtrado de contenido y tratamiento de PII. Para nuestro flujo, esos textos procesados no sustituyen los originales: Área 1 debe leer y extraer los archivos fuente autorizados con el código propio, y el corpus Common Corpus puede ser candidato a entrenamiento o evaluación de componentes propios solo si los derechos de los originales y las licencias por documento se pueden recuperar y auditar, y la finalidad prevista está permitida.
+La ficha describe que parte de la curación incluye corrección de texto digitalizado mediante modelos externos, filtrado de contenido y tratamiento de PII. Para nuestro flujo, esos textos procesados no sustituyen los originales: Área 2 gestiona la adquisición y Área 1 la lectura/extracción conforme a sus contratos; el corpus Common Corpus puede ser candidato a entrenamiento o evaluación de componentes propios solo si los derechos de los originales y las licencias por documento se pueden recuperar y auditar, y la finalidad prevista está permitida.
 
 ## Decisión de admisión
 

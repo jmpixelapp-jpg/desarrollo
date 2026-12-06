@@ -1,3 +1,6 @@
+import { TARGET_CORPUS_LANGUAGES } from "./multilingual-corpus-readiness.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
+
 /**
  * COMPRENSIÓN-30 — motor neuronal narrativo original (prototipo entrenable).
  *
@@ -11,11 +14,9 @@
 export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.1.0" as const;
 export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ngram-mlp-multitask-v1" as const;
 
-import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
-import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
-
 export type NarrativeNeuralTask =
   | "character"
+  | "memory"
   | "event"
   | "dialogue"
   | "reference"
@@ -28,13 +29,17 @@ export type NarrativeDataOrigin = "external-corpus" | "project-original" | "synt
 export interface NarrativeNeuralProvenance {
   readonly origin: NarrativeDataOrigin;
   readonly sourceId: string;
-  /** Stable work-level identity used to keep chapters/segments in one split. */
   readonly workId: string;
   readonly release: string;
   readonly licenseId: string;
   readonly rightsVerified: boolean;
+  readonly sourceUrl?: string;
   readonly rightsEvidenceUrl?: string;
   readonly jurisdiction?: string;
+  readonly checksumSha256?: string;
+  readonly privacyReviewed?: boolean;
+  readonly trainingAllowed?: boolean;
+  readonly evaluationAllowed?: boolean;
   readonly purpose: "training" | "calibration" | "evaluation";
   readonly split: "train" | "calibration" | "test";
 }
@@ -47,6 +52,8 @@ export interface NarrativeNeuralExample {
   readonly language: string;
   readonly variant: string;
   readonly provenance: NarrativeNeuralProvenance;
+  readonly documentId?: string;
+  readonly sourceDocumentId?: string;
 }
 
 export interface NarrativeNeuralConfig {
@@ -55,6 +62,9 @@ export interface NarrativeNeuralConfig {
   readonly epochs?: number;
   readonly learningRate?: number;
   readonly seed?: number;
+  readonly requireAllTasks?: boolean;
+  readonly requiredVariants?: readonly string[];
+  readonly requireAllTasksPerVariant?: boolean;
 }
 
 export interface NarrativeNeuralPrediction {
@@ -78,6 +88,9 @@ export interface NarrativeNeuralTrainingReport {
   readonly languages: readonly string[];
   readonly variants: readonly string[];
   readonly provenanceCounts: Readonly<Record<NarrativeDataOrigin, number>>;
+  readonly languageVariantCounts: Readonly<Record<string, number>>;
+  readonly variantTaskCounts: Readonly<Record<string, number>>;
+  readonly provenanceSummary: readonly { readonly origin: NarrativeDataOrigin; readonly sourceId: string; readonly workId: string; readonly release: string; readonly licenseId: string; readonly sourceUrl?: string; readonly rightsEvidenceUrl?: string; readonly jurisdiction?: string; readonly checksumSha256?: string }[];
   readonly limitations: readonly string[];
 }
 
@@ -118,33 +131,40 @@ function randomGenerator(seed: number): () => number {
     return (state >>> 0) / 4294967296;
   };
 }
-function validateExample(example: NarrativeNeuralExample): void {
+const TARGET_LANGUAGE_SET = new Set<string>(TARGET_CORPUS_LANGUAGES);
+const TARGET_VARIANT_SCOPE: ReadonlyMap<string, readonly string[]> = new Map(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE));
+
+function validateExample(example: NarrativeNeuralExample, operation: "training" | "evaluation" = "training"): void {
   invariant(example && typeof example === "object", "Cada ejemplo debe ser un objeto.");
   for (const [value, name] of [[example.id, "id"], [example.text, "text"],
     [example.label, "label"], [example.language, "language"], [example.variant, "variant"],
-    [example.provenance?.sourceId, "sourceId"], [example.provenance?.workId, "workId"],
-    [example.provenance?.release, "release"], [example.provenance?.licenseId, "licenseId"]] as const) {
+    [example.provenance?.sourceId, "sourceId"], [example.provenance?.workId, "workId"], [example.provenance?.release, "release"],
+    [example.provenance?.licenseId, "licenseId"]] as const) {
     invariant(typeof value === "string" && value.trim().length > 0 && value === value.trim(),
       name + " debe ser una cadena canónica no vacía.");
   }
   invariant(example.text.length <= 16_384, "La unidad supera el límite de 16.384 unidades UTF-16.");
-  invariant(["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(example.task),
+  invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(example.task),
     "Tarea neuronal no admitida.");
+  invariant(TARGET_LANGUAGE_SET.has(example.language), "Idioma base fuera del catálogo COMPRENSIÓN-30.");
+  invariant(TARGET_VARIANT_SCOPE.get(example.language)?.includes(example.variant), "Variante fuera del catálogo objetivo de 97 tags.");
   invariant(["external-corpus", "project-original", "synthetic-test"].includes(example.provenance.origin),
     "Origen de datos no admitido.");
-  const language = example.language as CorpusLanguage;
-  const targetVariants = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language];
-  invariant(Array.isArray(targetVariants), "Idioma fuera de los 30 idiomas objetivo: " + example.language);
-  invariant(targetVariants.includes(example.variant),
-    "Variante fuera del catálogo objetivo de 97 etiquetas: " + example.variant);
   invariant(["train", "calibration", "test"].includes(example.provenance.split), "Partición no admitida.");
   invariant(example.provenance.purpose === "training" || example.provenance.purpose === "calibration" ||
     example.provenance.purpose === "evaluation", "Finalidad de datos no admitida.");
   if (example.provenance.origin === "external-corpus") {
     invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
-      typeof example.provenance.rightsEvidenceUrl === "string" &&
-      /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
-      "Corpus externo bloqueado: derechos, licencia y evidencia HTTPS deben estar verificados.");
+      typeof example.provenance.sourceUrl === "string" && /^https:\/\//u.test(example.provenance.sourceUrl) &&
+      typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl) &&
+      typeof example.provenance.checksumSha256 === "string" && /^[a-f0-9]{64}$/iu.test(example.provenance.checksumSha256) &&
+      example.provenance.privacyReviewed === true &&
+      (operation === "training" ? example.provenance.trainingAllowed === true : example.provenance.evaluationAllowed === true) &&
+      typeof example.documentId === "string" && example.documentId.trim().length > 0 &&
+      typeof example.sourceDocumentId === "string" && example.sourceDocumentId.trim().length > 0,
+      "Corpus externo bloqueado: se requieren derechos, licencia, URL, checksum, privacidad, permiso de uso y trazabilidad documental.");
+    invariant(example.provenance.purpose === (operation === "training" ? "training" : "evaluation"),
+      "La finalidad del corpus externo no coincide con la operación.");
   }
   if (example.provenance.origin === "synthetic-test") {
     invariant(example.provenance.split !== "train" || example.provenance.purpose === "training",
@@ -153,7 +173,7 @@ function validateExample(example: NarrativeNeuralExample): void {
 }
 
 /** Codificación determinista, independiente del idioma y basada en puntos Unicode. */
-function encode(text: string, size: number, seed: number): number[] {
+function encode(text: string, size: number, seed: number, language = "und", variant = "und"): number[] {
   const vector = new Array<number>(size).fill(0);
   const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
   const chars = Array.from(normalized);
@@ -162,6 +182,8 @@ function encode(text: string, size: number, seed: number): number[] {
     const index = hash % size;
     vector[index] = (vector[index] ?? 0) + ((hash & 1) === 0 ? weight : -weight);
   };
+  add("language:" + language, 0.8);
+  add("variant:" + variant, 1.0);
   for (const token of normalized.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)) {
     add("w:" + token, 1.5);
     const points = Array.from("^" + token + "$");
@@ -197,45 +219,30 @@ export class NarrativeNeuralEngine {
   readonly #artifact: NarrativeNeuralModelArtifact;
   private constructor(artifact: NarrativeNeuralModelArtifact) { this.#artifact = deepFreeze(artifact); }
 
-  /** Rehydrates a project-owned checkpoint after strict shape and finite-value checks. */
   static fromArtifact(artifact: NarrativeNeuralModelArtifact): NarrativeNeuralEngine {
     invariant(artifact && artifact.format === "comprension30-neural-model" &&
       artifact.version === NARRATIVE_NEURAL_ENGINE_VERSION &&
       artifact.architecture === NARRATIVE_NEURAL_ARCHITECTURE,
-      "El checkpoint no pertenece a esta arquitectura/version.");
-    invariant(Number.isSafeInteger(artifact.inputSize) && artifact.inputSize >= 64 && artifact.inputSize <= 4096 &&
-      Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 8 && artifact.hiddenSize <= 512,
-      "Dimensiones del checkpoint fuera de rango.");
-    invariant(Number.isSafeInteger(artifact.encoderSeed), "Semilla del checkpoint inválida.");
-    invariant(Array.isArray(artifact.encoderWeights) && artifact.encoderWeights.length === artifact.hiddenSize &&
-      artifact.encoderWeights.every(row => Array.isArray(row) && row.length === artifact.inputSize &&
-        row.every(Number.isFinite)), "Pesos del codificador inválidos.");
-    invariant(Array.isArray(artifact.encoderBias) && artifact.encoderBias.length === artifact.hiddenSize &&
-      artifact.encoderBias.every(Number.isFinite), "Sesgos del codificador inválidos.");
-    invariant(artifact.heads && typeof artifact.heads === "object" &&
-      Object.keys(artifact.heads).length > 0, "El checkpoint no contiene cabezas de tarea.");
+      "Checkpoint neuronal incompatible o no reconocido.");
+    invariant(Number.isSafeInteger(artifact.inputSize) && artifact.inputSize >= 64 &&
+      Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 8 &&
+      artifact.encoderWeights.length === artifact.hiddenSize &&
+      artifact.encoderWeights.every(row => row.length === artifact.inputSize && row.every(Number.isFinite)) &&
+      artifact.encoderBias.length === artifact.hiddenSize && artifact.encoderBias.every(Number.isFinite),
+      "Checkpoint neuronal con dimensiones o pesos inválidos.");
     for (const [task, head] of Object.entries(artifact.heads)) {
-      invariant(["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(task),
-        "Cabeza de tarea no reconocida.");
-      invariant(Array.isArray(head.labels) && head.labels.length >= 2 &&
-        head.labels.every(label => typeof label === "string" && label.trim() === label && label.length > 0) &&
-        new Set(head.labels).size === head.labels.length, "Etiquetas del checkpoint inválidas.");
-      invariant(Array.isArray(head.outputWeights) && head.outputWeights.length === head.labels.length &&
-        head.outputWeights.every(row => Array.isArray(row) && row.length === artifact.hiddenSize &&
-          row.every(Number.isFinite)), "Pesos de salida inválidos.");
-      invariant(Array.isArray(head.outputBias) && head.outputBias.length === head.labels.length &&
-        head.outputBias.every(Number.isFinite), "Sesgos de salida inválidos.");
+      invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].includes(task) &&
+        head.labels.length >= 2 && head.outputWeights.length === head.labels.length &&
+        head.outputWeights.every(row => row.length === artifact.hiddenSize && row.every(Number.isFinite)) &&
+        head.outputBias.length === head.labels.length && head.outputBias.every(Number.isFinite),
+        "Cabeza neuronal inválida: " + task);
     }
-    invariant(artifact.training && artifact.training.architecture === NARRATIVE_NEURAL_ARCHITECTURE &&
-      Number.isSafeInteger(artifact.training.examplesSeen) && artifact.training.examplesSeen >= 2,
-      "Metadatos de entrenamiento inválidos.");
-    const copy = JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralModelArtifact;
-    return new NarrativeNeuralEngine(copy);
+    return new NarrativeNeuralEngine(artifact);
   }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralConfig = {}): NarrativeNeuralEngine {
-    invariant(Array.isArray(examples) && examples.length >= 2 && examples.length <= 25_000,
-      "Se requieren entre 2 y 25.000 ejemplos de entrenamiento para esta versión del prototipo.");
+    invariant(Array.isArray(examples) && examples.length >= 2 && examples.length <= 250_000,
+      "Se requieren entre 2 y 250.000 ejemplos de entrenamiento.");
     const inputSize = config.inputSize ?? 384;
     const hiddenSize = config.hiddenSize ?? 64;
     const epochs = config.epochs ?? 24;
@@ -245,11 +252,9 @@ export class NarrativeNeuralEngine {
     invariant(Number.isSafeInteger(hiddenSize) && hiddenSize >= 8 && hiddenSize <= 512, "hiddenSize fuera de rango.");
     invariant(Number.isSafeInteger(epochs) && epochs >= 1 && epochs <= 500, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 1, "learningRate fuera de rango.");
-    invariant(examples.length * inputSize * hiddenSize * epochs <= 1_500_000_000,
-      "Se superó el presupuesto computacional del entrenamiento; reduzca ejemplos, dimensiones o épocas.");
     const ids = new Set<string>();
     for (const example of examples) {
-      validateExample(example);
+      validateExample(example, "training");
       invariant(example.provenance.split === "train" && example.provenance.purpose === "training",
         "train() solo admite ejemplos marcados train/training.");
       invariant(!ids.has(example.id), "ID de ejemplo duplicado: " + example.id);
@@ -259,6 +264,19 @@ export class NarrativeNeuralEngine {
     for (const example of examples) {
       const labels = taskLabels.get(example.task) ?? new Set<string>();
       labels.add(example.label); taskLabels.set(example.task, labels);
+    }
+    if (config.requireAllTasks) invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].every(task => taskLabels.has(task)),
+      "El entrenamiento debe cubrir las ocho tareas narrativas.");
+    const observedVariants = new Set(examples.map(example => example.variant));
+    for (const variant of config.requiredVariants ?? []) invariant(observedVariants.has(variant),
+      "Falta cobertura de entrenamiento para la variante requerida " + variant + ".");
+    if (config.requireAllTasksPerVariant) {
+      for (const variant of config.requiredVariants ?? [...observedVariants]) {
+        for (const task of ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"]) {
+          invariant(examples.some(example => example.variant === variant && example.task === task),
+            "Falta la tarea " + task + " en la variante " + variant + ".");
+        }
+      }
     }
     for (const [task, labels] of taskLabels) invariant(labels.size >= 2,
       "La tarea " + task + " requiere al menos dos clases para aprender.");
@@ -273,7 +291,7 @@ export class NarrativeNeuralEngine {
         outputWeights: labels.map(() => Array.from({ length: hiddenSize }, () => (rng() * 2 - 1) * 0.04)),
         outputBias: new Array<number>(labels.length).fill(0) };
     }
-    const vectors = examples.map(example => encode(example.text, inputSize, seed));
+    const vectors = examples.map(example => encode(example.text, inputSize, seed, example.language, example.variant));
     let finalLoss = 0;
     for (let epoch = 0; epoch < epochs; epoch += 1) {
       let loss = 0;
@@ -319,6 +337,17 @@ export class NarrativeNeuralEngine {
     }
     const taskCounts: Record<string, number> = {};
     const labelCounts: Record<string, number> = {};
+    const languageVariantCounts: Record<string, number> = {};
+    const variantTaskCounts: Record<string, number> = {};
+    const provenanceSummary = [...new Map(examples.map(example => {
+      const p = example.provenance;
+      const key = [p.origin, p.sourceId, p.release, p.licenseId].join("|");
+      return [key, { origin: p.origin, sourceId: p.sourceId, workId: p.workId, release: p.release, licenseId: p.licenseId,
+        ...(p.sourceUrl ? { sourceUrl: p.sourceUrl } : {}),
+        ...(p.rightsEvidenceUrl ? { rightsEvidenceUrl: p.rightsEvidenceUrl } : {}),
+        ...(p.jurisdiction ? { jurisdiction: p.jurisdiction } : {}),
+        ...(p.checksumSha256 ? { checksumSha256: p.checksumSha256 } : {}) }] as const;
+    })).values()];
     const provenanceCounts: Record<NarrativeDataOrigin, number> = {
       "external-corpus": 0, "project-original": 0, "synthetic-test": 0
     };
@@ -326,6 +355,10 @@ export class NarrativeNeuralEngine {
       taskCounts[example.task] = (taskCounts[example.task] ?? 0) + 1;
       const key = example.task + ":" + example.label;
       labelCounts[key] = (labelCounts[key] ?? 0) + 1;
+      const localeKey = example.language + "|" + example.variant;
+      languageVariantCounts[localeKey] = (languageVariantCounts[localeKey] ?? 0) + 1;
+      const taskKey = example.task + "|" + example.variant;
+      variantTaskCounts[taskKey] = (variantTaskCounts[taskKey] ?? 0) + 1;
       switch (example.provenance.origin) {
         case "external-corpus": provenanceCounts["external-corpus"] += 1; break;
         case "project-original": provenanceCounts["project-original"] += 1; break;
@@ -338,7 +371,7 @@ export class NarrativeNeuralEngine {
       trainingAccuracy: correct / examples.length,
       languages: [...new Set(examples.map(item => item.language))].sort(),
       variants: [...new Set(examples.map(item => item.variant))].sort(),
-      provenanceCounts,
+      provenanceCounts, languageVariantCounts, variantTaskCounts, provenanceSummary,
       limitations: [
         "La exactitud informada es sobre entrenamiento; no es una métrica de generalización.",
         "El clasificador aprende etiquetas de unidades de evidencia, no extrae por sí solo eventos ni entidades desde una obra.",
@@ -352,13 +385,15 @@ export class NarrativeNeuralEngine {
       encoderWeights, encoderBias, heads, training: report });
   }
 
-  predict(task: NarrativeNeuralTask, text: string, threshold = 0.55): NarrativeNeuralPrediction {
+  predict(task: NarrativeNeuralTask, text: string, threshold = 0.55, language = "und", variant = "und"): NarrativeNeuralPrediction {
     invariant(typeof text === "string" && text.trim().length > 0 && text.length <= 16_384,
       "El texto de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");
     invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "threshold fuera de rango.");
     const head = this.#artifact.heads[task];
     invariant(head, "El modelo no tiene una cabeza entrenada para la tarea " + task + ".");
-    const vector = encode(text, this.#artifact.inputSize, this.#artifact.encoderSeed);
+    if (language !== "und") invariant(TARGET_LANGUAGE_SET.has(language), "Idioma de inferencia fuera del catálogo.");
+    if (variant !== "und") invariant(TARGET_VARIANT_SCOPE.get(language)?.includes(variant), "Variante de inferencia fuera del catálogo de 97 tags.");
+    const vector = encode(text, this.#artifact.inputSize, this.#artifact.encoderSeed, language, variant);
     const hidden = forward(vector, this.#artifact.encoderWeights, this.#artifact.encoderBias);
     const probabilities = softmax(head.outputWeights.map((row, index) =>
       row.reduce((sum, value, i) => sum + value * hidden[i]!, head.outputBias[index]!)));
@@ -371,8 +406,8 @@ export class NarrativeNeuralEngine {
   }
 
   evaluate(examples: readonly NarrativeNeuralExample[]): Readonly<{
-    examples: number; correct: number; accuracy: number;
-    byTask: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
+    examples: number; correct: number; accuracy: number; byTask: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
+    byTaskAndVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
     byLanguage: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
     byVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
     byLanguageVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
@@ -380,32 +415,39 @@ export class NarrativeNeuralEngine {
     invariant(Array.isArray(examples), "La evaluación debe ser una lista.");
     const ids = new Set<string>();
     const byTask: Record<string, { examples: number; correct: number; accuracy: number }> = {};
+    const byTaskAndVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     const byLanguage: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     const byVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     const byLanguageVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
-    let correct = 0;
-    const update = (target: Record<string, { examples: number; correct: number; accuracy: number }>,
-      key: string, matched: boolean) => {
+    const update = (target: Record<string, { examples: number; correct: number; accuracy: number }>, key: string, matched: boolean) => {
       const stats = target[key] ?? { examples: 0, correct: 0, accuracy: 0 };
       stats.examples += 1;
       if (matched) stats.correct += 1;
       stats.accuracy = stats.correct / stats.examples;
       target[key] = stats;
     };
+    let correct = 0;
     for (const example of examples) {
-      validateExample(example);
-      invariant(example.provenance.split !== "train", "La evaluación no admite ejemplos de entrenamiento.");
+      validateExample(example, "evaluation");
+      invariant(example.provenance.split === "test" && example.provenance.purpose === "evaluation", "La evaluación no admite ejemplos de entrenamiento; requiere partición test/evaluation separada.");
       invariant(!ids.has(example.id), "ID de evaluación duplicado: " + example.id); ids.add(example.id);
-      const prediction = this.predict(example.task, example.text, 0);
-      const matched = prediction.label === example.label;
-      if (matched) correct += 1;
-      update(byTask, example.task, matched);
-      update(byLanguage, example.language, matched);
-      update(byVariant, example.variant, matched);
-      update(byLanguageVariant, example.language + "/" + example.variant, matched);
+      const prediction = this.predict(example.task, example.text, 0, example.language, example.variant);
+      const stats = byTask[example.task] ?? { examples: 0, correct: 0, accuracy: 0 };
+      stats.examples += 1;
+      if (prediction.label === example.label) { stats.correct += 1; correct += 1; }
+      stats.accuracy = stats.correct / stats.examples;
+      byTask[example.task] = stats;
+      update(byLanguage, example.language, prediction.label === example.label);
+      update(byVariant, example.variant, prediction.label === example.label);
+      update(byLanguageVariant, example.language + "/" + example.variant, prediction.label === example.label);
+      const localeKey = example.task + "|" + example.variant;
+      const localeStats = byTaskAndVariant[localeKey] ?? { examples: 0, correct: 0, accuracy: 0 };
+      localeStats.examples += 1;
+      if (prediction.label === example.label) localeStats.correct += 1;
+      localeStats.accuracy = localeStats.correct / localeStats.examples;
+      byTaskAndVariant[localeKey] = localeStats;
     }
-    return deepFreeze({ examples: examples.length, correct, accuracy: examples.length ? correct / examples.length : 0,
-      byTask, byLanguage, byVariant, byLanguageVariant });
+    return deepFreeze({ examples: examples.length, correct, accuracy: examples.length ? correct / examples.length : 0, byTask, byTaskAndVariant, byLanguage, byVariant, byLanguageVariant });
   }
 
   /** Exporta solo arquitectura, pesos y metadatos agregados; nunca ejemplos ni textos. */

@@ -1,7 +1,7 @@
 # DATA-187 — descubrimiento de fuentes web y límites de licencia (2026-12-05)
 
 **Área:** DATA-30 (carpeta 2)  
-**Estado:** investigación de fuentes oficiales; no es recibo de adquisición ni aprobación de derechos por obra.  
+**Estado:** investigación de fuentes oficiales, actualizada con la implementación DATA-189; no es por sí misma un recibo de adquisición. La autorización se mantiene por fuente, operación y recurso exacto.  
 **Finalidad:** identificar fuentes que pueden acelerar la preparación y validación de datos multilingües, conservando separadas las fuentes externas, los escritos propios humanos y los escritos originales asistidos por IA.
 
 ## 1. Resultado ejecutivo
@@ -39,13 +39,16 @@ La contradicción descrita en el corte del 2026-12-05 quedó resuelta por la aut
 
 Estado ejecutable según el registro de fuentes de Área 2:
 
-- **Common Voice Scripted Speech v27.0:** fuente CC0-1.0 autorizada para texto `sentence` solamente, con verificación por locale. No se importan audio, identificadores de hablantes ni datos demográficos; no se intenta identificar hablantes ni re-hospedar/recompartir el dataset. El preparador local existe; en este corte no se descargó ningún paquete ni se generó recibo de importación.
+- **Common Voice Scripted Speech v27.0:** el adaptador DATA-189 usa la REST API oficial MDC con aceptación de términos previa, API key local, verificación de metadatos y checksum, y extracción texto-only por locale. `nn-NO` ya tiene ID oficial individual; `th` también, aunque su paquete supera el límite predeterminado; `nb-NO` sigue siendo solo ficha de catálogo hasta fijar ID individual. No se importan audio/IDs/demografía, no se intenta identificar hablantes ni re-hospedar/recompartir el dataset. No se descargó ni importó ningún paquete en este corte por ausencia de credencial/API acceptance del titular.
 - **Wikisource:** adaptador específico habilitado en modo privado, con revisión humana por obra/jurisdicción y pin exacto de `pageId`, `revisionId` y licencia de transcripción. La variante regional exige revisión independiente. No se incorporó una obra nueva en este corte.
 - **PleIAs Common Corpus:** full-text continúa bloqueado por el límite de lectura de row-group; la inspección de footer no cuenta como texto adquirido.
 - **Tatoeba CC0:** los imports/perfiles de la ejecución histórica permanecen en cuarentena; la autorización general no los reactiva ni permite reutilizar ese artefacto.
 - **NBdigital, Aozora y Project Gutenberg:** siguen siendo candidatos que requieren expediente de obra/edición y verificación de condiciones antes de adquirir.
 
 La ficha anterior [DATA-159 de referencia-only](DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md) y los cortes genéricos de hard-stop de diciembre 3–5 son históricos, no la norma vigente. El documento normativo actual es [DATA-159 — autorización expresa](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
+
+
+La implementación ejecutable y la guía de descarga autenticada quedan documentadas en [DATA-189](DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md). La comprobación del API path y las pruebas TAR se encuentran añadidas, pero requieren CI en el HEAD actualizado.
 
 ## 5. Próximos pasos ejecutables
 

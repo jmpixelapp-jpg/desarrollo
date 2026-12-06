@@ -148,7 +148,7 @@ function tokenize(text: string, languageTag: string): string[] {
 }
 
 function splitSentences(text: string): string[] {
-  return text.split(/(?<=[.!?。！？؟])\s+/u).map(value => value.trim()).filter(Boolean);
+  return text.split(/(?<=[.!?。！？؟])(?:\s+|(?=\S))/u).map(value => value.trim()).filter(Boolean);
 }
 
 function layerSummary(layer: MutableLayer): Runtime30SpecialistLayerTrainingSummary {

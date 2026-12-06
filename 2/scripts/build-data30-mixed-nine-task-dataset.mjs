@@ -26,10 +26,10 @@ function reservoir(state,row,task,split){
  else{const j=Math.floor(state.rng[split][task]()*state.counts[split][task]);if(j<cap)bucket[j]=row;}
 }
 async function main(){
- const [udDir,unDir,wikidataDir,outDir,mcvArg,lexemeDir,mcdArg]=process.argv.slice(2);
- const mcvDir=mcvArg&&mcvArg!=="-"?mcvArg:null,mcdDir=mcdArg&&mcdArg!=="-"?mcdArg:null;
- const [udRoot,unRoot,wikiRoot,outRoot,mcvRoot,lexemeRoot,mcdRoot]=[udDir,unDir,wikidataDir,outDir,mcvDir,lexemeDir,mcdDir].map(x=>x?resolve(x):null);
- if([udRoot,unRoot,wikiRoot,outRoot,lexemeRoot].some(x=>!x))throw new Error("Usage: <ud-inventory-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> <mcv-dir-or-dash> <wikidata-lexeme-dir> <mcd-dir-or-dash>");
+ const [udDir,unDir,wikidataDir,outDir,mcvArg,lexemeDir,mcdArg,tatoebaArg]=process.argv.slice(2);
+ const mcvDir=mcvArg&&mcvArg!=="-"?mcvArg:null,mcdDir=mcdArg&&mcdArg!=="-"?mcdArg:null,tatoebaDir=tatoebaArg&&tatoebaArg!=="-"?tatoebaArg:null;
+ const [udRoot,unRoot,wikiRoot,outRoot,mcvRoot,lexemeRoot,mcdRoot,tatoebaRoot]=[udDir,unDir,wikidataDir,outDir,mcvDir,lexemeDir,mcdDir,tatoebaDir].map(x=>x?resolve(x):null);
+ if([udRoot,unRoot,wikiRoot,outRoot,lexemeRoot].some(x=>!x))throw new Error("Usage: <ud-inventory-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> <mcv-dir-or-dash> <wikidata-lexeme-dir> <mcd-dir-or-dash> <tatoeba-dir-or-dash>");
  const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
  const state={};for(const split of Object.keys(CAPS))state[split]=Object.fromEntries(TASKS.map(t=>[t,[]]));
  const counts={};for(const split of Object.keys(CAPS))counts[split]=Object.fromEntries(TASKS.map(t=>[t,0]));
@@ -55,6 +55,7 @@ async function main(){
  if(mcvRoot)for(const split of ["train","dev","test"])await ingest(join(mcvRoot,split+".jsonl"),split,"wikidata-cc0-exact-language-tags");
  for(const split of ["train","dev","test"])await ingest(join(lexemeRoot,split+".jsonl"),split,"wikidata-cc0-lexeme-morphology");
  if(mcdRoot)for(const split of ["train","dev","test"])await ingest(join(mcdRoot,split+".jsonl"),split,"pleias-common-corpus-cc0-parquet");
+ if(tatoebaRoot)for(const split of ["train","dev","test"])await ingest(join(tatoebaRoot,split+".jsonl"),split,"tatoeba-cc0-original-sentences");
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Joint training blocked: missing PD/CC0-only train data for tasks: "+missing.join(", "));
  const selected={},tagCoverage={},supervisionProfile={};

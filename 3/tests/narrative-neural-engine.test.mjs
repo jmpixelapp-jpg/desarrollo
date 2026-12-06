@@ -6,7 +6,7 @@ function example(id, task, text, label, split = "train", origin = "synthetic-tes
   return {
     id, task, text, label, language: "es", variant: "es-ES",
     provenance: {
-      origin, sourceId: origin === "synthetic-test" ? "fixture-narrative-neural-v1" : "licensed-source-v1",
+      origin, sourceId: origin === "synthetic-test" ? "fixture-narrative-neural-v1" : "licensed-source-v1", workId: id,
       release: "1.0.0", licenseId: origin === "synthetic-test" ? "project-fixture" : "CC0-1.0",
       rightsVerified: origin !== "external-corpus" || true,
       purpose: split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation",
@@ -53,6 +53,8 @@ test("defines an original trainable multi-task neural architecture", () => {
   assert.ok(artifact.training.languageVariantCounts["es|es-ES"] > 0);
   assert.ok(artifact.training.variantTaskCounts["memory|es-ES"] > 0);
   assert.equal(NarrativeNeuralEngine.fromArtifact(JSON.parse(JSON.stringify(artifact))).exportArtifact().format, "comprension30-neural-model");
+  const malformed = { ...artifact, encoderWeights: [[Number.NaN]] };
+  assert.throws(() => NarrativeNeuralEngine.fromArtifact(malformed), /dimensiones o pesos inválidos/u);
   assert.ok(engine.predict("dialogue", "—Volveré mañana —dijo Ana.").confidence > 0);
   assert.ok(Object.isFrozen(artifact));
 });
@@ -103,13 +105,13 @@ test("abstains when prediction confidence is below the configured threshold", ()
 
 test("rejects variants outside the audited 97-tag target catalogue", () => {
   const invalidVariant = training.map((row, index) => ({ ...row, id: "bad-variant-" + index, variant: "en-NZ" }));
-  assert.throws(() => NarrativeNeuralEngine.train(invalidVariant), /Variante fuera del catálogo/u);
+  assert.throws(() => NarrativeNeuralEngine.train(invalidVariant), /Variante fuera del catálogo objetivo de 97/u);
 });
 
 test("accepts externally licensed training examples only with complete provenance", () => {
   const provenance = {
     origin: "external-corpus", sourceId: "licensed-source", release: "1.0.0",
-    licenseId: "CC0-1.0", rightsVerified: true, sourceUrl: "https://example.org/corpus",
+    licenseId: "CC0-1.0", rightsVerified: true, workId: "licensed-work", sourceUrl: "https://example.org/corpus", rightsEvidenceUrl: "https://example.org/rights",
     checksumSha256: "b".repeat(64), privacyReviewed: true, trainingAllowed: true,
     evaluationAllowed: true, purpose: "training", split: "train"
   };

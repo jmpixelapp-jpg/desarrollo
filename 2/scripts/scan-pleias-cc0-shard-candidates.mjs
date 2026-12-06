@@ -54,7 +54,7 @@ async function inspectCandidate(file,catalog,library){
  const required=["identifier","collection","open_type","license","date","title","creator","language"];
  const missing=required.filter(name=>!schemaColumns.includes(name));
  if(missing.length)fail("faltan columnas de metadatos ("+missing.join(", ")+") en "+file.path);
- const selectedColumns=PLEIAS_METADATA_SAMPLE_COLUMNS.filter(name=>schemaColumns.includes(name)||name==="__index_level_0__");
+ const selectedColumns=PLEIAS_METADATA_SAMPLE_COLUMNS.filter(name=>schemaColumns.includes(name));
  const rows=await library.parquetReadObjects({
   file:rangeFile,columns:selectedColumns,
   rowStart:0,rowEnd:rowsToScan,includeRowIndex:true
@@ -145,7 +145,7 @@ async function main(){
    :"Expand the metadata-only scan to additional shards/directories; do not relax the CC0-only or source-URL requirements."
  };
  await mkdir(OUT,{recursive:true,mode:0o700});
- await writeFile(join(OUT,"CC0-SHARD-CANDIDATES.json"),JSON.stringify(report,null,2)+"\\n",{mode:0o600});
+ await writeFile(join(OUT,"CC0-SHARD-CANDIDATES.json"),JSON.stringify(report,null,2)+"\n",{mode:0o600});
  process.stdout.write(JSON.stringify({...report,outputDirectory:"private"},null,2)+"\\n");
 }
 main().catch(error=>{process.stderr.write("DATA-30 PLEIAS CC0 METADATA SCAN FAILED: "+(error?.stack??String(error))+"\\n");process.exitCode=1;});

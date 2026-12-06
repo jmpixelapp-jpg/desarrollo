@@ -379,3 +379,9 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se armonizó el [plan de corpus propios](docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md) con las fases simultáneas y los usos externos autorizados por fuente.
 - Se identificó explícitamente el [corpus semilla](docs/CORPUS_SEMILLA_ORIGINAL_30_IDIOMAS.md) como contenido no humano y no gold.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Décima tanda de reconciliación (2026-12-06)
+
+- Se precisó en la [auditoría técnica histórica](docs/AUDITORIA_CONTINUIDAD_TECNICA_Y_PERMISOS_2026-12-04.md) la separación entre corpus externos y originales propios.
+- Se fechó como histórico el estado del [bloqueo de integración Área 2](docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md), evitando presentarlo como bloqueo actual sin comprobar CI.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

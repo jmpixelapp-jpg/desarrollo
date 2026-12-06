@@ -17,7 +17,11 @@ Las allowlists específicas de RUNTIME-30 siguen limitando únicamente sus pipel
 | Mozilla Common Voice Scripted Speech v27.0 | `approved-text-only-bulk-directory-import` | Solo `validated_sentences.tsv`, campo `sentence`, licencia CC0-1.0 por locale; excluir audio, IDs de hablante y metadatos demográficos. Requiere manifiesto exacto por locale. |
 | Wikimedia Wikisource | `approved-with-per-work-license-review` | Solo páginas/obras con revisión de derechos por obra y jurisdicción; fijar page ID, revision ID, licencia de transcripción y tag exacto. Por defecto PD/CC0; atribución/ShareAlike solo si el expediente y el uso cumplen sus obligaciones. |
 | PleIAs Common Corpus | Texto completo bloqueado | El visor de dataset no permite el row-group requerido; la inspección actual es metadata/footer solamente. No afirmar adquisición de filas. |
-| Tatoeba | No admitido para reutilización en el pipeline actual | Los artefactos históricos no se reutilizan sin nueva decisión y registro actualizado. |
+| Tatoeba CC0-only export | `imported-and-trained-provisional-2026-12-03` en el registro DATA-30 | Uso auxiliar de entrenamiento de superficie lingüística; solo el archivo oficial `sentences_CC0.csv`, sin audio/usuarios/demografía. 86.952 registros aceptados en 20 idiomas; modelo auxiliar entrenado en 5 idiomas con volumen suficiente. No es corpus literario, no acredita 97 variantes ni se suma a los escritos originales propios. |
+
+### Tatoeba CC0-only — estado confirmado por el registro canónico
+
+El registro vigente confirma una importación provisional previa (2026-12-03) del export oficial CC0-only: 86.952 documentos aceptados, 20 idiomas presentes, 5 idiomas entrenados con volumen suficiente y 15 de bajo volumen; 10 idiomas base ausentes. La evaluación auxiliar registró top-1 98,08% y macro 98,59% en cinco idiomas, pero corresponde a identificación de idioma/superficie, no a generación neuronal ni comprensión. El modelo es auxiliar y privado, no añade documentos al inventario DATA-30 propio ni acredita variantes regionales. Solo se reutiliza el export CC0-only oficial y sus condiciones registradas; no sustituirlo por el export general CC-BY ni incorporar audio, usernames o datos demográficos.
 
 ## 3. Evidencia externa ya obtenida en RUNTIME-30 (contabilidad separada)
 

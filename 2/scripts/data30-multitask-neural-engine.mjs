@@ -24,7 +24,7 @@ const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
 function assertObject(value, label) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError(label + " debe ser un objeto.");
 }
-function tokenize(text, languageTag) {
+export function tokenize(text, languageTag) {
   if (typeof text !== "string" || !text.trim()) throw new Error("Cada ejemplo requiere texto de entrada no vacío.");
   if (typeof Intl.Segmenter === "function") {
     const segmenter = new Intl.Segmenter(languageTag, { granularity: "word" });

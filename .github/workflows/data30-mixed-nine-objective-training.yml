@@ -15,6 +15,7 @@ on:
       - "2/scripts/acquire-wikidata-cc0.mjs"
       - "2/scripts/import-un-parallel-translation.mjs"
       - ".github/workflows/data30-acquire-mcd-cc0-text.yml"
+      - ".github/workflows/data30-acquire-mcv-lid.yml"
       - ".github/workflows/data30-acquire-wikidata-lexemes.yml"
       - "2/tests/data30-rights-policy.test.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
@@ -41,7 +42,7 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Wait for successful current-branch PD/CC0-only UD, UN and Wikidata acquisition artifacts
+      - name: Wait for all six required PD/CC0-only acquisition artifacts
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/data30/sources/ud" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/mcd"
+          mkdir -p "$RUNNER_TEMP/data30/sources/ud" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/mcv" "$RUNNER_TEMP/data30/sources/mcd"
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
           WORKFLOWS=("data30-acquire-ud.yml" "data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-mcv-lid.yml" "data30-acquire-mcd-cc0-text.yml")
@@ -53,7 +53,7 @@ jobs:
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do
               response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=$GITHUB_REF_NAME&per_page=20")"
-              latest="$(jq -c '[.workflow_runs[] | select(.event == "push" and .head_branch == env.GITHUB_REF_NAME)] | sort_by(.created_at) | last // empty' <<< "$response")"
+              latest="$(jq -c '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_branch == env.GITHUB_REF_NAME)] | sort_by(.created_at) | last // empty' <<< "$response")"
               if [[ -z "$latest" ]]; then all_ready=false; continue; fi
               run_id="$(jq -r '.id' <<< "$latest")"
               status="$(jq -r '.status' <<< "$latest")"

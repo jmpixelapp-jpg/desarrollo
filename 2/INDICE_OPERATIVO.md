@@ -417,3 +417,7 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+- [DATA-186 — Common Voice: cambio a MDC y estado hold hasta adaptador autenticado](reports/DATA184_IMPLEMENTATION_LOG_2026-12-06.md#data-186--corrección-de-distribución-common-voice-2026-12-06)
+- [DATA-187 — importador privado MOT v1.11](scripts/prepare-mot-training-corpus.mjs)
+- [DATA-188 — CI de intake externo DATA-30](../.github/workflows/data30-external-intake-validation.yml)

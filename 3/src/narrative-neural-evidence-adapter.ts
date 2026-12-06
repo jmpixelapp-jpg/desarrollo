@@ -1,6 +1,7 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 import {
   NarrativeNeuralEngine,
+  NARRATIVE_NEURAL_ENGINE_VERSION,
   type NarrativeNeuralPrediction,
   type NarrativeNeuralTask
 } from "./narrative-neural-engine.js";
@@ -86,7 +87,7 @@ export function classifyNarrativeEvidenceWithNeuralEngine(input: {
   return Object.freeze({
     version: NARRATIVE_NEURAL_EVIDENCE_ADAPTER_VERSION,
     projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision,
-    modelVersion: "0.1.0", candidateCount: results.length,
+    modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION, candidateCount: results.length,
     abstainedCount: results.filter(result => result.prediction.abstained).length,
     productionEligible: false as const, results: Object.freeze(results),
     limitations: Object.freeze([

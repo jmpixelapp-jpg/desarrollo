@@ -68,7 +68,9 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(result.neuralLanguagesTrained,30);
  assert.ok(result.neuralTrainingExamples>0);
  const neural=JSON.parse(await readFile(neuralPath,"utf8"));
- assert.equal(neural.schema,"runtime30-char-context-v1");
+ assert.equal(neural.schema,"runtime30-char-context-window-v2");
+ assert.equal(neural.contextWindowSize,4);
+ assert.equal(neural.languageEmbeddings.length,neural.languageTags.length*neural.embeddingSize);
  assert.equal(neural.languageTags.length,30);
  assert.equal(neural.sourceIds.length,30);
  assert.ok(neural.training.examples>0);

@@ -4,7 +4,7 @@
 
 **Alcance de este informe:** desarrolla el frente lingüístico en cinco líneas técnicas, que son un subconjunto de implementación dentro de las siete capacidades normativas de [OBJETIVO_FUNCIONAL_COMPRENSION_30.md](OBJETIVO_FUNCIONAL_COMPRENSION_30.md); no reducen ni reemplazan el mandato global.
 
-**Mandato de trabajo prioritario:** desarrollar de forma práctica las cinco capacidades, no sustituirlas por cobertura de infraestructura:
+**Mandato de este frente técnico:** desarrollar de forma práctica sus cinco líneas lingüísticas, que habilitan parcialmente las siete capacidades normativas de COMPRENSIÓN-30; no las sustituyen ni reducen. No reemplazarlas por cobertura de infraestructura:
 
 1. Comprensión morfológica y sintáctica completa.
 2. Interpretación de significados según el contexto.

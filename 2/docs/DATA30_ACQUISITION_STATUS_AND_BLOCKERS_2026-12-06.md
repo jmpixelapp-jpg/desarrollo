@@ -4,7 +4,7 @@
 
 El propietario ha indicado expresamente que no hará nada con Mozilla. Por tanto, **Mozilla Common Voice y Mozilla Data Collective quedan descartados**. No solicitar, generar ni utilizar `MDC_API_KEY`; no pedir aceptación de condiciones, creación de cuenta ni intervención del propietario en servicios Mozilla. Sus tres workflows de adquisición/descubrimiento y sus tres scripts fueron retirados de la rama de trabajo; tampoco quedan como dependencias de validación. No se volverán a ejecutar.
 
-La selección activa se limita por ahora a fuentes independientes: ONU Parallel Corpus v1.0 (dominio público), Wikidata estructurado (CC0-1.0) y Wikidata Lexeme (CC0-1.0). Esta selección no basta para entrenar las nueve capacidades. Se deben localizar nuevas fuentes no Mozilla, de dominio público o CC0 verificable, con procedencia, idioma/tag exacto, hash y splits auditables.
+La selección activa ahora incorpora cinco familias no Mozilla: ONU Parallel Corpus v1.0 (dominio público), Wikidata estructurado y Lexemes (CC0-1.0), etiquetas RDF de Wikidata con tags BCP-47 exactos (CC0-1.0) y un shard fijado de PleIAs Common Corpus filtrado exclusivamente a documentos con licencia individual CC0-1.0. Se añadieron importadores y workflows sin credenciales. PleIAs evita el límite de Dataset Viewer descargando el shard completo, comprobando SHA-256 contra el Git-LFS OID y leyendo Parquet localmente. Los datos de texto generan objetivos débiles etiquetados `machine-derived`; nunca se presentan como gold.
 
 
 ## Validación posterior a retirar Mozilla
@@ -13,14 +13,23 @@ La selección activa se limita por ahora a fuentes independientes: ONU Parallel 
 - Ejecución GitHub Actions `47646946844`: **SUCCESS**. Comprobación sintáctica JavaScript: SUCCESS; `npm test --prefix 2`: SUCCESS; limpieza final: SUCCESS.
 - Se verificó además que el PR #395 ya no contiene archivos con nombres `mozilla`, `mcv-lid` ni `mcd-cc0`.
 - La limpieza de documentación quedó registrada en el commit `0e3b3044fc9f67d3af088f138cf6136ec654678d`.
+- Se añadieron `2/scripts/acquire-pleias-cc0-parquet-shard.mjs` y `.github/workflows/data30-acquire-pleias-cc0-parquet.yml`: adquisición de shard Parquet con SHA completo, filtrado individual CC0 y objetivos de reconocimiento, sintaxis débil, contexto, cloze y generación.
+- Se añadieron `2/scripts/acquire-wikidata-exact-language-tags.mjs` y `.github/workflows/data30-acquire-wikidata-language-tags.yml`: etiquetas con `xml:lang` exacto para reconocimiento y variantes; no infiere tags regionales.
+- El constructor mixto y el workflow de entrenamiento ahora reciben los dos nuevos artefactos. El registro de fuentes elimina Mozilla y selecciona las nuevas fuentes no Mozilla.
+- Ejecución de adquisición PleIAs `47647456554`: primera prueba falló por un import incorrecto de constantes; corregido en `77264b5564f26d527f47da4e85127edd52e6a6e6`; repetición en curso `47647567686`.
+- Adquisición exacta de tags Wikidata: ejecución `47647538395` en curso.
+- El workflow mixto fue actualizado para esperar cinco fuentes y consumir los nuevos artefactos; todavía no se declara entrenamiento conjunto hasta que la auditoría confirme las nueve tareas.
 
 ## Estado actual y límites
 
 - ONU Parallel Corpus v1.0: adquisición completada; seis idiomas base y datos paralelos para traducción.
-- Wikidata Lexeme CC0: adquisición completada; 10.280 train, 657 dev y 642 test; filas en 27/30 códigos base. Aporta datos léxicos/morfológicos, no cobertura completa de variantes.
-- Wikidata estructurado CC0: adquisición en curso; relaciones estructuradas, no comprensión contextual.
-- Universal Dependencies 2.19: excluido del entrenamiento activo porque el único treebank PD/CC0 encontrado no coincide con tags DATA-30.
-- Mozilla Common Voice y Mozilla Data Collective: rechazados por instrucción del propietario. No reintentar.
+- Wikidata Lexeme CC0: adquisición completada; 10.280 train, 657 dev y 642 test; filas en 27/30 códigos base.
+- Wikidata estructurado CC0: adquisición de relaciones para semántica; requiere artefacto reciente validado.
+- Wikidata exact-language-tags CC0: workflow nuevo en ejecución; los regionales se aceptan solo si el literal RDF trae exactamente el BCP-47 esperado.
+- PleIAs Common Corpus: workflow nuevo en ejecución; shard de 388.062.153 bytes fijado por revisión y SHA-256, únicamente filas Open Culture con licencia individual CC0-1.0. Los registros `Public Domain (US)` se excluyen hasta revisar jurisdicción.
+- PleIAs produce reconocimiento por metadatos, reconstrucción débil del orden de palabras, predicción de segmentos adyacentes, cloze y continuación; estas cuatro tareas derivadas quedan marcadas `machine-derived`.
+- Universal Dependencies 2.19: no aporta actualmente un treebank PD/CC0 compatible con los tags DATA-30.
+- Mozilla Common Voice y Mozilla Data Collective: rechazados por instrucción del propietario; no hay workflows, scripts ni secreto requerido.
 
 ## Consecuencia para las nueve capacidades
 

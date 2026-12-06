@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine } from "../dist/narrative-neural-sequence-engine.js";
 import { annotateArea2OriginalWriting } from "../dist/narrative-neural-corpus-supervision.js";
 import { validateNarrativeNeuralExternalPackage } from "../dist/narrative-neural-external-package.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
@@ -56,6 +57,10 @@ const calibrationLanguages=new Set(calibration.map(x=>x.language));
 const calibrationVariants=new Set(calibration.map(x=>x.variant));
 const evaluationLanguages=new Set(evaluation.map(x=>x.language));
 const evaluationVariants=new Set(evaluation.map(x=>x.variant));
+const targetLanguages=Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+const targetVariantTags=[...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())].sort();
+const missingTrainingVariants=targetVariantTags.filter(tag=>!trainingVariants.has(tag));
+if(targetLanguages.length!==30||targetVariantTags.length!==97)throw new Error("El catálogo objetivo debe conservar 30 idiomas y 97 tags.");
 if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.size!==30||
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
@@ -96,9 +101,9 @@ const report={
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
-  trainingCoverage:{languages:trainingLanguages.size,variants:trainingVariants.size,variantTags:[...trainingVariants].sort()},
-  calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size},
-  evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size},
+  trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
+  calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
+  evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
     sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
@@ -111,7 +116,7 @@ const report={
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
-    "Solo se habilita inferencia en tags exactos presentes en training; 97 tags en test no implican 97 tags entrenados.",
+    "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",
     "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."

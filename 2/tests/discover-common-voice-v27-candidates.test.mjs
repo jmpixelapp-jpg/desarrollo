@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   normalizeCommonVoiceCandidate,
+  verifyCommonVoiceDatasetDetail,
   fetchCommonVoiceCatalog,
   buildCoverageReport
 } from "../scripts/discover-common-voice-v27-candidates.mjs";
@@ -22,6 +23,8 @@ test("normalizes only exact v27 CC0 dataset metadata with canonical MDC URL", ()
   assert.equal(candidate.languageTag, "en");
   assert.equal(candidate.status, "candidate-metadata-only-needs-dataset-page-and-file-review");
   assert.equal(candidate.textFilePresence, "not-verified");
+  assert.equal(verifyCommonVoiceDatasetDetail(candidate, valid("cmu1234567890abc", "en")), true);
+  assert.equal(verifyCommonVoiceDatasetDetail(candidate, { ...valid("cmu1234567890abc", "en"), locale: "en-US" }), false);
   assert.equal(normalizeCommonVoiceCandidate({ ...valid("cmu1234567890abc", "en"), licenseAbbreviation: "CC-BY-4.0" }), null);
   assert.equal(normalizeCommonVoiceCandidate({ ...valid("cmu1234567890abc", "en"), name: "Common Voice Scripted Speech 26.0 - English" }), null);
   assert.equal(normalizeCommonVoiceCandidate({ ...valid("cmu1234567890abc", "en"), datasetUrl: "https://evil.example/datasets/cmu1234567890abc" }), null);
@@ -30,8 +33,14 @@ test("normalizes only exact v27 CC0 dataset metadata with canonical MDC URL", ()
 test("paginates public metadata and removes duplicate dataset IDs", async () => {
   const calls = [];
   const fetchImpl = async url => {
-    calls.push(new URL(url).searchParams.get("page"));
-    const page = Number(new URL(url).searchParams.get("page"));
+    const parsed = new URL(url);
+    if (parsed.pathname.startsWith("/api/datasets/")) {
+      const id = parsed.pathname.split("/").at(-1);
+      const detail = id === "cmu1234567890abc" ? valid(id, "en") : valid(id, "es");
+      return { status: 200, json: async () => detail };
+    }
+    calls.push(parsed.searchParams.get("page"));
+    const page = Number(parsed.searchParams.get("page"));
     if (page === 1) return { status: 200, json: async () => ({ total: 101, items: [valid("cmu1234567890abc", "en"), valid("cmu1234567890abc", "en")] }) };
     return { status: 200, json: async () => ({ total: 101, items: [valid("cmu0987654321xyz", "es")] }) };
   };
@@ -39,6 +48,8 @@ test("paginates public metadata and removes duplicate dataset IDs", async () => 
   assert.deepEqual(calls, ["1", "2"]);
   assert.equal(result.catalogTotal, 101);
   assert.equal(result.candidateRecords.length, 2);
+  assert.equal(result.candidateRecords.every(item => item.detailVerified === true), true);
+  assert.deepEqual(result.rejectedDetails, []);
 });
 
 test("coverage report requires exact target tags and does not infer regional variants", () => {

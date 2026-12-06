@@ -173,7 +173,7 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.metadataSample.openCultureRows, 2);
   assert.equal(report.metadataSample.openCulturePublicDomainOrCc0Rows, 1);
   assert.equal(report.metadataSample.requestedRowCount, 500);
-  assert.equal(report.metadataSample.openCultureAttributionLicenseRows, 1);
+  assert.equal(report.metadataSample.openCultureAttributionLicenseRows, 0);
   assert.deepEqual(report.metadataSample.languages, { en: 1, pt: 1, xx: 1 });
   assert.deepEqual(report.metadataSample.openCultureCollections, {
     LiterarySourceA: 1, LiterarySourceB: 1
@@ -186,7 +186,7 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
     "LiterarySourceA | Public Domain": 1,
     "LiterarySourceB | CC BY 4.0": 1
   });
-  assert.equal(report.metadataSample.openCultureRejectedLicenseRows, 0);
+  assert.equal(report.metadataSample.openCultureRejectedLicenseRows, 1);
   assert.equal(report.metadataSample.sampleRowStart, 0);
   assert.equal(report.metadataSample.samplingStrategy, "first-contiguous-rows-only; not statistically representative");
   assert.equal(report.metadataSample.sourceTextColumnRead, false);

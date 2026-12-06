@@ -652,3 +652,14 @@ El artefacto de cola confirmó 194/194 slots, 97 tags, 30 idiomas y dos familias
 ## Minería CJK sobre corpus propio — resultado real de run 47624137052
 
 El minero v5 procesó 421 documentos propios CJK con partición determinista por documento: `zh` 285 documentos (235 train / 50 holdout), `ja` 68 (58 / 10) y `th` 68 (48 / 20). El barrido produjo 51 candidatos n-gram elegibles y 190 candidatos de palabra completa ICU elegibles (por idioma: zh 3 + 150, ja 15 + 15, th 33 + 25). Los candidatos se derivan literalmente del corpus del proyecto y se verifican en holdout; son propuestas de revisión, no un diccionario aprobado. El minero no inserta candidatos automáticamente y el léxico productivo no se modifica por este resultado. El reporte contabilizó 13 tags CJK representados en esa extracción; no son 97 tags ni cobertura lingüística completa.
+
+
+## Revalidación verde de integración — 2026-12-06
+
+**Commit probado:** 066363b74f2ed4ab2b72c5cd206c0a5cc186def0. Estos resultados son válidos para ese commit, no se extrapolan a commits posteriores de la rama.
+
+- Workflow Área 2→3 [47624881037](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47624881037): success. Build/typecheck Áreas 2 y 3; descubrimiento metadata-only Common Voice; DATA-101/CJK con holdout; DATA-110 30 idiomas; preflight 30/97/194; exportación/publicación cola DATA-149; auditoría de calidad own-written; DATA-134 overlap read-only; QA original 30/97; suite Área 2 **1.326/1.326**; suite Área 3 **2.874/2.874**; integración real 2→3 **19/19**.
+- Workflow transversal [47624881011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47624881011): success. Build/typecheck y verificaciones de los paquetes originales; suite Área 1 **2.379/2.379**; suite Área 2 **1.326/1.326**; suite Área 3 **2.874/2.874**; integración cruzada **34/34**.
+- La suite Área 2 que había fallado 1.322/1.324 en el run anterior quedó verde en el commit probado: **1.326/1.326**.
+
+**Límite de validez:** tras el commit probado se agregaron cambios posteriores al descubrimiento directo de locale, el rechazo de inferencia base→regional, el diagnóstico de campos MDC y el conteo de filas TSV. El HEAD actual de la PR es posterior; no existe aún un run completo que pruebe ese HEAD exacto. Mantener la PR sin fusionar hasta su revalidación.

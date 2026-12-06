@@ -1,5 +1,55 @@
 # DATA-30 — estado real de adquisición, derechos y entrenamiento (2026-12-06)
 
+## Decisión obligatoria del propietario: no utilizar Mozilla
+
+El propietario ha indicado expresamente que no hará nada con Mozilla. Por tanto, **Mozilla Common Voice y Mozilla Data Collective quedan descartados**. No solicitar, generar ni utilizar `MDC_API_KEY`; no pedir aceptación de condiciones, creación de cuenta ni intervención del propietario en servicios Mozilla. Sus workflows y scripts anteriores quedan como legado pendiente de retirar o sustituir y no son fuentes válidas para el plan activo.
+
+La selección activa se limita por ahora a fuentes independientes: ONU Parallel Corpus v1.0 (dominio público), Wikidata estructurado (CC0-1.0) y Wikidata Lexeme (CC0-1.0). Esta selección no basta para entrenar las nueve capacidades. Se deben localizar nuevas fuentes no Mozilla, de dominio público o CC0 verificable, con procedencia, idioma/tag exacto, hash y splits auditables.
+
+## Estado actual y límites
+
+- ONU Parallel Corpus v1.0: adquisición completada; seis idiomas base y datos paralelos para traducción.
+- Wikidata Lexeme CC0: adquisición completada; 10.280 train, 657 dev y 642 test; filas en 27/30 códigos base. Aporta datos léxicos/morfológicos, no cobertura completa de variantes.
+- Wikidata estructurado CC0: adquisición en curso; relaciones estructuradas, no comprensión contextual.
+- Universal Dependencies 2.19: excluido del entrenamiento activo porque el único treebank PD/CC0 encontrado no coincide con tags DATA-30.
+- Mozilla Common Voice y Mozilla Data Collective: rechazados por instrucción del propietario. No reintentar.
+
+## Consecuencia para las nueve capacidades
+
+| Capacidad | Estado honesto |
+|---|---|
+| Reconocimiento de idiomas | Falta fuente PD/CC0 independiente y adecuada |
+| Morfología | Hay datos Wikidata Lexeme, cobertura parcial |
+| Sintaxis | Falta fuente PD/CC0 independiente con anotaciones o datos adecuados |
+| Semántica | Wikidata estructurado en adquisición; cobertura limitada a relaciones |
+| Contexto | Falta corpus PD/CC0 independiente de texto contextual |
+| Comprensión | Falta datos PD/CC0 independientes y evaluación fiable |
+| Generación | Hay textos fuente limitados, pero falta cobertura multilingüe/contextual suficiente |
+| Traducción | ONU aporta seis idiomas base; no cubre los 30 idiomas ni 97 tags |
+| Variante regional | Falta evidencia exacta por tag regional; no inferir variantes desde idioma base |
+
+## Regla de entrenamiento
+
+No iniciar ni declarar entrenamiento conjunto de las nueve capacidades hasta que cada objetivo tenga datos PD/CC0 válidos, train/dev/test separados, hashes y procedencia comprobables. Los proxies derivados automáticamente deben etiquetarse como `machine-derived`, nunca como anotaciones expertas. El motor actual no demuestra por sí solo comprensión ni razonamiento.
+
+## Próximos pasos
+
+1. Retirar Mozilla del plan activo y eliminar cualquier dependencia operativa de `MDC_API_KEY`.
+2. Buscar y verificar fuentes alternativas no Mozilla: dominio público o CC0 explícito para el contenido subyacente y, cuando aplique, para las anotaciones.
+3. Priorizar adquisición multilingüe auténtica y etiquetas regionales exactas; no inventar ni extrapolar tags.
+4. Completar Wikidata estructurado y auditar el artefacto.
+5. Actualizar el constructor y el workflow de entrenamiento para que solo dependan de fuentes activas no Mozilla.
+6. Entrenar conjuntamente las nueve tareas únicamente cuando el gate de datos y evaluación independiente se cumpla.
+7. Documentar cada adquisición, exclusión, hash, cobertura, ejecución y limitación.
+
+---
+
+## Registro histórico
+
+El texto histórico detallado de auditorías y fuentes anteriores se conserva abajo como rastro técnico. Cualquier mención a Mozilla en esa sección describe intentos pasados y queda supersedida por la decisión de exclusión de esta actualización.
+
+# DATA-30 — estado real de adquisición, derechos y entrenamiento (2026-12-06)
+
 ## Política de admisión vigente
 
 **Solo se incorpora contenido cuyo material fuente esté acreditado como dominio público o CC0 verificable.** No se admite CC BY, CC BY-SA, NC/ND, C-UDA, Apache, GPL, licencias personalizadas ni material con derechos ambiguos. La licencia del empaquetado o de las anotaciones no sustituye los derechos del texto subyacente.

@@ -163,6 +163,17 @@ async function main() {
   if (eligibleRecords.length === 0) fail("el shard no contiene filas Open Culture con licencia individual Public Domain o CC0 y URL fuente verificable.");
   const output = { train: [], dev: [], test: [] };
   const documents = new Set(), baseLanguages = new Set(), exactRegionalTags = new Set();
+  const splitOverrides = new Map();
+  if (eligibleRecords.length >= 3 && eligibleRecords.length < 20) {
+    const orderedDocuments = [...eligibleRecords].sort((a, b) =>
+      createHash("sha256").update(a.documentId).digest("hex").localeCompare(
+        createHash("sha256").update(b.documentId).digest("hex")
+      )
+    );
+    for (let index = 0; index < orderedDocuments.length; index++) {
+      splitOverrides.set(orderedDocuments[index].documentId, index === 0 ? "test" : index === 1 ? "dev" : "train");
+    }
+  }
   const taskCounts = Object.fromEntries(TASKS.map(task => [task, { train: 0, dev: 0, test: 0 }]));
   for (const record of eligibleRecords) {
     const split = splitForDocument(record.sourceRecordId);

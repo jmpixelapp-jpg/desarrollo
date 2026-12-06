@@ -703,3 +703,10 @@ La referencia operativa es [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMA
 ## Registro histórico de permisos RUNTIME-30 — 2026-12-05
 
 En el corte del 2026-12-05 se describía una autorización temporal de entrenamiento/evaluación RUNTIME-30 para un pipeline Tatoeba específico. Esa configuración quedó sustituida por las autorizaciones específicas de RUNTIME-30 del 2026-12-05/06 y su allowlist exacta de 30 fuentes. No debe leerse como permiso vigente para entrenar RUNTIME-30 con CC BY 2.0 FR ni como límite del permiso transversal de DATA-30/COMPRENSIÓN-30. La autorización transversal actual está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md); los usos se determinan por fuente/release y finalidad.
+
+
+## Entrenamiento, generación y memoria
+
+- Entrenamiento externo autorizado (30 fuentes exactas) y entrenamiento privado DATA-30 (30 idiomas/97 tags) documentados en [bitácora](BITACORA_DE_DESARROLLO.md) y [informe DATA-30](docs/RUNTIME30_DATA30_OWNED_NEURAL_TRAINING.md).
+- La generación autoregresiva experimental está disponible mediante `generateRuntime30Text`; no demuestra calidad lingüística ni comprensión.
+- La memoria vectorial efímera está descrita en [RUNTIME30_NEURAL_MEMORY.md](docs/RUNTIME30_NEURAL_MEMORY.md); no persiste contenido y requiere evaluación de recuperación por idioma.

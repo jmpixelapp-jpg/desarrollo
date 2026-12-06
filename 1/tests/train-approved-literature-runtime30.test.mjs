@@ -72,7 +72,6 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(neural.languageTags.length,30);
  assert.equal(neural.sourceIds.length,30);
  assert.ok(neural.training.examples>0);
- assert.equal(neural.manifestSha256,report.provenanceSha256);
  const profile=JSON.parse(await readFile(outputPath,"utf8"));
  const report=JSON.parse(await readFile(reportPath,"utf8"));
  assert.equal(profile.languageCount,30);
@@ -87,6 +86,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(report.neuralModel.languageCount,30);
  assert.ok(report.neuralModel.trainingExamples>0);
  assert.equal(report.neuralModel.checkpointMustRemainPrivate,true);
+ assert.equal(neural.manifestSha256,report.provenanceSha256);
  assert.equal(report.languagesTrained,30);
  assert.equal(report.runtimeProfileLanguagesVerified,30);
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");

@@ -82,7 +82,12 @@ export function classifyNarrativeEvidenceWithNeuralEngine(input: {
       throw new RangeError("La evidencia de " + unit.unitId + " no coincide con el snapshot exacto.");
     }
     const evidence = Object.freeze({ ...unit.evidence });
-    const prediction = input.engine.predictForDocument(unit.task, evidence.excerpt, snapshot.language, snapshot.variantTag, threshold);
+    const prediction = languageSupported && variantSupported
+      ? input.engine.predictForDocument(unit.task, evidence.excerpt, snapshot.language, snapshot.variantTag, threshold)
+      : Object.freeze({
+          task: unit.task, label: "", confidence: 0, alternatives: [],
+          modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION, abstained: true
+        });
     return Object.freeze({
       unitId: unit.unitId, task: unit.task, evidence, prediction,
       status: prediction.abstained ? "insufficient-evidence" as const : "candidate" as const

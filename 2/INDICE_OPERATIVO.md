@@ -19,7 +19,9 @@
 
 ## Permiso vigente para material externo
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
+La autorización transversal de [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) permite a DATA-30 y a las demás áreas utilizar textos, corpus y recursos lingüísticos externos para desarrollar componentes propios, incluyendo adquisición, preparación, procesamiento, entrenamiento/calibración, pruebas, regresión y evaluación, siempre que los derechos y términos de cada fuente/release cubran el uso previsto. No rige una prohibición general `reference-only` ni `test-only`. La política operativa de Área 2 está en [DATA-159 — autorización expresa para utilizar materiales externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
+
+Mantener separados los corpus externos y los originales humanos propios: los primeros no incrementan los 194 slots humanos, no prueban autoría interna ni se convierten automáticamente en gold. Las entradas antiguas que describen los guards `reference-only` son snapshots históricos de una política anterior; no describen el permiso vigente. Los bloqueos de una fuente/release o de un pipeline concreto se conservan con su alcance específico.
 
 La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 

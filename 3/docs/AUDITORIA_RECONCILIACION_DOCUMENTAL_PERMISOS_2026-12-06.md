@@ -194,3 +194,13 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 
 - `3/PLAN_DE_TRABAJO.md`: se aclaró que la recepción de snapshots/DTOs habilita la integración transversal y evaluación con datos reales; no suspende las pruebas independientes de módulos con fixtures sintéticos identificados.
 - Commit: `d011ff6775222e1569a81febf8f8d100680b55a3`.
+
+## 16. Decimosexta tanda — conciliación de fuentes UD y Common Voice
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` | Se retiró la cabecera `reference-only` obsoleta; el inventario queda como selección histórica de candidatos, sujeta a admisión individual por release, texto subyacente y finalidad. |
+| `3/docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md` | Se corrigieron restricciones históricas `evaluation-only`, steward-approval y `blocked-terms-review` que contradecían la corrección posterior de términos. Se mantienen las prohibiciones de re-host/re-share, redistribución e identificación de hablantes, y el acceso vía MDC. |
+| `3/docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` | Se alineó la clasificación de uso potencial con la política vigente y se corrigió la referencia de 93 a 97 variantes, dejando 93 como snapshot histórico. |
+
+**Commits:** `186c7f9c20e3f413773278ee747023a43d0aade5`, `f19ee5ce2286014b7912fd523f945869721d8e04`, `2e0f85ab63eb4738c000532573dc4e831acaca0a`.

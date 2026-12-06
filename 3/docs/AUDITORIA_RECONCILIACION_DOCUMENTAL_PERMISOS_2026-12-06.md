@@ -273,3 +273,8 @@ El commit `ea52aa472eac0df0997a57d9c015827d1b2c39f6` tuvo estos resultados obser
 - Cross-area contract integration (#47614654891): al último estado consultado estaba `in_progress`; type-check/build de Área 1 y Área 2 y la interpretación de borradores sintéticos 30/30 pasaron; falló la suite unitaria de Área 1 y la suite de Área 3 seguía en ejecución.
 
 Estos workflows pertenecen al commit anterior, no al último commit documental `152806fc34f979fce50a2eb2c239fe4e16e9644a`, para el que la consulta no devolvió runs. Por tanto, la CI del HEAD actual queda **sin verificar**. No atribuir los fallos a las ediciones documentales: los cambios del PR se limitan a cinco archivos Markdown y los workflows ejecutan suites de código del repositorio.
+
+
+## Precisión adicional — cobertura base y variantes regionales (2026-12-06)
+
+- `3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md`: se aclaró que priorizar la línea base de 30 idiomas no suspende el desarrollo paralelo de capacidades regionales. Las 97 variantes siguen dentro del alcance y de la aceptación final; 30/30 idiomas base no puede presentarse como cobertura 97/97.

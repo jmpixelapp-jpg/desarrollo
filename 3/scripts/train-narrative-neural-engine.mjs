@@ -1,6 +1,6 @@
 import { chmod, readFile, writeFile } from "node:fs/promises";
-import { isAbsolute, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { NarrativeNeuralEngine } from "../dist/narrative-neural-engine.js";
 
 function usage() {
@@ -16,9 +16,11 @@ function parseJsonl(content, label) {
 }
 function assertPrivateOutput(path) {
   const absolute = resolve(path);
-  const rel = relative(resolve(process.cwd()), absolute);
-  if (!isAbsolute(path) && (rel === "" || (!rel.startsWith(".." ) && !isAbsolute(rel)))) {
-    throw new Error("El checkpoint debe guardarse fuera del directorio del paquete para evitar versionar pesos privados.");
+  const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+  const rel = relative(repositoryRoot, absolute);
+  const insideRepository = rel === "" || (!rel.startsWith(".." + sep) && rel !== ".." && !isAbsolute(rel));
+  if (insideRepository) {
+    throw new Error("El checkpoint debe guardarse fuera de todo el repositorio para evitar versionar pesos privados.");
   }
   if (isAbsolute(path) && !absolute.startsWith("/tmp/") && !absolute.startsWith("/var/tmp/")) {
     throw new Error("Para una ruta absoluta, use un directorio temporal privado (/tmp o /var/tmp).");

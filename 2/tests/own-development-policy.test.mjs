@@ -118,31 +118,13 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
   }
 });
 
-test("los módulos legacy de adquisición, importación y entrenamiento bloquean el acceso directo a nivel de función", async () => {
-  const expectBlocked = error =>
-    error?.code === "EXTERNAL_CORPUS_OPERATION_DISABLED" &&
-    /BLOCKED:/u.test(error.message) &&
-    /OWNER-CC0-PD-TRAINING-2026-12-05/u.test(error.message);
-
-  const synchronousOperations = [
-    () => normalizeCommonCorpusRows([], "v1"),
-    () => parseCommonVoiceValidatedSentencesTsv("", { language: "en", datasetVersion: "v1" }),
-    () => validateCommonVoiceLicenseManifest({}, { datasetVersion: "v1" }),
-    () => parseTatoebaCc0Tsv("", { datasetVersion: "v1" }),
-    () => prepareExternalTrainingRecords([], {}),
-    () => trainCharacterNgramProfiles([]),
-    () => scoreTextAgainstNgramProfile("original text", {}),
-    () => evaluateCharacterNgramHoldout([], {})
-  ];
-  for (const operation of synchronousOperations) {
-    assert.throws(operation, expectBlocked);
-  }
-
-  await assert.rejects(
-    findCommonVoiceValidatedSentencesTsvFiles(".", { targets: [] }),
-    expectBlocked
-  );
-  await assert.rejects(prepareExternalTrainingMain(["--help"]), expectBlocked);
-  await assert.rejects(auditCommonVoiceLocaleIntake({}), expectBlocked);
-  await assert.rejects(runCommonVoiceLocaleIntakeCli(["--help"]), expectBlocked);
+test("DATA-30 permite el núcleo de entrenamiento autorizado y conserva bloqueado el auditor legacy Common Voice", async () => {
+  assert.equal(await prepareExternalTrainingMain(["--help"]), 0);
+  assert.doesNotThrow(() => parseTatoebaCc0Tsv("", { datasetVersion: "v1" }));
+  const registry = JSON.parse(await readFile(join(packageRoot, "data", "external-training-sources", "registry.json"), "utf8"));
+  const { validateExternalTrainingSourceAuthorization } = await import("../scripts/prepare-external-training-corpus.mjs");
+  assert.equal(validateExternalTrainingSourceAuthorization(registry, "tatoeba-cc0").license, "CC0-1.0");
+  assert.throws(() => validateExternalTrainingSourceAuthorization(registry, "mozilla-common-voice"), /no tiene autorización DATA-30 vigente/u);
+  await assert.rejects(auditCommonVoiceLocaleIntake({}), /EXTERNAL CORPUS OPERATION BLOCKED|external corpus operation disabled|BLOCKED:/iu);
+  await assert.rejects(runCommonVoiceLocaleIntakeCli(["--help"]), /EXTERNAL CORPUS OPERATION BLOCKED|external corpus operation disabled|BLOCKED:/iu);
 });

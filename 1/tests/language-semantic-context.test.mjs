@@ -318,7 +318,7 @@ test("an ineligible alternative sense cannot veto a sufficiently evidenced readi
   ];
   const { loaded } = await loadEnglishBankEntries(rows);
   assert.equal(loaded.status, "loaded", loaded.error?.message);
-  const text = "Mara deposited cash north of the bank.";
+  const text = "Mara made a deposit with cash north of the bank.";
   const result = analyzeLanguageSemanticContext({
     languageTag: "en", startUtf16: 0, text, entries: loaded.entries
   });

@@ -77,11 +77,11 @@
         "private JSONL staging, aggregate-only report, and no DATA-30 owned-inventory or product-runtime admission"
       ],
       "coverageNote": "Published dataset card reports 33 languages above one billion tokens; exact 30-language coverage must be measured from imported rows.",
-      "status": "source-rights-approved; full-text-acquisition-blocked-by-dataset-viewer-rowgroup-limit",
+      "status": "source-rights-approved; pinned-full-shard-acquisition-adapter-added; execution-pending",
       "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
       "snapshotDate": "2026-05-06",
       "acquisitionAdapter": "scripts/inspect-pleias-common-corpus-layout.mjs",
-      "acquisitionMode": "pinned immutable Parquet shard footer inspection via bounded HTTP ranges; no row/text acquisition",
+      "acquisitionMode": "full pinned Parquet shard download with full SHA-256 verification, per-row CC0-only filtering, no Dataset Viewer or Mozilla credentials",
       "privateOutput": ".private-training-corpus/pleias-common-corpus/",
       "restrictions": [
         "never import rows whose open_type is not exactly Open Culture; never relabel the specific collection subcollection",
@@ -90,7 +90,9 @@
         "never infer regional language tags from a base-language label",
         "never interpret the Hub metadata fence as a cryptographic per-row revision attestation; the rows API does not expose one",
         "never publish private text, row identifiers, source URLs or per-document text hashes in CI artifacts or aggregate reports",
-        "never count these records as original project writing, human authorship, gold or DATA-30 owned-corpus coverage"
+        "never count these records as original project writing, human authorship, gold or DATA-30 owned-corpus coverage",
+        "No Mozilla account, token, or Mozilla Data Collective dependency is used.",
+        "Rows marked Public Domain (US) are excluded pending jurisdiction-specific verification; only individual CC0-1.0 rows are accepted by the new shard importer."
       ],
       "blockers": [
         "Dataset Viewer /rows returns HTTP 422 because one Parquet row-group scan requires 808219040 bytes against the 300000000-byte service limit",
@@ -124,99 +126,11 @@
       },
       "allowedOpenTypes": [
         "Open Culture"
-      ]
-    },
-    {
-      "datasetId": "mozilla-common-voice",
-      "datasetUrl": "https://common-voice.github.io/common-voice-docs/en/datasets/",
-      "verifiedRelease": "v27.0",
-      "verifiedCutoff": "2026-09",
-      "use": "CC0 sentence text only; multi-locale batch surface-language training, not literary corpus",
-      "license": "CC0-1.0",
-      "importFields": [
-        "sentence"
       ],
-      "excludedFields": [
-        "sentence_id",
-        "variant",
-        "sentence_domain",
-        "source",
-        "is_used",
-        "clips_count",
-        "client_id",
-        "path",
-        "age",
-        "gender",
-        "accents",
-        "audio"
-      ],
-      "restriction": "Never attempt to identify speakers.",
-      "status": "approved-text-only-bulk-directory-import",
-      "discovery": "recursive validated_sentences.tsv under parent folder matching exact 30-language catalog tag",
-      "requiredFilters": {
-        "is_used": true,
-        "clips_count": ">=1",
-        "nonEmptySentence": true
-      },
-      "requiresPerLocaleDatasetManifest": true,
-      "releaseDiscovery": {
-        "release": "v27.0",
-        "verifiedAt": "2026-12-03",
-        "coverageSemantics": "catalog-evidence-only-not-import-receipt",
-        "verifiedPublishedLocales": [
-          {
-            "languageTag": "th",
-            "baseLanguage": "th",
-            "title": "Common Voice Scripted Speech 27.0 - Thai",
-            "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
-            "license": "CC0-1.0",
-            "release": "v27.0",
-            "verifiedAt": "2026-12-03",
-            "packageSize": "8.38 GB",
-            "validatedSentenceCount": 64491,
-            "imported": false
-          },
-          {
-            "languageTag": "nb-NO",
-            "baseLanguage": "no",
-            "title": "Common Voice Scripted Speech 27.0 - Norwegian Bokmål",
-            "evidenceKind": "catalog-listing",
-            "datasetId": null,
-            "catalogUrl": "https://mozilladatacollective.com/datasets?page=16",
-            "license": "CC0-1.0",
-            "release": "v27.0",
-            "verifiedAt": "2026-12-03",
-            "packageSize": "52.40 MB",
-            "imported": false
-          },
-          {
-            "languageTag": "nn-NO",
-            "baseLanguage": "no",
-            "title": "Common Voice Scripted Speech 27.0 - Norwegian Nynorsk",
-            "evidenceKind": "catalog-listing",
-            "datasetId": null,
-            "catalogUrl": "https://mozilladatacollective.com/datasets?page=16",
-            "license": "CC0-1.0",
-            "release": "v27.0",
-            "verifiedAt": "2026-12-03",
-            "packageSize": "38.95 MB",
-            "imported": false
-          }
-        ],
-        "nonEquivalentCandidates": [
-          {
-            "languageTag": "ko",
-            "title": "Community CV Korean Test 25.0 - Noise-Augmented (SCAI)",
-            "evidenceKind": "catalog-search-result",
-            "datasetVersion": "25.0",
-            "license": "CC0-1.0",
-            "catalogUrl": "https://mozilladatacollective.com/datasets?page=4&q=Common+Voice",
-            "excludedFromScriptedSpeechV27": true,
-            "reason": "recurso de prueba comunitario de otra versión; no equivale al paquete oficial Scripted Speech v27.0"
-          }
-        ]
+      "pinnedShard": {
+        "path": "common_corpus_8/subset_72_10.parquet",
+        "sizeBytes": 388062153,
+        "lfsOid": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055"
       }
     },
     {

@@ -111,9 +111,17 @@ async function* readTarEntries(gzipStream) {
   }
 }
 async function ensurePrivate(path) {
-  await mkdir(path, { recursive: true, mode: 0o700 });
-  const info = await lstat(path);
-  if (info.isSymbolicLink() || !info.isDirectory()) throw new Error("Workspace privado inseguro.");
+  const base = resolve(HERE, "..");
+  if (!inside(base, path)) throw new Error("Workspace privado fuera de Área 2.");
+  const parts = relative(base, path).split(sep).filter(Boolean);
+  let current = base;
+  for (const part of parts) {
+    current = join(current, part);
+    try { await mkdir(current, { mode:0o700 }); }
+    catch (error) { if (error?.code !== "EEXIST") throw error; }
+    const info = await lstat(current);
+    if (info.isSymbolicLink() || !info.isDirectory()) throw new Error("Workspace privado inseguro: " + current);
+  }
 }
 async function downloadAsset(asset, archivePath) {
   const [code, baseLanguage, name, expectedBytes] = asset;

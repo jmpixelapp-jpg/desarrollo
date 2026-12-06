@@ -271,9 +271,8 @@ test("evenly distributed sampling never duplicates overlapping source windows",(
 
 test("short works are accepted when their combined language sample reaches the minimum",async()=>{
  const base=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
- const firstByLanguage=new Map();
- for(const source of base.sources)if(!firstByLanguage.has(source.languageBase))firstByLanguage.set(source.languageBase,source);
- const english=firstByLanguage.get("en");
+ const english=base.sources.find(source=>source.sourceType==="cc0-repository-file"&&source.languageBase==="en");
+ assert.ok(english,"fixture must clone a source from the pinned CC0 literary family");
  const secondEnglish={...english,sourceId:"mcm-test-second-short-en-work",title:"Second short approved English work",path:"books/en-test/second-short-work.md"};
  const registry={...base,sources:[...firstByLanguage.values(),secondEnglish]};
  const acquiredLengths=new Map();
@@ -295,9 +294,8 @@ test("short works are accepted when their combined language sample reaches the m
 
 test("combined text below the language minimum is rejected after all short works are acquired",async()=>{
  const base=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
- const firstByLanguage=new Map();
- for(const source of base.sources)if(!firstByLanguage.has(source.languageBase))firstByLanguage.set(source.languageBase,source);
- const english=firstByLanguage.get("en");
+ const english=base.sources.find(source=>source.sourceType==="cc0-repository-file"&&source.languageBase==="en");
+ assert.ok(english,"fixture must clone a source from the pinned CC0 literary family");
  const secondEnglish={...english,sourceId:"mcm-test-second-insufficient-en-work",title:"Second insufficient English work",path:"books/en-test/second-insufficient-work.md"};
  const registry={...base,sources:[...firstByLanguage.values(),secondEnglish]};
  await assert.rejects(()=>validateApprovedLiteratureRuntime30({maxCodePoints:120000},{

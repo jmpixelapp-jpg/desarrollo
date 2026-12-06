@@ -74,8 +74,8 @@
       "workflow": "data30-acquire-tatoeba-cc0.yml",
       "rightsBasis": "CC0-1.0",
       "source": "Official Tatoeba sentences_CC0.tar.bz2; original sentences only",
-      "artifactRun": 47649303019,
-      "artifactName": "data30-tatoeba-cc0-original-sentences-47649303019",
+      "artifactRun": 47650360535,
+      "artifactName": "data30-tatoeba-cc0-original-sentences-47650360535",
       "status": "acquired-success",
       "taskScopes": [
         "language-recognition",
@@ -106,11 +106,31 @@
         "vi"
       ],
       "taskCounts": {
-        "language-recognition": 78145,
-        "syntax": 66278,
-        "comprehension": 66278,
-        "generation": 66278,
-        "context": 18350
+        "language-recognition": {
+          "train": 78145,
+          "dev": 4453,
+          "test": 4365
+        },
+        "syntax": {
+          "train": 66278,
+          "dev": 3807,
+          "test": 3683
+        },
+        "comprehension": {
+          "train": 66278,
+          "dev": 3807,
+          "test": 3683
+        },
+        "generation": {
+          "train": 66278,
+          "dev": 3807,
+          "test": 3683
+        },
+        "context": {
+          "train": 18350,
+          "dev": 1038,
+          "test": 995
+        }
       }
     }
   ],

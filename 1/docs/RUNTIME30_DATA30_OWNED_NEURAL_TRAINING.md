@@ -87,7 +87,11 @@ La evaluación es interna y sobre datos sintéticos del mismo proyecto. No equiv
 
 **Interpretación:** queda demostrada una ejecución de aprendizaje neuronal propia sobre 30/97 tags y evaluación disjunta por documento. Las métricas son débiles y proceden de textos sintéticos originales del proyecto; no demuestran comprensión, razonamiento, competencia regional humana ni generalización a textos auténticos. La exactitud top-1 no se comparó todavía con un baseline estadístico de frecuencia; no debe presentarse como mejora relativa.
 
-## 8. Próximos pasos
+## 8. Experimento de capacidad ampliada
+
+El workflow privado ahora ejecuta además una configuración de vocabulario máximo 2.048, embedding 8, una época y learning rate 0,02 sobre el corpus original DATA-30. Esta segunda ejecución compara la capacidad contra el baseline 512/4; sus métricas quedan pendientes hasta completar el workflow actualizado.
+
+## 9. Próximos pasos
 
 
 - Ejecutar type-check, suite focal y suite completa de Área 1 sobre el HEAD documental actualizado.

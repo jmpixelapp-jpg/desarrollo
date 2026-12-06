@@ -132,3 +132,33 @@ El workflow ejecuta pruebas primero, entrena después, publica por 14 días el c
 - Revisión de la fuente primaria UN Parallel Corpus: seis idiomas oficiales (ar, zh, en, fr, ru, es), textos oficiales de dominio público traducidos manualmente y alineaciones por oración; exige atribuir a Naciones Unidas. La página de descarga ofrece archivos TEI, bitextos por pares, un subcorpus 6-way y conjuntos de evaluación separados. Fuentes oficiales: https://www.un.org/dgacm/en/content/uncorpus y https://www.un.org/dgacm/en/content/uncorpus/download
 - El UN Corpus es candidato válido para supervisión de traducción en esos seis idiomas, pero no cubre las 30 lenguas ni las 97 variantes. No se descargó ni incorporó en este sondeo.
 - Siguiente paso: resolver la ejecución activa y después implementar ingestión privada del corpus UN con hashes, IDs de documento/frase, dirección lingüística, alineación, atribución y splits oficiales; continuar adquisición para cubrir brechas restantes. Mantener la puerta estricta de nueve tareas hasta tener supervisión válida por tarea y cobertura real.
+
+
+## Cambio operativo — puerta estricta de nueve tareas
+
+Commit: `1ea1cd18e6f679e3dbf38dafa080701eede19b95`.
+
+Se sustituyó el workflow anterior, que entrenaba automáticamente siete objetivos proxy, por un workflow de entrenamiento completo con puerta cerrada:
+
+- Nombre: `DATA-30 shared neural engine — gated nine-task training`.
+- Primero instala dependencias y ejecuta todas las pruebas.
+- Exige un dataset privado en `2/.private-training-corpus/neural-engine/nine-task/train.jsonl`.
+- Ejecuta el auditor de nueve tareas antes de entrenar.
+- Si la auditoría pasa, invoca el motor sin `--allow-task-subset`, exige cobertura de tags y entrena las nueve tareas en el mismo modelo compartido.
+- Comprueba que el checkpoint exista y que el modo registrado sea `shared-parameter-multitask`; publica evidencia/checkpoint como artefacto privado por 14 días y elimina los datos locales al terminar.
+- Si falta el dataset o falla una puerta, el workflow se detiene antes de actualizar pesos. No sustituye silenciosamente las tareas faltantes con los siete proxies.
+
+### Qué se corrigió y qué no está resuelto todavía
+
+**Corregido:** la automatización ya no presenta el entrenamiento de siete proxies como la ruta principal ni permite que una ejecución parcial se confunda con el entrenamiento de las nueve tareas.
+
+**Bloqueo real restante:** el JSONL privado de nueve tareas aún no existe en la ruta requerida. Por eso este cambio no descarga corpus, no inventa supervisión y no afirma que el motor haya aprendido. La siguiente labor necesaria es implementar y ejecutar ingestores reproducibles de fuentes admitidas (por ejemplo, UN Parallel Corpus para sus seis idiomas, UD por treebank autorizado y recursos semánticos individuales con licencia verificada), y construir ejemplos con anotaciones reales. Estas fuentes no garantizan por sí solas 30 idiomas/97 variantes.
+
+### Límites de la auditoría actual que deben cerrarse antes de considerar validación científica
+
+- El auditor actual comprueba estructura/procedencia declarada y cobertura de tags, pero no verifica criptográficamente la fuente original ni puede probar por sí solo que una anotación marcada `verified` haya sido revisada por una persona competente.
+- El archivo de entrada de entrenamiento es `train`-only; todavía falta un contrato reproducible para cargar y evaluar conjuntos independientes `validation` y `test`, con separación por documento/fuente y métricas por tarea, idioma y variante.
+- El motor actual usa una arquitectura compacta de predicción de tokens para todas las tareas. Que las nueve etiquetas entren en el plan compartido no demuestra que las cabezas/objetivos sean adecuados para cada tarea. Antes de declarar habilidades desarrolladas, hay que añadir objetivos y decodificadores específicos para clasificación de idioma/variante, análisis morfológico, análisis sintáctico, relaciones semánticas, contexto, QA con evidencia, generación y traducción, y evaluarlos con métricas adecuadas.
+- El workflow verifica que las nueve tareas estén activas en el checkpoint/log, pero eso acredita ejecución técnica, no competencia lingüística.
+
+**Estado después del cambio:** ruta de lanzamiento de nueve tareas configurada y protegida; dataset real de nueve tareas, ingestión, evaluación independiente y validación de calidad siguen pendientes. No se ha declarado ningún entrenamiento nuevo como completado.

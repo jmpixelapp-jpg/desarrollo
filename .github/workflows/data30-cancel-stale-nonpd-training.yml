@@ -1,0 +1,22 @@
+name: DATA-30 cancel stale training runs with non-PD/CC0 data paths
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - ".github/workflows/data30-cancel-stale-nonpd-training.yml"
+permissions:
+  actions: write
+jobs:
+  cancel-stale:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel obsolete training runs before strict PD/CC0 pipeline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run cancel 47641106870 --repo "$GITHUB_REPOSITORY" || true
+          gh run cancel 47641775063 --repo "$GITHUB_REPOSITORY" || true
+          echo "Requested cancellation of stale UD subset-training and mixed-proxy runs."

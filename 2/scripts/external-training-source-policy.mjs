@@ -3,6 +3,7 @@
  * This policy is separate from the closed RUNTIME-30 literary allowlist.
  * Only source families explicitly admitted by the Area 2 registry can pass.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,6 +58,35 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
   // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
   // old provisional import is historical and is not reusable under this policy.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
+}
+
+/** Validate private prepared records again at the training boundary. */
+export function assertArea2CommonVoicePreparedRecords(records) {
+  assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
+  if (!Array.isArray(records) || records.length === 0) {
+    throw new Error("Common Voice training requires a non-empty private prepared-record set.");
+  }
+  for (const record of records) {
+    if (!record || record.datasetId !== "mozilla-common-voice" ||
+        record.datasetVersion !== "v27.0" || record.license !== "cc0-1.0" ||
+        record.textType !== "sentence" || record.audioIncluded !== false ||
+        record.speakerMetadataIncluded !== false ||
+        typeof record.languageTag !== "string" || !record.languageTag.trim() ||
+        typeof record.text !== "string" || record.text.length === 0) {
+      throw new Error("Prepared record is outside the approved Common Voice v27.0 CC0 sentence-only schema.");
+    }
+    let url;
+    try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Common Voice record has no valid source URL."); }
+    if (url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
+        !/^\\/datasets\\/[A-Za-z0-9_-]+\\/?$/u.test(url.pathname) || url.search || url.hash) {
+      throw new Error("Prepared Common Voice record source URL is not an exact official dataset page.");
+    }
+    const actualHash = createHash("sha256").update(record.text, "utf8").digest("hex");
+    if (record.textSha256 !== actualHash) {
+      throw new Error("Prepared Common Voice record text SHA-256 does not match its private text.");
+    }
+  }
+  return true;
 }
 
 /** Validate the exact release and per-locale CC0 declaration before Common Voice text is read. */

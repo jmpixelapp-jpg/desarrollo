@@ -40,6 +40,16 @@ async function main() {
   ]);
   const training = parseJsonl(trainText, "train.jsonl");
   const testing = parseJsonl(testText, "test.jsonl");
+  const requiredTasks = ["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+  for (const task of requiredTasks) {
+    const taskExamples = training.filter(example => example.task === task);
+    if (new Set(taskExamples.map(example => example.label)).size < 2) {
+      throw new Error("Entrenamiento multitarea incompleto: " + task + " necesita al menos dos etiquetas.");
+    }
+    if (!testing.some(example => example.task === task)) {
+      throw new Error("Holdout incompleto: falta evaluación para " + task + ".");
+    }
+  }
   const trainingIds = new Set(training.map(example => example.id));
   const trainingWorks = new Set(training.map(example => example.provenance?.workId));
   for (const example of testing) {

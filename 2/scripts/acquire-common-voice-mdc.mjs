@@ -171,11 +171,12 @@ function validateTarHeader(header){
   const fullName=prefix?prefix+"/"+name:name;
   const type=String.fromCharCode(header[156]||0);
   const size=parseTarOctal(header.subarray(124,136),"size");
-  const parts=fullName.replaceAll("\\","/").split("/");
-  if(fullName.startsWith("/")||parts.some(part=>part===".."||part==="."||part==="")){
+  const normalizedName=type==="5"?fullName.replace(/\\/$/u,""):fullName;
+  const parts=normalizedName.replaceAll("\\","/").split("/");
+  if(normalizedName.startsWith("/")||parts.some(part=>part===".."||part==="."||part==="")){
     fail("ruta insegura en cabecera TAR.");
   }
-  return {name:fullName,type,size,parts};
+  return {name:normalizedName,type,size,parts};
 }
 /** Stream a gzip TAR and retain only <locale>/validated_sentences.tsv. */
 export async function extractValidatedSentencesFromTarGz(archivePath,{

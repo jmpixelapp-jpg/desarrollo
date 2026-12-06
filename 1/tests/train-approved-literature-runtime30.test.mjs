@@ -113,11 +113,11 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(neural.embeddingSize,8);
  assert.equal(neural.vocabulary.length<=128,true);
  assert.equal(neural.learningRate,0.02);
- assert.equal(result.neuralModel.contextWindowSize,8);
- assert.equal(result.neuralModel.epochs,1);
- assert.equal(result.neuralModel.embeddingSize,8);
- assert.equal(result.neuralModel.vocabularySize,neural.vocabulary.length);
- assert.equal(result.neuralModel.learningRate,0.02);
+ assert.equal(result.neuralContextWindowSize,8);
+ assert.equal(result.neuralEpochs,1);
+ assert.equal(result.neuralEmbeddingSize,8);
+ assert.equal(result.neuralVocabularySize,neural.vocabulary.length);
+ assert.equal(result.neuralLearningRate,0.02);
  assert.equal(neural.languageEmbeddings.length,neural.languageTags.length*neural.embeddingSize);
  assert.equal(neural.positionEmbeddings.length,neural.contextWindowSize*neural.embeddingSize);
  assert.equal(neural.languageTags.length,30);

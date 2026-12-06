@@ -98,3 +98,21 @@ Run Área 2→3 `47624137052`:
 - Suite Área 2: **1.322 passed / 2 failed**. Se aislaron dos defectos de prueba, no de los módulos de adquisición: (1) la prueba consideraba fuga que el informe nombrara `sentence_id` en su lista de campos excluidos; (2) el paginador aceptaba una página vacía antes del total anunciado.
 
 Ambos defectos se corrigieron en la rama: la prueba ahora distingue un nombre de campo excluido de un ID/texto filtrado, y la paginación falla al detectar una página vacía antes de completar el total. Se añadió además una prueba para que la ficha `nn-NO` solo se cuente si el detalle de MDC y Croissant confirman `nn-NO`, release v27.0 y CC0. El nuevo CI del HEAD que contiene estas correcciones debe confirmar el resultado final; no marcar aún Área 2 como PASS.
+
+
+## DATA-101 / DATA-102 / DATA-110 — resultados reales del primer workflow (run 47624137052)
+
+Los pasos de preparación y adquisición local de originales terminaron success y sus extractores recorrieron los bytes del corpus:
+
+- **DATA-101 CJK base:** 9/9 escritos completos (zh/ja/th), 0 parciales; 6.299 puntos de código, 5.548 grafemas, 1.742 unidades, 4.073 grafemas no resueltos; 0 discrepancias de script/dirección.
+- **DATA-102 CJK regional:** 10/10 escritos completos en 10 variantes, 0 parciales; 4.892 puntos de código, 4.632 grafemas, 1.411 unidades, 3.448 grafemas no resueltos; 0 discrepancias de script/dirección.
+- **DATA-110 originales base asistidos por IA:** 30/30 documentos completos, 0 parciales; comparación contra 3.046 documentos previos y total 3.076; 24.854 puntos de código, 23.706 grafemas, 8.074 unidades, 900 grafemas no resueltos; 0 discrepancias de escritura/dirección. Los 900 residuos provienen de zh (230), ja (232) y th (438).
+- Procedencia DATA-110: assistant-generated-original-project-writing; los 30 escritos se produjeron para los idiomas base, no son escritos humanos certificados ni gold, y no entran al workspace humano de 194 slots.
+
+## Auditoría del corpus propio y similitud — run 47624137052
+
+`audit-original-written-quality.mjs` terminó `diagnostic-complete`: 3.076 documentos / 30 idiomas / 97 tags; 1 documento corto; 0 documentos con baja diversidad léxica; 0 con párrafos repetidos; 188.936 comparaciones por pares; 1 near-duplicate candidate, 0 pares de similitud fuerte y 1 candidato de near-duplicate entre variantes. La interpretación del propio auditor es `diagnostic-only-not-a-linguistic-quality-or-plagiarism-verdict`; `gateEffect=none`. El único candidato se debe revisar, no se etiqueta automáticamente como plagio o error.
+
+## DATA-149 — cola humana medida
+
+El artefacto de cola confirmó 194/194 slots, 97 tags, 30 idiomas y dos familias. Todos estaban `not-received`, con 0 documentos humanos recibidos y 0/194 mínimos estructurales cumplidos.

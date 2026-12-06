@@ -5,7 +5,7 @@
 **Fecha de actualización:** 2026-12-05 (America/Sao_Paulo) — verificación técnica CI cerrada  
 **Rama:** \`main\`  
 **Ámbito:** \`1/\` — runtime lingüístico TypeScript  
-**Política de datos vigente:** `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`; solo adquisición temporal de la allowlist cerrada CC0/dominio público para pruebas funcionales y validación técnica de RUNTIME-30. Sin entrenamiento, modelos/perfiles/n-gramas, datasets derivados ni incorporación al producto.
+**Política de datos vigente al momento de esta actualización histórica:** `OWNER-CC0-PD-TRAINING-2026-12-05`; entrenamiento estadístico privado acotado a las 30 fuentes exactas de la allowlist. Esta nota reemplaza la restricción test-only anterior; ver `EXTERNAL_CORPUS_TRAINING_POLICY.md`.
 
 ## Actualización 2026-12-05 — reporte real de cobertura por capa
 

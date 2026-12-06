@@ -93,6 +93,8 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.ok(result.statisticalHoldoutTop3Recall>=0&&result.statisticalHoldoutTop3Recall<=1);
  assert.ok(result.neuralHoldoutExamples>0);
  assert.ok(Number.isFinite(result.neuralHoldoutMeanNegativeLogLikelihood));
+ assert.equal(result.neuralModelSchema,"runtime30-position-aware-char-context-v4");
+ assert.equal(result.neuralContextWindowSize,8);
  assert.ok(result.recordsUsedForTraining>=90);
  assert.equal(result.rawTextPersisted,false);
  assert.equal(result.rawTextUploaded,false);

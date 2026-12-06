@@ -499,6 +499,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   neuralCheckpointSha256,
   neuralCheckpointBytes,
   neuralTrainingExamples:neuralCheckpoint.training.examples,
+  neuralModelSchema:neuralCheckpoint.schema,
+  neuralContextWindowSize:neuralCheckpoint.contextWindowSize,
   neuralLanguagesTrained:neuralCheckpoint.languageTags.length,
   rawTextPersisted:false,
   rawTextUploaded:false,
@@ -510,7 +512,7 @@ export function approvedTrainingUsage(){
  return [
   "Entrenamiento estadístico y neuronal privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
   "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
-  "Se generan perfil estadístico, checkpoint neuronal posicional, checkpoint privado de preentrenamiento autosupervisado de las ocho capas especialistas y reporte; todos se escriben fuera del repositorio con permisos privados.",
+  "Se generan perfil estadístico, checkpoint neuronal posicional, checkpoint privado de preentrenamiento autosupervisado de las nueve capas especialistas y reporte; todos se escriben fuera del repositorio con permisos privados.",
   "El bundle ejecuta los tres motores en los 30 idiomas y genera un checkpoint privado de preentrenamiento autosupervisado para las nueve capas especialistas.",
   "Los perfiles especialistas son señales de distribución extraídas del corpus; no son anotaciones lingüísticas revisadas ni se activan como análisis de producción sin revisión lingüística exacta por idioma.",
   "El modelo neuronal sigue siendo un predictor de siguiente punto de código, no un LLM; las capas especialistas sin recursos exactos revisados deben abstenerse."

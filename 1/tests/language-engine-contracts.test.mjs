@@ -61,3 +61,22 @@ test("abstains when no evidence is supported", () => {
   assert.equal(result.status, "insufficient-evidence");
   assert.deepEqual(result.selectedEvidenceIds, []);
 });
+
+test("resolves independent supported layers together without treating them as a conflict", () => {
+  const morphology = { ...item("morphology", "supported", "morphology"), span: { start: 0, end: 3 } };
+  const syntax = { ...item("syntax", "supported", "syntax"), span: { start: 0, end: 12 } };
+  const result = reconcileRuntime30Evidence([morphology, syntax]);
+  assert.equal(result.status, "resolved");
+  assert.deepEqual(result.selectedEvidenceIds, ["morphology", "syntax"]);
+  assert.deepEqual(result.unresolvedEvidenceIds, []);
+});
+
+test("keeps overlapping readings ambiguous within the same layer only", () => {
+  const first = { ...item("first", "supported", "semantics"), span: { start: 0, end: 5 } };
+  const second = { ...item("second", "supported", "semantics"), span: { start: 3, end: 8 } };
+  const unrelated = { ...item("morph", "supported", "morphology"), span: { start: 0, end: 4 } };
+  const result = reconcileRuntime30Evidence([first, second, unrelated]);
+  assert.equal(result.status, "ambiguous");
+  assert.deepEqual(result.selectedEvidenceIds, []);
+  assert.deepEqual(result.unresolvedEvidenceIds, ["first", "second", "morph"]);
+});

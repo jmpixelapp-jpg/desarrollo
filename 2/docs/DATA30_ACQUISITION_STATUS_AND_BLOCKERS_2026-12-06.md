@@ -45,7 +45,7 @@ La selección activa ahora incorpora cinco familias no Mozilla: ONU Parallel Cor
 ### PleIAs: ampliación correcta a Public Domain + CC0
 
 - La ficha oficial de Common Corpus declara que la colección incluye contenido no sujeto a copyright y libremente licenciado; identifica `Public Domain`, `US federal public domain` y `CC0` como categorías distintas. La política de DATA-30 acepta solo etiquetas exactas por documento `Public Domain` o `CC0-1.0`; excluye explícitamente `Public Domain (US)`, `US federal public domain`, etiquetas mal escritas como `Publc Domain` y licencias desconocidas.
-- El primer shard fijado ya fue descargado y verificado por SHA-256 completo. Su metadato muestra 9.301 filas `Public Domain` exactas y 30 etiquetas mal escritas `Publc Domain`; el importador ahora admite las 9.301 filas válidas y conserva el texto de licencia original, URL de origen, hash del documento y hash del shard.
+- El primer shard fijado ya fue descargado y verificado por SHA-256 completo. Su metadato muestra 9.301 filas `Public Domain` exactas y 30 etiquetas mal escritas `Publc Domain`; el importador admite las 9.301 filas válidas y conserva el texto de licencia original, URL de origen, hash del documento y hash del shard.
 - La política, el registro externo, las pruebas y el workflow fueron actualizados para el alcance Public Domain/CC0. La adquisición se volverá a ejecutar; no se usa el Dataset Viewer ni Mozilla.
 - El escáner metadata-only se amplió para buscar tanto Public Domain como CC0, excluir PD federal estadounidense y tolerar variantes de esquema sin leer el campo `text`.
 

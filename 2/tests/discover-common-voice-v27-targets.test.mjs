@@ -201,3 +201,40 @@ test("does not infer a regional tag from a base-language dataset locale in the r
   assert.match(report.individualVerificationFailures[0].reason,/locale publicado no coincide/u);
   assert.ok(report.summary.missingTargetTags.includes("nn-NO"));
 });
+
+
+test("failed direct verification removes a looser exact-locale catalogue candidate for the same ID",async()=>{
+  const catalog=await loadArea2SourceCorpusTargetCatalog();
+  const datasetId="mismatch-locale-123456";
+  const pageUrl="https://mozilladatacollective.com/datasets/"+datasetId;
+  const attestation={
+    evidenceKind:"dataset-detail",datasetId,languageTag:"nn-NO",
+    datasetLocale:"nn-NO",release:"v27.0",license:"CC0-1.0",datasetUrl:pageUrl
+  };
+  const details={
+    id:datasetId,datasetUrl:pageUrl,locale:"nn",
+    licenseAbbreviation:"CC0-1.0",task:"ASR",
+    filename:"common-voice-scripted-speech-27-0-nn.tar.gz",sizeBytes:4096,
+    name:"Common Voice Norwegian Nynorsk"
+  };
+  const croissant={
+    version:"27.0",inLanguage:"nn",
+    license:"https://creativecommons.org/publicdomain/zero/1.0/",
+    url:pageUrl
+  };
+  const fetchImpl=async(input)=>{
+    const url=new URL(String(input));
+    if(url.pathname==="/api/datasets")return new Response(JSON.stringify({
+      total:1,items:[item(datasetId,"nn-NO")]
+    }),{status:200});
+    if(url.pathname==="/api/datasets/"+datasetId)return new Response(JSON.stringify(details),{status:200});
+    if(url.pathname==="/api/datasets/"+datasetId+"/metadata")return new Response(JSON.stringify(croissant),{status:200});
+    throw new Error("Unexpected API request "+url.href);
+  };
+  const report=await discoverCommonVoiceV27Targets({
+    catalog,fetchImpl,maxPages:1,verifiedLocaleAttestations:[attestation]
+  });
+  assert.equal(report.matches.some(value=>value.datasetId===datasetId),false);
+  assert.equal(report.individualVerificationFailures.length,1);
+  assert.ok(report.summary.missingTargetTags.includes("nn-NO"));
+});

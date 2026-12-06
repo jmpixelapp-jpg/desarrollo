@@ -54,7 +54,7 @@ async function main(){
  for(const split of ["train","dev","test"])await ingest(join(wikiRoot,split+".jsonl"),split,"wikidata-cc0-structured-relations");
  if(mcvRoot)for(const split of ["train","dev","test"])await ingest(join(mcvRoot,split+".jsonl"),split,"external-language-identification-source");
  for(const split of ["train","dev","test"])await ingest(join(lexemeRoot,split+".jsonl"),split,"wikidata-cc0-lexeme-morphology");
- if(mcdRoot)for(const split of ["train","dev","test"])await ingest(join(mcdRoot,split+".jsonl"),split,"external-contextual-text-corpora");
+ if(mcdRoot)for(const split of ["train","dev","test"])await ingest(join(mcdRoot,split+".jsonl"),split,"pleias-common-corpus-cc0-parquet");
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Joint training blocked: missing PD/CC0-only train data for tasks: "+missing.join(", "));
  const selected={},tagCoverage={},supervisionProfile={};

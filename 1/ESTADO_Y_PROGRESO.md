@@ -1,3 +1,15 @@
+## 2026-12-06 — RUNTIME-30: validación estricta de evidencia entre motores
+
+- Integración: `1/src/runtime30-multi-engine-orchestrator.ts` ahora valida el contrato completo de cada respuesta antes de reconciliarla: motor y versión no vacíos, colecciones con forma correcta, estado de evidencia permitido, capa solicitada, idioma exacto, identidad única, procedencia no vacía, significado de score, score finito y spans UTF-16 dentro del texto analizado. También valida que los diagnósticos sean cadenas.
+- Las respuestas malformadas se rechazan como fallo aislado del motor; los resultados válidos de los otros motores se conservan. La validación no incorpora texto de excepción a logs ni altera la política conservadora de contradicciones/abstención.
+- Se agregaron regresiones adversariales para NaN, spans negativos/fuera de rango, procedencia vacía, sourceKind desconocido, scoreMeaning vacío, versión vacía y diagnósticos mal tipados.
+- Commits: `c31e392ede5430690878e76da3763fdee0a2ca1c` (orquestador) y `5cebde55346a2f9e60bbd19f68454ce19567857d` (pruebas).
+- CI de la revisión: #47640223043 (Área 1), #47640222983 (regresiones/guardas) y #47640223044 (integración transversal) fueron creadas pero aún no tenían jobs visibles al consultar. No se declara build ni pruebas aprobadas para esta modificación hasta obtener su resultado.
+- Entrenamiento: se mantiene la evidencia histórica #47617808857 de adquisición/entrenamiento real con las 30 fuentes exactas y verificación de perfiles en 30 idiomas. No se pudo iniciar desde esta sesión una nueva ejecución de ese workflow para validar el cambio neuronal `8c330b1`; su regresión sigue pendiente de CI. No se han descargado ni añadido nuevas fuentes ni se han publicado textos/checkpoints.
+- Estado honesto: se implementaron mejoras en estadística, especialista, entrenamiento neuronal e integración, pero la presente tanda no acredita nueva comprensión lingüística profunda ni evaluación completa de 97 variantes. El entrenamiento de cada nueva revisión, la retención privada de checkpoints y la evaluación de variantes siguen pendientes de evidencia.
+
+---
+
 ## 2026-12-06 — motor neuronal propio: SGD multilingüe con orden de secuencias reproducible
 
 - Se modificó `1/src/runtime30-neural-engine.ts`: cada época ahora recorre las secuencias de entrenamiento en un orden Fisher–Yates pseudoaleatorio, derivado de la semilla de entrenamiento. Las secuencias contiguas se mantienen intactas; no se mezclan caracteres entre límites de documento ni se destruye el holdout.

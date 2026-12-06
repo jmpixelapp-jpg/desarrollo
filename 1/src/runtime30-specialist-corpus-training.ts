@@ -8,7 +8,7 @@
  */
 import { Sha256 } from "./sha256.js";
 
-export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.1.0" as const;
+export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.2.0" as const;
 
 export const RUNTIME30_SPECIALIST_TRAINING_LAYERS = [
   "morphology",
@@ -49,6 +49,7 @@ export interface Runtime30SpecialistLanguageTrainingSummary {
   readonly documentCount: number;
   readonly codePointCount: number;
   readonly tokenCount: number;
+  readonly tokenizationStrategy: "icu-word-segmentation" | "unicode-codepoint-fallback" | "unicode-letter-number-runs";
   readonly sentenceCount: number;
   readonly layers: Readonly<Record<Runtime30SpecialistTrainingLayer, Runtime30SpecialistLayerTrainingSummary>>;
 }
@@ -83,6 +84,7 @@ interface MutableLanguage {
   documents: Set<string>;
   codePointCount: number;
   tokenCount: number;
+  tokenizationStrategy: Runtime30SpecialistLanguageTrainingSummary["tokenizationStrategy"];
   sentenceCount: number;
   layers: Record<Runtime30SpecialistTrainingLayer, MutableLayer>;
 }
@@ -104,6 +106,37 @@ function createLayer(): MutableLayer {
   return { observations: 0, features: new Map() };
 }
 
+type Runtime30WordSegmenter = {
+  segment(input: string): Iterable<{ readonly segment: string; readonly isWordLike?: boolean }>;
+};
+
+const WORD_SEGMENTERS = new Map<string, Runtime30WordSegmenter | null>();
+
+function wordSegmenterFor(languageTag: string): Runtime30WordSegmenter | null {
+  const locale = languageTag.split("-")[0] ?? languageTag;
+  if (WORD_SEGMENTERS.has(locale)) return WORD_SEGMENTERS.get(locale) ?? null;
+  const intlWithSegmenter = Intl as typeof Intl & {
+    Segmenter?: new (locale: string, options: { granularity: "word" }) => Runtime30WordSegmenter;
+  };
+  if (typeof intlWithSegmenter.Segmenter !== "function") {
+    WORD_SEGMENTERS.set(locale, null);
+    return null;
+  }
+  try {
+    const segmenter = new intlWithSegmenter.Segmenter(languageTag, { granularity: "word" });
+    WORD_SEGMENTERS.set(locale, segmenter);
+    return segmenter;
+  } catch {
+    WORD_SEGMENTERS.set(locale, null);
+    return null;
+  }
+}
+
+function tokenizationStrategy(languageTag: string): Runtime30SpecialistLanguageTrainingSummary["tokenizationStrategy"] {
+  if (!CJK_LANGUAGES.has(languageTag.split("-")[0] ?? "")) return "unicode-letter-number-runs";
+  return wordSegmenterFor(languageTag) ? "icu-word-segmentation" : "unicode-codepoint-fallback";
+}
+
 function createLanguage(languageTag: string): MutableLanguage {
   return {
     languageTag,
@@ -111,6 +144,7 @@ function createLanguage(languageTag: string): MutableLanguage {
     documents: new Set(),
     codePointCount: 0,
     tokenCount: 0,
+    tokenizationStrategy: tokenizationStrategy(languageTag),
     sentenceCount: 0,
     layers: {
       morphology: createLayer(),
@@ -144,9 +178,15 @@ function observe(language: MutableLanguage, layerName: Runtime30SpecialistTraini
 
 function tokenize(text: string, languageTag: string): string[] {
   if (CJK_LANGUAGES.has(languageTag.split("-")[0] ?? "")) {
-    return Array.from(text).filter(character => /[\p{L}\p{M}\p{N}]/u.test(character));
+    const segmenter = wordSegmenterFor(languageTag);
+    if (segmenter) {
+      return Array.from(segmenter.segment(text))
+        .filter(item => item.isWordLike !== false && /[\\p{L}\\p{M}\\p{N}]/u.test(item.segment))
+        .map(item => item.segment);
+    }
+    return Array.from(text).filter(character => /[\\p{L}\\p{M}\\p{N}]/u.test(character));
   }
-  return Array.from(text.matchAll(/[\p{L}\p{M}\p{N}]+/gu), match => match[0] ?? "");
+  return Array.from(text.matchAll(/[\\p{L}\\p{M}\\p{N}]+/gu), match => match[0] ?? "");
 }
 
 function splitSentences(text: string): string[] {
@@ -298,6 +338,7 @@ export function trainRuntime30SpecialistCorpusProfiles(
       documentCount: language.documents.size,
       codePointCount: language.codePointCount,
       tokenCount: language.tokenCount,
+      tokenizationStrategy: language.tokenizationStrategy,
       sentenceCount: language.sentenceCount,
       layers: Object.freeze({
         morphology: layerSummary(language.layers.morphology),

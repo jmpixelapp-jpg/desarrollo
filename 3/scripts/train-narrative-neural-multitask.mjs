@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine } from "../dist/narrative-neural-sequence-engine.js";
 import { annotateArea2OriginalWriting } from "../dist/narrative-neural-corpus-supervision.js";
+import { validateNarrativeNeuralExternalPackage } from "../dist/narrative-neural-external-package.js";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const corpusDir = join(root, "2/data/original-written-corpus-30");
 const artifactDir = join(root, "3/artifacts");
@@ -16,7 +17,18 @@ for (const shard of shards) {
 if (docs.length !== 1940 || new Set(docs.map(d => d.documentId)).size !== 1940) {
   throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
 }
-const examples = docs.flatMap(annotateArea2OriginalWriting);
+const projectExamples = docs.flatMap(annotateArea2OriginalWriting);
+const externalPath = process.env.COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL;
+let externalExamples = [];
+if (externalPath) {
+  const raw = await readFile(resolve(externalPath), "utf8");
+  const parsed = raw.split(/\r?\n/u).filter(line => line.trim()).map(line => JSON.parse(line));
+  externalExamples = validateNarrativeNeuralExternalPackage(parsed);
+}
+const examples = [...projectExamples, ...externalExamples];
+if (new Set(examples.map(example => example.id)).size !== examples.length) {
+  throw new Error("IDs duplicados entre DATA-77 y el paquete externo; se bloquea el entrenamiento.");
+}
 const training = examples.filter(x => x.provenance.split === "train");
 const evaluation = examples.filter(x => x.provenance.split === "test");
 const tasks = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
@@ -31,7 +43,16 @@ for (const task of tasks) if (!metrics.byTask[task] || metrics.byTask[task].exam
 const model = engine.exportArtifact();
 const report = {
   schemaVersion: "2.0.0", model: model.architecture, modelVersion: model.version,
-  sourceDataset: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS", sourceRelease: "DATA-77-1940",
+  sourceDataset: externalExamples.length ? "DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE" : "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+  sourceRelease: externalExamples.length ? "DATA-77-1940 + external-manifest-pinned" : "DATA-77-1940",
+  externalExamples: externalExamples.length,
+  externalSourceCount: new Set(externalExamples.map(example => example.provenance.sourceId)).size,
+  externalWorkCount: new Set(externalExamples.map(example => example.provenance.workId)).size,
+  externalAnnotationCounts: externalExamples.reduce((counts, example) => {
+    const status = example.annotationProvenance.status;
+    counts[status] = (counts[status] ?? 0) + 1;
+    return counts;
+  }, {}),
   documentsRead: docs.length, trainingExamples: training.length, evaluationExamples: evaluation.length,
   taskCounts: model.training.taskCounts, trainingLoss: model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels: model.training.trainingAccuracy, evaluationAccuracyWeakLabels: metrics.accuracy,

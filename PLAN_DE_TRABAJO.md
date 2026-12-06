@@ -6,7 +6,7 @@
 
 # PRIORIDAD REASIGNADA — DATA-30 (PREVALECE SOBRE EL HISTORIAL)
 
-La misión vigente de Carpeta 2 es desarrollar DATA-30 simultáneamente con RUNTIME-30 y COMPRENSIÓN-30: adquirir, preparar, almacenar y versionar escritos en los 30 idiomas. La implementación del runtime general pertenece a Carpeta 1; la comprensión lingüística/literaria pertenece a Carpeta 3. Los apartados históricos de este plan que asignen RUNTIME-30 o comprensión narrativa a Carpeta 2 quedan como antecedentes y guía de módulos heredados pendientes de migración. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [matriz de reubicación](docs/REUBICACION_RESPONSABILIDADES.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+La misión vigente de Carpeta 2 es desarrollar DATA-30 simultáneamente con RUNTIME-30 y COMPRENSIÓN-30: adquirir, preparar, almacenar y versionar escritos en los 30 idiomas. La implementación del runtime general pertenece a Carpeta 1; la comprensión lingüística/literaria pertenece a Carpeta 3. Los apartados históricos de este plan que asignen RUNTIME-30 o comprensión narrativa a Carpeta 2 quedan como antecedentes y guía de módulos heredados pendientes de migración. Ver [plan operativo](2/RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [matriz de reubicación](2/docs/REUBICACION_RESPONSABILIDADES.md) y [arquitectura maestra](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ---
 
@@ -16,7 +16,7 @@ Este plan es vivo. Marcar una tarea como terminada exige implementación comprob
 
 ## PRIORIDAD MÁXIMA ACTUAL — HACER FUNCIONAR EL PROGRAMA EN LOS 30 IDIOMAS
 
-La orden explícita del propietario es sumar los 30 idiomas de forma tangible y hacer que el programa procese texto real en ellos. Esta tarea tiene precedencia sobre el backlog secundario. Seguir el mandato completo de docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md.
+La orden explícita del propietario es sumar los 30 idiomas de forma tangible y hacer que el programa procese texto real en ellos. Esta tarea tiene precedencia sobre el backlog secundario. Seguir el mandato completo de 2/docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md.
 
 **RUNTIME-30: 0/30 aceptados** al 2026-12-01. Inglés, español y portugués cuentan solo como prototipos parciales; los otros 27 no tienen recorrido integrado demostrado. No contar tipos, enums, perfiles, manifests, tests de aceptación de código o funciones aisladas.
 

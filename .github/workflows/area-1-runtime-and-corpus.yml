@@ -560,43 +560,6 @@ jobs:
           }
           NODE
 
-      - name: One-time live Common Voice catalog metadata discovery (no archive download)
-        if: false # Generic Common Voice discovery is outside the owner-approved RUNTIME-30 literature allowlist.
-        run: |
-          node --input-type=module <<'NODE'
-          import { discoverCommonVoiceV27 } from "./1/scripts/discover-common-voice-v27.mjs";
-          const result = await discoverCommonVoiceV27();
-          const report = {
-            source: "mozilla-common-voice",
-            status: result.status,
-            targetLanguages: result.targetLanguageCount,
-            catalogReportedTotal: result.catalogReportedTotal,
-            apiItemsRead: result.apiItemCount,
-            exactPackageMatches: result.exactMatchCount,
-            exactMatchLanguages: result.exactMatches.map((item) => ({
-              languageBase: item.languageBase,
-              locale: item.locale,
-              datasetId: item.datasetId
-            })),
-            localeVariantsForReview: result.variantCandidateCount,
-            regionalCandidates: result.variantCandidates.map((item) => ({
-              languageBase: item.languageBase,
-              locale: item.locale,
-              matchKind: item.matchKind,
-              datasetId: item.datasetId
-            })),
-            searchMode: result.searchMode,
-            searchScope: result.searchScope,
-            unmatchedTargetLanguagesInSearchResults: result.unmatchedTargetLanguagesInSearchResults,
-            archiveDownloaded: result.downloadPerformed
-          };
-          console.log(JSON.stringify(report, null, 2));
-          if (result.status !== "discovery-only" || result.downloadPerformed !== false ||
-              result.exactMatchCount < 1) {
-            process.exitCode = 1;
-          }
-          NODE
-
       - name: One-time focused live Tamil and Urdu acquisition, audit and profile training (temporary runner storage)
         if: false # Disabled: only the separate CC0/public-domain literature allowlist workflow may acquire text; generic Tatoeba, UD and Common Voice operations remain blocked.
         run: |

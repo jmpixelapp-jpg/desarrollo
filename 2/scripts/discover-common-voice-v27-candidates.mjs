@@ -8,7 +8,7 @@
  * automáticas de licencia/archivo ni recibos de adquisición.
  */
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
@@ -16,7 +16,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
 const API_URL = "https://mozilladatacollective.com/api/datasets";
-const RELEASE_PATTERN = /^Common Voice Scripted Speech 27\\.0(?:\\s|$)/iu;
+const RELEASE_PATTERN = /^Common Voice Scripted Speech 27\.0(?:\s|$)/iu;
 const MAX_PAGES = 50;
 const PAGE_SIZE = 100;
 

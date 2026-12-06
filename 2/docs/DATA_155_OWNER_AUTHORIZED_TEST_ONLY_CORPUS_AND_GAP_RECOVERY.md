@@ -113,11 +113,11 @@ Los 19 documentos históricos de DATA-154 no cambian de clasificación por esta 
 Esta aclaración no autoriza copiar código fuente, software, bibliotecas, runtimes o servicios de terceros sin una licencia/permiso propio, ni permite ignorar condiciones de acceso, privacidad o redistribución.
 
 
-## Corrección vigente del alcance (2026-12-04)
+## Registro histórico de la restricción general (2026-12-04; supersedida 2026-12-06)
 
-La autorización amplia citada en versiones anteriores queda revocada. Los materiales protegidos por derechos de autor se consultan únicamente como referencia lícita para desarrollar recursos originales e independientes. No copiar, incorporar al producto, redistribuir ni entrenar/ajustar modelos con esos materiales. Los 19 documentos históricos DATA-154 siguen siendo solo material de prueba y no se reclasifican. CC0/dominio público requieren aprobación específica documentada antes de incorporación o entrenamiento.
+La restricción general `reference-only` registrada en este corte quedó supersedida el 2026-12-06 por la autorización transversal de [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md). Los 19 documentos históricos DATA-154 siguen siendo solo material de prueba según la finalidad de aquel lote y no se reclasifican automáticamente. Las nuevas fuentes pueden utilizarse para desarrollo, entrenamiento o producto cuando los derechos y términos concretos cubran la operación; registrar procedencia y finalidad en DATA-159.
 
 
 ## Binding correction — owner rule dated 2026-12-04
 
-This historical DATA-154 test record does not authorize future copying, training, product integration, or redistribution. The current policy is [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md): third-party copyrighted material may be consulted only as lawful reference for independent original development. The 19 historical documents remain classified as test material for that past execution and must not be promoted into training, gold, or product datasets. CC0/public-domain resources also require specific documented approval before training or product incorporation. Any earlier wording in this file that appears to grant broader permission is superseded.
+This historical DATA-154 test record remains limited to the test purpose of that specific batch; it does not grant automatic promotion of those 19 records into training, gold, or product datasets. The general `reference-only` restriction recorded in this section was superseded on 2026-12-06 by the project-wide authorization in [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md). New sources may be used for development when their rights and terms cover the intended operation, with DATA-159 provenance and purpose controls.

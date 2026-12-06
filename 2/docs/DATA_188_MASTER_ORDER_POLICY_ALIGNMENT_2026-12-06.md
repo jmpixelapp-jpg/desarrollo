@@ -1,0 +1,66 @@
+# DATA-188 — alineación de la orden maestra y desbloqueo de auditoría privada (2026-12-06)
+
+**Área:** 2 — DATA-30  
+**Rama de trabajo:** `data30/master-order-audit-fix-2026-12-06`  
+**Base observada:** `f28fe953cf41e9dd69df2fbf3c76b2b7471dfe20` en `main`.  
+**Estado:** cambios propuestos en rama; CI pendiente al abrir PR.  
+**Alcance:** reconciliación documental, auditoría de solapamiento de solo lectura y verificación de fuentes oficiales. No es un recibo de corpus.
+
+## 1. Orden vigente y separación de permisos
+
+La autorización `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` aplica a DATA-30. El hard-stop de Área 1/RUNTIME-30 no se puede heredar como prohibición general a Área 2. La autorización del propietario tampoco reemplaza las licencias ni las condiciones del proveedor: cada adquisición debe pasar los controles de la fuente, del recurso exacto y del uso concreto.
+
+Las clases de datos permanecen separadas:
+- escritos originales asistidos por IA: originales del proyecto, pero no humanos ni gold;
+- originales humanos: solo por intake firmado y revisiones reales;
+- corpus externos: solo para los usos permitidos por su fuente/licencia, con procedencia y almacenamiento privado;
+- fixtures sintéticos: exclusivamente pruebas; nunca aumentan cobertura de corpus.
+
+## 2. Fuentes: estado efectivo al 2026-12-06
+
+| Fuente | Estado de autorización/ejecución | Lo que no se puede afirmar |
+|---|---|---|
+| Mozilla Common Voice Scripted Speech v27.0 | CC0-1.0 verificado en páginas oficiales; Área 2 admite texto `sentence` solamente, con manifiesto exacto por locale. | No hay paquete descargado/importado en esta entrega; la disponibilidad de catálogo no prueba cobertura 30/97. No audio, speaker IDs, demografía, identificación de hablantes, re-host ni redistribución. |
+| Wikisource | Adaptador de Área 2 habilitado por obra/jurisdicción, con pageId/revisionId/licencia de transcripción fijados y revisión de variante independiente. | No hay obra nueva adquirida en esta entrega; las declaraciones de revisor del manifiesto son atestaciones del operador, no autentificación automática. |
+| PleIAs Common Corpus | Derechos por documento requieren filtro; la descarga de textos completos sigue bloqueada por límite row-group y el staging solo contiene metadatos/footer. | No contar footer ni catálogo como texto; no inferir corpus lingüístico importado. |
+| Tatoeba CC0 | Historial de 86.952 registros y perfiles conservado como antecedente, fuera de nueva ingestión/entrenamiento. | No reutilizar los artefactos/imports históricos como fuente activa. |
+| FineWeb-2 / CommonCrawl | En espera de revisión de derechos/condiciones por documento. | No adquirir ni entrenar hasta resolver cada capa de derechos y términos. |
+| NBdigital, Aozora, Project Gutenberg | Candidatos de descubrimiento; deben pasar expediente de obra, edición, jurisdicción, OCR/transcripción y condiciones de acceso. | El número de elementos del catálogo no autoriza automáticamente una obra o edición concreta. |
+
+## 3. Verificación externa Common Voice v27
+
+La documentación oficial de Mozilla indica que los datasets se distribuyen desde Mozilla Data Collective y que los datasets de idioma se liberan bajo CC0. La ficha oficial de cada dataset también publica campos de `validated_sentences.tsv`: `sentence_id`, `sentence`, `variant`, `sentence_domain`, `source`, `is_used` y `clips_count`. El preparador del proyecto se limita a importar el campo `sentence` tras filtrar frases en uso y con al menos un clip, sin audio ni metadatos de participantes.
+
+Fichas verificadas:
+- `th`: Common Voice Scripted Speech 27.0 - Thai, CC0-1.0, Dataset ID `cmu5x5tj000f2nq0755h8qcy5`, 64.491 frases validadas declaradas, paquete publicado de 8,38 GB: https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5
+- `nn-NO`: Common Voice Scripted Speech 27.0 - Norwegian Nynorsk, CC0-1.0, Dataset ID `cmu5ox9rt00ylmh073m7dl7ij`, 5.318 frases validadas declaradas, paquete publicado de 38,95 MB: https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij
+- `nb-NO`: listado por el catálogo oficial como Common Voice Scripted Speech 27.0 - Norwegian Bokmål, CC0-1.0, 52,40 MB; falta fijar la página individual del dataset antes de registrar una atestación de locale.
+
+La política oficial prohíbe intentar identificar hablantes y re-hospedar o compartir el dataset. En este corte no se obtuvo un enlace de archivo accesible para descarga directa mediante las herramientas disponibles y **no se descargó ningún paquete**. Por tanto, el contador de importación Common Voice sigue en cero. La licencia CC0 autoriza uso de texto, pero no elimina la prohibición adicional del proveedor sobre re-host/re-sharing.
+
+Fuentes:
+- https://common-voice.github.io/common-voice-docs/en/datasets/
+- https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490
+- https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5
+- https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij
+- https://mozilladatacollective.com/datasets?page=16
+
+## 4. Cambios técnicos propuestos
+
+- DATA-134 `audit-cross-source-owned-overlap.mjs`: se elimina la dependencia de `1/scripts/external-corpus-policy.mjs`. El programa compara corpus privados ya preparados con los escritos propios y emite métricas agregadas; no descarga, entrena, publica ni incorpora datos.
+- `npm --prefix 2 run audit:cross-source-owned-overlap`: vuelve a invocar el auditor de Área 2 tras compilar TypeScript.
+- Nueva prueba de regresión: cuando no existe corpus privado, el auditor devuelve `not-run-no-private-training-corpus`. Esto no debe interpretarse como cero solapamientos.
+- Las pruebas heredadas de Tatoeba, PleIAs y los trainers retirados permanecen fuera de la suite de ejecución normal mientras cada fuente no tenga un estado de adquisición/importación activo compatible. No se reactivan trainers legacy ni se amplía la allowlist de RUNTIME-30.
+
+## 5. Próximos trabajos verificables
+
+1. Integrar por separado un downloader Common Voice con descarga autorizada, límites de bytes, reanudación, hash, validación del archivo, extracción de `validated_sentences.tsv` y staging privado que nunca re-hospede el dataset.
+2. Fijar IDs y manifiestos oficiales para todos los locales que correspondan exactamente a los 30/97 tags; no inferir variantes a partir de base language.
+3. Adquirir lotes reales por licencia, guardar recibos privados y emitir métricas agregadas auditables.
+4. Mantener PleIAs bloqueado hasta lectura completa de shard con SHA-256 verificado y límites de memoria; resolver Tatoeba histórico y FineWeb-2 solo mediante un expediente nuevo, nunca mediante un bypass.
+5. Ejecutar los auditores de Unicode, segmentación, grafemas, párrafos, puntuación, duplicación, cobertura y calidad sobre cada lote adquirido.
+6. Repetir validación lingüística por el modelo como diagnóstico técnico y no presentarla como certificación humana/nativa.
+
+## 6. Límites de esta entrega
+
+No se ha adquirido texto externo en esta tanda. No se han ampliado contadores de corpus ni cobertura. No se modificaron fuentes de Área 1 o Área 3, no se alteró la allowlist de RUNTIME-30 y no se sobrescribió la rama principal. La aceptación DATA-30/EXTRACT-30 continúa sujeta a sus pruebas y revisiones reales.

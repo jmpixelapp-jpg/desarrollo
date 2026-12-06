@@ -249,11 +249,11 @@ test("runtime validation aggregates multiple individually allowlisted works unde
   },
   runtimeImpl:(_languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
  });
- assert.equal(report.authorizedSourceCount,31);
- assert.equal(report.worksAcquired,31);
+ assert.equal(report.authorizedSourceCount,registry.sources.length);
+ assert.equal(report.worksAcquired,registry.sources.length);
  assert.equal(report.languagesWithTemporaryText,30);
  assert.equal(report.languagesRuntimeValidated,30);
- assert.equal(report.sources.length,31);
+ assert.equal(report.sources.length,registry.sources.length);
  assert.equal(report.runtime.length,30);
  assert.equal(report.runtime.find(row=>row.languageBase==="en").sourceCount,2);
  assert.equal(report.runtime.find(row=>row.languageBase==="en").sourceIds.length,2);

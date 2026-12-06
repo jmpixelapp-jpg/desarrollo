@@ -1,18 +1,18 @@
 # Área 3 — registro histórico de autorización para corpus humano público
 
-<badge color="warning">SUPLANTADA — CUARENTENA — NO EJECUTAR</badge>
+**ESTADO HISTÓRICO:** la prohibición general de uso de corpus externos quedó sustituida por la autorización reafirmada el 2026-12-06. La cuarentena del lote de 29 archivos de este documento permanece vigente.
 
 **Autorización anterior:** 2026-12-03  
-**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`  
-**Fuente normativa:** [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+**Política actual de COMPRENSIÓN-30:** [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](../../docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md)  
+**Nota:** esta ficha solo documenta el lote histórico y no decide la admisión de nuevas fuentes.
 
 ## Estado actual
 
-Este documento conserva una autorización anterior que permitió buscar, descargar e importar muestras humanas declaradas CC0/dominio público para evaluación interna. Esa autorización quedó **supersedida** por la aclaración posterior del propietario: el material de terceros solo puede consultarse lícitamente como referencia para desarrollar nuestros propios componentes de forma independiente.
+Este documento conserva una autorización anterior y las decisiones posteriores relativas a un lote concreto. El propietario reafirmó el 2026-12-06 la autorización general de COMPRENSIÓN-30 para usar corpus externos como datos de desarrollo, entrenamiento y evaluación cuando la licencia lo permita. Esa reafirmación no libera retrospectivamente este lote histórico.
 
 Desde esa aclaración:
-- no se autoriza seguir buscando/descargando textos de terceros para formar el corpus de Área 3;
-- no se autoriza importar, copiar, conservar como corpus activo, analizar, anotar, evaluar, usar en fixtures, entrenar o integrar los textos de terceros ya localizados;
+- este lote concreto no se autoriza para continuar su descarga, importación o procesamiento mientras siga en cuarentena;
+- los 29 archivos concretos no se autorizan para uso activo, análisis, anotación, evaluación, fixtures, entrenamiento o integración hasta completar una revisión individual y registrar su liberación;
 - CC0/dominio público no crea una excepción automática al alcance interno actual;
 - las pruebas nuevas deben usar solo textos originales o sintéticos creados por el proyecto.
 

@@ -123,7 +123,7 @@ No esperar a terminar un carril para avanzar en otro cuando las dependencias lo 
 
 - `/PROJECT_PERMISSIONS.md` — política de permisos del propietario; prevalente.
 - `/AGENTS.md` — instrucciones obligatorias para agentes; prevalente.
-- `2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md` — aplicación de la política a DATA-30.
+- `2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md` — autorización de Área 2 para adquirir y usar materiales externos licenciados en desarrollo/entrenamiento cuando corresponda. El documento `DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md` es histórico y está supersedido.
 - `3/docs/PLAN_CIERRE_VALIDACION_HUMANA_30_IDIOMAS_97_VARIANTES.md` — puertas y flujo de validación humana.
 - `3/corpus/human/README.md` y `manifest.json` — cuarentena histórica de 29 archivos.
 - `3/INDICE_OPERATIVO.md` — índice y estado operativo de COMPRENSIÓN-30.

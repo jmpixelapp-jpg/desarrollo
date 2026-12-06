@@ -25,7 +25,7 @@ No autoriza software, código, bibliotecas, APIs, servicios, motores, modelos pr
 - Separar datos externos, originales encargados al proyecto y fixtures sintéticos.
 - No publicar corpus bruto, extractos protegidos ni datos personales.
 - No convertir automáticamente un corpus externo en gold o en evidencia de representatividad.
-- Área 2 conserva la adquisición primaria; Área 3 define requisitos y consume paquetes autorizados.
+- DATA-30 (Área 2) conserva la adquisición primaria, preparación y custodia de paquetes compartidos. Área 3 puede investigar, seleccionar y utilizar fuentes externas admitidas; adquiere directamente solo cuando el contrato/ficha de la fuente y la política aplicable se lo asignen expresamente. Si corresponde al circuito compartido, coordina la solicitud y recepción con DATA-30 sin duplicar el intake ni modificar la carpeta de Área 2.
 - Los 29 archivos históricos en cuarentena no se liberan por esta autorización general.
 
 ## Estado real

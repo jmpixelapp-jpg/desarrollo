@@ -63,7 +63,7 @@ Todo texto anterior que ordene esperar a que otra fase termine, prohíba iniciar
 
 ## 8. Derechos, calidad y seguridad
 
-El trabajo paralelo no modifica ni relaja `PROJECT_PERMISSIONS.md`, `AGENTS.md`, licencias, privacidad, procedencia, atribución, cuarentena, protección del manuscrito ni revisión humana. La autorización para trabajar en paralelo no habilita fuentes no autorizadas ni convierte datos sintéticos en corpus humano.
+La autorización transversal vigente de `PROJECT_PERMISSIONS.md` permite a las áreas 1, 2 y 3 utilizar textos y corpus externos para desarrollar componentes propios, incluidos adquisición/procesamiento, entrenamiento o calibración, pruebas, regresión y evaluación, siempre que los derechos y términos de cada fuente/release cubran el uso concreto. No es una autorización «reference-only» ni «test-only» general. Se mantienen las restricciones específicas de pipelines (incluida la allowlist de entrenamiento de RUNTIME-30), los bloqueos de fuentes concretas, la cuarentena histórica, licencias, privacidad, procedencia, atribución, protección del manuscrito y reglas de distribución. La autorización no convierte datos externos en corpus propio/gold ni datos sintéticos en corpus humano.
 
 **Regla final:** las tres carpetas avanzan juntas. Se coordinan para integrarse, no se turnan para tener permiso de trabajar.
 

@@ -187,27 +187,16 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
     trainingCodePoints:trainingCodePoints.length,
     holdoutCodePoints:holdoutCodePoints.length
    }));
+   const sourceVersionId=source.sourceId+"@"+sampleHash+"@"+sha256(license).slice(0,16);
    for(const segment of split.trainingSegments){
     const segmentText=segment.join("");
-    for(let offset=0;offset<segment.length;offset+=RECORD_CHUNK_CODE_POINTS){
-     const chunk=segment.slice(offset,offset+RECORD_CHUNK_CODE_POINTS).join("");
-     if(chunk.length===0)continue;
-     addCharacterNgramRecord(accumulator,{
-      languageBase:source.languageBase,
-      sourceLanguageCode:source.iso6393,
-      text:chunk,
-      source:source.sourceId,
-      license
-     });
-    }
-    const versionedSourceId=source.sourceId+"@"+sampleHash;
-    const trainingDocument={sourceId:versionedSourceId,languageTag:source.languageBase,text:segmentText};
+    const trainingDocument={sourceId:sourceVersionId,languageTag:source.languageBase,text:segmentText};
     neuralTrainingDocuments.push(trainingDocument);
-    specialistTrainingDocuments.push({sourceId:source.sourceId,languageTag:source.languageBase,text:segmentText});
+    specialistTrainingDocuments.push(trainingDocument);
    }
    const heldOutSegments=split.holdoutSegments.map(segment=>segment.join(""));
    for(const segmentText of heldOutSegments){
-    neuralHoldoutDocuments.push({sourceId:source.sourceId+"@"+sampleHash,languageTag:source.languageBase,text:segmentText});
+    neuralHoldoutDocuments.push({sourceId:sourceVersionId,languageTag:source.languageBase,text:segmentText});
    }
    const probe=split.trainingSegments[0]?.slice(0,2000).join("")??"";
    if(probe.length===0||heldOutSegments.length===0||heldOutSegments.some(segment=>segment.length===0))fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");

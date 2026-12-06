@@ -117,7 +117,7 @@ Comprobación documental del manifiesto de Área 1 en la revisión actual:
 
 **Esta política es una decisión de dirección del proyecto y una regla obligatoria de trabajo. No es una afirmación de que todas las auditorías del repositorio estén terminadas.**
 
-## 11. Adenda autorizada — corpus externos únicamente para entrenamiento (2026-12-02)
+## 11. Enmienda histórica — autorización de corpus externo (2026-12-02; alcance ampliado el 2026-12-06)
 
 El propietario ha concedido autorización expresa para utilizar corpus lingüísticos externos como datos de entrenamiento del modelo multilingüe de 30 idiomas. Esta adenda prevalece únicamente sobre las frases de esta política que prohibían la incorporación de corpus externos para ese fin.
 

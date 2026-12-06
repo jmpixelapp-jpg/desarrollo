@@ -103,7 +103,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed/train.jsonl --epochs=2 --seed=DATA30-MIXED-NINE-OBJECTIVE-v1 --provenance=DATA30-mixed-source-annotated-and-machine-derived-proxies --includes-machine-derived-proxies --supervision-profile=mixed-source-annotated-and-machine-derived 2>&1 | tee "$RUNNER_TEMP/data30/mixed-training.log"
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed/train.jsonl --epochs=2 --embedding-size=16 --max-vocabulary=512 --max-target-tokens=32 --learning-rate=0.01 --seed=DATA30-MIXED-NINE-OBJECTIVE-v1 --provenance=DATA30-mixed-source-annotated-and-machine-derived-proxies --includes-machine-derived-proxies --supervision-profile=mixed-source-annotated-and-machine-derived 2>&1 | tee "$RUNNER_TEMP/data30/mixed-training.log"
           CHECKPOINT="$(find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | sort | tail -n 1)"
           test -n "$CHECKPOINT"
           grep -q '"trainingMode": "shared-parameter-multitask"' "$RUNNER_TEMP/data30/mixed-training.log"

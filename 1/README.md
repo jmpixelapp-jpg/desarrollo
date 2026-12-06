@@ -1,3 +1,7 @@
+> **POLÍTICA VIGENTE RUNTIME-30 — 2026-12-06:** no se requiere validación humana externa. El asistente asume la evaluación lingüística interna por IA, revisión adversarial, corrección y regresiones. Los contadores históricos `0/30` y `0/97` se referían a aceptación humana y no representan el progreso de evaluación IA. El estado AI-evaluated debe medirse y documentarse por idioma, variante y capa. Véase [política de evaluación IA](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Las autorizaciones de corpus no se amplían ni modifican.
+
+---
+
 ## 2026-12-06 — correcciones de trazabilidad sintáctica y determinismo pragmático
 
 - Sintaxis: el resultado de una oración sin coincidencia ya no declara falsamente que se usó una plantilla de dependencias; ahora informa `unmatched-no-reviewed-template`.

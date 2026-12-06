@@ -32,6 +32,10 @@ jobs:
         run: npm --prefix 2 install --ignore-scripts --no-audit --no-fund
       - name: Run Area 2 build and complete test suite
         run: npm --prefix 2 test
+      - name: Syntax-check external intake scripts
+        run: |
+          node --check 2/scripts/prepare-external-training-corpus.mjs
+          node --check 2/scripts/prepare-mot-training-corpus.mjs
       - name: Verify MOT importer CLI without downloading corpus
         run: |
           node 2/scripts/prepare-mot-training-corpus.mjs --help

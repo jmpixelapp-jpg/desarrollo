@@ -129,3 +129,32 @@ test("uses preceding document context for fragment prediction and never consumes
   assert.equal(base.evidence[0]?.payload.precedingContextUsed,false);
   assert.equal(withBefore.evidence[0]?.payload.contextWindowSize,4);
 });
+
+
+test("rejects malformed private checkpoint metadata, duplicate provenance and corrupt loss traces",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const corruptions=[
+    {...checkpoint,sourceIds:[...checkpoint.sourceIds,checkpoint.sourceIds[0]]},
+    {...checkpoint,languageTags:[...checkpoint.languageTags,checkpoint.languageTags[0]]},
+    {...checkpoint,vocabulary:checkpoint.vocabulary.slice(0,-1)},
+    {...checkpoint,training:{...checkpoint.training,lossByEpoch:[]}},
+    {...checkpoint,training:{...checkpoint.training,finalLoss:Number.NaN}},
+    {...checkpoint,outputBias:[...checkpoint.outputBias,0]},
+  ];
+  for(const corrupted of corruptions){
+    assert.throws(
+      ()=>parseRuntime30NeuralCheckpoint(JSON.stringify(corrupted)),
+      /integrity validation failed/,
+    );
+  }
+});
+
+test("rejects checkpoint metadata with an absent training ledger",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const corrupted={...checkpoint};
+  delete corrupted.training;
+  assert.throws(
+    ()=>parseRuntime30NeuralCheckpoint(JSON.stringify(corrupted)),
+    /integrity validation failed/,
+  );
+});

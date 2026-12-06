@@ -80,7 +80,7 @@ jobs:
           TEMP_TRAINING_DIR="$(mktemp -d)"
           chmod 700 "$TEMP_TRAINING_DIR"
           echo "TEMP_TRAINING_DIR=$TEMP_TRAINING_DIR" >> "$GITHUB_ENV"
-      - name: Acquire approved works, resume neural training when private storage is configured, and verify runtime
+      - name: Acquire approved works, resume statistical and neural engines from private bundle, and verify runtime
         env:
           TMPDIR: ${{ runner.temp }}
           RUNTIME30_CHECKPOINT_STORE_URL: ${{ secrets.RUNTIME30_CHECKPOINT_STORE_URL }}

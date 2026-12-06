@@ -1,3 +1,7 @@
+> **Cómo leer este índice (vigente al 2026-12-06):** es un registro cronológico de incrementos, no una fotografía única del estado actual. Las cifras y estados dentro de entradas fechadas describen el commit/workflow de esa entrada. Para decisiones actuales prevalecen, en este orden: (1) `PROJECT_PERMISSIONS.md` y la política específica de corpus de Área 3; (2) `DESARROLLO_PARALELO_3_AREAS.md` para trabajo simultáneo; (3) `OBJETIVO_FUNCIONAL_COMPRENSION_30.md` para alcance y aceptación; (4) este índice y las bitácoras como evidencia histórica. La autorización de corpus externos de Área 3 no libera los 29 archivos históricos en cuarentena ni relaja las políticas de Área 1/2. La validación humana/gold sigue siendo una puerta de aceptación de COMPRENSIÓN-30; no debe confundirse con la evaluación por IA de RUNTIME-30.
+
+---
+
 ## COMPRENSIÓN-30 — índice de evidencia para checkpoints epistemológicos (2026-12-05)
 
 - `narrative-event-epistemic-bridge.ts` crea un índice exacto de evidencia → IDs de entrada. El fallback de checkpoints sin ID resuelve ambos extremos mediante mapa en vez de recorrer todas las entradas repetidamente.

@@ -216,7 +216,9 @@ test("real-text validation exercises every allowlisted language without training
  assert.equal(report.rawTextPersisted,false);
  assert.equal(report.rawTextPrinted,false);
  assert.equal(report.rawTextUploaded,false);
- assert.equal(report.sources.length,30);
+ assert.equal(report.sources.length,registry.sources.length);
+ assert.equal(report.authorizedSourceCount,registry.sources.length);
+ assert.equal(report.worksAcquired,registry.sources.length);
  assert.equal(report.runtime.length,30);
  assert.ok(report.totalRuntimeSegmentsTested>=30);
  assert.equal(report.schemaVersion,"runtime30-real-text-validation-report/1.2.0");

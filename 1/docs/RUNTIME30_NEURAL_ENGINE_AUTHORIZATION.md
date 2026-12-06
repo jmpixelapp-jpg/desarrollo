@@ -3,7 +3,7 @@
 **Identificador:** `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`  
 **Fecha de aprobación:** 2026-12-06  
 **Ámbito exclusivo:** RUNTIME-30, carpeta `1/`, repositorio `jmpixelapp-jpg/desarrollo`.  
-**Estado:** autorización concedida por el propietario; entrenamiento privado v0.3 y verificación del bundle 30/30 completados en CI #47617808857. La retención persistente del checkpoint sigue pendiente; la repetición con fronteras de secuencia corregidas está pendiente.
+**Estado:** autorización concedida y entrenamiento privado real completado con las 30 fuentes exactas de la allowlist en CI [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460). La ejecución adquirió/validó 30/30 fuentes, entrenó 134.970 ejemplos y evaluó 44.970 holdout (NLL 3,050505); verificó el bundle de tres motores en 30/30 idiomas. Checkpoint privado temporal eliminado tras la verificación; retención persistente y auditoría de memorización siguen pendientes.
 
 ## 1. Autorización
 
@@ -88,3 +88,8 @@ Esta aprobación permite el desarrollo y entrenamiento privado del motor neurona
 ## 9. Registro y rendición de cuentas
 
 Mantener esta autorización como referencia canónica junto con `PROJECT_PERMISSIONS.md`, `AGENTS.md`, `1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` y `1/docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`. Toda ejecución debe actualizar `1/ESTADO_Y_PROGRESO.md` y la bitácora técnica con commit, cambios, fuentes/artefactos utilizados, pruebas, resultados, limitaciones y siguiente trabajo. No declarar implementación, entrenamiento, integración o éxito de CI sin evidencia verificable.
+
+
+## 8. Experimento de capacidad ampliada — 2026-12-06
+
+El trainer externo admite hiperparámetros acotados: épocas 1–5, embedding 2–32, vocabulario 32–512 y learning rate (0, 0,1]. El workflow de la rama de integración propone 6.000 puntos por obra, 2 épocas, embedding 12, vocabulario 192 y learning rate 0,02. El entrenamiento ampliado está en ejecución en CI [#47627296394](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627296394); no se declara resultado hasta completar evaluación y limpieza.

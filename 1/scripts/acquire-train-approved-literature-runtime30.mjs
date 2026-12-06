@@ -20,6 +20,28 @@ const MIN=4000,MIN_SOURCE_SAMPLE=16,DEFAULT_MAX=120000,RUNTIME_CHUNK=12000;
 const LANGS=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const HOSTS=new Set(["raw.githubusercontent.com","www.gutenberg.org","gutenberg.org","upload.wikimedia.org","commons.wikimedia.org","id.wikisource.org","www.wipo.int","commonvoice.mozilla.org"]);
 function fail(message,code="RUNTIME30_TEXT_VALIDATION_FAILED"){throw Object.assign(new Error(message),{code});}
+
+/** Run independent source acquisitions with a small bounded worker pool.
+ * Results and reports remain in registry order; raw text is cleared by each
+ * worker before it takes another source. A failed source stops new work. */
+async function mapSourcesWithConcurrency(sources,concurrency,worker){
+ if(!Number.isInteger(concurrency)||concurrency<1||concurrency>4){
+  fail("maxConcurrentSources must be an integer between 1 and 4.","INVALID_ARGUMENT");
+ }
+ const results=new Array(sources.length);
+ let nextIndex=0,firstError=null;
+ const workers=Array.from({length:Math.min(concurrency,sources.length)},async()=>{
+  while(firstError===null){
+   const index=nextIndex++;
+   if(index>=sources.length)return;
+   try{results[index]=await worker(sources[index],index);}
+   catch(error){firstError??=error;return;}
+  }
+ });
+ await Promise.all(workers);
+ if(firstError!==null)throw firstError;
+ return results;
+}
 function hash(value){return createHash("sha256").update(value).digest("hex");}
 function nameTokens(value){return String(value).normalize("NFC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+/gu)??[];}
 export function authorIdentityMatches(pageText,expectedAuthor){
@@ -490,11 +512,12 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  const hasCommonVoice=registry.sources.some(source=>source.sourceType==="common-voice-sentence-collector");
  const commonVoice=hasCommonVoice?(deps.commonVoiceProof??(deps.acquireImpl?null:await commonVoiceProof(deps))):null;
  const proof={...baseProof,commonVoice};
+ const maxConcurrentSources=options.maxConcurrentSources??3;
  const sources=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
  const runtimeByLanguage=new Map();
  const sampledCodePointsByLanguage=new Map();
- for(const source of registry.sources){
+ await mapSourcesWithConcurrency(registry.sources,maxConcurrentSources,async source=>{
   let acquired=null,sample="";
   try{
    acquired=await(deps.acquireImpl??acquire)(source,proof,deps);
@@ -523,7 +546,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    if(acquired&&typeof acquired==="object")acquired.text="";
    acquired=null;
   }
- }
+ });
  for(const languageBase of LANGS){
   if((sampledCodePointsByLanguage.get(languageBase)??0)<MIN)fail("Combined source text is insufficient for "+languageBase,"LANGUAGE_TEXT_TOO_SHORT");
  }
@@ -542,7 +565,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
   authorizedSourceCount:registry.sources.length,worksAcquired:sources.length,
   languagesWithTemporaryText:new Set(sources.map(source=>source.languageBase)).size,languagesRuntimeValidated:runtime.filter(item=>item.allReconstructedExactly).length,
   totalSourceBytes:totalBytes,totalSampledCodePoints,totalRuntimeSegmentsTested:totalSegments,
-  layerCoverage:summarizeRuntimeLayerCoverage(runtime),
+  maxConcurrentSources,layerCoverage:summarizeRuntimeLayerCoverage(runtime),
   independentGoldValidation:false,independentHumanReview:false,
   trainingPerformed:false,externalModelCreated:false,derivedProfileCreated:false,productIncorporation:false,
   rawTextPersisted:false,rawTextPrinted:false,rawTextUploaded:false,rawTextCommitted:false,

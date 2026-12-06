@@ -1,6 +1,8 @@
-# PRIORIDAD CORREGIDA — FASE 2 / DATA-30
+> **VIGENCIA:** registro histórico de sprint, no mandato secuencial actual. Los textos/corpus externos pueden utilizarse cuando los derechos y términos de la fuente/release permitan la operación concreta y se cumplan `PROJECT_PERMISSIONS.md` y las reglas DATA-30. No se debe interpretar el antiguo plan «sin contenido de terceros» como prohibición transversal vigente.
 
-Carpeta 2 es responsable de adquirir, preparar y almacenar escritos en los 30 idiomas, después de que Carpeta 1 cierre RUNTIME-30. No es responsable del constructor de mundos ni de la comprensión narrativa profunda. Seguir [plan de Fase 2](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Los registros históricos de CI que siguen abajo no demuestran corpus humano/empírico: el lote de 90 muestras es sintético.
+# REGISTRO HISTÓRICO DE SPRINT — ÁREA 2 / DATA-30
+
+Este sprint conserva el objetivo y la evidencia de su fecha original; su plazo del 3 de diciembre de 2026 ya transcurrió. DATA-30 adquiere, prepara y almacena escritos en paralelo con RUNTIME-30 y COMPRENSIÓN-30; no espera a que Área 1 cierre su gate. No es responsable del constructor de mundos ni de la comprensión narrativa profunda. Seguir [plan de Área 2](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [arquitectura maestra vigente](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Los registros históricos de CI que siguen abajo no demuestran corpus humano/empírico: el lote de 90 muestras es sintético.
 
 ---
 
@@ -21,7 +23,7 @@ La ingesta ya informa por separado la cobertura de los idiomas base: **30/30 idi
 
 # Carpeta 2 — Sprint de entrega de 48 horas
 
-**Fecha límite objetivo global: 3 de diciembre de 2026.** La ingesta depende de la salida validada de Carpeta 1.
+**Fecha límite original del sprint: 3 de diciembre de 2026 (transcurrida).** La ingesta puede desarrollar y validar sus propios productores y datos; solo las integraciones que necesiten una capacidad concreta de Área 1 esperan esa entrada.
 
 ## CI integrada completada — ejecución #4193
 

@@ -106,3 +106,17 @@
 - Pendientes inmediatos: obtener CI verde en HEAD actual; ensayar MOT con `ell_gr_voanews.tgz` y revisar el formato TAR real; ejecutar Tatoeba CC0 por un proceso de adquisición privado con recibo y entrenamiento; implementar el adaptador MDC solo cuando exista credencial y flujo oficial verificado.
 - Trabajo paralelo que sigue activo y no debe confundirse con adquisición externa: corpus originales humanos/IA separados; normalización Unicode/grafemas y segmentación; estructura narrativa (párrafos/diálogo/puntuación); integridad/deduplicación/incompletos; evaluación IA interna y métricas por idioma/tag; documentación y coordinación. Cada línea requiere sus propios recibos y pruebas; el corpus externo no incrementa inventario original ni cobertura regional inferida.
 
+## DATA-197/198 — reactivación controlada de Tatoeba CC0 (2026-12-06)
+
+- La inspección de Actions confirmó que `.github/workflows/area2-external-corpus-intake.yml` tenía `if: false` por una política histórica OWNER-CC0-PD-TRAINING-2026-12-05. Esa condición estaba en conflicto con la autorización posterior DATA-159/DATA-184 específica de DATA-30.
+- Se eliminó únicamente ese bloqueo del workflow de Área 2, conservando la descarga del export oficial CC0 de Tatoeba, el uso auxiliar privado y los gates del importador. No se modificó `1/` ni la política de RUNTIME-30.
+- El workflow ahora publica solo `preparation-report.json` como artefacto agregado; el TSV fuente y el modelo quedan en el workspace efímero del runner y no se suben como artefactos.
+- El registro de Tatoeba apunta al workflow autorizado y deja explícito que su contenido no incrementa el inventario de corpus original propio.
+- Ejecución iniciada: Actions run `47616692251`, job de descarga/preparación en progreso al momento de este registro. Hasta completar el job y verificar el artefacto no se informan conteos, hash, idiomas ni entrenamiento como resultados confirmados.
+
+## DATA-199/200 — reconciliación de pruebas de política (2026-12-06)
+
+- La suite de Área 2 reveló dos pruebas heredadas que afirmaban un bloqueo global de todas las funciones de importación/entrenamiento y daban por autorizada la ruta antigua Common Voice.
+- Se reemplazó la expectativa de bloqueo global por pruebas de acceso al núcleo DATA-30, autorización específica de Tatoeba, rechazo de Common Voice en estado hold y mantenimiento del bloqueo del auditor Common Voice legacy que depende de la política de referencia de `1/`.
+- La prueba de entrypoints ahora verifica que Tatoeba CC0 está autorizado y que Common Voice permanece rechazado hasta completar el adaptador MDC oficial.
+- La suite de validación del HEAD actualizado aún debe terminar. Las ejecuciones previas fueron canceladas por `concurrency.cancel-in-progress` al entrar nuevos commits; la ejecución fallida anterior (`47616342581`) registró 1309 pruebas aprobadas y 2 fallidas por expectativas obsoletas, no por fallos de build. Revalidar tras estos cambios; no declarar CI verde todavía.

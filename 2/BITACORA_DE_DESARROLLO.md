@@ -3855,3 +3855,16 @@ La auditoría por tag detectó que el campo heredado `partition` asignaba solo l
 ### DATA-212 — control adicional de fuga (sourceId)
 
 Se endureció el preparador: ahora rechaza cualquier `sourceId` duplicado en el inventario antes de asignar el split estratificado. No basta con que dos registros declaren la misma partición heredada; cada documento/fuente debe ser único para impedir que el mismo origen aparezca a ambos lados de train/validation/test.
+
+## DATA-213 — preparación del ciclo compartido de objetivos múltiples (2026-12-06)
+
+- Se añadió `scripts/prepare-owned-multitask-proxies.mjs`, que deriva ejemplos solo de señales explícitas del corpus original asistido por IA y conserva trazabilidad por documento, fuente, shard, hash y tag.
+- Se creó un split determinista DATA213-v1 antes de derivar ejemplos: 14/3/3 documentos por cada uno de los 97 tags (1.358 train, 291 validation, 291 test).
+- Objetivos preparados para ciclo compartido: reconocimiento de idioma desde etiqueta del registro; variante exacta desde etiqueta del registro; continuación textual; predicción de oración adyacente; reconstrucción de palabra enmascarada; recuperación de orden desde tokens mezclados; cloze de tramo enmascarado.
+- Se etiquetan los tres últimos como proxies débiles, no como anotaciones gold ni evidencia de morfología, sintaxis o comprensión general. Reconocimiento y variante también requieren evaluación independiente para descartar atajos de metadatos/fuente.
+- Semántica y traducción quedan bloqueadas en este ciclo: no hay pares semánticos anotados ni corpus paralelo alineado disponible. No se inventaron etiquetas ni se hizo pasar el texto monolingüe por traducción.
+- Se añadió CLI para exigir cobertura de los 97 tags, registrar semilla/procedencia, comando `train:owned-multitask-proxies` y prueba unitaria de objetivos derivados.
+- El motor intercalará las siete tareas activas en el mismo ciclo y actualizará parámetros compartidos; semántica/traducción seguirán ausentes hasta tener datos válidos. Esto es una etapa parcial, no el cumplimiento final de nueve habilidades.
+- **Estado:** preparación de código incorporada; CI pendiente. No se ejecutó aún entrenamiento real en runner y no existe checkpoint DATA-213 confirmado.
+- Documentación: `docs/DATA_213_SHARED_MULTIOBJECTIVE_PRETRAINING.md`.
+- Próximos pasos: pasar CI; ejecutar en runner autorizado; evaluar validation por tarea/tag y mantener test sellado; adquirir pares paralelos licenciados y crear anotaciones semánticas revisadas; sustituir proxies débiles por tareas lingüísticas válidas y lanzar las nueve juntas cuando estén disponibles.

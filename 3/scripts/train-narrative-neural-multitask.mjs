@@ -25,7 +25,7 @@ for (const task of tasks) {
   const testLabels = new Set(evaluation.filter(x => x.task === task).map(x => x.label));
   if (trainLabels.size < 2 || testLabels.size < 1) throw new Error("Cobertura de clases insuficiente para " + task + "; no se emite checkpoint.");
 }
-const engine = NarrativeNeuralSequenceEngine.train(training, { tokenSize: 64, hiddenSize: 32, maxTokens: 96, epochs: 6, learningRate: 0.025, seed: 3012026 });
+const engine = NarrativeNeuralSequenceEngine.train(training, { tokenSize: 48, hiddenSize: 16, maxTokens: 64, epochs: 4, learningRate: 0.025, seed: 3012026 });
 const metrics = engine.evaluate(evaluation);
 for (const task of tasks) if (!metrics.byTask[task] || metrics.byTask[task].examples === 0) throw new Error("Evaluación vacía para " + task);
 const model = engine.exportArtifact();

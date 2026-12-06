@@ -122,7 +122,7 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
 test("DATA-30 permits only owner-approved non-Mozilla CC0 and per-work intake paths", async () => {
   assert.throws(() => assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training"), /rejected by the project owner/u);
   assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "text-import"));
-  assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"));
+  assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training-pinned-shard"));
   assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags", "training"));
   assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
   await assert.rejects(prepareExternalTrainingMain(["--mode", "download-tatoeba-cc0", "--dataset-version", "v1"]), /not currently admitted/u);

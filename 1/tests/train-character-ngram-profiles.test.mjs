@@ -378,3 +378,27 @@ test("la ayuda declara que el perfil no es un LLM y no guarda oraciones", () => 
   assert.match(usage, /no es un LLM/u);
   assert.match(usage, /no imprime ni guarda oraciones originales/u);
 });
+
+
+test("los perfiles estadísticos y los empates del scorer son deterministas por orden ordinal",()=>{
+  const rows=[
+    makeRecord("zh","zho","语言结构和语境。"),
+    makeRecord("es","spa","La casa observa el contexto."),
+    makeRecord("en","eng","The house observes context."),
+    makeRecord("es","spa","La casa observa el contexto.")
+  ];
+  const forward=createCharacterNgramAccumulator();
+  for(const row of rows)addCharacterNgramRecord(forward,{languageBase:row.languageBase,sourceLanguageCode:row.sourceLanguageCode,text:row.text,source:row.source,license:row.license});
+  const reverse=createCharacterNgramAccumulator();
+  for(const row of [...rows].reverse())addCharacterNgramRecord(reverse,{languageBase:row.languageBase,sourceLanguageCode:row.sourceLanguageCode,text:row.text,source:row.source,license:row.license});
+  const left=finalizeCharacterNgramModel(forward,{manifestSha256});
+  const right=finalizeCharacterNgramModel(reverse,{manifestSha256});
+  assert.deepEqual(left,right,"profile serialization must not depend on record insertion order");
+  const tied=createCharacterNgramAccumulator();
+  addCharacterNgramRecord(tied,{languageBase:"es",sourceLanguageCode:"spa",text:"identical sample",source:"s",license:"CC0-1.0"});
+  addCharacterNgramRecord(tied,{languageBase:"en",sourceLanguageCode:"eng",text:"identical sample",source:"s",license:"CC0-1.0"});
+  const profile=finalizeCharacterNgramModel(tied,{manifestSha256});
+  const candidates=scoreTextWithCharacterNgramProfiles(profile,"identical sample");
+  assert.deepEqual(candidates.map(item=>item.languageBase),["en","es"],
+    "equal statistical scores must use stable ordinal language ordering");
+});

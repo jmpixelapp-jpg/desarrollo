@@ -124,9 +124,10 @@ async function main(){
   catch(error){errors.push({path:file.path,error:String(error?.message??error).slice(0,400)});}
  }
  results.sort((a,b)=>
-  (b.cc0ExactTagCount-a.cc0ExactTagCount)||
-  (b.cc0BaseLanguageCount-a.cc0BaseLanguageCount)||
-  (b.eligibleCc0Rows-a.eligibleCc0Rows)||
+  (b.eligibleExactRegionalRows-a.eligibleExactRegionalRows)||
+  (b.eligibleExactTagCount-a.eligibleExactTagCount)||
+  (b.eligibleBaseLanguageCount-a.eligibleBaseLanguageCount)||
+  (b.eligiblePublicDomainOrCc0Rows-a.eligiblePublicDomainOrCc0Rows)||
   (a.sizeBytes-b.sizeBytes)
  );
  const eligible=results.filter(item=>item.eligiblePublicDomainOrCc0Rows>0);

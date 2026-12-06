@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
 
 function example(id, task, text, label, split = "train", origin = "synthetic-test") {
@@ -147,4 +151,68 @@ test("rejects language variants outside the canonical 30-language 97-tag target 
   assert.throws(() => NarrativeNeuralEngine.train([
     invalidLanguage, training[1]
   ]), /Idioma fuera de los 30 idiomas/u);
+});
+
+test("private training CLI trains all seven narrative skills in one multitask run", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "comprension30-neural-"));
+  const tasks = ["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+  const labels = [
+    ["character-centered", "event-centered"],
+    ["physical-action", "mental-state"],
+    ["direct-speech", "reported-speech"],
+    ["entity-reference", "anaphoric-reference"],
+    ["past-time", "future-time"],
+    ["cause-effect", "counterfactual"],
+    ["locally-coherent", "globally-incoherent"]
+  ];
+  const trainingExamples = tasks.flatMap((task, index) => labels[index].map((label, n) =>
+    example("train-" + task + "-" + n, task,
+      "Texto sintético de prueba para " + task + " clase " + label + ".",
+      label, "train", "synthetic-test")));
+  const holdout = tasks.flatMap((task, index) => labels[index].map((label, n) =>
+    example("test-" + task + "-" + n, task,
+      "Texto sintético independiente de evaluación para " + task + " clase " + label + ".",
+      label, "test", "synthetic-test")));
+  try {
+    const trainPath = join(directory, "train.jsonl");
+    const testPath = join(directory, "test.jsonl");
+    const checkpointPath = join(directory, "model.json");
+    await writeFile(trainPath, trainingExamples.map(item => JSON.stringify(item)).join("\n") + "\n");
+    await writeFile(testPath, holdout.map(item => JSON.stringify(item)).join("\n") + "\n");
+    const successful = spawnSync(process.execPath, [
+      "scripts/train-narrative-neural-engine.mjs", trainPath, testPath, checkpointPath, "5"
+    ], { cwd: process.cwd(), encoding: "utf8" });
+    assert.equal(successful.status, 0, successful.stderr);
+    const metrics = JSON.parse(successful.stdout);
+    assert.equal(metrics.testExamples, 14);
+    assert.deepEqual(Object.keys(metrics.byTask).sort(), [...tasks].sort());
+    for (const task of tasks) assert.equal(metrics.byTask[task].examples, 2);
+    assert.equal(metrics.trainingProvenanceCounts["synthetic-test"], 14);
+    assert.equal(metrics.trainingProvenanceCounts["external-corpus"], 0);
+    const artifactText = await readFile(checkpointPath, "utf8");
+    assert.equal(artifactText.includes(trainingExamples[0].text), false);
+    assert.equal((await stat(checkpointPath)).mode & 0o777, 0o600);
+
+    const leaking = holdout.map((item, index) => index === 0 ? {
+      ...item, provenance: { ...item.provenance, workId: trainingExamples[0].provenance.workId }
+    } : item);
+    await writeFile(testPath, leaking.map(item => JSON.stringify(item)).join("\n") + "\n");
+    const rejectedLeak = spawnSync(process.execPath, [
+      "scripts/train-narrative-neural-engine.mjs", trainPath, testPath,
+      join(directory, "leak.json"), "2"
+    ], { cwd: process.cwd(), encoding: "utf8" });
+    assert.notEqual(rejectedLeak.status, 0);
+    assert.match(rejectedLeak.stderr, /misma obra aparece en train y test/u);
+
+    await writeFile(testPath, holdout.filter(item => item.task !== "causal")
+      .map(item => JSON.stringify(item)).join("\n") + "\n");
+    const rejectedCoverage = spawnSync(process.execPath, [
+      "scripts/train-narrative-neural-engine.mjs", trainPath, testPath,
+      join(directory, "incomplete.json"), "2"
+    ], { cwd: process.cwd(), encoding: "utf8" });
+    assert.notEqual(rejectedCoverage.status, 0);
+    assert.match(rejectedCoverage.stderr, /falta evaluación para causal/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

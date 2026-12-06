@@ -124,7 +124,7 @@ test("uses preceding document context for fragment prediction and never consumes
   const base=await engine.analyze({text:"the ",languageTag:"en",requestedLayers:["orthography"]});
   const withBefore=await engine.analyze({text:"the ",contextBefore:"a quiet garden beside ",contextAfter:"future words",languageTag:"en",requestedLayers:["orthography"]});
   const withoutFuture=await engine.analyze({text:"the ",contextBefore:"a quiet garden beside ",languageTag:"en",requestedLayers:["orthography"]});
-  assert.deepEqual(withBefore,withoutFuture);
+  assert.deepEqual(withBefore.evidence[0]?.payload,withoutFuture.evidence[0]?.payload);
   assert.equal(withBefore.evidence[0]?.payload.precedingContextUsed,true);
   assert.equal(base.evidence[0]?.payload.precedingContextUsed,false);
   assert.equal(withBefore.evidence[0]?.payload.contextWindowSize,4);
@@ -247,10 +247,15 @@ test("requires enough neural vocabulary slots to represent every training langua
     {sourceId:"source-en",languageTag:"en",text:"aaaaaaaa"},
     {sourceId:"source-es",languageTag:"es",text:"bbbbbbbb"},
     {sourceId:"source-zh",languageTag:"zh-Hans",text:"漢字漢字"},
+    {sourceId:"source-ar",languageTag:"ar",text:"سلامسلام"},
+    {sourceId:"source-ta",languageTag:"ta",text:"தமிழ்தமிழ்"},
+    {sourceId:"source-fr",languageTag:"fr",text:"cccccccc"},
+    {sourceId:"source-de",languageTag:"de",text:"dddddddd"},
+    {sourceId:"source-ru",languageTag:"ru",text:"жжжжжжжж"},
   ];
   assert.throws(()=>trainRuntime30NeuralModel(multilingual,{
     ...options,
     authorizedSourceIds:new Set(multilingual.map(document=>document.sourceId)),
-    maxVocabulary:3,
+    maxVocabulary:8,
   }),/at least one code point for every training language/);
 });

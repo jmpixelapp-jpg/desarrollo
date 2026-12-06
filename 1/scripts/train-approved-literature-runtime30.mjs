@@ -338,7 +338,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const runtimeEngineBundleLanguagesVerified=runtimeEngineBundleChecks.filter(item=>item.allThreeEnginesExecuted&&item.failureCount===0).length;
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
-  schemaVersion:"runtime30-authorized-literature-training-report/1.2.0",
+  schemaVersion:"runtime30-authorized-literature-training-report/1.3.0",
   status:"trained-and-runtime-verified",
   policyId:EXTERNAL_CORPUS_POLICY_ID,
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
@@ -361,6 +361,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   runtimeEngineBundleLanguagesVerified,
   allThreeEnginesExecutedPerLanguage:runtimeEngineBundleLanguagesVerified===30,
   withinWorkHoldoutEvaluation,
+  holdoutSplit:{strategy:"interleaved-contiguous-blocks",blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,scope:"within-each-allowlisted-work",disjoint:true},
   neuralModelTrained:true,
   neuralModel:{
    modelId:neuralCheckpoint.modelId,

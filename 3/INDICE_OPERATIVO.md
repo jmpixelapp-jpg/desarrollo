@@ -36,6 +36,12 @@
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md): el propietario autoriza a COMPRENSIÓN-30 a usar datos externos para desarrollo, entrenamiento, calibración y evaluación cuando los derechos y términos de cada fuente cubran la operación. Cada fuente requiere auditoría, manifiesto, procedencia y atribución; lo no autorizado permanece bloqueado.
 
+## Corrección de secuencia de adquisición y alcance de Área 3 — 2026-12-06
+
+- Se corrigió el cierre de `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`: el snapshot 0/30, 0/97 y 0/291 queda fechado al 2026-11-30; G-DATA-30 condiciona aceptación e integración dependiente, no detiene interpretación paralela.
+- Se precisó en `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md` que Área 3 es responsable de las siete capacidades de COMPRENSIÓN-30 y puede desarrollar/probar con entradas autorizadas disponibles y fixtures identificados sin asumir adquisición primaria.
+- Auditoría y cambios: [reconciliación documental 2026-12-06](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md). CI del último commit documental: sin ejecución devuelta; los runs observados en el commit anterior tuvieron fallos en suites de código, registrados en la auditoría.
+
 ## Auditoría documental y política de corpus externos — 2026-12-06
 
 - [Auditoría de reconciliación documental](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md): cambios aplicados, autoridad vigente, documentos revisados y alcance pendiente. El inventario del repositorio al corte es de 347 archivos Markdown; la revisión sigue siendo focalizada y no certifica todavía los 347 archivos.

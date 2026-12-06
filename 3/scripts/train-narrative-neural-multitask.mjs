@@ -119,6 +119,7 @@ await writeFile(join(artifactDir,"comprension30-neural-training-report.json"),JS
 console.log(JSON.stringify({
   status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
   documents:docs.length,trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  workSplitCounts:report.workSplitCounts,
   externalExamples:externalExamples.length,selectedHyperparameters:report.selectedHyperparameters,
   trainingLoss:report.trainingLoss,trainingAccuracyWeakLabels:report.trainingAccuracyWeakLabels,
   trainingAccuracyByTaskWeakLabels:report.trainingAccuracyByTaskWeakLabels,

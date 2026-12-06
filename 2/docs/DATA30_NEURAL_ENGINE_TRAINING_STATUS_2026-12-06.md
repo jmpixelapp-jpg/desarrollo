@@ -66,3 +66,30 @@ El workflow ejecuta pruebas primero, entrena después, publica por 14 días el c
 - Causa: el preparador definía la lista como `blockedTasks`, pero al imprimir el resumen utilizaba el identificador `blockedObjectives` sin declararlo.
 - Corrección aplicada en `2/scripts/prepare-owned-multitask-proxies.mjs`, commit `94bc69f691717e9c22924f0f863b9c71412726d8`: el resumen ahora asigna explícitamente `blockedObjectives: blockedTasks`.
 - La corrección está guardada en la rama de trabajo. La nueva ejecución automática aún no aparece en el listado de ejecuciones al momento de esta actualización; verificar antes de afirmar que el entrenamiento empezó.
+
+
+## Actualización — estado verificado de la tercera ejecución
+
+- Run DATA-30: `47638027343`
+- URL: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47638027343
+- Job: `146045642965` — `Prepare owned corpus and jointly train shared DATA-30 neural engine`.
+- Verificación realizada el 2026-12-06: instalación de dependencias completada correctamente; las 1.324 pruebas y comprobaciones finalizaron con éxito.
+- El paso combinado `Prepare provenance-checked private multitask examples and train shared model` sigue `in_progress`.
+- La verificación del checkpoint, publicación del artefacto y limpieza aún están pendientes.
+- **No se ha confirmado todavía en los logs que la preparación haya terminado ni que hayan comenzado las actualizaciones de pesos.** No declarar entrenamiento completado ni checkpoint generado hasta verificar esos pasos.
+- Alcance: siete objetivos proxy en parámetros compartidos; `semantics` y `translation` continúan bloqueados por falta de supervisión validada. Esta ejecución no es aún entrenamiento completo de nueve objetivos.
+
+## Revisión de fuentes para completar las nueve tareas
+
+- Universal Dependencies ofrece treebanks anotados para morfología y sintaxis, pero sus licencias varían por treebank; se debe inspeccionar `README` y `LICENSE.txt` de cada uno y excluir los que no permitan el uso previsto. La licencia del conjunto no es uniforme: https://universaldependencies.org/contributing/licensing.html
+- UD indica que cada treebank debe incluir metadatos y licencia propios, además de los archivos de datos: https://universaldependencies.org/contributing/repository_files.html
+- La existencia de datos anotados no resuelve por sí sola la cobertura de los 30 idiomas y 97 variantes del proyecto; registrar las lagunas y no extrapolar etiquetas.
+- Para semántica y traducción se requiere integrar fuentes con anotaciones semánticas o pares paralelos explícitos, verificando licencia, procedencia, alineación, idioma/variante y calidad antes de admitirlas al entrenamiento.
+
+## Próxima acción operativa
+
+1. No lanzar otra ejecución duplicada mientras el run `47638027343` siga activo.
+2. Volver a consultar el job y sus logs al cambiar de estado; verificar manifiesto, métricas por tarea, checkpoint y artefacto.
+3. Corregir cualquier fallo antes de iniciar otra ejecución.
+4. Ampliar el corpus con supervisión real para semántica y traducción y activar los nueve objetivos en un único plan de parámetros compartidos solo cuando pase la auditoría de datos.
+5. Añadir evaluación independiente por idioma, variante, documento y tarea antes de afirmar que una habilidad fue aprendida.

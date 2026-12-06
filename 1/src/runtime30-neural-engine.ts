@@ -256,19 +256,43 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
 
 function validateCheckpoint(checkpoint: Runtime30NeuralCheckpoint): void {
   if (checkpoint.schema !== RUNTIME30_NEURAL_SCHEMA) throw new Error("Unsupported neural checkpoint schema.");
-  const size = checkpoint.vocabulary.length * checkpoint.embeddingSize;
-  const languageSize = checkpoint.languageTags.length * checkpoint.embeddingSize;
-  if (checkpoint.embeddingSize < 2 || checkpoint.vocabulary.length < 2 ||
-      checkpoint.contextWindowSize !== RUNTIME30_NEURAL_CONTEXT_WINDOW || checkpoint.languageTags.length === 0 ||
-      new Set(checkpoint.languageTags).size !== checkpoint.languageTags.length ||
-      checkpoint.embeddings.length !== size || checkpoint.languageEmbeddings.length !== languageSize ||
-      checkpoint.positionEmbeddings.length !== checkpoint.contextWindowSize*checkpoint.embeddingSize || checkpoint.outputWeights.length !== size ||
-      checkpoint.outputBias.length !== checkpoint.vocabulary.length ||
-      !checkpoint.embeddings.every(Number.isFinite) ||
-      !checkpoint.languageEmbeddings.every(Number.isFinite) ||
-      !checkpoint.positionEmbeddings.every(Number.isFinite) ||
-      !checkpoint.outputWeights.every(Number.isFinite) ||
-      !checkpoint.outputBias.every(Number.isFinite) ||
+  const vocabulary = checkpoint.vocabulary;
+  const languageTags = checkpoint.languageTags;
+  const sourceIds = checkpoint.sourceIds;
+  const embeddingSize = checkpoint.embeddingSize;
+  const size = vocabulary.length * embeddingSize;
+  const languageSize = languageTags.length * embeddingSize;
+  const finiteArray = (values: readonly number[]): boolean => Array.isArray(values) && values.every(Number.isFinite);
+  const validTraining = checkpoint.training !== null &&
+    Number.isSafeInteger(checkpoint.training.examples) && checkpoint.training.examples > 0 &&
+    Number.isInteger(checkpoint.epochs) && checkpoint.epochs > 0 &&
+    Array.isArray(checkpoint.training.lossByEpoch) &&
+    checkpoint.training.lossByEpoch.length === checkpoint.epochs &&
+    finiteArray(checkpoint.training.lossByEpoch) &&
+    checkpoint.training.lossByEpoch.every(value => value >= 0) &&
+    Number.isFinite(checkpoint.training.finalLoss) && checkpoint.training.finalLoss >= 0 &&
+    checkpoint.training.finalLoss === checkpoint.training.lossByEpoch[checkpoint.epochs - 1];
+  if (typeof checkpoint.modelId !== "string" || checkpoint.modelId.length === 0 ||
+      typeof checkpoint.modelVersion !== "string" || checkpoint.modelVersion.length === 0 ||
+      !Number.isInteger(embeddingSize) || embeddingSize < 2 || embeddingSize > MAX_EMBEDDING_SIZE ||
+      !Array.isArray(vocabulary) || vocabulary.length < 2 ||
+      vocabulary[vocabulary.length - 1] !== "<unk>" || new Set(vocabulary).size !== vocabulary.length ||
+      vocabulary.some(point => typeof point !== "string" || Array.from(point).length !== 1 && point !== "<unk>") ||
+      !Array.isArray(languageTags) || languageTags.length === 0 ||
+      languageTags.some(tag => typeof tag !== "string" || tag.trim().length === 0) ||
+      new Set(languageTags).size !== languageTags.length ||
+      !Array.isArray(sourceIds) || sourceIds.length === 0 ||
+      sourceIds.some(id => typeof id !== "string" || id.trim().length === 0) ||
+      new Set(sourceIds).size !== sourceIds.length ||
+      checkpoint.contextWindowSize !== RUNTIME30_NEURAL_CONTEXT_WINDOW ||
+      !Number.isSafeInteger(checkpoint.seed) ||
+      !Number.isFinite(checkpoint.learningRate) || checkpoint.learningRate <= 0 || checkpoint.learningRate > 1 ||
+      !validTraining ||
+      !finiteArray(checkpoint.embeddings) || checkpoint.embeddings.length !== size ||
+      !finiteArray(checkpoint.languageEmbeddings) || checkpoint.languageEmbeddings.length !== languageSize ||
+      !finiteArray(checkpoint.positionEmbeddings) || checkpoint.positionEmbeddings.length !== checkpoint.contextWindowSize * embeddingSize ||
+      !finiteArray(checkpoint.outputWeights) || checkpoint.outputWeights.length !== size ||
+      !finiteArray(checkpoint.outputBias) || checkpoint.outputBias.length !== vocabulary.length ||
       !/^[a-f0-9]{64}$/iu.test(checkpoint.manifestSha256)) {
     throw new Error("Neural checkpoint integrity validation failed.");
   }

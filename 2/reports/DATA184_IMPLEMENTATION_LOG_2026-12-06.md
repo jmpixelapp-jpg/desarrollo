@@ -67,3 +67,10 @@
 - Añadido `.github/workflows/data30-external-intake-validation.yml`, activado en PRs que cambian `2/**` y pushes a ramas `data30/**`. Instala dependencias de Área 2, ejecuta `npm --prefix 2 test` y verifica ayuda/rechazo de assets inválidos del CLI MOT sin descargar corpus.
 - El workflow se acaba de añadir; todavía no hay ejecución asociada al HEAD. No declarar CI verde hasta que GitHub publique el resultado.
 - Este workflow no contiene tokens de MDC ni secretos de corpus y no descarga datos externos durante pruebas.
+
+
+## DATA-189 — corrección de parseo asíncrono y cierre Common Voice (2026-12-06)
+
+- La comprobación de autorización por fuente necesita lectura asíncrona del registro. Se convirtió `parseArguments` en asíncrona y `main` ahora espera el resultado; se evita un `await` ilegal dentro de una función síncrona.
+- Añadida regresión CLI que intenta invocar el antiguo modo de directorio Common Voice y exige rechazo por fuente en hold, sin alcanzar lectura del directorio.
+- El workflow creado en DATA-188 se ejecutó para un HEAD previo; su resultado aún debe revisarse. Este nuevo commit debe disparar una ejecución posterior antes de aceptar los cambios.

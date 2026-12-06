@@ -3956,3 +3956,15 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - **Entrenamiento:** no iniciado. No existe aún un JSONL admisible con las nueve tareas y los 97 tags; semántica y traducción siguen sin datos suficientes/verificados. La conexión GitHub no ofrece dispatch ni ejecución de comandos.
 - Próximos pasos: ejecutar los tests de DATA-220 en CI; adquirir y verificar material paralelo PD/CC0; conseguir anotaciones semánticas verificables; construir y auditar el manifiesto integral; ejecutar el motor con las nueve tareas activas en un runner privado y registrar checkpoint/métricas.
 - Alcance: solo `2/`; sin cambios en `1/` o `3/`.
+
+
+## 2026-12-06 — DATA-221: criterios de ingestión del Corpus Paralelo ONU
+
+- Se contrastó la ficha DATA-219 con la página oficial de descarga y la ficha descriptiva del United Nations Parallel Corpus v1.0.
+- Se precisó el formato: TEI/XML por idioma, archivos de enlaces con IDs de frases, tipo y puntuación de calidad, bitextos por pares y subconjunto 6-way; los archivos grandes se distribuyen en fragmentos de hasta 1 GB.
+- Se documentaron las estadísticas publicadas por el proveedor (799.276 documentos, 1.727.539 pares de documentos alineados; subconjunto 6-way de 86.307 documentos y 11.365.709 líneas), dejando claro que DATA-30 todavía no ha descargado ni verificado esos conteos.
+- Se documentó reservar fuera de entrenamiento los sets oficiales de 2015 (4.000 frases 1:1) para evaluación externa, y conservar el descargo y la atribución a Naciones Unidas como condición de uso.
+- Fuentes oficiales consultadas: https://www.un.org/dgacm/en/content/uncorpus y https://www.un.org/dgacm/en/content/uncorpus/download.
+- Documento actualizado: `docs/DATA_219_EXTERNAL_CORPORA_FOR_SEMANTICS_TRANSLATION_AND_VARIANTS.md`.
+- **Resultado:** especificación de adquisición más precisa; descarga y admisión todavía no ejecutadas. Esta fuente cubre seis idiomas base y no los 97 tags, por lo que no permite por sí sola el lanzamiento multitarea integral.
+- Próximos pasos: obtener los archivos desde un runner autorizado, validar fragmentos y alineaciones, mantener 2015 como holdout, y continuar la búsqueda de anotaciones semánticas genuinas y cobertura faltante.

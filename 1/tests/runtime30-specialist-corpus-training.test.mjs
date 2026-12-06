@@ -23,6 +23,8 @@ test("all nine specialist objectives receive language-specific corpus signals in
   assert.equal(result.trainingMode,"self-supervised-distributional-pretraining");
   assert.equal(result.privacy.rawTextStored,false);
   assert.equal(result.privacy.literalFeaturesStored,false);
+  assert.ok(result.limitations.some(item=>/not anonymization.*dictionary-guessed/iu.test(item)),
+    "SHA-256 feature keys must not be represented as anonymization");
   assert.equal(result.languages.length,30);
   for(const language of result.languages){
     assert.equal(Object.keys(language.layers).length,9);

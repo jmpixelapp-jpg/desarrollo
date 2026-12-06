@@ -244,3 +244,12 @@ Se añadió `1/scripts/discover-common-voice-cc0-candidates.mjs` y el comando `n
 Se añadieron pruebas de guardarraíles en `1/tests/common-voice-discovery.test.mjs` y workflow `.github/workflows/runtime30-common-voice-cc0-catalog.yml`. El workflow consulta solo metadatos públicos y puede conservar durante siete días un artefacto con metadatos públicos (sin frases, transcripciones, audio, datos demográficos ni claves). La descarga de archivos de Common Voice no está implementada por este script.
 
 **Estado:** código y workflow creados en `main`; ejecución CI aún pendiente de observar. No se debe declarar que el catálogo API ha devuelto 30/30 IDs hasta que el workflow termine correctamente y su artefacto se revise.
+
+
+## 12. Ampliación efectiva del registro literario — 2026-12-06
+
+Se revisó el manifiesto fijado del repositorio multilingüe (144 obras en 53 idiomas) frente al registro canónico. De las 103 obras del manifiesto cuyo idioma pertenece a los 30 objetivos, 88 ya estaban registradas. Se identificaron 15 no registradas: una obra (*Los de abajo*, es-MX) se excluyó porque el propio manifiesto advierte que sigue protegida en México; las otras 14 se contrastaron contra el frontmatter de cada archivo fijado, verificando igualdad de título, autor, idioma y declaración `Public domain in the United States`, además de la licencia CC0 del repositorio y el commit exacto. Las 14 se incorporaron al registro con sus rutas, autores, locales, año/contador del manifiesto y prueba CC0/PD.
+
+**Resultado del inventario:** 105 fuentes totales = 102 archivos del repositorio multilingüe CC0/PD, dos obras Project Gutenberg y un escaneo indonesio. Se añadieron 4 obras japonesas, 1 coreana, 2 tailandesas y 7 chinas. No se añadió la obra mexicana por la salvedad de derechos. Las fuentes añadidas están autorizadas por registro, pero su adquisición y entrenamiento no se cuentan hasta la ejecución satisfactoria del pipeline.
+
+La comprobación de frontmatter se realizó sobre las primeras líneas de los 14 archivos; no se copiaron sus textos al repositorio RUNTIME-30. Las fuentes mantienen la calificación de dominio público en EE. UU. más la dedicación CC0 de la colección; esto no debe describirse como dominio público universal por jurisdicción.

@@ -2,3 +2,6 @@
 staging-human-responses/
 private-human-responses/
 *.human-response.private.jsonl
+
+# Corpus y checkpoints privados de COMPRENSIÓN-30: nunca versionar
+.private-training-corpus/

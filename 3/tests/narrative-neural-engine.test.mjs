@@ -56,7 +56,9 @@ test("tracks training-language coverage and abstains on unsupported languages", 
   ], { inputSize: 128, hiddenSize: 16, epochs: 1, seed: 44 });
   assert.equal(model.supportsLanguage("en"), true);
   assert.equal(model.supportsLanguage("es"), false);
-  const unsupported = model.predictForLanguage("character", "Mara entered the room.", "es");
+  assert.equal(model.supportsVariant("en"), true);
+  assert.equal(model.supportsVariant("en-US"), false);
+  const unsupported = model.predictForDocument("character", "Mara entered the room.", "es", "es-ES");
   assert.equal(unsupported.abstained, true);
   assert.equal(unsupported.confidence, 0);
   assert.equal(unsupported.label, "");

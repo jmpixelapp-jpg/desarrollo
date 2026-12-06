@@ -2,6 +2,8 @@
 
 # Instrucciones obligatorias del propietario
 
+**Evaluación vigente:** [política de evaluación lingüística por IA](1/docs/RUNTIME30_AI_EVALUATION_POLICY.md). El propietario decidió expresamente que no habrá validación humana externa obligatoria. El asistente de IA asume la evaluación lingüística, detección de errores, correcciones, regresiones y registro de resultados. No esperar revisores, hablantes nativos ni adjudicadores externos.
+
 **Política vigente de textos externos para RUNTIME-30:** `OWNER-CC0-PD-TRAINING-2026-12-05`.
 
 El propietario autoriza usar textos auténticos escritos por personas únicamente desde la lista cerrada `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 obras CC0 1.0 con derechos de la obra verificados, dos obras Project Gutenberg declaradas de dominio público en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial.
@@ -24,10 +26,10 @@ Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier
 2. Interpretación de significados según el contexto.
 3. Relaciones gramaticales y semánticas.
 4. Ambigüedad, expresiones idiomáticas, pragmática y matices culturales.
-5. Validación lingüística independiente por hablantes competentes.
+5. Evaluación lingüística interna por IA, a cargo del asistente, con detección/corrección de errores y regresiones.
 
 Estas cinco capas comparten contratos tipados y pruebas cruzadas; ninguna espera a las otras para desarrollarse.
 
 ## Validación y registro
 
-No declarar comprensión completa ni idiomas aceptados por fixtures sintéticos o por procesar textos sin anotación gold. La aceptación humana exige dos revisores independientes competentes, adjudicación por una tercera persona y autenticación externa de identidad/credenciales. Distinguir CI aprobada, fallida, cancelada y en ejecución. Actualizar bitácora/estado de RUNTIME-30 en cada tanda con commit, rutas, pruebas, límites y siguientes pasos.
+La aceptación operativa usa evaluación interna por IA conforme a `1/docs/RUNTIME30_AI_EVALUATION_POLICY.md`; la certificación humana externa no es requisito ni bloqueo. Distinguir evaluación IA, ejecución real de capas, CI aprobada/fallida/cancelada/en ejecución y certificación humana (fuera de alcance). No declarar comprensión universal ni cobertura que no se haya medido. Actualizar bitácora/estado de RUNTIME-30 en cada tanda con commit, rutas, pruebas, límites y siguientes pasos.

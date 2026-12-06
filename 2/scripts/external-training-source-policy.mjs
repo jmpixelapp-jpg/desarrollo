@@ -33,6 +33,9 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
   if (datasetId === "pleias-common-corpus") {
     if (source.status !== "source-rights-approved; pinned-full-shard-acquisition-adapter-added; execution-pending" ||
         source.pinnedRevision !== "307910e4c5d040d6f318e6edf2a2b97849155771" ||
+        source.pinnedShard?.path !== "common_corpus_8/subset_72_10.parquet" ||
+        source.pinnedShard?.sizeBytes !== 388062153 ||
+        source.pinnedShard?.lfsOid !== "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055" ||
         source.acquisitionMode !== "full pinned Parquet shard download with full SHA-256 verification, per-row CC0-only filtering, no Dataset Viewer or Mozilla credentials" ||
         !Array.isArray(source.defaultAllowedLicenses) ||
         !["public-domain", "cc0-1.0"].every(license => source.defaultAllowedLicenses.includes(license))) {

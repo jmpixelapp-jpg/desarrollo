@@ -2,6 +2,13 @@ name: RUNTIME-30 — authorized 30-language statistical training
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "1/scripts/train-approved-literature-runtime30.mjs"
+      - "1/src/runtime30-neural-engine.ts"
+      - "1/data/external-corpus/authorized-literature-sources-v1.json"
+      - "1/tests/train-approved-literature-runtime30.test.mjs"
+      - ".github/workflows/runtime30-authorized-literature-training.yml"
 
 permissions:
   contents: read
@@ -45,7 +52,11 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/runtime30-approved-training"
           npm run train:approved-literature-runtime30 --prefix 1 -- \
-            --max-code-points=4000 \
+            --max-code-points=6000 \
+            --neural-epochs=2 \
+            --neural-embedding-size=12 \
+            --neural-max-vocabulary=192 \
+            --neural-learning-rate=0.02 \
             --output="$RUNNER_TEMP/runtime30-approved-training/runtime30-profile.json"
 
       - name: Remove private profile and provenance report

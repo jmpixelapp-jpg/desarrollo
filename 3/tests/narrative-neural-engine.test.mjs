@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE } from "../dist/index.js";
+import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
 
 function example(id, task, text, label, split = "train", origin = "synthetic-test") {
   return {
@@ -90,4 +90,33 @@ test("abstains when prediction confidence is below the configured threshold", ()
   });
   const prediction = engine.predict("character", "Una escena sin relación con las clases.", 1);
   assert.equal(prediction.abstained, true);
+});
+
+test("integrates neural predictions with exact narrative evidence spans without confirming them", () => {
+  const engine = NarrativeNeuralEngine.train(training, {
+    inputSize: 128, hiddenSize: 24, epochs: 10, seed: 19
+  });
+  const text = "—Volveré mañana —dijo Ana.";
+  const snapshot = { projectId: "p", documentId: "d", revision: 1,
+    language: "es", sourceFormat: "txt", text };
+  const start = text.indexOf("Volveré mañana");
+  const report = classifyNarrativeEvidenceWithNeuralEngine({
+    snapshot, engine, threshold: 0,
+    units: [{
+      unitId: "quote-1", task: "dialogue",
+      evidence: { projectId: "p", documentId: "d", revision: 1,
+        start, end: start + "Volveré mañana".length, excerpt: "Volveré mañana" }
+    }]
+  });
+  assert.equal(report.productionEligible, false);
+  assert.equal(report.candidateCount, 1);
+  assert.equal(report.results[0].status, "candidate");
+  assert.equal(report.results[0].evidence.excerpt, "Volveré mañana");
+  assert.throws(() => classifyNarrativeEvidenceWithNeuralEngine({
+    snapshot, engine, units: [{
+      unitId: "bad-span", task: "dialogue",
+      evidence: { projectId: "p", documentId: "d", revision: 1,
+        start: 0, end: 2, excerpt: "XX" }
+    }]
+  }), /snapshot exacto/u);
 });

@@ -1313,6 +1313,7 @@ export type {
 export {
   Runtime30NeuralEngine,
   evaluateRuntime30NeuralModel,
+  evaluateRuntime30NeuralVocabularyCoverage,
   trainRuntime30NeuralModel,
   predictRuntime30NextCodePoint,
   serializeRuntime30NeuralCheckpoint,
@@ -1328,6 +1329,7 @@ export type {
   Runtime30NeuralEngineOptions,
   Runtime30NeuralEvaluationDocument,
   Runtime30NeuralEvaluationReport,
+  Runtime30NeuralVocabularyCoverageReport,
 } from "./runtime30-neural-engine.js";
 
 export {

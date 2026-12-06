@@ -91,3 +91,35 @@ Estas fuentes no garantizan las 30 lenguas ni las 97 variantes del proyecto. El 
 3. Añadir JRC/DGT/DCEP solo después de verificar condiciones legales de uso y distribución.
 4. Medir brechas de idioma/variante frente a los 97 tags, construir una matriz de cobertura y priorizar fuentes adicionales para las brechas.
 5. Hacer pasar el auditor estricto de nueve tareas y lanzar entonces un único entrenamiento multitarea de nueve objetivos, compartiendo parámetros y alternando minibatches de las nueve tareas.
+
+
+## Verificación primaria de fuentes — 2026-12-06
+
+### UN Parallel Corpus v1.0 — confirmado como candidato para traducción
+La página oficial confirma que contiene documentos oficiales de dominio público, redactados y traducidos manualmente entre 1990 y 2014, con alineación a nivel de oración y seis idiomas oficiales (árabe, chino, inglés, francés, ruso y español). Exige reconocer a Naciones Unidas como fuente. La página de descarga ofrece bitextos por pares, enlaces de alineación con puntuación de calidad y un subcorpus 6-way; también publica conjuntos de desarrollo y prueba separados. Fuentes:
+- Descripción, derechos y cobertura: https://www.un.org/dgacm/en/content/uncorpus
+- Archivos y alineaciones: https://www.un.org/dgacm/content/uncorpus/Download
+
+**Admisión propuesta:** comenzar por bitextos oficiales y el 6-way; preservar IDs de documento y frase, dirección lingüística, score/tipo de alineación, versión, hash, atribución y split oficial. No mezclar train con dev/test oficial. Esto solo cubre seis idiomas oficiales, no las 30 lenguas ni las 97 variantes DATA-30.
+
+### Global WordNet — confirmado como catálogo de candidatos semánticos, no corpus uniforme
+El catálogo oficial lista recursos con distintos idiomas, tamaños, acceso y licencias. Por ejemplo, MultiSemCor+ aparece como CC-BY 3.0 con formulario requerido; SemCor se indica como OPEN; otros recursos son solo consultables o tienen restricciones NC/ND. Fuente: https://globalwordnet.github.io/resources/wordnet-annotated-corpora
+
+**Admisión propuesta:** evaluar recurso por recurso; registrar licencia y condición de acceso exactas, idioma, versión, etiquetas de sentido, IDs de synset y alineación. Excluir cualquier recurso no autorizado para el uso y distribución previstos. No tratar una licencia de un recurso como licencia del catálogo entero.
+
+### Universal Dependencies — licencia mixta confirmada
+La guía oficial indica que las condiciones varían por treebank; debe inspeccionarse el `LICENSE.txt` y el campo `License:` del `README.md` de cada repositorio, además de comprobar los derechos del texto subyacente. Algunos treebanks usan licencias NC o ND que no son admisibles para ciertos usos. Fuente: https://universaldependencies.org/contributing/licensing.html
+
+**Admisión propuesta:** descargar únicamente treebanks que superen revisión de licencia/derechos; conservar versión y metadatos originales; validar esquema UD y separar por documento/fuente antes de generar tareas morfológicas y sintácticas.
+
+### Estado de adquisición
+Esta revisión verificó documentación y metadatos de las fuentes primarias; **no descargó archivos, no creó corpus de entrenamiento y no modificó pesos**. La adquisición debe ejecutarse en workspace privado y registrar hashes/manifiestos antes de que el auditor admita los ejemplos.
+
+## Puerta para el entrenamiento completo
+El siguiente run de nueve tareas se autorizará solo tras:
+1. ingestión y manifiestos verificables para fuentes autorizadas;
+2. supervisión semántica y pares paralelos reales, no generados por el propio motor;
+3. cobertura medida por idioma/variante y reporte explícito de huecos;
+4. split sin fuga y conjuntos de evaluación independientes;
+5. auditoría de las nueve tareas superada;
+6. configuración de un único proceso de parámetros compartidos que intercale minibatches de las nueve tareas.

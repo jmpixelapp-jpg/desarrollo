@@ -2,7 +2,7 @@
 
 **Base:** `6ded8f1c1e5bcbf830c014239144112d69c0a8f4`  
 **Rama:** `docs/third-pass-historical-priority-reconciliation-20261206`  
-**Alcance:** README maestro, prioridad maestra histórica, directivas/sprints de Áreas 1, 2 y 3 y sprint raíz histórico (7 archivos Markdown).  
+**Alcance:** README maestro, prioridad maestra histórica, directivas/sprints de Áreas 1, 2 y 3, sprint raíz histórico, política de corpus de COMPRENSIÓN-30 y registro de continuidad (9 archivos Markdown).  
 **Tipo de cambio:** documentación únicamente.
 
 ## Hallazgos y correcciones
@@ -18,7 +18,7 @@
 
 - Se inspeccionaron las políticas rectoras, los README de las tres áreas, instrucciones operativas raíz y de Área 3, estados/planes y los sprints de Áreas 1 y 2 y del sprint raíz histórico.
 - El inventario observado en esta pasada contiene **1.050 archivos Markdown**.
-- La pasada modifica siete documentos; la revisión fue focalizada y no representa auditoría línea por línea de los 1.050 archivos.
+- La pasada modifica nueve documentos; la revisión fue focalizada y no representa auditoría línea por línea de los 1.050 archivos.
 - En una corrección posterior del 2026-12-06 se precisó en `3/INSTRUCCIONES_IA.md` que Área 3 puede investigar, seleccionar y utilizar datos externos dentro de la autorización transversal, sin asumir la adquisición primaria de DATA-30.
 - La CI del commit `c15bebdf64c41566c78de26b477f87c4a02d6a65` quedó en ejecución al registrar este informe; no se declara aprobada.
 - Se conserva la distinción entre permiso del propietario y derechos de terceros por fuente/release.
@@ -33,4 +33,6 @@
 - `1/SPRINT_ENTREGA_48_HORAS.md`
 - `2/SPRINT_ENTREGA_48_HORAS.md`
 - `SPRINT_ENTREGA_48_HORAS_2026-12-01.md`
+- `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`
+- `3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md`
 - Este informe.

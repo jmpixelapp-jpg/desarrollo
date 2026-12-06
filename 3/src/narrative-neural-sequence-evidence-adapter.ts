@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import { NarrativeNeuralSequenceEngine, type NarrativeNeuralSequenceMemoryState } from "./narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_VERSION, type NarrativeNeuralSequenceMemoryState } from "./narrative-neural-sequence-engine.js";
 import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
 export interface NarrativeNeuralSequenceEvidenceUnit {

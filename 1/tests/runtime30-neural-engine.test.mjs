@@ -183,3 +183,24 @@ test("abstains when the checkpoint has no exact or same-base language embedding"
   assert.equal(result.evidence.length,0);
   assert.match(result.diagnostics.join(" "),/abstained/);
 });
+
+test("rejects unknown and non-canonical language tags before training", () => {
+  assert.throws(
+    () => trainRuntime30NeuralModel([{ ...docs[0], languageTag: "EN-us" }], options),
+    /exact canonical RUNTIME-30 language tags/,
+  );
+  assert.throws(
+    () => trainRuntime30NeuralModel([{ ...docs[0], languageTag: "xx" }], options),
+    /exact canonical RUNTIME-30 language tags/,
+  );
+});
+
+test("rejects blank source identifiers even when present in the supplied allowlist", () => {
+  assert.throws(
+    () => trainRuntime30NeuralModel([{ ...docs[0], sourceId: " " }], {
+      ...options,
+      authorizedSourceIds: new Set([" "]),
+    }),
+    /non-empty source IDs/,
+  );
+});

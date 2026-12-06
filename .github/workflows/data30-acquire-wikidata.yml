@@ -5,6 +5,7 @@ on:
       - work/data30-neural-engine-main-20261206
     paths:
       - "2/scripts/acquire-wikidata-cc0.mjs"
+      - "2/scripts/prepare-wikidata-semantic-relations.mjs"
       - ".github/workflows/data30-acquire-wikidata.yml"
   workflow_dispatch:
 permissions:
@@ -23,9 +24,14 @@ jobs:
           node-version: "22"
       - name: Query Wikidata structured CC0 data and lexemes
         run: node 2/scripts/acquire-wikidata-cc0.mjs
+      - name: Prepare source-annotated structured semantic relation examples
+        run: node 2/scripts/prepare-wikidata-semantic-relations.mjs 2/.private-training-corpus/sources/wikidata-structured/entity-relations.jsonl
       - uses: actions/upload-artifact@v4
         with:
           name: data30-wikidata-cc0-${{ github.run_id }}
-          path: 2/.private-training-corpus/sources/wikidata-structured/
+          path: |
+            2/.private-training-corpus/sources/wikidata-structured/WIKIDATA-CC0-MANIFEST.json
+            2/.private-training-corpus/sources/wikidata-structured/semantic-relations/*.jsonl
+            2/.private-training-corpus/sources/wikidata-structured/semantic-relations/MANIFEST.json
           if-no-files-found: error
           retention-days: 30

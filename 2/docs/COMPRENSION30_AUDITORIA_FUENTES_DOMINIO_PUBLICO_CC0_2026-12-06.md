@@ -592,6 +592,16 @@ Fuentes:
 - https://github.com/nataliehouse/noveldialogues/blob/main/README.md
 - https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
 
+### 4.46 Selección por obra desde multilingual-classics-markdown
+
+- Manifiesto completo revisado: 144 obras / 66 locales, pin de origen `tideswellgroup/multilingual-classics-markdown@9b46e42725b2a7409d057eed93498682a3801099`.
+- Se creó el expediente de selección: [COMPRENSION30_SELECCION_OBRAS_PD_CC0_2026-12-06.md](COMPRENSION30_SELECCION_OBRAS_PD_CC0_2026-12-06.md).
+- Lote prioritario: siete obras con base histórica/autoría que supera preliminarmente el plazo brasileño y procedencia Gutenberg/CC0 declarada por el corpus: *A Escrava Isaura*, *Memórias Pósthumas de Braz Cubas*, *Lazarillo de Tormes*, *Der Sandmann*, *Die Verwandlung*, *Boule de Suif* y *Le avventure di Pinocchio*.
+- *Don Quijote* queda condicionado a fijar la edición/transcripción exacta del texto Gutenberg #2000 antes de staging.
+- Reservas: *Iracema* (separar noticia biográfica de 1890), *El Zarco* (sin scan/edición base), dos textos rusos de Wikisource (despejar capa de transcripción), y otros textos con calidad o procedencia insuficiente.
+- La selección cubre materia prima para las ocho habilidades, pero **no contiene etiquetas gold**. No se descargaron ni incorporaron textos y no se ejecutó entrenamiento.
+- Criterio brasileño documentado: Ley 9.610/1998, arts. 41–43; se distingue el plazo de autor identificado del régimen de obras anónimas. La etiqueta PD de EE. UU. no se acepta como prueba suficiente en Brasil.
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |
@@ -645,11 +655,12 @@ Orden requerido:
 
 ## 8. Estado real a la fecha
 
-- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.45 e incluye NorNENARC, anotaciones narrativas españolas, catálogo NLTK, Common Voice, dos depósitos Igbo CC0, US-PD-Books, books-ner y los catálogos CR4-Interact/NarraDetect; ver comentarios del issue #405.
+- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.46 e incluye NorNENARC, anotaciones narrativas españolas, catálogo NLTK, Common Voice, dos depósitos Igbo CC0, US-PD-Books, books-ner y los catálogos CR4-Interact/NarraDetect; ver comentarios del issue #405.
 - GerDraCor-Coref: auditoría técnica de commit/árbol y muestra CoNLL/DIRNDL; aprobación legal por obra pendiente.
 - Novel Dialogues / *A Study in Scarlet*: candidato provisional PD Brasil + CC0 anotaciones; parser, edición y paquete privado pendientes.
 - BYOB y Common Corpus: fuentes potenciales de texto, no gold; no lote admitido. NorNENARC queda bloqueado por la restricción de no redistribución de textos base; el dataset español de dos anotadores queda excluido por CC BY 4.0; Common Voice solo es auxiliar de idioma/segmentación. Igbo NLP I/II declara CC0, pero sus etiquetas son lingüísticas auxiliares y los metadatos demográficos se excluyen; US-PD-Books tiene CC0 solo para la estructura, no para los textos completos; books-ner limita CC0 a hechos bibliográficos; CR4-Interact/NarraDetect no acreditan licencia PD/CC0 en la página consultada.
 - No se descargó ni se incorporó ningún nuevo corpus de esta auditoría. CoNSSA y multilingual-classics-markdown quedan como candidatos textuales condicionados; de Novel Dialogues solo A Study in Scarlet es candidato provisional para revisión PD Brasil; CLAUSE-ATLAS y LitBank se excluyen por CC BY-NC-SA/CC BY; BYOB-PD y Common Corpus no se admiten en bloque y exigen selección documental/obra por obra.
+- Se creó un expediente de selección de siete obras P0 y una condicionada, sin descarga ni incorporación: ver sección 4.46 y documento de selección.
 - No se creó un paquete narrativo validado para entrenar COMPRENSIÓN-30.
 - No se ejecutó el entrenamiento de ocho habilidades ni se produjo checkpoint de COMPRENSIÓN-30.
 - El issue #405 sigue abierto porque el bloqueo real permanece: faltan ejemplos gold elegibles para completar las ocho tareas.

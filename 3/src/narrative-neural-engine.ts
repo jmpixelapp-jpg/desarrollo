@@ -8,8 +8,8 @@
  * El modelo clasifica unidades de evidencia anotadas; no sustituye todavía la
  * extracción de eventos ni demuestra comprensión integral de una obra.
  */
-export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.1.0" as const;
-export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ngram-mlp-multitask-v1" as const;
+export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.2.0" as const;
+export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ordered-ngram-mlp-multitask-v2" as const;
 
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
@@ -95,6 +95,7 @@ export interface NarrativeNeuralModelArtifact {
   readonly inputSize: number;
   readonly hiddenSize: number;
   readonly encoderSeed: number;
+  readonly trainingWorkHashes: readonly string[];
   readonly encoderWeights: number[][];
   readonly encoderBias: number[];
   readonly heads: Readonly<Record<string, Head>>;
@@ -163,12 +164,18 @@ function encode(text: string, size: number, seed: number): number[] {
     const index = hash % size;
     vector[index] = (vector[index] ?? 0) + ((hash & 1) === 0 ? weight : -weight);
   };
-  for (const token of normalized.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)) {
+  const tokens = normalized.split(/[\s\p{P}\p{S}]+/u).filter(Boolean);
+  for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex += 1) {
+    const token = tokens[tokenIndex]!;
     add("w:" + token, 1.5);
+    const positionBucket = Math.min(7, Math.floor(tokenIndex / Math.max(1, tokens.length) * 8));
+    add("pos:" + positionBucket + ":" + token, 0.35);
     const points = Array.from("^" + token + "$");
     for (let n = 2; n <= 4; n += 1) {
       for (let i = 0; i + n <= points.length; i += 1) add("c:" + points.slice(i, i + n).join(""), 0.55);
     }
+    if (tokenIndex + 1 < tokens.length) add("wb:" + token + ">" + tokens[tokenIndex + 1], 0.8);
+    if (tokenIndex + 2 < tokens.length) add("wt:" + token + ">" + tokens[tokenIndex + 1] + ">" + tokens[tokenIndex + 2], 0.45);
   }
   for (let i = 0; i < chars.length; i += 1) {
     add("p:" + chars[i], 0.12);
@@ -208,6 +215,10 @@ export class NarrativeNeuralEngine {
       Number.isSafeInteger(artifact.hiddenSize) && artifact.hiddenSize >= 8 && artifact.hiddenSize <= 512,
       "Dimensiones del checkpoint fuera de rango.");
     invariant(Number.isSafeInteger(artifact.encoderSeed), "Semilla del checkpoint inválida.");
+    invariant(Array.isArray(artifact.trainingWorkHashes) &&
+      artifact.trainingWorkHashes.every(hash => typeof hash === "string" && /^[0-9a-f]{8}$/u.test(hash)) &&
+      new Set(artifact.trainingWorkHashes).size === artifact.trainingWorkHashes.length,
+      "Hashes de obras de entrenamiento inválidos.");
     invariant(Array.isArray(artifact.encoderWeights) && artifact.encoderWeights.length === artifact.hiddenSize &&
       artifact.encoderWeights.every(row => Array.isArray(row) && row.length === artifact.inputSize &&
         row.every(Number.isFinite)), "Pesos del codificador inválidos.");
@@ -249,6 +260,7 @@ export class NarrativeNeuralEngine {
     invariant(examples.length * inputSize * hiddenSize * epochs <= 1_500_000_000,
       "Se superó el presupuesto computacional del entrenamiento; reduzca ejemplos, dimensiones o épocas.");
     const ids = new Set<string>();
+    const trainingWorkHashes = [...new Set(examples.map(example => stableHash(example.provenance.workId).toString(16).padStart(8, "0")))].sort();
     for (const example of examples) {
       validateExample(example);
       invariant(example.provenance.split === "train" && example.provenance.purpose === "training",
@@ -343,14 +355,14 @@ export class NarrativeNeuralEngine {
       limitations: [
         "La exactitud informada es sobre entrenamiento; no es una métrica de generalización.",
         "El clasificador aprende etiquetas de unidades de evidencia, no extrae por sí solo eventos ni entidades desde una obra.",
-        "La codificación de n-gramas no representa todavía orden narrativo largo, memoria persistente ni razonamiento causal composicional.",
+        "Los n-gramas ordenados y buckets posicionales aportan contexto local; todavía no existe memoria recurrente de largo alcance ni razonamiento causal composicional.",
         "La cobertura de idiomas y variantes equivale únicamente a los ejemplos realmente presentes.",
         "Se requiere evaluación holdout independiente por idioma, variante y tarea antes de cualquier aceptación."
       ]
     };
     return new NarrativeNeuralEngine({ format: "comprension30-neural-model", version: NARRATIVE_NEURAL_ENGINE_VERSION,
       architecture: NARRATIVE_NEURAL_ARCHITECTURE, inputSize, hiddenSize, encoderSeed: seed,
-      encoderWeights, encoderBias, heads, training: report });
+      trainingWorkHashes, encoderWeights, encoderBias, heads, training: report });
   }
 
   predict(task: NarrativeNeuralTask, text: string, threshold = 0.55): NarrativeNeuralPrediction {
@@ -380,6 +392,7 @@ export class NarrativeNeuralEngine {
   }> {
     invariant(Array.isArray(examples), "La evaluación debe ser una lista.");
     const ids = new Set<string>();
+    const trainingWorkHashes = new Set(this.#artifact.trainingWorkHashes);
     const byTask: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     const byLanguage: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     const byVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
@@ -396,6 +409,9 @@ export class NarrativeNeuralEngine {
     for (const example of examples) {
       validateExample(example);
       invariant(example.provenance.split !== "train", "La evaluación no admite ejemplos de entrenamiento.");
+      const workHash = stableHash(example.provenance.workId).toString(16).padStart(8, "0");
+      invariant(!trainingWorkHashes.has(workHash),
+        "Fuga entre entrenamiento y evaluación: la obra " + example.provenance.workId + " ya aparece en entrenamiento.");
       invariant(!ids.has(example.id), "ID de evaluación duplicado: " + example.id); ids.add(example.id);
       const prediction = this.predict(example.task, example.text, 0);
       const matched = prediction.label === example.label;

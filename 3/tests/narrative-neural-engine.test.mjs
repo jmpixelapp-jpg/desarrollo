@@ -39,7 +39,7 @@ const training = [
 ];
 
 test("defines an original trainable multi-task neural architecture", () => {
-  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ngram-mlp-multitask-v1");
+  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ordered-ngram-mlp-multitask-v2");
   const engine = NarrativeNeuralEngine.train(training, {
     inputSize: 128, hiddenSize: 24, epochs: 30, learningRate: 0.06, seed: 42
   });
@@ -152,4 +152,12 @@ test("rejects language variants outside the canonical 30-language 97-tag target 
   assert.throws(() => NarrativeNeuralEngine.train([
     invalidLanguage, training[1]
   ]), /Idioma fuera de los 30 idiomas/u);
+});
+
+test("rejects work-level leakage between training and holdout evaluation", () => {
+  const engine = NarrativeNeuralEngine.train(training, { inputSize: 128, hiddenSize: 24, epochs: 4, seed: 31 });
+  const leaked = example("leaked-holdout", "character", "Mara cambió después de aquella noche.", "character-centered", "test");
+  leaked.provenance.workId = training[0].provenance.workId;
+  assert.throws(() => engine.evaluate([leaked]), /Fuga entre entrenamiento y evaluación/u);
+  assert.ok(engine.exportArtifact().trainingWorkHashes.length > 0);
 });

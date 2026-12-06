@@ -2737,3 +2737,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - No autoriza software, código, bibliotecas, APIs, servicios, modelos preentrenados ni pesos de terceros.
 - Área 2 conserva la adquisición primaria. Los 29 archivos históricos en cuarentena siguen bloqueados hasta revisión individual.
 - Resultado: corrección documental; no se descargó ni procesó corpus, no se ejecutó entrenamiento y no se declara ninguna fuente aprobada.
+
+## 2026-12-06 — actualización del motor neuronal narrativo 0.2.0
+
+- Archivos: `src/narrative-neural-engine.ts`, `tests/narrative-neural-engine.test.mjs`, `docs/MOTOR_NEURONAL_NARRATIVO_0.1.0.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`.
+- Se amplió el codificador con bigramas/trigramas ordenados y bandas posicionales; checkpoint versionado como 0.2.0.
+- Se añadió separación por obra: el artefacto conserva hashes de `workId` y bloquea solapamientos entre train y test.
+- Validación: pendiente de GitHub Actions después del commit; no se afirma que el nuevo código haya pasado typecheck/build/tests.
+- Datos: no se adquirieron ni procesaron corpus externos en esta tanda; los 29 archivos históricos de `corpus/human/` siguen en cuarentena.
+- Límite: orden local mejorado, pero todavía no hay red recurrente de memoria narrativa de largo alcance.

@@ -3488,3 +3488,14 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Añadir regresión con IDs Unicode de orden ordinal conocido.
 - [x] Documentar el contrato de ordenación y sus límites.
 - [ ] Confirmar typecheck, build y suite completa en CI para el nuevo HEAD.
+
+## 2026-12-06 — motor neuronal COMPRENSIÓN-30 0.2.0
+
+- [x] Añadir señales de orden local de palabras al codificador neuronal propio.
+- [x] Versionar checkpoints y validar hashes de procedencia de obra.
+- [x] Bloquear fuga de obras entre entrenamiento y evaluación holdout.
+- [ ] Confirmar typecheck, build y suite completa en GitHub Actions.
+- [ ] Implementar codificador secuencial entrenable con propagación temporal y memoria de largo alcance.
+- [ ] Integrar el motor con personajes, conocimiento, referencias/diálogo, eventos, cronología, causalidad y coherencia global.
+- [ ] Consumir paquetes narrativos externos admitidos desde el contrato de DATA-30 y ejecutar entrenamiento reproducible.
+- [ ] Medir resultados por 30 idiomas, 97 variantes y ocho cabezas con particiones por obra y fuente.

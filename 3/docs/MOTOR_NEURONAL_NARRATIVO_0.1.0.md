@@ -1,7 +1,7 @@
 # Motor neuronal narrativo propio — COMPRENSIÓN-30
 
-**Versión inicial:** 0.1.0  
-**Arquitectura:** `unicode-ngram-mlp-multitask-v1`  
+**Versión inicial:** 0.1.0; actualización contextual **0.2.0**  
+**Arquitectura:** `unicode-ordered-ngram-mlp-multitask-v2`  
 **Implementación:** `src/narrative-neural-engine.ts`  
 **Pruebas:** `tests/narrative-neural-engine.test.mjs`
 
@@ -52,6 +52,14 @@ const artifact = engine.exportArtifact();
 
 La exactitud de entrenamiento incluida en el reporte es diagnóstica, no una estimación de generalización. La aceptación requiere particiones holdout sin fuga, resultados por idioma/variante/tarea, evaluación adversarial, pruebas de memorización y revisión de artefactos.
 
+## Actualización técnica 0.2.0 — 2026-12-06
+
+- Se añadieron bigramas/trigramas de palabras y ocho bandas de posición relativa para que permutar palabras cambie la representación.
+- El checkpoint conserva hashes de IDs de obra de entrenamiento (no los IDs ni textos) y el evaluador rechaza una obra que reaparezca en holdout.
+- Los checkpoints 0.1.0 requieren reentrenamiento y no se cargan silenciosamente.
+- Se añadieron regresiones para fuga por obra.
+- Esta versión sigue siendo un MLP con rasgos ordenados; no es una red recurrente/transformer ni demuestra memoria narrativa de largo alcance.
+
 ## Límites técnicos pendientes
 
 La codificación actual es una bolsa normalizada de n-gramas y no conserva una representación composicional del orden de acontecimientos a escala de obra. Las cabezas clasifican unidades de evidencia previamente segmentadas/anotadas; no extraen todavía menciones, eventos ni cadenas referenciales de texto libre. La cabeza `memory` se entrenó con señales léxicas de memoria y no equivale a memoria persistente aprendida; el componente `narrative-memory-store.ts` conserva hechos anotados con procedencia, pero no los extrae automáticamente. Estas funciones deben conectarse progresivamente con los analizadores y contratos narrativos ya presentes en Área 3, sin reemplazarlos ni convertir candidatos en hechos.
@@ -63,3 +71,8 @@ COMPRENSIÓN-30 puede utilizar corpus externos admitidos conforme a `docs/POLITI
 ## Siguiente incremento
 
 Añadir un codificador secuencial neuronal con contexto de oración/documento, extracción de spans y cabezas estructuradas; integrar la extracción con memoria narrativa, atribución de hablantes, cronología y causalidad; validar con anotaciones gold humanas independientes y corpus narrativo autorizado, con particiones por obra/fuente. La cobertura de los 30 idiomas y 97 variantes se informa solo tras medir datos y resultados efectivos para cada combinación.
+
+
+## Registro de cambio — 2026-12-06
+
+La versión 0.2.0 añade contexto local sensible al orden y un control de contaminación por obra en evaluación. La validación de esta revisión debe confirmarse en GitHub Actions; no se declara entrenamiento real nuevo ni mejora de métricas hasta ejecutar el workflow con un lote admitido y revisar el reporte.

@@ -8,7 +8,7 @@
 
 ---
 
-> **POLÍTICA VIGENTE RUNTIME-30 — 2026-12-06:** no se requiere validación humana externa. El asistente asume la evaluación lingüística interna por IA, revisión adversarial, corrección y regresiones. Los contadores históricos `0/30` y `0/97` se referían a aceptación humana y no representan el progreso de evaluación IA. El estado AI-evaluated debe medirse y documentarse por idioma, variante y capa. Véase [política de evaluación IA](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Las autorizaciones de corpus no se amplían ni modifican.
+> **POLÍTICA VIGENTE RUNTIME-30 — 2026-12-06:** no se requiere validación humana externa. El asistente asume la evaluación lingüística interna por IA, revisión adversarial, corrección y regresiones. Los contadores históricos `0/30` y `0/97` se referían a aceptación humana y no representan el progreso de evaluación IA. El estado AI-evaluated debe medirse y documentarse por idioma, variante y capa. Véase [política de evaluación IA](docs/RUNTIME30_AI_EVALUATION_POLICY.md). El conjunto de fuentes autorizadas no se amplía: siguen siendo las mismas 30 entradas. El alcance de uso sí se amplió expresamente el 2026-12-06 para permitir entrenamiento neuronal privado del modelo propio, además del estadístico.
 
 ---
 

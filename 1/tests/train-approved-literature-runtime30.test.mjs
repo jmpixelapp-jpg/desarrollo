@@ -52,11 +52,17 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  const outputPath=path.join(root,"runtime30-profile.json");
  const reportPath=path.join(root,"runtime30-profile.report.json");
  const neuralPath=path.join(root,"runtime30-profile.neural-checkpoint.json");
+ const progress=[];
  const result=await trainApprovedLiteratureRuntime30({
   outputPath,reportPath,maxCodePoints:4000,overwrite:false
  },{
-  validateImpl:fakeValidation
+  validateImpl:fakeValidation,
+  onProgress:event=>progress.push(event)
  });
+ assert.equal(progress.filter(event=>event.event==="source-acquired-and-validated").length,30);
+ assert.equal(progress.at(-1)?.event,"neural-training-completed");
+ assert.equal(progress.find(event=>event.event==="neural-training-started")?.languageCount,30);
+ assert.ok(progress.filter(event=>event.event==="source-acquired-and-validated").every(event=>!Object.hasOwn(event,"text")&&!Object.hasOwn(event,"sample")));
  assert.equal(result.status,"trained-and-runtime-verified");
  assert.equal(result.trainingKind,"statistical-character-ngram-profile");
  assert.equal(result.languagesTrained,30);

@@ -83,3 +83,16 @@ Se consultaron las ejecuciones asociadas al HEAD `19b073c3537feb3d94945c329e52fe
 - La inspección del motor confirma que el CLI por defecto exige las nueve tareas, pero los datos disponibles preparados por DATA-213 solo contienen siete objetivos y semántica/traducción siguen bloqueadas. Ejecutar el modo subset o inventar etiquetas no satisface la orden.
 
 **Decisión:** no se inicia entrenamiento con los datos actuales. Un workflow manual sin corpus validado solo automatizaría una corrida incompleta o fallida; no se crea una falsa ruta de lanzamiento. El gate sigue exigiendo manifiesto completo, evidencia de derechos por registro, datos válidos para las nueve tareas, cobertura exacta 97/97 y particiones sin fuga.
+
+
+## 8. Inspección adicional de workflows y contrato de ejecución (2026-12-06)
+
+Se inspeccionó el inventario real de `.github/workflows/` en la rama de DATA-30 y el CLI completo del motor:
+
+- Existe `workflow_dispatch` en `.github/workflows/area-2-3-integration.yml`, pero ese workflow solo compila y prueba las áreas 2 y 3; no invoca `train:multitask-neural` ni crea checkpoints. No es un workflow de entrenamiento.
+- Los workflows de adquisición/auditoría de Área 2 son source-specific y contienen pasos desactivados/retirados; no se deben reactivar ni sortear sin adaptar sus guards y contratos dentro de `2/`.
+- El comando real `train:multitask-neural` acepta un JSONL privado y, por defecto, exige las nueve tareas. `--require-all-tags` exige cobertura de los 97 tags. El modo subset se excluye de la aceptación integral.
+- El motor valida que cada ejemplo tenga `inputText`, `targetText`, tarea reconocida y tags de origen/destino existentes en el catálogo DATA-30. Guarda checkpoints en el workspace privado con permisos restrictivos.
+- El workflow de integración existente no dispone de un archivo JSONL de nueve objetivos ni de almacenamiento persistente privado para checkpoint; conectarlo directamente al CLI sin completar esos requisitos produciría un fallo o una ejecución no válida.
+
+**Conclusión operativa:** no se encontró un workflow de entrenamiento DATA-30 listo para lanzar. Tampoco hay una acción disponible en la conexión para enviar un dispatch a GitHub Actions. No se envía una corrida ficticia. La preparación pendiente es un pipeline de entrenamiento dedicado que consuma un manifiesto completo, valide procedencia/licencias, las nueve tareas y 97 tags, y escriba checkpoints privados en un runner autorizado.

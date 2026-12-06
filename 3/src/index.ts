@@ -307,3 +307,5 @@ export * from "./narrative-neural-multitask-training.js";
 
 export * from "./narrative-neural-sequence-engine.js";
 export * from "./narrative-neural-sequence-evidence-adapter.js";
+
+export * from "./narrative-neural-external-package.js";

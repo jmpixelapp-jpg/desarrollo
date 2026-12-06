@@ -1,3 +1,5 @@
+> **Política vigente de evaluación:** no se requiere revisión humana externa. El asistente asume la evaluación lingüística por IA según [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md). Este documento contiene requisitos heredados de recursos que exigen dos revisores nativos; son una limitación técnica del contrato de paquete actual, no una obligación de la política del propietario. Antes del cierre del producto, el contrato y los loaders deben admitir procedencia `ai-reviewed` trazable sin inventar revisores humanos; hasta que eso se implemente, esos recursos no deben presentarse como integrados/aceptados por la ruta IA.
+
 # RUNTIME-30 — punto de entrada de procesamiento de documentos
 
 **Módulo:** `src/language-document-runtime.ts`  

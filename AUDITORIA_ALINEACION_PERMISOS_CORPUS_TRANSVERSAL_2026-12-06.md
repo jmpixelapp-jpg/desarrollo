@@ -110,3 +110,15 @@ Se sustituyó por una regla alineada con PROJECT_PERMISSIONS y la política espe
 - Cuando se utiliza el circuito compartido, Área 3 coordina con DATA-30, respeta manifiestos/custodia y no duplica el intake ni modifica la carpeta propietaria.
 
 **Estado del diff actualizado:** 17 archivos Markdown (16 de la pasada anterior más la política rectora de Área 3). Esta corrección documental no modifica código, manifiestos, allowlists ni workflows. La comprobación de enlaces relativos debe repetirse sobre los 17 archivos y el CI debe verificarse en el HEAD actualizado antes de declarar aprobación.
+
+
+## 10. Validación final de referencias de la PR #390 (2026-12-06)
+
+La rama final se recreó desde el HEAD vigente de `main` para eliminar la divergencia de la rama de trabajo anterior. Comparación final: **17 commits ahead, 0 behind**. Se comprobaron los enlaces Markdown relativos de los **17 archivos modificados** contra el árbol del repositorio: **0 destinos relativos rotos**.
+
+CI sobre HEAD `d3c5ea8fb513d7235f532483d5279a8a7dea1372` al momento de esta actualización:
+- Cross-area contract integration: `in_progress`.
+- Area 2-3 narrative integration: `in_progress`.
+- Area 3 Literary Analysis Quality: `success`.
+
+No declarar CI global aprobado mientras los dos workflows en curso no hayan terminado. La PR #390 permanece abierta y mergeable; no se ha fusionado a `main`. La PR anterior #388 se cerró como supersedida por la nueva rama limpia.

@@ -630,7 +630,7 @@ La evidencia de conector incluye IDs de tokens y estado de alineación exacta, m
 
 ## RUNTIME-30 — reconciliación documental de permisos (2026-12-05)
 
-- Se corrigieron `1/README.md` y este índice para retirar la referencia supersedida `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` y alinear la documentación operativa con `PROJECT_PERMISSIONS.md` / `AGENTS.md`: consulta externa solo como referencia técnica; adquisición, procesamiento de corpus, fixtures externos, evaluación y entrenamiento bloqueados.
+- En ese corte del 2026-12-05 se corrigieron `1/README.md` y este índice para reflejar la restricción `reference-only` que entonces se aplicaba a RUNTIME-30. Esa restricción general quedó supersedida el 2026-12-06 por la autorización transversal de `PROJECT_PERMISSIONS.md`; los pipelines específicos de entrenamiento RUNTIME-30 mantienen su allowlist cerrada y sus guards técnicos.
 - Commits: `7d2035e1854e5840122f53db15437a0b921800a8` (README), `25b689a4a738a8a68ac7d998c74dca64a417ac8e` (índice).
 - No se adquirieron ni procesaron datos externos. La corrección es documental; CI pendiente.
 

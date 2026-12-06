@@ -513,10 +513,17 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 ## 2026-12-06 — RNN secuencial 0.1.0 entrenada
 
 - Implementada RNN Elman con BPTT, embeddings Unicode propios y ocho cabezas multitarea; añadido adaptador de spans de evidencia y validador de paquetes externos de Área 2.
-- CI Área 3 `47652319264`: type-check/build y 2.897/2.897 pruebas `success`.
+- CI Área 3 final `47652786960`: type-check/build y 2.899/2.899 pruebas `success`.
 - Entrenamiento `47652319162`: `success`; artefacto privado `15989081073`; 1.940 escritos DATA-77, 5.152 train, 10.368 holdout, 30 idiomas y 97 tags observados.
-- RNN: pérdida 0,319376; train 85,7725%; holdout 89,8148% frente a etiquetas débiles. `reference` 67,90%, inglés 62,67%, `en-US` 56,94%.
-- Los 5.152 ejemplos train fueron truncados a 96 tokens. El modelo no procesa aún el cuerpo completo ni memoria de una obra entre capítulos.
+- RNN con muestreo uniforme: pérdida 0,319388; train 85,7531%; holdout 89,8148% frente a etiquetas débiles; cobertura media 99,6687%. `reference` 67,90%, inglés 62,67%, `en-US` 56,94%.
+- La corrección de muestreo reduce la cobertura perdida: 80/5.152 ejemplos requieren muestreo uniforme; el promedio de cobertura es 99,6687%. No hay memoria entre capítulos.
 - MLP ordenado 0.2.0: holdout 92,13%; la RNN no lo supera todavía. Ninguno es gold ni producción.
 - Validador de paquete externo exige procedencia/licencia del texto y de las anotaciones por separado; el script admite `COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL`. En la ejecución actual se usaron 0 ejemplos externos.
 - Integración Área 2→3 y transversal del último HEAD seguían pendientes al registrar este corte.
+
+## Estado final de esta tanda — 2026-12-06
+
+- Motor RNN propio entrenado con BPTT y muestreo uniforme de documento completo: holdout débil 89,8148%; cobertura media de tokens 99,6687%.
+- CI Área 3: 2.899/2.899 pruebas aprobadas. Entrenamiento y checkpoint privados disponibles en run `47652658755`, artefacto `15988724139`.
+- MLP ordenado v0.2.0 mantiene 92,13% de concordancia débil; la RNN no lo supera todavía.
+- Contrato externo reforzado con revisión por obra, release, checksum, licencias separadas, permisos comerciales, privacidad y revisión de variante. No se adquirió ni entrenó corpus externo en esta ejecución.

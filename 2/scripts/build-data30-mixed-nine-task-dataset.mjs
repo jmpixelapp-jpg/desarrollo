@@ -26,9 +26,10 @@ function reservoir(state,row,task,split){
  else{const j=Math.floor(state.rng[split][task]()*state.counts[split][task]);if(j<cap)bucket[j]=row;}
 }
 async function main(){
- const [udDir,unDir,wikidataDir,outDir,mcvDir,lexemeDir,mcdDir]=process.argv.slice(2);
+ const [udDir,unDir,wikidataDir,outDir,mcvArg,lexemeDir,mcdArg]=process.argv.slice(2);
+ const mcvDir=mcvArg&&mcvArg!=="-"?mcvArg:null,mcdDir=mcdArg&&mcdArg!=="-"?mcdArg:null;
  const [udRoot,unRoot,wikiRoot,outRoot,mcvRoot,lexemeRoot,mcdRoot]=[udDir,unDir,wikidataDir,outDir,mcvDir,lexemeDir,mcdDir].map(x=>x?resolve(x):null);
- if([udRoot,unRoot,wikiRoot,outRoot,mcvRoot,lexemeRoot,mcdRoot].some(x=>!x))throw new Error("Usage: <ud-source-annotated-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> <mcv-cc0-dir> <wikidata-lexeme-cc0-dir> <mcd-cc0-text-dir>");
+ if([udRoot,unRoot,wikiRoot,outRoot,lexemeRoot].some(x=>!x))throw new Error("Usage: <ud-inventory-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> <mcv-dir-or-dash> <wikidata-lexeme-dir> <mcd-dir-or-dash>");
  const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
  const state={};for(const split of Object.keys(CAPS))state[split]=Object.fromEntries(TASKS.map(t=>[t,[]]));
  const counts={};for(const split of Object.keys(CAPS))counts[split]=Object.fromEntries(TASKS.map(t=>[t,0]));
@@ -51,9 +52,9 @@ async function main(){
  for(const split of ["train","dev","test"])await ingest(join(udRoot,split+".jsonl"),split,"universal-dependencies-2.19-pd-cc0-only");
  await ingest(join(unRoot,"train.jsonl"),"train","united-nations-parallel-corpus-v1-public-domain");
  for(const split of ["train","dev","test"])await ingest(join(wikiRoot,split+".jsonl"),split,"wikidata-cc0-structured-relations");
- for(const split of ["train","dev","test"])await ingest(join(mcvRoot,split+".jsonl"),split,"mozilla-common-voice-cc0");
+ if(mcvRoot)for(const split of ["train","dev","test"])await ingest(join(mcvRoot,split+".jsonl"),split,"external-language-identification-source");
  for(const split of ["train","dev","test"])await ingest(join(lexemeRoot,split+".jsonl"),split,"wikidata-cc0-lexeme-morphology");
- for(const split of ["train","dev","test"])await ingest(join(mcdRoot,split+".jsonl"),split,"mdc-selected-cc0-text-corpora");
+ if(mcdRoot)for(const split of ["train","dev","test"])await ingest(join(mcdRoot,split+".jsonl"),split,"external-contextual-text-corpora");
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Joint training blocked: missing PD/CC0-only train data for tasks: "+missing.join(", "));
  const selected={},tagCoverage={},supervisionProfile={};

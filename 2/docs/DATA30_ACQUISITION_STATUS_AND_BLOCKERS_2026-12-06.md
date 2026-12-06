@@ -80,7 +80,7 @@ El workflow `.github/workflows/data30-mixed-nine-objective-training.yml` prepara
 Fuentes auténticas verificadas actualmente:
 - traducción: ONU, 60.000 ejemplos;
 - semántica estructurada: Wikidata CC0, pendiente de que termine la consulta;
-- morfología: Wikidata Lexeme CC0, adquisición en curso;
+- morfología: Wikidata Lexeme CC0, 10.280 train / 657 dev / 642 test en 27 de 30 idiomas base;
 - reconocimiento: Common Voice CC0, pendiente de credencial MDC;
 - sintaxis y comprensión: objetivos débiles `machine-derived` derivados exclusivamente de frases CC0 de Common Voice;
 - contexto y generación: pares derivados de fuentes CC0 (Common Voice, frases financieras en español y literatura polaca de dominio público);
@@ -94,16 +94,15 @@ El constructor ya no usa el corpus original ni proxies derivados de ese corpus. 
 
 - ONU `47642274267`: success, artefacto publicado.
 - Common Voice `47642961798`: success técnico, sin artefacto por falta de `MDC_API_KEY`.
-- Wikidata relaciones `47642435156`: in progress, sin artefacto.
-- Wikidata Lexemes `47643029461`: success, 10.280/657/642 filas train/dev/test, 27/30 idiomas con datos, artefacto CC0 publicado.
-- UD estricta `47642693278`: descarga correcta, auditoría sin filas compatibles para DATA-30.
-- UD repetición estricta `47642954898`: pending.
-- Las ejecuciones antiguas `47641775063` y `47643857085` del entrenamiento mixto fueron canceladas antes del paso de entrenamiento; `47641744127` tenía solicitud de cancelación en curso al último chequeo. Los runs antiguos `47641106870`, `47641775063`, `47641744127` y `47643857085` fueron cancelados antes de producir un checkpoint utilizable. No hay checkpoint de nueve objetivos válido en esta actualización.
+- Wikidata relaciones `47644011528`: in progress, sin artefacto; las dos consultas antiguas se cancelaron.
+- Wikidata Lexemes `47643566602`: success, 10.280/657/642 filas train/dev/test, 27/30 idiomas con datos, artefacto CC0 publicado.
+- UD estricta `47643072407`: success; 1 treebank PD/CC0 (Old Turkish), sin tag DATA-30 y cero filas importadas.
+- Las ejecuciones antiguas `47641775063` y `47643857085` del entrenamiento mixto fueron canceladas antes del paso de entrenamiento; `47641744127` también fue cancelado. Los runs antiguos `47641106870`, `47641775063`, `47641744127` y `47643857085` fueron cancelados antes de producir un checkpoint utilizable. No hay checkpoint de nueve objetivos válido en esta actualización.
 
 ## Próximos pasos bloqueantes
 
-1. Completar la adquisición de Wikidata estructurado y Lexeme CC0; verificar manifiestos, hashes, conteos y tags.
-2. Repetir UD con la política final y guardar inventario/auditoría aunque el resultado sea cero cobertura.
+1. Completar la adquisición de Wikidata estructurado; el corpus Lexeme CC0 ya está adquirido, con cobertura parcial 27/30 idiomas base.
+2. Mantener el inventario UD estricto publicado; no hay treebanks PD/CC0 mapeables a DATA-30 en UD 2.19.
 3. Configurar `MDC_API_KEY` para descargar Common Voice CC0 y los tres corpus MDC CC0; ejecutar manualmente los workflows de Common Voice (con `enable_download=true`) y de MCD CC0.
 4. Buscar corpus de sintaxis, comprensión, contexto y variantes con evidencia PD/CC0 del texto y las anotaciones.
 5. Integrar solo artefactos que pasen la auditoría de derechos, integridad, splits y procedencia.

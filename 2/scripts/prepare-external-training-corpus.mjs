@@ -57,11 +57,11 @@ export function classifyExternalLicense(value) {
   if (typeof value !== "string" || !value.trim()) {
     return { status: "blocked", licenseId: "unknown", attributionRequired: false, reason: "missing-license" };
   }
-  const text = value.toLowerCase().replaceAll("_", "-").replace(/\\s+/g, " ").trim();
+  const text = value.toLowerCase().replaceAll("_", "-").replace(/\s+/g, " ").trim();
   if (["public domain", "public-domain", "public domain work"].includes(text)) {
     return { status: "approved", licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
   }
-  if (/cc0(?:-1\\.0| 1\\.0)?|creative commons zero|creativecommons\\.org\\/publicdomain\\/zero\\/1\\.0/.test(text)) {
+  if (/cc0(?:-1\.0| 1\.0)?|creative commons zero|creativecommons\.org\/publicdomain\/zero\/1\.0/.test(text)) {
     return { status: "approved", licenseId: "cc0-1.0", attributionRequired: false, reason: "cc0" };
   }
   return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-owner-pd-cc0-allowlist" };

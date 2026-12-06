@@ -35,17 +35,16 @@ La misión de Carpeta 2 es adquirir/producir conforme a sus contratos, preparar,
 
 Cuando el usuario diga «trabaja en la carpeta 2», «continúa en la carpeta 2» o una instrucción equivalente, esta carpeta es tu contexto operativo completo. Lee primero, en este orden:
 
-1. `INSTRUCCIONES_IA.md` (este archivo).
-2. `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`.
-3. `docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md` (mandato prioritario del propietario).
-4. `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`.
-5. `CONTRATO_INTEGRACION.md`.
-6. `PLAN_DE_TRABAJO.md`.
-7. `ESTADO_Y_PROGRESO.md`.
-8. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
-9. `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
-10. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`.
-11. `BITACORA_DE_DESARROLLO.md`.
+1. `PROJECT_PERMISSIONS.md` y `DESARROLLO_PARALELO_3_AREAS.md` (autoridad transversal y reglas de coordinación).
+2. `2/README.md` y `2/INSTRUCCIONES_IA.md` (responsabilidad vigente de DATA-30).
+3. `2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md` (uso y trazabilidad de materiales externos).
+4. `2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md` (procedimiento operativo de adquisición).
+5. `2/CONTRATO_INTEGRACION.md` (contratos entre áreas).
+6. `2/RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md` y `2/PLAN_DE_TRABAJO.md`.
+7. `2/ESTADO_Y_PROGRESO.md` y `2/BITACORA_DE_DESARROLLO.md`.
+8. `2/docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, `2/docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` e `INVENTARIO_MAESTRO_CAPACIDADES.md`.
+9. Políticas source-specific y manifiestos vigentes para cada fuente/release antes de cualquier adquisición o uso.
+10. Solo como contexto histórico, `2/docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md` y las continuidades fechadas que aún describan gates secuenciales; no ejecutarlas como mandatos actuales si contradicen las reglas anteriores.
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 

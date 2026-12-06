@@ -202,7 +202,7 @@ Se documentó `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. La búsqueda en 
 
 ## Ruta de adquisición propia por encargo — 2026-11-30
 
-Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`, que especifica los encargos de textos originales, derechos expresos, matriz de 30 idiomas, mínimos documentales, variantes, géneros, particiones y doble revisión. Las fuentes externas UD/OPUS/Common Voice siguen siendo referencias/evaluación bajo sus términos y no sustituyen los recursos propios. Estado: plan listo para ejecución, autores/contratos/documentos recibidos 0, paquetes 0/30.
+Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`, que especifica los encargos de textos originales, derechos expresos, matriz de 30 idiomas, mínimos documentales, variantes, géneros, particiones y doble revisión. Las fuentes externas UD/OPUS/Common Voice se evalúan individualmente por release, licencia, derechos de los textos subyacentes, privacidad, procedencia, continuidad y finalidad. Cuando una fuente/release supera esa revisión, puede admitirse como dato externo para los usos permitidos por sus términos y por la política vigente de COMPRENSIÓN-30; no se convierte por ello en corpus propio ni en gold humano. Common Voice conserva sus restricciones específicas de acceso, no redistribución y uso de voz/frases cortas descritas en su auditoría. Estado histórico del plan de corpus propio: autores/contratos/documentos recibidos 0, paquetes propios 0/30.
 
 ## Auditoría de Leipzig Corpora Collection — 30/30 en el catálogo, sin adquisición
 

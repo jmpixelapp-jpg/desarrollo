@@ -116,9 +116,12 @@ export function classifyPleiasLicense(value, { allowAttribution = false } = {}) 
     return { accepted: false, licenseId: "unknown", attributionRequired: false, reason: "missing-document-license" };
   }
   const normalized = value.toLowerCase().replaceAll("_", "-").replace(/\s+/gu, " ").trim();
-  if (["public domain", "public-domain", "public domain work", "public domain (us)", "us federal public domain",
-       "u.s. federal public domain", "public domain in the united states"].includes(normalized)) {
-    return { accepted: true, licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
+  if (["public domain", "public-domain", "public domain work"].includes(normalized)) {
+    return { accepted: true, licenseId: "public-domain", attributionRequired: false, reason: "provider-declared-public-domain" };
+  }
+  if (["public domain (us)", "us federal public domain", "u.s. federal public domain",
+       "public domain in the united states"].includes(normalized)) {
+    return { accepted: false, licenseId: "public-domain-us-only", attributionRequired: false, reason: "jurisdiction-limited-public-domain-excluded" };
   }
   if (["cc0", "cc0 1.0", "cc0-1.0", "creative commons zero",
        "https://creativecommons.org/publicdomain/zero/1.0/"].includes(normalized)) {

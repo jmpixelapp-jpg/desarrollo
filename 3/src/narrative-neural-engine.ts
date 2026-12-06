@@ -234,8 +234,8 @@ export class NarrativeNeuralEngine {
   }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralConfig = {}): NarrativeNeuralEngine {
-    invariant(Array.isArray(examples) && examples.length >= 2 && examples.length <= 250_000,
-      "Se requieren entre 2 y 250.000 ejemplos de entrenamiento.");
+    invariant(Array.isArray(examples) && examples.length >= 2 && examples.length <= 25_000,
+      "Se requieren entre 2 y 25.000 ejemplos de entrenamiento para esta versión del prototipo.");
     const inputSize = config.inputSize ?? 384;
     const hiddenSize = config.hiddenSize ?? 64;
     const epochs = config.epochs ?? 24;
@@ -245,6 +245,8 @@ export class NarrativeNeuralEngine {
     invariant(Number.isSafeInteger(hiddenSize) && hiddenSize >= 8 && hiddenSize <= 512, "hiddenSize fuera de rango.");
     invariant(Number.isSafeInteger(epochs) && epochs >= 1 && epochs <= 500, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate > 0 && learningRate <= 1, "learningRate fuera de rango.");
+    invariant(examples.length * inputSize * hiddenSize * epochs <= 1_500_000_000,
+      "Se superó el presupuesto computacional del entrenamiento; reduzca ejemplos, dimensiones o épocas.");
     const ids = new Set<string>();
     for (const example of examples) {
       validateExample(example);

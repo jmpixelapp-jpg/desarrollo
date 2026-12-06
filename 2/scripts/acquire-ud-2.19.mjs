@@ -28,13 +28,13 @@ async function findArchive(){
  if(!r.ok)throw new Error("LINDAT bitstream metadata API HTTP "+r.status);
  const payload=await r.json();
  const items=payload?._embedded?.metadatabitstreams??[];
- const candidates=items.filter(item=>typeof item.name==="string"&&item.name.startsWith("ud-treebanks-v2.19.")&&typeof item.id==="string");
+ const candidates=items.filter(item=>typeof item.name==="string"&&item.name.startsWith("ud-treebanks-v2.19.")&&item.id!==undefined&&item.id!==null&&String(item.id).length>0);
  const selected=candidates.sort((x,y)=>{
   const rank=v=>v.name.endsWith(".tgz")||v.name.endsWith(".tar.gz")?0:v.name.endsWith(".zip")?1:2;
   return rank(x)-rank(y);
  })[0];
  if(!selected)throw new Error("La API oficial de LINDAT no devolvió un bitstream de treebanks v2.19 para el handle 11234/1-6316.");
- const url="https://lindat.mff.cuni.cz/repository/server/api/core/bitstreams/"+encodeURIComponent(selected.id)+"/content";
+ const url="https://lindat.mff.cuni.cz/repository/server/api/core/bitstreams/"+encodeURIComponent(String(selected.id))+"/content";
  return {url,landingUrl:api.toString(),archiveName:selected.name,bitstreamId:selected.id};
 }
 function safePaths(list){for(const raw of list.split(/\r?\n/u).filter(Boolean)){const p=raw.replace(/\\/gu,"/");if(p.startsWith("/")||/^[A-Za-z]:/u.test(p)||p.split("/").includes(".."))throw new Error("Ruta insegura en tar: "+p);}}

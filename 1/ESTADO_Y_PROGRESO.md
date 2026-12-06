@@ -1,25 +1,4 @@
-## 2026-12-06 — primera adquisición y entrenamiento neuronal privado 30/30 verificados; ledger IA implementado
-
-### Entrenamiento real completado
-- Workflow GitHub Actions [`47618690814`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690814), commit de ejecución `6bddc472aa1c5c62881a1e5dcff72f64ef78b7f4`: **success** en adquisición, entrenamiento, consumo por runtime y limpieza final.
-- Adquisición: **30/30 idiomas**, una fuente exacta por idioma de la allowlist, **6.000 puntos de código por idioma**; total **180.000**. Cada fuente se dividió 75/25: 4.500 puntos de entrenamiento y 1.500 de holdout.
-- Entrenamiento estadístico: perfil Unicode n-gramas de 30 idiomas, 150 registros; tamaño 6.898.255 bytes; SHA-256 `ff5376301a0cfb1024ec106834b6d26a510579d2cfa62ee096b784fbf2eb5b42`.
-- Entrenamiento neuronal propio v0.3.0: 30 documentos, **134.970 ejemplos**, ventana de contexto de cuatro puntos, una época; pérdida final de entrenamiento **2,570987**. Holdout interno disjunto: **44.970 ejemplos**, NLL **3,050505**. Estas métricas miden predicción de siguiente punto de código, no comprensión semántica ni calidad lingüística general.
-- Checkpoint privado generado durante la ejecución: **50.631 bytes**, SHA-256 `54e9bed5d8460b46760145e2b117a452f75c7ceb021db0623801875a1571b3e9`. El perfil estadístico y el checkpoint fueron consumidos/verificados por el runtime en **30/30 idiomas** y el bundle de tres motores se ejecutó en 30/30.
-- Privacidad: `rawTextPersisted=false`, `rawTextUploaded=false`; la limpieza final del runner terminó correctamente. El checkpoint no se conserva ni se publica: esta ejecución acredita entrenamiento y verificación efímeros, no una copia persistente privada disponible para reutilización.
-
-### Ledger de evaluación interna por IA
-- Incorporado `src/runtime30-ai-evaluation-ledger.ts`, exportado desde `src/index.ts`, con tests en `tests/runtime30-ai-evaluation-ledger.test.mjs`.
-- Deriva estados por tag exacto de catálogo: 30 idiomas base y 97 tags totales. Matriz de 6 dimensiones × 5 escenarios; no hereda aceptación entre idioma base y variante.
-- `accepted-internal` exige cobertura completa, implementación completa, ejecución del runtime y CI aprobada. La matriz no está todavía poblada con 97 evaluaciones completas: **no se declara aceptación lingüística por la existencia del ledger ni por los tests de contrato**.
-
-### Validación y corrección
-- CI focal [`47620648919`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47620648919): **349/349 pruebas PASS**.
-- La ejecución de entrenamiento [`47620867638`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47620867638) falló en el paso de compilación/verificación antes de adquirir fuentes: TypeScript detectó un parámetro implícito `any` en el ledger. Se corrigió con tipo explícito en commit `c7914b439ecb17e9fee18388c54e497f4b3217cb`; esa ejecución fallida no descargó ni entrenó corpus.
-- En el commit corregido, Node.js 26 pasó en Ubuntu, Windows y macOS (**3/3**); builds TypeScript de Áreas 1, 2 y 3 pasaron. Las suites completas de Área 1 y la integración cruzada están en ejecución; no se anticipa su resultado.
-- Se requiere repetir el entrenamiento con el código corregido antes de considerar validado el checkpoint endurecido. La ejecución exitosa anterior acredita el modelo v0.3.0 y los datos; no acredita la validación adicional de checkpoint incorporada después.
-
----
+> **PRECEDENCIA VIGENTE — 2026-12-06:** este archivo es una bitácora acumulativa de RUNTIME-30. Sus entradas fechadas de «reference-only», fuentes bloqueadas o pipelines omitidos describen decisiones y ejecuciones de aquellos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
 ## 2026-12-06 — integridad del checkpoint neuronal y trazabilidad del estado v0.3.0
 

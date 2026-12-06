@@ -6,6 +6,7 @@
  * resource sets produce explicit abstention diagnostics, never invented parses.
  */
 import { MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS } from "./language-pragmatics.js";
+import { resolveLanguageTag } from "./language-catalog.js";
 import {
   processLanguageDocument,
   type LanguageDocumentRuntimeInput,
@@ -84,6 +85,15 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         engineVersion: "language-document-runtime@not-invoked",
         evidence: [],
         diagnostics: ["No linguistic-specialist layer was requested; specialist parsing was skipped."],
+      };
+    }
+    const language = resolveLanguageTag(request.languageTag);
+    if (language.status !== "catalogued" || language.canonicalTag !== request.languageTag) {
+      return {
+        engine: "linguistic-specialist",
+        engineVersion: "language-document-runtime@not-invoked",
+        evidence: [],
+        diagnostics: ["Specialist analysis abstained: requested language tag is not an exact canonical RUNTIME-30 catalogue entry."],
       };
     }
     const contextBefore = request.contextBefore ?? "";

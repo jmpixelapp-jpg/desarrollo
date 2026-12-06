@@ -1,3 +1,12 @@
+## 2026-12-06 — cierre de la validación de locale del adaptador especializado
+
+- El adaptador del motor lingüístico especializado vuelve a validar la etiqueta exacta contra el catálogo canónico antes de ejecutar el runtime. Las etiquetas desconocidas o variantes no aprobadas se abstienen sin invocar recursos.
+- Se añadieron pruebas que confirman la abstención para `xx`, `EN-us`, `es-MX` y `pt-AO`, y que una variante registrada como `pt-BR` sí alcanza el runtime.
+- Esto protege las rutas de llamada directa, no solo las que pasan por el orquestador.
+- Validación automatizada de este commit pendiente.
+
+---
+
 ## 2026-12-06 — precisión del informe de holdout del entrenamiento
 
 - Corregí una limitación textual obsoleta del informe: describía el holdout como el último 25% del libro, aunque el código ya separa un bloque de cada cuatro en 16 bloques distribuidos por toda la obra.

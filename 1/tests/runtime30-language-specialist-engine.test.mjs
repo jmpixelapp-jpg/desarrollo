@@ -154,3 +154,36 @@ test("uses distinct evidence IDs for repeated unavailable specialist analyses",a
  assert.notEqual(first.evidence[0]?.evidenceId,second.evidence[0]?.evidenceId);
  assert.notEqual(first.evidence[1]?.evidenceId,second.evidence[1]?.evidenceId);
 });
+
+
+test("abstains before specialist runtime for unsupported and non-canonical language tags",async()=>{
+ let calls=0;
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  runtime:()=>{calls++;throw new Error("runtime must not be called");}
+ });
+ for(const languageTag of ["xx","EN-us","es-MX","pt-AO"]){
+  const result=await engine.analyze({
+   text:"The manuscript fragment",languageTag,requestedLayers:["morphology","idioms"]
+  });
+  assert.equal(result.evidence.length,0);
+  assert.match(result.diagnostics.join(" "),/not an exact canonical RUNTIME-30 catalogue entry/);
+ }
+ assert.equal(calls,0);
+});
+
+test("allows exact catalogue variants to reach the specialist runtime",async()=>{
+ let calls=0;
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  runtime:input=>{
+   calls++;
+   assert.equal(input.languageTag,"pt-BR");
+   return {status:"complete",engineVersion:"variant-runtime",warnings:[],limitations:[],
+    morphologyProfiles:[],syntaxProfiles:[],grammaticalRelationProfiles:[],
+    semanticContextProfiles:[],semanticRelationProfiles:[],pragmaticsProfiles:[],interpretationProfiles:[]};
+  }
+ });
+ const result=await engine.analyze({text:"A menina chegou.",languageTag:"pt-BR",requestedLayers:["morphology"]});
+ assert.equal(calls,1);
+ assert.equal(result.evidence.length,1);
+ assert.equal(result.evidence[0]?.status,"unavailable");
+});

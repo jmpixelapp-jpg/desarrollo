@@ -64,6 +64,7 @@ test("does not apply an English-only checkpoint to non-English document text", (
     neuralEngine: trainedEngine()
   });
   assert.equal(report.neuralEvidence?.candidateCount, 0);
+  assert.equal(report.neuralEvidence?.languageSupported, false);
   assert.equal(report.neuralEvidence?.modelVersion, "0.2.0");
-  assert.ok(report.limitations.some(x => x.includes("solo se entrenó con ejemplos en inglés")));
+  assert.ok(report.limitations.some(x => x.includes("no contiene ejemplos de entrenamiento")));
 });

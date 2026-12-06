@@ -1,6 +1,6 @@
 # Common Corpus — evaluación de fuente candidata para adquisición
 
-> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **CANDIDATO — NO ADMITIDO:** la autorización del propietario permite usar corpus externos en COMPRENSIÓN-30 para entrenamiento y evaluación, sujeto a derechos y términos por documento/release. Esta ficha no acredita licencia ni aprobación. Antes de adquirir o procesar, aplicar [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
 
 
 **Fuente:** PleIAs Common Corpus  
@@ -20,7 +20,7 @@ La ficha visible declara actualmente los códigos `en, fr, de, zh, it, es, ja, p
 
 **No suficiente por sí solo para:** gold de idioma/variante (el idioma está descrito como detectado automáticamente), calidad narrativa completa si el documento carece de estructura original, evaluación de formatos binarios originales o evidencia de fidelidad de OCR/decodificación.
 
-La ficha describe que parte de la curación incluye corrección de texto digitalizado mediante modelos externos, filtrado de contenido y tratamiento de PII. Para nuestro flujo, esos textos procesados no sustituyen los originales: Área 1 debe leer y extraer los archivos fuente autorizados con el código propio, y el corpus Common Corpus puede ser una referencia secundaria de evaluación solo si los originales y la licencia por documento se pueden recuperar y auditar.
+La ficha describe que parte de la curación incluye corrección de texto digitalizado mediante modelos externos, filtrado de contenido y tratamiento de PII. Para nuestro flujo, esos textos procesados no sustituyen los originales: Área 1 debe leer y extraer los archivos fuente autorizados con el código propio, y el corpus Common Corpus puede ser candidato a entrenamiento o evaluación de componentes propios solo si los derechos de los originales y las licencias por documento se pueden recuperar y auditar, y la finalidad prevista está permitida.
 
 ## Decisión de admisión
 

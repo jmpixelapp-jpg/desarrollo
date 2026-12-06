@@ -58,6 +58,21 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, license: "CC0-1.0", operation });
   }
+  if (datasetId === "tatoeba-cc0") {
+    if (source.status !== "approved-cc0-original-sentences-only" ||
+        source.license !== "CC0-1.0" ||
+        source.datasetUrl !== "https://downloads.tatoeba.org/exports/sentences_CC0.tar.bz2" ||
+        !Array.isArray(source.rightsEvidence) ||
+        !source.rightsEvidence.includes("https://tatoeba.org/en/downloads") ||
+        !source.rightsEvidence.includes("https://en.wiki.tatoeba.org/articles/show/cc0-contributions") ||
+        source.currentAcquisition?.importer !== "2/scripts/acquire-tatoeba-cc0-original-sentences.mjs") {
+      throw new Error("Tatoeba CC0 original-sentence source approval is incomplete.");
+    }
+    if (!["metadata-review", "training-cc0-export"].includes(operation)) {
+      throw new Error("Tatoeba operation is outside its dedicated CC0-only original-sentence export scope.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, license: "CC0-1.0", operation });
+  }
   if (datasetId === "wikimedia-wikisource") {
     if (source.status !== "approved-with-per-work-license-review" ||
         source.rightsReviewPolicy !== "per-work-and-jurisdiction-not-site-wide" ||

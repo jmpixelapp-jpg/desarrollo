@@ -13,7 +13,7 @@
 
 - **DATA-30 — calendario gregoriano:** las pruebas de `source-acquisition-batch` rechazan fechas normalizables imposibles e incluyen los límites seculares: 1900 no es bisiesto y 2000 sí. La validación no autentica revisores ni declaraciones.
 
-> **Corte vigente — 2026-12-04:** los módulos heredados de importación/entrenamiento externo en Área 2 están bloqueados también a nivel de función. Integración transversal [#47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187) y Área 1 [#47280335034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335034): success. Cola de revisión humana publicada sin textos fuente; 194 slots no equivalen a revisiones/aprobaciones. Gates G-DATA-30/G-EXTRACT-30: 0/30. Detalle: [ESTADO_FASE_2_DATOS_30_IDIOMAS.md](ESTADO_FASE_2_DATOS_30_IDIOMAS.md).
+> **Snapshot histórico — 2026-12-04 (política supersedida):** los módulos heredados de importación/entrenamiento externo en Área 2 estaban bloqueados también a nivel de función. Integración transversal [#47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187) y Área 1 [#47280335034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335034): success. Cola de revisión humana publicada sin textos fuente; 194 slots no equivalen a revisiones/aprobaciones. Gates G-DATA-30/G-EXTRACT-30: 0/30. Detalle: [ESTADO_FASE_2_DATOS_30_IDIOMAS.md](ESTADO_FASE_2_DATOS_30_IDIOMAS.md).
 
 - **DATA-30 — fechas de revisión:** `src/source-acquisition-batch.ts` exige una fecha UTC real cuya forma canónica coincide con año/mes/día/hora declarados; admite precisión fraccionaria de 0–3 dígitos y rechaza días/meses imposibles que `Date.parse` normalizaría. Regresiones en `tests/source-acquisition-batch.test.mjs`. Es validación estructural, no autenticación de revisores. Especificación: [SOURCE_ACQUISITION_BATCH_0.5.0](docs/SOURCE_ACQUISITION_BATCH_0.5.0.md).
 
@@ -23,7 +23,7 @@ La autorización transversal de [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.
 
 Mantener separados los corpus externos y los originales humanos propios: los primeros no incrementan los 194 slots humanos, no prueban autoría interna ni se convierten automáticamente en gold. Las entradas antiguas que describen los guards `reference-only` son snapshots históricos de una política anterior; no describen el permiso vigente. Los bloqueos de una fuente/release o de un pipeline concreto se conservan con su alcance específico.
 
-La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+La guía operativa vigente es [DATA-159 — autorización expresa para utilizar materiales externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). La ficha anterior de referencia-only se conserva solo como historial supersedido.
 
 La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
 

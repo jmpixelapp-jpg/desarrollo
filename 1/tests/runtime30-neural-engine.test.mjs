@@ -3,7 +3,7 @@ import test from "node:test";
 import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
 import {
   Runtime30NeuralEngine,
-  evaluateRuntime30NeuralModel,
+  evaluateRuntime30NeuralModel,\n  evaluateRuntime30NeuralVocabularyCoverage,
   parseRuntime30NeuralCheckpoint,
   predictRuntime30NextCodePoint,
   serializeRuntime30NeuralCheckpoint,
@@ -312,4 +312,29 @@ test("routes all 97 catalogued base and regional tags to an explicit neural base
     }
   }
   assert.equal(checked,97);
+});
+
+
+test("measures holdout vocabulary coverage separately for each trained language", () => {
+  const checkpoint = trainRuntime30NeuralModel(docs, options);
+  const report = evaluateRuntime30NeuralVocabularyCoverage(checkpoint, [
+    { sourceId: "source-en", languageTag: "en", text: "the cat sleeps" },
+    { sourceId: "source-es", languageTag: "es", text: "el gato duerme" },
+  ]);
+  assert.equal(report.languagesEvaluated, 2);
+  assert.equal(report.perLanguage.length, 2);
+  assert.equal(report.codePoints, 27);
+  assert.equal(report.inVocabularyCodePoints + report.unknownCodePoints, report.codePoints);
+  assert.ok(report.codePointCoverage >= 0 && report.codePointCoverage <= 1);
+  assert.ok(report.distinctCodePointCoverage >= 0 && report.distinctCodePointCoverage <= 1);
+  assert.ok(report.perLanguage.every(row =>
+    row.inVocabularyCodePoints + row.unknownCodePoints === row.codePoints &&
+    row.coveredDistinctCodePoints + row.unknownDistinctCodePoints === row.distinctCodePoints
+  ));
+  assert.throws(() => evaluateRuntime30NeuralVocabularyCoverage(checkpoint, [
+    { sourceId: "not-approved", languageTag: "en", text: "not allowed" },
+  ]), /not in the checkpoint provenance/);
+  assert.throws(() => evaluateRuntime30NeuralVocabularyCoverage(checkpoint, [
+    { sourceId: "source-en", languageTag: "fr", text: "bonjour" },
+  ]), /language is not represented/);
 });

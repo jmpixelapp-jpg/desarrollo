@@ -4,7 +4,7 @@ import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
-import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,serializeRuntime30NeuralCheckpoint,trainRuntime30SpecialistCorpusProfiles,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest} from "../dist/index.js";
+import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,evaluateRuntime30NeuralVocabularyCoverage,serializeRuntime30NeuralCheckpoint,trainRuntime30SpecialistCorpusProfiles,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest} from "../dist/index.js";
 import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
@@ -235,7 +235,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   maxVocabulary:128
  });
  neuralTrainingDocuments.length=0;
- const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
+ const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);\n const neuralHoldoutVocabularyCoverage=evaluateRuntime30NeuralVocabularyCoverage(neuralCheckpoint,neuralHoldoutDocuments);
  dependencies.onProgress?.(Object.freeze({event:"neural-training-completed",languageCount:neuralCheckpoint.languageTags.length,trainingExamples:neuralCheckpoint.training.examples,epochs:neuralCheckpoint.epochs,finalLoss:neuralCheckpoint.training.finalLoss,holdoutExamples:neuralHoldoutEvaluation.examples,holdoutNll:neuralHoldoutEvaluation.meanNegativeLogLikelihood}));
  neuralHoldoutDocuments.length=0;
  dependencies.onProgress?.(Object.freeze({event:"specialist-corpus-training-started",languageCount:30,trainingDocuments:specialistTrainingDocuments.length,layers:["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","cultural-pragmatics","idioms","ambiguity"],trainingMode:"self-supervised-distributional-pretraining"}));
@@ -383,7 +383,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const runtimeEngineBundleLanguagesVerified=runtimeEngineBundleChecks.filter(item=>item.allThreeEnginesExecuted&&item.failureCount===0).length;
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
-  schemaVersion:"runtime30-authorized-literature-training-report/1.5.0",
+  schemaVersion:"runtime30-authorized-literature-training-report/1.6.0",
   status:"trained-and-runtime-verified",
   policyId:EXTERNAL_CORPUS_POLICY_ID,
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
@@ -490,7 +490,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   neuralHoldoutLanguagesEvaluated:neuralHoldoutEvaluation.languagesEvaluated,
   neuralHoldoutPerLanguage:neuralHoldoutEvaluation.perLanguage,
   specialistLayerCoverageByLanguage:report.runtimeEngineBundleChecks.map(item=>({languageBase:item.languageBase,executedEngines:item.executedEngines,failureCount:item.failureCount,layerStatuses:item.specialistLayerStatuses})),
-  neuralHoldoutMeanNegativeLogLikelihood:neuralHoldoutEvaluation.meanNegativeLogLikelihood,
+  neuralHoldoutMeanNegativeLogLikelihood:neuralHoldoutEvaluation.meanNegativeLogLikelihood,\n  neuralHoldoutVocabularyCoverage,
   trainingSequencesPerLanguage:12,
   trainingSequenceBoundaryPolicy:"each-contiguous-block-is-a-separate-training-record-and-neural-sequence",
   outputPath,

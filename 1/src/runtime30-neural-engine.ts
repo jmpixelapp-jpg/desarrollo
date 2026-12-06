@@ -422,6 +422,115 @@ export interface Runtime30NeuralEvaluationReport {
   }[];
 }
 
+
+export interface Runtime30NeuralVocabularyCoverageReport {
+  readonly codePoints: number;
+  readonly inVocabularyCodePoints: number;
+  readonly unknownCodePoints: number;
+  readonly codePointCoverage: number;
+  readonly distinctCodePoints: number;
+  readonly coveredDistinctCodePoints: number;
+  readonly unknownDistinctCodePoints: number;
+  readonly distinctCodePointCoverage: number;
+  readonly languagesEvaluated: number;
+  readonly perLanguage: readonly {
+    readonly languageTag: string;
+    readonly codePoints: number;
+    readonly inVocabularyCodePoints: number;
+    readonly unknownCodePoints: number;
+    readonly codePointCoverage: number;
+    readonly distinctCodePoints: number;
+    readonly coveredDistinctCodePoints: number;
+    readonly unknownDistinctCodePoints: number;
+    readonly distinctCodePointCoverage: number;
+  }[];
+}
+
+/**
+ * Measure how much of a disjoint evaluation corpus is representable by the
+ * trained vocabulary. This reports orthographic coverage only; it does not
+ * measure linguistic understanding or semantic quality.
+ */
+export function evaluateRuntime30NeuralVocabularyCoverage(
+  checkpoint: Runtime30NeuralCheckpoint,
+  documents: readonly Runtime30NeuralEvaluationDocument[],
+): Runtime30NeuralVocabularyCoverageReport {
+  validateCheckpoint(checkpoint);
+  if (!Array.isArray(documents) || documents.length === 0) {
+    throw new Error("Neural vocabulary coverage requires non-empty evaluation documents.");
+  }
+  const approved = new Set(checkpoint.sourceIds);
+  const vocabulary = new Set(checkpoint.vocabulary.filter(point => point !== "<unk>"));
+  const perLanguage = new Map<string, {
+    codePoints: number;
+    inVocabularyCodePoints: number;
+    distinct: Set<string>;
+    covered: Set<string>;
+  }>();
+  for (const document of documents) {
+    if (!document || !approved.has(document.sourceId)) {
+      throw new Error("Vocabulary coverage blocked: source is not in the checkpoint provenance.");
+    }
+    if (!checkpoint.languageTags.includes(document.languageTag)) {
+      throw new Error("Vocabulary coverage language is not represented by the checkpoint.");
+    }
+    if (typeof document.text !== "string" || document.text.length === 0) {
+      throw new Error("Vocabulary coverage requires non-empty evaluation text.");
+    }
+    const metrics = perLanguage.get(document.languageTag) ?? {
+      codePoints: 0,
+      inVocabularyCodePoints: 0,
+      distinct: new Set<string>(),
+      covered: new Set<string>(),
+    };
+    for (const point of Array.from(normalizeUnicodeCanonical(document.text))) {
+      metrics.codePoints++;
+      metrics.distinct.add(point);
+      if (vocabulary.has(point)) {
+        metrics.inVocabularyCodePoints++;
+        metrics.covered.add(point);
+      }
+    }
+    perLanguage.set(document.languageTag, metrics);
+  }
+  const rows = [...perLanguage.entries()]
+    .sort(([left], [right]) => compareOrdinal(left, right))
+    .map(([languageTag, metrics]) => {
+      const unknownCodePoints = metrics.codePoints - metrics.inVocabularyCodePoints;
+      const unknownDistinctCodePoints = metrics.distinct.size - metrics.covered.size;
+      return Object.freeze({
+        languageTag,
+        codePoints: metrics.codePoints,
+        inVocabularyCodePoints: metrics.inVocabularyCodePoints,
+        unknownCodePoints,
+        codePointCoverage: metrics.codePoints === 0 ? 0 : metrics.inVocabularyCodePoints / metrics.codePoints,
+        distinctCodePoints: metrics.distinct.size,
+        coveredDistinctCodePoints: metrics.covered.size,
+        unknownDistinctCodePoints,
+        distinctCodePointCoverage: metrics.distinct.size === 0 ? 0 : metrics.covered.size / metrics.distinct.size,
+      });
+    });
+  const codePoints = rows.reduce((sum, row) => sum + row.codePoints, 0);
+  const inVocabularyCodePoints = rows.reduce((sum, row) => sum + row.inVocabularyCodePoints, 0);
+  const distinct = new Set(rows.flatMap(row => {
+    const language = perLanguage.get(row.languageTag);
+    return language ? [...language.distinct].map(point => row.languageTag + "\\u0000" + point) : [];
+  }));
+  const coveredDistinct = rows.reduce((sum, row) => sum + row.coveredDistinctCodePoints, 0);
+  return Object.freeze({
+    codePoints,
+    inVocabularyCodePoints,
+    unknownCodePoints: codePoints - inVocabularyCodePoints,
+    codePointCoverage: codePoints === 0 ? 0 : inVocabularyCodePoints / codePoints,
+    distinctCodePoints: distinct.size,
+    coveredDistinctCodePoints: coveredDistinct,
+    unknownDistinctCodePoints: distinct.size - coveredDistinct,
+    distinctCodePointCoverage: distinct.size === 0 ? 0 : coveredDistinct / distinct.size,
+    languagesEvaluated: rows.length,
+    perLanguage: Object.freeze(rows),
+  });
+}
+
 /** Evaluate next-code-point prediction on a caller-supplied disjoint holdout. */
 export function evaluateRuntime30NeuralModel(
   checkpoint: Runtime30NeuralCheckpoint,

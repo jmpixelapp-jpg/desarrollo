@@ -9,7 +9,7 @@ import {
   LEGACY_REFERENCE_ONLY_POLICY_ID
 } from "../scripts/external-corpus-policy.mjs";
 
-test("owner permission authorizes bounded statistical training only from the exact 30-source allowlist", async () => {
+test("owner permission authorizes bounded statistical and private neural training only from the exact 30-source allowlist", async () => {
   const permission = await readFile(new URL("../../PROJECT_PERMISSIONS.md", import.meta.url), "utf8");
   const agent = await readFile(new URL("../../AGENTS.md", import.meta.url), "utf8");
   const evaluationPolicy = await readFile(new URL("../docs/RUNTIME30_AI_EVALUATION_POLICY.md", import.meta.url), "utf8");
@@ -19,6 +19,7 @@ test("owner permission authorizes bounded statistical training only from the exa
     assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
     assert.match(document, /authorized-literature-sources-v1\.json/u);
     assert.match(document, /entrenamiento estadístico/u);
+    assert.match(document, /entrenamiento privado de un motor neuronal multilingüe propio/u);
     assert.match(document, /perfiles privados derivados/u);
     assert.match(document, /no versionar.*corpus bruto|No versionar.*corpus bruto/isu);
   }

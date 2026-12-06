@@ -30,7 +30,7 @@ La selección activa ahora incorpora cinco familias no Mozilla: ONU Parallel Cor
 - La exportación oficial documenta que las frases CC0 son originales y no traducciones. El importador registra hash del archivo, fecha Last-Modified, ID por frase, hash por texto, licencia y splits.
 - Workflow: `.github/workflows/data30-acquire-tatoeba-cc0.yml`; artefacto privado con train/dev/test y manifiesto. La ejecución inicial falló únicamente por una aserción de test antigua que esperaba el bloqueo histórico; se corrigió para conservar el bloqueo genérico y admitir solo el export oficial. Reejecución en cola.
 - PleIAs: el primer shard Parquet completo se descargó y verificó correctamente, pero sus filas Open Culture no contenían documentos CC0 elegibles. No se aceptaron sus filas Public Domain (US). Se añadió `scan-pleias-cc0-shard-candidates.mjs`, que consulta solo columnas de metadatos mediante HTTP Range, sin leer ni descargar el texto, para encontrar shards con CC0 individual y tags exactos. Workflow de escaneo: `data30-scan-pleias-cc0-shards.yml`.
-- El constructor mixto ahora acepta Tatoeba CC0 y seis familias no Mozilla en total. El workflow requiere cinco artefactos centrales (ONU, Wikidata, Lexemes, tags exactos y Tatoeba) y consume PleIAs solo si existe un artefacto de shard CC0 verificado. Mantiene el gate estricto de nueve objetivos y 97 tags; no comienza si falta cobertura.
+- El constructor mixto ahora acepta Tatoeba CC0 y seis familias no Mozilla en total. El workflow requiere cinco artefactos centrales (ONU, Wikidata, Lexemes, tags exactos y Tatoeba) y consume PleIAs solo si existe un artefacto de shard CC0 verificado. Mantiene el gate de nueve objetivos y 30 idiomas base por objetivo; los 97 tags exactos siguen como referencia regional complementaria y no se infieren.
 
 
 ### Tatoeba CC0: adquisición verificada
@@ -71,7 +71,7 @@ La selección activa ahora incorpora cinco familias no Mozilla: ONU Parallel Cor
 | Contexto | Falta corpus PD/CC0 independiente de texto contextual |
 | Comprensión | Falta datos PD/CC0 independientes y evaluación fiable |
 | Generación | Hay textos fuente limitados, pero falta cobertura multilingüe/contextual suficiente |
-| Traducción | ONU aporta seis idiomas base; no cubre los 30 idiomas ni 97 tags |
+| Traducción | ONU aporta seis idiomas base; no cubre por sí solo los 30 idiomas |
 | Variante regional | Falta evidencia exacta por tag regional; no inferir variantes desde idioma base |
 
 ## Regla de entrenamiento
@@ -220,4 +220,4 @@ El constructor ya no usa el corpus original ni proxies derivados de ese corpus. 
 4. Buscar corpus de sintaxis, comprensión, contexto y variantes con evidencia PD/CC0 del texto y las anotaciones.
 5. Integrar solo artefactos que pasen la auditoría de derechos, integridad, splits y procedencia.
 6. Cuando estén los seis artefactos verificados, ejecutar el entrenamiento conjunto de las nueve tareas y publicar checkpoint, pérdidas por tarea, manifiesto y evaluación.
-7. No declarar 97/97 por tarea ni competencia completa sin muestras válidas y evaluación independiente en cada tag.
+7. No declarar cobertura 30/30 por objetivo hasta pasar la auditoría; tampoco declarar cobertura regional 97/97 ni competencia completa sin muestras válidas y evaluación independiente.

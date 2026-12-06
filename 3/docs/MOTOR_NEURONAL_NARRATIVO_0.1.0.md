@@ -12,7 +12,7 @@ El módulo implementa desde cero en TypeScript/JavaScript puro:
 
 1. Codificación determinista Unicode mediante rasgos léxicos y n-gramas de caracteres.
 2. Capa neuronal densa con activación tanh y retropropagación.
-3. Cabezas softmax independientes para clasificación multitarea: personaje, acontecimiento, diálogo, referencia, temporalidad, causalidad y coherencia.
+3. Cabezas softmax independientes para clasificación multitarea: personaje, memoria narrativa, acontecimiento, diálogo, referencia, temporalidad, causalidad y coherencia.
 4. Entrenamiento reproducible con semilla, tasa de aprendizaje y épocas configurables.
 5. Inferencia con alternativas, confianza y abstención por umbral.
 6. Evaluación holdout separada del entrenamiento.
@@ -42,7 +42,7 @@ const artifact = engine.exportArtifact();
 
 Comando: `npm run neural:train -- <train.jsonl> <test.jsonl> <checkpoint-privado.json> [epochs]`.
 
-El ejecutor exige ejemplos para las siete tareas (`character`, `event`, `dialogue`, `reference`, `temporal`, `causal`, `coherence`) en una misma corrida, con al menos dos clases por tarea y ejemplos de holdout para cada tarea. Valida procedencia y evidencia HTTPS, exige IDs y `workId` disjuntos entre train/test, calcula métricas por tarea, idioma base y variante exacta, y guarda checkpoint/métricas agregadas fuera del repositorio con permisos privados. No imprime ni persiste los textos fuente dentro del checkpoint.
+El ejecutor exige ejemplos para las ocho tareas (`character`, `memory`, `event`, `dialogue`, `reference`, `temporal`, `causal`, `coherence`) en una misma corrida, con al menos dos clases por tarea y ejemplos de holdout para cada tarea. Valida procedencia y evidencia HTTPS, exige IDs y `workId` disjuntos entre train/test, calcula métricas por tarea, idioma base y variante exacta, y guarda checkpoint/métricas agregadas fuera del repositorio con permisos privados. No imprime ni persiste los textos fuente dentro del checkpoint.
 
 ## Estado honesto
 
@@ -57,7 +57,7 @@ La exactitud de entrenamiento incluida en el reporte es diagnóstica, no una est
 
 ## Límites técnicos pendientes
 
-La codificación actual es una bolsa normalizada de n-gramas y no conserva una representación composicional del orden de acontecimientos a escala de obra. Las cabezas clasifican unidades de evidencia previamente segmentadas/anotadas; no extraen todavía menciones, eventos ni cadenas referenciales de texto libre. No existe aún memoria narrativa persistente dentro de los pesos ni un mecanismo neuronal de razonamiento causal. Estas funciones deben conectarse progresivamente con los analizadores y contratos narrativos ya presentes en Área 3, sin reemplazarlos ni convertir candidatos en hechos.
+La codificación actual es una bolsa normalizada de n-gramas y no conserva una representación composicional del orden de acontecimientos a escala de obra. Las cabezas clasifican unidades de evidencia previamente segmentadas/anotadas; no extraen todavía menciones, eventos ni cadenas referenciales de texto libre. La cabeza `memory` clasifica evidencias anotadas de retención, recuperación, actualización y olvido; todavía no implementa memoria persistente de largo plazo ni un mecanismo neuronal de razonamiento causal. Estas funciones deben conectarse progresivamente con los analizadores y contratos narrativos ya presentes en Área 3, sin reemplazarlos ni convertir candidatos en hechos.
 
 ## Datos y corpus
 

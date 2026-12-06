@@ -104,3 +104,15 @@ test("uses the pinned project-owned Unicode NFC implementation for neural traini
   ],sourceOptions);
   assert.deepEqual(decomposed,composed);
 });
+
+test("uses preceding document context for fragment prediction and never consumes future context",async()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const engine=new Runtime30NeuralEngine({checkpoint,topK:5});
+  const base=await engine.analyze({text:"the ",languageTag:"en",requestedLayers:["orthography"]});
+  const withBefore=await engine.analyze({text:"the ",contextBefore:"a quiet garden beside ",contextAfter:"future words",languageTag:"en",requestedLayers:["orthography"]});
+  const withoutFuture=await engine.analyze({text:"the ",contextBefore:"a quiet garden beside ",languageTag:"en",requestedLayers:["orthography"]});
+  assert.deepEqual(withBefore,withoutFuture);
+  assert.equal(withBefore.evidence[0]?.payload.precedingContextUsed,true);
+  assert.equal(base.evidence[0]?.payload.precedingContextUsed,false);
+  assert.equal(withBefore.evidence[0]?.payload.contextWindowSize,4);
+});

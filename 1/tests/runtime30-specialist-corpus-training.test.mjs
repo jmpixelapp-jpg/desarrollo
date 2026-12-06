@@ -19,6 +19,7 @@ test("all nine specialist objectives receive language-specific corpus signals in
   assert.equal(result.languagesTrained,30);
   assert.equal(result.documentsTrained,30);
   assert.deepEqual(result.layersTrained,RUNTIME30_SPECIALIST_TRAINING_LAYERS);
+  assert.equal(result.schema,"runtime30-specialist-corpus-pretraining/1.1.0");
   assert.equal(result.trainingMode,"self-supervised-distributional-pretraining");
   assert.equal(result.privacy.rawTextStored,false);
   assert.equal(result.privacy.literalFeaturesStored,false);
@@ -30,7 +31,9 @@ test("all nine specialist objectives receive language-specific corpus signals in
       assert.ok(layer.observations>0);
       assert.ok(layer.distinctFeatureCount>0);
       assert.ok(layer.retainedFeatureCount>0);
-      assert.ok(layer.features.every(feature=>/^[a-f0-9]{8}$/u.test(feature.keyHash)));
+      assert.ok(layer.features.every(feature=>/^[a-f0-9]{64}$/u.test(feature.keyHash)));
+      assert.equal(new Set(layer.features.map(feature=>feature.keyHash)).size,layer.retainedFeatureCount,
+        "distinct retained features must keep distinct SHA-256 identifiers");
     }
   }
 });

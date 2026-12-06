@@ -302,3 +302,8 @@ Fuentes oficiales:
 - CC0 de datos: https://github.com/common-voice/common-voice/blob/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/server/data/LICENSE
 - README de procedencia y excepción Europarl: https://github.com/common-voice/common-voice/blob/f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8/README.md
 - Guía de frases: https://common-voice.github.io/common-voice-docs/en/contribute/guidelines/sentences/
+
+
+## 15. Aclaración sobre ejecuciones MDC en la rama DATA-30
+
+Se revisaron los logs de los workflows de adquisición MDC que corren en la rama separada `work/data30-neural-engine-main-20261206`: los runs #3 (corpus CC0) y #9 (Common Voice LID) terminaron `success` únicamente porque detectaron que `MDC_API_KEY` no estaba configurada y salieron sin ejecutar la descarga. Los pasos de artefactos confirmaron que no había archivos que publicar. Por tanto, **no se cuentan como adquisiciones ni como entrenamiento** y no se han incorporado a la allowlist de RUNTIME-30 en `main`. El acceso MDC, si se necesita para audio o corpus adicional, requiere una cuenta con acceso aprobado y un secreto configurado de forma segura en GitHub Actions; nunca enviar la clave por chat ni versionarla.

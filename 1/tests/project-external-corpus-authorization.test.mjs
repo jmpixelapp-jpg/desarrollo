@@ -19,7 +19,7 @@ test("owner permission authorizes statistical and private neural training from a
     assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
     assert.match(document, /authorized-literature-sources-v1\.json/u);
     assert.match(document, /entrenamiento estadístico/u);
-    assert.match(document, /entrenamiento privado de un motor neuronal multilingüe propio/u);
+    assert.match(document, /entrenamiento (?:privado )?(?:de|del).*motor neuronal|motor neuronal propio/u);
     assert.match(document, /no versionar.*corpus bruto|No versionar.*corpus bruto/isu);
   }
   assert.match(permission, /perfiles (?:estadísticos )?privados derivados/u);

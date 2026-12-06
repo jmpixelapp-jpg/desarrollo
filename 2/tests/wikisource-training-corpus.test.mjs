@@ -456,7 +456,7 @@ test("DATA-148 rejects CC BY-SA transcription even when the underlying work is P
   await assert.rejects(prepareWikisourceTrainingCorpus({
     manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
     catalog, fetchImpl, minCodePoints: 20, delayMs: 0
-  }), /licencia de transcripción admitida/u);
+  }), /expectedTranscriptionLicenseId compatible/u);
   assert.equal(calls.length, 0, "no debe consultar ni adquirir una transcripción CC-BY-SA");
 });
 

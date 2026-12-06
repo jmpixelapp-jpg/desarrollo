@@ -44,3 +44,9 @@ El checkpoint `runtime30-char-context-window-v2` sustituye el baseline de un sol
 La inferencia ahora exige un tag presente en el checkpoint y utiliza el mismo contexto y embedding lingüístico que el entrenamiento. La evaluación holdout reproduce exactamente esa ruta de inferencia, por idioma, con NLL y top-1. Checkpoints antiguos `runtime30-char-context-v1` no son compatibles con el esquema v2 y deben conservarse separados; no migrar pesos reinterpretando sus dimensiones.
 
 **Alcance honesto:** esto mejora el contexto ortográfico local y el condicionamiento por idioma, pero sigue siendo un modelo neuronal pequeño de predicción de caracteres. No es todavía un encoder de documentos, Transformer, parser morfosintáctico ni modelo semántico. La pérdida de siguiente carácter no acredita comprensión. La arquitectura posterior deberá incorporar secuencias más largas, subpalabras/morfemas y objetivos multitarea, con evaluación fuera de obra y sin afirmar gold independiente.
+
+## Evidencia del especialista lingüístico: abstención explícita por capa
+
+El adaptador `Runtime30LanguageDocumentSpecialistEngine` ahora emite una evidencia `unavailable` por cada capa solicitada cuyo runtime no entregue perfiles: morfología, sintaxis, relaciones gramaticales, semántica contextual, relaciones semánticas, pragmática y ambigüedad. Cada abstención identifica la capa, versión del runtime y razón de indisponibilidad; no se inventa un análisis ni se confunde falta de recurso con una lectura negativa. Cuando hay perfiles reales, se conservan sus spans, estados y procedencia.
+
+Esta mejora hace visibles los huecos de recursos en el orquestador. No agrega por sí sola reglas, léxicos ni cobertura lingüística nueva; las capas siguen dependiendo de recursos revisados disponibles en el runtime.

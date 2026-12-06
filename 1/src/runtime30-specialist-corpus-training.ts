@@ -91,7 +91,7 @@ interface MutableLanguage {
 
 const MAX_FEATURES_PER_LAYER_LANGUAGE = 20_000;
 const RETAINED_FEATURES_PER_LAYER_LANGUAGE = 256;
-const CJK_LANGUAGES = new Set(["zh", "ja", "th"]);
+const ICU_WORD_SEGMENTATION_LANGUAGES = new Set(["zh", "ja", "th", "vi"]);
 
 const FEATURE_ENCODER = new TextEncoder();
 
@@ -133,8 +133,12 @@ function wordSegmenterFor(languageTag: string): Runtime30WordSegmenter | null {
 }
 
 function tokenizationStrategy(languageTag: string): Runtime30SpecialistLanguageTrainingSummary["tokenizationStrategy"] {
-  if (!CJK_LANGUAGES.has(languageTag.split("-")[0] ?? "")) return "unicode-letter-number-runs";
-  return wordSegmenterFor(languageTag) ? "icu-word-segmentation" : "unicode-codepoint-fallback";
+  const base = languageTag.split("-")[0] ?? "";
+  if (!ICU_WORD_SEGMENTATION_LANGUAGES.has(base)) return "unicode-letter-number-runs";
+  if (wordSegmenterFor(languageTag)) return "icu-word-segmentation";
+  return base === "zh" || base === "ja" || base === "th"
+    ? "unicode-codepoint-fallback"
+    : "unicode-letter-number-runs";
 }
 
 function createLanguage(languageTag: string): MutableLanguage {
@@ -177,14 +181,17 @@ function observe(language: MutableLanguage, layerName: Runtime30SpecialistTraini
 }
 
 function tokenize(text: string, languageTag: string): string[] {
-  if (CJK_LANGUAGES.has(languageTag.split("-")[0] ?? "")) {
+  const base = languageTag.split("-")[0] ?? "";
+  if (ICU_WORD_SEGMENTATION_LANGUAGES.has(base)) {
     const segmenter = wordSegmenterFor(languageTag);
     if (segmenter) {
       return Array.from(segmenter.segment(text))
         .filter(item => item.isWordLike !== false && /[\\p{L}\\p{M}\\p{N}]/u.test(item.segment))
         .map(item => item.segment);
     }
-    return Array.from(text).filter(character => /[\\p{L}\\p{M}\\p{N}]/u.test(character));
+    if (base === "zh" || base === "ja" || base === "th") {
+      return Array.from(text).filter(character => /[\\p{L}\\p{M}\\p{N}]/u.test(character));
+    }
   }
   return Array.from(text.matchAll(/[\\p{L}\\p{M}\\p{N}]+/gu), match => match[0] ?? "");
 }
@@ -259,7 +266,7 @@ export function trainRuntime30SpecialistCorpusProfiles(
       }
       // For scripts without whitespace-delimited words, retain within-sentence
       // character-sequence candidates instead of silently leaving morphology untrained.
-      if (CJK_LANGUAGES.has(document.languageTag.split("-")[0] ?? "")) {
+      if (["zh", "ja", "th"].includes(document.languageTag.split("-")[0] ?? "")) {
         const scriptUnits = Array.from(sentence).filter(character => /[\p{L}\p{M}\p{N}]/u.test(character));
         for (let width = 2; width <= 4 && width <= scriptUnits.length; width++) {
           for (let index = 0; index + width <= scriptUnits.length; index++) {

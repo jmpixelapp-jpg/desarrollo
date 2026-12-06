@@ -278,3 +278,23 @@ Estos workflows pertenecen al commit anterior, no al último commit documental `
 ## Precisión adicional — cobertura base y variantes regionales (2026-12-06)
 
 - `3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md`: se aclaró que priorizar la línea base de 30 idiomas no suspende el desarrollo paralelo de capacidades regionales. Las 97 variantes siguen dentro del alcance y de la aceptación final; 30/30 idiomas base no puede presentarse como cobertura 97/97.
+
+
+## Reconciliación de propiedad de adquisición y puertas entre áreas (2026-12-06)
+
+**Contradicción corregida en documentación de Área 3 y estado raíz:**
+
+- La arquitectura maestra asigna a Área 2 (DATA-30) la adquisición, recepción, preparación, ingesta, custodia y emisión de datasets/snapshots; Área 1 (RUNTIME-30) aporta procesamiento lingüístico/estructural y Área 3 consume/evalúa evidencia. Se corrigió esta asignación en `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md` y `3/docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`.
+- Los procedimientos de intake propio de Área 2 (`DATA_178`, `DATA_179`, `DATA_180`) quedan como ruta primaria; el staging de Área 1 se describe como herramienta separada para sus paquetes de runtime, no como dueño de adquisición DATA-30.
+- `ESTADO_INICIAL_FASES_30_IDIOMAS.md`: la secuencia «cerrar RUNTIME-30, luego DATA-30, luego COMPRENSIÓN-30» se reclasificó como propuesta histórica del 1 de diciembre y se sustituyó por el trabajo paralelo vigente.
+- `3/docs/PLAN_CIERRE_VALIDACION_HUMANA_30_IDIOMAS_97_VARIANTES.md`: se delimitó el plan al intake y gold humanos; ahora remite a la sección de COMPRENSIÓN-30 de `PROJECT_PERMISSIONS.md` y a la política específica de corpus. Se corrigió la referencia general a `AGENTS.md`, que regula RUNTIME-30 y no debe extrapolarse a Área 3.
+
+**Hallazgos cruzados pendientes, no modificados por propiedad de área:**
+
+- `2/README.md` conserva una declaración inicial de permiso `reference-only`/no adquisición que contradice la autorización DATA-159 y las instrucciones operativas recientes de Área 2.
+- `2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md` aún dice «antes de cualquier desarrollo de COMPRENSIÓN-30» y al cierre mantiene COMPRENSIÓN-30 bloqueada hasta terminar adquisición/preparación.
+- `2/docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md` mantiene «interpretación bloqueada» y en sus próximos pasos ordena mantener COMPRENSIÓN-30 bloqueada hasta completar adquisición/preparación.
+
+Esas frases contradicen la directiva raíz vigente `DESARROLLO_PARALELO_3_AREAS.md`, la arquitectura maestra y los encabezados actuales de `2/README.md`/`2/INSTRUCCIONES_IA.md` que ya ordenan trabajo simultáneo. No se editaron archivos de propiedad de Área 2 desde esta rama de Área 3; requieren reconciliación por el responsable de DATA-30. Hasta esa corrección, la regla raíz de desarrollo paralelo tiene precedencia y los gates DATA-30 solo limitan aceptación e integración dependiente.
+
+**Límite adicional:** esta tanda sigue siendo una revisión focalizada de documentos rectores y archivos de alta propagación; no equivale a cotejar semánticamente los 347 Markdown uno por uno.

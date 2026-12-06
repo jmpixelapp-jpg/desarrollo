@@ -2724,7 +2724,7 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Commits: `d3853f628adb0809f773bce5b352700e5a242436` (implementación identidad); `8420b00c302ce82dfddfcab6e6f3184343dee635` (prueba identidad).
 - GitHub Actions, workflow `Area 3 Literary Analysis Quality`, run `47608117446`: type-check SUCCESS y build/tests SUCCESS.
 - En el mismo push, `Cross-area contract integration` terminó CANCELLED y `Area 2-3 narrative integration` seguía PENDING al último chequeo. No se declara integración transversal aprobada.
-- Los cambios y pruebas usan datos sintéticos propios. La autorización de corpus listada en `PROJECT_PERMISSIONS.md` corresponde solo a RUNTIME-30 (`1/`), no a COMPRENSIÓN-30 (`3/`); no se utilizó corpus externo para entrenamiento, evaluación o fixtures.
+- Los cambios y pruebas de esta ejecución usaron datos sintéticos propios; no se utilizó corpus externo para entrenamiento, evaluación o fixtures. **Nota temporal:** esta entrada fue redactada antes de incorporar/reafirmar en la documentación la autorización específica de corpus externos para COMPRENSIÓN-30. La afirmación de que `PROJECT_PERMISSIONS.md` solo autorizaba RUNTIME-30 quedó supersedida por la sección independiente de Área 3 y por `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`; no debe usarse como regla vigente.
 
 
 ## 2026-12-06 — corrección de contradicciones sobre autorización de corpus externos

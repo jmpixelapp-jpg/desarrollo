@@ -11,6 +11,9 @@
 export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.1.0" as const;
 export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ngram-mlp-multitask-v1" as const;
 
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
+import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
+
 export type NarrativeNeuralTask =
   | "character"
   | "event"
@@ -125,6 +128,11 @@ function validateExample(example: NarrativeNeuralExample): void {
     "Tarea neuronal no admitida.");
   invariant(["external-corpus", "project-original", "synthetic-test"].includes(example.provenance.origin),
     "Origen de datos no admitido.");
+  const language = example.language as CorpusLanguage;
+  const targetVariants = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language];
+  invariant(Array.isArray(targetVariants), "Idioma fuera de los 30 idiomas objetivo: " + example.language);
+  invariant(targetVariants.includes(example.variant),
+    "Variante fuera del catálogo objetivo de 97 etiquetas: " + example.variant);
   invariant(["train", "calibration", "test"].includes(example.provenance.split), "Partición no admitida.");
   invariant(example.provenance.purpose === "training" || example.provenance.purpose === "calibration" ||
     example.provenance.purpose === "evaluation", "Finalidad de datos no admitida.");

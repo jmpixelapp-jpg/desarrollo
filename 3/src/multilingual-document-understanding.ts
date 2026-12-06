@@ -396,7 +396,7 @@ export function understandMultilingualDocument(
     for(let i=0;i<causalFragments.candidates.length;i+=1)pushUnit("causal","causal:"+i,causalFragments.candidates[i]!.connectiveEvidence);
     if(snapshot.text.length>0)pushUnit("coherence","coherence:document",evidence(snapshot,0,snapshot.text.length));
     neuralEvidence=classifyNarrativeEvidenceWithSequenceEngine({
-      snapshot,engine:neuralEngine,units,memoryState:options.neuralMemoryState
+      snapshot,engine:neuralEngine,units,...(options.neuralMemoryState?{memoryState:options.neuralMemoryState}:{})
     });
   }
 

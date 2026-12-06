@@ -1,3 +1,5 @@
+> **PRECEDENCIA DOCUMENTAL — 2026-12-06:** este archivo conserva cortes históricos de RUNTIME-30. Las declaraciones fechadas «reference-only» describen la política de aquel momento y quedaron supersedidas como prohibición general por [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). RUNTIME-30 conserva su allowlist específica para sus pipelines de entrenamiento; esa limitación no restringe el permiso transversal de DATA-30 ni COMPRENSIÓN-30. Los registros de workflows skipped siguen siendo hechos históricos y no se convierten en órdenes de prohibición general.
+
 ## 2026-12-06 — directiva operativa de evaluación por IA
 
 - El propietario confirmó que RUNTIME-30 no tendrá validación humana externa obligatoria. El asistente asume evaluación lingüística, revisión adversarial, corrección y regresiones para morfología, sintaxis, semántica, relaciones, pragmática e integración.

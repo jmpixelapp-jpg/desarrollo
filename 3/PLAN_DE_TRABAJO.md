@@ -2834,7 +2834,7 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [ ] Revisar derechos, privacidad, atribución, originalidad y variante por documento antes de capturar o admitir.
 - [ ] Conseguir una segunda fuente/titular y otro género por idioma; no asumir que MOT cumple el umbral de readiness.
 - [ ] Completar alcance regional/escritural en `targetVariantTagsByLanguage` desde los manifiestos del productor.
-- [ ] Ejecutar readiness 0.5.0 solo con evidencia original verificada; mantener Fase B bloqueada hasta Puerta A.
+- [ ] Ejecutar readiness 0.5.0 solo con evidencia original verificada. **Instrucción histórica sustituida:** la frase «mantener Fase B bloqueada hasta Puerta A» no es operativa; Fase B se desarrolla en paralelo y Puerta A condiciona la aceptación e integración dependiente.
  
 **Resultado honesto:** MOT es candidato documental para 16/30 idiomas; documentos descargados/admitidos 0; corpus reales acreditados 0/30.
 
@@ -2880,7 +2880,7 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 
 **Siguiente prioridad:** solicitar/acreditar corpus propios creados o encargados con cesión al proyecto mediante el intake de Área 1. Para evaluación externa, resolver por escrito derechos y finalidad antes de cualquier descarga. No tocar el lector/productor de Área 1 desde Área 3.
 
-**Estado:** 0 descargas; 0 recursos externos admitidos; 0/30 corpus reales acreditados; Puerta A abierta; interpretación profunda bloqueada. No se ejecutaron pruebas porque no hubo cambios de código.
+**Estado histórico al 2026-11-30:** 0 descargas; 0 recursos externos admitidos; 0/30 corpus reales acreditados; Puerta A abierta. La frase «interpretación profunda bloqueada» describe una regla de aquella fecha y queda sustituida por el mandato vigente de desarrollo paralelo. No usar este snapshot para inferir el estado actual de adquisición, CI o aceptación.
 
 ## Tarea documental completada — auditoría UD 2.19 de 30 idiomas (2026-11-30)
 

@@ -122,3 +122,16 @@ CI sobre HEAD `d3c5ea8fb513d7235f532483d5279a8a7dea1372` al momento de esta actu
 - Area 3 Literary Analysis Quality: `success`.
 
 No declarar CI global aprobado mientras los dos workflows en curso no hayan terminado. La PR #390 permanece abierta y mergeable; no se ha fusionado a `main`. La PR anterior #388 se cerró como supersedida por la nueva rama limpia.
+
+
+## 11. Cuarta pasada focalizada — referencias heredadas y adquisición asignada (2026-12-06)
+
+La inspección de documentos de descubrimiento y continuidad encontró referencias que todavía trataban como vigente el bloqueo general de adquisición del corte del 2026-12-05, y documentos de Área 3 que describían la solicitud a DATA-30 como ruta exclusiva. Se aclararon:
+
+- `2/docs/DATA_162_REFERENCE_SOURCE_CATALOG_30_LANGUAGES.md`: referencia ahora a DATA-159 vigente, no a la ficha reference-only histórica.
+- `2/docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md`: identificado como snapshot histórico; su bloqueo general del 5 de diciembre queda sustituido por PROJECT_PERMISSIONS y DATA-159 del 6 de diciembre. La revisión de derechos por obra/documento sigue siendo obligatoria.
+- `3/docs/AUTORIZACION_USO_CORPUS_EXTERNO_2026-12-02.md`, `3/docs/BITACORA_SESION_2026-12-02_CORPUS_EXTERNO.md`, `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md` y `3/docs/SOLICITUD_CORPUS_EXTERNO_A_AREA2_2026-12-02.md`: se aclara que DATA-30 conserva el intake primario de paquetes compartidos, mientras Área 3 puede adquirir directamente fuentes cuando contrato/ficha y política se lo asignen expresamente. Las solicitudes a DATA-30 son una ruta de coordinación, no una prohibición universal.
+
+**Alcance actualizado de la PR:** 23 archivos Markdown modificados (17 de la pasada anterior más 6 de esta pasada). Comparación con `main`: 24 commits ahead, 0 behind. Los seis archivos de esta pasada se comprobaron en busca de enlaces Markdown relativos: 0 destinos rotos. Junto con la comprobación anterior de los 17 archivos, el conjunto de 23 archivos modificados queda cubierto por las comprobaciones de enlaces realizadas.
+
+Esta pasada sigue siendo focalizada en contradicciones de permisos, procedencia y adquisición. No equivale a lectura línea por línea de los 1.050 Markdown. Los estados de fuentes individuales, lotes históricos, cuarentenas y restricciones técnicas no se amplían por esta corrección.

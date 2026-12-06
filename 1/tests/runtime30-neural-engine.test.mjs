@@ -40,6 +40,37 @@ test("trains a deterministic own neural checkpoint and lowers its training loss"
 });
 
 
+test("continues neural SGD from a compatible checkpoint and accumulates its training ledger",()=>{
+  const first=trainRuntime30NeuralModel(docs,options);
+  const nextDocuments=docs.map(document=>({...document,sourceId:document.sourceId+"-next"}));
+  const continued=trainRuntime30NeuralModel(nextDocuments,{
+    ...options,
+    authorizedSourceIds:new Set([...allowlist,"source-en-next","source-es-next"]),
+    manifestSha256:"b".repeat(64),
+    initialCheckpoint:first,
+    epochs:1,
+  });
+  assert.equal(continued.epochs,first.epochs+1);
+  assert.equal(continued.training.examples,first.training.examples*2);
+  assert.equal(continued.training.lossByEpoch.length,first.training.lossByEpoch.length+1);
+  assert.deepEqual(continued.sourceIds,["source-en","source-en-next","source-es","source-es-next"]);
+  assert.equal(continued.manifestSha256,"b".repeat(64));
+  assert.notDeepEqual(continued.embeddings,first.embeddings);
+});
+
+test("refuses incremental neural continuation when the vocabulary or language set changes",()=>{
+  const first=trainRuntime30NeuralModel(docs,options);
+  assert.throws(()=>trainRuntime30NeuralModel([
+    ...docs,
+    {sourceId:"source-en-next",languageTag:"en",text:"a completely novel glyph ΩЖ"},
+  ],{
+    ...options,
+    authorizedSourceIds:new Set([...allowlist,"source-en-next"]),
+    initialCheckpoint:first,
+    epochs:1,
+  }),/exactly compatible checkpoint/);
+});
+
 test("learns separate relative-position parameters instead of averaging context order away",()=>{
   const checkpoint=trainRuntime30NeuralModel(docs,options);
   const positionRows=Array.from({length:checkpoint.contextWindowSize},(_,index)=>

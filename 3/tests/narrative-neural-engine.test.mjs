@@ -134,3 +134,14 @@ test("serializes and reloads a validated private neural checkpoint", () => {
   const malformed = { ...artifact, encoderWeights: [[NaN]] };
   assert.throws(() => NarrativeNeuralEngine.fromArtifact(malformed), /Pesos del codificador inválidos/u);
 });
+
+test("rejects language variants outside the canonical 30-language 97-tag target catalog", () => {
+  const invalidVariant = { ...training[0], variant: "es-XX" };
+  assert.throws(() => NarrativeNeuralEngine.train([
+    invalidVariant, training[1]
+  ]), /catálogo objetivo de 97 etiquetas/u);
+  const invalidLanguage = { ...training[0], language: "xx", variant: "xx" };
+  assert.throws(() => NarrativeNeuralEngine.train([
+    invalidLanguage, training[1]
+  ]), /Idioma fuera de los 30 idiomas/u);
+});

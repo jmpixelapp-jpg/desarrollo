@@ -6,8 +6,6 @@ on:
     paths:
       - "2/scripts/acquire-ud-2.19.mjs"
       - "2/scripts/audit-ud-source-annotated-import.mjs"
-      - ".github/workflows/data30-acquire-ud.yml"
-      - "2/scripts/data30-multitask-neural-engine.mjs"
   workflow_dispatch:
 permissions:
   contents: read

@@ -306,8 +306,8 @@
           "The previous 2026-12-03 import is historical; current acquisition re-downloads and re-verifies the official CC0 export.",
           "Although 20 base tags appear, the export is highly imbalanced: only en, bn, fr, ru, sv and uk have more than 100 original sentences; ten base languages are absent."
         ],
-        "workflowRun": 47649303019,
-        "artifactName": "data30-tatoeba-cc0-original-sentences-47649303019",
+        "workflowRun": 47650360535,
+        "artifactName": "data30-tatoeba-cc0-original-sentences-47650360535",
         "archiveBytes": 7964404,
         "archiveSha256": "483274b89de5ffde1c82cfbb97ffed41cbd9372effaf2cb12ca57334e41e0537",
         "archiveLastModified": "Sat, 05 Dec 2026 06:27:15 GMT",
@@ -347,11 +347,31 @@
           "vi"
         ],
         "taskCounts": {
-          "language-recognition": 78145,
-          "syntax": 66278,
-          "comprehension": 66278,
-          "generation": 66278,
-          "context": 18350
+          "language-recognition": {
+            "train": 78145,
+            "dev": 4453,
+            "test": 4365
+          },
+          "syntax": {
+            "train": 66278,
+            "dev": 3807,
+            "test": 3683
+          },
+          "comprehension": {
+            "train": 66278,
+            "dev": 3807,
+            "test": 3683
+          },
+          "generation": {
+            "train": 66278,
+            "dev": 3807,
+            "test": 3683
+          },
+          "context": {
+            "train": 18350,
+            "dev": 1038,
+            "test": 995
+          }
         }
       }
     },

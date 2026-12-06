@@ -79,7 +79,7 @@ async function fetchPublicDatasetAttestation(item,fetchImpl){
      details?.locale!==item.datasetLocale||details?.licenseAbbreviation!=="CC0-1.0"||
      details?.task!=="ASR"||typeof details?.filename!=="string"||
      !details.filename.endsWith(".tar.gz")||!Number.isSafeInteger(Number(details.sizeBytes))||
-     Number(details.sizeBytes)<=0||!/common\\s*voice/iu.test(description)||!/27(?:\\.0)?/u.test(description)||
+     Number(details.sizeBytes)<=0||!description.toLowerCase().includes("common voice")||!description.includes("27.0")||
      croissant?.version!=="27.0"||croissant?.inLanguage!==item.datasetLocale||
      croissant?.license!=="https://creativecommons.org/publicdomain/zero/1.0/"||
      croissant?.url!==expectedUrl||item.datasetUrl!==expectedUrl){
@@ -186,11 +186,13 @@ export async function discoverCommonVoiceV27Targets({
   }));
   const attestations=verifiedLocaleAttestations??await loadVerifiedLocaleAttestations();
   const individualVerificationFailures=[];
+  let individualDetailsRequestCount=0;
   for(const attestation of attestations){
     if(!targets.has(attestation.languageTag))continue;
     if(byId.has(attestation.datasetId))continue;
     try{
       const verified=await fetchPublicDatasetAttestation(attestation,fetchImpl);
+      individualDetailsRequestCount+=2;
       const baseLanguage=targets.get(attestation.languageTag);
       byId.set(verified.datasetId,verified);
       matches.push(Object.freeze({
@@ -199,6 +201,7 @@ export async function discoverCommonVoiceV27Targets({
         approvedForDownload:false,downloaded:false,imported:false,trainingRecords:0
       }));
     }catch(error){
+      individualDetailsRequestCount+=2;
       individualVerificationFailures.push(Object.freeze({
         datasetId:attestation.datasetId,languageTag:attestation.languageTag,
         reason:error instanceof Error?error.message:"individual metadata verification failed"
@@ -220,7 +223,7 @@ export async function discoverCommonVoiceV27Targets({
     schemaVersion:"1.0.0",reportId:"DATA190-COMMON-VOICE-V27-EXACT-TARGET-DISCOVERY",
     generatedAt:new Date().toISOString(),source:"Mozilla Data Collective public REST API",
     query:{release:"v27.0",datasetFamily:"Scripted Speech",task:"ASR",license:"CC0-1.0",exactLocaleMatching:true},
-    discovery:{requestCount,pagesRead:requestCount,advertisedResultTotal:advertisedTotal??0,validatedDatasetMetadataCount:byId.size},
+    discovery:{catalogSearchRequests:requestCount,individualDetailsRequests:individualDetailsRequestCount,requestCount:requestCount+individualDetailsRequestCount,pagesRead:requestCount,advertisedResultTotal:advertisedTotal??0,validatedDatasetMetadataCount:byId.size},
     target:{baseLanguageCount:30,targetVariantCount:97},
     summary:{
       exactTargetTagMetadataMatchCount:matches.length,

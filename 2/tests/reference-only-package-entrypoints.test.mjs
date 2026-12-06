@@ -104,6 +104,6 @@ test("DATA-30 enables only source-registered CC0 acquisition and training entryp
   const policy = await import("../scripts/prepare-external-training-corpus.mjs");
   const registry = JSON.parse(await readFile(new URL("../data/external-training-sources/registry.json", import.meta.url), "utf8"));
   assert.equal(policy.validateExternalTrainingSourceAuthorization(registry, "tatoeba-cc0").license, "CC0-1.0");
-  assert.equal(policy.validateExternalTrainingSourceAuthorization(registry, "mozilla-common-voice").license, "CC0-1.0");
+  assert.throws(() => policy.validateExternalTrainingSourceAuthorization(registry, "mozilla-common-voice"), /no tiene autorización DATA-30 vigente/u);
   assert.throws(() => policy.validateExternalTrainingSourceAuthorization(registry, "pleias-common-corpus"), /no tiene autorización DATA-30 vigente/u);
 });

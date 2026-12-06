@@ -36,3 +36,11 @@ npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000
 La ejecución genera junto al perfil el archivo `.neural-checkpoint.json` y el informe `.report.json`. El workflow público de CI los mantiene solo en el runner temporal y los elimina al terminar; por tanto, CI valida adquisición/entrenamiento/reproducibilidad, pero no conserva un checkpoint reutilizable a largo plazo. No se suben pesos ni textos a GitHub.
 
 La evaluación holdout es interna a una única obra por idioma y mide predicción ortográfica de siguiente carácter. No acredita comprensión, generalización a otros géneros ni gold independiente.
+
+## Arquitectura neuronal contextual multilingüe v0.2.0
+
+El checkpoint `runtime30-char-context-window-v2` sustituye el baseline de un solo carácter por un predictor neuronal de ventana contextual de cuatro puntos de código. La representación compartida combina la media de los embeddings de los cuatro caracteres previos disponibles con un embedding aprendido específico del tag de idioma; una proyección `tanh` alimenta la cabeza softmax de siguiente carácter. Los gradientes actualizan embeddings de caracteres, embeddings de idioma y la cabeza de salida mediante SGD determinista.
+
+La inferencia ahora exige un tag presente en el checkpoint y utiliza el mismo contexto y embedding lingüístico que el entrenamiento. La evaluación holdout reproduce exactamente esa ruta de inferencia, por idioma, con NLL y top-1. Checkpoints antiguos `runtime30-char-context-v1` no son compatibles con el esquema v2 y deben conservarse separados; no migrar pesos reinterpretando sus dimensiones.
+
+**Alcance honesto:** esto mejora el contexto ortográfico local y el condicionamiento por idioma, pero sigue siendo un modelo neuronal pequeño de predicción de caracteres. No es todavía un encoder de documentos, Transformer, parser morfosintáctico ni modelo semántico. La pérdida de siguiente carácter no acredita comprensión. La arquitectura posterior deberá incorporar secuencias más largas, subpalabras/morfemas y objetivos multitarea, con evaluación fuera de obra y sin afirmar gold independiente.

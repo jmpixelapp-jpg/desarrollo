@@ -107,6 +107,9 @@ test("DATA-183 accepts only the exact dataset tags and never infers a regional v
 test("DATA-183 defaults to PD/CC0 and requires explicit attribution approval", () => {
   assert.equal(classifyPleiasLicense("Public Domain").accepted, true);
   assert.equal(classifyPleiasLicense("CC0-1.0").accepted, true);
+  assert.equal(classifyPleiasLicense("Public Domain (US)").accepted, false);
+  assert.equal(classifyPleiasLicense("US federal public domain").accepted, false);
+  assert.equal(classifyPleiasLicense("Publc Domain").accepted, false);
   assert.equal(classifyPleiasLicense("CC BY 4.0").accepted, false);
   assert.equal(classifyPleiasLicense("CC BY 4.0", { allowAttribution: true }).accepted, true);
   assert.equal(classifyPleiasLicense("ODC-By-1.0", { allowAttribution: true }).licenseId, "odc-by-1.0");

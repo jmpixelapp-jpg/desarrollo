@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: data30-ud-acquisition-and-subset-training
+  group: data30-ud-acquisition-only-v2
   cancel-in-progress: false
 jobs:
   acquire-and-train-source-tasks:

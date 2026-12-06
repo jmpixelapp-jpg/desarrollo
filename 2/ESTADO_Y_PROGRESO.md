@@ -2344,3 +2344,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Actualizados `2/README.md`, `PROJECT_PERMISSIONS.md` y `AGENTS.md` para separar el permiso de DATA-30 de la allowlist cerrada de RUNTIME-30 y de la política de COMPRENSIÓN-30.
 - **No se declara adquisición ni entrenamiento nuevo de Common Voice completado todavía:** esta entrega implementa el guard y el intake ejecutable; se requiere un release descargado y un manifiesto exacto por locale. Los corpus externos permanecen fuera del inventario de originales propios y no cuentan como gold ni cobertura de los 194 slots.
 - **CI pendiente** en el commit que contiene todos los cambios; no se afirma build o suite aprobados hasta revisar la ejecución completa.
+
+## 2026-12-06 — CI paralelo y autorización de corpus externos DATA-30
+
+- Workflow Área 2→3 `47617154261`: **1.314 pruebas de Área 2, 2.874 de Área 3 y 19 pruebas de integración** aprobadas, sin fallos. Auditoría de originales propios 30 idiomas/97 variantes aprobada.
+- Workflow transversal `47617243826`: build independiente de Áreas 1, 2 y 3; suites **2.344 + 9 guardas + 1.314 + 2.874 + 34 integraciones**, todas aprobadas, sin fallos.
+- El intake externo ahora distingue las autorizaciones: Common Voice v27.0 solo texto CC0 por locale; Wikisource con revisión por obra/jurisdicción y pin exacto. PleIAs full-text sigue bloqueado por límite técnico y Tatoeba histórico no se reutiliza.
+- La suite no acredita que se haya descargado Common Voice en esta tanda. El código de adquisición está habilitado bajo sus guards source-specific, pero aún requiere el release local y el manifiesto CC0 exacto por locale. Los corpus externos no cuentan como originales propios ni cobertura de los 194 slots.

@@ -46,6 +46,20 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "public-domain-or-CC0-per-row", operation });
   }
+  if (datasetId === "pd-text-corpus-bible") {
+    if (!source.status?.startsWith("source-rights-approved; pinned-edition-manifest;") ||
+        source.pinnedRevision !== "0bf4ed97ed6f115a37d9254d75f94bf97d0eab92" ||
+        source.acquisitionMode !== "Git sparse-checkout of only seven pinned Public Domain/CC0 edition directories; per-edition index and README rights verification; exact commit; no CC-BY or rights-uncertain editions" ||
+        JSON.stringify(source.allowedEditionCodes) !== JSON.stringify(["en","en-bsb","zh-Hant","zh-Hans","de","fr","es"]) ||
+        !Array.isArray(source.rightsEvidence) ||
+        !source.rightsEvidence.includes("https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/README.md")) {
+      throw new Error("PD Bible corpus per-edition rights approval or immutable commit pin is incomplete.");
+    }
+    if (!["metadata-review", "training-pinned-commit"].includes(operation)) {
+      throw new Error("PD Bible corpus operation is outside its pinned per-edition Public Domain/CC0 scope.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "per-edition-public-domain-or-CC0-1.0", operation });
+  }
   if (datasetId === "wikidata-exact-language-tags") {
     if (source.status !== "approved-cc0-exact-rdf-language-tags" ||
         source.license !== "CC0-1.0" ||

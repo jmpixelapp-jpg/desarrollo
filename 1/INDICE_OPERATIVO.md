@@ -1,3 +1,5 @@
+> **PRECEDENCIA VIGENTE — 2026-12-06:** índice y bitácora de RUNTIME-30. Las entradas fechadas que describen guards «reference-only», fuentes excluidas o workflows omitidos son snapshots históricos o límites específicos de pipelines. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md); la allowlist de 30 fuentes restringe los pipelines específicos de entrenamiento de RUNTIME-30, no las demás áreas.
+
 > **POLÍTICA VIGENTE — 2026-12-06:** RUNTIME-30 no requiere validación humana externa. El asistente asume evaluación lingüística por IA, revisión adversarial, corrección y regresiones. Fuente de verdad: [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Los contadores humanos históricos 0/30 y 0/97 no son métricas de progreso AI-evaluated. Los dos usos autorizados (estadístico y neuronal propio) se limitan a las mismas 30 fuentes exactas de la allowlist; ver [autorización neuronal](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md).
 
 ---

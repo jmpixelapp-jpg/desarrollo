@@ -7,10 +7,11 @@ export interface Area2OriginalWriting {
   readonly thirdPartyContentUsed: boolean; readonly goldStatus: string;
 }
 const TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
-  "character", "event", "dialogue", "reference", "temporal", "causal", "coherence"
+  "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
 const SIGNALS: Readonly<Record<NarrativeNeuralTask, RegExp>> = Object.freeze({
   character: /\b(?:mr|mrs|ms|dr|professor|captain|madam|monsieur|madame|herr|frau|señor|señora|don|dona|signor|signora|先生|小姐|女士|老师|博士|さん|くん|씨|님|السيد|السيدة|श्री|श्रीमती|senhor|senhora)\b|(?:said|replied|asked|whispered|answered|called|dijo|respondió|preguntó|susurró|contesto|chiamò|répondit|fragte|sagte|disse|сказал|говорил|قال|قالت|말했다|述べた|说道|回答|问道)/iu,
+  memory: /\b(?:remember(?:ed|s|ing)?|recall(?:ed|s|ing)?|forget|forgot|forgotten|memory|memories|kept in mind|remind(?:ed|s)?|record(?:ed|s)?|recordaba|recordó|recuerda|recordar|memoria|olvid(?:ó|ar|ado|aba)|acord(?:ó|ar|aba)|se acordó|no olvid(?:ó|ar)|se souvenir|rappel(?:er|é)|mémoire|erinner(?:n|te|ung)|gedächtnis|ricord(?:are|ò|ava)|помн(?:ю|ил|ить)|забыл|память|记得|记忆|忘记|覚え|記憶|忘れ|기억|잊었|स्मरण|याद|भूल|تذكر|ذاكرة|நினைவ|மறந்த)\b/iu,
   event: /\b(?:arrived|left|opened|closed|found|lost|entered|returned|moved|stopped|started|changed|broke|built|carried|discovered|decided|waited|fell|rose|llegó|salió|abrió|cerró|encontró|perdió|entró|regresó|movió|detuvo|comenzó|cambió|construyó|descubrió|decidió|esperó|cayó|arriv|partit|ouvert|fermé|gefunden|ging|kam|tornò|arrivò|открыл|пришел|ушел|打开|来到|离开|发现|开始|结束|開け|戻っ|始め|찾았|도착|떠났|खोला|आया|गया|دخل|خرج|وصل|عاد|செய்த|வந்த|சென்ற)\b/iu,
   dialogue: /["“”«»「」『』‘’]|\b(?:dialogue|conversation|said|replied|asked|whispered|dijo|respondió|preguntó|diálogo|conversación|répondit|demanda|dialog|gespräch|disse|rispose|диалог|сказал|разговор|对话|说道|问道|会話|言った|대화|말했다|संवाद|बोला|حوار|قال|உரையாடல்)\b/iu,
   reference: /\b(?:he|she|they|him|her|them|his|hers|their|theirs|it|its|this|that|these|those|who|whom|whose|él|ella|ellos|ellas|lo|la|le|les|su|sus|este|esta|ese|esa|il|elle|ils|elles|lui|leur|der|die|das|er|sie|ihm|ihr|sein|loro|egli|он|она|они|его|ее|их|это|这个|那个|他们|她们|これ|それ|彼|彼女|그|그녀|그들|वह|वे|उसका|उनका|هو|هي|هم|هذا|ذلك|அவன்|அவள்|அவர்கள்)\b/iu,

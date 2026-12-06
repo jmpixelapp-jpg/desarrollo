@@ -11,7 +11,6 @@ const guardPath = resolve(area2Root, "../1/scripts/external-corpus-policy-block.
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const guardedOperations = [
   "audit:owned-written-corpus:acquire",
-  "prepare:wikisource-training-corpus",
   "acquire:human-test-sample",
   "acquire:human-test-github-sample",
   "audit:human-test-corpus",
@@ -62,7 +61,6 @@ const guardedDirectScripts = [
   "acquire-human-pd-cc0-test-corpus.mjs",
   "acquire-human-pd-cc0-github-test-corpus.mjs",
   "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs",
-  "prepare-wikisource-training-corpus.mjs",
   "audit-storysparkqa-sample.mjs",
   "audit-litbank-source.mjs",
   "acquire-pleias-common-corpus.mjs",
@@ -82,4 +80,17 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
     assert.match(result.stderr, /BLOCKED: .*reference-only external-resource policy/u, script + " must identify the owner policy");
     assert.doesNotMatch(result.stdout, /downloaded|acquired|audit completed/iu, script + " must not report work");
   }
+});
+
+
+test("Wikisource DATA-30 intake uses its source-specific authorization instead of the RUNTIME-30 reference-only hard stop", () => {
+  const command = packageJson.scripts["prepare:wikisource-training-corpus"];
+  assert.equal(command, "npm run build && node scripts/prepare-wikisource-training-corpus.mjs");
+  const source = spawnSync(process.execPath, [resolve(area2Root, "scripts", "prepare-wikisource-training-corpus.mjs")], {
+    cwd: area2Root, encoding: "utf8", timeout: 5_000
+  });
+  assert.equal(source.error, undefined);
+  assert.notEqual(source.status, 0, "missing reviewed manifest must fail closed");
+  assert.match(source.stderr, /--manifest y --dataset-version son obligatorios/u);
+  assert.doesNotMatch(source.stderr, /EXTERNAL CORPUS OPERATION BLOCKED|reference-only external-resource policy/u);
 });

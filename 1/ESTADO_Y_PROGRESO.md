@@ -1,3 +1,14 @@
+## 2026-12-06 — correcciones de integración neuronal y trazabilidad de evaluación
+
+- El adaptador neuronal ahora respeta `requestedLayers`: si `orthography` no fue solicitada, omite la inferencia de siguiente punto de código y no emite evidencia fuera del contrato.
+- Los IDs de evidencia neuronal incluyen un contador por instancia para evitar colisiones cuando se repite una solicitud idéntica. Se añadieron regresiones para ambos comportamientos.
+- Se corrigió el reporte del holdout de entrenamiento: el split real reserva cada cuarto bloque de 16 bloques contiguos (25% intercalado), no el último 25% del texto. El reporte y las pruebas ahora describen el método real.
+- Commits: `56e9837e7b5cabbc619aac84da1c5b557d2e1d34` (motor neuronal), `9cfcba568dcc272daa4a5e762945810d97422480` (pruebas neuronales), `df1ad24d5de37a31e3f4b3e954022b490cadd852` (metadatos holdout) y `b56f5dd60594115b115601028839eee43d641ac4` (regresiones holdout).
+- La ejecución de entrenamiento dedicada se activó para el commit `9cfcba568dcc272daa4a5e762945810d97422480` (run `47623072174`); la verificación técnica también se activó (run `47623072291`). Ambos estaban pendientes al consultarse. No se declara nuevo checkpoint ni build aprobado hasta que terminen.
+- Límite técnico actual: el modelo neuronal sigue siendo un predictor de siguiente punto de código con ventana de cuatro caracteres; el entrenamiento real no demuestra comprensión semántica. Las capas lingüísticas sin recursos revisados continúan absteniéndose explícitamente.
+
+---
+
 ## 2026-12-06 — redacción de errores del motor lingüístico especializado
 
 - El adaptador del runtime lingüístico ya no expone el mensaje crudo de errores rechazados; conserva el código estable y redacta los detalles para evitar que un parser/validador filtre fragmentos del manuscrito.
@@ -36,11 +47,14 @@
 - Commits: `f614f5177b8c2047c85dedbc3ea945fe1da99384` (código) y `c68dd9b59537e0f61860c22e6bb627a6d66531f7` (pruebas).
 - **Validación pendiente:** Actions todavía no ha confirmado build ni suite de motores para estos cambios.
 
-## Política de corpus aplicada
+## Política de corpus aplicada — actualización de autorización 2026-12-06
 
-- La restricción más reciente del proyecto limita el corpus externo a validación/pruebas funcionales; solo CC0 1.0 o dominio público verificable.
-- No se utilizarán textos externos ni derivados para entrenamiento neuronal/estadístico o para poblar recursos del producto mientras esa restricción siga vigente.
-- El desarrollo de capacidades y entrenamiento debe usar datos propios del proyecto; los textos de prueba externos se mantienen fuera de artefactos públicos y se registran con procedencia/licencia/hash.
+- La autorización del propietario `OWNER-CC0-PD-TRAINING-2026-12-05` permite entrenamiento estadístico privado con las 30 fuentes exactas de `data/external-corpus/authorized-literature-sources-v1.json`.
+- La ampliación `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` autoriza además entrenamiento privado del motor neuronal propio con esas mismas 30 fuentes exactas. Esta autorización posterior sustituye la nota histórica de uso exclusivamente para validación; no amplía la allowlist.
+- Solo se admiten CC0 1.0 o dominio público verificable por obra y jurisdicción. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier fuente fuera de la lista siguen bloqueados.
+- El pipeline dedicado `train-approved-literature-runtime30.mjs` adquiere, verifica, divide, entrena los perfiles estadísticos y el predictor neuronal propio, evalúa un holdout interno y comprueba el consumo por el runtime. No equivale a un corpus anotado ni a validación gold.
+- Texto bruto y OCR son transitorios; no se suben ni versionan. Los perfiles derivados, checkpoints y reportes deben permanecer privados, fuera del repositorio, con hashes y procedencia. No se incorporan automáticamente al producto.
+- Los adaptadores genéricos/legacy permanecen bloqueados. No copiar código, pesos ni modelos de terceros.
 
 ---
 

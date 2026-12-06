@@ -65,7 +65,7 @@ function datasetListUrl(page) {
   // This avoids API array-filter encoding differences and prevents silent omissions.
   return url;
 }
-function verifySummary(item) {
+export function verifySummary(item) {
   return item && typeof item.id === "string" &&
     typeof item.name === "string" && RELEASE.test(item.name) &&
     typeof item.locale === "string" &&
@@ -81,7 +81,7 @@ function verifyDetail(detail, summary) {
     detail?.task === "ASR" &&
     RELEASE.test(detail?.name ?? "");
 }
-function verifyCroissant(metadata, detail) {
+export function verifyCroissant(metadata, detail) {
   return metadata?.["@type"] === "sc:Dataset" &&
     metadata?.inLanguage === detail.locale &&
     CC0_URLS.has(metadata?.license) &&

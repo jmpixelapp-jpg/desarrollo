@@ -31,25 +31,3 @@ test("DATA-30 rejects Common Voice locale attestations before inspecting their c
 test("DATA-30 rejects Common Voice prepared records before inspecting their contents", () => {
   assert.throws(() => assertArea2CommonVoicePreparedRecords([{datasetId:"mozilla-common-voice"}]), {code:"SOURCE_NOT_ALLOWLISTED"});
 });
-
-
-test("Common Voice training rechecks release, exact source page, text-only fields and SHA-256 at the trainer boundary", () => {
-  const text = "A short verified sentence.";
-  const record = {
-    datasetId: "mozilla-common-voice",
-    datasetVersion: "v27.0",
-    license: "cc0-1.0",
-    textType: "sentence",
-    audioIncluded: false,
-    speakerMetadataIncluded: false,
-    languageTag: "th",
-    sourceUrl: "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
-    text,
-    textSha256: createHash("sha256").update(text, "utf8").digest("hex")
-  };
-  assert.equal(assertArea2CommonVoicePreparedRecords([record]), true);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,textSha256:"0".repeat(64)}]), /SHA-256/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,datasetVersion:"v26.0"}]), /schema/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,sourceUrl:"https://example.org/datasets/id"}]), /official dataset page/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,audioIncluded:true}]), /schema/u);
-});

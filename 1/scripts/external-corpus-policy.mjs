@@ -12,6 +12,8 @@ const DENIED_LICENSES = new Set([
 ]);
 const CC0_REPOSITORY = "tideswellgroup/multilingual-classics-markdown";
 const CC0_COMMIT = "9b46e42725b2a7409d057eed93498682a3801099";
+const COMMON_VOICE_REPOSITORY = "common-voice/common-voice";
+const COMMON_VOICE_COMMIT = "f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8";
 const GUTENBERG = new Map([
   ["project-gutenberg-ro-nuvele-64597", {
     ebookId:64597,title:"Nuvele",author:"Ion Luca Caragiale",
@@ -44,7 +46,7 @@ export function assertExternalTrainingDisabled(operation = "generic external tex
 export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
     "BLOCKED: " + operation + " is outside the source-by-source RUNTIME-30 owner grant " +
-    EXTERNAL_CORPUS_POLICY_ID + ". The dedicated statistical and privately authorized project-owned neural trainers may use any number of individually verified CC0/public-domain works recorded in the versioned registry. Generic Tatoeba/Common Voice/UD, LitBank, StorySparkQA and historical adapters remain disabled until separately verified and integrated through a source-specific adapter; raw source text must never be persisted, printed, uploaded or committed."
+    EXTERNAL_CORPUS_POLICY_ID + ". The dedicated statistical and privately authorized project-owned neural trainers may use any number of individually verified CC0/public-domain works recorded in the versioned registry. Generic Tatoeba/UD, LitBank, StorySparkQA and historical adapters remain disabled; only the explicitly pinned Common Voice CC0 sentence-collector adapter is admitted; raw source text must never be persisted, printed, uploaded or committed."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
   throw error;
@@ -71,6 +73,25 @@ export function assertApprovedTestValidationSource(source) {
         typeof source.path !== "string" || !source.path.startsWith("books/") ||
         !source.licenseProofUrl?.includes("/" + CC0_COMMIT + "/LICENSE-CONTENT.md")) {
       rejectSource(id,"SOURCE_NOT_ALLOWLISTED","CC0 source is not pinned or lacks per-work rights evidence.");
+    }
+    return true;
+  }
+  if (source.sourceType === "common-voice-sentence-collector") {
+    const expectedPath = "server/data/" + String(source.locale ?? "") + "/sentence-collector.txt";
+    const expectedBase = "https://github.com/" + COMMON_VOICE_REPOSITORY + "/blob/" + COMMON_VOICE_COMMIT + "/";
+    if (source.collectionLicense !== "CC0-1.0" ||
+        source.workLicense !== "CC0-1.0" ||
+        source.cc0Verified !== true ||
+        source.sourceRepo !== COMMON_VOICE_REPOSITORY ||
+        source.sourceCommit !== COMMON_VOICE_COMMIT ||
+        source.path !== expectedPath ||
+        !/^[a-f0-9]{40}$/u.test(String(source.blobSha ?? "")) ||
+        !Number.isSafeInteger(source.blobSize) || source.blobSize < 4000 || source.blobSize > 70 * 1024 * 1024 ||
+        source.licenseProofUrl !== expectedBase + "server/data/LICENSE" ||
+        source.sourceProofUrl !== expectedBase + "README.md" ||
+        source.sentencePolicyUrl !== "https://common-voice.github.io/common-voice-docs/en/contribute/guidelines/sentences/" ||
+        source.rightsJurisdiction !== "Worldwide") {
+      rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Common Voice sentence source is not pinned to the CC0 sentence-collector file and its proof documents.");
     }
     return true;
   }

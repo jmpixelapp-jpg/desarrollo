@@ -49,38 +49,32 @@ Cuando el usuario diga «trabaja en la carpeta 2», «continúa en la carpeta 2�
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 
-## 1. Tu misión
+## 1. Tu misión — DATA-30
 ## Misión exclusiva
-Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a partir de texto estructurado y evidencias. Debe recuperar información con precisión, mantener ambigüedades visibles y formar un conocimiento narrativo verificable.
+Construir el subsistema de **adquisición, producción, preparación, validación, almacenamiento, versionado y trazabilidad de escritos y materiales lingüísticos** para 30 idiomas y 97 tags. DATA-30 entrega datos íntegros y evidencia verificable a las áreas consumidoras; no es propietaria del runtime lingüístico ni de la interpretación narrativa.
 
 ### Incluye
-- Detección de menciones y candidatos de entidades: personajes, animales, lugares, objetos, grupos, instituciones y conceptos.
-- Resolución de identidad, nombres, alias, homónimos, cambios de nombre, identidades ocultas y fusiones solo con autorización explícita.
-- Correferencia nominal, pronominal, descriptiva y elíptica; sujetos omitidos, hablantes y participantes del diálogo.
-- Acciones, predicados, participantes, roles semánticos, estados, intenciones explícitas y cambios de estado.
-- Acontecimientos, escenas como unidades referidas por la ingesta, secuencias, cadenas de eventos y vínculos explícitos.
-- Relaciones entre personajes y sus transiciones, alianzas, conflictos y cambios, siempre con evidencia.
-- Conocimiento de personajes: qué sabe, cree, ignora, descubre, oculta, comunica o recibe cada personaje y cuándo.
-- Ideas, temas, observaciones, preguntas y respuestas, compromisos, promesas, secretos, revelaciones y asimetrías de información.
-- Objetos, atributos, posesión, localización, estados y trayectorias.
-- Lugares, presencia, desplazamientos y transiciones.
-- Referencias temporales, anclas, intervalos, simultaneidad y orden parcial de acontecimientos.
-- Grafo de conocimiento narrativo, afirmaciones, procedencia, historial y actualizaciones incrementales.
-- Resolución de contradicciones entre afirmaciones narrativas, sin decidir silenciosamente cuál es verdadera.
+- Descubrimiento y evaluación de fuentes, obras, ediciones, releases, licencias, permisos, jurisdicción y condiciones de acceso.
+- Adquisición responsable y almacenamiento privado cuando los derechos y términos cubran la operación.
+- Ingesta, validación de bytes, codificación, hashes, metadatos, procedencia, deduplicación y detección de inconsistencias.
+- Preparación, normalización, segmentación, particiones y empaquetado de datos con trazabilidad por idioma, variante, fuente y release.
+- Gestión de materiales externos licenciados, originales humanos propios, textos asistidos por IA y fixtures sintéticos como categorías separadas.
+- Contratos, manifiestos, métricas de disponibilidad/integridad/calidad y colas de revisión por fuente/tag.
+- Publicación controlada de datasets y artefactos compatibles con los contratos de RUNTIME-30 y COMPRENSIÓN-30.
+- Protección de privacidad, retención, borrado de temporales y prevención de exposición de texto fuente.
 
 ### No incluye
-- Leer binarios ni reconstruir maquetación/OCR: consume el resultado de Carpeta 1.
-- Diagnóstico de ortografía, gramática editorial, estilo, ritmo o calidad del texto.
-- Dictaminar si una novela funciona, si una trama está bien cerrada o recomendar reescrituras.
-- Modificar el manuscrito o confirmar automáticamente el canon del escritor.
-- Crear interfaz gráfica o ejecutar procesos por cuenta propia.
+- Implementar el runtime lingüístico general: corresponde a RUNTIME-30 (Área 1).
+- Resolver comprensión semántica, pragmática o narrativa global: corresponde a COMPRENSIÓN-30 (Área 3).
+- Copiar código, software, bibliotecas, modelos, pesos o servicios funcionales de terceros.
+- Convertir automáticamente datos externos o borradores asistidos por IA en originales humanos propios, gold o contenido de producto aceptado.
+- Declarar una operación ejecutada sin evidencia reproducible.
 
+## 2. Restricción de carpeta para tareas de Área 2
 
-## 2. Restricción absoluta de carpeta
+**Cuando la tarea asignada sea de Área 2, todo el código, los datos y la documentación operativa de esa tarea deben permanecer dentro de `2/`, salvo cambios transversales aprobados mediante el flujo normal del repositorio.**
 
-**Todo lo que desarrolles, modifiques o documentes debe permanecer dentro de `2/`.**
-
-- No editar, crear, borrar, renombrar ni mover archivos fuera de `2/`.
+- En una tarea ordinaria de Área 2, no editar, crear, borrar, renombrar ni mover archivos fuera de `2/`.
 - No modificar `base de datos/Motor-Literario/`, `docs/`, la raíz ni las otras carpetas numeradas.
 - No modificar archivos de las otras dos IA.
 - No escribir documentación de tu trabajo en otra ubicación.

@@ -22,7 +22,7 @@ El motor neuronal propio ahora admite continuación de SGD desde un checkpoint c
 - actualiza el hash del manifiesto;
 - rechaza checkpoints incompatibles si cambian el esquema, vocabulario, idiomas, semilla, tasa de aprendizaje o dimensiones de tensores.
 
-Esta capacidad está protegida por pruebas automatizadas. Es una primitiva de continuación real, pero aún no está conectada al workflow recurrente ni a un almacenamiento de checkpoints.
+Esta capacidad está protegida por pruebas automatizadas y ya está conectada al workflow recurrente cuando se configura el almacenamiento privado cifrado descrito abajo. Sin esos secrets, el workflow vuelve a entrenar desde cero y lo declara en el log.
 
 ## Continuación neuronal y almacenamiento privado cifrado
 
@@ -46,11 +46,12 @@ El workflow comprueba que estén configurados los tres o ninguno. Con los tres, 
 
 1. Definir almacenamiento privado de checkpoints, independiente del repositorio público.
 2. Cifrar checkpoints antes de transferirlos y verificar autenticidad, versión de esquema, hash, tamaño y compatibilidad del runtime al recuperarlos.
-3. Incorporar carga/reanudación real en los tres motores: acumulador estadístico, estado neuronal entrenable y nueve perfiles especialistas.
+3. Completar la continuación persistente del motor estadístico y de las nueve capas especialistas; la reanudación neuronal ya está implementada y conectada al workflow.
 4. Mantener un ledger de fuentes procesadas por identificador, versión y hash; incorporar solo fuentes nuevas o modificadas que vuelvan a superar la verificación legal.
 5. Entrenar en un candidato aislado, evaluar en holdout no usado para entrenamiento y comparar con el modelo estable; promover únicamente si supera las puertas de calidad para los 30 idiomas.
 6. Mantener rollback al último checkpoint estable y recuperación idempotente ante interrupciones.
 7. No guardar texto fuente, OCR, muestras, ejemplos de holdout ni derivados que reconstruyan contenido protegido en el almacenamiento persistente.
+8. Completar el despliegue/configuración del endpoint privado y ejecutar una prueba de ida y vuelta real en Actions, seguida de prueba de recuperación y rollback.
 
 ## Seguridad y veracidad
 

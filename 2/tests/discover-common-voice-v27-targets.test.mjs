@@ -63,7 +63,7 @@ test("exact target metadata is discovered without inferring variants or claiming
     });
   };
 
-  const report=await discoverCommonVoiceV27Targets({catalog,fetchImpl,maxPages:2});
+  const report=await discoverCommonVoiceV27Targets({catalog,fetchImpl,maxPages:2,verifiedLocaleAttestations:[]});
   assert.equal(report.discovery.requestCount,2);
   assert.equal(report.summary.exactTargetTagMetadataMatchCount,3);
   assert.equal(report.summary.representedTargetTagCount,2);
@@ -92,7 +92,87 @@ test("discovery refuses to report a complete scan after pagination is truncated"
     status:200,headers:{"content-type":"application/json"}
   });
   await assert.rejects(
-    discoverCommonVoiceV27Targets({catalog,fetchImpl,maxPages:1}),
+    discoverCommonVoiceV27Targets({catalog,fetchImpl,maxPages:1,verifiedLocaleAttestations:[]}),
     /máximo de páginas/u
   );
+});
+
+
+test("individually registered locale pages are counted only after live MDC and Croissant checks",async()=>{
+  const catalog=await loadArea2SourceCorpusTargetCatalog();
+  const datasetId="cmu5ox9rt00ylmh073m7dl7ij";
+  const pageUrl="https://mozilladatacollective.com/datasets/"+datasetId;
+  const attestation={
+    evidenceKind:"dataset-detail",datasetId,languageTag:"nn-NO",
+    datasetLocale:"nn-NO",release:"v27.0",license:"CC0-1.0",datasetUrl:pageUrl
+  };
+  const details={
+    id:datasetId,datasetUrl:pageUrl,locale:"nn-NO",
+    licenseAbbreviation:"CC0-1.0",task:"ASR",
+    filename:"nn-nynorsk.tar.gz",sizeBytes:4096,
+    name:"Common Voice Scripted Speech 27.0 - Norwegian Nynorsk"
+  };
+  const croissant={
+    version:"27.0",inLanguage:"nn-NO",
+    license:"https://creativecommons.org/publicdomain/zero/1.0/",
+    url:pageUrl
+  };
+  const requested=[];
+  const fetchImpl=async(input)=>{
+    const url=new URL(String(input));requested.push(url.href);
+    if(url.pathname==="/api/datasets")return new Response(JSON.stringify({total:0,items:[]}),{status:200});
+    if(url.pathname==="/api/datasets/"+datasetId)return new Response(JSON.stringify(details),{status:200});
+    if(url.pathname==="/api/datasets/"+datasetId+"/metadata")return new Response(JSON.stringify(croissant),{status:200});
+    throw new Error("Unexpected API request "+url.href);
+  };
+  const report=await discoverCommonVoiceV27Targets({
+    catalog,fetchImpl,maxPages:1,verifiedLocaleAttestations:[attestation]
+  });
+  assert.equal(requested.length,3);
+  assert.equal(requested[0],"https://mozilladatacollective.com/api/datasets?q=Common+Voice+Scripted+Speech+27.0&task=ASR&license=CC0-1.0&format=MP3&limit=100&page=1");
+  assert.equal(report.discovery.catalogSearchRequests,1);
+  assert.equal(report.discovery.individualDetailsRequests,2);
+  const match=report.matches.find(item=>item.languageTag==="nn-NO");
+  assert.ok(match);
+  assert.equal(match.datasetId,datasetId);
+  assert.equal(match.metadataStatus,"individual-detail-and-croissant-matched");
+  assert.equal(match.approvedForDownload,false);
+  assert.equal(report.summary.downloadCount,0);
+  assert.equal(report.summary.importCount,0);
+  assert.equal(report.summary.representedTargetTagCount,1);
+});
+
+test("individual locale attestations are rejected when the live metadata reports another locale",async()=>{
+  const catalog=await loadArea2SourceCorpusTargetCatalog();
+  const datasetId="cmu5ox9rt00ylmh073m7dl7ij";
+  const pageUrl="https://mozilladatacollective.com/datasets/"+datasetId;
+  const attestation={
+    evidenceKind:"dataset-detail",datasetId,languageTag:"nn-NO",
+    datasetLocale:"nn-NO",release:"v27.0",license:"CC0-1.0",datasetUrl:pageUrl
+  };
+  const details={
+    id:datasetId,datasetUrl:pageUrl,locale:"nn",
+    licenseAbbreviation:"CC0-1.0",task:"ASR",
+    filename:"nn-nynorsk.tar.gz",sizeBytes:4096,
+    name:"Common Voice Scripted Speech 27.0 - Norwegian Nynorsk"
+  };
+  const croissant={
+    version:"27.0",inLanguage:"nn",
+    license:"https://creativecommons.org/publicdomain/zero/1.0/",
+    url:pageUrl
+  };
+  const fetchImpl=async(input)=>{
+    const url=new URL(String(input));
+    if(url.pathname==="/api/datasets")return new Response(JSON.stringify({total:0,items:[]}),{status:200});
+    if(url.pathname==="/api/datasets/"+datasetId)return new Response(JSON.stringify(details),{status:200});
+    if(url.pathname==="/api/datasets/"+datasetId+"/metadata")return new Response(JSON.stringify(croissant),{status:200});
+    throw new Error("Unexpected API request "+url.href);
+  };
+  const report=await discoverCommonVoiceV27Targets({
+    catalog,fetchImpl,maxPages:1,verifiedLocaleAttestations:[attestation]
+  });
+  assert.equal(report.matches.some(item=>item.languageTag==="nn-NO"),false);
+  assert.equal(report.individualVerificationFailures.length,1);
+  assert.equal(report.individualVerificationFailures[0].languageTag,"nn-NO");
+  assert.ok(report.summary.missingTargetTags.includes("nn-NO"));
 });

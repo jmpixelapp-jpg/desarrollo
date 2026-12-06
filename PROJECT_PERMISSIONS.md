@@ -54,6 +54,23 @@ La aceptación operativa se basa en la política `RUNTIME30_AI_EVALUATION_POLICY
 
 Mantener separados entrenamiento, ejecución de runtime, evaluación IA, CI y certificación humana. La certificación humana queda `not-required` / `not-in-scope` y no bloquea el producto. No inventar validadores humanos, credenciales, consenso ni resultados. No declarar comprensión completa/universal cuando la cobertura medida no lo demuestre.
 
+ 
+ ---
+ 
+ # Autorización del propietario — DATA-30 (Área 2)
+ 
+ **Identificador:** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`  
+ **Política operativa:** [DATA-159 — autorización expresa para utilizar materiales lingüísticos externos](2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md)  
+ **Ámbito:** exclusivamente Área 2 / carpeta `2/`.
+ 
+ El propietario autorizó buscar, adquirir, descargar, almacenar privadamente, preparar, procesar y utilizar materiales lingüísticos externos para el desarrollo real de los componentes propios, incluido entrenamiento y evaluación, siempre que la licencia, el dominio público o el permiso del titular cubra cada operación concreta. La autorización general ya está concedida; no volver a solicitarla. Cada obra, release, edición, traducción, transcripción/OCR, anotación y compilación conserva revisión de derechos, jurisdicción, procedencia, condiciones de acceso, privacidad, atribución y hash.
+ 
+ **Fuentes operables por estado del registro:** Common Voice v27.0 permite únicamente el campo `sentence` CC0-1.0, con manifiesto oficial y attestation por locale; Wikisource requiere revisión por obra/jurisdicción y pin exacto de página, revisión y licencia de transcripción. PleIAs permanece bloqueado para adquisición full-text mientras no exista lector seguro que supere el límite de row-group y verifique el shard; los imports y artefactos históricos Tatoeba no son reutilizables. Cualquier otra fuente necesita evaluación y entrada source-specific en el registro antes de su uso.
+ 
+ Los corpus externos permanecen separados de los escritos originales del proyecto, del intake humano propio, de los escritos asistidos por IA y de los datos sintéticos. No aumentan la cobertura de los 194 slots propios ni se convierten en gold. El permiso de entrenamiento no implica permiso de redistribución ni integración automática al producto. No copiar código, bibliotecas, servicios, APIs, modelos ni pesos de terceros; los importadores, entrenadores y motores siguen siendo propios. No eludir autenticación, cuotas ni condiciones de acceso.
+ 
+ Los materiales históricos que tengan una decisión específica de cuarentena permanecen en ella; la autorización general de nuevas adquisiciones no los libera retroactivamente.
+
 
 ---
 

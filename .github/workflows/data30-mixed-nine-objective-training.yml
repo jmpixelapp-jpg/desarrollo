@@ -132,14 +132,31 @@ jobs:
           TATOEBA_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/tatoeba" "*/train.jsonl")"
           TATOEBA_DIR="$(dirname "$TATOEBA_TRAIN")"
           PLEIAS_DIR="-"
-          PLEIAS_RUN_ID="$(gh run list --workflow data30-acquire-pleias-cc0-parquet.yml --branch work/data30-neural-engine-main-20261206 --limit 100 --json databaseId,conclusion --jq '[.[] | select(.conclusion == "success") | .databaseId] | first // ""')"
+          PLEIAS_RUN_ID=""
+          for pleias_attempt in $(seq 1 20); do
+            PLEIAS_RESPONSE="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/data30-acquire-pleias-cc0-parquet.yml/runs?branch=$GITHUB_REF_NAME&per_page=20")"
+            PLEIAS_SUCCESS="$(jq -c '[.workflow_runs[] | select(.head_branch == env.GITHUB_REF_NAME and .status == "completed" and .conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$PLEIAS_RESPONSE")"
+            PLEIAS_ACTIVE="$(jq -c '[.workflow_runs[] | select(.head_branch == env.GITHUB_REF_NAME and .status != "completed")] | sort_by(.created_at) | last // empty' <<< "$PLEIAS_RESPONSE")"
+            if [[ -n "$PLEIAS_ACTIVE" ]]; then
+              active_created="$(jq -r '.created_at' <<< "$PLEIAS_ACTIVE")"
+              success_created="$(jq -r '.created_at // ""' <<< "$PLEIAS_SUCCESS")"
+              if [[ -z "$PLEIAS_SUCCESS" || "$active_created" > "$success_created" ]]; then
+                sleep 30
+                continue
+              fi
+            fi
+            if [[ -n "$PLEIAS_SUCCESS" ]]; then
+              PLEIAS_RUN_ID="$(jq -r '.id' <<< "$PLEIAS_SUCCESS")"
+            fi
+            break
+          done
           if [[ -n "$PLEIAS_RUN_ID" ]] && gh run download "$PLEIAS_RUN_ID" --dir "$RUNNER_TEMP/data30/sources/pleias"; then
             if PLEIAS_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/pleias" "*/task-examples/train.jsonl" 2>/dev/null)"; then
               PLEIAS_DIR="$(dirname "$PLEIAS_TRAIN")"
-              echo "Optional verified PleIAs CC0 shard artifact included from run $PLEIAS_RUN_ID."
+              echo "Optional verified PleIAs Public Domain/CC0 shard artifact included from run $PLEIAS_RUN_ID."
             fi
           else
-            echo "::notice::No successful, individually-CC0-verified PleIAs shard is available; Tatoeba supplies the weak intra-sentence context objective."
+            echo "::notice::No successful, individually Public Domain/CC0-verified PleIAs shard is available; Tatoeba supplies the weak intra-sentence context objective."
           fi
           BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$WIKIDATA_TAG_DIR" "$LEXEME_DIR" "$PLEIAS_DIR" "$TATOEBA_DIR")
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"

@@ -138,8 +138,8 @@
       ],
       "currentAcquisition": {
         "status": "acquired-success-2026-12-06",
-        "workflowRun": 47650532141,
-        "artifactName": "data30-pleias-pd-cc0-task-examples-47650532141",
+        "workflowRun": 47650999532,
+        "artifactName": "data30-pleias-pd-cc0-task-examples-47650999532",
         "datasetRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
         "shardPath": "common_corpus_8/subset_72_10.parquet",
         "shardSha256": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055",
@@ -306,8 +306,8 @@
           "The previous 2026-12-03 import is historical; current acquisition re-downloads and re-verifies the official CC0 export.",
           "Although 20 base tags appear, the export is highly imbalanced: only en, bn, fr, ru, sv and uk have more than 100 original sentences; ten base languages are absent."
         ],
-        "workflowRun": 47650360535,
-        "artifactName": "data30-tatoeba-cc0-original-sentences-47650360535",
+        "workflowRun": 47650999472,
+        "artifactName": "data30-tatoeba-cc0-original-sentences-47650999472",
         "archiveBytes": 7964404,
         "archiveSha256": "483274b89de5ffde1c82cfbb97ffed41cbd9372effaf2cb12ca57334e41e0537",
         "archiveLastModified": "Sat, 05 Dec 2026 06:27:15 GMT",

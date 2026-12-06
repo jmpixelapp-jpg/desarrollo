@@ -13,8 +13,8 @@ Este documento conserva una autorización anterior y las decisiones posteriores 
 Desde esa aclaración:
 - este lote concreto no se autoriza para continuar su descarga, importación o procesamiento mientras siga en cuarentena;
 - los 29 archivos concretos no se autorizan para uso activo, análisis, anotación, evaluación, fixtures, entrenamiento o integración hasta completar una revisión individual y registrar su liberación;
-- CC0/dominio público no crea una excepción automática al alcance interno actual;
-- las pruebas nuevas deben usar solo textos originales o sintéticos creados por el proyecto.
+- CC0/dominio público por sí solos no liberan este lote histórico; cada obra y edición requiere revisión individual;
+- las pruebas nuevas pueden usar textos originales, fixtures sintéticos o paquetes externos nuevos admitidos conforme a la política vigente de COMPRENSIÓN-30.
 
 ## Lote histórico de 29 archivos
 
@@ -27,7 +27,7 @@ Los archivos se mantienen físicamente en el repositorio como registro históric
 - No volver a ejecutar `audit-public-domain-human-corpus.mjs` ni `analyze-public-domain-human-corpus.mjs`.
 - No usar `corpus:public-domain-audit` ni `corpus:public-domain-analyze`.
 - No importar fuentes nuevas al directorio `3/corpus/human/`.
-- Desarrollar la comprensión narrativa con ejemplos propios y fixtures sintéticos.
+- Desarrollar la comprensión narrativa con código propio y consumir corpus externos nuevos a través de paquetes admitidos por Área 2, con procedencia y derechos revisados.
 - Mantener los informes anteriores solo como evidencia histórica, con métricas claramente marcadas como no reutilizables.
 
-Cualquier excepción futura requiere una nueva autorización específica, documentada por el propietario, y comprobación independiente de derechos de la obra y de la transcripción/edición exacta. Esta ficha no concede una excepción vigente ni requiere volver a preguntar por el permiso general de consulta de referencia.
+La liberación de cualquiera de estos 29 registros requiere una decisión fuente-específica nueva, documentada por el propietario, y comprobación independiente de derechos de la obra y de la transcripción/edición exacta. Esta restricción histórica no revoca ni limita la autorización general vigente para nuevas fuentes de COMPRENSIÓN-30 y no requiere volver a preguntar por ese permiso general.

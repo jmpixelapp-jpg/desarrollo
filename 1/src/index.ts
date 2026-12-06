@@ -1320,6 +1320,7 @@ export {
   parseRuntime30NeuralCheckpoint,
   RUNTIME30_NEURAL_SCHEMA,
   RUNTIME30_NEURAL_VERSION,
+  RUNTIME30_NEURAL_CONTEXT_WINDOW,
 } from "./runtime30-neural-engine.js";
 export type {
   Runtime30TrainingDocument,

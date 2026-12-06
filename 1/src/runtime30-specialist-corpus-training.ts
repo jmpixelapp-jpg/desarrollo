@@ -186,14 +186,14 @@ function tokenize(text: string, languageTag: string): string[] {
     const segmenter = wordSegmenterFor(languageTag);
     if (segmenter) {
       return Array.from(segmenter.segment(text))
-        .filter(item => item.isWordLike !== false && /[\\p{L}\\p{M}\\p{N}]/u.test(item.segment))
+        .filter(item => item.isWordLike !== false && /[\p{L}\p{M}\p{N}]/u.test(item.segment))
         .map(item => item.segment);
     }
     if (base === "zh" || base === "ja" || base === "th") {
-      return Array.from(text).filter(character => /[\\p{L}\\p{M}\\p{N}]/u.test(character));
+      return Array.from(text).filter(character => /[\p{L}\p{M}\p{N}]/u.test(character));
     }
   }
-  return Array.from(text.matchAll(/[\\p{L}\\p{M}\\p{N}]+/gu), match => match[0] ?? "");
+  return Array.from(text.matchAll(/[\p{L}\p{M}\p{N}]+/gu), match => match[0] ?? "");
 }
 
 function splitSentences(text: string): string[] {

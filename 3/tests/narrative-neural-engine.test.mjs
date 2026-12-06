@@ -193,9 +193,9 @@ test("private training CLI trains all seven narrative skills in one multitask ru
     assert.equal(artifactText.includes(trainingExamples[0].text), false);
     assert.equal((await stat(checkpointPath)).mode & 0o777, 0o600);
 
-    const leaking = [{ ...holdout[0], provenance: {
-      ...holdout[0].provenance, workId: trainingExamples[0].provenance.workId
-    }}];
+    const leaking = holdout.map((item, index) => index === 0 ? {
+      ...item, provenance: { ...item.provenance, workId: trainingExamples[0].provenance.workId }
+    } : item);
     await writeFile(testPath, leaking.map(item => JSON.stringify(item)).join("\n") + "\n");
     const rejectedLeak = spawnSync(process.execPath, [
       "scripts/train-narrative-neural-engine.mjs", trainPath, testPath,

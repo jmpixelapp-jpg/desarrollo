@@ -392,3 +392,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se aclaró que el [informe de desarrollo lingüístico](ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md) cubre cinco líneas técnicas dentro del objetivo normativo de siete capacidades.
 - Se marcó como transcurrida la fecha del [sprint de 48 horas](SPRINT_ENTREGA_48_HORAS.md) y se separó su contexto de integración de la política de corpus externos.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Duodécima tanda de reconciliación (2026-12-06)
+
+- Se corrigió el inventario residual de 346 a **347 archivos Markdown** y se mantuvo explícito que la revisión semántica integral de los 347 continúa pendiente.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

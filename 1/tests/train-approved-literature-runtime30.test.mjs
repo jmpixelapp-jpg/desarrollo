@@ -72,6 +72,11 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(result.trainingKind,"statistical-profile-neural-next-codepoint-and-nine-layer-specialist-self-supervised-pretraining");
  assert.equal(result.specialistCorpusPretrainingTrained,true);
  assert.equal(result.specialistLanguagesTrained,30);
+ assert.equal(result.specialistTokenizationByLanguage.length,30);
+ assert.equal(new Set(result.specialistTokenizationByLanguage.map(item=>item.languageTag)).size,30);
+ assert.ok(result.specialistTokenizationByLanguage.every(item=>item.tokenCount>0&&item.sentenceCount>0));
+ assert.ok(result.specialistTokenizationByLanguage.some(item=>item.languageTag==="vi"&&
+   item.tokenizationStrategy===(typeof Intl.Segmenter==="function"?"icu-word-segmentation":"unicode-letter-number-runs")));
  assert.equal(result.specialistLayersTrained.length,9);
  assert.ok(result.specialistCheckpointBytes>0);
  assert.match(result.specialistCheckpointSha256,/^[a-f0-9]{64}$/u);

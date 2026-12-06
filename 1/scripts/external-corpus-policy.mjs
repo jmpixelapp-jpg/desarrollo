@@ -14,6 +14,14 @@ const CC0_REPOSITORY = "tideswellgroup/multilingual-classics-markdown";
 const CC0_COMMIT = "9b46e42725b2a7409d057eed93498682a3801099";
 const COMMON_VOICE_REPOSITORY = "common-voice/common-voice";
 const COMMON_VOICE_COMMIT = "f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8";
+const COMMON_VOICE_LOCALE_LANGUAGE = new Map([
+  ["en","en"],["zh-CN","zh"],["es","es"],["fr","fr"],["de","de"],["ru","ru"],
+  ["ja","ja"],["pt","pt"],["it","it"],["ar","ar"],["ko","ko"],["nl","nl"],
+  ["hi","hi"],["bn","bn"],["ur","ur"],["tr","tr"],["pl","pl"],["sv-SE","sv"],
+  ["fa","fa"],["id","id"],["vi","vi"],["el","el"],["he","he"],["uk","uk"],
+  ["ro","ro"],["cs","cs"],["th","th"],["da","da"],["nb-NO","no"],["nn-NO","no"],
+  ["ta","ta"]
+]);
 const GUTENBERG = new Map([
   ["project-gutenberg-ro-nuvele-64597", {
     ebookId:64597,title:"Nuvele",author:"Ion Luca Caragiale",
@@ -84,6 +92,8 @@ export function assertApprovedTestValidationSource(source) {
         source.cc0Verified !== true ||
         source.sourceRepo !== COMMON_VOICE_REPOSITORY ||
         source.sourceCommit !== COMMON_VOICE_COMMIT ||
+        COMMON_VOICE_LOCALE_LANGUAGE.get(source.locale) !== source.languageBase ||
+        source.sourceId !== "common-voice-sentence-collector-" + String(source.locale).toLowerCase() ||
         source.path !== expectedPath ||
         !/^[a-f0-9]{40}$/u.test(String(source.blobSha ?? "")) ||
         !Number.isSafeInteger(source.blobSize) || source.blobSize < 4000 || source.blobSize > 70 * 1024 * 1024 ||

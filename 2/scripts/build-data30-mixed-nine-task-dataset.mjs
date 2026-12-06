@@ -32,8 +32,10 @@ function reservoir(state,row,task,split){
  else{const j=Math.floor(state.rng[split][task]()*state.counts[split][task]);if(j<cap)bucket[j]=row;}
 }
 async function main(){
- const [proxyDir,udDir,unDir,wikidataDir,outDir]=process.argv.slice(2).map(resolve);
- if([proxyDir,udDir,unDir,wikidataDir,outDir].some(x=>!x))throw new Error("Usage: <proxy-dir> <ud-source-annotated-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir>");
+ const [proxyDir,udDir,unDir,wikidataDir,outDir,mcvDirArg]=process.argv.slice(2);
+ const [proxyRoot,udRoot,unRoot,wikiRoot,outRoot]=[proxyDir,udDir,unDir,wikidataDir,outDir].map(x=>x?resolve(x):null);
+ const mcvRoot=mcvDirArg?resolve(mcvDirArg):null;
+ if([proxyRoot,udRoot,unRoot,wikiRoot,outRoot].some(x=>!x))throw new Error("Usage: <proxy-dir> <ud-source-annotated-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> [optional-mcv-lid-dir]");
  const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
  const state={};for(const split of Object.keys(CAPS)){state[split]=Object.fromEntries(TASKS.map(t=>[t,[]]));}
  const counts={};for(const split of Object.keys(CAPS))counts[split]=Object.fromEntries(TASKS.map(t=>[t,0]));
@@ -54,11 +56,12 @@ async function main(){
   }
  }
  for(const [part,split] of [["development","train"],["validation","dev"],["test","test"]]){
-  await ingest(join(proxyDir,part+".jsonl"),split,"owned-corpus-proxies",part);
+  await ingest(join(proxyRoot,part+".jsonl"),split,"owned-corpus-proxies",part);
  }
- for(const split of ["train","dev","test"])await ingest(join(udDir,split+".jsonl"),split,"universal-dependencies-2.19");
- for(const split of ["train"])await ingest(join(unDir,split+".jsonl"),split,"united-nations-parallel-corpus-v1");
- for(const split of ["train","dev","test"])await ingest(join(wikidataDir,split+".jsonl"),split,"wikidata-cc0-structured-relations");
+ for(const split of ["train","dev","test"])await ingest(join(udRoot,split+".jsonl"),split,"universal-dependencies-2.19");
+ for(const split of ["train"])await ingest(join(unRoot,split+".jsonl"),split,"united-nations-parallel-corpus-v1");
+ for(const split of ["train","dev","test"])await ingest(join(wikiRoot,split+".jsonl"),split,"wikidata-cc0-structured-relations");
+ if(mcvRoot){for(const split of ["train","dev","test"])await ingest(join(mcvRoot,split+".jsonl"),split,"mozilla-common-voice-lid-cc0");}
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Cannot start joint nine-objective training; missing real/proxy objective data: "+missing.join(", "));
  const selected={},tagCoverage={},supervisionProfile={};
@@ -73,12 +76,12 @@ async function main(){
    }
   }
   const body=all.map(x=>JSON.stringify(x)).join("\n")+(all.length?"\n":"");
-  await mkdir(outDir,{recursive:true,mode:0o700});
-  await writeFile(join(outDir,split+".jsonl"),body,{mode:0o600});
+  await mkdir(outRoot,{recursive:true,mode:0o700});
+  await writeFile(join(outRoot,split+".jsonl"),body,{mode:0o600});
   selected[split].total=all.length;selected[split].sha256=sha(body);
  }
- const manifest={schemaVersion:"1.0.0",status:"MIXED_NINE_OBJECTIVE_DATASET_READY_FOR_INITIAL_JOINT_PRETRAINING",objective:"One shared model; all nine objective tasks interleaved in the same training plan.",tasks:TASKS,sourceTotals,selected,tagCoverage,supervisionProfile,limits:{defaultMaxTrainRowsPerTask:CAPS.train,semanticsAndTranslationTrainRows:3000,defaultMaxValidationRowsPerTask:CAPS.dev,semanticsValidationAndTestRows:1000,maxTestRowsPerTask:CAPS.test},importantLimitations:["This is mixed initial pretraining, not a gold-quality nine-skill dataset.","Seven objectives rely on weak machine-derived or metadata proxies from project-owned assistant-generated text.","UD morphology and syntax, UN translation, and Wikidata structured relations are source-annotated but only partially cover the 97 regional tags.","Wikidata supervision is structured RDF relation prediction, not contextual semantics.","UN supervision covers six official base languages only; the official test/dev archive is preserved separately and not merged into train.","No claim of full linguistic competence or 97/97 per-task coverage is made."]};
- await writeFile(join(outDir,"MIXED-NINE-TASK-MANIFEST.json"),JSON.stringify(manifest,null,2)+"\n",{mode:0o600});
- process.stdout.write(JSON.stringify({status:manifest.status,train:selected.train,validation:selected.dev,test:selected.test,activeTasks:TASKS,supervisionProfile,outputDirectory:outDir},null,2)+"\n");
+ const manifest={schemaVersion:"1.0.0",status:"MIXED_NINE_OBJECTIVE_DATASET_READY_FOR_INITIAL_JOINT_PRETRAINING",objective:"One shared model; all nine objective tasks interleaved in the same training plan.",tasks:TASKS,sourceTotals,selected,tagCoverage,supervisionProfile,limits:{defaultMaxTrainRowsPerTask:CAPS.train,semanticsAndTranslationTrainRows:3000,defaultMaxValidationRowsPerTask:CAPS.dev,semanticsValidationAndTestRows:1000,maxTestRowsPerTask:CAPS.test},importantLimitations:["This is mixed initial pretraining, not a gold-quality nine-skill dataset.","Seven objectives rely on weak machine-derived or metadata proxies from project-owned assistant-generated text.","UD morphology and syntax, UN translation, Wikidata structured relations, and optional Common Voice language labels are source-annotated but only partially cover the 97 regional tags.","Wikidata supervision is structured RDF relation prediction, not contextual semantics.","UN supervision covers six official base languages only; the official test/dev archive is preserved separately and not merged into train.","No claim of full linguistic competence or 97/97 per-task coverage is made."]};
+ await writeFile(join(outRoot,"MIXED-NINE-TASK-MANIFEST.json"),JSON.stringify(manifest,null,2)+"\n",{mode:0o600});
+ process.stdout.write(JSON.stringify({status:manifest.status,train:selected.train,validation:selected.dev,test:selected.test,activeTasks:TASKS,supervisionProfile,outputDirectory:outRoot},null,2)+"\n");
 }
 main().catch(e=>{process.stderr.write("DATA30 MIXED DATASET BUILD FAILED: "+(e?.stack??String(e))+"\n");process.exitCode=1;});

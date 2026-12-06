@@ -2850,3 +2850,12 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Evidencia previa de entrenamiento DATA-30 propio: [#47626380850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47626380850), 1.940 documentos, 30 idiomas/97 tags, 429.448 ejemplos train, 108.082 holdout; NLL 5,3153 y top-1 12,58%. Diez tags con top-1 cero; checkpoint temporal eliminado.
 - Se incorporó experimento de mayor capacidad para DATA-30 (vocabulario 2.048, embedding 8) y se parametrizó el trainer externo para comparar 2 épocas/embedding 12/vocabulario 192. Ambos experimentos necesitan CI nueva y comparación por tag.
 - No se declara comprensión semántica, razonamiento general, cobertura lingüística validada ni modelo productivo. Próximos pasos: CI completa, experimentos de capacidad, baseline de frecuencia, tokenización CJK/greco/índica, auditoría de memorización y desarrollo paralelo de recursos lingüísticos y evaluación.
+
+
+## 2026-12-06 — segundo experimento neuronal DATA-30 v0.4.0 completado
+
+- Workflow [#47627514891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627514891) SUCCESS. Se validaron 1.940 documentos sintéticos originales, 30 idiomas/97 tags, 1.552 train y 388 holdout; 429.448 ejemplos train y 108.082 holdout.
+- Comparación baseline 512/4 vs mayor capacidad 2.048/8 (una época, misma partición): NLL holdout 4,32897 → 3,90944; top-1 global 12,3018% → 13,2002%; macro top-1 10,9966% → 12,3542%; tags con top-1 cero 14 → 1. La pérdida train fue 3,22895 vs 3,47312, por lo que se requiere analizar convergencia y regularización.
+- El experimento ampliado reduce NLL en aproximadamente 9,69% y mejora macro top-1 en 1,3576 puntos porcentuales. No se interpreta como comprensión ni competencia lingüística general: holdout sintético interno, no gold independiente.
+- Checkpoints privados temporales: 103.476 bytes (baseline, SHA-256 `8c30cb87fdc772af7a7ca09d71714b74540f9a4c09e73dfd9ee37e443a4b343a`) y 729.547 bytes (2.048/8, SHA-256 `08d15bf7783e30a1b5c6f12dd67a95db16e5a670861442a642c569b445dfb92c`); ambos eliminados tras evaluación.
+- Siguiente: comparar contra baseline de frecuencia; revisar tags `ja`, chino, griego, tailandés y hebreo; ampliar épocas/contexto con validación de sobreajuste; auditoría de memorización; conectar adquisición externa DATA-30 con este pipeline manteniendo fuentes/licencias separadas.

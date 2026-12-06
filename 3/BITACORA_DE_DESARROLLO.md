@@ -2746,3 +2746,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Validación: pendiente de GitHub Actions después del commit; no se afirma que el nuevo código haya pasado typecheck/build/tests.
 - Datos: no se adquirieron ni procesaron corpus externos en esta tanda; los 29 archivos históricos de `corpus/human/` siguen en cuarentena.
 - Límite: orden local mejorado, pero todavía no hay red recurrente de memoria narrativa de largo alcance.
+
+## 2026-12-06 — entrenamiento multitarea del motor 0.2.0
+
+- Workflow `47651741310` terminó `success`: build, entrenamiento de ocho cabezas y subida de artefacto.
+- Lote DATA-77: 1.940 escritos, 5.152 ejemplos train y 10.368 holdout; ocho tareas; 30 idiomas y 97 variantes observadas.
+- Métricas frente a etiquetas débiles: loss 0,283792; train 86,0443%; holdout 92,1296%. Por idioma: inglés 64,50%; por variante: `en-US` 59,03%.
+- El artefacto privado `15987829030` contiene checkpoint v0.2.0 y reporte agregado. No contiene corpus bruto ni fue publicado en Git.
+- La fuente es escritura original asistida por IA, no corpus externo ni gold. La ejecución no demuestra comprensión narrativa generalizable; `productionEligible=false`.
+- Workflow de Área 3 `47651741315`: type-check y suite aprobados. Integraciones Área 2→3 y transversal seguían en ejecución al registrar esta entrada.

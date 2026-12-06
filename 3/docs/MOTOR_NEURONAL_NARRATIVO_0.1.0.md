@@ -76,3 +76,15 @@ Añadir un codificador secuencial neuronal con contexto de oración/documento, e
 ## Registro de cambio — 2026-12-06
 
 La versión 0.2.0 añade contexto local sensible al orden y un control de contaminación por obra en evaluación. La validación de esta revisión debe confirmarse en GitHub Actions; no se declara entrenamiento real nuevo ni mejora de métricas hasta ejecutar el workflow con un lote admitido y revisar el reporte.
+
+## Entrenamiento verificable del checkpoint 0.2.0 — 2026-12-06
+
+- GitHub Actions: [run 47651741310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651741310), conclusión `success`.
+- Checkpoint y reporte agregados privados: artefacto `15987829030` (`comprension30-neural-multitask`); no se versionaron pesos ni textos fuente.
+- Fuente: DATA-77, 1.940 escritos originales asistidos por IA del proyecto; no son escritos humanos ni corpus externo.
+- Ejemplos: 5.152 entrenamiento y 10.368 evaluación, con ocho tareas presentes en ambas particiones. La evaluación cubrió 30 idiomas y 97 etiquetas de variante en el reporte.
+- Pérdida final: 0,283792; exactitud de entrenamiento frente a etiquetas débiles: 86,0443%; concordancia de evaluación frente a etiquetas débiles: 92,1296%.
+- Por tarea, la concordancia de evaluación fue: character 92,28%; memory 97,45%; event 95,68%; dialogue 86,65%; reference 85,19%; temporal 87,58%; causal 98,07%; coherence 94,14%.
+- La evaluación en inglés fue 64,50% y en `en-US` 59,03%; no se ocultan brechas por idioma/variante.
+- `goldEvaluation=false` y `productionEligible=false`: estas cifras miden concordancia con reglas léxicas/estructurales de weak supervision, no comprensión humana, generalización narrativa ni aceptación lingüística.
+- No se entrenó con corpus externo en esta ejecución. El registro de Área 2 incluye fuentes candidatas/auxiliares, pero no hay un paquete narrativo externo de Área 3 admitido y adquirido en esta ejecución. El lote histórico de 29 archivos de `3/corpus/human/` sigue en cuarentena.

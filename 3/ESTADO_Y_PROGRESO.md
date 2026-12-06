@@ -499,3 +499,13 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Checkpoints 0.1.0 incompatibles con 0.2.0: requieren reentrenamiento explícito.
 - Añadidas regresiones para fuga por obra.
 - **Estado:** implementación publicada pendiente de CI; no se ha ejecutado un nuevo entrenamiento con corpus externos ni se atribuyen métricas nuevas. El MLP sigue sin memoria secuencial de largo alcance.
+
+## 2026-12-06 — entrenamiento 0.2.0 verificado
+
+- GitHub Actions `47651741310`: entrenamiento multitarea y subida del artefacto completados con `success`.
+- Datos ejecutados: 1.940 escritos DATA-77 asistidos por IA; 5.152 ejemplos de entrenamiento y 10.368 de evaluación; ocho tareas; 30 idiomas y 97 tags presentes en el reporte.
+- Resultados débiles: pérdida 0,283792; exactitud train 86,0443%; concordancia holdout 92,1296%. En inglés 64,50% y `en-US` 59,03%.
+- Los datos son originales asistidos por IA con etiquetas heurísticas, no corpus externo ni gold humano; el checkpoint sigue `productionEligible=false`.
+- Artefacto privado `15987829030`; no se publicaron corpus ni pesos en Git.
+- CI Área 3 `47651741315`: type-check y suite completados con `success`.
+- Pendiente: incorporar paquetes narrativos externos admitidos de Área 2 y repetir evaluación independiente por obra/fuente; construir memoria secuencial de largo alcance y medir errores semánticos reales.

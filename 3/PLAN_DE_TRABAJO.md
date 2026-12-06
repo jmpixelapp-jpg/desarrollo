@@ -3499,3 +3499,13 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [ ] Integrar el motor con personajes, conocimiento, referencias/diálogo, eventos, cronología, causalidad y coherencia global.
 - [ ] Consumir paquetes narrativos externos admitidos desde el contrato de DATA-30 y ejecutar entrenamiento reproducible.
 - [ ] Medir resultados por 30 idiomas, 97 variantes y ocho cabezas con particiones por obra y fuente.
+
+## 2026-12-06 — entrenamiento neuronal 0.2.0
+
+- [x] Ejecutar entrenamiento multitarea de las ocho capacidades con DATA-77 y generar checkpoint privado.
+- [x] Evaluar holdout y reportar métricas débiles por tarea, idioma y variante.
+- [x] Ejecutar type-check y suite de Área 3 en CI.
+- [ ] Incorporar un paquete narrativo externo admitido (no confundir fuentes candidatas o corpus de frases con corpus narrativo adquirido).
+- [ ] Reentrenar con corpus narrativo externo de derechos verificados y splits por obra/fuente.
+- [ ] Implementar codificador secuencial entrenable y memoria contextual de largo alcance.
+- [ ] Validar extracción e integración semántica de las siete capacidades con casos narrativos independientes.

@@ -70,6 +70,13 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(result.runtimeEngineBundleLanguagesVerified,30);
  assert.equal(result.allThreeEnginesExecutedPerLanguage,true);
  assert.equal(result.statisticalHoldoutLanguagesEvaluated,30);
+ assert.equal(result.statisticalHoldoutPerLanguage.length,30);
+ assert.ok(result.statisticalHoldoutPerLanguage.every(item=>item.rankOfExpectedLanguage>=1&&item.rankOfExpectedLanguage<=30));
+ assert.equal(result.neuralHoldoutLanguagesEvaluated,30);
+ assert.equal(result.neuralHoldoutPerLanguage.length,30);
+ assert.ok(result.neuralHoldoutPerLanguage.every(item=>item.examples>0&&Number.isFinite(item.meanNegativeLogLikelihood)&&item.nextCodePointTop1Accuracy>=0&&item.nextCodePointTop1Accuracy<=1));
+ assert.equal(result.specialistLayerCoverageByLanguage.length,30);
+ assert.ok(result.specialistLayerCoverageByLanguage.every(item=>item.failureCount===0&&item.executedEngines.includes("linguistic-specialist")));
  assert.equal(result.trainingSequencesPerLanguage,12);
  assert.equal(result.trainingSequenceBoundaryPolicy,"each-contiguous-block-is-a-separate-training-record-and-neural-sequence");
  assert.ok(result.statisticalHoldoutTop1Accuracy>=0&&result.statisticalHoldoutTop1Accuracy<=1);

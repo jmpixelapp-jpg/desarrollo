@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export const NARRATIVE_NEURAL_ENGINE_ID = "COMPRENSION30-NARRATIVE-NEURAL-CORE";
 export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.1.0-experimental";
@@ -19,6 +20,7 @@ export interface NarrativeNeuralProvenance {
   readonly checksumSha256: string;
   readonly rightsVerified: boolean;
   readonly trainingAllowed: boolean;
+  readonly evaluationAllowed: boolean;
   readonly privacyReviewed: boolean;
 }
 export interface NarrativeNeuralTrainingRecord {
@@ -59,6 +61,7 @@ export interface NarrativeNeuralTrainingOptions {
   readonly featureSize?: number;
   readonly seed?: string;
   readonly requireAllTasks?: boolean;
+  readonly requiredLanguageTags?: readonly string[];
   readonly allowSyntheticFixtures?: boolean;
 }
 export interface NarrativeNeuralTrainingReport {
@@ -85,17 +88,19 @@ function assertNonEmpty(value: unknown, name: string): asserts value is string {
     throw new TypeError(name + " debe ser texto no vacío y sin espacios exteriores.");
   }
 }
-function canonicalLanguageTag(tag: string): string {
+const TARGET_TAGS = new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat());
+\nfunction canonicalLanguageTag(tag: string): string {
   assertNonEmpty(tag, "languageTag");
   try {
     const canonical = Intl.getCanonicalLocales(tag);
     if (canonical.length !== 1) throw new Error("invalid");
+    if (!TARGET_TAGS.has(canonical[0]!)) throw new Error("tag fuera del catálogo COMPRENSIÓN-30");
     return canonical[0]!;
   } catch {
     throw new RangeError("languageTag debe ser un tag BCP 47 válido.");
   }
 }
-function validateRecord(record: NarrativeNeuralTrainingRecord, allowSynthetic: boolean): void {
+function validateRecord(record: NarrativeNeuralTrainingRecord, allowSynthetic: boolean, operation: "training" | "evaluation" = "training"): void {
   if (!record || typeof record !== "object" || !TASK_SET.has(record.task)) {
     throw new TypeError("Cada registro debe declarar una tarea neuronal admitida.");
   }
@@ -118,7 +123,7 @@ function validateRecord(record: NarrativeNeuralTrainingRecord, allowSynthetic: b
     if (!allowSynthetic) throw new Error("Los fixtures sintéticos solo se permiten con allowSyntheticFixtures explícito.");
   } else {
     if (!p.sourceUrl || !/^https:\/\//iu.test(p.sourceUrl) ||
-        p.rightsVerified !== true || p.trainingAllowed !== true || p.privacyReviewed !== true) {
+        p.rightsVerified !== true || (operation === "training" ? p.trainingAllowed !== true : p.evaluationAllowed !== true) || p.privacyReviewed !== true) {
       throw new Error("Corpus externo bloqueado: faltan URL HTTPS, derechos, permiso de entrenamiento o revisión de privacidad.");
     }
   }
@@ -210,6 +215,11 @@ export function trainNarrativeNeuralModel(
       !Number.isSafeInteger(hiddenSize) || hiddenSize < 4 || hiddenSize > 256) throw new RangeError("Dimensiones neuronales fuera de rango.");
   for (const row of records) validateRecord(row, options.allowSyntheticFixtures === true);
   const taskCounts = Object.fromEntries(NARRATIVE_NEURAL_TASKS.map(task => [task, records.filter(row => row.task === task).length])) as Record<NarrativeNeuralTask, number>;
+  const languageTagCounts = Object.fromEntries([...new Set(records.map(row => canonicalLanguageTag(row.languageTag)))].sort().map(tag => [tag, records.filter(row => canonicalLanguageTag(row.languageTag) === tag).length]));
+  for (const requiredTag of options.requiredLanguageTags ?? []) {
+    const canonical = canonicalLanguageTag(requiredTag);
+    if (!languageTagCounts[canonical]) throw new Error("Falta cobertura de entrenamiento para el tag requerido " + canonical + ".");
+  }
   if (options.requireAllTasks !== false && NARRATIVE_NEURAL_TASKS.some(task => taskCounts[task] === 0)) {
     throw new Error("Entrenamiento multitarea incompleto: deben existir ejemplos para las ocho tareas.");
   }
@@ -269,6 +279,7 @@ export function trainNarrativeNeuralModel(
     training: Object.freeze({
       exampleCount: records.length,
       taskCounts: Object.freeze(taskCounts),
+      languageTagCounts: Object.freeze(languageTagCounts),
       dataDigestSha256: digest,
       sourceIds: Object.freeze([...new Set(records.map(row => row.provenance.sourceId))].sort()),
       licenses: Object.freeze([...new Set(records.map(row => row.provenance.license))].sort()),
@@ -337,7 +348,7 @@ export function evaluateNarrativeNeuralModel(
       return 2 * tp / Math.max(1, 2 * tp + fp + fn);
     });
     return [Object.freeze({
-      task, examples: rows.length,
+      task, languageTag, examples: rows.length,
       accuracy: Number((correct / rows.length).toFixed(6)),
       macroF1: Number((f1.reduce((sum, value) => sum + value, 0) / f1.length).toFixed(6)),
       meanCrossEntropy: Number((loss / rows.length).toFixed(6))

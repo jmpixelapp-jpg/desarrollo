@@ -278,7 +278,9 @@ export function generateRuntime30Text(
   validateCheckpoint(checkpoint);
   if (typeof prompt !== "string") throw new Error("Generation prompt must be a string.");
   const normalizedPrompt = normalizeUnicodeCanonical(prompt);
-  if (Array.from(normalizedPrompt).length === 0) throw new Error("Generation prompt must contain at least one Unicode code point.");
+  if (Array.from(normalizedPrompt).length === 0 || normalizedPrompt.trim().length === 0) {
+    throw new Error("Generation prompt must contain at least one non-whitespace Unicode code point.");
+  }
   const language = resolveLanguageTag(options.languageTag);
   if (language.status !== "catalogued" || language.canonicalTag !== options.languageTag) {
     throw new Error("Neural generation requires an exact canonical RUNTIME-30 language tag.");

@@ -30,3 +30,23 @@ El comando `train:owned-multitask-proxies` permite entrenar ese subconjunto, con
 - Las ejecuciones, métricas y checkpoints de uno no acreditan entrenamiento del otro.
 
 **Conclusión:** DATA-30 tiene un prototipo multitarea y un camino de preentrenamiento parcial preparado; no hay evidencia de que su entrenamiento haya comenzado en esta ejecución. No declarar nueve habilidades entrenadas ni entrenamiento activo hasta que una ejecución DATA-30 real lo confirme.
+
+
+## Actualización — ejecución de entrenamiento iniciada
+Se añadió el workflow dedicado `.github/workflows/data30-shared-multitask-training.yml` y el push lo disparó correctamente:
+- Run ID: `47637605480`
+- URL: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47637605480
+- Commit disparador: `28745a803324e02b9b30eed13a03c9093320b831`
+- Objetivo: preparar el corpus propio con particiones por documento y entrenar conjuntamente los siete objetivos disponibles sobre parámetros neuronales compartidos.
+- Estado observado al documentar: `in_progress`; el job comenzó, todavía no se ha confirmado que las pruebas, preparación ni entrenamiento hayan terminado.
+
+### Alcance de esta ejecución
+Esta ejecución **no entrena todavía los nueve objetivos completos**. El manifiesto de preparación marca explícitamente `semantics` y `translation` como bloqueados: faltan anotaciones semánticas validadas y corpus paralelo de traducción. No se fabricarán etiquetas para forzar esas dos tareas. Los siete objetivos restantes usan señales proxy débiles y corpus propio asistido por IA, por lo que el resultado es preentrenamiento experimental, no evidencia de competencia lingüística.
+
+El workflow ejecuta pruebas primero, entrena después, publica por 14 días el checkpoint y el informe agregado como artefacto de GitHub Actions y elimina los archivos privados locales al finalizar. No publica el texto del corpus en el repositorio.
+
+### Próximos pasos
+1. Vigilar el run y revisar logs/métricas cuando termine.
+2. Si pasa, descargar/verificar el artefacto y registrar pérdidas por tarea, cobertura y limitaciones.
+3. Obtener corpus paralelo autorizado y anotación semántica validada para activar los dos objetivos restantes en el mismo motor compartido.
+4. Añadir la siguiente ejecución conjunta de nueve objetivos solo cuando la puerta de calidad verifique supervisión válida para ambos.

@@ -15,6 +15,8 @@ export interface NarrativeNeuralSequenceEvidenceReport {
   readonly modelVersion: string;
   readonly languageSupported: boolean;
   readonly variantSupported: boolean;
+  readonly modelTrainingExamples: number;
+  readonly modelProvenanceCounts: Readonly<Record<string, number>>;
   readonly candidateCount: number;
   readonly abstainedCount: number;
   readonly productionEligible: false;
@@ -63,7 +65,9 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
   });
   return Object.freeze({
     version:"0.1.0",projectId:s.projectId,documentId:s.documentId,revision:s.revision,
-    modelVersion:"sequence-"+input.engine.exportArtifact().version,languageSupported,variantSupported,candidateCount:results.length,
+    modelVersion:"sequence-"+input.engine.exportArtifact().version,languageSupported,variantSupported,
+    modelTrainingExamples:input.engine.exportArtifact().training.examplesSeen,
+    modelProvenanceCounts:input.engine.exportArtifact().training.provenanceCounts,candidateCount:results.length,
     abstainedCount:results.filter(x=>x.prediction.abstained).length,productionEligible:false as const,
     results:Object.freeze(results),
     limitations:Object.freeze([

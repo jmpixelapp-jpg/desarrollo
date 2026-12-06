@@ -293,7 +293,7 @@ Consultar `docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md` antes de continuar con i
 
 ## Continuidad de adquisición — verificación de paquetes propios y candidatos hi/ro/ta (2026-11-30)
 
-Antes de afirmar que Área 1 entregó datos, revisar `1/data/own-language-packs/README.md`, `registry.json`, los manifiestos por idioma y `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`. Las fichas vacías no son datos adquiridos: el intake solo acepta recursos creados por el equipo o encargados con derechos documentados a favor del proyecto; no descarga ni genera datasets. Los corpus externos quedan aislados como evaluación y no rellenan paquetes funcionales propios.
+Antes de afirmar que Área 1 entregó datos, revisar `1/data/own-language-packs/README.md`, `registry.json`, los manifiestos por idioma y `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`. Las fichas vacías no son datos adquiridos: el intake de paquetes propios solo acepta recursos creados por el equipo o encargados con derechos documentados a favor del proyecto; no descarga ni genera datasets. Los corpus externos pueden utilizarse por una vía separada para entrenamiento y/o evaluación de componentes propios conforme a docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md, sin rellenar ni hacerse pasar por paquetes propios.
 
 Leer `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md` antes de reutilizar los candidatos IITB Hindi, ELRC_1144 Romanian, Thamizhmalai o Tamil Literature Corpus. Ninguno está descargado ni admitido; la licencia de compilación no sustituye los derechos de textos fuente. Los estados G-DATA-30/READY_OFFLINE permanecen 0/30 en Área 1 y los corpus reales acreditados por Área 3 permanecen 0/30. No iniciar interpretación profunda.
 
@@ -384,7 +384,7 @@ El analizador `multilingual-punctuation-analysis.ts` quedó integrado y validado
 
 Nuevo módulo exportado: `src/multilingual-locale-context.ts`. Leer `docs/CONTEXTO_REGIONAL_MULTILINGUE.md`. API: `parseMultilingualLocaleTag` y `resolveMultilingualLocaleContext`. Admite el subconjunto `language[-script][-region][-variant...]`, comprueba coincidencia con el idioma base y se abstiene ante extensiones/private-use o etiquetas incompatibles. No infiere dialecto, no aplica reglas regionales y no modifica texto.
 
-Pruebas: `tests/multilingual-locale-context.test.mjs`, sintéticas exclusivamente. Antes de continuar, verificar CI del HEAD que incluye la exportación. Siguiente paso: especificaciones de variantes revisadas por humanos; no inventar diferencias regionales ni utilizar corpus de terceros. Corpus empírico admitido continúa en 0 hasta recepción y verificación independiente de originales propios.
+Pruebas: `tests/multilingual-locale-context.test.mjs`, sintéticas exclusivamente. Antes de continuar, verificar CI del HEAD que incluye la exportación. Siguiente paso: especificaciones de variantes revisadas por humanos; no inventar diferencias regionales. El corpus humano propio admitido continúa en 0 hasta recepción y verificación independiente de originales propios; el uso de corpus externos se registra por separado bajo la política vigente.
 
 ## Corrección CI del parser locale
 

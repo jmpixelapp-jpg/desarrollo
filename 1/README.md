@@ -1,6 +1,6 @@
 ## Arquitectura integrada y permisos de los tres motores — 2026-12-06
 
-RUNTIME-30 se desarrolla como cuatro frentes simultáneos: (A) motor estadístico, (B) motor neuronal multilingüe propio, (C) motor lingüístico especializado e (D) integración/evaluación IA. El permiso expreso `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` autoriza entrenar privadamente el motor neuronal propio con las mismas 30 fuentes exactas de la allowlist; no habilita fuentes nuevas ni modelos/pesos/código/APIs de terceros. Los checkpoints propios permanecen privados hasta auditoría de licencia, privacidad y memorización. Documentos normativos: [autorización neuronal](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md), [arquitectura y plan técnico](docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md), [política de corpus](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md), [permisos generales](../PROJECT_PERMISSIONS.md). El modelo neuronal está autorizado, pero todavía no debe declararse implementado ni entrenado sin evidencia técnica.
+RUNTIME-30 se desarrolla como cuatro frentes simultáneos: (A) motor estadístico, (B) motor neuronal multilingüe propio, (C) motor lingüístico especializado e (D) integración/evaluación IA. El permiso expreso `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` autoriza entrenar privadamente el motor neuronal propio con las mismas 30 fuentes exactas de la allowlist; no habilita fuentes nuevas ni modelos/pesos/código/APIs de terceros. Los checkpoints propios permanecen privados hasta auditoría de licencia, privacidad y memorización. Documentos normativos: [autorización neuronal](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md), [arquitectura y plan técnico](docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md), [política de corpus](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md), [permisos generales](../PROJECT_PERMISSIONS.md). El motor neuronal propio v0.4.0/contexto 8 ya tiene entrenamiento, inferencia, evaluación holdout y generación autoregresiva experimental. La ejecución externa [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) completó entrenamiento privado con 30/30 fuentes autorizadas y verificación del bundle de tres motores en 30/30 idiomas. DATA-30 propio completó entrenamiento separado [#47627514891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627514891) con 1.940 documentos sintéticos/30 idiomas/97 tags. Los checkpoints temporales se eliminaron tras evaluación; no se declara comprensión semántica ni razonamiento general.
 
 ---
 
@@ -707,6 +707,6 @@ En el corte del 2026-12-05 se describía una autorización temporal de entrenami
 
 ## Entrenamiento, generación y memoria
 
-- Entrenamiento externo autorizado (30 fuentes exactas) y entrenamiento privado DATA-30 (30 idiomas/97 tags) documentados en [bitácora](BITACORA_DE_DESARROLLO.md) y [informe DATA-30](docs/RUNTIME30_DATA30_OWNED_NEURAL_TRAINING.md).
-- La generación autoregresiva experimental está disponible mediante `generateRuntime30Text`; no demuestra calidad lingüística ni comprensión.
-- La memoria vectorial efímera está descrita en [RUNTIME30_NEURAL_MEMORY.md](docs/RUNTIME30_NEURAL_MEMORY.md); no persiste contenido y requiere evaluación de recuperación por idioma.
+- Informe de entrenamiento DATA-30: [RUNTIME30_DATA30_OWNED_NEURAL_TRAINING.md](docs/RUNTIME30_DATA30_OWNED_NEURAL_TRAINING.md).
+- Generación autoregresiva experimental: API `generateRuntime30Text`.
+- Memoria vectorial efímera: [RUNTIME30_NEURAL_MEMORY.md](docs/RUNTIME30_NEURAL_MEMORY.md); sin persistencia en disco y pendiente de evaluación de recuperación por idioma.

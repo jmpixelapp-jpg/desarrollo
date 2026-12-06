@@ -67,8 +67,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, operation });
   }
-  // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
-  // old provisional import is historical and is not reusable under this policy.
+  // Generic PleIAs Dataset Viewer imports remain blocked; only the dedicated pinned-shard CC0 importer is allowed. Tatoeba's old provisional import is historical.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
 }
 

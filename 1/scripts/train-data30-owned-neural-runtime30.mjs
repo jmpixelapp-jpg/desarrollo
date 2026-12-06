@@ -45,6 +45,9 @@ function parseJson(text, label) {
 
 export function flattenData30TargetRegistry(targetRegistry) {
   if (targetRegistry?.registryId !== "AREA2-OWN-SOURCE-CORPUS-TARGETS-30-97" ||
+      targetRegistry?.provenance !== "project-owned-target-configuration" ||
+      targetRegistry?.thirdPartyContentUsed !== false ||
+      targetRegistry?.contentGenerated !== false ||
       targetRegistry?.requiredLanguageCount !== EXPECTED_BASE_LANGUAGE_COUNT ||
       targetRegistry?.requiredVariantCount !== EXPECTED_VARIANT_COUNT ||
       !Array.isArray(targetRegistry.languages) || targetRegistry.languages.length !== EXPECTED_BASE_LANGUAGE_COUNT) {
@@ -92,6 +95,9 @@ export function validateData30OwnedCorpus({ registry, targetRegistry, documents 
       registry?.documentCount !== EXPECTED_VARIANT_COUNT * EXPECTED_DOCUMENTS_PER_TAG ||
       registry?.variantCount !== EXPECTED_VARIANT_COUNT ||
       registry?.documentsPerTag !== EXPECTED_DOCUMENTS_PER_TAG ||
+      registry?.baseLanguageDocumentCount !== 600 ||
+      registry?.regionalVariantDocumentCount !== 1340 ||
+      registry?.corpusShardCount !== 15 ||
       provenance?.authorshipClass !== "assistant-generated-original-project-writing" ||
       provenance?.origin !== "project-created" ||
       provenance?.humanAuthored !== false ||
@@ -221,12 +227,14 @@ export async function loadData30OwnedCorpus(options = {}) {
   const shardHashes = [];
   const seenPaths = new Set();
   for (const relativePath of registry.corpusFiles) {
-    if (typeof relativePath !== "string" || !relativePath.endsWith(".jsonl") || seenPaths.has(relativePath)) {
+    if (typeof relativePath !== "string" ||
+        !relativePath.startsWith("data/original-written-corpus-30/") ||
+        !relativePath.endsWith(".jsonl") || seenPaths.has(relativePath)) {
       fail("The DATA-30 shard manifest contains an invalid or duplicate path.", "DATA30_CORPUS_SHARD_PATH_INVALID");
     }
     seenPaths.add(relativePath);
     const shardPath = path.resolve(area2Root, relativePath);
-    if (!isWithin(area2Root, shardPath)) fail("A DATA-30 shard escapes the Area 2 directory.", "DATA30_CORPUS_SHARD_PATH_INVALID");
+    if (!isWithin(corpusDirectory, shardPath)) fail("A DATA-30 shard escapes the canonical DATA-30 corpus directory.", "DATA30_CORPUS_SHARD_PATH_INVALID");
     const bytes = await readFile(shardPath);
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     shardHashes.push(Object.freeze({ relativePath, byteLength: bytes.byteLength, sha256: sha256(bytes) }));
@@ -281,6 +289,18 @@ export function createData30OwnedTrainingPlan(corpus, holdoutPerTag = HOLDOUT_DO
   });
 }
 
+async function assertPrivateOutputAvailable(target, overwrite) {
+  if (isWithin(REPOSITORY_ROOT, target)) {
+    fail("Neural checkpoints and reports must be written outside the Git repository.", "DATA30_NEURAL_OUTPUT_PATH_INVALID");
+  }
+  try {
+    await access(target);
+    if (!overwrite) fail("Output already exists; pass --overwrite to replace it.", "DATA30_NEURAL_OUTPUT_EXISTS");
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+}
+
 async function writePrivateFile(target, content, overwrite) {
   if (isWithin(REPOSITORY_ROOT, target)) {
     fail("Neural checkpoints and reports must be written outside the Git repository.", "DATA30_NEURAL_OUTPUT_PATH_INVALID");
@@ -290,12 +310,6 @@ async function writePrivateFile(target, content, overwrite) {
   const stat = await lstat(directory);
   if (!stat.isDirectory() || stat.isSymbolicLink()) {
     fail("Private output directory must be a real non-symlink directory.", "DATA30_NEURAL_OUTPUT_DIRECTORY_INVALID");
-  }
-  try {
-    await access(target);
-    if (!overwrite) fail("Output already exists; pass --overwrite to replace it.", "DATA30_NEURAL_OUTPUT_EXISTS");
-  } catch (error) {
-    if (error?.code !== "ENOENT") throw error;
   }
   const temporary = target + ".tmp-" + process.pid;
   try {
@@ -391,8 +405,14 @@ export async function trainData30OwnedNeuralRuntime30(options = {}) {
   const outputPath = path.resolve(options.outputPath ?? DEFAULT_OUTPUT);
   const reportPath = path.resolve(options.reportPath ?? outputPath.replace(/\.json$/iu, ".report.json"));
   if (outputPath === reportPath) fail("Checkpoint and report paths must be different.", "DATA30_NEURAL_OUTPUT_PATH_COLLISION");
-  await writePrivateFile(outputPath, checkpointJson, options.overwrite ?? false);
-  await writePrivateFile(reportPath, JSON.stringify(report, null, 2) + "\n", options.overwrite ?? false);
+  if (!outputPath.toLowerCase().endsWith(".json") || !reportPath.toLowerCase().endsWith(".json")) {
+    fail("Checkpoint and report outputs must use .json paths.", "DATA30_NEURAL_OUTPUT_PATH_INVALID");
+  }
+  const overwrite = options.overwrite ?? false;
+  await assertPrivateOutputAvailable(outputPath, overwrite);
+  await assertPrivateOutputAvailable(reportPath, overwrite);
+  await writePrivateFile(outputPath, checkpointJson, overwrite);
+  await writePrivateFile(reportPath, JSON.stringify(report, null, 2) + "\n", overwrite);
   return Object.freeze({ outputPath, reportPath, report });
 }
 

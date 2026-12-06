@@ -3,7 +3,7 @@
 **Identificador:** `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`  
 **Fecha de aprobación:** 2026-12-06  
 **Ámbito exclusivo:** RUNTIME-30, carpeta `1/`, repositorio `jmpixelapp-jpg/desarrollo`.  
-**Estado:** autorización concedida por el propietario; su ejecución técnica y validación siguen pendientes.
+**Estado:** autorización concedida y entrenamiento privado real completado con las 30 fuentes exactas de la allowlist en el workflow #47621199460. La configuración inicial se documenta en la arquitectura; la ampliación a 2 épocas/embedding 12/vocabulario 192 está implementada y pendiente de ejecución y evaluación.
 
 ## 1. Autorización
 
@@ -103,3 +103,8 @@ Esta ampliación:
 - mantiene los checkpoints privados y bloquea su distribución hasta auditoría de memorización/regurgitación, licencia y privacidad.
 
 La implementación se especifica en [RUNTIME30_DATA30_OWNED_NEURAL_TRAINING.md](RUNTIME30_DATA30_OWNED_NEURAL_TRAINING.md). El script y las pruebas no acreditan entrenamiento ejecutado; solo el workflow/runner que complete el entrenamiento podrá hacerlo.
+
+
+## 8. Experimento de capacidad ampliada — 2026-12-06
+
+Se incorporaron parámetros reproducibles y acotados al trainer externo: `--neural-epochs` (1–5), `--neural-embedding-size` (2–32), `--neural-max-vocabulary` (32–512) y `--neural-learning-rate` ((0, 0.1]). El workflow de la allowlist exacta ejecuta ahora 6.000 puntos de código por obra, 2 épocas, embedding 12, vocabulario 192 y learning rate 0,02. El entrenamiento solo puede consumir las 30 entradas exactas de la allowlist; no se habilitan nuevas fuentes. La ejecución y métricas del nuevo experimento siguen pendientes de CI.

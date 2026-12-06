@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeMultilingualComprehensionCandidates } from "../dist/multilingual-comprehension-candidate-pipeline.js";
 import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
+import { NARRATIVE_NEURAL_TASKS, trainNarrativeNeuralModel } from "../dist/narrative-neural-engine.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SOURCES = {
@@ -192,4 +193,31 @@ test("rejects reused base analysis when different text has the same UTF-16 lengt
     baseUnderstanding: base,
     morphosyntaxDrafts: [morph]
   }), /no corresponde/u);
+});
+
+
+test("candidate pipeline attaches optional neural hypotheses without confirming narrative facts", async () => {
+  const morphRows = await load(SOURCES.morphosyntax);
+  const morph = morphRows.find(row => row.entryId === "own-ms-en-001");
+  const provenance = {
+    kind: "synthetic_test", sourceId: "pipeline-fixture", license: "project-test-fixture",
+    version: "1", checksumSha256: "a".repeat(64), rightsVerified: true,
+    trainingAllowed: true, evaluationAllowed: true, privacyReviewed: true
+  };
+  const trainingRows = NARRATIVE_NEURAL_TASKS.flatMap(task => [
+    { task, languageTag: "en", documentId: task + "-positive", sourceDocumentId: task + "-positive", text: "Mira remembers the promise and explains the cause of the event.", label: "positive", provenance },
+    { task, languageTag: "en", documentId: task + "-negative", sourceDocumentId: task + "-negative", text: "An unrelated stranger arrives without context or prior knowledge.", label: "negative", provenance }
+  ]);
+  const model = trainNarrativeNeuralModel(trainingRows, { epochs: 2, allowSyntheticFixtures: true });
+  const report = analyzeMultilingualComprehensionCandidates({
+    snapshot: snapshot("Mira remembers the promise.", "neural-pipeline"),
+    morphosyntaxDrafts: [morph],
+    neuralModel: model,
+    neuralTasks: ["character-memory"]
+  });
+  assert.equal(report.neuralEvidenceScores.length, 1);
+  assert.equal(report.neuralEvidenceScores[0].task, "character-memory");
+  assert.equal(report.neuralEvidenceScores[0].status, "model-hypothesis-not-confirmed");
+  assert.equal(report.productionEligible, false);
+  assert.equal(report.semanticResolutionStatus, "candidate-evidence-only-not-confirmed");
 });

@@ -327,7 +327,22 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const neuralCheckpointSha256=sha256(neuralCheckpointJson);
  const neuralCheckpointBytes=Buffer.byteLength(neuralCheckpointJson,"utf8");
  const neuralCheckpointPath=outputPath.replace(/\.json$/iu,".neural-checkpoint.json");
- if(neuralCheckpointPath===outputPath||neuralCheckpointPath===reportPath)fail("Neural checkpoint path collides with another private output.","OUTPUT_PATH_COLLISION");
+ const checkpointBundlePath=outputPath.replace(/\.json$/iu,".checkpoint-bundle.json");
+ if([neuralCheckpointPath,checkpointBundlePath,specialistCheckpointPath].some(target=>target===outputPath||target===reportPath)||new Set([outputPath,reportPath,neuralCheckpointPath,specialistCheckpointPath,checkpointBundlePath]).size!==5)fail("Private checkpoint paths collide with another output.","OUTPUT_PATH_COLLISION");
+ const checkpointBundle={
+  schema:"runtime30-private-checkpoint-bundle/1",
+  sourceLedger:sourceRows.map(row=>{
+   const source=allowedSources.get(row.sourceId);
+   const license=source?.collectionLicense??source?.workLicense??"";
+   return {sourceVersionId:row.sourceId+"@"+row.sampleSha256+"@"+sha256(license).slice(0,16),sourceId:row.sourceId,languageBase:row.languageBase,sampleSha256:row.sampleSha256,license};
+  }).sort((a,b)=>a.sourceVersionId.localeCompare(b.sourceVersionId)),
+  statisticalProfile:profile,
+  neuralCheckpoint,
+  specialistCheckpoint:specialistCorpusCheckpoint
+ };
+ const checkpointBundleJson=JSON.stringify(checkpointBundle,null,2)+"\\n";
+ const checkpointBundleSha256=sha256(checkpointBundleJson);
+ const checkpointBundleBytes=Buffer.byteLength(checkpointBundleJson,"utf8");
  const perLanguageHoldout=[];
  const confusionCounts=new Map();
  let holdoutTop1Correct=0,holdoutTop3Correct=0,holdoutRecordsScored=0,top1MarginTotal=0;

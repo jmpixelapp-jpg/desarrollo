@@ -56,8 +56,7 @@ async function main(){
       if(typeof doc.text!=="string"||!doc.text.trim()||!doc.documentId||!doc.sourceId)throw new Error(`Registro incompleto: ${doc.documentId??shard}`);
       if(ids.has(doc.documentId))throw new Error(`documentId duplicado: ${doc.documentId}`);
       ids.add(doc.documentId);
-      const previous=sources.get(doc.sourceId);
-      if(previous&&previous!==doc.partition)throw new Error(`Fuga de sourceId entre particiones: ${doc.sourceId}`);
+      if(sources.has(doc.sourceId))throw new Error(`sourceId duplicado; se rechaza para evitar fuga entre particiones: ${doc.sourceId}`);
       sources.set(doc.sourceId,doc.partition);
       const textHash=sha256(doc.text.normalize("NFC"));
       if(hashes.has(textHash))throw new Error(`Texto duplicado detectado: ${doc.documentId}`);

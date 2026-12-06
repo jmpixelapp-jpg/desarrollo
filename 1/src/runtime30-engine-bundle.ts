@@ -1,4 +1,5 @@
 import type { Runtime30EngineBundle } from "./language-engine-contracts.js";
+import type { Runtime30SpecialistCorpusTrainingResult } from "./runtime30-specialist-corpus-training.js";
 import {
   Runtime30NeuralEngine,
   type Runtime30NeuralCheckpoint,
@@ -17,6 +18,10 @@ export interface Runtime30EngineBundleOptions {
   readonly neuralCheckpoint: Runtime30NeuralCheckpoint;
   readonly specialist?: Runtime30LanguageSpecialistEngineOptions;
   readonly neuralTopK?: number;
+  /** Optional private self-supervised specialist profile produced by the authorized training pipeline. */
+  readonly specialistCorpusPretraining?: Runtime30SpecialistCorpusTrainingResult;
+  /** SHA-256 of the private specialist checkpoint, supplied by its verified loader. */
+  readonly specialistCorpusPretrainingSha256?: string;
 }
 
 /** Construct the three first-party engines from private, already verified assets. */
@@ -27,6 +32,10 @@ export function createRuntime30EngineBundle(options: Runtime30EngineBundleOption
       checkpoint: options.neuralCheckpoint,
       ...(options.neuralTopK === undefined ? {} : {topK:options.neuralTopK}),
     }),
-    linguisticSpecialist: new Runtime30LanguageDocumentSpecialistEngine(options.specialist),
+    linguisticSpecialist: new Runtime30LanguageDocumentSpecialistEngine({
+      ...options.specialist,
+      ...(options.specialistCorpusPretraining === undefined ? {} : {corpusPretraining:options.specialistCorpusPretraining}),
+      ...(options.specialistCorpusPretrainingSha256 === undefined ? {} : {corpusPretrainingSha256:options.specialistCorpusPretrainingSha256}),
+    }),
   });
 }

@@ -96,3 +96,17 @@ El árbol `main` consultado en esta pasada contiene 1.050 archivos Markdown. Est
 ## 8. Criterio de cierre
 
 La documentación rectora y los conflictos conocidos de permisos transversales quedan reconciliados en esta rama. El cierre integral del repositorio requiere revisar el resto del inventario Markdown, los workflows, scripts, guards, manifiestos y referencias cruzadas; resolver cada hallazgo en el archivo propietario; ejecutar CI sobre el HEAD final; y verificar que ninguna restricción técnica se describa como prohibición general ni que una autorización general se presente como permiso automático para una fuente concreta.
+
+
+## 9. Tercera corrección puntual — política rectora de Área 3 (2026-12-06)
+
+La revisión de las políticas de desarrollo propio encontró una frase residual en `3/docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` que indicaba que Área 3 siempre debía limitarse a consumir paquetes suministrados por DATA-30. Esa frase no reflejaba la excepción de adquisición directa asignada por contrato/ficha de fuente.
+
+Se sustituyó por una regla alineada con PROJECT_PERMISSIONS y la política específica de COMPRENSIÓN-30:
+
+- DATA-30 mantiene la adquisición primaria, preparación y custodia de paquetes compartidos.
+- Área 3 puede investigar, seleccionar y utilizar fuentes externas admitidas.
+- Área 3 solo adquiere directamente cuando el contrato/ficha de la fuente y la política aplicable se lo asignan expresamente.
+- Cuando se utiliza el circuito compartido, Área 3 coordina con DATA-30, respeta manifiestos/custodia y no duplica el intake ni modifica la carpeta propietaria.
+
+**Estado del diff actualizado:** 17 archivos Markdown (16 de la pasada anterior más la política rectora de Área 3). Esta corrección documental no modifica código, manifiestos, allowlists ni workflows. La comprobación de enlaces relativos debe repetirse sobre los 17 archivos y el CI debe verificarse en el HEAD actualizado antes de declarar aprobación.

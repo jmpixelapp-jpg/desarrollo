@@ -6,13 +6,15 @@
  * This script reads metadata only. It does not request download URLs,
  * accept terms, download archives, retrieve source text or change coverage gates.
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE=dirname(fileURLToPath(import.meta.url));
 const API_BASE="https://mozilladatacollective.com/api/";
+const MDC_SITE="https://mozilladatacollective.com";
+const REGISTRY_PATH=resolve(HERE,"../data/external-training-sources/registry.json");
 const PAGE_SIZE=100;
 const MAX_PAGES=20;
 
@@ -32,6 +34,64 @@ function isDatasetDetail(item){
   const description=[item?.name,item?.shortDescription,item?.longDescription,item?.slug]
     .filter(value=>typeof value==="string").join(" ");
   return /common\s*voice/i.test(description)&&/27(?:\.0)?/u.test(description);
+}
+async function loadVerifiedLocaleAttestations(){
+  const info=await lstat(REGISTRY_PATH);
+  if(info.isSymbolicLink()||!info.isFile()||info.size<=0||info.size>2*1024*1024){
+    fail("el registro de fuentes Common Voice no es un archivo regular válido.");
+  }
+  let registry;
+  try{registry=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await readFile(REGISTRY_PATH)));}
+  catch{fail("el registro de fuentes Common Voice no es JSON UTF-8 válido.");}
+  const source=registry?.sources?.find(item=>item?.datasetId==="mozilla-common-voice");
+  if(registry?.schemaVersion!=="1.0.0"||registry?.registryId!=="AREA2-EXTERNAL-TRAINING-SOURCES"||
+     registry?.purpose!=="training-only-not-product-corpus"||
+     source?.status!=="approved-text-only-bulk-directory-import"||
+     source?.verifiedRelease!=="v27.0"||source?.license!=="CC0-1.0"||
+     !Array.isArray(source.releaseDiscovery?.verifiedPublishedLocales)){
+    fail("el registro no contiene atestaciones Common Voice v27.0 válidas.");
+  }
+  return source.releaseDiscovery.verifiedPublishedLocales.filter(item=>
+    item?.evidenceKind==="dataset-detail"&&
+    typeof item.datasetId==="string"&&
+    typeof item.languageTag==="string"&&
+    typeof item.datasetLocale==="string"&&
+    item.release==="v27.0"&&item.license==="CC0-1.0");
+}
+async function fetchPublicDatasetAttestation(item,fetchImpl){
+  const encodedId=encodeURIComponent(item.datasetId);
+  const base=API_BASE;
+  async function getJson(path){
+    const response=await fetchImpl(new URL(path,base),{
+      headers:{accept:"application/json"},signal:AbortSignal.timeout(30000)
+    });
+    if(!response.ok)throw new Error("MDC metadata HTTP "+response.status);
+    return response.json();
+  }
+  const [details,croissant]=await Promise.all([
+    getJson("datasets/"+encodedId),
+    getJson("datasets/"+encodedId+"/metadata")
+  ]);
+  const expectedUrl=MDC_SITE+"/datasets/"+item.datasetId;
+  const description=[details?.name,details?.shortDescription,details?.longDescription,details?.slug]
+    .filter(value=>typeof value==="string").join(" ");
+  if(details?.id!==item.datasetId||details?.datasetUrl!==expectedUrl||
+     details?.locale!==item.datasetLocale||details?.licenseAbbreviation!=="CC0-1.0"||
+     details?.task!=="ASR"||typeof details?.filename!=="string"||
+     !details.filename.endsWith(".tar.gz")||!Number.isSafeInteger(Number(details.sizeBytes))||
+     Number(details.sizeBytes)<=0||!/common\\s*voice/iu.test(description)||!/27(?:\\.0)?/u.test(description)||
+     croissant?.version!=="27.0"||croissant?.inLanguage!==item.datasetLocale||
+     croissant?.license!=="https://creativecommons.org/publicdomain/zero/1.0/"||
+     croissant?.url!==expectedUrl||item.datasetUrl!==expectedUrl){
+    throw new Error("ID, locale, release, página o licencia oficial no coinciden.");
+  }
+  return Object.freeze({
+    datasetId:item.datasetId,datasetName:String(details.name??details.shortDescription??""),
+    datasetUrl:expectedUrl,locale:item.datasetLocale,languageTag:item.languageTag,
+    baseLanguage:null,license:"CC0-1.0",task:"ASR",release:"v27.0",
+    packageBytes:Number(details.sizeBytes),filename:details.filename,
+    metadataStatus:"individual-detail-and-croissant-matched"
+  });
 }
 function validateCatalogItem(item){
   if(!item||typeof item!=="object"||Array.isArray(item)||
@@ -55,7 +115,7 @@ function validateCatalogItem(item){
   });
 }
 export async function discoverCommonVoiceV27Targets({
-  catalog=null,fetchImpl=fetch,maxPages=MAX_PAGES
+  catalog=null,fetchImpl=fetch,maxPages=MAX_PAGES,verifiedLocaleAttestations=null
 }={}){
   const targetCatalog=catalog??await loadArea2SourceCorpusTargetCatalog();
   if(!Array.isArray(targetCatalog.targets)||targetCatalog.targets.length!==97||
@@ -124,8 +184,38 @@ export async function discoverCommonVoiceV27Targets({
     status:(counts.get(target.languageTag)??0)===0?"missing-from-this-catalog-search":
       (counts.get(target.languageTag)===1?"one-published-metadata-match":"multiple-matches-require-review")
   }));
-  const representedTags=targetStatus.filter(item=>item.publishedMetadataMatchCount>0).map(item=>item.languageTag);
-  const representedLanguages=[...new Set(targetStatus.filter(item=>item.publishedMetadataMatchCount>0).map(item=>item.baseLanguage))].sort();
+  const attestations=verifiedLocaleAttestations??await loadVerifiedLocaleAttestations();
+  const individualVerificationFailures=[];
+  for(const attestation of attestations){
+    if(!targets.has(attestation.languageTag))continue;
+    if(byId.has(attestation.datasetId))continue;
+    try{
+      const verified=await fetchPublicDatasetAttestation(attestation,fetchImpl);
+      const baseLanguage=targets.get(attestation.languageTag);
+      byId.set(verified.datasetId,verified);
+      matches.push(Object.freeze({
+        ...verified,baseLanguage,languageTag:attestation.languageTag,
+        termsReviewRequired:true,accountAccessRequired:true,
+        approvedForDownload:false,downloaded:false,imported:false,trainingRecords:0
+      }));
+    }catch(error){
+      individualVerificationFailures.push(Object.freeze({
+        datasetId:attestation.datasetId,languageTag:attestation.languageTag,
+        reason:error instanceof Error?error.message:"individual metadata verification failed"
+      }));
+    }
+  }
+  matches.sort((a,b)=>a.languageTag.localeCompare(b.languageTag)||a.datasetId.localeCompare(b.datasetId));
+  const finalCounts=new Map();
+  for(const item of matches)finalCounts.set(item.languageTag,(finalCounts.get(item.languageTag)??0)+1);
+  const finalTargetStatus=targetCatalog.targets.map(target=>Object.freeze({
+    baseLanguage:target.baseLanguage,languageTag:target.languageTag,
+    publishedMetadataMatchCount:finalCounts.get(target.languageTag)??0,
+    status:(finalCounts.get(target.languageTag)??0)===0?"missing-from-this-catalog-search":
+      (finalCounts.get(target.languageTag)===1?"one-published-metadata-match":"multiple-matches-require-review")
+  }));
+  const representedTags=finalTargetStatus.filter(item=>item.publishedMetadataMatchCount>0).map(item=>item.languageTag);
+  const representedLanguages=[...new Set(finalTargetStatus.filter(item=>item.publishedMetadataMatchCount>0).map(item=>item.baseLanguage))].sort();
   return Object.freeze({
     schemaVersion:"1.0.0",reportId:"DATA190-COMMON-VOICE-V27-EXACT-TARGET-DISCOVERY",
     generatedAt:new Date().toISOString(),source:"Mozilla Data Collective public REST API",
@@ -137,9 +227,9 @@ export async function discoverCommonVoiceV27Targets({
       representedBaseLanguageCount:representedLanguages.length,
       representedTargetTagCount:representedTags.length,
       missingBaseLanguages:[...targetCatalog.packages.keys()].filter(language=>!representedLanguages.includes(language)).sort(),
-      missingTargetTags:targetStatus.filter(item=>item.status==="missing-from-this-catalog-search").map(item=>item.languageTag),
-      tagsWithMultipleDatasetMatches:targetStatus.filter(item=>item.status==="multiple-matches-require-review").map(item=>item.languageTag),
-      allTargetsHaveMetadataMatch:targetStatus.every(item=>item.publishedMetadataMatchCount>0),
+      missingTargetTags:finalTargetStatus.filter(item=>item.status==="missing-from-this-catalog-search").map(item=>item.languageTag),
+      tagsWithMultipleDatasetMatches:finalTargetStatus.filter(item=>item.status==="multiple-matches-require-review").map(item=>item.languageTag),
+      allTargetsHaveMetadataMatch:finalTargetStatus.every(item=>item.publishedMetadataMatchCount>0),
       importCount:0,downloadCount:0,trainingRecordCount:0
     },
     interpretation:{
@@ -149,7 +239,7 @@ export async function discoverCommonVoiceV27Targets({
       allMatchesAwaitTermsAndAccessReview:true,
       sourceTextIncluded:false
     },
-    matches,unmappedCandidates:unmapped,targetStatus,
+    matches,unmappedCandidates:unmapped,individualVerificationFailures,targetStatus:finalTargetStatus,
     policy:{trainingOnly:true,data30InventoryEffect:"none",productRuntimeIntake:false,gateEffect:"none"}
   });
 }

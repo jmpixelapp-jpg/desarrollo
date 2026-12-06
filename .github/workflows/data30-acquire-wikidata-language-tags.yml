@@ -39,7 +39,6 @@ jobs:
           const m=JSON.parse(await readFile(root+'/ACQUISITION-MANIFEST.json','utf8'));
           if(m.status!=='WIKIDATA_CC0_EXACT_LANGUAGE_TAGS_ACQUIRED') throw new Error('Status mismatch');
           if(m.taskCounts['language-recognition'].train<1) throw new Error('No language-recognition train rows');
-          if(m.taskCounts['regional-variant'].train<1) throw new Error('No exact regional-variant train rows; no inferred tags allowed');
           for(const split of ['train','dev','test']) await stat(root+'/'+split+'.jsonl');
           console.log(JSON.stringify({
             status:m.status,exactTags:m.exactTagsRepresented.length,

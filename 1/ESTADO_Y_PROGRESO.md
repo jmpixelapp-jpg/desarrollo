@@ -1,3 +1,18 @@
+## 2026-12-06 — protección de privacidad en fallos del orquestador (integración)
+
+- El orquestador ya no copia `Error.message` de motores a los diagnósticos. Las excepciones pueden incluir fragmentos de manuscritos, corpus o datos privados; ahora se conserva el registro del motor/código y se emite un mensaje genérico de redacción.
+- Se actualizó la regresión que comprueba fallo parcial y se añadió una prueba con un fragmento señuelo para verificar que no aparece serializado en los fallos.
+- Commits: `f614f5177b8c2047c85dedbc3ea945fe1da99384` (código) y `c68dd9b59537e0f61860c22e6bb627a6d66531f7` (pruebas).
+- **Validación pendiente:** Actions todavía no ha confirmado build ni suite de motores para estos cambios.
+
+## Política de corpus aplicada
+
+- La restricción más reciente del proyecto limita el corpus externo a validación/pruebas funcionales; solo CC0 1.0 o dominio público verificable.
+- No se utilizarán textos externos ni derivados para entrenamiento neuronal/estadístico o para poblar recursos del producto mientras esa restricción siga vigente.
+- El desarrollo de capacidades y entrenamiento debe usar datos propios del proyecto; los textos de prueba externos se mantienen fuera de artefactos públicos y se registran con procedencia/licencia/hash.
+
+---
+
 ## 2026-12-06 — validación estricta de idioma y procedencia en el entrenamiento neuronal
 
 - El entrenador propio ahora rechaza identificadores de fuente vacíos, texto vacío, tags desconocidos y tags no canónicos antes de crear vocabulario o parámetros.

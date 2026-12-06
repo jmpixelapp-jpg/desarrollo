@@ -1,5 +1,20 @@
 > **PRECEDENCIA VIGENTE — 2026-12-06:** esta bitácora acumulativa registra decisiones históricas de RUNTIME-30. Las notas fechadas «reference-only», fuentes bloqueadas o pipelines omitidos describen sus respectivos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
+## 2026-12-06 — corrección de regresión de contexto neuronal y revalidación
+
+- El workflow transversal anterior [47623140765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47623140765) encontró una regresión en `tests/runtime30-neural-engine.test.mjs`: una prueba comparaba dos respuestas completas de solicitudes distintas y esperaba IDs de evidencia idénticos, aunque el motor ya asigna IDs únicos por solicitud. La comparación correcta es el payload de predicción (que debe ser idéntico cuando solo cambia el contexto futuro) y, separadamente, los IDs deben ser distintos.
+- Corrección aplicada en `1/tests/runtime30-neural-engine.test.mjs`; commit `66476aadbdfac20a7da215c37fab752d0099b4fa`. La prueba conserva la verificación de que el contexto futuro no modifica la predicción y ahora también verifica la unicidad del ID.
+- La corrección activó estas validaciones para el commit:
+  - [47633971351](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47633971351): type-check, build, regresiones RUNTIME-30 y guardia de no adquisición de corpus; en ejecución al registrar esta nota.
+  - [47633971428](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47633971428): suite completa Área 1, benchmarks y matriz Node.js 26; build y auditorías Unicode completados, suite completa en ejecución. Ubuntu y macOS ya completaron la matriz de conformidad Unicode; Windows estaba terminando el job.
+  - [47633971497](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47633971497): entrenamiento privado de las 30 fuentes autorizadas; pendiente/encolado al registrar esta nota.
+  - [47633971354](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47633971354): integración transversal; pendiente/encolada al registrar esta nota.
+- Entrenamiento real histórico verificable: [47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) terminó correctamente. Su log acredita perfiles estadísticos para 30 idiomas y un predictor neuronal propio entrenado con 30 documentos/idiomas, 134.970 ejemplos de entrenamiento, 44.970 de holdout, 1 época, pérdida final 2,57099 y NLL de holdout 3,05050. El checkpoint fue temporal y se eliminó al terminar; no hay pesos persistentes ni públicos. Ese entrenamiento utilizó la arquitectura anterior con ventana de cuatro puntos de código; no se atribuye a la versión actual v0.4.0/ventana ocho. La repetición actual debe completar para acreditar el modelo vigente.
+- No se amplía la allowlist ni se usan fuentes fuera de las 30 entradas exactas CC0/dominio público verificable. Los workflows y scripts que intenten Tatoeba, Common Voice, Universal Dependencies u otra fuente no incluida deben permanecer bloqueados por las guardas de política.
+- Estado honesto: corrección de prueba implementada; validación de esta revisión pendiente de los workflows citados. No declarar aún la regresión aprobada ni entrenamiento v0.4.0 completado.
+
+---
+
 ## 2026-12-06 — cierre de la validación de locale del adaptador especializado
 
 - El adaptador del motor lingüístico especializado vuelve a validar la etiqueta exacta contra el catálogo canónico antes de ejecutar el runtime. Las etiquetas desconocidas o variantes no aprobadas se abstienen sin invocar recursos.

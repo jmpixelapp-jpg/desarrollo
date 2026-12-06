@@ -472,6 +472,12 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   specialistCorpusPretrainingTrained:report.specialistCorpusPretrainingTrained,
   specialistLayersTrained:specialistCorpusCheckpoint.layersTrained,
   specialistLanguagesTrained:specialistCorpusCheckpoint.languagesTrained,
+  specialistTokenizationByLanguage:specialistCorpusCheckpoint.languages.map(language=>({
+   languageTag:language.languageTag,
+   tokenizationStrategy:language.tokenizationStrategy,
+   tokenCount:language.tokenCount,
+   sentenceCount:language.sentenceCount
+  })),
   specialistCheckpointPath,
   specialistCheckpointSha256,
   specialistCheckpointBytes,

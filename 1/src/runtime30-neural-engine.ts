@@ -212,7 +212,10 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {
-    const predictions = predictRuntime30NextCodePoint(this.#checkpoint, request.text, this.#topK, request.languageTag);
+    // Preceding document context may complete the four-codepoint window;
+    // future context is deliberately excluded to prevent prediction leakage.
+    const contextualInput = (request.contextBefore ?? "") + request.text;
+    const predictions = predictRuntime30NextCodePoint(this.#checkpoint, contextualInput, this.#topK, request.languageTag);
     return {
       engine: "neural",
       engineVersion: this.modelVersion,
@@ -223,7 +226,7 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
         languageTag: request.languageTag,
         layer: "orthography",
         status: "candidate",
-        payload: { task: "next-codepoint", predictions },
+        payload: { task: "next-codepoint", predictions, contextWindowSize: this.#checkpoint.contextWindowSize, precedingContextUsed: request.contextBefore !== undefined },
         scoreMeaning: "softmax distribution over next Unicode code points; not a calibrated linguistic confidence",
         sourceKind: "runtime-observation",
         provenance: [this.modelId, this.#checkpoint.manifestSha256],

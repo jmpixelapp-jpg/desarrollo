@@ -219,3 +219,19 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 
 - `3/PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md`: se cambió la nomenclatura de «cinco capacidades» a «cinco frentes lingüísticos» para evitar confundir el desglose técnico con las siete capacidades funcionales obligatorias.
 - Commit: `10464760f27089b2210bb9bcd0736ec12cbcffb5`.
+
+
+## 9. Revisión complementaria — 2026-12-06
+
+Se cotejaron nuevamente los documentos rectores y los puntos de entrada que pueden propagar reglas entre áreas:
+
+- `/README.md`: se delimitó expresamente la allowlist y los bloqueos de corpus de RUNTIME-30 a Área 1; se aclaró que COMPRENSIÓN-30 dispone de autorización independiente; se precisó que la cuarentena de los 29 archivos es específica y no equivale a una prohibición general; se identificó el contador 0/30 y 0/97 como puerta de COMPRENSIÓN-30, separada de la evaluación IA de RUNTIME-30.
+- `3/README.md`: confirma las siete capacidades funcionales, el estado 0/30 y 0/97 de aceptación independiente, la política de corpus de Área 3 y el alcance acotado de la cuarentena.
+- `AGENTS.md` y `PROJECT_PERMISSIONS.md`: se comprobó que AGENTS regula RUNTIME-30 y que PROJECT_PERMISSIONS contiene secciones separadas para RUNTIME-30 y COMPRENSIÓN-30.
+- `DESARROLLO_PARALELO_3_AREAS.md`: confirma que las tres áreas trabajan simultáneamente y que los gates condicionan integración/aceptación, no el inicio del trabajo.
+- `3/INDICE_OPERATIVO.md`, `3/RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md`, `3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md` y `3/DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md`: se comprobó su relación de alcance; los cinco frentes lingüísticos son líneas técnicas parciales y no sustituyen las siete capacidades funcionales.
+- `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md` y `3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md`: se confirmó que el permiso requiere verificación individual por fuente/release/finalidad y que no libera la cuarentena histórica.
+
+**Correcciones aplicadas en esta revisión:** el README raíz ahora distingue explícitamente las políticas de corpus por área y atribuye el estado 0/30–0/97 al gate de COMPRENSIÓN-30; el índice de Área 3 ahora advierte que sus entradas son snapshots fechados y fija la precedencia documental; esta auditoría registra exactamente el alcance revisado.
+
+**Límite:** esta revisión sigue siendo focalizada. No se ha inspeccionado de principio a fin cada uno de los 347 Markdown del inventario ni todos los enlaces, scripts, workflows y referencias cruzadas. Por tanto, no certifica ausencia total de contradicciones. La auditoría integral permanece abierta y debe cerrarse mediante inventario por archivo, resultado de cotejo, correcciones y verificación final.

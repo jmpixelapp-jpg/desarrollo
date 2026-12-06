@@ -78,15 +78,23 @@ async function fetchPublicDatasetAttestation(item,fetchImpl){
   const expectedUrl=MDC_SITE+"/datasets/"+item.datasetId;
   const description=[details?.name,details?.shortDescription,details?.longDescription,details?.slug]
     .filter(value=>typeof value==="string").join(" ");
-  if(details?.id!==item.datasetId||details?.datasetUrl!==expectedUrl||
-     details?.locale!==item.datasetLocale||details?.licenseAbbreviation!=="CC0-1.0"||
-     details?.task!=="ASR"||typeof details?.filename!=="string"||
-     !details.filename.endsWith(".tar.gz")||!Number.isSafeInteger(Number(details.sizeBytes))||
-     Number(details.sizeBytes)<=0||!description.toLowerCase().includes("common voice")||!description.includes("27.0")||
-     croissant?.version!=="27.0"||croissant?.inLanguage!==item.datasetLocale||
-     croissant?.license!=="https://creativecommons.org/publicdomain/zero/1.0/"||
-     croissant?.url!==expectedUrl||item.datasetUrl!==expectedUrl){
-    throw new Error("ID, locale, release, página o licencia oficial no coinciden.");
+  const detailMismatches=[];
+  if(details?.id!==item.datasetId)detailMismatches.push("id");
+  if(details?.datasetUrl!==expectedUrl)detailMismatches.push("datasetUrl");
+  if(details?.locale!==item.datasetLocale)detailMismatches.push("locale");
+  if(details?.licenseAbbreviation!=="CC0-1.0")detailMismatches.push("licenseAbbreviation");
+  if(details?.task!=="ASR")detailMismatches.push("task");
+  if(typeof details?.filename!=="string"||!details.filename.endsWith(".tar.gz"))detailMismatches.push("filename");
+  if(!Number.isSafeInteger(Number(details?.sizeBytes))||Number(details.sizeBytes)<=0)detailMismatches.push("sizeBytes");
+  if(!description.toLowerCase().includes("common voice")||!description.includes("27.0"))detailMismatches.push("releaseTitle");
+  if(item.datasetUrl!==expectedUrl)detailMismatches.push("registryDatasetUrl");
+  const croissantMismatches=[];
+  if(croissant?.version!=="27.0")croissantMismatches.push("version");
+  if(croissant?.inLanguage!==item.datasetLocale)croissantMismatches.push("inLanguage");
+  if(croissant?.license!=="https://creativecommons.org/publicdomain/zero/1.0/")croissantMismatches.push("license");
+  if(croissant?.url!==expectedUrl)croissantMismatches.push("url");
+  if(detailMismatches.length||croissantMismatches.length){
+    throw new Error("metadata mismatch; details=["+detailMismatches.join(",")+"]; croissant=["+croissantMismatches.join(",")+"]");
   }
   return Object.freeze({
     datasetId:item.datasetId,datasetName:String(details.name??details.shortDescription??""),

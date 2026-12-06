@@ -146,3 +146,12 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 | `3/docs/CORPUS_SEMILLA_ORIGINAL_30_IDIOMAS.md` | Se explicitó que los textos redactados por el asistente no son contribuciones humanas ni gold independiente. |
 
 **Commits:** `09add67542dc36ebbf97a61c6f65c2403ba2cf7c`, `7c10b072ad383cad7ad3641bd2954d2e9661671a`, `2ebcccb3bc2e40d960d31b8d8fd94a95b91e422e`, `4a7970027bdd952fbdbb39c9bedf9813cb3e2acc`, `34bce4cf39f073a2a5bc8c31d237ba041d99e785`.
+
+## 10. Décima tanda — contexto histórico de bloqueos e informes de permisos
+
+| Archivo | Ajuste aplicado |
+|---|---|
+| `3/docs/AUDITORIA_CONTINUIDAD_TECNICA_Y_PERMISOS_2026-12-04.md` | Se aclaró que corpus externos no sustituyen originales propios/gold, pero sí pueden utilizarse separadamente bajo la política vigente de Área 3. |
+| `3/docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md` | El estado «bloqueado» quedó fechado como observación del 2026-12-01 y no como afirmación del estado actual sin verificación de CI. |
+
+**Commits:** `8c2d1a05da2a45b2556122d18fd06aa34f0294f2`, `69dfb73731a79724586b16803d59100d412ad3d9`.

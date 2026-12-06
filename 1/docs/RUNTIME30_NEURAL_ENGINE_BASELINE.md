@@ -50,3 +50,10 @@ La inferencia ahora exige un tag presente en el checkpoint y utiliza el mismo co
 El adaptador `Runtime30LanguageDocumentSpecialistEngine` ahora emite una evidencia `unavailable` por cada capa solicitada cuyo runtime no entregue perfiles: morfología, sintaxis, relaciones gramaticales, semántica contextual, relaciones semánticas, pragmática y ambigüedad. Cada abstención identifica la capa, versión del runtime y razón de indisponibilidad; no se inventa un análisis ni se confunde falta de recurso con una lectura negativa. Cuando hay perfiles reales, se conservan sus spans, estados y procedencia.
 
 Esta mejora hace visibles los huecos de recursos en el orquestador. No agrega por sí sola reglas, léxicos ni cobertura lingüística nueva; las capas siguen dependiendo de recursos revisados disponibles en el runtime.
+
+
+## Contexto documental y señal estadística condicionada
+
+El motor neuronal ahora concatena `contextBefore` con el fragmento solicitado antes de construir su ventana contextual de cuatro puntos de código. No consume `contextAfter`, evitando fuga de información futura en la tarea de predicción del siguiente carácter. La evidencia indica si se usó contexto precedente y el tamaño de ventana, pero no devuelve el texto contextual.
+
+El adaptador estadístico mantiene el conjunto de candidatos completo y añade el rango y log-likelihood del idioma solicitado (resolviendo tags regionales al idioma base). Esta señal es comparativa y no decisoria: no asigna idioma, variante ni confianza calibrada.

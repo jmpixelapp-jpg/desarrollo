@@ -309,4 +309,5 @@ export * from "./narrative-neural-sequence-engine.js";
 export * from "./narrative-neural-sequence-evidence-adapter.js";
 
 export * from "./narrative-neural-external-package.js";
-\nexport * from "./narrative-neural-memory-session.js";\n
+
+export * from "./narrative-neural-memory-session.js";

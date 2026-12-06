@@ -47,6 +47,13 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
   assert.equal(checkpoint.metrics.length, 12);
   assert.deepEqual(Object.keys(checkpoint.metrics.at(-1).taskLosses), TASKS);
+  for (const metric of checkpoint.metrics) {
+    assert.deepEqual(metric.activeTasks, TASKS);
+    for (const task of TASKS) assert.ok(Number.isFinite(metric.taskLosses[task]), "loss finita para " + task);
+  }
+  for (const matrix of [checkpoint.model.embeddings, checkpoint.model.taskEmbeddings, checkpoint.model.encoderWeights, checkpoint.model.decoderWeights]) {
+    for (const row of matrix) for (const value of row) assert.ok(Number.isFinite(value), "parámetro entrenado finito");
+  }
   assert.ok(checkpoint.model.embeddings.some(row => row.some(value => value !== 0)));
   const output = generateData30Text(checkpoint, {
     task: "generation", languageTag: "es", inputText: "la casa azul", maxTokens: 5

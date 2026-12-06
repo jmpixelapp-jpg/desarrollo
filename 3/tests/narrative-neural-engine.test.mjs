@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
+import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, encodeNarrativeSequence, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
 
 function example(id, task, text, label, split = "train", origin = "synthetic-test") {
   return {
@@ -38,8 +38,34 @@ const training = [
   example("t4", "temporal", "La próxima semana comenzará el viaje.", "future-time")
 ];
 
+test("encodes word order, directional context and document position deterministically", () => {
+  const forward = encodeNarrativeSequence("Mara salva a Elena después de la tormenta.", 4096, 3012026);
+  const reversed = encodeNarrativeSequence("Elena salva a Mara después de la tormenta.", 4096, 3012026);
+  const repeated = encodeNarrativeSequence("Mara salva a Elena después de la tormenta.", 4096, 3012026);
+  assert.equal(forward.length, 4096);
+  assert.ok(forward.every(Number.isFinite));
+  assert.deepEqual(forward, repeated);
+  assert.notDeepEqual(forward, reversed);
+  assert.throws(() => encodeNarrativeSequence("texto", 8, 1), /tamaño del vector/u);
+});
+
+test("tracks training-language coverage and abstains on unsupported languages", () => {
+  const model = NarrativeNeuralEngine.train([
+    { ...example("en-a", "character", "Mara is a person.", "PERSON"), language: "en", variant: "en" },
+    { ...example("en-b", "character", "London is a place.", "PLACE"), language: "en", variant: "en" }
+  ], { inputSize: 128, hiddenSize: 16, epochs: 1, seed: 44 });
+  assert.equal(model.supportsLanguage("en"), true);
+  assert.equal(model.supportsLanguage("es"), false);
+  assert.equal(model.supportsVariant("en"), true);
+  assert.equal(model.supportsVariant("en-US"), false);
+  const unsupported = model.predictForDocument("character", "Mara entered the room.", "es", "es-ES");
+  assert.equal(unsupported.abstained, true);
+  assert.equal(unsupported.confidence, 0);
+  assert.equal(unsupported.label, "");
+});
+
 test("defines an original trainable multi-task neural architecture", () => {
-  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-ordered-ngram-mlp-multitask-v2");
+  assert.equal(NARRATIVE_NEURAL_ARCHITECTURE, "unicode-positioned-sequence-mlp-multitask-v2");
   const engine = NarrativeNeuralEngine.train(training, {
     inputSize: 128, hiddenSize: 24, epochs: 30, learningRate: 0.06, seed: 42
   });
@@ -106,7 +132,7 @@ test("integrates neural predictions with exact narrative evidence spans without 
   });
   const text = "—Volveré mañana —dijo Ana.";
   const snapshot = { projectId: "p", documentId: "d", revision: 1,
-    language: "es", sourceFormat: "txt", text };
+    language: "es", variantTag: "es-ES", sourceFormat: "txt", text };
   const start = text.indexOf("Volveré mañana");
   const report = classifyNarrativeEvidenceWithNeuralEngine({
     snapshot, engine, threshold: 0,
@@ -127,6 +153,14 @@ test("integrates neural predictions with exact narrative evidence spans without 
         start: 0, end: 2, excerpt: "XX" }
     }]
   }), /snapshot exacto/u);
+});
+
+test("rejects work-level leakage between training and holdout evaluation", () => {
+  const engine = NarrativeNeuralEngine.train(training, { inputSize: 128, hiddenSize: 24, epochs: 4, seed: 31 });
+  const leaked = example("leaked-holdout", "character", "Mara cambió después de aquella noche.", "character-centered", "test");
+  leaked.provenance.workId = training[0].provenance.workId;
+  assert.throws(() => engine.evaluate([leaked]), /Fuga entre entrenamiento y evaluación/u);
+  assert.ok(engine.exportArtifact().trainingWorkHashes.length > 0);
 });
 
 test("serializes and reloads a validated private neural checkpoint", () => {
@@ -152,12 +186,4 @@ test("rejects language variants outside the canonical 30-language 97-tag target 
   assert.throws(() => NarrativeNeuralEngine.train([
     invalidLanguage, training[1]
   ]), /Idioma fuera de los 30 idiomas/u);
-});
-
-test("rejects work-level leakage between training and holdout evaluation", () => {
-  const engine = NarrativeNeuralEngine.train(training, { inputSize: 128, hiddenSize: 24, epochs: 4, seed: 31 });
-  const leaked = example("leaked-holdout", "character", "Mara cambió después de aquella noche.", "character-centered", "test");
-  leaked.provenance.workId = training[0].provenance.workId;
-  assert.throws(() => engine.evaluate([leaked]), /Fuga entre entrenamiento y evaluación/u);
-  assert.ok(engine.exportArtifact().trainingWorkHashes.length > 0);
 });

@@ -217,6 +217,7 @@ test("sentences outside the package remain explicitly unmatched", async () => {
   assert.equal(syntax.status, "partial");
   assert.equal(syntax.coverage.unmatchedSentenceCount, 1);
   assert.equal(syntax.sentences[0].status, "unmatched");
+  assert.equal(syntax.method, "unmatched-no-reviewed-template");
 });
 
 test("syntax loader rejects dependency cycles", async () => {

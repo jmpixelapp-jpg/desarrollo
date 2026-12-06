@@ -15,7 +15,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: data30-mixed-nine-objective-joint-training
+  group: data30-mixed-nine-objective-joint-training-v2
   cancel-in-progress: false
 jobs:
   prepare-and-train-all-nine:

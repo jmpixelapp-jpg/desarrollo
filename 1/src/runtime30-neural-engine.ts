@@ -229,6 +229,7 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
   readonly modelVersion: string;
   readonly #checkpoint: Runtime30NeuralCheckpoint;
   readonly #topK: number;
+  #requestSequence = 0;
 
   constructor(options: Runtime30NeuralEngineOptions) {
     validateCheckpoint(options.checkpoint);
@@ -239,6 +240,15 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {
+    if (!request.requestedLayers.includes("orthography")) {
+      return {
+        engine: "neural",
+        engineVersion: this.modelVersion,
+        evidence: [],
+        diagnostics: ["Orthography was not requested; neural next-codepoint inference was skipped."],
+      };
+    }
+    const requestSequence = ++this.#requestSequence;
     // Preceding document context may complete the four-codepoint window;
     // future context is deliberately excluded to prevent prediction leakage.
     const contextualInput = (request.contextBefore ?? "") + request.text;
@@ -262,7 +272,7 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
       engine: "neural",
       engineVersion: this.modelVersion,
       evidence: predictions.length === 0 ? [] : [{
-        evidenceId: "neural-next-codepoint:" + request.languageTag + ":" + request.text.length,
+        evidenceId: "neural-next-codepoint:" + request.languageTag + ":" + requestSequence + ":" + request.text.length,
         engine: "neural",
         engineVersion: this.modelVersion,
         languageTag: request.languageTag,

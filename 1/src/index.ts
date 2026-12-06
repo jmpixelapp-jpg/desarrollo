@@ -1384,3 +1384,18 @@ export type {
 } from "./runtime30-ai-evaluation-ledger.js";
 
 // RUNTIME-30: public export for the per-language AI evaluation evidence ledger.
+
+
+export {
+  RUNTIME30_SPECIALIST_CORPUS_SCHEMA,
+  RUNTIME30_SPECIALIST_TRAINING_LAYERS,
+  trainRuntime30SpecialistCorpusProfiles
+} from "./runtime30-specialist-corpus-training.js";
+export type {
+  Runtime30SpecialistTrainingLayer,
+  Runtime30SpecialistTrainingDocument,
+  Runtime30SpecialistFeature,
+  Runtime30SpecialistLayerTrainingSummary,
+  Runtime30SpecialistLanguageTrainingSummary,
+  Runtime30SpecialistCorpusTrainingResult
+} from "./runtime30-specialist-corpus-training.js";

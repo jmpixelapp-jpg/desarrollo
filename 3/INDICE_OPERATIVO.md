@@ -330,3 +330,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - `character-dialogue-audit.ts` ahora rechaza identificadores con espacios exteriores en utteranceId, speakerId, recipientId, timelineId, informationId y linkedQuestionId. Evita que referencias visualmente equivalentes se traten como IDs diferentes en los enlaces pregunta–respuesta y en el seguimiento de información.
 - Se añadió una regresión que cubre las seis clases de identificador. No se normalizan silenciosamente IDs ni se reescribe evidencia de origen.
 - Commits: `6aa570e9` (implementación), `7dbe6d6d` (regresión). CI del nuevo HEAD pendiente.
+
+## Reorganización documental — segunda tanda (2026-12-06)
+
+- Punto de entrada reorganizado: [README de COMPRENSIÓN-30](README.md). Consolida las siete capacidades, autoridad, permisos, estado y responsabilidades; las cifras de CI se tratan como registros fechados.
+- Alcance de cuarentena aclarado: [README del corpus histórico](corpus/human/README.md). La restricción de pruebas afecta al lote histórico de 29 archivos, no a corpus externos nuevos admitidos individualmente.
+- Cambios y límites de auditoría: [auditoría de reconciliación documental](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+- Enlaces relativos comprobados en los tres documentos modificados: 21 revisados, 0 destinos inexistentes.
+- El inventario actual contiene **347 archivos Markdown** bajo 3/. La revisión global de contenido y enlaces sigue abierta; esta tanda no certifica los 347 archivos.

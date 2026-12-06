@@ -220,7 +220,7 @@ El Motor Literario completo se construye por nuestro equipo, desde cero. Leer y 
 
 Node.js, TypeScript, Git y CI se consideran únicamente herramientas de infraestructura de desarrollo descritas como excepciones explícitas en PROPIO-01; no son capacidades del producto. No sumar otras herramientas/dependencias sin autorización del propietario.
 
-Los conjuntos de datos externos no son programas, pero tampoco se convierten en propiedad intelectual propia por descargarlos. Se mantienen fuera del runtime, aislados como referencia/evaluación y con licencia/procedencia; los recursos funcionales y corpus de producto deben crearse, encargarse o recopilarse con derechos concedidos al proyecto. No usar el manuscrito del usuario para entrenar o evaluar sin autorización expresa.
+Los conjuntos de datos externos no son programas ni se convierten en propiedad intelectual propia por descargarlos. La autorización transversal de `../PROJECT_PERMISSIONS.md` permite a todas las áreas utilizar textos y corpus externos para desarrollar componentes propios —incluidos procesamiento, entrenamiento/calibración, pruebas, regresión y evaluación— cuando los derechos y términos de cada fuente/release cubran la operación. Esta regla sustituye la antigua limitación general a referencia/evaluación. En RUNTIME-30, los pipelines específicos de entrenamiento estadístico/neural siguen limitados a su allowlist vigente de 30 fuentes hasta que esa autorización específica se amplíe formalmente. Mantener procedencia, licencias, privacidad y separación de datos; no confundir corpus externos con corpus propio/gold. No usar el manuscrito del usuario para entrenar o evaluar sin autorización expresa.
 
 ## PRIORIDAD VIGENTE DE CARPETA 1 — PRODUCCIÓN CONTENIDO-30
 

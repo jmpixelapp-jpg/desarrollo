@@ -154,7 +154,10 @@ export async function discoverCommonVoiceV27Targets({
       }
       byId.set(detail.datasetId,detail);
     }
-    if(body.items.length===0||(page*PAGE_SIZE)>=advertisedTotal)break;
+    if(page*PAGE_SIZE>=advertisedTotal)break;
+    if(body.items.length===0){
+      fail("MDC devolvió una página vacía antes de alcanzar el total anunciado; no declarar cobertura.");
+    }
     if(page===maxPages&&page*PAGE_SIZE<advertisedTotal){
       fail("se alcanzó el máximo de páginas antes de completar el catálogo; no declarar cobertura.");
     }

@@ -1,3 +1,13 @@
+## 2026-12-06 — directiva operativa de evaluación por IA
+
+- El propietario confirmó que RUNTIME-30 no tendrá validación humana externa obligatoria. El asistente asume evaluación lingüística, revisión adversarial, corrección y regresiones para morfología, sintaxis, semántica, relaciones, pragmática e integración.
+- Política canónica: [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Las instrucciones raíz `AGENTS.md` y `PROJECT_PERMISSIONS.md`, el README y los documentos operativos fueron alineados.
+- Los contadores históricos `0/30` y `0/97` corresponden a aceptación humana/gold bajo la política anterior; no son el indicador de evaluación IA. La cobertura AI-evaluated actual queda **pendiente de medición por idioma, variante y capa** hasta ejecutar y registrar el protocolo. No se inventan porcentajes.
+- Se identificó deuda técnica: algunos loaders/manifiestos históricos todavía exigen dos referencias de revisores humanos para activar recursos. Ese requisito ya no es política de aceptación y debe sustituirse por procedencia `ai-reviewed` verificable antes de declarar esos recursos integrados. No simular revisores humanos.
+- Las autorizaciones de corpus permanecen intactas: solo las 30 fuentes exactas CC0/dominio público verificable de la allowlist; sin nuevas colecciones ni licencias no autorizadas.
+
+---
+
 > **POLÍTICA VIGENTE RUNTIME-30 — 2026-12-06:** no se requiere validación humana externa. El asistente asume la evaluación lingüística interna por IA, revisión adversarial, corrección y regresiones. Los contadores históricos `0/30` y `0/97` se referían a aceptación humana y no representan el progreso de evaluación IA. El estado AI-evaluated debe medirse y documentarse por idioma, variante y capa. Véase [política de evaluación IA](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Las autorizaciones de corpus no se amplían ni modifican.
 
 ---

@@ -233,7 +233,22 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
     // Preceding document context may complete the four-codepoint window;
     // future context is deliberately excluded to prevent prediction leakage.
     const contextualInput = (request.contextBefore ?? "") + request.text;
-    const predictions = predictRuntime30NextCodePoint(this.#checkpoint, contextualInput, this.#topK, request.languageTag);
+    const requestedTag = request.languageTag;
+    const requestedBase = requestedTag.split("-")[0]?.toLowerCase();
+    const exactTrainingTag = this.#checkpoint.languageTags.includes(requestedTag);
+    const modelLanguageTag = exactTrainingTag
+      ? requestedTag
+      : this.#checkpoint.languageTags.find(tag => tag.split("-")[0]?.toLowerCase() === requestedBase);
+    if (modelLanguageTag === undefined) {
+      return {
+        engine: "neural",
+        engineVersion: this.modelVersion,
+        evidence: [],
+        diagnostics: ["No exact or same-base language embedding exists in this checkpoint; neural inference abstained for " + requestedTag + "."],
+      };
+    }
+    const predictions = predictRuntime30NextCodePoint(this.#checkpoint, contextualInput, this.#topK, modelLanguageTag);
+    const languageResolution = exactTrainingTag ? "exact-training-locale" : "base-language-fallback";
     return {
       engine: "neural",
       engineVersion: this.modelVersion,
@@ -244,12 +259,22 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
         languageTag: request.languageTag,
         layer: "orthography",
         status: "candidate",
-        payload: { task: "next-codepoint", predictions, contextWindowSize: this.#checkpoint.contextWindowSize, precedingContextUsed: request.contextBefore !== undefined },
+        payload: {
+          task: "next-codepoint", predictions,
+          contextWindowSize: this.#checkpoint.contextWindowSize,
+          precedingContextUsed: request.contextBefore !== undefined,
+          requestedLanguageTag: requestedTag,
+          modelLanguageTag,
+          languageResolution,
+        },
         scoreMeaning: "softmax distribution over next Unicode code points; not a calibrated linguistic confidence",
         sourceKind: "runtime-observation",
         provenance: [this.modelId, this.#checkpoint.manifestSha256],
       }],
-      diagnostics: ["Four-code-point multilingual context-window neural model with learned language embeddings; not yet a semantic or syntactic parser."],
+      diagnostics: [
+        "Four-code-point multilingual context-window neural model with learned language embeddings; not yet a semantic or syntactic parser.",
+        ...(exactTrainingTag ? [] : ["Requested locale " + requestedTag + " is not an exact training tag; predictions use the explicitly reported base-language fallback " + modelLanguageTag + "."]),
+      ],
     };
   }
 }

@@ -41,3 +41,9 @@ La arquitectura actual es un clasificador MLP sobre n-gramas Unicode; no es toda
 ## Estado
 
 El código y las pruebas del pipeline multitarea pueden estar preparados sin que exista un entrenamiento de producto. No declarar checkpoint de producción ni aprendizaje real hasta que DATA-30 entregue un paquete autorizado y validado para las ocho tareas, con holdout por `workId`, y se ejecute la CLI en el entorno privado autorizado.
+
+## Memoria narrativa basada en evidencia
+
+El módulo original `src/narrative-memory-store.ts` proporciona almacenamiento versionado de hechos por entidad/predicado, procedencia por documento/obra/unidad, intervalos de validez narrativa, recuperación, sustitución explícita y detección de contradicciones temporales. Los snapshots pueden exportarse y rehidratarse con validación de formato.
+
+Esta memoria no inventa ni extrae hechos: recibe afirmaciones ya anotadas, conserva su evidencia y expone conflictos para revisión. Su existencia como componente de software no significa que la cabeza neuronal `memory` ya haya aprendido a recordar automáticamente. La integración del extractor, la memoria y el razonamiento contextual sigue siendo trabajo pendiente.

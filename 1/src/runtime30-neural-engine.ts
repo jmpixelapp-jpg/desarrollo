@@ -145,9 +145,29 @@ export function trainRuntime30NeuralModel(
   for(let i=0;i<positionEmbeddings.length;i++)positionEmbeddings[i]=(random()*2-1)*scale;
   for(let i=0;i<outputWeights.length;i++)outputWeights[i]=(random()*2-1)*scale;
   const lossByEpoch:number[]=[];
+  // Seeded Fisher-Yates ordering gives SGD broader source/language exposure
+  // each epoch while keeping every contiguous document sequence intact.
+  // A separate PRNG prevents the shuffle from changing initialization weights.
+  let shuffleState=(seed^0x9e3779b9)>>>0;
+  if(shuffleState===0)shuffleState=0x6d2b79f5;
+  const shuffleRandom=()=>{
+    shuffleState^=shuffleState<<13;
+    shuffleState^=shuffleState>>>17;
+    shuffleState^=shuffleState<<5;
+    return(shuffleState>>>0)/0x1_0000_0000;
+  };
   for(let epoch=0;epoch<epochs;epoch++){
     let loss=0,seen=0;
-    for(const sequence of sequences){
+    const sequenceOrder=Array.from({length:sequences.length},(_,index)=>index);
+    for(let index=sequenceOrder.length-1;index>0;index--){
+      const swapIndex=Math.floor(shuffleRandom()*(index+1));
+      const current=sequenceOrder[index]??index;
+      sequenceOrder[index]=sequenceOrder[swapIndex]??current;
+      sequenceOrder[swapIndex]=current;
+    }
+    for(const sequenceIndex of sequenceOrder){
+      const sequence=sequences[sequenceIndex];
+      if(!sequence)continue;
       for(let position=1;position<sequence.points.length;position++){
         const target=sequence.points[position]??vocabSize-1;
         const context=sequence.points.slice(Math.max(0,position-RUNTIME30_NEURAL_CONTEXT_WINDOW),position);

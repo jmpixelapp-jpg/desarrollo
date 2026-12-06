@@ -20,13 +20,22 @@ const ARCHIVE="ud-treebanks-v2.19.tgz";
 const OUT=resolve(process.env.DATA30_ACQUISITION_DIR??"2/.private-training-corpus/sources/ud-v2.19");
 const hash=async p=>{const h=createHash("sha256");for await(const b of createReadStream(p))h.update(b);return h.digest("hex");};
 async function findArchive(){
- const r=await fetch(HANDLE,{redirect:"follow",headers:{"user-agent":"DATA-30-UD-acquisition/1.0"}});
- if(!r.ok)throw new Error("LINDAT handle HTTP "+r.status);
- const html=await r.text();
- const candidates=[...html.matchAll(/(?:href|src)\s*=\s*["']([^"']+)["']/giu)].map(x=>new URL(x[1].replace(/&amp;/gu,"&"),r.url).href);
- const found=candidates.find(u=>decodeURIComponent(u).includes(ARCHIVE));
- if(!found)throw new Error("No se encontró el enlace exacto "+ARCHIVE+" en el registro oficial LINDAT; no se adivina una URL.");
- return {url:found,landingUrl:r.url};
+ const api=new URL("https://lindat.mff.cuni.cz/repository/server/api/core/metadatabitstreams/search/byHandle");
+ api.searchParams.set("handle","11234/1-6316");
+ api.searchParams.set("fileGrpType","ORIGINAL");
+ api.searchParams.set("size","200");
+ const r=await fetch(api,{redirect:"follow",headers:{"accept":"application/json","user-agent":"DATA-30-UD-acquisition/1.1"}});
+ if(!r.ok)throw new Error("LINDAT bitstream metadata API HTTP "+r.status);
+ const payload=await r.json();
+ const items=payload?._embedded?.metadatabitstreams??[];
+ const candidates=items.filter(item=>typeof item.name==="string"&&item.name.startsWith("ud-treebanks-v2.19.")&&typeof item.id==="string");
+ const selected=candidates.sort((x,y)=>{
+  const rank=v=>v.name.endsWith(".tgz")||v.name.endsWith(".tar.gz")?0:v.name.endsWith(".zip")?1:2;
+  return rank(x)-rank(y);
+ })[0];
+ if(!selected)throw new Error("La API oficial de LINDAT no devolvió un bitstream de treebanks v2.19 para el handle 11234/1-6316.");
+ const url="https://lindat.mff.cuni.cz/repository/server/api/core/bitstreams/"+encodeURIComponent(selected.id)+"/content";
+ return {url,landingUrl:api.toString(),archiveName:selected.name,bitstreamId:selected.id};
 }
 function safePaths(list){for(const raw of list.split(/\r?\n/u).filter(Boolean)){const p=raw.replace(/\\/gu,"/");if(p.startsWith("/")||/^[A-Za-z]:/u.test(p)||p.split("/").includes(".."))throw new Error("Ruta insegura en tar: "+p);}}
 function readLicense(readme,license){
@@ -64,7 +73,7 @@ async function findTreebankDirectories(root){
 }
 async function main(){
  await mkdir(OUT,{recursive:true,mode:0o700});
- const {url,landingUrl}=await findArchive(),archive=join(OUT,ARCHIVE);
+ const {url,landingUrl,archiveName,bitstreamId}=await findArchive(),archive=join(OUT,archiveName);
  const response=await fetch(url,{redirect:"follow",headers:{"user-agent":"DATA-30-UD-acquisition/1.0"}});
  if(!response.ok||!response.body)throw new Error("UD archive download HTTP "+response.status);
  await pipeline(Readable.fromWeb(response.body),createWriteStream(archive,{flags:"wx",mode:0o600}));
@@ -87,7 +96,7 @@ async function main(){
   const lang=readme.match(/^Language\s*:\s*(.+?)\s*$/imu)?.[1]?.trim()??null;
   treebanks.push({directory:dir.name,languageLabel:lang,readmeFile:readmeName??null,licenseFile:licenseName??null,...lic,splits});
  }
- const summary={dataset:"Universal Dependencies 2.19",releaseDate:"2026-11-15",officialLandingPage:LANDING,officialHandle:HANDLE,resolvedLandingUrl:landingUrl,archiveUrl:url,archive:{name:ARCHIVE,bytes:archiveBytes,sha256:await hash(archive)},acquiredAt:new Date().toISOString(),treebankCount:treebanks.length,languageLabelCount:new Set(treebanks.map(x=>x.languageLabel).filter(Boolean)).size,licenseCounts:Object.fromEntries([...new Set(treebanks.map(x=>x.classification))].map(k=>[k,treebanks.filter(x=>x.classification===k).length])),treebanks,limitations:["A UD treebank language code is not evidence of regional BCP-47 tag coverage.","CoNLL-U provides morphology and syntax annotations where populated; it does not supervise all nine DATA-30 tasks.","Only PD/CC0 treebanks are automatically admissible. Other license classes require individual rights review; NC and ND are excluded.","Source-provided annotations are not independent human verification by DATA-30.","Preserve original README, LICENSE and train/dev/test splits; do not merge evaluation splits into training."]};
+ const summary={dataset:"Universal Dependencies 2.19",releaseDate:"2026-11-15",officialLandingPage:LANDING,officialHandle:HANDLE,resolvedLandingUrl:landingUrl,archiveUrl:url,archive:{name:archiveName,bitstreamId,bytes:archiveBytes,sha256:await hash(archive)},acquiredAt:new Date().toISOString(),treebankCount:treebanks.length,languageLabelCount:new Set(treebanks.map(x=>x.languageLabel).filter(Boolean)).size,licenseCounts:Object.fromEntries([...new Set(treebanks.map(x=>x.classification))].map(k=>[k,treebanks.filter(x=>x.classification===k).length])),treebanks,limitations:["A UD treebank language code is not evidence of regional BCP-47 tag coverage.","CoNLL-U provides morphology and syntax annotations where populated; it does not supervise all nine DATA-30 tasks.","Only PD/CC0 treebanks are automatically admissible. Other license classes require individual rights review; NC and ND are excluded.","Source-provided annotations are not independent human verification by DATA-30.","Preserve original README, LICENSE and train/dev/test splits; do not merge evaluation splits into training."]};
  await writeFile(join(OUT,"UD-2.19-INVENTORY.json"),JSON.stringify(summary,null,2)+"\n",{flag:"wx",mode:0o600});
  process.stdout.write(JSON.stringify({status:"DOWNLOADED_AND_INVENTORIED",outputDirectory:OUT,archive:summary.archive,treebankCount:summary.treebankCount,languageLabelCount:summary.languageLabelCount,licenseCounts:summary.licenseCounts,autoAdmissible:summary.licenseCounts.AUTO_ADMISSIBLE_PD_CC0??0,trainingReadiness:"INVENTORY_ONLY_NOT_YET_IMPORTED"},null,2)+"\n");
 }

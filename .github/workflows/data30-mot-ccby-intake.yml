@@ -1,0 +1,51 @@
+name: DATA-30 MOT CC-BY private intake
+
+on:
+  push:
+    branches:
+      - "data30/**"
+    paths:
+      - ".github/workflows/data30-mot-ccby-intake.yml"
+      - "2/scripts/prepare-mot-training-corpus.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "2/package.json"
+      - "2/package-lock.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-mot-intake-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  greek-pilot:
+    name: Acquire and train Greek MOT pilot (private workspace)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.1"
+      - name: Install Area 2 dependencies
+        run: npm --prefix 2 install --ignore-scripts --no-audit --no-fund
+      - name: Verify MOT importer CLI
+        run: node 2/scripts/prepare-mot-training-corpus.mjs --help
+      - name: Acquire and normalize official MOT v1.11 Greek asset
+        run: npm --prefix 2 run prepare:mot-training-corpus -- --asset ell_gr_voanews.tgz
+      - name: Train provisional CC-BY profile with per-record citation
+        run: >-
+          npm --prefix 2 run train:external-language-profiles --
+          --input 2/.private-training-corpus/multilingual-open-text/v1.11/el/ell_gr_voanews/prepared-training.jsonl
+          --run-id mot-el-pilot-2026-12-06
+      - name: Publish aggregate reports only (never corpus text or model)
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-mot-el-pilot-reports-${{ github.run_id }}
+          path: |
+            2/.private-training-corpus/multilingual-open-text/v1.11/el/ell_gr_voanews/intake-report.json
+            2/.private-training-corpus/models/mot-el-pilot-2026-12-06/training-report.json
+          if-no-files-found: error
+          retention-days: 90

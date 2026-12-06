@@ -1,3 +1,17 @@
+## DATA-188 — orden maestra, alineación de permisos y auditoría externa de solo lectura (2026-12-06)
+
+La orden maestra del propietario exige desarrollo simultáneo, adquisición real con licencias verificables, separación de procedencias y ausencia de cobertura ficticia. En la rama `data30/master-order-audit-fix-2026-12-06` se corrigieron las referencias de Área 2 que aún atribuían a RUNTIME-30 el bloqueo general de los datos externos. El cambio no modifica `PROJECT_PERMISSIONS.md`, `AGENTS.md` ni el guard de Área 1.
+
+- `INDICE_OPERATIVO.md`, `README.md` y `DATA-187` se alinean con `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`: Common Voice v27 texto CC0 con manifiesto exacto por locale; Wikisource por obra/jurisdicción/revisión; PleIAs full-text bloqueado por límite técnico; imports históricos Tatoeba no reutilizables; FineWeb-2 pendiente de derechos por documento.
+- La auditoría de solapamiento DATA-134 es una operación de lectura privada, no una vía de adquisición o entrenamiento. Se quitó su dependencia del hard-stop genérico de Área 1 y su comando vuelve a invocar el auditor propio de Área 2.
+- Se incorporó una regresión aislada para comprobar que la auditoría devuelve `not-run` cuando no hay corpus privado. Un `not-run` no es un resultado limpio ni evidencia de que haya cero solapamientos.
+- Descubrimiento oficial Common Voice v27: locale `th` (CC0-1.0, página `https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5`) y `nn-NO` (CC0-1.0, página `https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij`); `nb-NO` aparece en el catálogo oficial, pero aún falta fijar la ficha exacta antes de importarlo. No se descargó ni importó ningún paquete en esta entrega.
+- Los 1.940 escritos de `original-written-corpus-30` siguen clasificados como originales asistidos por IA, no autoría humana ni gold. El inventario humano del circuito DATA-180 permanece en cero hasta recepción y firma real.
+
+**Validación pendiente de CI:** la rama debe pasar build/typecheck y suite Área 2 antes de integrar. No se declara PASS por la mera creación del cambio.
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)
@@ -587,3 +601,31 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+
+## DATA-189 — importador autenticado Common Voice v27 (2026-12-06)
+
+- Se añadió `scripts/acquire-common-voice-mdc.mjs`, `tests/acquire-common-voice-mdc.test.mjs` y el comando `acquire:common-voice-mdc`.
+- La ruta usa API oficial MDC, verifica los datos públicos del dataset y su metadata Croissant, descarga solo mediante URL firmada tras POST autenticado, valida tamaño/SHA-256 y extrae únicamente el TSV validado del locale solicitado.
+- Primer ID exacto: `nn-NO` / `cmu5ox9rt00ylmh073m7dl7ij`, CC0-1.0, 38,95 MB, 5.318 frases validadas publicadas. `th` está catalogado con 8,38 GB; `nb-NO` permanece sin ID individual fijado.
+- Se importa únicamente `sentence` después de `is_used=true` y `clips_count>=1`. No se conserva audio, TSV bruto ni el paquete. El staging y perfiles son privados; el informe no contiene texto fuente.
+- **No se ejecutó descarga en este corte:** el propietario debe aceptar términos en MDC y crear/configurar `MDC_API_KEY` localmente. Estado: 0 paquetes nuevos, 0 frases nuevas, 0 modelos Common Voice nuevos.
+- Guía: [DATA-189](docs/DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md). CI pendiente del HEAD final; no declarar PASS por anticipado.
+
+
+## DATA-190 — descubrimiento por API pública de 97 locales Common Voice v27 (2026-12-06)
+
+- Se añadió `scripts/discover-common-voice-v27-targets.mjs` y la regresión `tests/discover-common-voice-v27-targets.test.mjs`.
+- Consulta metadata pública MDC para Scripted Speech v27.0 / ASR / CC0-1.0 / MP3 y pagina el catálogo; solo reconoce un tag si `locale` coincide exactamente con uno de los 97 tags del catálogo. Los candidatos múltiples quedan en revisión y los tags ausentes no reciben fallback base.
+- El workflow Área 2→3 publica el informe metadata-only con 30 días de retención. No pide API key, no obtiene URL firmada, no descarga archivos y no incluye texto.
+- Estado de cobertura real: pendiente del primer CI que ejecute DATA-190. Las cifras de descarga/importación/entrenamiento siguen en cero hasta recibos de DATA-189.
+- Ficha: [DATA-190](docs/DATA_190_COMMON_VOICE_V27_EXACT_TARGET_DISCOVERY_2026-12-06.md).
+
+
+## DATA-149 — auditoría real de disponibilidad humana (run 47624137052)
+
+Artefacto `area2-human-acquisition-queue`: **194/194** espacios, 97 tags únicos y 30 idiomas base; 97 slots literarios y 97 dialogales. Estado de todos los slots: `not-received`; documentos recibidos: **0**; mínimos estructurales cumplidos: **0/194**. La cola acredita preparación técnica de la recepción, no cobertura de corpus humano.
+
+## DATA-188 — primer CI completo y corrección focal (2026-12-06)
+
+Run Área 2→3 [47624137052](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47624137052): build/typecheck de Áreas 2 y 3 success; DATA-101/102 CJK, DATA-110, preflight 30/97/194, publicación de cola humana, auditoría de calidad, overlap de solo lectura, QA de originales e integración 2→3 success; suite Área 3 2.874/2.874 y pruebas reales 2→3 19/19. La suite Área 2 fue **1.322 pass / 2 fail**. Los dos fallos se diagnosticaron y corrigieron en pruebas DATA-189/190: (a) confusión entre declarar `sentence_id` en la lista de campos excluidos y conservar valores de IDs; (b) paginación que terminaba silenciosamente ante una página vacía antes del total anunciado. El CI del HEAD posterior debe confirmar la corrección y completar la revalidación; hasta entonces, suite Área 2 permanece pendiente.

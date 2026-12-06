@@ -98,7 +98,7 @@ La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2
 
 **Frentes que siguen abiertos:**
 - Minería CJK: CI confirmado sobre 415 documentos (zh 283, ja 66, th 66): 43 candidatos n-grama y 179 palabras completas ICU por canales separados, con holdout documental y sin inserción automática. Véase `reports/data109-cjk-whole-word-mining-ci.json`.
-- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) se conserva **solo como referencia de metadatos**. La política vigente no autoriza descargar paquetes, importar transcripciones, extraer audio ni procesar esos datos en pipelines. No ejecutar instrucciones de DATA-78/126/127. Para desarrollo, consultar las fichas como referencia lícita y crear ejemplos/datos propios desde cero.
+- Common Voice v27: la fuente oficial mantiene paquetes Scripted Speech CC0-1.0 disponibles en Mozilla Data Collective; DATA-30 autoriza **solo texto** y exige el locale exacto y su manifiesto. La captura histórica 27/30 no equivale a disponibilidad actual 30/30 ni a imports: hasta este corte no hay paquete, archivo o frase importados localmente. No procesar audio, IDs de hablantes ni datos demográficos; no identificar personas ni re-hospedar/recompartir el dataset. Fuentes oficiales: https://common-voice.github.io/common-voice-docs/en/datasets/ y https://mozilladatacollective.com/datasets. El downloader API v27 y el primer locale `nn-NO` están documentados en [DATA-189](docs/DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md); la importación efectiva sigue en cero hasta completar términos + credencial local + recibo. El descubridor del catálogo 30/97 se describe en [DATA-190](docs/DATA_190_COMMON_VOICE_V27_EXACT_TARGET_DISCOVERY_2026-12-06.md); no cuenta metadatos como corpus.
 - Tatoeba CC0: 86.952 registros y cinco perfiles fueron cifras de una ejecución anterior. **Resultado histórico/no reutilizable:** no usar esos archivos, registros ni perfiles; no se consideran recursos propios, material de producto ni permiso para repetir descargas o entrenamiento.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
 
@@ -109,7 +109,7 @@ En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originale
 - **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
 - **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
 - **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
-- **Common Voice v27 — registro histórico de catálogo:** las notas de versiones anteriores describen qué campos contenía cada paquete y qué filtros de privacidad se habían propuesto. No son instrucciones de descarga/importación bajo la política actual. Solo se permiten consultas lícitas de metadatos como referencia; no descargar, importar `validated_sentences.tsv`, transcripciones o audio. Fuentes de referencia: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
+- **Common Voice v27 — captura histórica, actualizada el 2026-12-06:** la ficha oficial de cada locale declara CC0-1.0 y describe `validated_sentences.tsv`; el preparador del proyecto admite solo el campo `sentence`, con los filtros `is_used=true` y `clips_count>=1`. La descarga debe ser privada y no se permite identificar hablantes, re-hospedar ni recomparir el dataset. Los IDs de los locales exactos y la evidencia de licencia deben constar en el manifiesto. En este corte no se descargó el paquete ni se importaron frases. Fuentes: https://common-voice.github.io/common-voice-docs/en/datasets/ y https://mozilladatacollective.com/datasets.
 - **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
 
 DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.
@@ -122,7 +122,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Bajo la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`, los materiales externos solo se pueden consultar lícitamente como referencia técnica: no se pueden adquirir, incorporar, procesar, evaluar ni usar para entrenamiento. Los recursos externos históricos permanecen en cuarentena y separados del corpus original propio, del intake de autoría humana y de los conjuntos gold.
+El corpus original DATA-30 (1.940 documentos / 97 tags en su registro) fue creado con asistencia de IA: no es escritura humana ni gold. Bajo `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`, los materiales externos pueden adquirirse, prepararse, evaluarse y utilizarse para entrenamiento cuando la licencia y las condiciones de la fuente exacta permitan esa operación. Common Voice v27 se limita a texto CC0 por locale; Wikisource exige revisión por obra/jurisdicción y revisión regional; PleIAs full-text sigue bloqueado técnicamente; Tatoeba histórico no es reutilizable. Los datos externos permanecen separados del inventario original, del intake humano y de gold.
 
 ## Historial de entregas y métricas anteriores
 
@@ -163,12 +163,12 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 
 ## Historial de pipelines externos — estado histórico y guardas actuales
 
-Los comandos DATA-78 y sus métricas se conservan únicamente como historial técnico. Su bloqueo refleja la política vinculante actual: no se autoriza adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos, independientemente de la licencia abierta declarada por un dataset. Las fuentes externas pueden consultarse lícitamente solo como referencia técnica; no reactivar scripts antiguos ni rutas de adquisición. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
+Los comandos y métricas DATA-78 son históricos y no se deben reactivar ciegamente. Su estado actual depende del guard específico de cada fuente; una restricción de RUNTIME-30 no debe bloquear por extensión a DATA-30. Para nuevas adquisiciones, usar las rutas actuales que validan el registro y los derechos de la fuente exacta: Common Voice v27 texto CC0 y Wikisource por obra/jurisdicción. Los imports Tatoeba antiguos no se reutilizan; PleIAs full-text y FineWeb-2 siguen en hold. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y `data/external-training-sources/registry.json`.
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
 
-**Registro histórico DATA-78:** la CI [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075) validó código antiguo de importador/entrenador. No habilita su ejecución actual: el flujo heredado sigue suspendido porque sus guardas y manifiestos deben adaptarse al permiso y revisión por fuente vigentes, no porque exista una prohibición general de adquirir material externo.
+**Registro histórico DATA-78:** la CI [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075) validó código antiguo de importador/entrenador. No autoriza reusar el artefacto histórico. Cualquier nueva adquisición requiere el guard y manifiesto específicos del dataset y el uso autorizado por su licencia.
 
 
 **Estado Tatoeba:** los informes previos describen una ejecución histórica y no son una autorización para reutilizar artefactos antiguos. El comando heredado `download:tatoeba-cc0-training` continúa bloqueado hasta migrar sus controles al permiso y manifiesto por fuente vigentes. La autorización general sí permite evaluar nuevas adquisiciones CC0 documentadas, sin asumir que el antiguo comando esté habilitado.
@@ -177,7 +177,7 @@ DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpix
 **Registro histórico DATA-78.1:** la CI [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214) validó parser/pruebas antiguas de Tatoeba. No ejecutar la descarga ni el entrenamiento real que se mencionaban como paso futuro.
 
 
-**Guía histórica DATA-78:** las instrucciones anteriores para descargar Common Voice v27.0 y ejecutar `prepare:common-voice-30` están supersedidas. El comando sigue bloqueado hasta disponer de un flujo vigente con manifiesto por release/locale, revisión de licencia, privacidad, términos y procedencia; la autorización actual no sustituye esos controles. No se deben inferir permisos de una ficha general del catálogo.
+**Guía Common Voice actualizada — 2026-12-06:** `prepare:common-voice-30` opera como preparador local de paquetes v27 con manifiesto de release/locale, CC0, filtro de frases validadas y exclusión de audio/metadatos sensibles. No implementa por sí mismo una descarga remota. La fuente oficial indica que los datos se distribuyen en Mozilla Data Collective y que no se puede intentar identificar hablantes ni re-hospedar/recompartir el dataset. Hasta completar descarga privada y recibo, el estado es `available-not-imported`, no cobertura.
 
 
 **Registro histórico DATA-78.2:** la CI [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456) probó código de importación multi-locale con fixtures. No representa paquetes reales importados ni autoriza descargarlos ahora.
@@ -239,9 +239,11 @@ El auditor de cobertura externa ahora admite un recibo agregado de PleIAs Common
 
 ---
 
-## Corte operativo — hard-stops de corpus externo y cola de revisión humana (2026-12-04)
+## Corte histórico — hard-stops de corpus externo y cola de revisión humana (2026-12-04)
 
-### Bloqueo a nivel de función
+> **Esta sección registra el estado técnico/político del 4 de diciembre y quedó supersedida el 6 de diciembre para DATA-30.** La autorización DATA-159 vigente no habilita automáticamente comandos legacy: exige migrar cada ruta a una política específica y verificar cada fuente. El guard global de RUNTIME-30 no es la puerta de autorización de DATA-30.
+
+### Bloqueo histórico a nivel de función
 
 - `2/scripts/prepare-external-training-corpus.mjs` aplica `assertExternalCorpusOperationDisabled` antes de normalizar, parsear, validar, preparar, entrenar, puntuar o evaluar datos procedentes de Common Corpus, Common Voice o Tatoeba. La función exportada `main` también queda bloqueada aunque se invoque con `--help`.
 - `2/scripts/audit-common-voice-locale-intake.mjs` bloquea tanto `auditCommonVoiceLocaleIntake` como `runCommonVoiceLocaleIntakeCli` antes de leer archivos.
@@ -264,11 +266,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
 - Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
 - Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
-- **Regla vigente (2026-12-05):** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. La autorización de uso externo del 4 de diciembre quedó supersedida. No adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos. Mantener materiales de terceros en cuarentena y continuar con datos originales propios y fixtures sintéticos.
+- **Actualización del 2026-12-06:** la frase anterior sobre una política global de solo referencia quedó supersedida. La autorización DATA-159 del 2026-12-04 es la vigente para DATA-30 y permite uso externo cuando la licencia de fuente/obra lo permita. No elimina las puertas específicas: Common Voice v27 texto CC0 por locale; Wikisource por obra/jurisdicción; PleIAs full-text bloqueado por límite técnico; Tatoeba histórico no reutilizable; FineWeb-2 en revisión por documento.
 
-**Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
+**Conclusión histórica al 2026-12-04:** los bloqueos genéricos protegían el sistema mientras se resolvían contradicciones. Desde el 2026-12-06 la norma de DATA-30 es de autorización por fuente; este corte no justifica bloquear ni habilitar indiscriminadamente importadores. No cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 
 
-## Datos externos licenciados y trabajo paralelo — 2026-12-05
+## Datos externos licenciados y trabajo paralelo — actualización 2026-12-06
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+DATA-30 conserva separados los escritos originales asistidos por IA (no humanos/no gold), los escritos humanos firmados, los corpus externos licenciados y los fixtures de QA. La autorización del propietario permite usar recursos externos de forma concreta cuando sus derechos lo admiten: Common Voice v27 (texto CC0 por locale) y Wikisource (por obra/jurisdicción) son las vías activas del registro; PleIAs full-text permanece bloqueado técnicamente; los imports históricos Tatoeba no se reutilizan; FineWeb-2 sigue en revisión de derechos por documento. No hay en este corte un paquete Common Voice descargado ni un lote externo nuevo importado. Las tres áreas desarrollan en paralelo; los gates y sus dependencias no suspenden trabajo independiente.

@@ -171,8 +171,18 @@ test("Common Voice v27 requires a per-locale CC0 attestation from Mozilla Data C
     provider: "Mozilla Data Collective",
     release: "v27.0",
     datasets: [
-      { languageTag: "en-US", datasetUrl: "https://mozilladatacollective.com/datasets/cmu621h7g00nhnq07sd8d8xat", license: "CC0-1.0", verifiedAt: "2026-12-03" },
-      { languageTag: "pt-BR", datasetUrl: "https://mozilladatacollective.com/datasets/cmu621h7g00nhnq07sd8d8xat", license: "CC0-1.0", verifiedAt: "2026-12-03" }
+      { languageTag: "en-US", datasetLocale: "en-US", datasetId: "testcv-en-us-27000001",
+        datasetName: "Common Voice Scripted Speech 27.0 - English US",
+        datasetUrl: "https://mozilladatacollective.com/datasets/testcv-en-us-27000001",
+        license: "CC0-1.0", release: "v27.0", metadataVersion: "27.0",
+        metadataLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        metadataApiVerified: true, verifiedAt: "2026-12-03" },
+      { languageTag: "pt-BR", datasetLocale: "pt-BR", datasetId: "testcv-pt-br-27000002",
+        datasetName: "Common Voice Scripted Speech 27.0 - Portuguese Brazil",
+        datasetUrl: "https://mozilladatacollective.com/datasets/testcv-pt-br-27000002",
+        license: "CC0-1.0", release: "v27.0", metadataVersion: "27.0",
+        metadataLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+        metadataApiVerified: true, verifiedAt: "2026-12-03" }
     ]
   };
   const attestations = validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion: "v27.0", requiredTags: ["en-US", "pt-BR"] });

@@ -1,7 +1,7 @@
 # DATA-187 — descubrimiento de fuentes web y límites de licencia (2026-12-05)
 
 **Área:** DATA-30 (carpeta 2)  
-**Estado:** investigación de fuentes oficiales; no es recibo de adquisición ni aprobación de derechos por obra.  
+**Estado:** investigación de fuentes oficiales, actualizada con la implementación DATA-189; no es por sí misma un recibo de adquisición. La autorización se mantiene por fuente, operación y recurso exacto.  
 **Finalidad:** identificar fuentes que pueden acelerar la preparación y validación de datos multilingües, conservando separadas las fuentes externas, los escritos propios humanos y los escritos originales asistidos por IA.
 
 ## 1. Resultado ejecutivo
@@ -20,7 +20,7 @@ Se localizaron cuatro vías de alto valor y una vía de API reproducible:
 |---|---|---|---|
 | NBdigital | CC0 declarado para la colección; TXT/HTML UTF-8; metadatos de idioma y autor/productor | comprobar la obra y el registro exactos, idioma original, autoría, edición, OCR y jurisdicción; excluir cualquier registro con duda | candidata; no descargada |
 | Aozora | política expresa para obras con derechos expirados y distinción de las que siguen protegidas | comprobar ficha de autor y obra, base japonesa de expiración, edición/transcripción y estado concreto | candidata; no descargada |
-| Wikisource | política del portal y API con licencia y revisión | revisión por obra/edición/jurisdicción; separar obra de transcripción; pageId, revisionId y licencia fijados; atribución cuando corresponda | adaptador y pin de revisión documentados; adquisición nueva bloqueada por la política raíz actual |
+| Wikisource | política del portal y API con licencia y revisión | revisión por obra/edición/jurisdicción; separar obra de transcripción; pageId, revisionId y licencia fijados; atribución cuando corresponda | adaptador específico habilitado con revisión por obra; cada página requiere expediente exacto y las variantes una revisión independiente |
 | PleIAs | metadatos por documento y licencia, idioma y fuente original | fijar snapshot; verificar documento, licencia y tipo de apertura exacto; conservar colección; validar hash de shard y procedencia | lector completo bloqueado por límite del visor; no adquirido |
 | Project Gutenberg | aviso por ebook y licencia del proveedor | verificación de jurisdicción, derechos del ebook y restricciones de acceso; no automatizar el sitio principal ni eludir condiciones | candidata; no descargada |
 
@@ -33,24 +33,30 @@ Se localizaron cuatro vías de alto valor y una vía de API reproducible:
 - Los escritos propios actualmente registrados como asistidos por IA siguen clasificados como no humanos/no gold; no se convierten en corpus humano por el hecho de ser originales del proyecto.
 - Los originales humanos solo se incorporan por el intake privado firmado y revisado. No se fabrican autores, firmas, titulares, revisores ni adjudicaciones.
 
-## 4. Bloqueo normativo y de ejecución que debe resolverse
+## 4. Estado normativo y de ejecución actualizado — 2026-12-06
 
-En el HEAD examinado el 2026-12-05 existen instrucciones incompatibles:
+La contradicción descrita en el corte del 2026-12-05 quedó resuelta por la autorización explícita DATA-159 y su sincronización en `PROJECT_PERMISSIONS.md`, `AGENTS.md` y `2/INSTRUCCIONES_IA.md`. El límite especial de RUNTIME-30 (carpeta 1) no se puede aplicar como prohibición general de adquisición en DATA-30. La autorización vigente sigue siendo por operación y por fuente: no elimina verificaciones de derechos, jurisdicción, privacidad, atribución, acceso ni condiciones anti-rehosting.
 
-- AGENTS.md y PROJECT_PERMISSIONS.md fijan el trabajo externo a una allowlist de RUNTIME-30 (1/) y niegan adquisición/uso externo general en DATA-30.
-- 2/INSTRUCCIONES_IA.md conserva DATA-159 como autorización amplia de material lingüístico externo para desarrollo DATA-30.
-- 2/INDICE_OPERATIVO.md declara la política reference-only y mantiene suspendidos los importadores externos.
+Estado ejecutable según el registro de fuentes de Área 2:
 
-**No se ha eludido el hard-stop de adquisición.** Esta ficha es investigación documental de fuentes oficiales, no descarga ni procesamiento de corpus. Para convertir una candidata en adquisición ejecutable, la autorización vigente de raíz, el registro de fuentes y las pruebas de los guards/workflows deben concordar primero. La autorización de un propietario no sustituye la licencia de la obra o transcripción ni las condiciones legales de acceso del proveedor.
+- **Common Voice Scripted Speech v27.0:** el adaptador DATA-189 usa la REST API oficial MDC con aceptación de términos previa, API key local, verificación de metadatos y checksum, y extracción texto-only por locale. `nn-NO` ya tiene ID oficial individual; `th` también, aunque su paquete supera el límite predeterminado; `nb-NO` sigue siendo solo ficha de catálogo hasta fijar ID individual. No se importan audio/IDs/demografía, no se intenta identificar hablantes ni re-hospedar/recompartir el dataset. No se descargó ni importó ningún paquete en este corte por ausencia de credencial/API acceptance del titular.
+- **Wikisource:** adaptador específico habilitado en modo privado, con revisión humana por obra/jurisdicción y pin exacto de `pageId`, `revisionId` y licencia de transcripción. La variante regional exige revisión independiente. No se incorporó una obra nueva en este corte.
+- **PleIAs Common Corpus:** full-text continúa bloqueado por el límite de lectura de row-group; la inspección de footer no cuenta como texto adquirido.
+- **Tatoeba CC0:** los imports/perfiles de la ejecución histórica permanecen en cuarentena; la autorización general no los reactiva ni permite reutilizar ese artefacto.
+- **NBdigital, Aozora y Project Gutenberg:** siguen siendo candidatos que requieren expediente de obra/edición y verificación de condiciones antes de adquirir.
 
-## 5. Próximos pasos ejecutables cuando el permiso raíz y los guards estén alineados
+La ficha anterior [DATA-159 de referencia-only](DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md) y los cortes genéricos de hard-stop de diciembre 3–5 son históricos, no la norma vigente. El documento normativo actual es [DATA-159 — autorización expresa](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
 
-1. Elegir una obra y un idioma base de NBdigital/Aozora/Wikisource con derechos comprobados para esa obra, edición y transcripción.
-2. Crear un manifiesto por obra con URL, revisión/edición fijada, licencia, jurisdicción, autoría, idioma exacto, fecha y SHA-256.
-3. Adquirir una sola obra en staging privado, aplicar presupuesto de bytes y verificar integridad antes de extraer.
-4. Ejecutar preparación UTF-8/Unicode, párrafos, diálogo, puntuación, segmentación, diagnóstico de escritura/dirección y reconstrucción literal.
-5. Emitir un informe agregado sin texto, fragmentos, IDs privados ni hashes individuales; mantenerlo separado del inventario author-owned.
-6. Repetir por idioma y después por variante con revisión lingüística competente. Un recurso por idioma no prueba cobertura de las 97 variantes.
+
+La implementación ejecutable y la guía de descarga autenticada quedan documentadas en [DATA-189](DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md). La comprobación del API path y las pruebas TAR se encuentran añadidas, pero requieren CI en el HEAD actualizado.
+
+## 5. Próximos pasos ejecutables
+
+1. Fijar el catálogo 30/97 y descubrir, desde la página oficial MDC, qué releases v27 y locales coinciden exactamente con los tags objetivo; no inferir una variante a partir del idioma base.
+2. Obtener el paquete de una locale objetivo con acceso autorizado, verificar el manifiesto/licencia y extraer solo `validated_sentences.tsv` / `sentence` al staging privado; excluir los demás campos y cumplir la prohibición de redistribución.
+3. Emitir hash SHA-256 privado del archivo/texto y recibo agregado sin texto, IDs ni hashes individuales; pasar el lote por UTF-8, Unicode, grafemas, deduplicación y auditoría.
+4. Ejecutar la auditoría de solapamiento de solo lectura después de la preparación privada; un resultado `not-run` no es un resultado limpio.
+5. Repetir por cada tag con evidencia exacta y mantener separados los externos, los escritos asistidos por IA, los originales humanos y gold.
 
 ## 6. Evidencia y límites
 

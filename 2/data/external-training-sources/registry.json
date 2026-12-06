@@ -152,7 +152,7 @@
       ],
       "restriction": "Never attempt to identify speakers.",
       "status": "approved-text-only-bulk-directory-import",
-      "discovery": "recursive validated_sentences.tsv under parent folder matching exact 30-language catalog tag",
+      "discovery": "official MDC authenticated REST API only; exact dataset ID, published locale and CC0 v27.0 metadata must be verified before each download; no web scraping or mirror",
       "requiredFilters": {
         "is_used": true,
         "clips_count": ">=1",
@@ -176,7 +176,8 @@
             "verifiedAt": "2026-12-03",
             "packageSize": "8.38 GB",
             "validatedSentenceCount": 64491,
-            "imported": false
+            "imported": false,
+            "datasetLocale": "th"
           },
           {
             "languageTag": "nb-NO",
@@ -195,14 +196,17 @@
             "languageTag": "nn-NO",
             "baseLanguage": "no",
             "title": "Common Voice Scripted Speech 27.0 - Norwegian Nynorsk",
-            "evidenceKind": "catalog-listing",
-            "datasetId": null,
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5ox9rt00ylmh073m7dl7ij",
             "catalogUrl": "https://mozilladatacollective.com/datasets?page=16",
             "license": "CC0-1.0",
             "release": "v27.0",
-            "verifiedAt": "2026-12-03",
+            "verifiedAt": "2026-12-06",
             "packageSize": "38.95 MB",
-            "imported": false
+            "imported": false,
+            "datasetLocale": "nn-NO",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij",
+            "validatedSentenceCount": 5318
           }
         ],
         "nonEquivalentCandidates": [
@@ -217,7 +221,14 @@
             "reason": "recurso de prueba comunitario de otra versión; no equivale al paquete oficial Scripted Speech v27.0"
           }
         ]
-      }
+      },
+      "restrictions": [
+        "Never attempt to identify speakers.",
+        "Never re-host or re-share the downloaded dataset.",
+        "Use only the official Mozilla Data Collective REST API with account API credentials.",
+        "A human must accept dataset terms through the MDC web interface before API download.",
+        "Keep downloads and prepared text in private local staging; do not publish or redistribute them."
+      ]
     },
     {
       "datasetId": "huggingface-fineweb-2",

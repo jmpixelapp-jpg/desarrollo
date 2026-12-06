@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-// DATA-181 re-enables the source-specific Wikisource importer. Its focused tests
-// must run in the standard suite; generic cross-source overlap stays held while
-// its shared Area 1 policy guard is being migrated.
+// DATA-188 keeps the legacy corpus tests excluded because they rely on old
+// Tatoeba/PleIAs fixtures and historical source-policy assumptions. The new
+// narrowly scoped DATA-134 read-only/no-private-corpus regression is included.
 export const RETIRED_EXTERNAL_CORPUS_TEST_FILES = Object.freeze([
   "audit-cross-source-owned-overlap.test.mjs",
   "audit-wikisource-records.test.mjs",

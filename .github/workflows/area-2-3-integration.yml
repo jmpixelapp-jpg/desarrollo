@@ -55,15 +55,30 @@ jobs:
           npm run typecheck --prefix 3
           npm run build --prefix 3
 
+      - name: Discover exact Common Voice v27 target locales (metadata only)
+        id: common_voice_discovery
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        continue-on-error: true
+        run: npm run discover:common-voice-v27-targets --prefix 2 -- --output "$RUNNER_TEMP/area2-common-voice-v27-target-discovery.json"
+
+      - name: Publish metadata-only Common Voice target discovery report
+        if: ${{ always() && steps.common_voice_discovery.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: area2-common-voice-v27-target-discovery
+          path: ${{ runner.temp }}/area2-common-voice-v27-target-discovery.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Prepare DATA-101 and mine CJK unresolved sequences with document holdout
-        if: false # Corpus acquisition/mining workflows remain disabled under the reference-only owner policy.
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |
           npm run prepare:cjk-residual-supplement --prefix 2
           npm run prepare:cjk-regional-supplement --prefix 2
           npm run mine:cjk-residual-candidates --prefix 2
 
       - name: Acquire DATA-110 community service writings across 30 base languages
-        if: false # DATA-110 external/community writing acquisition is not authorized by the current owner policy.
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm run prepare:original-community-service-stories-30 --prefix 2
 
       - name: Prepare the private original-source intake workspace (30 languages / 97 tags / 194 slots)
@@ -87,12 +102,12 @@ jobs:
 
       - name: Export privacy-safe DATA-149 human acquisition queue
         id: human_acquisition_queue
-        if: false # Human acquisition queue export is not part of reference-only development.
+        if: ${{ always() && steps.original_intake.outcome == 'success' }}
         run: |
           npm run report:human-acquisition-queue --prefix 2 -- --project-id motor-literario --workspace 2/.private-source-intake-v2 --format csv --output "$RUNNER_TEMP/area2-human-acquisition-queue.csv"
 
       - name: Publish privacy-safe DATA-149 acquisition queue artifact
-        if: false # Do not publish human acquisition artifacts from CI.
+        if: ${{ always() && steps.human_acquisition_queue.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: area2-human-acquisition-queue
@@ -125,8 +140,8 @@ jobs:
           }));
           NODE
 
-      - name: External corpus overlap audit (retired by reference-only owner policy)
-        if: false # External third-party corpus audits/imports are not authorized under OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03.
+      - name: DATA-134 private cross-source overlap audit (read-only, aggregate-only)
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report
 
       - name: Run Folder 2 unit suite

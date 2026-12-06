@@ -3,7 +3,7 @@
 **Fecha:** 4 de diciembre de 2026  
 **Ámbito:** Carpeta 2 — DATA-30; 30 idiomas base y 97 tags  
 **Tipo de entrega:** investigación y metadatos de fuentes; **no es una adquisición de corpus**.  
-**Norma aplicable:** [AGENTS.md](../../AGENTS.md), [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [DATA-159](DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+**Norma aplicable:** [AGENTS.md](../../AGENTS.md), [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [DATA-159 vigente](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
 
 ## 1. Resultado ejecutivo
 
@@ -14,7 +14,7 @@ Se contrastaron catálogos públicos para orientar el desarrollo independiente y
 - **FLORES+:** el benchmark declara 231 variedades y contiene representación a nivel de idioma base para los 30 objetivos. Es material de evaluación de traducción automática, no un corpus literario de obras largas; usa CC BY-SA 4.0, exige aceptar sus condiciones y prohíbe redistribuir el dataset. Solo se registra como referencia metodológica de cobertura lingüística, no como material que DATA-30 pueda importar.
 - **Universal Dependencies, Tatoeba y Common Voice:** pueden orientar el estudio de estructura, ejemplos o disponibilidad, pero sus condiciones y tipos de material son heterogéneos. No deben tratarse como colecciones con una licencia única ni como sustitutos de escritos narrativos largos.
 
-**Conclusión operativa:** la presencia de una fuente en esta ficha significa únicamente que se localizó una referencia pública. No significa que se haya adquirido texto, que exista autorización de reutilización, que haya cobertura de 97 variantes, que el contenido esté revisado por hablantes nativos o que se haya superado un gate.
+**Conclusión operativa:** la presencia de una fuente en esta ficha significa únicamente que se localizó una referencia pública. La autorización transversal de PROJECT_PERMISSIONS y DATA-159 vigente permite evaluar su uso como datos de desarrollo; esta ficha no constituye por sí misma una aprobación de una obra/release ni una adquisición. No significa que se haya adquirido texto, que exista autorización de reutilización, que haya cobertura de 97 variantes, que el contenido esté revisado por hablantes nativos o que se haya superado un gate.
 
 ## 2. Matriz de los 30 idiomas base
 

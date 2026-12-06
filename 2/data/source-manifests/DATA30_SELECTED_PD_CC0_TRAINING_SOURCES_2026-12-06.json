@@ -103,11 +103,11 @@
   "taskReadiness": {
     "language-recognition": "blocked-until-common-voice-artifact",
     "morphology": "source-acquired-wikidata-lexeme-cc0",
-    "syntax": "no-authentic-pd-cc0-source-yet; do-not-invent-labels",
-    "semantics": "blocked-until-wikidata-structured-artifact-and-mcd-artifact",
-    "context": "blocked-until-mcd-artifact; weak-proxy-only",
-    "comprehension": "no-authentic-pd-cc0-supervision-yet; do-not-invent-labels",
-    "generation": "blocked-until-mcd-artifact; weak-proxy-only",
+    "syntax": "blocked-until-common-voice-artifact; then machine-derived shuffled-token proxy only",
+    "semantics": "Wikidata-structured-artifact-in-progress-plus-MCD-world-factbook-artifact-pending",
+    "context": "blocked-until-MCD-artifact; adjacent-sentence continuation proxy only",
+    "comprehension": "blocked-until-common-voice-artifact; then machine-derived single-token cloze proxy only",
+    "generation": "blocked-until-common-voice-and-MCD-artifacts; machine-derived continuation only",
     "translation": "source-acquired-un-public-domain-six-way",
     "regional-variant": "blocked-until-common-voice-exact-regional-tag-rows"
   },

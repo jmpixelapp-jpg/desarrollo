@@ -421,3 +421,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [DATA-186 — Common Voice: cambio a MDC y estado hold hasta adaptador autenticado](reports/DATA184_IMPLEMENTATION_LOG_2026-12-06.md#data-186--corrección-de-distribución-common-voice-2026-12-06)
 - [DATA-187 — importador privado MOT v1.11](scripts/prepare-mot-training-corpus.mjs)
 - [DATA-188 — CI de intake externo DATA-30](../.github/workflows/data30-external-intake-validation.yml)
+- [DATA-184/204–212 — orden maestra y registro de ejecución](reports/DATA184_IMPLEMENTATION_LOG_2026-12-06.md)

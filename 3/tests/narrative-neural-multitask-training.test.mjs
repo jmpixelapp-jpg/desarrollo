@@ -22,8 +22,8 @@ const completeTestBatch = NARRATIVE_NEURAL_REQUIRED_TASKS.flatMap((task, index) 
   example(task + "-b", task, "class-b")
 ]);
 
-test("requires all seven COMPRENSIÓN-30 capabilities in one multitask training run", () => {
-  assert.equal(NARRATIVE_NEURAL_REQUIRED_TASKS.length, 7);
+test("requires all eight COMPRENSIÓN-30 capabilities in one multitask training run", () => {
+  assert.equal(NARRATIVE_NEURAL_REQUIRED_TASKS.length, 8);
   assert.throws(
     () => trainNarrativeNeuralEngineAcrossAllTasks(completeTestBatch.slice(0, 4), {
       allowSyntheticTestData: true, inputSize: 64, hiddenSize: 8, epochs: 1
@@ -32,7 +32,7 @@ test("requires all seven COMPRENSIÓN-30 capabilities in one multitask training 
   );
 });
 
-test("trains one shared test model with all seven task heads simultaneously", () => {
+test("trains one shared test model with all eight task heads simultaneously", () => {
   const result = trainNarrativeNeuralEngineAcrossAllTasks(completeTestBatch, {
     allowSyntheticTestData: true, inputSize: 64, hiddenSize: 8, epochs: 2, seed: 30
   });
@@ -40,7 +40,7 @@ test("trains one shared test model with all seven task heads simultaneously", ()
   for (const task of NARRATIVE_NEURAL_REQUIRED_TASKS) assert.equal(result.taskCounts[task], 2);
   const artifact = result.engine.exportArtifact();
   assert.deepEqual(Object.keys(artifact.heads).sort(), [...NARRATIVE_NEURAL_REQUIRED_TASKS].sort());
-  assert.equal(artifact.training.provenanceCounts["synthetic-test"], 14);
+  assert.equal(artifact.training.provenanceCounts["synthetic-test"], 16);
 });
 
 test("blocks synthetic fixtures unless the explicit test-only switch is enabled", () => {

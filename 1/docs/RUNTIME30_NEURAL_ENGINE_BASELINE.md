@@ -1,4 +1,4 @@
-# RUNTIME-30 — baseline neuronal propio v0.1.0
+# RUNTIME-30 — arquitectura neuronal propia, evolución v0.3.0
 
 **Estado:** arquitectura propia implementada e integrada al pipeline dedicado de adquisición y entrenamiento con las 30 fuentes exactas autorizadas. La ejecución real depende del workflow de GitHub Actions; no se afirma éxito hasta revisar sus resultados. El checkpoint se escribe únicamente en el directorio privado temporal del runner y se elimina al finalizar CI.
 
@@ -57,3 +57,12 @@ Esta mejora hace visibles los huecos de recursos en el orquestador. No agrega po
 El motor neuronal ahora concatena `contextBefore` con el fragmento solicitado antes de construir su ventana contextual de cuatro puntos de código. No consume `contextAfter`, evitando fuga de información futura en la tarea de predicción del siguiente carácter. La evidencia indica si se usó contexto precedente y el tamaño de ventana, pero no devuelve el texto contextual.
 
 El adaptador estadístico mantiene el conjunto de candidatos completo y añade el rango y log-likelihood del idioma solicitado (resolviendo tags regionales al idioma base). Esta señal es comparativa y no decisoria: no asigna idioma, variante ni confianza calibrada.
+
+
+## Arquitectura neuronal contextual con posiciones relativas v0.3.0
+
+El esquema `runtime30-position-aware-char-context-v3` añade embeddings relativos aprendidos a las cuatro posiciones de contexto. La entrada ya no reduce los caracteres previos a una media sin orden: cada carácter contribuye junto con su vector de distancia respecto del carácter objetivo. Entrenamiento, inferencia y evaluación holdout usan exactamente la misma codificación posicional; los gradientes actualizan embeddings de caracteres, idioma y posición, además de la cabeza softmax.
+
+La migración es deliberadamente incompatible con v2: los checkpoints anteriores no contienen la matriz de posiciones y no se reinterpretan como v3. La validación estructural comprueba el tamaño y finitud de los vectores posicionales. Las pruebas cubren determinismo, tamaño, diferenciación de posiciones, predicción, round-trip y evaluación.
+
+**Límite:** el cambio preserva el objetivo de predicción de siguiente punto de código. Aporta orden local al contexto, pero no constituye todavía un modelo de morfemas, sintaxis, semántica, pragmática ni comprensión narrativa. Esas capacidades siguen siendo responsabilidad del especialista lingüístico y de COMPRENSIÓN-30, con recursos y evaluación separados.

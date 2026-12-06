@@ -36,20 +36,29 @@ function isWithin(parent,candidate){
 }
 export function parseApprovedTrainingOptions(args){
  let output=DEFAULT_OUTPUT,maxCodePoints=DEFAULT_MAX_CODE_POINTS,overwrite=false,help=false;
+ let neuralEpochs=2,neuralEmbeddingSize=12,neuralMaxVocabulary=192,neuralLearningRate=0.02;
  const seen=new Set();
  for(const arg of args){
   if(arg==="--overwrite"){if(overwrite)fail("Duplicate --overwrite option.","INVALID_ARGUMENT");overwrite=true;continue;}
   if(arg==="--help"){help=true;continue;}
-  const match=/^--(output|max-code-points)=(.*)$/u.exec(arg);
+  const match=/^--(output|max-code-points|neural-epochs|neural-embedding-size|neural-max-vocabulary|neural-learning-rate)=(.*)$/u.exec(arg);
   if(!match||seen.has(match[1]))fail("Unsupported or duplicate option: "+arg,"INVALID_ARGUMENT");
   seen.add(match[1]);
   if(match[1]==="output")output=path.resolve(match[2]);
-  else maxCodePoints=Number(match[2]);
+  else if(match[1]==="max-code-points")maxCodePoints=Number(match[2]);
+  else if(match[1]==="neural-epochs")neuralEpochs=Number(match[2]);
+  else if(match[1]==="neural-embedding-size")neuralEmbeddingSize=Number(match[2]);
+  else if(match[1]==="neural-max-vocabulary")neuralMaxVocabulary=Number(match[2]);
+  else neuralLearningRate=Number(match[2]);
  }
  if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("max-code-points must be between 4000 and 6000.","INVALID_ARGUMENT");
+ if(!Number.isInteger(neuralEpochs)||neuralEpochs<1||neuralEpochs>5)fail("neural-epochs must be between 1 and 5.","INVALID_ARGUMENT");
+ if(!Number.isInteger(neuralEmbeddingSize)||neuralEmbeddingSize<2||neuralEmbeddingSize>32)fail("neural-embedding-size must be between 2 and 32.","INVALID_ARGUMENT");
+ if(!Number.isInteger(neuralMaxVocabulary)||neuralMaxVocabulary<32||neuralMaxVocabulary>512)fail("neural-max-vocabulary must be between 32 and 512.","INVALID_ARGUMENT");
+ if(!Number.isFinite(neuralLearningRate)||neuralLearningRate<=0||neuralLearningRate>0.1)fail("neural-learning-rate must be in (0, 0.1].","INVALID_ARGUMENT");
  if(!output||path.extname(output).toLowerCase()!==".json")fail("Output must be a .json file.","INVALID_ARGUMENT");
  if(isWithin(REPOSITORY_ROOT,output))fail("Derived profile must be written outside the Git repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
- return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),maxCodePoints,overwrite,help});
+ return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),maxCodePoints,neuralEpochs,neuralEmbeddingSize,neuralMaxVocabulary,neuralLearningRate,overwrite,help});
 }
 /**
  * Deterministic interleaved holdout: reserve every fourth contiguous block.
@@ -121,7 +130,15 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const outputPath=path.resolve(options.outputPath??parsed.outputPath);
  const reportPath=path.resolve(options.reportPath??outputPath.replace(/\.json$/iu,".report.json"));
  const maxCodePoints=options.maxCodePoints??parsed.maxCodePoints??DEFAULT_MAX_CODE_POINTS;
+ const neuralEpochs=options.neuralEpochs??parsed.neuralEpochs??2;
+ const neuralEmbeddingSize=options.neuralEmbeddingSize??parsed.neuralEmbeddingSize??12;
+ const neuralMaxVocabulary=options.neuralMaxVocabulary??parsed.neuralMaxVocabulary??192;
+ const neuralLearningRate=options.neuralLearningRate??parsed.neuralLearningRate??0.02;
  if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("maxCodePoints must be between 4000 and 6000.","INVALID_ARGUMENT");
+ if(!Number.isInteger(neuralEpochs)||neuralEpochs<1||neuralEpochs>5)fail("neuralEpochs must be between 1 and 5.","INVALID_ARGUMENT");
+ if(!Number.isInteger(neuralEmbeddingSize)||neuralEmbeddingSize<2||neuralEmbeddingSize>32)fail("neuralEmbeddingSize must be between 2 and 32.","INVALID_ARGUMENT");
+ if(!Number.isInteger(neuralMaxVocabulary)||neuralMaxVocabulary<32||neuralMaxVocabulary>512)fail("neuralMaxVocabulary must be between 32 and 512.","INVALID_ARGUMENT");
+ if(!Number.isFinite(neuralLearningRate)||neuralLearningRate<=0||neuralLearningRate>0.1)fail("neuralLearningRate must be in (0, 0.1].","INVALID_ARGUMENT");
  const overwrite=options.overwrite??parsed.overwrite??false;
  if(isWithin(REPOSITORY_ROOT,outputPath)||isWithin(REPOSITORY_ROOT,reportPath))fail("Profile and report must remain outside the repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  if(outputPath===reportPath)fail("Profile and provenance report must be separate files.","OUTPUT_PATH_COLLISION");
@@ -220,16 +237,20 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   languageCount:30,
   trainingDocuments:neuralTrainingDocuments.length,
   contiguousSequencesPerLanguage:12,
-  contextWindowSize:4
+  contextWindowSize:4,
+  epochs:neuralEpochs,
+  embeddingSize:neuralEmbeddingSize,
+  maxVocabulary:neuralMaxVocabulary,
+  learningRate:neuralLearningRate
  }));
  const neuralCheckpoint=trainRuntime30NeuralModel(neuralTrainingDocuments,{
   authorizedSourceIds:new Set(allowedSources.keys()),
   manifestSha256:provenanceSha256,
   seed:30120626,
-  epochs:1,
-  learningRate:0.02,
-  embeddingSize:8,
-  maxVocabulary:128
+  epochs:neuralEpochs,
+  learningRate:neuralLearningRate,
+  embeddingSize:neuralEmbeddingSize,
+  maxVocabulary:neuralMaxVocabulary
  });
  neuralTrainingDocuments.length=0;
  const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
@@ -408,6 +429,9 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    languageCount:neuralCheckpoint.languageTags.length,
    trainingExamples:neuralCheckpoint.training.examples,
    epochs:neuralCheckpoint.epochs,
+   embeddingSize:neuralCheckpoint.embeddingSize,
+   vocabularySize:neuralCheckpoint.vocabulary.length,
+   learningRate:neuralCheckpoint.learningRate,
    finalLoss:neuralCheckpoint.training.finalLoss,
    lossByEpoch:neuralCheckpoint.training.lossByEpoch,
    holdoutEvaluation:neuralHoldoutEvaluation,
@@ -486,7 +510,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
 export function approvedTrainingUsage(){
  return [
   "Entrenamiento estadístico y neuronal privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
-  "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
+  "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=6000 --neural-epochs=2 --neural-embedding-size=12 --neural-max-vocabulary=192 --neural-learning-rate=0.02 --output=RUTA_PRIVADA/runtime30-profile.json",
   "Se generan perfil estadístico, checkpoint neuronal posicional y reporte; todos se escriben fuera del repositorio con permisos privados.",
   "El bundle ejercita estadístico, neuronal y especialista en los 30 idiomas, incluidas morfología, sintaxis, relaciones, semántica, pragmática, idioms, matices culturales y ambigüedad.",
   "El modelo neuronal sigue siendo un predictor de siguiente punto de código, no un LLM; las capas especialistas sin recursos exactos revisados deben abstenerse."

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, encodeNarrativeSequence, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
+import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, NARRATIVE_NEURAL_ENGINE_VERSION, encodeNarrativeSequence, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
 
 function example(id, task, text, label, split = "train", origin = "synthetic-test") {
   return {
@@ -128,6 +128,7 @@ test("integrates neural predictions with exact narrative evidence spans without 
     }]
   });
   assert.equal(report.productionEligible, false);
+  assert.equal(report.modelVersion, NARRATIVE_NEURAL_ENGINE_VERSION);
   assert.equal(report.candidateCount, 1);
   assert.equal(report.results[0].status, "candidate");
   assert.equal(report.results[0].evidence.excerpt, "Volveré mañana");

@@ -46,6 +46,16 @@ test("DATA-30 admits only pinned per-edition Public Domain/CC0 scripture edition
   );
 });
 
+test("DATA-30 admits only source-verified per-version Public Domain Bible editions", () => {
+  const approval = assertArea2ExternalDatasetAllowed("midvash-bible-data-pd", "training-pinned-commit");
+  assert.equal(approval.license, "per-version-public-domain");
+  assert.equal(approval.revision, "9586bd8228a747962df1ee8692730422fb7eb2ec");
+  assert.throws(
+    () => assertArea2ExternalDatasetAllowed("midvash-bible-data-pd", "download-unverified-editions"),
+    /outside its source-verified Public Domain scope/u
+  );
+});
+
 test("DATA-30 admits Wikisource only through per-work and jurisdiction review", () => {
   const approval = assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "text-import");
   assert.equal(approval.policyId, AREA2_EXTERNAL_DATA_POLICY_ID);

@@ -48,10 +48,10 @@ def safe_extract(archive:Path,dest:Path)->None:
 def walk_files(root:Path):
  for p in root.rglob("*"):
   if p.is_file() and not p.is_symlink(): yield p
-def row(task,lang,text,target,source_id,doc_id,source_url,rights,source_hash,split,kind,annotation):
+def row(task,lang,text,target,source_id,doc_id,source_url,rights,source_hash,split,kind,annotation,source_locale):
  body=(doc_id+"\0"+text+"\0"+target).encode()
  return {"task":task,"sourceLanguageTag":lang,"targetLanguageTag":lang,"inputText":text,"targetText":target,
-  "provenance":{"rightsBasis":"CC0-1.0","rightsEvidence":rights,"sourceUrl":source_url,"sourceId":source_id,"documentId":doc_id,"sha256":sha(body),"sourceFileSha256":source_hash,"split":split},
+  "provenance":{"rightsBasis":"CC0-1.0","rightsEvidence":rights,"sourceUrl":source_url,"sourceLocale":source_locale,"sourceId":source_id,"documentId":doc_id,"sha256":sha(body),"sourceFileSha256":source_hash,"split":split},
   "supervision":{"kind":kind,"reviewStatus":"machine-derived","definition":"Deterministic task example derived from source text/data; not human annotation or gold.","annotationSource":annotation}}
 def load_finance(root:Path,meta:dict,archive_hash:str,groups:dict,counts:dict):
  tsv=next((p for p in walk_files(root) if p.name=="corpus.tsv"),None)
@@ -67,7 +67,7 @@ def load_finance(root:Path,meta:dict,archive_hash:str,groups:dict,counts:dict):
   for (n,a),(m,b) in zip(items,items[1:]):
    if len(a)<8 or len(b)<8: continue
    for task in ("generation","context"):
-    groups[split].append(row(task,"es",a,b,meta["id"],doc,meta["url"],meta["rights"],file_hash,split,"adjacent-sentence-continuation", "corpus.tsv sentence order within source file_hash"))
+    groups[split].append(row(task,"es",a,b,meta["id"],doc,meta["url"],meta["rights"],file_hash,split,"adjacent-sentence-continuation", "corpus.tsv sentence order within source file_hash",meta["locale"]))
  counts["finance-es"]={"sourceDocuments":len(by_doc),"adjacentPairs":sum(max(0,len(v)-1) for v in by_doc.values()),"sourceFileSha256":file_hash}
 def load_polish(root:Path,meta:dict,archive_hash:str,groups:dict,counts:dict):
  files=[p for p in walk_files(root) if p.suffix.lower()==".txt"]
@@ -88,7 +88,7 @@ def load_polish(root:Path,meta:dict,archive_hash:str,groups:dict,counts:dict):
   doc_id=field("title") or p.stem;file_hash=sha(raw.encode());split=split_for("polish:"+doc_id)
   for i in range(len(paragraphs)-1):
    a,b=paragraphs[i],paragraphs[i+1]
-   groups[split].append(row("generation","pl",a,b,meta["id"],doc_id,source,meta["rights"],file_hash,split,"paragraph-continuation","adjacent paragraphs from a source public-domain work"))
+   groups[split].append(row("generation","pl",a,b,meta["id"],doc_id,source,meta["rights"],file_hash,split,"paragraph-continuation","adjacent paragraphs from a source public-domain work",meta["locale"]))
    examples+=1
   docs+=1
  counts["polish-pd"]={"sourceDocuments":docs,"continuationPairs":examples}
@@ -116,7 +116,7 @@ def load_factbook(root:Path,meta:dict,archive_hash:str,groups:dict,counts:dict):
    if not key or key in {"name","country"}: continue
    inp=json.dumps({"country":str(name),"field":key},ensure_ascii=False,separators=(",",":"))
    tgt=json.dumps({"value":value},ensure_ascii=False,separators=(",",":"))
-   groups[split].append(row("semantics","en",inp,tgt,meta["id"],doc,meta["url"],meta["rights"],file_hash,split,"structured-fact-relation","World Factbook JSON field/value record"))
+   groups[split].append(row("semantics","en",inp,tgt,meta["id"],doc,meta["url"],meta["rights"],file_hash,split,"structured-fact-relation","World Factbook JSON field/value record",meta["locale"]))
    count+=1
   if count: docs+=1;facts+=count
  counts["world-factbook"]={"sourceDocuments":docs,"structuredFacts":facts}

@@ -45,6 +45,18 @@ Esta regla se aplica a cada obra, treebank, archivo, registro y componente de da
 - Nueva adquisición estricta: run `47642693278`, iniciado desde el commit `ebf2311d36ff143ec544ad01b102f24e4971775a`; estaba descargando al último chequeo. Solo su nuevo artefacto, tras auditoría PD/CC0, podrá usarse.
 - Las etiquetas UD se mapean a tags base exactos; no se inventa cobertura regional. Las anotaciones se conservan como `source-annotated`, no `human-reviewed`.
 
+## Fuentes CC0 adicionales seleccionadas del catálogo MDC
+
+El inventario público de Mozilla Data Collective devolvió 47 candidatos NLP con etiqueta de licencia CC0-1.0 y locales relacionados con DATA-30. Se seleccionaron tres fuentes pequeñas y con evidencia expresa de los derechos del contenido subyacente; las capturas masivas de solicitudes/documentos potencialmente personales no se incorporan.
+
+- **Finance Sentences - North American Spanish** — https://mozilladatacollective.com/datasets/cmm3gntdp00jymn07zjetwkyy — ID `cmm3gntdp00jymn07zjetwkyy`. La ficha declara CC0-1.0 y describe frases extraídas de dominios del Gobierno Federal de EE. UU.; 79.655 frases limpias y 209.061 sin limpiar. Se asigna al tag base `es`, preservando el locale original `es-US`; nunca se convierte en `es-MX`. Solo se usa para pares de continuación/contexto derivados automáticamente; la ficha advierte que no se realizó análisis sintáctico.
+- **Polish Public Domain 20th Century Literature Text Corpus** — https://mozilladatacollective.com/datasets/cmm0nm2ua000eo007qs4r3m8q — ID `cmm0nm2ua000eo007qs4r3m8q`. La ficha declara CC0-1.0 y que las 54 obras están en dominio público bajo la ley polaca; aproximadamente 4,22 millones de palabras. Cada archivo también incluye metadatos `lang: pl` y `license: Public Domain`. Se usa para continuación de párrafos, con división por obra.
+- **World Factbook (JSON)** — https://mozilladatacollective.com/datasets/cmll4w0ln00nemn07axe7mj09 — ID `cmll4w0ln00nemn07axe7mj09`. La ficha declara CC0-1.0 y que el contenido original de CIA es obra del Gobierno de EE. UU. en dominio público; más de 260 perfiles de entidades. Se usa como relaciones de hechos estructurados en inglés, no como prueba de comprensión contextual general.
+
+Script: `2/scripts/acquire-mcd-cc0-text-corpora.py`. Workflow: `.github/workflows/data30-acquire-mcd-cc0-text.yml`. Verifica `licenseAbbreviation == CC0-1.0` por API, hashes, procedencia y splits por documento. Las tareas derivadas se etiquetan `machine-derived`, nunca como anotación humana.
+
+Bloqueo: el run de Common Voice confirmó que `MDC_API_KEY` no está configurado; por eso estos archivos no se han descargado todavía. Añadirlo como secreto privado de Actions tras aceptar los términos de MDC. No compartir el token en el chat ni en el repositorio.
+
 ## Fuentes examinadas y excluidas
 
 ### HPLT v2.0 — no incorporar por ahora

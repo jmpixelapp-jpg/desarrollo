@@ -7,7 +7,7 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-ta
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.1.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.2.0" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "unicode-token-elman-rnn-bptt-multitask-v1" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
@@ -34,6 +34,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly epochs: number;
   readonly finalTrainingLoss: number;
   readonly trainingAccuracy: number;
+  readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
@@ -79,7 +80,7 @@ function rng(seed: number): () => number {
   let state = seed >>> 0 || 1;
   return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
 }
-function validate(example: NarrativeNeuralExample, split: "train" | "evaluation"): void {
+function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation"): void {
   invariant(example && typeof example === "object", "Ejemplo secuencial inválido.");
   for (const [value, name] of [[example.id,"id"],[example.text,"text"],[example.label,"label"],
     [example.language,"language"],[example.variant,"variant"],[example.provenance?.sourceId,"sourceId"],
@@ -90,8 +91,10 @@ function validate(example: NarrativeNeuralExample, split: "train" | "evaluation"
   invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(example.task), "Tarea secuencial no admitida.");
   const tags = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[example.language as CorpusLanguage];
   invariant(Array.isArray(tags) && tags.includes(example.variant), "Idioma/variante fuera del catálogo 30/97.");
-  invariant(example.provenance.split === (split === "train" ? "train" : "test"), "Partición incorrecta para la operación.");
-  invariant(example.provenance.purpose === (split === "train" ? "training" : "evaluation"), "Finalidad incorrecta para la operación.");
+  const expectedSplit = split === "train" ? "train" : split === "calibration" ? "calibration" : "test";
+  const expectedPurpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
+  invariant(example.provenance.split === expectedSplit, "Partición incorrecta para la operación.");
+  invariant(example.provenance.purpose === expectedPurpose, "Finalidad incorrecta para la operación.");
   if (example.provenance.origin === "external-corpus") {
     invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
       typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
@@ -245,16 +248,21 @@ export class NarrativeNeuralSequenceEngine {
       finalLoss=loss/examples.length;
     }
     let correct=0;
+    const trainingAccuracyByTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
     for(let i=0;i<examples.length;i+=1){
       const ex=examples[i]!, head=heads[ex.task]!;
       const states=thisForward(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
       const probs=softmax(head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)));
-      if(head.labels[probs.indexOf(Math.max(...probs))]===ex.label) correct+=1;
+      const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
+      if(matched) correct+=1;
+      const stats=trainingAccuracyByTask[ex.task]??{examples:0,correct:0,accuracy:0};
+      stats.examples+=1;if(matched)stats.correct+=1;stats.accuracy=stats.correct/stats.examples;
+      trainingAccuracyByTask[ex.task]=stats;
     }
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
-      taskCounts,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
+      trainingAccuracyByTask,taskCounts,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
@@ -292,6 +300,71 @@ export class NarrativeNeuralSequenceEngine {
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }
 
+  supportsLanguage(language:string):boolean{return this.#artifact.training.languages.includes(language);}
+  supportsVariant(variant:string):boolean{return this.#artifact.training.variants.includes(variant);}
+
+  createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{
+    invariant(this.supportsLanguage(language)&&this.supportsVariant(variant),"El modelo no cubre el idioma/variante solicitado.");
+    return Object.freeze({modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language,variant,
+      hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
+  }
+
+  advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequenceMemoryState{
+    invariant(this.supportsLanguage(language)&&this.supportsVariant(variant),"El modelo no cubre el idioma/variante solicitado.");
+    invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de memoria vacío o demasiado largo.");
+    let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
+    let processedChunks=previousState?.processedChunks??0;
+    const chaptersSeen=(previousState?.chaptersSeen??0)+1;
+    if(previousState){
+      invariant(previousState.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&previousState.language===language&&
+        previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(Number.isFinite)&&
+        Number.isSafeInteger(processedChunks)&&processedChunks>=0&&Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0,
+        "El estado de memoria no corresponde a este modelo/idioma/variante.");
+    }
+    const tokens=tokenize(text,16384);
+    for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
+      const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
+        .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
+      state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
+        this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
+      processedChunks+=1;
+    }
+    return Object.freeze({modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language,variant,
+      hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
+  }
+
+  predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
+    invariant(state.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&state.hiddenState.length===this.#artifact.hiddenSize&&
+      state.hiddenState.every(Number.isFinite)&&Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0,
+      "Estado de memoria incompatible con el checkpoint.");
+    invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
+    const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
+    const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)));
+    const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
+      .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
+    const best=alternatives[0]!;
+    return Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
+      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
+  }
+
+  predictWithMemory(task:NarrativeNeuralTask,text:string,language:string,variant:string,
+    previousState?:NarrativeNeuralSequenceMemoryState,threshold=0.55):Readonly<{prediction:NarrativeNeuralSequencePrediction;memoryState:NarrativeNeuralSequenceMemoryState}>{
+    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    return Object.freeze({prediction:this.predictFromMemoryState(task,memoryState,threshold),memoryState});
+  }
+
+  predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
+    threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequencePrediction{
+    if(!this.supportsLanguage(language)||!variant||!this.supportsVariant(variant)){
+      invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
+      invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
+      invariant(this.#artifact.heads[task],"No existe cabeza entrenada para "+task+".");
+      return Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
+    }
+    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    return this.predictFromMemoryState(task,memoryState,threshold);
+  }
+
   predict(task:NarrativeNeuralTask,text:string,threshold=0.55):NarrativeNeuralSequencePrediction{
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
@@ -305,7 +378,7 @@ export class NarrativeNeuralSequenceEngine {
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
   }
 
-  evaluate(examples:readonly NarrativeNeuralExample[]):Readonly<{
+  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,Metrics>>;byLanguage:Readonly<Record<string,Metrics>>;
     byVariant:Readonly<Record<string,Metrics>>;byLanguageVariant:Readonly<Record<string,Metrics>>;
@@ -318,8 +391,8 @@ export class NarrativeNeuralSequenceEngine {
       const item=target[key]??{examples:0,correct:0,accuracy:0};item.examples+=1;if(matched)item.correct+=1;item.accuracy=item.correct/item.examples;target[key]=item;
     };
     for(const ex of examples){
-      validate(ex,"evaluation");
-      invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/test por obra: "+ex.provenance.workId);
+      validate(ex,split==="calibration"?"calibration":"evaluation");
+      invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const matched=this.predict(ex.task,ex.text,0).label===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
@@ -330,8 +403,21 @@ export class NarrativeNeuralSequenceEngine {
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}
 }
-function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number):number[]{
-  let state=new Array<number>(hiddenSize).fill(0);
+
+/** Selects the best source-specific checkpoint for an exact document language/variant. */
+export function selectNarrativeNeuralSequenceEngineForDocument(
+  engines: readonly NarrativeNeuralSequenceEngine[], language: string, variant: string | undefined
+): NarrativeNeuralSequenceEngine | undefined {
+  if (!Array.isArray(engines) || !variant) return undefined;
+  const eligible=engines.filter(engine=>engine.supportsLanguage(language)&&engine.supportsVariant(variant));
+  if(eligible.length===0)return undefined;
+  const preferredOrigin=language==="en"?"external-corpus":"project-original";
+  const preferred=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts[preferredOrigin]??0)>0);
+  const candidates=preferred.length?preferred:eligible;
+  return [...candidates].sort((a,b)=>b.exportArtifact().training.examplesSeen-a.exportArtifact().training.examplesSeen)[0];
+}
+function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):number[]{
+  let state=initialState?Array.from(initialState):new Array<number>(hiddenSize).fill(0);
   for(const x of vectors){
     const next=new Array<number>(hiddenSize);
     for(let h=0;h<hiddenSize;h+=1){

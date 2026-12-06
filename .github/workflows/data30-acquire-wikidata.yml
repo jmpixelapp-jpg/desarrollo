@@ -1,0 +1,31 @@
+name: DATA-30 acquire Wikidata CC0 structured data
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - "2/scripts/acquire-wikidata-cc0.mjs"
+      - ".github/workflows/data30-acquire-wikidata.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data30-wikidata-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire-wikidata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Query Wikidata structured CC0 data and lexemes
+        run: node 2/scripts/acquire-wikidata-cc0.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data30-wikidata-cc0-${{ github.run_id }}
+          path: 2/.private-training-corpus/sources/wikidata-structured/
+          if-no-files-found: error
+          retention-days: 30

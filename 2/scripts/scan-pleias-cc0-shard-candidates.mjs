@@ -148,7 +148,7 @@ async function main(){
    :"Expand the metadata-only scan to additional shards/directories; do not relax the CC0-only or source-URL requirements."
  };
  await mkdir(OUT,{recursive:true,mode:0o700});
- await writeFile(join(OUT,"CC0-SHARD-CANDIDATES.json"),JSON.stringify(report,null,2)+"\n",{mode:0o600});
+ await writeFile(join(OUT,"PD-CC0-SHARD-CANDIDATES.json"),JSON.stringify(report,null,2)+"\n",{mode:0o600});
  process.stdout.write(JSON.stringify({...report,outputDirectory:"private"},null,2)+"\\n");
 }
 main().catch(error=>{process.stderr.write("DATA-30 PLEIAS CC0 METADATA SCAN FAILED: "+(error?.stack??String(error))+"\\n");process.exitCode=1;});

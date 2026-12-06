@@ -137,7 +137,7 @@
     "translation": "source-acquired-un-public-domain-six-way",
     "regional-variant": "Wikidata and PleIAs exact source-attested BCP-47 tags acquisition-in-progress; no inference"
   },
-  "trainingGate": "Joint training requires all nine objectives and the exact 97-tag coverage gate to pass. Five core source families are required: UN, Wikidata structured CC0, Wikidata Lexemes CC0, Wikidata exact BCP-47 tags CC0, and Tatoeba CC0 original sentences. PleIAs is optional until a shard with individually CC0-licensed rows is verified; if available it adds longer text and adjacent-segment context. No Mozilla data is admitted. No translations or regional tags are inferred from Tatoeba.",
+  "trainingGate": "Joint training requires all nine objectives and the exact 97-tag coverage gate to pass. Five core source families are required: UN, Wikidata structured CC0, Wikidata Lexemes CC0, Wikidata exact BCP-47 tags CC0, and Tatoeba CC0 original sentences. PleIAs is optional and may contribute only exact per-document Public Domain or CC0-1.0 records from a full-SHA-verified pinned shard; US federal PD and unrecognized labels remain excluded.",
   "rejectedSources": [
     {
       "id": "mozilla-common-voice-lid-cc0",
@@ -156,11 +156,11 @@
     {
       "id": "pleias-open-culture-cc0-shard",
       "workflow": "data30-acquire-pleias-cc0-parquet.yml",
-      "rightsBasis": "CC0-1.0 per document",
+      "rightsBasis": "Public Domain or CC0-1.0 per document",
       "source": "PleIAs Common Corpus pinned Parquet shard; only Open Culture rows with individual CC0-1.0 license",
       "artifactRun": null,
       "artifactName": null,
-      "status": "optional-acquisition-pending-CC0-shard-search",
+      "status": "optional-acquisition-pending-PD-CC0-per-row",
       "taskScopes": [
         "language-recognition",
         "syntax",
@@ -173,7 +173,8 @@
         "Pinned shard SHA-256 must match its Git-LFS OID before row parsing.",
         "Rows marked US-only public domain are excluded until jurisdiction review; only individual CC0 rows are admitted.",
         "Syntax is weak word-order reconstruction, comprehension is cloze, and context/generation are machine-derived, not expert gold.",
-        "Regional labels are emitted only when the source row contains an exact target BCP-47 tag."
+        "Regional labels are emitted only when the source row contains an exact target BCP-47 tag.",
+        "Accept only exact provider-declared Public Domain or CC0-1.0 labels; exclude US federal Public Domain, misspellings and unknown labels."
       ]
     }
   ]

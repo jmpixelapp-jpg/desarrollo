@@ -3835,3 +3835,15 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió `docs/DATA_211_TRAINING_PREFLIGHT_AND_BLOCKERS.md` con inventario, puertas de salida, requisitos de trazabilidad, objetivos de aprendizaje, evaluación y condiciones de lanzamiento.
 - **Resultado:** no se lanzó entrenamiento lingüístico real ni se produjo checkpoint real. No se utilizaron fixtures sintéticos como sustituto. Build/type-check de DATA-30 observado en CI: success; el job de suite/integración cruzada seguía en ejecución al documentar esta entrada.
 - **Próximos pasos:** implementar auto-supervisión y preflight de manifiestos; preparar Common Voice con acceso del propietario y manifests exactos por locale; reunir obras Wikisource con revisión individual; construir anotaciones supervisadas para las nueve tareas; dividir por documento/fuente y ejecutar evaluación retenida antes del primer entrenamiento controlado.
+
+## DATA-212 — preentrenamiento de continuación de texto (2026-12-06)
+
+- Se inspeccionaron los 15 shards JSONL del corpus original: 1.940 documentos, 97 tags y 30 idiomas base; todos los registros revisados son JSON válidos y contienen procedencia y partición.
+- Distribución observada: 450 documentos `development`, 194 `validation` y 1.296 `test`. Solo `development` se utiliza para optimización; validation y test se exportan por separado y no se mezclan en entrenamiento.
+- Se añadió `scripts/prepare-owned-text-continuation.mjs`: valida dataset, procedencia, tags, IDs, hashes, particiones y fugas de sourceId; crea pares prefijo→continuación y manifiesto trazable en workspace privado.
+- Se añadió soporte explícito a entrenamiento con subconjunto de tareas. Las tareas ausentes ahora tienen métrica `null`; la pérdida media se calcula solo con tareas activas. El modo por defecto continúa exigiendo las nueve tareas.
+- Se añadieron comandos `prepare:owned-text-continuation` y `train:owned-text-continuation`, además de prueba unitaria para el modo de tarea única.
+- **Alcance del entrenamiento:** la primera etapa activa solo `generation` como objetivo de continuación textual. Los escritos son asistidos por IA, no humanos y no gold. No supervisan las otras ocho capacidades ni demuestran competencia lingüística.
+- **Estado de ejecución:** preparado en código, pero no se ha ejecutado el comando npm en un runner real desde esta sesión; no hay checkpoint real confirmado. No confundir CI de pruebas con entrenamiento.
+- Documentación: `docs/DATA_212_OWNED_TEXT_CONTINUATION_PRETRAINING.md`.
+- Próximos pasos: completar CI de DATA-30; ejecutar en runner autorizado; evaluar sin actualizar pesos sobre validation; mantener test sellado; desarrollar datos/objetivos independientes para las otras ocho tareas y su ciclo multitarea.

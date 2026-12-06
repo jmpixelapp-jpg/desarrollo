@@ -9,6 +9,39 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
+
+const EXTERNAL_TRAINING_SOURCE_POLICY = Object.freeze({
+  "tatoeba-cc0": Object.freeze({
+    status: "imported-and-trained-provisional-2026-12-03",
+    license: "CC0-1.0"
+  }),
+  "mozilla-common-voice": Object.freeze({
+    status: "approved-text-only-bulk-directory-import",
+    license: "CC0-1.0"
+  })
+});
+
+export function validateExternalTrainingSourceAuthorization(registry, datasetId) {
+  if (!registry || registry.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES" ||
+      !Array.isArray(registry.sources)) {
+    throw new Error("El registro de fuentes externas DATA-30 no es válido.");
+  }
+  const policy = EXTERNAL_TRAINING_SOURCE_POLICY[datasetId];
+  const source = registry.sources.find(item => item?.datasetId === datasetId);
+  if (!policy || !source || source.status !== policy.status || source.license !== policy.license) {
+    throw new Error("La fuente " + datasetId + " no tiene autorización DATA-30 vigente para adquisición/preparación/entrenamiento.");
+  }
+  return source;
+}
+
+async function loadExternalTrainingSourceAuthorization(datasetId) {
+  const path = resolve(HERE, "../data/external-training-sources/registry.json");
+  let registry;
+  try { registry = JSON.parse(await readFile(path, "utf8")); }
+  catch (error) { throw new Error("No se pudo leer el registro de fuentes DATA-30: " + error.message); }
+  return validateExternalTrainingSourceAuthorization(registry, datasetId);
+}
+
 export const MAX_INPUT_BYTES = 512 * 1024 * 1024;
 export const MAX_RECORDS = 1000000;
 // Official-source allowlist: auxiliary training only; never merged into DATA-30 or product runtime.
@@ -717,10 +750,12 @@ function parseArguments(argv) {
   if (args.help) return args;
   if (!["prepare", "train", "download-tatoeba-cc0", "prepare-common-voice-directory"].includes(args.mode) || !safeId(args.runId)) throw new Error("Modo o run-id inválido.");
   if (args.mode === "download-tatoeba-cc0") {
+    await loadExternalTrainingSourceAuthorization("tatoeba-cc0");
     if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
     return args;
   }
   if (args.mode === "prepare-common-voice-directory") {
+    await loadExternalTrainingSourceAuthorization("mozilla-common-voice");
     if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion) || !args.licenseManifest) throw new Error("Common Voice multiidioma exige --input-dir, --license-manifest y --dataset-version; no acepta --input.");
     return args;
   }
@@ -736,7 +771,6 @@ function parseArguments(argv) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
-  assertExternalCorpusOperationDisabled("prepare-external-training-corpus.mjs");
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write([
@@ -866,6 +900,7 @@ export async function main(argv = process.argv.slice(2)) {
   }
   if (args.mode === "prepare") {
     const datasetId = args.format === "common-voice-tsv" ? "mozilla-common-voice" : "pleias-common-corpus";
+    await loadExternalTrainingSourceAuthorization(datasetId);
     const rows = [];
     for (const input of args.inputs) {
       const content = await readSafeFile(resolve(input));
@@ -912,6 +947,11 @@ export async function main(argv = process.argv.slice(2)) {
       try { prepared.push(JSON.parse(line)); } catch { throw new Error("JSONL preparado inválido en línea " + (index + 1)); }
     }
   }
+  const trainingDatasetIds = [...new Set(prepared.map(item => item?.datasetId).filter(value => typeof value === "string"))];
+  if (!prepared.length || trainingDatasetIds.length === 0 || prepared.some(item => !item?.datasetId)) {
+    throw new Error("El entrenamiento requiere registros no vacíos con datasetId verificable.");
+  }
+  for (const datasetId of trainingDatasetIds) await loadExternalTrainingSourceAuthorization(datasetId);
   const model = trainCharacterNgramProfiles(prepared);
   model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
   model.licenses = [...new Set(prepared.map(item => item.license))].sort();
@@ -936,7 +976,4 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
-    assertExternalCorpusOperationDisabled("prepare-external-training-corpus.mjs");
-  }
 }

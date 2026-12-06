@@ -345,8 +345,18 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   });
   if(!result||!["complete","partial"].includes(result.status)||!Array.isArray(result.characterNgramEvidenceProfiles)||result.characterNgramEvidenceProfiles.length===0)fail("Trained profile was not consumed by runtime for "+languageBase,"RUNTIME_PROFILE_NOT_CONSUMED");
   const evidence=result.characterNgramEvidenceProfiles.map(item=>item?.evidence?.status);
-  if(evidence.some(status=>status!=="complete"))fail("Profile evidence did not complete for "+languageBase+": "+JSON.stringify(evidence),"RUNTIME_PROFILE_EVIDENCE_INCOMPLETE");
-  runtimeProfileChecks.push({languageBase,status:result.status,profileEvidenceBlocks:evidence.length,evidenceStatusCounts:{complete:evidence.length}});
+  if(evidence.some(status=>status!=="complete"&&status!=="partial"))fail("Profile evidence was rejected or unavailable for "+languageBase+": "+JSON.stringify(evidence),"RUNTIME_PROFILE_EVIDENCE_INCOMPLETE");
+  const evidenceStatusCounts=evidence.reduce((counts,status)=>{
+   counts[status]=(counts[status]??0)+1;
+   return counts;
+  },{});
+  runtimeProfileChecks.push({
+   languageBase,
+   status:result.status,
+   profileEvidenceBlocks:evidence.length,
+   evidenceStatusCounts,
+   evidenceCoverageStatus:evidence.some(status=>status==="partial")?"partial":"complete"
+  });
   const engineBundle=createRuntime30EngineBundle({
    statistical:{profileJson,profileSha256,projectId:"runtime30-trained-bundle",documentId:"runtime30-"+languageBase,revision:1},
    neuralCheckpoint
@@ -409,6 +419,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   profileNgramOrders:profile.ngramOrders,
   runtimeProfileChecks,
   runtimeProfileLanguagesVerified:runtimeProfileChecks.length,
+  runtimeProfileEvidenceFullyCompleteLanguages:runtimeProfileChecks.filter(item=>item.evidenceCoverageStatus==="complete").length,
+  runtimeProfileEvidencePartialLanguages:runtimeProfileChecks.filter(item=>item.evidenceCoverageStatus==="partial").length,
   runtimeEngineBundleChecks,
   runtimeEngineBundleLanguagesVerified,
   authorizedSourceCount:ownerRegistry.sources.length,
@@ -455,6 +467,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    "The statistical component is a hashed Unicode character n-gram profile; the separate own neural component is a small position-aware next-codepoint predictor, not an LLM or general language model.",
    "Neither statistical nor next-codepoint neural prediction establishes morphology, syntax, contextual semantics, semantic relations, idioms, pragmatics or cultural competence; those layers depend on the specialist runtime and reviewed resources.",
    "This run now creates self-supervised distributional pretraining profiles for all nine specialist layers; these profiles are not reviewed linguistic annotations and are not activated as production parses until exact-language specialist resources receive the required review.",
+   "The statistical profile covers the 30 target languages but not every language in the broader catalog; runtime evidence is therefore correctly marked partial rather than complete.",
    "The three-engine bundle is exercised on real source-derived probes; specialist layers without reviewed resources emit explicit unavailable/abstained evidence rather than invented analyses.",
    "One literary work per language does not represent dialect, period, genre or register diversity.",
    "Indonesian text is derived from OCR and has not received independent transcription review.",

@@ -26,6 +26,13 @@ Guía oficial complementaria: https://www.gov.br/museus/pt-br/centrais-de-conteu
 
 **Importante:** esta regla de plazo no sustituye un dictamen jurídico sobre cada obra, ni autoriza copiar una edición moderna protegida de una obra cuyo original sea de dominio público.
 
+**Control jurisdiccional reforzado:** Project Gutenberg advierte expresamente que su determinación de dominio público se realiza bajo la ley de Estados Unidos y no garantiza el estado en otros países. Por tanto, una ficha PG o el hecho de que una obra esté en PG nunca será evidencia suficiente por sí sola para admitirla en el proyecto. Para obras usadas desde Brasil, verificar individualmente la Ley 9.610/98: regla general de 70 años contados desde el 1 de enero siguiente al fallecimiento (art. 41), último coautor sobreviviente en obras indivisibles (art. 42), y reglas separadas para obras anónimas/pseudónimas y audiovisuales/fotográficas (arts. 43–44). Verificar además traducción, edición crítica, transcripción y aparato editorial por separado.
+
+Fuentes oficiales:
+- Ley brasileña 9.610/98: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
+- Guía oficial del Ministerio de Cultura de Brasil: https://www.gov.br/cultura/pt-br/assuntos/direitos-autorais/perguntas-frequentes/perguntas-frequentes
+- Advertencia jurisdiccional de Project Gutenberg: https://www.gutenberg.org/policy/terms_of_use.html y https://www.gutenberg.org/policy/permission
+
 ## 2. Candidatos con anotaciones: estado y alcance
 
 ### 2.1 GerDraCor-Coref — candidato anotado prioritario, aprobación por obra pendiente

@@ -1333,6 +1333,8 @@ export type {
 export {
   analyzeWithRuntime30Engines,
   createRuntime30EngineRequest,
+  RUNTIME30_MAX_ANALYSIS_TEXT_UNITS,
+  RUNTIME30_MAX_CONTEXT_TEXT_UNITS,
 } from "./runtime30-multi-engine-orchestrator.js";
 export type {
   Runtime30EngineFailure,

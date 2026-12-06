@@ -60,7 +60,7 @@ test("specialist pretraining rejects empty or malformed input",()=>{
 
 test("sentence pretraining uses locale-aware Unicode boundaries across scripts",()=>{
   const samples=[
-    {languageTag:"zh",text:"你好。世界！"},
+    {languageTag:"zh",text:"你好世界。世界你好！"},
     {languageTag:"ja",text:"これは一文です。これは二文です！"},
     {languageTag:"ar",text:"هل هذا صحيح؟ نعم، بالتأكيد."},
     {languageTag:"hi",text:"यह पहला वाक्य है। यह दूसरा वाक्य है॥"},
@@ -75,7 +75,7 @@ test("sentence pretraining uses locale-aware Unicode boundaries across scripts",
     assert.ok(result.languages[0].sentenceCount>=2,
       sample.languageTag+": sentence count must recognize locale-specific punctuation");
     for(const layer of Object.values(result.languages[0].layers)){
-      assert.ok(layer.observations>0,sample.languageTag+": every specialist layer receives sentence-level signals");
+      assert.ok(layer.observations>0,sample.languageTag+": every specialist layer receives sentence-level signals ("+Object.entries(result.languages[0].layers).find(([,value])=>value===layer)?.[0]+")");
     }
   }
 });

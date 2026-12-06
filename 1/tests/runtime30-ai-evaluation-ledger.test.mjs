@@ -77,3 +77,28 @@ test("never accepts an evaluation matrix with a failed technical CI gate",()=>{
   assert.equal(report.units.find(item=>item.languageTag==="de")?.technicalCiStatus,"failed");
   assert.equal(report.units.find(item=>item.languageTag==="de")?.aiEvaluationStatus,"failed");
 });
+
+
+test("synthetic contract fixtures and unannotated real text never establish linguistic acceptance",()=>{
+  for(const sourceClass of ["synthetic-contract","real-unannotated"]){
+    const cases=completeTagCases("ta").map(item=>({...item,sourceClass}));
+    const report=createRuntime30AIEvaluationReport(cases);
+    const unit=report.units.find(item=>item.languageTag==="ta");
+    assert.equal(unit?.cases,30);
+    assert.equal(unit?.passedCases,30);
+    assert.equal(unit?.coveredCells,0);
+    assert.equal(unit?.aiEvaluationStatus,"partial");
+  }
+});
+
+test("rights-verified authorized external cases may count only with all execution and CI gates",()=>{
+  const cases=completeTagCases("id").map(item=>({...item,sourceClass:"authorized-external"}));
+  const report=createRuntime30AIEvaluationReport(cases);
+  const unit=report.units.find(item=>item.languageTag==="id");
+  assert.equal(unit?.coveredCells,30);
+  assert.equal(unit?.aiEvaluationStatus,"accepted-internal");
+  cases[0]={...cases[0],technicalCiStatus:"pending"};
+  const pending=createRuntime30AIEvaluationReport(cases).units.find(item=>item.languageTag==="id");
+  assert.equal(pending?.coveredCells,29);
+  assert.equal(pending?.aiEvaluationStatus,"partial");
+});

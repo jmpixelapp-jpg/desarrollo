@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-06  
 **Área:** exclusivamente DATA-30 (`2/`)  
 **Rama de trabajo:** `work/data30-only-20261206`  
-**Estado:** implementación inicial añadida; validación CI pendiente.  
+**Estado:** implementación y pruebas integradas; CI de build y suite completa de Área 2 aprobados en el HEAD `264ed3f93d173def790140e76d9355073252b395`.  
 **Alcance negativo explícito:** este trabajo no modifica RUNTIME-30 (`1/`) ni COMPRENSIÓN-30 (`3/`).
 
 ## Objetivo operativo
@@ -40,7 +40,7 @@ El proceso:
 - marca todos los resultados como candidatos de metadatos, no como datasets aprobados;
 - no descarga archivos, no procesa texto y no afirma cobertura adquirida.
 
-Se añadieron pruebas unitarias para filtrado de licencia/release/URL, verificación cruzada del endpoint de detalle, paginación, deduplicación y ausencia de inferencia de tags regionales. La suite de CI aún debe confirmar su ejecución.
+Se añadieron pruebas unitarias para filtrado de licencia/release/URL, verificación cruzada del endpoint de detalle, paginación, deduplicación y ausencia de inferencia de tags regionales. La ejecución CI del PR #392 confirmó build/type-check de Área 2, auditoría de calidad, suite de pruebas de Área 2 y pruebas de integración Área 2→3 en estado SUCCESS. Las auditorías LitBank y StorySparkQA aparecen SKIPPED por sus condiciones de ejecución; no se contabilizan como validadas.
 
 ## Estado real al cierre de esta entrada
 
@@ -48,7 +48,7 @@ Se añadieron pruebas unitarias para filtrado de licencia/release/URL, verificac
 |---|---|
 | Autorización general de DATA-30 | Documentada y vigente |
 | Importador Common Voice v27 texto-only | Ya existía en DATA-30 |
-| Descubrimiento automatizado de metadatos | Implementación DATA-200 añadida, incluida verificación cruzada de detalles públicos; CI pendiente |
+| Descubrimiento automatizado de metadatos | Implementación DATA-200 añadida; build y suite de Área 2 pasan en CI; ejecución real del descubridor pendiente |
 | Cobertura exacta de 30 idiomas / 97 tags | Aún no medida por la nueva ejecución |
 | Descarga de corpus Common Voice | No realizada en esta sesión |
 | Preparación/importación de texto externo | No ejecutada en esta sesión |
@@ -58,10 +58,20 @@ Se añadieron pruebas unitarias para filtrado de licencia/release/URL, verificac
 
 No se declara que DATA-30 haya adquirido ni entrenado con un corpus nuevo. El nuevo script descubre candidatos de metadatos y deja preparado el siguiente paso verificable.
 
+## Validación CI observada — PR #392
+
+- Workflow de integración Área 2→3, ejecución `47631137563`, HEAD `264ed3f93d173def790140e76d9355073252b395`: SUCCESS.
+- Build/type-check independiente de Área 2: SUCCESS.
+- Auditoría de disponibilidad e integridad del intake original: SUCCESS.
+- Auditoría de calidad de escritos originales y QA: SUCCESS.
+- Suite de pruebas de Área 2 y suite de Área 3: SUCCESS.
+- Pruebas de integración reales Área 2→3: SUCCESS.
+- Auditorías LitBank y StorySparkQA: SKIPPED; no equivalen a aprobación de esas fuentes.
+- El CI valida código, contratos y pruebas; no ejecuta la consulta del catálogo Common Voice ni demuestra adquisición, cobertura de corpus o entrenamiento externo.
+
 ## Próximos pasos — ejecución paralela
 
-1. Ejecutar CI de DATA-30 y corregir cualquier fallo de build, tipos o pruebas DATA-200.
-2. Ejecutar el descubrimiento público y conservar su informe privado; comparar los resultados contra los 97 tags exactos.
+1. Ejecutar el descubrimiento público y conservar su informe privado; comparar los resultados contra los 97 tags exactos.
 3. Para cada candidato, revisar la ficha específica, licencia, release, jurisdicción aplicable, restricciones de privacidad y presencia del archivo `validated_sentences.tsv`; solo entonces incorporar una atestación por locale al registro.
 4. Coordinar la aceptación humana de términos y el acceso autenticado de Mozilla Data Collective. Tras disponer de acceso legítimo, descargar solo los archivos necesarios, validar tamaño/hash y preparar texto bajo el espacio privado.
 5. Mejorar en paralelo el lector Parquet acotado de PleIAs: lectura por rangos/row-groups con límites estrictos, verificación del shard completo, atribución/licencia por fila y pruebas de integridad. Mantener el uso bloqueado hasta superar todas las comprobaciones.

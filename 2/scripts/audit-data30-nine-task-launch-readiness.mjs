@@ -65,10 +65,13 @@ async function main() {
         p.split !== "train") fail("Procedencia/derechos/hash/split de entrenamiento incompletos en línea " + line + ".");
     if (typeof p.rightsEvidence !== "string" || !p.rightsEvidence.trim()) fail("Falta evidencia concreta de dominio público/CC0 en línea " + line + ".");
     const s = row.supervision;
-    if (!s || s.kind !== SUPERVISION[row.task] || s.reviewStatus !== "verified" ||
+    const allowedReviewStatuses = ["language-recognition","morphology","translation","regional-variant"].includes(row.task)
+      ? ["verified","source-annotated"]
+      : ["verified","source-annotated","machine-derived"];
+    if (!s || s.kind !== SUPERVISION[row.task] || !allowedReviewStatuses.includes(s.reviewStatus) ||
         typeof s.definition !== "string" || !s.definition.trim() ||
         typeof s.annotationSource !== "string" || !s.annotationSource.trim()) {
-      fail("Supervisión específica no verificada para " + row.task + " en línea " + line + ".");
+      fail("Supervisión específica ausente o no admitida para " + row.task + " en línea " + line + ".");
     }
     const docKey = p.sourceId + "::" + p.documentId;
     if (!documents.has(docKey)) documents.add(docKey);

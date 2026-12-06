@@ -6,7 +6,7 @@
 
 ## Objetivo de coordinación
 
-El motor ejecuta en un solo ciclo round-robin los objetivos presentes en el JSONL, actualizando embeddings, codificador y decodificador compartidos. No se crean nueve modelos aislados. El checkpoint identifica las tareas activas y registra pérdidas por tarea; las ausentes quedan en `null`.
+El motor ejecuta en un solo ciclo round-robin los objetivos presentes en el JSONL, actualizando embeddings, codificador y decodificador compartidos. No se crean nueve modelos aislados. Las actualizaciones se equilibran por tarea: cada objetivo activo recibe el mismo número de pasos por época y los conjuntos más pequeños se recorren cíclicamente. El checkpoint identifica las tareas activas y registra pérdidas y número de actualizaciones por tarea; las ausentes quedan en `null`.
 
 Comando:
 
@@ -51,6 +51,7 @@ Por tanto, esta etapa activa siete objetivos proxy en un ciclo compartido. No sa
 ## Estado de ejecución
 
 - Preparador de siete objetivos proxy añadido.
+- Calendario multitarea equilibrado: igual número de actualizaciones por objetivo activo y métricas con contador de actualizaciones.
 - CLI admite `--require-all-tags`, semilla y procedencia explícita.
 - Comando de entrenamiento multitarea añadido.
 - Prueba unitaria de las señales derivadas añadida; CI pendiente.

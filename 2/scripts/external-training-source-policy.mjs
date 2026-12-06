@@ -60,6 +60,20 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "per-edition-public-domain-or-CC0-1.0", operation });
   }
+  if (datasetId === "midvash-bible-data-pd") {
+    if (!source.status?.startsWith("source-rights-approved; per-version-public-domain; sourceVerified-true-only;") ||
+        source.pinnedRevision !== "9586bd8228a747962df1ee8692730422fb7eb2ec" ||
+        source.acquisitionMode !== "Git sparse checkout of only 18 pinned version directories with metadata license=public-domain and sourceVerified=true; verify metadata, SOURCES.md and DATA-LICENSE.md; exclude CC-BY, unverified and jurisdictionally uncertain editions" ||
+        !Array.isArray(source.allowedEditionCodes) || source.allowedEditionCodes.length !== 18 ||
+        !Array.isArray(source.rightsEvidence) ||
+        !source.rightsEvidence.includes("https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/SOURCES.md")) {
+      throw new Error("midvash Bible source requires the exact pinned, source-verified Public Domain edition allowlist.");
+    }
+    if (!["metadata-review", "training-pinned-commit"].includes(operation)) {
+      throw new Error("midvash Bible source operation is outside its source-verified Public Domain scope.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "per-version-public-domain", operation });
+  }
   if (datasetId === "wikidata-exact-language-tags") {
     if (source.status !== "approved-cc0-exact-rdf-language-tags" ||
         source.license !== "CC0-1.0" ||

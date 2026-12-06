@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "registryId": "DATA30-SELECTED-PD-CC0-TRAINING-SOURCES",
   "policy": "Only source material with verified public-domain status or CC0-1.0 dedication may enter DATA-30 training. Source packaging or annotation licenses do not override underlying text rights.",
-  "selectionDecision": "Mozilla Common Voice and Mozilla Data Collective are explicitly rejected and must never be used. Five non-Mozilla PD/CC0 source families are now wired: United Nations Parallel Corpus, Wikidata structured data, Wikidata Lexemes, exact-tag Wikidata labels, and a pinned CC0-only PleIAs Parquet shard. Acquisition runs and per-task coverage determine what can train; no tag or capability is inferred.",
+  "selectionDecision": "Mozilla Common Voice and Mozilla Data Collective are explicitly rejected and must never be used. Five non-Mozilla PD/CC0 source families are now wired: United Nations Parallel Corpus, Wikidata structured data, Wikidata Lexemes, exact-tag Wikidata labels, and a pinned CC0-only PleIAs Parquet shard. Acquisition runs and per-task coverage determine what can train; no tag or capability is inferred. The official Tatoeba CC0-only original-sentence export is also approved through a dedicated importer; it does not supply translations or regional tags.",
   "requiredSources": [
     {
       "id": "un-parallel-v1",
@@ -91,6 +91,28 @@
         "Syntax is weak word-order reconstruction, comprehension is cloze, and context/generation are machine-derived, not expert gold.",
         "Regional labels are emitted only when the source row contains an exact target BCP-47 tag."
       ]
+    },
+    {
+      "id": "tatoeba-cc0-original-sentences",
+      "workflow": "data30-acquire-tatoeba-cc0.yml",
+      "rightsBasis": "CC0-1.0",
+      "source": "Official Tatoeba sentences_CC0.tar.bz2; original sentences only",
+      "artifactRun": null,
+      "artifactName": null,
+      "status": "acquisition-in-progress",
+      "taskScopes": [
+        "language-recognition",
+        "syntax",
+        "comprehension",
+        "generation",
+        "context"
+      ],
+      "limitations": [
+        "Dedicated CC0 export only; never use the general CC BY 2.0 FR export.",
+        "Tatoeba CC0 scope covers original sentences only; no translations, audio, usernames or demographic metadata.",
+        "ISO 639-3 codes map only to DATA-30 base tags through an explicit table; no regional variants are inferred.",
+        "Context is intra-sentence clause continuation only, not document-level discourse."
+      ]
     }
   ],
   "excludedFromTraining": [
@@ -106,17 +128,17 @@
     }
   ],
   "taskReadiness": {
-    "language-recognition": "Wikidata exact-tag CC0 labels + PleIAs CC0 text acquisition-in-progress",
+    "language-recognition": "Wikidata exact BCP-47 labels + PleIAs CC0 text + Tatoeba CC0 original sentences acquisition-in-progress",
     "morphology": "source-acquired-wikidata-lexeme-cc0",
-    "syntax": "PleIAs CC0 source-derived word-order reconstruction acquisition-in-progress; not gold dependency parses",
+    "syntax": "PleIAs CC0 word-order reconstruction + Tatoeba CC0 word-order reconstruction acquisition-in-progress; weak self-supervision",
     "semantics": "Wikidata-structured-CC0-acquisition-in-progress",
-    "context": "PleIAs CC0 adjacent-segment acquisition-in-progress; machine-derived",
-    "comprehension": "PleIAs CC0 cloze acquisition-in-progress; machine-derived, not expert QA",
-    "generation": "PleIAs CC0 continuation acquisition-in-progress; machine-derived",
+    "context": "PleIAs CC0 adjacent segments + Tatoeba CC0 intra-sentence clause continuation acquisition-in-progress; machine-derived",
+    "comprehension": "PleIAs CC0 cloze + Tatoeba CC0 sentence cloze acquisition-in-progress; machine-derived",
+    "generation": "PleIAs CC0 continuation + Tatoeba CC0 sentence continuation acquisition-in-progress; machine-derived",
     "translation": "source-acquired-un-public-domain-six-way",
     "regional-variant": "Wikidata and PleIAs exact source-attested BCP-47 tags acquisition-in-progress; no inference"
   },
-  "trainingGate": "The joint workflow may train an initial shared model only after all nine tasks have non-empty PD/CC0 train/dev/test records and provenance/split audits pass. Machine-derived objectives must remain marked as such. Full 30-language/97-tag competence requires separate coverage and evaluation gates. Mozilla Common Voice and Mozilla Data Collective are prohibited. Never fabricate examples or infer regional tags.",
+  "trainingGate": "Joint training begins only when all nine objectives have verified PD/CC0 train/dev/test rows and the exact 97-tag gate passes. Tatoeba is CC0 original-sentence only; no translation or regional tag is inferred. Machine-derived objectives remain explicitly marked.",
   "rejectedSources": [
     {
       "id": "mozilla-common-voice-lid-cc0",

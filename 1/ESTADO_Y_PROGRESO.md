@@ -3,6 +3,8 @@
 ## 2026-12-06 — los tres motores ya tienen adaptadores al contrato común
 
 ## 2026-12-06 — regresiones de motores y políticas aprobadas
+- **Regresión completa separada:** workflow `47613339797` ejecutó type-check/build y `npm test`, pero falló por dos problemas de pruebas: `language-engine-contracts.test.mjs` contenía anotaciones TypeScript dentro de un archivo JavaScript y el test de abstención del especialista exigía una frase de diagnóstico demasiado específica. Ambos se corrigieron en commits `0f67fdc` y `c3672b1`; la repetición completa `47613605644` está en curso. El workflow de 349 pruebas verdes es una suite distinta y no sustituye este gate.
+
 
 - CI de RUNTIME-30: workflow `47613339720` completado con éxito; compilación/type-check y **349 pruebas aprobadas, 0 fallidas** en el job `Build, synthetic RUNTIME-30 regressions and license-aware policy guards`.
 - CI de guardas de política: workflow `47613339750` completado con éxito; las pruebas sintácticas y de política de fuentes bloqueadas pasaron.

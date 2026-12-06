@@ -4006,3 +4006,17 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - **Validación aún no ejecutada**: esta conexión no proporciona runtime Node. La prueba quedó incorporada, pero no se informa como aprobada hasta que CI la ejecute.
 - No se inició entrenamiento: esta corrección mejora la consistencia del gradiente del baseline; no implementa aún las nueve pérdidas específicas ni resuelve las brechas de corpus y runner descritas en DATA-223.
 - Próximos pasos: pruebas de gradiente por diferencias finitas; cabezas y pérdidas específicas por tarea; encoder contextual con orden; corpus supervisados auténticos y cobertura 9 × 97; runner privado y entrenamiento conjunto verificable.
+
+
+## 2026-12-06 — DATA-225: acumulación de gradientes antes de actualizar parámetros
+
+- Segunda auditoría de `trainOne()` después de DATA-224: aunque ya se congelaban los pesos encoder/decoder para propagar el gradiente, el entrenamiento seguía modificando embeddings de tokens, pesos decoder y bias durante el recorrido autoregresivo del mismo ejemplo. Los pasos posteriores podían leer parámetros distintos de los que definieron el forward pass original.
+- Corrección: congelar al inicio del ejemplo los embeddings, pesos y bias decoder y pesos encoder; calcular logits con esos snapshots; acumular gradientes de embeddings (incluyendo repeticiones de tokens), decoder, encoder, bias y embedding de tarea; aplicar una sola actualización al finalizar el backward pass del ejemplo.
+- Se incrementó el motor a `0.1.2-experimental`. Se fijó la versión en la prueba existente junto a las comprobaciones de parámetros finitos y pérdidas por las nueve tareas.
+- Fundamento: el procedimiento estándar calcula/ acumula todos los gradientes con los parámetros del forward pass antes de aplicar el paso del optimizador. Referencias consultadas: Markus Thill, “Backpropagation from Scratch” (https://markusthill.github.io/blog/2025/neural-nets-and-backprop/) y notas de CS224n de Stanford sobre gradient checking (https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1234/readings/cs224n-2019-notes03-neuralnets.pdf).
+- Archivos: `scripts/data30-multitask-neural-engine.mjs`, `tests/data30-multitask-neural-engine.test.mjs`.
+- Commits DATA-225: motor `93972337044249e6b8147d0f17a0a876c9c657b1`; prueba `8c13f622bb31b0356aeecfcd3be561d24b06d355`.
+- **Validación pendiente:** esta conexión no dispone de runtime Node ni despacho de Actions. La prueba está añadida, pero no se declara ejecutada ni aprobada. No se ha realizado todavía una comparación de gradientes por diferencias finitas.
+- **Entrenamiento integral no lanzado:** esta corrección mejora la consistencia matemática del paso de optimización, pero el motor aún aplica una pérdida autoregresiva común y no las nueve funciones objetivo específicas. Semántica y traducción siguen careciendo de supervisión admisible suficiente; la cobertura 9 tareas × 97 tags y el runner privado siguen siendo requisitos bloqueantes.
+- Próximos pasos: (1) separar forward/loss/backward y añadir gradient checking por diferencias finitas; (2) implementar objetivos y cabezas específicos para las nueve habilidades; (3) completar corpus supervisados trazables y cobertura 9 × 97; (4) ejecutar la puerta de lanzamiento; (5) configurar runner privado y lanzar una corrida conjunta solo tras superar los gates; (6) guardar checkpoint y métricas de validación por tarea/tag.
+- Alcance respetado: solo DATA-30 / Área 2; sin cambios en `1/` ni `3/`.

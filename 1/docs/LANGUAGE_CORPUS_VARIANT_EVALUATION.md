@@ -1,3 +1,5 @@
+> **AVISO DE VIGENCIA — 2026-12-06:** este evaluador LNG-003G compara evidencia candidata con etiquetas gold existentes; su descripción de revisión humana regional pertenece a un flujo histórico opcional. No es la ruta de aceptación de RUNTIME-30. La evaluación operativa se realiza por IA conforme a [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md); los datos gold humanos no son requisito ni bloqueo.
+
 # Evaluación de evidencia regional contra corpus gold — LNG-003G
 
 **Área propietaria:** 1 · **Dependencia:** LNG-003D + LNG-003F · **Schema de salida:** `1.1.0`.
@@ -35,7 +37,7 @@ La respuesta añade `variantAnalysis`, con estado `complete`, `partial` o `not-e
 
 ## Criterio de validación
 
-Las pruebas sintéticas comprueban recuperación, misses, candidatos adicionales, ambigüedad, etiquetas no cubiertas, ausencia de gold, presupuestos, rechazo de entrada, determinismo y no filtración de texto. Esto solo valida el comportamiento técnico del evaluador. La calidad lingüística real requiere corpus autorizado con gold adjudicado por variante y evaluación humana estratificada por región, formato, género, longitud y mezcla de idiomas. Ningún idioma ni una de las 870 direcciones de traducción se declara validada por LNG-003G.
+Las pruebas sintéticas comprueban recuperación, misses, candidatos adicionales, ambigüedad, etiquetas no cubiertas, ausencia de gold, presupuestos, rechazo de entrada, determinismo y no filtración de texto. Esto solo valida el comportamiento técnico del evaluador. La calidad lingüística no se deduce de esta métrica candidata. Para RUNTIME-30, la evaluación funcional se realiza mediante el protocolo interno por IA y se reporta por variante; los resultados de este evaluador no equivalen por sí solos a aceptación.
 
 
 ## Validación integrada LNG-003G — CI #46516144262
@@ -46,7 +48,7 @@ Las pruebas sintéticas comprueban recuperación, misses, candidatos adicionales
 - **Pruebas:** Área 1 **695/695**; Área 2 **587/587**; Área 3 **1033/1033**; integración real **21/21**; fallos **0**.
 - **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
 - **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
-- **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.
+- **Límite del módulo:** LNG-003G no es un detector ni un evaluador completo de calidad lingüística. La aceptación operativa de RUNTIME-30 requiere la evaluación IA de las cinco capas, no este único evaluador.
 
 
 ## Gold mixto con variantes evaluadas y no evaluadas

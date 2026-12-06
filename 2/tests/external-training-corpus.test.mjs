@@ -404,3 +404,14 @@ test("MOT v1.11 intake exposes help and rejects assets outside the pinned allowl
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stderr, /16 nombres exactos del allowlist/u);
 });
+
+
+test("Common Voice legacy directory CLI fails closed while MDC adapter is pending", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const script = fileURLToPath(new URL("../scripts/prepare-external-training-corpus.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [script, "--mode", "prepare-common-voice-directory", "--input-dir", ".", "--dataset-version", "v27.0", "--license-manifest", "not-used.json"], { encoding:"utf8", timeout:5000 });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /no tiene autorización DATA-30 vigente/u);
+  assert.doesNotMatch(result.stderr, /SyntaxError/u);
+});

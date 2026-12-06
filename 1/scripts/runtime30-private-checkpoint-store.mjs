@@ -101,12 +101,6 @@ function isGitHubContentsApi(endpoint){
 function githubHeaders(token,extra={}){
   return authHeaders(token,{"accept":"application/vnd.github+json","x-github-api-version":"2022-11-28",...extra});
 }
-async function readEncryptedPayload(response,githubContents){
-  if(!githubContents)return response.text();
-  const record=await response.json();
-  if(typeof record?.content!=="string"||record.encoding!=="base64")throw new Error("GitHub private checkpoint file response is malformed.");
-  return Buffer.from(record.content.replace(/\s/gu,""),"base64").toString("utf8");
-}
 export async function pullRuntime30Checkpoint({url,token,key,outputPath,fetchImpl=fetch}){
   const endpoint=validateEndpoint(url);
   const githubContents=isGitHubContentsApi(endpoint);

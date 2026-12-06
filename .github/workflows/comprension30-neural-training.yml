@@ -1,6 +1,14 @@
 name: COMPRENSIÓN-30 neural multitask training
 
 on:
+  pull_request:
+    paths:
+      - "2/data/original-written-corpus-30/**"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/tests/narrative-neural-engine.test.mjs"
+      - ".github/workflows/comprension30-neural-training.yml"
   push:
     branches: [main]
     paths:
@@ -31,6 +39,9 @@ jobs:
       - name: Build COMPRENSIÓN-30
         working-directory: 3
         run: npm run build
+      - name: Test the neural engine and all-task training contract
+        working-directory: 3
+        run: node --test tests/narrative-neural-engine.test.mjs tests/narrative-neural-multitask-training.test.mjs tests/narrative-neural-corpus-supervision.test.mjs
       - name: Train and evaluate on DATA-77 project-original writing
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Upload model checkpoint and aggregate report

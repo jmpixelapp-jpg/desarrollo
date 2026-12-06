@@ -8,8 +8,8 @@
  * El modelo clasifica unidades de evidencia anotadas; no sustituye todavía la
  * extracción de eventos ni demuestra comprensión integral de una obra.
  */
-export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.1.0" as const;
-export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ngram-mlp-multitask-v1" as const;
+export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.2.0" as const;
+export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-positioned-sequence-mlp-multitask-v2" as const;
 
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
@@ -153,26 +153,62 @@ function validateExample(example: NarrativeNeuralExample): void {
   }
 }
 
-/** Codificación determinista, independiente del idioma y basada en puntos Unicode. */
-function encode(text: string, size: number, seed: number): number[] {
+/**
+ * Codificador secuencial Unicode determinista.
+ *
+ * Conserva orden local, dirección del contexto y posición relativa en el
+ * documento. Es una representación neuronal entrenable propia, no un modelo
+ * recurrente ni una memoria persistente entre capítulos.
+ */
+export function encodeNarrativeSequence(text: string, size: number, seed: number): number[] {
+  invariant(typeof text === "string" && text.length <= 16_384,
+    "El texto del codificador no puede superar 16.384 unidades UTF-16.");
+  invariant(Number.isSafeInteger(size) && size >= 64 && size <= 4096,
+    "El tamaño del vector secuencial está fuera de rango.");
+  invariant(Number.isSafeInteger(seed), "La semilla del codificador debe ser entera.");
   const vector = new Array<number>(size).fill(0);
   const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
-  const chars = Array.from(normalized);
+  const rawTokens = normalized.match(/[\p{L}\p{M}\p{N}]+|[.!?;:…—–\n\r]/gu) ?? [];
+  const words = rawTokens.filter(token => /^[\p{L}\p{M}\p{N}]+$/u.test(token));
   const add = (feature: string, weight: number) => {
     const hash = stableHash(seed.toString(36) + ":" + feature);
     const index = hash % size;
     vector[index] = (vector[index] ?? 0) + ((hash & 1) === 0 ? weight : -weight);
   };
-  for (const token of normalized.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)) {
-    add("w:" + token, 1.5);
+
+  for (let i = 0; i < words.length; i += 1) {
+    const token = words[i]!;
+    add("w:" + token, 1.35);
     const points = Array.from("^" + token + "$");
     for (let n = 2; n <= 4; n += 1) {
-      for (let i = 0; i + n <= points.length; i += 1) add("c:" + points.slice(i, i + n).join(""), 0.55);
+      for (let j = 0; j + n <= points.length; j += 1) {
+        add("c:" + points.slice(j, j + n).join(""), 0.45);
+      }
+    }
+    const bucket = Math.min(7, Math.floor((i / Math.max(1, words.length)) * 8));
+    add("position:" + bucket + ":" + token, 0.42);
+    if (i > 0) add("ordered-bigram:" + words[i - 1] + ">" + token, 0.8);
+    if (i > 1) add("ordered-trigram:" + words[i - 2] + ">" + words[i - 1] + ">" + token, 0.38);
+    for (const distance of [-2, -1, 1, 2]) {
+      const context = words[i + distance];
+      if (context !== undefined) add("context:" + distance + ":" + token + ">" + context, 0.24);
     }
   }
-  for (let i = 0; i < chars.length; i += 1) {
-    add("p:" + chars[i], 0.12);
-    if (i + 1 < chars.length) add("b:" + chars[i] + chars[i + 1], 0.2);
+
+  // Sentence/paragraph boundaries and their relative positions are explicit.
+  let wordOffset = 0;
+  for (const token of rawTokens) {
+    if (/^[.!?;:…—–\n\r]$/u.test(token)) {
+      const boundary = token === "\n" || token === "\r" ? "paragraph" : "clause:" + token;
+      add("boundary:" + boundary + ":" + Math.min(7, Math.floor(
+        (wordOffset / Math.max(1, words.length)) * 8)), 0.3);
+    } else {
+      wordOffset += 1;
+    }
+  }
+  if (words.length > 0) {
+    add("document-first:" + words[0], 0.55);
+    add("document-last:" + words[words.length - 1], 0.55);
   }
   const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0)) || 1;
   return vector.map(value => value / norm);
@@ -274,7 +310,7 @@ export class NarrativeNeuralEngine {
         outputWeights: labels.map(() => Array.from({ length: hiddenSize }, () => (rng() * 2 - 1) * 0.04)),
         outputBias: new Array<number>(labels.length).fill(0) };
     }
-    const vectors = examples.map(example => encode(example.text, inputSize, seed));
+    const vectors = examples.map(example => encodeNarrativeSequence(example.text, inputSize, seed));
     let finalLoss = 0;
     for (let epoch = 0; epoch < epochs; epoch += 1) {
       let loss = 0;
@@ -343,7 +379,7 @@ export class NarrativeNeuralEngine {
       limitations: [
         "La exactitud informada es sobre entrenamiento; no es una métrica de generalización.",
         "El clasificador aprende etiquetas de unidades de evidencia, no extrae por sí solo eventos ni entidades desde una obra.",
-        "La codificación de n-gramas no representa todavía orden narrativo largo, memoria persistente ni razonamiento causal composicional.",
+        "El codificador incorpora orden local y posiciones relativas, pero todavía no mantiene memoria recurrente entre capítulos ni realiza razonamiento causal composicional.",
         "La cobertura de idiomas y variantes equivale únicamente a los ejemplos realmente presentes.",
         "Se requiere evaluación holdout independiente por idioma, variante y tarea antes de cualquier aceptación."
       ]
@@ -359,7 +395,7 @@ export class NarrativeNeuralEngine {
     invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "threshold fuera de rango.");
     const head = this.#artifact.heads[task];
     invariant(head, "El modelo no tiene una cabeza entrenada para la tarea " + task + ".");
-    const vector = encode(text, this.#artifact.inputSize, this.#artifact.encoderSeed);
+    const vector = encodeNarrativeSequence(text, this.#artifact.inputSize, this.#artifact.encoderSeed);
     const hidden = forward(vector, this.#artifact.encoderWeights, this.#artifact.encoderBias);
     const probabilities = softmax(head.outputWeights.map((row, index) =>
       row.reduce((sum, value, i) => sum + value * hidden[i]!, head.outputBias[index]!)));

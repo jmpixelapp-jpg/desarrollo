@@ -16,6 +16,7 @@ import {
   evaluateCharacterNgramHoldout,
   main as prepareExternalTrainingMain
 } from "../scripts/prepare-external-training-corpus.mjs";
+import { assertArea2ExternalDatasetAllowed } from "../scripts/external-training-source-policy.mjs";
 import {
   auditCommonVoiceLocaleIntake,
   runCommonVoiceLocaleIntakeCli
@@ -118,31 +119,14 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
   }
 });
 
-test("los módulos legacy de adquisición, importación y entrenamiento bloquean el acceso directo a nivel de función", async () => {
-  const expectBlocked = error =>
-    error?.code === "EXTERNAL_CORPUS_OPERATION_DISABLED" &&
-    /BLOCKED:/u.test(error.message) &&
-    /OWNER-CC0-PD-TRAINING-2026-12-05/u.test(error.message);
-
-  const synchronousOperations = [
-    () => normalizeCommonCorpusRows([], "v1"),
-    () => parseCommonVoiceValidatedSentencesTsv("", { language: "en", datasetVersion: "v1" }),
-    () => validateCommonVoiceLicenseManifest({}, { datasetVersion: "v1" }),
-    () => parseTatoebaCc0Tsv("", { datasetVersion: "v1" }),
-    () => prepareExternalTrainingRecords([], {}),
-    () => trainCharacterNgramProfiles([]),
-    () => scoreTextAgainstNgramProfile("original text", {}),
-    () => evaluateCharacterNgramHoldout([], {})
-  ];
-  for (const operation of synchronousOperations) {
-    assert.throws(operation, expectBlocked);
-  }
-
-  await assert.rejects(
-    findCommonVoiceValidatedSentencesTsvFiles(".", { targets: [] }),
-    expectBlocked
-  );
-  await assert.rejects(prepareExternalTrainingMain(["--help"]), expectBlocked);
-  await assert.rejects(auditCommonVoiceLocaleIntake({}), expectBlocked);
-  await assert.rejects(runCommonVoiceLocaleIntakeCli(["--help"]), expectBlocked);
+test("DATA-30 permits only the source-specific Common Voice and Wikisource intake paths", async () => {
+  assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training"));
+  assert.doesNotThrow(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "text-import"));
+  assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
+  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
+  assert.throws(() => prepareExternalTrainingMain(["--mode", "download-tatoeba-cc0", "--dataset-version", "v1"]), /not currently admitted/u);
+  assert.throws(() => prepareExternalTrainingMain(["--mode", "prepare", "--format", "common-corpus-jsonl", "--dataset-version", "v1", "--input", "/tmp/blocked.jsonl"]), /not currently admitted/u);
+  await assert.rejects(auditCommonVoiceLocaleIntake({}), /inputDirectory es obligatorio/u);
+  const output = { stdout: { write() {} } };
+  assert.equal(await runCommonVoiceLocaleIntakeCli(["--help"], output), 0);
 });

@@ -168,7 +168,7 @@ Todos los estados comienzan en `NOT_REQUESTED`. Cambiar un estado solo al recibi
 
 ## 10. Estado de partida
 
-A la fecha de este plan no se han registrado autores contactados, encargos aceptados, contratos recibidos ni nuevos archivos de corpus. La matriz comienza en 0/30 idiomas, 0/97 variantes y 0/291 documentos mínimos; es una herramienta de control, no un reporte de adquisiciones realizadas. G-DATA-30 continúa bloqueada y la interpretación profunda permanece detenida.
+**Snapshot histórico de adquisición al 2026-11-30:** no se habían registrado autores contactados, encargos aceptados, contratos recibidos ni nuevos archivos de corpus. La matriz partía de 0/30 idiomas, 0/97 variantes y 0/291 documentos mínimos; es una herramienta de control, no un reporte de adquisiciones realizadas. Ese recuento debe actualizarse solo con evidencia de recepción verificable. La puerta G-DATA-30 condiciona la aceptación de los paquetes y las integraciones que dependan de ellos; no detiene el desarrollo ni la interpretación paralela de COMPRENSIÓN-30 con entradas autorizadas disponibles, fixtures sintéticos identificados o datasets externos admitidos por la política específica.
 
 
 ## Corrección de alcance de recepción — unidad por variante

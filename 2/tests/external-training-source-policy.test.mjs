@@ -36,6 +36,16 @@ test("DATA-30 admits only the pinned PleIAs Public Domain/CC0 shard training pat
   assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "bulk-site-scrape"), /outside its pinned Public Domain\/CC0 Parquet-shard scope/u);
 });
 
+test("DATA-30 admits only pinned per-edition Public Domain/CC0 scripture editions", () => {
+  const approval = assertArea2ExternalDatasetAllowed("pd-text-corpus-bible", "training-pinned-commit");
+  assert.equal(approval.license, "per-edition-public-domain-or-CC0-1.0");
+  assert.equal(approval.revision, "0bf4ed97ed6f115a37d9254d75f94bf97d0eab92");
+  assert.throws(
+    () => assertArea2ExternalDatasetAllowed("pd-text-corpus-bible", "bulk-download-all-editions"),
+    /outside its pinned per-edition Public Domain\/CC0 scope/u
+  );
+});
+
 test("DATA-30 admits Wikisource only through per-work and jurisdiction review", () => {
   const approval = assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "text-import");
   assert.equal(approval.policyId, AREA2_EXTERNAL_DATA_POLICY_ID);

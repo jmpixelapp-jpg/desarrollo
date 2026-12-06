@@ -1312,6 +1312,7 @@ export type {
 
 export {
   Runtime30NeuralEngine,
+  evaluateRuntime30NeuralModel,
   trainRuntime30NeuralModel,
   predictRuntime30NextCodePoint,
   serializeRuntime30NeuralCheckpoint,

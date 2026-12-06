@@ -486,7 +486,7 @@ export function evaluateRuntime30NeuralVocabularyCoverage(
   if (!Array.isArray(documents) || documents.length === 0) {
     throw new Error("Neural vocabulary coverage requires non-empty evaluation documents.");
   }
-  const approved = new Set(checkpoint.sourceIds);
+  const approved = resolveEvaluationSourceIds(checkpoint, options);
   const vocabulary = new Set(checkpoint.vocabulary.filter(point => point !== "<unk>"));
   const perLanguage = new Map<string, {
     codePoints: number;

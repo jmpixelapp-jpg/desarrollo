@@ -120,7 +120,7 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
 
 test("DATA-30 permite el núcleo de entrenamiento autorizado y conserva bloqueado el auditor legacy Common Voice", async () => {
   assert.equal(await prepareExternalTrainingMain(["--help"]), 0);
-  assert.doesNotThrow(() => parseTatoebaCc0Tsv("", { datasetVersion: "v1" }));
+  assert.deepEqual(parseTatoebaCc0Tsv("123\\ten\\thello world\\t2026-12-06", { datasetVersion: "v1" }).map(row => row.sourceRecordId), ["123"]);
   const registry = JSON.parse(await readFile(join(packageRoot, "data", "external-training-sources", "registry.json"), "utf8"));
   const { validateExternalTrainingSourceAuthorization } = await import("../scripts/prepare-external-training-corpus.mjs");
   assert.equal(validateExternalTrainingSourceAuthorization(registry, "tatoeba-cc0").license, "CC0-1.0");

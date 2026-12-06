@@ -1,5 +1,4 @@
 import test from "node:test";
-import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   AREA2_EXTERNAL_DATA_POLICY_ID,
@@ -8,11 +7,32 @@ import {
   assertArea2CommonVoicePreparedRecords
 } from "../scripts/external-training-source-policy.mjs";
 
-test("DATA-30 admits Common Voice v27 text-only CC0 training under its current source registry", () => {
-  const approval = assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
+test("DATA-30 rejects every Mozilla source at the source-policy boundary", () => {
+  assert.throws(
+    () => assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training"),
+    /rejected by the project owner/u
+  );
+  assert.throws(
+    () => assertArea2CommonVoiceLocaleAttestation({ languageTag: "en-US", datasetUrl: "https://mozilladatacollective.com/datasets/example", license: "CC0-1.0", release: "v27.0" }),
+    /rejected by the project owner/u
+  );
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([{ datasetId: "mozilla-common-voice" }]),
+    /rejected by the project owner/u
+  );
+});
+
+test("DATA-30 admits Wikidata exact BCP-47 labels only under the CC0 source registry", () => {
+  const approval = assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags", "training");
   assert.equal(approval.policyId, AREA2_EXTERNAL_DATA_POLICY_ID);
-  assert.equal(approval.release, "v27.0");
   assert.equal(approval.license, "CC0-1.0");
+});
+
+test("DATA-30 admits only the pinned PleIAs CC0 shard training path", () => {
+  const approval = assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training");
+  assert.equal(approval.policyId, AREA2_EXTERNAL_DATA_POLICY_ID);
+  assert.equal(approval.license, "CC0-1.0-only-per-row");
+  assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "bulk-site-scrape"), /outside its pinned CC0-only training scope/u);
 });
 
 test("DATA-30 admits Wikisource only through per-work and jurisdiction review", () => {
@@ -21,45 +41,6 @@ test("DATA-30 admits Wikisource only through per-work and jurisdiction review", 
   assert.throws(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "bulk-site-scrape"), /outside its approved per-work scope/u);
 });
 
-test("DATA-30 does not reactivate PleIAs full-text acquisition or historical Tatoeba imports", () => {
-  assert.throws(() => assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training"), /not currently admitted/u);
+test("DATA-30 keeps historical Tatoeba imports outside the active training allowlist", () => {
   assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
-});
-
-test("Common Voice requires an exact official per-locale CC0 v27.0 attestation", () => {
-  assert.equal(assertArea2CommonVoiceLocaleAttestation({
-    languageTag: "th",
-    datasetUrl: "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
-    license: "CC0-1.0",
-    release: "v27.0"
-  }), true);
-  assert.throws(() => assertArea2CommonVoiceLocaleAttestation({
-    languageTag: "th", datasetUrl: "https://example.org/dataset", license: "CC0-1.0", release: "v27.0"
-  }), /official Mozilla Data Collective/u);
-  assert.throws(() => assertArea2CommonVoiceLocaleAttestation({
-    languageTag: "th", datasetUrl: "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
-    license: "CC-BY-4.0", release: "v27.0"
-  }), /exact v27.0 locale attestation/u);
-});
-
-
-test("Common Voice training rechecks release, exact source page, text-only fields and SHA-256 at the trainer boundary", () => {
-  const text = "A short verified sentence.";
-  const record = {
-    datasetId: "mozilla-common-voice",
-    datasetVersion: "v27.0",
-    license: "cc0-1.0",
-    textType: "sentence",
-    audioIncluded: false,
-    speakerMetadataIncluded: false,
-    languageTag: "th",
-    sourceUrl: "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
-    text,
-    textSha256: createHash("sha256").update(text, "utf8").digest("hex")
-  };
-  assert.equal(assertArea2CommonVoicePreparedRecords([record]), true);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,textSha256:"0".repeat(64)}]), /SHA-256/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,datasetVersion:"v26.0"}]), /schema/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,sourceUrl:"https://example.org/datasets/id"}]), /official dataset page/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,audioIncluded:true}]), /schema/u);
 });

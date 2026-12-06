@@ -55,14 +55,30 @@ jobs:
             --learning-rate=0.02 \
             --seed=30120626
 
-      - name: Publish sanitized training report to the job summary
+      - name: Train higher-capacity 97-tag experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run train:data30-owned-neural --prefix 1 -- \
+            --output="$RUNNER_TEMP/runtime30-data30-owned-neural/checkpoint-2048.json" \
+            --epochs=1 \
+            --embedding-size=8 \
+            --max-vocabulary=2048 \
+            --learning-rate=0.02 \
+            --seed=30120627
+
+      - name: Publish sanitized training reports to the job summary
         if: success()
         shell: bash
         run: |
           set -euo pipefail
+          echo "## Baseline — vocabulary 512 / embedding 4" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/runtime30-data30-owned-neural/checkpoint.report.json" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Checkpoint remains private on the ephemeral runner and is not uploaded as an artifact." >> "$GITHUB_STEP_SUMMARY"
+          echo "## Higher-capacity experiment — vocabulary 2048 / embedding 8" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/runtime30-data30-owned-neural/checkpoint-2048.report.json" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Both checkpoints remain private on the ephemeral runner and are not uploaded as artifacts." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove private checkpoint and report
         if: always()

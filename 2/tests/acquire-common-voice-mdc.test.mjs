@@ -200,6 +200,9 @@ test("authenticated MDC v27 intake validates API, checksum, text-only filter and
     assert.equal(report.downloadedPackageSha256,checksum);
     assert.equal(report.eligibleSentenceRows,1);
     assert.equal(report.acceptedTrainingRecords,1);
+    assert.equal(report.modelBaseLanguageCount,1);
+    assert.deepEqual(report.provisionallyTrainedBaseLanguages,[]);
+    assert.deepEqual(report.lowVolumeBaseLanguages,["no"]);
     assert.equal(report.audioIncluded,false);
     assert.equal(report.speakerIdentifiersIncluded,false);
     assert.equal(report.demographicMetadataIncluded,false);

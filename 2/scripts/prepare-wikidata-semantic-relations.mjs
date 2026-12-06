@@ -14,7 +14,7 @@ async function main(){
  const input=resolve(process.argv[2]??"2/.private-training-corpus/sources/wikidata-structured/entity-relations.jsonl");
  const output=resolve(process.argv[3]??"2/.private-training-corpus/sources/wikidata-structured/semantic-relations");
  const info=await lstat(input);if(info.isSymbolicLink()||!info.isFile())throw new Error("Expected a regular entity-relations.jsonl file.");
- const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.languages.map(x=>x.baseLanguage));
+ const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.baseLanguage));
  const raw=await readFile(input,"utf8"),groups={train:[],dev:[],test:[]},seen=new Set(),coverage={};
  for(const [index,line] of raw.split(/\r?\n/u).entries()){
   if(!line.trim())continue;

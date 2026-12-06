@@ -111,38 +111,19 @@ export function mapPleiasLanguage(value, catalog) {
   };
 }
 
-export function classifyPleiasLicense(value, { allowAttribution = false } = {}) {
+export function classifyPleiasLicense(value) {
   if (typeof value !== "string" || value.trim() !== value || !value) {
     return { accepted: false, licenseId: "unknown", attributionRequired: false, reason: "missing-document-license" };
   }
-  const normalized = value.toLowerCase().replaceAll("_", "-").replace(/\s+/gu, " ").trim();
-  if (["public domain", "public-domain", "public domain work", "public domain (us)", "us federal public domain",
-       "u.s. federal public domain", "public domain in the united states"].includes(normalized)) {
+  const normalized = value.toLowerCase().replaceAll("_", "-").replace(/\\s+/gu, " ").trim();
+  if (["public domain", "public-domain", "public domain work"].includes(normalized)) {
     return { accepted: true, licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
   }
   if (["cc0", "cc0 1.0", "cc0-1.0", "creative commons zero",
        "https://creativecommons.org/publicdomain/zero/1.0/"].includes(normalized)) {
     return { accepted: true, licenseId: "cc0-1.0", attributionRequired: false, reason: "cc0" };
   }
-  if (["cc by 4.0", "cc-by-4.0", "cc by 4.0 international",
-       "https://creativecommons.org/licenses/by/4.0/"].includes(normalized)) {
-    return {
-      accepted: allowAttribution,
-      licenseId: "cc-by-4.0",
-      attributionRequired: true,
-      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required"
-    };
-  }
-  if (["odc-by-1.0", "odc by 1.0", "open data commons attribution license 1.0",
-       "https://opendatacommons.org/licenses/by/1-0/"].includes(normalized)) {
-    return {
-      accepted: allowAttribution,
-      licenseId: "odc-by-1.0",
-      attributionRequired: true,
-      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required"
-    };
-  }
-  return { accepted: false, licenseId: "unapproved", attributionRequired: false, reason: "license-outside-pleias-allowlist" };
+  return { accepted: false, licenseId: "unapproved", attributionRequired: false, reason: "license-outside-owner-pd-cc0-allowlist" };
 }
 
 const likelyDirectPersonalData = text =>
@@ -497,6 +478,7 @@ export async function acquirePleiasCommonCorpus({
   minDocumentCodePoints = MIN_DOCUMENT_CODE_POINTS,
   maxDocumentBytes = MAX_DOCUMENT_BYTES
 } = {}) {
+  if (allowAttribution) fail("Attribution licenses are excluded; only Public Domain/CC0 are permitted.");
   safeId(datasetVersion, "datasetVersion");
   safeId(runId, "runId");
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl debe ser una función.");
@@ -614,7 +596,7 @@ function parseArguments(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     if (flag === "--help" || flag === "-h") { args.help = true; continue; }
-    if (flag === "--allow-attribution") { args.allowAttribution = true; continue; }
+    if (flag === "--allow-attribution") fail("Attribution licenses are excluded; only Public Domain/CC0 are permitted.");
     const value = argv[index + 1];
     if (typeof value !== "string" || !value || value.startsWith("--")) {
       throw new Error("Falta el valor de " + flag + ".");
@@ -637,7 +619,7 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write([
       "DATA-183 PleIAs Common Corpus — source-specific private training intake",
       "--dataset-version 2026-05-06 --max-pages 1 --page-size 100 --min-accepted 1",
-      "--allow-attribution enables CC-BY-4.0 and ODC-By-1.0 only; default is Public Domain/CC0.",
+      "Only Public Domain or CC0-1.0 documents are eligible; attribution licenses are excluded.",
       "Only OpenCulture rows are considered. Outputs remain in 2/.private-training-corpus/."
     ].join("\n") + "\n");
     return 0;

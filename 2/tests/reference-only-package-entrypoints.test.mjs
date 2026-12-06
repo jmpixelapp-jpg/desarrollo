@@ -81,16 +81,26 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
 });
 
  
-test("approved Common Voice and Wikisource entrypoints use their source-specific guards, not the RUNTIME-30 reference-only hard stop", () => {
-  assert.match(packageJson.scripts["prepare:external-training-corpus"], /scripts\/prepare-external-training-corpus\.mjs/u);
-  assert.match(packageJson.scripts["prepare:common-voice-30"], /--mode prepare-common-voice-directory/u);
-  assert.match(packageJson.scripts["train:external-language-profiles"], /--mode train/u);
+test("Common Voice and legacy generic intake commands are removed while Wikisource stays PD/CC0-only", () => {
+  assert.equal(packageJson.scripts["prepare:external-training-corpus"], undefined);
+  assert.equal(packageJson.scripts["prepare:common-voice-30"], undefined);
+  assert.equal(packageJson.scripts["train:external-language-profiles"], undefined);
   assert.match(packageJson.scripts["prepare:wikisource-training-corpus"], /scripts\/prepare-wikisource-training-corpus\.mjs/u);
-  for (const script of ["prepare-external-training-corpus.mjs","audit-common-voice-locale-intake.mjs","prepare-wikisource-training-corpus.mjs"]) {
-    const result=spawnSync(process.execPath,[resolve(area2Root,"scripts",script),"--help"],{
-      cwd:area2Root,encoding:"utf8",timeout:5000
-    });
-    assert.equal(result.error,undefined,script+" help must be available");
-    assert.equal(result.status,0,script+" help must not hit the retired global guard");
-  }
+
+  const generic = spawnSync(process.execPath, [resolve(area2Root,"scripts","prepare-external-training-corpus.mjs"),"--help"], {
+    cwd:area2Root,encoding:"utf8",timeout:5000
+  });
+  assert.equal(generic.status,1,"legacy generic external corpus CLI must be disabled");
+  assert.match(generic.stderr,/Legacy generic external-corpus CLI disabled/u);
+
+  const blocked = spawnSync(process.execPath, [resolve(area2Root,"scripts","audit-common-voice-locale-intake.mjs"),"--help"], {
+    cwd:area2Root,encoding:"utf8",timeout:5000
+  });
+  assert.equal(blocked.status,1,"Common Voice intake must fail closed");
+  assert.match(blocked.stderr,/Common Voice\/Mozilla is explicitly excluded/u);
+
+  const wikisource = spawnSync(process.execPath, [resolve(area2Root,"scripts","prepare-wikisource-training-corpus.mjs"),"--help"], {
+    cwd:area2Root,encoding:"utf8",timeout:5000
+  });
+  assert.equal(wikisource.status,0,"Wikisource PD/CC0 preparation help remains available");
 });

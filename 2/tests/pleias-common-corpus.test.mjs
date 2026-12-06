@@ -104,12 +104,13 @@ test("DATA-183 accepts only the exact dataset tags and never infers a regional v
   assert.equal(mapPleiasLanguage("xx", catalog), null);
 });
 
-test("DATA-183 defaults to PD/CC0 and requires explicit attribution approval", () => {
+test("DATA-183 accepts only Public Domain/CC0 and rejects attribution licenses", () => {
   assert.equal(classifyPleiasLicense("Public Domain").accepted, true);
+  assert.equal(classifyPleiasLicense("Public Domain (US)").accepted, false);
   assert.equal(classifyPleiasLicense("CC0-1.0").accepted, true);
   assert.equal(classifyPleiasLicense("CC BY 4.0").accepted, false);
-  assert.equal(classifyPleiasLicense("CC BY 4.0", { allowAttribution: true }).accepted, true);
-  assert.equal(classifyPleiasLicense("ODC-By-1.0", { allowAttribution: true }).licenseId, "odc-by-1.0");
+  assert.equal(classifyPleiasLicense("CC BY 4.0", { allowAttribution: true }).accepted, false);
+  assert.equal(classifyPleiasLicense("ODC-By-1.0", { allowAttribution: true }).accepted, false);
   assert.equal(classifyPleiasLicense("CC BY-NC 4.0", { allowAttribution: true }).accepted, false);
   assert.equal(classifyPleiasLicense("CC BY-SA 4.0", { allowAttribution: true }).accepted, false);
   assert.equal(classifyPleiasLicense("All rights reserved", { allowAttribution: true }).accepted, false);
@@ -154,15 +155,14 @@ test("DATA-183 accepts the descriptive open type alias only as a compatibility f
   assert.equal(result.accepted[0].openType, "Open Culture");
 });
 
-test("DATA-183 keeps attribution for CC-BY only when explicitly enabled", () => {
+test("DATA-183 rejects CC-BY even when attribution is supplied", () => {
   const result = preparePleiasRows([{
     row_idx: 8,
     row: validRow({ license: "CC BY 4.0" })
   }], { catalog, datasetVersion: "2026-05-06", allowAttribution: true });
-  assert.equal(result.accepted.length, 1);
-  assert.equal(result.accepted[0].attributionRequired, true);
-  assert.equal(result.accepted[0].attribution.creator, "Public archive");
-  assert.equal(result.accepted[0].attribution.license, "cc-by-4.0");
+  assert.equal(result.accepted.length, 0);
+  assert.equal(result.report.rejectedDocuments, 1);
+  assert.equal(result.report.rejectedByReason["license-outside-owner-pd-cc0-allowlist"], 1);
 });
 
 test("DATA-183 rejects likely direct personal data and duplicate text", () => {

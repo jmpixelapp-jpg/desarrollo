@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -16,7 +15,6 @@ export const MAX_RECORDS = 1000000;
 // CI installs dependencies from package.json with npm install (no package-lock is tracked).
 const DATASET_URLS = Object.freeze({
   "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",
-  "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/",
   "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv"
 });
 const ALIASES = Object.freeze({
@@ -54,26 +52,18 @@ export function mapExternalLanguage(value, catalog) {
   return { baseLanguage: alias, languageTag: alias, exactTag: false };
 }
 
-export function classifyExternalLicense(value, { allowAttribution = false } = {}) {
+export function classifyExternalLicense(value) {
   if (typeof value !== "string" || !value.trim()) {
     return { status: "blocked", licenseId: "unknown", attributionRequired: false, reason: "missing-license" };
   }
   const text = value.toLowerCase().replaceAll("_", "-").replace(/\s+/g, " ").trim();
-  if (/public domain|public-domain|u\.s\. federal.*public domain|us federal.*public domain/.test(text)) {
+  if (["public domain", "public-domain", "public domain work"].includes(text)) {
     return { status: "approved", licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
   }
   if (/cc0(?:-1\.0| 1\.0)?|creative commons zero|creativecommons\.org\/publicdomain\/zero\/1\.0/.test(text)) {
     return { status: "approved", licenseId: "cc0-1.0", attributionRequired: false, reason: "cc0" };
   }
-  if (/cc[\s-]*by[\s-]*4\.0|creative commons attribution 4\.0|creativecommons\.org\/licenses\/by\/4\.0/.test(text)) {
-    return { status: allowAttribution ? "approved" : "blocked", licenseId: "cc-by-4.0", attributionRequired: true,
-      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
-  }
-  if (/odc[\s-]*by[\s-]*1\.0|open data commons attribution license 1\.0|opendatacommons\.org\/licenses\/by\/1-0/.test(text)) {
-    return { status: allowAttribution ? "approved" : "blocked", licenseId: "odc-by-1.0", attributionRequired: true,
-      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
-  }
-  return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-initial-allowlist" };
+  return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-owner-pd-cc0-allowlist" };
 }
 
 const isHttps = value => {
@@ -153,136 +143,16 @@ function parseTsvRow(line) {
   return cells;
 }
 
-/**
- * Common Voice v27.0: consume exclusivamente validated_sentences.tsv.
- * Los campos de control se leen para filtrar; solo sentence pasa al registro.
- */
-export function parseCommonVoiceValidatedSentencesTsv(tsv, { language, datasetVersion, sourceNamespace = "", sourceUrl = DATASET_URLS["mozilla-common-voice"] }) {
-  if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Common Voice validated_sentences.tsv vacío.");
-  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
-  if (typeof language !== "string" || !language.trim()) throw new Error("Common Voice requiere un tag explícito.");
-  if (!isHttps(sourceUrl)) throw new Error("Common Voice requiere la URL HTTPS del dataset verificado.");
-  const lines = tsv.replace(/^\uFEFF/u, "").split(/\r?\n/u);
-  const header = parseTsvRow(lines.shift() ?? "");
-  const required = ["sentence_id", "sentence", "variant", "sentence_domain", "source", "is_used", "clips_count"];
-  if (new Set(header).size !== header.length) throw new Error("Common Voice contiene columnas duplicadas.");
-  const indexes = Object.fromEntries(required.map(name => [name, header.indexOf(name)]));
-  const missing = required.filter(name => indexes[name] < 0);
-  if (missing.length) throw new Error("validated_sentences.tsv requiere las columnas: " + required.join(", ") + "; faltan: " + missing.join(", ") + ".");
-  const rows = [];
-  const seenSentenceIds = new Set();
-  const locale = language.replaceAll("_", "-");
-  const namespace = sourceNamespace ? "-" + sha256(sourceNamespace).slice(0, 10) : "";
-  for (let i = 0; i < lines.length; i += 1) {
-    if (!lines[i]) continue;
-    const cells = parseTsvRow(lines[i]);
-    if (cells.length !== header.length) throw new Error("Common Voice tiene un número de columnas inválido en línea " + (i + 2) + ".");
-    const sentenceId = (cells[indexes.sentence_id] ?? "").trim();
-    if (!sentenceId) throw new Error("Common Voice tiene sentence_id vacío en línea " + (i + 2) + ".");
-    if (seenSentenceIds.has(sentenceId)) throw new Error("Common Voice contiene sentence_id duplicado en línea " + (i + 2) + ".");
-    seenSentenceIds.add(sentenceId);
-    const isUsed = (cells[indexes.is_used] ?? "").trim().toLowerCase();
-    if (isUsed !== "true" && isUsed !== "false") throw new Error("Common Voice tiene is_used inválido en línea " + (i + 2) + ".");
-    if (isUsed !== "true") continue;
-    const clipsValue = (cells[indexes.clips_count] ?? "").trim();
-    if (!/^\d+$/u.test(clipsValue) || !Number.isSafeInteger(Number(clipsValue))) {
-      throw new Error("Common Voice tiene clips_count inválido en línea " + (i + 2) + ".");
-    }
-    if (Number(clipsValue) < 1) continue;
-    const sentence = (cells[indexes.sentence] ?? "").trim();
-    if (!sentence) throw new Error("Common Voice marca is_used=true y clips_count>=1 sin sentence en línea " + (i + 2) + ".");
-    rows.push({
-      sourceRecordId: "cv-" + datasetVersion + "-" + locale + namespace + "-row-" + String(i + 2).padStart(8, "0"),
-      sourceUrl,
-      language,
-      license: "CC0-1.0",
-      creator: "Mozilla Common Voice contributors",
-      title: "Common Voice scripted-speech sentence",
-      text: sentence,
-      collection: "scripted-speech"
-    });
-  }
-  return rows;
-}
-
-/** Alias de compatibilidad: ahora exige el esquema validado de Common Voice v27.0. */
+/** Explicit owner exclusion: Common Voice/Mozilla is not an Area 2 source. */
+const excludedCommonVoice = () => {
+  throw Object.assign(new Error("Common Voice/Mozilla is explicitly excluded by owner policy."), {code:"SOURCE_NOT_ALLOWLISTED"});
+};
+export function parseCommonVoiceValidatedSentencesTsv() { return excludedCommonVoice(); }
 export const parseCommonVoiceTsv = parseCommonVoiceValidatedSentencesTsv;
-
-export function validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion, requiredTags = [] } = {}) {
-  if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
-  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
-  if (!manifest || manifest.schemaVersion !== "1.0.0" ||
-      manifest.provider !== "Mozilla Data Collective" || manifest.release !== datasetVersion ||
-      !Array.isArray(manifest.datasets)) {
-    throw new Error("El manifiesto debe identificar Mozilla Data Collective, su versión y la lista de datasets.");
-  }
-  const allowedTags = new Set(catalog.targets.map(item => item.languageTag));
-  const attestations = new Map();
-  for (const item of manifest.datasets) {
-    if (!item || typeof item !== "object" || Array.isArray(item) ||
-        typeof item.languageTag !== "string" || !allowedTags.has(item.languageTag)) {
-      throw new Error("El manifiesto contiene un tag ausente o no catalogado.");
-    }
-    if (attestations.has(item.languageTag)) throw new Error("El manifiesto duplica el tag " + item.languageTag + ".");
-    if (item.license !== "CC0-1.0") throw new Error("El dataset " + item.languageTag + " no tiene una attestation CC0-1.0 exacta.");
-    let url;
-    try { url = new URL(item.datasetUrl); } catch { throw new Error("URL de dataset Common Voice inválida para " + item.languageTag + "."); }
-    if (url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
-        !/^\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(url.pathname) || url.search || url.hash) {
-      throw new Error("La URL de " + item.languageTag + " debe ser una página HTTPS oficial de Mozilla Data Collective.");
-    }
-    if (typeof item.verifiedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(item.verifiedAt) ||
-        Number.isNaN(Date.parse(item.verifiedAt + "T00:00:00Z")) ||
-        new Date(item.verifiedAt + "T00:00:00Z").toISOString().slice(0, 10) !== item.verifiedAt) {
-      throw new Error("verifiedAt debe ser una fecha ISO YYYY-MM-DD para " + item.languageTag + ".");
-    }
-    assertArea2CommonVoiceLocaleAttestation({languageTag:item.languageTag,datasetUrl:url.href,license:item.license,release:datasetVersion});
-    attestations.set(item.languageTag, Object.freeze({
-      languageTag: item.languageTag, datasetUrl: url.href, license: item.license, verifiedAt: item.verifiedAt
-    }));
-  }
-  for (const tag of requiredTags) {
-    if (!attestations.has(tag)) throw new Error("Falta la confirmación CC0-1.0 del locale " + tag + " en el manifiesto.");
-  }
-  return attestations;
-}
-
-export async function findCommonVoiceValidatedSentencesTsvFiles(inputDirectory, catalog, { maxDepth = 6 } = {}) {
-  if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
-  const rootCandidate = resolve(inputDirectory);
-  const rootInfo = await lstat(rootCandidate);
-  if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) throw new Error("El directorio Common Voice debe ser una carpeta real.");
-  const root = await realpath(rootCandidate);
-  const found = [];
-  async function visit(directory, depth) {
-    if (depth > maxDepth) return;
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      if (entry.isSymbolicLink()) continue;
-      const candidate = resolve(directory, entry.name);
-      if (entry.isDirectory()) { await visit(candidate, depth + 1); continue; }
-      if (!entry.isFile() || entry.name !== "validated_sentences.tsv") continue;
-      const language = mapExternalLanguage(basename(directory), catalog);
-      if (!language) continue;
-      const canonical = await realpath(candidate);
-      if (!within(root, canonical)) throw new Error("validated_sentences.tsv resuelve fuera del directorio indicado.");
-      found.push({ path: canonical, languageTag: language.languageTag, baseLanguage: language.baseLanguage,
-        relativePath: relative(root, canonical).split(sep).join("/") });
-    }
-  }
-  await visit(root, 0);
-  found.sort((a,b) => a.languageTag.localeCompare(b.languageTag) || a.relativePath.localeCompare(b.relativePath));
-  return found;
-}
-
-/** Alias de compatibilidad para consumidores anteriores del nombre del scanner. */
+export function validateCommonVoiceLicenseManifest() { return excludedCommonVoice(); }
+export async function findCommonVoiceValidatedSentencesTsvFiles() { return excludedCommonVoice(); }
 export const findCommonVoiceValidatedTsvFiles = findCommonVoiceValidatedSentencesTsvFiles;
-
-async function loadCommonVoiceLicenseManifest(manifestPath, { catalog, datasetVersion, requiredTags = [] }) {
-  let manifest;
-  try { manifest = JSON.parse(await readSafeFile(resolve(manifestPath))); }
-  catch (error) { throw new Error("No se pudo leer el manifiesto CC0 de Common Voice: " + error.message); }
-  return validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion, requiredTags });
-}
+async function loadCommonVoiceLicenseManifest() { return excludedCommonVoice(); }
 
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
@@ -330,7 +200,7 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     const lang = mapExternalLanguage(row.language, catalog);
     if (!lang) { rejected.push({ index, reason: "language-outside-30-language-catalog" }); continue; }
     const license = classifyExternalLicense(row.license, { allowAttribution });
-    if (["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) && license.licenseId !== "cc0-1.0") {
+    if (datasetId === "tatoeba-cc0" && license.licenseId !== "cc0-1.0") {
       rejected.push({ index, reason: "common-voice-text-must-be-cc0" }); continue;
     }
     if (license.status !== "approved") { rejected.push({ index, reason: license.reason }); continue; }
@@ -353,7 +223,7 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
       baseLanguage: lang.baseLanguage, languageTag: lang.languageTag, languageTagWasExplicit: lang.exactTag,
       sourceLanguageCode: row.language,
       sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
-      textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" : "document",
+      textType: datasetId === "tatoeba-cc0" ? "sentence" : "document",
       collection: typeof row.collection === "string" ? row.collection : "",
       title, creator, sourceRecordId, sourceUrl, license: license.licenseId,
       attributionRequired: license.attributionRequired,
@@ -399,9 +269,7 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
 
 const TRAINING_LICENSE_PRIORITY = Object.freeze({
   "public-domain": 0,
-  "cc0-1.0": 1,
-  "cc-by-4.0": 2,
-  "odc-by-1.0": 3
+  "cc0-1.0": 1
 });
 
 function compareTrainingSourcePreference(left, right) {
@@ -555,7 +423,7 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
 
   for (const record of holdoutRecords) {
     if (!record || record.schemaVersion !== "1.0.0" ||
-        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"].includes(record.license) ||
+        !["public-domain", "cc0-1.0"].includes(record.license) ||
         typeof record.documentId !== "string" || !record.documentId.trim() ||
         typeof record.baseLanguage !== "string" || !Object.hasOwn(ALIASES, record.baseLanguage) ||
         typeof record.text !== "string" || !record.text.trim() ||
@@ -687,258 +555,9 @@ async function writePrivate(path, content) {
   if (parent.isSymbolicLink() || !parent.isDirectory()) throw new Error("Directorio de salida inseguro.");
   await writeFile(target, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
 }
-function parseArguments(argv) {
-  const args = { mode: "prepare", format: "common-corpus-jsonl", inputs: [], allowAttribution: false, runId: "pilot-01" };
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--help") { args.help = true; continue; }
-    if (arg === "--allow-attribution") { args.allowAttribution = true; continue; }
-    const value = argv[i + 1];
-    if (!value || value.startsWith("--")) throw new Error("Falta valor para " + arg + ".");
-    if (arg === "--mode") args.mode = value;
-    else if (arg === "--format") args.format = value;
-    else if (arg === "--input") args.inputs.push(value);
-    else if (arg === "--input-dir") args.inputDirectory = value;
-    else if (arg === "--license-manifest") args.licenseManifest = value;
-    else if (arg === "--language") args.language = value;
-    else if (arg === "--dataset-version") args.datasetVersion = value;
-    else if (arg === "--run-id") args.runId = value;
-    else throw new Error("Opción no reconocida: " + arg);
-    i += 1;
-  }
-  if (args.help) return args;
-  if (!["prepare", "train", "download-tatoeba-cc0", "prepare-common-voice-directory"].includes(args.mode) || !safeId(args.runId)) throw new Error("Modo o run-id inválido.");
-  if (args.mode === "download-tatoeba-cc0") {
-    if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
-    return args;
-  }
-  if (args.mode === "prepare-common-voice-directory") {
-    if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion) || !args.licenseManifest) throw new Error("Common Voice multiidioma exige --input-dir, --license-manifest y --dataset-version; no acepta --input.");
-    return args;
-  }
-  if (args.inputDirectory) throw new Error("--input-dir solo se permite con prepare-common-voice-directory.");
-  if (args.licenseManifest && !(args.mode === "prepare-common-voice-directory" || (args.mode === "prepare" && args.format === "common-voice-tsv"))) throw new Error("--license-manifest solo se permite con tareas Common Voice.");
-  if (!args.inputs.length) throw new Error("Indica al menos un --input.");
-  if (args.mode === "prepare") {
-    if (!args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("--dataset-version obligatorio y seguro.");
-    if (!["common-corpus-jsonl", "common-voice-tsv"].includes(args.format)) throw new Error("--format no reconocido.");
-    if (args.format === "common-voice-tsv" && (!args.language || !args.licenseManifest)) throw new Error("Common Voice requiere --language y --license-manifest con confirmación CC0-1.0 del locale.");
-  }
-  return args;
-}
-
-export async function main(argv = process.argv.slice(2)) {
-  const args = parseArguments(argv);
-  if (args.help) {
-    process.stdout.write([
-      "External training-only corpus — Área 2",
-      "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
-      "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --license-manifest ./cv-v27-licenses.json --input ./validated_sentences.tsv",
-      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
-      "Common Voice multiidioma: npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root --license-manifest ./cv-v27-licenses.json",
-      "CC-BY/ODC-By: añade --allow-attribution.",
-      "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
-      "Common Voice importa solo sentence de validated_sentences.tsv cuando is_used=true y clips_count>=1; nunca audio, IDs de hablante ni demografía.",
-      "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256.",
-      "Common Voice escanea validated_sentences.tsv bajo carpetas de locale; exige attestation CC0-1.0 por locale y mide tags faltantes."
-    ].join("\n") + "\n");
-    return 0;
-  }
-  if (args.mode === "prepare-common-voice-directory" ||
-      (args.mode === "prepare" && args.format === "common-voice-tsv")) {
-    assertArea2ExternalDatasetAllowed("mozilla-common-voice", "text-import");
-  } else if (args.mode === "prepare") {
-    const datasetId = args.format === "common-voice-tsv" ? "mozilla-common-voice" : "pleias-common-corpus";
-    assertArea2ExternalDatasetAllowed(datasetId, "text-import");
-  } else if (args.mode === "download-tatoeba-cc0") {
-    assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import");
-  }
-  await ensurePrivateRoot();
-  const catalog = await loadArea2SourceCorpusTargetCatalog();
-  if (args.mode === "prepare-common-voice-directory") {
-    const files = await findCommonVoiceValidatedSentencesTsvFiles(args.inputDirectory, catalog);
-    if (!files.length) throw new Error("No se encontraron validated_sentences.tsv en carpetas con tags del catálogo de 30 idiomas.");
-    const licenseAttestations = await loadCommonVoiceLicenseManifest(args.licenseManifest, { catalog, datasetVersion: args.datasetVersion, requiredTags: [...new Set(files.map(file => file.languageTag))] });
-    const rows = [], sourceFiles = [];
-    let sourceCandidateRows = 0, filteredOutRows = 0;
-    for (const file of files) {
-      const content = await readSafeFile(file.path);
-      const attestation = licenseAttestations.get(file.languageTag);
-      const parsed = parseCommonVoiceValidatedSentencesTsv(content, { language: file.languageTag, datasetVersion: args.datasetVersion, sourceNamespace: file.relativePath, sourceUrl: attestation.datasetUrl });
-      rows.push(...parsed);
-      const candidateRows = Math.max(0, content.replace(/^\uFEFF/u, "").split(/\r?\n/u).filter(Boolean).length - 1);
-      const filteredRows = Math.max(0, candidateRows - parsed.length);
-      sourceCandidateRows += candidateRows;
-      filteredOutRows += filteredRows;
-      sourceFiles.push({ relativePath: file.relativePath, languageTag: file.languageTag, baseLanguage: file.baseLanguage,
-        datasetUrl: attestation.datasetUrl, license: attestation.license, licenseVerifiedAt: attestation.verifiedAt,
-        bytes: Buffer.byteLength(content, "utf8"), sha256: sha256(content), candidateRows, eligibleSentenceRows: parsed.length, filteredOutRows: filteredRows });
-      if (rows.length > MAX_RECORDS) throw new RangeError("Common Voice supera el límite de " + MAX_RECORDS + " frases; divide el lote.");
-    }
-    if (!rows.length) throw new Error("No hay frases Common Voice elegibles tras filtrar is_used=true y clips_count>=1.");
-    const result = prepareExternalTrainingRecords(rows, { datasetId: "mozilla-common-voice", datasetVersion: args.datasetVersion, allowAttribution: false, catalog });
-    const target = resolve(PRIVATE_ROOT, "mozilla-common-voice", args.datasetVersion + "-multi");
-    if (!within(PRIVATE_ROOT, target)) throw new Error("Ruta privada Common Voice inválida.");
-    await mkdir(target, { recursive: true, mode: 0o700 });
-    const preparedPath = resolve(target, "prepared-training.jsonl");
-    const modelPath = resolve(target, "character-ngram-profiles.json");
-    const reportPath = resolve(target, "preparation-report.json");
-    const model = trainCharacterNgramProfiles(result.accepted);
-    model.datasets = ["mozilla-common-voice@" + args.datasetVersion];
-    model.licenses = ["cc0-1.0"];
-    model.trainingOnly = true;
-    await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
-    await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
-    const presentLanguages = Object.keys(result.report.languages).sort();
-    const presentTags = [...new Set(result.accepted.map(item => item.languageTag))].sort();
-    const expectedLanguages = [...catalog.packages.keys()].sort();
-    const expectedTags = catalog.targets.map(item => item.languageTag).sort();
-    const report = { ...result.report, inputFiles: sourceFiles, inputFileCount: sourceFiles.length, inputRecords: rows.length,
-      sourceCandidateRows, filteredOutRows, rowFilter: { is_used: true, clips_count: ">=1", importedColumn: "sentence" },
-      licenseManifestValidated: true, attestedLocaleCount: licenseAttestations.size,
-      presentLanguages, missingLanguages: expectedLanguages.filter(x => !presentLanguages.includes(x)),
-      presentTargetTags: presentTags, missingTargetTags: expectedTags.filter(x => !presentTags.includes(x)),
-      requiredLanguageCount: expectedLanguages.length, requiredVariantCount: expectedTags.length, modelType: model.modelType,
-      trainedLanguages: Object.entries(model.languages).filter(([,v]) => v.status === "trained-provisional").map(([k]) => k),
-      lowVolumeLanguages: Object.entries(model.languages).filter(([,v]) => v.status !== "trained-provisional").map(([k]) => k),
-      holdoutEvaluation: model.holdoutEvaluation, evaluationAccuracy: model.holdoutEvaluation.overall.top1Accuracy,
-      preparedPath, modelPath, reportPath, sourceTextIncludedInReport: false, audioIncluded: false,
-      speakerIdentifiersIncluded: false, demographicMetadataIncluded: false, gateEffect: "none",
-      data30InventoryEffect: "none", productCorpusEffect: "none" };
-    await writePrivate(reportPath, JSON.stringify(report, null, 2) + "\n");
-    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-    return 0;
-  }
-  if (args.mode === "download-tatoeba-cc0") {
-    const sourceUrl = DATASET_URLS["tatoeba-cc0"];
-    const response = await fetch(sourceUrl, { redirect: "follow", headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0" } });
-    if (!response.ok) throw new Error("Tatoeba export devolvió HTTP " + response.status + ".");
-    const finalUrl = new URL(response.url || sourceUrl);
-    if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "downloads.tatoeba.org") {
-      throw new Error("La descarga terminó fuera del host oficial de Tatoeba.");
-    }
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    const rows = parseTatoebaCc0Tsv(text, { datasetVersion: args.datasetVersion });
-    if (rows.length > MAX_RECORDS) throw new RangeError("Tatoeba CC0 supera el límite de " + MAX_RECORDS + " filas.");
-    const result = prepareExternalTrainingRecords(rows, {
-      datasetId: "tatoeba-cc0", datasetVersion: args.datasetVersion, allowAttribution: false, catalog
-    });
-    const target = resolve(PRIVATE_ROOT, "tatoeba-cc0", args.datasetVersion);
-    if (!within(PRIVATE_ROOT, target)) throw new Error("Ruta privada Tatoeba inválida.");
-    await mkdir(target, { recursive: true, mode: 0o700 });
-    const rawPath = resolve(target, "sentences_CC0.tsv");
-    const preparedPath = resolve(target, "prepared-training.jsonl");
-    const reportPath = resolve(target, "preparation-report.json");
-    const model = trainCharacterNgramProfiles(result.accepted);
-    model.datasets = ["tatoeba-cc0@" + args.datasetVersion];
-    model.licenses = ["cc0-1.0"];
-    model.trainingOnly = true;
-    const modelPath = resolve(target, "character-ngram-profiles.json");
-    await writePrivate(rawPath, text);
-    await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
-    await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
-    const report = {
-      ...result.report,
-      downloadUrl: sourceUrl,
-      finalDownloadHost: finalUrl.hostname,
-      sourceBytes: bytes.byteLength,
-      sourceSha256: sha256(text),
-      rawExportPath: rawPath,
-      preparedPath,
-      modelPath,
-      modelType: model.modelType,
-      trainedLanguages: Object.entries(model.languages).filter(([, value]) => value.status === "trained-provisional").map(([language]) => language),
-      lowVolumeLanguages: Object.entries(model.languages).filter(([, value]) => value.status !== "trained-provisional").map(([language]) => language),
-      holdoutEvaluation: model.holdoutEvaluation,
-      evaluationAccuracy: model.holdoutEvaluation.overall.top1Accuracy,
-      rejectedReasons: Object.fromEntries([...new Set(result.rejected.map(item => item.reason))].sort().map(reason =>
-        [reason, result.rejected.filter(item => item.reason === reason).length])),
-      gateEffect: "none",
-      data30InventoryEffect: "none",
-      productCorpusEffect: "none",
-      sourceTextIncludedInReport: false
-    };
-    await writePrivate(reportPath, JSON.stringify(report, null, 2) + "\n");
-    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-    return 0;
-  }
-  if (args.mode === "prepare") {
-    const datasetId = args.format === "common-voice-tsv" ? "mozilla-common-voice" : "pleias-common-corpus";
-    const rows = [];
-    for (const input of args.inputs) {
-      const content = await readSafeFile(resolve(input));
-      if (args.format === "common-voice-tsv") {
-        const licenseAttestations = await loadCommonVoiceLicenseManifest(args.licenseManifest, { catalog, datasetVersion: args.datasetVersion, requiredTags: [args.language] });
-        rows.push(...parseCommonVoiceValidatedSentencesTsv(content, { language: args.language, datasetVersion: args.datasetVersion, sourceUrl: licenseAttestations.get(args.language).datasetUrl }));
-      }
-      else for (const [index, line] of content.split(/\r?\n/u).entries()) {
-        if (!line.trim()) continue;
-        try { rows.push(JSON.parse(line)); } catch { throw new Error("JSONL inválido en " + input + " línea " + (index + 1)); }
-      }
-    }
-    if (rows.length > MAX_RECORDS) throw new RangeError("Lote superior a 100.000 registros; dividir en shards.");
-    const normalized = args.format === "common-corpus-jsonl" ? normalizeCommonCorpusRows(rows, args.datasetVersion) : rows;
-    const result = prepareExternalTrainingRecords(normalized, {
-      datasetId, datasetVersion: args.datasetVersion, allowAttribution: args.allowAttribution, catalog
-    });
-    const target = resolve(PRIVATE_ROOT, datasetId, args.datasetVersion);
-    if (!within(PRIVATE_ROOT, target)) throw new Error("Ruta de dataset inválida.");
-    await mkdir(target, { recursive: true, mode: 0o700 });
-    const preparedPath = resolve(target, "prepared-training.jsonl");
-    const attributionPath = resolve(target, "attributions.json");
-    const reportPath = resolve(target, "preparation-report.json");
-    const jsonl = result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : "");
-    await writePrivate(preparedPath, jsonl);
-    const attributions = result.accepted.filter(item => item.attributionRequired).map(item => item.attribution);
-    await writePrivate(attributionPath, JSON.stringify(attributions, null, 2) + "\n");
-    const report = {
-      ...result.report, inputRecords: rows.length, preparedPath, attributionPath,
-      rejectedReasons: Object.fromEntries([...new Set(result.rejected.map(item => item.reason))].sort().map(reason =>
-        [reason, result.rejected.filter(item => item.reason === reason).length])),
-      gateEffect: "none", data30InventoryEffect: "none", productCorpusEffect: "none"
-    };
-    await writePrivate(reportPath, JSON.stringify(report, null, 2) + "\n");
-    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-    return 0;
-  }
-  const prepared = [];
-  for (const input of args.inputs) {
-    const canonical = resolve(input);
-    if (!within(PRIVATE_ROOT, canonical)) throw new Error("Entrenamiento solo lee 2/.private-training-corpus.");
-    const content = await readSafeFile(canonical);
-    for (const [index, line] of content.split(/\r?\n/u).entries()) if (line.trim()) {
-      try { prepared.push(JSON.parse(line)); } catch { throw new Error("JSONL preparado inválido en línea " + (index + 1)); }
-    }
-  }
-  const datasets = [...new Set(prepared.map(item => item.datasetId))];
-  if (datasets.length !== 1 || datasets[0] !== "mozilla-common-voice" ||
-      prepared.some(item => item.license !== "cc0-1.0")) {
-    throw new Error("Only source-approved Common Voice v27.0 CC0 text can enter this Area 2 trainer.");
-  }
-  assertArea2CommonVoicePreparedRecords(prepared);
-  const model = trainCharacterNgramProfiles(prepared);
-  model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
-  model.licenses = [...new Set(prepared.map(item => item.license))].sort();
-  model.trainingOnly = true;
-  const target = resolve(PRIVATE_ROOT, "models", args.runId);
-  await mkdir(target, { recursive: true, mode: 0o700 });
-  const modelPath = resolve(target, "character-ngram-profiles.json");
-  await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
-  const summary = {
-    modelId: model.modelId, modelType: model.modelType, purpose: model.purpose,
-    datasets: model.datasets, licenses: model.licenses, languages: Object.keys(model.languages),
-    trainedLanguages: Object.entries(model.languages).filter(([, item]) => item.status === "trained-provisional").map(([lang]) => lang),
-    lowVolumeLanguages: Object.entries(model.languages).filter(([, item]) => item.status !== "trained-provisional").map(([lang]) => lang),
-    trainingDocuments: model.trainingDocuments, holdoutDocuments: model.holdoutDocuments, modelPath,
-    holdoutEvaluation: model.holdoutEvaluation,
-    textIncludedInReport: false, evaluationAccuracy: model.holdoutEvaluation.overall.top1Accuracy,
-    note: "Perfil n-grama provisional; no es LLM ni comprende semántica. Requiere evaluación independiente antes de integrarlo al runtime."
-  };
-  await writePrivate(resolve(target, "training-report.json"), JSON.stringify(summary, null, 2) + "\n");
-  process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
-  return 0;
+/** Legacy generic CLI is disabled; use the source-specific PD/CC0 DATA-30 workflows. */
+export async function main() {
+  throw Object.assign(new Error("Legacy generic external-corpus CLI disabled. Use only source-specific Public Domain/CC0 DATA-30 workflows; Common Voice/Mozilla and attribution licenses are excluded."), {code:"SOURCE_NOT_ALLOWLISTED"});
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

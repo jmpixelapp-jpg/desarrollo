@@ -108,10 +108,11 @@ test("Area 3 has a separate new-source corpus grant while the historical 29-reco
   assert.match(agentRules, /las áreas 1 \(RUNTIME-30\), 2 \(DATA-30\) y 3 \(COMPRENSIÓN-30\) se desarrollan en paralelo/u);
   for (const document of [permission, agentRules]) {
     assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
-    
     assert.ok(document.includes("authorized-literature-sources-v1.json"));
-    assert.match(document, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   }
+  assert.match(permission, /Common Voice\/Mozilla está excluido/u);
+  assert.match(agentRules, /Common Voice y Mozilla están excluidos/u);
+  assert.match(permission, /Tatoeba, Universal Dependencies, LitBank, StorySparkQA/u);
   assert.equal(manifest.policy.externalTextUseAllowed, true);
   assert.equal(manifest.policy.newSourceModelTrainingAllowed, true);
   assert.equal(manifest.policy.newSourceEvaluationAllowed, true);

@@ -3,7 +3,6 @@
  * This policy is separate from the closed RUNTIME-30 literary allowlist.
  * Only source families explicitly admitted by the Area 2 registry can pass.
  */
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,25 +23,12 @@ function loadRegistry() {
 
 /** Admit only a source family whose current registry status permits this exact operation. */
 export function assertArea2ExternalDatasetAllowed(datasetId, operation = "training") {
+  if (datasetId === "mozilla-common-voice") {
+    throw Object.assign(new Error("Common Voice/Mozilla is explicitly excluded by owner policy."), {code:"SOURCE_NOT_ALLOWLISTED"});
+  }
   const registry = loadRegistry();
   const source = registry.sources.find(item => item?.datasetId === datasetId);
   if (!source) throw new Error("DATA-30 external dataset is not registered: " + datasetId);
-  if (datasetId === "mozilla-common-voice") {
-    if (source.status !== "approved-text-only-bulk-directory-import" ||
-        source.verifiedRelease !== "v27.0" ||
-        source.license !== "CC0-1.0" ||
-        !Array.isArray(source.importFields) || source.importFields.length !== 1 ||
-        source.importFields[0] !== "sentence" ||
-        source.requiresPerLocaleDatasetManifest !== true ||
-        !Array.isArray(source.excludedFields) ||
-        !["audio", "client_id", "age", "gender"].every(field => source.excludedFields.includes(field))) {
-      throw new Error("Common Voice source-specific approval is incomplete or has changed.");
-    }
-    if (!["metadata-review", "text-import", "training", "evaluation"].includes(operation)) {
-      throw new Error("Common Voice operation is outside its approved text-only scope.");
-    }
-    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: "v27.0", license: "CC0-1.0", operation });
-  }
   if (datasetId === "wikimedia-wikisource") {
     if (source.status !== "approved-with-per-work-license-review" ||
         source.rightsReviewPolicy !== "per-work-and-jurisdiction-not-site-wide" ||
@@ -55,52 +41,15 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, operation });
   }
-  // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
-  // old provisional import is historical and is not reusable under this policy.
-  throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
+  throw new Error("DATA-30 source is not currently admitted for this legacy intake: " + datasetId);
 }
 
-/** Validate private prepared records again at the training boundary. */
-export function assertArea2CommonVoicePreparedRecords(records) {
-  assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
-  if (!Array.isArray(records) || records.length === 0) {
-    throw new Error("Common Voice training requires a non-empty private prepared-record set.");
-  }
-  for (const record of records) {
-    if (!record || record.datasetId !== "mozilla-common-voice" ||
-        record.datasetVersion !== "v27.0" || record.license !== "cc0-1.0" ||
-        record.textType !== "sentence" || record.audioIncluded !== false ||
-        record.speakerMetadataIncluded !== false ||
-        typeof record.languageTag !== "string" || !record.languageTag.trim() ||
-        typeof record.text !== "string" || record.text.length === 0) {
-      throw new Error("Prepared record is outside the approved Common Voice v27.0 CC0 sentence-only schema.");
-    }
-    let url;
-    try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Common Voice record has no valid source URL."); }
-    if (url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
-        !/^\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(url.pathname) || url.search || url.hash) {
-      throw new Error("Prepared Common Voice record source URL is not an exact official dataset page.");
-    }
-    const actualHash = createHash("sha256").update(record.text, "utf8").digest("hex");
-    if (record.textSha256 !== actualHash) {
-      throw new Error("Prepared Common Voice record text SHA-256 does not match its private text.");
-    }
-  }
-  return true;
+/** Common Voice/Mozilla is excluded before any prepared record is inspected. */
+export function assertArea2CommonVoicePreparedRecords() {
+  throw Object.assign(new Error("Common Voice/Mozilla is explicitly excluded by owner policy."), {code:"SOURCE_NOT_ALLOWLISTED"});
 }
 
-/** Validate the exact release and per-locale CC0 declaration before Common Voice text is read. */
-export function assertArea2CommonVoiceLocaleAttestation({ languageTag, datasetUrl, license, release }) {
-  assertArea2ExternalDatasetAllowed("mozilla-common-voice", "text-import");
-  if (release !== "v27.0" || license !== "CC0-1.0" ||
-      typeof languageTag !== "string" || !languageTag.trim()) {
-    throw new Error("Common Voice requires an exact v27.0 locale attestation with CC0-1.0.");
-  }
-  let url;
-  try { url = new URL(datasetUrl); } catch { throw new Error("Common Voice locale evidence URL is invalid."); }
-  if (url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
-      !/^\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(url.pathname) || url.search || url.hash) {
-    throw new Error("Common Voice locale evidence must be an exact official Mozilla Data Collective dataset page.");
-  }
-  return true;
+/** Common Voice/Mozilla is excluded before any locale attestation is inspected. */
+export function assertArea2CommonVoiceLocaleAttestation() {
+  throw Object.assign(new Error("Common Voice/Mozilla is explicitly excluded by owner policy."), {code:"SOURCE_NOT_ALLOWLISTED"});
 }

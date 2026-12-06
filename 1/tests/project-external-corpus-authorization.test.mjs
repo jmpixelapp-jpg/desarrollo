@@ -84,15 +84,10 @@ test("the expandable training registry covers all 30 languages and permitted sou
   assert.ok(types["cc0-repository-file"] > 75, "the CC0 source family must remain expandable beyond its initial batch");
   assert.equal(types["project-gutenberg"], 2);
   assert.equal(types["commons-public-domain-scan"], 1);
-  assert.equal(types["common-voice-sentence-collector"], 31);
-  assert.equal(new Set(registry.sources.filter(item=>item.sourceType==="common-voice-sentence-collector").map(item=>item.languageBase)).size, 30);
-  for (const source of registry.sources.filter(item=>item.sourceType==="common-voice-sentence-collector")) {
-    assert.equal(source.collectionLicense,"CC0-1.0");
-    assert.equal(source.workLicense,"CC0-1.0");
-    assert.equal(source.cc0Verified,true);
-    assert.match(source.path,/^server\/data\/.+\/sentence-collector\.txt$/u);
-    assert.equal(source.sourceCommit,"f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8");
-  }
+  assert.equal(types["common-voice-sentence-collector"] ?? 0, 0);
+  assert.ok(registry.sources.every(item => !/common-voice|mozilla/i.test(JSON.stringify(item))));
+  assert.deepEqual(registry.excludedSourceTypes, ["common-voice-sentence-collector"]);
+  assert.match(registry.excludedSourceReason, /explicit owner exclusion/i);
   for (const source of registry.sources) {
     assert.equal(assertApprovedTestValidationSource(source), true, source.languageBase);
   }
@@ -103,8 +98,5 @@ test("the owner source guard rejects CC-BY, unverified and out-of-list sources",
   const cc0 = registry.sources.find(item => item.sourceType === "cc0-repository-file");
   assert.throws(() => assertApprovedTestValidationSource({...cc0,collectionLicense:"CC-BY-SA"}), {code:"SOURCE_LICENSE_DENIED"});
   assert.throws(() => assertApprovedTestValidationSource({...cc0,sourceCommit:"main"}), {code:"SOURCE_NOT_ALLOWLISTED"});
-  const commonVoice = registry.sources.find(item => item.sourceType === "common-voice-sentence-collector");
-  assert.throws(() => assertApprovedTestValidationSource({...commonVoice,languageBase:"es"}), {code:"SOURCE_NOT_ALLOWLISTED"});
-  assert.throws(() => assertApprovedTestValidationSource({...commonVoice,locale:"xx"}), {code:"SOURCE_NOT_ALLOWLISTED"});
   assert.throws(() => assertApprovedTestValidationSource({sourceId:"not-listed",languageBase:"en",sourceType:"unknown"}), {code:"SOURCE_NOT_ALLOWLISTED"});
 });

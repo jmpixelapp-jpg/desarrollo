@@ -26,9 +26,7 @@ const MAX_HTML_BYTES = 32 * 1024 * 1024;
 const MAX_PAGES = 2_000;
 const MAX_TEXT_CODE_POINTS = 2_000_000;
 const ALLOWED_WORK_LICENSES = new Set(["public-domain", "cc0-1.0"]);
-const ALLOWED_TRANSCRIPTION_LICENSES = new Set([
-  "cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"
-]);
+const ALLOWED_TRANSCRIPTION_LICENSES = new Set(["cc0-1.0"]);
 const NAMED_ENTITIES = Object.freeze({
   amp: "&", apos: "'", gt: ">", lt: "<", quot: '"', nbsp: " ",
   ndash: "–", mdash: "—", hellip: "…", lsquo: "‘", rsquo: "’",
@@ -292,10 +290,6 @@ function platformLicenseInfo(metadataLicense) {
   if (url.protocol !== "https:" || url.hostname !== "creativecommons.org") return null;
   const path = url.pathname.replace(/\/+$/u, "");
   const licenses = new Map([
-    ["/licenses/by-sa/4.0", "cc-by-sa-4.0"],
-    ["/licenses/by-sa/3.0", "cc-by-sa-3.0"],
-    ["/licenses/by/4.0", "cc-by-4.0"],
-    ["/licenses/by/3.0", "cc-by-3.0"],
     ["/publicdomain/zero/1.0", "cc0-1.0"]
   ]);
   const id = licenses.get(path);
@@ -423,7 +417,7 @@ export async function prepareWikisourceTrainingCorpus({
 
     const sourceRecordId = "ws-" + spec.sourceEdition + "-" + pageMeta.pageId + "-" + pageMeta.revisionId;
     const transcriptionLicense = pageMeta.platformLicenseId;
-    const attributionRequired = ["cc-by-sa-3.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-4.0"].includes(transcriptionLicense);
+    const attributionRequired = false;
     accepted.push({
       schemaVersion: "1.0.0",
       documentId: WIKISOURCE_DATASET_ID + "-" + datasetVersion + "-" + sourceRecordId,

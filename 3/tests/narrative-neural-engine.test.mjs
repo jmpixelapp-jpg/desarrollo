@@ -120,3 +120,17 @@ test("integrates neural predictions with exact narrative evidence spans without 
     }]
   }), /snapshot exacto/u);
 });
+
+test("serializes and reloads a validated private neural checkpoint", () => {
+  const trained = NarrativeNeuralEngine.train(training, {
+    inputSize: 128, hiddenSize: 24, epochs: 12, seed: 23
+  });
+  const artifact = JSON.parse(JSON.stringify(trained.exportArtifact()));
+  const restored = NarrativeNeuralEngine.fromArtifact(artifact);
+  assert.deepEqual(
+    restored.predict("dialogue", "—Volveré mañana —dijo Ana.", 0),
+    trained.predict("dialogue", "—Volveré mañana —dijo Ana.", 0)
+  );
+  const malformed = { ...artifact, encoderWeights: [[NaN]] };
+  assert.throws(() => NarrativeNeuralEngine.fromArtifact(malformed), /Pesos del codificador inválidos/u);
+});

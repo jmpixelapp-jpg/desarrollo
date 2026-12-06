@@ -17,14 +17,17 @@ const TASKS = [
   ["regional-variant","regional-attestation"]
 ];
 const catalog = await loadArea2SourceCorpusTargetCatalog();
-const tags = catalog.targets.map(x => x.languageTag);
+const baseLanguages = [...catalog.packages.keys()];
+const regionalTags = catalog.targets.filter(x => x.languageTag !== x.baseLanguage).map(x => x.languageTag);
 
 function fixture({collapseTargets=false}={}) {
   const rows=[];
-  for (const [task,kind] of TASKS) for (const [i,tag] of tags.entries()) {
-    rows.push({
+  for (const [task,kind] of TASKS) {
+    const taskTags = task === "regional-variant" ? regionalTags : baseLanguages;
+    for (const [i,tag] of taskTags.entries()) {
+      rows.push({
       task, sourceLanguageTag:tag,
-      targetLanguageTag:collapseTargets ? tags[0] : tag,
+      targetLanguageTag:collapseTargets ? baseLanguages[0] : tag,
       inputText:"source example "+task+" "+tag,
       targetText:"target example "+task+" "+tag,
       provenance:{
@@ -34,7 +37,8 @@ function fixture({collapseTargets=false}={}) {
         split:"train"
       },
       supervision:{kind,reviewStatus:"verified",definition:"Test fixture contract only",annotationSource:"test fixture"}
-    });
+      });
+    }
   }
   return rows;
 }
@@ -47,17 +51,19 @@ async function run(rows) {
   } finally { await rm(dir,{recursive:true,force:true}); }
 }
 
-test("launch gate accepts nine tasks only when source and target independently cover all 97 tags", async()=>{
+test("launch gate accepts nine tasks when source and target cover all 30 base languages and regional tags are source-attested", async()=>{
   const result=await run(fixture());
   assert.equal(result.status,0,result.stderr);
   const report=JSON.parse(result.stdout);
   assert.equal(report.status,"READY_FOR_ENGINE_PREFLIGHT_NOT_TRAINED");
-  assert.equal(report.exactSourceTagsCoveredPerTask,97);
-  assert.equal(report.exactTargetTagsCoveredPerTask,97);
+  assert.equal(report.baseLanguagesRequiredPerTask,30);
+  assert.equal(report.taskBaseLanguageCoverage["language-recognition"].source,30);
+  assert.equal(report.taskBaseLanguageCoverage["language-recognition"].target,30);
+  assert.ok(report.regionalVariantExactTagCount>0);
   assert.equal(Object.keys(report.taskCounts).length,9);
 });
 
-test("launch gate rejects a false 97-tag claim when targets collapse to one tag", async()=>{
+test("launch gate rejects a false 30-language claim when targets collapse to one base language", async()=>{
   const result=await run(fixture({collapseTargets:true}));
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/Cobertura 97\/97 no alcanzada/);

@@ -89,3 +89,27 @@ test("rejects unsupported layers, malformed context and oversized requests",()=>
     /context limit/,
   );
 });
+
+
+test("times out a stalled engine independently while preserving other engines' results",async()=>{
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>new Promise(()=>{})},
+    neural:{kind:"neural",modelId:"own-model",modelVersion:"0.1",analyze:async()=>response("neural",[evidence("neural","candidate")])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,request,{timeoutMs:10});
+  assert.equal(result.status,"partial");
+  assert.deepEqual(result.unavailableEngines,["statistical"]);
+  assert.equal(result.failures[0]?.code,"ENGINE_TIMEOUT");
+  assert.deepEqual(result.executedEngines,["neural","linguistic-specialist"]);
+  assert.equal(result.evidence.length,1);
+});
+
+test("validates per-engine execution deadlines",async()=>{
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  await assert.rejects(()=>analyzeWithRuntime30Engines(bundle,request,{timeoutMs:0}),/between 1 and 60000/);
+  await assert.rejects(()=>analyzeWithRuntime30Engines(bundle,request,{timeoutMs:60_001}),/between 1 and 60000/);
+});

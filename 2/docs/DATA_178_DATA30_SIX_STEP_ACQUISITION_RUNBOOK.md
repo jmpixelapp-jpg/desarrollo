@@ -4,7 +4,7 @@
 **Área:** 2 — DATA-30  
 **Repositorio y rama:** `jmpixelapp-jpg/desarrollo` · `main`  
 **Alcance:** escritos originales del proyecto en 30 idiomas base y 97 tags BCP 47.  
-**Prioridad:** adquisición y preparación demostrable antes de cualquier desarrollo de COMPRENSIÓN-30.
+**Prioridad:** adquisición y preparación demostrable en paralelo con RUNTIME-30 y COMPRENSIÓN-30. Los gates DATA-30 condicionan su propia aceptación y las integraciones que necesiten sus paquetes; no bloquean el desarrollo independiente de otras áreas.
 
 ## Objetivo y límites
 
@@ -82,7 +82,7 @@ Cada recurso completo necesita dos revisores humanos independientes, evidencia d
 
 Solo después de acreditar los requisitos de derechos, privacidad, revisión y firmas puede solicitarse la integración correspondiente. La cobertura técnica 30/97 no es aceptación lingüística gold. `G-DATA-30` y `G-EXTRACT-30` no se elevan por compilar, por pasar fixtures sintéticos ni por completar solo el inventario asistido por IA.
 
-**Salida:** expediente revisado y firmado, o estado explícito pendiente/bloqueado. COMPRENSIÓN-30 permanece bloqueado hasta que la adquisición y preparación requerida estén demostradas.
+**Salida:** expediente revisado y firmado, o estado explícito pendiente/bloqueado. La falta de adquisición/preparación puede impedir la aceptación de DATA-30 y las integraciones de COMPRENSIÓN-30 que dependan de esos paquetes; no bloquea el desarrollo independiente de COMPRENSIÓN-30, que continúa en paralelo.
 
 ## Estado de implementación a 4 de diciembre de 2026
 

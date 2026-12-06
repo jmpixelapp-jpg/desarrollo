@@ -219,7 +219,7 @@ test("real-text validation exercises every allowlisted language without training
  assert.equal(report.sources.length,30);
  assert.equal(report.runtime.length,30);
  assert.ok(report.totalRuntimeSegmentsTested>=30);
- assert.equal(report.schemaVersion,"runtime30-real-text-validation-report/1.1.0");
+ assert.equal(report.schemaVersion,"runtime30-real-text-validation-report/1.2.0");
  assert.ok(report.runtime.every(row=>row.layersByChunk.every(chunk=>chunk.morphosyntax.status==="not-executed-no-reviewed-resource")));
  assert.equal(report.layerCoverage.morphosyntax.executedLanguages,0);
  assert.equal(report.layerCoverage.contextualMeaning.executedLanguages,0);
@@ -232,6 +232,29 @@ test("real-text validation exercises every allowlisted language without training
  assert.equal(Object.hasOwn(report,"model"),false);
  assert.equal(Object.hasOwn(report,"profile"),false);
  assert.equal(JSON.stringify(report).includes("Runtime check for"),false);
+});
+
+test("runtime validation aggregates multiple individually allowlisted works under one language",async()=>{
+ const base=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
+ const first=base.sources[0];
+ const second={...first,sourceId:"mcm-test-second-en-work",title:"Second approved test work",path:"books/en-test/second-work.md"};
+ const registry={...base,sources:[...base.sources,second]};
+ const report=await validateApprovedLiteratureRuntime30({maxCodePoints:8000},{
+  registry,cc0Proof:{manifest:{books:[]}},
+  acquireImpl:async source=>{
+   const text=("Distinct work "+source.sourceId+" — real text 🙂. ").repeat(500);
+   return {text,rawSha256:"a".repeat(64),textSha256:"b".repeat(64),rawBytes:1234,license:source.collectionLicense,sourceUrl:"https://example.invalid/"+source.sourceId,proofUrl:"https://example.invalid/rights",ocr:null};
+  },
+  runtimeImpl:(_languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
+ });
+ assert.equal(report.authorizedSourceCount,31);
+ assert.equal(report.worksAcquired,31);
+ assert.equal(report.languagesWithTemporaryText,30);
+ assert.equal(report.languagesRuntimeValidated,30);
+ assert.equal(report.sources.length,31);
+ assert.equal(report.runtime.length,30);
+ assert.equal(report.runtime.find(row=>row.languageBase==="en").sourceCount,2);
+ assert.equal(report.runtime.find(row=>row.languageBase==="en").sourceIds.length,2);
 });
 
 test("evenly distributed sampling never duplicates overlapping source windows",()=>{

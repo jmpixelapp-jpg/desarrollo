@@ -105,6 +105,16 @@ La evaluación es interna y sobre datos sintéticos del mismo proyecto. No equiv
 
 La configuración 2.048/8 reduce el NLL holdout en 0,41952 (aprox. 9,69%), aumenta top-1 global en 0,8984 puntos porcentuales y macro top-1 en 1,3576 puntos. Los tags con top-1 cero bajan de 14 a uno: únicamente `ja` sigue en cero; varias variantes chinas y griegas mejoran, aunque conservan exactitud muy baja. La pérdida train es mayor con la configuración ampliada tras una sola época, por lo que se requiere estudiar convergencia y regularización antes de concluir que la capacidad mayor generaliza mejor.
 
+### Comparación obligatoria contra baseline estadístico
+
+El mismo workflow #47627792145 añadió un baseline sin contexto: por cada tag predice siempre el carácter más frecuente observado en sus documentos de entrenamiento. Sobre los mismos 108.082 ejemplos holdout:
+- Baseline frecuencia: top-1 global **15,2939%**, macro top-1 **14,5453%**.
+- Modelo neuronal 512/4: top-1 global 12,3018%, macro 10,9966%.
+- Modelo neuronal 2.048/8: top-1 global 13,2002%, macro 12,3542%.
+
+Por tanto, el modelo 2.048/8 mejora frente al modelo neuronal pequeño, pero todavía queda por debajo del baseline de frecuencia en 2,0938 puntos porcentuales globales y 2,1911 puntos macro. No se promueve ninguna configuración como ganadora. El NLL neuronal no es directamente comparable con el baseline mayoritario, que solo emite una clase y no una distribución probabilística.
+
+
 Ambos checkpoints (SHA-256 baseline `8c30cb87fdc772af7a7ca09d71714b74540f9a4c09e73dfd9ee37e443a4b343a`; ampliado `08d15bf7783e30a1b5c6f12dd67a95db16e5a670861442a642c569b445dfb92c`) se mantuvieron solo en el runner privado y se eliminaron después del informe. No se publicaron pesos ni textos.
 
 **Interpretación:** mejora clara en estas métricas internas, pero el holdout proviene del mismo corpus sintético del proyecto. No es gold independiente ni prueba de competencia lingüística humana, comprensión semántica o razonamiento general. No se comparó aún contra baseline estadístico de frecuencia.
@@ -113,7 +123,7 @@ Ambos checkpoints (SHA-256 baseline `8c30cb87fdc772af7a7ca09d71714b74540f9a4c09e
 
 
 - Ejecutar type-check, suite focal y suite completa de Área 1 sobre el HEAD actualizado que incorpora el baseline de frecuencia por tag.
-- Comparar top-1 neuronal global/macro y por tag contra el baseline de carácter mayoritario calculado exclusivamente sobre el split de entrenamiento; el nuevo reporte incluye ambos y sus diferencias. La ejecución de CI de esta modificación queda pendiente.
+- El baseline de frecuencia ya se ejecutó en [#47627792145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627792145): top-1 15,2939% global y 14,5453% macro. El modelo 2.048/8 sigue por debajo (13,2002% y 12,3542%); no promoverlo. Investigar objetivos de entrenamiento, optimizador, inicialización, regularización y más épocas/contexto para superar el baseline sin sobreajuste.
 - Mejorar las variantes débiles (japonés, chino, tailandés, griego y hebreo) con segmentación/tokenización apropiada, más contexto y evaluación por escritura; no inferir mejora desde un único promedio.
 - Añadir auditoría de memorización y prueba adversarial de extracción antes de conservar o distribuir cualquier checkpoint.
 - Comparar por tag la pérdida y exactitud, detectar idiomas/variantes con desempeño deficiente y corregir el modelo sin ocultar resultados.

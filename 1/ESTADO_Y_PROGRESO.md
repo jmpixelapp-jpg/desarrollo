@@ -3080,3 +3080,11 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Las ejecuciones RUNTIME-30 de los commits anteriores `cef12ab8` fallaron antes de adquirir fuentes: el type-check de `language-document-runtime.ts` refería por error a `parsed.document.text`, propiedad inexistente en `ParsedRuntimeInput`.
 - La rama actual usa el documento canónico ya construido (`document.text`) en los dos análisis de contexto de bloque; se verificó en el archivo de `main`.
 - Se solicita una nueva ejecución de build, guardias de política y entrenamiento sobre la rama corregida. No se considera que las fuentes hayan sido adquiridas ni que el perfil haya sido creado hasta que el workflow termine con éxito.
+
+### Especialista lingüístico — trazabilidad de brechas por capa
+
+- El adaptador del especialista ahora devuelve una evidencia explícita `unavailable` para cada capa solicitada sin perfiles del runtime, en lugar de devolver una lista vacía que ocultaba qué subsistemas no tenían recursos.
+- Las abstenciones conservan idioma, capa, versión y razón; las capas con análisis continúan preservando spans y procedencia.
+- Añadida regresión para las siete capas especializadas (morfología, sintaxis, relaciones gramaticales, semántica, relaciones semánticas, pragmática y ambigüedad).
+- Esta mejora es observabilidad/contrato, no una afirmación de que existan recursos lingüísticos profundos para los 30 idiomas.
+

@@ -2852,3 +2852,12 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Se añadió memoria vectorial efímera basada en embeddings aprendidos, recuperación coseno, filtro por tag exacto, recuperación interlingüe explícita, FIFO y borrado. No serializa ni persiste. Es recuperación, no comprensión semántica.
 - DATA-188 alinea Common Voice v27 CC0 text-only y Wikisource con revisión por obra; PleIAs sigue bloqueado por acceso completo y Tatoeba no se reutiliza. Common Voice requiere descarga desde Mozilla Data Collective con email; no se afirma adquisición de archivos DATA-30.
 - Validación del HEAD de esta rama pendiente: build, suite completa, workflow de entrenamiento privado y pruebas de generación/memoria. Todos los artefactos de entrenamiento siguen privados/efímeros y se eliminan tras evaluación.
+
+
+## 2026-12-06 — segundo entrenamiento neuronal externo autorizado completado
+
+- Workflow [#47627296394](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627296394) SUCCESS. Adquirió/validó 30/30 obras exactas de la allowlist, 180.000 puntos de código, 360 registros, 134.640 ejemplos train y 44.880 holdout.
+- Configuración: 2 épocas, embedding 12, vocabulario 192, learning rate 0,02. Pérdida train 2,562339; NLL holdout 2,992838.
+- Bundle de los tres motores ejecutado y verificado en 30/30 idiomas; perfil estadístico top-1 y top-3 de identificación lingüística 100% sobre su holdout (métrica del perfil de idioma, no exactitud del predictor neuronal).
+- Checkpoint neuronal privado 105.986 bytes, SHA-256 `7180a750da420fa51770661abe8e7cdf69a12ca01a0a0446c1f3ad6449438a6e`; eliminado tras verificación. `rawTextPersisted=false`, `rawTextUploaded=false`, `independentGoldValidation=false`.
+- No se infiere calidad lingüística general ni comprensión por la verificación de runtime. Se conserva el límite de 30 obras exactas y la auditoría de memorización/retención sigue pendiente.

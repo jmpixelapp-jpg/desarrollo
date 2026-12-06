@@ -14,11 +14,11 @@ El mandato de entrega de 48 horas y la asignación histórica de responsabilidad
 
 ---
 
-# CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
+# CARPETA 2 — DATA-30: ADQUISICIÓN Y PREPARACIÓN DE ESCRITOS
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
 **Carpeta asignada:** `2/`  
-**Identificador del área:** `narrative-intelligence`  
+**Identificador del área:** `data-30`  
 **Rama:** `main`  
 **Idioma de documentación:** español  
 **Implementación:** TypeScript/JavaScript puro.

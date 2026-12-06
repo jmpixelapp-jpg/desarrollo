@@ -1,3 +1,7 @@
+> **DIRECTIVA VIGENTE RUNTIME-30 — 2026-12-06:** no se requiere validación humana externa. El asistente asume la evaluación lingüística por IA de las cinco capas, revisión adversarial, correcciones y regresiones para 30 idiomas y 97 variantes. Los antiguos contadores 0/30 y 0/97 describen la puerta humana/gold histórica y no miden el avance AI-evaluated. La cobertura IA está pendiente de medición por idioma, variante y capa. Se identificó deuda técnica: algunos loaders/manifiestos aún exigen referencias de dos revisores humanos; deben admitir procedencia `ai-reviewed` antes de activar recursos por la ruta IA. Política: [1/docs/RUNTIME30_AI_EVALUATION_POLICY.md](1/docs/RUNTIME30_AI_EVALUATION_POLICY.md). Esta directiva no modifica las puertas de DATA-30 ni COMPRENSIÓN-30.
+
+---
+
 > Política operativa central: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md). Las áreas 1, 2 y 3 trabajan simultáneamente; los gates ordenan aceptación e integración, nunca el inicio del desarrollo independiente.
 
 ---
@@ -6,7 +10,7 @@
 
 **Corte de estado:** 5 de diciembre de 2026. La fecha objetivo histórica del 3 de diciembre ya venció; no se declara el producto terminado.
 
-## Continuidad del proyecto y evidencia humana
+## Continuidad del proyecto y evidencia del proyecto
 
 Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente permite procesar únicamente las 30 fuentes concretas de la allowlist aprobada, con licencia o dominio público verificado por obra y jurisdicción. Las colecciones y adaptadores no incluidos siguen bloqueados.
 
@@ -29,7 +33,7 @@ Las carpetas **1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) avanzan simult�
 
 El commit `d3ef43a2f5668a1024b201357644a1fc9a5cd2be` pasó [Área 1 #47278461730](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461730) con **2.005/2.005 pruebas**, benchmark, auditorías de paquetes y muestras propias; Node.js 26 en Ubuntu, Windows y macOS pasó. La [integración transversal #47278461668](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461668) también pasó: Área 1 2.005/2.005, Área 2 1.204/1.204, Área 3 2.583/2.583 e integración real 23/23. Los guards de política pasaron; la adquisición/entrenamiento externo quedó omitida.
 
-**Esto no cierra la aceptación lingüística:** sigue en 0/30 idiomas y 0/97 variantes gold. Persisten la revisión independiente, los léxicos propios aprobados para zh/ja/th/vi y las brechas lingüísticas descritas en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md). No declarar terminado el producto por una CI verde.
+**Esto no cierra la evaluación lingüística funcional:** la evaluación IA por idioma/variante/capa sigue pendiente de medición documentada. Persisten brechas de recursos y cobertura lingüística descritas en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md). No declarar terminado el producto por una CI verde.
 
 ## Estado actual verificable — 4 de diciembre de 2026
 
@@ -37,9 +41,9 @@ El contador **0/30** de RUNTIME-30 es la aceptación lingüística integral pend
 
 - **Runtime técnico:** rutas de prueba para las 30 bases y las 97 etiquetas de locale catalogadas; build y suite de Área 1 aprobados en [workflow #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671). Matriz Node.js 26 Linux/Windows/macOS: success. La validación no equivale a revisión lingüística gold.
 - **Integración:** los workflows [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) pasaron en el HEAD observado `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
-- **Aceptación lingüística integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. No se promueve cobertura por catálogos, fixtures, borradores ni muestras sintéticas.
+- **Evaluación lingüística RUNTIME-30:** pendiente de medición AI-evaluated por idioma, variante y capa; no se exige validación humana externa. DATA-30 y COMPRENSIÓN-30 mantienen sus propios gates y contadores.
 - **Datos:** los borradores originales siguen sin equivaler a corpus humano gold. La primera ejecución autorizada #47502984183 adquirió temporalmente y entrenó con las 30 fuentes exactas de la allowlist: 30/30 idiomas, 90 registros, 120.000 puntos de código y verificación del perfil en 30/30; los temporales se eliminaron y no se publicaron artefactos. Esto no constituye aceptación lingüística ni comprensión profunda. Los materiales fuera de la allowlist permanecen bloqueados; una repetición sobre el runtime 0.6.37/0.4.0 sigue en validación.
-- **Brechas técnicas conocidas:** léxicos propios aprobados para zh/ja/th/vi; revisión nativa/gold por idioma/variante; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
+- **Brechas técnicas conocidas:** recursos lingüísticos y cobertura profunda por idioma/variante; adaptación de loaders/manifiestos que aún exigen referencias de dos revisores humanos para admitir procedencia `ai-reviewed`; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
 
 El estado detallado, los criterios y los pendientes están en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md) y [ESTADO_INICIAL_FASES_30_IDIOMAS.md](ESTADO_INICIAL_FASES_30_IDIOMAS.md).
 

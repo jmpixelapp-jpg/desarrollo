@@ -15,6 +15,8 @@ import {execFile} from "node:child_process";
 import {promisify} from "node:util";
 const exec=promisify(execFile);
 const HANDLE="https://hdl.handle.net/11234/1-6316";
+const REGISTRY=resolve("2/data/source-corpus-intake/target-registry.json");
+const LANGUAGE_ALIASES={english:"en",chinese:"zh",mandarin:"zh",spanish:"es",french:"fr",german:"de",russian:"ru",japanese:"ja",portuguese:"pt",italian:"it",arabic:"ar",korean:"ko",dutch:"nl",hindi:"hi",bengali:"bn",urdu:"ur",turkish:"tr",polish:"pl",swedish:"sv",persian:"fa",indonesian:"id",vietnamese:"vi",greek:"el",hebrew:"he",ukrainian:"uk",romanian:"ro",czech:"cs",thai:"th",danish:"da",norwegian:"no",tamil:"ta"};
 const LANDING="https://universaldependencies.org/download.html";
 const ARCHIVE="ud-treebanks-v2.19.tgz";
 const OUT=resolve(process.env.DATA30_ACQUISITION_DIR??"2/.private-training-corpus/sources/ud-v2.19");
@@ -39,12 +41,12 @@ async function findArchive(){
 }
 function safePaths(list){for(const raw of list.split(/\r?\n/u).filter(Boolean)){const p=raw.replace(/\\/gu,"/");if(p.startsWith("/")||/^[A-Za-z]:/u.test(p)||p.split("/").includes(".."))throw new Error("Ruta insegura en tar: "+p);}}
 function readLicense(readme,license){
- const m=readme.match(/^\s*License\s*:\s*(.+?)\s*$/imu);
+ const m=readme.match(/^\s*(?:\*\*)?License(?:\*\*)?\s*:\s*(.+?)\s*$/imu);
  const readmeValue=m?.[1]?.trim()??"";
  const licenseText=license.trim().slice(0,12000);
  const combined=(readmeValue+" "+licenseText).toLowerCase();
  let classification="REVIEW_REQUIRED";
- if(/\b(public domain|public-domain|cc0(?:-1\.0)?|creative commons zero)\b/iu.test(combined))classification="AUTO_ADMISSIBLE_PD_CC0";
+ if(/\b(public domain|public-domain|cc0(?:[- ]1\.0)?|creative commons zero)\b/iu.test(combined))classification="AUTO_ADMISSIBLE_PD_CC0";
  else if(/\b(nc|non[- ]commercial|nd|no[- ]derivatives)\b/iu.test(combined))classification="EXCLUDED_RESTRICTIVE_OR_NONCOMMERCIAL";
  else if(/\b(cc[- ]by(?:-sa)?(?:[- ][234]\.0)?|cc by(?:-sa)? [234]\.0)\b/iu.test(combined))classification="REVIEW_REQUIRED_ATTRIBUTION_OR_SHAREALIKE";
  return {readmeLicense:readmeValue,licenseFileExcerpt:licenseText,classification};
@@ -71,6 +73,59 @@ async function findTreebankDirectories(root){
  }
  await walk(root,0);return found;
 }
+
+function languageTagForTreebank(directory, languageLabel, baseTags) {
+ const candidates=[languageLabel??"",directory.replace(/^UD_/u,"").split("-")[0].replace(/_/gu," "),directory.replace(/^UD_/u,"")];
+ for(const raw of candidates){const key=raw.toLowerCase().replace(/[^\p{L}]+/gu," ").trim();const code=LANGUAGE_ALIASES[key];if(code&&baseTags.has(code))return code;}
+ return null;
+}
+function conlluSentences(text) {
+ const out=[];
+ for(const block of text.split(/\r?\n\s*\r?\n/u)){
+  const lines=block.split(/\r?\n/u), tokenLines=lines.filter(x=>x&&!x.startsWith("#")), words=[];
+  for(const line of tokenLines){const cols=line.split("\t");if(cols.length!==10||/^\d+-\d+$/u.test(cols[0])||/^\d+\.\d+$/u.test(cols[0]))continue;words.push(cols);}
+  if(!words.length)continue;
+  const textLine=lines.find(x=>x.startsWith("# text = "));
+  const sentence=(textLine?textLine.slice(9):words.map(x=>x[1]).join(" ")).trim();
+  if(!sentence)continue;
+  out.push({sentence,morphology:words.map(x=>[x[1],x[2],x[3],x[4],x[5]].join("|")).join("\n"),syntax:words.map(x=>[x[0],x[1],x[6],x[7],x[8]].join("|")).join("\n"),raw:block});
+ }
+ return out;
+}
+async function importSourceAnnotations(treebanks, root) {
+ const registry=JSON.parse(await readFile(REGISTRY,"utf8")), baseTags=new Set(registry.languages.map(x=>x.baseLanguage));
+ const rows={train:{morphology:[],syntax:[]},dev:{morphology:[],syntax:[]},test:{morphology:[],syntax:[]}},coverage={};
+ for(const tb of treebanks){
+  if(tb.classification!=="AUTO_ADMISSIBLE_PD_CC0")continue;
+  const tag=languageTagForTreebank(tb.directory,tb.languageLabel,baseTags);
+  coverage[tb.directory]={languageLabel:tb.languageLabel,matchedBaseTag:tag,counts:{}};
+  if(!tag)continue;
+  const folder=join(root,tb.directory),files=await readdir(folder);
+  for(const split of ["train","dev","test"]){
+   const file=files.find(x=>x.toLowerCase().endsWith("-ud-"+split+".conllu"));if(!file)continue;
+   const raw=await readFile(join(folder,file),"utf8"),fileHash=createHash("sha256").update(raw).digest("hex"),sentences=conlluSentences(raw);
+   for(let i=0;i<sentences.length;i++){
+    const s=sentences[i],documentId=tb.directory+"/"+file+"#sentence-"+(i+1),sha256=createHash("sha256").update(s.raw).digest("hex");
+    const provenance={rightsBasis:/public[- ]domain/iu.test(tb.readmeLicense+" "+tb.licenseFileExcerpt)?"public-domain":"CC0-1.0",rightsEvidence:"Treebank-specific README License field and LICENSE file; only PD/CC0-classified treebanks imported.",sourceUrl:HANDLE,sourceId:"UD-2.19:"+tb.directory,documentId,sha256,sourceFileSha256:fileHash,split};
+    rows[split].morphology.push({task:"morphology",sourceLanguageTag:tag,targetLanguageTag:tag,inputText:s.sentence,targetText:s.morphology,provenance,supervision:{kind:"morphological-analysis",reviewStatus:"source-annotated",definition:"Source CoNLL-U FORM, LEMMA, UPOS, XPOS and FEATS annotations.",annotationSource:"Universal Dependencies 2.19 "+file}});
+    rows[split].syntax.push({task:"syntax",sourceLanguageTag:tag,targetLanguageTag:tag,inputText:s.sentence,targetText:s.syntax,provenance,supervision:{kind:"syntactic-analysis",reviewStatus:"source-annotated",definition:"Source CoNLL-U ID, FORM, HEAD, DEPREL and DEPS annotations.",annotationSource:"Universal Dependencies 2.19 "+file}});
+   }
+   coverage[tb.directory].counts[split]={sentences:sentences.length,file,sha256:fileHash};
+  }
+ }
+ const outputDir=join(OUT,"source-annotated");await mkdir(outputDir,{recursive:true,mode:0o700});
+ const totals={};
+ for(const split of ["train","dev","test"]){
+  const combined=[];
+  for(const task of ["morphology","syntax"]){
+   const file=join(outputDir,split+"-"+task+".jsonl"),body=rows[split][task].map(x=>JSON.stringify(x)).join("\n")+(rows[split][task].length?"\n":"");
+   await writeFile(file,body,{mode:0o600});combined.push(...rows[split][task]);totals[split]??={};totals[split][task]=rows[split][task].length;
+  }
+  await writeFile(join(outputDir,split+".jsonl"),combined.map(x=>JSON.stringify(x)).join("\n")+(combined.length?"\n":""),{mode:0o600});
+ }
+ return {coverage,totals,outputDirectory:outputDir};
+}
+
 async function main(){
  await mkdir(OUT,{recursive:true,mode:0o700});
  const {url,landingUrl,archiveName,bitstreamId}=await findArchive(),archive=join(OUT,archiveName);
@@ -96,8 +151,9 @@ async function main(){
   const lang=readme.match(/^Language\s*:\s*(.+?)\s*$/imu)?.[1]?.trim()??null;
   treebanks.push({directory:dir.name,languageLabel:lang,readmeFile:readmeName??null,licenseFile:licenseName??null,...lic,splits});
  }
- const summary={dataset:"Universal Dependencies 2.19",releaseDate:"2026-11-15",officialLandingPage:LANDING,officialHandle:HANDLE,resolvedLandingUrl:landingUrl,archiveUrl:url,archive:{name:archiveName,bitstreamId,bytes:archiveBytes,sha256:await hash(archive)},acquiredAt:new Date().toISOString(),treebankCount:treebanks.length,languageLabelCount:new Set(treebanks.map(x=>x.languageLabel).filter(Boolean)).size,licenseCounts:Object.fromEntries([...new Set(treebanks.map(x=>x.classification))].map(k=>[k,treebanks.filter(x=>x.classification===k).length])),treebanks,limitations:["A UD treebank language code is not evidence of regional BCP-47 tag coverage.","CoNLL-U provides morphology and syntax annotations where populated; it does not supervise all nine DATA-30 tasks.","Only PD/CC0 treebanks are automatically admissible. Other license classes require individual rights review; NC and ND are excluded.","Source-provided annotations are not independent human verification by DATA-30.","Preserve original README, LICENSE and train/dev/test splits; do not merge evaluation splits into training."]};
+ const imported=await importSourceAnnotations(treebanks,root);
+ const summary={dataset:"Universal Dependencies 2.19",releaseDate:"2026-11-15",officialLandingPage:LANDING,officialHandle:HANDLE,resolvedLandingUrl:landingUrl,archiveUrl:url,archive:{name:archiveName,bitstreamId,bytes:archiveBytes,sha256:await hash(archive)},acquiredAt:new Date().toISOString(),treebankCount:treebanks.length,languageLabelCount:new Set(treebanks.map(x=>x.languageLabel).filter(Boolean)).size,licenseCounts:Object.fromEntries([...new Set(treebanks.map(x=>x.classification))].map(k=>[k,treebanks.filter(x=>x.classification===k).length])),sourceAnnotatedImport:imported,treebanks,limitations:["UD source language tags are mapped only to exact base tags in DATA-30; this does not establish regional BCP-47 coverage.","CoNLL-U source annotations supervise morphology and syntax only.","Only PD/CC0 treebanks are imported; other license classes remain excluded or require rights review.","Source-provided annotations are not independent human verification by DATA-30.","Original train/dev/test splits are preserved; evaluation splits are never merged into train."]};
  await writeFile(join(OUT,"UD-2.19-INVENTORY.json"),JSON.stringify(summary,null,2)+"\n",{flag:"wx",mode:0o600});
- process.stdout.write(JSON.stringify({status:"DOWNLOADED_AND_INVENTORIED",outputDirectory:OUT,archive:summary.archive,treebankCount:summary.treebankCount,languageLabelCount:summary.languageLabelCount,licenseCounts:summary.licenseCounts,autoAdmissible:summary.licenseCounts.AUTO_ADMISSIBLE_PD_CC0??0,trainingReadiness:"INVENTORY_ONLY_NOT_YET_IMPORTED"},null,2)+"\n");
+ process.stdout.write(JSON.stringify({status:"DOWNLOADED_INVENTORIED_AND_IMPORTED_SOURCE_ANNOTATIONS",outputDirectory:OUT,archive:summary.archive,treebankCount:summary.treebankCount,languageLabelCount:summary.languageLabelCount,licenseCounts:summary.licenseCounts,autoAdmissible:summary.licenseCounts.AUTO_ADMISSIBLE_PD_CC0??0,sourceAnnotatedImport:imported,trainingReadiness:"MORPHOLOGY_SYNTAX_SOURCE_ANNOTATED_SUBSET_ONLY"},null,2)+"\n");
 }
 main().catch(e=>{process.stderr.write("UD ACQUISITION FAILED: "+(e?.stack??String(e))+"\n");process.exitCode=1;});

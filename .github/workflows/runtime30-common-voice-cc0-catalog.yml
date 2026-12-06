@@ -1,0 +1,36 @@
+name: RUNTIME-30 Common Voice CC0 catalog discovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "1/scripts/discover-common-voice-cc0-candidates.mjs"
+      - "1/tests/common-voice-discovery.test.mjs"
+      - "1/package.json"
+      - ".github/workflows/runtime30-common-voice-cc0-catalog.yml"
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: runtime30-common-voice-cc0-catalog
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test metadata discovery guardrails
+        run: npm run test:common-voice-discovery --prefix 1
+      - name: Query public MDC catalog and verify CC0 metadata
+        run: node 1/scripts/discover-common-voice-cc0-candidates.mjs --output=/tmp/runtime30-common-voice-v27-catalog.json
+      - name: Publish public metadata only
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime30-common-voice-v27-public-metadata
+          path: /tmp/runtime30-common-voice-v27-catalog.json
+          if-no-files-found: error
+          retention-days: 7

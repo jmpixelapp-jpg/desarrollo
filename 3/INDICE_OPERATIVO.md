@@ -430,3 +430,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Se alineó el [plan de adquisición de datos reales](docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md) con el catálogo vigente de 97 variantes, dejando el recuento 93 como snapshot histórico del 2026-11-30.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Decimonovena tanda de reconciliación (2026-12-06)
+
+- Se aclaró en la [prioridad de interpretación](PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md) que sus cinco líneas son frentes técnicos, no un catálogo alternativo de capacidades de producto.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

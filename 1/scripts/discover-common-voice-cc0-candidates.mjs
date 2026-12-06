@@ -61,11 +61,8 @@ function datasetListUrl(page) {
   const url = new URL(API+"/datasets");
   url.searchParams.set("limit","100");
   url.searchParams.set("page",String(page));
-  // Fetch the public catalog without repeated array filters: the MDC array query
-  // encoding is not guaranteed by URLSearchParams repetition across deployments.
-  // Filter the returned, paginated catalog locally using exact CC0/release/locale checks.
-  url.searchParams.set("task","ASR");
-  url.searchParams.set("license","CC0-1.0");
+  // Fetch the complete public catalog and apply all rights/release filters locally.
+  // This avoids API array-filter encoding differences and prevents silent omissions.
   return url;
 }
 function verifySummary(item) {

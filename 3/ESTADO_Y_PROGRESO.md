@@ -509,3 +509,14 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Artefacto privado `15987829030`; no se publicaron corpus ni pesos en Git.
 - CI Área 3 `47651741315`: type-check y suite completados con `success`.
 - Pendiente: incorporar paquetes narrativos externos admitidos de Área 2 y repetir evaluación independiente por obra/fuente; construir memoria secuencial de largo alcance y medir errores semánticos reales.
+
+## 2026-12-06 — RNN secuencial 0.1.0 entrenada
+
+- Implementada RNN Elman con BPTT, embeddings Unicode propios y ocho cabezas multitarea; añadido adaptador de spans de evidencia y validador de paquetes externos de Área 2.
+- CI Área 3 `47652319264`: type-check/build y 2.897/2.897 pruebas `success`.
+- Entrenamiento `47652319162`: `success`; artefacto privado `15989081073`; 1.940 escritos DATA-77, 5.152 train, 10.368 holdout, 30 idiomas y 97 tags observados.
+- RNN: pérdida 0,319376; train 85,7725%; holdout 89,8148% frente a etiquetas débiles. `reference` 67,90%, inglés 62,67%, `en-US` 56,94%.
+- Los 5.152 ejemplos train fueron truncados a 96 tokens. El modelo no procesa aún el cuerpo completo ni memoria de una obra entre capítulos.
+- MLP ordenado 0.2.0: holdout 92,13%; la RNN no lo supera todavía. Ninguno es gold ni producción.
+- Validador de paquete externo exige procedencia/licencia del texto y de las anotaciones por separado; el script admite `COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL`. En la ejecución actual se usaron 0 ejemplos externos.
+- Integración Área 2→3 y transversal del último HEAD seguían pendientes al registrar este corte.

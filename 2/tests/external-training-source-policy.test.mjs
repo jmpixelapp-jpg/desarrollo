@@ -42,6 +42,11 @@ test("DATA-30 admits Wikisource only through per-work and jurisdiction review", 
   assert.throws(() => assertArea2ExternalDatasetAllowed("wikimedia-wikisource", "bulk-site-scrape"), /outside its approved per-work scope/u);
 });
 
-test("DATA-30 keeps historical Tatoeba imports outside the active training allowlist", () => {
-  assert.throws(() => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"), /not currently admitted/u);
+test("DATA-30 admits only the dedicated official Tatoeba CC0 original-sentence export", () => {
+  const approval = assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training-cc0-export");
+  assert.equal(approval.license, "CC0-1.0");
+  assert.throws(
+    () => assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training"),
+    /outside its dedicated CC0-only original-sentence export scope/u
+  );
 });

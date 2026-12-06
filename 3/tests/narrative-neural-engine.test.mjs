@@ -44,6 +44,7 @@ test("defines an original trainable multi-task neural architecture", () => {
   assert.equal(artifact.architecture, NARRATIVE_NEURAL_ARCHITECTURE);
   assert.ok(artifact.training.examplesSeen === training.length);
   assert.ok(artifact.training.finalTrainingLoss >= 0);
+  assert.ok(artifact.training.trainingAccuracy >= 0.75, "backpropagation should learn the separable fixture labels");
   assert.equal(artifact.training.provenanceCounts["synthetic-test"], training.length);
   assert.equal(artifact.training.provenanceCounts["external-corpus"], 0);
   assert.ok(engine.predict("dialogue", "—Volveré mañana —dijo Ana.").confidence > 0);
@@ -133,4 +134,11 @@ test("serializes and reloads a validated private neural checkpoint", () => {
   );
   const malformed = { ...artifact, encoderWeights: [[NaN]] };
   assert.throws(() => NarrativeNeuralEngine.fromArtifact(malformed), /Pesos del codificador inválidos/u);
+});
+
+test("training is deterministic for the same examples and seed", () => {
+  const config = { inputSize: 128, hiddenSize: 24, epochs: 12, learningRate: 0.04, seed: 20261206 };
+  const first = NarrativeNeuralEngine.train(training, config).exportArtifact();
+  const second = NarrativeNeuralEngine.train(training, config).exportArtifact();
+  assert.deepEqual(first, second);
 });

@@ -13,9 +13,9 @@
     "acquisitionScope": "Historical prior authorization; superseded. Source files remain quarantined under reference-only policy.",
     "authorizedForExternalRedistribution": false,
     "authorizedForModelTraining": false,
-    "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03",
-    "currentStatus": "historical-records-quarantined-under-reference-only-policy",
-    "externalTextUseAllowed": false,
+    "currentPolicyId": "OWNER-CORPUS-USE-COMPRENSION-30-2026-12-06",
+    "currentStatus": "new-sources-authorized-with-individual-rights-review; historical-29-record-lot-quarantined",
+    "externalTextUseAllowed": true,
     "copyingAllowed": false,
     "processingAllowed": false,
     "testingAllowed": false,
@@ -24,13 +24,13 @@
     "productIntegrationAllowed": false,
     "redistributionAllowed": false,
     "historicalClassification": "human_authored_public_domain_claimed_by_upstream; not a current approval",
-    "currentUse": "provenance metadata only; source text files must not be read, analyzed, processed, tested, evaluated, trained or integrated",
+    "currentUse": "New independent external sources may be admitted through Area 2 packages after individual rights, privacy, provenance and purpose review; these 29 historical records remain metadata-only and quarantined.",
     "sourceSpecificAuthorization": {
       "authorized": false,
-      "status": "not-authorized-under-reference-only-policy",
+      "status": "historical-lot-quarantined",
       "previousAuthorizationDate": "2026-12-03",
       "previousScope": "Area 3 / COMPRENSION-30 / 3/corpus/human/",
-      "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03",
+      "currentPolicyId": "OWNER-CORPUS-USE-COMPRENSION-30-2026-12-06",
       "lawfulReferenceConsultationOnly": true,
       "repeatPermissionRequiredForGeneralLicensedUse": true,
       "externalDownloadAllowed": false,
@@ -41,8 +41,13 @@
       "modelTrainingAllowed": false,
       "productIntegrationAllowed": false,
       "redistributionAllowed": false,
-      "note": "The current owner policy permits lawful consultation of external resources as technical references only. It does not authorize acquisition, storage, processing, testing, evaluation, training or product use of these 29 historical records; all source files remain quarantined."
-    }
+      "note": "This source-specific decision applies only to the 29 historical records in 3/corpus/human/; they remain quarantined. The general Area 3 authorization permits new independent external corpora for development, training and evaluation only after individual source/release rights, privacy, provenance and purpose review, via Area 2 packages."
+    },
+    "newSourceExternalTextUseAllowed": true,
+    "newSourceModelTrainingAllowed": true,
+    "newSourceEvaluationAllowed": true,
+    "newSourceUseRequiresIndividualRightsReview": true,
+    "historicalRecordUseAllowed": false
   },
   "summary": {
     "targetLanguageCount": 30,

@@ -30,4 +30,5 @@ test("rejects non-project, human-mislabeled, or third-party source material", ()
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, thirdPartyContentUsed: true }), /Solo se admite/u);
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, humanAuthored: true }), /Solo se admite/u);
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, origin: "external-corpus" }), /Solo se admite/u);
+  assert.throws(() => annotateArea2OriginalWriting({ ...valid, partition: "unknown" }), /Solo se admite/u);
 });

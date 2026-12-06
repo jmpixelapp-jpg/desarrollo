@@ -93,3 +93,14 @@ test("conditions shared neural predictions on a four-codepoint context and langu
   assert.ok(spanish.every(item=>Number.isFinite(item.score)));
   assert.notDeepEqual(english,spanish);
 });
+
+test("uses the pinned project-owned Unicode NFC implementation for neural training",()=>{
+  const sourceOptions={...options,authorizedSourceIds:new Set(["source-en"])};
+  const composed=trainRuntime30NeuralModel([
+    {sourceId:"source-en",languageTag:"en",text:"café café"},
+  ],sourceOptions);
+  const decomposed=trainRuntime30NeuralModel([
+    {sourceId:"source-en",languageTag:"en",text:"cafe\u0301 cafe\u0301"},
+  ],sourceOptions);
+  assert.deepEqual(decomposed,composed);
+});

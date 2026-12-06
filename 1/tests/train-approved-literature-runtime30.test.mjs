@@ -93,6 +93,9 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.ok(result.statisticalHoldoutTop3Recall>=0&&result.statisticalHoldoutTop3Recall<=1);
  assert.ok(result.neuralHoldoutExamples>0);
  assert.ok(Number.isFinite(result.neuralHoldoutMeanNegativeLogLikelihood));
+ assert.equal(result.neuralHoldoutVocabularyCoverage.languagesEvaluated,30);
+ assert.equal(result.neuralHoldoutVocabularyCoverage.perLanguage.length,30);
+ assert.ok(result.neuralHoldoutVocabularyCoverage.perLanguage.every(item=>item.codePoints>0&&item.codePointCoverage>=0&&item.codePointCoverage<=1&&item.distinctCodePointCoverage>=0&&item.distinctCodePointCoverage<=1));
  assert.equal(result.neuralModelSchema,"runtime30-position-aware-char-context-v4");
  assert.equal(result.neuralContextWindowSize,8);
  assert.ok(result.recordsUsedForTraining>=90);
@@ -124,7 +127,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(profile.privacy.rawSentencesStored,false);
  assert.equal(profile.privacy.ngramStringsStored,false);
  assert.equal(profile.privacy.outputMustRemainPrivate,true);
- assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.5.0");
+ assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.6.0");
  assert.equal(report.specialistCorpusPretrainingTrained,true);
  assert.equal(report.specialistCorpusPretraining.languagesTrained,30);
  assert.equal(report.specialistCorpusPretraining.layersTrained.length,9);

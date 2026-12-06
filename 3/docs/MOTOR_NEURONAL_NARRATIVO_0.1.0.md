@@ -22,7 +22,7 @@ No utiliza modelos, pesos, código, bibliotecas, APIs ni servicios neuronales de
 
 ## Uso mínimo
 
-Los ejemplos deben incluir tarea, etiqueta, idioma, variante y procedencia completa. Para datos externos se exige `origin: "external-corpus"`, `rightsVerified: true`, licencia identificada y partición/finalidad coherentes. Los datos sintéticos se etiquetan `synthetic-test` y nunca se cuentan como corpus auténtico.
+Los ejemplos deben incluir tarea, etiqueta, idioma, variante y procedencia completa, incluido `workId` estable para agrupar capítulos/fragmentos de una misma obra. Para datos externos se exige `origin: "external-corpus"`, `rightsVerified: true`, `rightsEvidenceUrl` HTTPS, licencia identificada y partición/finalidad coherentes. Los datos sintéticos se etiquetan `synthetic-test` y nunca se cuentan como corpus auténtico.
 
 ```ts
 const engine = NarrativeNeuralEngine.train(trainingExamples, {

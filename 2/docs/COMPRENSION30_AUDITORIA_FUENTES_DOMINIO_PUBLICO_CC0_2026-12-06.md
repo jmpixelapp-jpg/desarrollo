@@ -1,0 +1,208 @@
+# COMPRENSIÓN-30 — Auditoría de fuentes de dominio público y CC0
+
+**Fecha de corte:** 2026-12-06  
+**Issue de seguimiento:** [#405 — paquete narrativo autorizado para las ocho habilidades](https://github.com/jmpixelapp-jpg/desarrollo/issues/405)  
+**Rama de documentación:** `comprension30/pd-cc0-source-audit-20261206`
+
+## 1. Regla de admisión obligatoria
+
+Este documento aplica el filtro estricto solicitado para COMPRENSIÓN-30:
+
+1. Se admite únicamente el texto original cuya protección patrimonial haya expirado en la jurisdicción aplicable, con evidencia de autoría, fecha de fallecimiento, coautoría y edición; o una obra/material cuya dedicación **CC0 1.0** sea verificable.
+2. La licencia del contenedor, repositorio, artículo, software o metadatos no se presume aplicable al texto subyacente, a traducciones, ediciones, grabaciones, imágenes, anotaciones ni aportes de terceros.
+3. No se equipara “gratis”, “open access”, “open data”, “uso académico”, CC BY, CC BY-SA, CC BY-NC, Apache, MIT ni una licencia de investigación con dominio público o CC0.
+4. CC0 del conjunto de anotaciones no despeja automáticamente los derechos de la obra anotada. La admisión requiere verificar ambas capas y su procedencia.
+5. No se incorpora ningún conjunto en bloque si la licencia o los derechos varían por documento. Se filtra obra por obra y archivo por archivo.
+6. No se inventan etiquetas ni se convierte texto sin anotar en gold. Las anotaciones deben tener procedencia y evidencia verificables.
+7. No se admite material sintético como gold humano. Los datos sintéticos, si alguna vez se autorizan, deben quedar separados y no contaminar entrenamiento/evaluación humana.
+8. La consulta de recursos como referencia no constituye autorización de descarga, almacenamiento, procesamiento como corpus ni entrenamiento. La allowlist y las puertas de ingestión del repositorio siguen siendo obligatorias.
+
+### Marco brasileño aplicado como referencia de jurisdicción
+
+La Ley brasileña 9.610/1998, art. 41, fija el plazo patrimonial general en 70 años contados desde el 1 de enero del año siguiente al fallecimiento del autor. El art. 42 establece regla especial para coautoría indivisible: se cuenta desde la muerte del último coautor sobreviviente. Deben revisarse también los casos anónimos/pseudónimos, obras audiovisuales, traducciones, ediciones y normas de conflicto de leyes cuando corresponda.
+
+Fuente oficial: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm  
+Guía oficial complementaria: https://www.gov.br/museus/pt-br/centrais-de-conteudo/publicacoes/guias-e-manuais/direitos-autorais-orientacoes-gerais-para-a-aplicacao-pratica-em-museus
+
+**Importante:** esta regla de plazo no sustituye un dictamen jurídico sobre cada obra, ni autoriza copiar una edición moderna protegida de una obra cuyo original sea de dominio público.
+
+## 2. Candidatos con anotaciones: estado y alcance
+
+### 2.1 GerDraCor-Coref — candidato anotado prioritario, aprobación por obra pendiente
+
+- Fuente: https://github.com/quadrama/gerdracor-coref/tree/gold
+- Rama auditada: `gold`
+- Commit inspeccionado: `3e6f6bbbb5388de85ba2e2b125b8ceebbb45ffb5`
+- README blob SHA: `db25c9ac61726f2ba98d165b8d14f09796f3e208`
+- LICENSE blob SHA: `3bbbc1ee92562e6a2eebfc6a366f4309d06c7d54`
+- `plays.csv` blob SHA: `39a956274d482cfc8ee1bd89494f8f9b3fabeec7`
+- El README declara versión 1.5.0 y CC0 1.0 para GerDraCor-Coref. Describe textos dramáticos alemanes escritos entre 1730 y 1920, anotación manual de sintagmas nominales, eliminación de singleton mentions, anotación explícita de entidades genéricas, anáforas abstractas y menciones ambiguas (estas dos últimas solo en parte del corpus).
+- La página de la Universidad de Stuttgart describe aproximadamente 40 actos de 30 dramas. El `plays.csv` del commit contiene 47 entradas de obra/registro; no confundir número de entradas, actos parciales y obras completas.
+- Árbol de la rama inspeccionada: 2.157 archivos, 336.046.073 bytes; 1.272 archivos CoNLL bajo `conll/`, 683 TEI, 47 XMI y 145 archivos en `parallel_annotations/`. Estos son conteos de archivos, no obras independientes.
+- Las anotaciones manuales originales se almacenan en XMI; CoNLL, TEI y DIRNDL son exportaciones. Existen actos parciales y anotaciones paralelas de distintos anotadores. DIRNDL incorpora columna de hablante; TEI conserva estructura de actos/escenas y turnos.
+- Muestra técnica: `conll/Sara.xml.rjmw.0.CoNLL2012.conll`, blob SHA `f0f6fed22b09bec4c777755518f72de3f2381942`, 2.281.737 bytes, 33.147 filas-token, 11 columnas, 623 IDs de coreferencia y 9.020 filas con marca de coreferencia. Par DIRNDL SHA `0d16cb55579913658c51aaf7312998e289865136`, 33.147 filas-token y 15 columnas.
+- Cobertura directa demostrada: `reference` / correferencia. `character` y `dialogue` podrían derivarse de entidades, turnos y hablantes, pero requieren un mapeo de etiquetas y validación propios. No se debe declarar cobertura gold de `memory`, `event`, `temporal`, `causal` o `coherence` por el solo hecho de que sean obras dramáticas.
+- Riesgo de metadatos: `plays.csv` atribuye `Judas. Ein Arbeiterdrama` a “Mühsam, Ludwig”; fuentes de DraCor/TextGrid identifican a Erich Mühsam. Mantener esta obra bloqueada hasta corregir el registro con evidencia y revisar la edición.
+- La colección base GerDraCor declara CC0, pero la selección de textos/ediciones debe validarse individualmente. La lista de fechas de escritura/publicación no basta: faltan fechas de fallecimiento completas, evidencia de autoría, fuente textual exacta y revisión de traducciones/ediciones para cada obra.
+- Decisión: **no importar el corpus completo**. Candidato prioritario para revisión por obra, parser y mapeo de anotaciones; aún no es una fuente de entrenamiento aprobada.
+
+Fuentes:
+- https://www.ims.uni-stuttgart.de/en/research/resources/corpora/gerdracor-coref/
+- https://github.com/quadrama/gerdracor-coref/tree/gold
+- https://dracor.org/ger
+- https://dracor.org/doc/corpora
+- https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
+
+### 2.2 Novel Dialogues — solo *A Study in Scarlet*, candidato PD + CC0
+
+- Fuente: https://github.com/nataliehouse/noveldialogues
+- README blob SHA: `c9ee23da50332c02c28aaf9a113db83e7915d257`
+- LICENSE CC0 blob SHA: `0e259d42c996742e9e3cba14c677129b2c1b6311`
+- CSV *A Study in Scarlet* blob SHA: `a310fd3ffe15a9aa3fd286011ea8f2aa2d74df54`, aproximadamente 244 KB.
+- El esquema incluye capítulo, diálogo, hablante y receptor. Las anotaciones son manuales; el propio README reconoce que algunos receptores se infieren contextualmente y que un turno dirigido a varios receptores puede repetirse.
+- Arthur Conan Doyle falleció en 1930; la obra se publicó en 1887. Bajo el plazo general brasileño de vida +70, el plazo patrimonial venció al cierre de 2000. La obra original puede considerarse dominio público en Brasil desde 2021? **No**: el cómputo correcto es 1-ene-1931 más 70 años completos; el plazo concluye el 31-dic-2000 y queda en dominio público desde el 1-ene-2001.
+- El repositorio incluye otros tres libros cuyos autores no superan el plazo brasileño a la fecha de esta auditoría (Agatha Christie, Harry Harrison y Andre Norton): excluir esos CSV.
+- El CSV contiene campos de diálogo multilínea; el parser debe ser CSV-aware. Las líneas físicas no equivalen a filas/ejemplos.
+- Cobertura potencial: `dialogue`, `character`, relación hablante-receptor. No cubre por sí solo las otras seis habilidades.
+- Decisión: **candidato elegible provisional**, no importado ni entrenado. Antes del staging: fijar commit/release, validar estructura/duplicados/receptores, cotejar edición exacta con la obra PD, producir hashes de los bytes y revisar anotaciones.
+
+Fuentes:
+- https://github.com/nataliehouse/noveldialogues
+- https://www.gutenberg.org/ebooks/244
+- https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
+
+## 3. Fuentes de texto PD/CC0 sin anotaciones gold
+
+### 3.1 BYOB Public-Domain Book Corpus
+
+- https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
+- La ficha declara CC0-1.0 y curación de textos que el proyecto presenta como public domain only; incluye manifiestos por autor y tiers congelados.
+- La ficha indica explícitamente que el conjunto **no está anotado** y no sirve directamente para tareas supervisadas que requieren etiquetas.
+- Fuentes mezcladas: Project Gutenberg, Standard Ebooks, Internet Archive y Wikisource. La propia ficha advierte que el aparato editorial de Wikisource puede estar bajo CC BY-SA y que la normalización NFKD es derivativa.
+- Decisión: no admitir en bloque. Posible fuente de texto solamente tras seleccionar cada obra, verificar derechos en Brasil, excluir aparato editorial/traducciones protegidas, fijar release y cotejar checksum. No es gold para las ocho habilidades.
+
+### 3.2 PleIAs Common Corpus
+
+- https://huggingface.co/datasets/PleIAs/common_corpus
+- La ficha describe 2,27 billones de tokens, multilingüe y trazabilidad a nivel de documento, con materiales no protegidos y materiales licenciados.
+- La categoría “open licensed” no equivale a dominio público/CC0. Solo serían elegibles documentos individualmente demostrados como dominio público, con derechos de edición y transcripción resueltos.
+- La lectura completa del conjunto ya había fallado por límites de tamaño del row group; no existe un lote PD/CC0 concreto validado para COMPRENSIÓN-30.
+- Decisión: no incorporar en bloque ni declarar corpus adquirido. Mantener como búsqueda documental por registro, solo si es posible obtener y verificar procedencia/bytes/rights.
+
+### 3.3 GerDraCor completo
+
+- https://dracor.org/ger
+- La colección declara CC0 y ofrece cientos de obras, pero cubre autores y fechas de los siglos XVI a XX, con variación de derechos por obra/edición.
+- Decisión: fuente de candidatos, no allowlist global. La licencia CC0 de la infraestructura no prueba que todas las ediciones/transcripciones de terceros sean PD en Brasil.
+
+### 3.4 Tatoeba CC0 — auxiliar lingüístico ya procesado en otra etapa, no corpus narrativo gold
+
+- El proyecto tiene un registro previo de exportación oficial CC0; 86.952 documentos aceptados en 20 idiomas y evaluación de 8.658 documentos para cinco idiomas base (bn, en, fr, ru, uk). Hash registrado: `57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460`; workflow run `47084507789`; artifact `15707972492`.
+- Este recurso aporta frases/traducciones y señal lingüística; no aporta gold narrativo completo de las ocho habilidades. No debe contarse como DATA-30 narrativo.
+- No reabrir ni duplicar su pipeline; consultar `2/docs/TATOEBA_CORPUS_TRAINING_AND_AUDIT.md` y la política vigente antes de cualquier reutilización.
+
+### 3.5 Common Voice CC0 — auxiliar de frases, no narrativa
+
+- El texto de frases del corpus puede tener licencia CC0 según la versión/exportación; no se debe confundir con audio, voz, identidad de hablantes ni narraciones.
+- Puede servir como señal lingüística auxiliar tras comprobar release/idioma/registro concreto. No es gold de memoria, eventos, causalidad o coherencia narrativa.
+
+## 4. Fuentes descartadas bajo el filtro solicitado
+
+| Fuente | Motivo de exclusión |
+|---|---|
+| LitBank | Anotaciones CC BY 4.0, no CC0. Aunque las obras fuente sean PD, las etiquetas no superan el filtro. |
+| OpenBoek | CC BY 4.0; no CC0. |
+| Whisperbook PDNC | Anotaciones CC BY 4.0; no CC0. |
+| AMI Meeting Corpus | Transcripciones/anotaciones CC BY 4.0. |
+| Fables-DTR | Apache 2.0 y traducciones/textos con derechos no despejados; no CC0. |
+| EventStoryLine | CC BY 3.0; textos periodísticos subyacentes requieren derechos. |
+| Two-Annotator Short Stories | CC BY 4.0; no CC0. |
+| Roadtrip Nation personal narratives | CC BY 4.0 y derechos de relatos/videos de origen no resueltos. |
+| MAVEN-ERE | Licencia del repositorio/software no despeja texto de Wikipedia ni anotaciones; no hay evidencia CC0 integral. |
+| GUM | Licencia varía por texto fuente; incluye CC BY-NC-SA y otras condiciones. |
+| CorefUD 1.4 | Licencias mixtas, incluye CC BY-NC y NC-SA. |
+| KoCoNovel | CC BY-SA 4.0. |
+| GLUCOSE / GOLEMcoref | CC BY-NC 4.0 o restricciones no comerciales/derechos de fanfiction. |
+| SHARE | Apache para empaquetado no despeja derechos de guiones cinematográficos; anotación automatizada. |
+| Narrative Dialogue Dataset (2026) | CC BY 4.0 y textos de origen de terceros; no CC0. |
+| ATANT | CC BY 4.0 y benchmark que declara no ser para entrenamiento de modelos de lenguaje. |
+| Hippocorpus | Acuerdo de uso abierto, no dedicación CC0 ni garantía de derechos subyacentes; además contiene información personal sensible. |
+| Harvard Public Domain Corpus | Acceso sujeto a solicitud y limitación a usos sin fines de lucro/investigación; no satisface la política de uso libre requerida. |
+| NFRD | El OSF declara CC0 para el paquete y hay transcripciones de recuerdo revisadas por humanos, pero los estímulos/transcripciones de las cuatro narraciones de terceros requieren despejar derechos y relación derivada; no se incorpora hasta verificar cada historia, consentimiento y privacidad. |
+| FilmFestival / OpenNeuro ds004042 | Datos principales de neuroimagen/eventos; no se encontró transcripción textual narrativa apta para el entrenamiento. |
+| Corpus sintéticos o anotaciones automáticas | No se aceptan como gold humano. |
+
+La lista es una decisión de esta auditoría, no una afirmación de que todos esos recursos sean ilegales: se excluyen porque no cumplen el criterio positivo más estricto solicitado.
+
+## 5. Matriz de cobertura para COMPRENSIÓN-30
+
+| Habilidad | Candidato con evidencia PD/CC0 actual | Estado |
+|---|---|---|
+| `character` | Novel Dialogues (personajes asociados a hablantes); GerDraCor (entidades/coref) | Parcial, validación pendiente |
+| `memory` | Ningún gold humano PD/CC0 con estímulos y derechos despejados | Bloqueado |
+| `event` | Ningún gold humano PD/CC0 validado | Bloqueado |
+| `dialogue` | Novel Dialogues / *A Study in Scarlet*; GerDraCor DIRNDL hablantes | Candidato, validación pendiente |
+| `reference` | GerDraCor-Coref | Candidato, aprobación por obra pendiente |
+| `temporal` | Ningún gold humano PD/CC0 validado | Bloqueado |
+| `causal` | Ningún gold humano PD/CC0 validado | Bloqueado |
+| `coherence` | Ningún gold humano PD/CC0 validado | Bloqueado |
+
+**No se debe fabricar cobertura** mediante la conversión de etiquetas de otra tarea sin un protocolo documentado, ni inferir gold a partir del mero texto de una obra.
+
+## 6. Registro obligatorio para cada futuro archivo elegible
+
+Cada documento/ejemplo debe registrar, como mínimo:
+
+- `id`, `documentId`, `sourceDocumentId`, `workId`
+- idioma y variante exactos
+- nombre de obra, autor, fechas relevantes, coautores y fuente de autoridad para fechas
+- edición, editor, traductor, transcriptor y origen exacto de los bytes
+- release/tag/commit inmutable y ruta dentro del paquete
+- licencia del texto subyacente y licencia de anotaciones, separadas
+- URL de evidencia legal/licencia y evidencia de dominio público en jurisdicción de uso
+- SHA-256 del archivo fuente y del ejemplo procesado
+- estado de privacidad y consentimiento, cuando aplique
+- permisos explícitos de almacenamiento, procesamiento, entrenamiento y evaluación
+- tarea, etiqueta, spans/offsets, guideline y versión de anotación
+- anotador/revisor identificable en el registro interno autorizado; no publicar datos personales
+- partición por obra completa, evitando que el mismo `workId` aparezca en train y holdout.
+
+## 7. Puertas de ingestión y entrenamiento
+
+No descargar/importar/stagear ni activar entrenamiento por el mero hecho de que una fuente figure como candidata en este documento.
+
+Orden requerido:
+
+1. Verificar texto, edición, autoría, jurisdicción, coautoría y licencia CC0/PD.
+2. Verificar por separado la licencia de anotaciones y su alcance.
+3. Confirmar que la política/allowlist vigente del repositorio autoriza expresamente la fuente y la ruta de entrenamiento.
+4. Obtener bytes desde una fuente autorizada; fijar release/commit y SHA-256.
+5. Parsear sin perder spans, normalización, turnos, offsets o estructura; crear auditoría de duplicados.
+6. Validar etiquetas con guideline y revisión humana independiente; no sintetizar etiquetas.
+7. Construir JSONL privado con metadatos por ejemplo.
+8. Separar train/test por `workId` sin solapamiento.
+9. Validar DATA-30: ocho tareas, al menos dos clases por tarea en train, cobertura en holdout y permisos completos.
+10. Solo después ejecutar el entrenador autorizado: `npm run neural:train -- <train.jsonl> <test.jsonl> /tmp/comprension30-checkpoint.json`.
+11. Revisar métricas por tarea/idioma/variante y mantener checkpoint privado fuera de Git.
+
+## 8. Estado real a la fecha
+
+- Fuentes externas inspeccionadas y decisiones registradas; ver comentarios del issue #405.
+- GerDraCor-Coref: auditoría técnica de commit/árbol y muestra CoNLL/DIRNDL; aprobación legal por obra pendiente.
+- Novel Dialogues / *A Study in Scarlet*: candidato provisional PD Brasil + CC0 anotaciones; parser, edición y paquete privado pendientes.
+- BYOB y Common Corpus: fuentes potenciales de texto, no gold; no lote admitido.
+- No se descargó ni se incorporó ningún nuevo corpus de esta auditoría.
+- No se creó DATA-30 narrativo validado.
+- No se ejecutó el entrenamiento de ocho habilidades ni se produjo checkpoint de COMPRENSIÓN-30.
+- El issue #405 sigue abierto porque el bloqueo real permanece: faltan ejemplos gold elegibles para completar las ocho tareas.
+
+## 9. Registro de evidencias del issue #405
+
+- Novel Dialogues: https://github.com/jmpixelapp-jpg/desarrollo/issues/405#issuecomment-7456366189
+- Auditoría inicial de nuevas fuentes PD/CC0: https://github.com/jmpixelapp-jpg/desarrollo/issues/405#issuecomment-7456381593
+- GerDraCor-Coref, revisión técnica/derechos: https://github.com/jmpixelapp-jpg/desarrollo/issues/405#issuecomment-7456393690
+- Corrección y alcance por habilidad: https://github.com/jmpixelapp-jpg/desarrollo/issues/405#issuecomment-7456404691
+
+---
+
+**Conclusión:** existen candidatos reales con licencia CC0 y/o textos potencialmente en dominio público, pero hoy no hay evidencia suficiente para declarar un paquete completo, legalmente validado y etiquetado para las ocho habilidades. La prioridad es convertir los candidatos en selecciones por obra con derechos, hashes, etiquetas y particiones comprobadas; no relajar el filtro ni iniciar entrenamiento parcial.

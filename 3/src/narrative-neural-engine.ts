@@ -155,7 +155,8 @@ function validateExample(example: NarrativeNeuralExample, operation: "training" 
     example.provenance.purpose === "evaluation", "Finalidad de datos no admitida.");
   if (example.provenance.origin === "external-corpus") {
     invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
-      typeof example.provenance.sourceUrl === "string" && /^https:\/\//u.test(example.provenance.sourceUrl) &&\n      typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl) &&
+      typeof example.provenance.sourceUrl === "string" && /^https:\/\//u.test(example.provenance.sourceUrl) &&
+      typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl) &&
       typeof example.provenance.checksumSha256 === "string" && /^[a-f0-9]{64}$/iu.test(example.provenance.checksumSha256) &&
       example.provenance.privacyReviewed === true &&
       (operation === "training" ? example.provenance.trainingAllowed === true : example.provenance.evaluationAllowed === true) &&

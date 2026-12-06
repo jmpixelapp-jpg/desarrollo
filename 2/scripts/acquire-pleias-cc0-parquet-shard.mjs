@@ -74,16 +74,17 @@ function exampleFromDocument(record, task, inputText, targetText, split, kind, r
     task, sourceLanguageTag: tag, targetLanguageTag: tag,
     inputText: inputText.trim().slice(0, 8192), targetText: targetText.trim().slice(0, 8192),
     provenance: {
-      rightsBasis: "CC0-1.0",
-      rightsEvidence: "Per-document license field explicitly CC0-1.0; open_type=Open Culture; pinned dataset revision " +
+      rightsBasis: record.license === "cc0-1.0" ? "CC0-1.0" : "public-domain",
+      rightsEvidence: "Per-document license field explicitly " + record.licenseText + " (" + record.license + "); PleIAs dataset card classifies Public Domain as uncopyrighted and distinguishes US federal public domain; Open Culture; " +
+        PLEIAS_DATASET_URL + "; original source " + record.sourceUrl + "; pinned dataset revision " +
         PLEIAS_DATASET_REVISION + "; complete Parquet shard SHA-256 " + PLEIAS_PINNED_SHARD.lfsOid,
       sourceUrl: record.sourceUrl,
-      sourceId: "PleIAs-common-corpus-CC0:" + PLEIAS_DATASET_REVISION + ":" + PLEIAS_PINNED_SHARD.path,
+      sourceId: "PleIAs-common-corpus-PD-CC0:" + PLEIAS_DATASET_REVISION + ":" + PLEIAS_PINNED_SHARD.path,
       documentId: record.documentId, sha256: record.textSha256, split
     },
     supervision: {
       kind, reviewStatus, definition,
-      annotationSource: "Per-document CC0 source record and deterministic transformation of its original text; no external labels fabricated."
+      annotationSource: "Per-document Public Domain or CC0 source record and deterministic transformation of its original text; no external labels fabricated."
     }
   };
 }
@@ -129,7 +130,7 @@ function makeTaskExamples(record, split) {
 }
 async function main() {
   if (process.argv.slice(2).includes("--help")) {
-    process.stdout.write("DATA-30 PleIAs CC0-only pinned Parquet shard acquisition; no Mozilla credentials.\n");
+    process.stdout.write("DATA-30 PleIAs Public Domain/CC0 pinned Parquet shard acquisition; no Mozilla credentials.\n");
     return;
   }
   assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training-pinned-shard");
@@ -155,13 +156,15 @@ async function main() {
   if (revisionAfter !== revisionBefore) fail("la revisión del dataset cambió durante la descarga.");
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const prepared = preparePleiasRows(rawRows, { catalog, datasetVersion: "2026-05-06", allowAttribution: false });
-  const cc0Records = prepared.accepted.filter(record => record.license === "cc0-1.0");
-  const excludedPublicDomain = prepared.accepted.length - cc0Records.length;
-  if (cc0Records.length === 0) fail("el shard no contiene filas Open Culture con licencia individual CC0-1.0 y URL fuente verificable.");
+  const eligibleRecords = prepared.accepted.filter(record => ["public-domain", "cc0-1.0"].includes(record.license));
+  const excludedUnapprovedRows = prepared.accepted.length - eligibleRecords.length;
+  const publicDomainRecords = eligibleRecords.filter(record => record.license === "public-domain");
+  const cc0Records = eligibleRecords.filter(record => record.license === "cc0-1.0");
+  if (eligibleRecords.length === 0) fail("el shard no contiene filas Open Culture con licencia individual Public Domain o CC0 y URL fuente verificable.");
   const output = { train: [], dev: [], test: [] };
   const documents = new Set(), baseLanguages = new Set(), exactRegionalTags = new Set();
   const taskCounts = Object.fromEntries(TASKS.map(task => [task, { train: 0, dev: 0, test: 0 }]));
-  for (const record of cc0Records) {
+  for (const record of eligibleRecords) {
     const split = splitForDocument(record.sourceRecordId);
     documents.add(record.documentId); baseLanguages.add(record.baseLanguage);
     if (record.languageTagWasExact && record.languageTag !== record.baseLanguage) exactRegionalTags.add(record.languageTag);
@@ -173,14 +176,16 @@ async function main() {
     await writeFile(join(dir, split + ".jsonl"), body, { mode: 0o600 });
   }
   const manifest = {
-    status: "PLEIAS_PINNED_SHARD_CC0_TASK_EXAMPLES_ACQUIRED",
+    status: "PLEIAS_PINNED_SHARD_PD_CC0_TASK_EXAMPLES_ACQUIRED",
     datasetId: PLEIAS_DATASET_ID, datasetUrl: PLEIAS_DATASET_URL,
     datasetRevision: PLEIAS_DATASET_REVISION, datasetRevisionVerifiedBeforeAndAfter: true,
     shardPath: PLEIAS_PINNED_SHARD.path, shardBytes: bytes.byteLength,
     shardSha256: sha256, shardLfsOidMatched: true, sourceRowsScanned: rawRows.length,
     openCultureRowsAcceptedByBaseFilter: prepared.accepted.length,
-    individualCc0DocumentsAccepted: cc0Records.length,
-    publicDomainRowsExcludedUntilJurisdictionReview: excludedPublicDomain,
+    individualPublicDomainOrCc0DocumentsAccepted: eligibleRecords.length,
+    publicDomainDocumentsAccepted: publicDomainRecords.length,
+    cc0DocumentsAccepted: cc0Records.length,
+    unapprovedRowsExcluded: excludedUnapprovedRows,
     uniqueSourceDocuments: documents.size,
     baseLanguagesRepresented: [...baseLanguages].sort(),
     exactRegionalTagsRepresented: [...exactRegionalTags].sort(), taskCounts,
@@ -191,7 +196,7 @@ async function main() {
       "Regional labels are emitted only when the source row itself carries an exact target BCP-47 tag.",
       "Syntax is weak word-order reconstruction, not a dependency parse.",
       "Comprehension is source-span cloze, not expert-authored question answering.",
-      "Only individually CC0-1.0 source documents are admitted; jurisdiction-limited public-domain rows are excluded.",
+      "Only per-document Public Domain or CC0 source records are admitted; US federal Public Domain, typo labels, unknown and incompatible licenses are excluded.",
       "All derived examples inherit the exact source document split; no document crosses train/dev/test."
     ],
     sourceTextIncludedInManifest: false, rawRowsIncludedInManifest: false,

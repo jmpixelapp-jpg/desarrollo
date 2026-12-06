@@ -13,7 +13,7 @@ Un único modelo y un único conjunto JSONL; las nueve tareas se intercalan en e
 | Reconocimiento lingüístico | Common Voice Text LID CC0 | Etiqueta `lang` proporcionada por la fuente (`source-annotated`) |
 | Morfología | Wikidata Lexeme CC0 | Lemas, formas y rasgos gramaticales estructurados (`source-annotated`) |
 | Sintaxis | Common Voice CC0 | Recuperación de orden de tokens tras permutación determinista (`machine-derived`, proxy débil; no es análisis sintáctico gold) |
-| Semántica | Wikidata CC0 + World Factbook CC0 | Relaciones RDF y hechos estructurados (`source-annotated` en las relaciones de origen; transformación a ejemplos marcada según proceda) |
+| Semántica | Wikidata CC0 + World Factbook CC0 | Relaciones RDF de origen (`source-annotated`) y hechos del Factbook transformados a ejemplos (`machine-derived`) |
 | Contexto | Finance Sentences Spanish CC0 + literatura polaca PD/CC0 | Pares de oraciones/párrafos adyacentes (`machine-derived`) |
 | Comprensión | Common Voice CC0 | Cloze de un token en contexto (`machine-derived`, proxy débil; no es QA gold) |
 | Generación | Common Voice CC0 + textos Spanish/Polish CC0 | Continuación de prefijo/sufijo o párrafo (`machine-derived`) |
@@ -49,9 +49,11 @@ Los dos workflows de MDC omiten la descarga si falta el secreto, pero el workflo
 
 - ONU run `47642274267`: adquisición/importación completadas; 60.000 pares de traducción en el artefacto.
 - Catálogo MDC CC0 run `47643162995`: inventariados 47 candidatos NLP; tres fuentes pequeñas seleccionadas tras revisar los derechos del contenido subyacente.
-- Common Voice run `47642961798`: no descargó porque `MDC_API_KEY` está vacío.
-- UD 2.19: los treebanks PD/CC0 encontrados no corresponden a tags base DATA-30; no hay ejemplos UD utilizables por ahora.
-- Wikidata estructurado y Lexeme estaban en adquisición; sin artefactos verificados al último chequeo.
+- Common Voice runs `47642961798` y `47643558408`: no descargaron porque `MDC_API_KEY` está vacío.
+- Wikidata Lexeme run `47643029461`: success; 10.391 train, 375 dev y 813 test en 27/30 idiomas base; artefacto CC0 publicado.
+- UD 2.19 run `47643072407`: inventario completo, un treebank PD/CC0 (Old Turkish) sin tag DATA-30 y cero ejemplos importables.
+- Wikidata estructurado run `47642435156`: consulta aún en curso, sin artefacto al último chequeo.
+- Lexeme CC0 sí tiene artefacto; tres códigos base (hi, ur, no) no devolvieron filas.
 - No hay checkpoint de nueve objetivos válido. Los intentos anteriores se cancelaron o fallaron antes del entrenamiento; no se presentan como entrenamiento completado.
 
 ## Criterio de finalización

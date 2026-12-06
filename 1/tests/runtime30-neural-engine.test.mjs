@@ -231,8 +231,8 @@ test("reserves neural vocabulary entries for every language instead of letting f
     {sourceId:"source-en",languageTag:"en",text:"aaaaaaaaaa"},
     {sourceId:"source-es",languageTag:"es",text:"bbbbbbbbbb"},
     {sourceId:"source-zh",languageTag:"zh-Hans",text:"漢漢漢漢漢字字字字字"},
-    {sourceId:"source-ar",languageTag:"ar",text:"سلامسلامسلام"},
-    {sourceId:"source-ta",languageTag:"ta",text:"தமிழ்தமிழ்தமிழ்"},
+    {sourceId:"source-ar",languageTag:"ar",text:"س".repeat(10)+"لام"},
+    {sourceId:"source-ta",languageTag:"ta",text:"த".repeat(10)+"மிழ்"},
   ];
   const checkpoint=trainRuntime30NeuralModel(multilingual,{
     ...options,

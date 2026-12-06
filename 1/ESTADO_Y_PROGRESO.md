@@ -1,3 +1,14 @@
+## 2026-12-06 — cobertura multiescritura y validación del motor estadístico
+
+- El vocabulario neuronal deja de construirse únicamente con el top global de caracteres: ahora reserva una cuota de puntos de código por cada idioma de entrenamiento antes de completar los espacios restantes por frecuencia global. Esto evita que los caracteres frecuentes de unos pocos idiomas expulsen escrituras completas del vocabulario compartido.
+- Se añadió una condición explícita: el tamaño del vocabulario debe permitir al menos un carácter por idioma más el token desconocido. Las regresiones cubren inglés, español, chino, árabe y tamil, y prueban que los caracteres de esas escrituras sobreviven al límite.
+- El adaptador estadístico ahora resuelve cada etiqueta mediante el catálogo oficial de RUNTIME-30 y se abstiene ante idiomas desconocidos, variantes no autorizadas o etiquetas no canónicas; no produce rankings para una etiqueta inválida.
+- Se añadieron pruebas para las abstenciones estadísticas y la cobertura de vocabulario multiescritura.
+- Commit: `8b3d43d803e1fc9dd620f736b627c136043746ab` (reserva de vocabulario por idioma y pruebas multiescritura). Los cambios estadísticos y su documentación se agrupan en el commit de seguimiento.
+- La compilación y las pruebas de esta última modificación están pendientes de CI; no se declara todavía aprobada la nueva cobertura ni entrenamiento completado.
+
+---
+
 ## 2026-12-06 — eficiencia del motor lingüístico especializado
 
 - El especialista ahora omite por completo el runtime lingüístico cuando la solicitud no contiene ninguna capa que le corresponda; por ejemplo, una solicitud solo de ortografía ya no dispara análisis morfológico/sintáctico innecesario.

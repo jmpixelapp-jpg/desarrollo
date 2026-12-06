@@ -62,3 +62,14 @@ test("assigns a distinct evidence identifier to repeated analyses with identical
  const second=await engine.analyze(input);
  assert.notEqual(first.evidence[0]?.evidenceId,second.evidence[0]?.evidenceId);
 });
+
+
+test("abstains for unsupported and non-canonical language tags instead of silently scoring",async()=>{
+ const {profileJson,profileSha256}=makeProfile();
+ const engine=new Runtime30CharacterNgramStatisticalEngine({profileJson,profileSha256});
+ for(const languageTag of ["xx","EN-us","es-MX"]) {
+  const result=await engine.analyze({text:"the quiet garden",languageTag,requestedLayers:["orthography"]});
+  assert.equal(result.evidence.length,0);
+  assert.match(result.diagnostics.join(" "),/not an exact catalogued RUNTIME-30 tag/);
+ }
+});

@@ -2,6 +2,7 @@
  * RUNTIME-30 — statistical engine adapter for the private hashed n-gram profile.
  * Scores orthographic evidence only; it never assigns a language or confidence.
  */
+import { resolveLanguageTag } from "./language-catalog.js";
 import {
   createCharacterNgramProfileJsonScorer,
   type CharacterNgramProfileScorerSession,
@@ -43,6 +44,15 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {
+    const language = resolveLanguageTag(request.languageTag);
+    if (language.status !== "catalogued" || language.canonicalTag !== request.languageTag) {
+      return {
+        engine: "statistical",
+        engineVersion: this.#session.profile.schemaVersion,
+        evidence: [],
+        diagnostics: ["Statistical scoring abstained: requested language tag is not an exact catalogued RUNTIME-30 tag."],
+      };
+    }
     if (!request.requestedLayers.includes("orthography")) {
       return {
         engine: "statistical",
@@ -69,7 +79,7 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
       };
     }
     const top = result.candidates[0];
-    const requestedBase = request.languageTag.split("-")[0]?.toLowerCase();
+    const requestedBase = language.baseLanguage;
     const requestedIndex = result.candidates.findIndex(candidate => candidate.baseLanguage === requestedBase);
     const requestedCandidate = requestedIndex < 0 ? undefined : result.candidates[requestedIndex];
     return {

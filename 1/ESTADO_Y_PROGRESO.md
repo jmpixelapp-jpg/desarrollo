@@ -1,3 +1,14 @@
+## 2026-12-06 — primera implementación neuronal propia incorporada
+
+- Añadido `src/runtime30-neural-engine.ts`: baseline neuronal entrenable de siguiente punto de código Unicode (embedding, capa tanh y softmax), entrenamiento SGD determinista, inferencia top-k, serialización/validación de checkpoint e implementación del contrato del motor neuronal.
+- Añadida suite `tests/runtime30-neural-engine.test.mjs`: determinismo, descenso de pérdida, bloqueo de IDs fuera de la allowlist entregada, Unicode, round-trip del checkpoint e integración contractual.
+- Añadida guía `docs/RUNTIME30_NEURAL_ENGINE_BASELINE.md`; exports públicos añadidos a `src/index.ts`.
+- **No afirmar entrenamiento real con corpus externo:** el módulo está implementado, pero aún no se ha ejecutado en CI ni se ha conectado al cargador de las 30 obras autorizadas. No hay checkpoint privado real en esta entrega.
+- Limitación explícita: modelo de contexto de un carácter; no es LLM, Transformer, parser ni comprensión semántica. El checkpoint serializado puede contener patrones memorizados y permanece privado hasta auditoría específica.
+- Siguiente trabajo paralelo: conectar un cargador de manifiesto con verificación criptográfica y de licencia; construir pruebas estadísticas de perfiles y sesgo; extender los recursos lingüísticos y la evaluación adversarial; ejecutar CI y corregir todos los fallos antes de declarar integración.
+
+---
+
 ## 2026-12-06 — autorización expresa para el motor neuronal y desarrollo simultáneo
 
 - El propietario amplió expresamente los permisos RUNTIME-30 mediante `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`: se autoriza diseñar, implementar, entrenar, ajustar, evaluar, ejecutar e integrar un motor neuronal multilingüe propio.

@@ -1,0 +1,66 @@
+name: COMPRENSIÓN-30 external annotated multitask training
+
+on:
+  pull_request:
+    paths:
+      - "2/data/external-litbank/**"
+      - "2/data/external-storysparkqa/**"
+      - "3/src/narrative-approved-external-supervision.ts"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/multilingual-document-understanding.ts"
+      - "3/src/narrative-neural-evidence-adapter.ts"
+      - "3/tests/multilingual-document-understanding-neural.integration.test.mjs"
+      - "3/src/narrative-neural-multitask-training.ts"
+      - "3/scripts/train-narrative-external-multitask.mjs"
+      - "3/tests/narrative-approved-external-supervision.test.mjs"
+      - "3/package.json"
+      - ".github/workflows/comprension30-external-neural-training.yml"
+  push:
+    branches: [main]
+    paths:
+      - "2/data/external-litbank/**"
+      - "2/data/external-storysparkqa/**"
+      - "3/src/narrative-approved-external-supervision.ts"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-multitask-training.ts"
+      - "3/scripts/train-narrative-external-multitask.mjs"
+      - "3/tests/narrative-approved-external-supervision.test.mjs"
+      - "3/package.json"
+      - ".github/workflows/comprension30-external-neural-training.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-multitask-training:
+    name: Train eight heads from reviewed external annotations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pinned project sources
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install project TypeScript
+        working-directory: 3
+        run: npm install --no-audit --no-fund
+      - name: Build original COMPRENSIÓN-30 engine
+        working-directory: 3
+        run: npm run build
+      - name: Test external provenance, annotation alignment and all eight task mappings
+        working-directory: 3
+        run: node --test tests/narrative-approved-external-supervision.test.mjs tests/narrative-neural-engine.test.mjs tests/multilingual-document-understanding-neural.integration.test.mjs
+      - name: Train all eight neural heads on reviewed external data
+        working-directory: 3
+        run: node scripts/train-narrative-external-multitask.mjs
+      - name: Publish weights and aggregate attribution report (no raw corpus)
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-external-neural-multitask
+          path: |
+            3/artifacts/comprension30-external-neural-model.json
+            3/artifacts/comprension30-external-neural-training-report.json
+          if-no-files-found: error
+          retention-days: 30

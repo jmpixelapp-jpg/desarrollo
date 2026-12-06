@@ -21,8 +21,8 @@ El proyecto puede crear textos originales mediante el asistente para probar la a
 
 Un idioma solo suma cuando cumple el criterio de aceptación de su fase y existe evidencia reproducible (archivo/registro, prueba, ejecución y commit). Los contadores no se heredan entre fases: RUNTIME-30 no implica DATA-30; DATA-30 no implica COMPRENSIÓN-30. La cobertura de un idioma en una fase no acredita las siguientes.
 
-## Siguiente trabajo
+## Siguiente trabajo — registro histórico sustituido por desarrollo paralelo
 
-1. Carpeta 1: cerrar el primer recorrido de runtime y repetir el patrón por los 30 idiomas.
-2. Tras cerrar RUNTIME-30, Carpeta 2: preparar y almacenar documentos originales de escritos por idioma y tipos textuales, sin placeholders vacíos.
-3. Tras cerrar DATA-30, Carpeta 3: ejecutar comprensión real sobre esos documentos, con resultados persistidos y tests por idioma/fenómeno.
+La secuencia numerada siguiente conserva la propuesta del corte inicial del 1 de diciembre de 2026. **No es una instrucción vigente:** queda sustituida por la regla maestra de desarrollo simultáneo del 4 de diciembre y por `DESARROLLO_PARALELO_3_AREAS.md`.
+
+Trabajo vigente: Área 1 continúa RUNTIME-30; Área 2 continúa DATA-30 (adquisición, preparación, custodia e ingesta); Área 3 continúa COMPRENSIÓN-30 sobre entradas autorizadas disponibles y fixtures identificados. Los gates de cada área condicionan su aceptación y las integraciones dependientes, no el inicio ni la continuación del trabajo independiente.

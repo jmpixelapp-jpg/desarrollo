@@ -147,10 +147,13 @@ export function createRuntime30AIEvaluationReport(
       ? "failed"
       : selected.length > 0 && selected.every(item => item.technicalCiStatus === "passed")
         ? "passed" : "pending";
-    const aiEvaluationStatus: Runtime30AIEvaluationStatus = failedCases > 0
+    const aiEvaluationStatus: Runtime30AIEvaluationStatus = failedCases > 0 ||
+      technicalCiStatus === "failed" || runtimeExecutionStatus === "rejected"
       ? "failed"
       : selected.length === 0 ? "pending"
-      : missingCells.length === 0 ? "accepted-internal" : "partial";
+      : missingCells.length === 0 && implementationStatus === "implemented" &&
+        runtimeExecutionStatus === "executed" && technicalCiStatus === "passed"
+        ? "accepted-internal" : "partial";
     return Object.freeze({
       languageTag: tag.languageTag, baseLanguage: tag.baseLanguage, isVariant: tag.isVariant,
       cases: selected.length, passedCases, failedCases, inconclusiveCases,

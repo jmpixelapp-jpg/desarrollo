@@ -112,6 +112,8 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(report.withinWorkHoldoutEvaluation.scope,"same-source interleaved internal holdout; not independent external gold");
  assert.equal(report.neuralModel.holdoutScope,"interleaved 25 percent of each same allowlisted literary work per language; internal diagnostic, not independent gold");
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");
+ assert.ok(report.limitations.some(item=>item.includes("every fourth block across 16 contiguous blocks")));
+ assert.ok(report.limitations.every(item=>!item.includes("final 25%")));
  assert.equal(report.withinWorkHoldoutEvaluation.recordsEvaluated,30);
  assert.equal(report.withinWorkHoldoutEvaluation.languagesEvaluated,30);
  assert.ok(report.withinWorkHoldoutEvaluation.perLanguage.every(item=>item.rankOfExpectedLanguage>=1&&item.rankOfExpectedLanguage<=30));

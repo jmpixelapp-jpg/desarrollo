@@ -4,7 +4,7 @@ import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
-import {processLanguageDocument,trainRuntime30NeuralModel,serializeRuntime30NeuralCheckpoint} from "../dist/index.js";
+import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,serializeRuntime30NeuralCheckpoint} from "../dist/index.js";
 import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
@@ -106,6 +106,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const accumulator=createCharacterNgramAccumulator();
  const sourceRows=[];
  const neuralTrainingDocuments=[];
+ const neuralHoldoutDocuments=[];
  const probeSamples=new Map();
  const holdoutSamples=new Map();
  const languageSeen=new Set();
@@ -145,6 +146,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
     });
    }
    neuralTrainingDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:trainingCodePoints.join("")});
+   neuralHoldoutDocuments.push({sourceId:source.sourceId,languageTag:source.locale??source.languageBase,text:holdoutCodePoints.join("")});
    const probe=trainingCodePoints.slice(0,Math.min(2000,trainingCodePoints.length)).join("");
    const heldOut=holdoutCodePoints.join("");
    if(probe.length===0||heldOut.length===0)fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
@@ -178,6 +180,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   maxVocabulary:128
  });
  neuralTrainingDocuments.length=0;
+ const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
+ neuralHoldoutDocuments.length=0;
  const neuralCheckpointJson=serializeRuntime30NeuralCheckpoint(neuralCheckpoint)+"\n";
  const neuralCheckpointSha256=sha256(neuralCheckpointJson);
  const neuralCheckpointBytes=Buffer.byteLength(neuralCheckpointJson,"utf8");
@@ -294,6 +298,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    epochs:neuralCheckpoint.epochs,
    finalLoss:neuralCheckpoint.training.finalLoss,
    lossByEpoch:neuralCheckpoint.training.lossByEpoch,
+   holdoutEvaluation:neuralHoldoutEvaluation,
+   holdoutScope:"final 25 percent of the same allowlisted literary work per language; internal diagnostic, not independent gold",
    manifestSha256:neuralCheckpoint.manifestSha256,
    checkpointSha256:neuralCheckpointSha256,
    checkpointBytes:neuralCheckpointBytes,

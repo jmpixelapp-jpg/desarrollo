@@ -58,6 +58,24 @@ export interface Runtime30NeuralPrediction {
   readonly codePoint: string;
   readonly score: number;
 }
+export interface Runtime30NeuralGenerationOptions {
+  readonly languageTag: string;
+  readonly maxNewCodePoints?: number;
+  readonly topK?: number;
+  readonly temperature?: number;
+  readonly seed?: number;
+}
+export interface Runtime30NeuralGenerationResult {
+  readonly text: string;
+  readonly generatedText: string;
+  readonly generatedCodePoints: number;
+  readonly languageTag: string;
+  readonly modelId: string;
+  readonly modelVersion: string;
+  readonly seed: number;
+  readonly temperature: number;
+  readonly topK: number;
+}
 export interface Runtime30NeuralEngineOptions {
   readonly checkpoint: Runtime30NeuralCheckpoint;
   readonly topK?: number;
@@ -246,6 +264,80 @@ export function predictRuntime30NextCodePoint(
   const maxLogit=Math.max(...logits),exp=logits.map(value=>Math.exp(value-maxLogit)),denominator=exp.reduce((sum,value)=>sum+value,0);
   return exp.map((value,i)=>({codePoint:vocabulary[i]==="<unk>"?"�":vocabulary[i]??"�",score:value/denominator}))
     .sort((a,b)=>b.score-a.score||compareOrdinal(a.codePoint,b.codePoint)).slice(0,topK);
+}
+
+/** Generate text autoregressively from the trained next-code-point distribution.
+ * This is a low-capacity character model: output is experimental and is not
+ * evidence of grammaticality, semantic understanding, or factual reliability.
+ */
+export function generateRuntime30Text(
+  checkpoint: Runtime30NeuralCheckpoint,
+  prompt: string,
+  options: Runtime30NeuralGenerationOptions,
+): Runtime30NeuralGenerationResult {
+  validateCheckpoint(checkpoint);
+  if (typeof prompt !== "string") throw new Error("Generation prompt must be a string.");
+  const normalizedPrompt = normalizeUnicodeCanonical(prompt);
+  if (Array.from(normalizedPrompt).length === 0 || normalizedPrompt.trim().length === 0) {
+    throw new Error("Generation prompt must contain at least one Unicode code point and cannot be whitespace-only.");
+  }
+  const language = resolveLanguageTag(options.languageTag);
+  if (language.status !== "catalogued" || language.canonicalTag !== options.languageTag) {
+    throw new Error("Neural generation requires an exact canonical RUNTIME-30 language tag.");
+  }
+  const maxNewCodePoints = options.maxNewCodePoints ?? 64;
+  const topK = options.topK ?? 5;
+  const temperature = options.temperature ?? 0.8;
+  const seed = options.seed ?? 30_120_626;
+  if (!Number.isInteger(maxNewCodePoints) || maxNewCodePoints < 1 || maxNewCodePoints > 512) {
+    throw new Error("maxNewCodePoints must be between 1 and 512.");
+  }
+  if (!Number.isInteger(topK) || topK < 1 || topK > 32) {
+    throw new Error("topK must be between 1 and 32.");
+  }
+  if (!Number.isFinite(temperature) || temperature < 0.1 || temperature > 2) {
+    throw new Error("temperature must be between 0.1 and 2.");
+  }
+  if (!Number.isSafeInteger(seed)) throw new Error("seed must be a safe integer.");
+  let randomState = (seed >>> 0) || 0x6d2b79f5;
+  const random = (): number => {
+    randomState ^= randomState << 13;
+    randomState ^= randomState >>> 17;
+    randomState ^= randomState << 5;
+    return (randomState >>> 0) / 0x1_0000_0000;
+  };
+  let text = normalizedPrompt;
+  let generatedText = "";
+  for (let index = 0; index < maxNewCodePoints; index++) {
+    const candidates = predictRuntime30NextCodePoint(checkpoint, text, topK, options.languageTag);
+    if (candidates.length === 0) break;
+    const weights = candidates.map(candidate => Math.pow(Math.max(candidate.score, Number.EPSILON), 1 / temperature));
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
+    let threshold = random() * total;
+    let selected = candidates[candidates.length - 1];
+    for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex++) {
+      threshold -= weights[candidateIndex] ?? 0;
+      if (threshold <= 0) {
+        selected = candidates[candidateIndex];
+        break;
+      }
+    }
+    const next = selected?.codePoint ?? "";
+    if (next.length === 0) break;
+    text += next;
+    generatedText += next;
+  }
+  return Object.freeze({
+    text,
+    generatedText,
+    generatedCodePoints: Array.from(generatedText).length,
+    languageTag: options.languageTag,
+    modelId: checkpoint.modelId,
+    modelVersion: checkpoint.modelVersion,
+    seed,
+    temperature,
+    topK,
+  });
 }
 
 export function serializeRuntime30NeuralCheckpoint(checkpoint: Runtime30NeuralCheckpoint): string {

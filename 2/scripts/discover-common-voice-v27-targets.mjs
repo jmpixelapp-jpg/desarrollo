@@ -223,6 +223,15 @@ export async function discoverCommonVoiceV27Targets({
       }));
     }catch(error){
       individualDetailsRequestCount+=2;
+      // An individual registry attestation is authoritative for this ID.
+      // If its live details/Croissant check fails, do not leave a looser
+      // catalogue-search match for the same ID counted as an exact target.
+      for(let index=matches.length-1;index>=0;index-=1){
+        if(matches[index].datasetId===attestation.datasetId)matches.splice(index,1);
+      }
+      for(let index=unmapped.length-1;index>=0;index-=1){
+        if(unmapped[index].datasetId===attestation.datasetId)unmapped.splice(index,1);
+      }
       individualVerificationFailures.push(Object.freeze({
         datasetId:attestation.datasetId,languageTag:attestation.languageTag,
         reason:error instanceof Error?error.message:"individual metadata verification failed"

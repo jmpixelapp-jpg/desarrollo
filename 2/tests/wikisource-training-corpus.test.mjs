@@ -232,7 +232,7 @@ test("DATA-182 bloquea si el pageId o revisionId actuales difieren del expedient
   }
 });
 
-test("DATA-182 bloquea si cambia la licencia de transcripción desde la revisión aprobada", async t => {
+test("DATA-182 rechaza licencias de transcripción CC-BY incluso si están fijadas en el manifiesto", async t => {
   const root = await mkdtemp(join(tmpdir(), "data182-license-pin-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const manifestPath = await manifestFile(root, [pageSpec({
@@ -244,9 +244,9 @@ test("DATA-182 bloquea si cambia la licencia de transcripción desde la revisió
       manifestPath, datasetVersion: "2026-12-04", outputRoot: join(root, "private"),
       catalog, fetchImpl, minCodePoints: 20, delayMs: 0
     }),
-    /licencia de transcripción observada no coincide/u
+    /expectedTranscriptionLicenseId compatible y revisada/u
   );
-  assert.equal(calls.length, 1, "no debe descargar HTML con una licencia distinta");
+  assert.equal(calls.length, 0, "no debe consultar ni adquirir una transcripción CC-BY");
 });
 
 test("DATA-182 exige los tres pins revisados antes de hacer solicitudes de red", async t => {

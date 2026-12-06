@@ -137,5 +137,5 @@ Se añadieron pruebas con un motor que nunca resuelve, comprobando que los otros
 - Se mantienen límites estrictos: 1–512 puntos nuevos, top-k 1–32 y temperatura 0.1–2. No se aceptan prompts vacíos, idiomas no canónicos ni parámetros inválidos.
 - Se añadieron pruebas de determinismo, conservación del prompt, validación de parámetros y generación con escritura china sin dividir pares sustitutos.
 - La generación es una capacidad funcional de bajo nivel del baseline; no demuestra calidad literaria, comprensión semántica, razonamiento ni cobertura de 97 variantes.
-- Validación: pendiente de CI sobre esta rama. No se afirma aún PASS ni entrenamiento externo nuevo.
+- Validación inicial: la primera suite detectó que un prompt compuesto solo por espacios se aceptaba; se corrigió la validación y se añadió el rechazo de prompts whitespace-only. También se alineó el texto del README raíz con el test de consistencia AI-evaluated. Nueva CI del HEAD corregido pendiente; no se afirma PASS hasta observarla.
 - Próximos pasos simultáneos: ejecutar CI focal; evaluar la generación con holdouts disjuntos por idioma; ampliar tokenizer/contexto y objetivos de entrenamiento; continuar DATA-30 en Área 2 sin alterar sus ramas ni sus datos.

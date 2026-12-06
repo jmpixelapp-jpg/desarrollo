@@ -115,3 +115,29 @@ El workflow de integración transversal #47649599807 estaba en ejecución al tom
 ## 7. Registro de honestidad
 
 Esta ficha registra evidencia obtenida de logs reales y distingue los resultados históricos de los actuales. No afirma que se haya lanzado una nueva descarga o entrenamiento v0.4 durante esta tanda. La ejecución más reciente #47649599846 verificó código, pruebas y cobertura estructural; sus pasos de adquisición externa fueron omitidos. El siguiente hito técnico es la repetición v0.4 sobre las fuentes permitidas y la conservación privada del checkpoint, mientras Área 2 amplía adquisición y Área 3 continúa su desarrollo independiente.
+
+## 8. Addendum de evidencia y límites de autorización — 2026-12-06 12:48 UTC
+
+### DATA-30 — adquisiciones PD/CC0 confirmadas
+
+- Tatoeba: workflow [#47650981170](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47650981170) terminó correctamente con **86.963 frases originales CC0**, 20/30 idiomas base y 10 idiomas base ausentes (el manifiesto enumera exactamente: el, fa, id, ko, ro, ta, th, tr, ur, vi). No se incluyeron traducciones, audio ni tags regionales inferidos. Particiones verificadas para cinco tareas: reconocimiento de idioma (78.145 train / 4.453 dev / 4.365 test), sintaxis, comprensión, generación y contexto.
+- PleIAs: workflow [#47650981057](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47650981057) terminó correctamente con 18 documentos PD, un idioma base y cero tags regionales exactos. Sus particiones de prueba para sintaxis, comprensión y generación tienen cero ejemplos; no se deben usar para evaluar esas tareas ni inflar su cobertura.
+- Los artefactos de ambos workflows son privados de Actions y tienen retención temporal de 30 días. La adquisición no equivale a entrenamiento.
+- La ejecución de entrenamiento mixto de nueve objetivos continúa en cola/cancelada por sucesivas actualizaciones de la rama. No hay checkpoint compartido DATA-30 confirmado todavía. El workflow también espera adquisiciones adicionales (ONU, Wikidata estructurado, Lexemes y tags exactos) que deben terminar y publicar artefactos antes de entrenar.
+
+### RUNTIME-30 — ejecución real en curso
+
+- La suite Area 1 terminó correctamente en Ubuntu, Windows y macOS en [#47650886814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47650886814).
+- La adquisición/entrenamiento privado desde la allowlist de obras PD/CC0 está en ejecución en [#47650876394](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47650876394). Al corte, el job había terminado instalación y estaba compilando/verificando la allowlist; todavía no había comenzado la descarga ni el entrenamiento. No declarar un checkpoint v0.4 hasta confirmar el último paso y la persistencia cifrada.
+
+### COMPRENSIÓN-30 — exclusión por licencia
+
+- Una prueba de entrenamiento externa [#47650914352](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47650914352) produjo 962 ejemplos, pero las fuentes eran LitBank CC BY 4.0 y StorySparkQA MIT. Aunque esas licencias permiten ciertos usos, **no satisfacen el permiso de este proyecto, que limita los corpus de entrenamiento a dominio público o CC0 verificable**.
+- En consecuencia, el artefacto de esa ejecución queda **EXCLUIDO / NO AUTORIZADO PARA INTEGRACIÓN O USO**. Sus métricas (pérdida 0.6391 y exactitud in-sample 71.52% en la última ejecución) no cuentan como progreso aceptado.
+- Se restauró el workflow de entrenamiento a la versión que usa exclusivamente datos originales del proyecto y se retiraron de la rama de trabajo los materiales, adaptadores y rutas de entrenamiento de LitBank/StorySparkQA. Los resultados de ese artefacto no deben reutilizarse.
+- COMPRENSIÓN-30 sigue desarrollándose con sus capacidades existentes; la siguiente ruta externa debe consumir únicamente los paquetes PD/CC0 de DATA-30 o fuentes nuevas individualmente verificadas como PD/CC0. La evaluación gold y humana continúa pendiente.
+
+### Regla de autorización reforzada
+
+Para las tres áreas, solo se incorporan textos/datos externos cuando el manifiesto individual demuestra **Public Domain o CC0**, versión exacta, procedencia, integridad y permiso para entrenamiento. CC BY, MIT, CC BY-SA, licencias comerciales, etiquetas no verificadas, datos sintéticos y material con derechos ambiguos no cuentan como corpus autorizado para este proyecto. No se reutiliza el artefacto #47650914352.
+

@@ -519,6 +519,39 @@ Fuente:
 Fuente:
 - https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
 
+### 4.41 Revisión de alcance: Common Corpus y selección por documento
+
+- Ficha y README vigente: https://huggingface.co/datasets/PleIAs/common_corpus
+- La ficha consultada describe 2.27 billones de tokens y metadatos contextuales por documento que distinguen material sin copyright de material con licencias libres. El conjunto mezcla libros, prensa, artículos científicos, documentos gubernamentales/legales, código y otras fuentes.
+- Que el conjunto se describa como “open” o “permissively licensed” no significa que todos sus documentos sean dominio público o CC0. Para COMPRENSIÓN-30 solo puede considerarse el subconjunto documental cuya ficha individual pruebe PD o CC0 y cuya obra, traducción, edición, OCR y jurisdicción hayan sido despejadas para Brasil.
+- El conjunto no aporta anotaciones humanas validadas de las ocho habilidades narrativas. Por tanto, incluso un texto admitido solo sería material fuente para anotación humana original; no se convierte automáticamente en ejemplo supervisado.
+- Decisión: **no importar ni entrenar sobre Common Corpus en bloque**. No usar el filtro de “open” genérico ni aceptar CC BY, CC BY-SA u otras licencias abiertas. Antes de cualquier operación, exigir un manifiesto por documento con identificador estable, source URL, workId, autor, fecha de fallecimiento, idioma, traductor/editor, release, licencia exacta, jurisdicción, checksum y evidencia verificable.
+
+Fuente:
+- https://huggingface.co/datasets/PleIAs/common_corpus
+
+### 4.42 Revisión de LitBank: utilidad técnica confirmada, incompatibilidad legal confirmada
+
+- Ficha primaria: https://github.com/dbamman/litbank
+- El README confirma 100 obras de ficción, 210.532 tokens y anotaciones de entidades, eventos, correferencia y atribución de citas. También confirma que la licencia del conjunto anotado es CC BY 4.0.
+- Aunque las obras de origen se obtuvieron de Project Gutenberg, la licencia de la compilación anotada no cumple el filtro de COMPRENSIÓN-30. El artículo sobre correferencia además identifica una publicación bajo CC-BY-NC, por lo que no debe asumirse que la licencia del artículo y la del repositorio son intercambiables.
+- Decisión: **excluir los archivos de LitBank**. Solo usar la descripción pública de alto nivel como referencia metodológica, sin copiar anotaciones, ejemplos extensos ni estructura protegida. Las obras originales pueden localizarse por separado y verificarse individualmente en Brasil.
+
+Fuentes:
+- https://github.com/dbamman/litbank
+- https://aclanthology.org/2020.lrec-1.6/
+
+### 4.43 Estado de búsqueda: recursos de anotación narrativa frente al filtro PD/CC0
+
+- La búsqueda adicional encontró repositorios con anotación humana valiosa para entidades, eventos, correferencia, atribución de diálogo y relaciones temporales/causales. Los casos consultados más relevantes siguen sin satisfacer la política: LitBank CC BY 4.0; InScript con licencia registrada simplemente como “public” sin instrumento CC0/PD verificable; y recursos de relaciones de eventos como Event StoryLine/ECB+ declarados CC BY.
+- La etiqueta “public”, disponibilidad de descarga, acceso institucional o licencia “open” no equivale a dominio público ni a CC0.
+- Decisión: no incorporar ninguno de esos paquetes. Mantener el foco en seleccionar obras completas elegibles y producir anotaciones originales bajo dedicación CC0 documentada, con revisión humana independiente.
+
+Fuentes:
+- https://registry.text-plus.org/doc/collection/499193a3-ad2c-4881-bcba-071fd5663300
+- https://github.com/AlonEirew/event-relation-resources/blob/main/datasets.md
+- https://github.com/dbamman/litbank
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |
@@ -572,11 +605,11 @@ Orden requerido:
 
 ## 8. Estado real a la fecha
 
-- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.40 e incluye NorNENARC, anotaciones narrativas españolas, catálogo NLTK, Common Voice, dos depósitos Igbo CC0, US-PD-Books, books-ner y los catálogos CR4-Interact/NarraDetect; ver comentarios del issue #405.
+- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.43 e incluye NorNENARC, anotaciones narrativas españolas, catálogo NLTK, Common Voice, dos depósitos Igbo CC0, US-PD-Books, books-ner y los catálogos CR4-Interact/NarraDetect; ver comentarios del issue #405.
 - GerDraCor-Coref: auditoría técnica de commit/árbol y muestra CoNLL/DIRNDL; aprobación legal por obra pendiente.
 - Novel Dialogues / *A Study in Scarlet*: candidato provisional PD Brasil + CC0 anotaciones; parser, edición y paquete privado pendientes.
 - BYOB y Common Corpus: fuentes potenciales de texto, no gold; no lote admitido. NorNENARC queda bloqueado por la restricción de no redistribución de textos base; el dataset español de dos anotadores queda excluido por CC BY 4.0; Common Voice solo es auxiliar de idioma/segmentación. Igbo NLP I/II declara CC0, pero sus etiquetas son lingüísticas auxiliares y los metadatos demográficos se excluyen; US-PD-Books tiene CC0 solo para la estructura, no para los textos completos; books-ner limita CC0 a hechos bibliográficos; CR4-Interact/NarraDetect no acreditan licencia PD/CC0 en la página consultada.
-- No se descargó ni se incorporó ningún nuevo corpus de esta auditoría. CoNSSA queda como candidato textual condicionado; CLAUSE-ATLAS y LitBank se excluyen por CC BY-NC-SA/CC BY; BYOB-PD no se admite en bloque y exige selección obra por obra.
+- No se descargó ni se incorporó ningún nuevo corpus de esta auditoría. CoNSSA queda como candidato textual condicionado; CLAUSE-ATLAS y LitBank se excluyen por CC BY-NC-SA/CC BY; BYOB-PD y Common Corpus no se admiten en bloque y exigen selección documental/obra por obra.
 - No se creó un paquete narrativo validado para entrenar COMPRENSIÓN-30.
 - No se ejecutó el entrenamiento de ocho habilidades ni se produjo checkpoint de COMPRENSIÓN-30.
 - El issue #405 sigue abierto porque el bloqueo real permanece: faltan ejemplos gold elegibles para completar las ocho tareas.

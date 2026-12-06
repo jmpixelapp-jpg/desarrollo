@@ -203,7 +203,7 @@ Ficha de propuesta: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. Este bloque
 
 ## Próxima tarea obligatoria — prioridad P0
 
-La siguiente tanda no debe ampliar el grafo semántico. Debe auditar la adquisición real de datos: mapear por cada uno de los 30 idiomas qué señales se obtienen, qué recursos se usan, qué corpus y pruebas lo respaldan, qué módulos participan y qué queda sin cubrir. Después cerrar brechas con extracción funcional y métricas. La interpretación sigue bloqueada hasta G-DATA-30 y G-EXTRACT-30.
+Esta nota de prioridad de adquisición corresponde a un corte histórico y no bloquea el desarrollo de comprensión. Continuar auditando la adquisición real por idioma —señales, recursos, corpus, pruebas, módulos y brechas— y cerrar brechas con extracción funcional y métricas. DATA-30 y COMPRENSIÓN-30 trabajan en paralelo; G-DATA-30/G-EXTRACT-30 condicionan aceptación e integración dependiente, no el inicio o continuidad de interpretación independiente.
 
 ## Historial técnico previo — no desplaza la prioridad P0
 

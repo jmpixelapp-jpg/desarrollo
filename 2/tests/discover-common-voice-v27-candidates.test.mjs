@@ -52,6 +52,21 @@ test("paginates public metadata and removes duplicate dataset IDs", async () => 
   assert.deepEqual(result.rejectedDetails, []);
 });
 
+test("rejects a candidate when the public detail endpoint disagrees", async () => {
+  const fetchImpl = async url => {
+    const parsed = new URL(url);
+    if (parsed.pathname === "/api/datasets") {
+      return { status: 200, json: async () => ({ total: 1, items: [valid("cmu1234567890abc", "en")] }) };
+    }
+    return { status: 200, json: async () => ({ ...valid("cmu1234567890abc", "en"), locale: "en-US" }) };
+  };
+  const result = await fetchCommonVoiceCatalog({ fetchImpl });
+  assert.equal(result.candidateRecords.length, 0);
+  assert.deepEqual(result.rejectedDetails, [
+    { datasetId: "cmu1234567890abc", reason: "catalog-detail-mismatch" }
+  ]);
+});
+
 test("coverage report requires exact target tags and does not infer regional variants", () => {
   const catalog = {
     baseLanguageCount: 2,

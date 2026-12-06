@@ -89,7 +89,7 @@ jobs:
         run: |
           set -euo pipefail
           CHECKPOINT_SCRIPT="1/scripts/runtime30-private-checkpoint-store.mjs"
-          PREVIOUS_NEURAL="$TEMP_TRAINING_DIR/previous-neural-checkpoint.json"
+          PREVIOUS_BUNDLE="$TEMP_TRAINING_DIR/previous-checkpoint-bundle.json"
           TRAIN_ARGS=(--max-code-points=120000 --output="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.json")
           CONFIGURED=0
           for value in "$RUNTIME30_CHECKPOINT_STORE_URL" "$RUNTIME30_CHECKPOINT_STORE_TOKEN" "$RUNTIME30_CHECKPOINT_ENCRYPTION_KEY"; do
@@ -100,10 +100,10 @@ jobs:
             exit 1
           fi
           if [ "$CONFIGURED" -eq 3 ]; then
-            node "$CHECKPOINT_SCRIPT" pull --output="$PREVIOUS_NEURAL"
-            if [ -f "$PREVIOUS_NEURAL" ]; then
-              TRAIN_ARGS+=(--resume-neural-checkpoint="$PREVIOUS_NEURAL")
-              echo "A private authenticated neural checkpoint was restored."
+            node "$CHECKPOINT_SCRIPT" pull --output="$PREVIOUS_BUNDLE"
+            if [ -f "$PREVIOUS_BUNDLE" ]; then
+              TRAIN_ARGS+=(--resume-checkpoint-bundle="$PREVIOUS_BUNDLE")
+              echo "Private statistical, neural and specialist checkpoints were restored."
             else
               echo "No previous checkpoint exists; this is the first private training cycle."
             fi
@@ -112,8 +112,8 @@ jobs:
           fi
           npm run train:approved-literature-runtime30 --prefix 1 -- "${TRAIN_ARGS[@]}"
           if [ "$CONFIGURED" -eq 3 ]; then
-            node "$CHECKPOINT_SCRIPT" push --input="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.neural-checkpoint.json"
-            echo "The updated neural checkpoint was encrypted and stored remotely."
+            node "$CHECKPOINT_SCRIPT" push --input="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.checkpoint-bundle.json"
+            echo "The updated multi-engine checkpoint bundle was encrypted and stored remotely."
           fi
       - name: Remove source text, OCR and derived private profile from the public runner
         if: always()

@@ -27,12 +27,25 @@ test("trains a deterministic own neural checkpoint and lowers its training loss"
   const first = trainRuntime30NeuralModel(docs, options);
   const second = trainRuntime30NeuralModel(docs, options);
   assert.deepEqual(first, second);
-  assert.equal(first.schema, "runtime30-char-context-window-v2");
+  assert.equal(first.schema, "runtime30-position-aware-char-context-v3");
   assert.equal(first.contextWindowSize, 4);
   assert.equal(first.languageEmbeddings.length, first.languageTags.length * first.embeddingSize);
+  assert.equal(first.positionEmbeddings.length, first.contextWindowSize * first.embeddingSize);
+  assert.ok(first.positionEmbeddings.every(Number.isFinite));
   assert.ok(first.training.examples > 0);
   assert.ok(first.training.finalLoss < first.training.lossByEpoch[0]);
   assert.deepEqual(first.languageTags, ["en", "es"]);
+});
+
+
+test("learns separate relative-position parameters instead of averaging context order away",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const positionRows=Array.from({length:checkpoint.contextWindowSize},(_,index)=>
+    checkpoint.positionEmbeddings.slice(index*checkpoint.embeddingSize,(index+1)*checkpoint.embeddingSize));
+  assert.equal(positionRows.length,4);
+  assert.ok(positionRows.every(row=>row.length===checkpoint.embeddingSize));
+  assert.notDeepEqual(positionRows[0],positionRows[1]);
+  assert.notDeepEqual(positionRows[1],positionRows[2]);
 });
 
 test("blocks any source outside the exact caller-supplied allowlist", () => {

@@ -87,7 +87,7 @@ test("approved Wikidata and PleIAs CC0 acquisition entrypoints use source-specif
   const pleias = await readFile(resolve(area2Root, "scripts", "acquire-pleias-cc0-parquet-shard.mjs"), "utf8");
   const wikidata = await readFile(resolve(area2Root, "scripts", "acquire-wikidata-exact-language-tags.mjs"), "utf8");
   assert.ok(pleias.includes('assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training-pinned-shard")'));
-  assert.ok(wikidata.includes('assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags", "training")'));
+  assert.ok(wikidata.includes('assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags","training")'));
   for (const script of ["acquire-pleias-cc0-parquet-shard.mjs", "acquire-wikidata-exact-language-tags.mjs"]) {
     const result = spawnSync(process.execPath, [resolve(area2Root, "scripts", script), "--help"], {
       cwd: area2Root, encoding: "utf8", timeout: 5_000

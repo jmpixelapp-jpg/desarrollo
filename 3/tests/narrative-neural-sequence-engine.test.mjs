@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, sampleNarrativeSequenceTokens } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -49,4 +49,13 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(incomplete,{allowSyntheticTestData:true}),/Faltan tareas o clases/u);
   const invalid={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",rightsVerified:false,licenseId:"unknown"}};
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Corpus externo bloqueado/u);
+});
+
+test("samples tokens across the beginning, middle and end of long narrative documents",()=>{
+  const text=Array.from({length:200},(_,i)=>"token"+i).join(" ");
+  const sampled=sampleNarrativeSequenceTokens(text,8);
+  assert.equal(sampled.length,8);
+  assert.equal(sampled[0],"token0");
+  assert.equal(sampled.at(-1),"token199");
+  assert.ok(sampled.some(token=>{const n=Number(token.slice(5));return n>=70&&n<=130;}));
 });

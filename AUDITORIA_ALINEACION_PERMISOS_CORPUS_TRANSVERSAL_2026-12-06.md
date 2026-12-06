@@ -70,9 +70,10 @@ La lectura de los mandatos operativos de ambas áreas detectó una ambigüedad r
 - **Área 3 — cuarentena:** los 29 archivos históricos permanecen bloqueados individualmente; la corrección no los libera.
 - **Desarrollo propio:** la autorización sigue cubriendo datos, no código, bibliotecas, modelos, pesos, APIs o servicios funcionales de terceros.
 
-**Archivos operativos de esta segunda pasada dirigida (14):**
+**Archivos operativos de esta segunda pasada dirigida (15):**
 - `PLAN_DE_TRABAJO.md` (plan maestro)
 - `ESTADO_Y_PROGRESO.md` (snapshot histórico PROPIO-02)
+- `1/INSTRUCCIONES_IA.md` (uso de corpus externo y precedencia de RUNTIME-30)
 - `1/SPRINT_ENTREGA_48_HORAS.md` (sprint vencido, registro histórico)
 - `2/SPRINT_ENTREGA_48_HORAS.md` (sprint vencido y permiso externo)
 - `SPRINT_ENTREGA_48_HORAS_2026-12-01.md` (sprint raíz vencido)
@@ -86,7 +87,9 @@ La lectura de los mandatos operativos de ambas áreas detectó una ambigüedad r
 - `3/RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md`
 - `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`
 
-El árbol `main` consultado en esta pasada contiene 1.050 archivos Markdown. Esta segunda pasada modifica catorce documentos operativos adicionales, además de actualizar este informe (15 archivos Markdown en el diff), y sigue siendo focalizada: no se presenta como lectura línea por línea de los 1.050 archivos. La PR resultante requiere comprobar CI sobre su HEAD final; no se afirma que se haya descargado, procesado o entrenado corpus por realizar estos cambios documentales.
+El árbol `main` consultado en esta pasada contiene 1.050 archivos Markdown. Esta segunda pasada modifica quince documentos operativos adicionales, además de actualizar este informe (16 archivos Markdown en el diff), y sigue siendo focalizada: no se presenta como lectura línea por línea de los 1.050 archivos. La PR resultante requiere comprobar CI sobre su HEAD final; no se afirma que se haya descargado, procesado o entrenado corpus por realizar estos cambios documentales.
+
+**Aclaración RUNTIME-30 añadida en esta revisión:** `1/INSTRUCCIONES_IA.md` distingue el permiso transversal de datos de la allowlist de 30 fuentes aplicable exclusivamente a los pipelines estadístico/neural de RUNTIME-30. También marca como snapshot histórico la antigua prioridad CONTENIDO-30 para que no detenga el trabajo vigente de runtime. La política de desarrollo propio continúa prohibiendo incorporar implementaciones funcionales de terceros.
 
 ## 8. Criterio de cierre
 

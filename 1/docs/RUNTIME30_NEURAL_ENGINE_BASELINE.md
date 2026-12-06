@@ -84,3 +84,10 @@ La migración es deliberadamente incompatible con v2: los checkpoints anteriores
 La inferencia neuronal ya no oculta la diferencia entre una variante solicitada y la etiqueta presente en los embeddings de entrenamiento. Si no existe tag exacto, puede utilizar el embedding de la misma lengua base, pero informa en el payload `languageResolution: "base-language-fallback"`, `requestedLanguageTag` y `modelLanguageTag`, además de un diagnóstico explícito. Si no existe embedding exacto ni de la misma base, se abstiene y no devuelve predicciones.
 
 Por tanto, entrenar una obra en `pt-PT` no cuenta como entrenamiento específico de `pt-BR`; el fallback permite una predicción candidata, pero no valida la variante. Se añadieron pruebas para fallback visible, locale exacto y abstención sin embedding.
+
+
+## Holdout estratificado dentro de cada obra — 2026-12-06
+
+El pipeline de las 30 fuentes autorizadas dejó de reservar únicamente el último 25% de cada muestra. Ahora divide cada obra en 16 bloques contiguos deterministas y reserva cada cuarto bloque para holdout, distribuyendo la evaluación por inicio, zonas intermedias y final del texto. Los otros 12 bloques alimentan el perfil estadístico y el modelo neuronal. Los conjuntos son disjuntos por puntos de código y los textos se mantienen transitorios.
+
+El informe privado de entrenamiento usa schema 1.3.0 y registra explícitamente la estrategia, fracciones 75/25, número de bloques y separación. Este diseño reduce el sesgo de evaluar solo el cierre de cada obra; no convierte el holdout en un conjunto independiente de autores/obras ni en gold lingüístico.

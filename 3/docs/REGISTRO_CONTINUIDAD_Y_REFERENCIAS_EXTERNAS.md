@@ -31,7 +31,7 @@ Siempre que la consulta sea lícita y respete acceso, privacidad, términos y de
 - desarrollar desde cero código, algoritmos, reglas, perfiles, diccionarios, ejemplos y pruebas originales;
 - utilizar únicamente fixtures propios o sintéticos creados por el proyecto para las pruebas.
 
-No eludir paywalls, autenticación, cuotas, controles técnicos ni restricciones de proveedores. No guardar corpus ni archivos de terceros como material de trabajo.
+No eludir paywalls, autenticación, cuotas, controles técnicos ni restricciones de proveedores. El almacenamiento de corpus externos solo se permite en ubicaciones privadas y con controles/retención compatibles con la licencia, conforme a la política vigente; no subir corpus bruto al repositorio público.
 
 ## 3. Estado real de validación humana al corte
 
@@ -130,7 +130,7 @@ No esperar a terminar un carril para avanzar en otro cuando las dependencias lo 
 
 ## 10. Regla final
 
-**No volver a pedir la autorización general ya concedida para consulta lícita de referencias externas. No olvidar sus límites. No descargar ni incorporar materiales externos bajo el permiso general vigente. Trabajar en paralelo en recursos originales del proyecto y registrar únicamente avances comprobables.**
+**No volver a pedir la autorización general del propietario para el uso de corpus externos en COMPRENSIÓN-30. Antes de cada fuente, verificar licencia, derechos, privacidad, acceso y finalidad; no asumir que el permiso general aprueba cualquier recurso. No incorporar software ni código de terceros. Mantener separados los corpus externos, los originales propios y los fixtures sintéticos, y registrar únicamente avances comprobables.**
 
 ## 2026-12-04 — corte de continuidad técnica
 

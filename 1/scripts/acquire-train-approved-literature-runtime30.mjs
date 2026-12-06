@@ -395,7 +395,7 @@ async function loadRegistry(deps){
  return registry;
 }
 export async function validateApprovedLiteratureRuntime30(options={},deps={}){
- const registry=await loadRegistry(deps),proof=deps.cc0Proof??await cc0Proof(deps),sources=[],runtime=[];
+ const registry=await loadRegistry(deps),proof=deps.cc0Proof??await cc0Proof(deps),sources=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
  const runtimeByLanguage=new Map();
  for(const source of registry.sources){

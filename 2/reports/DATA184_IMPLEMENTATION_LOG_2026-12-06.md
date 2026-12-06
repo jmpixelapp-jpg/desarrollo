@@ -137,3 +137,34 @@
 
 - La primera suite posterior a DATA-199/200 falló por una fixture vacía usada para probar `parseTatoebaCc0Tsv`; la función correctamente rechaza TSV vacío. Se sustituyó por una fila TSV válida con cuatro columnas y se corrigieron los escapes `\\t` a `\t`.
 - La suite completa debe repetirse sobre el HEAD actual; no declarar CI verde hasta obtener `success`.
+
+## DATA-204 — evidencia verificada de adquisición y entrenamiento Tatoeba CC0 (2026-12-06)
+
+- GitHub Actions run `47616719662` terminó `success` en commit `1e6e639ad099c27fd12a9955c039239dd84670a8`; artifact agregado `tatoeba-cc0-aggregate-report-2026-12-06`, ID `15972989547`, digest ZIP `sha256:f4353987011c66d56081b70882ca583d08a277cfecd464b15d03ca241e781762`.
+- Descarga oficial: 41,873,598 bytes; SHA-256 local del export `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f` (no es checksum upstream). Preparación: 86,954 aceptados, 475,361 rechazados, cero duplicados, 20 idiomas base y cero tags regionales explícitos. Rechazos: 475,350 fuera del catálogo, 7 posibles datos de contacto y 4 textos vacíos/cortos.
+- Perfiles entrenados: `bn`, `en`, `fr`, `ru`, `uk`; los otros 15 idiomas representados fueron insuficientes para perfil evaluable. Holdout: 8,651 puntuados, accuracy provisional 98.3586%; ruso 94.0645%, con 138 confusiones `ru`→`uk`. No equivale a comprensión ni certifica cobertura 30/97.
+- Tatoeba es exclusivamente auxiliar externo CC0 y no modifica inventario original propio, runtime o gates. Informe agregado sin textos fuente ni IDs. El workflow fue reactivado con permiso específico DATA-159/DATA-184 y publica solo informe agregado.
+
+## DATA-206/207/209 — MOT normalizado y parser TAR GNU (2026-12-06)
+
+- DATA-206: el primer ensayo real confirmó que el asset MOT usa entradas GNU longname tipo `L`. Se añadió soporte acotado de nombres largos UTF-8 hasta 4 KiB, manteniendo verificación de checksum de cabecera, límites expandidos, rechazo de links, PAX, sparse, traversal y rutas absolutas. No se habilitaron tipos de enlace.
+- DATA-207: se detectó que el importador MOT escribía filas de metadatos no normalizadas que el entrenador descartaría (faltaban `schemaVersion`, `documentId`, `textSha256`, etc.). Ahora utiliza `prepareExternalTrainingRecords`, deduplica hashes de texto, exige CC-BY con creador/título/URL, y agrega la cita de colección por registro. La URL oficial del release quedó registrada para autorización de entrenamiento.
+- Ensayo de adquisición real: workflow `47617190840` terminó `success` en commit `d441628e136d717d6c0ec5afe3a11fb22bd70705`; artifact agregado ID `15973966537`. Asset `ell_gr_voanews.tgz`: 43,205,160 bytes, SHA-256 local `df4347b532756c4671de4a866eeaa704793ef58e508c1d6cf49af0f816c3e50b`; release ID 217453338, asset ID 253029013. 30,898 JSON vistos; 30,692 registros preparados; 16 archivos rechazados; 190 duplicados; 65,561,537 bytes de texto preparado. Tag `el` base, cero cobertura regional.
+- Entrenamiento individual griego ejecutado y conservó la atribución CC-BY-4.0/cita en 30,692 registros. El holdout tenía 3,014 documentos, pero `comparisonLanguageCount=1`; el evaluador correctamente no calculó accuracy (`insufficient-trained-language-profiles`). Por eso el entrenamiento es real, pero aún no hay métrica de clasificación griega.
+
+## DATA-208/210/211 — pipeline MOT/Tatoeba y evaluación multilingüe (2026-12-06)
+
+- Se añadió `.github/workflows/data30-mot-ccby-intake.yml` para descargar el asset griego MOT en espacio privado, preparar registros, descargar Tatoeba CC0 como perfiles de comparación, entrenar ambos corpus juntos con la cita CC-BY conservada por registro y publicar únicamente informes agregados. No se suben textos ni modelo.
+- DATA-210 corrigió la ruta de entrada del JSONL en el comando `npm --prefix 2 run`, que ejecuta desde el paquete `2/`.
+- Ejecución combinada actual: run `47617321244`, iniciada sobre commit `b13ca4241df1e3071037afb7ddc5c28e57f8e8b3`; al momento de esta nota, adquisición MOT completada, descarga Tatoeba en curso y entrenamiento combinado pendiente. No se informan resultados de esa evaluación hasta su artifact.
+
+## DATA-212 — CI de regresión de DATA-30 (2026-12-06)
+
+- La suite completa y build del commit `9803aa1bf900f2aaad381a62a4b38777f8b66bc7` terminaron `success` en Actions run `47617142874`. Incluyó normalización MOT, URL de autorización, fixture TSV válida y pruebas de política. El commit posterior `d441628e136d717d6c0ec5afe3a11fb22bd70705` solo corrigió la ruta del workflow de entrenamiento; el commit `b13ca4241df1e3071037afb7ddc5c28e57f8e8b3` solo amplió ese workflow para comparación Tatoeba.
+- La PR #376 permanece abierta y aún no se debe fusionar hasta verificar el HEAD final y resolver `mergeable`.
+
+## Estado paralelo de corpus original y calidad (corte documental disponible)
+
+- El último inventario versionado consultado es `owned-written-corpus-inventory-2026-12-03.json`: reporta 3,076 escritos únicos del proyecto entre núcleo y suplementos, 30 idiomas y 97 tags objetivo. La procedencia es `assistant-generated-original-project-writing`; no son escritos humanos certificados, gold ni revisados nativamente. Este dato es histórico al 2026-12-03, no una nueva adquisición de esta ejecución.
+- El último reporte de adquisición de corpus propio consultado (`data109-owned-written-corpus-acquisition-ci.json`, 2026-12-03) reporta 2,989 documentos procesados técnicamente y 46,124 grafemas sin resolver, concentrados en zh/ja/th; también deja GData30 y GExtract30 en 0/30 y la fase de interpretación bloqueada. No se debe confundir el procesamiento técnico con calidad lingüística.
+- Continúan como frentes simultáneos: corpus humano original y procedencia; suplementos propios asistidos por IA separados; UTF-8/NFC y grafemas; límites de párrafo, diálogo y puntuación; deduplicación e integridad; métricas por tag/variante; evaluación y diagnóstico de confusiones. Próxima ejecución de auditoría debe refrescar los reportes del 3 de diciembre y separar por clase de autoría.

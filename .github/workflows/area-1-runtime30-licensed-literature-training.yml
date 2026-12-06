@@ -1,4 +1,4 @@
-name: RUNTIME-30 — train from the exact 30 approved CC0/public-domain literature sources
+name: RUNTIME-30 — acquire all individually verified CC0/public-domain works and train all own engines
 
 on:
   push:
@@ -13,7 +13,11 @@ on:
       - "1/scripts/acquire-train-approved-literature-runtime30.mjs"
       - "1/scripts/train-approved-literature-runtime30.mjs"
       - "1/src/runtime30-neural-engine.ts"
+      - "1/src/runtime30-statistical-engine.ts"
       - "1/src/runtime30-specialist-corpus-training.ts"
+      - "1/src/runtime30-language-specialist-engine.ts"
+      - "1/src/runtime30-multi-engine-orchestrator.ts"
+      - "1/src/runtime30-ai-evaluation-ledger.ts"
       - "1/tests/runtime30-neural-engine.test.mjs"
       - "1/tests/acquire-train-approved-literature-runtime30.test.mjs"
       - "1/tests/train-approved-literature-runtime30.test.mjs"
@@ -44,7 +48,7 @@ concurrency:
 
 jobs:
   train-real-text-runtime-30:
-    name: Acquire, train and verify the 30-language private profile
+    name: Acquire all allowlisted works, train private statistical/neural/specialist engines and verify 30 languages
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -71,7 +75,7 @@ jobs:
           TEMP_TRAINING_DIR="$(mktemp -d)"
           chmod 700 "$TEMP_TRAINING_DIR"
           echo "TEMP_TRAINING_DIR=$TEMP_TRAINING_DIR" >> "$GITHUB_ENV"
-      - name: Acquire 30 real sources, train profile and test runtime integration
+      - name: Acquire every approved work, train all private engines and test runtime integration
         env:
           TMPDIR: ${{ runner.temp }}
         run: |

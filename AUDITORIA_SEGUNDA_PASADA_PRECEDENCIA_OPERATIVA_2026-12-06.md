@@ -1,7 +1,9 @@
 # Segunda pasada de reconciliación documental — 2026-12-06
 
 **Rama de trabajo:** `docs/second-pass-operational-reconciliation-20261206`  
-**Base:** `e6701c6f02a1155f232098ae39ca34d7363896df`  
+**Base inicial:** `e6701c6f02a1155f232098ae39ca34d7363896df`  
+**Main sincronizada:** `57c2afe6500db9b6605d9e1f58c2b489d7c3c1dc`  
+**HEAD de la rama reconciliada:** `280abc834605ba72e2c7a0a0fa7b31fec039651b`  
 **Alcance de esta pasada:** instrucciones operativas raíz, README maestro y precedencia entre responsabilidades de las áreas.  
 **Estado:** correcciones aplicadas en una rama de documentación; pendientes de revisión CI e integración.
 

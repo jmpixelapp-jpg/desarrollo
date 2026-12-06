@@ -81,12 +81,26 @@ function authHeaders(token,extra={}){
   if(typeof token!=="string"||token.length<16)throw new Error("RUNTIME30_CHECKPOINT_STORE_TOKEN is required.");
   return {authorization:"Bearer "+token,...extra};
 }
+function isGitHubContentsApi(endpoint){
+  const url=new URL(endpoint);
+  return url.hostname==="api.github.com"&&/^\/repos\/[^/]+\/[^/]+\/contents\/.+/u.test(url.pathname);
+}
+function githubHeaders(token,extra={}){
+  return authHeaders(token,{"accept":"application/vnd.github+json","x-github-api-version":"2022-11-28",...extra});
+}
+async function readEncryptedPayload(response,githubContents){
+  if(!githubContents)return response.text();
+  const record=await response.json();
+  if(typeof record?.content!=="string"||record.encoding!=="base64")throw new Error("GitHub private checkpoint file response is malformed.");
+  return Buffer.from(record.content.replace(/\s/gu,""),"base64").toString("utf8");
+}
 export async function pullRuntime30Checkpoint({url,token,key,outputPath,fetchImpl=fetch}){
   const endpoint=validateEndpoint(url);
-  const response=await fetchImpl(endpoint,{method:"GET",headers:authHeaders(token,{accept:"application/json"})});
+  const githubContents=isGitHubContentsApi(endpoint);
+  const response=await fetchImpl(endpoint,{method:"GET",headers:githubContents?githubHeaders(token):authHeaders(token,{accept:"application/json"})});
   if(response.status===404||response.status===204)return Object.freeze({found:false});
   if(!response.ok)throw new Error("Private checkpoint download failed with HTTP "+response.status+".");
-  const plaintext=decryptRuntime30Checkpoint(await response.text(),key);
+  const plaintext=decryptRuntime30Checkpoint(await readEncryptedPayload(response,githubContents),key);
   await writePrivateFile(outputPath,plaintext);
   return Object.freeze({found:true,sha256:sha256(plaintext),bytes:Buffer.byteLength(plaintext,"utf8")});
 }
@@ -94,8 +108,23 @@ export async function pushRuntime30Checkpoint({url,token,key,inputPath,fetchImpl
   const endpoint=validateEndpoint(url);
   const plaintext=await readFile(inputPath,"utf8");
   const encrypted=encryptRuntime30Checkpoint(plaintext,key);
-  const response=await fetchImpl(endpoint,{method:"PUT",headers:authHeaders(token,{"content-type":"application/json","accept":"application/json"}),body:encrypted});
-  if(!response.ok)throw new Error("Private checkpoint upload failed with HTTP "+response.status+".");
+  if(isGitHubContentsApi(endpoint)){
+    const current=await fetchImpl(endpoint,{method:"GET",headers:githubHeaders(token)});
+    let existingSha;
+    if(current.ok){
+      const record=await current.json();
+      if(typeof record?.sha!=="string")throw new Error("GitHub private checkpoint response has no blob SHA.");
+      existingSha=record.sha;
+    }else if(current.status!==404){
+      throw new Error("Private checkpoint lookup before update failed with HTTP "+current.status+".");
+    }
+    const body={message:"RUNTIME-30 encrypted neural checkpoint update",content:Buffer.from(encrypted,"utf8").toString("base64"),branch:"main",...(existingSha?{sha:existingSha}:{})};
+    const response=await fetchImpl(endpoint,{method:"PUT",headers:githubHeaders(token,{"content-type":"application/json"}),body:JSON.stringify(body)});
+    if(!response.ok)throw new Error("Private GitHub checkpoint update failed with HTTP "+response.status+".");
+  }else{
+    const response=await fetchImpl(endpoint,{method:"PUT",headers:authHeaders(token,{"content-type":"application/json","accept":"application/json"}),body:encrypted});
+    if(!response.ok)throw new Error("Private checkpoint upload failed with HTTP "+response.status+".");
+  }
   return Object.freeze({uploaded:true,sha256:sha256(plaintext),bytes:Buffer.byteLength(plaintext,"utf8")});
 }
 function parseArgs(args){

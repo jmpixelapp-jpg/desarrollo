@@ -25,6 +25,8 @@ Puertas vigentes por fuente: Common Voice v27, texto CC0 únicamente y locale ex
 
 La auditoría de solapamiento `DATA-134` es una operación privada de solo lectura: compara corpus ya preparados con `original-written-*`, emite únicamente métricas agregadas y no autoriza adquirir, entrenar, reexportar ni integrar fuentes. Comando: `npm --prefix 2 run audit:cross-source-owned-overlap`.
 
+[DATA-189](docs/DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md) describe el downloader oficial Common Voice v27 por API; primer locale fijado `nn-NO`. No declarar importación hasta que exista un recibo local tras aceptación de términos y API key privada.
+
 La alineación y el estado verificable de esta orden se registran en [DATA-188 — orden maestra y fuentes autorizadas](docs/DATA_188_MASTER_ORDER_POLICY_ALIGNMENT_2026-12-06.md). La prueba DATA-134 de solo lectura queda incluida en la suite normal; las suites heredadas dependientes de corpus históricos siguen excluidas.
 
 La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
@@ -375,9 +377,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Pruebas sintéticas añadidas para los 30 idiomas y controles negativos. No se adquirieron textos nuevos ni cambian DATA-30/gates.
 - Rama: `data30/area2-multiscript-source-script-guard`; CI pendiente.
 
-## DATA-30 — hard-stop de entrypoints externos (2026-12-05)
+## DATA-30 — hard-stop de entrypoints externos (registro histórico del 2026-12-05; supersedido el 2026-12-06)
 
-- Se alinearon 13 comandos de `2/package.json` con la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`: adquisición, inspección y auditoría de corpus externos ahora terminan en el guard compartido de Área 1, antes de invocar implementaciones heredadas.
+> Este corte refleja la política reference-only anterior. La autorización `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` y los controles por fuente DATA-30 lo sustituyen. No usar este registro histórico para bloquear adquisiciones autorizadas en Área 2; tampoco usarlo para reactivar comandos legacy sin validar la fuente exacta.
+
+- En el corte del 2026-12-05 se alinearon 13 comandos de `2/package.json` con la política entonces vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`: adquisición, inspección y auditoría de corpus externos terminaban en el guard compartido de Área 1, antes de invocar implementaciones heredadas.
 - Se añadió `tests/reference-only-package-entrypoints.test.mjs` para impedir regresiones en esos 13 comandos.
 - Commits: `fd9e295b1a6dad39dcb5db78eecf93daedb5f118` (guard de comandos), `591526b891e4c99ff61da8bc63b183ac4b9d50dd` (prueba).
 - **Validación pendiente:** la prueba se incorpora a la suite estándar de Área 2; no se declara PASS hasta que CI ejecute el HEAD que contiene ambos commits.

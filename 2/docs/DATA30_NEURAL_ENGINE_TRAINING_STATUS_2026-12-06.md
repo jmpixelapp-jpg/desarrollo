@@ -105,3 +105,18 @@ El workflow ejecuta pruebas primero, entrena después, publica por 14 días el c
 - La revisión de fuentes no equivale a descarga ni ingestión. Aún no se han incorporado estos corpus ni se ha superado la auditoría de nueve tareas.
 - Commit de ampliación del plan: `028034b035195255f6f211a582ddb124243439db`.
 - Próximo paso: dejar finalizar el run actual; después auditar el resultado y comenzar la adquisición/ingestión trazable de fuentes que pasen los controles de licencia, alineación y cobertura. Solo entonces lanzar el entrenamiento único de las nueve tareas.
+
+
+## Revisión repetida del entrenamiento y fuentes — 2026-12-06
+
+- Run `47638027343` permanece `in_progress`; job `146045642965`.
+- Pruebas: 1.324 completadas con éxito.
+- Paso combinado de preparación/entrenamiento: sigue activo.
+- Verificación de checkpoint y publicación: pendientes; lista de artefactos vacía en el sondeo.
+- No se puede confirmar todavía que haya empezado la actualización de pesos. No iniciar un run duplicado mientras el actual permanezca activo.
+- Se verificaron directamente las páginas oficiales del UN Parallel Corpus: documentos de dominio público traducidos manualmente, alineación por oración y seis idiomas oficiales; se exige atribución a Naciones Unidas. Se registraron la página de descarga, bitextos, enlaces de alineación y sets de evaluación separados.
+- Se verificó el catálogo Global WordNet: los recursos semánticos tienen licencias y condiciones de acceso diferentes; se debe admitir cada recurso por separado.
+- Se verificó la guía de licencias UD: licencia mixta por treebank y revisión obligatoria de `LICENSE.txt`, `README.md` y derechos del texto fuente.
+- Estas verificaciones no descargaron ni incorporaron corpus y no cambiaron los pesos. El UN Corpus solo aporta seis idiomas y no resuelve la cobertura de 30 lenguas/97 variantes.
+- Plan de ejecución ampliado en commit `b05776bac2f30087652f22d168afc3b99037e5b9`.
+- Próxima acción: esperar el resultado de la ejecución actual; luego auditar el checkpoint y continuar con adquisición privada, hashes, licencias, splits y cobertura. Lanzar nueve tareas juntas únicamente cuando la auditoría de supervisión real pase.

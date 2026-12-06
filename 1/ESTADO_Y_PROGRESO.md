@@ -1,3 +1,13 @@
+## 2026-12-06 — directiva vigente y deuda técnica de evaluación
+
+- No habrá validación humana externa obligatoria. El asistente asume evaluación IA, revisión adversarial, corrección y regresiones en las cinco capas para 30 idiomas y 97 variantes.
+- Política canónica: [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md).
+- El estado AI-evaluated por idioma/variante/capa está **pendiente de medición**; los contadores históricos 0/30 y 0/97 pertenecen a aceptación humana/gold anterior y no representan el avance actual.
+- Deuda técnica identificada: loaders/manifiestos de recursos lingüísticos aún exigen dos referencias de revisores humanos. Deben admitir procedencia `ai-reviewed` trazable antes de activar recursos bajo la ruta de evaluación IA. No inventar revisores.
+- La allowlist y los permisos de corpus no cambian.
+
+---
+
 > **POLÍTICA VIGENTE RUNTIME-30 — 2026-12-06:** no se requiere validación humana externa. El asistente asume la evaluación lingüística interna por IA, revisión adversarial, corrección y regresiones. Los contadores históricos `0/30` y `0/97` se referían a aceptación humana y no representan el progreso de evaluación IA. El estado AI-evaluated debe medirse y documentarse por idioma, variante y capa. Véase [política de evaluación IA](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Las autorizaciones de corpus no se amplían ni modifican.
 
 ---

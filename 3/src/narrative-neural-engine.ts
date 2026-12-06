@@ -9,7 +9,7 @@
  * extracción de eventos ni demuestra comprensión integral de una obra.
  */
 export const NARRATIVE_NEURAL_ENGINE_VERSION = "0.2.0" as const;
-export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-ordered-ngram-mlp-multitask-v2" as const;
+export const NARRATIVE_NEURAL_ARCHITECTURE = "unicode-positioned-sequence-mlp-multitask-v2" as const;
 
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
@@ -76,6 +76,7 @@ export interface NarrativeNeuralTrainingReport {
   readonly epochs: number;
   readonly finalTrainingLoss: number;
   readonly trainingAccuracy: number;
+  readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
   readonly provenanceCounts: Readonly<Record<NarrativeDataOrigin, number>>;
@@ -155,31 +156,52 @@ function validateExample(example: NarrativeNeuralExample): void {
 }
 
 /** Codificación determinista, independiente del idioma y basada en puntos Unicode. */
-function encode(text: string, size: number, seed: number): number[] {
+export function encodeNarrativeSequence(text: string, size: number, seed: number): number[] {
+  invariant(typeof text === "string" && text.length <= 16_384,
+    "El texto del codificador no puede superar 16.384 unidades UTF-16.");
+  invariant(Number.isSafeInteger(size) && size >= 64 && size <= 4096,
+    "El tamaño del vector secuencial está fuera de rango.");
+  invariant(Number.isSafeInteger(seed), "La semilla del codificador debe ser entera.");
   const vector = new Array<number>(size).fill(0);
   const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
-  const chars = Array.from(normalized);
+  const rawTokens = normalized.match(/[\p{L}\p{M}\p{N}]+|[.!?;:…—–\n\r]/gu) ?? [];
+  const words = rawTokens.filter(token => /^[\p{L}\p{M}\p{N}]+$/u.test(token));
   const add = (feature: string, weight: number) => {
     const hash = stableHash(seed.toString(36) + ":" + feature);
     const index = hash % size;
     vector[index] = (vector[index] ?? 0) + ((hash & 1) === 0 ? weight : -weight);
   };
-  const tokens = normalized.split(/[\s\p{P}\p{S}]+/u).filter(Boolean);
-  for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex += 1) {
-    const token = tokens[tokenIndex]!;
-    add("w:" + token, 1.5);
-    const positionBucket = Math.min(7, Math.floor(tokenIndex / Math.max(1, tokens.length) * 8));
-    add("pos:" + positionBucket + ":" + token, 0.35);
+  for (let i = 0; i < words.length; i += 1) {
+    const token = words[i]!;
+    add("w:" + token, 1.35);
     const points = Array.from("^" + token + "$");
     for (let n = 2; n <= 4; n += 1) {
-      for (let i = 0; i + n <= points.length; i += 1) add("c:" + points.slice(i, i + n).join(""), 0.55);
+      for (let j = 0; j + n <= points.length; j += 1) {
+        add("c:" + points.slice(j, j + n).join(""), 0.45);
+      }
     }
-    if (tokenIndex + 1 < tokens.length) add("wb:" + token + ">" + tokens[tokenIndex + 1], 0.8);
-    if (tokenIndex + 2 < tokens.length) add("wt:" + token + ">" + tokens[tokenIndex + 1] + ">" + tokens[tokenIndex + 2], 0.45);
+    const bucket = Math.min(7, Math.floor((i / Math.max(1, words.length)) * 8));
+    add("position:" + bucket + ":" + token, 0.42);
+    if (i > 0) add("ordered-bigram:" + words[i - 1] + ">" + token, 0.8);
+    if (i > 1) add("ordered-trigram:" + words[i - 2] + ">" + words[i - 1] + ">" + token, 0.38);
+    for (const distance of [-2, -1, 1, 2]) {
+      const context = words[i + distance];
+      if (context !== undefined) add("context:" + distance + ":" + token + ">" + context, 0.24);
+    }
   }
-  for (let i = 0; i < chars.length; i += 1) {
-    add("p:" + chars[i], 0.12);
-    if (i + 1 < chars.length) add("b:" + chars[i] + chars[i + 1], 0.2);
+  let wordOffset = 0;
+  for (const token of rawTokens) {
+    if (/^[.!?;:…—–\n\r]$/u.test(token)) {
+      const boundary = token === "\n" || token === "\r" ? "paragraph" : "clause:" + token;
+      add("boundary:" + boundary + ":" + Math.min(7,
+        Math.floor((wordOffset / Math.max(1, words.length)) * 8)), 0.3);
+    } else {
+      wordOffset += 1;
+    }
+  }
+  if (words.length > 0) {
+    add("document-first:" + words[0], 0.55);
+    add("document-last:" + words[words.length - 1], 0.55);
   }
   const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0)) || 1;
   return vector.map(value => value / norm);
@@ -286,7 +308,7 @@ export class NarrativeNeuralEngine {
         outputWeights: labels.map(() => Array.from({ length: hiddenSize }, () => (rng() * 2 - 1) * 0.04)),
         outputBias: new Array<number>(labels.length).fill(0) };
     }
-    const vectors = examples.map(example => encode(example.text, inputSize, seed));
+    const vectors = examples.map(example => encodeNarrativeSequence(example.text, inputSize, seed));
     let finalLoss = 0;
     for (let epoch = 0; epoch < epochs; epoch += 1) {
       let loss = 0;
@@ -322,13 +344,20 @@ export class NarrativeNeuralEngine {
       finalLoss = loss / examples.length;
     }
     let correct = 0;
+    const taskAccuracy: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     for (let i = 0; i < examples.length; i += 1) {
       const example = examples[i]!;
       const head = heads[example.task]!;
       const hidden = forward(vectors[i]!, encoderWeights, encoderBias);
       const probabilities = softmax(head.outputWeights.map((row, index) =>
         row.reduce((sum, value, h) => sum + value * hidden[h]!, head.outputBias[index]!)));
-      if (head.labels[probabilities.indexOf(Math.max(...probabilities))] === example.label) correct += 1;
+      const matched = head.labels[probabilities.indexOf(Math.max(...probabilities))] === example.label;
+      if (matched) correct += 1;
+      const stats = taskAccuracy[example.task] ?? { examples: 0, correct: 0, accuracy: 0 };
+      stats.examples += 1;
+      if (matched) stats.correct += 1;
+      stats.accuracy = stats.correct / stats.examples;
+      taskAccuracy[example.task] = stats;
     }
     const taskCounts: Record<string, number> = {};
     const labelCounts: Record<string, number> = {};
@@ -349,13 +378,14 @@ export class NarrativeNeuralEngine {
       architecture: NARRATIVE_NEURAL_ARCHITECTURE, modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION,
       examplesSeen: examples.length, taskCounts, labelCounts, epochs, finalTrainingLoss: finalLoss,
       trainingAccuracy: correct / examples.length,
+      trainingAccuracyByTask: taskAccuracy,
       languages: [...new Set(examples.map(item => item.language))].sort(),
       variants: [...new Set(examples.map(item => item.variant))].sort(),
       provenanceCounts,
       limitations: [
         "La exactitud informada es sobre entrenamiento; no es una métrica de generalización.",
         "El clasificador aprende etiquetas de unidades de evidencia, no extrae por sí solo eventos ni entidades desde una obra.",
-        "Los n-gramas ordenados y buckets posicionales aportan contexto local; todavía no existe memoria recurrente de largo alcance ni razonamiento causal composicional.",
+        "El codificador incorpora orden local y posiciones relativas, pero todavía no mantiene memoria recurrente entre capítulos ni realiza razonamiento causal composicional.",
         "La cobertura de idiomas y variantes equivale únicamente a los ejemplos realmente presentes.",
         "Se requiere evaluación holdout independiente por idioma, variante y tarea antes de cualquier aceptación."
       ]
@@ -365,13 +395,39 @@ export class NarrativeNeuralEngine {
       trainingWorkHashes, encoderWeights, encoderBias, heads, training: report });
   }
 
+  /** True only for a base language represented in the actual training partition. */
+  supportsLanguage(language: string): boolean {
+    return this.#artifact.training.languages.includes(language);
+  }
+
+  /** True only for an exact variant tag represented in the actual training partition. */
+  supportsVariant(variantTag: string): boolean {
+    return this.#artifact.training.variants.includes(variantTag);
+  }
+
+  /** Language- and variant-aware inference abstains on unknown or unseen tags. */
+  predictForDocument(task: NarrativeNeuralTask, text: string, language: string,
+    variantTag: string | undefined, threshold = 0.55): NarrativeNeuralPrediction {
+    if (!this.supportsLanguage(language) || !variantTag || !this.supportsVariant(variantTag)) {
+      invariant(typeof text === "string" && text.trim().length > 0 && text.length <= 16_384,
+        "El texto de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");
+      invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "threshold fuera de rango.");
+      invariant(this.#artifact.heads[task], "El modelo no tiene una cabeza entrenada para la tarea " + task + ".");
+      return deepFreeze({
+        task, label: "", confidence: 0, alternatives: [],
+        modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION, abstained: true
+      });
+    }
+    return this.predict(task, text, threshold);
+  }
+
   predict(task: NarrativeNeuralTask, text: string, threshold = 0.55): NarrativeNeuralPrediction {
     invariant(typeof text === "string" && text.trim().length > 0 && text.length <= 16_384,
       "El texto de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");
     invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "threshold fuera de rango.");
     const head = this.#artifact.heads[task];
     invariant(head, "El modelo no tiene una cabeza entrenada para la tarea " + task + ".");
-    const vector = encode(text, this.#artifact.inputSize, this.#artifact.encoderSeed);
+    const vector = encodeNarrativeSequence(text, this.#artifact.inputSize, this.#artifact.encoderSeed);
     const hidden = forward(vector, this.#artifact.encoderWeights, this.#artifact.encoderBias);
     const probabilities = softmax(head.outputWeights.map((row, index) =>
       row.reduce((sum, value, i) => sum + value * hidden[i]!, head.outputBias[index]!)));

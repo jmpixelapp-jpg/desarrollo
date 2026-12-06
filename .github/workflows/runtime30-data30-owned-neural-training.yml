@@ -1,0 +1,83 @@
+name: RUNTIME-30 — private training from DATA-30 owned corpus
+
+on:
+  push:
+    branches:
+      - runtime30/data30-owned-corpus-training-20261206
+    paths:
+      - "1/scripts/train-data30-owned-neural-runtime30.mjs"
+      - "1/src/runtime30-neural-engine.ts"
+      - "1/package.json"
+      - "2/data/original-written-corpus-30/**"
+      - "2/data/source-corpus-intake/target-registry.json"
+      - ".github/workflows/runtime30-data30-owned-neural-training.yml"
+  pull_request:
+    paths:
+      - "1/scripts/train-data30-owned-neural-runtime30.mjs"
+      - "1/src/runtime30-neural-engine.ts"
+      - "1/package.json"
+      - "2/data/original-written-corpus-30/**"
+      - "2/data/source-corpus-intake/target-registry.json"
+      - ".github/workflows/runtime30-data30-owned-neural-training.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime30-data30-owned-neural-training-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  train-private:
+    name: Validate DATA-30 30/97 and train a private neural checkpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install RUNTIME-30 dependencies
+        run: npm install --prefix 1 --no-audit --no-fund
+
+      - name: Build RUNTIME-30
+        run: npm run build --prefix 1
+
+      - name: Verify DATA-30 bridge tests
+        run: node --test 1/tests/train-data30-owned-neural-runtime30.test.mjs
+
+      - name: Train and evaluate the private neural checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/runtime30-data30-owned-neural"
+          npm run train:data30-owned-neural --prefix 1 -- \
+            --output="$RUNNER_TEMP/runtime30-data30-owned-neural/checkpoint.json" \
+            --epochs=1 \
+            --embedding-size=4 \
+            --max-vocabulary=512 \
+            --learning-rate=0.02 \
+            --seed=30120626
+
+      - name: Publish sanitized training report to the job summary
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat "$RUNNER_TEMP/runtime30-data30-owned-neural/checkpoint.report.json" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Checkpoint remains private on the ephemeral runner and is not uploaded as an artifact." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove private checkpoint and report
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/runtime30-data30-owned-neural"
+          test ! -e "$RUNNER_TEMP/runtime30-data30-owned-neural"

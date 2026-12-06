@@ -120,3 +120,15 @@ El workflow ejecuta pruebas primero, entrena después, publica por 14 días el c
 - Estas verificaciones no descargaron ni incorporaron corpus y no cambiaron los pesos. El UN Corpus solo aporta seis idiomas y no resuelve la cobertura de 30 lenguas/97 variantes.
 - Plan de ejecución ampliado en commit `b05776bac2f30087652f22d168afc3b99037e5b9`.
 - Próxima acción: esperar el resultado de la ejecución actual; luego auditar el checkpoint y continuar con adquisición privada, hashes, licencias, splits y cobertura. Lanzar nueve tareas juntas únicamente cuando la auditoría de supervisión real pase.
+
+
+## Nuevo sondeo — 2026-12-06 10:27 UTC
+
+- Se consultó directamente el recurso de GitHub Actions para el run `47638027343`: `status=in_progress`, `conclusion=null`, `run_attempt=1`, iniciado a las `10:21:42Z`, sobre el commit de código `94bc69f691717e9c22924f0f863b9c71412726d8`.
+- Job `146045642965`: sigue activo. Instalación y 1.324 pruebas ya completadas; paso combinado de preparación/entrenamiento sigue activo; checkpoint y publicación pendientes.
+- Artefactos publicados: ninguno.
+- Descarga de logs del job vuelve a responder `BlobNotFound`; no hay evidencia accesible para separar preparación de actualizaciones de pesos.
+- No se ha enviado entrenamiento de nueve tareas. La ejecución existente se titula y configura explícitamente para siete objetivos disponibles.
+- Revisión de la fuente primaria UN Parallel Corpus: seis idiomas oficiales (ar, zh, en, fr, ru, es), textos oficiales de dominio público traducidos manualmente y alineaciones por oración; exige atribuir a Naciones Unidas. La página de descarga ofrece archivos TEI, bitextos por pares, un subcorpus 6-way y conjuntos de evaluación separados. Fuentes oficiales: https://www.un.org/dgacm/en/content/uncorpus y https://www.un.org/dgacm/en/content/uncorpus/download
+- El UN Corpus es candidato válido para supervisión de traducción en esos seis idiomas, pero no cubre las 30 lenguas ni las 97 variantes. No se descargó ni incorporó en este sondeo.
+- Siguiente paso: resolver la ejecución activa y después implementar ingestión privada del corpus UN con hashes, IDs de documento/frase, dirección lingüística, alineación, atribución y splits oficiales; continuar adquisición para cubrir brechas restantes. Mantener la puerta estricta de nueve tareas hasta tener supervisión válida por tarea y cobertura real.

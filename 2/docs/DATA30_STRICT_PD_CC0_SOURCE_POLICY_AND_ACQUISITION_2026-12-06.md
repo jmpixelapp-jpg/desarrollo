@@ -4,7 +4,7 @@
 
 DATA-30 solo puede incorporar material cuyo texto/datos fuente estén demostrablemente en **dominio público** o bajo una dedicación **CC0 verificable**. No se admiten CC BY, CC BY-SA, CC BY-NC, CC-UDA, Apache, GPL, licencias personalizadas, permisos ambiguos, ni material con licencia de la anotación pero no del texto subyacente. Si falta evidencia o hay contradicción entre README, LICENSE, ficha y origen, el material queda en revisión y no entra en ningún split.
 
-Esta regla se aplica a cada obra, treebank, archivo, registro y componente de datos, no solo al repositorio que los empaqueta.
+Esta regla se aplica a cada obra, treebank, archivo, registro y componente de datos, no solo al repositorio que los empaqueta. El corpus original generado por el proyecto no se usa: no consta una dedicación PD/CC0 verificable.
 
 ## Fuentes con admisión confirmada o condicionada
 
@@ -55,7 +55,14 @@ El inventario público de Mozilla Data Collective devolvió 47 candidatos NLP co
 
 Script: `2/scripts/acquire-mcd-cc0-text-corpora.py`. Workflow: `.github/workflows/data30-acquire-mcd-cc0-text.yml`. Verifica `licenseAbbreviation == CC0-1.0` por API, hashes, procedencia y splits por documento. Las tareas derivadas se etiquetan `machine-derived`, nunca como anotación humana.
 
-Bloqueo: el run de Common Voice confirmó que `MDC_API_KEY` no está configurado; por eso estos archivos no se han descargado todavía. Añadirlo como secreto privado de Actions tras aceptar los términos de MDC. No compartir el token en el chat ni en el repositorio.
+Bloqueo: el run de Common Voice confirmó que `MDC_API_KEY` no está configurado; por eso estos archivos no se han descargado todavía. Añadirlo como secreto privado de Actions tras aceptar los términos de MDC y ejecutar los workflows de adquisición. No compartir el token en el chat ni en el repositorio.
+
+## Derivación de objetivos permitida desde fuentes CC0/PD
+
+- Common Voice: reconocimiento por etiqueta de origen; variante regional solo con coincidencia exacta del tag; cloze, recuperación de orden de tokens y continuación se marcan `machine-derived`.
+- Finance Spanish y literatura polaca: continuación/contexto de frases o párrafos, `machine-derived` y divididos por documento.
+- World Factbook y Wikidata: relaciones/valores estructurados, sin convertir triples en frases inventadas.
+- Ninguna transformación se etiqueta como revisión humana o gold. El motor debe conservar la procedencia CC0/PD en cada fila.
 
 ## Fuentes examinadas y excluidas
 

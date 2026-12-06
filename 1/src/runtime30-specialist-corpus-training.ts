@@ -196,8 +196,41 @@ function tokenize(text: string, languageTag: string): string[] {
   return Array.from(text.matchAll(/[\p{L}\p{M}\p{N}]+/gu), match => match[0] ?? "");
 }
 
-function splitSentences(text: string): string[] {
-  return text.split(/(?<=[.!?。！？؟])(?:\s+|(?=[\p{L}\p{M}\p{N}]))/u).map(value => value.trim()).filter(Boolean);
+type Runtime30SentenceSegmenter = {
+  segment(input: string): Iterable<{ readonly segment: string }>;
+};
+
+const SENTENCE_SEGMENTERS = new Map<string, Runtime30SentenceSegmenter | null>();
+
+function sentenceSegmenterFor(languageTag: string): Runtime30SentenceSegmenter | null {
+  const locale = languageTag.split("-")[0] ?? languageTag;
+  if (SENTENCE_SEGMENTERS.has(locale)) return SENTENCE_SEGMENTERS.get(locale) ?? null;
+  const intlWithSegmenter = Intl as typeof Intl & {
+    Segmenter?: new (locale: string, options: { granularity: "sentence" }) => Runtime30SentenceSegmenter;
+  };
+  if (typeof intlWithSegmenter.Segmenter !== "function") {
+    SENTENCE_SEGMENTERS.set(locale, null);
+    return null;
+  }
+  try {
+    const segmenter = new intlWithSegmenter.Segmenter(languageTag, { granularity: "sentence" });
+    SENTENCE_SEGMENTERS.set(locale, segmenter);
+    return segmenter;
+  } catch {
+    SENTENCE_SEGMENTERS.set(locale, null);
+    return null;
+  }
+}
+
+function splitSentences(text: string, languageTag: string): string[] {
+  const segmenter = sentenceSegmenterFor(languageTag);
+  if (segmenter) {
+    return Array.from(segmenter.segment(text), item => item.segment.trim()).filter(Boolean);
+  }
+  // Conservative Unicode fallback covers common Latin, Arabic, CJK and Indic
+  // sentence terminators. It remains a boundary heuristic, not a parser.
+  return text.split(/(?<=[.!?。！？؟।॥])(?:\s+|(?=[\p{L}\p{M}\p{N}]))/u)
+    .map(value => value.trim()).filter(Boolean);
 }
 
 function layerSummary(layer: MutableLayer): Runtime30SpecialistLayerTrainingSummary {
@@ -249,7 +282,7 @@ export function trainRuntime30SpecialistCorpusProfiles(
     language.documents.add(documentId);
     language.codePointCount += Array.from(document.text).length;
 
-    const sentences = splitSentences(document.text);
+    const sentences = splitSentences(document.text, document.languageTag);
     language.sentenceCount += sentences.length;
     for (const sentence of sentences) {
       const tokens = tokenize(sentence, document.languageTag);

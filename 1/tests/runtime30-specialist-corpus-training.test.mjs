@@ -57,3 +57,25 @@ test("specialist pretraining rejects empty or malformed input",()=>{
   assert.throws(()=>trainRuntime30SpecialistCorpusProfiles([]),/non-empty approved training documents/u);
   assert.throws(()=>trainRuntime30SpecialistCorpusProfiles([{sourceId:"x",languageTag:"en",text:" "}]),/metadata and text are required/u);
 });
+
+test("sentence pretraining uses locale-aware Unicode boundaries across scripts",()=>{
+  const samples=[
+    {languageTag:"zh",text:"你好。世界！"},
+    {languageTag:"ja",text:"これは一文です。これは二文です！"},
+    {languageTag:"ar",text:"هل هذا صحيح؟ نعم، بالتأكيد."},
+    {languageTag:"hi",text:"यह पहला वाक्य है। यह दूसरा वाक्य है॥"},
+    {languageTag:"th",text:"นี่คือประโยคแรก!นี่คือประโยคที่สอง?"}
+  ];
+  for(const sample of samples){
+    const result=trainRuntime30SpecialistCorpusProfiles([{
+      sourceId:"sentence-boundary-"+sample.languageTag,
+      languageTag:sample.languageTag,
+      text:sample.text
+    }]);
+    assert.ok(result.languages[0].sentenceCount>=2,
+      sample.languageTag+": sentence count must recognize locale-specific punctuation");
+    for(const layer of Object.values(result.languages[0].layers)){
+      assert.ok(layer.observations>0,sample.languageTag+": every specialist layer receives sentence-level signals");
+    }
+  }
+});

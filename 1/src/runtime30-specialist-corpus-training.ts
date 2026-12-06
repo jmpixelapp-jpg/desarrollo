@@ -1,0 +1,317 @@
+/**
+ * RUNTIME-30 specialist self-supervised corpus pretraining.
+ *
+ * Learns privacy-preserving distributional signals for every specialist layer
+ * from the same approved training sequences used by the statistical/neural
+ * trainers. These are corpus-derived hypotheses, NOT reviewed linguistic
+ * annotations and MUST NOT be promoted to production parses without review.
+ */
+export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.0.0" as const;
+
+export const RUNTIME30_SPECIALIST_TRAINING_LAYERS = [
+  "morphology",
+  "syntax",
+  "grammatical-relations",
+  "semantics",
+  "semantic-relations",
+  "pragmatics",
+  "idioms",
+  "ambiguity"
+] as const;
+
+export type Runtime30SpecialistTrainingLayer = typeof RUNTIME30_SPECIALIST_TRAINING_LAYERS[number];
+
+export interface Runtime30SpecialistTrainingDocument {
+  readonly sourceId: string;
+  readonly languageTag: string;
+  readonly text: string;
+}
+
+export interface Runtime30SpecialistFeature {
+  readonly keyHash: string;
+  readonly occurrences: number;
+  readonly documentSupport: number;
+}
+
+export interface Runtime30SpecialistLayerTrainingSummary {
+  readonly observations: number;
+  readonly distinctFeatureCount: number;
+  readonly retainedFeatureCount: number;
+  readonly features: readonly Runtime30SpecialistFeature[];
+}
+
+export interface Runtime30SpecialistLanguageTrainingSummary {
+  readonly languageTag: string;
+  readonly sourceCount: number;
+  readonly documentCount: number;
+  readonly codePointCount: number;
+  readonly tokenCount: number;
+  readonly sentenceCount: number;
+  readonly layers: Readonly<Record<Runtime30SpecialistTrainingLayer, Runtime30SpecialistLayerTrainingSummary>>;
+}
+
+export interface Runtime30SpecialistCorpusTrainingResult {
+  readonly schema: typeof RUNTIME30_SPECIALIST_CORPUS_SCHEMA;
+  readonly trainingMode: "self-supervised-distributional-pretraining";
+  readonly languagesTrained: number;
+  readonly documentsTrained: number;
+  readonly layersTrained: readonly Runtime30SpecialistTrainingLayer[];
+  readonly languages: readonly Runtime30SpecialistLanguageTrainingSummary[];
+  readonly privacy: {
+    readonly rawTextStored: false;
+    readonly literalFeaturesStored: false;
+    readonly featureKeysHashed: true;
+    readonly outputMustRemainPrivate: true;
+  };
+  readonly limitations: readonly string[];
+}
+
+interface MutableFeature {
+  count: number;
+  documents: Set<string>;
+}
+interface MutableLayer {
+  observations: number;
+  features: Map<string, MutableFeature>;
+}
+interface MutableLanguage {
+  languageTag: string;
+  sources: Set<string>;
+  documents: Set<string>;
+  codePointCount: number;
+  tokenCount: number;
+  sentenceCount: number;
+  layers: Record<Runtime30SpecialistTrainingLayer, MutableLayer>;
+}
+
+const MAX_FEATURES_PER_LAYER_LANGUAGE = 20_000;
+const RETAINED_FEATURES_PER_LAYER_LANGUAGE = 256;
+const CJK_LANGUAGES = new Set(["zh", "ja", "th"]);
+
+function hashFeature(value: string): string {
+  // FNV-1a is used only as a compact feature index, not as a security digest.
+  let hash = 0x811c9dc5;
+  for (const character of value) {
+    hash ^= character.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+function createLayer(): MutableLayer {
+  return { observations: 0, features: new Map() };
+}
+
+function createLanguage(languageTag: string): MutableLanguage {
+  return {
+    languageTag,
+    sources: new Set(),
+    documents: new Set(),
+    codePointCount: 0,
+    tokenCount: 0,
+    sentenceCount: 0,
+    layers: {
+      morphology: createLayer(),
+      syntax: createLayer(),
+      "grammatical-relations": createLayer(),
+      semantics: createLayer(),
+      "semantic-relations": createLayer(),
+      pragmatics: createLayer(),
+      idioms: createLayer(),
+      ambiguity: createLayer()
+    }
+  };
+}
+
+function observe(language: MutableLanguage, layerName: Runtime30SpecialistTrainingLayer,
+  feature: string, documentId: string): void {
+  const layer = language.layers[layerName];
+  layer.observations++;
+  const keyHash = hashFeature(feature);
+  let item = layer.features.get(keyHash);
+  if (!item) {
+    if (layer.features.size >= MAX_FEATURES_PER_LAYER_LANGUAGE) return;
+    item = { count: 0, documents: new Set() };
+    layer.features.set(keyHash, item);
+  }
+  item.count++;
+  item.documents.add(documentId);
+}
+
+function tokenize(text: string, languageTag: string): string[] {
+  if (CJK_LANGUAGES.has(languageTag.split("-")[0] ?? "")) {
+    return Array.from(text).filter(character => /[\p{L}\p{M}\p{N}]/u.test(character));
+  }
+  return Array.from(text.matchAll(/[\p{L}\p{M}\p{N}]+/gu), match => match[0] ?? "");
+}
+
+function splitSentences(text: string): string[] {
+  return text.split(/(?<=[.!?。！？؟])\s+/u).map(value => value.trim()).filter(Boolean);
+}
+
+function layerSummary(layer: MutableLayer): Runtime30SpecialistLayerTrainingSummary {
+  const features = [...layer.features.entries()]
+    .map(([keyHash, item]) => ({
+      keyHash,
+      occurrences: item.count,
+      documentSupport: item.documents.size
+    }))
+    .sort((left, right) => right.occurrences - left.occurrences || left.keyHash.localeCompare(right.keyHash))
+    .slice(0, RETAINED_FEATURES_PER_LAYER_LANGUAGE);
+  return Object.freeze({
+    observations: layer.observations,
+    distinctFeatureCount: layer.features.size,
+    retainedFeatureCount: features.length,
+    features: Object.freeze(features.map(item => Object.freeze(item)))
+  });
+}
+
+/**
+ * All eight specialist learning objectives are updated during one traversal
+ * of the same approved, training-only documents. The held-out sequences must
+ * never be passed to this function.
+ */
+export function trainRuntime30SpecialistCorpusProfiles(
+  documents: readonly Runtime30SpecialistTrainingDocument[]
+): Runtime30SpecialistCorpusTrainingResult {
+  if (!Array.isArray(documents) || documents.length === 0) {
+    throw new TypeError("Specialist pretraining requires non-empty approved training documents.");
+  }
+  const languages = new Map<string, MutableLanguage>();
+  const seenDocuments = new Set<string>();
+
+  for (const document of documents) {
+    if (!document || typeof document.sourceId !== "string" || !document.sourceId ||
+        typeof document.languageTag !== "string" || !document.languageTag ||
+        typeof document.text !== "string" || !document.text.trim()) {
+      throw new TypeError("Specialist pretraining document metadata and text are required.");
+    }
+    const documentId = document.sourceId + ":" + document.languageTag + ":" + seenDocuments.size;
+    if (seenDocuments.has(documentId)) throw new TypeError("Duplicate specialist training document.");
+    seenDocuments.add(documentId);
+    let language = languages.get(document.languageTag);
+    if (!language) {
+      language = createLanguage(document.languageTag);
+      languages.set(document.languageTag, language);
+    }
+    language.sources.add(document.sourceId);
+    language.documents.add(documentId);
+    language.codePointCount += Array.from(document.text).length;
+
+    const sentences = splitSentences(document.text);
+    language.sentenceCount += sentences.length;
+    for (const sentence of sentences) {
+      const tokens = tokenize(sentence, document.languageTag);
+      if (tokens.length === 0) continue;
+      language.tokenCount += tokens.length;
+
+      // Morphology: recurring character prefixes/suffixes as unlabelled candidates.
+      for (const token of tokens) {
+        const points = Array.from(token);
+        for (let width = 2; width <= Math.min(4, points.length - 1); width++) {
+          observe(language, "morphology", "pre:" + points.slice(0, width).join(""), documentId);
+          observe(language, "morphology", "suf:" + points.slice(-width).join(""), documentId);
+        }
+      }
+
+      // Syntax: sentence-length and position patterns, plus local word order.
+      observe(language, "syntax", "sentence-length:" + Math.min(32, tokens.length), documentId);
+      observe(language, "syntax", "sentence-initial:" + tokens[0], documentId);
+      observe(language, "syntax", "sentence-final:" + tokens[tokens.length - 1], documentId);
+      for (let index = 0; index < tokens.length - 1; index++) {
+        observe(language, "syntax", "adjacent:" + tokens[index] + ">" + tokens[index + 1], documentId);
+      }
+
+      // Grammatical relations: directional distance-bounded co-occurrence hypotheses.
+      for (let left = 0; left < tokens.length; left++) {
+        for (let distance = 1; distance <= 3 && left + distance < tokens.length; distance++) {
+          observe(language, "grammatical-relations",
+            "distance-" + distance + ":" + tokens[left] + ">" + tokens[left + distance], documentId);
+        }
+      }
+
+      // Semantics: sentence-local distributional co-occurrence.
+      const unique = [...new Set(tokens)].slice(0, 80);
+      for (let left = 0; left < unique.length; left++) {
+        for (let right = left + 1; right < unique.length; right++) {
+          const a = unique[left] ?? "";
+          const b = unique[right] ?? "";
+          observe(language, "semantics", a < b ? a + "|" + b : b + "|" + a, documentId);
+        }
+      }
+
+      // Semantic relations: ordered co-occurrence with a bounded positional cue.
+      for (let left = 0; left < tokens.length; left++) {
+        for (let right = left + 1; right < Math.min(tokens.length, left + 5); right++) {
+          observe(language, "semantic-relations",
+            "ordered-" + (right - left) + ":" + tokens[left] + ">" + tokens[right], documentId);
+        }
+      }
+
+      // Pragmatics: observed sentence boundaries and punctuation contexts only.
+      const first = tokens[0] ?? "";
+      const last = tokens[tokens.length - 1] ?? "";
+      const ending = /[?؟]/u.test(sentence) ? "question" :
+        /[!！]/u.test(sentence) ? "exclamation" :
+        /[…]/u.test(sentence) ? "ellipsis" : "statement-or-unmarked";
+      observe(language, "pragmatics", "opening:" + first, documentId);
+      observe(language, "pragmatics", "closing:" + last + ":" + ending, documentId);
+
+      // Idioms: repeated contiguous multi-token sequences, without assigning idiomatic meaning.
+      for (let width = 2; width <= 4 && width <= tokens.length; width++) {
+        for (let index = 0; index + width <= tokens.length; index++) {
+          observe(language, "idioms", "ngram:" + tokens.slice(index, index + width).join(" "), documentId);
+        }
+      }
+
+      // Ambiguity: same surface form observed with distinct left/right contexts.
+      for (let index = 0; index < tokens.length; index++) {
+        const token = tokens[index] ?? "";
+        const left = tokens[index - 1] ?? "^";
+        const right = tokens[index + 1] ?? "$";
+        observe(language, "ambiguity", "context:" + token + ":" + left + ":" + right, documentId);
+      }
+    }
+  }
+
+  const summaries = [...languages.values()].sort((a, b) => a.languageTag.localeCompare(b.languageTag))
+    .map(language => Object.freeze({
+      languageTag: language.languageTag,
+      sourceCount: language.sources.size,
+      documentCount: language.documents.size,
+      codePointCount: language.codePointCount,
+      tokenCount: language.tokenCount,
+      sentenceCount: language.sentenceCount,
+      layers: Object.freeze({
+        morphology: layerSummary(language.layers.morphology),
+        syntax: layerSummary(language.layers.syntax),
+        "grammatical-relations": layerSummary(language.layers["grammatical-relations"]),
+        semantics: layerSummary(language.layers.semantics),
+        "semantic-relations": layerSummary(language.layers["semantic-relations"]),
+        pragmatics: layerSummary(language.layers.pragmatics),
+        idioms: layerSummary(language.layers.idioms),
+        ambiguity: layerSummary(language.layers.ambiguity)
+      })
+    }));
+
+  return Object.freeze({
+    schema: RUNTIME30_SPECIALIST_CORPUS_SCHEMA,
+    trainingMode: "self-supervised-distributional-pretraining",
+    languagesTrained: summaries.length,
+    documentsTrained: seenDocuments.size,
+    layersTrained: RUNTIME30_SPECIALIST_TRAINING_LAYERS,
+    languages: Object.freeze(summaries),
+    privacy: Object.freeze({
+      rawTextStored: false,
+      literalFeaturesStored: false,
+      featureKeysHashed: true,
+      outputMustRemainPrivate: true
+    }),
+    limitations: Object.freeze([
+      "These are corpus-derived self-supervised distributional signals, not gold morphological, syntactic, semantic, pragmatic or cultural annotations.",
+      "Idiomaticity, grammatical function, semantic roles and cultural meaning cannot be inferred reliably from co-occurrence alone.",
+      "Feature hashes are compact indexes, not cryptographic identifiers; retain the checkpoint privately.",
+      "The profile is a pretraining input for reviewed specialist-resource development and does not by itself authorize production linguistic claims."
+    ])
+  });
+}

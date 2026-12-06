@@ -19,7 +19,7 @@ La ejecución [#4214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/
 
 # Carpeta 3 — Sprint de entrega de 48 horas
 
-**Fecha límite objetivo global: 3 de diciembre de 2026.** Esta carpeta interpreta únicamente datos de Carpeta 2 con procedencia e integridad comprobables.
+**Fecha límite objetivo global del sprint histórico: 3 de diciembre de 2026 (ya transcurrida).** Esta sección describe la integración prevista para ese sprint: interpretación de snapshots de Carpeta 2 con procedencia e integridad comprobables. No prohíbe el uso separado de corpus externos autorizados conforme a la política vigente de COMPRENSIÓN-30.
 
 ## Informe de interpretación generado — CI #4207
 

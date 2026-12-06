@@ -68,3 +68,12 @@ test("rejects unregistered variants, duplicate case IDs and missing evidence ref
   assert.throws(() => createRuntime30AIEvaluationReport([one, one]), /unique/);
   assert.throws(() => createRuntime30AIEvaluationReport([{ ...one, evidenceRefs: [] }]), /evidence reference/);
 });
+
+
+test("never accepts an evaluation matrix with a failed technical CI gate",()=>{
+  const cases=completeTagCases("de");
+  cases[0]={...cases[0],technicalCiStatus:"failed"};
+  const report=createRuntime30AIEvaluationReport(cases);
+  assert.equal(report.units.find(item=>item.languageTag==="de")?.technicalCiStatus,"failed");
+  assert.equal(report.units.find(item=>item.languageTag==="de")?.aiEvaluationStatus,"failed");
+});

@@ -279,7 +279,7 @@ export function generateRuntime30Text(
   if (typeof prompt !== "string") throw new Error("Generation prompt must be a string.");
   const normalizedPrompt = normalizeUnicodeCanonical(prompt);
   if (Array.from(normalizedPrompt).length === 0 || normalizedPrompt.trim().length === 0) {
-    throw new Error("Generation prompt must contain at least one non-whitespace Unicode code point.");
+    throw new Error("Generation prompt must contain at least one Unicode code point and cannot be whitespace-only.");
   }
   const language = resolveLanguageTag(options.languageTag);
   if (language.status !== "catalogued" || language.canonicalTag !== options.languageTag) {

@@ -3105,3 +3105,11 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - **Entrenamiento real de las 30 obras:** workflow `47615458721` pasó compilación, verificación de allowlist y creación de almacenamiento temporal privado; está ejecutando adquisición de las 30 fuentes, entrenamiento estadístico/neural y verificación de runtime. No hay aún un reporte final ni se publican métricas de adquisición hasta que termine.
 - La ejecución anterior `47613339752` quedó sin actualización durante un periodo prolongado; se aisló el grupo de concurrencia del entrenamiento actual para que la nueva ejecución no dependa de esa cola antigua. La ejecución vigente no sube texto bruto ni checkpoints al repositorio y elimina los archivos privados temporales al finalizar.
 - **No declarar todavía entrenamiento real terminado:** el paso de adquisición/entrenamiento sigue activo; el 75/25 holdout es interno a cada obra, no gold independiente.
+
+## 2026-12-06 — contexto neuronal con embeddings de posición relativa v0.3.0
+
+- El motor neuronal propio evolucionó a `runtime30-position-aware-char-context-v3`: incorpora vectores aprendidos para cada distancia dentro de la ventana de cuatro puntos de código. El orden local ya no se pierde al promediar embeddings de caracteres sin posición.
+- Entrenamiento, inferencia y evaluación holdout usan la misma codificación posicional; los gradientes actualizan embeddings de caracteres, idioma y posición. Se valida tamaño y finitud de los parámetros.
+- Añadida regresión que comprueba que las cuatro posiciones tienen parámetros diferenciados. Actualizada la documentación del checkpoint y de la incompatibilidad con el esquema v2.
+- **Límite:** sigue siendo predicción de siguiente punto de código, no un parser morfosintáctico ni un modelo semántico/pragmático. Las otras capas continúan en el motor especializado y la evaluación IA.
+- **CI pendiente** para la versión v0.3.0; no declarar build/tests aprobados hasta que finalice la ejecución del commit actual.

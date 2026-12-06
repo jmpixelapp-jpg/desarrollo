@@ -112,7 +112,7 @@ export function createRuntime30AIEvaluationReport(
       throw new Error("Evaluation case status is invalid.");
     }
     if (!Array.isArray(item.evidenceRefs) || item.evidenceRefs.length === 0 ||
-        item.evidenceRefs.some(reference => !validText(reference))) {
+        item.evidenceRefs.some((reference: string) => !validText(reference))) {
       throw new Error("Every evaluation case requires at least one evidence reference.");
     }
     if (!/^[a-f0-9]{7,40}$/iu.test(item.commitSha) || !validText(item.runtimeVersion)) {

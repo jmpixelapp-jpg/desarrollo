@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyzeMultilingualComprehensionCandidates } from "../dist/multilingual-comprehension-candidate-pipeline.js";
 import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
+import { NarrativeNeuralEngine } from "../dist/narrative-neural-engine.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SOURCES = {
@@ -192,4 +193,35 @@ test("rejects reused base analysis when different text has the same UTF-16 lengt
     baseUnderstanding: base,
     morphosyntaxDrafts: [morph]
   }), /no corresponde/u);
+});
+
+
+test("neural model scores narrative sentence units inside COMPRENSIÓN-30 without confirming facts", async () => {
+  const morphRows = await load(SOURCES.morphosyntax);
+  const morph = morphRows.find(row => row.entryId === "own-ms-en-001");
+  const provenance = {
+    origin: "synthetic-test", sourceId: "pipeline-neural-fixture", workId: "pipeline-neural-work", release: "1",
+    licenseId: "project-fixture", rightsVerified: true, purpose: "training", split: "train"
+  };
+  const tasks = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+  const training = tasks.flatMap(task => [
+    { id: task + "-a", task, text: "Mira remembers the promise and explains why the event happened.", label: "positive", language: "en", variant: "en-US", provenance },
+    { id: task + "-b", task, text: "A stranger arrives without any previous context or connection.", label: "negative", language: "en", variant: "en-US", provenance }
+  ]);
+  const model = NarrativeNeuralEngine.train(training, {
+    inputSize: 128, hiddenSize: 16, epochs: 2, seed: 30, requireAllTasks: true
+  });
+  const report = analyzeMultilingualComprehensionCandidates({
+    snapshot: snapshot("Mira remembers the promise. The stranger arrives.", "neural-integration"),
+    morphosyntaxDrafts: [morph],
+    neuralModel: model,
+    neuralTasks: ["character", "memory", "causal"]
+  });
+  assert.ok(report.neuralEvidenceScores);
+  assert.equal(report.neuralEvidenceScores.status, "advisory-hypotheses-not-confirmed");
+  assert.equal(report.neuralEvidenceScores.scoredUnitCount, report.baseUnderstanding.sentenceUnits.units.length);
+  assert.equal(report.neuralEvidenceScores.predictions.length, report.neuralEvidenceScores.scoredUnitCount * 3);
+  assert.ok(report.neuralEvidenceScores.predictions.every(item => item.prediction.modelVersion === "0.1.0"));
+  assert.equal(report.productionEligible, false);
+  assert.equal(report.semanticResolutionStatus, "candidate-evidence-only-not-confirmed");
 });

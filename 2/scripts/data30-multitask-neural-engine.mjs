@@ -112,11 +112,11 @@ function trainOne(model, vocab, example, options) {
     const stateGradient = new Float64Array(d);
     for (let k=0;k<v;k++) {
       const gradient = probabilities[k] - (k === expected ? 1 : 0);
-      model.decoderBias[k] -= options.learningRate * gradient / target.length;
       for (let j=0;j<d;j++) {
-        model.decoderWeights[k][j] -= options.learningRate * gradient * state[j] / target.length;
         stateGradient[j] += gradient * model.decoderWeights[k][j] / target.length;
+        model.decoderWeights[k][j] -= options.learningRate * gradient * state[j] / target.length;
       }
+      model.decoderBias[k] -= options.learningRate * gradient / target.length;
     }
     for (let j=0;j<d;j++) {
       hiddenGradient[j] += stateGradient[j];
@@ -206,11 +206,11 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
     trainingPlan:plan
   };
 }
-export function generateData30Text(checkpoint, { task, languageTag, inputText, maxTokens = 48 } = {}) {
+export function generateData30Text(checkpoint, { task, languageTag, sourceLanguageTag = languageTag, targetLanguageTag = languageTag, inputText, maxTokens = 48 } = {}) {
   if (!checkpoint?.model || !Array.isArray(checkpoint.vocabulary) || !TASKS.includes(task)) throw new Error("Checkpoint o tarea inválidos.");
   const options = normalizeOptions({embeddingSize:checkpoint.model.embeddingSize,maxVocabulary:checkpoint.vocabulary.length,epochs:1,maxTargetTokens:maxTokens,learningRate:0.01});
   const ids = new Map(checkpoint.vocabulary.map((token,i)=>[token,i]));
-  const source = tokenize(inputText, languageTag).map(t=>ids.get(t)??1);
+  const source = tokenize(inputText, sourceLanguageTag).map(t=>ids.get(t)??1);
   if (!source.length) throw new Error("Entrada vacía.");
   const taskIndex=TASKS.indexOf(task), model=checkpoint.model, d=model.embeddingSize, v=model.vocabularySize;
   const {hidden}=forwardEncoder(model,source,taskIndex);

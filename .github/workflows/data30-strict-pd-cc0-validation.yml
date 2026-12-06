@@ -32,6 +32,7 @@ jobs:
             2/scripts/external-training-source-policy.mjs \
             2/scripts/acquire-pleias-cc0-parquet-shard.mjs \
             2/scripts/acquire-wikidata-exact-language-tags.mjs \
+            2/scripts/acquire-tatoeba-cc0-original-sentences.mjs \
             2/scripts/scan-pleias-cc0-shard-candidates.mjs \
             2/scripts/build-data30-mixed-nine-task-dataset.mjs \
             2/scripts/audit-data30-mixed-nine-task-dataset.mjs \

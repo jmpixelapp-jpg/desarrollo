@@ -23,6 +23,8 @@ En caso de conflicto, aplicar esta autorización transversal al permiso general 
 
 Las siguientes condiciones específicas se conservan además de la autorización transversal anterior. No limitan el permiso general de otras áreas; solo delimitan las fuentes, operaciones, controles y aceptación de la sección correspondiente.
 
+### RUNTIME-30 — autorización específica de entrenamiento y evaluación
+
 **Ampliación expresa del 2026-12-06:** el propietario autoriza el diseño, implementación y entrenamiento privado de un motor neuronal multilingüe propio con las mismas 30 fuentes exactas de la allowlist. La autorización completa, sus límites de licencia, privacidad, checkpoints, evaluación y publicación están en [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). Esta ampliación modifica el límite anterior que restringía el entrenamiento externo al perfil estadístico: desde esta fecha también se permite entrenamiento neuronal propio, sin ampliar las fuentes autorizadas.
 
 **Políticas de corpus y entrenamiento vigentes:** `OWNER-CC0-PD-TRAINING-2026-12-05` (estadístico) y `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` (motor neuronal propio)  
@@ -79,8 +81,8 @@ Mantener separados entrenamiento, ejecución de runtime, evaluación IA, CI y ce
 
  
  ---
- 
- # Autorización del propietario — DATA-30 (Área 2)
+
+### DATA-30 — autorización específica de adquisición y fuentes
  
  **Identificador:** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`  
  **Política operativa:** [DATA-159 — autorización expresa para utilizar materiales lingüísticos externos](2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md)  

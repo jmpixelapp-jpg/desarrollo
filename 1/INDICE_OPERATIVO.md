@@ -1,3 +1,5 @@
+> **PRECEDENCIA VIGENTE — 2026-12-06:** índice y bitácora de RUNTIME-30. Las entradas fechadas que describen guards «reference-only», fuentes excluidas o workflows omitidos son snapshots históricos o límites específicos de pipelines. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md); la allowlist de 30 fuentes restringe los pipelines específicos de entrenamiento de RUNTIME-30, no las demás áreas.
+
 > **POLÍTICA VIGENTE — 2026-12-06:** RUNTIME-30 no requiere validación humana externa. El asistente asume evaluación lingüística por IA, revisión adversarial, corrección y regresiones. Fuente de verdad: [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Los contadores humanos históricos 0/30 y 0/97 no son métricas de progreso AI-evaluated. Los dos usos autorizados (estadístico y neuronal propio) se limitan a las mismas 30 fuentes exactas de la allowlist; ver [autorización neuronal](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md).
 
 ---
@@ -628,7 +630,7 @@ La evidencia de conector incluye IDs de tokens y estado de alineación exacta, m
 
 ## RUNTIME-30 — reconciliación documental de permisos (2026-12-05)
 
-- Se corrigieron `1/README.md` y este índice para retirar la referencia supersedida `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` y alinear la documentación operativa con `PROJECT_PERMISSIONS.md` / `AGENTS.md`: consulta externa solo como referencia técnica; adquisición, procesamiento de corpus, fixtures externos, evaluación y entrenamiento bloqueados.
+- En ese corte del 2026-12-05 se corrigieron `1/README.md` y este índice para reflejar la restricción `reference-only` que entonces se aplicaba a RUNTIME-30. Esa restricción general quedó supersedida el 2026-12-06 por la autorización transversal de `PROJECT_PERMISSIONS.md`; los pipelines específicos de entrenamiento RUNTIME-30 mantienen su allowlist cerrada y sus guards técnicos.
 - Commits: `7d2035e1854e5840122f53db15437a0b921800a8` (README), `25b689a4a738a8a68ac7d998c74dca64a417ac8e` (índice).
 - No se adquirieron ni procesaron datos externos. La corrección es documental; CI pendiente.
 

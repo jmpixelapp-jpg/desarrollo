@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const ENGINE_ID = "DATA30-SHARED-MULTITASK-NEURAL-ENGINE";
-export const ENGINE_VERSION = "0.1.1-experimental";
+export const ENGINE_VERSION = "0.1.2-experimental";
 export const TASKS = Object.freeze([
   "language-recognition", "morphology", "syntax", "semantics", "context",
   "comprehension", "generation", "translation", "regional-variant"
@@ -98,20 +98,27 @@ function trainOne(model, vocab, example, options) {
   const { combined, hidden } = forwardEncoder(model, source, taskIndex);
   const d = model.embeddingSize, v = model.vocabularySize;
   const hiddenGradient = new Float64Array(d);
-  // Backpropagation must propagate through the weights used by the forward pass.
-  // Keep immutable snapshots; updating a matrix before using it for the chain rule
-  // silently changes the gradient being calculated.
+  // Freeze every parameter read by this example's forward pass. Accumulate all
+  // gradients first; apply the optimizer step only after the complete backward pass.
   const decoderWeightsBeforeUpdate = model.decoderWeights.map(row => Float64Array.from(row));
+  const decoderBiasBeforeUpdate = Float64Array.from(model.decoderBias);
   const encoderWeightsBeforeUpdate = model.encoderWeights.map(row => Float64Array.from(row));
+  const embeddingsBeforeUpdate = model.embeddings.map(row => Float64Array.from(row));
+  const decoderWeightGradient = zeros(v, d);
+  const decoderBiasGradient = new Float64Array(v);
+  const embeddingGradient = zeros(v, d);
+  const encoderWeightGradient = zeros(d, d);
+  const encoderBiasGradient = new Float64Array(d);
+  const taskEmbeddingGradient = new Float64Array(d);
   let loss = 0;
   let previous = 2;
   for (let step=0;step<target.length;step++) {
     const state = new Float64Array(d);
-    for (let j=0;j<d;j++) state[j] = hidden[j] + model.embeddings[previous][j];
+    for (let j=0;j<d;j++) state[j] = hidden[j] + embeddingsBeforeUpdate[previous][j];
     const logits = new Float64Array(v);
     for (let k=0;k<v;k++) {
-      let score = model.decoderBias[k];
-      for (let j=0;j<d;j++) score += model.decoderWeights[k][j] * state[j];
+      let score = decoderBiasBeforeUpdate[k];
+      for (let j=0;j<d;j++) score += decoderWeightsBeforeUpdate[k][j] * state[j];
       logits[k] = score;
     }
     const probabilities = softmax(logits), expected = target[step];
@@ -119,29 +126,43 @@ function trainOne(model, vocab, example, options) {
     const stateGradient = new Float64Array(d);
     for (let k=0;k<v;k++) {
       const gradient = probabilities[k] - (k === expected ? 1 : 0);
+      decoderBiasGradient[k] += gradient / target.length;
       for (let j=0;j<d;j++) {
         stateGradient[j] += gradient * decoderWeightsBeforeUpdate[k][j] / target.length;
-        model.decoderWeights[k][j] -= options.learningRate * gradient * state[j] / target.length;
+        decoderWeightGradient[k][j] += gradient * state[j] / target.length;
       }
-      model.decoderBias[k] -= options.learningRate * gradient / target.length;
     }
     for (let j=0;j<d;j++) {
       hiddenGradient[j] += stateGradient[j];
-      model.embeddings[previous][j] -= options.learningRate * stateGradient[j];
+      embeddingGradient[previous][j] += stateGradient[j];
     }
     previous = expected;
   }
   const preActivationGradient = new Float64Array(d);
   for (let j=0;j<d;j++) preActivationGradient[j] = hiddenGradient[j] * (1 - hidden[j] * hidden[j]);
   for (let i=0;i<d;i++) {
-    model.encoderBias[i] -= options.learningRate * preActivationGradient[i];
+    encoderBiasGradient[i] = preActivationGradient[i];
     for (let j=0;j<d;j++) {
-      model.encoderWeights[i][j] -= options.learningRate * preActivationGradient[i] * combined[j];
+      encoderWeightGradient[i][j] = preActivationGradient[i] * combined[j];
       const contribution = encoderWeightsBeforeUpdate[i][j] * preActivationGradient[i];
-      model.taskEmbeddings[taskIndex][j] -= options.learningRate * contribution;
-      const perSource = options.learningRate * contribution / source.length;
-      for (const sourceId of source) model.embeddings[sourceId][j] -= perSource;
+      taskEmbeddingGradient[j] += contribution;
+      for (const sourceId of source) embeddingGradient[sourceId][j] += contribution / source.length;
     }
+  }
+  // Single optimizer application: no parameter used in the forward/backward
+  // calculation above is mutated until all gradients for this example exist.
+  const rate = options.learningRate;
+  for (let k=0;k<v;k++) {
+    model.decoderBias[k] -= rate * decoderBiasGradient[k];
+    for (let j=0;j<d;j++) model.decoderWeights[k][j] -= rate * decoderWeightGradient[k][j];
+  }
+  for (let i=0;i<d;i++) {
+    model.encoderBias[i] -= rate * encoderBiasGradient[i];
+    for (let j=0;j<d;j++) model.encoderWeights[i][j] -= rate * encoderWeightGradient[i][j];
+  }
+  for (let j=0;j<d;j++) model.taskEmbeddings[taskIndex][j] -= rate * taskEmbeddingGradient[j];
+  for (let id=0;id<v;id++) for (let j=0;j<d;j++) {
+    if (embeddingGradient[id][j] !== 0) model.embeddings[id][j] -= rate * embeddingGradient[id][j];
   }
   return loss / target.length;
 }

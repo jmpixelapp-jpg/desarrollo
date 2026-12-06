@@ -1,12 +1,12 @@
-## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
+## DECISIÓN HISTÓRICA SUPERSEDIDA — restricción reference-only del 2026-12-04
 
-Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.
+Esta instrucción registra una restricción general que estuvo vigente en el corte del 2026-12-04. Quedó supersedida como prohibición general por la autorización transversal del propietario del 2026-12-06, documentada en [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
-El propietario permite consultar material de terceros, incluido material protegido por derechos de autor, **únicamente como referencia lícita para estudiar y desarrollar de manera independiente recursos y contenido originales del proyecto**. No se autoriza copiar, reproducir, traducir, adaptar, redistribuir, publicar ni incluir obras, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos o recursos derivados de terceros en el producto, sus paquetes o sus datasets. Tampoco se autoriza utilizarlos para entrenar o ajustar modelos del proyecto. Esta autorización no sustituye permisos de titulares ni excepciones legales aplicables.
+La política vigente permite a las áreas 1, 2 y 3 utilizar textos y corpus externos para desarrollar componentes propios —incluidos adquisición, procesamiento, entrenamiento/ajuste, calibración, pruebas, regresión y evaluación— cuando los derechos y términos de cada fuente/release cubran la operación. Esta autorización no sustituye permisos de titulares ni derechos de terceros.
 
 Se pueden estudiar características generales no protegibles (patrones lingüísticos, reglas, estructuras gramaticales, frecuencias agregadas y técnicas) e implementarlas con código propio y contenido redactado desde cero, sin reproducir expresión protegida ni conjuntos sustanciales de las fuentes. Una paráfrasis, traducción, embedding o transformación no elimina automáticamente derechos de autor. Mantener procedencia y notas de auditoría.
 
-**CC0 y dominio público verificado:** no quedan automáticamente autorizados para incorporación o entrenamiento; requieren aprobación específica documentada para el recurso y la operación concreta. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
+**Alcance del lote test-only:** los materiales concretos adquiridos bajo esta ficha conservan la finalidad test-only de su manifiesto y no se amplían automáticamente a entrenamiento o producto. Otras fuentes y adquisiciones se rigen por PROJECT_PERMISSIONS y DATA-159, con revisión por fuente/finalidad. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
 
 ---
 

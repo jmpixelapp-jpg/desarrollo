@@ -67,7 +67,7 @@ function validEngineResponse(
         typeof item.scoreMeaning !== "string" || item.scoreMeaning.trim().length === 0 ||
         !RUNTIME30_SOURCE_KINDS.has(item.sourceKind) ||
         !Array.isArray(item.provenance) || item.provenance.length === 0 ||
-        item.provenance.some(value => typeof value !== "string" || value.trim().length === 0) ||
+        item.provenance.some((value: unknown) => typeof value !== "string" || value.trim().length === 0) ||
         (item.score !== undefined && !Number.isFinite(item.score))) return false;
     if (item.span !== undefined && (
       !Number.isInteger(item.span.start) || !Number.isInteger(item.span.end) ||
@@ -76,7 +76,7 @@ function validEngineResponse(
     )) return false;
     evidenceIds.add(item.evidenceId);
   }
-  return response.diagnostics.every(value => typeof value === "string");
+  return response.diagnostics.every((value: unknown) => typeof value === "string");
 }
 
 function failureOf(engine: Runtime30EngineFailure["engine"], error: unknown): Runtime30EngineFailure {

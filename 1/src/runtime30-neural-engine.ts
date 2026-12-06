@@ -364,7 +364,10 @@ function validateCheckpoint(checkpoint: Runtime30NeuralCheckpoint): void {
       vocabulary[vocabulary.length - 1] !== "<unk>" || new Set(vocabulary).size !== vocabulary.length ||
       vocabulary.some(point => typeof point !== "string" || Array.from(point).length !== 1 && point !== "<unk>") ||
       !Array.isArray(languageTags) || languageTags.length === 0 ||
-      languageTags.some(tag => typeof tag !== "string" || tag.trim().length === 0) ||
+      languageTags.some(tag => {
+        const resolution = typeof tag === "string" ? resolveLanguageTag(tag) : undefined;
+        return !resolution || resolution.status !== "catalogued" || resolution.canonicalTag !== tag;
+      }) ||
       new Set(languageTags).size !== languageTags.length ||
       !Array.isArray(sourceIds) || sourceIds.length === 0 ||
       sourceIds.some(id => typeof id !== "string" || id.trim().length === 0) ||

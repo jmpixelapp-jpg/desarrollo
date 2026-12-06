@@ -1,6 +1,6 @@
 # Revisión de candidatos externos — 2026-12-02
 
-> **HISTÓRICO / SUPLANTADO — CONSULTA DE REFERENCIA SOLAMENTE:** este informe enumera datasets y metadatos externos revisados bajo instrucciones anteriores. La política vigente no autoriza descargarlos, copiarlos, importarlos, procesarlos, entrenar con ellos ni integrarlos al producto. No convertir el listado en allowlist ni ejecutar los candidatos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **HISTÓRICO — CANDIDATOS NO ADMITIDOS AUTOMÁTICAMENTE:** este informe enumera datasets y metadatos externos revisados bajo instrucciones anteriores. La prohibición general `reference-only` de aquel corte quedó supersedida por [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) el 2026-12-06. Los candidatos no quedan admitidos automáticamente: revisar los derechos y términos de cada obra, edición, transcripción y release para la finalidad concreta antes de utilizarlos. No convertir el listado en allowlist ni ejecutar los candidatos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
 
 
 **Estado general:** metadatos localizados; no se han descargado ni importado estos candidatos.

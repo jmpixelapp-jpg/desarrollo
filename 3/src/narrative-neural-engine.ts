@@ -146,7 +146,7 @@ function encode(text: string, size: number, seed: number): number[] {
   const add = (feature: string, weight: number) => {
     const hash = stableHash(seed.toString(36) + ":" + feature);
     const index = hash % size;
-    vector[index] += (hash & 1) === 0 ? weight : -weight;
+    vector[index] = (vector[index] ?? 0) + ((hash & 1) === 0 ? weight : -weight);
   };
   for (const token of normalized.split(/[\s\p{P}\p{S}]+/u).filter(Boolean)) {
     add("w:" + token, 1.5);
@@ -243,15 +243,15 @@ export class NarrativeNeuralEngine {
         const hiddenDelta = new Array<number>(hiddenSize).fill(0);
         for (let out = 0; out < head.labels.length; out += 1) {
           for (let h = 0; h < hiddenSize; h += 1) {
-            hiddenDelta[h] += outputDelta[out]! * head.outputWeights[out]![h]!;
-            head.outputWeights[out]![h] -= learningRate * outputDelta[out]! * hidden[h]!;
+            hiddenDelta[h] = hiddenDelta[h]! + outputDelta[out]! * head.outputWeights[out]![h]!;
+            head.outputWeights[out]![h] = head.outputWeights[out]![h]! - learningRate * outputDelta[out]! * hidden[h]!;
           }
-          head.outputBias[out] -= learningRate * outputDelta[out]!;
+          head.outputBias[out] = head.outputBias[out]! - learningRate * outputDelta[out]!;
         }
         for (let h = 0; h < hiddenSize; h += 1) {
           const delta = hiddenDelta[h]! * (1 - hidden[h]! * hidden[h]!);
-          for (let i = 0; i < inputSize; i += 1) encoderWeights[h]![i] -= learningRate * delta * vectors[sampleIndex]![i]!;
-          encoderBias[h] -= learningRate * delta;
+          for (let i = 0; i < inputSize; i += 1) encoderWeights[h]![i] = encoderWeights[h]![i]! - learningRate * delta * vectors[sampleIndex]![i]!;
+          encoderBias[h] = encoderBias[h]! - learningRate * delta;
         }
       }
       finalLoss = loss / examples.length;
@@ -274,7 +274,11 @@ export class NarrativeNeuralEngine {
       taskCounts[example.task] = (taskCounts[example.task] ?? 0) + 1;
       const key = example.task + ":" + example.label;
       labelCounts[key] = (labelCounts[key] ?? 0) + 1;
-      provenanceCounts[example.provenance.origin] += 1;
+      switch (example.provenance.origin) {
+        case "external-corpus": provenanceCounts["external-corpus"] += 1; break;
+        case "project-original": provenanceCounts["project-original"] += 1; break;
+        case "synthetic-test": provenanceCounts["synthetic-test"] += 1; break;
+      }
     }
     const report: NarrativeNeuralTrainingReport = {
       architecture: NARRATIVE_NEURAL_ARCHITECTURE, modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION,

@@ -99,7 +99,8 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         engine: "linguistic-specialist",
         engineVersion: failure.engineVersion,
         evidence: [],
-        diagnostics: [failure.error.code + ": " + failure.error.message],
+        // Runtime error messages may echo source fragments; expose only the stable error code.
+        diagnostics: [failure.error.code + ": analysis rejected; details withheld to protect source text."],
       };
     }
     const complete = result as LanguageDocumentRuntimeComplete;

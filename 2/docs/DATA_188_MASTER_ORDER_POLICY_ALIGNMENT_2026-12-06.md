@@ -64,3 +64,14 @@ Fuentes:
 ## 6. Límites de esta entrega
 
 No se ha adquirido texto externo en esta tanda. No se han ampliado contadores de corpus ni cobertura. No se modificaron fuentes de Área 1 o Área 3, no se alteró la allowlist de RUNTIME-30 y no se sobrescribió la rama principal. La aceptación DATA-30/EXTRACT-30 continúa sujeta a sus pruebas y revisiones reales.
+
+
+## DATA-189 — Common Voice Scripted Speech v27.0 por API oficial (2026-12-06)
+
+Se añadió el adaptador `scripts/acquire-common-voice-mdc.mjs` y el comando `npm --prefix 2 run acquire:common-voice-mdc`. Usa exclusivamente la REST API oficial de Mozilla Data Collective: verificación de detalles públicos y Croissant metadata, POST autenticado para obtener la URL firmada, validación de tamaño/checksum, TAR-GZ streaming y extracción del único `validated_sentences.tsv` del locale exacto. La salida conserva solo `sentence` de filas `is_used=true` y `clips_count>=1`, preparada en staging privado. El paquete bruto y TSV no se conservan; no se extrae audio ni metadatos de participantes.
+
+**Primer locale con ficha individual verificada:** `nn-NO`, ID `cmu5ox9rt00ylmh073m7dl7ij`, CC0-1.0, 38,95 MB y 5.318 frases validadas declaradas. El catálogo también informa `th`, ID `cmu5x5tj000f2nq0755h8qcy5`, CC0-1.0 y 8,38 GB; el límite predeterminado del comando (1 GB) lo rechaza para evitar una descarga grande inadvertida. `nb-NO` se mantiene pendiente de una ficha/ID individual.
+
+**La descarga real no se ha ejecutado en esta sesión:** requiere API key privada del titular y que este acepte previamente los términos del dataset en la interfaz MDC. La herramienta no puede aceptar términos por el propietario ni usar una clave que no se le haya entregado de forma segura. Por tanto, Common Voice continúa con 0 nuevos paquetes, 0 nuevas frases y 0 perfiles nuevos importados/entrenados en este corte. La orden, el adaptador y las pruebas sí están implementados. Ver [DATA-189](DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md) para los pasos locales y la clave como variable de entorno; nunca pegarla en el chat ni guardarla en Git.
+
+**Pruebas añadidas:** extracción única por locale; rechazo de tag incorrecto, traversal, enlaces y checksum TAR; normalización de rutas API bajo `/api`. La aprobación final queda pendiente de CI del HEAD actual y de una primera ejecución autenticada real.

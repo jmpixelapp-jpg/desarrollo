@@ -206,6 +206,30 @@ Fuentes:
 - https://pure.rug.nl/ws/portalfiles/portal/568151840/14_Cranenburgh_openboek.pdf
 - https://www.clinjournal.org/clinj/article/view/157
 
+### 4.13 InScript — acceso público no equivale a dominio público/CC0
+
+- Registro CLARIN-D / Text+: https://registry.text-plus.org/doc/collection/499193a3-ad2c-4881-bcba-071fd5663300
+- Repositorio del proyecto: https://fedora.clarin-d.uni-saarland.de/sfb1102/
+- Artículo descriptivo: https://aclanthology.org/L16-1555/
+- Contenido: 1.000 relatos cortos crowdsourced en inglés, diez escenarios cotidianos, etiquetas de eventos y participantes, y cadenas de correferencia. Tiene alta relevancia potencial para `event`, `character`, `reference` y `coherence`.
+- Situación de derechos: el registro de Text+ muestra el campo `License: public`, que describe acceso público, pero no identifica una licencia CC0 ni una dedicación verificable al dominio público. Acceso abierto, disponibilidad pública y licencia de reutilización son conceptos distintos. Los relatos fueron aportados por participantes/crowdworkers, por lo que tampoco debe presumirse que sean obras PD.
+- Decisión: **no incorporar** mientras el proveedor no entregue la licencia legal exacta y evidencia de que cubre tanto los textos crowdsourced como todas las capas de anotación y autoriza el uso previsto. Solicitar aclaración al repositorio; hasta entonces es solo candidato bloqueado, no fuente aprobada.
+
+Fuentes:
+- https://registry.text-plus.org/doc/collection/499193a3-ad2c-4881-bcba-071fd5663300
+- https://fedora.clarin-d.uni-saarland.de/sfb1102/
+- https://aclanthology.org/L16-1555/
+
+### 4.14 Fables-DTR — licencia de software no equivale a licencia de datos
+
+- Repositorio: https://github.com/LIAAD/fables
+- Contenido: 45 fábulas de Esopo multilingües (portugués europeo, polaco e inglés) con anotaciones de relaciones discursivas y temporales; esquema compatible con SemAF-Time y SemAF-DR-Core.
+- La licencia identificada en el repositorio para el proyecto es Apache 2.0. Esta licencia no satisface el filtro PD/CC0, y no se debe inferir que la licencia del código cubra independientemente los textos, traducciones y anotaciones. Las traducciones modernas pueden tener derechos propios incluso cuando el texto fuente de Esopo sea antiguo.
+- Decisión: **excluido por ahora**. Reconsiderar únicamente si cada traducción, archivo de anotación y texto tiene dedicación CC0 o estatus PD demostrado de manera separada; no usar Apache como sustituto.
+
+Fuente:
+- https://github.com/LIAAD/fables
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |

@@ -51,7 +51,7 @@ La documentación distingue ahora autorización legal del propietario, derechos 
 
 ## 6. Validación y límites
 
-- Inventario del árbol de la rama: **1.048 archivos Markdown**.
+- Inventario del árbol de la rama (incluida esta auditoría): **1.049 archivos Markdown**.
 - Revisión focalizada de documentos de política, README, instrucciones, índices, planes y corpus externos: **156 documentos relevantes**, además de una revisión dirigida de documentos de arquitectura, responsabilidad y estado.
 - Relectura de los documentos rectores modificados y cotejo de las diferencias respecto de `main`.
 - La rama se creó sobre `main` y se reconciliaron cambios concurrentes de los documentos rectores de permisos/estado.

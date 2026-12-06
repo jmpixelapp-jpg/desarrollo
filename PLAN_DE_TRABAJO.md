@@ -67,7 +67,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 
 ## Prioridad rectora — 2-MULTI-30-DATA-FIRST-01
 
-**P0 actual:** terminar la obtención de datos en los 30 idiomas antes de pasar a interpretar esos datos. La próxima sesión debe leer docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Los recursos lingüísticos de Área 1 (G-DATA-30) y la extracción real de señales por Área 2 (G-EXTRACT-30) son puertas distintas y ambas deben superarse.
+**P0 actual:** terminar la obtención de datos en los 30 idiomas antes de pasar a interpretar esos datos. La próxima sesión debe leer 2/docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Los recursos lingüísticos de Área 1 (G-DATA-30) y la extracción real de señales por Área 2 (G-EXTRACT-30) son puertas distintas y ambas deben superarse.
 
 ## Regla transversal del propietario — desarrollo propio
 
@@ -220,7 +220,7 @@ Persisten la autenticación de procedencia en el host, los productores reales li
 
 ## Programa multilingüe P0 — 30 idiomas: adquirir primero, interpretar después
 
-Documento rector obligatorio: [`docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md). La lista canónica, las señales DATA-01…DATA-12, la definición de las puertas y sus criterios de aceptación están en ese documento y en [`docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`](docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md).
+Documento rector obligatorio: [`docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](2/docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md). La lista canónica, las señales DATA-01…DATA-12, la definición de las puertas y sus criterios de aceptación están en ese documento y en [`2/docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`](2/docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md).
 
 **Orden vinculante: G-DATA-30 → G-EXTRACT-30 → interpretación.** No invertir, mezclar ni saltar fases. La interpretación multilingüe no se prioriza hasta que ambas puertas estén superadas individualmente en los 30 idiomas.
 

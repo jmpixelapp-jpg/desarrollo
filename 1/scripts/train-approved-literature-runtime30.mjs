@@ -294,9 +294,6 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   contiguousSequencesPerLanguage:12,
   contextWindowSize:8
  }));
- const previousNeuralCheckpoint=options.resumeNeuralCheckpointPath
-  ?parseRuntime30NeuralCheckpoint(await readFile(options.resumeNeuralCheckpointPath,"utf8"))
-  :null;
  const previousNeuralSources=new Set(previousNeuralCheckpoint?.sourceIds??[]);
  const unseenNeuralDocuments=neuralTrainingDocuments.filter(document=>!previousNeuralSources.has(document.sourceId));
  const neuralCheckpoint=previousNeuralCheckpoint&&unseenNeuralDocuments.length===0

@@ -132,7 +132,7 @@ test("integrates neural predictions with exact narrative evidence spans without 
   });
   const text = "—Volveré mañana —dijo Ana.";
   const snapshot = { projectId: "p", documentId: "d", revision: 1,
-    language: "es", sourceFormat: "txt", text };
+    language: "es", variantTag: "es-ES", sourceFormat: "txt", text };
   const start = text.indexOf("Volveré mañana");
   const report = classifyNarrativeEvidenceWithNeuralEngine({
     snapshot, engine, threshold: 0,

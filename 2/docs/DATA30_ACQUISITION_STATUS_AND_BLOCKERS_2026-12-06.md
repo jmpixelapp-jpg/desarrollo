@@ -41,7 +41,7 @@ El clasificador reutilizable está en `2/scripts/data30-rights-policy.mjs`; sus 
 - UD contiene licencias heterogéneas por treebank; su propia guía indica revisar README y LICENSE individuales y considerar los derechos del texto original.
 - La ejecución estricta `47643072407` descargó el archivo oficial (693.380.762 bytes; SHA-256 `f1f1f4974df9cc9bbe05d90004f80396ee1819d6a8479c51e8a598ef1ebac346`) y clasificó 402 treebanks: 1 PD/CC0, 3 en revisión y 398 excluidos.
 - El único treebank admisible fue Old Turkish; no corresponde a un tag base actual del registro DATA-30. El inventario tiene languageLabelCount=0 y cero filas de train/dev/test importadas. La auditoría informó `NO_DATA30_TAG_MATCHING_PD_CC0_TREEBANKS`; el workflow publicó el inventario y archivos JSONL vacíos. No se importó ni se entrenó con ellos.
-- Run anterior `47642177050` queda invalidado porque su artefacto permitió CC BY 4.0. No usar ese artefacto ni su checkpoint.
+- Artefactos UD anteriores `47641839390` y `47642177050` quedan invalidados: el clasificador previo admitió incorrectamente material CC BY 4.0 y treebanks NC/SA. No usar esos artefactos ni sus checkpoints. El entrenamiento UD antiguo `47641106870` fue cancelado antes de publicar un checkpoint.
 - Se creó una política estricta y pruebas; el run `47643072407` completó la repetición estricta y publicó un inventario de 970.636 bytes; los JSONL de importación quedaron vacíos y no se incorporó ningún ejemplo UD.
 - Conclusión: UD 2.19 no aporta actualmente datos PD/CC0 compatibles para los idiomas modernos de DATA-30. Buscar treebanks alternativos únicamente si el texto y las anotaciones están ambos en PD/CC0.
 
@@ -98,7 +98,7 @@ El constructor ya no usa el corpus original ni proxies derivados de ese corpus. 
 - Wikidata Lexemes `47643029461`: success, 10.391/375/813 filas train/dev/test, 27/30 idiomas con datos, artefacto CC0 publicado.
 - UD estricta `47642693278`: descarga correcta, auditoría sin filas compatibles para DATA-30.
 - UD repetición estricta `47642954898`: pending.
-- Varias ejecuciones antiguas de entrenamiento mixto se cancelaron durante los cambios de workflows; no hay checkpoint de nueve objetivos que deba considerarse válido en esta actualización.
+- Las ejecuciones antiguas `47641775063` y `47643857085` del entrenamiento mixto fueron canceladas antes del paso de entrenamiento; `47641744127` tenía solicitud de cancelación en curso al último chequeo. No hay checkpoint de nueve objetivos válido en esta actualización.
 
 ## Próximos pasos bloqueantes
 

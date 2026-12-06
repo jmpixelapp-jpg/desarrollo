@@ -4,7 +4,7 @@ import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
-import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,serializeRuntime30NeuralCheckpoint} from "../dist/index.js";
+import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,serializeRuntime30NeuralCheckpoint,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest} from "../dist/index.js";
 import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
@@ -278,6 +278,41 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   const evidence=result.characterNgramEvidenceProfiles.map(item=>item?.evidence?.status);
   if(evidence.some(status=>status!=="complete"))fail("Profile evidence did not complete for "+languageBase,"RUNTIME_PROFILE_EVIDENCE_INCOMPLETE");
   runtimeProfileChecks.push({languageBase,status:result.status,profileEvidenceBlocks:evidence.length,evidenceStatusCounts:{complete:evidence.length}});
+  const engineBundle=createRuntime30EngineBundle({
+   statistical:{profileJson,profileSha256,projectId:"runtime30-trained-bundle",documentId:"runtime30-"+languageBase,revision:1},
+   neuralCheckpoint
+  });
+  const engineRequest=createRuntime30EngineRequest({
+   text:probeText.slice(0,1500),
+   languageTag:languageBase,
+   requestedLayers:["orthography","morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity"]
+  });
+  const engineResult=await analyzeWithRuntime30Engines(engineBundle,engineRequest);
+  const requiredEngines=["statistical","neural","linguistic-specialist"];
+  const executedAll=requiredEngines.every(engine=>engineResult.executedEngines.includes(engine));
+  if(!engineResult.executedEngines.includes("statistical")||!engineResult.executedEngines.includes("neural"))
+   fail("Trained statistical/neural engine bundle was not consumed by runtime for "+languageBase,"RUNTIME_ENGINE_BUNDLE_NOT_CONSUMED");
+  const engineEvidenceCounts={};
+  const specialistLayerStatuses={};
+  for(const item of engineResult.evidence){
+   engineEvidenceCounts[item.engine]=(engineEvidenceCounts[item.engine]??0)+1;
+   if(item.engine==="linguistic-specialist"){
+    const statuses=specialistLayerStatuses[item.layer]??{};
+    statuses[item.status]=(statuses[item.status]??0)+1;
+    specialistLayerStatuses[item.layer]=statuses;
+   }
+  }
+  runtimeEngineBundleChecks.push({
+   languageBase,
+   status:engineResult.status,
+   executedEngines:engineResult.executedEngines,
+   allThreeEnginesExecuted:executedAll,
+   failureCount:engineResult.failures.length,
+   evidenceCount:engineResult.evidence.length,
+   engineEvidenceCounts,
+   specialistLayerStatuses,
+   reconciliationStatus:engineResult.reconciliation.status
+  });
   probeSamples.delete(languageBase);
  }
  if(profile.languageCount!==30||profile.totalRecords<90||!profile.languages.every(item=>item.recordCount>=3))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");

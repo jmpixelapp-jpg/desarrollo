@@ -1,3 +1,16 @@
+## 2026-12-06 — preparación documentada del entrenamiento neuronal multitarea de nueve capacidades
+
+- Se añadió `docs/RUNTIME30_NEURAL_MULTITASK_TRAINING_PLAN.md` en el commit `fc4209ac7e22d7ebc071ad74830a3f2366fdaa17`.
+- Define un único encoder compartido, nueve cabezas/objetivos, muestreo balanceado, registro de pérdidas por tarea, evaluación desglosada y controles de datos.
+- Capacidades: identificación de idioma, morfología, sintaxis, semántica, contexto/discurso, comprensión, generación, traducción y variación regional.
+- La inspección del código confirma que el motor implementado sigue siendo un baseline de predicción del siguiente punto de código (schema `runtime30-position-aware-char-context-v4`, v0.4.0, contexto 8); no contiene aún las nueve cabezas.
+- Los runs #47617808857, #47618690814 y #47621199460 que se inspeccionaron ejecutaron el job de perfil estadístico privado. No se cuentan como entrenamiento multitarea neuronal.
+- Restricción de fuentes: el entrenamiento neuronal RUNTIME-30 usa solo las 30 entradas exactas de `1/data/external-corpus/authorized-literature-sources-v1.json`, según `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`. DATA-159 no amplía esta allowlist específica.
+- Estado de esta entrega: **plan documentado; entrenamiento multitarea de nueve capacidades NO iniciado**. Faltan separar encoder/cabezas, loader y ejemplos válidos por tarea, trainer multitarea y workflow privado.
+- Próximo paso: implementar y probar la separación encoder/cabezas y el muestreador multitarea; bloquear cualquier corrida que no tenga ejemplos/licencias válidos para cada objetivo activo.
+
+---
+
 > **PRECEDENCIA VIGENTE — 2026-12-06:** esta bitácora acumulativa registra decisiones históricas de RUNTIME-30. Las notas fechadas «reference-only», fuentes bloqueadas o pipelines omitidos describen sus respectivos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
 ## 2026-12-06 — cierre de la validación de locale del adaptador especializado

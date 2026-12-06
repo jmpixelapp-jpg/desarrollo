@@ -6,7 +6,7 @@ function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
     label,language:"es",variant:"es-ES",
     provenance:{origin:"synthetic-test",sourceId:"sequence-fixture-v1",workId,release:"1.0.0",licenseId:"project-fixture",
-      rightsVerified:false,purpose:split==="train"?"training":"evaluation",split}};
+      rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}};
 }
 const train=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example(task+"-a",task,"class-a"),example(task+"-b",task,"class-b")
@@ -22,8 +22,27 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(Object.keys(artifact.heads).length,8);
   assert.equal(artifact.training.examplesSeen,16);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
+  assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("keeps calibration separate from both training and final test",()=>{
+  const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    example("cal-"+task+"-a",task,"class-a","calibration","calibration-work-a"),
+    example("cal-"+task+"-b",task,"class-b","calibration","calibration-work-b")
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:48});
+  assert.equal(model.evaluate(calibration,"calibration").examples,16);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(calibration,{allowSyntheticTestData:true}),/Partición incorrecta/u);
+});
+test("requires exact trained language and variant tags before neural inference",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:49});
+  assert.equal(model.supportsLanguage("es"),true);
+  assert.equal(model.supportsVariant("es-ES"),true);
+  assert.equal(model.supportsVariant("es-MX"),false);
+  assert.equal(model.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
+  assert.equal(model.predictForDocument("event","La reina abrió la puerta.","es","es-MX",0).abstained,true);
+});
+
 test("evaluates holdout by task, language and variant without reusing training works",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:45});
   const metrics=model.evaluate(holdout);

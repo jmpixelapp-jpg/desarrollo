@@ -1,3 +1,13 @@
+## 2026-12-06 — validación estricta de idioma y procedencia en el entrenamiento neuronal
+
+- El entrenador propio ahora rechaza identificadores de fuente vacíos, texto vacío, tags desconocidos y tags no canónicos antes de crear vocabulario o parámetros.
+- La validación usa el catálogo local RUNTIME-30; no incorpora servicios ni modelos externos y no amplía la allowlist de fuentes.
+- Se añadieron regresiones para tags mal formados/no catalogados y sourceId vacío incluso si aparece en el conjunto permitido suministrado.
+- Commits: `e401700b45074bac63bd3b6b2f518a3bdd03139e` (implementación) y `8d91ad864b18b04533780d3f0eca1db57b0c21b4` (pruebas).
+- **CI pendiente:** no hay todavía un resultado de build/type-check ni de la suite neuronal para estos commits; no se declara validado hasta consultar Actions.
+
+---
+
 ## 2026-12-06 — reconciliación por capa para evitar falsos conflictos entre motores
 
 - Se corrigió `src/language-engine-contracts.ts`: la reconciliación ya no considera que dos evidencias compatibles de capas distintas (por ejemplo, morfología y sintaxis) sean automáticamente ambiguas.

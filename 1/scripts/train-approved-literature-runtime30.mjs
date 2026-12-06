@@ -9,6 +9,7 @@ import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
   finalizeCharacterNgramModel,
+  mergeCharacterNgramModels,
   scoreTextWithCharacterNgramProfiles
 } from "./train-character-ngram-profiles.mjs";
 import {
@@ -36,23 +37,25 @@ function isWithin(parent,candidate){
  return relative===""||(relative!==".."&&!relative.startsWith(".."+path.sep)&&!path.isAbsolute(relative));
 }
 export function parseApprovedTrainingOptions(args){
- let output=DEFAULT_OUTPUT,maxCodePoints=DEFAULT_MAX_CODE_POINTS,overwrite=false,help=false,resumeNeuralCheckpointPath=null;
+ let output=DEFAULT_OUTPUT,maxCodePoints=DEFAULT_MAX_CODE_POINTS,overwrite=false,help=false,resumeNeuralCheckpointPath=null,resumeCheckpointBundlePath=null;
  const seen=new Set();
  for(const arg of args){
   if(arg==="--overwrite"){if(overwrite)fail("Duplicate --overwrite option.","INVALID_ARGUMENT");overwrite=true;continue;}
   if(arg==="--help"){help=true;continue;}
-  const match=/^--(output|max-code-points|resume-neural-checkpoint)=(.*)$/u.exec(arg);
+  const match=/^--(output|max-code-points|resume-neural-checkpoint|resume-checkpoint-bundle)=(.*)$/u.exec(arg);
   if(!match||seen.has(match[1]))fail("Unsupported or duplicate option: "+arg,"INVALID_ARGUMENT");
   seen.add(match[1]);
   if(match[1]==="output")output=path.resolve(match[2]);
   else if(match[1]==="resume-neural-checkpoint")resumeNeuralCheckpointPath=path.resolve(match[2]);
+  else if(match[1]==="resume-checkpoint-bundle")resumeCheckpointBundlePath=path.resolve(match[2]);
   else maxCodePoints=Number(match[2]);
  }
  if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("max-code-points must be between 4000 and 120000.","INVALID_ARGUMENT");
  if(!output||path.extname(output).toLowerCase()!==".json")fail("Output must be a .json file.","INVALID_ARGUMENT");
- if(isWithin(REPOSITORY_ROOT,output)||(resumeNeuralCheckpointPath&&isWithin(REPOSITORY_ROOT,resumeNeuralCheckpointPath)))fail("Profiles and checkpoints must remain outside the Git repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
- if(resumeNeuralCheckpointPath&&path.extname(resumeNeuralCheckpointPath).toLowerCase()!==".json")fail("Resume checkpoint must be a .json file.","INVALID_ARGUMENT");
- return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),resumeNeuralCheckpointPath,maxCodePoints,overwrite,help});
+ if(isWithin(REPOSITORY_ROOT,output)||[resumeNeuralCheckpointPath,resumeCheckpointBundlePath].some(value=>value&&isWithin(REPOSITORY_ROOT,value)))fail("Profiles and checkpoints must remain outside the Git repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
+ if([resumeNeuralCheckpointPath,resumeCheckpointBundlePath].some(value=>value&&path.extname(value).toLowerCase()!==".json"))fail("Resume checkpoint must be a .json file.","INVALID_ARGUMENT");
+ if(resumeNeuralCheckpointPath&&resumeCheckpointBundlePath)fail("Choose either a neural checkpoint or a complete checkpoint bundle, not both.","INVALID_ARGUMENT");
+ return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),resumeNeuralCheckpointPath,resumeCheckpointBundlePath,maxCodePoints,overwrite,help});
 }
 /**
  * Deterministic interleaved holdout: reserve every fourth contiguous block.
@@ -129,6 +132,21 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  if(isWithin(REPOSITORY_ROOT,outputPath)||isWithin(REPOSITORY_ROOT,reportPath))fail("Profile and report must remain outside the repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  if(outputPath===reportPath)fail("Profile and provenance report must be separate files.","OUTPUT_PATH_COLLISION");
  const ownerRegistry=JSON.parse(await readFile(OWNER_ALLOWLIST,"utf8"));
+ let previousCheckpointBundle=null;
+ let previousNeuralCheckpoint=null;
+ let previousStatisticalProfile=null;
+ if(options.resumeCheckpointBundlePath){
+  previousCheckpointBundle=JSON.parse(await readFile(options.resumeCheckpointBundlePath,"utf8"));
+  if(previousCheckpointBundle?.schema!=="runtime30-private-checkpoint-bundle/1"||
+     !Array.isArray(previousCheckpointBundle.sourceLedger)||
+     !previousCheckpointBundle.statisticalProfile||
+     !previousCheckpointBundle.neuralCheckpoint||
+     !previousCheckpointBundle.specialistCheckpoint)fail("Private checkpoint bundle schema or required engine snapshots are invalid.","CHECKPOINT_BUNDLE_INVALID");
+  previousNeuralCheckpoint=parseRuntime30NeuralCheckpoint(JSON.stringify(previousCheckpointBundle.neuralCheckpoint));
+  previousStatisticalProfile=previousCheckpointBundle.statisticalProfile;
+ }else if(options.resumeNeuralCheckpointPath){
+  previousNeuralCheckpoint=parseRuntime30NeuralCheckpoint(await readFile(options.resumeNeuralCheckpointPath,"utf8"));
+ }
  if(ownerRegistry?.policyId!==EXTERNAL_CORPUS_POLICY_ID||ownerRegistry.registryId!=="RUNTIME-30-LITERATURE-TRAINING-2026-12-05"||ownerRegistry.neuralTrainingPolicyId!=="OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06"||ownerRegistry.neuralTrainingAllowed!==true||ownerRegistry.neuralCheckpointCreationAllowed!==true||ownerRegistry.neuralCheckpointPublicArtifactsAllowed!==false||ownerRegistry.neuralCheckpointRepositoryCommitAllowed!==false||ownerRegistry.trainingAllowed!==true||ownerRegistry.rawTextPersistenceAllowed!==false||ownerRegistry.rawTextUploadedAllowed!==false||ownerRegistry.rawTextCommittedAllowed!==false||ownerRegistry.requiredLanguageCount!==30||!Array.isArray(ownerRegistry.sources)||ownerRegistry.sources.length<30)fail("Canonical owner training allowlist is invalid.","SOURCE_REGISTRY_INVALID");
  const sourceIds=ownerRegistry.sources.map(source=>source.sourceId);
  const sourceLanguages=ownerRegistry.sources.map(source=>source.languageBase);

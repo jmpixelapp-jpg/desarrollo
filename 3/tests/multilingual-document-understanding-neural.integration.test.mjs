@@ -31,7 +31,7 @@ function trainedEngine() {
   });
 }
 function snapshot(language, text) {
-  return { projectId: "neural-integration", documentId: "story-1", revision: 1, language, text, sourceFormat: "txt" };
+  return { projectId: "neural-integration", documentId: "story-1", revision: 1, language, variantTag: language === "en" ? "en" : "es-ES", text, sourceFormat: "txt" };
 }
 
 test("routes all eight neural heads into document comprehension as unconfirmed candidate evidence", () => {
@@ -49,6 +49,8 @@ test("routes all eight neural heads into document comprehension as unconfirmed c
     }]
   });
   assert.equal(report.neuralEvidence?.modelVersion, "0.2.0");
+  assert.equal(report.neuralEvidence?.languageSupported, true);
+  assert.equal(report.neuralEvidence?.variantSupported, true);
   assert.equal(report.neuralEvidence?.productionEligible, false);
   assert.ok(report.neuralEvidence && report.neuralEvidence.candidateCount >= 8);
   const seen = new Set(report.neuralEvidence.results.map(x => x.task));
@@ -65,6 +67,7 @@ test("does not apply an English-only checkpoint to non-English document text", (
   });
   assert.equal(report.neuralEvidence?.candidateCount, 0);
   assert.equal(report.neuralEvidence?.languageSupported, false);
+  assert.equal(report.neuralEvidence?.variantSupported, false);
   assert.equal(report.neuralEvidence?.modelVersion, "0.2.0");
-  assert.ok(report.limitations.some(x => x.includes("no contiene ejemplos de entrenamiento")));
+  assert.ok(report.limitations.some(x => x.includes("idioma base y el tag exacto de variante")));
 });

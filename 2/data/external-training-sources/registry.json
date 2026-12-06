@@ -242,7 +242,7 @@
       "currentAcquisition": {
         "workflow": "data30-acquire-tatoeba-cc0.yml",
         "importer": "2/scripts/acquire-tatoeba-cc0-original-sentences.mjs",
-        "status": "implementation-added-acquisition-pending",
+        "status": "acquired-success-2026-12-06",
         "taskScopes": [
           "language-recognition",
           "syntax",
@@ -252,8 +252,56 @@
         "limitations": [
           "20 base languages were represented in the prior provisional import; ten were absent.",
           "No translation or regional-variant supervision is derived from this source.",
-          "The previous 2026-12-03 import is historical; current acquisition re-downloads and re-verifies the official CC0 export."
-        ]
+          "The previous 2026-12-03 import is historical; current acquisition re-downloads and re-verifies the official CC0 export.",
+          "Although 20 base tags appear, the export is highly imbalanced: only en, bn, fr, ru, sv and uk have more than 100 original sentences; ten base languages are absent."
+        ],
+        "workflowRun": 47649303019,
+        "artifactName": "data30-tatoeba-cc0-original-sentences-47649303019",
+        "archiveBytes": 7964404,
+        "archiveSha256": "483274b89de5ffde1c82cfbb97ffed41cbd9372effaf2cb12ca57334e41e0537",
+        "archiveLastModified": "Sat, 05 Dec 2026 06:27:15 GMT",
+        "acceptedOriginalSentences": 86963,
+        "baseLanguagesRepresented": [
+          "ar",
+          "bn",
+          "cs",
+          "da",
+          "de",
+          "en",
+          "es",
+          "fr",
+          "he",
+          "hi",
+          "it",
+          "ja",
+          "nl",
+          "no",
+          "pl",
+          "pt",
+          "ru",
+          "sv",
+          "uk",
+          "zh"
+        ],
+        "missingBaseLanguages": [
+          "el",
+          "fa",
+          "id",
+          "ko",
+          "ro",
+          "ta",
+          "th",
+          "tr",
+          "ur",
+          "vi"
+        ],
+        "taskCounts": {
+          "language-recognition": 78145,
+          "syntax": 66278,
+          "comprehension": 66278,
+          "generation": 66278,
+          "context": 18350
+        }
       }
     },
     {

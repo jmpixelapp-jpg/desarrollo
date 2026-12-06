@@ -112,8 +112,9 @@ Ambos checkpoints (SHA-256 baseline `8c30cb87fdc772af7a7ca09d71714b74540f9a4c09e
 ## 9. Próximos pasos
 
 
-- Ejecutar type-check, suite focal y suite completa de Área 1 sobre el HEAD documental actualizado.
-- Ejecutar el segundo experimento añadido al workflow: vocabulario máximo 2.048, embedding 8, una época, learning rate 0,02 y semilla 30120627; comparar sus métricas por tag contra el baseline 512/4 antes de elegir configuración.
+- Ejecutar type-check, suite focal y suite completa de Área 1 sobre el HEAD actualizado que incorpora el baseline de frecuencia por tag.
+- Comparar top-1 neuronal global/macro y por tag contra el baseline de carácter mayoritario calculado exclusivamente sobre el split de entrenamiento; el nuevo reporte incluye ambos y sus diferencias. La ejecución de CI de esta modificación queda pendiente.
+- Mejorar las variantes débiles (japonés, chino, tailandés, griego y hebreo) con segmentación/tokenización apropiada, más contexto y evaluación por escritura; no inferir mejora desde un único promedio.
 - Añadir auditoría de memorización y prueba adversarial de extracción antes de conservar o distribuir cualquier checkpoint.
 - Comparar por tag la pérdida y exactitud, detectar idiomas/variantes con desempeño deficiente y corregir el modelo sin ocultar resultados.
 - En paralelo, DATA-30 continúa adquiriendo fuentes externas autorizadas y ampliando corpus; no se detiene por este entrenamiento.

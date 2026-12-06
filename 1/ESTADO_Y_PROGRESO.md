@@ -1,3 +1,11 @@
+## 2026-12-06 — regresiones de fuga en cobertura de vocabulario neuronal
+
+- Se amplió `1/tests/runtime30-neural-engine.test.mjs` para cubrir tres condiciones de `evaluateRuntime30NeuralVocabularyCoverage`: holdout externo permitido, rechazo de una fuente presente en el checkpoint de entrenamiento y rechazo de IDs externos sin `requireDisjointSources: true`.
+- Commit de pruebas: `1ac22d8ab7268b59eda41a0e216f9aaf5f5021fb`.
+- La prueba está añadida en `main`; su resultado queda pendiente de CI. No se contabiliza como aprobada hasta observar el workflow.
+
+---
+
 ## 2026-12-06 — corrección de autorización del holdout de cobertura neuronal
 
 - Se corrigió `1/src/runtime30-neural-engine.ts`: `evaluateRuntime30NeuralVocabularyCoverage` ahora utiliza el mismo resolvedor de procedencia que la evaluación NLL/top-1 (`resolveEvaluationSourceIds`). Antes ignoraba las opciones de evaluación y comparaba los IDs externos contra los IDs del checkpoint de entrenamiento, por lo que rechazaba un holdout realmente disjunto aunque estuviera autorizado.

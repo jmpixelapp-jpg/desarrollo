@@ -3603,3 +3603,12 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Nuevo entrenamiento para `c74eba7`: workflow `#47650511678` está en cola; aún no tiene jobs visibles. La ejecución anterior de entrenamiento y esta nueva ejecución no se cuentan como finalizadas.
 - Los cuatro frentes continúan en paralelo: (1) adquisición y perfiles estadísticos; (2) entrenamiento neuronal propio; (3) señales lingüísticas especializadas; (4) orquestación y evaluación. La cobertura de catálogo no equivale a evaluación de las 97 variantes; las capacidades semánticas, pragmáticas y culturales requieren evaluación anotada adicional.
 - Privacidad: no se publican textos de corpus, OCR, perfiles privados ni checkpoints en el repositorio o artefactos de CI.
+
+
+## 2026-12-06 — eliminación de adquisición/entrenamiento automático duplicado
+
+- Se detectaron dos workflows automáticos que adquirían y entrenaban los mismos corpus en paralelo: `.github/workflows/runtime30-authorized-literature-training.yml` y `.github/workflows/area-1-runtime30-licensed-literature-training.yml`. Esto duplicaba descargas/trabajo de CPU y hacía competir los ciclos de entrenamiento privado.
+- Se dejó `runtime30-authorized-literature-training.yml` como ejecución manual de respaldo. El workflow canónico automático y programado queda siendo `area-1-runtime30-licensed-literature-training.yml`, que restaura/guarda el bundle privado cifrado cuando los tres secretos de almacenamiento están configurados y entrena estadística, red neuronal propia y especialista.
+- Cambio de workflow: commit `d0df99b5a68166b65122b8bafe9afba6f0810e9f`.
+- Esto evita nuevas ejecuciones automáticas duplicadas; no demuestra por sí mismo adquisición ni entrenamiento. Los ciclos cancelados anteriores no se cuentan como completados y el ciclo activo anterior sigue necesitando cierre, métricas y verificación de limpieza.
+- No se amplió la allowlist en este cambio ni se alteró la política de derechos. La documentación de la allowlist (136 fuentes/30 idiomas) sigue siendo un inventario autorizado, no un recuento de obras efectivamente entrenadas.

@@ -862,7 +862,10 @@ function decideOccurrence(
   const tied = eligible.filter(candidate =>
     candidate.score === top.score && candidate.positiveCueHits === top.positiveCueHits
   );
-  const runnerUp = candidates.find(candidate => candidate.entryId !== top.entryId);
+  // Only a candidate that independently meets its evidence threshold can
+  // compete with the selected sense. An ineligible reading must not veto a
+  // supported interpretation merely because its configured margin is high.
+  const runnerUp = eligible.find(candidate => candidate.entryId !== top.entryId);
   const requiredMargin = Math.max(
     top.minimumScoreMargin,
     runnerUp?.minimumScoreMargin ?? top.minimumScoreMargin

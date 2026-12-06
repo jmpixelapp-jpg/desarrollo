@@ -2858,3 +2858,11 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
+
+
+## 2026-12-06 — ampliación paralela de entrenamiento externo autorizado
+
+- Se verificó la segunda ejecución externa [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460): SUCCESS, 30/30 fuentes allowlisted, 180.000 puntos de código muestreados, 150 registros estadísticos, 134.970 ejemplos neuronales train, 44.970 holdout; pérdida train 2,570987 y NLL holdout 3,050505. Checkpoint neuronal privado temporal de 50.631 bytes, SHA-256 `54e9bed5d8460b46760145e2b117a452f75c7ceb021db0623801875a1571b3e9`; se eliminó tras verificar consumo del perfil y bundle de tres motores en 30/30 idiomas.
+- El trainer externo se amplió con parámetros acotados para épocas, dimensión de embedding, vocabulario y tasa de aprendizaje; tests añadidos para límites y rechazo de valores fuera de rango.
+- El workflow externo ahora se activa también ante cambios de trainer/modelo/allowlist/tests y usa solo la allowlist exacta; el siguiente experimento es 6.000 puntos por obra, 2 épocas, embedding 12, vocabulario 192, learning rate 0,02.
+- El pipeline DATA-30 propio mantiene separación de procedencia y suma su segundo experimento 2.048/8. La comparación de ambos entrenamientos permanece separada: no mezclar corpus ni métricas.

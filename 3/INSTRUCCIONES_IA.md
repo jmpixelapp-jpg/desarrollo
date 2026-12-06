@@ -327,7 +327,7 @@ Consultar `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. El catálogo oficial
 
 ## Solicitud de Área 1 pendiente — Common Voice externo
 
-Leer `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` y la ampliación de `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`. No usar el staging de paquetes propios para datasets externos CC0. Esperar confirmación de Área 1 sobre ruta separada `external-evaluation-only`; si se aprueba, exigir DTO, licencia/waiver por dataset, hashes, integridad MP3↔TSV, separación de hablantes y prompts, privacidad y exclusión de demografía. No tratar voz/frases cortas como corpus literario ni READY_OFFLINE.
+Leer `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` y la ampliación de `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`. No usar el staging de paquetes propios para datasets externos CC0. La solicitud de ruta separada `external-evaluation-only` pertenece a un diseño de intake histórico y no limita por sí misma los usos de datos autorizados por la política vigente; antes de operar, verificar la ruta responsable de Área 2/1, el release y los términos concretos. Exigir procedencia, licencia/waiver por dataset, integridad MP3↔TSV, privacidad y cumplimiento de restricciones sobre hablantes y redistribución. No tratar voz/frases cortas como corpus literario ni READY_OFFLINE.
 
 ## Restricción Common Voice — no espejar ni redistribuir
 
@@ -347,7 +347,7 @@ Leer `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md` y la sección de corrección
 
 ## LNG-011C.1 — auditoría de alcance por variante
 
-Consultar `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` antes de proponer adquisición o marcar cobertura. La auditoría transcribe los 93 `targetVariantTags` de los 30 manifiestos Área 1: 0/93 con evidencia y 0/30 recursos. No inferir variante por país, ni agrupar tags regionales/escrituras. Resolver con Área 1 cualquier ambigüedad de alcance (en especial chino, árabe y noruego) sin modificar manifiestos desde Área 3. Cada encargo debe declarar `languageTag`, `variantTags`, script y dirección observados.
+Consultar `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` como fotografía histórica del 2026-11-30: transcribió 93 `targetVariantTags` de los manifiestos consultados entonces y registró 0/93 con evidencia y 0/30 recursos. El alcance funcional vigente es de 97 variantes según `src/multilingual-corpus-target-variants.ts`, `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md` y `OBJETIVO_FUNCIONAL_COMPRENSION_30.md`. La auditoría 93/93 no sustituye ni reduce el catálogo de 97. No inferir variante por país, ni agrupar tags regionales/escrituras. Resolver con Área 1 cualquier ambigüedad de alcance sin modificar manifiestos desde Área 3. Cada encargo debe declarar `languageTag`, `variantTags`, script y dirección observados.
 
 ## Precedencia de la aclaración Common Voice
 

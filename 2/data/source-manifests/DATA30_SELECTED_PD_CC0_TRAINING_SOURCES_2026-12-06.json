@@ -74,9 +74,9 @@
       "workflow": "data30-acquire-tatoeba-cc0.yml",
       "rightsBasis": "CC0-1.0",
       "source": "Official Tatoeba sentences_CC0.tar.bz2; original sentences only",
-      "artifactRun": null,
-      "artifactName": null,
-      "status": "acquisition-in-progress",
+      "artifactRun": 47649303019,
+      "artifactName": "data30-tatoeba-cc0-original-sentences-47649303019",
+      "status": "acquired-success",
       "taskScopes": [
         "language-recognition",
         "syntax",
@@ -89,7 +89,29 @@
         "Tatoeba CC0 scope covers original sentences only; no translations, audio, usernames or demographic metadata.",
         "ISO 639-3 codes map only to DATA-30 base tags through an explicit table; no regional variants are inferred.",
         "Context is intra-sentence clause continuation only, not document-level discourse."
-      ]
+      ],
+      "archiveSha256": "483274b89de5ffde1c82cfbb97ffed41cbd9372effaf2cb12ca57334e41e0537",
+      "acceptedOriginalSentences": 86963,
+      "baseLanguagesRepresented": 20,
+      "missingBaseLanguages": [
+        "el",
+        "fa",
+        "id",
+        "ko",
+        "ro",
+        "ta",
+        "th",
+        "tr",
+        "ur",
+        "vi"
+      ],
+      "taskCounts": {
+        "language-recognition": 78145,
+        "syntax": 66278,
+        "comprehension": 66278,
+        "generation": 66278,
+        "context": 18350
+      }
     }
   ],
   "excludedFromTraining": [

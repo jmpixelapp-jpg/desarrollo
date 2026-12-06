@@ -158,3 +158,28 @@ test("rejects checkpoint metadata with an absent training ledger",()=>{
     /integrity validation failed/,
   );
 });
+
+
+test("reports exact training-locale use and never hides a regional fallback",async()=>{
+  const checkpoint=trainRuntime30NeuralModel([
+    {sourceId:"source-en",languageTag:"pt-PT",text:"A rapariga abriu a janela."},
+  ],{...options,authorizedSourceIds:new Set(["source-en"])});
+  const engine=new Runtime30NeuralEngine({checkpoint});
+  const fallback=await engine.analyze({text:"A menina",languageTag:"pt-BR",requestedLayers:["orthography"]});
+  assert.equal(fallback.evidence[0]?.payload.requestedLanguageTag,"pt-BR");
+  assert.equal(fallback.evidence[0]?.payload.modelLanguageTag,"pt-PT");
+  assert.equal(fallback.evidence[0]?.payload.languageResolution,"base-language-fallback");
+  assert.match(fallback.diagnostics.join(" "),/base-language fallback/);
+  const exact=await engine.analyze({text:"A rapariga",languageTag:"pt-PT",requestedLayers:["orthography"]});
+  assert.equal(exact.evidence[0]?.payload.languageResolution,"exact-training-locale");
+});
+
+test("abstains when the checkpoint has no exact or same-base language embedding",async()=>{
+  const checkpoint=trainRuntime30NeuralModel([
+    {sourceId:"source-en",languageTag:"en",text:"the quick brown fox"},
+  ],{...options,authorizedSourceIds:new Set(["source-en"])});
+  const engine=new Runtime30NeuralEngine({checkpoint});
+  const result=await engine.analyze({text:"bonjour",languageTag:"fr",requestedLayers:["orthography"]});
+  assert.equal(result.evidence.length,0);
+  assert.match(result.diagnostics.join(" "),/abstained/);
+});

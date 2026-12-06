@@ -2,15 +2,17 @@
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
 **Rama inspeccionada:** `main`  
-**Propósito:** continuar el desarrollo con evidencia comprobable, sin reactivar flujos externos revocados.
+**Propósito:** conservar la auditoría técnica y de permisos realizada el 2026-12-04. Este documento es histórico respecto del alcance de corpus externos; no describe la autorización reafirmada el 2026-12-06.
+
+> **Nota de vigencia (2026-12-06):** la interpretación reference-only de este informe quedó sustituida para COMPRENSIÓN-30 por la autorización del propietario y por 3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. La autorización de Área 3 no modifica automáticamente las políticas ni workflows de Área 1 o Área 2. Las observaciones técnicas de este informe sobre jobs deshabilitados siguen siendo históricas y deben verificarse antes de cualquier cambio.
 
 ## 1. Autoridad y permiso vigente
 
 Se inspeccionaron `PROJECT_PERMISSIONS.md`, `AGENTS.md`, `README.md` y el registro maestro `3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md`.
 
-La política efectiva es `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`: se permite consulta lícita de recursos externos como referencia para desarrollo independiente. No se permite bajo el permiso general descargar/importar corpus, copiar, adaptar, traducir, parafrasear, usar como fixtures, procesar como corpus, entrenar/ajustar, redistribuir o incorporar material de terceros. CC0 y dominio público también requieren aprobación específica documentada para cualquier operación más amplia.
+**Estado al corte de 2026-12-04:** la documentación de aquel momento reflejaba una política reference-only. Para COMPRENSIÓN-30, esa interpretación fue corregida y la autorización del propietario fue reafirmada el 2026-12-06. El alcance actual se encuentra en PROJECT_PERMISSIONS.md y 3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. Las reglas de Área 1/2 no se modifican por esta autorización de Área 3.
 
-**No solicitar de nuevo permiso general para consulta de referencia. No interpretar esa autorización como permiso de adquisición o reutilización.**
+**Nota histórica:** no utilizar esta frase como restricción operativa vigente para COMPRENSIÓN-30; aplicar la política específica actual y verificar por separado los derechos de cada fuente.
 
 ## 2. Comprobación técnica de bloqueos
 

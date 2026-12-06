@@ -37,8 +37,8 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
         !Array.isArray(source.excludedFields) ||
         !["audio", "client_id", "age", "gender", "accents", "path"].every(field => source.excludedFields.includes(field)) ||
         !Array.isArray(source.restrictions) ||
-        !source.restrictions.some(value => typeof value === "string" && /not.*identify.*speaker/i.test(value)) ||
-        !source.restrictions.some(value => typeof value === "string" && /not.*re.host|not.*re.share/i.test(value))) {
+        !source.restrictions.some(value => typeof value === "string" && /(never|not).*identify.*speaker/i.test(value)) ||
+        !source.restrictions.some(value => typeof value === "string" && /(never|not).*re.host|(never|not).*re.share/i.test(value))) {
       throw new Error("Common Voice source-specific approval is incomplete or has changed.");
     }
     if (!["metadata-review", "text-import", "training", "evaluation"].includes(operation)) {

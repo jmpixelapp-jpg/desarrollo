@@ -1,3 +1,5 @@
+> **AVISO DE VIGENCIA — 2026-12-06:** este informe es un registro histórico del 3 de diciembre. Sus afirmaciones de que todo entrenamiento externo está prohibido o de que cualquier adquisición requiere una nueva excepción quedaron parcialmente supersedidas: el propietario autorizó después entrenamiento estadístico y neuronal privado propio con las 30 fuentes exactas de la allowlist. Las fuentes fuera de esa lista continúan bloqueadas. Ver `PROJECT_PERMISSIONS.md`, `AGENTS.md` y [autorización neuronal](RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). Los demás resultados técnicos y limitaciones descritos aquí conservan su carácter histórico.
+
 # Corte operativo de RUNTIME-30 — 2026-12-03
 
 ## Alcance

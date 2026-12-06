@@ -13,6 +13,7 @@ La selección activa ahora incorpora cinco familias no Mozilla: ONU Parallel Cor
 - Ejecución GitHub Actions `47646946844`: **SUCCESS**. Comprobación sintáctica JavaScript: SUCCESS; `npm test --prefix 2`: SUCCESS; limpieza final: SUCCESS.
 - Se verificó además que el PR #395 ya no contiene archivos con nombres `mozilla`, `mcv-lid` ni `mcd-cc0`.
 - La limpieza de documentación quedó registrada en el commit `0e3b3044fc9f67d3af088f138cf6136ec654678d`.
+- Validación estricta tras sustituir las fuentes y corregir la política: ejecución `47648231019` **SUCCESS**; `npm test --prefix 2`: 1.330 PASS, 0 FAIL; sintaxis de los nuevos módulos y limpieza: SUCCESS.
 - Se añadieron `2/scripts/acquire-pleias-cc0-parquet-shard.mjs` y `.github/workflows/data30-acquire-pleias-cc0-parquet.yml`: adquisición de shard Parquet con SHA completo, filtrado individual CC0 y objetivos de reconocimiento, sintaxis débil, contexto, cloze y generación.
 - Se añadieron `2/scripts/acquire-wikidata-exact-language-tags.mjs` y `.github/workflows/data30-acquire-wikidata-language-tags.yml`: etiquetas con `xml:lang` exacto para reconocimiento y variantes; no infiere tags regionales.
 - El constructor mixto y el workflow de entrenamiento ahora reciben los dos nuevos artefactos. El registro de fuentes elimina Mozilla y selecciona las nuevas fuentes no Mozilla.

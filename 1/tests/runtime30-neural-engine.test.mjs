@@ -385,3 +385,15 @@ test("measures holdout vocabulary coverage separately for each trained language"
     { sourceId: "source-en", languageTag: "fr", text: "bonjour" },
   ]), /language is not represented/);
 });
+
+
+test("uses reproducible seeded epoch shuffling without changing sequence boundaries",()=>{
+  const first=trainRuntime30NeuralModel(docs,options);
+  const repeated=trainRuntime30NeuralModel(docs,options);
+  const otherSeed=trainRuntime30NeuralModel(docs,{...options,seed:options.seed+1});
+  assert.deepEqual(first,repeated,"same seed must reproduce initialization and epoch shuffles");
+  assert.notDeepEqual(first.embeddings,otherSeed.embeddings,
+    "a different seed must produce a different seeded training trajectory");
+  assert.equal(first.training.examples,otherSeed.training.examples);
+  assert.ok(first.training.lossByEpoch.every(Number.isFinite));
+});

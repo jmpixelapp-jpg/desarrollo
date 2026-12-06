@@ -26,8 +26,9 @@ const hash=value=>createHash("sha256").update(value).digest("hex");
 const fail=message=>{throw new Error("DATA-30 PleIAs CC0 metadata scan: "+message);};
 
 function selectCandidates(layout){
- const all=[...(layout.smallestFiles??[])];
+ const all=[];
  for(const group of layout.smallestFilesByDirectory??[]) all.push(...(group.files??[]).slice(0,2));
+ all.push(...(layout.smallestFiles??[]));
  const seen=new Set(),selected=[];
  for(const file of all){
   if(!file||typeof file.path!=="string"||seen.has(file.path))continue;

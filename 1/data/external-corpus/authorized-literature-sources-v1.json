@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "registryId": "RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
   "policyId": "OWNER-CC0-PD-TRAINING-2026-12-05",
-  "purpose": "bounded statistical profile training and private own-neural-model training for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources",
+  "purpose": "unbounded-by-source-count statistical, private own-neural-model and specialist pretraining for RUNTIME-30 across 30 target languages, using any individually verified CC0/public-domain works in the versioned allowlist",
   "requiredLanguageCount": 30,
   "neuralTrainingPolicyId": "OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06",
   "neuralTrainingAllowed": true,

@@ -3851,3 +3851,7 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 ### DATA-212 — corrección crítica de particiones y cobertura regional
 
 La auditoría por tag detectó que el campo heredado `partition` asignaba solo los 30 tags base a `development`; las 67 variantes regionales quedaban exclusivamente en validation/test. No se aceptó esa distribución para el entrenamiento. El preparador se actualizó para crear el split nuevo `DATA212-v1`, determinista y estratificado por tag exacto: 14 train + 3 validation + 3 test por cada uno de los 97 tags. Resultado esperado por diseño: 1.358/291/291 documentos y cobertura 97/97 en cada partición. El valor heredado se conserva como `originalPartition`. Esta corrección evita que una corrida anunciada como 30/97 deje fuera todas las variantes regionales.
+
+### DATA-212 — control adicional de fuga (sourceId)
+
+Se endureció el preparador: ahora rechaza cualquier `sourceId` duplicado en el inventario antes de asignar el split estratificado. No basta con que dos registros declaren la misma partición heredada; cada documento/fuente debe ser único para impedir que el mismo origen aparezca a ambos lados de train/validation/test.

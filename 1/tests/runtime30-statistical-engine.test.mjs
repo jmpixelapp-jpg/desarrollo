@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { addCharacterNgramRecord, createCharacterNgramAccumulator, finalizeCharacterNgramModel } from "../scripts/train-character-ngram-profiles.mjs";
+import { Runtime30CharacterNgramStatisticalEngine } from "../dist/runtime30-statistical-engine.js";
+
+function makeProfile(){
+ const acc=createCharacterNgramAccumulator();
+ for(const [languageBase,sourceLanguageCode,text] of [
+  ["en","eng","the quiet garden glows beside the old stone wall"],
+  ["en","eng","the small lantern rests beside the garden gate"],
+  ["es","spa","la casa tranquila brilla junto al muro de piedra"],
+  ["es","spa","una pequeña lámpara descansa junto a la puerta"],
+ ]) addCharacterNgramRecord(acc,{languageBase,sourceLanguageCode,text,source:"project-owned-fixture",license:"project-owned"});
+ const profile=finalizeCharacterNgramModel(acc,{alpha:0.1,manifestSha256:"a".repeat(64)});
+ const profileJson=JSON.stringify(profile,null,2)+"\n";
+ return {profileJson,profileSha256:createHash("sha256").update(profileJson).digest("hex")};
+}
+
+test("adapts the verified statistical profile to the common engine contract",async()=>{
+ const {profileJson,profileSha256}=makeProfile();
+ const engine=new Runtime30CharacterNgramStatisticalEngine({profileJson,profileSha256});
+ const result=await engine.analyze({text:"the quiet garden glows beside the old stone wall",languageTag:"en",requestedLayers:["orthography"]});
+ assert.equal(result.engine,"statistical");
+ assert.equal(result.evidence[0]?.layer,"orthography");
+ assert.equal(result.evidence[0]?.status,"candidate");
+ assert.equal(result.evidence[0]?.sourceKind,"authorized-statistical-profile");
+ assert.equal(result.evidence[0]?.payload.languageAssignmentProduced,false);
+ assert.match(result.evidence[0]?.scoreMeaning??"",/not a probability/);
+});
+
+test("does not perform orthographic scoring when the layer was not requested",async()=>{
+ const {profileJson,profileSha256}=makeProfile();
+ const engine=new Runtime30CharacterNgramStatisticalEngine({profileJson,profileSha256});
+ const result=await engine.analyze({text:"the key",languageTag:"en",requestedLayers:["semantics"]});
+ assert.equal(result.evidence.length,0);
+ assert.match(result.diagnostics[0]??"",/was not requested/);
+});
+
+test("rejects a checkpoint/profile digest mismatch at construction",()=>{
+ const {profileJson}=makeProfile();
+ assert.throws(()=>new Runtime30CharacterNgramStatisticalEngine({profileJson,profileSha256:"f".repeat(64)}),/Statistical profile rejected/);
+});

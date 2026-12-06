@@ -96,3 +96,19 @@ Se inspeccionó el inventario real de `.github/workflows/` en la rama de DATA-30
 - El workflow de integración existente no dispone de un archivo JSONL de nueve objetivos ni de almacenamiento persistente privado para checkpoint; conectarlo directamente al CLI sin completar esos requisitos produciría un fallo o una ejecución no válida.
 
 **Conclusión operativa:** no se encontró un workflow de entrenamiento DATA-30 listo para lanzar. Tampoco hay una acción disponible en la conexión para enviar un dispatch a GitHub Actions. No se envía una corrida ficticia. La preparación pendiente es un pipeline de entrenamiento dedicado que consuma un manifiesto completo, valide procedencia/licencias, las nueve tareas y 97 tags, y escriba checkpoints privados en un runner autorizado.
+
+
+## 9. DATA-218 — puerta ejecutable de integridad previa al lanzamiento (2026-12-06)
+
+Se añadió `scripts/audit-data30-nine-task-launch-readiness.mjs` y el comando `npm run audit:multitask-launch-readiness -- <training.jsonl>`. La puerta falla de forma cerrada y exige, en un único JSONL privado:
+
+- Las nueve tareas del motor.
+- Cobertura exacta de los 97 tags dentro de cada tarea.
+- Texto de entrada/objetivo no vacío y tags fuente/destino pertenecientes al catálogo DATA-30.
+- Procedencia por registro con URL HTTPS, sourceId, documentId, SHA-256, evidencia de derechos y base admitida `public-domain` o `CC0-1.0`.
+- Registros exclusivamente del split `train`.
+- Supervisión específica por tarea, marcada `verified`, con definición y origen de anotación. Los tipos exigidos son: language-label, morphological-analysis, syntactic-analysis, semantic-relation, discourse-context, evidence-grounded-qa, continuation, parallel-translation y regional-attestation.
+
+La auditoría no descarga datos, no fabrica etiquetas, no inicia entrenamiento ni escribe checkpoints. Solo informa contadores agregados, nunca texto fuente. Es una puerta de integridad de entrada, no una validación lingüística independiente ni prueba de calidad semántica.
+
+**Resultado actual:** puerta implementada en la rama; todavía no se ha ejecutado contra un corpus integral porque no existe evidencia de un JSONL que satisfaga los nueve contratos. Semántica y traducción continúan siendo bloqueantes hasta que se adquieran/anoten datos auténticos y verificables. El motor no se declara entrenando.

@@ -8,7 +8,7 @@
 import {createHash} from "node:crypto";
 import {createWriteStream,createReadStream} from "node:fs";
 import {mkdir,readFile,readdir,stat,writeFile} from "node:fs/promises";
-import {join,resolve,basename} from "node:path";
+import {join,resolve,basename,relative} from "node:path";
 import {pipeline} from "node:stream/promises";
 import {Readable} from "node:stream";
 import {execFile} from "node:child_process";
@@ -100,7 +100,7 @@ async function importSourceAnnotations(treebanks, root) {
   const tag=languageTagForTreebank(tb.directory,tb.languageLabel,baseTags);
   coverage[tb.directory]={languageLabel:tb.languageLabel,matchedBaseTag:tag,counts:{}};
   if(!tag)continue;
-  const folder=join(root,tb.directory),files=await readdir(folder);
+  const folder=join(root,tb.relativePath??tb.directory),files=await readdir(folder);
   for(const split of ["train","dev","test"]){
    const file=files.find(x=>x.toLowerCase().endsWith("-ud-"+split+".conllu"));if(!file)continue;
    const raw=await readFile(join(folder,file),"utf8"),fileHash=createHash("sha256").update(raw).digest("hex"),sentences=conlluSentences(raw);
@@ -149,7 +149,7 @@ async function main(){
    if(file){const text=await readFile(join(folder,file),"utf8");splits[split]={file,...parseConllu(text),sha256:createHash("sha256").update(text).digest("hex")};}
   }
   const lang=readme.match(/^Language\s*:\s*(.+?)\s*$/imu)?.[1]?.trim()??null;
-  treebanks.push({directory:dir.name,languageLabel:lang,readmeFile:readmeName??null,licenseFile:licenseName??null,...lic,splits});
+  treebanks.push({directory:dir.name,relativePath:relative(root,dir.path),languageLabel:lang,readmeFile:readmeName??null,licenseFile:licenseName??null,...lic,splits});
  }
  const imported=await importSourceAnnotations(treebanks,root);
  const summary={dataset:"Universal Dependencies 2.19",releaseDate:"2026-11-15",officialLandingPage:LANDING,officialHandle:HANDLE,resolvedLandingUrl:landingUrl,archiveUrl:url,archive:{name:archiveName,bitstreamId,bytes:archiveBytes,sha256:await hash(archive)},acquiredAt:new Date().toISOString(),treebankCount:treebanks.length,languageLabelCount:new Set(treebanks.map(x=>x.languageLabel).filter(Boolean)).size,licenseCounts:Object.fromEntries([...new Set(treebanks.map(x=>x.classification))].map(k=>[k,treebanks.filter(x=>x.classification===k).length])),sourceAnnotatedImport:imported,treebanks,limitations:["UD source language tags are mapped only to exact base tags in DATA-30; this does not establish regional BCP-47 coverage.","CoNLL-U source annotations supervise morphology and syntax only.","Only PD/CC0 treebanks are imported; other license classes remain excluded or require rights review.","Source-provided annotations are not independent human verification by DATA-30.","Original train/dev/test splits are preserved; evaluation splits are never merged into train."]};

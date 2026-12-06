@@ -150,6 +150,12 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
      previousCheckpointBundle.specialistCheckpoint?.layersTrained?.length!==9)fail("Private checkpoint bundle schema or required engine snapshots are invalid.","CHECKPOINT_BUNDLE_INVALID");
   previousNeuralCheckpoint=parseRuntime30NeuralCheckpoint(JSON.stringify(previousCheckpointBundle.neuralCheckpoint));
   previousStatisticalProfile=previousCheckpointBundle.statisticalProfile;
+  const bundleLedger=[...new Set(previousCheckpointBundle.sourceLedger.map(item=>item.sourceVersionId))].sort();
+  const neuralLedger=[...previousNeuralCheckpoint.sourceIds].sort();
+  const statisticalLedger=[...new Set(previousStatisticalProfile.languages.flatMap(language=>language.sources??[]))].sort();
+  if(JSON.stringify(bundleLedger)!==JSON.stringify(neuralLedger)||JSON.stringify(bundleLedger)!==JSON.stringify(statisticalLedger)){
+   fail("Private checkpoint bundle source ledgers disagree across statistical, neural and source registry snapshots.","CHECKPOINT_BUNDLE_LEDGER_MISMATCH");
+  }
  }else if(options.resumeNeuralCheckpointPath){
   previousNeuralCheckpoint=parseRuntime30NeuralCheckpoint(await readFile(options.resumeNeuralCheckpointPath,"utf8"));
  }

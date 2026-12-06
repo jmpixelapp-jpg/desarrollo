@@ -3929,3 +3929,16 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - Se añadió la descripción y el estado en `docs/DATA_215_PUBLIC_DOMAIN_CORPUS_AND_TRAINING_LAUNCH_STATUS.md`.
 - **Resultado:** nueva puerta fail-closed incorporada; no se ha ejecutado con un corpus integral válido y no se ha iniciado entrenamiento. No hay checkpoint. La implementación reduce el riesgo de lanzar con corpus incompleto o etiquetas inventadas, pero no sustituye revisión lingüística ni evaluación independiente.
 - **Próximos pasos:** conseguir/acceder a registros admisibles con anotación específica para semántica y traducción, completar 9/9 × 97/97, ejecutar esta auditoría en runner, conectar después el JSONL privado al CLI estricto y verificar run/checkpoint/métricas. Mantener intactas las áreas `1/` y `3/`.
+
+
+## 2026-12-06 — DATA-219: investigación de fuentes paralelas para traducción y semántica
+
+- Se evaluaron fuentes oficiales y sus licencias publicadas para ampliar el corpus paralelo y los datos multilingües.
+- Se documentó el United Nations Parallel Corpus v1.0 como candidato prioritario: la ONU declara documentos oficiales en dominio público, traducidos manualmente y alineados por frases en ar, zh, en, fr, ru y es. No cubre los otros 24 idiomas ni los 97 tags; requiere fijar release, adquirir y verificar documentos/enlaces/hashes.
+- Se documentó MultiHPLT como candidato paralelo CC0 de paquete, pero en espera: procede de crawls web y la licencia CC0 del empaquetado no acredita automáticamente los derechos de cada texto subyacente. Además, HPLT v1.2 está marcada como release obsoleta.
+- Se documentó HPLT Monolingual 3.0 como recurso de descubrimiento/monolingüe con 198 combinaciones idioma-escritura y metadatos de registro, pero no como corpus paralelo; la CC0 del empaquetado no se toma como autorización de cada texto subyacente.
+- Se concluyó que ninguna de estas fuentes genera por sí misma anotaciones humanas verificadas de relaciones semánticas, inferencia o QA. Se mantiene semántica bloqueada hasta localizar/adquirir conjuntos de anotación válidos.
+- Documento nuevo: `docs/DATA_219_EXTERNAL_CORPORA_FOR_SEMANTICS_TRANSLATION_AND_VARIANTS.md`.
+- **Resultado:** investigación documentada; adquisición no ejecutada, datos no admitidos al entrenamiento y ningún checkpoint creado. No se declara el motor entrenando.
+- **Próximos pasos:** adquirir y revisar el corpus ONU; comprobar derechos por documento; ampliar fuentes paralelas elegibles; resolver anotaciones semánticas; generar manifiesto integral 9 tareas × 97 tags; superar DATA-218 y solo entonces lanzar entrenamiento simultáneo.
+- Alcance conservado: únicamente `2/`; sin cambios en `1/` ni `3/`.

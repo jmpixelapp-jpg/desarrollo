@@ -90,8 +90,10 @@ function forwardEncoder(model, sourceIds, taskIndex) {
 }
 function trainOne(model, vocab, example, options) {
   const taskIndex = TASKS.indexOf(example.task);
-  const source = tokenize(example.inputText, example.languageTag).map(t => vocab.ids.get(t) ?? 1);
-  const target = [...tokenize(example.targetText, example.targetLanguageTag), 3].map(t => vocab.ids.get(t) ?? 1).slice(0, options.maxTargetTokens + 1);
+  const sourceLanguageTag = example.sourceLanguageTag ?? example.languageTag;
+  const targetLanguageTag = example.targetLanguageTag ?? example.languageTag;
+  const source = tokenize(example.inputText, sourceLanguageTag).map(t => vocab.ids.get(t) ?? 1);
+  const target = [...tokenize(example.targetText, targetLanguageTag), 3].map(t => vocab.ids.get(t) ?? 1).slice(0, options.maxTargetTokens + 1);
   if (!source.length || !target.length) throw new Error("Ejemplo sin tokens después de tokenización.");
   const { combined, hidden } = forwardEncoder(model, source, taskIndex);
   const d = model.embeddingSize, v = model.vocabularySize;

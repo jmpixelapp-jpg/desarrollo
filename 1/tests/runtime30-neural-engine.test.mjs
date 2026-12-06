@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
 import {
   Runtime30NeuralEngine,
   evaluateRuntime30NeuralModel,
@@ -27,8 +28,8 @@ test("trains a deterministic own neural checkpoint and lowers its training loss"
   const first = trainRuntime30NeuralModel(docs, options);
   const second = trainRuntime30NeuralModel(docs, options);
   assert.deepEqual(first, second);
-  assert.equal(first.schema, "runtime30-position-aware-char-context-v3");
-  assert.equal(first.contextWindowSize, 4);
+  assert.equal(first.schema, "runtime30-position-aware-char-context-v4");
+  assert.equal(first.contextWindowSize, 8);
   assert.equal(first.languageEmbeddings.length, first.languageTags.length * first.embeddingSize);
   assert.equal(first.positionEmbeddings.length, first.contextWindowSize * first.embeddingSize);
   assert.ok(first.positionEmbeddings.every(Number.isFinite));
@@ -42,7 +43,7 @@ test("learns separate relative-position parameters instead of averaging context 
   const checkpoint=trainRuntime30NeuralModel(docs,options);
   const positionRows=Array.from({length:checkpoint.contextWindowSize},(_,index)=>
     checkpoint.positionEmbeddings.slice(index*checkpoint.embeddingSize,(index+1)*checkpoint.embeddingSize));
-  assert.equal(positionRows.length,4);
+  assert.equal(positionRows.length,8);
   assert.ok(positionRows.every(row=>row.length===checkpoint.embeddingSize));
   assert.notDeepEqual(positionRows[0],positionRows[1]);
   assert.notDeepEqual(positionRows[1],positionRows[2]);
@@ -105,11 +106,11 @@ test("evaluates disjoint holdout data with per-language metrics and provenance g
   ]),/not in the checkpoint provenance/);
 });
 
-test("conditions shared neural predictions on a four-codepoint context and language embedding",()=>{
+test("conditions shared neural predictions on a eight-codepoint context and language embedding",()=>{
   const checkpoint=trainRuntime30NeuralModel(docs,options);
   const english=predictRuntime30NextCodePoint(checkpoint,"the c",5,"en");
   const spanish=predictRuntime30NextCodePoint(checkpoint,"the c",5,"es");
-  assert.equal(checkpoint.contextWindowSize,4);
+  assert.equal(checkpoint.contextWindowSize,8);
   assert.equal(checkpoint.languageTags.length,2);
   assert.ok(english.length>0&&spanish.length>0);
   assert.ok(english.every(item=>Number.isFinite(item.score)));
@@ -137,7 +138,7 @@ test("uses preceding document context for fragment prediction and never consumes
   assert.deepEqual(withBefore.evidence[0]?.payload,withoutFuture.evidence[0]?.payload);
   assert.equal(withBefore.evidence[0]?.payload.precedingContextUsed,true);
   assert.equal(base.evidence[0]?.payload.precedingContextUsed,false);
-  assert.equal(withBefore.evidence[0]?.payload.contextWindowSize,4);
+  assert.equal(withBefore.evidence[0]?.payload.contextWindowSize,8);
 });
 
 
@@ -282,4 +283,33 @@ test("requires enough neural vocabulary slots to represent every training langua
     authorizedSourceIds:new Set(multilingual.map(document=>document.sourceId)),
     maxVocabulary:8,
   }),/at least one code point for every training language/);
+});
+
+
+test("routes all 97 catalogued base and regional tags to an explicit neural base-language model",async()=>{
+  const allDocuments=LANGUAGE_CATALOG.map(entry=>({
+    sourceId:"source-"+entry.tag,
+    languageTag:entry.tag,
+    text:"A small original test sentence for "+entry.tag+"."
+  }));
+  const checkpoint=trainRuntime30NeuralModel(allDocuments,{
+    ...options,
+    authorizedSourceIds:new Set(allDocuments.map(document=>document.sourceId)),
+    maxVocabulary:512,
+  });
+  const engine=new Runtime30NeuralEngine({checkpoint});
+  let checked=0;
+  for(const entry of LANGUAGE_CATALOG){
+    const tags=[entry.tag,...entry.variants];
+    for(const tag of tags){
+      const result=await engine.analyze({text:"sample",languageTag:tag,requestedLayers:["orthography"]});
+      const evidence=result.evidence[0];
+      assert.ok(evidence, "expected explicit model evidence for "+tag);
+      assert.equal(evidence.payload.requestedLanguageTag,tag);
+      assert.equal(evidence.payload.modelLanguageTag,entry.tag);
+      assert.equal(evidence.payload.languageResolution,tag===entry.tag?"exact-training-locale":"base-language-fallback");
+      checked++;
+    }
+  }
+  assert.equal(checked,97);
 });

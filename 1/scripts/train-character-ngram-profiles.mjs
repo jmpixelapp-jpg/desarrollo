@@ -23,6 +23,10 @@ const MODEL_TYPE = "hashed-unicode-character-ngram-frequency-profile";
 const NGRAM_ORDERS = Object.freeze([1, 2, 3]);
 const DEFAULT_ALPHA = 0.1;
 
+function compareOrdinal(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function sha256(value) {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
@@ -202,7 +206,7 @@ function finalizeOrder(order, counts) {
     const key = hashCharacterNgram(order, gram);
     hashedCounts.set(key, (hashedCounts.get(key) ?? 0) + count);
   }
-  const sorted = [...hashedCounts.entries()].sort(([left], [right]) => left.localeCompare(right));
+  const sorted = [...hashedCounts.entries()].sort(([left], [right]) => compareOrdinal(left, right));
   return {
     order,
     totalNgrams: sorted.reduce((sum, [, count]) => sum + count, 0),
@@ -228,7 +232,7 @@ export function finalizeCharacterNgramModel(accumulator, options = {}) {
   }
 
   const languages = [...accumulator.languages.values()]
-    .sort((left, right) => left.languageBase.localeCompare(right.languageBase))
+    .sort((left, right) => compareOrdinal(left.languageBase, right.languageBase))
     .map((bucket) => {
       const orders = {};
       for (const order of NGRAM_ORDERS) {
@@ -238,7 +242,7 @@ export function finalizeCharacterNgramModel(accumulator, options = {}) {
         languageBase: bucket.languageBase,
         sourceLanguageCodes: [...bucket.sourceLanguageCodes].sort(),
         sources: [...bucket.sources].sort(),
-        licenses: Object.fromEntries([...bucket.licenses.entries()].sort(([a], [b]) => a.localeCompare(b))),
+        licenses: Object.fromEntries([...bucket.licenses.entries()].sort(([a], [b]) => compareOrdinal(a, b))),
         recordCount: bucket.recordCount,
         totalCodePoints: bucket.totalCodePoints,
         orders
@@ -521,7 +525,7 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
         const ranked = scoreTextWithCharacterNgramProfiles(model, record.text)
           .filter((candidate) => Number.isFinite(candidate.score))
           .sort((left, right) =>
-            right.score - left.score || left.languageBase.localeCompare(right.languageBase)
+            right.score - left.score || compareOrdinal(left.languageBase, right.languageBase)
           );
 
         if (ranked.length === 0) {
@@ -549,7 +553,7 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
     }
 
     const languageMetrics = [...perLanguage.entries()]
-      .sort(([left], [right]) => left.localeCompare(right))
+      .sort(([left], [right]) => compareOrdinal(left, right))
       .map(([languageBase, metrics]) => ({
         languageBase,
         heldOutRecords: metrics.heldOutRecords,
@@ -605,8 +609,8 @@ export async function trainCharacterNgramProfiles(options, dependencies = {}) {
     fileCountVerified: reader.fileCount,
     verifiedBytes: reader.totalVerifiedBytes,
     languagesTrained: model.languageCount,
-    recordsByLanguage: Object.fromEntries([...recordsByLanguage.entries()].sort(([a], [b]) => a.localeCompare(b))),
-    recordsBySource: Object.fromEntries([...recordsBySource.entries()].sort(([a], [b]) => a.localeCompare(b))),
+    recordsByLanguage: Object.fromEntries([...recordsByLanguage.entries()].sort(([a], [b]) => compareOrdinal(a, b))),
+    recordsBySource: Object.fromEntries([...recordsBySource.entries()].sort(([a], [b]) => compareOrdinal(a, b))),
     rawSentencesStored: false,
     rawSentencesPrinted: false,
     ngramStringsStored: false,

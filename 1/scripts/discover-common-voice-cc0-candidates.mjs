@@ -61,9 +61,11 @@ function datasetListUrl(page) {
   const url = new URL(API+"/datasets");
   url.searchParams.set("limit","100");
   url.searchParams.set("page",String(page));
+  // Fetch the public catalog without repeated array filters: the MDC array query
+  // encoding is not guaranteed by URLSearchParams repetition across deployments.
+  // Filter the returned, paginated catalog locally using exact CC0/release/locale checks.
   url.searchParams.set("task","ASR");
   url.searchParams.set("license","CC0-1.0");
-  for (const target of TARGETS) for (const locale of target.locales) url.searchParams.append("locale",locale);
   return url;
 }
 function verifySummary(item) {
@@ -147,6 +149,8 @@ export async function discoverCommonVoiceCandidates({fetchImpl=fetch}={}) {
     release:"Common Voice Scripted Speech 27.0",
     licenseRequired:"CC0-1.0",
     targetLanguageCount:TARGETS.length,
+    catalogDatasetCount:summaries.length,
+    releaseCandidateCount:candidates.length,
     languagesWithVerifiedCatalogMetadata:coverage.size,
     languagesMissing:TARGETS.filter(target=>!coverage.has(target.language)).map(target=>target.language),
     acquisitionStatus:"not-acquired",
@@ -163,6 +167,8 @@ async function main() {
   if(outputArg) await writeFile(outputArg.slice("--output=".length),json,{encoding:"utf8",flag:"wx",mode:0o600});
   process.stdout.write(JSON.stringify({
     release:result.release,
+    catalogDatasetCount:result.catalogDatasetCount,
+    releaseCandidateCount:result.releaseCandidateCount,
     languagesWithVerifiedCatalogMetadata:result.languagesWithVerifiedCatalogMetadata,
     targetLanguageCount:result.targetLanguageCount,
     languagesMissing:result.languagesMissing,

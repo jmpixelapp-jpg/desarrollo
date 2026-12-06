@@ -152,7 +152,7 @@ La entrega técnica puede declararse integrada y reproducible con CI verde. La e
 
 ## 11. Referencias internas
 
-- `PROJECT_PERMISSIONS.md` — política vigente de consulta externa solo como referencia.
+- PROJECT_PERMISSIONS.md — autorización transversal vigente para utilizar corpus externos en el desarrollo de componentes propios, sujeta a derechos y términos por fuente/release.
 - `3/ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md` — límites de aceptación.
 - `3/data/human-elicitation-prompts-30/README.md` — prompts originales y sus límites.
 - `3/corpus/human/GUIA_ANOTACION_VALIDACION.md` — protocolo de anotación y gold.

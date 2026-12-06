@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { NarrativeNeuralEngine, NARRATIVE_NEURAL_ARCHITECTURE, classifyNarrativeEvidenceWithNeuralEngine } from "../dist/index.js";
 
 function example(id, task, text, label, split = "train", origin = "synthetic-test") {
@@ -147,4 +151,42 @@ test("rejects language variants outside the canonical 30-language 97-tag target 
   assert.throws(() => NarrativeNeuralEngine.train([
     invalidLanguage, training[1]
   ]), /Idioma fuera de los 30 idiomas/u);
+});
+
+test("private training CLI creates a text-free checkpoint and rejects work-level leakage", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "comprension30-neural-"));
+  try {
+    const trainPath = join(directory, "train.jsonl");
+    const testPath = join(directory, "test.jsonl");
+    const checkpointPath = join(directory, "model.json");
+    await writeFile(trainPath, training.map(item => JSON.stringify(item)).join("\n") + "\n");
+    const holdout = [
+      example("cli-holdout-1", "character", "Mara cambió su manera de entenderse.", "character-centered", "test"),
+      example("cli-holdout-2", "character", "El puente cayó durante la tormenta.", "event-centered", "test")
+    ];
+    await writeFile(testPath, holdout.map(item => JSON.stringify(item)).join("\n") + "\n");
+    const successful = spawnSync(process.execPath, [
+      "scripts/train-narrative-neural-engine.mjs", trainPath, testPath, checkpointPath, "5"
+    ], { cwd: process.cwd(), encoding: "utf8" });
+    assert.equal(successful.status, 0, successful.stderr);
+    const metrics = JSON.parse(successful.stdout);
+    assert.equal(metrics.testExamples, 2);
+    assert.equal(metrics.byLanguageVariant["es/es-ES"].examples, 2);
+    const artifactText = await readFile(checkpointPath, "utf8");
+    assert.equal(artifactText.includes(training[0].text), false);
+    assert.equal((await stat(checkpointPath)).mode & 0o777, 0o600);
+
+    const leaking = [{ ...holdout[0], provenance: {
+      ...holdout[0].provenance, workId: training[0].provenance.workId
+    }}];
+    await writeFile(testPath, leaking.map(item => JSON.stringify(item)).join("\n") + "\n");
+    const rejected = spawnSync(process.execPath, [
+      "scripts/train-narrative-neural-engine.mjs", trainPath, testPath,
+      join(directory, "leak.json"), "2"
+    ], { cwd: process.cwd(), encoding: "utf8" });
+    assert.notEqual(rejected.status, 0);
+    assert.match(rejected.stderr, /misma obra aparece en train y test/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });

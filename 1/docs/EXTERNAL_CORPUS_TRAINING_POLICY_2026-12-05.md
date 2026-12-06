@@ -1,3 +1,5 @@
+> **DOCUMENTO HISTÓRICO — 2026-12-06:** describe el alcance estadístico que existía el 5 de diciembre. Desde el 6 de diciembre, el propietario también autoriza entrenamiento neuronal privado de un modelo propio con las mismas 30 fuentes exactas. No utilizar este documento para negar ese permiso ampliado. Ver [autorización neuronal vigente](RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md) y [política operativa actual](EXTERNAL_CORPUS_TRAINING_POLICY.md).
+
 # RUNTIME-30 — entrenamiento con literatura autorizada
 
 **Política:** `OWNER-CC0-PD-TRAINING-2026-12-05`  

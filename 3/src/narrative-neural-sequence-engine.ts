@@ -335,6 +335,22 @@ export class NarrativeNeuralSequenceEngine {
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}
 }
+
+/** Selects the best source-specific checkpoint for an exact document language/variant. */
+export function selectNarrativeNeuralSequenceEngineForDocument(
+  engines: readonly NarrativeNeuralSequenceEngine[], language: string, variant: string | undefined
+): NarrativeNeuralSequenceEngine | undefined {
+  if (!Array.isArray(engines) || !variant) return undefined;
+  const eligible = engines.filter(engine => engine.supportsLanguage(language) && engine.supportsVariant(variant));
+  if (eligible.length === 0) return undefined;
+  const preferredOrigin = language === "en" ? "external-corpus" : "project-original";
+  const preferred = eligible.filter(engine =>
+    (engine.exportArtifact().training.provenanceCounts[preferredOrigin] ?? 0) > 0);
+  const candidates = preferred.length > 0 ? preferred : eligible;
+  return [...candidates].sort((a, b) =>
+    b.exportArtifact().training.examplesSeen - a.exportArtifact().training.examplesSeen
+  )[0];
+}
 function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number):number[]{
   let state=new Array<number>(hiddenSize).fill(0);
   for(const x of vectors){

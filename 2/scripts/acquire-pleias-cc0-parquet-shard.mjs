@@ -2,10 +2,8 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import {
-  PLEIAS_DATASET_API_URL, PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION,
-  PLEIAS_DATASET_URL, PLEIAS_PINNED_SHARD, PLEIAS_SHARD_RESOLVE_BASE
-} from "./inspect-pleias-pinned-parquet-shard.mjs";
+import { PLEIAS_DATASET_API_URL, PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION, PLEIAS_DATASET_URL } from "./acquire-pleias-common-corpus.mjs";
+import { PLEIAS_PINNED_SHARD, PLEIAS_SHARD_RESOLVE_BASE } from "./inspect-pleias-pinned-parquet-shard.mjs";
 import { preparePleiasRows } from "./acquire-pleias-common-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 

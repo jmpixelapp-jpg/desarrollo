@@ -253,3 +253,12 @@ Estas modificaciones eliminan dos instrucciones operativas contradictorias local
 - Se alineó el lenguaje de inventario de esta auditoría: el universo declarado es de 347 Markdown; la cifra 346 solo permanece donde se describe el recuento anterior corregido.
 
 **Verificación posterior:** el plan fue releído y una búsqueda de frases secuenciales no encontró órdenes activas incompatibles; las coincidencias restantes están etiquetadas como históricas/sustituidas o describen la regla vigente de desarrollo paralelo. Esta comprobación cubre los documentos indicados, no todos los Markdown del repositorio.
+
+
+## Corrección adicional — plan de adquisición y prioridad operativa (2026-12-06)
+
+- `3/docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`: la frase final que decía que G-DATA-30 seguía bloqueada y que la interpretación profunda permanecía detenida se sustituyó. El dato 0/30, 0/97 y 0/291 queda expresamente fechado como snapshot histórico de 2026-11-30. G-DATA-30 condiciona aceptación de paquetes e integración dependiente, no el desarrollo paralelo; Área 3 puede avanzar con entradas autorizadas disponibles y fixtures identificados.
+- `3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md`: se aclaró que Área 3 es propietaria de las siete capacidades de comprensión y puede desarrollar/probar sin esperar los paquetes de datos originales. La adquisición y custodia siguen en las áreas propietarias; corpus externos autorizados y fixtures no se contabilizan como corpus humano propio ni gold.
+- Se conserva la separación de responsabilidades: Área 3 no asume la adquisición primaria ni la custodia de datos que corresponden a otras áreas.
+
+**Verificación:** ambos archivos se actualizaron en la rama y se releerán en el cotejo posterior. Esta corrección resuelve una orden de detención que sobrevivía en el cierre del plan de adquisición y una formulación demasiado estrecha del alcance de Área 3.

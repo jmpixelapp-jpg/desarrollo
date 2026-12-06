@@ -384,9 +384,12 @@ export function executeRuntimeOnRealText(languageBase,value,chunkIndex=0){
 }
 async function loadRegistry(deps){
  const registry=deps.registry??JSON.parse(await readFile(REGISTRY,"utf8"));
- if(registry?.schemaVersion!=="1.0.0"||registry.registryId!=="RUNTIME-30-LITERATURE-TRAINING-2026-12-05"||registry.policyId!==EXTERNAL_CORPUS_POLICY_ID||registry.purpose!=="bounded statistical profile training and private own-neural-model training for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources"||registry.neuralTrainingPolicyId!=="OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06"||registry.neuralTrainingAllowed!==true||registry.neuralCheckpointCreationAllowed!==true||registry.neuralCheckpointPublicArtifactsAllowed!==false||registry.neuralCheckpointRepositoryCommitAllowed!==false||registry.requiredLanguageCount!==30||registry.sources?.length!==30||registry.trainingAllowed!==true||registry.modelCreationAllowed!==true||registry.derivedProfileCreationAllowed!==true||registry.rawTextPersistenceAllowed!==false||registry.rawTextUploadedAllowed!==false||registry.rawTextCommittedAllowed!==false)fail("Owner training source registry invalid.","SOURCE_REGISTRY_INVALID");
+ if(registry?.schemaVersion!=="1.0.0"||registry.registryId!=="RUNTIME-30-LITERATURE-TRAINING-2026-12-05"||registry.policyId!==EXTERNAL_CORPUS_POLICY_ID||registry.purpose!=="bounded statistical profile training and private own-neural-model training for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources"||registry.neuralTrainingPolicyId!=="OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06"||registry.neuralTrainingAllowed!==true||registry.neuralCheckpointCreationAllowed!==true||registry.neuralCheckpointPublicArtifactsAllowed!==false||registry.neuralCheckpointRepositoryCommitAllowed!==false||registry.requiredLanguageCount!==30||!Array.isArray(registry.sources)||registry.sources.length<30||registry.trainingAllowed!==true||registry.modelCreationAllowed!==true||registry.derivedProfileCreationAllowed!==true||registry.rawTextPersistenceAllowed!==false||registry.rawTextUploadedAllowed!==false||registry.rawTextCommittedAllowed!==false)fail("Owner training source registry invalid.","SOURCE_REGISTRY_INVALID");
  const languages=registry.sources.map(source=>source.languageBase);
- if(new Set(languages).size!==30||LANGS.some((language,index)=>languages[index]!==language))fail("Registry must contain the exact ordered 30 base languages.","SOURCE_LANGUAGE_COVERAGE_INVALID");
+ const sourceIds=registry.sources.map(source=>source.sourceId);
+ const presentLanguages=new Set(languages);
+ if(new Set(sourceIds).size!==sourceIds.length||sourceIds.some(id=>typeof id!=="string"||id.length===0))fail("Registry contains duplicate or empty source IDs.","SOURCE_REGISTRY_INVALID");
+ if(LANGS.some(language=>!presentLanguages.has(language))||languages.some(language=>!LANGS.includes(language)))fail("Registry must cover exactly the 30 target base languages; multiple works per language are allowed.","SOURCE_LANGUAGE_COVERAGE_INVALID");
  const catalog=new Set(LANGUAGE_CATALOG.map(item=>item.tag));
  for(const source of registry.sources){assertApprovedTestValidationSource(source);if(!catalog.has(source.languageBase))fail("Language is not in runtime catalog: "+source.languageBase,"RUNTIME_LANGUAGE_CATALOG_MISMATCH");}
  return registry;
@@ -394,6 +397,7 @@ async function loadRegistry(deps){
 export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  const registry=await loadRegistry(deps),proof=deps.cc0Proof??await cc0Proof(deps),sources=[],runtime=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
+ const runtimeByLanguage=new Map();
  for(const source of registry.sources){
   let acquired=null,sample="";
   try{
@@ -413,7 +417,9 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    const codePoints=checks.reduce((sum,check)=>sum+check.codePointsSubmitted,0);
    const sampleSha256=hash(new TextEncoder().encode(sample));
    sources.push({languageBase:source.languageBase,languageName:source.languageName,sourceId:source.sourceId,title:source.title,author:source.author,locale:source.locale??source.expectedLanguage??source.languageBase,sourceType:source.sourceType,sourceUrl:acquired.sourceUrl,rightsProofUrl:acquired.proofUrl,license:acquired.license,jurisdiction:source.rightsJurisdiction??"United States",rawSourceSha256:acquired.rawSha256,normalizedTextSha256:acquired.textSha256,sampleSha256,rawSourceBytes:acquired.rawBytes,sampledCodePoints:samplePoints,ocr:acquired.ocr??null});
-   runtime.push({languageBase:source.languageBase,segmentsTested:checks.length,codePointsTested:codePoints,statuses:checks.reduce((counts,check)=>(counts[check.status]=(counts[check.status]??0)+1,counts),{}),allReconstructedExactly:checks.every(check=>check.reconstructionExact),layersByChunk:checks.map((check,index)=>({chunkIndex:index,...(check.layerEvidence??summarizeRuntime30LayerEvidence(null))}))});
+   const row={languageBase:source.languageBase,sourceId:source.sourceId,segmentsTested:checks.length,codePointsTested:codePoints,statuses:checks.reduce((counts,check)=>(counts[check.status]=(counts[check.status]??0)+1,counts),{}),allReconstructedExactly:checks.every(check=>check.reconstructionExact),layersByChunk:checks.map((check,index)=>({sourceId:source.sourceId,chunkIndex:index,...(check.layerEvidence??summarizeRuntime30LayerEvidence(null))}))};
+   const rows=runtimeByLanguage.get(source.languageBase)??[];
+   rows.push(row);runtimeByLanguage.set(source.languageBase,rows);
    totalBytes+=acquired.rawBytes;totalSampledCodePoints+=samplePoints;totalSegments+=checks.length;
   }finally{
    sample="";
@@ -421,12 +427,20 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    acquired=null;
   }
  }
- if(sources.length!==30||runtime.length!==30||runtime.some(item=>!item.allReconstructedExactly))fail("Runtime functional validation did not complete for all 30 languages.","RUNTIME30_VALIDATION_INCOMPLETE");
+ const runtime=[...runtimeByLanguage.entries()].sort((a,b)=>LANGS.indexOf(a[0])-LANGS.indexOf(b[0])).map(([languageBase,rows])=>({
+  languageBase,sourceCount:rows.length,sourceIds:rows.map(row=>row.sourceId),
+  segmentsTested:rows.reduce((sum,row)=>sum+row.segmentsTested,0),
+  codePointsTested:rows.reduce((sum,row)=>sum+row.codePointsTested,0),
+  allReconstructedExactly:rows.every(row=>row.allReconstructedExactly),
+  layersByChunk:rows.flatMap(row=>row.layersByChunk)
+ }));
+ if(runtime.length!==30||runtime.some(item=>!item.allReconstructedExactly))fail("Runtime functional validation did not complete for all 30 languages.","RUNTIME30_VALIDATION_INCOMPLETE");
  return {
-  schemaVersion:"runtime30-real-text-validation-report/1.1.0",
+  schemaVersion:"runtime30-real-text-validation-report/1.2.0",
   status:"validated-30-language-runtime-against-allowlisted-real-text",
   policyId:registry.policyId,registryId:registry.registryId,targetLanguages:30,
-  languagesWithTemporaryText:sources.length,languagesRuntimeValidated:runtime.filter(item=>item.allReconstructedExactly).length,
+  authorizedSourceCount:registry.sources.length,worksAcquired:sources.length,
+  languagesWithTemporaryText:new Set(sources.map(source=>source.languageBase)).size,languagesRuntimeValidated:runtime.filter(item=>item.allReconstructedExactly).length,
   totalSourceBytes:totalBytes,totalSampledCodePoints,totalRuntimeSegmentsTested:totalSegments,
   layerCoverage:summarizeRuntimeLayerCoverage(runtime),
   independentGoldValidation:false,independentHumanReview:false,

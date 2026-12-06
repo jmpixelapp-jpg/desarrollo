@@ -1,0 +1,57 @@
+# Auditoría de reconciliación documental — COMPRENSIÓN-30
+
+**Fecha:** 2026-12-06  
+**Alcance:** corrección focalizada de documentos de entrada, permisos de corpus externos y cuarentena histórica.  
+**Política de autoridad:** `PROJECT_PERMISSIONS.md` (sección exclusiva de Área 3) y [política operativa de corpus externos](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
+
+## 1. Regla operativa que debe reflejar toda la documentación
+
+COMPRENSIÓN-30 está autorizado a utilizar corpus externos como datos para desarrollo, adquisición por la vía responsable, procesamiento, entrenamiento de componentes propios, calibración, regresión y evaluación, cuando los derechos, licencias, permisos, privacidad y términos de cada fuente/release cubran el uso concreto.
+
+Esta autorización:
+- no convierte datos externos en corpus original propio ni en gold humano independiente;
+- no aprueba automáticamente cualquier fuente, release, anotación o finalidad;
+- no libera los 29 archivos históricos de `3/corpus/human/`, que siguen en cuarentena individual;
+- no autoriza incorporar software, código, bibliotecas, APIs, servicios funcionales, motores, modelos preentrenados ni pesos de terceros;
+- no cambia las políticas ni los contratos propios de RUNTIME-30 (Área 1) o DATA-30 (Área 2).
+
+La adquisición primaria y los paquetes que requieren los contratos de Área 2 siguen el flujo responsable de DATA-30. Área 3 define necesidades, consume los datos autorizados y desarrolla sus componentes propios.
+
+## 2. Documentos reconciliados en esta tanda
+
+| Archivo | Corrección aplicada |
+|---|---|
+| `3/README.md` | Sustituida la prohibición general reference-only; enlazada la política específica; fechada como histórica la nota del 5 de diciembre. |
+| `3/INDICE_OPERATIVO.md` | La auditoría del 4 de diciembre se identifica como histórica; la cuarentena se limita a los 29 archivos; las pruebas nuevas con corpus externos admitidos quedan permitidas. |
+| `3/corpus/human/README.md` | La cuarentena queda expresamente limitada al lote histórico; se explica el permiso general para fuentes nuevas; corregido el enlace relativo a `PROJECT_PERMISSIONS.md`. |
+| `3/docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md` | Retirado el banner reference-only obsoleto; informe catalográfico histórico, sujeto a revisión individual. |
+| `3/docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` | Retirado el banner reference-only obsoleto; se distingue presencia en catálogo de adquisición/admisión. |
+| `3/docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md` | Retirado el banner reference-only obsoleto; se mantiene la revisión individual de derechos y continuidad. |
+| `3/docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` | Marcada como solicitud histórica a Área 1, sin convertirla en prohibición general de Área 3. |
+| `3/docs/PLAN_CIERRE_VALIDACION_HUMANA_30_IDIOMAS_97_VARIANTES.md` | Corregida la regla CC0: no es aprobación automática, pero tampoco existe prohibición interna general; rige la revisión por fuente. |
+
+## 3. Documentos comprobados y coherentes en la lectura focalizada
+
+- `3/docs/AUTORIZACION_USO_CORPUS_EXTERNO_2026-12-02.md`: registra que la autorización inicial no fue revocada y que la interpretación posterior reference-only fue corregida.
+- `3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md`: declara sustituida la prohibición general y mantiene la cuarentena histórica.
+- `3/INSTRUCCIONES_IA.md`: separa datos externos de corpus propio/gold, preserva la adquisición primaria de Área 2 y establece la precedencia de la política específica de Área 3.
+- `3/ESTADO_Y_PROGRESO.md` y `3/ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md`: las menciones al estado reference-only están fechadas como históricas.
+- `3/CORPUS_HUMANO_FUENTES_PUBLICAS.md` y `3/corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md`: la autorización general nueva no libera el lote de 29 archivos.
+- `PROJECT_PERMISSIONS.md`: contiene una sección independiente y explícita para COMPRENSIÓN-30, sin ampliar la allowlist de RUNTIME-30.
+- `AGENTS.md`: se limita expresamente a RUNTIME-30; no se debe extrapolar a Área 3.
+
+## 4. Límites de esta auditoría
+
+El árbol de `3/` contiene 346 archivos Markdown en el momento del inventario. Esta tanda corrigió los documentos de entrada y un conjunto focalizado de políticas, planes y auditorías de fuentes. **No se han leído ni cotejado los 346 archivos completos**, ni se han validado todos los enlaces relativos, referencias cruzadas, scripts, workflows y documentos históricos. Por tanto, esta auditoría no certifica ausencia total de contradicciones en todo el repositorio.
+
+Queda pendiente:
+1. recorrer los 346 Markdown de Área 3 y clasificar cada mención de corpus, permisos, entrenamiento, evaluación, gold y cuarentena;
+2. revisar referencias cruzadas y enlaces relativos;
+3. distinguir restricciones específicas de fuente/intake/contrato de la autorización general;
+4. revisar si las reglas de Área 1/2 se atribuyen incorrectamente a Área 3;
+5. registrar por archivo el resultado final y corregir toda contradicción restante;
+6. verificar CI de los commits documentales recientes; no inferir éxito por ausencia de fallos reportados.
+
+## 5. Criterio de cierre
+
+La documentación solo podrá declararse reconciliada integralmente cuando se haya revisado cada archivo aplicable del inventario, resuelto los conflictos, comprobado los enlaces pertinentes y registrado el resultado. La corrección de los documentos principales es un avance parcial verificable, no una certificación global.

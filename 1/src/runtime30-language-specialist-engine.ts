@@ -8,6 +8,7 @@
 import {
   processLanguageDocument,
   type LanguageDocumentRuntimeInput,
+  type LanguageDocumentRuntimeComplete,
   type LanguageDocumentRuntimeResult,
 } from "./language-document-runtime.js";
 import type {
@@ -37,7 +38,7 @@ export interface Runtime30LanguageSpecialistEngineOptions {
 }
 
 const PROFILE_LAYERS: readonly {
-  readonly key: keyof Pick<Extract<LanguageDocumentRuntimeResult,{status:"complete"}>,
+  readonly key: keyof Pick<LanguageDocumentRuntimeComplete,
     "morphologyProfiles" | "syntaxProfiles" | "grammaticalRelationProfiles" |
     "semanticContextProfiles" | "semanticRelationProfiles" | "pragmaticsProfiles" | "interpretationProfiles">;
   readonly layer: Runtime30Layer;
@@ -81,7 +82,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       bytes,
       languageTag: request.languageTag,
     });
-    if (result.status !== "complete") {
+    if (result.status === "rejected" || result.status === "unavailable") {
       return {
         engine: "linguistic-specialist",
         engineVersion: result.engineVersion,

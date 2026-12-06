@@ -279,15 +279,15 @@ test("short works are accepted when their combined language sample reaches the m
  const report=await validateApprovedLiteratureRuntime30({maxCodePoints:120000},{
   registry,cc0Proof:{manifest:{books:[]}},
   acquireImpl:async source=>{
-   const points=source.languageBase==="en"?2000:4000;
+   const points=source.languageBase==="en"?3000:4000;
    const text=Array.from(("Text "+source.languageBase+" — 真实🙂. ").repeat(points)).slice(0,points).join("");
    acquiredLengths.set(source.sourceId,Array.from(text).length);
    return {text,rawSha256:"a".repeat(64),textSha256:"b".repeat(64),rawBytes:1234,license:source.collectionLicense??source.workLicense,sourceUrl:"https://example.invalid/test",proofUrl:"https://example.invalid/rights",ocr:null};
   },
   runtimeImpl:(_languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
  });
- assert.equal(acquiredLengths.get(english.sourceId),2000);
- assert.equal(acquiredLengths.get(secondEnglish.sourceId),2000);
+ assert.equal(acquiredLengths.get(english.sourceId),3000);
+ assert.equal(acquiredLengths.get(secondEnglish.sourceId),3000);
  assert.equal(report.languagesRuntimeValidated,30);
  assert.equal(report.runtime.find(row=>row.languageBase==="en").codePointsTested>=4000,true);
 });

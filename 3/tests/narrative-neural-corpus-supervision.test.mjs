@@ -22,6 +22,12 @@ test("keeps source test partition out of training", () => {
   const examples = annotateArea2OriginalWriting({ ...valid, partition: "test" });
   assert.ok(examples.every(x => x.provenance.split === "test" && x.provenance.purpose === "evaluation"));
 });
+test("keeps validation documents in calibration and never labels them as training", () => {
+  const examples = annotateArea2OriginalWriting({ ...valid, partition: "validation" });
+  assert.equal(examples.length, 8);
+  assert.ok(examples.every(x => x.provenance.split === "calibration"));
+  assert.ok(examples.every(x => x.provenance.purpose === "calibration"));
+});
 test("rejects non-project, human-mislabeled, or third-party source material", () => {
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, thirdPartyContentUsed: true }), /Solo se admite/u);
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, humanAuthored: true }), /Solo se admite/u);

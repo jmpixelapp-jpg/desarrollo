@@ -3113,3 +3113,12 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Añadida regresión que comprueba que las cuatro posiciones tienen parámetros diferenciados. Actualizada la documentación del checkpoint y de la incompatibilidad con el esquema v2.
 - **Límite:** sigue siendo predicción de siguiente punto de código, no un parser morfosintáctico ni un modelo semántico/pragmático. Las otras capas continúan en el motor especializado y la evaluación IA.
 - **CI pendiente** para la versión v0.3.0; no declarar build/tests aprobados hasta que finalice la ejecución del commit actual.
+
+## 2026-12-06 — adquisición y entrenamiento real de las 30 fuentes; reentrenamiento posicional v0.3
+
+- **Ejecución real aprobada:** workflow `47615458721` terminó en éxito. Adquirió y validó las 30 fuentes exactas de la allowlist, 30/30 idiomas, con 180.000 puntos de código muestreados. El perfil estadístico consumió 150 registros y verificó que el runtime aceptara los 30 perfiles.
+- El modelo neuronal v0.2 usado en esa ejecución entrenó 134.970 ejemplos y evaluó 44.970 ejemplos del 25% final reservado de las mismas obras; pérdida final 2.568418 y NLL holdout 2.861644. Checkpoint SHA-256 `cfc1f28bec6c38c5f18e65def43b9480ffd3bd8c3bb1080e95216fa034332d97`. El checkpoint y los textos permanecieron en temporal privado y se eliminaron al terminar; no hubo artefactos públicos ni validación gold independiente.
+- **Nueva arquitectura v0.3:** el modelo ahora aprende embeddings relativos de posición en su ventana de cuatro caracteres; entrenamiento, inferencia y evaluación usan la misma representación. El bundle de prueba ejercitó estadístico, neuronal y especialista en los 30 idiomas.
+- **CI integrado aprobado:** workflow `47617243826` terminó en éxito: Área 1 **2.344/2.344** pruebas; guard de política **9/9**; Área 2 **1.314/1.314**; Área 3 **2.874/2.874**; integración transversal **34/34**. Build de las tres áreas, auditoría 30/97 e ingestión de recursos propios también completados.
+- **Reentrenamiento con v0.3 y validación real del bundle:** workflow `47617808857` iniciado con el grupo de concurrencia v3. Está ejecutando de nuevo la adquisición privada de las 30 fuentes; todavía no hay métricas finales de esta nueva versión.
+- Límite: un libro por idioma y un holdout interno no demuestran generalización, competencia morfosintáctica/semántica ni gold independiente. El especialista debe abstenerse cuando no haya recursos lingüísticos revisados.

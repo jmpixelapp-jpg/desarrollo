@@ -451,9 +451,36 @@ export interface Runtime30NeuralVocabularyCoverageReport {
  * trained vocabulary. This reports orthographic coverage only; it does not
  * measure linguistic understanding or semantic quality.
  */
+export interface Runtime30NeuralEvaluationOptions {
+  /** Independently approved source IDs reserved for evaluation, never training. */
+  readonly authorizedEvaluationSourceIds?: ReadonlySet<string>;
+  /** Require evaluation sources to be disjoint from every checkpoint training source. */
+  readonly requireDisjointSources?: boolean;
+}
+
+function resolveEvaluationSourceIds(
+  checkpoint: Runtime30NeuralCheckpoint,
+  options: Runtime30NeuralEvaluationOptions,
+): ReadonlySet<string> {
+  const training = new Set(checkpoint.sourceIds);
+  if (options.authorizedEvaluationSourceIds === undefined) return training;
+  const evaluation = options.authorizedEvaluationSourceIds;
+  if (evaluation.size === 0) throw new Error("Evaluation requires at least one independently approved source ID.");
+  if (options.requireDisjointSources !== true) {
+    throw new Error("External evaluation source IDs require requireDisjointSources=true.");
+  }
+  for (const sourceId of evaluation) {
+    if (typeof sourceId !== "string" || sourceId.trim().length === 0 || training.has(sourceId)) {
+      throw new Error("Evaluation source provenance must be non-empty and disjoint from checkpoint training sources.");
+    }
+  }
+  return evaluation;
+}
+
 export function evaluateRuntime30NeuralVocabularyCoverage(
   checkpoint: Runtime30NeuralCheckpoint,
   documents: readonly Runtime30NeuralEvaluationDocument[],
+  options: Runtime30NeuralEvaluationOptions = {},
 ): Runtime30NeuralVocabularyCoverageReport {
   validateCheckpoint(checkpoint);
   if (!Array.isArray(documents) || documents.length === 0) {
@@ -535,9 +562,10 @@ export function evaluateRuntime30NeuralVocabularyCoverage(
 export function evaluateRuntime30NeuralModel(
   checkpoint: Runtime30NeuralCheckpoint,
   documents: readonly Runtime30NeuralEvaluationDocument[],
+  options: Runtime30NeuralEvaluationOptions = {},
 ): Runtime30NeuralEvaluationReport {
   validateCheckpoint(checkpoint);
-  const approved=new Set(checkpoint.sourceIds);
+  const approved = resolveEvaluationSourceIds(checkpoint, options);
   const vocabulary=new Map(checkpoint.vocabulary.map((point,index)=>[point,index]));
   const unknownIndex=checkpoint.vocabulary.length-1;
   const perLanguage=new Map<string,{examples:number;loss:number;correct:number}>();

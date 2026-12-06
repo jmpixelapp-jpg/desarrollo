@@ -525,7 +525,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
 }
 export function approvedTrainingUsage(){
  return [
-  "Entrenamiento estadístico y neuronal privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
+  "Entrenamiento estadístico, neuronal y lingüístico especializado privado RUNTIME-30 usando todas las obras CC0/dominio público verificadas de la allowlist ampliable:",
   "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
   "Se generan perfil estadístico, checkpoint neuronal posicional, checkpoint privado de preentrenamiento autosupervisado de las nueve capas especialistas y reporte; todos se escriben fuera del repositorio con permisos privados.",
   "El bundle ejecuta los tres motores en los 30 idiomas y genera un checkpoint privado de preentrenamiento autosupervisado para las nueve capas especialistas.",

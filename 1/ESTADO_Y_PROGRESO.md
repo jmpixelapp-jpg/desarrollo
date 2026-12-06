@@ -1,3 +1,14 @@
+## 2026-12-06 — corrección de autorización del holdout de cobertura neuronal
+
+- Se corrigió `1/src/runtime30-neural-engine.ts`: `evaluateRuntime30NeuralVocabularyCoverage` ahora utiliza el mismo resolvedor de procedencia que la evaluación NLL/top-1 (`resolveEvaluationSourceIds`). Antes ignoraba las opciones de evaluación y comparaba los IDs externos contra los IDs del checkpoint de entrenamiento, por lo que rechazaba un holdout realmente disjunto aunque estuviera autorizado.
+- La corrección mantiene obligatorios `authorizedEvaluationSourceIds` y `requireDisjointSources: true` cuando se solicita evaluación externa disjunta; un ID de entrenamiento no puede pasar esa puerta.
+- La prueba existente `measures vocabulary coverage on disjoint approved holdout sources` cubre el caso positivo con `holdout-en`; las regresiones de evaluación neuronal también cubren el rechazo de fuga de fuentes.
+- Commit de implementación: `8b68640370f6495cc775f48fbc8a04e7fd89ccb7`.
+- Estado de verificación al registrar esta nota: cambio escrito en `main`; compilación y CI posteriores todavía pendientes. No se atribuye PASS hasta consultar el workflow resultante.
+- Alcance: corrección del control de procedencia/evaluación del motor neuronal. No cambia pesos, corpus, métricas de entrenamiento ni cobertura lingüística declarada.
+
+---
+
 > **PRECEDENCIA VIGENTE — 2026-12-06:** esta bitácora acumulativa registra decisiones históricas de RUNTIME-30. Las notas fechadas «reference-only», fuentes bloqueadas o pipelines omitidos describen sus respectivos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
 ## 2026-12-06 — corrección de separación real entre entrenamiento y holdout neuronal

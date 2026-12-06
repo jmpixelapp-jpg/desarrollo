@@ -64,7 +64,7 @@ La evaluación debe informar resultados por idioma, variante, fenómeno y fuente
 
 ## 7. Responsabilidad entre áreas
 
-Área 2 / DATA-30 conserva la responsabilidad de adquisición primaria y preparación de paquetes conforme a sus contratos. Área 3 puede solicitar fuentes, definir requisitos de uso y consumir paquetes externos entregados con manifiesto y evidencia de derechos; no debe invadir ni modificar la carpeta de otra área. **Esta autorización de Área 3 no modifica por sí sola la política de adquisición de Área 2.** Si la política de Área 2 no permite una operación externa concreta, no se debe eludirla ni adquirir desde Área 3: se requiere una autorización/actualización documental específica para Área 2 o una vía de suministro ya permitida. Mientras llega un paquete, Área 3 continúa con código propio y fixtures sintéticos.
+Área 2 / DATA-30 conserva la responsabilidad de adquisición primaria y preparación de paquetes conforme a sus contratos. La autorización DATA-159 de 2026-12-04 para Área 2 también contempla el uso de materiales externos licenciados en componentes lingüísticos del proyecto cuando corresponda; Área 3 debe coordinar la entrega mediante los contratos y manifiestos existentes. Área 3 puede definir requisitos y consumir paquetes externos con evidencia de derechos, pero no debe invadir ni modificar la carpeta de otra área. Esta política no cambia la responsabilidad de adquisición ni los controles propios de Área 2. Mientras llega un paquete, Área 3 continúa con código propio y fixtures sintéticos.
 
 ## 8. Material histórico en cuarentena
 

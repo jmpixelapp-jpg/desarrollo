@@ -58,7 +58,7 @@ export function classifyExternalLicense(value) {
     return { status: "blocked", licenseId: "unknown", attributionRequired: false, reason: "missing-license" };
   }
   const text = value.toLowerCase().replaceAll("_", "-").replace(/\\s+/g, " ").trim();
-  if (/public domain|public-domain|u\\.s\\. federal.*public domain|us federal.*public domain/.test(text)) {
+  if (["public domain", "public-domain", "public domain work"].includes(text)) {
     return { status: "approved", licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
   }
   if (/cc0(?:-1\\.0| 1\\.0)?|creative commons zero|creativecommons\\.org\\/publicdomain\\/zero\\/1\\.0/.test(text)) {

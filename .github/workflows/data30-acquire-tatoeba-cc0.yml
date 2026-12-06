@@ -41,7 +41,7 @@ jobs:
           const m=JSON.parse(await readFile(root+'/ACQUISITION-MANIFEST.json','utf8'));
           if(m.status!=='TATOEBA_CC0_ORIGINAL_SENTENCES_ACQUIRED'||m.rightsBasis!=='CC0-1.0') throw new Error('Tatoeba CC0 acquisition status/rights mismatch');
           if(m.translationsIncluded||m.audioIncluded||m.regionalTagsInferred) throw new Error('Forbidden Tatoeba content or inferred tags detected');
-          for(const task of ['language-recognition','syntax','comprehension','generation']) if((m.taskCounts[task]?.train??0)<1) throw new Error('No train rows for '+task);
+          for(const task of ['language-recognition','syntax','comprehension','generation','context']) if((m.taskCounts[task]?.train??0)<1) throw new Error('No train rows for '+task);
           for(const split of ['train','dev','test']) if((await stat(root+'/'+split+'.jsonl')).size<1) throw new Error('Empty '+split+' split');
           console.log(JSON.stringify({status:m.status,accepted:m.acceptedOriginalSentences,baseLanguages:m.baseLanguageCount,missingBaseLanguages:m.missingBaseLanguages,taskCounts:m.taskCounts},null,2));
           NODE

@@ -77,6 +77,15 @@ jobs:
           download_artifact "data30-acquire-ud.yml" "${RUN_IDS[data30-acquire-ud.yml]}" "$RUNNER_TEMP/data30/sources/ud"
           download_artifact "data30-acquire-un-corpus.yml" "${RUN_IDS[data30-acquire-un-corpus.yml]}" "$RUNNER_TEMP/data30/sources/un"
           download_artifact "data30-acquire-wikidata.yml" "${RUN_IDS[data30-acquire-wikidata.yml]}" "$RUNNER_TEMP/data30/sources/wikidata"
+          # Optional additional CC0 source; acquisition needs an MDC_API_KEY secret and accepted terms.
+          mcv_response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/data30-acquire-mcv-lid.yml/runs?branch=$GITHUB_REF_NAME&per_page=20")"
+          mcv_success="$(jq -c '[.workflow_runs[] | select(.conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$mcv_response")"
+          if [[ -n "$mcv_success" ]]; then
+            mcv_run_id="$(jq -r '.id' <<< "$mcv_success")"
+            download_artifact "data30-acquire-mcv-lid.yml" "$mcv_run_id" "$RUNNER_TEMP/data30/sources/mcv"
+          else
+            echo "Common Voice CC0 artifact not found; continue with the documented language-recognition proxy."
+          fi
       - name: Prepare owned-corpus proxy objectives
         run: node 2/scripts/prepare-owned-multitask-proxies.mjs
       - name: Resolve source task datasets and build one balanced nine-task dataset
@@ -98,7 +107,14 @@ jobs:
           UD_DIR="$(dirname "$UD_TRAIN")"
           UN_DIR="$(dirname "$UN_TRAIN")"
           WIKI_DIR="$(dirname "$WIKI_TRAIN")"
-          node 2/scripts/build-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/multitask-proxies "$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed
+          BUILD_ARGS=(2/.private-training-corpus/neural-engine/multitask-proxies "$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed)
+          if [[ -d "$RUNNER_TEMP/data30/sources/mcv" ]]; then
+            MCV_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/mcv" '*/train.jsonl')"
+            MCV_DIR="$(dirname "$MCV_TRAIN")"
+            BUILD_ARGS+=("$MCV_DIR")
+            echo "Including optional Mozilla Common Voice CC0 language-identification annotations."
+          fi
+          node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"
       - name: Train one shared neural model with all nine objectives interleaved

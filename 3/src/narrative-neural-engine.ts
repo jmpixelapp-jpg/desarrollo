@@ -97,7 +97,7 @@ const TARGET_TAGS = new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
     if (!TARGET_TAGS.has(canonical[0]!)) throw new Error("tag fuera del catálogo COMPRENSIÓN-30");
     return canonical[0]!;
   } catch {
-    throw new RangeError("languageTag debe ser un tag BCP 47 válido.");
+    throw new RangeError("languageTag debe pertenecer al catálogo de 97 variantes COMPRENSIÓN-30.");
   }
 }
 function validateRecord(record: NarrativeNeuralTrainingRecord, allowSynthetic: boolean, operation: "training" | "evaluation" = "training"): void {
@@ -124,7 +124,7 @@ function validateRecord(record: NarrativeNeuralTrainingRecord, allowSynthetic: b
   } else {
     if (!p.sourceUrl || !/^https:\/\//iu.test(p.sourceUrl) ||
         p.rightsVerified !== true || (operation === "training" ? p.trainingAllowed !== true : p.evaluationAllowed !== true) || p.privacyReviewed !== true) {
-      throw new Error("Corpus externo bloqueado: faltan URL HTTPS, derechos, permiso de entrenamiento o revisión de privacidad.");
+      throw new Error("Corpus externo bloqueado: faltan URL HTTPS, derechos, permiso de entrenamiento/evaluación o revisión de privacidad.");
     }
   }
 }

@@ -144,6 +144,7 @@ export async function fetchCommonVoiceCatalog({ fetchImpl = fetch, maxPages = MA
 export function buildCoverageReport({ catalog, candidates, generatedAt = new Date().toISOString() }) {
   const byTag = new Map();
   for (const candidate of candidates) {
+    if (candidate?.detailVerified !== true) continue;
     const list = byTag.get(candidate.languageTag) ?? [];
     list.push(candidate);
     byTag.set(candidate.languageTag, list);
@@ -177,7 +178,7 @@ export function buildCoverageReport({ catalog, candidates, generatedAt = new Dat
       candidateTagsWithExactMatch: coveredTags,
       targetTagsWithoutExactMatch: targets.length - coveredTags
     },
-    candidates: candidates.length,
+    candidates: [...byTag.values()].reduce((sum, items) => sum + items.length, 0),
     targets,
     limitations: [
       "A catalog and detail match is still not an independent legal license attestation.",

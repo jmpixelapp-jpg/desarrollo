@@ -86,13 +86,13 @@ async function fetchPublicDatasetAttestation(item,fetchImpl){
   if(details?.task!=="ASR")detailMismatches.push("task");
   if(typeof details?.filename!=="string"||!details.filename.endsWith(".tar.gz"))detailMismatches.push("filename");
   if(!Number.isSafeInteger(Number(details?.sizeBytes))||Number(details.sizeBytes)<=0)detailMismatches.push("sizeBytes");
-  if(!description.toLowerCase().includes("common voice")||!description.includes("27.0"))detailMismatches.push("releaseTitle");
+  if(!description.toLowerCase().includes("common voice"))detailMismatches.push("datasetFamily");
   if(item.datasetUrl!==expectedUrl)detailMismatches.push("registryDatasetUrl");
   const croissantMismatches=[];
   if(croissant?.version!=="27.0")croissantMismatches.push("version");
   if(croissant?.inLanguage!==item.datasetLocale)croissantMismatches.push("inLanguage");
   if(croissant?.license!=="https://creativecommons.org/publicdomain/zero/1.0/")croissantMismatches.push("license");
-  if(croissant?.url!==expectedUrl)croissantMismatches.push("url");
+  if(croissant?.url!==expectedUrl&&croissant?.["@id"]!==expectedUrl)croissantMismatches.push("url");
   if(detailMismatches.length||croissantMismatches.length){
     throw new Error("metadata mismatch; details=["+detailMismatches.join(",")+"]; croissant=["+croissantMismatches.join(",")+"]");
   }

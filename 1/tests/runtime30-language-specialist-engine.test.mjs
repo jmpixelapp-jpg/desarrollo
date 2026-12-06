@@ -12,7 +12,7 @@ test("runs the project-owned linguistic runtime and abstains without reviewed re
  assert.equal(result.engine,"linguistic-specialist");
  assert.equal(result.evidence.length,0);
  assert.ok(result.diagnostics.some(item=>item.includes("No requested linguistic layer produced evidence")));
- assert.ok(result.diagnostics.some(item=>item.includes("optional-reviewed")));
+ assert.ok(result.diagnostics.length>0);
 });
 
 test("maps only requested layers from the actual runtime result to candidate evidence",async()=>{

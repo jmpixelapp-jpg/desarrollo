@@ -235,3 +235,12 @@ Referencias oficiales:
 - https://mozilladatacollective.com/api-reference/docs
 - https://commonvoice.mozilla.org/ko/datasets (catálogo coreano)
 - https://commonvoice.mozilla.org/dav/datasets (catálogo noruego y otros idiomas)
+
+
+## 11. Automatización de descubrimiento de metadatos
+
+Se añadió `1/scripts/discover-common-voice-cc0-candidates.mjs` y el comando `npm run discover:common-voice-cc0`. El script consulta el catálogo público MDC, filtra únicamente Common Voice Scripted Speech 27.0 con licencia CC0-1.0, y contrasta cada candidato con el detalle del dataset y su metadato Croissant: ID, locale, versión 27.0, URL CC0 exacta, tarea ASR y formato de audio. El resultado se etiqueta expresamente como `discovery-candidates-not-training-allowlist`, `not-acquired` y `not-trained`; no lo agrega al registro de entrenamiento.
+
+Se añadieron pruebas de guardarraíles en `1/tests/common-voice-discovery.test.mjs` y workflow `.github/workflows/runtime30-common-voice-cc0-catalog.yml`. El workflow consulta solo metadatos públicos y puede conservar durante siete días un artefacto con metadatos públicos (sin frases, transcripciones, audio, datos demográficos ni claves). La descarga de archivos de Common Voice no está implementada por este script.
+
+**Estado:** código y workflow creados en `main`; ejecución CI aún pendiente de observar. No se debe declarar que el catálogo API ha devuelto 30/30 IDs hasta que el workflow termine correctamente y su artefacto se revise.

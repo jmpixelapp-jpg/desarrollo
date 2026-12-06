@@ -89,7 +89,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(profile.privacy.rawSentencesStored,false);
  assert.equal(profile.privacy.ngramStringsStored,false);
  assert.equal(profile.privacy.outputMustRemainPrivate,true);
- assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.1.0");
+ assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.2.0");
  assert.equal(report.trainingExecuted,true);
  assert.equal(report.neuralModelTrained,true);
  assert.equal(report.neuralModel.languageCount,30);
@@ -105,6 +105,8 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(report.runtimeEngineBundleLanguagesVerified,30);
  assert.equal(report.allThreeEnginesExecutedPerLanguage,true);
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.allThreeEnginesExecuted&&item.failureCount===0));
+ assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses.idioms?.unavailable===1));
+ assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses["cultural-pragmatics"]?.unavailable===1));
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");
  assert.equal(report.withinWorkHoldoutEvaluation.recordsEvaluated,30);
  assert.equal(report.withinWorkHoldoutEvaluation.languagesEvaluated,30);

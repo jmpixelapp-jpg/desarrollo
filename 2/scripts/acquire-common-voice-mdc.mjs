@@ -415,11 +415,13 @@ export async function acquireCommonVoiceMdc({
     });
     const extracted=await extractValidatedSentencesFromTarGz(archivePath,{expectedLocale:approvedLocale.datasetLocale});
     const tsv=new TextDecoder("utf-8",{fatal:true}).decode(extracted.bytes);
+    const sourceTsvRows=tsv.split(/\r?\n/u).slice(1).filter(line=>line.length>0).length;
     const rows=parseCommonVoiceValidatedSentencesTsv(tsv,{
       language:languageTag,datasetVersion:RELEASE,
       sourceNamespace:datasetId,sourceUrl:verified.datasetUrl
     });
     if(rows.length===0)fail("no hay filas elegibles: is_used=true y clips_count>=1.");
+    if(sourceTsvRows<rows.length)fail("el parser aceptó más frases que filas presentes en el TSV fuente.");
     const catalog=await loadArea2SourceCorpusTargetCatalog();
     const prepared=prepareExternalTrainingRecords(rows,{
       datasetId:"mozilla-common-voice",datasetVersion:RELEASE,allowAttribution:false,catalog
@@ -442,7 +444,8 @@ export async function acquireCommonVoiceMdc({
       targetLanguageTag:languageTag,baseLanguage:prepared.accepted[0].baseLanguage,
       downloadedPackageBytes:packageReceipt.bytes,downloadedPackageSha256:packageReceipt.sha256,
       extractedTsvBytes:extracted.byteLength,extractedTsvSha256:extracted.sha256,
-      sourceCandidateRows:rows.length+prepared.rejected.length+prepared.duplicates.length,
+      sourceCandidateRows:sourceTsvRows,
+      rowsExcludedByProviderFlags:sourceTsvRows-rows.length,
       eligibleSentenceRows:rows.length,acceptedTrainingRecords:prepared.accepted.length,
       rejectedRecords:prepared.rejected.length,duplicateTexts:prepared.duplicates.length,
       rowFilter:{is_used:true,clips_count:">=1",importedColumn:"sentence"},

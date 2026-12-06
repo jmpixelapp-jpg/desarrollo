@@ -15,6 +15,6 @@ La antigua prohibición general de descargar, reutilizar, transformar, entrenar 
 
 ## Tratamiento de las instrucciones históricas
 
-Los detalles de Tatoeba, Common Voice, licencias y comandos que aparecían aquí describen el alcance antiguo; no son una allowlist vigente ni instrucciones que deban ejecutarse. Los scripts y workflows de adquisición/entrenamiento están deshabilitados. Las pruebas usan fixtures originales o sintéticos del proyecto.
+Los detalles de Tatoeba, Common Voice, licencias y comandos que aparecían aquí describen el alcance antiguo; no son una allowlist vigente ni instrucciones que deban ejecutarse. Los entrypoints y workflows históricos de esta ficha permanecen deshabilitados; esto no describe el pipeline dedicado de entrenamiento RUNTIME-30 autorizado posteriormente, cuya fuente, allowlist y controles están definidos en PROJECT_PERMISSIONS.md y en las políticas específicas del pipeline. Las pruebas de esta ficha usan fixtures originales o sintéticos del proyecto.
 
 Esta ficha se conserva para trazabilidad de decisiones, no para habilitar ninguna operación. Para la regla actual, utilizar exclusivamente [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).

@@ -313,6 +313,7 @@ export function predictNarrativeNeuralTask(
 
 export interface NarrativeNeuralEvaluation {
   readonly task: NarrativeNeuralTask;
+  readonly languageTag: string;
   readonly examples: number;
   readonly accuracy: number;
   readonly macroF1: number;
@@ -324,34 +325,39 @@ export function evaluateNarrativeNeuralModel(
   options: { readonly allowSyntheticFixtures?: boolean } = {}
 ): readonly NarrativeNeuralEvaluation[] {
   if (!Array.isArray(records) || records.length === 0) throw new RangeError("La evaluación requiere ejemplos retenidos.");
-  for (const row of records) validateRecord(row, options.allowSyntheticFixtures === true);
+  for (const row of records) validateRecord(row, options.allowSyntheticFixtures === true, "evaluation");
   return Object.freeze(NARRATIVE_NEURAL_TASKS.flatMap(task => {
-    const rows = records.filter(row => row.task === task);
-    if (!rows.length) return [];
-    const labels = model.labelsByTask[task];
-    if (!labels?.length || rows.some(row => !labels.includes(row.label))) throw new Error("La evaluación contiene una clase no aprendida para " + task + ".");
-    let correct = 0, loss = 0;
-    const matrix = labels.map(() => labels.map(() => 0));
-    for (const row of rows) {
-      const prediction = predictNarrativeNeuralTask(model, task, row.languageTag, row.text);
-      const actual = labels.indexOf(row.label);
-      const predicted = labels.indexOf(prediction.label);
-      if (actual === predicted) correct++;
-      matrix[actual]![predicted]!++;
-      const probability = prediction.probabilities.find(item => item.label === row.label)!.probability;
-      loss -= Math.log(Math.max(1e-12, probability));
-    }
-    const f1 = labels.map((_, index) => {
-      const tp = matrix[index]![index]!;
-      const fp = matrix.reduce((sum, row) => sum + row[index]!, 0) - tp;
-      const fn = matrix[index]!.reduce((sum, value) => sum + value, 0) - tp;
-      return 2 * tp / Math.max(1, 2 * tp + fp + fn);
+    const taskRows = records.filter(row => row.task === task);
+    const tags = [...new Set(taskRows.map(row => canonicalLanguageTag(row.languageTag)))].sort();
+    return tags.flatMap(languageTag => {
+      const rows = taskRows.filter(row => canonicalLanguageTag(row.languageTag) === languageTag);
+      const labels = model.labelsByTask[task];
+      if (!labels?.length || rows.some(row => !labels.includes(row.label))) {
+        throw new Error("La evaluación contiene una clase no aprendida para " + task + " / " + languageTag + ".");
+      }
+      let correct = 0, loss = 0;
+      const matrix = labels.map(() => labels.map(() => 0));
+      for (const row of rows) {
+        const prediction = predictNarrativeNeuralTask(model, task, row.languageTag, row.text);
+        const actual = labels.indexOf(row.label);
+        const predicted = labels.indexOf(prediction.label);
+        if (actual === predicted) correct++;
+        matrix[actual]![predicted]!++;
+        const probability = prediction.probabilities.find(item => item.label === row.label)!.probability;
+        loss -= Math.log(Math.max(1e-12, probability));
+      }
+      const f1 = labels.map((_, index) => {
+        const tp = matrix[index]![index]!;
+        const fp = matrix.reduce((sum, row) => sum + row[index]!, 0) - tp;
+        const fn = matrix[index]!.reduce((sum, value) => sum + value, 0) - tp;
+        return 2 * tp / Math.max(1, 2 * tp + fp + fn);
+      });
+      return [Object.freeze({
+        task, languageTag, examples: rows.length,
+        accuracy: Number((correct / rows.length).toFixed(6)),
+        macroF1: Number((f1.reduce((sum, value) => sum + value, 0) / f1.length).toFixed(6)),
+        meanCrossEntropy: Number((loss / rows.length).toFixed(6))
+      })];
     });
-    return [Object.freeze({
-      task, languageTag, examples: rows.length,
-      accuracy: Number((correct / rows.length).toFixed(6)),
-      macroF1: Number((f1.reduce((sum, value) => sum + value, 0) / f1.length).toFixed(6)),
-      meanCrossEntropy: Number((loss / rows.length).toFixed(6))
-    })];
   }));
 }

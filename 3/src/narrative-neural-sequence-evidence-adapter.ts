@@ -13,6 +13,8 @@ export interface NarrativeNeuralSequenceEvidenceReport {
   readonly documentId: string;
   readonly revision: number;
   readonly modelVersion: string;
+  readonly languageSupported: boolean;
+  readonly variantSupported: boolean;
   readonly candidateCount: number;
   readonly abstainedCount: number;
   readonly productionEligible: false;
@@ -45,25 +47,30 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
     !Number.isSafeInteger(s.revision)||s.revision<0||s.language==="und") throw new RangeError("Snapshot inválido.");
   const threshold=input.threshold??0.55;
   if(!Number.isFinite(threshold)||threshold<0||threshold>1)throw new RangeError("Umbral fuera de rango.");
+  const languageSupported=input.engine.supportsLanguage(s.language);
+  const variantSupported=!!s.variantTag&&input.engine.supportsVariant(s.variantTag);
   const ids=new Set<string>();
   const results=input.units.map(unit=>{
     if(!unit||!unit.unitId||unit.unitId!==unit.unitId.trim()||ids.has(unit.unitId))throw new TypeError("unitId vacío o duplicado.");
     ids.add(unit.unitId);
     if(!exactEvidence(unit.evidence,s))throw new RangeError("Evidencia fuera del snapshot exacto.");
     const evidence=Object.freeze({...unit.evidence});
-    const prediction=input.engine.predict(unit.task,evidence.excerpt,threshold);
+    const prediction=languageSupported&&variantSupported
+      ? input.engine.predictForDocument(unit.task,evidence.excerpt,s.language,s.variantTag,threshold)
+      : Object.freeze({task:unit.task,label:"",confidence:0,alternatives:Object.freeze([]),
+          modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
     return Object.freeze({unitId:unit.unitId,task:unit.task,evidence,prediction,status:prediction.abstained?"insufficient-evidence" as const:"candidate" as const});
   });
   return Object.freeze({
     version:"0.1.0",projectId:s.projectId,documentId:s.documentId,revision:s.revision,
-    modelVersion:"sequence-"+input.engine.exportArtifact().version,candidateCount:results.length,
+    modelVersion:"sequence-"+input.engine.exportArtifact().version,languageSupported,variantSupported,candidateCount:results.length,
     abstainedCount:results.filter(x=>x.prediction.abstained).length,productionEligible:false as const,
     results:Object.freeze(results),
     limitations:Object.freeze([
       "El RNN clasifica evidencia ya propuesta; no extrae spans ni entidades desde el documento.",
       "La memoria recurrente se limita a la ventana maxTokens del checkpoint.",
       "Las salidas son candidatas y no modifican texto, canon, identidad o cronología.",
-      "El modelo solo está validado en las distribuciones e idiomas presentes en su entrenamiento."
+      "El modelo solo se aplica cuando el idioma base y el tag exacto de variante aparecen en su entrenamiento; de lo contrario se abstiene."
     ])
   });
 }

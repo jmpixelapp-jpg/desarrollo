@@ -2,7 +2,9 @@
 
 > **MODO OBLIGATORIO: DESARROLLO SIMULTÁNEO.** COMPRENSIÓN-30 se implementa y prueba en paralelo con RUNTIME-30 y DATA-30. No espera a que esas áreas terminen. Usa contratos y textos propios/sintéticos claramente identificados para avanzar en módulos independientes; integra datos y snapshots reales progresivamente. Las puertas de las tres áreas regulan aceptación e integración dependiente, no el inicio del desarrollo.
 
-Esta carpeta desarrolla de forma práctica y verificable las cinco capacidades obligatorias:
+Estas cinco líneas describen el frente lingüístico de implementación; son un desglose técnico parcial de las siete capacidades funcionales normativas de [OBJETIVO_FUNCIONAL_COMPRENSION_30.md](OBJETIVO_FUNCIONAL_COMPRENSION_30.md), no una reducción ni sustitución de ese alcance. La validación independiente se aplica a las siete capacidades.
+
+Esta carpeta desarrolla de forma práctica y verificable las cinco capacidades lingüísticas: 
 
 1. **Comprensión morfológica y sintáctica completa.**
 2. **Interpretación de significados según el contexto.**
@@ -18,8 +20,7 @@ Estas capacidades son el trabajo prioritario activo, no una descripción de capa
 - `src/multilingual-contextual-lexical-sense-analysis.ts`: 180 entradas contextuales y 60 ejemplos de polisemia; compara evidencia normalizada, conserva empate y se abstiene si no hay señal suficiente.
 - `src/multilingual-lexical-relation-candidate-analysis.ts`: 60 pares de sinonimia aproximada y 60 de antonimia/conversión; ambos miembros deben aparecer en el texto para crear un candidato.
 - `src/multilingual-comprehension-candidate-pipeline.ts`: entrada unificada para ejecutar los cuatro módulos sobre un único snapshot y reunir cobertura, candidatos y revisión pendiente; no transforma evidencia en conocimiento aprobado.
-- CI Área 3 [#47451460645](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47451460645), SHA `78b28534`: **2.698/2.698 PASS**. La integración Runtime30→orquestador se encuentra añadida, pero el workflow global se canceló y el flujo Área2→Área3 aún está en curso.
-- CI Área 3 más reciente [#47451460645](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47451460645), SHA `78b28534`: **2.698/2.698 pruebas PASS**; incluye el orquestador unificado. La integración global RUNTIME-30→tubería unificada está añadida, pero el workflow 1→2→3 se canceló y Área 2→3 sigue pendiente.
+- **Snapshot histórico de CI (SHA `78b28534`, workflow #47451460645):** 2.698/2.698 pruebas PASS en esa ejecución. No representa el estado de CI del HEAD actual. La integración global RUNTIME-30→tubería unificada estaba añadida; el workflow 1→2→3 se canceló y Área 2→3 seguía pendiente en aquel corte. Consultar los checks del commit actual antes de afirmar el estado presente.
 
 - `src/multilingual-morphosyntax-candidate-analysis.ts`: candidatos morfológicos, anotaciones sintácticas exactas, indicios contextuales, ambigüedades y tareas para revisión nativa doble.
 - `tests/multilingual-morphosyntax-candidate-analysis.test.mjs`: pruebas del registro propio de 120 borradores, dos morfológicos y dos sintácticos por idioma.

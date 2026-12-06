@@ -33,7 +33,7 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
       document.thirdPartyContentUsed !== false || document.goldStatus !== "not-gold") {
     throw new TypeError("Solo se admite escritura original del proyecto con procedencia íntegra y sin contenido de terceros.");
   }
-  const split = document.partition === "test" ? "test" : "train";
+  const split = document.partition === "test" ? "test" : document.partition === "validation" ? "calibration" : "train";
   return Object.freeze(TASKS.map(task => Object.freeze({
     id: document.documentId + ":" + task, task, text: document.text,
     label: hasSignal(task, document.text, document.genre) ? "signal-present" : "signal-absent",
@@ -41,7 +41,7 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
     provenance: Object.freeze({
       origin: "project-original" as const, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
       workId: document.documentId, release: "DATA-77-1940", licenseId: "project-created-internal",
-      rightsVerified: true, purpose: split === "test" ? "evaluation" as const : "training" as const, split
+      rightsVerified: true, purpose: split === "test" ? "evaluation" as const : split === "calibration" ? "calibration" as const : "training" as const, split
     })
   })));
 }

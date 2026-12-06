@@ -69,7 +69,9 @@
     "inspect:pleias-layout": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-layout",
     "inspect:pleias-shard-footer": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-footer",
     "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata",
-    "discover:common-voice-v27": "node scripts/discover-common-voice-v27-candidates.mjs"
+    "discover:common-voice-v27": "node scripts/discover-common-voice-v27-candidates.mjs",
+    "train:multitask-neural": "node scripts/data30-multitask-neural-engine.mjs",
+    "train:multitask-neural:help": "node scripts/data30-multitask-neural-engine.mjs --help"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

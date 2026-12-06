@@ -7,9 +7,7 @@ on:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
-      - "3/src/narrative-neural-multitask-training.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
-      - "3/src/narrative-neural-multitask-training.ts"
       - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
 

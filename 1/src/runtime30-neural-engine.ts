@@ -81,13 +81,13 @@ export function trainRuntime30NeuralModel(
   if(!Number.isInteger(embeddingSize)||embeddingSize<2||embeddingSize>MAX_EMBEDDING_SIZE)throw new Error("embeddingSize must be between 2 and 128.");
   if(!Number.isInteger(maxVocabulary)||maxVocabulary<8||maxVocabulary>4096)throw new Error("maxVocabulary must be between 8 and 4096.");
   const counts=new Map<string,number>();
-  for(const document of documents)for(const point of Array.from(normalizeUnicodeCanonical(normalizeUnicodeCanonical(document.text)),))counts.set(point,(counts.get(point)??0)+1);
+  for(const document of documents)for(const point of Array.from(normalizeUnicodeCanonical(document.text)))counts.set(point,(counts.get(point)??0)+1);
   const vocabulary=[...counts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0])).slice(0,maxVocabulary-1).map(([point])=>point);
   vocabulary.push("<unk>");
   const index=new Map(vocabulary.map((point,i)=>[point,i]));
   const languageTags=[...new Set(documents.map(document=>document.languageTag))].sort(compareOrdinal);
   const languageIndex=new Map(languageTags.map((tag,i)=>[tag,i]));
-  const sequences=documents.map(document=>({language:languageIndex.get(document.languageTag)??0,points:Array.from(document.text,,point=>index.get(point)??vocabulary.length-1)}));
+  const sequences=documents.map(document=>({language:languageIndex.get(document.languageTag)??0,points:Array.from(normalizeUnicodeCanonical(document.text),point=>index.get(point)??vocabulary.length-1)}));
   const exampleCount=sequences.reduce((sum,sequence)=>sum+Math.max(0,sequence.points.length-1),0);
   if(exampleCount<1||exampleCount>MAX_TRAINING_EXAMPLES)throw new Error("Training examples must be between 1 and "+MAX_TRAINING_EXAMPLES+".");
   const vocabSize=vocabulary.length;
@@ -158,7 +158,7 @@ export function predictRuntime30NextCodePoint(
 ): readonly Runtime30NeuralPrediction[] {
   validateCheckpoint(checkpoint);
   if(!Number.isInteger(topK)||topK<1||topK>32)throw new Error("topK must be between 1 and 32.");
-  const points=Array.from(context,);if(points.length===0)return [];
+  const points=Array.from(normalizeUnicodeCanonical(context));if(points.length===0)return [];
   const selectedLanguage=languageTag??checkpoint.languageTags[0];
   let languageIndex=checkpoint.languageTags.indexOf(selectedLanguage??"");
   if(languageIndex<0&&selectedLanguage){
@@ -290,7 +290,7 @@ export function evaluateRuntime30NeuralModel(
     if(!approved.has(document.sourceId))throw new Error("Evaluation blocked: source is not in the checkpoint provenance.");
     const languageIndex=checkpoint.languageTags.indexOf(document.languageTag);
     if(languageIndex<0)throw new Error("Evaluation language is not represented by the checkpoint.");
-    const points=Array.from(document.text,);
+    const points=Array.from(normalizeUnicodeCanonical(document.text));
     if(points.length<2)continue;
     const metrics=perLanguage.get(document.languageTag)??{examples:0,loss:0,correct:0};
     const languageOffset=languageIndex*checkpoint.embeddingSize;

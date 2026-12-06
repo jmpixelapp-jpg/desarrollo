@@ -2334,3 +2334,13 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Próximo paso: añadir una regresión de densidad alta para verificar estabilidad de offsets y resultados con muchos spans; medir rendimiento sin convertir el benchmark en criterio semántico.
 
 - Se añadió regresión de párrafo de alta densidad (1.500 menciones previas del mismo personaje) con ventana de 64 unidades UTF-16; verifica que la búsqueda acotada devuelve la mención más cercana y mantiene la distancia exacta. CI pendiente.
+
+## 2026-12-06 — reactivación controlada del intake externo DATA-30
+
+- Se resolvió la contradicción entre el README antiguo y la autorización vigente DATA-159 `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`: nuevas fuentes externas pueden adquirirse y utilizarse en desarrollo, entrenamiento y evaluación cuando sus derechos y términos cubran el uso exacto. El lote histórico en cuarentena no se libera por esta autorización.
+- Añadido `scripts/external-training-source-policy.mjs`, que lee el registro source-specific y admite Common Voice v27.0 solo como texto CC0 de `sentence` con manifiesto por locale; admite Wikisource solo con revisión por obra/jurisdicción. PleIAs full-text sigue bloqueado por límite técnico de row-group; los imports Tatoeba históricos no se reactivan.
+- Se retiró el hard-stop global de los entrypoints específicos de Common Voice/Wikisource y se conectaron a la política nueva. Los comandos genéricos siguen rechazando fuentes no aprobadas; el trainer de Área 2 exige que todos los registros sean Common Voice v27.0 CC0 antes de entrenar.
+- Añadida `tests/external-training-source-policy.test.mjs` para probar permiso Common Voice/Wikisource, rechazo de PleIAs/Tatoeba y validación de licencia/URL por locale.
+- Actualizados `2/README.md`, `PROJECT_PERMISSIONS.md` y `AGENTS.md` para separar el permiso de DATA-30 de la allowlist cerrada de RUNTIME-30 y de la política de COMPRENSIÓN-30.
+- **No se declara adquisición ni entrenamiento nuevo de Common Voice completado todavía:** esta entrega implementa el guard y el intake ejecutable; se requiere un release descargado y un manifiesto exacto por locale. Los corpus externos permanecen fuera del inventario de originales propios y no cuentan como gold ni cobertura de los 194 slots.
+- **CI pendiente** en el commit que contiene todos los cambios; no se afirma build o suite aprobados hasta revisar la ejecución completa.

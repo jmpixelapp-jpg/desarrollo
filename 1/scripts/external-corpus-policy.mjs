@@ -1,7 +1,7 @@
 /**
- * Owner authorization for bounded RUNTIME-30 statistical and private neural training
- * from the expandable individually verified CC0/public-domain literature allowlist. Raw source text remains
- * transient; generic and legacy corpus adapters remain blocked.
+ * Owner authorization for RUNTIME-30 statistical and private neural training
+ * from an expandable, individually verified CC0/public-domain source registry.
+ * Raw source text remains transient; generic and legacy corpus adapters remain blocked.
  */
 export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-CC0-PD-TRAINING-2026-12-05";
 export const LEGACY_REFERENCE_ONLY_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03";
@@ -31,20 +31,20 @@ function rejectSource(sourceId, code, message) {
   throw error;
 }
 
-/** Reject broad legacy training routes; the dedicated allowlisted trainer is separate. */
+/** Reject generic legacy routes; the dedicated RUNTIME-30 registry is expandable by source count. */
 export function assertExternalTrainingDisabled(operation = "generic external text model training") {
   const error = new Error(
-    "BLOCKED: " + operation + " is not permitted through generic adapters. Use only the dedicated RUNTIME-30 trainer and the expandable CC0/public-domain allowlist."
+    "BLOCKED: " + operation + " is not permitted through generic adapters. Use only the dedicated RUNTIME-30 trainer and its individually verified, expandable CC0/public-domain source registry."
   );
   error.code = "EXTERNAL_TRAINING_DISABLED";
   throw error;
 }
 
-/** Block broad adapters; they are not covered by the narrow testing grant. */
+/** Block broad legacy adapters; this does not cap the dedicated registry's source count. */
 export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
     "BLOCKED: " + operation + " is outside the source-by-source RUNTIME-30 owner grant " +
-    EXTERNAL_CORPUS_POLICY_ID + ". Only the dedicated statistical trainer and the privately authorized project-owned neural trainer may use the exact 30-source CC0/public-domain allowlist. Generic Tatoeba/Common Voice/UD, LitBank, StorySparkQA and historical adapters remain disabled; raw source text must never be persisted, printed, uploaded or committed."
+    EXTERNAL_CORPUS_POLICY_ID + ". The dedicated statistical and privately authorized project-owned neural trainers may use any number of individually verified CC0/public-domain works recorded in the versioned registry. Generic Tatoeba/Common Voice/UD, LitBank, StorySparkQA and historical adapters remain disabled until separately verified and integrated through a source-specific adapter; raw source text must never be persisted, printed, uploaded or committed."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
   throw error;
@@ -85,7 +85,7 @@ export function assertApprovedTestValidationSource(source) {
         source.sourceUrl !== "https://www.gutenberg.org/cache/epub/" + approved.ebookId +
           "/pg" + approved.ebookId + ".txt" ||
         source.rightsProofUrl !== "https://www.gutenberg.org/ebooks/" + approved.ebookId) {
-      rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Project Gutenberg source does not match one of the two approved books.");
+      rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Project Gutenberg source does not match a specifically verified book and rights record.");
     }
     return true;
   }
@@ -100,11 +100,11 @@ export function assertApprovedTestValidationSource(source) {
         source.rightsProofUrl !== "https://commons.wikimedia.org/wiki/File:Si_Djamin_dan_si_Djohan.pdf" ||
         source.authorProofUrl !== "https://id.wikisource.org/wiki/Pengarang:Merari_Siregar" ||
         source.lawProofUrl !== "https://www.wipo.int/wipolex/en/legislation/details/15600") {
-      rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Indonesian scan does not match the approved original scan and rights evidence.");
+      rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Indonesian scan does not match its specifically verified source and rights record.");
     }
     return true;
   }
-  rejectSource(id,"SOURCE_NOT_ALLOWLISTED","This source family is outside the RUNTIME-30 allowlist.");
+  rejectSource(id,"SOURCE_NOT_ALLOWLISTED","This source family has no verified RUNTIME-30 acquisition adapter.");
 }
 
 /** Explicit alias used by the dedicated allowlisted training pipeline. */

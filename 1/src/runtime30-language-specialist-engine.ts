@@ -131,8 +131,8 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         });
         continue;
       }
-      for (let index = 0; index < profiles.length; index++) {
-        const profile = profiles[index];
+      for (let index = 0; index < targetProfiles.length; index++) {
+        const profile = targetProfiles[index];
         if (!profile) continue;
         evidence.push({
           evidenceId: "specialist:" + descriptor.layer + ":" + profile.nodeId + ":" + index + ":" + profile.startUtf16,

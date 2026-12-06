@@ -90,7 +90,7 @@ export interface NarrativeNeuralTrainingReport {
   readonly provenanceCounts: Readonly<Record<NarrativeDataOrigin, number>>;
   readonly languageVariantCounts: Readonly<Record<string, number>>;
   readonly variantTaskCounts: Readonly<Record<string, number>>;
-  readonly provenanceSummary: readonly { readonly origin: NarrativeDataOrigin; readonly sourceId: string; readonly release: string; readonly licenseId: string; readonly checksumSha256?: string }[];
+  readonly provenanceSummary: readonly { readonly origin: NarrativeDataOrigin; readonly sourceId: string; readonly workId: string; readonly release: string; readonly licenseId: string; readonly sourceUrl?: string; readonly rightsEvidenceUrl?: string; readonly jurisdiction?: string; readonly checksumSha256?: string }[];
   readonly limitations: readonly string[];
 }
 
@@ -342,7 +342,10 @@ export class NarrativeNeuralEngine {
     const provenanceSummary = [...new Map(examples.map(example => {
       const p = example.provenance;
       const key = [p.origin, p.sourceId, p.release, p.licenseId].join("|");
-      return [key, { origin: p.origin, sourceId: p.sourceId, release: p.release, licenseId: p.licenseId,
+      return [key, { origin: p.origin, sourceId: p.sourceId, workId: p.workId, release: p.release, licenseId: p.licenseId,
+        ...(p.sourceUrl ? { sourceUrl: p.sourceUrl } : {}),
+        ...(p.rightsEvidenceUrl ? { rightsEvidenceUrl: p.rightsEvidenceUrl } : {}),
+        ...(p.jurisdiction ? { jurisdiction: p.jurisdiction } : {}),
         ...(p.checksumSha256 ? { checksumSha256: p.checksumSha256 } : {}) }] as const;
     })).values()];
     const provenanceCounts: Record<NarrativeDataOrigin, number> = {

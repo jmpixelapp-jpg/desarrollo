@@ -105,6 +105,9 @@ async function loadApprovedLocale(datasetId,languageTag){
   const locale=source.releaseDiscovery?.verifiedPublishedLocales?.find(item=>
     item?.languageTag===languageTag&&item?.datasetId===datasetId&&item?.release===RELEASE&&item?.license==="CC0-1.0");
   if(!locale)fail("el par datasetId/languageTag no está en la evidencia de fuente aprobada; no se infiere un locale.");
+  if(locale.datasetLocale!==languageTag){
+    fail("el locale publicado debe coincidir literalmente con el languageTag objetivo; no se asignan locales base a variantes regionales.");
+  }
   return locale;
 }
 async function mdcJson(path,{method="GET",apiKey=null}={}){

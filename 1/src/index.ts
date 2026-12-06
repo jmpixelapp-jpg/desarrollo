@@ -1326,3 +1326,12 @@ export type {
   Runtime30NeuralPrediction,
   Runtime30NeuralEngineOptions,
 } from "./runtime30-neural-engine.js";
+
+export {
+  analyzeWithRuntime30Engines,
+  createRuntime30EngineRequest,
+} from "./runtime30-multi-engine-orchestrator.js";
+export type {
+  Runtime30EngineFailure,
+  Runtime30MultiEngineResult,
+} from "./runtime30-multi-engine-orchestrator.js";

@@ -4,7 +4,7 @@ import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
-import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,evaluateRuntime30NeuralVocabularyCoverage,serializeRuntime30NeuralCheckpoint,trainRuntime30SpecialistCorpusProfiles,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest} from "../dist/index.js";
+import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,evaluateRuntime30NeuralVocabularyCoverage,parseRuntime30NeuralCheckpoint,serializeRuntime30NeuralCheckpoint,trainRuntime30SpecialistCorpusProfiles,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest} from "../dist/index.js";
 import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
@@ -36,12 +36,12 @@ function isWithin(parent,candidate){
  return relative===""||(relative!==".."&&!relative.startsWith(".."+path.sep)&&!path.isAbsolute(relative));
 }
 export function parseApprovedTrainingOptions(args){
- let output=DEFAULT_OUTPUT,maxCodePoints=DEFAULT_MAX_CODE_POINTS,overwrite=false,help=false;
+ let output=DEFAULT_OUTPUT,maxCodePoints=DEFAULT_MAX_CODE_POINTS,overwrite=false,help=false,resumeNeuralCheckpointPath=null;
  const seen=new Set();
  for(const arg of args){
   if(arg==="--overwrite"){if(overwrite)fail("Duplicate --overwrite option.","INVALID_ARGUMENT");overwrite=true;continue;}
   if(arg==="--help"){help=true;continue;}
-  const match=/^--(output|max-code-points)=(.*)$/u.exec(arg);
+  const match=/^--(output|max-code-points|resume-neural-checkpoint)=(.*)$/u.exec(arg);
   if(!match||seen.has(match[1]))fail("Unsupported or duplicate option: "+arg,"INVALID_ARGUMENT");
   seen.add(match[1]);
   if(match[1]==="output")output=path.resolve(match[2]);
@@ -180,13 +180,14 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
       license
      });
     }
-    const trainingDocument={sourceId:source.sourceId,languageTag:source.languageBase,text:segmentText};
+    const versionedSourceId=source.sourceId+"@"+sampleHash;
+    const trainingDocument={sourceId:versionedSourceId,languageTag:source.languageBase,text:segmentText};
     neuralTrainingDocuments.push(trainingDocument);
-    specialistTrainingDocuments.push(trainingDocument);
+    specialistTrainingDocuments.push({sourceId:source.sourceId,languageTag:source.languageBase,text:segmentText});
    }
    const heldOutSegments=split.holdoutSegments.map(segment=>segment.join(""));
    for(const segmentText of heldOutSegments){
-    neuralHoldoutDocuments.push({sourceId:source.sourceId,languageTag:source.languageBase,text:segmentText});
+    neuralHoldoutDocuments.push({sourceId:source.sourceId+"@"+sampleHash,languageTag:source.languageBase,text:segmentText});
    }
    const probe=split.trainingSegments[0]?.slice(0,2000).join("")??"";
    if(probe.length===0||heldOutSegments.length===0||heldOutSegments.some(segment=>segment.length===0))fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
@@ -235,15 +236,23 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   contiguousSequencesPerLanguage:12,
   contextWindowSize:8
  }));
- const neuralCheckpoint=trainRuntime30NeuralModel(neuralTrainingDocuments,{
-  authorizedSourceIds:new Set(allowedSources.keys()),
-  manifestSha256:provenanceSha256,
-  seed:30120626,
-  epochs:1,
-  learningRate:0.02,
-  embeddingSize:8,
-  maxVocabulary:128
- });
+ const previousNeuralCheckpoint=options.resumeNeuralCheckpointPath
+  ?parseRuntime30NeuralCheckpoint(await readFile(options.resumeNeuralCheckpointPath,"utf8"))
+  :null;
+ const previousNeuralSources=new Set(previousNeuralCheckpoint?.sourceIds??[]);
+ const unseenNeuralDocuments=neuralTrainingDocuments.filter(document=>!previousNeuralSources.has(document.sourceId));
+ const neuralCheckpoint=previousNeuralCheckpoint&&unseenNeuralDocuments.length===0
+  ?Object.freeze({...previousNeuralCheckpoint,manifestSha256:provenanceSha256})
+  :trainRuntime30NeuralModel(unseenNeuralDocuments.length>0?unseenNeuralDocuments:neuralTrainingDocuments,{
+   authorizedSourceIds:new Set((unseenNeuralDocuments.length>0?unseenNeuralDocuments:neuralTrainingDocuments).map(document=>document.sourceId)),
+   manifestSha256:provenanceSha256,
+   seed:30120626,
+   epochs:1,
+   learningRate:0.02,
+   embeddingSize:8,
+   maxVocabulary:128,
+   ...(previousNeuralCheckpoint?{initialCheckpoint:previousNeuralCheckpoint}:{})
+  });
  neuralTrainingDocuments.length=0;
  const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
  const neuralHoldoutVocabularyCoverage=evaluateRuntime30NeuralVocabularyCoverage(neuralCheckpoint,neuralHoldoutDocuments);
@@ -546,6 +555,7 @@ export function approvedTrainingUsage(){
  return [
   "Entrenamiento estadístico, neuronal y lingüístico especializado privado RUNTIME-30 usando todas las obras CC0/dominio público verificadas de la allowlist ampliable:",
   "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
+   "  npm run train:approved-literature-runtime30 --prefix 1 -- --resume-neural-checkpoint=RUTA_PRIVADA/runtime30-neural-checkpoint.json --output=RUTA_PRIVADA/runtime30-profile.json",
   "Se generan perfil estadístico, checkpoint neuronal posicional, checkpoint privado de preentrenamiento autosupervisado de las nueve capas especialistas y reporte; todos se escriben fuera del repositorio con permisos privados.",
   "El bundle ejecuta los tres motores en los 30 idiomas y genera un checkpoint privado de preentrenamiento autosupervisado para las nueve capas especialistas.",
   "Los perfiles especialistas son señales de distribución extraídas del corpus; no son anotaciones lingüísticas revisadas ni se activan como análisis de producción sin revisión lingüística exacta por idioma.",

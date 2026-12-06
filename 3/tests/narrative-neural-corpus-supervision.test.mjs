@@ -25,7 +25,7 @@ test("keeps source test partition out of training", () => {
 test("routes validation to calibration and rejects unknown partitions",()=>{
   const examples=annotateArea2OriginalWriting({...valid,partition:"validation"});
   assert.ok(examples.every(x=>x.provenance.split==="calibration"&&x.provenance.purpose==="calibration"));
-  assert.throws(()=>annotateArea2OriginalWriting({...valid,partition:"unknown"}),/Partición DATA-77 desconocida/u);
+  assert.throws(()=>annotateArea2OriginalWriting({...valid,partition:"unknown"}),/Solo se admite/u);
 });
 test("rejects non-project, human-mislabeled, or third-party source material", () => {
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, thirdPartyContentUsed: true }), /Solo se admite/u);

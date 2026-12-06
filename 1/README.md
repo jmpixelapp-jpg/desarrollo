@@ -669,9 +669,9 @@ La referencia operativa es [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMA
 - [Integración transversal #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451): `success` en `main`.
 - Los pasos de adquisición, importación y entrenamiento externos se omitieron en la CI vigente. Los workflows y launchers históricos continúan bloqueados por la política del propietario.
 
-**Lectura correcta de la cobertura:** hay rutas técnicas de prueba para las 30 bases y 97 tags catalogados, pero la aceptación lingüística sigue en 0/30 bases y 0/97 variantes. Chino, japonés, tailandés y vietnamita siguen requiriendo léxicos originales aprobados por variante para completar la segmentación de palabras. Las pruebas con entradas sintéticas no sustituyen las revisiones nativas/gold.
+**Lectura correcta de la cobertura:** hay rutas técnicas de prueba para las 30 bases y 97 tags catalogados; la evaluación IA funcional por idioma/variante/capa está pendiente de medición documentada. Chino, japonés, tailandés y vietnamita siguen requiriendo recursos léxicos propios por variante y adaptación de los loaders a procedencia ai-reviewed. Las pruebas sintéticas no sustituyen la evaluación funcional adversarial.
 
-**No cerrar RUNTIME-30** hasta completar revisión independiente por idioma/variante, léxicos propios aprobados, evaluación de detección, los análisis lingüísticos faltantes y pruebas visuales/multiplataforma. No usar corpus externos históricos ni sus perfiles temporales como datos del producto.
+**No cerrar RUNTIME-30** hasta completar evaluación IA por idioma/variante/capa, activar recursos con procedencia ai-reviewed trazable, completar análisis lingüísticos faltantes y superar pruebas visuales/multiplataforma. La validación humana externa no es requisito. No usar corpus externos históricos ni sus perfiles temporales como datos del producto.
 ---
 
 ## Validación terminal de código e integración — 2026-12-04

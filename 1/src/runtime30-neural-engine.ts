@@ -159,7 +159,11 @@ export function predictRuntime30NextCodePoint(
   if(!Number.isInteger(topK)||topK<1||topK>32)throw new Error("topK must be between 1 and 32.");
   const points=Array.from(context.normalize("NFC"));if(points.length===0)return [];
   const selectedLanguage=languageTag??checkpoint.languageTags[0];
-  const languageIndex=checkpoint.languageTags.indexOf(selectedLanguage??"");
+  let languageIndex=checkpoint.languageTags.indexOf(selectedLanguage??"");
+  if(languageIndex<0&&selectedLanguage){
+    const requestedBase=selectedLanguage.split("-")[0]?.toLowerCase();
+    languageIndex=checkpoint.languageTags.findIndex(tag=>tag.split("-")[0]?.toLowerCase()===requestedBase);
+  }
   if(languageIndex<0)throw new Error("Neural checkpoint has no parameters for language "+selectedLanguage+".");
   const vocab=new Map(checkpoint.vocabulary.map((point,i)=>[point,i]));
   const inputs=points.slice(-checkpoint.contextWindowSize).map(point=>vocab.get(point)??checkpoint.vocabulary.length-1);

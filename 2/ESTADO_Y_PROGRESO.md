@@ -1,3 +1,5 @@
+> **PRECEDENCIA OPERATIVA — 2026-12-06:** este archivo es una bitácora acumulativa. Las frases fechadas «interpretación bloqueada» describen el estado y los gates de los cortes históricos que documentan; no son instrucciones vigentes para detener COMPRENSIÓN-30. Las tres áreas trabajan en paralelo. G-DATA-30/G-EXTRACT-30 condicionan aceptación e integración dependiente, no el desarrollo independiente. Los datos externos pueden utilizarse conforme a PROJECT_PERMISSIONS y DATA-159, con derechos y trazabilidad por fuente/release.
+
 ## 2026-12-05 — búsqueda acotada de antecedentes pronominales
 
 - Se optimizó `closestMentionsByEntity` para localizar mediante búsqueda binaria el primer span dentro de la ventana del pronombre y detener el recorrido al superar su offset.

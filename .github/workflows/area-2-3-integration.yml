@@ -55,6 +55,21 @@ jobs:
           npm run typecheck --prefix 3
           npm run build --prefix 3
 
+      - name: Discover exact Common Voice v27 target locales (metadata only)
+        id: common_voice_discovery
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        continue-on-error: true
+        run: npm run discover:common-voice-v27-targets --prefix 2 -- --output "$RUNNER_TEMP/area2-common-voice-v27-target-discovery.json"
+
+      - name: Publish metadata-only Common Voice target discovery report
+        if: ${{ always() && steps.common_voice_discovery.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: area2-common-voice-v27-target-discovery
+          path: ${{ runner.temp }}/area2-common-voice-v27-target-discovery.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Prepare DATA-101 and mine CJK unresolved sequences with document holdout
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |

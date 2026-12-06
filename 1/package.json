@@ -202,7 +202,8 @@
     "verify:approved-literature-runtime30": "npm run build && node --test tests/acquire-train-approved-literature-runtime30.test.mjs tests/train-approved-literature-runtime30.test.mjs tests/external-corpus-policy-hard-stop.test.mjs tests/project-external-corpus-authorization.test.mjs tests/runtime-30-human-validation-intake.test.mjs",
     "validate:approved-literature-runtime30": "npm run build && node scripts/acquire-train-approved-literature-runtime30.mjs",
     "train:approved-literature-runtime30": "npm run build && node scripts/train-approved-literature-runtime30.mjs",
-    "test:runtime30:engines": "npm run build && node --test tests/runtime30-neural-engine.test.mjs tests/runtime30-statistical-engine.test.mjs tests/runtime30-language-specialist-engine.test.mjs tests/runtime30-multi-engine-orchestrator.test.mjs tests/runtime30-engine-bundle.test.mjs tests/train-approved-literature-runtime30.test.mjs"
+    "test:runtime30:engines": "npm run build && node --test tests/runtime30-neural-engine.test.mjs tests/runtime30-statistical-engine.test.mjs tests/runtime30-language-specialist-engine.test.mjs tests/runtime30-multi-engine-orchestrator.test.mjs tests/runtime30-engine-bundle.test.mjs tests/train-approved-literature-runtime30.test.mjs",
+    "train:data30-owned-neural": "npm run build && node scripts/train-data30-owned-neural-runtime30.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

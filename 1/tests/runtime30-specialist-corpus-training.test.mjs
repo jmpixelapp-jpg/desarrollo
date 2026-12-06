@@ -79,3 +79,17 @@ test("sentence pretraining uses locale-aware Unicode boundaries across scripts",
     }
   }
 });
+
+
+test("specialist checkpoint ordering is deterministic across input and host locale order",()=>{
+  const documents=[
+    {sourceId:"source-z",languageTag:"zh",text:"语言关系和上下文。语境影响解释！"},
+    {sourceId:"source-en",languageTag:"en",text:"Context changes meaning. Words have different forms!"},
+    {sourceId:"source-en-2",languageTag:"en",text:"Meaning depends on context. Forms vary with usage!"},
+    {sourceId:"source-zh-2",languageTag:"zh",text:"上下文影响意义。语言形式各不相同！"}
+  ];
+  const forward=trainRuntime30SpecialistCorpusProfiles(documents);
+  const reverse=trainRuntime30SpecialistCorpusProfiles([...documents].reverse());
+  assert.deepEqual(forward,reverse,
+    "sorted language summaries and tied feature hashes must not depend on insertion order or host locale");
+});

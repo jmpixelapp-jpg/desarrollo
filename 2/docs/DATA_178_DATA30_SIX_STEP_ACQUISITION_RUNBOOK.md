@@ -4,13 +4,13 @@
 **Área:** 2 — DATA-30  
 **Repositorio y rama:** `jmpixelapp-jpg/desarrollo` · `main`  
 **Alcance:** escritos originales del proyecto en 30 idiomas base y 97 tags BCP 47.  
-**Prioridad:** adquisición y preparación demostrable antes de cualquier desarrollo de COMPRENSIÓN-30.
+**Prioridad:** adquisición y preparación demostrable en paralelo con RUNTIME-30 y COMPRENSIÓN-30. Los gates DATA-30 condicionan su propia aceptación y las integraciones que necesiten sus paquetes; no bloquean el desarrollo independiente de otras áreas.
 
 ## Objetivo y límites
 
 Este procedimiento define la ruta para recibir, preparar, auditar y acreditar **escritos humanos originales propios** en el inventario DATA-30. El corpus de textos originales asistidos por IA permanece etiquetado como tal y no se cuenta como autoría humana ni gold. El intake humano es privado y separado.
 
-**Aclaración de alcance:** la política del propietario OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 también autoriza adquirir, almacenar y utilizar fuentes externas licenciadas en entrenamiento/evaluación cuando la licencia de cada obra, anotación, transcripción y archivo cubra la operación concreta. Esa vía auxiliar se tramita mediante su propio manifiesto, revisión por fuente y jurisdicción; **no** entra en el intake de originales humanos ni incrementa la cobertura de los 194 slots propios. Véase [DATA-159 — autorización para material externo licenciado](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
+**Aclaración de alcance:** la autorización transversal del propietario permite a las áreas 1, 2 y 3 utilizar fuentes externas para desarrollo, adquisición, almacenamiento, preparación, procesamiento, entrenamiento/ajuste, calibración, pruebas, regresión y evaluación cuando los derechos de cada obra, anotación, transcripción y archivo cubran la operación concreta. Esa vía se tramita mediante su propio manifiesto, revisión por fuente y jurisdicción; **no** entra en el intake de originales humanos ni incrementa la cobertura de los 194 slots propios. Véase [DATA-159 — autorización para material externo licenciado](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
 ## Los seis pasos obligatorios
 
@@ -82,7 +82,7 @@ Cada recurso completo necesita dos revisores humanos independientes, evidencia d
 
 Solo después de acreditar los requisitos de derechos, privacidad, revisión y firmas puede solicitarse la integración correspondiente. La cobertura técnica 30/97 no es aceptación lingüística gold. `G-DATA-30` y `G-EXTRACT-30` no se elevan por compilar, por pasar fixtures sintéticos ni por completar solo el inventario asistido por IA.
 
-**Salida:** expediente revisado y firmado, o estado explícito pendiente/bloqueado. COMPRENSIÓN-30 permanece bloqueado hasta que la adquisición y preparación requerida estén demostradas.
+**Salida:** expediente revisado y firmado, o estado explícito pendiente/bloqueado. La falta de adquisición/preparación puede impedir la aceptación de DATA-30 y las integraciones de COMPRENSIÓN-30 que dependan de esos paquetes; no bloquea el desarrollo independiente de COMPRENSIÓN-30, que continúa en paralelo.
 
 ## Estado de implementación a 4 de diciembre de 2026
 

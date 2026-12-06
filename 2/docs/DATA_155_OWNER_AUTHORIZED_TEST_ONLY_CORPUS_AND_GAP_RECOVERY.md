@@ -1,12 +1,12 @@
-## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
+## DECISIÓN HISTÓRICA SUPERSEDIDA — restricción reference-only del 2026-12-04
 
-Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.
+Esta instrucción registra una restricción general que estuvo vigente en el corte del 2026-12-04. Quedó supersedida como prohibición general por la autorización transversal del propietario del 2026-12-06, documentada en [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
-El propietario permite consultar material de terceros, incluido material protegido por derechos de autor, **únicamente como referencia lícita para estudiar y desarrollar de manera independiente recursos y contenido originales del proyecto**. No se autoriza copiar, reproducir, traducir, adaptar, redistribuir, publicar ni incluir obras, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos o recursos derivados de terceros en el producto, sus paquetes o sus datasets. Tampoco se autoriza utilizarlos para entrenar o ajustar modelos del proyecto. Esta autorización no sustituye permisos de titulares ni excepciones legales aplicables.
+La política vigente permite a las áreas 1, 2 y 3 utilizar textos y corpus externos para desarrollar componentes propios —incluidos adquisición, procesamiento, entrenamiento/ajuste, calibración, pruebas, regresión y evaluación— cuando los derechos y términos de cada fuente/release cubran la operación. Esta autorización no sustituye permisos de titulares ni derechos de terceros.
 
 Se pueden estudiar características generales no protegibles (patrones lingüísticos, reglas, estructuras gramaticales, frecuencias agregadas y técnicas) e implementarlas con código propio y contenido redactado desde cero, sin reproducir expresión protegida ni conjuntos sustanciales de las fuentes. Una paráfrasis, traducción, embedding o transformación no elimina automáticamente derechos de autor. Mantener procedencia y notas de auditoría.
 
-**CC0 y dominio público verificado:** no quedan automáticamente autorizados para incorporación o entrenamiento; requieren aprobación específica documentada para el recurso y la operación concreta. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
+**Alcance del lote test-only:** los materiales concretos adquiridos bajo esta ficha conservan la finalidad test-only de su manifiesto y no se amplían automáticamente a entrenamiento o producto. Otras fuentes y adquisiciones se rigen por PROJECT_PERMISSIONS y DATA-159, con revisión por fuente/finalidad. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
 
 ---
 
@@ -113,11 +113,11 @@ Los 19 documentos históricos de DATA-154 no cambian de clasificación por esta 
 Esta aclaración no autoriza copiar código fuente, software, bibliotecas, runtimes o servicios de terceros sin una licencia/permiso propio, ni permite ignorar condiciones de acceso, privacidad o redistribución.
 
 
-## Corrección vigente del alcance (2026-12-04)
+## Registro histórico de la restricción general (2026-12-04; supersedida 2026-12-06)
 
-La autorización amplia citada en versiones anteriores queda revocada. Los materiales protegidos por derechos de autor se consultan únicamente como referencia lícita para desarrollar recursos originales e independientes. No copiar, incorporar al producto, redistribuir ni entrenar/ajustar modelos con esos materiales. Los 19 documentos históricos DATA-154 siguen siendo solo material de prueba y no se reclasifican. CC0/dominio público requieren aprobación específica documentada antes de incorporación o entrenamiento.
+La restricción general `reference-only` registrada en este corte quedó supersedida el 2026-12-06 por la autorización transversal de [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md). Los 19 documentos históricos DATA-154 siguen siendo solo material de prueba según la finalidad de aquel lote y no se reclasifican automáticamente. Las nuevas fuentes pueden utilizarse para desarrollo, entrenamiento o producto cuando los derechos y términos concretos cubran la operación; registrar procedencia y finalidad en DATA-159.
 
 
 ## Binding correction — owner rule dated 2026-12-04
 
-This historical DATA-154 test record does not authorize future copying, training, product integration, or redistribution. The current policy is [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md): third-party copyrighted material may be consulted only as lawful reference for independent original development. The 19 historical documents remain classified as test material for that past execution and must not be promoted into training, gold, or product datasets. CC0/public-domain resources also require specific documented approval before training or product incorporation. Any earlier wording in this file that appears to grant broader permission is superseded.
+This historical DATA-154 test record remains limited to the test purpose of that specific batch; it does not grant automatic promotion of those 19 records into training, gold, or product datasets. The general `reference-only` restriction recorded in this section was superseded on 2026-12-06 by the project-wide authorization in [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md). New sources may be used for development when their rights and terms cover the intended operation, with DATA-159 provenance and purpose controls.

@@ -920,19 +920,19 @@ El informe entrega filas por idioma y tag objetivo, recibos por documento sin te
 **Estado al registrar:** implementación y pruebas añadidas; typecheck/build/CI del paquete 0.12.38 pendientes de ejecución. El repositorio sigue sin paquetes locales staged con recursos. El comando es la entrada efectiva; hasta que haya archivos originales locales autorizados su salida seguirá indicando 0 documentos. G-DATA-30 y G-EXTRACT-30 no cambian.
 
 
-## PROPIO-02 — Enmienda obligatoria: contenido 100 % original, sin terceros (2026-11-30)
+## PROPIO-02 — Registro histórico de originales humanos propios (2026-11-30; alcance aclarado 2026-12-06)
 
-**Decisión del propietario:** no incorporar contenido de terceros bajo ninguna finalidad, incluidos corpus, textos, datos abiertos, dominio público, obras licenciadas, scraping, traducciones ajenas, fixtures, validación, test o evaluación. Solo se admiten textos escritos originalmente dentro del proyecto y con titularidad del proyecto. DATA-10 acepta únicamente `project-created`; DATA-11 únicamente `project-authored`; JSONL solo `rightsBasis: author-owned`. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico. Área 1 aún permite históricamente `project-commissioned` en su CLI; se registra como pendiente de alineación en su área propietaria. Ver `docs/PROPIO_02_CONTENIDO_100_ORIGINAL.md`.
+La decisión del 2026-11-30 conserva su vigencia únicamente para clasificar y aceptar el inventario de originales humanos propios: DATA-10 acepta `project-created`; DATA-11 acepta `project-authored`; el JSONL de esos intake exige `rightsBasis: author-owned`. La frase «no incorporar contenido de terceros bajo ninguna finalidad» quedó supersedida como prohibición general el 2026-12-06 por [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) y [DATA-159](2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Los materiales externos admitidos para desarrollo deben registrarse como externos y no se convierten en originales humanos propios ni gold. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico.
 
-**Código actualizado en esta área:** DATA-10 y DATA-11 rechazan `project-commissioned` y licencias/permisos directos de terceros; se añadieron pruebas negativas específicas. La secuencia no cambia: adquisición propia en 30 idiomas primero, interpretación después.
+**Código actualizado en esta área:** DATA-10 y DATA-11 conservan las validaciones específicas de sus intake de originales humanos propios. Esas validaciones no bloquean los flujos externos autorizados por fuente/release en DATA-30 ni el desarrollo independiente de COMPRENSIÓN-30. Las tres áreas trabajan en paralelo; G-DATA-30/G-EXTRACT-30 condicionan aceptación e integración dependiente, no el inicio de la interpretación independiente.
 
 ## Continuidad P0 — corrección de DATA-11 y retorno a adquisición real
 
 - [x] Corregir la fixture positiva de DATA-11 para que declare `author-owned`, sin cambiar la regla de procedencia.
 - [x] Añadir una prueba local de escaneo que verifica que `direct-permission` queda bloqueado.
 - [ ] Cerrar CI del commit de corrección y registrar cifras exactas de Área 2.
-- [ ] Recibir y procesar originales creados por autores internos del proyecto, desde el intake local privado. No usar material externo, encargado, traducido ni sintético como dato empírico.
-- [ ] Mantener G-DATA-30 y G-EXTRACT-30 en 0/30 hasta que cada idioma/variante tenga recursos y evidencia reales suficientes. La interpretación continúa bloqueada.
+- [ ] Recibir y procesar originales humanos propios desde el intake local privado. Este requisito aplica solo a DATA-10/DATA-11; los materiales externos admitidos pueden utilizarse en otros flujos de desarrollo según PROJECT_PERMISSIONS y DATA-159. No reclasificar datos externos, encargados o sintéticos como originales humanos propios.
+- [ ] Mantener G-DATA-30 y G-EXTRACT-30 en 0/30 hasta que cada idioma/variante tenga recursos y evidencia reales suficientes. Los gates condicionan aceptación e integración dependiente, no el desarrollo independiente de COMPRENSIÓN-30.
 
 Los tests de esta corrección son fixtures sintéticas propias; validan el rechazo de procedencia, no adquisición lingüística ni cobertura 30/30.
 

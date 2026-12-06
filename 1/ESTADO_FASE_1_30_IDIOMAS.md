@@ -173,7 +173,7 @@
 
 ## 2026-12-05 — RUNTIME-30: permiso vigente y estado de entrenamiento privado
 
-**Política prevalente:** OWNER-CC0-PD-TRAINING-2026-12-05, definida en PROJECT_PERMISSIONS.md y AGENTS.md. Autoriza exclusivamente las 30 fuentes exactas de data/external-corpus/authorized-literature-sources-v1.json para entrenamiento estadístico privado. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y fuentes fuera de la lista siguen bloqueados.
+**Política prevalente:** OWNER-CC0-PD-TRAINING-2026-12-05, definida en PROJECT_PERMISSIONS.md y AGENTS.md. Autoriza exclusivamente las 30 fuentes exactas de data/external-corpus/authorized-literature-sources-v1.json para entrenamiento estadístico y entrenamiento neuronal privado del modelo propio, conforme a sus políticas específicas. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y fuentes fuera de la lista siguen bloqueados.
 
 **Cambios documentales ya integrados en main:** cinco capas lingüísticas (91eafb01e25af0b545024102f669ddece762cbcc); política de corpus (f9f8a3a7c0e3a2e0a69f13e5ace80c6c3b990a9c); corrección del reporte real (7d0223eb02448056bd4673cdf06763f29f306040); README e índice operativo corregidos para que los permisos históricos no se presenten como vigentes.
 

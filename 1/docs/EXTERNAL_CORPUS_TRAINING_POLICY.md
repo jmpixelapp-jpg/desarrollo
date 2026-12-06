@@ -10,9 +10,10 @@
 
 ## Autorización vigente
 
-Se autoriza adquirir y procesar para entrenamiento estadístico privado todas las fuentes que se incorporen al registro canónico después de verificar cada obra/recurso. No existe un límite máximo de fuentes ni de obras por idioma. El registro contiene ahora 105 entradas en 30 idiomas (102 obras MCM fijadas, dos títulos Project Gutenberg y un escaneo indonesio); ese número es el estado del inventario, no el alcance máximo de la autorización:
+Se autoriza adquirir y procesar para entrenamiento estadístico privado todas las fuentes que se incorporen al registro canónico después de verificar cada obra/recurso. No existe un límite máximo de fuentes ni de obras por idioma. El registro contiene ahora 136 entradas en 30 idiomas (102 obras MCM fijadas, 31 archivos Common Voice sentence-collector, dos títulos Project Gutenberg y un escaneo indonesio); ese número es el estado del inventario, no el alcance máximo de la autorización:
 
 - 102 obras del repositorio `tideswellgroup/multilingual-classics-markdown`, fijado al commit `9b46e42725b2a7409d057eed93498682a3801099`, con colección CC0 1.0 y verificación de dominio público de cada obra en EE. UU.
+- 31 archivos `sentence-collector.txt` de Common Voice (30 idiomas, dos variantes noruegas), fijados al commit `f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8`, con licencia CC0 1.0 del directorio `server/data`, README de procedencia y política de frases CC0.
 - Dos obras concretas de Project Gutenberg, declaradas de dominio público en EE. UU. y verificadas por ficha/obra.
 - Un escaneo indonesio de 1918, con evidencia específica de dominio público en Indonesia; su OCR permanece señalado como no revisado.
 
@@ -28,7 +29,7 @@ Este resultado es **un perfil estadístico ortográfico**, no un modelo neuronal
 
 Solo se aceptan CC0 1.0 o dominio público verificado por obra y jurisdicción. Permanecen rechazados CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier derecho dudoso.
 
-Common Voice Scripted Speech v27.0 tiene 31 datasets con metadata CC0 verificada para 30/30 idiomas objetivo; Spontaneous Speech v5.0 tiene 10 datasets CC0 para 10/30 idiomas. El workflow público de metadatos pasó. Ninguno se considera adquirido ni entrenado: falta adaptador MDC, extracción selectiva de TSV, verificación de procedencia por fila y descarga autorizada. No re-alojar ni redistribuir Common Voice ni intentar identificar hablantes. Tatoeba, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier fuente no auditada permanecen bloqueados hasta demostrar CC0 1.0 o dominio público por obra/recurso. BYOB y HPLT no se admiten en bloque: el CC0 del empaquetado no libera necesariamente los textos subyacentes. Una fuente nueva no requiere autorización adicional del propietario: requiere revisión de licencia, identidad, jurisdicción y procedencia, incorporación explícita al registro y un adaptador seguro antes de adquirirla. La auditoría ampliada del 2026-12-06 está documentada en [RUNTIME30_EXTERNAL_SOURCE_AUDIT_2026-12-06.md](RUNTIME30_EXTERNAL_SOURCE_AUDIT_2026-12-06.md). No copiar código de terceros. Una licencia CC0 aplicada solo al empaquetado/índice de un dataset no libera los textos subyacentes.
+Common Voice `sentence-collector.txt` sí está incorporado a la allowlist mediante un adaptador específico: 31 archivos, 30/30 idiomas, CC0 verificado en `server/data/LICENSE` y en la política oficial de contribución; el adaptador comprueba commit, ruta, tamaño y Git blob SHA-1. Solo se admiten esos archivos y se excluyen Europarl y cualquier otro archivo sin auditoría individual. La adquisición efectiva se contará tras ejecutar el pipeline. Por separado, MDC Scripted Speech v27.0 tiene 31 datasets con metadata CC0 para 30/30 idiomas y Spontaneous Speech v5.0 tiene 10 datasets para 10/30; esos archivos de audio no se han descargado ni incorporado. No re-alojar ni redistribuir los datasets MDC ni intentar identificar hablantes. Tatoeba, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier fuente no auditada permanecen bloqueados hasta demostrar CC0 1.0 o dominio público por obra/recurso. BYOB y HPLT no se admiten en bloque: el CC0 del empaquetado no libera necesariamente los textos subyacentes. Una fuente nueva no requiere autorización adicional del propietario: requiere revisión de licencia, identidad, jurisdicción y procedencia, incorporación explícita al registro y un adaptador seguro antes de adquirirla. La auditoría ampliada del 2026-12-06 está documentada en [RUNTIME30_EXTERNAL_SOURCE_AUDIT_2026-12-06.md](RUNTIME30_EXTERNAL_SOURCE_AUDIT_2026-12-06.md). No copiar código de terceros. Una licencia CC0 aplicada solo al empaquetado/índice de un dataset no libera los textos subyacentes.
 
 ## Privacidad, persistencia y salidas
 
@@ -103,3 +104,10 @@ La ampliación del inventario no significa que las 14 obras ya se hayan descarga
 
 
 Common Voice catalogado en MDC (run #9): 31 datasets Scripted Speech v27.0 / 30 idiomas; 10 datasets Spontaneous Speech v5.0 / 10 idiomas. El resultado de metadatos no habilita por sí solo la adquisición. La política oficial exige que las frases individuales sean CC0/dominio público y citen su fuente; el pipeline debe excluir filas cuya procedencia concreta no pueda verificarse.
+
+
+## Incorporación controlada de Common Voice sentence-collector
+
+El registro incorpora 31 archivos de texto `server/data/{locale}/sentence-collector.txt` de Common Voice, cubriendo los 30 idiomas objetivo (Bokmål y Nynorsk son dos locales del noruego). La licencia de `server/data` es CC0 1.0; el README oficial especifica que las frases de esa carpeta se liberan bajo CC0 y distingue los archivos Europarl. La política de contribución exige que cada frase sea PD/CC0, con cita pertinente y revisión comunitaria. Se fijó el repositorio al commit `f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8`; el validador exige exactamente la ruta `sentence-collector.txt`, hash de blob y tamaño de Git, además de las pruebas CC0. No se admiten archivos Europarl ni otros ficheros de `server/data` por inferencia.
+
+Inventario actualizado: **136 fuentes** = 102 MCM CC0/PD + 31 Common Voice sentence-collector CC0 + 2 Gutenberg PD + 1 escaneo indonesio PD. La cifra es allowlist, no adquisición ejecutada ni entrenamiento completado.

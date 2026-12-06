@@ -1,0 +1,56 @@
+name: DATA-30 strict PD/CC0 source and engine validation
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - "2/scripts/**"
+      - "2/tests/**"
+      - "2/package.json"
+      - ".github/workflows/data30-strict-pd-cc0-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data30-strict-pd-cc0-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax-check DATA-30 JavaScript acquisition, build, audit and engine modules
+        run: |
+          set -euo pipefail
+          for file in \
+            2/scripts/acquire-ud-2.19.mjs \
+            2/scripts/data30-rights-policy.mjs \
+            2/scripts/acquire-wikidata-cc0.mjs \
+            2/scripts/acquire-wikidata-lexemes-cc0.mjs \
+            2/scripts/import-un-parallel-translation.mjs \
+            2/scripts/prepare-wikidata-semantic-relations.mjs \
+            2/scripts/build-data30-mixed-nine-task-dataset.mjs \
+            2/scripts/audit-data30-mixed-nine-task-dataset.mjs \
+            2/scripts/data30-multitask-neural-engine.mjs; do
+            node --check "$file"
+          done
+      - name: Compile-check Python CC0 acquisition and discovery scripts
+        run: |
+          python -m py_compile \
+            2/scripts/acquire-mozilla-common-voice-lid.py \
+            2/scripts/acquire-mcd-cc0-text-corpora.py \
+            2/scripts/discover-mozilla-cc0-nlp-sources.py
+      - name: Install DATA-30 dependencies and run full project tests
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm test --prefix 2
+      - name: Remove Python cache files
+        if: always()
+        run: find 2/scripts -type d -name __pycache__ -prune -exec rm -rf {} +

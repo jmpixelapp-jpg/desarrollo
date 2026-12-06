@@ -81,14 +81,17 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
 });
 
  
-test("approved Wikidata and PleIAs CC0 acquisition entrypoints use source-specific guards, not the RUNTIME-30 hard stop", async () => {
+test("approved Wikidata, PleIAs and Tatoeba CC0 acquisition entrypoints use source-specific guards, not the RUNTIME-30 hard stop", async () => {
   assert.ok(packageJson.scripts["acquire:pleias-cc0-parquet-shard"].includes("scripts/acquire-pleias-cc0-parquet-shard.mjs"));
   assert.ok(packageJson.scripts["acquire:wikidata-exact-language-tags"].includes("scripts/acquire-wikidata-exact-language-tags.mjs"));
+  assert.ok(packageJson.scripts["acquire:tatoeba-cc0-original-sentences"].includes("scripts/acquire-tatoeba-cc0-original-sentences.mjs"));
   const pleias = await readFile(resolve(area2Root, "scripts", "acquire-pleias-cc0-parquet-shard.mjs"), "utf8");
   const wikidata = await readFile(resolve(area2Root, "scripts", "acquire-wikidata-exact-language-tags.mjs"), "utf8");
+  const tatoeba = await readFile(resolve(area2Root, "scripts", "acquire-tatoeba-cc0-original-sentences.mjs"), "utf8");
   assert.ok(pleias.includes('assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training-pinned-shard")'));
   assert.ok(wikidata.includes('assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags","training")'));
-  for (const script of ["acquire-pleias-cc0-parquet-shard.mjs", "acquire-wikidata-exact-language-tags.mjs"]) {
+  assert.ok(tatoeba.includes('assertArea2ExternalDatasetAllowed("tatoeba-cc0","training-cc0-export")'));
+  for (const script of ["acquire-pleias-cc0-parquet-shard.mjs", "acquire-wikidata-exact-language-tags.mjs", "acquire-tatoeba-cc0-original-sentences.mjs"]) {
     const result = spawnSync(process.execPath, [resolve(area2Root, "scripts", script), "--help"], {
       cwd: area2Root, encoding: "utf8", timeout: 5_000
     });

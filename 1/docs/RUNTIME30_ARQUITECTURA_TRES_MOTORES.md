@@ -84,6 +84,13 @@ Un motor no se considera terminado por tener documentación o compilar:
 
 Los resultados de CI demuestran propiedades técnicas, no comprensión universal. No publicar porcentajes de capacidad sin una medición reproducible y su denominador.
 
+## Primera implementación de contratos — 2026-12-06
+
+- Se añadió `1/src/language-engine-contracts.ts`: contratos TypeScript para los motores estadístico, neuronal y lingüístico especializado; petición común; evidencia con idioma/capa/versión/procedencia/spans UTF-16; bundle de motores; y reconciliación conservadora inicial.
+- La reconciliación conserva todo el ledger, no selecciona por puntuaciones crudas, deja múltiples lecturas como ambiguas, detecta contradicción superpuesta y se abstiene si no hay evidencia `supported`.
+- Se añadió `1/tests/language-engine-contracts.test.mjs` con casos de selección única, ambigüedad, contradicción y abstención.
+- Estos contratos son el primer punto de integración, no una afirmación de que el modelo neuronal ya exista ni de que los motores estén conectados al pipeline documental de producción. La integración real y la ejecución de CI quedan pendientes de verificación.
+
 ## Estado inicial de incorporación — 2026-12-06
 
 - Motor estadístico: **implementado en alcance acotado**; el perfil Unicode n-grama 1–3 se entrenó con 30/30 fuentes/idiomas autorizados y fue consumido por el runtime. No equivale a un modelo lingüístico completo.

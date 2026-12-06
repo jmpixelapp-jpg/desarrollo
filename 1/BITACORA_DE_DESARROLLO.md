@@ -2840,3 +2840,11 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
+
+
+## 2026-12-06 — entrenamiento externo autorizado y capacidad ampliada
+
+- Evidencia de ejecución: workflow [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) SUCCESS; adquirió y validó las 30 fuentes exactas de la allowlist, 180.000 puntos de código muestreados, 150 registros estadísticos, 134.970 ejemplos neuronales de entrenamiento y 44.970 de holdout. Pérdida train 2,570987; NLL holdout 3,050505.
+- El checkpoint neuronal privado fue de 50.631 bytes, SHA-256 `54e9bed5d8460b46760145e2b117a452f75c7ceb021db0623801875a1571b3e9`; se eliminó tras verificar consumo por runtime y bundle de los tres motores en 30/30 idiomas.
+- Se implementaron opciones de entrenamiento neuronal acotadas (épocas 1–5, embedding 2–32, vocabulario 32–512 y learning rate (0, 0,1]) y pruebas de límites. El workflow actualizado propone 6.000 puntos por obra, 2 épocas, embedding 12, vocabulario 192 y learning rate 0,02. La ejecución del nuevo experimento sigue pendiente.
+- Las fuentes continúan limitadas a la allowlist exacta de 30 obras; no se incorporan Tatoeba, Common Voice, UD, LitBank ni otras fuentes bloqueadas. Los datos externos se mantienen separados del corpus sintético DATA-30.

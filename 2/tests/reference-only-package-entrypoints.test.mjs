@@ -75,7 +75,7 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
     });
     assert.equal(result.error, undefined, script + " must execute the local policy guard");
     assert.notEqual(result.status, 0, script + " must refuse direct execution");
-    assert.match(result.stderr, /BLOCKED: .*reference-only external-resource policy/u, script + " must identify the owner policy");
+    assert.match(result.stderr, /BLOCKED: .*RUNTIME-30 owner grant/u, script + " must identify the owner policy");
     assert.doesNotMatch(result.stdout, /downloaded|acquired|audit completed/iu, script + " must not report work");
   }
 });

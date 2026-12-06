@@ -173,10 +173,12 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
 export function createTrainingPlan(examples, options = {}) {
   const byTask = Object.fromEntries(TASKS.map(task => [task, examples.filter(x => x.task === task).length]));
   const activeTasks = TASKS.filter(task => byTask[task] > 0);
-  const maximum = Math.max(...Object.values(byTask));
+  const maximum = Math.max(...activeTasks.map(task => byTask[task]));
+  // Equalize optimizer updates per active task. Smaller task datasets are
+  // cycled deterministically; metrics remain per task and report update counts.
   const schedule = [];
-  for (let i=0;i<maximum;i++) for (const task of activeTasks) if (i < byTask[task]) schedule.push(task);
-  return Object.freeze({ mode:activeTasks.length === TASKS.length ? "shared-parameter-multitask" : "shared-parameter-task-subset", taskOrder:Object.freeze([...activeTasks]), activeTasks:Object.freeze([...activeTasks]), schedule:Object.freeze(schedule), examplesByTask:Object.freeze(byTask), epochs:options.epochs ?? DEFAULTS.epochs });
+  for (let i=0;i<maximum;i++) for (const task of activeTasks) schedule.push(task);
+  return Object.freeze({ mode:activeTasks.length === TASKS.length ? "shared-parameter-multitask" : "shared-parameter-task-subset", taskOrder:Object.freeze([...activeTasks]), activeTasks:Object.freeze([...activeTasks]), schedule:Object.freeze(schedule), examplesByTask:Object.freeze(byTask), updatesPerTaskPerEpoch:maximum, epochs:options.epochs ?? DEFAULTS.epochs });
 }
 export function trainData30MultiTask(examples, catalog, options = {}) {
   const config = normalizeOptions(options);
@@ -198,7 +200,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
     }
     const taskLosses = Object.fromEntries(TASKS.map(task => [task, losses[task].length ? Number((losses[task].reduce((sum,x)=>sum+x,0) / losses[task].length).toFixed(6)) : null]));
     const activeLosses = plan.activeTasks.map(task => taskLosses[task]);
-    metrics.push({epoch, taskLosses, activeTasks:[...plan.activeTasks], meanLoss:Number((activeLosses.reduce((a,b)=>a+b,0)/activeLosses.length).toFixed(6))});
+    metrics.push({epoch, taskLosses, activeTasks:[...plan.activeTasks], updatesByTask:Object.fromEntries(plan.activeTasks.map(task=>[task,losses[task].length])), meanLoss:Number((activeLosses.reduce((a,b)=>a+b,0)/activeLosses.length).toFixed(6))});
   }
   return {
     metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.1",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},

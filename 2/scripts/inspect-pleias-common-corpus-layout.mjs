@@ -131,7 +131,14 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
     directorySummaryMap.set(directory, item);
   }
   const directorySummary = [...directorySummaryMap.values()].sort((a,b) => a.directory.localeCompare(b.directory));
-  const smallestFiles = parquetFiles.slice(0, 12);
+  const smallestFiles = parquetFiles.slice(0, 100);
+  const smallestFilesByDirectory = [...directorySummaryMap.keys()].sort().map(directory => ({
+    directory,
+    files: parquetFiles.filter(file => {
+      const fileDirectory = file.path.includes("/") ? file.path.slice(0, file.path.lastIndexOf("/")) : ".";
+      return fileDirectory === directory;
+    }).slice(0, 3)
+  }));
   const secondHubCheck = await getJson(fetchImpl, PLEIAS_DATASET_API_URL, 'huggingface.co', 2 * 1024 * 1024);
   if (secondHubCheck.parsed.id !== PLEIAS_DATASET_ID || secondHubCheck.parsed.sha !== PLEIAS_DATASET_REVISION) {
     fail('el SHA del Hub cambió durante la inspección.');
@@ -154,6 +161,7 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
     largestParquetBytes: knownSizes.length ? Math.max(...knownSizes) : null,
     directorySummary,
     smallestFiles,
+    smallestFilesByDirectory,
     datasetViewerParquetIndex: viewerIndex,
     rowViewerFailureObserved: {
       httpStatus: 422,

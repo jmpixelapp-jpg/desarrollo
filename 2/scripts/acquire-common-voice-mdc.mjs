@@ -30,6 +30,11 @@ const HERE=dirname(fileURLToPath(import.meta.url));
 const PRIVATE_ROOT=resolve(HERE,"../.private-training-corpus");
 const REGISTRY_PATH=resolve(HERE,"../data/external-training-sources/registry.json");
 const MDC_API="https://mozilladatacollective.com/api";
+export function buildMdcApiUrl(path){
+  if(typeof path!=="string"||!path.trim())throw new TypeError("MDC API path must be a non-empty string.");
+  const relativePath=path.replace(/^\\/+|^\\/+/u,"");
+  return new URL(relativePath,MDC_API.replace(/\\/+$/u,"")+"/");
+}
 const MDC_SITE="https://mozilladatacollective.com";
 const RELEASE="v27.0";
 const RELEASE_NUMBER="27.0";
@@ -102,7 +107,7 @@ async function loadApprovedLocale(datasetId,languageTag){
   return locale;
 }
 async function mdcJson(path,{method="GET",apiKey=null}={}){
-  const url=new URL(path,MDC_API+"/");
+  const url=buildMdcApiUrl(path);
   const headers={Accept:"application/json"};
   if(apiKey)headers.Authorization="Bearer "+apiKey;
   const response=await fetch(url,{method,headers,signal:AbortSignal.timeout(60_000)});
@@ -333,7 +338,7 @@ export async function acquireCommonVoiceMdc({
   assertArea2ExternalDatasetAllowed("mozilla-common-voice","text-import");
   const approvedLocale=await loadApprovedLocale(datasetId,languageTag);
   const apiCall=async(path,method="GET")=>{
-    const response=await fetchImpl(new URL(path,MDC_API+"/"),{
+    const response=await fetchImpl(buildMdcApiUrl(path),{
       method,headers:{Accept:"application/json",Authorization:"Bearer "+apiKey},
       signal:AbortSignal.timeout(60_000)
     });

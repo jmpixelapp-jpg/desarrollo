@@ -53,7 +53,7 @@ function softmax(logits) {
 function buildVocabulary(examples, options) {
   const counts = new Map();
   for (const ex of examples) {
-    for (const token of [...tokenize(ex.inputText, ex.languageTag), ...tokenize(ex.targetText, ex.languageTag)]) {
+    for (const token of [...tokenize(ex.inputText, ex.sourceLanguageTag ?? ex.languageTag), ...tokenize(ex.targetText, ex.targetLanguageTag ?? ex.languageTag)]) {
       counts.set(token, (counts.get(token) ?? 0) + 1);
     }
   }
@@ -91,7 +91,7 @@ function forwardEncoder(model, sourceIds, taskIndex) {
 function trainOne(model, vocab, example, options) {
   const taskIndex = TASKS.indexOf(example.task);
   const source = tokenize(example.inputText, example.languageTag).map(t => vocab.ids.get(t) ?? 1);
-  const target = tokenize(example.targetText, example.languageTag).map(t => vocab.ids.get(t) ?? 1).slice(0, options.maxTargetTokens);
+  const target = [...tokenize(example.targetText, example.targetLanguageTag), 3].map(t => vocab.ids.get(t) ?? 1).slice(0, options.maxTargetTokens + 1);
   if (!source.length || !target.length) throw new Error("Ejemplo sin tokens después de tokenización.");
   const { combined, hidden } = forwardEncoder(model, source, taskIndex);
   const d = model.embeddingSize, v = model.vocabularySize;
@@ -153,10 +153,12 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
   const normalized = examples.map((item, index) => {
     assertObject(item, "Ejemplo " + index);
     if (!TASKS.includes(item.task)) throw new Error("Tarea no admitida en ejemplo " + index + ".");
-    if (typeof item.languageTag !== "string" || !allowedTags.has(item.languageTag)) throw new Error("El ejemplo " + index + " debe usar un tag exacto del catálogo DATA-30.");
+    const sourceLanguageTag = item.sourceLanguageTag ?? item.languageTag;
+    const targetLanguageTag = item.targetLanguageTag ?? item.languageTag;
+    if (typeof sourceLanguageTag !== "string" || !allowedTags.has(sourceLanguageTag) || typeof targetLanguageTag !== "string" || !allowedTags.has(targetLanguageTag)) throw new Error("El ejemplo " + index + " debe usar tags de origen y destino exactos del catálogo DATA-30.");
     if (typeof item.inputText !== "string" || !item.inputText.trim() || typeof item.targetText !== "string" || !item.targetText.trim()) throw new Error("El ejemplo " + index + " requiere inputText y targetText.");
-    foundTasks.add(item.task); foundTags.add(item.languageTag);
-    return Object.freeze({ task:item.task, languageTag:item.languageTag, inputText:item.inputText.normalize("NFC"), targetText:item.targetText.normalize("NFC") });
+    foundTasks.add(item.task); foundTags.add(sourceLanguageTag); foundTags.add(targetLanguageTag);
+    return Object.freeze({ task:item.task, languageTag:sourceLanguageTag, sourceLanguageTag, targetLanguageTag, inputText:item.inputText.normalize("NFC"), targetText:item.targetText.normalize("NFC") });
   });
   if (requireAllTasks) {
     const missing = TASKS.filter(task => !foundTasks.has(task));
@@ -184,17 +186,16 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
   const metrics = [];
   for (let epoch=1;epoch<=config.epochs;epoch++) {
     const losses = Object.fromEntries(TASKS.map(task => [task, []]));
+    const cursors = Object.fromEntries(TASKS.map(task => [task, 0]));
+    const examplesByTask = Object.fromEntries(TASKS.map(task => [task, validation.examples.filter(item=>item.task===task)]));
     for (const task of plan.schedule) {
-      const example = validation.examples.find((item, index) => item.task === task && !losses[task].some(x=>x.index===index));
-      // The round-robin schedule is task-balanced; cycle through each task's own examples.
-      const taskExamples = validation.examples.filter(item=>item.task===task);
-      const seen = losses[task].length;
-      const selected = taskExamples[seen % taskExamples.length];
+      // Every task updates the same encoder/embedding/decoder parameters in one epoch.
+      const cursor = cursors[task]++;
+      const selected = examplesByTask[task][cursor % examplesByTask[task].length];
       const loss = trainOne(model, vocab, selected, config);
-      losses[task].push({index:seen,loss});
-      void example;
+      losses[task].push(loss);
     }
-    const taskLosses = Object.fromEntries(TASKS.map(task => [task, Number((losses[task].reduce((sum,x)=>sum+x.loss,0) / Math.max(1,losses[task].length)).toFixed(6))]));
+    const taskLosses = Object.fromEntries(TASKS.map(task => [task, Number((losses[task].reduce((sum,x)=>sum+x,0) / Math.max(1,losses[task].length)).toFixed(6))]));
     metrics.push({epoch, taskLosses, meanLoss:Number((Object.values(taskLosses).reduce((a,b)=>a+b,0)/TASKS.length).toFixed(6))});
   }
   return {

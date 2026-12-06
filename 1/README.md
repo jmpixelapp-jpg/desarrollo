@@ -1,3 +1,9 @@
+## Directiva vigente — 2026-12-06: evaluación por IA
+
+El propietario decidió que no habrá validación humana externa obligatoria. El asistente asume la evaluación lingüística interna de las cinco capas para los 30 idiomas y 97 variantes, con revisión adversarial, correcciones, regresiones y documentación de resultados. Los antiguos contadores 0/30 y 0/97 describen aceptación humana/gold histórica y no deben usarse como progreso de evaluación IA. La medición AI-evaluated está pendiente de ejecución documentada por idioma, variante y capa. Existe deuda técnica en loaders/manifiestos que aún exigen referencias de dos revisores humanos; debe migrarse a procedencia `ai-reviewed` antes de activar recursos por esta ruta. Véase [política canónica](docs/RUNTIME30_AI_EVALUATION_POLICY.md).
+
+---
+
 > **POLÍTICA VIGENTE RUNTIME-30 — 2026-12-06:** no se requiere validación humana externa. El asistente asume la evaluación lingüística interna por IA, revisión adversarial, corrección y regresiones. Los contadores históricos `0/30` y `0/97` se referían a aceptación humana y no representan el progreso de evaluación IA. El estado AI-evaluated debe medirse y documentarse por idioma, variante y capa. Véase [política de evaluación IA](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Las autorizaciones de corpus no se amplían ni modifican.
 
 ---

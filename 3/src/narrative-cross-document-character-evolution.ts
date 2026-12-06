@@ -2,6 +2,8 @@ import type { NarrativeEventCharacterStateBridgeReport, CharacterStateFacet } fr
 import type { NarrativeIdentityContinuityReport } from "./narrative-identity-continuity.js";
 import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
 
+function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
+
 export const NARRATIVE_CROSS_DOCUMENT_CHARACTER_EVOLUTION_VERSION = "0.1.0" as const;
 export interface CharacterEvolutionDocumentOrder { readonly documentId:string; readonly revision:number; readonly documentOrder:number; }
 export interface CrossDocumentCharacterFacet {
@@ -93,14 +95,14 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
   const perDocument=byGroup.get(group.groupId)??new Map<string,CrossDocumentCharacterFacet[]>();
   const documents=[...perDocument.entries()].map(([documentId,facets])=>{
    const d=docs.get(documentId)!;
-   facets.sort((a,b)=>a.documentOrder-b.documentOrder||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId)||a.kind.localeCompare(b.kind));
+   facets.sort((a,b)=>a.documentOrder-b.documentOrder||a.evidence.start-b.evidence.start||compareOrdinal(a.eventId,b.eventId)||compareOrdinal(a.kind,b.kind));
    return Object.freeze({documentId,revision:d.revision,documentOrder:order.get(documentId)!,facets:Object.freeze(facets)});
   }).sort((a,b)=>a.documentOrder-b.documentOrder);
   const all=documents.flatMap(d=>d.facets);
   return Object.freeze({continuityGroupId:group.groupId,memberScopedCharacterIds:Object.freeze([...group.memberScopedCharacterIds]),
    documentCount:documents.length,documents:Object.freeze(documents),facetCount:all.length,
    ambiguousFacetCount:all.filter(f=>f.status==="ambiguous").length,reviewRequiredFacetCount:all.filter(f=>f.status==="review-required").length});
- }).sort((a,b)=>a.continuityGroupId.localeCompare(b.continuityGroupId));
+ }).sort((a,b)=>compareOrdinal(a.continuityGroupId,b.continuityGroupId));
  const all=result.flatMap(g=>g.documents.flatMap(d=>d.facets));
  return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_CHARACTER_EVOLUTION_VERSION,projectId:work.projectId,groups:Object.freeze(result),
   counts:Object.freeze({reviewedGroups:result.length,groupsWithMultipleDocuments:result.filter(g=>g.documentCount>1).length,

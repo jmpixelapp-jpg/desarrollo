@@ -35,5 +35,6 @@ jobs:
           path: |
             2/.private-training-corpus/sources/un-parallel-corpus-v1/ACQUISITION-MANIFEST.json
             2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/*.jsonl
+            2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/MANIFEST.json
           if-no-files-found: error
           retention-days: 30

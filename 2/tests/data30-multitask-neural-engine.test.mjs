@@ -47,3 +47,16 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   });
   assert.equal(typeof output, "string");
 });
+
+test("permite una etapa declarada de objetivo único sin fingir pérdidas de tareas ausentes", () => {
+  const subset = trainData30MultiTask([{
+    task: "generation", languageTag: "es",
+    inputText: "la casa azul", targetText: "está junto al río"
+  }], catalog, { requireAllTasks: false, epochs: 2, embeddingSize: 8, seed: "DATA30-subset-test" });
+  assert.equal(subset.metadata.trainingMode, "shared-parameter-task-subset");
+  assert.deepEqual(subset.metadata.activeTasks, ["generation"]);
+  assert.equal(subset.metrics[0].taskLosses.generation > 0, true);
+  assert.equal(subset.metrics[0].taskLosses.comprehension, null);
+  assert.equal(subset.metrics[0].activeTasks.length, 1);
+  assert.equal(Number.isFinite(subset.metrics[0].meanLoss), true);
+});

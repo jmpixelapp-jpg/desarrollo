@@ -272,6 +272,64 @@ Fuentes primarias inspeccionadas:
 - README del subconjunto sourced: https://huggingface.co/datasets/luoojason/mm-long-storytelling-bench/blob/main/sourced/README.md
 - Manifiesto de procedencia: https://huggingface.co/datasets/luoojason/mm-long-storytelling-bench/resolve/main/sourced/provenance.md
 
+### 4.18 Open Stories — textos originales con CC0 declarado; no gold anotado
+
+- Repositorio: https://github.com/penwriterink/open-stories
+- El README declara ficción breve original y dedicación CC0-1.0; el repositorio visible enumera dos relatos (`The Lighthouse`, `The Garden That Opens`).
+- Es una colección pequeña, sin esquema de anotación narrativa ni etiquetas verificadas para las ocho habilidades. La declaración CC0 del repositorio es evidencia inicial de licencia, pero antes de incorporar bytes se debe fijar commit, revisar LICENSE, verificar que quien publicó tiene derechos para dedicar cada relato y registrar hashes.
+- No hay evidencia pública suficiente en el README para certificar autoría humana, revisión editorial, idioma/variante, ni anotación humana de los relatos.
+- Decisión: **no es gold ni DATA-30**. Puede quedar como candidato de texto original CC0 solo tras fijar procedencia y validar la autoridad de la dedicación; no usarlo para evaluación gold ni afirmar que satisface cobertura de ninguna tarea.
+
+Fuente:
+- https://github.com/penwriterink/open-stories
+
+### 4.19 Common Corpus — fijar el repositorio canónico y no confundir “abierto” con PD/CC0
+
+Se corrige la referencia de 4.16: el repositorio canónico identificado por la tarjeta es **PleIAs/common_corpus**, no el mirror/derivado citado inicialmente.
+
+- Tarjeta: https://huggingface.co/datasets/PleIAs/common_corpus
+- La documentación declara 2.267.302.720.836 tokens y metadatos contextuales por documento sobre procedencia/licencia; mezcla libros, prensa, artículos, documentos oficiales, código y patrimonio cultural.
+- La propia descripción incluye materiales sin copyright y materiales con licencias permisivas. “Open”, “permissively licensed” o elegible para la definición OSI no equivale a PD/CC0 bajo el filtro de COMPRENSIÓN-30.
+- Solo puede usarse como índice de descubrimiento. Un registro individual solo pasa si el campo de licencia y la fuente primaria prueban PD o CC0, la edición/transcripción está despejada y la obra es PD en Brasil. Excluir todos los registros que dependan de CC BY, BY-SA, NC, Apache, MIT u otra licencia no admitida por el proyecto.
+- No contiene por sí mismo etiquetas gold de las ocho tareas.
+- Decisión: **no ingestión masiva; cero registros admitidos por esta auditoría**. No se descargó.
+
+Fuentes:
+- https://huggingface.co/datasets/PleIAs/common_corpus
+- https://huggingface.co/datasets/PleIAs/common_corpus/tree/main
+
+### 4.20 Revalidación de corpus anotados frecuentemente confundidos con PD/CC0
+
+- **LitBank**: excelente cobertura de entidades, eventos, coreferencia y atribución de citas sobre 100 obras de ficción; sin embargo, el repositorio licencia el dataset completo bajo CC BY 4.0. Los textos base de Project Gutenberg no cambian la licencia de las anotaciones. Excluido.
+- **OpenBoek**: declara literatura neerlandesa subyacente de dominio público y coreferencia corregida manualmente, pero el corpus/anotaciones se publican bajo CC BY 4.0. Excluido.
+- **GOLEMcoref**: benchmark gold de ficción en siete idiomas, pero la licencia es CC BY-NC 4.0 y los textos provienen de plataformas de fanfiction. Excluido.
+- **InScript**: 1.000 narraciones crowdsourced con eventos, participantes y coreferencia, pero el registro solo declara `public`, no una dedicación CC0 ni prueba PD. Bloqueado.
+- **Narrative Dialogue Dataset (2026)**: el artículo describe generación sintética/automática y el depósito story_to_script.jsonl declara CC BY 4.0. Excluido tanto por licencia como por no ser gold humano original.
+- **Naturalistic Free Recall**: CC0 declarado para el dataset, pero contiene transcripciones de recuerdo de participantes, estímulos narrativos de terceros y datos demográficos. No admitir sin autorización compatible de participantes, derechos de cada estímulo y revisión de privacidad.
+
+Fuentes:
+- LitBank: https://github.com/dbamman/litbank
+- OpenBoek: https://github.com/andreasvc/openboek
+- GOLEMcoref: https://github.com/GOLEM-lab/GOLEMcoref/
+- InScript: https://registry.text-plus.org/doc/collection/499193a3-ad2c-4881-bcba-071fd5663300
+- Narrative Dialogue Dataset: https://pmc.ncbi.nlm.nih.gov/articles/PMC13039689/
+- Naturalistic Free Recall: https://pmc.ncbi.nlm.nih.gov/articles/PMC11615391/
+
+### 4.21 Ruta de adquisición gold compatible con el filtro PD/CC0
+
+La búsqueda pública no ha identificado un corpus único con licencia PD/CC0 verificable que aporte anotaciones humanas y derechos despejados para las ocho tareas. No se debe llenar ese vacío con corpus CC BY, “public”, sintéticos o datos de derechos mixtos.
+
+Ruta controlada propuesta, todavía no ejecutada:
+1. Seleccionar obras completas con evidencia de dominio público en Brasil y una edición/transcripción concreta sin capa editorial protegida.
+2. Fijar texto, edición, commit/URL, checksum y análisis de derechos por obra.
+3. Crear un protocolo de anotación humana original para cada tarea; no generar etiquetas mediante un modelo y presentarlas como humanas.
+4. Obtener de cada anotador una dedicación CC0 válida para las anotaciones o una cesión/documentación legal equivalente que permita la dedicación, conservando evidencia privada.
+5. Hacer doble anotación y adjudicación independiente; guardar guideline, offsets, evidencia textual y acuerdo interanotador.
+6. Particionar por `workId`; bloquear el test antes de entrenar.
+7. Solo entonces crear DATA-30 y someterlo a las puertas de issue #405.
+
+Esta ruta requiere trabajo humano autorizado y revisión jurídica por obra; el repositorio no debe simular que ya se obtuvieron esos datos.
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |

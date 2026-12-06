@@ -1,0 +1,101 @@
+# Entrenamiento neuronal privado con corpus original DATA-30
+
+**Fecha de autorización:** 2026-12-06  
+**Área ejecutora:** RUNTIME-30 (carpeta 1)  
+**Entrada:** corpus original propio DATA-30 (carpeta 2)  
+**Estado:** pipeline implementado y primera ejecución real completada en runner efímero; checkpoint eliminado tras evaluación, sin retención ni publicación.
+
+## 1. Alcance autorizado
+
+La orden maestra del propietario del 2026-12-06 establece que el motor neuronal propio debe aprender de los datos de DATA-30. Esta autorización permite entrenar privadamente con los escritos originales creados por el proyecto y registrados en el manifiesto DATA-30.
+
+Esta vía es independiente del entrenamiento con obras externas autorizadas. No amplía ni sustituye la allowlist externa de RUNTIME-30 y no habilita contenido de terceros adicional.
+
+## 2. Clasificación y límites
+
+El registro AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS declara 1.940 documentos, 30 idiomas base y 97 tags exactos. Su procedencia declara:
+
+- `assistant-generated-original-project-writing`;
+- `origin=project-created`;
+- `humanAuthored=false`;
+- `thirdPartyContentUsed=false`;
+- `goldStatus=not-gold`;
+- `productIntakeEligible=false`.
+
+Por tanto, esta vía es **entrenamiento con datos sintéticos originales del proyecto**, no entrenamiento con corpus humano auténtico. No se puede usar para afirmar validación nativa, gold, competencia regional ni calidad lingüística demostrada.
+
+Los checkpoints y reportes de esta vía se identifican separadamente de los checkpoints derivados de las 30 obras externas autorizadas. No se mezclan los contadores de ambas procedencias.
+
+## 3. Validación de entrada y partición
+
+El script `scripts/train-data30-owned-neural-runtime30.mjs`:
+
+1. Lee el registro DATA-30 y el registro canónico de objetivos 30/97.
+2. Comprueba hashes de los 15 shards JSONL y calcula un hash de manifiesto de entrenamiento.
+3. Verifica exactamente 1.940 documentos, 30 idiomas base, 97 tags y 20 documentos por tag.
+4. Rechaza IDs/textos duplicados, tags no catalogados, discrepancias idioma/tag, Unicode UTF-16 malformado o metadatos de procedencia incompatibles.
+5. Exige que cada registro sea original del proyecto, no humano, no tercero y no gold.
+6. Reserva cuatro documentos por cada tag como holdout; los 16 restantes por tag forman entrenamiento. La partición se determina por SHA-256 del ID de documento y no por el orden de los shards.
+7. Entrena el modelo propio usando el ID del corpus como origen de procedencia y el hash del manifiesto para fijar la entrada exacta.
+8. Evalúa el checkpoint en los 388 documentos holdout y registra métricas agregadas y por tag, sin imprimir ni persistir textos fuente en el informe.
+
+## 4. Privacidad
+
+- Checkpoint y reporte se escriben fuera del repositorio.
+- Directorio privado con permisos restrictivos; checkpoint con modo 0600.
+- No se publican pesos, extractos, textos fuente ni contenido de entrenamiento en Git.
+- El reporte contiene hashes, cantidades, configuración y métricas; no contiene texto.
+- La distribución de checkpoints permanece bloqueada hasta auditoría de memorización/regurgitación, licencia y privacidad.
+
+## 5. Ejecución
+
+Desde la carpeta 1:
+
+```sh
+npm run train:data30-owned-neural
+```
+
+La salida por defecto se coloca bajo RUNNER_TEMP o el directorio temporal del sistema. Puede ajustarse con --output=PATH, --epochs=N, --learning-rate=N, --embedding-size=N, --max-vocabulary=N, --seed=N y --overwrite.
+
+## 6. Criterio de evidencia
+
+El pipeline y las pruebas de integridad no demuestran que el entrenamiento haya terminado. Solo se registrará entrenamiento ejecutado cuando el runner complete el comando y produzca:
+
+- checkpoint privado con hash y tamaño;
+- manifiesto exacto y hashes de shards;
+- 1.552 documentos de entrenamiento y 388 holdout;
+- 97/97 tags representados en ambos conjuntos;
+- pérdida final finita y métricas holdout finitas por tag;
+- evidencia del workflow/ejecución y limpieza de temporales.
+
+La evaluación es interna y sobre datos sintéticos del mismo proyecto. No equivale a gold independiente, comprensión universal, ni validación humana.
+
+## 7. Primera ejecución real — 2026-12-06
+
+**Workflow:** [RUNTIME-30 private training from DATA-30 owned corpus #47626380850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47626380850) — **success**. El runner completó build, pruebas del puente, entrenamiento, evaluación y limpieza de checkpoint/temporales.
+
+- Datos validados: 1.940 documentos; 30 idiomas base; 97 tags.
+- Partición exacta: 1.552 documentos de entrenamiento (16 por tag) y 388 holdout (4 por tag).
+- Ejemplos: 429.448 de entrenamiento y 108.082 de evaluación.
+- Modelo: `runtime30-multilingual-context-window`, versión 0.3.0, checkpoint schema `runtime30-position-aware-char-context-v3`.
+- Configuración: semilla 30120626; una época; learning rate 0,02; embedding 4; vocabulario máximo 512.
+- Pérdida final de entrenamiento: 3,1765266.
+- Holdout: NLL 5,3153156; exactitud top-1 global 12,5849%; macro promedio top-1 por tag 12,0266%.
+- Diez tags tuvieron top-1 igual a cero en este baseline: `el`, `el-GR`, `ja`, `ja-JP`, `zh-CN`, `zh-Hans-CN`, `zh-Hant`, `zh-Hant-TW`, `zh-HK` y `zh-TW`. Se observan brechas severas que requieren trabajo de tokenización, representación y capacidad, especialmente en griego, japonés y variantes chinas.
+- Checkpoint generado: 103.077 bytes; SHA-256 `27bec83692dd5bdfc29ea31bb156447b58386adebc215c8eb472675526f9c8dc`. Manifiesto SHA-256 `53d88e7c7de039164b309c2510739b368609bc34812a01bf0cba70d23257b4ef`.
+- El checkpoint solo existió en el almacenamiento privado temporal del runner; se eliminó correctamente y no se subió como artefacto. El hash permite identificar la salida, pero no recuperar el checkpoint eliminado.
+
+**Interpretación:** queda demostrada una ejecución de aprendizaje neuronal propia sobre 30/97 tags y evaluación disjunta por documento. Las métricas son débiles y proceden de textos sintéticos originales del proyecto; no demuestran comprensión, razonamiento, competencia regional humana ni generalización a textos auténticos. La exactitud top-1 no se comparó todavía con un baseline estadístico de frecuencia; no debe presentarse como mejora relativa.
+
+## 8. Experimento de capacidad ampliada
+
+El workflow privado ahora ejecuta además una configuración de vocabulario máximo 2.048, embedding 8, una época y learning rate 0,02 sobre el corpus original DATA-30. Esta segunda ejecución compara la capacidad contra el baseline 512/4; sus métricas quedan pendientes hasta completar el workflow actualizado.
+
+## 9. Próximos pasos
+
+
+- Ejecutar type-check, suite focal y suite completa de Área 1 sobre el HEAD documental actualizado.
+- Ejecutar el segundo experimento añadido al workflow: vocabulario máximo 2.048, embedding 8, una época, learning rate 0,02 y semilla 30120627; comparar sus métricas por tag contra el baseline 512/4 antes de elegir configuración.
+- Añadir auditoría de memorización y prueba adversarial de extracción antes de conservar o distribuir cualquier checkpoint.
+- Comparar por tag la pérdida y exactitud, detectar idiomas/variantes con desempeño deficiente y corregir el modelo sin ocultar resultados.
+- En paralelo, DATA-30 continúa adquiriendo fuentes externas autorizadas y ampliando corpus; no se detiene por este entrenamiento.

@@ -7,9 +7,11 @@ import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-cor
 
 const areaRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const privateRoot = resolve(areaRoot, ".private-training-corpus", "comprehension30");
-const inputPath = resolve(process.argv[2] ?? resolve(privateRoot, "training.jsonl"));
-const outputPath = resolve(process.argv[3] ?? resolve(privateRoot, "checkpoint.json"));
-const requireAll97 = process.argv.includes("--require-all-97");
+const args = process.argv.slice(2);
+const positional = args.filter(value => !value.startsWith("--"));
+const inputPath = resolve(positional[0] ?? resolve(privateRoot, "training.jsonl"));
+const outputPath = resolve(positional[1] ?? resolve(privateRoot, "checkpoint.json"));
+const requireAll97 = args.includes("--require-all-97");
 function insidePrivateRoot(path) {
   const rel = relative(privateRoot, path);
   return rel !== "" && rel !== ".." && !rel.startsWith(".." + sep);

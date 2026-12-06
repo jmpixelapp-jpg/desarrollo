@@ -58,3 +58,11 @@ El workflow ejecuta pruebas primero, entrena después, publica por 14 días el c
 - Corrección aplicada en `2/scripts/prepare-owned-multitask-proxies.mjs`, commit `12a12362cafd1aec4641c8fe6524a1b7f75797d9`: la validación ahora consulta el par exacto `languageTag/baseLanguage` del catálogo oficial de 30 idiomas y 97 variantes, sin inferir el idioma base a partir del tag.
 - Nueva ejecución activada automáticamente por el cambio: run `47637903429`. Estado al documentar: en ejecución; dependencias instalándose, pruebas y entrenamiento pendientes. Por tanto, todavía no se declara que los pesos hayan sido actualizados.
 - Si supera la preparación, esta ejecución entrenará conjuntamente los siete objetivos proxy disponibles sobre parámetros compartidos. Semántica y traducción siguen bloqueadas hasta incorporar anotaciones semánticas validadas y un corpus paralelo fiable. Los proxies de morfología, sintaxis, cloze y contexto no equivalen a competencias lingüísticas demostradas.
+
+
+## Segunda incidencia y corrección
+
+- Ejecución `47637903429`: las 1.324 pruebas pasaron; la preparación alcanzó la generación del manifiesto pero terminó con `ReferenceError: blockedObjectives is not defined`. No se inició la actualización de pesos ni se generó checkpoint.
+- Causa: el preparador definía la lista como `blockedTasks`, pero al imprimir el resumen utilizaba el identificador `blockedObjectives` sin declararlo.
+- Corrección aplicada en `2/scripts/prepare-owned-multitask-proxies.mjs`, commit `94bc69f691717e9c22924f0f863b9c71412726d8`: el resumen ahora asigna explícitamente `blockedObjectives: blockedTasks`.
+- La corrección está guardada en la rama de trabajo. La nueva ejecución automática aún no aparece en el listado de ejecuciones al momento de esta actualización; verificar antes de afirmar que el entrenamiento empezó.

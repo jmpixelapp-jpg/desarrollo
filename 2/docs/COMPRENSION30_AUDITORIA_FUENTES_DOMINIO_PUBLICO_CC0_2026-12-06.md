@@ -60,7 +60,7 @@ Fuentes:
 - LICENSE CC0 blob SHA: `0e259d42c996742e9e3cba14c677129b2c1b6311`
 - CSV *A Study in Scarlet* blob SHA: `a310fd3ffe15a9aa3fd286011ea8f2aa2d74df54`, aproximadamente 244 KB.
 - El esquema incluye capítulo, diálogo, hablante y receptor. Las anotaciones son manuales; el propio README reconoce que algunos receptores se infieren contextualmente y que un turno dirigido a varios receptores puede repetirse.
-- Arthur Conan Doyle falleció en 1930; la obra se publicó en 1887. Bajo el plazo general brasileño de vida +70, el plazo patrimonial venció al cierre de 2000. La obra original puede considerarse dominio público en Brasil desde 2021? **No**: el cómputo correcto es 1-ene-1931 más 70 años completos; el plazo concluye el 31-dic-2000 y queda en dominio público desde el 1-ene-2001.
+- Arthur Conan Doyle falleció en 1930; la obra se publicó en 1887. Bajo el plazo general brasileño de vida +70, el plazo patrimonial venció al cierre de 2000. La obra original puede considerarse de dominio público en Brasil desde el 1 de enero de 2001: el plazo de 70 años se cuenta desde el 1 de enero de 1931 y concluye el 31 de diciembre de 2000.
 - El repositorio incluye otros tres libros cuyos autores no superan el plazo brasileño a la fecha de esta auditoría (Agatha Christie, Harry Harrison y Andre Norton): excluir esos CSV.
 - El CSV contiene campos de diálogo multilínea; el parser debe ser CSV-aware. Las líneas físicas no equivalen a filas/ejemplos.
 - Cobertura potencial: `dialogue`, `character`, relación hablante-receptor. No cubre por sí solo las otras seis habilidades.

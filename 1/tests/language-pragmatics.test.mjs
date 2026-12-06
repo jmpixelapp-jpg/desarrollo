@@ -234,7 +234,7 @@ test("an ineligible pragmatic pattern cannot veto a supported interpretation", a
       expression: "could you",
       patternType: "speech-act",
       interpretation: "indirect request",
-      register: "polite",
+      register: "formal",
       contextCues: ["please", "close"],
       counterCues: [],
       minimumEvidenceHits: 2,

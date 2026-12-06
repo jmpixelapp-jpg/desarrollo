@@ -45,6 +45,13 @@ El clasificador reutilizable está en `2/scripts/data30-rights-policy.mjs`; sus 
 - Se creó una política estricta y pruebas; el run `47642954898` estaba pendiente para repetir y publicar el inventario de cero cobertura sin inventar equivalencias lingüísticas.
 - Conclusión: UD 2.19 no aporta actualmente datos PD/CC0 compatibles para los idiomas modernos de DATA-30. Buscar treebanks alternativos únicamente si el texto y las anotaciones están ambos en PD/CC0.
 
+### Tres corpus CC0 adicionales seleccionados del catálogo MDC
+
+- El descubridor público `2/scripts/discover-mozilla-cc0-nlp-sources.py` completó el run `47643162995`: 57 resultados catalogados y 47 candidatos CC0 NLP relacionados con las lenguas base/tags DATA-30. Artefacto `data30-mozilla-cc0-nlp-candidates-47643162995`, 9.060 bytes, SHA-256 `ced231bfc1f434cb74b9f1c82a405b0f10983e04516f553dcf6e3c31cc9b517c`.
+- Se seleccionaron tres corpus sin datos personales aparentes y con ficha que confirma derechos del contenido: Finance Sentences North American Spanish (79.655 frases limpias, locale original es-US, solo base es); Polish Public Domain 20th Century Literature (54 obras/4,22M palabras, dominio público polaco y CC0); World Factbook JSON (más de 260 entidades, datos del Gobierno de EE. UU. en dominio público y CC0).
+- Script `2/scripts/acquire-mcd-cc0-text-corpora.py` y workflow `.github/workflows/data30-acquire-mcd-cc0-text.yml` creados. Producen pares machine-derived para generación/contexto y relaciones estructuradas para semántica, preservando splits por documento. No son gold.
+- Descarga pendiente: requiere `MDC_API_KEY`. El run Common Voice `47642961798` comprobó que el secreto no existe; por ello no hay artefacto de estos tres corpus todavía.
+
 ### HPLT v2.0 — excluido preventivamente
 
 - Página oficial: https://hplt-project.org/datasets/v2.0

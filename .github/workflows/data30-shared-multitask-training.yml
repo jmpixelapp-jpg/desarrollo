@@ -5,8 +5,6 @@ on:
     branches:
       - work/data30-neural-engine-main-20261206
     paths:
-      - ".github/workflows/data30-shared-multitask-training.yml"
-      - "2/scripts/data30-multitask-neural-engine.mjs"
       - "2/scripts/audit-data30-nine-task-launch-readiness.mjs"
       - "2/scripts/prepare-owned-multitask-proxies.mjs"
       - "2/data/**"

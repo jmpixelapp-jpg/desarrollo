@@ -8,6 +8,7 @@ on:
       - "1/src/runtime30-neural-memory.ts"
       - "1/src/index.ts"
       - "1/tests/runtime30-neural-memory.test.mjs"
+      - "1/tests/runtime30-neural-engine.test.mjs"
       - "1/package.json"
       - "2/data/original-written-corpus-30/**"
       - "2/data/source-corpus-intake/target-registry.json"
@@ -43,7 +44,7 @@ jobs:
         run: npm run build --prefix 1
 
       - name: Verify DATA-30 bridge tests
-        run: node --test 1/tests/train-data30-owned-neural-runtime30.test.mjs 1/tests/runtime30-neural-memory.test.mjs
+        run: node --test 1/tests/train-data30-owned-neural-runtime30.test.mjs 1/tests/runtime30-neural-memory.test.mjs 1/tests/runtime30-neural-engine.test.mjs
 
       - name: Train and evaluate the private neural checkpoint
         shell: bash

@@ -20,7 +20,7 @@ const examples = TASKS.map((task, index) => ({
 test("requires all nine objectives and exact DATA-30 language tags", () => {
   assert.equal(validateTrainingExamples(examples, catalog).taskCount, 9);
   assert.throws(() => validateTrainingExamples(examples.slice(1), catalog), /faltan tareas/);
-  assert.throws(() => validateTrainingExamples(examples.map(x => ({ ...x, languageTag: "es-XX" })), catalog), /tag exacto/);
+  assert.throws(() => validateTrainingExamples(examples.map(x => ({ ...x, languageTag: "es-XX" })), catalog), /tags de origen y destino exactos/);
 });
 
 test("creates one shared-parameter round-robin plan for all tasks", () => {

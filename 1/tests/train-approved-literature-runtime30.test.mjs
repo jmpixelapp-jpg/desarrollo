@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout} from "../scripts/train-approved-literature-runtime30.mjs";
+import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout,sampleTextEvenly} from "../scripts/train-approved-literature-runtime30.mjs";
 
 const hash=value=>createHash("sha256").update(value).digest("hex");
 const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
@@ -268,4 +268,13 @@ test("interleaved holdout rejects malformed configuration and tiny inputs",()=>{
  assert.throws(()=>splitRuntime30TrainingHoldout(["a","b","c"]),{code:"RUNTIME_HOLDOUT_SPLIT_INVALID"});
  assert.throws(()=>splitRuntime30TrainingHoldout(["a","b","c","d"],1,16),{code:"RUNTIME_HOLDOUT_SPLIT_INVALID"});
  assert.throws(()=>splitRuntime30TrainingHoldout(["a","b","c","d"],4,15),{code:"RUNTIME_HOLDOUT_SPLIT_INVALID"});
+});
+
+test("large Unicode corpus sampling keeps exact code-point budget and eight separated windows",()=>{
+ const source="A🙂漢字—".repeat(12000);
+ const sample=sampleTextEvenly(source,4000);
+ assert.equal(Array.from(sample).length,4000);
+ assert.equal(sample.split("\\n").length,8);
+ assert.ok(sample.includes("🙂"));
+ assert.ok(sample.includes("漢"));
 });

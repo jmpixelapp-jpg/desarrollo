@@ -40,7 +40,7 @@ jobs:
         run: npm run build --prefix 1
 
       - name: Verify DATA-30 bridge tests
-        run: node --test 1/tests/train-data30-owned-neural-runtime30.test.mjs
+        run: node --test 1/tests/train-data30-owned-neural-runtime30.test.mjs 1/tests/runtime30-neural-memory.test.mjs
 
       - name: Train and evaluate the private neural checkpoint
         shell: bash

@@ -1,4 +1,26 @@
-> **PRECEDENCIA VIGENTE — 2026-12-06:** este archivo es una bitácora acumulativa de RUNTIME-30. Sus entradas fechadas de «reference-only», fuentes bloqueadas o pipelines omitidos describen decisiones y ejecuciones de aquellos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
+> **PRECEDENCIA VIGENTE — 2026-12-06:** esta bitácora acumulativa registra decisiones históricas de RUNTIME-30. Las notas fechadas «reference-only», fuentes bloqueadas o pipelines omitidos describen sus respectivos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
+
+## 2026-12-06 — cobertura multiescritura y validación del motor estadístico
+
+- El vocabulario neuronal deja de construirse únicamente con el top global de caracteres: ahora reserva una cuota de puntos de código por cada idioma de entrenamiento antes de completar los espacios restantes por frecuencia global. Esto evita que los caracteres frecuentes de unos pocos idiomas expulsen escrituras completas del vocabulario compartido.
+- Se añadió una condición explícita: el tamaño del vocabulario debe permitir al menos un carácter por idioma más el token desconocido. Las regresiones cubren inglés, español, chino, árabe y tamil, y prueban que los caracteres de esas escrituras sobreviven al límite.
+- El adaptador estadístico ahora resuelve cada etiqueta mediante el catálogo oficial de RUNTIME-30 y se abstiene ante idiomas desconocidos, variantes no autorizadas o etiquetas no canónicas; no produce rankings para una etiqueta inválida.
+- Se añadieron pruebas para las abstenciones estadísticas y la cobertura de vocabulario multiescritura.
+- Commit: `8b3d43d803e1fc9dd620f736b627c136043746ab` (reserva de vocabulario por idioma y pruebas multiescritura). Los cambios estadísticos y su documentación se agrupan en el commit de seguimiento.
+- La compilación y las pruebas de esta última modificación están pendientes de CI; no se declara todavía aprobada la nueva cobertura ni entrenamiento completado.
+
+---
+
+## 2026-12-06 — eficiencia del motor lingüístico especializado
+
+- El especialista ahora omite por completo el runtime lingüístico cuando la solicitud no contiene ninguna capa que le corresponda; por ejemplo, una solicitud solo de ortografía ya no dispara análisis morfológico/sintáctico innecesario.
+- Los IDs de evidencia del especialista incorporan el contador de solicitud también para abstenciones y perfiles coincidentes, evitando colisiones al repetir análisis idénticos.
+- Se añadieron regresiones que verifican que el runtime no se invoca en solicitudes ajenas y que los IDs cambian entre análisis repetidos.
+- Commits: `8d889bcb858e01a11010960396e62b1a39cd7696` (motor) y `494f39cbc817121033c7de332e37d6d045967b8a` (pruebas).
+- La integración entre áreas `47623140765` ya completó con éxito los builds independientes de las carpetas 1, 2 y 3 y las auditorías iniciales de los 30 paquetes/idiomas; las suites unitarias y pruebas cruzadas aún estaban en ejecución al actualizar esta nota.
+- El workflow de entrenamiento `47623072174` fue cancelado por una nueva actualización de la rama antes de iniciar un job; no se considera entrenamiento ejecutado ni se declara un checkpoint nuevo. Se requiere una ejecución que llegue a completar el job.
+
+---
 
 ## 2026-12-06 — correcciones de integración neuronal y trazabilidad de evaluación
 

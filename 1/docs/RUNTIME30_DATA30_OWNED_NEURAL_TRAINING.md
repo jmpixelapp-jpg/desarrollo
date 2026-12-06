@@ -87,9 +87,27 @@ La evaluación es interna y sobre datos sintéticos del mismo proyecto. No equiv
 
 **Interpretación:** queda demostrada una ejecución de aprendizaje neuronal propia sobre 30/97 tags y evaluación disjunta por documento. Las métricas son débiles y proceden de textos sintéticos originales del proyecto; no demuestran comprensión, razonamiento, competencia regional humana ni generalización a textos auténticos. La exactitud top-1 no se comparó todavía con un baseline estadístico de frecuencia; no debe presentarse como mejora relativa.
 
-## 8. Experimento de capacidad ampliada
+## 8. Experimento de capacidad ampliada — ejecución real 2026-12-06
 
-El workflow privado ahora ejecuta además una configuración de vocabulario máximo 2.048, embedding 8, una época y learning rate 0,02 sobre el corpus original DATA-30. Esta segunda ejecución compara la capacidad contra el baseline 512/4; sus métricas quedan pendientes hasta completar el workflow actualizado.
+**Workflow:** [RUNTIME-30 private training from DATA-30 owned corpus #47627514891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627514891) — SUCCESS. Se ejecutaron dos configuraciones sobre la misma partición determinista y el mismo corpus original sintético DATA-30, con el modelo v0.4.0.
+
+| Métrica | Baseline 512/4 | Mayor capacidad 2.048/8 |
+|---|---:|---:|
+| Épocas | 1 | 1 |
+| Embedding | 4 | 8 |
+| Vocabulario máximo | 512 | 2.048 |
+| Pérdida train | 3,22895 | 3,47312 |
+| NLL holdout | 4,32897 | 3,90944 |
+| Top-1 global | 12,3018 % | 13,2002 % |
+| Macro top-1 (97 tags) | 10,9966 % | 12,3542 % |
+| Tags con top-1 cero | 14 | 1 |
+| Checkpoint bytes | 103.476 | 729.547 |
+
+La configuración 2.048/8 reduce el NLL holdout en 0,41952 (aprox. 9,69%), aumenta top-1 global en 0,8984 puntos porcentuales y macro top-1 en 1,3576 puntos. Los tags con top-1 cero bajan de 14 a uno: únicamente `ja` sigue en cero; varias variantes chinas y griegas mejoran, aunque conservan exactitud muy baja. La pérdida train es mayor con la configuración ampliada tras una sola época, por lo que se requiere estudiar convergencia y regularización antes de concluir que la capacidad mayor generaliza mejor.
+
+Ambos checkpoints (SHA-256 baseline `8c30cb87fdc772af7a7ca09d71714b74540f9a4c09e73dfd9ee37e443a4b343a`; ampliado `08d15bf7783e30a1b5c6f12dd67a95db16e5a670861442a642c569b445dfb92c`) se mantuvieron solo en el runner privado y se eliminaron después del informe. No se publicaron pesos ni textos.
+
+**Interpretación:** mejora clara en estas métricas internas, pero el holdout proviene del mismo corpus sintético del proyecto. No es gold independiente ni prueba de competencia lingüística humana, comprensión semántica o razonamiento general. No se comparó aún contra baseline estadístico de frecuencia.
 
 ## 9. Próximos pasos
 

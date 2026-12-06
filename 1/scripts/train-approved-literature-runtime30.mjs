@@ -28,6 +28,7 @@ const DEFAULT_MAX_CODE_POINTS=4000;
 const MAX_TRAINING_CODE_POINTS=120000;
 const RECORD_CHUNK_CODE_POINTS=1000;
 const MIN_CODE_POINTS=4000;
+const MIN_SOURCE_CODE_POINTS=16;
 const sha256=value=>createHash("sha256").update(value).digest("hex");
 const fail=(message,code="RUNTIME30_TRAINING_FAILED")=>{throw Object.assign(new Error(message),{code});};
 function isWithin(parent,candidate){
@@ -141,6 +142,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const probeSamples=new Map();
  const holdoutSamples=new Map();
  const languageSeen=new Set();
+ const languageSampleCodePoints=new Map();
  const runtimeProbe=dependencies.runtimeProfileProbe??processLanguageDocument;
  const runtimeOptions={
   maxCodePoints,
@@ -152,7 +154,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    const license=source.collectionLicense??source.workLicense;
    if(!license)fail("Source license missing.","SOURCE_LICENSE_MISSING");
    const sampleCodePoints=Array.from(sample).length;
-   if(sampleCodePoints<MIN_CODE_POINTS||sampleCodePoints>maxCodePoints||acquired.sampledCodePoints!==sampleCodePoints)fail("Sample length or provenance count mismatch for "+source.languageBase,"SOURCE_SAMPLE_SIZE_INVALID");
+   if(sampleCodePoints<MIN_SOURCE_CODE_POINTS||sampleCodePoints>maxCodePoints||acquired.sampledCodePoints!==sampleCodePoints)fail("Sample length or provenance count mismatch for "+source.languageBase,"SOURCE_SAMPLE_SIZE_INVALID");
+   languageSampleCodePoints.set(source.languageBase,(languageSampleCodePoints.get(source.languageBase)??0)+sampleCodePoints);
    const sampleHash=sha256(new TextEncoder().encode(sample));
    const codePoints=Array.from(sample);
    const split=splitRuntime30TrainingHoldout(codePoints);
@@ -212,6 +215,9 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  });
  if(validation.languagesRuntimeValidated!==30||validation.trainingPerformed!==false)fail("Source ingestion did not complete the 30-language validation pass.","RUNTIME30_ACQUISITION_INCOMPLETE");
  if(languageSeen.size!==30||sourceRows.length!==ownerRegistry.sources.length||accumulator.languages.size!==30)fail("Training input coverage does not match the complete authorized source registry.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
+ for(const languageBase of EXPECTED_LANGUAGES){
+  if((languageSampleCodePoints.get(languageBase)??0)<MIN_CODE_POINTS)fail("Combined training text is insufficient for "+languageBase,"LANGUAGE_TEXT_TOO_SHORT");
+ }
  const observedSourceIds=new Set(sourceRows.map(row=>row.sourceId));
  if(observedSourceIds.size!==ownerRegistry.sources.length||ownerRegistry.sources.some(source=>!observedSourceIds.has(source.sourceId)))fail("Not every authorized source contributed to training.","RUNTIME30_TRAINING_SOURCE_COVERAGE_INCOMPLETE");
  if(EXPECTED_LANGUAGES.some(language=>!languageSeen.has(language)))fail("One or more target languages have no acquired training source.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");

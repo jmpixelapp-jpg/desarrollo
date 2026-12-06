@@ -1,3 +1,13 @@
+## 2026-12-06 — orden determinista del ledger de checkpoints privados
+
+- Motor estadístico / trazabilidad: el bundle privado ya no ordena las versiones de fuente mediante `localeCompare`, que puede variar con ICU/locale del host. El ledger ahora usa comparación ordinal estable por `sourceVersionId`.
+- Integración y reproducibilidad: se añadió una regresión que exige que el ledger serializado mantenga ese orden ordinal.
+- Commits: `8195d4a716bb2631db1144fa373327c9f28c7cf0` (entrenador) y `0a78856a9c9fa29452146f99c5bff73f7d88bd8d` (prueba).
+- La ejecución de entrenamiento #47649392826 fue cancelada por la actualización posterior de `main`; no se cuenta como entrenamiento de esta revisión. La CI focal #47649392779 está pendiente de jobs/resultados al momento de esta anotación.
+- No se añadieron fuentes a la allowlist, no se almacenó texto bruto en el repositorio y no se publica ningún checkpoint. La prueba comprueba orden del ledger, no mejora de comprensión lingüística.
+
+---
+
 ## 2026-12-06 — ampliación expresa de autorización de fuentes para RUNTIME-30
 
 - Corrección confirmada por el propietario: las 30 fuentes originales no son un límite. Se autoriza incorporar y utilizar tantas fuentes adicionales como sean necesarias para el desarrollo y entrenamiento privado de los motores estadístico y neuronal propios.

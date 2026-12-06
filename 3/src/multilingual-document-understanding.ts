@@ -366,9 +366,6 @@ export function understandMultilingualDocument(
 
   let neuralEvidence: NarrativeNeuralEvidenceReport | undefined;
   if (options.neuralEngine !== undefined) {
-    if (snapshot.language !== "en") {
-      neuralEvidence = classifyNarrativeEvidenceWithNeuralEngine({ snapshot, engine: options.neuralEngine, units: [] });
-    } else {
       const units: NarrativeNeuralEvidenceUnit[] = [];
       const pushUnit = (task: NarrativeNeuralEvidenceUnit["task"], unitId: string, item: TextEvidence) => {
         if (item && item.start >= 0 && item.end > item.start &&
@@ -402,7 +399,6 @@ export function understandMultilingualDocument(
       if (snapshot.text.length > 0) pushUnit("coherence", "coherence:document",
         evidence(snapshot, 0, snapshot.text.length));
       neuralEvidence = classifyNarrativeEvidenceWithNeuralEngine({ snapshot, engine: options.neuralEngine, units });
-    }
   }
 
   return Object.freeze({
@@ -501,7 +497,7 @@ export function understandMultilingualDocument(
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       ...readingContext.limitations,
       ...(neuralEvidence ? ["Las salidas neuronales clasifican evidencia ya propuesta; siguen siendo candidatas y no confirman personajes, recuerdos, acontecimientos, hablantes, referencias, cronología, causalidad ni coherencia."] : []),
-      ...(options.neuralEngine && snapshot.language !== "en" ? ["El checkpoint externo disponible solo se entrenó con ejemplos en inglés; la inferencia neuronal se abstiene en otros idiomas hasta disponer de entrenamiento multilingüe validado."] : []),
+      ...(neuralEvidence && !neuralEvidence.languageSupported ? ["El checkpoint no contiene ejemplos de entrenamiento para el idioma base del snapshot; la inferencia neuronal se abstiene automáticamente."] : []),
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])
   });

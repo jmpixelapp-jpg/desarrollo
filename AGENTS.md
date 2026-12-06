@@ -1,4 +1,4 @@
-> Política operativa central: **RUNTIME-30 solamente**. El desarrollo simultáneo se realiza dentro de sus cinco capas lingüísticas en `1/`; este proceso no modifica DATA-30 ni COMPRENSIÓN-30.
+> Política operativa de **RUNTIME-30 (Área 1)**. Esta sección conserva las reglas específicas de Área 1; las reglas de DATA-30 y COMPRENSIÓN-30 se definen en sus apartados independientes más abajo y en sus políticas de área. El desarrollo simultáneo se realiza dentro de sus cinco capas lingüísticas en `1/`; este proceso no modifica DATA-30 ni COMPRENSIÓN-30.
 
 # Instrucciones obligatorias del propietario
 
@@ -42,3 +42,13 @@ Este archivo y la allowlist descrita arriba regulan **exclusivamente RUNTIME-30 
 ## Arquitectura integrada obligatoria de RUNTIME-30
 
 La arquitectura objetivo incorpora tres motores cooperantes: motor estadístico, motor neuronal multilingüe propio y motor lingüístico especializado. Su especificación operativa es `1/docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`. Los tres motores y la evaluación IA avanzan en paralelo mediante contratos tipados y reconciliación conservadora; no presentar el motor neuronal como existente hasta implementarlo, entrenarlo con datos autorizados y evaluarlo. La autorización estadística anterior fue ampliada expresamente el 2026-12-06: el motor neuronal propio puede entrenarse privadamente con las mismas 30 fuentes exactas de la allowlist, conforme a `1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md`. No usar modelos, pesos, código, APIs ni servicios neuronales de terceros. Fuentes adicionales siguen bloqueadas.
+
+
+## Política independiente — DATA-30 (Área 2)
+
+La autorización y los requisitos de DATA-30 se rigen por el apartado específico de DATA-30 en PROJECT_PERMISSIONS.md, por 2/INSTRUCCIONES_IA.md y por DATA-159/DATA-189. El propietario autoriza adquirir y utilizar corpus externos para desarrollo y entrenamiento cuando los derechos, licencias, privacidad y términos de cada recurso cubran la operación concreta. DATA-30 no hereda la allowlist cerrada de RUNTIME-30 descrita en este archivo.
+
+La evaluación lingüística de DATA-30 la realiza el asistente de IA conforme a DATA-189; no se exige validación lingüística humana, nativa ni independiente externa. Esto no elimina la revisión legal por recurso, la privacidad, las declaraciones de autoría/firmas de originales propios ni los controles técnicos.
+
+Los entrypoints heredados de Área 2 que todavía delegan en el guard compartido de Área 1 pueden seguir técnicamente bloqueados. Ese bloqueo debe migrarse con guardas DATA-30 específicas y pruebas; no debe interpretarse como prohibición normativa ni eludirse. No declarar adquisiciones, entrenamiento o cobertura 30/97 sin evidencia de ejecución.
+

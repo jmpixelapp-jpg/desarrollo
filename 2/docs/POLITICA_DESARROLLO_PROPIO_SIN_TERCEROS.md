@@ -1,5 +1,8 @@
 # Política rectora de desarrollo propio — sin programas de terceros
 
+> **ACLARACIÓN DE PRECEDENCIA — 2026-12-06:** esta política regula la propiedad del código, algoritmos y dependencias funcionales. No prohíbe el uso de corpus externos en DATA-30. La prohibición de integrar software, modelos, APIs o servicios de terceros permanece. Para texto/corpus externos prevalecen DATA-159 (autorización del propietario) y PROJECT_PERMISSIONS.md: se permite adquirir y utilizar recursos para desarrollo, pruebas, evaluación y entrenamiento cuando la licencia, los términos, la privacidad, la atribución y los derechos de cada obra/release cubran la operación concreta. No convertir material externo en escrito original del proyecto ni en autoría humana propia. Las enmiendas de 2026-11-30 que prohibían todo contenido externo y la excepción limitada del 2026-12-02 quedan supersedidas por esta aclaración.
+
+
 **Ámbito:** Motor Literario completo (áreas 1, 2 y 3).  
 **Copia operativa:** Área 2 — `2/docs/`.  
 **ID:** PROPIO-01 · **Versión:** 1.0.0 · **Prioridad:** obligatoria y transversal.  
@@ -61,10 +64,10 @@ Estas herramientas son excepciones de infraestructura explícitas y visibles, no
 
 ## 5. Datos, corpus y propiedad intelectual
 
-- **Todo contenido incorporado al proyecto debe ser creado originalmente dentro del propio proyecto** por sus autores internos y bajo titularidad del proyecto: corpus, fixtures, anotaciones gold, léxicos, reglas, ejemplos, diálogos, documentación funcional y recursos lingüísticos.
-- **Prohibido incorporar contenido de terceros para cualquier finalidad**, incluido entrenamiento, validación, test, evaluación, calibración, ejemplos, fixtures o demostraciones. La prohibición comprende corpus públicos o privados, datos abiertos, obras de dominio público, textos descargados o scrapeados, traducciones ajenas, obras licenciadas, contenido encargado a autores externos y fragmentos copiados/adaptados.
-- Cada documento debe declarar `origin: project-created` (DATA-10) o `origin: project-authored` (DATA-11), `rightsHolderReference: project`, `rightsBasis: author-owned`, creador interno, fuente/obra original del proyecto y evidencia de creación. Una cesión o licencia de tercero no convierte el contenido en propio y no es una excepción.
-- No importar diccionarios, modelos, pesos, reglas ejecutables, tablas, bases de conocimiento ni datos de terceros. Las referencias técnicas a estándares/documentación solo sirven para diseñar una implementación original; no autorizan copiar sus contenidos o datasets.
+- **El código, algoritmos, reglas y capacidades funcionales del producto deben ser desarrollo propio.** Los recursos de datos se clasifican por procedencia: originales humanos del proyecto, originales asistidos por IA, corpus externos licenciados/autorizados y fixtures sintéticos. No se mezclan ni se atribuye a una clase la autoría de otra.
+- Se permite incorporar corpus externos a DATA-30 para desarrollo, pruebas, evaluación y entrenamiento únicamente tras revisar por separado licencia, términos, privacidad, atribución, jurisdicción y derechos de la obra, edición, traducción, transcripción y base de datos. La autorización de una fuente no se extiende automáticamente a otras versiones ni a otras operaciones.
+- Los originales propios deben declarar `origin: project-created` (DATA-10) o `origin: project-authored` (DATA-11), titularidad y evidencia de creación. Los corpus externos deben declarar su origen externo, fuente, versión, licencia, términos y permiso de uso; una licencia de terceros no convierte el contenido en propio.
+- No incorporar código, modelos/pesos, reglas ejecutables ni herramientas de terceros como capacidades funcionales. La adquisición de datos lingüísticos externos se rige por el párrafo anterior y DATA-159.
 - Los manuscritos y textos que aporten usuarios para procesarlos como entrada del producto permanecen como datos de usuario aislados; no se incorporan al corpus, fixtures, entrenamiento o evaluación del proyecto sin una autorización específica y compatible con esta política.
 
 ## 6. Diseño de algoritmos propios
@@ -74,7 +77,7 @@ Estas herramientas son excepciones de infraestructura explícitas y visibles, no
 - Crear perfiles y recursos internos por idioma y variante; no transferir automáticamente reglas entre idiomas.
 - En traducción no integrar APIs ni modelos preentrenados ajenos. Desarrollar el motor, recursos, alineación y evaluación propios; documentar costes, datos, hardware y límites reales.
 - No llamar «IA propia» a un wrapper que envía texto a un servicio o modelo de terceros.
-- No declarar calidad literaria, cobertura ni precisión sin corpus apropiado, métricas y revisión competente.
+- No declarar calidad literaria, cobertura ni precisión sin corpus apropiado, métricas y evidencia de evaluación IA conforme a DATA-189; registrar confianza, errores y abstenciones. No se exige revisión lingüística humana.
 
 ## 7. Revisión obligatoria de cada contribución
 
@@ -96,7 +99,7 @@ Si una respuesta no se conoce, el componente queda **PENDIENTE DE AUDITORÍA** y
 2. Leer `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`, `CONTRATO_INTEGRACION.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, la matriz, el backlog, el inventario maestro y la bitácora.
 3. Revisar el HEAD de `main` y los cambios recientes; no sobrescribir trabajo concurrente ni editar fuera de `2/`.
 4. Consultar el informe `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`; no repetir controles ya ejecutados si no cambió el código. Completar los pendientes: árbol transitivo/lockfile, procedencia de tablas lingüísticas, algoritmos Unicode propios y validación CI. No borrar ni sustituir dependencias sin revisar consumidores y pruebas.
-5. Continuar la prioridad P0 real de adquisición en los 30 idiomas: obtener señales del texto fuente, ampliar algoritmos propios, generar corpus propios revisados, medir brechas y documentar recursos. No saltar a interpretación.
+5. Continuar la prioridad P0 de DATA-30: adquirir escritos originales propios y corpus externos autorizados en los 30 idiomas, preservar procedencia/licencia, preparar los datos, evaluar lingüísticamente con DATA-189 y medir brechas. No saltar a interpretación antes de demostrar adquisición en los 30 idiomas.
 6. Implementar la solución propia dentro de `2/`, añadir pruebas, ejecutar validaciones y documentar resultados exactos.
 7. Si una capacidad requiere otra área, documentar el contrato o propuesta dentro de `2/`; no editar archivos ajenos.
 
@@ -119,15 +122,15 @@ Comprobación documental del manifiesto de Área 2 en la revisión actual:
 
 ## Enmienda del propietario — contenido 100 % original (2026-11-30)
 
-Esta enmienda sustituye cualquier frase anterior que permitiera usar corpus, textos, fixtures o datos externos para evaluación. **No se incorpora contenido de terceros bajo ninguna finalidad.** El único origen admitido para datos narrativos del corpus es creación dentro del proyecto: `project-created` en DATA-10 y `project-authored` en DATA-11, con `rightsHolderReference: project` y `rightsBasis: author-owned`. No se admiten obras de dominio público, corpus abiertos, licencias, permisos, cesiones ni encargos externos. La autoría humana debe declararse como tal; el contenido generado por IA debe marcarse correctamente y no puede presentarse como corpus humano empírico. No suma a G-DATA-30 como muestra humana.
+**Registro histórico supersedido:** esta enmienda de 2026-11-30 prohibía todo contenido externo. Desde 2026-12-04 prevalece la autorización DATA-159, aclarada el 2026-12-06: los corpus externos pueden adquirirse y utilizarse para DATA-30 bajo revisión específica de derechos, licencia, términos, privacidad y procedencia. La regla de clasificación permanece: los textos externos no se convierten en originales propios ni en autoría humana del proyecto; los textos asistidos por IA tampoco se presentan como humanos.
 
 
-## 8. Excepción limitada autorizada por el propietario — texto externo solo para entrenamiento (2026-12-02)
+## 8. Autorización vigente de corpus externos para DATA-30 (DATA-159; aclaración 2026-12-06)
 
-El propietario autorizó incorporar datos de corpus externos exclusivamente a un workspace privado de entrenamiento auxiliar. Esta excepción no permite copiar código, añadir dependencias funcionales, usar modelos preentrenados, APIs, servicios externos ni ejecutables. Importador, entrenador y código de puntuación deberán ser propios.
+El propietario autorizó la adquisición y el uso de corpus externos en DATA-30 para desarrollo, pruebas, evaluación y entrenamiento, sujeto a revisión específica de derechos y términos por recurso y operación. No permite copiar código ni añadir dependencias funcionales, modelos preentrenados, APIs, servicios externos ni ejecutables. Importadores, preparadores, evaluadores y entrenadores deben ser propios.
 
-Condiciones: licencia y procedencia verificadas por documento; rechazar derechos ausentes/desconocidos/restrictivos; atribución para CC-BY/ODC-By al activar expresamente esa opción; almacenamiento fuera de Git en `2/.private-training-corpus/`; ninguna mezcla con DATA-30, QA sintético o gold; cobertura por idioma medida desde registros reales; no inferir tags regionales sin evidencia.
+Condiciones: expediente por obra/release/fuente y operación; licencia, términos, titularidad, privacidad, atribución y jurisdicción verificadas; rechazar derechos ausentes/desconocidos/restrictivos; respetar retención y redistribución; almacenamiento privado cuando corresponda; separación de originales propios, originales asistidos por IA, corpus externos y fixtures; cobertura por idioma/tag medida desde registros reales; no inferir tags regionales sin evidencia DATA-189.
 
-Common Voice se limita al texto CC0 de la columna `sentence`, sin audio, client IDs ni demografía; nunca intentar identificar hablantes. FineWeb2 permanece en revisión por los términos de CommonCrawl y la procedencia por fuente.
+Los límites de Common Voice, FineWeb2 y cualquier otra fuente deben decidirse por release y artefacto exactos; no inferir que una licencia de texto cubre audio, identificadores, demografía, perfiles o bases de datos. No intentar identificar personas.
 
-Esta excepción cambia solo el uso permitido de TEXTO externo para entrenamiento; no cambia la titularidad del código ni convierte el texto externo en contenido original del proyecto.
+Esta autorización permite el uso de corpus externos dentro del alcance documentado para cada fuente y operación; no cambia la titularidad del código ni convierte el texto externo en contenido original del proyecto.

@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 / DATA-159 — 2026-12-06:** el resultado `languageFit=mixed` es una señal técnica preliminar, no una certificación lingüística. La evaluación de idioma/tag debe completarse mediante DATA-189 por IA, con confianza y abstención; no se exige revisión nativa humana. Esta ficha es un inventario de candidatos, no una adquisición autorizada por sí sola: cualquier descarga/uso futuro debe pasar revisión de derechos, licencia, términos, privacidad y procedencia por fuente/release conforme a DATA-159.
+
 # DATA-165 — inventario multilingüe candidato y brechas de adquisición
 
 **Fecha:** 4 de diciembre de 2026  
@@ -94,7 +96,7 @@ Workflow de GitHub Actions: [47303806665](https://github.com/jmpixelapp-jpg/desa
 - 1 documento distinto, familia literaria, tag exacto `ta`.
 - 90.253 puntos de código procesados; 90.253 unidades de texto informadas por el observador.
 - 1 documento completo técnicamente y 0 parciales; 33 advertencias y 0 omisiones.
-- La comprobación de idioma indicó `mixed`, no `consistent`. Por tanto, la extracción técnica pasó, pero la homogeneidad lingüística requiere revisión nativa y no debe afirmarse como validada.
+- La comprobación de idioma indicó `mixed`, no `consistent`. Por tanto, la extracción técnica pasó, pero la homogeneidad lingüística requiere evaluación IA DATA-189 con confianza/abstención y no debe afirmarse como validada.
 - SHA-256 y evidencia CC0 comprobados en el proceso. El informe agregado no expone texto, autor, título, URLs, hashes ni rutas privadas.
 - El workspace temporal del runner fue eliminado al terminar el workflow.
 

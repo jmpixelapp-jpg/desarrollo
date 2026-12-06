@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE PRECEDENCIA — 2026-12-06:** este informe de descubrimiento registra hallazgos y decisiones de un corte histórico del 2026-12-05. La regla reference-only de ese corte quedó sustituida para DATA-30 por DATA-159 y PROJECT_PERMISSIONS.md: se permite adquirir y usar corpus externos para desarrollo, pruebas, evaluación y entrenamiento si la licencia, derechos, términos, privacidad y procedencia cubren cada fuente/release/operación. Esta ficha no autoriza por sí sola una descarga ni habilita importadores; los guards técnicos deben migrarse y cada recurso debe pasar revisión específica.
+
 # DATA-187 — descubrimiento de fuentes web y límites de licencia (2026-12-05)
 
 **Área:** DATA-30 (carpeta 2)  
@@ -39,7 +41,7 @@ En el HEAD examinado el 2026-12-05 existen instrucciones incompatibles:
 
 - AGENTS.md y PROJECT_PERMISSIONS.md fijan el trabajo externo a una allowlist de RUNTIME-30 (1/) y niegan adquisición/uso externo general en DATA-30.
 - 2/INSTRUCCIONES_IA.md conserva DATA-159 como autorización amplia de material lingüístico externo para desarrollo DATA-30.
-- 2/INDICE_OPERATIVO.md declara la política reference-only y mantiene suspendidos los importadores externos.
+- 2/INDICE_OPERATIVO.md conservaba en ese corte la política reference-only; DATA-159 y la aclaración de 2026-12-06 la sustituyen. Los importadores permanecen técnicamente bloqueados hasta migrar guards/manifiestos.
 
 **No se ha eludido el hard-stop de adquisición.** Esta ficha es investigación documental de fuentes oficiales, no descarga ni procesamiento de corpus. Para convertir una candidata en adquisición ejecutable, la autorización vigente de raíz, el registro de fuentes y las pruebas de los guards/workflows deben concordar primero. La autorización de un propietario no sustituye la licencia de la obra o transcripción ni las condiciones legales de acceso del proveedor.
 

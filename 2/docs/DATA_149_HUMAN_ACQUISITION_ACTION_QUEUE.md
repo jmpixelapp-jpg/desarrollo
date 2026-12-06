@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** esta cola es exclusivamente para solicitar y recibir escritos cuya autoría humana se declara como tal. La revisión de idioma, naturalidad y calidad lingüística no requiere revisores humanos: la realiza el asistente de IA por idioma y variante según DATA-189. Las revisiones humanas/firmas que puedan mantenerse en este flujo se limitan a autoría, titularidad, derechos, consentimiento y privacidad, y deben identificarse por separado. Los estados `pending-human-review` y la exigencia de dos revisores lingüísticos descritos más abajo son parte del contrato heredado; el código y los informes que aún los exijan deben migrarse. Esta cola no es requisito para corpus externos licenciados ni para originales asistidos por IA, que conservan clases separadas.
+
 # DATA-149 — cola accionable para recepción de originales humanos
 
 **Fecha:** 4 de diciembre de 2026  

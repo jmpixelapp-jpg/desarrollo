@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE PRECEDENCIA DATA-159 / DATA-189 — 2026-12-06:** este plan contiene decisiones y estados históricos. DATA-30 puede adquirir corpus externos autorizados para desarrollo, pruebas, evaluación y entrenamiento; no rige la antigua política reference-only. La evaluación lingüística la realiza IA conforme a DATA-189; no se exige revisión nativa humana. Los contratos `human-native-language-review` y `pending-native-linguistic-review` son legados pendientes de migración. Las firmas humanas solo acreditan autoría/derechos/privacidad cuando corresponda. Mantener el desarrollo de las tres áreas en paralelo; los gates condicionan únicamente aceptación e integración dependiente.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---
@@ -24,7 +26,7 @@
 ## DATA-151/152 — Wikisource por tag exacto 30/97, INTEGRADO
 
 - PR #319 integrada en `main`, commit `964189e3190e14a8f3ad44beacd9508094fed7c4`.
-- Importador y auditor admiten los 97 tags exactos; cada tag regional exige revisión humana por obra/tag, y los recibos separan derechos de obra y licencia de transcripción.
+- Importador y auditor admiten los 97 tags exactos; cada tag regional exige evidencia de evaluación IA DATA-189 por obra/tag; la revisión de derechos por obra se registra aparte, y los recibos separan derechos de obra y licencia de transcripción.
 - Antes de integrar, Área 2→3 #47256099023 e integración transversal #47256098937 aprobaron build, suites e integración. La ejecución posterior de main #47256618343 terminó globalmente cancelada por un push concurrente, aunque sus 16 pasos de trabajo concluyeron correctamente.
 - No se han recibido obras Wikisource con manifiesto de derechos y revisión regional válidos; la cobertura real de esa fuente permanece en 0. No se cuenta un test de fixtures como adquisición.
 - Ficha: [DATA-151/152](docs/DATA_151_152_WIKISOURCE_EXACT_TAG_COVERAGE.md).
@@ -34,7 +36,7 @@
 1. Aumentar volumen en los 15 idiomas de Tatoeba CC0 insuficientes y encontrar fuentes compatibles para los diez idiomas sin documentos; mantener licencias y atribución por fuente.
 2. Obtener datos regionales explícitos y recibos auditables para no inferir cobertura de variantes desde el idioma base.
 3. Operativizar la recepción de literatura y diálogo humanos en los 194 slots; mantener revisiones, firmas y mínimos por familia.
-4. Ejecutar evaluación independiente por idioma/variante y revisión nativa; no promover perfiles provisionales a runtime aprobado.
+4. Ejecutar evaluación IA DATA-189 por idioma/variante con confianza y abstención; no promover perfiles provisionales a runtime aprobado.
 5. No abrir G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30 a partir de corpus auxiliar, fixtures sintéticas o contadores de catálogo.
 
 ---
@@ -72,7 +74,7 @@ El resultado certifica integridad mecánica, no calidad nativa ni comprensión. 
 ## Entrega integrada en main
 - PR #113 fusionada: commit `be26e85ad022cd92d4b40ded335a1d35cf654001`; PR #112 cerrada como propuesta sustituida.
 - El minero conserva `languages` y añade `byTag` para los 13 tags CJK del catálogo.
-- La cola mantiene candidatos y evidencia train/holdout por tag, canales n-grama e ICU independientes y estados `pending-native-linguistic-review`.
+- La cola mantiene candidatos y evidencia train/holdout por tag, canales n-grama e ICU independientes y estados heredados `pending-native-linguistic-review` (migrar a evidencia DATA-189).
 - Se verificó que los 13 tags suman 415 documentos y que los subtotales concilian con zh 283, ja 66 y th 66.
 
 ## Resultado real de elegibilidad
@@ -87,7 +89,7 @@ El resultado certifica integridad mecánica, no calidad nativa ni comprensión. 
 - Informe persistido: `reports/data114-cjk-candidate-review-by-tag-ci.json`.
 
 ## Límites
-No se inserta léxico automáticamente; candidatos aprobados = 0. Toda superficie queda pendiente de revisión nativa. Los textos originales son asistidos por IA, no humanos certificados ni gold. No cambian DATA-30 ni G-DATA-30/G-EXTRACT-30.
+No se inserta léxico automáticamente; candidatos aprobados = 0. Toda superficie queda pendiente de evaluación IA DATA-189. Los textos originales son asistidos por IA, no humanos certificados ni gold. No cambian DATA-30 ni G-DATA-30/G-EXTRACT-30.
 
 ---
 # DATA-112 — métricas por tag para auditoría de adquisición (3 de diciembre de 2026)
@@ -1542,7 +1544,7 @@ Se implementó una preparación privada para 30 idiomas/97 tags y dos familias i
 
 CI #46714559310: Área 2/3 builds success; Área 2 918/918; auditor success; Área 3 1275/1275; integración 2→3 15/15. CI cruzada #46714559329: builds 1/2/3 success, Área 2 918/918, Área 3 1275/1275, puente 21/21; los únicos fallos fueron tests 320/1002/1004 de Área 1.
 
-**Siguiente paso P0:** recibir originales internos reales por tag/familia, completar sus referencias de autoría/derechos/privacidad, pasar revisión humana independiente y hacer que Área 1 los registre en sus manifiestos. Después ejecutar la ingesta firmada Ed25519 en Área 2. Mantener vacíos los slots que no tengan originales. No crear manuscritos de IA para aparentar datos humanos. No abrir G-DATA-30/G-EXTRACT-30 ni interpretación por plantillas/fixtures.
+**Siguiente paso P0:** recibir originales internos reales por tag/familia, completar sus referencias de autoría/derechos/privacidad, ejecutar evaluación lingüística IA DATA-189, verificar autoría/derechos/privacidad por separado y hacer que Área 1 los registre en sus manifiestos. Después ejecutar la ingesta firmada Ed25519 en Área 2. Mantener vacíos los slots que no tengan originales. No crear manuscritos de IA para aparentar datos humanos. No abrir G-DATA-30/G-EXTRACT-30 ni interpretación por plantillas/fixtures.
 
 ## DATA-27 — unicidad de fuente entre los 97 tags (0.12.75)
 
@@ -1559,7 +1561,7 @@ La inspección de solo lectura de los 30 manifiestos confirma 90 recursos declar
 
 CI de DATA-28 pendiente de verificación: no se marcan typecheck/build/tests como aprobados sin ejecución del HEAD actualizado.
 
-**Siguiente P0:** conseguir originales internos por cada uno de los 97 tags y las familias literaria/dialogal; completar procedencia, derechos y privacidad, revisión humana independiente, registro autorizado en Área 1 e ingesta Ed25519 de Área 2. Los slots sin original permanecen not-received. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano recibido 0, interpretación BLOQUEADA. No sustituir adquisición empírica con fixtures ni muestras IA.
+**Siguiente P0:** conseguir originales internos por cada uno de los 97 tags y las familias literaria/dialogal; completar procedencia, derechos y privacidad, evaluación lingüística IA DATA-189, verificación de autoría humana cuando corresponda, registro autorizado en Área 1 e ingesta trazable en Área 2. Los slots sin original permanecen not-received. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano recibido 0, interpretación BLOQUEADA. No sustituir adquisición empírica con fixtures ni muestras IA.
 ## DATA-29 — registrar la identidad antes de validar el payload (paquete 0.12.77)
 
 Corregir DATA-28 para que cada resourceId parseable/no vacío se incorpore al mapa de colisiones inmediatamente después de leer resource.json, antes de validar JSONL, bytes/hash o llamar al importador. Un recurso con SHA-256 incorrecto no debe desaparecer del control transversal y permitir que otra variante con el mismo ID quede pendiente de revisión.
@@ -1803,7 +1805,7 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - [x] Ejecutar la ingesta de recursos originales en Área 2 y registrar su estado real.
 - [ ] Revisar los 60 recursos léxicos y 30 recursos ortográficos pendientes; no marcarlos aprobados sin revisión y evidencia.
 - [ ] Registrar y auditar las 960 entradas léxicas en borrador sin convertirlas en recursos aprobados automáticamente.
-- [ ] Adquirir documentos narrativos propios para las 30 lenguas y variantes objetivo, con origen, titular, derechos, privacidad y revisión nativa verificables.
+- [ ] Adquirir documentos narrativos propios y corpus externos autorizados para las 30 lenguas/variantes, con origen, titular, derechos y privacidad verificables y evaluación lingüística IA DATA-189.
 - [ ] Demostrar recepción y extracción de documentos reales por idioma mediante recibos de ingesta y spans de origen.
 - [ ] Solo después de demostrar adquisición y revisión, preparar gold humano; mantener interpretación bloqueada hasta cerrar esa etapa.
 
@@ -1917,7 +1919,7 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 
 - Auditar el recibo privado del importador Common Corpus por documento, idioma, tag y licencia; rechazar discrepancias de conteos y datos fuera del workspace privado.
 - Medir cobertura combinada de Tatoeba, Common Voice y Common Corpus para los 30 idiomas base y 97 tags exactos; no inferir tags regionales desde fallback base.
-- Ejecutar una preparación real únicamente cuando exista un subconjunto JSONL licenciado en `2/.private-training-corpus/`; no descargar el dataset completo ni versionar el texto.
+- Ejecutar una preparación real solo después de verificar licencia, términos, derechos, privacidad y procedencia del subconjunto exacto y migrar el guard/manifiesto correspondiente; descargar únicamente el alcance autorizado y no versionar texto externo privado.
 - El auditor en CI valida fixtures de recibo; la cobertura no se cuenta como adquirida hasta que se presente un recibo real local verificable.
 - No altera DATA-30, G-DATA-30/G-EXTRACT-30 ni habilita interpretación o runtime.
 

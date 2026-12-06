@@ -1,3 +1,5 @@
+> **ACLARACIÓN DATA-189 — 2026-12-06:** el estado `pending-native-linguistic-review` de esta cola CJK es heredado. La evaluación lingüística y la clasificación de candidatos corresponden al asistente de IA conforme a DATA-189, con confianza y abstención; no se exige revisión nativa humana. La cola sigue siendo diagnóstica y no crea gold ni inserta términos automáticamente.
+
 # CJK residual candidate miner v5 — palabras ICU completas y n-gramas de límites exactos
 
 **Fecha:** 3 de diciembre de 2026.  

@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** este flujo firmado autentica atestaciones de creador/revisores, no competencia lingüística ni calidad del texto. La evaluación de idioma/variante/naturalidad/calidad la realiza el asistente de IA conforme a DATA-189. Las firmas humanas solo pueden respaldar declaraciones de autoría, titularidad, derechos, consentimiento o privacidad cuando corresponda. Las referencias a evaluación lingüística humana en esta ficha son legado y deben migrarse en esquema, CLI y gates; no son un requisito vigente. La evidencia DATA-189 debe registrarse como resultado independiente y trazable.
+
 # DATA-14.3 — Ingesta de corpus JSONL con revisión autenticada
 
 **Área:** 2 — adquisición real de datos originales  

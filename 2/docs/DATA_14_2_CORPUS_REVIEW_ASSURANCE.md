@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** la atestación Ed25519 autentica quién firmó un payload y qué declaración aceptó; no certifica calidad lingüística. La evaluación lingüística (idioma, variante, naturalidad, coherencia y calidad) la realiza el asistente de IA conforme a DATA-189, sin requisito de revisión humana/nativa. Las firmas y revisiones administrativas que se conserven deben referirse explícitamente a autoría, titularidad, derechos, consentimiento o privacidad, no a una aprobación lingüística. El estado `resource.review.status` y los requisitos de revisores de esta versión son un contrato legado pendiente de migración; no los presentes como gate lingüístico vigente.
+
 # DATA-14.2 — Garantía de revisión en la ingesta de corpus JSONL
 
 **Área:** 2 — adquisición de datos originales  

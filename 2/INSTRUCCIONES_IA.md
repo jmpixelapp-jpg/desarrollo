@@ -1,3 +1,5 @@
+> **ACLARACIÓN OBLIGATORIA DATA-189 — 2026-12-06:** el asistente de IA realiza la evaluación lingüística de los 30 idiomas y 97 variantes; no se exige revisión humana/nativa para idioma, naturalidad, gramática o calidad. Todo resultado debe quedar registrado por idioma/tag con rúbrica, versión del evaluador, puntuación, confianza, errores, regresiones y abstención. Las firmas humanas, cuando procedan, acreditan autoría, titularidad, consentimiento, derechos o privacidad, nunca competencia lingüística. Cualquier estado `pending-native-speaker-review`, `human-native-language-review` o gate equivalente en este documento es legado y requiere migración a evidencia DATA-189; no es una condición normativa vigente. Los estados de derechos/privacidad pendientes sí siguen bloqueando la reutilización de la fuente correspondiente.
+
 > **CONTRIBUCIÓN OBLIGATORIA A COMPRENSIÓN-30 — 2026-12-05:** DATA-30 debe desarrollar y entregar candidatos narrativos estructurados y trazables que permitan a Área 3 comprender obras completas: entidades e identidades; personajes/participantes; acciones y acontecimientos; relaciones entre eventos; referencias y evidencias; tiempo y cronologías; estados y procedencia. Cada candidato debe conservar evidencia, fuente, revisión, incertidumbre y estado; no convertir una extracción en verdad confirmada ni afirmar causalidad no sustentada. El objetivo funcional completo está en [3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md](../3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md). Desarrollar DATA-30 en paralelo con Áreas 1 y 3; las dependencias limitan solo integraciones concretas.
 
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
@@ -18,7 +20,7 @@ El propietario autorizó buscar, adquirir, descargar, almacenar, preparar y util
 
 Los datos externos se conservan con sus propias licencias, procedencia, versiones, hashes, transformaciones, finalidades y particiones. Nunca se etiquetan como escritos originales del proyecto, autoría humana propia ni gold. Cada importador necesita controles técnicos y un manifiesto adaptado a la fuente; la autorización general no permite omitir esas comprobaciones ni eludir restricciones del proveedor.
 
-La vía Wikisource de DATA-148 está habilitada solo mediante `external-training-sources/registry.json` y revisión por obra/jurisdicción. DATA-182 añade el pin obligatorio de pageId, revisionId y licencia de transcripción. Los pipelines genéricos antiguos pueden continuar bloqueados mientras no tengan guardas y manifiestos compatibles; ese bloqueo técnico no equivale a una prohibición general del propietario.
+La vía Wikisource de DATA-148 está especificada, pero el entrypoint y el adaptador permanecen bloqueados por guards heredados hasta completar la migración técnica a DATA-159. DATA-182 define el pin obligatorio de pageId, revisionId y licencia de transcripción; todavía debe verificarse el flujo ejecutable y su CI. Los pipelines genéricos antiguos permanecen bloqueados mientras no tengan guardas y manifiestos compatibles; ese bloqueo técnico no equivale a una prohibición general del propietario.
 
 ### B. Escritos humanos originales propios — DATA-30
 
@@ -71,7 +73,7 @@ Esta ficha solo autoriza el recorrido privado y test-only de DATA-163. Las adqui
 
 - La cola `scripts/build-cjk-residual-review-queue.mjs` exige el bloque `byTag` y que documentos, train, holdout y parciales sumados por tags coincidan exactamente con cada idioma base.
 - Para superficies visibles en ambos niveles, cada canal y métrica de evidencia por tag debe ser menor o igual que el agregado del mismo idioma/canal.
-- No completar datos ausentes ni reconstruir candidatos truncados por top-N. La revisión humana nativa sigue pendiente; no hay inserción automática al léxico.
+- No completar datos ausentes ni reconstruir candidatos truncados por top-N. La evaluación IA DATA-189 sigue pendiente; no hay inserción automática al léxico hasta registrar evidencia y confianza.
 - Pruebas: `tests/cjk-residual-candidate-review-queue.test.mjs`; ficha: [DATA-161](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).
 
 ---
@@ -848,7 +850,7 @@ La auditoría viva del registro v0.3.0 verificó los 30 archivos/960 filas, 48 c
 
 Fallos externos del workflow cruzado: Área 1, tests 320, 961 y 963 (comprobaciones de archivos de referencia); Área 3, test 601 (expectativa textual del catálogo de idiomas). No se modificaron archivos fuera de 2/ para esta entrega.
 
-**Cobertura de producto sin cambios:** los 960 borradores siguen assistant-generated-original-draft y pending-native-speaker-review, fuera de manifest.resources. Los recursos activos anteriores (1.440 filas léxicas y 180 muestras ortográficas) también siguen pendientes de revisión nativa. Corpus literario/dialogal humano recibido: 0. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
+**Cobertura de producto sin cambios:** los 960 borradores siguen assistant-generated-original-draft y pending-native-speaker-review, fuera de manifest.resources. Los recursos activos anteriores (1.440 filas léxicas y 180 muestras ortográficas) conservan un estado de revisión nativa heredado; falta migrar su esquema y ejecutar la evaluación IA DATA-189. Corpus literario/dialogal humano recibido: 0. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
 
 
 ## OWN-02-02 — migración Unicode reversible de consumidores (paquete 0.12.62, 2026-12-01)
@@ -897,7 +899,7 @@ Regla innegociable: todas las filas son `assistant-generated-original-draft`, `h
 
 Ejecutar `npm --prefix 2 run audit:assistant-corpus`. El auditor verifica el registro, el número de variantes/documentos, checksums, procedencia, escritura/dirección y spans UTF-16 ejecutando el observador propio de Área 2. Registra por variante el estado complete/partial y unidades no procesadas, sin imprimir texto. Ficha: `docs/DATA_17_ASSISTANT_GENERATED_CORPUS_PILOT_30_97.md`.
 
-En futuras sesiones, no pedir al propietario que prepare fixtures, muestras o herramientas de QA que pueden generarse originalmente dentro del proyecto. Sí mantener pendiente y explícita cualquier tarea que dependa realmente de autoría humana, revisión nativa competente, adjudicación o firmas reales: no falsificarla ni reemplazarla por IA. La fase de interpretación sigue BLOQUEADA hasta superar las puertas oficiales.
+En futuras sesiones, no pedir al propietario que prepare fixtures, muestras o herramientas de QA que pueden generarse originalmente dentro del proyecto. Mantener pendientes las tareas que dependan realmente de autoría humana declarada, consentimiento, titularidad, derechos, privacidad o firmas verificables; no falsificarlas. La evaluación lingüística no depende de esas personas: la realiza IA según DATA-189. La fase de interpretación permanece sujeta a sus gates oficiales.
 
 
 ### DATA-17.2 — evidencia CI y continuidad (2026-12-01)
@@ -1019,7 +1021,7 @@ Paquete **0.12.75**. El preflight de recepción ahora compara los 194 slots y bl
 
 El informe pasa a versión **0.2.0** y emite únicamente contadores de grupos/slots en conflicto, nunca `sourceId`, hashes del texto ni manuscritos. Se añaden pruebas negativas para ambos tipos de duplicación. No se rechaza que el mismo autor interno escriba en varios idiomas: se contrasta identidad de la fuente, no del autor.
 
-Ficha: `docs/DATA_27_CROSS_VARIANT_SOURCE_UNIQUENESS.md`. Este control no detecta paráfrasis/traducciones encubiertas ni autentica autoría/competencia/derechos; siguen necesarias revisión humana independiente y firmas Ed25519. No abre puertas P0.
+Ficha: `docs/DATA_27_CROSS_VARIANT_SOURCE_UNIQUENESS.md`. Este control no detecta paráfrasis/traducciones encubiertas ni autentica autoría/competencia/derechos; siguen necesarias la evaluación lingüística IA DATA-189 y, por separado, las atestaciones de autoría/derechos/privacidad que correspondan. No abre puertas P0.
 
 **CI DATA-27:** workflow Área 2→3 #46717402787 aprobado: Área 2 **920/920**, auditor QA success, Área 3 **1294/1294** e integración 2→3 **15/15**. Workflow cruzado #46717402704: builds 1/2/3 success, Área 2 920/920, Área 3 1294/1294 e integración 1→2→3 21/21; Área 1 falló tests 320/870/1009/1011. No corresponden a Área 2. G-DATA-30 y G-EXTRACT-30 no se modifican.
 ## 27. Continuidad DATA-28 — unicidad del resourceId y estado real del catálogo (2026-12-01)
@@ -1028,7 +1030,7 @@ El preflight DATA-28 (paquete 0.12.76, informe 0.3.0) exige `resourceId` no vac�
 
 Auditoría read-only del registro y los 30 manifiestos de Área 1: 30 paquetes, 97 tags, 90 recursos declarados (3 por paquete: lexicon core/expanded y orthography-unicode); los 90 tienen revisión pending y variantTags limitado al idioma base. No se encontró otra familia de recursos. No modificar Área 1 desde esta carpeta ni tratar esas muestras como corpus humano/gold.
 
-Al continuar, consultar HEAD de main y el estado CI exacto posterior a DATA-28. No afirmar typecheck/build/tests aprobados sin ejecución. G-DATA-30 y G-EXTRACT-30 siguen 0/30; corpus literario/dialogal humano recibido 0; interpretación BLOQUEADA. La tarea P0 pendiente es conseguir originales internos reales por cada tag/familia, completar procedencia/derechos/privacidad, revisión humana independiente, registro autorizado en Área 1 y luego ingesta Ed25519 en Área 2. Mantener vacíos y not-received los slots sin original. No generar texto para fingir corpus ni importar contenido/software de terceros.
+Al continuar, consultar HEAD de main y el estado CI exacto posterior a DATA-28. No afirmar typecheck/build/tests aprobados sin ejecución. G-DATA-30 y G-EXTRACT-30 siguen 0/30; corpus literario/dialogal humano recibido 0; interpretación BLOQUEADA. La tarea P0 pendiente es conseguir originales internos reales por cada tag/familia, completar procedencia/derechos/privacidad, evaluación lingüística IA DATA-189, registro trazable e ingesta en Área 2. Mantener vacíos y not-received los slots sin original. No generar texto para fingir corpus ni importar contenido/software de terceros.
 ## 28. Continuidad DATA-29 — detectar IDs declarados aunque falle el payload (2026-12-01)
 
 DATA-29, paquete 0.12.77, corrige el orden de detección en el preflight privado. Todo resourceId parseable y no vacío se registra en memoria en cuanto se lee resource.json, antes de validar bytes, hash, estructura o llamar al importador. Así, un recurso inválido con ese ID también bloquea otra variante que pretenda reutilizarlo. Prueba específica: primer tag con SHA-256 incorrecto y segundo tag con mismo resourceId, pero payload/sourceId/texto distintos; ambos slots quedan blocked. Ficha: docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md.
@@ -1040,7 +1042,7 @@ La situación empírica no cambia: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, c
 
 El paquete 0.12.78 amplía la unicidad de resourceId a cualquier par de slots distintos del staging privado, incluidas las dos familias literary-corpus y dialogue-corpus del mismo tag BCP 47. El informe 0.4.0 expone duplicateResourceIdGroupCount y duplicateResourceIdCount; conserva crossVariantDuplicateResource* como alias. DATA-27 mantiene su control de sourceId y texto exacto entre tags. Leer docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md y ejecutar la prueba nueva en tests/original-source-intake-workspace.test.mjs.
 
-La CI del HEAD DATA-30 debe consultarse antes de declarar build/typecheck/tests aprobados. La situación empírica sigue en G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. No crear corpus de prueba para simular cobertura. Priorizar la recepción de originales internos reales, su revisión humana independiente y la ingesta firmada; no incorporar contenido ni programas funcionales de terceros.
+La CI del HEAD DATA-30 debe consultarse antes de declarar build/typecheck/tests aprobados. La situación empírica sigue en G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. No crear corpus de prueba para simular cobertura. Priorizar la recepción de originales internos reales, su evaluación lingüística IA DATA-189, la verificación separada de derechos/privacidad y la ingesta trazable; no incorporar contenido ni programas funcionales de terceros.
 ## 30. Continuidad DATA-30.1 — claims de recurso sin payload (2026-12-01)
 
 Paquete 0.12.79, informe 0.5.0. El preflight debe consultar resource.json cuando documents.jsonl esté vacío: si no hay resource.json, mantener not-received; si existe y declara resourceId no vacío, bloquear por payload ausente y registrar esa identidad para la comparación global entre slots. No inferir IDs ni modificar silenciosamente plantillas. Prueba: un slot declarado pero vacío y otro con el mismo ID y payload válido deben quedar ambos blocked. La ficha vigente es docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
@@ -1293,7 +1295,7 @@ Paquete 0.16.0. Existe `npm --prefix 2 run report:original-coverage -- --project
 
 **CI comprobada en el HEAD de la entrega:** `b23e53a6f09327ed1151cd305cca671f197667a3`; [run 46816674139](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46816674139) success. Typecheck/build de `2/` correctos, 1.013/1.013 tests de `2/`, auditoría QA 30/97 success e integración 2→3 success (1.556 tests de `3/` y 16 integraciones). Al continuar, revisar si `main` avanzó más allá de ese HEAD y revalidar solo si hubo cambios posteriores.
 
-**Al continuar:** usar el reporte `report:original-coverage`... Ejecutar el reporte solo contra el workspace real que se indique/disponible; no rellenar ni fabricar documentos para mejorar las cifras. Usar cada brecha para orientar la recepción de originales creados por el proyecto, diferenciados por variante y familia. Exigir el mínimo estructural ya definido por el intake, revisión competente verdadera y evidencia verificable; mantener separadas autoría humana, revisión y firma.
+**Al continuar:** usar el reporte `report:original-coverage`... Ejecutar el reporte solo contra el workspace real que se indique/disponible; no rellenar ni fabricar documentos para mejorar las cifras. Usar cada brecha para orientar la recepción de originales creados por el proyecto, diferenciados por variante y familia. Exigir el mínimo estructural ya definido por el intake, evaluación IA DATA-189 trazable y evidencia verificable; mantener separadas autoría humana, revisión y firma.
 
 El reporte no es corpus y no acredita ningún avance empírico: no cuenta fixtures, contenido AI-assisted ni traducciones como textos humanos. No subir el workspace privado al repositorio. Mantener G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 hasta nueva evidencia real admitida; interpretación BLOQUEADA. No tocar carpetas 1 ni 3. Próximo desarrollo: cerrar la recepción de originales reales por variante/familia y fortalecer las verificaciones que las muestras auténticas muestren necesarias; no añadir otra capa de métricas vacías en lugar de datos.
 

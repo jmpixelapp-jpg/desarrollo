@@ -1,4 +1,4 @@
-name: Windows private corpus launcher — reference-only hard stop
+name: Windows RUNTIME-30 private corpus launcher — scoped allowlist hard stop
 
 on:
   push:
@@ -32,12 +32,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-reference-only-launcher-${{ github.ref }}
+  group: windows-runtime30-corpus-launcher-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   windows-policy-check:
-    name: Verify Windows launchers hard-stop external corpus operations
+    name: Verify RUNTIME-30 Windows launchers enforce the scoped external-source allowlist
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -56,5 +56,5 @@ jobs:
       - name: Build project-owned code
         run: npm run build --prefix 1
 
-      - name: Verify launchers and PowerShell refuse all third-party corpus acquisition/import/training
+      - name: Verify RUNTIME-30 launchers and PowerShell refuse sources outside the exact runtime allowlist
         run: node --test 1/tests/external-corpus-policy-hard-stop.test.mjs

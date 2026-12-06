@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   acquire-and-test:
-    if: false # OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03: no external corpus acquisition, storage, inspection, processing or evaluation.
+    if: false # Historical DATA-163 test-only workflow retained for traceability; new DATA-30 acquisition follows DATA-159 and requires migrated guards/manifests. Do not reuse this legacy job as a generic intake.
     name: Acquire one CC0 human work privately and test Area 2
     runs-on: ubuntu-latest
     timeout-minutes: 20

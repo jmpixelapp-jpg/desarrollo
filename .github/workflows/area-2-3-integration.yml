@@ -49,6 +49,10 @@ jobs:
           npm run typecheck --prefix 2
           npm run build --prefix 2
 
+      - name: Audit DATA-30 external source governance (read-only, no corpus access)
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: npm run audit:external-source-governance --prefix 2
+
       - name: Type-check and build Folder 3 independently
         id: build_area3
         run: |
@@ -56,14 +60,14 @@ jobs:
           npm run build --prefix 3
 
       - name: Prepare DATA-101 and mine CJK unresolved sequences with document holdout
-        if: false # Corpus acquisition/mining workflows remain disabled under the reference-only owner policy.
+        if: false # Pending DATA-30-specific guard, source manifest and integrity-test migration; owner permission is governed by DATA-159, not the former reference-only policy.
         run: |
           npm run prepare:cjk-residual-supplement --prefix 2
           npm run prepare:cjk-regional-supplement --prefix 2
           npm run mine:cjk-residual-candidates --prefix 2
 
       - name: Acquire DATA-110 community service writings across 30 base languages
-        if: false # DATA-110 external/community writing acquisition is not authorized by the current owner policy.
+        if: false # Pending source/author rights, consent, provenance and intake controls; this is a source-specific hold, not a blanket DATA-30 prohibition.
         run: npm run prepare:original-community-service-stories-30 --prefix 2
 
       - name: Prepare the private original-source intake workspace (30 languages / 97 tags / 194 slots)
@@ -87,7 +91,7 @@ jobs:
 
       - name: Export privacy-safe DATA-149 human acquisition queue
         id: human_acquisition_queue
-        if: false # Human acquisition queue export is not part of reference-only development.
+        if: false # Private author-intake queue is not exported from CI; this is a privacy/output control, not a human linguistic-validation gate.
         run: |
           npm run report:human-acquisition-queue --prefix 2 -- --project-id motor-literario --workspace 2/.private-source-intake-v2 --format csv --output "$RUNNER_TEMP/area2-human-acquisition-queue.csv"
 
@@ -125,8 +129,8 @@ jobs:
           }));
           NODE
 
-      - name: External corpus overlap audit (retired by reference-only owner policy)
-        if: false # External third-party corpus audits/imports are not authorized under OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03.
+      - name: External corpus overlap audit (pending DATA-30 importer/guard migration)
+        if: false # Pending DATA-30-specific guard and source-rights migration; keep disabled until each source operation is reviewed and tested under DATA-159.
         run: npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report
 
       - name: Run Folder 2 unit suite

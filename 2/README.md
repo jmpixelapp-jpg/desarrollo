@@ -1,3 +1,7 @@
+> **POLÍTICA VIGENTE — 2026-12-06:** DATA-30 puede adquirir/usar corpus externos para desarrollo y entrenamiento bajo DATA-159 y PROJECT_PERMISSIONS.md, con revisión de derechos/licencia/privacidad por recurso. La allowlist cerrada corresponde solo a RUNTIME-30. La evaluación lingüística la realiza el asistente de IA; no se exige validación humana/nativa/independiente externa. Los requisitos de autoría, firmas, derechos y privacidad se mantienen separados. Las entradas históricas incompatibles de este archivo quedan sustituidas y no son instrucciones actuales. Protocolo: DATA-189. Matriz: DATA-190.
+
+---
+
 > **PAPEL EN COMPRENSIÓN-30:** DATA-30 es el productor de evidencia y estructura narrativa upstream para la interpretación global de Área 3. Debe aportar identidades candidatas, participantes, acciones, eventos, relaciones y tiempo con procedencia e incertidumbre; Área 3 desarrolla conocimiento por personaje, diálogo contextual, causalidad, contradicciones, consecuencias y coherencia multidocumento. Véase [objetivo funcional obligatorio COMPRENSIÓN-30](../3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md). No confundir disponibilidad de datos ni conteo de documentos con comprensión validada.
 
 [política vinculante de desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md) · Las tres áreas trabajan simultáneamente; los gates no bloquean trabajo independiente.
@@ -10,7 +14,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite consultar fuentes externas lícitamente solo como referencia técnica; no autoriza adquirir, descargar, copiar, importar, almacenar, procesar ni reutilizar corpus externos, tampoco para fixtures, evaluación o entrenamiento. Los materiales externos históricos permanecen en cuarentena y no cuentan como cobertura de los 194 slots propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). La documentación DATA-159 se conserva como historial y no concede permisos vigentes.
+**Prioridad DATA-30:** adquirir y preparar datos reales en los 30 idiomas y 97 tags, con corpus externos autorizados bajo DATA-159 y originales propios por su intake separado. Los externos pueden usarse en desarrollo/entrenamiento si la licencia y condiciones lo permiten; no incrementan los contadores de originales propios ni se etiquetan como gold. La evaluación lingüística la realiza el asistente de IA conforme a DATA-189. Guards históricos que bloqueen fuentes siguen requiriendo migración técnica; no se permite saltarlos.
 
 ## Punto de entrada
 
@@ -18,10 +22,12 @@
 - [Mandato de trabajo](INSTRUCCIONES_IA.md)
 - [Plan y criterios de aceptación](PLAN_DE_TRABAJO.md)
 - [DATA-159 — autorización y trazabilidad de materiales externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md)
+- [DATA-192 — bitácora de armonización documental](docs/DATA_192_DOCUMENTATION_HARMONIZATION_LOG_2026-12-06.md)
 - [DATA-178 — procedimiento de adquisición y preparación en seis pasos](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md)
 - [DATA-179 — declaración de autoría humana e intake v2](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
+- [DATA-191 — verdad operativa de permisos, documentación y ejecución](docs/DATA_191_DATA30_DOCUMENTATION_AND_EXECUTION_TRUTH.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
@@ -90,7 +96,7 @@ DATA-112 está integrado en `main` mediante PR #110 (`747cbfa`). El auditor publ
 
 ## Estado operativo — adquisición de 30 idiomas y brechas abiertas (3 de diciembre de 2026)
 
-DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquireSourceText` (30 idiomas base + 67 variantes), 0 parciales, 0 discrepancias de escritura/dirección y deduplicación frente a 2.862 documentos previos. La adquisición registró 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). No demuestra revisión nativa, calidad semántica ni condición gold.
+DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquireSourceText` (30 idiomas base + 67 variantes), 0 parciales, 0 discrepancias de escritura/dirección y deduplicación frente a 2.862 documentos previos. La adquisición registró 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). No demuestra evaluación lingüística IA de cada variante, calidad semántica ni condición gold.
 
 La verificación de DATA-109 sobre el main actual (commit `434175ff5f34f6bd43c40068c9cb45251dacbd9e`) confirmó 2.989/2.989 escritos procesados completos, cobertura de 30 idiomas/97 tags, 0 parciales y 0 discrepancias. Totales: 973.074 puntos de código, 930.195 grafemas, 329.996 unidades y 46.124 grafemas no resueltos. El minero CJK v5 procesó 415 documentos con 337 train/78 holdout y 43 candidatos n-grama + 179 palabras completas ICU en canales separados. CI [47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440) y [47128926472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472) success.
 
@@ -98,7 +104,7 @@ La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2
 
 **Frentes que siguen abiertos:**
 - Minería CJK: CI confirmado sobre 415 documentos (zh 283, ja 66, th 66): 43 candidatos n-grama y 179 palabras completas ICU por canales separados, con holdout documental y sin inserción automática. Véase `reports/data109-cjk-whole-word-mining-ci.json`.
-- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) se conserva **solo como referencia de metadatos**. La política vigente no autoriza descargar paquetes, importar transcripciones, extraer audio ni procesar esos datos en pipelines. No ejecutar instrucciones de DATA-78/126/127. Para desarrollo, consultar las fichas como referencia lícita y crear ejemplos/datos propios desde cero.
+- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) es evidencia de catálogo, no recibo de adquisición. DATA-30 puede adquirir campos textuales solo si el release, licencia CC0, términos, campos y privacidad cubren el uso concreto; esta autorización no habilita audio ni datos de hablantes por analogía. Los importadores antiguos requieren migración de guards y manifiestos antes de ejecutarse.
 - Tatoeba CC0: 86.952 registros y cinco perfiles fueron cifras de una ejecución anterior. **Resultado histórico/no reutilizable:** no usar esos archivos, registros ni perfiles; no se consideran recursos propios, material de producto ni permiso para repetir descargas o entrenamiento.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
 
@@ -109,7 +115,7 @@ En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originale
 - **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
 - **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
 - **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
-- **Common Voice v27 — registro histórico de catálogo:** las notas de versiones anteriores describen qué campos contenía cada paquete y qué filtros de privacidad se habían propuesto. No son instrucciones de descarga/importación bajo la política actual. Solo se permiten consultas lícitas de metadatos como referencia; no descargar, importar `validated_sentences.tsv`, transcripciones o audio. Fuentes de referencia: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
+- **Common Voice v27 — registro histórico de catálogo:** las notas de versiones anteriores describen qué campos contenía cada paquete y qué filtros de privacidad se habían propuesto. No son instrucciones de descarga/importación bajo la política actual. La ficha de catálogo no constituye autorización automática de cada paquete. Los datos textuales pueden adquirirse bajo DATA-159 tras verificar release, licencia, términos, privacidad y campos; no adquirir audio ni datos de hablantes por analogía. Fuentes de referencia: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
 - **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
 
 DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.
@@ -122,7 +128,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Bajo la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`, los materiales externos solo se pueden consultar lícitamente como referencia técnica: no se pueden adquirir, incorporar, procesar, evaluar ni usar para entrenamiento. Los recursos externos históricos permanecen en cuarentena y separados del corpus original propio, del intake de autoría humana y de los conjuntos gold.
+El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Los materiales externos pueden adquirirse y utilizarse para desarrollo/entrenamiento conforme a DATA-159 y con revisión de derechos por recurso. Se mantienen separados del corpus original propio, del intake de autoría humana y de los conjuntos gold.
 
 ## Historial de entregas y métricas anteriores
 
@@ -161,9 +167,13 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 - [DATA-87 — candidatos léxicos chinos del corpus propio](docs/DATA_87_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md)
 
 
+## Estado operativo de corpus externos — permiso y ejecución no son lo mismo
+
+La política vigente permite adquirir y utilizar corpus externos en DATA-30 cuando los derechos y términos concretos lo permiten. Sin embargo, los comandos npm heredados continúan delegando en el guard compartido de Área 1 y no ejecutan adquisiciones. La autorización normativa no es una prueba de que un importador esté operativo. Estado detallado y contratos pendientes: [DATA-191](docs/DATA_191_DATA30_DOCUMENTATION_AND_EXECUTION_TRUTH.md).
+
 ## Historial de pipelines externos — estado histórico y guardas actuales
 
-Los comandos DATA-78 y sus métricas se conservan únicamente como historial técnico. Su bloqueo refleja la política vinculante actual: no se autoriza adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos, independientemente de la licencia abierta declarada por un dataset. Las fuentes externas pueden consultarse lícitamente solo como referencia técnica; no reactivar scripts antiguos ni rutas de adquisición. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
+Los comandos DATA-78 y sus métricas se conservan como historial técnico. Su bloqueo actual refleja guards heredados pendientes de migración, no una prohibición general de corpus externos en DATA-30. No reactivar scripts antiguos ni saltar guards; primero adaptar manifiestos, derechos, privacidad y tests según DATA-159. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
@@ -213,7 +223,7 @@ Lote independiente de 30 documentos (uno por idioma base), tres párrafos por do
 
 Documentación: [auditoría global](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md), [minería CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md), [auditoría CJK](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md) y [cobertura de entrenamiento externo](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
 
-Cola de revisión CJK con superficies sugeridas y evidencias train/holdout (sin pasajes ni IDs): `reports/cjk-residual-candidate-review-queue-2026-12-03.json`. Revisión nativa pendiente; no insertar automáticamente.
+Cola de revisión CJK con superficies sugeridas y evidencias train/holdout (sin pasajes ni IDs): `reports/cjk-residual-candidate-review-queue-2026-12-03.json`. Evaluación lingüística IA pendiente; no insertar automáticamente.
 
 **Regeneración reproducible:** `npm --prefix 2 run mine:cjk-residual-candidates:with-review-queue` ejecuta el minero v5 y genera `reports/cjk-residual-candidate-review-queue.json`, uniendo canales por superficie, marcando solapamientos y preservando evidencia train/holdout. Ficha: `docs/CJK_RESIDUAL_REVIEW_QUEUE.md`.
 
@@ -235,11 +245,11 @@ El auditor de cobertura externa ahora admite un recibo agregado de PleIAs Common
 
 ## Ingesta local de puntuación y tipografía — revisión pendiente
 
-Área 2 incorpora ahora un lector específico para la familia `punctuation-typography`. Comprueba exactamente seis tipos de muestra por tag base, variante, dirección, escritura, puntos de código, byteLength y SHA-256. El informe solo emite metadatos agregados, mantiene la revisión en `pending` y no devuelve los textos ni activa reglas de runtime. Las 30 familias registradas equivalen a 180 muestras propias pendientes de revisión nativa y de derechos; no son corpus humano ni gold.
+Área 2 incorpora ahora un lector específico para la familia `punctuation-typography`. Comprueba exactamente seis tipos de muestra por tag base, variante, dirección, escritura, puntos de código, byteLength y SHA-256. El informe solo emite metadatos agregados, mantiene la revisión en `pending` y no devuelve los textos ni activa reglas de runtime. Las 30 familias registradas equivalen a 180 muestras propias pendientes de evaluación lingüística por IA y de revisión de derechos; no son corpus humano ni gold.
 
 ---
 
-## Corte operativo — hard-stops de corpus externo y cola de revisión humana (2026-12-04)
+## Registro histórico — hard-stops de corpus externo y cola de intake humano (2026-12-04)
 
 ### Bloqueo a nivel de función
 
@@ -255,20 +265,20 @@ El auditor de cobertura externa ahora admite un recibo agregado de PleIAs Common
 - [Integración transversal #47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187), mismo commit: `success`; builds 1/2/3, suites de las tres áreas, auditorías de paquetes/muestras originales y pruebas reales de integración entre áreas.
 - [Regresión sintética y hard-stop #47280335240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335240): adquisición/entrenamiento externo `skipped`, conforme a la política vigente.
 
-### Cola de revisión humana
+### Intake de autoría humana y verificaciones administrativas
 
-El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47279963026) publicó el artefacto `area2-human-acquisition-queue` (1.175 bytes, metadatos/cola sin textos fuente). El workspace distingue 30 idiomas base, 97 tags y 194 espacios de revisión. **Un espacio de revisión no es una respuesta humana ni una aprobación**: las revisiones competentes, los derechos/consentimientos y la adjudicación siguen pendientes.
+El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47279963026) publicó el artefacto `area2-human-acquisition-queue` (1.175 bytes, metadatos/cola sin textos fuente). El workspace distingue 30 idiomas base, 97 tags y 194 espacios de revisión. **Un espacio de intake no es una respuesta ni una aprobación**: la autoría, los derechos/consentimientos y las firmas administrativas siguen pendientes. Esta cola no es una cola de validación lingüística.
 
 ### Gates que no cambian
 
 - `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
 - Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
-- Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
-- **Regla vigente (2026-12-05):** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. La autorización de uso externo del 4 de diciembre quedó supersedida. No adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos. Mantener materiales de terceros en cuarentena y continuar con datos originales propios y fixtures sintéticos.
+- Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren evaluación lingüística IA por tag, evidencia y regresiones.
+- **Regla histórica (2026-12-05, sustituida el 2026-12-06):** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. Los hard-stops implementados bajo esa política siguen en el código hasta migrarlos; no constituyen una prohibición vigente de adquisición DATA-30. La autorización actual está en DATA-159 y PROJECT_PERMISSIONS.md.
 
-**Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
+**Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30 ni G-EXTRACT-30; la evaluación lingüística vigente es por IA y debe acreditarse por idioma/tag.
 
 
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal; no es escritura humana ni gold. Los corpus externos pueden adquirirse y utilizarse para desarrollo/entrenamiento conforme a DATA-159, después de revisar los derechos y términos de cada recurso. Los guards heredados de LitBank, Tatoeba, Common Voice y otras fuentes deben migrarse antes de ejecutar los importadores; no se permite saltarlos. Las tres áreas avanzan en paralelo.

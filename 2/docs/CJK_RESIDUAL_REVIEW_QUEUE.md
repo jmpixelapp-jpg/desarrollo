@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** los estados `pending-native-linguistic-review` de esta cola son heredados. La evaluación de idioma, variante y clasificación léxica corresponde al asistente de IA conforme a DATA-189, con confianza y abstención; no se exige revisión nativa humana. La cola sigue siendo diagnóstica y no inserta términos automáticamente ni constituye gold.
+
 # DATA-111 — generación reproducible de la cola de revisión CJK
 
 ## DATA-114 — evidencia de revisión por variante regional

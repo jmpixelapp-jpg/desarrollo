@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** la evaluación lingüística de una obra y la asignación de idioma/variante se realizan mediante el protocolo IA DATA-189, con confianza, abstención y evidencia por tag; no se exige revisión nativa humana. La revisión por obra/revisión de Wikisource sigue siendo necesaria para derechos, edición, jurisdicción, atribución, licencia y pin exacto de la fuente. La frase «no asignar tags regionales sin revisión nativa humana» queda sustituida por «no asignar un tag regional sin evidencia suficiente de DATA-189; si el evaluador no alcanza confianza, registrar abstención y no asignar el tag». No confundir evaluación lingüística con revisión jurídica.
+
 # DATA-182 — pin exacto de revisión y licencia en adquisición Wikisource
 
 **Fecha:** 4 de diciembre de 2026 (America/Sao_Paulo)  
@@ -51,7 +53,7 @@ Las pruebas usan respuestas controladas de API: validan la lógica de seguridad,
 
 1. Obtener una ejecución CI no cancelada del estado actual y confirmar los nuevos casos de pins ausentes y el User-Agent `0.3.0`; el run 47454971947 valida el endurecimiento anterior, no esos dos cambios posteriores.
 2. Preparar un primer manifiesto Wikisource solo con una obra concreta, edición, jurisdicción, revisor y revisión efectivamente examinados, más el pin de metadatos; si cambia cualquier dato, volver a revisar.
-3. Extender cobertura de fuentes externas por idioma base con expedientes concretos; no asignar tags regionales sin revisión nativa humana.
+3. Extender cobertura de fuentes externas por idioma base con expedientes concretos; no asignar tags regionales sin evidencia suficiente de DATA-189; registrar abstención cuando no alcance la confianza requerida.
 4. Continuar recibiendo originales humanos propios por DATA-178/179/180, sin convertir material externo o sintético en autoría propia.
 
 ## Archivos

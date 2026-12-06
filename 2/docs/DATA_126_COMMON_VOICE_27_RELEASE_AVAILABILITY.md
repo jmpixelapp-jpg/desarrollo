@@ -1,6 +1,6 @@
 # DATA-126 — evidencia de disponibilidad de Common Voice v27.0
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **ACLARACIÓN DE POLÍTICA VIGENTE — 2026-12-06:** esta ficha conserva resultados y decisiones históricas de una ejecución anterior. La prohibición reference-only de 2026-12-03 quedó sustituida para DATA-30 por DATA-159 y PROJECT_PERMISSIONS.md: ahora se pueden adquirir/utilizar corpus externos para desarrollo y entrenamiento cuando la licencia, los términos, la privacidad y los derechos de cada recurso y release cubran la operación concreta. Esta nota no aprueba automáticamente reutilizar el archivo, perfil o artefacto histórico: verificar de nuevo versión, campos, licencia, procedencia, condiciones, retención y permisos; migrar los guards técnicos antes de ejecutar importadores. La allowlist cerrada de RUNTIME-30 no limita DATA-30. Los resultados históricos no equivalen a cobertura 30/97 ni a gold.
 
 
 **Área:** 2 — adquisición de datos auxiliares.  

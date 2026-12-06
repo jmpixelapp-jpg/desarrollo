@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE PRECEDENCIA — 2026-12-06:** este documento conserva entradas históricas. Las restricciones reference-only de 2026-12-03 y las exigencias de revisión lingüística humana/nativa quedaron sustituidas para DATA-30 por DATA-159 y DATA-189. DATA-30 puede adquirir corpus externos para desarrollo, pruebas, evaluación y entrenamiento tras revisión de derechos/licencia/términos/privacidad por fuente y release. La evaluación lingüística la realiza el asistente de IA; no se exige validación humana/nativa. Los estados `pending-native-speaker-review` son etiquetas de esquema históricas pendientes de migración, no gates vigentes. Las comprobaciones humanas de autoría, consentimiento, titularidad, derechos y privacidad siguen separadas. La allowlist cerrada de RUNTIME-30 no limita DATA-30. El desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo; los gates solo condicionan la integración/interpretación que dependa de entradas no acreditadas.
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)
@@ -51,7 +53,7 @@ Se incorporó una fuente alternativa sueca mejor resoluble que la candidata inic
 - DATA-163: 1 recurso/1 texto distinto, 1 documento completo, 0 parciales, `auditStatus=passed`, `coverageStatus=incomplete`, SHA-256 de artefacto y texto preparado verificados en staging; 52 advertencias de observación, 0 omisiones.
 - La extracción respeta el orden del spine y conserva límites de párrafo/estructura en TXT UTF-8. El texto y los manifiestos vivieron sólo en un workspace temporal privado; la limpieza final terminó success. No hay un corpus sueco persistente en el repositorio.
 - Derechos: Litteraturbanken identifica la edición de 1901, declara que la edición subyacente carece de restricciones conocidas y licencia CC0 para el e-book. Svenska Akademien registra que Selma Lagerlöf murió el 16-03-1940; el cómputo del art. 41 de la Lei 9.610/1998 termina el 31-12-2010 y sitúa la entrada en dominio público en Brasil el 01-01-2011. Esta es una revisión documental del proyecto, no un dictamen jurídico.
-- Calidad: Litteraturbanken describe sus e-texts como cuidadosamente revisados y basados en primeras ediciones o ediciones académicas; esta muestra todavía no tiene revisión nativa independiente del proyecto. Las 52 advertencias son límites/señales de observación, no fallos de adquisición ni aprobación semántica.
+- Calidad: Litteraturbanken describe sus e-texts como cuidadosamente revisados y basados en primeras ediciones o ediciones académicas; esta muestra todavía no tiene evaluación lingüística IA DATA-189 registrada. Las 52 advertencias son límites/señales de observación, no fallos de adquisición ni aprobación semántica.
 - Estado agregado de pruebas privadas: siete idiomas base con una muestra técnica adquirida y auditada (`ta`, `es`, `en`, `fr`, `pt`, `it`, `sv`), siete documentos completos, cero parciales; totales acumulados entre los dos lotes: **2.074.052 bytes de fuente, 1.761.409 puntos de código observados y 271 advertencias**. No es cobertura de todos los subgéneros, dialectos ni 97 tags.
 - La antigua candidata sueca *Bannlyst* (1918) queda en estado bloqueado para adquisición: los endpoints de página probados desde runner devolvieron el shell genérico de Litteraturbanken en vez del e-text. Aunque la ficha pública declara CC0, las notas editoriales visibles requieren aclaración y no se recibió texto para preparar. No se cuenta como fuente adquirida.
 - Límites: ningún escrito entra a DATA-30 de producción, entrenamiento, producto, runtime o gold; las muestras son privadas y se eliminan al final de CI. `G-DATA-30`, `G-EXTRACT-30` y COMPRENSIÓN-30 no cambian.
@@ -494,7 +496,7 @@ El corpus alcanza 1.843 escritos: 570 base y 1.273 regionales, diecinueve por ta
 
 ---
 
-## Corte operativo — hard-stops de corpus externo y cola de revisión humana (2026-12-04)
+## Corte histórico — hard-stops técnicos de corpus externo e intake de autoría humana (2026-12-04)
 
 ### Bloqueo a nivel de función
 
@@ -510,7 +512,7 @@ El corpus alcanza 1.843 escritos: 570 base y 1.273 regionales, diecinueve por ta
 - [Integración transversal #47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187), mismo commit: `success`; builds 1/2/3, suites de las tres áreas, auditorías de paquetes/muestras originales y pruebas reales de integración entre áreas.
 - [Regresión sintética y hard-stop #47280335240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335240): adquisición/entrenamiento externo `skipped`, conforme a la política vigente.
 
-### Cola de revisión humana
+### Intake de autoría humana y verificaciones administrativas
 
 El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47279963026) publicó el artefacto `area2-human-acquisition-queue` (1.175 bytes, metadatos/cola sin textos fuente). El workspace distingue 30 idiomas base, 97 tags y 194 espacios de revisión. **Un espacio de revisión no es una respuesta humana ni una aprobación**: las revisiones competentes, los derechos/consentimientos y la adjudicación siguen pendientes.
 
@@ -531,7 +533,7 @@ Se completó el primer recorrido real DATA-163 de extremo a extremo en [workflow
 - Una obra / un texto distinto, tag `ta`, familia literaria; representatividad real del informe: **1/30 idiomas** y **1/97 tags**. No hay muestra de diálogo.
 - Bytes e integridad: SHA-256 verificado, evidencia CC0 coincidente; manifiesto con obra, edición y transcripción separados. Revisiones exactas fijadas a `oldid=1960136` (ficha de derechos) y `oldid=1960143` (página textual).
 - Observación técnica: 90.253 puntos de código, 90.253 unidades procesadas, 1 documento completo técnicamente, 0 parciales, 33 advertencias y 0 omisiones. Staging efímero total: 246.117 bytes.
-- QA lingüístico: `languageFit=mixed`, no `consistent`. El recorrido técnico pasó, pero la homogeneidad lingüística del documento requiere revisión competente; no se afirma calidad nativa/semántica.
+- QA lingüístico: `languageFit=mixed`, no `consistent`. El recorrido técnico pasó, pero la homogeneidad lingüística del documento requiere evaluación IA DATA-189 con confianza/abstención; no se afirma calidad lingüística/semántica hasta registrar esa evidencia.
 - El contenido fuente no se incorporó a Git ni a DATA-30; el workflow borró el workspace temporal. El informe agregado no publica texto ni identificadores privados.
 
 La ampliación documental DATA-165 (`docs/DATA_165_MULTILINGUAL_CLASSICS_CANDIDATE_COVERAGE_AND_GAPS.md`) inventaría 97 registros candidatos agrupados en 27/30 idiomas de una colección pública, pero son candidatos de catálogo, **no adquisiciones aprobadas**. Faltan obras revisadas de indonesio (`id`), rumano (`ro`) y danés (`da`) dentro de ese inventario; incluso para los otros 27 idiomas hacen falta revisiones por obra/edición/transcripción y jurisdicción. No se usa ni se descarga automáticamente esa colección.
@@ -543,7 +545,7 @@ La ampliación documental DATA-165 (`docs/DATA_165_MULTILINGUAL_CLASSICS_CANDIDA
 
 El observador de superficie ahora expone contadores agregados de advertencias por capa; el auditor privado los conserva en el informe sin almacenar mensajes, texto fuente ni spans. CI [47304809493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47304809493) **success**: build, regresiones, adquisición CC0 privada, auditoría y limpieza aprobados.
 
-Desglose de las 33 advertencias del documento tamil de prueba: superficie 7; segmentación de grafemas 3; estructura 4; unidades de texto 5; citas 4; números 4; puntuación 3; marcas índicas 3; marcas RTL 0. Los contadores suman 33 exactamente. La señal `languageFit=mixed` persiste; esto no acredita dominio lingüístico nativo y requiere análisis/revisión posterior.
+Desglose de las 33 advertencias del documento tamil de prueba: superficie 7; segmentación de grafemas 3; estructura 4; unidades de texto 5; citas 4; números 4; puntuación 3; marcas índicas 3; marcas RTL 0. Los contadores suman 33 exactamente. La señal `languageFit=mixed` persiste; esto no acredita calidad lingüística y requiere evaluación IA DATA-189 con confianza/abstención.
 
 La mejora es de observabilidad de QA, no de corpus: no añade documentos, no modifica derechos, no eleva gates ni altera DATA-30.
 
@@ -565,9 +567,9 @@ La muestra se cuenta únicamente como código base `es`; el locale de origen `es
 
 El auditor privado ahora divide textos extensos con `Intl.Segmenter` en límites de grafema y procesa cada tramo bajo el límite de 250.000 puntos; después reconcilia los resultados en un único documento. La prueba sintética verifica una entrada mayor que 250.000 puntos y la conservación exacta del total.
 
-CI de extremo a extremo [47307579219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307579219) **success**. La muestra española de *Tomóchic* se observó íntegramente: 387.660 puntos / 387.660 unidades, 2 tramos, 1 frontera, 1 documento completo técnicamente, 0 parciales y 0 omisiones. Conteos por escritura: 305.652 latinos, 7 árabes, 3 hebreos, 1 tailandés y 81.997 comunes. Warning count 54; por capa: grafemas 6, índices 0, números 8, puntuación 6, citas 8, RTL 0, estructura 8, superficie 10, unidades 8. `languageFit=mixed` persiste y exige revisión humana competente; OCR está marcado como ruidoso, sin calidad gold/native.
+CI de extremo a extremo [47307579219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307579219) **success**. La muestra española de *Tomóchic* se observó íntegramente: 387.660 puntos / 387.660 unidades, 2 tramos, 1 frontera, 1 documento completo técnicamente, 0 parciales y 0 omisiones. Conteos por escritura: 305.652 latinos, 7 árabes, 3 hebreos, 1 tailandés y 81.997 comunes. Warning count 54; por capa: grafemas 6, índices 0, números 8, puntuación 6, citas 8, RTL 0, estructura 8, superficie 10, unidades 8. `languageFit=mixed` persiste y exige evaluación IA DATA-189 con confianza/abstención; OCR está marcado como ruidoso, sin calidad gold.
 
-El informe concilia todos los puntos del texto y mantiene una sola fila documental; no publica texto ni spans. Se eliminaron los workspaces privados temporales. El tag contabilizado sigue siendo español base `es`, no se acredita `es-MX`. No se alteran gates: G-DATA-30=0/30, G-EXTRACT-30=0/30; COMPRENSIÓN-30 continúa bloqueada.
+El informe concilia todos los puntos del texto y mantiene una sola fila documental; no publica texto ni spans. Se eliminaron los workspaces privados temporales. El tag contabilizado sigue siendo español base `es`, no se acredita `es-MX`. No se alteran gates: G-DATA-30=0/30, G-EXTRACT-30=0/30; la interpretación dependiente sigue sujeta a los gates; el desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo.
 
 
 ## DATA-170 — adquisición privada ampliada a cuatro idiomas base (4 de diciembre de 2026)

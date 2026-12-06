@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE PRECEDENCIA — 2026-12-06:** este documento conserva entradas históricas. Las restricciones reference-only de 2026-12-03 y las exigencias de revisión lingüística humana/nativa quedaron sustituidas para DATA-30 por DATA-159 y DATA-189. DATA-30 puede adquirir corpus externos para desarrollo, pruebas, evaluación y entrenamiento tras revisión de derechos/licencia/términos/privacidad por fuente y release. La evaluación lingüística la realiza el asistente de IA; no se exige validación humana/nativa. Los estados `pending-native-speaker-review` son etiquetas de esquema históricas pendientes de migración, no gates vigentes. Las comprobaciones humanas de autoría, consentimiento, titularidad, derechos y privacidad siguen separadas. La allowlist cerrada de RUNTIME-30 no limita DATA-30. El desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo; los gates solo condicionan la integración/interpretación que dependa de entradas no acreditadas.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---
@@ -62,7 +64,7 @@ La integración con otros paquetes puede realizarse posteriormente mediante cont
 
 ## Qué significa dato real
 
-Un texto sintético creado para una prueba técnica no es texto humano ni corpus empírico. Debe etiquetarse como propio/sintético y no puede contabilizarse como gold. Un manuscrito o fragmento humano solo entra como corpus humano cuando su autoría, autorización, procedencia y revisión están acreditadas. No importar libros, corpus, artículos, diccionarios, traducciones, datasets ni código de terceros; no inventar autores, permisos, revisores ni procedencia.
+Un texto sintético creado para una prueba técnica no es texto humano ni corpus empírico. Debe etiquetarse como propio/sintético y no puede contabilizarse como gold. Un manuscrito humano solo se clasifica como tal cuando su autoría y procedencia están acreditadas. Los corpus externos pueden adquirirse y utilizarse en DATA-30 para desarrollo, pruebas, evaluación y entrenamiento si los derechos, licencia, términos, privacidad y procedencia cubren la operación concreta según DATA-159. No copiar código/software de terceros ni inventar autores, permisos, revisores o procedencia.
 
 ## Contadores separados
 

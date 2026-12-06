@@ -1,3 +1,5 @@
+> **ACLARACIÓN DATA-189 — 2026-12-06:** cualquier frase que indique «sin revisión nativa/humana» describe que no se ejecutó esa revisión en el snapshot; no establece un requisito vigente. La evaluación lingüística corresponde al asistente de IA por idioma/tag según DATA-189. Hasta registrar esa evaluación, no afirmar calidad lingüística, dialecto ni naturalidad validados. Se conserva la procedencia asistida por IA, no humana y no gold; la evaluación IA no cambia la autoría.
+
 # DATA-30 — escritos originales en 30 idiomas y 97 variantes
 
 ## Contenido DATA-77: 1.940 escritos únicos

@@ -648,7 +648,7 @@ export function approvedTrainingUsage(){
  return [
   "Entrenamiento estadístico, neuronal y lingüístico especializado privado RUNTIME-30 usando todas las obras CC0/dominio público verificadas de la allowlist ampliable:",
   "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
-   "  npm run train:approved-literature-runtime30 --prefix 1 -- --resume-neural-checkpoint=RUTA_PRIVADA/runtime30-neural-checkpoint.json --output=RUTA_PRIVADA/runtime30-profile.json",
+   "  npm run train:approved-literature-runtime30 --prefix 1 -- --resume-checkpoint-bundle=RUTA_PRIVADA/runtime30-checkpoint-bundle.json --output=RUTA_PRIVADA/runtime30-profile.json",
   "Se generan perfil estadístico, checkpoint neuronal posicional, checkpoint privado de preentrenamiento autosupervisado de las nueve capas especialistas y reporte; todos se escriben fuera del repositorio con permisos privados.",
   "El bundle ejecuta los tres motores en los 30 idiomas y genera un checkpoint privado de preentrenamiento autosupervisado para las nueve capas especialistas.",
   "Los perfiles especialistas son señales de distribución extraídas del corpus; no son anotaciones lingüísticas revisadas ni se activan como análisis de producción sin revisión lingüística exacta por idioma.",

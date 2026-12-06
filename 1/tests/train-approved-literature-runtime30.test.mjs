@@ -86,6 +86,9 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(report.neuralModel.languageCount,30);
  assert.ok(report.neuralModel.trainingExamples>0);
  assert.equal(report.neuralModel.checkpointMustRemainPrivate,true);
+ assert.equal(report.neuralModel.holdoutEvaluation.languagesEvaluated,30);
+ assert.ok(report.neuralModel.holdoutEvaluation.examples>0);
+ assert.ok(Number.isFinite(report.neuralModel.holdoutEvaluation.meanNegativeLogLikelihood));
  assert.equal(neural.manifestSha256,report.provenanceSha256);
  assert.equal(report.languagesTrained,30);
  assert.equal(report.runtimeProfileLanguagesVerified,30);

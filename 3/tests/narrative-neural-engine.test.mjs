@@ -20,6 +20,10 @@ const training = [
   example("c2", "character", "Elena reconoce sus temores y decide quién quiere ser.", "character-centered"),
   example("c3", "character", "La tormenta derribó el puente durante la noche.", "event-centered"),
   example("c4", "character", "Una explosión destruyó la antigua torre.", "event-centered"),
+  example("m1", "memory", "Mara recuerda la promesa que hizo a su hermana.", "retained-memory"),
+  example("m2", "memory", "Elena conserva el recuerdo de aquella conversación.", "retained-memory"),
+  example("m3", "memory", "Mara olvidó por completo el mensaje recibido.", "memory-loss"),
+  example("m4", "memory", "Elena ya no recuerda quién dejó la carta.", "memory-loss"),
   example("e1", "event", "El mensajero abrió la puerta y huyó.", "physical-action"),
   example("e2", "event", "La reina entregó la carta al guardia.", "physical-action"),
   example("e3", "event", "Aunque lo deseaba, nunca llegó a perdonarla.", "mental-state"),
@@ -62,6 +66,7 @@ test("keeps holdout evaluation separate from training", () => {
   assert.equal(result.examples, 2);
   assert.ok(result.accuracy >= 0 && result.accuracy <= 1);
   assert.equal(result.byTask.character.examples, 2);
+  assert.equal(result.byTaskAndVariant["character|es-ES"].examples, 2);
   assert.throws(() => engine.evaluate([training[0]]), /no admite ejemplos de entrenamiento/u);
 });
 

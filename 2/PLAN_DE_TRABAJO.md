@@ -519,11 +519,11 @@ Prioridad histórica de integración 0.12.10–0.12.12: conectar el productor ex
 
 Persisten la autenticación de procedencia en el host, los productores reales libro/EPUB de Área 1, medición de otros recursos, persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito congelados hasta disponer de corpus anotado y métricas de precisión/recobrado.
 
-## Programa multilingüe P0 — 30 idiomas: adquirir primero, interpretar después
+## Registro histórico sustituido — «adquirir primero, interpretar después» (NO OPERATIVO)
 
 Documento rector obligatorio: [`docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md). La lista canónica, las señales DATA-01…DATA-12, la definición de las puertas y sus criterios de aceptación están en ese documento y en [`docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`](docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md).
 
-**Orden vinculante: G-DATA-30 → G-EXTRACT-30 → interpretación.** No invertir, mezclar ni saltar fases. La interpretación multilingüe no se prioriza hasta que ambas puertas estén superadas individualmente en los 30 idiomas.
+**Orden de aceptación dependiente:** G-DATA-30 → G-EXTRACT-30 → integración/aceptación que requiera esos paquetes. Este orden no es una secuencia de desarrollo ni bloquea la interpretación independiente, que continúa en paralelo.
 
 ### Fase 1A — G-DATA-30: paquetes lingüísticos reales (responsable principal: Carpeta 1)
 
@@ -546,11 +546,11 @@ Documento rector obligatorio: [`docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](do
 
 **Estado de partida documentado:** G-EXTRACT-30 = 0/30 idiomas con adquisición integral validada. Inglés, español y portugués tienen prototipos/patrones parciales, pero siguen sin validación integral; no cuentan como idiomas aprobados.
 
-### Fase 2 — interpretación correcta (BLOQUEADA)
+### Registro histórico — Fase 2 de interpretación (estado de aquel corte; no es bloqueo operativo vigente)
 
-Solo después de G-DATA-30 = 30/30 **y** G-EXTRACT-30 = 30/30 se retomarán las tareas de resolución de entidades e identidades, correferencia, hablantes y roles, interpretación sintáctica/semántica, eventos y relaciones, estados, conocimiento, tiempo, causalidad explícita, contradicciones y grafo narrativo. Cada capacidad se valida por idioma y variante; no se extrapolan resultados.
+El registro histórico condicionaba esas tareas a ambos gates. Esa condición queda sustituida como regla de inicio: las tareas independientes de resolución de entidades, correferencia, hablantes/roles, interpretación sintáctica/semántica, eventos, relaciones, estados, conocimiento, tiempo y causalidad continúan en paralelo con evidencia disponible; los gates condicionan la aceptación y las integraciones que requieran paquetes reales. Cada capacidad se valida por idioma y variante; no se extrapolan resultados.
 
-**Regla de aceptación:** 29/30 no es suficiente. Una aprobación parcial permite continuar la adquisición de los idiomas pendientes, pero no habilita la Fase 2. No declarar terminado por código existente, locales aceptados, tests sintéticos, compilación ni promedios globales.
+**Regla de aceptación histórica:** 29/30 no era suficiente para la aceptación integral del gate. Una aprobación parcial sigue sin acreditar cobertura completa, pero no impide desarrollar ni probar componentes de interpretación de forma independiente. No declarar terminado por código existente, locales aceptados, tests sintéticos, compilación ni promedios globales.
 
 ## Reorganización integral obligatoria
 La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puertas G0–G6 están definidos en `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`. Prioriza tareas del área; cada extractor debe tener consumidor, evidencia, estado, presupuesto y pruebas de integración. Lo pendiente no pasa a completado por esta reorganización documental.

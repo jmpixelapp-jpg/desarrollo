@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation } from "./external-training-source-policy.mjs";
+import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -917,7 +917,7 @@ export async function main(argv = process.argv.slice(2)) {
       prepared.some(item => item.license !== "cc0-1.0")) {
     throw new Error("Only source-approved Common Voice v27.0 CC0 text can enter this Area 2 trainer.");
   }
-  assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
+  assertArea2CommonVoicePreparedRecords(prepared);
   const model = trainCharacterNgramProfiles(prepared);
   model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
   model.licenses = [...new Set(prepared.map(item => item.license))].sort();

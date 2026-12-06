@@ -230,6 +230,30 @@ Fuentes:
 Fuente:
 - https://github.com/LIAAD/fables
 
+### 4.15 MM Long Storytelling Bench — CC0 declarado; candidato de evaluación narrativa, no gold aún
+
+- Dataset card: https://huggingface.co/datasets/luoojason/mm-long-storytelling-bench
+- Versión documentada: v4, fechada 2026-09-29.
+- Alcance declarado: 1.749 preguntas sobre 146 novelas de dominio público de Project Gutenberg, 329 contextos; lectura de contexto largo y preguntas que pueden exigir el libro completo o varios libros.
+- Licencia declarada en el catálogo: CC0-1.0 para el paquete. La tarjeta indica que las novelas proceden de Project Gutenberg y son de dominio público en EE. UU.; eso **no prueba** que cada novela esté en dominio público en Brasil. La elegibilidad de cada texto se debe validar por autor, coautores, traducción, edición y jurisdicción antes de incorporar el texto.
+- Calidad/procedencia de las preguntas: la tarjeta informa que 1.013 preguntas están en estado `Awaiting verification`. No se ha verificado de forma independiente el proceso de autoría, revisión humana, fundamento textual ni fiabilidad de las etiquetas/respuestas. Por ello, CC0 no basta para convertir las preguntas en gold humano.
+- Potencial: benchmark auxiliar para `memory` de largo contexto, `coherence` entre capítulos/obras y recuperación de hechos; no cubre automáticamente las ocho tareas ni equivale a anotación exhaustiva.
+- Decisión: **candidato en cuarentena, no importado**. Primero auditar versión inmutable, manifiestos de las 146 obras, jurisdicción PD en Brasil, origen/licencia de preguntas y respuestas, revisión humana, citas/evidencia por respuesta, duplicados y separación por obra. Solo preguntas verificadas por revisores humanos y ligadas a spans/evidencia podrían considerarse como evaluación auxiliar; no contarlas como entrenamiento hasta que política y calidad lo autoricen.
+
+Fuente:
+- https://huggingface.co/datasets/luoojason/mm-long-storytelling-bench
+
+### 4.16 Common Corpus — posible cantera de textos PD, no corpus gold
+
+- Dataset card: https://huggingface.co/datasets/oahegiaerhg/common_corpus
+- El proyecto describe 2,27 billones de tokens, procedencia trazable por documento y un campo `license` que distingue material no protegido (dominio público, dominio público federal de EE. UU. y CC0 en Wikidata) de otras licencias abiertas.
+- La colección OpenCulture incluye libros de dominio público y periódicos patrimoniales; el conjunto completo mezcla fuentes y licencias, por lo que **no se puede admitir en bloque**. Se tendría que filtrar cada registro a PD/CC0 verificable y comprobar el estado en Brasil, más derechos de edición/transcripción/OCR.
+- No proporciona por sí mismo las anotaciones narrativas gold de las ocho tareas.
+- Decisión: **solo fuente de búsqueda y selección documental**, nunca ingestión masiva. No descargar ni incorporar hasta disponer de un manifiesto de registros individualmente aprobados y una allowlist de proyecto.
+
+Fuente:
+- https://huggingface.co/datasets/oahegiaerhg/common_corpus
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |

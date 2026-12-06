@@ -105,7 +105,7 @@ Fuentes:
 ### 3.4 Tatoeba CC0 — auxiliar lingüístico ya procesado en otra etapa, no corpus narrativo gold
 
 - El proyecto tiene un registro previo de exportación oficial CC0; 86.952 documentos aceptados en 20 idiomas y evaluación de 8.658 documentos para cinco idiomas base (bn, en, fr, ru, uk). Hash registrado: `57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460`; workflow run `47084507789`; artifact `15707972492`.
-- Este recurso aporta frases/traducciones y señal lingüística; no aporta gold narrativo completo de las ocho habilidades. No debe contarse como DATA-30 narrativo.
+- Este recurso aporta frases/traducciones y señal lingüística; no aporta gold narrativo completo de las ocho habilidades. No aporta por sí mismo ejemplos narrativos gold para las capacidades de COMPRENSIÓN-30.
 - No reabrir ni duplicar su pipeline; consultar `2/docs/TATOEBA_CORPUS_TRAINING_AND_AUDIT.md` y la política vigente antes de cualquier reutilización.
 
 ### 3.5 Common Voice CC0 — auxiliar de frases, no narrativa
@@ -278,7 +278,7 @@ Fuentes primarias inspeccionadas:
 - El README declara ficción breve original y dedicación CC0-1.0; el repositorio visible enumera dos relatos (`The Lighthouse`, `The Garden That Opens`).
 - Es una colección pequeña, sin esquema de anotación narrativa ni etiquetas verificadas para las ocho habilidades. La declaración CC0 del repositorio es evidencia inicial de licencia, pero antes de incorporar bytes se debe fijar commit, revisar LICENSE, verificar que quien publicó tiene derechos para dedicar cada relato y registrar hashes.
 - No hay evidencia pública suficiente en el README para certificar autoría humana, revisión editorial, idioma/variante, ni anotación humana de los relatos.
-- Decisión: **no es gold ni DATA-30**. Puede quedar como candidato de texto original CC0 solo tras fijar procedencia y validar la autoridad de la dedicación; no usarlo para evaluación gold ni afirmar que satisface cobertura de ninguna tarea.
+- Decisión: **no es un recurso gold para COMPRENSIÓN-30**. Puede quedar como candidato de texto original CC0 solo tras fijar procedencia y validar la autoridad de la dedicación; no usarlo para evaluación gold ni afirmar que satisface cobertura de ninguna tarea.
 
 Fuente:
 - https://github.com/penwriterink/open-stories
@@ -326,7 +326,7 @@ Ruta controlada propuesta, todavía no ejecutada:
 4. Obtener de cada anotador una dedicación CC0 válida para las anotaciones o una cesión/documentación legal equivalente que permita la dedicación, conservando evidencia privada.
 5. Hacer doble anotación y adjudicación independiente; guardar guideline, offsets, evidencia textual y acuerdo interanotador.
 6. Particionar por `workId`; bloquear el test antes de entrenar.
-7. Solo entonces crear DATA-30 y someterlo a las puertas de issue #405.
+7. Solo entonces preparar el paquete privado de entrenamiento del motor COMPRENSIÓN-30 y someterlo a las puertas de validación del proyecto.
 
 Esta ruta requiere trabajo humano autorizado y revisión jurídica por obra; el repositorio no debe simular que ya se obtuvieron esos datos.
 
@@ -354,7 +354,7 @@ Esta ruta requiere trabajo humano autorizado y revisión jurídica por obra; el 
 - La ficha de depósito declara CC0 1.0. Describe narrativas orales en igbo, 110 grabaciones, transcripciones ELAN; subconjunto gold de 90 minutos (19.722 palabras / 2.761 oraciones) con transcripción fonética y ortográfica, traducción al inglés, glosas y etiquetas POS. El resto se describe como non-gold.
 - El registro declara consentimiento de consultores para publicar en acceso abierto; no obstante, antes de incorporar se debe revisar el documento de consentimiento, los archivos de metadatos demográficos, los identificadores, la correspondencia audio/transcripción y cualquier dato personal o cultural sensible.
 - El conjunto no contiene anotaciones explícitas de las ocho habilidades narrativas. Su posible valor es un recurso lingüístico auxiliar y una fuente de narrativas orales para una eventual anotación humana nueva, si la política y el consentimiento cubren expresamente ese uso.
-- Decisión: **candidato CC0 en cuarentena; no descargado ni incorporado**. No incluir audio ni metadatos demográficos en DATA-30. Evaluar únicamente transcripciones/textos tras confirmar consentimiento, anonimización, licencia de cada capa y derechos de traducciones/glosas.
+- Decisión: **candidato CC0 en cuarentena; no descargado ni incorporado**. No incluir audio ni metadatos demográficos en ningún material de entrenamiento de COMPRENSIÓN-30. Evaluar únicamente transcripciones/textos tras confirmar consentimiento, anonimización, licencia de cada capa y derechos de traducciones/glosas.
 
 ### 4.25 N2 Narrative Corpus — no se puede usar en bloque
 
@@ -415,7 +415,7 @@ Fuentes:
 - Inventario de licencias de NLTK Data: https://github.com/nltk/nltk_data/blob/gh-pages/DATASET-LICENSES.md
 - El inventario clasifica como Public Domain paquetes como `genesis`, `gutenberg`, `inaugural`, `shakespeare`, `udhr` y `udhr2`; advierte expresamente que las categorías “distributed with permission” o “freely redistributable” no son licencias estándar y requieren revisar términos originales.
 - Estos paquetes pueden ser fuentes auxiliares de texto o pruebas de ingestión, pero el listado no acredita anotaciones narrativas gold ni derechos por edición/obra en Brasil.
-- Decisión: **no añadir paquetes NLTK al DATA-30 por el mero listado**. `gutenberg`/`shakespeare` solo podrían considerarse como localizadores de obras, con validación de edición y PD Brasil; `inaugural` y `udhr` no cubren narrativa. No se descargó ningún paquete.
+- Decisión: **no añadir paquetes NLTK al entrenamiento de COMPRENSIÓN-30 por el mero listado**. `gutenberg`/`shakespeare` solo podrían considerarse como localizadores de obras, con validación de edición y PD Brasil; `inaugural` y `udhr` no cubren narrativa. No se descargó ningún paquete.
 
 Fuente:
 - https://github.com/nltk/nltk_data/blob/gh-pages/DATASET-LICENSES.md
@@ -437,8 +437,8 @@ Fuente:
   - https://doi.org/10.7910/DVN/YB9FWK
 - Las fichas declaran CC0 1.0. Describen 110 grabaciones de narrativas orales Igbo, con 38.8075 horas en el conjunto de audio; archivos ELAN gold de 90 minutos (19,722 palabras / 2,761 oraciones) con transcripción fonética y ortográfica, traducción al inglés, glosas y POS; el resto tiene transcripción ortográfica y traducción. La ficha dice que se obtuvo consentimiento de los consultores para publicar el conjunto en acceso abierto.
 - El material etiquetado se orienta a transcripción, traducción, glosas y POS; no contiene evidencia de etiquetas gold para character, memory, event, dialogue, reference, temporal, causal o coherence.
-- La ficha también identifica archivos Excel de metadatos demográficos de consultores y dominios de habla. Esos metadatos personales quedan excluidos de cualquier ingestión; no descargar ni procesar audio/identidad para DATA-30. El consentimiento descrito para acceso abierto no sustituye una revisión de minimización de datos.
-- Decisión: **candidato CC0 solo para investigación lingüística auxiliar, no para DATA-30 narrativo**. No importar hasta revisar ficheros individuales, alcance de la dedicación CC0, permisos de cada capa y política interna. En caso de evaluación lingüística futura, usar solo texto anonimizado estrictamente necesario; no audio ni metadatos demográficos.
+- La ficha también identifica archivos Excel de metadatos demográficos de consultores y dominios de habla. Esos metadatos personales quedan excluidos de cualquier ingestión; no descargar ni procesar audio/identidad para COMPRENSIÓN-30. El consentimiento descrito para acceso abierto no sustituye una revisión de minimización de datos.
+- Decisión: **candidato CC0 solo para investigación lingüística auxiliar, no para el entrenamiento narrativo de COMPRENSIÓN-30**. No importar hasta revisar ficheros individuales, alcance de la dedicación CC0, permisos de cada capa y política interna. En caso de evaluación lingüística futura, usar solo texto anonimizado estrictamente necesario; no audio ni metadatos demográficos.
 
 Fuentes:
 - https://doi.org/10.7910/DVN/RXBNCZ
@@ -474,6 +474,50 @@ Fuente:
 
 Fuente:
 - https://txtlab.org/data-sets/
+
+### 4.37 CLAUSE-ATLAS — anotación narrativa valiosa, licencia no admisible
+
+- Ficha: https://huggingface.co/datasets/troianea/CLAUSE-ATLAS
+- La ficha muestra 41.7k cláusulas de obras literarias, con tres anotaciones humanas y tres anotaciones por prompt para clasificar experiencia subjetiva (S), eventos externos (E) e información contextual (C), además de los personajes/experimentadores.
+- La licencia efectiva publicada es `CC-BY-NC-SA-4.0`, no CC0 ni dominio público. El hecho de que las obras subyacentes se describan como copyright-free no cambia la licencia de la compilación y las anotaciones.
+- Potencial técnico: inspira distinción entre experiencia subjetiva, evento y contexto, y la evaluación de desacuerdo entre anotadores; no cubre por sí solo las ocho habilidades.
+- Decisión: **excluido**. No descargar, copiar, adaptar ni incorporar texto, etiquetas o anotaciones bajo el filtro actual. Solo conservar referencia metodológica.
+
+Fuente:
+- https://huggingface.co/datasets/troianea/CLAUSE-ATLAS
+
+### 4.38 CoNSSA — novelas españolas con texto marcado PD, pero TEI y metadatos CC BY
+
+- Repositorio: https://github.com/cligs/conssa
+- El README declara que los textos disponibles se publican con Public Domain Mark y que XML-TEI/markup y metadatos tienen CC BY 4.0. El corpus contiene 358 novelas de autores españoles de 1880–1939, 26.7 millones de tokens; 217 novelas están actualmente disponibles porque otras no pueden publicarse por copyright.
+- Separación esencial: solo la capa de texto plano declarada PD puede considerarse como candidata. No copiar XML-TEI, metadatos, enriquecimientos ni anotaciones CC BY. Las novelas traducidas o con ediciones/traducciones protegidas requieren revisión independiente. Public Domain Mark en el repositorio no sustituye la comprobación de dominio público en Brasil para cada autor, coautor, traductor y edición.
+- Potencial técnico: base textual en español para diseñar y probar capacidades narrativas tras la selección individual; no aporta gold validado para las ocho habilidades.
+- Decisión: **candidato textual condicionado, no admitido**. Antes de cualquier descarga, seleccionar títulos concretos de la lista de 217, comprobar autor y fallecimiento bajo la ley brasileña, excluir traducciones/ediciones con derechos vigentes, fijar versión y checksum del archivo de texto plano y validar que el fichero no arrastre la capa CC BY.
+
+Fuente:
+- https://github.com/cligs/conssa
+
+### 4.39 LitBank — anotaciones literarias completas en tareas parciales, pero CC BY 4.0
+
+- Repositorio: https://github.com/dbamman/litbank
+- LitBank declara 100 obras de ficción en inglés, con anotaciones de entidades, eventos, correferencia de entidades y atribución de citas; aproximadamente 2.000 palabras por obra, 210.532 tokens. El corpus declara CC BY 4.0.
+- Aunque el repositorio describe las obras fuente como textos de dominio público, la licencia del conjunto anotado es CC BY 4.0. No satisface la regla estricta CC0/PD para el material compuesto.
+- Potencial técnico: referencia metodológica para character/reference/event/dialogue y diseño de anotaciones; no utilizar los archivos anotados.
+- Decisión: **excluido del entrenamiento**. Se puede consultar el artículo y las definiciones generales para diseñar un esquema original, sin copiar sus anotaciones ni su compilación.
+
+Fuente:
+- https://github.com/dbamman/litbank
+
+### 4.40 BYOB-PD — CC0 de la compilación declarado, con revisión de procedencia y jurisdicción por obra
+
+- Ficha: https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
+- La ficha actual declara CC0-1.0, 252,391,613 filas estimadas y 36.3 GB; incluye literatura multilingüe y declara fuentes Project Gutenberg, Standard Ebooks, Internet Archive y Wikisource. El propio card dice que los textos están en dominio público en su jurisdicción de origen y pide verificar la situación en la jurisdicción del usuario.
+- También advierte que el aparato editorial de Wikisource puede estar bajo CC BY-SA y que la normalización NFKD es una transformación derivada. El tamaño y la licencia del paquete no prueban por sí mismos los derechos brasileños de cada obra ni de cada capa.
+- Potencial técnico: localizar obras y obtener texto base después de selección individual; no aporta anotaciones narrativas humanas para las ocho habilidades.
+- Decisión: **no incorporar el paquete masivo**. Solo podrían seleccionarse archivos/obras individuales tras identificar fuente original, autoría, fallecimiento, traductor, edición, jurisdicción PD Brasil y excluir aparato editorial/capas incompatibles. No se ha descargado ni importado.
+
+Fuente:
+- https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
 
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
@@ -522,18 +566,18 @@ Orden requerido:
 6. Validar etiquetas con guideline y revisión humana independiente; no sintetizar etiquetas.
 7. Construir JSONL privado con metadatos por ejemplo.
 8. Separar train/test por `workId` sin solapamiento.
-9. Validar DATA-30: ocho tareas, al menos dos clases por tarea en train, cobertura en holdout y permisos completos.
+9. Validar el paquete de entrenamiento de COMPRENSIÓN-30: ocho habilidades, cobertura de clases, holdout separado por obra y permisos completos.
 10. Solo después ejecutar el entrenador autorizado: `npm run neural:train -- <train.jsonl> <test.jsonl> /tmp/comprension30-checkpoint.json`.
 11. Revisar métricas por tarea/idioma/variante y mantener checkpoint privado fuera de Git.
 
 ## 8. Estado real a la fecha
 
-- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.36 e incluye NorNENARC, anotaciones narrativas españolas, catálogo NLTK, Common Voice, dos depósitos Igbo CC0, US-PD-Books, books-ner y los catálogos CR4-Interact/NarraDetect; ver comentarios del issue #405.
+- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.40 e incluye NorNENARC, anotaciones narrativas españolas, catálogo NLTK, Common Voice, dos depósitos Igbo CC0, US-PD-Books, books-ner y los catálogos CR4-Interact/NarraDetect; ver comentarios del issue #405.
 - GerDraCor-Coref: auditoría técnica de commit/árbol y muestra CoNLL/DIRNDL; aprobación legal por obra pendiente.
 - Novel Dialogues / *A Study in Scarlet*: candidato provisional PD Brasil + CC0 anotaciones; parser, edición y paquete privado pendientes.
 - BYOB y Common Corpus: fuentes potenciales de texto, no gold; no lote admitido. NorNENARC queda bloqueado por la restricción de no redistribución de textos base; el dataset español de dos anotadores queda excluido por CC BY 4.0; Common Voice solo es auxiliar de idioma/segmentación. Igbo NLP I/II declara CC0, pero sus etiquetas son lingüísticas auxiliares y los metadatos demográficos se excluyen; US-PD-Books tiene CC0 solo para la estructura, no para los textos completos; books-ner limita CC0 a hechos bibliográficos; CR4-Interact/NarraDetect no acreditan licencia PD/CC0 en la página consultada.
-- No se descargó ni se incorporó ningún nuevo corpus de esta auditoría.
-- No se creó DATA-30 narrativo validado.
+- No se descargó ni se incorporó ningún nuevo corpus de esta auditoría. CoNSSA queda como candidato textual condicionado; CLAUSE-ATLAS y LitBank se excluyen por CC BY-NC-SA/CC BY; BYOB-PD no se admite en bloque y exige selección obra por obra.
+- No se creó un paquete narrativo validado para entrenar COMPRENSIÓN-30.
 - No se ejecutó el entrenamiento de ocho habilidades ni se produjo checkpoint de COMPRENSIÓN-30.
 - El issue #405 sigue abierto porque el bloqueo real permanece: faltan ejemplos gold elegibles para completar las ocho tareas.
 

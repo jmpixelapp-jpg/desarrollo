@@ -68,13 +68,24 @@ async function main(){
     }
   }
   if(docs.length!==registry.documentCount||new Set(docs.map(x=>x.doc.variantTag)).size!==97)throw new Error("La cobertura documental/tag no coincide con el registro.");
+  // Rebuild a fresh, deterministic stratified split. The repository's legacy
+  // partition field puts regional tags only in validation/test, so it cannot
+  // be reused for a 97-tag training run.
+  const byTag=new Map();
+  for(const item of docs){const tag=item.doc.variantTag;if(!byTag.has(tag))byTag.set(tag,[]);byTag.get(tag).push(item);}
   const partitions={development:[],validation:[],test:[]};
   const manifestRecords=[];
-  for(const item of docs){
-    const {doc,pair,textHash,shard}=item;
-    partitions[doc.partition].push({task:"generation",languageTag:doc.variantTag,sourceLanguageTag:doc.variantTag,targetLanguageTag:doc.variantTag,inputText:pair.inputText,targetText:pair.targetText});
-    manifestRecords.push({documentId:doc.documentId,sourceId:doc.sourceId,shard,partition:doc.partition,languageTag:doc.variantTag,baseLanguage:doc.baseLanguage,genre:doc.genre,documentSha256:textHash,authorshipClass:doc.authorshipClass,goldStatus:doc.goldStatus,wordCount:pair.wordCount,objective:"autoregressive-text-continuation"});
+  for(const [tag,items] of byTag){
+    if(items.length!==20)throw new Error(`El tag ${tag} no tiene exactamente veinte documentos.`);
+    items.sort((a,b)=>sha256("DATA212-v1|"+a.doc.documentId).localeCompare(sha256("DATA212-v1|"+b.doc.documentId)));
+    for(const [index,item] of items.entries()){
+      const splitName=index<14?"development":index<17?"validation":"test";
+      const {doc,pair,textHash,shard}=item;
+      partitions[splitName].push({task:"generation",languageTag:doc.variantTag,sourceLanguageTag:doc.variantTag,targetLanguageTag:doc.variantTag,inputText:pair.inputText,targetText:pair.targetText});
+      manifestRecords.push({documentId:doc.documentId,sourceId:doc.sourceId,shard,partition:splitName,originalPartition:doc.partition,languageTag:doc.variantTag,baseLanguage:doc.baseLanguage,genre:doc.genre,documentSha256:textHash,authorshipClass:doc.authorshipClass,goldStatus:doc.goldStatus,wordCount:pair.wordCount,objective:"autoregressive-text-continuation"});
+    }
   }
+  for(const [sourceId,split] of new Map(manifestRecords.map(record=>[record.sourceId,record.partition])))if(!["development","validation","test"].includes(split))throw new Error("Partición inválida.");
   if(!partitions.development.length||!partitions.validation.length||!partitions.test.length)throw new Error("Se requiere contenido en las tres particiones.");
   await mkdir(OUTPUT,{recursive:true,mode:0o700});
   const dirInfo=await lstat(OUTPUT);if(dirInfo.isSymbolicLink()||!dirInfo.isDirectory())throw new Error("Workspace privado inválido.");
@@ -85,7 +96,7 @@ async function main(){
     await writeFile(path,body,{encoding:"utf8",mode:0o600});
     outputs[partition]={path,examples:examples.length,sha256:sha256(body)};
   }
-  const manifest={schemaVersion:"1.0.0",createdAt:new Date().toISOString(),datasetId:DATASET,registrySha256:sha256(JSON.stringify(registry)),datasetAuthorship:AUTHORSHIP,humanAuthored:false,goldStatus:"not-gold",productIntakeEligible:false,objective:"autoregressive-text-continuation-only",warning:"AI-assisted project writings; not human/gold; this objective does not supervise comprehension, translation, morphology, syntax, semantics, context, recognition, or regional competence.",documentCount:docs.length,tagCount:new Set(docs.map(x=>x.doc.variantTag)).size,partitions:outputs,records:manifestRecords};
+  const manifest={schemaVersion:"1.0.0",createdAt:new Date().toISOString(),datasetId:DATASET,registrySha256:sha256(JSON.stringify(registry)),datasetAuthorship:AUTHORSHIP,humanAuthored:false,goldStatus:"not-gold",productIntakeEligible:false,splitPolicy:"DATA212-v1 deterministic stratified per exact languageTag: 14 train / 3 validation / 3 test documents per each of 97 tags; legacy partition field retained as originalPartition only.",objective:"autoregressive-text-continuation-only",warning:"AI-assisted project writings; not human/gold; this objective does not supervise comprehension, translation, morphology, syntax, semantics, context, recognition, or regional competence.",documentCount:docs.length,tagCount:new Set(docs.map(x=>x.doc.variantTag)).size,partitions:outputs,records:manifestRecords};
   const manifestPath=resolve(OUTPUT,"manifest.json");
   await writeFile(manifestPath,JSON.stringify(manifest,null,2)+"\n",{encoding:"utf8",mode:0o600});
   process.stdout.write(JSON.stringify({status:"prepared-not-trained",outputDirectory:OUTPUT,manifestPath,documentCount:docs.length,tagCount:manifest.tagCount,partitions:Object.fromEntries(Object.entries(outputs).map(([k,v])=>[k,{examples:v.examples,sha256:v.sha256}])),trainingInput:outputs.development.path,validationAndTestExcludedFromTraining:true,warning:manifest.warning},null,2)+"\n");

@@ -3,7 +3,6 @@
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, basename, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 import {
   findCommonVoiceValidatedSentencesTsvFiles, parseCommonVoiceValidatedSentencesTsv,
   prepareExternalTrainingRecords, validateCommonVoiceLicenseManifest, MAX_RECORDS

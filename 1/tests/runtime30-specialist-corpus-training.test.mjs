@@ -19,7 +19,7 @@ test("all nine specialist objectives receive language-specific corpus signals in
   assert.equal(result.languagesTrained,30);
   assert.equal(result.documentsTrained,30);
   assert.deepEqual(result.layersTrained,RUNTIME30_SPECIALIST_TRAINING_LAYERS);
-  assert.equal(result.schema,"runtime30-specialist-corpus-pretraining/1.1.0");
+  assert.equal(result.schema,"runtime30-specialist-corpus-pretraining/1.2.0");
   assert.equal(result.trainingMode,"self-supervised-distributional-pretraining");
   assert.equal(result.privacy.rawTextStored,false);
   assert.equal(result.privacy.literalFeaturesStored,false);
@@ -28,7 +28,14 @@ test("all nine specialist objectives receive language-specific corpus signals in
   assert.equal(result.languages.length,30);
   for(const language of result.languages){
     assert.equal(Object.keys(language.layers).length,9);
-    if(["zh","ja","th"].includes(language.languageTag)) assert.ok(language.sentenceCount>=2,"CJK/Thai sentence boundaries must not depend on spaces");
+    if(["zh","ja","th"].includes(language.languageTag)) {
+      assert.ok(language.sentenceCount>=2,"CJK/Thai sentence boundaries must not depend on spaces");
+      assert.equal(language.tokenizationStrategy,
+        typeof Intl.Segmenter === "function" ? "icu-word-segmentation" : "unicode-codepoint-fallback");
+    } else {
+      assert.equal(language.tokenizationStrategy,"unicode-letter-number-runs");
+    }
+    assert.ok(language.tokenCount>0);
     for(const layer of Object.values(language.layers)){
       assert.ok(layer.observations>0);
       assert.ok(layer.distinctFeatureCount>0);

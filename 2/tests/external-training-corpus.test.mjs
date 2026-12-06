@@ -388,6 +388,7 @@ test("DATA-184 source authorization permits only exact registered CC0 sources", 
   const registry = JSON.parse(await readFile(new URL("../data/external-training-sources/registry.json", import.meta.url), "utf8"));
   assert.equal(validateExternalTrainingSourceAuthorization(registry, "tatoeba-cc0").license, "CC0-1.0");
   assert.throws(() => validateExternalTrainingSourceAuthorization(registry, "mozilla-common-voice"), /no tiene autorización DATA-30 vigente/u);
+  assert.equal(validateExternalTrainingSourceAuthorization(registry, "multilingual-open-text-mot").license, "CC-BY-4.0");
   assert.throws(() => validateExternalTrainingSourceAuthorization(registry, "pleias-common-corpus"), /no tiene autorización DATA-30 vigente/u);
   assert.throws(() => validateExternalTrainingSourceAuthorization({ ...registry, registryId: "wrong" }, "tatoeba-cc0"), /registro de fuentes externas DATA-30 no es válido/u);
 });

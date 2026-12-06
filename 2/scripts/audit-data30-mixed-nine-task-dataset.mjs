@@ -25,7 +25,7 @@ async function main(){
    if(!p||p.split!==split||!p.sourceId||!p.documentId||!/^[a-f0-9]{64}$/u.test(p.sha256)||!p.sourceUrl?.startsWith("https://")||!p.rightsEvidence)fail("Incomplete provenance in "+path+":"+(i+1));
    if(!s||!["source-annotated","machine-derived"].includes(s.reviewStatus)||!s.kind||!s.annotationSource)fail("Missing honest supervision status in "+path+":"+(i+1));
    if(s.reviewStatus==="source-annotated"&&!["public-domain","CC0-1.0"].includes(p.rightsBasis))fail("Source-annotated external record lacks an explicitly admissible rights basis (PD/CC0/CC BY 4.0).");
-   if(s.reviewStatus==="machine-derived"&&p.rightsBasis!=="project-owned-original")fail("Machine-derived proxy must trace to project-owned source.");
+   if(s.reviewStatus==="machine-derived"&&!["project-owned-original","public-domain","CC0-1.0"].includes(p.rightsBasis))fail("Machine-derived example must trace to project-owned, public-domain or CC0 source material.");
    const key=p.sourceId+"::"+p.documentId,prior=docs.get(key);if(prior&&prior!==split)fail("Cross-split document leakage: "+key);docs.set(key,split);
    counts[split][row.task]++;coverage[split][row.task].source.add(row.sourceLanguageTag);coverage[split][row.task].target.add(row.targetLanguageTag);
    statuses[s.reviewStatus]=(statuses[s.reviewStatus]??0)+1;

@@ -30,7 +30,7 @@ La salida de estas capas debe conservar el texto fuente y sus offsets UTF-16, de
 
 | Frente | Base existente comprobada | Brecha que sigue abierta |
 |---|---|---|
-| 1. Morfología y sintaxis | El runtime cruza formas morfológicas verificadas con anotaciones de dependencias, constituyentes y cláusulas. La sintaxis admite generalización opt-in por secuencia idéntica de lemas/UPOS en flexiones nuevas, conserva alternativas morfológicas y marca su compatibilidad con el patrón. | No es un parser general: no resuelve orden nuevo, lemas no vistos ni construcciones nuevas. Los 127 candidatos de morfología/sintaxis siguen sin revisión nativa/derechos y no se activan; falta cobertura real y aceptación independiente. |
+| 1. Morfología y sintaxis | El runtime cruza formas morfológicas verificadas con anotaciones de dependencias, constituyentes y cláusulas. La sintaxis admite generalización opt-in por secuencia idéntica de lemas/UPOS en flexiones nuevas, conserva alternativas morfológicas y marca su compatibilidad con el patrón. | No es un parser general: no resuelve orden nuevo, lemas no vistos ni construcciones nuevas. Los 127 candidatos de morfología/sintaxis siguen sin revisión de derechos/procedencia y evaluación IA por variante; no se activan hasta completar esos controles. No se exige revisión nativa humana. |
 | 2. Significado contextual | La API evalúa pistas positivas y contraevidencia con spans de fuente, márgenes configurables y abstención; cada oración usa un contexto limitado a la oración inmediata anterior y posterior del mismo bloque. | El lote original de 180 entradas sigue en `drafts/`, fuera de manifiestos activos. No acredita desambiguación general de sentidos ni cobertura real de polisemia en 30 idiomas. |
 | 3. Relaciones gramaticales y semánticas | Hay muestras sintácticas anotadas con cláusulas, nexos, constituyentes y relaciones candidatas; existen pruebas de artefactos de revisión. | Falta demostrar extracción integrada y validada de dependencias, funciones/roles gramaticales y relaciones semánticas en contexto. |
 | 4. Ambigüedad, idioms, pragmática y cultura | La sintaxis preserva lecturas morfológicas alternativas y la capa pragmática recibe un contexto de discurso acotado a oraciones vecinas; las salidas mantienen alternativas cuando la evidencia empata. | Los lotes originales siguen siendo candidatos, no reglas activas para todos los locales. Faltan datos revisados y validación de idioms, intención, registro, cortesía, implicaturas y variación cultural/regional. |
@@ -104,7 +104,7 @@ El módulo histórico `language-independent-validation.ts` y sus expedientes `in
 
 ## Integración técnica obligatoria
 
-La implementación debe conectarse al recorrido público `processLanguageDocument(input)`; no basta con scripts aislados o generadores de datos. Las nuevas capas deben:
+La implementación debe conectarse al recorrido público `processLanguageDocument(input)`; no basta con scripts aislados o generadores de datos. Los recursos deben admitir trazabilidad de revisión IA (`ai-reviewed`) sin exigir referencias ficticias a revisores humanos. Las nuevas capas deben:
 
 - recibir el texto y el locale/variante explícitos;
 - ejecutarse por bloque y aprovechar contexto suficiente sin perder localizadores;

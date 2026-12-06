@@ -33,7 +33,7 @@ El estado publicado en el catálogo operativo al corte es **0/97 variantes READY
 
 Aplicar siempre `PROJECT_PERMISSIONS.md` y `AGENTS.md`:
 
-- Material de terceros: consulta lícita solo como referencia para desarrollo independiente. No copiar, descargar, almacenar, analizar como corpus, traducir, adaptar, parafrasear, evaluar, entrenar, redistribuir ni incorporar al producto.
+- Corpus externos: su uso como datos de desarrollo, entrenamiento, calibración y evaluación de componentes propios está autorizado por el propietario conforme a la política específica de COMPRENSIÓN-30 y sujeto a derechos/licencias por fuente. No se deben confundir estos datos con originales propios ni con gold humano independiente.
 - La etiqueta CC0/dominio público no amplía el permiso interno. No importar material externo como dataset.
 - Los 29 archivos históricos de `3/corpus/human/` permanecen en cuarentena: no abrir, procesar, auditar ni reutilizar sus resultados.
 - Admitir únicamente textos originales del proyecto o contribuciones nuevas aportadas directamente por sus autores/titulares con autorización específica, verificable y compatible con el uso previsto.
@@ -96,7 +96,7 @@ No inventar umbrales retrospectivamente. Los umbrales cuantitativos deben aproba
 | Corpus humano activo | 0 paquetes aceptados acreditados | Recibir contribuciones originales con permiso |
 | Gold independiente | 0 conjuntos aceptados acreditados | Completar doble anotación y adjudicación |
 | Métricas nativas por variante | Pendientes | Ejecutar evaluación solo tras cerrar gold |
-| Recursos externos | Solo referencia independiente | No adquirir ni integrar material externo |
+| Recursos externos | Datos autorizados para entrenamiento/evaluación según licencia | No sustituir originales propios ni gold humano independiente |
 
 Los ceros describen la evidencia acreditada en el repositorio al corte; no afirman que no existan hablantes en el mundo ni sustituyen una convocatoria.
 

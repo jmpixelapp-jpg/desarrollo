@@ -216,16 +216,22 @@ async function acquireCommonVoiceSentenceCollector(source,proof,deps){
   fail("Common Voice sentence-collector file does not match the pinned Git blob.","SOURCE_HASH_MISMATCH");
  }
  const text=file.text.replace(/\r\n?/gu,"\n").trim();
- let lineCount=0;for(let index=0;index<text.length;index++)if(text.charCodeAt(index)===10)lineCount++;
- if(text.length<MIN||lineCount<99) {
-  fail("Common Voice sentence-collector file is too small or has too few lines.","SOURCE_TEXT_TOO_SHORT");
+ let recordCount=0,lineHasContent=false;
+ for(let index=0;index<text.length;index++){
+  const code=text.charCodeAt(index);
+  if(code===10){if(lineHasContent)recordCount++;lineHasContent=false;}
+  else if(code!==9&&code!==13&&code!==32)lineHasContent=true;
+ }
+ if(lineHasContent)recordCount++;
+ if(text.length<MIN||recordCount<100) {
+  fail("Common Voice sentence-collector file is too small or has too few non-empty records.","SOURCE_TEXT_TOO_SHORT");
  }
  return {
   text,
   rawSha256:hash(file.bytes),
   textSha256:hash(new TextEncoder().encode(text)),
   rawBytes:file.bytes.length,
-  recordCount:lineCount+1,
+  recordCount,
   license:"CC0-1.0",
   sourceUrl:commonVoiceUrl(source),
   proofUrl:source.licenseProofUrl,

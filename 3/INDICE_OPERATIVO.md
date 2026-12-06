@@ -26,7 +26,7 @@
 
 ## Auditoría de continuidad — 2026-12-04
 
-- [Auditoría técnica y de permisos](docs/AUDITORIA_CONTINUIDAD_TECNICA_Y_PERMISOS_2026-12-04.md): verifica la política de referencia-only, los hard stops de Área 1/2, los workflows históricos deshabilitados y los contadores de aceptación pendientes. No declara nuevas pruebas de CI.
+- [Auditoría técnica y de permisos](docs/AUDITORIA_CONTINUIDAD_TECNICA_Y_PERMISOS_2026-12-04.md): registro histórico de la interpretación reference-only que fue corregida el 2026-12-06. Sus conclusiones sobre prohibición general de corpus externos en Área 3 están supersedidas; conservarlo solo para trazabilidad.
 
 ## Permiso vigente para material externo
 
@@ -38,11 +38,11 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CO
 
 ## Corpus humano de terceros — cuarentena histórica
 
-- [README de cuarentena](corpus/human/README.md): 29 archivos históricos conservados solo como metadatos/registro; no usarlos ni procesarlos.
+- [README de cuarentena](corpus/human/README.md): 29 archivos históricos específicos de esta ruta permanecen bloqueados para lectura/procesamiento/uso. Esta restricción no se extiende a corpus externos nuevos admitidos bajo la política vigente.
 - [Manifiesto histórico](corpus/human/manifest.json): conserva 29 registros de procedencia, todos `quarantined-historical-not-for-use`; utilizable para trazabilidad solamente.
 - [Autorización anterior supersedida](corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md): no ejecutable ni vigente.
-- Los scripts `audit-public-domain-human-corpus.mjs` y `analyze-public-domain-human-corpus.mjs` y sus comandos npm están bloqueados.
-- Las pruebas `public-domain-human-corpus*.test.mjs` se omiten en el test global porque procesaban archivos externos. La admisión de documentos originales encargados/propios y sus pruebas siguen activas.
+- Los scripts `audit-public-domain-human-corpus.mjs` y `analyze-public-domain-human-corpus.mjs` y sus comandos npm siguen bloqueados para el lote histórico en cuarentena.
+- Las pruebas `public-domain-human-corpus*.test.mjs` se omiten en el test global porque procesarían el lote histórico en cuarentena. Esta exclusión no impide crear nuevas pruebas separadas con corpus externos cuya admisión individual esté documentada.
 
 
 

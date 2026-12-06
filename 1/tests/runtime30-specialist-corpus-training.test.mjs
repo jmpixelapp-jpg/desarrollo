@@ -59,7 +59,7 @@ test("specialist pretraining rejects empty or malformed input",()=>{
 });
 
 test("specialist pretraining rejects unsupported and non-canonical language tags",()=>{
-  for(const languageTag of ["xx","en-US"," EN "]) {
+  for(const languageTag of ["xx","en-ZZ"," EN "]) {
     assert.throws(
       ()=>trainRuntime30SpecialistCorpusProfiles([{sourceId:"invalid-tag",languageTag,text:"A valid-looking sentence."}]),
       /exact canonical RUNTIME-30 language tag/u

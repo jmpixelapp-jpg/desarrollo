@@ -223,7 +223,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   languageCount:30,
   trainingDocuments:neuralTrainingDocuments.length,
   contiguousSequencesPerLanguage:12,
-  contextWindowSize:4
+  contextWindowSize:8
  }));
  const neuralCheckpoint=trainRuntime30NeuralModel(neuralTrainingDocuments,{
   authorizedSourceIds:new Set(allowedSources.keys()),

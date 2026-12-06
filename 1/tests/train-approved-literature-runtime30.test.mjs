@@ -66,6 +66,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(progress.find(event=>event.event==="specialist-corpus-training-started")?.languageCount,30);
  assert.equal(progress.find(event=>event.event==="specialist-corpus-training-completed")?.layersTrained.length,9);
  assert.equal(progress.find(event=>event.event==="neural-training-started")?.languageCount,30);
+ assert.equal(progress.find(event=>event.event==="neural-training-started")?.contextWindowSize,8);
  assert.ok(progress.filter(event=>event.event==="source-acquired-and-validated").every(event=>!Object.hasOwn(event,"text")&&!Object.hasOwn(event,"sample")));
  assert.equal(result.status,"trained-and-runtime-verified");
  assert.equal(result.trainingKind,"statistical-profile-neural-next-codepoint-and-nine-layer-specialist-self-supervised-pretraining");

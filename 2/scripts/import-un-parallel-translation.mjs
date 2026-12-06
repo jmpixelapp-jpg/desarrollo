@@ -26,7 +26,7 @@ async function main(){
  const languageFiles=Object.fromEntries(LANGS.map(lang=>[lang,byName.get("UNv1.0.6way."+lang)]));
  const idsFile=byName.get("UNv1.0.6way.ids");
  if(LANGS.some(lang=>!languageFiles[lang])||!idsFile)throw new Error("Could not locate six aligned UNv1.0.6way language files and IDs. Found: "+files.map(p=>p.split(/[\\/]/u).at(-1)).filter(x=>x.includes("UNv1.0.6way")).join(", "));
- const catalog=await loadArea2SourceCorpusTargetCatalog(),baseTags=new Set(catalog.languages.map(x=>x.baseLanguage));
+ const catalog=await loadArea2SourceCorpusTargetCatalog(),baseTags=new Set(catalog.targets.map(x=>x.baseLanguage));
  for(const lang of LANGS)if(!baseTags.has(lang))throw new Error("UN language is not an exact DATA-30 base tag: "+lang);
  const paths=[...LANGS.map(x=>languageFiles[x]),idsFile],readers=paths.map(p=>readline.createInterface({input:createReadStream(p,{encoding:"utf8"}),crlfDelay:Infinity})),iters=readers.map(r=>r[Symbol.asyncIterator]());
  const rng=seedRandom("DATA30-UN-6WAY-v1"),sample=[];let seen=0;

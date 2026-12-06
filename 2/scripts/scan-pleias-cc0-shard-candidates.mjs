@@ -50,11 +50,12 @@ async function inspectCandidate(file,catalog,library){
  const schema=library.parquetSchema(metadata);
  const schemaColumns=Array.isArray(schema?.children)
   ?schema.children.map(child=>child?.element?.name??child?.name).filter(Boolean):[];
- const required=["identifier","collection","open_type","license","date","title","creator","language","__index_level_0__"];
+ const required=["identifier","collection","open_type","license","date","title","creator","language"];
  const missing=required.filter(name=>!schemaColumns.includes(name));
  if(missing.length)fail("faltan columnas de metadatos ("+missing.join(", ")+") en "+file.path);
+ const selectedColumns=PLEIAS_METADATA_SAMPLE_COLUMNS.filter(name=>schemaColumns.includes(name)||name==="__index_level_0__");
  const rows=await library.parquetReadObjects({
-  file:rangeFile,columns:[...PLEIAS_METADATA_SAMPLE_COLUMNS],
+  file:rangeFile,columns:selectedColumns,
   rowStart:0,rowEnd:rowsToScan,includeRowIndex:true
  });
  const summary=summarizePleiasMetadataRows(rows,catalog);

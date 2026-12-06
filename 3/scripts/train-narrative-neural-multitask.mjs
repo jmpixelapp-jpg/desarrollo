@@ -4,75 +4,112 @@ import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine } from "../dist/narrative-neural-sequence-engine.js";
 import { annotateArea2OriginalWriting } from "../dist/narrative-neural-corpus-supervision.js";
 import { validateNarrativeNeuralExternalPackage } from "../dist/narrative-neural-external-package.js";
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const corpusDir = join(root, "2/data/original-written-corpus-30");
-const artifactDir = join(root, "3/artifacts");
-const shards = (await readdir(corpusDir)).filter(name => /^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
-if (shards.length !== 15) throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
-const docs = [];
-for (const shard of shards) {
-  const raw = await readFile(join(corpusDir, shard), "utf8");
-  for (const line of raw.split(/\r?\n/u)) if (line.trim()) docs.push(JSON.parse(line));
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
+const corpusDir=join(root,"2/data/original-written-corpus-30");
+const artifactDir=join(root,"3/artifacts");
+const shards=(await readdir(corpusDir)).filter(name=>/^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
+if(shards.length!==15)throw new Error("Se requieren los 15 shards versionados del corpus original DATA-77.");
+const docs=[];
+for(const shard of shards){
+  const raw=await readFile(join(corpusDir,shard),"utf8");
+  for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
 }
-if (docs.length !== 1940 || new Set(docs.map(d => d.documentId)).size !== 1940) {
-  throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
+if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos.");
+const projectExamples=docs.flatMap(annotateArea2OriginalWriting);
+const externalPath=process.env.COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL;
+let externalExamples=[];
+if(externalPath){
+  const raw=await readFile(resolve(externalPath),"utf8");
+  externalExamples=validateNarrativeNeuralExternalPackage(raw.split(/\r?\n/u).filter(x=>x.trim()).map(x=>JSON.parse(x)));
 }
-const projectExamples = docs.flatMap(annotateArea2OriginalWriting);
-const externalPath = process.env.COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL;
-let externalExamples = [];
-if (externalPath) {
-  const raw = await readFile(resolve(externalPath), "utf8");
-  const parsed = raw.split(/\r?\n/u).filter(line => line.trim()).map(line => JSON.parse(line));
-  externalExamples = validateNarrativeNeuralExternalPackage(parsed);
+const examples=[...projectExamples,...externalExamples];
+if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y el paquete externo.");
+const training=examples.filter(x=>x.provenance.split==="train");
+const calibration=examples.filter(x=>x.provenance.split==="calibration");
+const evaluation=examples.filter(x=>x.provenance.split==="test");
+const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+for(const task of tasks){
+  const trainLabels=new Set(training.filter(x=>x.task===task).map(x=>x.label));
+  const calibrationExamples=calibration.filter(x=>x.task===task);
+  const calibrationLabels=new Set(calibrationExamples.map(x=>x.label));
+  const testLabels=new Set(evaluation.filter(x=>x.task===task).map(x=>x.label));
+  if(trainLabels.size<2||calibrationExamples.length===0||testLabels.size===0||
+    [...calibrationLabels,...testLabels].some(label=>!trainLabels.has(label))){
+    throw new Error("Cobertura train/calibration/test insuficiente para "+task+"; no se emite checkpoint.");
+  }
 }
-const examples = [...projectExamples, ...externalExamples];
-if (new Set(examples.map(example => example.id)).size !== examples.length) {
-  throw new Error("IDs duplicados entre DATA-77 y el paquete externo; se bloquea el entrenamiento.");
+const trainLanguages=new Set(training.map(x=>x.language));
+const trainVariants=new Set(training.map(x=>x.variant));
+const calibrationLanguages=new Set(calibration.map(x=>x.language));
+const calibrationVariants=new Set(calibration.map(x=>x.variant));
+const testLanguages=new Set(evaluation.map(x=>x.language));
+const testVariants=new Set(evaluation.map(x=>x.variant));
+if(trainLanguages.size!==30||trainVariants.size<30||calibrationLanguages.size!==30||
+  calibrationVariants.size!==97||testLanguages.size!==30||testVariants.size!==97){
+  throw new Error("DATA-77 no acredita cobertura real de train/calibration/test para idiomas y variantes.");
 }
-const training = examples.filter(x => x.provenance.split === "train");
-const evaluation = examples.filter(x => x.provenance.split === "test");
-const tasks = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
-for (const task of tasks) {
-  const trainLabels = new Set(training.filter(x => x.task === task).map(x => x.label));
-  const testLabels = new Set(evaluation.filter(x => x.task === task).map(x => x.label));
-  if (trainLabels.size < 2 || testLabels.size < 1) throw new Error("Cobertura de clases insuficiente para " + task + "; no se emite checkpoint.");
+const configs=[
+  {tokenSize:48,hiddenSize:16,maxTokens:64,epochs:2,learningRate:0.025,seed:3012026},
+  {tokenSize:48,hiddenSize:16,maxTokens:64,epochs:4,learningRate:0.025,seed:3012026},
+  {tokenSize:48,hiddenSize:16,maxTokens:64,epochs:6,learningRate:0.025,seed:3012026}
+];
+const candidates=[];let selected;
+for(const config of configs){
+  const candidate=NarrativeNeuralSequenceEngine.train(training,config);
+  const metrics=candidate.evaluate(calibration,"calibration");
+  candidates.push({config,metrics});
+  if(!selected||metrics.accuracy>selected.metrics.accuracy)selected={engine:candidate,metrics,config};
 }
-const engine = NarrativeNeuralSequenceEngine.train(training, { tokenSize: 48, hiddenSize: 16, maxTokens: 64, epochs: 4, learningRate: 0.025, seed: 3012026 });
-const metrics = engine.evaluate(evaluation);
-for (const task of tasks) if (!metrics.byTask[task] || metrics.byTask[task].examples === 0) throw new Error("Evaluación vacía para " + task);
-const model = engine.exportArtifact();
-const report = {
-  schemaVersion: "2.0.0", model: model.architecture, modelVersion: model.version,
-  sourceDataset: externalExamples.length ? "DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE" : "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
-  sourceRelease: externalExamples.length ? "DATA-77-1940 + external-manifest-pinned" : "DATA-77-1940",
-  externalExamples: externalExamples.length,
-  externalSourceCount: new Set(externalExamples.map(example => example.provenance.sourceId)).size,
-  externalWorkCount: new Set(externalExamples.map(example => example.provenance.workId)).size,
-  externalAnnotationCounts: externalExamples.reduce((counts, example) => {
-    const status = example.annotationProvenance.status;
-    counts[status] = (counts[status] ?? 0) + 1;
-    return counts;
-  }, {}),
-  documentsRead: docs.length, trainingExamples: training.length, evaluationExamples: evaluation.length,
-  taskCounts: model.training.taskCounts, trainingLoss: model.training.finalTrainingLoss,
-  trainingAccuracyWeakLabels: model.training.trainingAccuracy, evaluationAccuracyWeakLabels: metrics.accuracy,
-  evaluationByTaskWeakLabels: metrics.byTask, evaluationByLanguageWeakLabels: metrics.byLanguage,
-  evaluationByVariantWeakLabels: metrics.byVariant, evaluationByLanguageVariantWeakLabels: metrics.byLanguageVariant,
-  sequence: { maxTokens: model.maxTokens, truncatedTrainingExamples: model.training.truncatedExamples, trainingWorkHashes: model.trainingWorkHashes.length },
-  provenance: "project-created AI-assisted original writing; weak labels generated by versioned lexical rules",
-  humanAuthored: false, goldEvaluation: false, productionEligible: false,
-  limitations: [
-    "Las etiquetas son weak supervision léxica/estructural, no anotación humana ni gold.",
-    "La evaluación mide concordancia con reglas en la partición test, no comprensión humana generalizable.",
-    "Los resultados no habilitan promoción a producción ni certifican competencia dialectal.",
-    "La arquitectura secuencial es una RNN Elman entrenada con BPTT; no equivale a un transformer ni a memoria ilimitada."
+if(!selected)throw new Error("No se pudo seleccionar un RNN con la partición calibration.");
+const engine=selected.engine;
+const calibrationMetrics=selected.metrics;
+const metrics=engine.evaluate(evaluation,"test");
+for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
+if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==97)throw new Error("El test no cubre 30 idiomas y 97 variantes.");
+const model=engine.exportArtifact();
+const report={
+  schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
+  sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+  sourceRelease:externalExamples.length?"DATA-77-1940 + source-specific-external-package":"DATA-77-1940",
+  documentsRead:docs.length,externalExamples:externalExamples.length,
+  externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
+  externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
+  externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
+  trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  taskCounts:model.training.taskCounts,trainingLoss:model.training.finalTrainingLoss,
+  trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
+  selectedHyperparameters:selected.config,
+  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationByTaskWeakLabels:x.metrics.byTask})),
+  calibrationAccuracyWeakLabels:calibrationMetrics.accuracy,calibrationByTaskWeakLabels:calibrationMetrics.byTask,
+  evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
+  evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
+  evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
+  trainingCoverage:{languages:trainLanguages.size,variants:trainVariants.size,variantTags:[...trainVariants].sort()},
+  calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size},
+  evaluationCoverage:{languages:testLanguages.size,variants:testVariants.size},
+  sequence:{architecture:model.architecture,maxTokens:model.maxTokens,truncatedTrainingExamples:model.training.truncatedExamples,trainingWorkHashes:model.trainingWorkHashes.length},
+  provenance:"DATA-77 project-created AI-assisted original writing; optional external package must pass independent text and annotation rights validation",
+  humanAuthored:false,goldEvaluation:false,productionEligible:false,
+  limitations:[
+    "DATA-77 labels are weak lexical/structural supervision, not human gold.",
+    "Validation is used only for hyperparameter selection; it is never included in training.",
+    "The test partition is held out by work/document and is evaluated once after model selection.",
+    "Only variant tags present in the training partition are eligible for neural inference; calibration/test coverage does not imply training coverage.",
+    "External annotations retain separate provenance/licensing; no raw corpus is written into the model artifact.",
+    "Metrics measure agreement with available labels, not human narrative comprehension or production readiness."
   ]
 };
-await mkdir(artifactDir, { recursive: true });
-await writeFile(join(artifactDir, "comprension30-neural-model.json"), JSON.stringify(model, null, 2) + "\n");
-await writeFile(join(artifactDir, "comprension30-neural-training-report.json"), JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify({ status: "trained-and-evaluated", documents: docs.length, trainingExamples: training.length,
-  evaluationExamples: evaluation.length, trainingLoss: report.trainingLoss,
-  trainingAccuracyWeakLabels: report.trainingAccuracyWeakLabels,
-  evaluationAccuracyWeakLabels: report.evaluationAccuracyWeakLabels,
-  evaluationByTaskWeakLabels: report.evaluationByTaskWeakLabels }, null, 2));
+await mkdir(artifactDir,{recursive:true});
+await writeFile(join(artifactDir,"comprension30-neural-sequence-model.json"),JSON.stringify(model,null,2)+"\n");
+await writeFile(join(artifactDir,"comprension30-neural-sequence-training-report.json"),JSON.stringify(report,null,2)+"\n");
+console.log(JSON.stringify({
+  status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
+  documents:docs.length,trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  externalExamples:externalExamples.length,selectedHyperparameters:report.selectedHyperparameters,
+  trainingLoss:report.trainingLoss,trainingAccuracyWeakLabels:report.trainingAccuracyWeakLabels,
+  trainingAccuracyByTaskWeakLabels:report.trainingAccuracyByTaskWeakLabels,
+  calibrationAccuracyWeakLabels:report.calibrationAccuracyWeakLabels,
+  evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
+  trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage
+},null,2));

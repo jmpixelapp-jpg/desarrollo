@@ -91,7 +91,8 @@ export function classifyNarrativeEvidenceWithNeuralEngine(input: {
   return Object.freeze({
     version: NARRATIVE_NEURAL_EVIDENCE_ADAPTER_VERSION,
     projectId: snapshot.projectId, documentId: snapshot.documentId, revision: snapshot.revision,
-    modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION, languageSupported, variantSupported, candidateCount: results.length,
+    modelVersion: NARRATIVE_NEURAL_ENGINE_VERSION, languageSupported, variantSupported,
+    candidateCount: results.filter(result => result.status === "candidate").length,
     abstainedCount: results.filter(result => result.prediction.abstained).length,
     productionEligible: false as const, results: Object.freeze(results),
     limitations: Object.freeze([

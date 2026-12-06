@@ -4,7 +4,15 @@ import { validateNarrativeNeuralExternalPackage } from "../dist/index.js";
 function item(id,status="weak"){
  return {id,task:"event",text:"The traveller opened the gate and entered the city.",label:"event",language:"en",variant:"en-US",
   provenance:{origin:"external-corpus",sourceId:"wikisource-work-001",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
-  annotationProvenance:{status,method:"area2-reviewed-annotation-v1",licenseId:"CC0-1.0",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/annotations-001"}};
+  rightsManifest:{provider:"Wikisource",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
+   sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
+   checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"US",
+   permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},
+   privacyReview:{status:"approved",reviewerReference:"DATA30-PRIVACY-001",reviewedAt:"2026-12-06",evidenceUrl:"https://example.org/privacy-001"},
+   retention:"private-90-days",accessControl:"restricted-area2-artifact",attributionRequired:false},
+  variantReview:{status:"approved",reviewerReference:"DATA30-VARIANT-001",reviewedAt:"2026-12-06",method:"human-reviewed-language-tag-v1",evidenceUrl:"https://example.org/variant-001"},
+  annotationProvenance:{status,method:"area2-reviewed-annotation-v1",licenseId:"CC0-1.0",rightsVerified:true,
+   rightsEvidenceUrl:"https://example.org/rights/annotations-001",reviewerReference:"DATA30-LABEL-001",reviewedAt:"2026-12-06"}};
 }
 test("accepts separately licensed external text and annotations",()=>{
  const values=validateNarrativeNeuralExternalPackage([item("e1"),item("e2","source-annotation")]);
@@ -21,4 +29,11 @@ test("rejects annotations without their own license evidence",()=>{
 });
 test("rejects duplicate IDs",()=>{
  assert.throws(()=>validateNarrativeNeuralExternalPackage([item("same"),item("same")]),/duplicado/u);
+});
+
+test("requires per-work source, privacy, commercial-use and variant attestations",()=>{
+ const bad=item("bad");delete bad.rightsManifest.privacyReview;
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([bad]),/Manifiesto de derechos/u);
+ const badVariant=item("bad-variant");delete badVariant.variantReview;
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([badVariant]),/Revisión de variante/u);
 });

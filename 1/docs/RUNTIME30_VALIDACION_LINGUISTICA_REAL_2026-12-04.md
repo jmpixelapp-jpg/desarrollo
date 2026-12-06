@@ -1,3 +1,5 @@
+> **AVISO DE VIGENCIA — 2026-12-06:** este documento conserva resultados y requisitos históricos del 4–5 de diciembre. Las referencias a validación humana obligatoria, doble revisión, adjudicación externa, autenticación de hablantes y aceptación 0/30 o 0/97 pertenecen a la política anterior y quedan sustituidas. RUNTIME-30 no requiere validación humana externa; el asistente asume la evaluación lingüística interna por IA conforme a [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md). La política vigente de corpus es `OWNER-CC0-PD-TRAINING-2026-12-05`, no la política test-only descrita en el registro histórico.
+
 # RUNTIME-30 — desarrollo práctico y aceptación lingüística
 
 **Fecha de actualización:** 2026-12-05 (America/Sao_Paulo) — verificación técnica CI cerrada  

@@ -104,6 +104,22 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         readonly endUtf16: number;
         readonly analysis: { readonly status: string };
       }[];
+      if (profiles.length === 0) {
+        evidence.push({
+          evidenceId: "specialist:" + descriptor.layer + ":unavailable:" + request.languageTag,
+          engine: "linguistic-specialist",
+          engineVersion: complete.engineVersion,
+          languageTag: request.languageTag,
+          layer: descriptor.layer,
+          status: "unavailable",
+          payload: {status:"unavailable",reason:"no-reviewed-resource-or-matching-analysis"},
+          scoreMeaning: "explicit resource availability state; not a linguistic judgment",
+          sourceKind: "project-owned",
+          provenance: ["language-document-runtime@" + complete.engineVersion],
+          abstentionReason: "No reviewed resource or matching analysis is available for this requested layer.",
+        });
+        continue;
+      }
       for (let index = 0; index < profiles.length; index++) {
         const profile = profiles[index];
         if (!profile) continue;
@@ -126,7 +142,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     const diagnostics = [
       ...complete.warnings,
       ...complete.limitations,
-      ...(evidence.length === 0 ? ["No requested linguistic layer produced evidence; the specialist abstained because reviewed resources were absent or did not match."] : []),
+      ...(evidence.length === 0 || evidence.every(item => item.status === "unavailable") ? ["Requested linguistic layers have no reviewed matching resource; explicit abstentions are preserved."] : []),
     ];
     return {
       engine: "linguistic-specialist",

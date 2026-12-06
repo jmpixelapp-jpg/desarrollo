@@ -384,6 +384,52 @@ Esta ruta requiere trabajo humano autorizado y revisión jurídica por obra; el 
 - El repositorio recomienda filtrar estrictamente por `license`; la mezcla total no se puede incorporar en bloque. Las anotaciones son límites de oración, no gold de las ocho tareas narrativas.
 - Decisión: **solo candidato auxiliar CC0 para pruebas de segmentación tailandesa**, sujeto a fijar commit, revisar la lista exacta de 26 documentos, verificar obras y hashes. Excluir todas las filas CC-BY y no usarlo para declarar cobertura narrativa.
 
+### 4.29 NorNENARC — metadato CC0 con restricción expresa sobre redistribución de textos base
+
+- Ficha: https://huggingface.co/datasets/fransis3/NorNENARC
+- La ficha del mirror declara `cc0-1.0`, 758 ejemplos, idiomas noruego Bokmål/Nynorsk, y capas `markables`, `corefs`, `split_antecedents`, `bridges` y entidades.
+- Pero el propio dataset card aclara que hereda la licencia de Norwegian Dependency Treebank: CC0 **con una cláusula de no redistribución para los textos originales de terceros**. Además combina anotaciones de NARC y NorNE.
+- No asumir que el metadato CC0 de la tarjeta autoriza copiar y redistribuir el texto íntegro, ni que cubre por igual las capas de fuentes subyacentes. Requiere verificar por separado derechos de NDT, NARC, NorNE y permiso de almacenamiento/entrenamiento para cada capa.
+- Decisión: **no incorporar al corpus de entrenamiento ni al paquete redistribuible** mientras exista esa restricción. Puede estudiarse como referencia metodológica de coreferencia, entidades, split antecedents y bridging; no se copia texto.
+
+Fuentes:
+- https://huggingface.co/datasets/fransis3/NorNENARC
+- https://github.com/ltgoslo/NARC
+- https://github.com/ltgoslo/norne
+
+### 4.30 Two-Annotator Sentence-Level Annotations — narrativas españolas humanas, pero CC BY 4.0 y con identificador indirecto
+
+- Registro: https://zenodo.org/records/18791170
+- Zenodo identifica explícitamente CC BY 4.0 en la sección Rights (no CC0). Se excluye por la regla estricta del proyecto.
+- Recurso de 2025-12-01 con dos ficheros de anotación independiente: 742 filas del anotador 1 y 770 del anotador 2; 25 y 26 sujetos únicos respectivamente. Las historias son principalmente en español y contienen etiquetas de función narrativa (Plot Description/Plot Action), agencia del protagonista, acciones previas y dependencias causales.
+- El propio registro explica que `DATE + CLASS SEAT` aproxima un identificador de sujeto y advierte que los relatos podrían ser sensibles, aunque no contengan nombres ni correos. El README recomienda seleccionar una licencia que corresponda al consentimiento y requisitos institucionales; la licencia efectiva del registro es CC BY 4.0.
+- Valor técnico: demuestra una estructura de anotación de acciones, agencia y dependencias causales en español y doble anotación. No se debe copiar, adaptar ni incorporar bajo el filtro actual.
+- Decisión: **excluido por CC BY 4.0**. No importar texto, etiquetas ni identificadores; conservar solo la referencia bibliográfica y el conocimiento general del esquema.
+
+Fuentes:
+- https://zenodo.org/records/18791170
+- https://doi.org/10.5281/zenodo.18791170
+
+### 4.31 Catálogo NLTK — distinguir corpora de dominio público sin anotación narrativa
+
+- Inventario de licencias de NLTK Data: https://github.com/nltk/nltk_data/blob/gh-pages/DATASET-LICENSES.md
+- El inventario clasifica como Public Domain paquetes como `genesis`, `gutenberg`, `inaugural`, `shakespeare`, `udhr` y `udhr2`; advierte expresamente que las categorías “distributed with permission” o “freely redistributable” no son licencias estándar y requieren revisar términos originales.
+- Estos paquetes pueden ser fuentes auxiliares de texto o pruebas de ingestión, pero el listado no acredita anotaciones narrativas gold ni derechos por edición/obra en Brasil.
+- Decisión: **no añadir paquetes NLTK al DATA-30 por el mero listado**. `gutenberg`/`shakespeare` solo podrían considerarse como localizadores de obras, con validación de edición y PD Brasil; `inaugural` y `udhr` no cubren narrativa. No se descargó ningún paquete.
+
+Fuente:
+- https://github.com/nltk/nltk_data/blob/gh-pages/DATASET-LICENSES.md
+
+### 4.32 Common Voice — confirmar el alcance exacto de CC0 y la vía formal para dedicar texto
+
+- Política oficial: https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/
+- Mozilla confirma que las frases y grabaciones de los datasets de idioma Common Voice se publican bajo CC0; cada dataset de dominio específico puede llevar otra licencia, por lo que se debe comprobar la release concreta.
+- Para añadir texto, el titular debe aceptar CC0, firmar el acuerdo de contribución de texto y remitir el acuerdo y el texto a Mozilla. La documentación advierte que solo deben enviarse frases de dominio público o con renuncia CC0 del titular.
+- Decisión: Common Voice puede ser auxiliar para segmentación, normalización, cobertura de idiomas y pruebas acústico-textuales cuando la release concreta sea CC0. **No es corpus gold de comprensión narrativa** ni autoriza usar automáticamente audio, identidad, demografía o cualquier colección específica con licencia distinta.
+
+Fuente:
+- https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |

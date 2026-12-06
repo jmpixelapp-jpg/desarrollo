@@ -1,38 +1,43 @@
-# DATA-184 — Registro de implementación inicial
+# DATA-184 — Registro de implementación y avance paralelo
 
 **Corte:** 6 de diciembre de 2026  
 **Rama:** `data30/owner-master-order-2026-12-06`  
-**Base inspeccionada:** `main` en `a3c15e9226629e4bf4081f34b44ae47b139dd4f3`.
+**PR:** https://github.com/jmpixelapp-jpg/desarrollo/pull/376
 
-## Cambios realizados en esta rama
+## Cambios de implementación
 
-1. Se creó `docs/DATA_184_OWNER_MASTER_DEVELOPMENT_ORDER.md` con la orden maestra y su jerarquía de permisos, separación de datos, criterios de evidencia y protección del trabajo concurrente.
-2. Se corrigió el primer párrafo de `2/README.md`, que afirmaba erróneamente que DATA-30 solo podía consultar fuentes externas y que DATA-159 no concedía permisos vigentes. Ahora remite a DATA-159 y DATA-184 y distingue DATA-163 como excepción histórica test-only.
-3. Se añadió a `AGENTS.md` una delimitación explícita: la allowlist y los hard-stops de RUNTIME-30 no son una prohibición general para DATA-30.
-4. Se añadió a `PROJECT_PERMISSIONS.md` una autorización DATA-30 separada, sin ampliar la allowlist de RUNTIME-30 ni alterar la política de Área 3.
-5. Se retiró del ejecutable `prepare-wikisource-training-corpus.mjs` la llamada al hard-stop genérico de RUNTIME-30. Se conserva su autorización específica por registro, revisión de derechos por obra/jurisdicción, tag, edición, pageId, revisionId y licencia de transcripción.
-6. Se conectó el comando `prepare:wikisource-training-corpus` de `2/package.json` al importador real en vez de redirigirlo al script de bloqueo de Área 1.
+1. Se añadió DATA-184 con la orden maestra, jerarquía de permisos, separación de clases de corpus, criterios de evidencia y protección del trabajo concurrente.
+2. Se corrigió el README de DATA-30 para reconocer la autorización de DATA-159 y DATA-184, sin confundir corpus externos con corpus original propio.
+3. Se delimitó en AGENTS.md y PROJECT_PERMISSIONS.md que las restricciones de RUNTIME-30 no son una prohibición general para DATA-30. No se amplió la allowlist de RUNTIME-30 ni la política específica de Área 3.
+4. Se conectó `prepare:wikisource-training-corpus` al importador específico. Conserva revisión por obra/jurisdicción, evidencia de derechos, tag exacto, pin de pageId/revisionId/licencia y almacenamiento privado.
+5. Se habilitaron las rutas Tatoeba CC0 y Common Voice CC0 a través de su importador de entrenamiento, con una nueva comprobación de autorización por fuente contra `2/data/external-training-sources/registry.json`.
+6. El entrenamiento genérico ya no utiliza el hard-stop de RUNTIME-30; antes de entrenar exige que cada registro declare datasetId y que el origen tenga estado/licencia autorizados. También compara la licencia de cada registro con la licencia del registro fuente.
+7. Se mantienen bloqueados PleIAs y las operaciones de corpus que no tienen una ruta específica habilitada. PleIAs no se habilita hasta resolver la lectura completa de Parquet y la verificación del shard.
+8. Se añadió DATA-185 y un registro de fuente MOT v1.11: 16 idiomas base solapados, 16 assets, 4,724,356,014 bytes comprimidos estimados y atribución CC BY 4.0. El importador y la descarga aún no están implementados; no se cuenta como adquisición.
+9. Se actualizaron pruebas para distinguir los comandos CC0 autorizados, el importador Wikisource específico y los hard-stops que siguen vigentes.
 
-## Evidencia y límites
+## Evidencia de adquisición y entrenamiento
 
-- Inspección de `main`: el importador Wikisource tenía una guardia que detenía toda ejecución CLI antes de llamar a su propio validador de manifiesto y licencia.
-- La ruta fuente específica ya exige revisión por obra/jurisdicción, licencia de obra PD/CC0, licencia de transcripción compatible, revisión exacta del tag regional y pin de pageId/revisionId/licencia. No se eliminó ninguno de esos controles.
-- La ruta conserva el resultado como corpus externo privado de entrenamiento y no lo cuenta como escrito original propio ni como inventario author-owned.
-- Los cambios se escribieron en una rama separada para no modificar `main` ni sobrescribir el trabajo de colaboradores.
-- **Pruebas:** todavía no ejecutadas en un runner. No declarar el cambio validado por CI hasta que el PR dispare y complete las suites pertinentes.
-- **Cobertura:** este cambio no añade textos ni incrementa la cobertura medida de los 30 idiomas/97 variantes.
+- El registro histórico Tatoeba indica 86,952 documentos aceptados en 20 idiomas y perfiles provisionales entrenados el 2026-12-03. Esta cifra es evidencia registrada previamente, no una nueva descarga ejecutada en este cambio.
+- Los comandos Tatoeba y Common Voice ahora están conectados a código ejecutable y autorizaciones por fuente. No se ha ejecutado una nueva descarga o entrenamiento en esta sesión.
+- El entrenamiento disponible es un perfil estadístico de n-gramas de caracteres con holdout. No es un LLM ni demuestra comprensión semántica.
+- MOT tiene inventario de assets y licencia de colección revisados, pero no hay importación ejecutada.
+- PleIAs sigue bloqueado: el Dataset Viewer no puede escanear un row group de 808,219,040 bytes dentro del límite de 300,000,000 bytes. Se requiere un lector Parquet por rangos o lectura local con hash completo.
 
-## Bloqueos y riesgos abiertos
+## Pruebas y CI
 
-1. Otros comandos de DATA-30 siguen redirigidos a `1/scripts/external-corpus-policy-block.mjs`; deben migrarse uno por uno a importadores DATA-30 con guardas específicas, sin habilitación global.
-2. Los scripts PleIAs tienen límites de lectura de metadatos y Parquet; aún no se ha demostrado adquisición de filas/textos ni cobertura.
-3. Las variantes regionales del importador Wikisource siguen exigiendo atestación humana nativa. La nueva orden exige evaluación IA propia; hace falta diseñar una vía explícita de evaluación IA con procedencia y nivel de confianza, sin falsificar una revisión humana ni afirmar calidad nativa.
-4. Falta ejecutar typecheck, suite de pruebas DATA-30 y prueba CLI controlada con manifiesto de fixture, además de verificar que ningún texto externo se incluya en Git/artefactos públicos.
+- La primera ejecución de integración expuso tests obsoletos que exigían el hard-stop global para Wikisource y una afirmación histórica incorrecta de Área 3.
+- Se actualizaron esos tests para reflejar la política actual: cuarentena del lote histórico de Área 3 se conserva, mientras DATA-30 usa autorizaciones específicas por fuente.
+- Se añadieron pruebas de la autorización Tatoeba/Common Voice y de rechazo de PleIAs.
+- La última ejecución visible del workflow `Area 2 external CC0 corpus intake` fue omitida por condición del workflow. Aún no existe resultado de CI verde para el último commit. No afirmar pruebas aprobadas hasta una ejecución pertinente.
+- No se han añadido textos externos a Git, PR ni artefactos públicos.
 
-## Próximos pasos inmediatos
+## Avance paralelo y próximos pasos
 
-1. Obtener CI del PR y corregir regresiones.
-2. Añadir pruebas CLI que demuestren que el comando ya no se bloquea globalmente y que manifiestos inválidos siguen bloqueándose antes de red.
-3. Crear una política local DATA-30 para operaciones externas; migrar los comandos autorizados de forma individual.
-4. Priorizar adquisición base real en 30 idiomas, y después evidencia específica para 67 variantes adicionales.
-5. Ejecutar auditorías de preparación, duplicados, integridad, Unicode, segmentación y métricas por tag.
+1. Ejecutar una descarga real de Tatoeba CC0 en workspace privado y registrar conteos, hash, idiomas/tags y rechazos; después reentrenar el perfil n-grama con holdout.
+2. Preparar Common Voice v27 por tags con manifiesto CC0 oficial por locale; medir las filas reales y entrenar de forma privada.
+3. Implementar el importador MOT v1.11 con tar.gz streaming, allowlist de assets, hash, extracción JSON segura y atribución CC BY 4.0.
+4. Resolver PleIAs con un lector Parquet acotado, verificación completa del SHA del shard y filtrado de licencia por fila.
+5. Continuar corpus originales humanos/IA separados, adquisición por 30 idiomas y 97 tags, preparación Unicode/grafemas/párrafos/diálogos/segmentación y auditorías.
+6. Añadir evaluación interna IA por tag, con holdouts por documento, evidencias y limitaciones; no presentarla como validación humana independiente.
+7. Obtener CI verde y revisar conflictos concurrentes antes de integrar a main.

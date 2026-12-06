@@ -47,6 +47,7 @@ test("predicts Unicode code points and round-trips a private checkpoint", () => 
   const predictions = predictRuntime30NextCodePoint(checkpoint, "gat");
   assert.ok(predictions.length > 0);
   assert.ok(predictions.every((item) => Array.from(item.codePoint).length <= 1));
+  assert.ok(predictRuntime30NextCodePoint(checkpoint, "gat", 5, "en-US").length > 0);
   assert.throws(() => predictRuntime30NextCodePoint(checkpoint, "gat", 5, "fr"), /no parameters for language/);
   const restored = parseRuntime30NeuralCheckpoint(serializeRuntime30NeuralCheckpoint(checkpoint));
   assert.deepEqual(restored, checkpoint);

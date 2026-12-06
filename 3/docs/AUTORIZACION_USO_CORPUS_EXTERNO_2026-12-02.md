@@ -1,17 +1,35 @@
-# Área 3 — registro histórico de autorización de corpus externos
+# Área 3 — autorización del propietario para corpus externos
 
-<badge color="warning">SUPLANTADO — consultar solo PROJECT_PERMISSIONS.md</badge>
+<badge color="success">VIGENTE — REAFIRMADA EL 2026-12-06</badge>
 
-Este documento registra una autorización anterior del 2 de diciembre de 2026. Sus apartados que permitían entrenamiento, calibración o evaluación con corpus externos **quedaron sustituidos** por la regla vigente del propietario.
+El propietario confirma que la autorización expresa registrada el 2 de diciembre de 2026 sigue vigente para COMPRENSIÓN-30 y la reafirmó el 6 de diciembre de 2026. **No es una autorización limitada a consulta bibliográfica.** Permite utilizar datos textuales externos para desarrollar y entrenar componentes propios, además de calibración, regresión y evaluación, cuando los derechos y términos de cada fuente permitan el uso concreto.
 
-## Regla vigente para COMPRENSIÓN-30
+## Alcance y documento normativo
 
-El agente puede consultar lícitamente textos, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos y perfiles de terceros únicamente como material de referencia para desarrollar análisis y recursos propios de forma independiente.
+La política operativa completa es [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). Esta ficha registra la autorización del propietario; no sustituye la revisión individual de licencias ni la evidencia de derechos.
 
-No copiar, adaptar, traducir, entrenar/ajustar modelos con, redistribuir ni incorporar material protegido al producto o a los datasets del proyecto. No usar modelos/pesos externos como dependencia funcional de producción. Desarrollar desde cero analizadores, relaciones, cronologías, tramas, criterios y ejemplos originales.
+La autorización incluye, de forma condicionada a la licencia:
+- adquirir, descargar y procesar corpus como datos;
+- entrenamiento estadístico o ajuste de algoritmos/modelos propios;
+- calibración y extracción de estadísticas;
+- pruebas, regresión y evaluación de componentes propios;
+- uso de anotaciones externas cuando su licencia cubra ese uso.
 
-## Tratamiento de los registros históricos
+No autoriza software, código, bibliotecas, APIs, servicios, motores, modelos preentrenados ni pesos de terceros. No permite copiar implementaciones.
 
-Las fuentes y candidatos enumerados en la versión anterior de esta ficha pueden conservarse como referencias bibliográficas, siempre que su consulta siga siendo lícita. No constituyen una autorización vigente para adquirir, almacenar, entrenar, integrar o distribuir esos recursos. Las solicitudes históricas a Área 2 no deben convertirse en instrucciones de descarga.
+## Límites y controles
 
-La fuente normativa vigente es [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md); las instrucciones obligatorias están en [AGENTS.md](../../AGENTS.md).
+- Verificar por obra/release los derechos del texto fuente y por separado los de anotaciones y metadatos.
+- Comprobar que licencia, jurisdicción, privacidad, condiciones de acceso y finalidad cubran la operación prevista.
+- Mantener manifiesto de procedencia, versión, checksum, idioma/variante, finalidad y restricciones.
+- Separar datos externos, originales encargados al proyecto y fixtures sintéticos.
+- No publicar corpus bruto, extractos protegidos ni datos personales.
+- No convertir automáticamente un corpus externo en gold o en evidencia de representatividad.
+- Área 2 conserva la adquisición primaria; Área 3 define requisitos y consume paquetes autorizados.
+- Los 29 archivos históricos en cuarentena no se liberan por esta autorización general.
+
+## Estado real
+
+Esta autorización no acredita que una fuente concreta haya sido descargada, aprobada, procesada, entrenada o evaluada. Los estados deben registrarse con evidencia por separado.
+
+Las frases de documentos posteriores que declaraban esta autorización “suplantada” o reducían el uso a “reference-only” quedan corregidas por la reafirmación del propietario del 2026-12-06 y por la política operativa enlazada arriba.

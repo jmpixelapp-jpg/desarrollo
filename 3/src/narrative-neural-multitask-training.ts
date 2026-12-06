@@ -33,7 +33,7 @@ export function trainNarrativeNeuralEngineAcrossAllTasks(
     NARRATIVE_NEURAL_REQUIRED_TASKS.map(task => [task, 0])
   ) as Record<NarrativeNeuralTask, number>;
 
-  for (const example of examples) {
+  for (const example of examples as readonly NarrativeNeuralExample[]) {
     if (!example || !(NARRATIVE_NEURAL_REQUIRED_TASKS as readonly string[]).includes(example.task)) {
       throw new TypeError("El lote contiene una tarea neuronal no admitida.");
     }
@@ -53,7 +53,7 @@ export function trainNarrativeNeuralEngineAcrossAllTasks(
   return Object.freeze({
     engine,
     taskCounts: Object.freeze(taskCounts),
-    languages: Object.freeze([...new Set(examples.map(item => item.language))].sort()),
-    variants: Object.freeze([...new Set(examples.map(item => item.variant))].sort())
+    languages: Object.freeze([...new Set((examples as readonly NarrativeNeuralExample[]).map(item => item.language))].sort()),
+    variants: Object.freeze([...new Set((examples as readonly NarrativeNeuralExample[]).map(item => item.variant))].sort())
   });
 }

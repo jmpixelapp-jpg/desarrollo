@@ -37,6 +37,9 @@ on:
       - "1/src/unicode-canonical-normalization.ts"
       - "1/tests/language-document-runtime.test.mjs"
       - "1/tests/character-ngram-profile-evidence.test.mjs"
+  # Reentrenamiento recurrente; no mantiene un runner abierto indefinidamente.
+  schedule:
+    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:

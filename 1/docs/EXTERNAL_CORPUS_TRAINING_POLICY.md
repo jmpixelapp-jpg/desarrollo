@@ -1,3 +1,5 @@
+> **POLÍTICA DE EVALUACIÓN VIGENTE — 2026-12-06:** este documento regula exclusivamente corpus y entrenamiento. Sus menciones a doble revisión humana, gold adjudicado o aceptación humana describen un criterio anterior y no son una puerta obligatoria de RUNTIME-30. La evaluación operativa la realiza el asistente mediante IA según [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md). Las restricciones de fuentes/licencias de este documento siguen vigentes.
+
 # Política operativa de corpus externo — RUNTIME-30
 
 **Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05`  

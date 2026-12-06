@@ -100,10 +100,13 @@ function trainOne(model, vocab, example, options) {
   const hiddenGradient = new Float64Array(d);
   // Freeze every parameter read by this example's forward pass. Accumulate all
   // gradients first; apply the optimizer step only after the complete backward pass.
-  const decoderWeightsBeforeUpdate = model.decoderWeights.map(row => Float64Array.from(row));
-  const decoderBiasBeforeUpdate = Float64Array.from(model.decoderBias);
-  const encoderWeightsBeforeUpdate = model.encoderWeights.map(row => Float64Array.from(row));
-  const embeddingsBeforeUpdate = model.embeddings.map(row => Float64Array.from(row));
+  // These arrays are read-only during forward/backward. The optimizer step is
+  // applied only after every gradient has been accumulated, so full matrix
+  // copies per example are unnecessary and made CPU training prohibitively slow.
+  const decoderWeightsBeforeUpdate = model.decoderWeights;
+  const decoderBiasBeforeUpdate = model.decoderBias;
+  const encoderWeightsBeforeUpdate = model.encoderWeights;
+  const embeddingsBeforeUpdate = model.embeddings;
   const decoderWeightGradient = zeros(v, d);
   const decoderBiasGradient = new Float64Array(v);
   const embeddingGradient = zeros(v, d);

@@ -32,6 +32,15 @@ La selección activa ahora incorpora cinco familias no Mozilla: ONU Parallel Cor
 - PleIAs: el primer shard Parquet completo se descargó y verificó correctamente, pero sus filas Open Culture no contenían documentos CC0 elegibles. No se aceptaron sus filas Public Domain (US). Se añadió `scan-pleias-cc0-shard-candidates.mjs`, que consulta solo columnas de metadatos mediante HTTP Range, sin leer ni descargar el texto, para encontrar shards con CC0 individual y tags exactos. Workflow de escaneo: `data30-scan-pleias-cc0-shards.yml`.
 - El constructor mixto ahora acepta Tatoeba CC0 y seis familias no Mozilla en total. El workflow requiere cinco artefactos centrales (ONU, Wikidata, Lexemes, tags exactos y Tatoeba) y consume PleIAs solo si existe un artefacto de shard CC0 verificado. Mantiene el gate estricto de nueve objetivos y 97 tags; no comienza si falta cobertura.
 
+
+### Tatoeba CC0: adquisición verificada
+
+- Workflow `47649303019`: **SUCCESS**, suite de pruebas, descarga, extracción, validación de derechos/splits y publicación del artefacto completadas.
+- Archivo oficial: `sentences_CC0.tar.bz2`, 7.964.404 bytes, Last-Modified `Sat, 05 Dec 2026 06:27:15 GMT`, SHA-256 `483274b89de5ffde1c82cfbb97ffed41cbd9372effaf2cb12ca57334e41e0537`.
+- 86.963 frases originales CC0 aceptadas; 20 tags base representados. Diez tags base todavía ausentes: `el, fa, id, ko, ro, ta, th, tr, ur, vi`. La distribución está muy desequilibrada: solo `en, bn, fr, ru, sv, uk` superan 100 frases.
+- Supervisión creada: language-recognition 78.145; syntax 66.278; comprehension 66.278; generation 66.278; context 18.350. Las tareas derivadas son débiles y están etiquetadas como machine-derived; no se afirma que sean anotaciones expertas.
+- Este artefacto ya está integrado en el constructor mixto. Tatoeba no se usa para traducción ni para regional-variant.
+
 ## Estado actual y límites
 
 - ONU Parallel Corpus v1.0: adquisición completada; seis idiomas base y datos paralelos para traducción.

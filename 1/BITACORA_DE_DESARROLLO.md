@@ -2840,3 +2840,18 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
+
+
+## 2026-12-06 — RUNTIME-30: generación neuronal autoregresiva v0.4.0
+
+**Rama:** `runtime30/neural-generation-and-evaluation-20261206`
+
+- Se actualizó `1/src/runtime30-neural-engine.ts` de versión de motor 0.3.0 a 0.4.0 sin cambiar el esquema de checkpoint: los parámetros existentes siguen siendo compatibles.
+- Se añadió `generateRuntime30Text`: generación autoregresiva de puntos de código con temperatura, top-k y semilla reproducible; validación estricta de idioma BCP 47, prompt, límites y parámetros.
+- La salida informa texto completo, texto generado, cantidad de puntos de código, idioma, modelo, versión y configuración de generación.
+- Se añadieron tres pruebas en `1/tests/runtime30-neural-engine.test.mjs`: determinismo/conservación del prompt, rechazo de parámetros inválidos y generación no latina sin romper pares sustitutos.
+- Se corrigió la documentación arquitectónica que aún afirmaba que el motor neuronal no estaba implementado y que el entrenamiento estaba pendiente de autorización. El baseline existe; la autorización para entrenar con las 30 fuentes exactas ya está documentada. Esto no acredita que un entrenamiento externo haya terminado ni que el sistema cubra 97 variantes.
+- README y arquitectura distinguen ahora implementación de código, entrenamiento externo ejecutado, consumo productivo y validación por idioma/variante.
+- **Validación:** cambios escritos en la rama; CI todavía pendiente. No se declara PASS ni se inventan métricas.
+- **Límites actuales:** modelo de predicción de siguiente carácter con ventana de cuatro puntos; la generación es experimental y no demuestra calidad gramatical, comprensión semántica, razonamiento ni generación fiable de largo alcance.
+- **Próximo trabajo:** ejecutar CI focal y corregir fallos; después ampliar contexto/tokenización multilingüe, evaluación de generación con holdouts disjuntos y pruebas adversariales; en paralelo continuar la adquisición y preparación de corpus de DATA-30 sin modificar ramas de otros colaboradores.

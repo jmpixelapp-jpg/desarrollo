@@ -1,0 +1,58 @@
+name: DATA-30 acquire official Tatoeba CC0 original sentences
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - "2/scripts/acquire-tatoeba-cc0-original-sentences.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "2/tests/**"
+      - ".github/workflows/data30-acquire-tatoeba-cc0.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data30-tatoeba-cc0-original-sentences
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies and run DATA-30 tests
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm test --prefix 2
+      - name: Acquire official CC0-only original sentences and build self-supervised tasks
+        run: node 2/scripts/acquire-tatoeba-cc0-original-sentences.mjs
+      - name: Validate source provenance and all task splits
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import {readFile,stat} from 'node:fs/promises';
+          const root='2/.private-training-corpus/sources/tatoeba-cc0-original-sentences';
+          const m=JSON.parse(await readFile(root+'/ACQUISITION-MANIFEST.json','utf8'));
+          if(m.status!=='TATOEBA_CC0_ORIGINAL_SENTENCES_ACQUIRED'||m.rightsBasis!=='CC0-1.0') throw new Error('Tatoeba CC0 acquisition status/rights mismatch');
+          if(m.translationsIncluded||m.audioIncluded||m.regionalTagsInferred) throw new Error('Forbidden Tatoeba content or inferred tags detected');
+          for(const task of ['language-recognition','syntax','comprehension','generation']) if((m.taskCounts[task]?.train??0)<1) throw new Error('No train rows for '+task);
+          for(const split of ['train','dev','test']) if((await stat(root+'/'+split+'.jsonl')).size<1) throw new Error('Empty '+split+' split');
+          console.log(JSON.stringify({status:m.status,accepted:m.acceptedOriginalSentences,baseLanguages:m.baseLanguageCount,missingBaseLanguages:m.missingBaseLanguages,taskCounts:m.taskCounts},null,2));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data30-tatoeba-cc0-original-sentences-${{ github.run_id }}
+          path: |
+            2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/ACQUISITION-MANIFEST.json
+            2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/*.jsonl
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private staging
+        if: always()
+        run: rm -rf 2/.private-training-corpus

@@ -107,3 +107,16 @@ Los resultados de CI demuestran propiedades técnicas, no comprensión universal
 4. Preparar pipeline de entrenamiento neuronal aislado y reproducible, pero no ejecutar con corpus externo hasta que exista autorización específica.
 5. Integrar salidas de los motores mediante reconciliación conservadora y pruebas de contradicción/ambigüedad.
 6. Actualizar el estado real con commits, workflows, métricas, limitaciones y siguientes cambios funcionales.
+
+
+## Endurecimiento del contrato de ejecución — 2026-12-06
+
+El orquestador de los tres motores valida ahora la entrada antes de ejecutar trabajos concurrentes:
+
+- exige un tag BCP 47 canónico exacto del catálogo RUNTIME-30; rechaza tags desconocidos, variantes no catalogadas, los tags especiales und/mul y alias con casing no canónico, sin fallback silencioso;
+- valida cada capa solicitada contra el conjunto explícito de capas soportadas;
+- exige texto y contextos de tipo cadena;
+- limita el texto analizado a 1.048.576 unidades UTF-16 y el contexto externo combinado a 65.536;
+- conserva la ejecución concurrente, el ledger completo de evidencias y las contradicciones sin forzar una interpretación única.
+
+Se añadieron regresiones para tags desconocidos/no canónicos, variantes exactas, capas inválidas, tipos de contexto y límites de tamaño. Esto fortalece integración y seguridad de entrada; no demuestra por sí solo cobertura lingüística para los 97 tags.

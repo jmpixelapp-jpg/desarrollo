@@ -42,7 +42,7 @@ const artifact = engine.exportArtifact();
 
 Comando: `npm run neural:train -- <train.jsonl> <test.jsonl> <checkpoint-privado.json> [epochs]`.
 
-El ejecutor valida procedencia y evidencia HTTPS, exige IDs y `workId` disjuntos entre train/test, calcula métricas por tarea, idioma base y variante exacta, y guarda checkpoint/métricas agregadas fuera del repositorio con permisos privados. No imprime ni persiste los textos fuente dentro del checkpoint.
+El ejecutor exige ejemplos para las siete tareas (`character`, `event`, `dialogue`, `reference`, `temporal`, `causal`, `coherence`) en una misma corrida, con al menos dos clases por tarea y ejemplos de holdout para cada tarea. Valida procedencia y evidencia HTTPS, exige IDs y `workId` disjuntos entre train/test, calcula métricas por tarea, idioma base y variante exacta, y guarda checkpoint/métricas agregadas fuera del repositorio con permisos privados. No imprime ni persiste los textos fuente dentro del checkpoint.
 
 ## Estado honesto
 

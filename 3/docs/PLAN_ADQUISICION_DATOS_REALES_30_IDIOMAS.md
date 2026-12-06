@@ -3,7 +3,7 @@
 **Fecha de apertura:** 2026-11-30  
 **Prioridad:** máxima, Fase A — adquisición y preservación antes de interpretación.  
 **Área 3:** define criterios de aceptación y consume evidencia serializada; no sustituye al productor de ingesta de Área 1.  
-**Política:** desarrollo propio sin software funcional de terceros; los textos de terceros solo pueden usarse como datos de evaluación con derechos y procedencia aprobados.
+**Política vigente (aclaración 2026-12-06):** el desarrollo no incorpora software funcional de terceros. Los corpus externos pueden utilizarse como datos para desarrollo, entrenamiento de componentes propios, calibración, regresión y evaluación cuando los derechos, licencias, privacidad, términos y procedencia de cada fuente/release cubran el uso concreto. Este plan conserva su foco en adquisición y evidencia de datos reales; no reduce la autorización general a evaluación únicamente. La política normativa es [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
 
 ## 1. Objetivo y definición de dato real
 

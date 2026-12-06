@@ -77,7 +77,7 @@
         "private JSONL staging, aggregate-only report, and no DATA-30 owned-inventory or product-runtime admission"
       ],
       "coverageNote": "Published dataset card reports 33 languages above one billion tokens; exact 30-language coverage must be measured from imported rows.",
-      "status": "source-rights-approved; pinned-full-shard-acquisition-adapter-added; execution-pending",
+      "status": "source-rights-approved; pinned-full-shard-acquisition-adapter-added; acquired-success",
       "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
       "snapshotDate": "2026-05-06",
       "acquisitionAdapter": "scripts/inspect-pleias-common-corpus-layout.mjs",
@@ -96,9 +96,9 @@
         "The PleIAs dataset card distinguishes uncopyrighted Public Domain and CC0 data from US federal public domain; retain the exact per-row license text and original source URL."
       ],
       "blockers": [
-        "Dataset Viewer /rows returns HTTP 422 because one Parquet row-group scan requires 808219040 bytes against the 300000000-byte service limit; the importer therefore uses a full pinned shard download.",
-        "The first pinned shard was downloaded and verified; its metadata reports 9,301 exact Public Domain rows and 30 misspelled 'Publc Domain' rows in Open Culture. The importer admits the 9,301 exact Public Domain rows and rejects the misspelled label.",
-        "Exact 30-language/97-tag coverage is measured from the imported records; no coverage is inferred from the dataset card."
+        "The first pinned shard yields only 18 usable per-document Public Domain records after text, source URL, creator/title, language and quality filters; all are German.",
+        "Metadata-only scan is evaluating additional pinned shard candidates by exact tag coverage, base-language breadth and long-document metadata.",
+        "Do not infer full dataset coverage from one shard."
       ],
       "metadataProbeScript": "scripts/inspect-pleias-pinned-parquet-shard.mjs",
       "pinnedProbeShard": {
@@ -135,7 +135,54 @@
       "rightsEvidence": [
         "https://huggingface.co/datasets/PleIAs/common_corpus",
         "https://huggingface.co/datasets/PleIAs/common_corpus/blob/main/README.md"
-      ]
+      ],
+      "currentAcquisition": {
+        "status": "acquired-success-2026-12-06",
+        "workflowRun": 47650532141,
+        "artifactName": "data30-pleias-pd-cc0-task-examples-47650532141",
+        "datasetRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
+        "shardPath": "common_corpus_8/subset_72_10.parquet",
+        "shardSha256": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055",
+        "shardLfsOidMatched": true,
+        "acceptedDocuments": 18,
+        "publicDomainDocuments": 18,
+        "cc0Documents": 0,
+        "baseLanguagesRepresented": [
+          "de"
+        ],
+        "exactRegionalTagsRepresented": [],
+        "taskCounts": {
+          "language-recognition": {
+            "train": 16,
+            "dev": 1,
+            "test": 1
+          },
+          "syntax": {
+            "train": 58,
+            "dev": 3,
+            "test": 0
+          },
+          "context": {
+            "train": 80,
+            "dev": 5,
+            "test": 5
+          },
+          "comprehension": {
+            "train": 58,
+            "dev": 3,
+            "test": 0
+          },
+          "generation": {
+            "train": 58,
+            "dev": 3,
+            "test": 0
+          }
+        },
+        "limitations": [
+          "This pinned shard adds German only and does not materially expand 30-language coverage.",
+          "No regional-variant supervision was found in this shard."
+        ]
+      }
     },
     {
       "datasetId": "huggingface-fineweb-2",

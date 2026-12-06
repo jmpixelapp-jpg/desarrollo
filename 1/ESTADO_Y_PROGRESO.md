@@ -1,3 +1,12 @@
+## 2026-12-06 — trazabilidad del tokenizado durante entrenamiento privado
+
+- El entrenador `1/scripts/train-approved-literature-runtime30.mjs` devuelve ahora un resumen por cada uno de los 30 idiomas con estrategia de tokenización, cantidad de tokens y oraciones; no incluye textos ni tokens literales.
+- Se añadieron aserciones de integración para comprobar que los 30 idiomas aparecen una sola vez, tienen conteos no vacíos y que vietnamita utiliza la segmentación ICU cuando el runtime la ofrece.
+- Commits: `508b70920ce065116315654c23a926d8536461ce` (reporte), `9a189bda91181be8b695f5d238f023e0f2f935bd` (regresión de integración).
+- El workflow de entrenamiento real debe ejecutarse sobre esta revisión corregida para producir métricas nuevas; cualquier ejecución anterior al arreglo Unicode queda invalidada para evaluar el preentrenamiento especializado.
+
+---
+
 ## 2026-12-06 — corrección inmediata tras regresión de tokenización
 
 - La primera ejecución completa detectó un defecto introducido en la nueva ruta ICU: las expresiones Unicode `\\p{L}/\\p{M}/\\p{N}` quedaron doblemente escapadas en el código fuente y no reconocían letras/números. Esto dejó los contadores de tokens en cero y bloqueó el preentrenamiento especializado, lo que a su vez hizo fallar las pruebas de integración del entrenador.

@@ -3908,3 +3908,13 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - El motor tiene nueve objetivos en código, pero el dataset preparado DATA-213 solo cubre siete; semántica y traducción carecen todavía de datos/targets admisibles. No se ejecuta el modo subset ni se fabrican etiquetas.
 - **Resultado:** entrenamiento integral no iniciado; no existe run de entrenamiento ni checkpoint. Se mantiene el gate de nueve tareas, 97 tags exactos, procedencia/licencia, particiones sin fuga y evaluación retenida.
 - **Próximos pasos:** (1) resolver la suite fallida de Área 3 con el responsable de esa carpeta, sin modificarla desde DATA-30; (2) continuar adquisición source-specific PD/CC0 dentro de `2/`; (3) obtener datos semánticos verificables y pares paralelos auténticos; (4) cerrar el manifiesto de nueve tareas/97 tags; (5) preparar runner seguro y lanzar solo cuando el gate integral pase.
+
+
+## 2026-12-06 — DATA-217: inventario de workflows y contrato de lanzamiento
+
+- Se inspeccionó el inventario de `.github/workflows/`: el único `workflow_dispatch` cercano, `area-2-3-integration.yml`, compila y prueba las áreas 2/3; no ejecuta entrenamiento neuronal ni guarda checkpoints. No debe confundirse con un lanzador del motor.
+- Los workflows de adquisición/auditoría de Área 2 conservan pasos desactivados o guards específicos. No se reactivan ni eluden; requieren adaptación source-specific dentro de `2/`.
+- Se revisó el CLI completo: `train:multitask-neural` recibe JSONL privado, exige nueve tareas por defecto y puede exigir 97 tags con `--require-all-tags`; cada ejemplo necesita tarea, entrada/salida y tags exactos del catálogo. El checkpoint se escribe en workspace privado.
+- No existe en la rama un workflow dedicado con manifiesto completo, entrada de datos de nueve tareas y almacenamiento privado de checkpoints. La integración actual no puede sustituirlo.
+- **Resultado:** no se lanzó entrenamiento; no hay run ni checkpoint. No hay acción disponible en la conexión para despachar un workflow. Se evita iniciar una corrida incompleta.
+- **Próximos pasos:** (1) terminar corpus y ejemplos verificables de semántica/traducción; (2) completar cobertura 97/97 y manifiesto único; (3) implementar workflow dedicado con validación estricta, permisos mínimos y workspace privado; (4) ejecutar en runner autorizado; (5) registrar run, checkpoint y métricas por tarea/tag.

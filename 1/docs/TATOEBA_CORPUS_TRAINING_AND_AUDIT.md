@@ -1,6 +1,6 @@
 # Tatoeba — adquisición y auditoría de corpus externos para entrenamiento
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política `reference-only` descrita en esta ficha fue una restricción histórica y quedó supersedida como prohibición general por [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) el 2026-12-06. Esta ficha conserva un registro de ejecución anterior; cualquier nueva ejecución RUNTIME-30 debe cumplir su allowlist y controles específicos vigentes. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
 
 
 **Área:** 1 — Ingesta y datos lingüísticos  

@@ -2,6 +2,8 @@
 
 > **Nota de vigencia (2026-12-06):** este informe conserva decisiones técnicas y estados al 4 de diciembre. Cualquier mención a uso externo reference-only o a la prohibición general de procesar corpus externos describe el estado documental de aquella fecha y queda sustituida por docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. La autorización actual no acredita que se haya adquirido o procesado ninguna fuente.
 
+**Alcance de este informe:** desarrolla el frente lingüístico en cinco líneas técnicas, que son un subconjunto de implementación dentro de las siete capacidades normativas de [OBJETIVO_FUNCIONAL_COMPRENSION_30.md](OBJETIVO_FUNCIONAL_COMPRENSION_30.md); no reducen ni reemplazan el mandato global.
+
 **Mandato de trabajo prioritario:** desarrollar de forma práctica las cinco capacidades, no sustituirlas por cobertura de infraestructura:
 
 1. Comprensión morfológica y sintáctica completa.

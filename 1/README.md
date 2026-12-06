@@ -278,7 +278,7 @@ Los workflows DATA-155/156/157/158/159 y los perfiles Tatoeba/Common Voice descr
 - Top-up DATA-157, pruebas DATA-158 e integración DATA-159: las pruebas sintéticas y los dry-runs no equivalen a descargas reales ni autorizan reactivar la importación.
 - CONTENIDO-30 base/regional: los borradores asistidos por IA son material del proyecto, pero siguen sujetos a revisión lingüística, de derechos y privacidad; no son corpus humano ni gold.
 
-La política vigente está en [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md). Las herramientas de corpus externo solo se conservan como historial, inspección de código y fixtures de prueba; no ejecutarlas para importar o entrenar material ajeno.
+La política vigente está en [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md) y [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La autorización actual sí permite adquirir y usar para entrenamiento estadístico acotado las 30 fuentes exactas de `data/external-corpus/authorized-literature-sources-v1.json`. Las herramientas históricas de Tatoeba, Common Voice, Universal Dependencies y cualquier adaptador/fuente fuera de esa allowlist siguen bloqueadas; no confundir esos flujos antiguos con los scripts dedicados a la allowlist autorizada.
 
 # Carpeta 1 — Ingesta y contenido lingüístico original para los 30 idiomas
 

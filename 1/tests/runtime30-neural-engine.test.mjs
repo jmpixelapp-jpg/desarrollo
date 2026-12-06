@@ -204,3 +204,23 @@ test("rejects blank source identifiers even when present in the supplied allowli
     /non-empty source IDs/,
   );
 });
+
+
+test("skips next-codepoint inference when orthography was not requested",async()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const engine=new Runtime30NeuralEngine({checkpoint});
+  const result=await engine.analyze({
+    text:"the cat",languageTag:"en",requestedLayers:["semantics"]
+  });
+  assert.equal(result.evidence.length,0);
+  assert.match(result.diagnostics.join(" "),/Orthography was not requested/);
+});
+
+test("assigns distinct neural evidence IDs to repeated identical requests",async()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const engine=new Runtime30NeuralEngine({checkpoint});
+  const request={text:"the cat",languageTag:"en",requestedLayers:["orthography"]};
+  const first=await engine.analyze(request);
+  const second=await engine.analyze(request);
+  assert.notEqual(first.evidence[0]?.evidenceId,second.evidence[0]?.evidenceId);
+});

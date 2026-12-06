@@ -1266,7 +1266,7 @@ Se verificó la CI asociada al commit `ce3b8d8b4e80ed5df3c80b2ef8294cc8f6893669`
 
 **Resultado de Área 2:** fixture positiva y regresión negativa validadas en ambas matrices. No hay fallos de typecheck/build, suite de Área 2 ni integración 2→3. El workflow global permanece fallido debido a las suites de Áreas 1 y 3; no debe describirse como CI global verde.
 
-**Límite de originalidad:** los commits de otras sesiones incorporaron archivos de referencia CLDR/UCD en `1/`. Área 2 no los consume ni los incorpora. Bajo la instrucción del propietario de no incorporar contenido de terceros, esa incorporación requiere revisión por el área propietaria antes de considerarse compatible con la política global. Esta sesión no modificó `1/` ni `3/`.
+**Límite de originalidad — snapshot histórico de este corte, no prohibición general vigente:** los commits de otras sesiones incorporaron archivos de referencia CLDR/UCD en `1/`. Área 2 no los consume ni los incorpora. La instrucción de no incorporar contenido de terceros reflejaba la política de aquel momento y quedó supersedida como prohibición general el 2026-12-06 por PROJECT_PERMISSIONS.md; cualquier uso actual de CLDR/UCD u otra fuente debe evaluarse por derechos, finalidad y política del área consumidora. Esta nota histórica no convierte esos archivos en recursos aprobados ni en corpus activo. Esta sesión no modificó `1/` ni `3/`.
 
 **Datos:** los fixtures de las pruebas son material sintético interno y solo validan software. No se recibió corpus real en esta corrección; G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30 integral y la Fase 2 permanece bloqueada.
 

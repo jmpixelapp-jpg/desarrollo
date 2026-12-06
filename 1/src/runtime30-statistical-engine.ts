@@ -67,6 +67,9 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
       };
     }
     const top = result.candidates[0];
+    const requestedBase = request.languageTag.split("-")[0]?.toLowerCase();
+    const requestedIndex = result.candidates.findIndex(candidate => candidate.baseLanguage === requestedBase);
+    const requestedCandidate = requestedIndex < 0 ? undefined : result.candidates[requestedIndex];
     return {
       engine: "statistical",
       engineVersion: this.#session.profile.schemaVersion,
@@ -79,6 +82,12 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
         status: "candidate",
         payload: {
           candidates: result.candidates,
+          requestedLanguage: {
+            baseLanguage: requestedBase ?? null,
+            rank: requestedIndex < 0 ? null : requestedIndex + 1,
+            logLikelihoodScore: requestedCandidate?.logLikelihoodScore ?? null,
+            includedInCandidateSet: requestedIndex >= 0,
+          },
           profileLanguageCount: result.profile.languageCount,
           profileManifestSha256: result.profile.manifestSha256,
           calibrated: false,

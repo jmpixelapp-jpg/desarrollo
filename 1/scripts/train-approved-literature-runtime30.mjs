@@ -286,7 +286,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   const engineRequest=createRuntime30EngineRequest({
    text:probeText.slice(0,1500),
    languageTag:languageBase,
-   requestedLayers:["orthography","morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity"]
+   requestedLayers:["orthography","morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","idioms","cultural-pragmatics","ambiguity"]
   });
   const engineResult=await analyzeWithRuntime30Engines(engineBundle,engineRequest);
   const requiredEngines=["statistical","neural","linguistic-specialist"];
@@ -320,7 +320,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const runtimeEngineBundleLanguagesVerified=runtimeEngineBundleChecks.filter(item=>item.allThreeEnginesExecuted&&item.failureCount===0).length;
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
  const report={
-  schemaVersion:"runtime30-authorized-literature-training-report/1.1.0",
+  schemaVersion:"runtime30-authorized-literature-training-report/1.2.0",
   status:"trained-and-runtime-verified",
   policyId:EXTERNAL_CORPUS_POLICY_ID,
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
@@ -417,10 +417,11 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
 }
 export function approvedTrainingUsage(){
  return [
-  "Entrenamiento estadístico privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
+  "Entrenamiento estadístico y neuronal privado RUNTIME-30 usando únicamente las 30 fuentes CC0/dominio público permitidas:",
   "  npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json",
-  "La salida estadística contiene hashes de n-gramas; el checkpoint neuronal propio se guarda por separado en la misma carpeta privada.",
-  "El perfil se verifica con processLanguageDocument en los 30 idiomas; no es un modelo neuronal ni gold lingüístico."
+  "Se generan perfil estadístico, checkpoint neuronal posicional y reporte; todos se escriben fuera del repositorio con permisos privados.",
+  "El bundle ejercita estadístico, neuronal y especialista en los 30 idiomas, incluidas morfología, sintaxis, relaciones, semántica, pragmática, idioms, matices culturales y ambigüedad.",
+  "El modelo neuronal sigue siendo un predictor de siguiente punto de código, no un LLM; las capas especialistas sin recursos exactos revisados deben abstenerse."
  ].join("\n");
 }
 async function main(){

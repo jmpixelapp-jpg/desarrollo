@@ -56,7 +56,7 @@ La documentación distingue ahora autorización legal del propietario, derechos 
 - Inventario del árbol de la rama (incluida esta auditoría): **1.049 archivos Markdown**.
 - Revisión focalizada de documentos de política, README, instrucciones, índices, planes y corpus externos: **156 documentos relevantes**, además de una revisión dirigida de documentos de arquitectura, responsabilidad y estado.
 - Relectura de los documentos rectores modificados y cotejo de las diferencias respecto de `main`.
-- La rama se creó sobre `main` y se reconciliaron cambios concurrentes de los documentos rectores de permisos/estado.
+- La rama se sincronizó con el HEAD vigente de `main` mediante commits de integración de dos padres, preservando los cambios concurrentes de código y pruebas. Último commit de sincronización comprobado: `6298f45ca8c2dccf038bce078094ae4de29a9309` (primer padre `b88beea421da9970379ed662abaeac862c843cb1`); el estado RUNTIME-30 se tomó del `main` correspondiente y se añadió la nota de precedencia transversal.
 - CI y workflows de esta rama deben verificarse sobre su HEAD final antes de declarar aprobación.
 - **No se afirma que los 1.049 Markdown hayan sido leídos individualmente ni que se haya certificado ausencia absoluta de contradicciones en todo archivo, código, workflow o manifiesto.** Los documentos históricos y técnicos no seleccionados requieren auditoría integral posterior.
 

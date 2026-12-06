@@ -15,6 +15,7 @@ export const RUNTIME30_SPECIALIST_TRAINING_LAYERS = [
   "semantics",
   "semantic-relations",
   "pragmatics",
+  "cultural-pragmatics",
   "idioms",
   "ambiguity"
 ] as const;
@@ -117,6 +118,7 @@ function createLanguage(languageTag: string): MutableLanguage {
       semantics: createLayer(),
       "semantic-relations": createLayer(),
       pragmatics: createLayer(),
+      "cultural-pragmatics": createLayer(),
       idioms: createLayer(),
       ambiguity: createLayer()
     }
@@ -266,6 +268,9 @@ export function trainRuntime30SpecialistCorpusProfiles(
         /[…]/u.test(sentence) ? "ellipsis" : "statement-or-unmarked";
       observe(language, "pragmatics", "opening:" + first, documentId);
       observe(language, "pragmatics", "closing:" + last + ":" + ending, documentId);
+      // Locale-conditioned distributional cues are candidates only; they do not
+      // encode or assert a cultural norm, stereotype or community-wide meaning.
+      observe(language, "cultural-pragmatics", "locale-context:" + first + ":" + last + ":" + ending, documentId);
 
       // Idioms: repeated contiguous multi-token sequences, without assigning idiomatic meaning.
       for (let width = 2; width <= 4 && width <= tokens.length; width++) {
@@ -299,6 +304,7 @@ export function trainRuntime30SpecialistCorpusProfiles(
         semantics: layerSummary(language.layers.semantics),
         "semantic-relations": layerSummary(language.layers["semantic-relations"]),
         pragmatics: layerSummary(language.layers.pragmatics),
+        "cultural-pragmatics": layerSummary(language.layers["cultural-pragmatics"]),
         idioms: layerSummary(language.layers.idioms),
         ambiguity: layerSummary(language.layers.ambiguity)
       })
@@ -320,6 +326,7 @@ export function trainRuntime30SpecialistCorpusProfiles(
     limitations: Object.freeze([
       "These are corpus-derived self-supervised distributional signals, not gold morphological, syntactic, semantic, pragmatic or cultural annotations.",
       "Idiomaticity, grammatical function, semantic roles and cultural meaning cannot be inferred reliably from co-occurrence alone.",
+      "Cultural-pragmatics features are locale-conditioned distributional observations only; they are not cultural interpretations or generalizations about communities.",
       "Feature hashes are compact indexes, not cryptographic identifiers; retain the checkpoint privately.",
       "The profile is a pretraining input for reviewed specialist-resource development and does not by itself authorize production linguistic claims."
     ])

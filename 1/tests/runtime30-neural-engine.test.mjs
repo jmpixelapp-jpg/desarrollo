@@ -58,17 +58,28 @@ test("continues neural SGD from a compatible checkpoint and accumulates its trai
   assert.notDeepEqual(continued.embeddings,first.embeddings);
 });
 
-test("refuses incremental neural continuation when the vocabulary or language set changes",()=>{
+test("keeps the learned vocabulary stable and maps new code points to unknown during continuation",()=>{
   const first=trainRuntime30NeuralModel(docs,options);
-  assert.throws(()=>trainRuntime30NeuralModel([
-    ...docs,
+  const continued=trainRuntime30NeuralModel([
     {sourceId:"source-en-next",languageTag:"en",text:"a completely novel glyph ΩЖ"},
+    {sourceId:"source-es-next",languageTag:"es",text:"un glifo completamente nuevo ΩЖ"},
   ],{
     ...options,
-    authorizedSourceIds:new Set([...allowlist,"source-en-next"]),
+    authorizedSourceIds:new Set([...allowlist,"source-en-next","source-es-next"]),
     initialCheckpoint:first,
     epochs:1,
-  }),/exactly compatible checkpoint/);
+  });
+  assert.deepEqual(continued.vocabulary,first.vocabulary);
+  assert.deepEqual(continued.languageTags,first.languageTags);
+  assert.equal(continued.epochs,first.epochs+1);
+  assert.notDeepEqual(continued.embeddings,first.embeddings);
+});
+
+test("rejects replaying a source already present in the neural checkpoint ledger",()=>{
+  const first=trainRuntime30NeuralModel(docs,options);
+  assert.throws(()=>trainRuntime30NeuralModel([docs[0]],{
+    ...options,initialCheckpoint:first
+  }),/cannot replay a source already recorded/);
 });
 
 test("learns separate relative-position parameters instead of averaging context order away",()=>{

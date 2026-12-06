@@ -11,6 +11,8 @@ import {resolve,join} from "node:path";
 import {loadArea2SourceCorpusTargetCatalog} from "./source-corpus-target-catalog.mjs";
 const TASKS=["language-recognition","morphology","syntax","semantics","context","comprehension","generation","translation","regional-variant"];
 const CAPS={train:2000,dev:500,test:500};
+const TASK_CAPS={train:{semantics:3000,translation:3000},dev:{semantics:1000},test:{semantics:1000}};
+const capFor=(split,task)=>TASK_CAPS[split]?.[task]??CAPS[split];
 const sha=s=>createHash("sha256").update(s,"utf8").digest("hex");
 const rngFor=seed=>{let n=parseInt(sha(seed).slice(0,8),16)>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/0x100000000};};
 async function readJsonl(path){
@@ -25,7 +27,7 @@ function proxyRow(row,partition){
  return {...row,provenance:{rightsBasis:"project-owned-original",rightsEvidence:"Original project-owned text corpus; assistant-generated, no third-party text imported. This is not human-authored or gold.",sourceUrl:"https://github.com/jmpixelapp-jpg/desarrollo",sourceId:"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",documentId:sha("DATA30-PROXY-DOC-v1:"+seed),sha256:sha(row.inputText+"\u0000"+row.targetText),split:partition==="development"?"train":partition==="validation"?"dev":"test",sourcePartition:partition},supervision:{kind,reviewStatus:"machine-derived",definition:"Weak self-supervised/metadata-derived objective; not expert annotation or gold task supervision.",annotationSource:"2/scripts/prepare-owned-multitask-proxies.mjs; see its manifest for objective-specific limitations."}};
 }
 function reservoir(state,row,task,split){
- const cap=CAPS[split],bucket=state[split][task];state.counts[split][task]++;
+ const cap=capFor(split,task),bucket=state[split][task];state.counts[split][task]++;
  if(bucket.length<cap)bucket.push(row);
  else{const j=Math.floor(state.rng[split][task]()*state.counts[split][task]);if(j<cap)bucket[j]=row;}
 }
@@ -75,7 +77,7 @@ async function main(){
   await writeFile(join(outDir,split+".jsonl"),body,{mode:0o600});
   selected[split].total=all.length;selected[split].sha256=sha(body);
  }
- const manifest={schemaVersion:"1.0.0",status:"MIXED_NINE_OBJECTIVE_DATASET_READY_FOR_INITIAL_JOINT_PRETRAINING",objective:"One shared model; all nine objective tasks interleaved in the same training plan.",tasks:TASKS,sourceTotals,selected,tagCoverage,supervisionProfile,limits:{maxTrainRowsPerTask:CAPS.train,maxValidationRowsPerTask:CAPS.dev,maxTestRowsPerTask:CAPS.test},importantLimitations:["This is mixed initial pretraining, not a gold-quality nine-skill dataset.","Seven objectives rely on weak machine-derived or metadata proxies from project-owned assistant-generated text.","UD morphology and syntax, UN translation, and Wikidata structured relations are source-annotated but only partially cover the 97 regional tags.","Wikidata supervision is structured RDF relation prediction, not contextual semantics.","UN supervision covers six official base languages only; the official test/dev archive is preserved separately and not merged into train.","No claim of full linguistic competence or 97/97 per-task coverage is made."]};
+ const manifest={schemaVersion:"1.0.0",status:"MIXED_NINE_OBJECTIVE_DATASET_READY_FOR_INITIAL_JOINT_PRETRAINING",objective:"One shared model; all nine objective tasks interleaved in the same training plan.",tasks:TASKS,sourceTotals,selected,tagCoverage,supervisionProfile,limits:{defaultMaxTrainRowsPerTask:CAPS.train,semanticsAndTranslationTrainRows:3000,defaultMaxValidationRowsPerTask:CAPS.dev,semanticsValidationAndTestRows:1000,maxTestRowsPerTask:CAPS.test},importantLimitations:["This is mixed initial pretraining, not a gold-quality nine-skill dataset.","Seven objectives rely on weak machine-derived or metadata proxies from project-owned assistant-generated text.","UD morphology and syntax, UN translation, and Wikidata structured relations are source-annotated but only partially cover the 97 regional tags.","Wikidata supervision is structured RDF relation prediction, not contextual semantics.","UN supervision covers six official base languages only; the official test/dev archive is preserved separately and not merged into train.","No claim of full linguistic competence or 97/97 per-task coverage is made."]};
  await writeFile(join(outDir,"MIXED-NINE-TASK-MANIFEST.json"),JSON.stringify(manifest,null,2)+"\n",{mode:0o600});
  process.stdout.write(JSON.stringify({status:manifest.status,train:selected.train,validation:selected.dev,test:selected.test,activeTasks:TASKS,supervisionProfile,outputDirectory:outDir},null,2)+"\n");
 }

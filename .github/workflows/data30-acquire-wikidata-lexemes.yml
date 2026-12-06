@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Syntax-check Wikidata Lexeme acquisition script
+        run: node --check 2/scripts/acquire-wikidata-lexemes-cc0.mjs
       - name: Acquire CC0 Wikidata lexical entries, forms and grammatical features
         run: node 2/scripts/acquire-wikidata-lexemes-cc0.mjs
       - name: Verify strict CC0 provenance and split integrity

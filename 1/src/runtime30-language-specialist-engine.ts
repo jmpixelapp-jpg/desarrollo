@@ -5,6 +5,7 @@
  * Only configured/reviewed resources can yield linguistic candidates. Empty
  * resource sets produce explicit abstention diagnostics, never invented parses.
  */
+import { MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS } from "./language-pragmatics.js";
 import {
   processLanguageDocument,
   type LanguageDocumentRuntimeInput,
@@ -64,6 +65,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
   readonly #runtime: (input: LanguageDocumentRuntimeInput) => LanguageDocumentRuntimeResult;
   readonly #projectId: string;
   readonly #documentIdPrefix: string;
+  #requestSequence = 0;
 
   constructor(options: Runtime30LanguageSpecialistEngineOptions = {}) {
     this.#resources = options.resources ?? {};
@@ -73,11 +75,19 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {
-    const bytes = new TextEncoder().encode(request.text);
+    const contextBefore = request.contextBefore ?? "";
+    const contextAfter = request.contextAfter ?? "";
+    const combinedText = contextBefore + request.text + contextAfter;
+    const contextAccepted = combinedText.length <= MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS;
+    const analysisText = contextAccepted ? combinedText : request.text;
+    const targetStartUtf16 = contextAccepted ? contextBefore.length : 0;
+    const targetEndUtf16 = targetStartUtf16 + request.text.length;
+    const bytes = new TextEncoder().encode(analysisText);
+    const requestSequence = ++this.#requestSequence;
     const result = this.#runtime({
       ...this.#resources,
       projectId: this.#projectId,
-      documentId: this.#documentIdPrefix + "-" + request.text.length,
+      documentId: this.#documentIdPrefix + "-" + requestSequence + "-" + analysisText.length,
       revision: 1,
       fileName: "runtime30-analysis.txt",
       bytes,
@@ -104,7 +114,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         readonly endUtf16: number;
         readonly analysis: { readonly status: string };
       }[];
-      if (profiles.length === 0) {
+      const targetProfiles = profiles.filter(profile => profile.startUtf16 < targetEndUtf16 && profile.endUtf16 > targetStartUtf16);\n      if (targetProfiles.length === 0) {
         evidence.push({
           evidenceId: "specialist:" + descriptor.layer + ":unavailable:" + request.languageTag,
           engine: "linguistic-specialist",
@@ -124,13 +134,13 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         const profile = profiles[index];
         if (!profile) continue;
         evidence.push({
-          evidenceId: "specialist:" + descriptor.layer + ":" + profile.nodeId + ":" + index,
+          evidenceId: "specialist:" + descriptor.layer + ":" + profile.nodeId + ":" + index + ":" + profile.startUtf16,
           engine: "linguistic-specialist",
           engineVersion: complete.engineVersion,
           languageTag: request.languageTag,
           layer: descriptor.layer,
           status: statusForAnalysis(profile.analysis.status),
-          span: {start:profile.startUtf16,end:profile.endUtf16},
+          span: {start:Math.max(profile.startUtf16,targetStartUtf16)-targetStartUtf16,end:Math.min(profile.endUtf16,targetEndUtf16)-targetStartUtf16},
           payload: profile.analysis,
           scoreMeaning: "resource-backed rule/lexicon analysis status; not a calibrated probability",
           sourceKind: "project-owned",
@@ -139,9 +149,84 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         });
       }
     }
+    const requested = new Set(request.requestedLayers);
+    const pragmaticsProfiles = complete.pragmaticsProfiles.filter(profile =>
+      profile.startUtf16 < targetEndUtf16 && profile.endUtf16 > targetStartUtf16
+    );
+    for (const layer of ["idioms", "cultural-pragmatics"] as const) {
+      if (!requested.has(layer)) continue;
+      if (pragmaticsProfiles.length === 0) {
+        evidence.push({
+          evidenceId: "specialist:" + layer + ":unavailable:" + request.languageTag,
+          engine: "linguistic-specialist",
+          engineVersion: complete.engineVersion,
+          languageTag: request.languageTag,
+          layer,
+          status: "unavailable",
+          payload: {status:"unavailable",reason:"no-reviewed-exact-locale-idiom-or-cultural-pragmatics-resource"},
+          scoreMeaning: "explicit resource availability state; not a linguistic judgment",
+          sourceKind: "project-owned",
+          provenance: ["language-document-runtime@" + complete.engineVersion],
+          abstentionReason: "No reviewed exact-locale idiom or cultural-pragmatics profile is available.",
+        });
+        continue;
+      }
+      for (const profile of pragmaticsProfiles) {
+        const analysis = profile.analysis;
+        const overlapStart = Math.max(profile.startUtf16,targetStartUtf16);
+        const overlapEnd = Math.min(profile.endUtf16,targetEndUtf16);
+        const occurrences = analysis.status === "complete" || analysis.status === "partial"
+          ? analysis.occurrences.filter(occurrence =>
+              occurrence.startUtf16 < overlapEnd && occurrence.endUtf16 > overlapStart
+            )
+          : [];
+        const matches = occurrences.filter(occurrence => occurrence.candidates.some(candidate =>
+          layer === "idioms"
+            ? candidate.patternType === "idiom" || candidate.patternType === "figurative-expression"
+            : Boolean(candidate.culturalNote) || candidate.register === "region-marked"
+        ));
+        const provenance = new Set<string>(["language-document-runtime@" + complete.engineVersion,profile.nodeId]);
+        for (const occurrence of matches) for (const candidate of occurrence.candidates) {
+          if (layer === "idioms" && candidate.patternType !== "idiom" && candidate.patternType !== "figurative-expression") continue;
+          if (layer === "cultural-pragmatics" && !candidate.culturalNote && candidate.register !== "region-marked") continue;
+          provenance.add(candidate.provenance.resourceId);
+          provenance.add(candidate.provenance.resourceSha256);
+          provenance.add(candidate.provenance.sourceReference);
+          provenance.add(candidate.provenance.reviewEvidenceReference);
+          provenance.add(candidate.provenance.reviewedAt);
+          for (const reviewer of candidate.provenance.reviewerReferences) provenance.add(reviewer);
+        }
+        const unavailable = analysis.status === "unavailable";
+        evidence.push({
+          evidenceId: "specialist:" + layer + ":" + profile.nodeId + ":" + profile.sentenceIndex,
+          engine: "linguistic-specialist",
+          engineVersion: complete.engineVersion,
+          languageTag: request.languageTag,
+          layer,
+          status: unavailable ? "unavailable" : "candidate",
+          span: {start:overlapStart-targetStartUtf16,end:overlapEnd-targetStartUtf16},
+          payload: {
+            status: analysis.status,
+            matchCount: matches.length,
+            occurrences: matches,
+            coverage: analysis.status === "complete" || analysis.status === "partial" ? analysis.coverage : null,
+            culturalNotes: layer === "cultural-pragmatics"
+              ? matches.flatMap(occurrence => occurrence.candidates.map(candidate => candidate.culturalNote).filter(Boolean))
+              : [],
+            interpretationScope: layer === "idioms"
+              ? "reviewed idiom/figurative-expression patterns with sentence context"
+              : "explicit source-backed cultural notes and region-marked register only; never a universal claim about a community"
+          },
+          scoreMeaning: "exact-locale reviewed expression and context evidence; not a calibrated probability",
+          sourceKind: "project-owned",
+          provenance: [...provenance],
+          ...(unavailable ? {abstentionReason:"The exact-locale idiom/pragmatics resource is unavailable."} : {}),
+        });
+      }
+    }
     const diagnostics = [
       ...complete.warnings,
-      ...complete.limitations,
+      ...complete.limitations,\n      ...(!contextAccepted ? ["External context was omitted because the combined context window exceeded the configured UTF-16 limit."] : []),\n      ...((contextBefore.length > 0 || contextAfter.length > 0) ? ["Caller-supplied context is interpreted as belonging to the exact requested languageTag; mixed-locale context is not detected automatically."] : []),
       ...(evidence.length === 0 || evidence.every(item => item.status === "unavailable") ? ["Requested linguistic layers have no reviewed matching resource; explicit abstentions are preserved."] : []),
     ];
     return {

@@ -700,6 +700,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   statisticalTrainingMode:report.statisticalTrainingMode,
   statisticalNewSourceCount:report.statisticalNewSourceCount,
   neuralTrainingMode:report.neuralTrainingMode,
+  specialistTrainingMode:report.specialistTrainingMode,
   neuralNewSourceCount:report.neuralNewSourceCount,
   neuralCheckpointSha256,
   neuralCheckpointBytes,

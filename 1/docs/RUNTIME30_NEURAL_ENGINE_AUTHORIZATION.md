@@ -88,3 +88,8 @@ Esta aprobación permite el desarrollo y entrenamiento privado del motor neurona
 ## 9. Registro y rendición de cuentas
 
 Mantener esta autorización como referencia canónica junto con `PROJECT_PERMISSIONS.md`, `AGENTS.md`, `1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` y `1/docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`. Toda ejecución debe actualizar `1/ESTADO_Y_PROGRESO.md` y la bitácora técnica con commit, cambios, fuentes/artefactos utilizados, pruebas, resultados, limitaciones y siguiente trabajo. No declarar implementación, entrenamiento, integración o éxito de CI sin evidencia verificable.
+
+
+## 8. Experimento de capacidad ampliada — 2026-12-06
+
+Se parametrizó el entrenamiento neuronal privado con opciones acotadas: `--neural-epochs` (1–5), `--neural-embedding-size` (2–32), `--neural-max-vocabulary` (32–512) y `--neural-learning-rate` ((0, 0.1]). El workflow configurado utiliza 6.000 puntos de código por obra, 2 épocas, embedding 12, vocabulario 192 y learning rate 0,02. La allowlist no se amplía: se mantienen exactamente las 30 obras autorizadas. La nueva ejecución y sus métricas están pendientes de CI.

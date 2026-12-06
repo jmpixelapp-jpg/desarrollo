@@ -32,6 +32,8 @@ test("carries recurrent memory state across sequential chapter chunks",()=>{
   const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
   assert.equal(first.processedChunks,1);
   assert.equal(second.processedChunks,2);
+  assert.equal(first.chaptersSeen,1);
+  assert.equal(second.chaptersSeen,2);
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
   assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);

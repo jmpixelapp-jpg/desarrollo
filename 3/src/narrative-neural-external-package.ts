@@ -33,6 +33,8 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
     readonly licenseId: string;
     readonly rightsVerified: boolean;
     readonly rightsEvidenceUrl: string;
+    readonly reviewerReference: string;
+    readonly reviewedAt: string;
   };
 }
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
@@ -48,8 +50,8 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       throw new TypeError("Derechos/procedencia del texto externo no verificados en línea " + (i + 1) + ".");
     }
     const manifest = item.rightsManifest;
-    const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/u;
-    const https = (value: unknown): value is string => typeof value === "string" && /^https:\\/\\//u.test(value);
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
+    const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
     if (!manifest || !manifest.provider?.trim() || !manifest.title?.trim() || !manifest.authorOrRightsholder?.trim() ||
         !https(manifest.sourceUrl) || manifest.release !== item.provenance.release ||
         !Number.isFinite(Date.parse(manifest.retrievedAt)) || !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256) ||
@@ -76,7 +78,9 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     if (!annotation || (annotation.status !== "weak" && annotation.status !== "source-annotation") ||
       typeof annotation.method !== "string" || !annotation.method.trim() ||
       !annotation.licenseId || annotation.licenseId === "unknown" || annotation.rightsVerified !== true ||
-      typeof annotation.rightsEvidenceUrl !== "string" || !/^https:\/\//u.test(annotation.rightsEvidenceUrl)) {
+      typeof annotation.rightsEvidenceUrl !== "string" || !/^https:\/\//u.test(annotation.rightsEvidenceUrl) ||
+      !annotation.reviewerReference?.trim() || !datePattern.test(annotation.reviewedAt) ||
+      manifest.annotationLicenseId !== annotation.licenseId) {
       throw new TypeError("Procedencia/licencia de las etiquetas externas no verificada en línea " + (i + 1) + ".");
     }
     if (typeof item.id !== "string" || !item.id.trim() || item.id !== item.id.trim() || ids.has(item.id)) {

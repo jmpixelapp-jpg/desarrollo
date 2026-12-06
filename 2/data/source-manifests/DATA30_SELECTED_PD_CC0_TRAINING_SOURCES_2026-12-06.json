@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "registryId": "DATA30-SELECTED-PD-CC0-TRAINING-SOURCES",
   "policy": "Only source material with verified public-domain status or CC0-1.0 dedication may enter DATA-30 training. Source packaging or annotation licenses do not override underlying text rights.",
-  "selectionDecision": "Mozilla Common Voice and Mozilla Data Collective are explicitly rejected and must never be used. Three non-Mozilla source families remain selected: United Nations Parallel Corpus, Wikidata structured data, and Wikidata Lexemes. Additional independent PD/CC0 sources must be found before all nine tasks can train.",
+  "selectionDecision": "Mozilla Common Voice and Mozilla Data Collective are explicitly rejected and must never be used. Five non-Mozilla PD/CC0 source families are now wired: United Nations Parallel Corpus, Wikidata structured data, Wikidata Lexemes, exact-tag Wikidata labels, and a pinned CC0-only PleIAs Parquet shard. Acquisition runs and per-task coverage determine what can train; no tag or capability is inferred.",
   "requiredSources": [
     {
       "id": "un-parallel-v1",
@@ -51,6 +51,46 @@
         "27/30 base language codes have rows; hi, ur and no had no rows.",
         "Not full 97 regional-tag coverage."
       ]
+    },
+    {
+      "id": "wikidata-exact-tags-cc0",
+      "workflow": "data30-acquire-wikidata-language-tags.yml",
+      "rightsBasis": "CC0-1.0",
+      "source": "Wikidata RDF labels/descriptions with exact BCP-47 language tags",
+      "artifactRun": null,
+      "artifactName": null,
+      "status": "acquisition-in-progress",
+      "taskScopes": [
+        "language-recognition",
+        "regional-variant"
+      ],
+      "limitations": [
+        "Only exact RDF literal language tags are admitted; regional tags are never inferred.",
+        "Labels/descriptions are short lexical metadata, not long-form language proficiency evidence."
+      ]
+    },
+    {
+      "id": "pleias-open-culture-cc0-shard",
+      "workflow": "data30-acquire-pleias-cc0-parquet.yml",
+      "rightsBasis": "CC0-1.0 per document",
+      "source": "PleIAs Common Corpus pinned Parquet shard; only Open Culture rows with individual CC0-1.0 license",
+      "artifactRun": null,
+      "artifactName": null,
+      "status": "acquisition-in-progress",
+      "taskScopes": [
+        "language-recognition",
+        "syntax",
+        "context",
+        "comprehension",
+        "generation",
+        "regional-variant"
+      ],
+      "limitations": [
+        "Pinned shard SHA-256 must match its Git-LFS OID before row parsing.",
+        "Rows marked US-only public domain are excluded until jurisdiction review; only individual CC0 rows are admitted.",
+        "Syntax is weak word-order reconstruction, comprehension is cloze, and context/generation are machine-derived, not expert gold.",
+        "Regional labels are emitted only when the source row contains an exact target BCP-47 tag."
+      ]
     }
   ],
   "excludedFromTraining": [
@@ -66,17 +106,17 @@
     }
   ],
   "taskReadiness": {
-    "language-recognition": "blocked-search-for-independent-PD-CC0-corpora",
+    "language-recognition": "Wikidata exact-tag CC0 labels + PleIAs CC0 text acquisition-in-progress",
     "morphology": "source-acquired-wikidata-lexeme-cc0",
-    "syntax": "blocked-search-for-independent-PD-CC0-annotated-or-derivable-data",
+    "syntax": "PleIAs CC0 source-derived word-order reconstruction acquisition-in-progress; not gold dependency parses",
     "semantics": "Wikidata-structured-CC0-acquisition-in-progress",
-    "context": "blocked-search-for-independent-PD-CC0-contextual-text",
-    "comprehension": "blocked-search-for-independent-PD-CC0-comprehension-data",
-    "generation": "blocked-search-for-independent-PD-CC0-text",
+    "context": "PleIAs CC0 adjacent-segment acquisition-in-progress; machine-derived",
+    "comprehension": "PleIAs CC0 cloze acquisition-in-progress; machine-derived, not expert QA",
+    "generation": "PleIAs CC0 continuation acquisition-in-progress; machine-derived",
     "translation": "source-acquired-un-public-domain-six-way",
-    "regional-variant": "blocked-search-for-exact-source-attested-regional-tags"
+    "regional-variant": "Wikidata and PleIAs exact source-attested BCP-47 tags acquisition-in-progress; no inference"
   },
-  "trainingGate": "Do not start joint nine-objective training until each task has valid PD/CC0 train/dev/test data and provenance passes audit. Mozilla Common Voice and Mozilla Data Collective are prohibited for this project. Never fabricate examples or infer regional tags.",
+  "trainingGate": "The joint workflow may train an initial shared model only after all nine tasks have non-empty PD/CC0 train/dev/test records and provenance/split audits pass. Machine-derived objectives must remain marked as such. Full 30-language/97-tag competence requires separate coverage and evaluation gates. Mozilla Common Voice and Mozilla Data Collective are prohibited. Never fabricate examples or infer regional tags.",
   "rejectedSources": [
     {
       "id": "mozilla-common-voice-lid-cc0",

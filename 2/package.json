@@ -70,7 +70,9 @@
     "inspect:pleias-shard-footer": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-footer",
     "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata",
     "train:multitask-neural": "node scripts/data30-multitask-neural-engine.mjs",
-    "train:multitask-neural:help": "node scripts/data30-multitask-neural-engine.mjs --help"
+    "train:multitask-neural:help": "node scripts/data30-multitask-neural-engine.mjs --help",
+    "prepare:owned-text-continuation": "node scripts/prepare-owned-text-continuation.mjs",
+    "train:owned-text-continuation": "npm run prepare:owned-text-continuation && node scripts/data30-multitask-neural-engine.mjs .private-training-corpus/neural-engine/owned-text-continuation/development.jsonl --allow-task-subset --epochs=8"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

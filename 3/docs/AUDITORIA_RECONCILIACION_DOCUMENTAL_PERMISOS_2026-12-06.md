@@ -209,3 +209,8 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 
 - `3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md`: se actualizó la fecha de revisión a 2026-12-06 y se eliminó la frase «utilizar únicamente fixtures propios o sintéticos» como restricción de toda prueba. Se distinguió entre fixtures para pruebas deterministas y uso de datos externos autorizados para pruebas funcionales, regresión, calibración y evaluación.
 - Commit: `dac151a07b55b0ec459582752a37ece710001e73`.
+
+## 18. Decimoctava tanda — segundo registro del inventario 93/97
+
+- `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`: se convirtió la cifra 0/93 en snapshot histórico del 2026-11-30 y se vinculó el estado vigente al catálogo de 97 variantes. Se aclaró que el dato 0/97 se refiere a aceptación de corpus humano original, no al uso separado de corpus externos.
+- Commit: `f33c096f91e94f5cf8322537b6e49a8c513c2256`.

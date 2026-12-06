@@ -29,7 +29,7 @@ La ficha describe que parte de la curación incluye corrección de texto digital
 - No usar el idioma automático como etiqueta gold; requiere dos revisores y adjudicación.
 - No asumir que el texto completo del dataset conserva layout, páginas, bloques o bytes del original.
 - La compatibilidad comercial declarada por el agregador debe verificarse contra el registro de licencia del documento concreto y sus derechos subyacentes.
-- No ejecutar ni integrar librerías, modelos, código o herramientas asociadas al dataset. Solo considerar texto/documentos autorizados como datos de evaluación.
+- No ejecutar ni integrar librerías, modelos, código o herramientas asociadas al dataset. Esta ficha se preparó inicialmente para evaluar su idoneidad; ello no impone una restricción general de uso «solo evaluación». Cualquier uso como dato de desarrollo, entrenamiento, calibración, regresión o evaluación debe aprobarse por documento/release y finalidad conforme a la política vigente.
 
 ## Relación con los 30 idiomas
 

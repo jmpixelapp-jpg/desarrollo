@@ -127,6 +127,10 @@ function makeTaskExamples(record, split) {
   return rows.filter(Boolean);
 }
 async function main() {
+  if (process.argv.slice(2).includes("--help")) {
+    process.stdout.write("DATA-30 PleIAs CC0-only pinned Parquet shard acquisition; no Mozilla credentials.\n");
+    return;
+  }
   assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training");
   const revisionBefore = await verifyHubRevision();
   const { bytes, sha256 } = await downloadAndVerifyShard();

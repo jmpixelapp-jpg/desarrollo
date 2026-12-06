@@ -62,13 +62,27 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
       };
     }
     const requestSequence = ++this.#requestSequence;
+    // Statistical orthographic evidence is a document-level likelihood task,
+    // not next-character prediction: both adjacent contexts may contribute.
+    // The caller supplies context only for the same requested locale.
+    const contextBefore = request.contextBefore ?? "";
+    const contextAfter = request.contextAfter ?? "";
+    const scoringText = contextBefore + request.text + contextAfter;
+    if (scoringText.length > 1_048_576) {
+      return {
+        engine: "statistical",
+        engineVersion: this.#session.profile.schemaVersion,
+        evidence: [],
+        diagnostics: ["Statistical scoring abstained: text and surrounding context exceed the one-megacharacter evidence limit."],
+      };
+    }
     const result = this.#session.scoreBlock({
       projectId: this.#projectId,
       documentId: this.#documentId,
       revision: this.#revision,
       blockId: "runtime30-analysis-block",
       startUtf16: 0,
-      text: request.text,
+      text: scoringText,
     });
     if (result.status === "rejected") {
       return {
@@ -102,6 +116,14 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
           },
           profileLanguageCount: result.profile.languageCount,
           profileManifestSha256: result.profile.manifestSha256,
+          contextualScoring: {
+            used: contextBefore.length > 0 || contextAfter.length > 0,
+            contextBeforeLengthUtf16: contextBefore.length,
+            targetLengthUtf16: request.text.length,
+            contextAfterLengthUtf16: contextAfter.length,
+            totalScoredLengthUtf16: scoringText.length,
+            policy: "both adjacent contexts contribute to orthographic likelihood; no raw context is returned",
+          },
           calibrated: false,
           languageAssignmentProduced: false,
         },

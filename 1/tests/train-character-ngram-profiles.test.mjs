@@ -10,6 +10,7 @@ import {
   characterNgramTrainingUsage,
   createCharacterNgramAccumulator,
   finalizeCharacterNgramModel,
+  mergeCharacterNgramModels,
   parseCharacterNgramTrainingOptions,
   normalizeCharacterModelText,
   scoreTextWithCharacterNgramProfile,
@@ -59,6 +60,27 @@ test("acumula frecuencias por forma en memoria y hashea una sola clave por n-gra
   assert.equal(profile.orders["3"].countsBySha256[trigramKey], 1);
   assert.equal(JSON.stringify(model).includes('"countsBySha256": {"a"'), false);
   assert.equal(Object.keys(profile.orders["1"].countsBySha256).every(key => /^[a-f0-9]{64}$/u.test(key)), true);
+});
+
+test("merges statistical deltas without retaining literal n-grams or losing prior source counts",()=>{
+  const firstAccumulator=createCharacterNgramAccumulator();
+  addCharacterNgramRecord(firstAccumulator,{languageBase:"en",sourceLanguageCode:"eng",text:"quiet garden",source:"work-a@hash-a",license:"CC0-1.0"});
+  addCharacterNgramRecord(firstAccumulator,{languageBase:"es",sourceLanguageCode:"spa",text:"jardín tranquilo",source:"obra-a@hash-a",license:"Public-Domain"});
+  const first=finalizeCharacterNgramModel(firstAccumulator,{manifestSha256:"a".repeat(64)});
+  const deltaAccumulator=createCharacterNgramAccumulator();
+  addCharacterNgramRecord(deltaAccumulator,{languageBase:"en",sourceLanguageCode:"eng",text:"garden gate",source:"work-b@hash-b",license:"CC0-1.0"});
+  const delta=finalizeCharacterNgramModel(deltaAccumulator,{manifestSha256:"b".repeat(64)});
+  const merged=mergeCharacterNgramModels(first,delta,{manifestSha256:"c".repeat(64)});
+  assert.equal(merged.languageCount,2);
+  assert.equal(merged.totalRecords,3);
+  assert.equal(merged.manifestSha256,"c".repeat(64));
+  const english=merged.languages.find(item=>item.languageBase==="en");
+  assert.equal(english.recordCount,2);
+  assert.deepEqual(english.sources,["work-a@hash-a","work-b@hash-b"]);
+  assert.ok(english.orders["1"].totalNgrams>first.languages.find(item=>item.languageBase==="en").orders["1"].totalNgrams);
+  assert.ok(Object.keys(english.orders["1"].countsBySha256).every(key=>/^[a-f0-9]{64}$/u.test(key)));
+  assert.equal(JSON.stringify(merged).includes("quiet garden"),false);
+  assert.throws(()=>mergeCharacterNgramModels(first,{...delta,smoothing:{method:"additive",alpha:0.5}}),/incompatible delta/u);
 });
 
 test("normaliza mayúsculas con reglas de locale para preservar la ortografía turca y azerí", () => {

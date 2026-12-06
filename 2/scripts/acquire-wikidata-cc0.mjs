@@ -2,6 +2,7 @@
 import {createHash} from "node:crypto";
 import {mkdir,readFile,rename,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
+// CC0 structured-data-only query; Lexeme forms are acquired by the dedicated Lexeme workflow.
 const ENDPOINT="https://query.wikidata.org/sparql";
 const OUT=resolve(process.env.DATA30_ACQUISITION_DIR??"2/.private-training-corpus/sources/wikidata-structured");
 const ENABLE_LEXEMES=process.env.DATA30_ACQUIRE_WIKIDATA_LEXEMES==="1";

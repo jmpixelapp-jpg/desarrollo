@@ -41,13 +41,13 @@ export function createExamplesForDocument(doc){
 }
 async function main(){
  const registry=JSON.parse(await readFile(resolve(DATA,"registry.json"),"utf8"));
- const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
+ const catalog=await loadArea2SourceCorpusTargetCatalog(),targetByTag=new Map(catalog.targets.map(x=>[x.languageTag,x]));
  if(registry.datasetId!==DATASET||registry.documentCount!==1940||registry.variantCount!==97||registry.languageCount!==30)throw new Error("Registro del corpus no coincide.");
  const docs=[],ids=new Set(),sources=new Set(),hashes=new Set();
  for(const shard of SHARDS){const raw=await readFile(resolve(DATA,shard),"utf8");for(const [lineNo,line] of raw.split(/\r?\n/u).entries()){
   if(!line.trim())continue;let d;try{d=JSON.parse(line)}catch{throw new Error(`JSON inválido ${shard}:${lineNo+1}`)}
   if(d.datasetId!==DATASET||d.authorshipClass!==AUTHORSHIP||d.humanAuthored!==false||d.thirdPartyContentUsed!==false||d.goldStatus!=="not-gold"||d.productIntakeEligible!==false)throw new Error(`Procedencia no admisible: ${d.documentId}`);
-  if(!allowed.has(d.variantTag)||d.baseLanguage!==d.variantTag.split("-")[0])throw new Error(`Tag incorrecto: ${d.documentId}`);
+  const target=targetByTag.get(d.variantTag);if(!target||d.baseLanguage!==target.baseLanguage)throw new Error(`Tag/idioma base no coincide con el catálogo: ${d.documentId} (${d.baseLanguage}/${d.variantTag})`);
   if(!d.documentId||!d.sourceId||typeof d.text!=="string"||!d.text.trim())throw new Error("Documento incompleto.");
   if(ids.has(d.documentId)||sources.has(d.sourceId))throw new Error(`ID/fuente duplicado: ${d.documentId}`);
   ids.add(d.documentId);sources.add(d.sourceId);

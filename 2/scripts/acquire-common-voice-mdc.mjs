@@ -34,7 +34,7 @@ export function buildMdcApiUrl(path){
   if(typeof path!=="string"||!path.trim())throw new TypeError("MDC API path must be a non-empty string.");
   let relativePath=path;
   while(relativePath.startsWith("/"))relativePath=relativePath.slice(1);
-  return new URL(relativePath,MDC_API.replace(/\\/+$/u,"")+"/");
+  return new URL(MDC_API+"/"+relativePath);
 }
 const MDC_SITE="https://mozilladatacollective.com";
 const RELEASE="v27.0";
@@ -446,7 +446,9 @@ export async function acquireCommonVoiceMdc({
       excludedFields:["sentence_id","variant","sentence_domain","source","is_used","clips_count","client_id","path","age","gender","accents","audio"],
       audioIncluded:false,speakerIdentifiersIncluded:false,demographicMetadataIncluded:false,
       textIncludedInReport:false,packageRetained:false,rawTsvRetained:false,
-      trainedBaseLanguageCount:Object.keys(model.languages).length,
+      modelBaseLanguageCount:Object.keys(model.languages).length,
+      provisionallyTrainedBaseLanguages:Object.entries(model.languages).filter(([,profile])=>profile.status==="trained-provisional").map(([language])=>language),
+      lowVolumeBaseLanguages:Object.entries(model.languages).filter(([,profile])=>profile.status!=="trained-provisional").map(([language])=>language),
       trainingDocuments:model.trainingDocuments,holdoutDocuments:model.holdoutDocuments,
       holdoutEvaluation:model.holdoutEvaluation,
       modelType:model.modelType,modelPurpose:model.purpose,

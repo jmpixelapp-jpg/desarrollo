@@ -24,6 +24,8 @@ import type { MultilingualPropositionFrameIntegrationReport } from "./multilingu
 import type { MultilingualEventParticipantBridgeReport } from "./multilingual-event-participant-bridge.js";
 import type { MultilingualEventFrameConcordanceReport } from "./multilingual-event-frame-concordance.js";
 import { buildMultilingualDocumentReadingContext, type MultilingualDocumentReadingContextReport } from "./multilingual-document-reading-context.js";
+import type { NarrativeNeuralEngine } from "./narrative-neural-engine.js";
+import { classifyNarrativeEvidenceWithNeuralEngine, type NarrativeNeuralEvidenceReport, type NarrativeNeuralEvidenceUnit } from "./narrative-neural-evidence-adapter.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -58,6 +60,8 @@ export interface MultilingualDocumentUnderstandingOptions {
   readonly entityMentions?: readonly NarrativeEventEntityMention[];
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
   readonly semanticAnnotations?: MultilingualDocumentSemanticAnnotations;
+  /** Modelo propio entrenado; sus predicciones permanecen como candidatos y nunca confirman hechos. */
+  readonly neuralEngine?: NarrativeNeuralEngine;
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -87,6 +91,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly eventEntityLinks: NarrativeEventEntityLinkReport;
   readonly eventContextGraph: NarrativeEventContextGraphReport;
   readonly readingContext: MultilingualDocumentReadingContextReport;
+  readonly neuralEvidence?: NarrativeNeuralEvidenceReport;
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
@@ -132,6 +137,8 @@ export interface MultilingualDocumentUnderstandingReport {
     ambiguousTemporalRelations: number;
     eventLikeSentences: number;
     integrityFindings: number;
+    neuralEvidenceCandidates: number;
+    neuralEvidenceAbstentions: number;
   }>;
   readonly interpretationStatus: "surface-evidence-collected-semantic-resolution-pending" | "audited-annotation-ledger-composed-review-pending";
   readonly limitations: readonly string[];
@@ -357,6 +364,43 @@ export function understandMultilingualDocument(
   const countCue = (kind: "causal" | "temporal" | "conditional" | "concessive" | "purpose" | "coordination") =>
     connectives.candidates.filter(candidate => candidate.kind === kind).length;
 
+  let neuralEvidence: NarrativeNeuralEvidenceReport | undefined;
+  if (options.neuralEngine !== undefined) {
+      const units: NarrativeNeuralEvidenceUnit[] = [];
+      const pushUnit = (task: NarrativeNeuralEvidenceUnit["task"], unitId: string, item: TextEvidence) => {
+        if (item && item.start >= 0 && item.end > item.start &&
+            item.end <= snapshot.text.length && snapshot.text.slice(item.start, item.end) === item.excerpt) {
+          units.push(Object.freeze({ task, unitId, evidence: Object.freeze({ ...item }) }));
+        }
+      };
+      for (let i = 0; i < entityMentions.length; i += 1) {
+        pushUnit("character", "character:" + i, entityMentions[i]!.evidence);
+      }
+      for (let i = 0; i < pronounReferences.candidates.length; i += 1) {
+        const candidate = pronounReferences.candidates[i]!;
+        pushUnit("reference", "reference:" + i, candidate.evidence);
+        pushUnit("memory", "memory:" + i, candidate.contextEvidence);
+      }
+      for (let i = 0; i < eventLikeSentences.length; i += 1) {
+        pushUnit("event", "event:" + i, eventLikeSentences[i]!.sentenceEvidence);
+      }
+      for (let i = 0; i < dialogues.candidates.length; i += 1) {
+        pushUnit("dialogue", "dialogue:" + i, dialogues.candidates[i]!.contentEvidence);
+      }
+      for (let i = 0; i < temporalRelations.relations.length; i += 1) {
+        const relation = temporalRelations.relations[i]!;
+        const start = Math.min(relation.referenceEventEvidence.start, relation.currentEventEvidence.start);
+        const end = Math.max(relation.referenceEventEvidence.end, relation.currentEventEvidence.end);
+        pushUnit("temporal", "temporal:" + i, evidence(snapshot, start, end));
+      }
+      for (let i = 0; i < causalFragments.candidates.length; i += 1) {
+        pushUnit("causal", "causal:" + i, causalFragments.candidates[i]!.connectiveEvidence);
+      }
+      if (snapshot.text.length > 0) pushUnit("coherence", "coherence:document",
+        evidence(snapshot, 0, snapshot.text.length));
+      neuralEvidence = classifyNarrativeEvidenceWithNeuralEngine({ snapshot, engine: options.neuralEngine, units });
+  }
+
   return Object.freeze({
     version: MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION,
     projectId: snapshot.projectId,
@@ -380,6 +424,7 @@ export function understandMultilingualDocument(
     eventEntityLinks,
     eventContextGraph,
     readingContext,
+    ...(neuralEvidence !== undefined ? { neuralEvidence } : {}),
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
@@ -423,7 +468,9 @@ export function understandMultilingualDocument(
       unresolvedTemporalCues: temporalRelations.unresolvedCueCount,
       ambiguousTemporalRelations: temporalRelations.ambiguousRelationCount,
       eventLikeSentences: eventLikeSentences.length,
-      integrityFindings: integrityResult.data.findings.length
+      integrityFindings: integrityResult.data.findings.length,
+      neuralEvidenceCandidates: neuralEvidence?.candidateCount ?? 0,
+      neuralEvidenceAbstentions: neuralEvidence?.abstainedCount ?? 0
     }),
     interpretationStatus: interpretationLedger
       ? "audited-annotation-ledger-composed-review-pending"
@@ -449,6 +496,8 @@ export function understandMultilingualDocument(
       "Las relaciones temporales se proponen a partir de marcadores explícitos y eventos candidatos previos; no constituyen una cronología absoluta y conservan referentes ambiguos.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       ...readingContext.limitations,
+      ...(neuralEvidence ? ["Las salidas neuronales clasifican evidencia ya propuesta; siguen siendo candidatas y no confirman personajes, recuerdos, acontecimientos, hablantes, referencias, cronología, causalidad ni coherencia."] : []),
+      ...(neuralEvidence && (!neuralEvidence.languageSupported || !neuralEvidence.variantSupported) ? ["El checkpoint no contiene ejemplos de entrenamiento para el idioma base y el tag exacto de variante del snapshot; la inferencia neuronal se abstiene automáticamente."] : []),
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])
   });

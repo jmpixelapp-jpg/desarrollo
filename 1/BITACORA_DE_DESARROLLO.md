@@ -2885,3 +2885,12 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Límites: 512 entradas por defecto, 8.192 puntos de código por entrada, top-k máximo 100; no serializa ni escribe archivos y no registra contenido.
 - Se exportó en `src/index.ts`, se agregó suite `runtime30-neural-memory.test.mjs` y se incorporó al workflow de entrenamiento/CI.
 - No se describe como comprensión semántica: es recuperación vectorial sobre embeddings de caracteres. Falta evaluación Precision@k/Recall@k/MRR por idioma, comparación con baselines léxicos y políticas de retención antes de persistencia.
+
+
+## 2026-12-06 — generación autoregresiva integrada en el HEAD de DATA-30
+
+- Se portó la API `generateRuntime30Text` al motor actual basado en el checkpoint v0.4.0/contexto 8, conservando las validaciones estrictas de idioma exacto y el prompt no vacío.
+- Generación top-k con temperatura y semilla xorshift determinista; límite configurable 1–512 puntos de código; preserva prompt y cuenta puntos de código Unicode sin cortar pares sustitutos.
+- Se exportaron tipos/API, se añadieron pruebas deterministas, de parámetros y de escritura no latina. El workflow privado ahora ejecuta pruebas de generación y memoria además de DATA-30.
+- Se endureció la memoria vectorial para rechazar checkpoint con vocabulario/tag duplicado, tags fuera del catálogo, dimensiones incorrectas o valores no finitos.
+- Generación sigue siendo una capacidad autoregresiva de bajo nivel; no prueba calidad literaria, comprensión semántica ni razonamiento. CI del HEAD combinado pendiente.

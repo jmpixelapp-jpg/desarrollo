@@ -1,18 +1,18 @@
 # Auditoría de disponibilidad externa Common Voice 27.0 — 30 idiomas
 
- > **INFORME HISTÓRICO (30-11-2026):** esta auditoría documenta locales identificados, no adquisición ni cobertura aceptada. La restricción general reference-only citada entonces fue corregida el 06-12-2026. Cada recurso puede evaluarse como dato externo sujeto a revisión individual de licencia, derechos, privacidad y finalidad; este informe no autoriza por sí solo su descarga o uso.
+ > **INFORME HISTÓRICO (30-11-2026):** esta auditoría documenta locales identificados, no adquisición ni cobertura aceptada. La restricción general `reference-only` citada entonces fue corregida el 06-12-2026. Cada recurso puede considerarse como dato externo para desarrollo, entrenamiento, calibración, regresión o evaluación si la licencia, derechos, privacidad, finalidad y condiciones de acceso del release lo permiten; este informe no autoriza por sí solo ninguna descarga u operación.
 
 
 **Fecha de consulta:** 2026-11-30  
 **Fase:** LNG-011C.2 — contraste de catálogo por locale  
 **Fuente:** catálogo Mozilla Data Collective (MDC), Common Voice Scripted Speech 27.0.  
-**Clasificación:** candidato externo para evaluación ASR/voz; nunca corpus propio ni corpus literario.  
+**Clasificación:** candidato externo para componentes de voz/ASR; su finalidad concreta debe aprobarse por release. Nunca es corpus propio ni corpus literario.  
 **Estado de adquisición:** no descargado en esta auditoría; no hay archivos, hashes ni recursos admitidos.
 
 ## 1. Resultado ejecutivo
 
 - Los 30 idiomas base de la lista de trabajo tienen al menos un locale Scripted Speech 27.0 identificado en el catálogo consultado.
-- El catálogo confirma locales concretos; no confirma cobertura de las 93 etiquetas objetivo de Área 1.
+- El catálogo confirma locales concretos; no confirma cobertura de las variantes objetivo. La lista de 93 etiquetas pertenece al snapshot de manifiestos del 2026-11-30; el catálogo funcional vigente es de 97 variantes.
 - Hay locales que coinciden exactamente con tags de manifiesto (por ejemplo `zh-CN`, `zh-TW`, `zh-HK`, `sv-SE`, `nb-NO`, `nn-NO`), pero no debe inferirse cobertura de variantes no listadas.
 - Common Voice aporta voz y material de lectura/frases para evaluación ASR. No reemplaza documentos originales largos, corpus literarios, diversidad de géneros, gold morfosintáctico ni test documental.
 - La ficha del catálogo muestra CC0-1.0. El acceso de datasets se realiza exclusivamente por MDC y la documentación oficial prohíbe intentar identificar hablantes. No publicar, espejar, re-hostear ni redistribuir copias; no usar intake de paquetes propios.
@@ -112,7 +112,7 @@ Common Voice nunca incrementa el contador de corpus propios `READY_OFFLINE` ni s
 - Resolver si el paquete noruego debe incorporar `nb-NO` y `nn-NO` como variantes objetivo; Common Voice contiene ambas fichas.
 - Confirmar cómo registrar los locales chinos sin inferir script solo desde el nombre regional.
 - Mantener el resto de variantes regionales como faltantes cuando solo exista locale genérico.
-- Proponer, si se desea evaluación de voz, DTO `external-evaluation-only` y flujo privado temporal fuera del intake propio. No crear staging ni copiar datos desde Área 3.
+- La propuesta original de DTO `external-evaluation-only` era un flujo de evaluación, no una restricción general de finalidad. Cualquier uso autorizado debe registrarse como dato externo, fuera del intake propio, con el DTO/manifiesto y los controles de acceso, privacidad, retención y no redistribución correspondientes. No crear staging de paquetes propios ni copiar datos desde Área 3.
 
 ## 8. Estado real tras la consulta
 

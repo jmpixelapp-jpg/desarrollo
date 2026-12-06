@@ -1,0 +1,69 @@
+name: DATA-30 acquire CC0 multilingual text and self-supervision without Mozilla
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - "2/scripts/acquire-pleias-cc0-parquet-shard.mjs"
+      - "2/scripts/acquire-pleias-common-corpus.mjs"
+      - "2/scripts/inspect-pleias-pinned-parquet-shard.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/data/source-corpus-intake/target-registry.json"
+      - ".github/workflows/data30-acquire-pleias-cc0-parquet.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data30-pleias-cc0-parquet-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire-and-prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install DATA-30 dependencies
+        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+      - name: Run DATA-30 tests
+        run: npm test --prefix 2
+      - name: Acquire pinned Parquet shard, verify full SHA-256 and prepare CC0-only task data
+        run: node 2/scripts/acquire-pleias-cc0-parquet-shard.mjs
+      - name: Verify non-empty source-annotated and machine-derived task outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import {readFile,stat} from 'node:fs/promises';
+          const root='2/.private-training-corpus/sources/pleias-cc0-parquet';
+          const manifest=JSON.parse(await readFile(root+'/ACQUISITION-MANIFEST.json','utf8'));
+          if(manifest.status!=='PLEIAS_PINNED_SHARD_CC0_TASK_EXAMPLES_ACQUIRED') throw new Error('Acquisition status mismatch');
+          if(!manifest.shardLfsOidMatched || !manifest.datasetRevisionVerifiedBeforeAndAfter) throw new Error('Shard/revision integrity not verified');
+          for(const task of ['language-recognition','syntax','context','comprehension','generation']) {
+            if((manifest.taskCounts[task]?.train ?? 0)<1) throw new Error('No train examples for task '+task);
+          }
+          for(const split of ['train','dev','test']) {
+            if((await stat(root+'/task-examples/'+split+'.jsonl')).size<1) throw new Error('Empty split '+split);
+          }
+          console.log(JSON.stringify({
+            status:manifest.status, cc0Documents:manifest.individualCc0DocumentsAccepted,
+            baseLanguages:manifest.baseLanguagesRepresented.length,
+            exactRegionalTags:manifest.exactRegionalTagsRepresented.length,
+            taskCounts:manifest.taskCounts, goldAnnotationsClaimed:false
+          },null,2));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data30-pleias-cc0-task-examples-${{ github.run_id }}
+          path: |
+            2/.private-training-corpus/sources/pleias-cc0-parquet/ACQUISITION-MANIFEST.json
+            2/.private-training-corpus/sources/pleias-cc0-parquet/task-examples/*.jsonl
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove local private training data
+        if: always()
+        run: rm -rf 2/.private-training-corpus

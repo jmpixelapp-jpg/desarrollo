@@ -81,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           npm run train:approved-literature-runtime30 --prefix 1 -- \
-            --max-code-points=6000 \
+            --max-code-points=120000 \
             --output="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.json"
       - name: Remove source text, OCR and derived private profile from the public runner
         if: always()

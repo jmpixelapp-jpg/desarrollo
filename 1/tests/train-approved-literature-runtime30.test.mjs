@@ -89,8 +89,9 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(profile.privacy.rawSentencesStored,false);
  assert.equal(profile.privacy.ngramStringsStored,false);
  assert.equal(profile.privacy.outputMustRemainPrivate,true);
- assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.2.0");
+ assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.3.0");
  assert.equal(report.trainingExecuted,true);
+ assert.deepEqual(report.holdoutSplit,{strategy:"interleaved-contiguous-blocks",blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,scope:"within-each-allowlisted-work",disjoint:true});
  assert.equal(report.neuralModelTrained,true);
  assert.equal(report.neuralModel.languageCount,30);
  assert.ok(report.neuralModel.trainingExamples>0);

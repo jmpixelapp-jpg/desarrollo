@@ -100,6 +100,7 @@ export function assertApprovedTestValidationSource(source) {
         source.licenseProofUrl !== expectedBase + "server/data/LICENSE" ||
         source.sourceProofUrl !== expectedBase + "README.md" ||
         source.sentencePolicyUrl !== "https://common-voice.github.io/common-voice-docs/en/contribute/guidelines/sentences/" ||
+        source.termsProofUrl !== "https://commonvoice.mozilla.org/terms/en.html" ||
         source.rightsJurisdiction !== "Worldwide") {
       rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Common Voice sentence source is not pinned to the CC0 sentence-collector file and its proof documents.");
     }

@@ -28,15 +28,17 @@ Esta capacidad está protegida por pruebas automatizadas y ya está conectada al
 
 El entrenador de corpus ahora acepta `--resume-neural-checkpoint=RUTA_PRIVADA`. Cada obra queda identificada en el ledger neuronal mediante `sourceId@SHA256(muestra)`; una ejecución posterior filtra las versiones ya presentes y no vuelve a aplicarles gradientes. El vocabulario y los 30 embeddings lingüísticos del checkpoint se mantienen estables: los caracteres nuevos que no estaban en el vocabulario se asignan a `<unk>`. Una fuente modificada produce una nueva versión identificable y puede incorporarse como dato nuevo.
 
-El transporte remoto se implementa en `1/scripts/runtime30-private-checkpoint-store.mjs`: AES-256-GCM, clave de 32 bytes, autenticación Bearer sobre HTTPS, validación de digest y escritura local con permisos privados. El endpoint remoto debe implementar:
-- `GET <URL>`: devolver el sobre JSON cifrado; responder 404 o 204 cuando todavía no exista checkpoint.
-- `PUT <URL>`: aceptar el sobre cifrado JSON y responder 2xx al guardarlo.
-- Exigir el token Bearer y restringir el acceso al propietario/servicio de entrenamiento.
+El transporte remoto se implementa en `1/scripts/runtime30-private-checkpoint-store.mjs`: AES-256-GCM, clave de 32 bytes, autenticación Bearer sobre HTTPS, validación de digest y escritura local con permisos privados. Admite un endpoint HTTPS GET/PUT propio o, de forma directa, la API de contenidos de un repositorio GitHub privado separado. La segunda opción evita desplegar un servicio adicional y guarda únicamente ciphertext en el historial privado.
 
-Para activar esta función, configura en **GitHub → Settings → Secrets and variables → Actions** estos tres secrets (nunca los compartas en el chat):
-- `RUNTIME30_CHECKPOINT_STORE_URL`: URL HTTPS privada del endpoint anterior.
-- `RUNTIME30_CHECKPOINT_STORE_TOKEN`: token de acceso aleatorio y de mínimo privilegio.
-- `RUNTIME30_CHECKPOINT_ENCRYPTION_KEY`: Base64 de 32 bytes aleatorios, independiente del token.
+Configuración recomendada:
+1. Crear en GitHub un repositorio **privado** separado llamado `runtime30-private-checkpoints` (no usar `desarrollo`, que es público) y crear su rama `main`.
+2. Crear un fine-grained Personal Access Token limitado exclusivamente a ese repositorio, con permiso **Contents: Read and write**.
+3. En **desarrollo → Settings → Secrets and variables → Actions**, crear estos tres secrets (nunca los compartas en el chat):
+   - `RUNTIME30_CHECKPOINT_STORE_URL`: `https://api.github.com/repos/jmpixelapp-jpg/runtime30-private-checkpoints/contents/runtime30/neural-checkpoint.json`
+   - `RUNTIME30_CHECKPOINT_STORE_TOKEN`: el fine-grained token anterior.
+   - `RUNTIME30_CHECKPOINT_ENCRYPTION_KEY`: Base64 de 32 bytes aleatorios, independiente del token. Puedes generarla localmente en PowerShell con `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))`; guárdala directamente como secret y no la publiques.
+
+El adaptador consulta el SHA del archivo privado antes de actualizarlo, por lo que cada ejecución crea una nueva versión cifrada en el historial de ese repositorio privado. La API devuelve 404 si el checkpoint aún no existe; eso inicia el primer ciclo. El token debe tener acceso únicamente al repositorio privado de checkpoints.
 
 El workflow comprueba que estén configurados los tres o ninguno. Con los tres, restaura el checkpoint neuronal antes de entrenar y cifra/guarda la versión nueva después. Con ninguno, ejecuta desde cero y lo informa; una configuración parcial falla de forma cerrada. El código no guarda checkpoints en el repositorio público, artifacts, caché de Actions ni logs.
 

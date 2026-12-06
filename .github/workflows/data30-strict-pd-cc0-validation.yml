@@ -43,6 +43,11 @@ jobs:
             2/scripts/prepare-wikidata-semantic-relations.mjs \
             2/scripts/build-data30-mixed-nine-task-dataset.mjs \
             2/scripts/audit-data30-mixed-nine-task-dataset.mjs \
+            2/scripts/audit-data30-nine-task-launch-readiness.mjs \
+            2/scripts/acquire-pd-bible-corpus.mjs \
+            2/scripts/acquire-tatoeba-cc0-original-sentences.mjs \
+            2/scripts/acquire-pleias-cc0-parquet-shard.mjs \
+            2/scripts/scan-pleias-cc0-shard-candidates.mjs \
             2/scripts/data30-multitask-neural-engine.mjs; do
             node --check "$file"
           done

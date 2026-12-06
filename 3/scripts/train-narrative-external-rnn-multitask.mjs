@@ -113,7 +113,7 @@ const loaded=await loadReviewedSources();
 const supervision=buildApprovedExternalNarrativeSupervision(loaded.source);
 const examples=validateNarrativeNeuralExternalPackage(supervision.examples);
 const engine=NarrativeNeuralSequenceEngine.train(examples,{
-  tokenSize:32,hiddenSize:16,maxTokens:64,epochs:4,learningRate:0.025,seed:301206
+  tokenSize:32,hiddenSize:16,maxTokens:64,epochs:6,learningRate:0.025,seed:301206
 });
 const model=engine.exportArtifact();
 const probePredictions=Object.fromEntries(

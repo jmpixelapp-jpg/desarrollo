@@ -4,6 +4,7 @@ import {mkdir,readFile,rename,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 const ENDPOINT="https://query.wikidata.org/sparql";
 const OUT=resolve(process.env.DATA30_ACQUISITION_DIR??"2/.private-training-corpus/sources/wikidata-structured");
+const ENABLE_LEXEMES=process.env.DATA30_ACQUIRE_WIKIDATA_LEXEMES==="1";
 const LANGS=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const PROPS=["P31","P279","P361","P17","P131"];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

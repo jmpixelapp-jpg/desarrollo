@@ -267,7 +267,7 @@ Consultar `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. El trabajo inmedia
 - [ ] Recibir/inventariar corpus auténtico privado autorizado, si existe.
 - [ ] Ejecutar piloto es/zh/ar con archivos reales, derechos aprobados, hashes y revisión gold.
 - [ ] Obtener y validar los restantes 27 idiomas con el mismo protocolo.
-- [ ] Superar Puerta A 30/30 antes de iniciar Fase B.
+- [x] (Histórico/sustituido) Superar Puerta A 30/30 antes de iniciar Fase B. La Puerta A condiciona la aceptación y la integración dependiente; Fase B se desarrolla en paralelo desde ahora.
 
 No modificar Área 1 desde Carpeta 3; solicitarle el paquete serializado con referencias de originales y resultados de digest/cobertura. No subir material privado al repositorio público.
 
@@ -417,7 +417,7 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 
 - **Taxonomía de hallazgos:** implementación añadida en src/finding-taxonomy.ts y exportada desde src/index.ts; vocabularios versionados, constructor validado por snapshot/evidencia y 11 pruebas definidas. Estado: IMPLEMENTADA_SIN_VALIDAR; no marcar fase 2 como terminada hasta ejecutar typecheck/build/tests.
 - **CI:** se confirmó que el workflow existente no observa rutas 3/** y no puede validar este paquete. No crear ni modificar workflows fuera de 3/ debido a la restricción de propiedad.
-- **Próxima prioridad sin cambio:** estabilización ejecutable de 3/ en Node 22.13+; ejecutar instalación, typecheck, build y suite sobre el mismo snapshot. No ampliar heurísticas lingüísticas hasta superar esa puerta.
+- **Próxima prioridad histórica (2026-11-29):** estabilización ejecutable de 3/ en Node 22.13+; ejecutar instalación, typecheck, build y suite sobre el mismo snapshot. La puerta sigue siendo necesaria para declarar estable ese snapshot, pero la frase «No ampliar heurísticas lingüísticas hasta superar esa puerta» queda sustituida: el desarrollo de las siete capacidades continúa en paralelo.
 
 
 ## Corrección de inventario — 2026-11-29
@@ -2639,7 +2639,7 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 - [ ] Cerrar los perfiles y pruebas independientes de cada idioma; cubrir escrituras CJK, tailandesa y RTL, texto mixto, diacríticos y variantes.
 - [ ] Verificar evidencia literal y offsets contra el original, pérdidas, omisiones, duplicados, truncamientos y límites por formato.
 - [ ] Validar el flujo 1→2→3 con fixtures multilingües, manteniendo la propiedad de cada área y sin duplicar módulos ajenos.
-- [ ] Superar la Puerta A: 30/30 idiomas con evidencia y CI aprobada; no basta con detectar el idioma o aceptar su código.
+- [ ] Superar la Puerta A: 30/30 idiomas con evidencia y CI aprobada; no basta con detectar el idioma o aceptar su código. **Esta puerta condiciona la aceptación y la integración dependiente; no bloquea el desarrollo paralelo de Área 3.**
 
 ### Fase B — interpretación correcta (desarrollo paralelo; aceptación dependiente de evidencia)
 - [ ] Desarrollar desde ahora, en paralelo con Fase A, morfología, sintaxis, semántica, referencias, entidades, coreferencia, diálogo, eventos, relaciones, tiempo, causalidad, conocimiento y pragmática. Utilizar contratos, fixtures sintéticos identificados y corpus externos admitidos individualmente cuando estén disponibles. No esperar al cierre 30/30 para implementar o probar componentes independientes.
@@ -3219,9 +3219,9 @@ Se añadieron seis pruebas para estado inicial 873/873 pendiente, aprobación de
 La suite debe verificarse en CI antes de marcar esta etapa como validada. No cambia la adquisición: 0 documentos humanos acreditados, 0 admitidos, 0/97 variantes empíricas validadas y 0/97 anexos gold aprobados.
 
 
-## Prioridad P0 permanente — producción de contenido 30/30 y 97 variantes
+## Registro histórico de prioridad P0 — producción de contenido 30/30 y 97 variantes (2026-12-01)
 
-Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md` al comenzar. No iniciar otra tarea secundaria mientras se pueda avanzar la producción de textos en los 30 idiomas.
+Este bloque conserva el plan de producción de contenido sintético definido en aquella fecha. No tiene precedencia sobre el mandato vigente de desarrollar simultáneamente las siete capacidades de COMPRENSIÓN-30. La producción de textos sintéticos puede continuar como una línea de trabajo, pero no suspende ni desplaza los otros frentes; tampoco convierte esos textos en corpus humano, externo auténtico o gold.
 
 - [ ] Mantener lotes consecutivos de textos sintéticos originales que cubran los 30 idiomas en cada entrega; cada idioma debe tener tareas y textos propios, no traducciones de una semilla compartida.
 - [ ] Crear contenido regional específico para las 97 etiquetas BCP-47; no contar filas de cola, referencias base ni placeholders como textos regionales.
@@ -3266,14 +3266,14 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Preservar endpoint, claim, anotación, relación, estado ambiguo, continuidad, evidencia de ambos extremos y not-confirmed.
 - [x] Señalar ambigüedad y conflicto de identidad; añadir contadores por acontecimiento.
 - [x] Pruebas positivas/negativas y CI Área 3 #47448088383: 2.679/2.679 PASS.
-- [ ] No ampliar trabajo de Fase 3 hasta que la prioridad maestra permita avanzar: Fase 1 sigue incompleta según el inventario de paquetes propios (0/30 READY_OFFLINE; 60/1.358 pares familia-variante íntegros; cero aprobados).
-- [ ] Cuando se abra la Fase 3, ejecutar interpretación reproducible sobre los escritos persistidos y reportar resultados reales por idioma, no solo tests o módulos.
+- [x] (Histórico/sustituido) No ampliar trabajo de Fase 3 hasta que Fase 1 esté cerrada. COMPRENSIÓN-30 se desarrolla en paralelo; la disponibilidad de paquetes READY_OFFLINE y los gates de Fase 1 condicionan únicamente las pruebas e integración que dependan de esos datos.
+- [ ] Ejecutar interpretación reproducible sobre los escritos persistidos cuando estén disponibles mediante el contrato correspondiente y reportar resultados reales por idioma, además de las pruebas independientes que continúan ahora.
 
-**Restricción vigente:** la Fase 2 cuenta con 3.076 escritos originales asistidos por IA según inventario, pero estos no son datos humanos ni gold y no sustituyen la puerta de Fase 1. La existencia de código en 3/ no autoriza a declarar las fases previas cerradas.
+**Límite vigente:** los 3.076 escritos originales asistidos por IA atribuidos a Fase 2 en el snapshot de esta entrada no son datos humanos ni gold. Esta limitación impide contarlos como aceptación gold, pero no bloquea el desarrollo independiente de Área 3.
 
 
 - [x] Recuperar type-check global de Área 3 tras corregir TS2322 de dimensiones de revisión en el módulo de análisis léxico contextual; workflow #47448664442 SUCCESS, 2.679/2.679.
-- [ ] No ampliar Fase 3 hasta que Fase 1 esté cerrada según la prioridad maestra; la puerta de datos propios permanece 0/30 READY_OFFLINE.
+- [x] (Histórico/sustituido) No ampliar Fase 3 hasta que Fase 1 esté cerrada. La puerta de datos propios permanece como requisito de aceptación e integración dependiente, no como bloqueo del desarrollo paralelo.
 
 
 ## COMPRENSIÓN-30 — decisiones y consecuencias de personajes en expedientes (2026-12-04)

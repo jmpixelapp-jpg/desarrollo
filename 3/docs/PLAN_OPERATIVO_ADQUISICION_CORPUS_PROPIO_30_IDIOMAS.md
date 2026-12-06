@@ -4,19 +4,20 @@
 
 **Fecha:** 2026-11-30  
 **Prioridad:** P0 para el frente de obtención de datos originales propios. La adquisición avanza en paralelo con interpretación y otras tareas independientes; los gates condicionan la aceptación dependiente, no el inicio de desarrollo.  
-**Área responsable de adquisición:** 1.  
-**Área 3:** especifica evidencia, audita y acepta/rechaza.  
+**Área responsable de adquisición y custodia DATA-30:** 2.  
+**Área 1 (RUNTIME-30):** aporta procesamiento lingüístico/estructural según contratos; su staging de recursos de runtime no sustituye la adquisición primaria.  
+**Área 3:** especifica evidencia de comprensión, audita DTOs y acepta/rechaza para sus usos.  
 **Estado:** plan y expediente de solicitud; no acredita que autores hayan sido contactados, que existan encargos ni que se hayan recibido documentos.
 
 ## 1. Objetivo
 
 Construir treinta paquetes lingüísticos con textos originales creados por el equipo o por colaboradores contratados/encargados expresamente para el proyecto, con derechos documentados a favor del proyecto. No usar corpus externos de terceros como sustituto de estos recursos propios. Los datasets externos (UD, Common Voice, OPUS u otros) pueden utilizarse por una vía separada para desarrollo, entrenamiento, calibración, regresión y evaluación de componentes propios cuando sus condiciones concretas lo permitan, conforme a docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. No sustituyen los paquetes originales propios ni el gold humano requerido por este plan.
 
-El intake de Área 1 `stage:own-data` acepta archivos locales creados por el equipo o recibidos mediante encargo con derechos documentados a favor del proyecto. No descarga datos ni genera textos. Área 3 no debe implementar lectores, parsers ni recalcular hashes.
+El intake primario de originales propios corresponde a DATA-30 (Área 2), conforme a `2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md`, `DATA_179` y `DATA_180`, con staging privado y custodia en Área 2. Área 1 puede aportar procesamiento runtime mediante contrato; su herramienta `stage:own-data` para paquetes de runtime no sustituye el intake DATA-30. Área 3 no implementa lectores de originales ni recalcula hashes.
 
 ## 2. Lote mínimo por variante BCP 47
 
-**La unidad de cobertura es cada variante objetivo, no solo el idioma base.** El validador de Área 1 exige, para cada tag declarado en `targetVariantTags`:
+**La unidad de cobertura es cada variante objetivo, no solo el idioma base.** El validador/intake de DATA-30 (Área 2) exige, para cada tag declarado en `targetVariantTags`: 
 
 - al menos **3 documentos originales distintos**;
 - al menos **3 fuentes independientes**;
@@ -42,7 +43,7 @@ Además:
 - variante regional, locale y script declarados por cada autor y revisados por dos lingüistas competentes;
 - derechos expresos documentados para el proyecto, incluidos los usos previstos, reproducción, almacenamiento, transformación técnica, evaluación y conservación; el alcance exacto debe aprobarse legalmente;
 - revisión de privacidad y ausencia de datos personales no necesarios;
-- original recuperable, bytes intactos, hashes del original y del texto canónico calculados por Área 1;
+- original recuperable, bytes intactos, hashes del original y del texto canónico calculados por el productor DATA-30 (Área 2), usando las capacidades de procesamiento acordadas con Área 1 cuando corresponda;
 - dos revisores gold independientes y adjudicación documentada cuando el recurso sea de evaluación gold.
 
 La distribución por variante es un mínimo de recepción. No se debe solicitar un único paquete de tres documentos para todo un idioma cuando ese idioma tenga más de una variante objetivo. No se debe pedir a una IA que fabrique contenido y presentarlo como dato real de autor humano.
@@ -98,9 +99,9 @@ No declarar cubiertas estas familias solo porque se haya recibido el lote inicia
 
 ## 6. Matriz de recepción por idioma
 
-Todos los estados comienzan en `NOT_REQUESTED`. Cambiar un estado solo al recibir evidencia verificable. Los IDs de paquete siguen la lista oficial de Área 1.
+Todos los estados comienzan en `NOT_REQUESTED`. Cambiar un estado solo al recibir evidencia verificable. Los IDs de paquete siguen el registro operativo de DATA-30 (Área 2) y el catálogo compartido vigente de 97 variantes.
 
-| Código | Idioma | Variantes | Brief enviado | Fuentes/titulares por variante | Documentos originales mínimos (3 × variantes) | Géneros por variante | Derechos revisados | Gold adjudicado | Staging Área 1 | READY_OFFLINE |
+| Código | Idioma | Variantes | Brief enviado | Fuentes/titulares por variante | Documentos originales mínimos (3 × variantes) | Géneros por variante | Derechos revisados | Gold adjudicado | Staging Área 2 | READY_OFFLINE DATA-30 |
 |---|---|---:|---|---|---:|---|---|---|---|---|
 | en | Inglés | 5 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/15 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
 | zh | Chino mandarín | 9 | NOT_REQUESTED | 0/3 fuentes; 0/2 titulares | 0/27 | 0/2 | PENDIENTE | PENDIENTE | NO | NO |
@@ -141,10 +142,10 @@ Todos los estados comienzan en `NOT_REQUESTED`. Cambiar un estado solo al recibi
 4. **Derechos revisados:** responsable autorizado confirma alcance y compatibilidad con el proyecto.
 5. **Revisión lingüística:** dos revisores registran idioma base, variante, script, dirección, género y observaciones.
 6. **Adjudicación:** desacuerdos resueltos y evidencia preservada.
-7. **Staging Área 1:** productor usa su intake local, conserva bytes y calcula hash. Área 3 no ejecuta ni simula este paso.
-8. **Auditoría del paquete:** Área 1 ejecuta su auditoría de recursos propios; los resultados se comparten mediante DTO.
+7. **Staging DATA-30 (Área 2):** el productor usa el intake privado de originales propios, conserva bytes, verifica derechos y calcula hashes. Área 1 aporta el procesamiento runtime cuando lo requiera el contrato. Área 3 no ejecuta ni simula este paso.
+8. **Auditoría del paquete:** Área 2 ejecuta su auditoría de adquisición/ingesta DATA-30; los resultados se comparten mediante DTO. Los estados de paquetes de runtime de Área 1 son independientes.
 9. **Readiness Área 3:** se verifica la evidencia serializada; `candidate-ready` solo permite revisión independiente.
-10. **READY_OFFLINE:** únicamente Área 1 puede declarar el estado después de sus controles y revisión humana.
+10. **READY_OFFLINE DATA-30:** únicamente Área 2 puede declarar el estado del paquete de datos después de sus controles de derechos, custodia, integridad y revisión aplicables. Área 1 puede mantener un estado separado para sus paquetes de runtime; no se intercambian ambos gates.
 
 ## 8. Reglas de no aceptación
 
@@ -159,18 +160,18 @@ Todos los estados comienzan en `NOT_REQUESTED`. Cambiar un estado solo al recibi
 
 ## 9. Próximas acciones reales
 
-- Área 1/proyecto: designar responsable de encargos y custodio privado de contratos.
+- Área 2/proyecto: designar responsable de encargos y custodio privado de contratos.
 - Proyecto: aprobar brief y plantilla contractual con revisión legal.
 - Proyecto: localizar y contratar, para cada variante, al menos tres fuentes originales independientes y dos titulares/creadores competentes; documentar el plan de reclutamiento sin registrar contactos inexistentes.
 - Creadores: producir textos originales por encargo y entregar originales.
-- Área 1: recibir archivos locales, verificar integridad y generar manifests.
+- Área 2: recibir/adquirir originales autorizados, custodiar, verificar integridad y generar manifiestos/snapshots DATA-30.
 - Área 3: revisar DTO y evidencia, informar brechas por idioma y familia.
 
 ## 10. Estado de partida
 
-A la fecha de este plan no se han registrado autores contactados, encargos aceptados, contratos recibidos ni nuevos archivos de corpus. La matriz comienza en 0/30 idiomas, 0/97 variantes y 0/291 documentos mínimos; es una herramienta de control, no un reporte de adquisiciones realizadas. G-DATA-30 continúa bloqueada y la interpretación profunda permanece detenida.
+**Snapshot histórico de adquisición al 2026-11-30:** no se habían registrado autores contactados, encargos aceptados, contratos recibidos ni nuevos archivos de corpus. La matriz partía de 0/30 idiomas, 0/97 variantes y 0/291 documentos mínimos; es una herramienta de control, no un reporte de adquisiciones realizadas. Ese recuento debe actualizarse solo con evidencia de recepción verificable. La puerta G-DATA-30 condiciona la aceptación de los paquetes y las integraciones que dependan de ellos; no detiene el desarrollo ni la interpretación paralela de COMPRENSIÓN-30 con entradas autorizadas disponibles, fixtures sintéticos identificados o datasets externos admitidos por la política específica.
 
 
 ## Corrección de alcance de recepción — unidad por variante
 
-La redacción anterior de este plan describía tres documentos por idioma. Esa formulación era insuficiente frente al contrato ejecutable del intake de Área 1, que exige tres documentos, tres fuentes independientes, dos titulares y dos géneros por cada tag objetivo. Esta versión sustituye esa interpretación: el mínimo se calcula por variante BCP 47. Para el catálogo de 97 tags, el piso agregado es 291 documentos, con una distribución propia por variante y sin reutilizar obras entre variantes o particiones. Los contadores de la matriz son metas mínimas, no datos recibidos.
+La redacción anterior de este plan describía tres documentos por idioma. Esa formulación era insuficiente frente al contrato operativo de recepción de DATA-30 (Área 2), que exige tres documentos, tres fuentes independientes, dos titulares y dos géneros por cada tag objetivo. Esta versión sustituye esa interpretación: el mínimo se calcula por variante BCP 47. Para el catálogo de 97 tags, el piso agregado es 291 documentos, con una distribución propia por variante y sin reutilizar obras entre variantes o particiones. Los contadores de la matriz son metas mínimas, no datos recibidos.

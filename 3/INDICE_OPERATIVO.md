@@ -1,3 +1,7 @@
+> **Cómo leer este índice (vigente al 2026-12-06):** es un registro cronológico de incrementos, no una fotografía única del estado actual. Las cifras y estados dentro de entradas fechadas describen el commit/workflow de esa entrada. Para decisiones actuales prevalecen, en este orden: (1) `PROJECT_PERMISSIONS.md` y la política específica de corpus de Área 3; (2) `DESARROLLO_PARALELO_3_AREAS.md` para trabajo simultáneo; (3) `OBJETIVO_FUNCIONAL_COMPRENSION_30.md` para alcance y aceptación; (4) este índice y las bitácoras como evidencia histórica. La autorización de corpus externos de Área 3 no libera los 29 archivos históricos en cuarentena ni relaja las políticas de Área 1/2. La validación humana/gold sigue siendo una puerta de aceptación de COMPRENSIÓN-30; no debe confundirse con la evaluación por IA de RUNTIME-30.
+
+---
+
 ## COMPRENSIÓN-30 — índice de evidencia para checkpoints epistemológicos (2026-12-05)
 
 - `narrative-event-epistemic-bridge.ts` crea un índice exacto de evidencia → IDs de entrada. El fallback de checkpoints sin ID resuelve ambos extremos mediante mapa en vez de recorrer todas las entradas repetidamente.
@@ -32,6 +36,19 @@
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md): el propietario autoriza a COMPRENSIÓN-30 a usar datos externos para desarrollo, entrenamiento, calibración y evaluación cuando los derechos y términos de cada fuente cubran la operación. Cada fuente requiere auditoría, manifiesto, procedencia y atribución; lo no autorizado permanece bloqueado.
 
+## Corrección de secuencia de adquisición y alcance de Área 3 — 2026-12-06
+
+- Se corrigió el cierre de `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`: el snapshot 0/30, 0/97 y 0/291 queda fechado al 2026-11-30; G-DATA-30 condiciona aceptación e integración dependiente, no detiene interpretación paralela.
+- Se precisó en `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md` que Área 3 es responsable de las siete capacidades de COMPRENSIÓN-30 y puede desarrollar/probar con entradas autorizadas disponibles y fixtures identificados sin asumir adquisición primaria.
+- Auditoría y cambios: [reconciliación documental 2026-12-06](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md). CI del último commit documental: sin ejecución devuelta; los runs observados en el commit anterior tuvieron fallos en suites de código, registrados en la auditoría.
+
+## Reconciliación de propiedad DATA-30 y validación humana — 2026-12-06
+
+- Los planes de adquisición de Área 3 ahora asignan la adquisición/custodia primaria a DATA-30 (Área 2), el procesamiento lingüístico/estructural a RUNTIME-30 (Área 1) y la definición/evaluación de comprensión a COMPRENSIÓN-30 (Área 3).
+- El plan de cierre humano distingue la recepción de originales/gold de la vía independiente de corpus externos autorizados y no extrapola `AGENTS.md` de Área 1 a Área 3.
+- Se marcó como histórica la secuencia inicial de fases en `ESTADO_INICIAL_FASES_30_IDIOMAS.md`.
+- La auditoría identifica tres conflictos aún pendientes en documentos de propiedad de Área 2 (`2/README.md`, `2/docs/DATA_178...` y `2/docs/DATA_179...`); no se editaron desde esta rama. La directiva raíz de desarrollo paralelo conserva precedencia.
+- Detalle: [auditoría de reconciliación documental](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
 ## Auditoría documental y política de corpus externos — 2026-12-06
 
 - [Auditoría de reconciliación documental](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md): cambios aplicados, autoridad vigente, documentos revisados y alcance pendiente. El inventario del repositorio al corte es de 347 archivos Markdown; la revisión sigue siendo focalizada y no certifica todavía los 347 archivos.

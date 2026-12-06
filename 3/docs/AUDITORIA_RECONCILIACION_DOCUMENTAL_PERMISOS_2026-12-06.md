@@ -45,10 +45,10 @@ La adquisición primaria y los paquetes que requieren los contratos de Área 2 s
 
 ## 4. Límites de esta auditoría
 
-El árbol de `3/` contiene 347 archivos Markdown en el inventario actualizado del 2026-12-06. Esta tanda corrigió los documentos de entrada y un conjunto focalizado de políticas, planes, auditorías de fuentes y registros históricos de decisión. **No se han leído ni cotejado los 346 archivos completos**, ni se han validado todos los enlaces relativos, referencias cruzadas, scripts, workflows y documentos históricos. Por tanto, esta auditoría no certifica ausencia total de contradicciones en todo el repositorio.
+El árbol de `3/` contiene 347 archivos Markdown en el inventario actualizado del 2026-12-06. Esta tanda corrigió los documentos de entrada y un conjunto focalizado de políticas, planes, auditorías de fuentes y registros históricos de decisión. **No se han leído ni cotejado de forma integral los 347 archivos Markdown**, ni se han validado todos los enlaces relativos, referencias cruzadas, scripts, workflows y documentos históricos. Por tanto, esta auditoría no certifica ausencia total de contradicciones en todo el repositorio.
 
 Queda pendiente:
-1. recorrer los 346 Markdown de Área 3 y clasificar cada mención de corpus, permisos, entrenamiento, evaluación, gold y cuarentena;
+1. recorrer los 347 Markdown de Área 3 y clasificar cada mención de corpus, permisos, entrenamiento, evaluación, gold y cuarentena;
 2. revisar referencias cruzadas y enlaces relativos;
 3. distinguir restricciones específicas de fuente/intake/contrato de la autorización general;
 4. revisar si las reglas de Área 1/2 se atribuyen incorrectamente a Área 3;
@@ -219,3 +219,92 @@ También se revisaron los encabezados y restricciones relevantes de `POLITICA_DE
 
 - `3/PRIORIDAD_FASE_3_INTERPRETACION_30_IDIOMAS.md`: se cambió la nomenclatura de «cinco capacidades» a «cinco frentes lingüísticos» para evitar confundir el desglose técnico con las siete capacidades funcionales obligatorias.
 - Commit: `10464760f27089b2210bb9bcd0736ec12cbcffb5`.
+
+
+## 9. Revisión complementaria — 2026-12-06
+
+Se cotejaron nuevamente los documentos rectores y los puntos de entrada que pueden propagar reglas entre áreas:
+
+- `/README.md`: se delimitó expresamente la allowlist y los bloqueos de corpus de RUNTIME-30 a Área 1; se aclaró que COMPRENSIÓN-30 dispone de autorización independiente; se precisó que la cuarentena de los 29 archivos es específica y no equivale a una prohibición general; se identificó el contador 0/30 y 0/97 como puerta de COMPRENSIÓN-30, separada de la evaluación IA de RUNTIME-30.
+- `3/README.md`: confirma las siete capacidades funcionales, el estado 0/30 y 0/97 de aceptación independiente, la política de corpus de Área 3 y el alcance acotado de la cuarentena.
+- `AGENTS.md` y `PROJECT_PERMISSIONS.md`: se comprobó que AGENTS regula RUNTIME-30 y que PROJECT_PERMISSIONS contiene secciones separadas para RUNTIME-30 y COMPRENSIÓN-30.
+- `DESARROLLO_PARALELO_3_AREAS.md`: confirma que las tres áreas trabajan simultáneamente y que los gates condicionan integración/aceptación, no el inicio del trabajo.
+- `3/INDICE_OPERATIVO.md`, `3/RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md`, `3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md` y `3/DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md`: se comprobó su relación de alcance; los cinco frentes lingüísticos son líneas técnicas parciales y no sustituyen las siete capacidades funcionales.
+- `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md` y `3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md`: se confirmó que el permiso requiere verificación individual por fuente/release/finalidad y que no libera la cuarentena histórica.
+
+**Correcciones aplicadas en esta revisión:** el README raíz ahora distingue explícitamente las políticas de corpus por área y atribuye el estado 0/30–0/97 al gate de COMPRENSIÓN-30; el índice de Área 3 ahora advierte que sus entradas son snapshots fechados y fija la precedencia documental; esta auditoría registra exactamente el alcance revisado.
+
+**Límite:** esta revisión sigue siendo focalizada. No se ha inspeccionado de principio a fin cada uno de los 347 Markdown del inventario ni todos los enlaces, scripts, workflows y referencias cruzadas. Por tanto, no certifica ausencia total de contradicciones. La auditoría integral permanece abierta y debe cerrarse mediante inventario por archivo, resultado de cotejo, correcciones y verificación final.
+
+
+### Correcciones adicionales de instrucciones secuenciales
+
+- `3/INSTRUCCIONES_IA.md`: las órdenes históricas «no iniciar interpretación profunda» quedaron marcadas expresamente como sustituidas por el desarrollo paralelo. Se conservan los requisitos de no declarar aceptación sin evidencia y de no descargar desde Área 3 cuando la adquisición corresponda a Área 2.
+- `3/PLAN_DE_TRABAJO.md`: el checklist antiguo «superar Puerta A antes de iniciar Fase B» quedó marcado como histórico/sustituido. La Puerta A sigue siendo necesaria para aceptación e integración dependiente, pero no bloquea el desarrollo independiente de Fase B.
+
+Estas modificaciones eliminan dos instrucciones operativas contradictorias localizadas en documentos extensos. No alteran los gates de aceptación ni acreditan cobertura lingüística adicional.
+
+
+## Revisión adicional — órdenes secuenciales residuales y alcance del README raíz (2026-12-06)
+
+- `README.md` raíz: se precisó una frase del resumen de continuidad que podía leerse como una allowlist global. La lista cerrada de 30 fuentes y sus bloqueos se atribuyen expresamente a RUNTIME-30 (Área 1); COMPRENSIÓN-30 (Área 3) mantiene su autorización independiente y DATA-30 sus contratos propios.
+- `3/PLAN_DE_TRABAJO.md`: se marcaron como históricas/sustituidas las instrucciones residuales que condicionaban la ampliación de heurísticas o el inicio de trabajo de Fase 3 al cierre de Fase 1. Se preservan las puertas de aceptación y la dependencia de datos reales para las pruebas que los necesiten.
+- El bloque de prioridad P0 de producción sintética se reclasificó como registro histórico para que no suspenda las otras seis capacidades; la producción de contenido puede continuar como línea paralela y sus textos no se convierten en gold.
+- Se alineó el lenguaje de inventario de esta auditoría: el universo declarado es de 347 Markdown; la cifra 346 solo permanece donde se describe el recuento anterior corregido.
+
+**Verificación posterior:** el plan fue releído y una búsqueda de frases secuenciales no encontró órdenes activas incompatibles; las coincidencias restantes están etiquetadas como históricas/sustituidas o describen la regla vigente de desarrollo paralelo. Esta comprobación cubre los documentos indicados, no todos los Markdown del repositorio.
+
+
+## Corrección adicional — plan de adquisición y prioridad operativa (2026-12-06)
+
+- `3/docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`: la frase final que decía que G-DATA-30 seguía bloqueada y que la interpretación profunda permanecía detenida se sustituyó. El dato 0/30, 0/97 y 0/291 queda expresamente fechado como snapshot histórico de 2026-11-30. G-DATA-30 condiciona aceptación de paquetes e integración dependiente, no el desarrollo paralelo; Área 3 puede avanzar con entradas autorizadas disponibles y fixtures identificados.
+- `3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md`: se aclaró que Área 3 es propietaria de las siete capacidades de comprensión y puede desarrollar/probar sin esperar los paquetes de datos originales. La adquisición y custodia siguen en las áreas propietarias; corpus externos autorizados y fixtures no se contabilizan como corpus humano propio ni gold.
+- Se conserva la separación de responsabilidades: Área 3 no asume la adquisición primaria ni la custodia de datos que corresponden a otras áreas.
+
+**Verificación:** ambos archivos se actualizaron y releyeron en la rama; se comprobó que la frase de detención dejó de figurar como estado vigente. Esta corrección resuelve una orden de detención que sobrevivía en el cierre del plan de adquisición y una formulación demasiado estrecha del alcance de Área 3.
+
+
+## Estado de CI asociado a la tanda anterior (2026-12-06)
+
+El commit `ea52aa472eac0df0997a57d9c015827d1b2c39f6` tuvo estos resultados observados:
+
+- Área 3 Literary Analysis Quality (#47614654914): `failure`; type-check pasó y falló el paso conjunto de build/tests.
+- Área 2→3 narrative integration (#47614654881): `failure`; los type-check/build independientes de Áreas 2 y 3 pasaron, las pruebas unitarias de Área 3 fallaron y la integración 2→3 de ese run pasó.
+- Cross-area contract integration (#47614654891): al último estado consultado estaba `in_progress`; type-check/build de Área 1 y Área 2 y la interpretación de borradores sintéticos 30/30 pasaron; falló la suite unitaria de Área 1 y la suite de Área 3 seguía en ejecución.
+
+Estos workflows pertenecen al commit anterior, no al último commit documental `152806fc34f979fce50a2eb2c239fe4e16e9644a`, para el que la consulta no devolvió runs. Por tanto, la CI del HEAD actual queda **sin verificar**. No atribuir los fallos a las ediciones documentales: los cambios del PR se limitan a cinco archivos Markdown y los workflows ejecutan suites de código del repositorio.
+
+
+## Precisión adicional — cobertura base y variantes regionales (2026-12-06)
+
+- `3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md`: se aclaró que priorizar la línea base de 30 idiomas no suspende el desarrollo paralelo de capacidades regionales. Las 97 variantes siguen dentro del alcance y de la aceptación final; 30/30 idiomas base no puede presentarse como cobertura 97/97.
+
+
+## Reconciliación de propiedad de adquisición y puertas entre áreas (2026-12-06)
+
+**Contradicción corregida en documentación de Área 3 y estado raíz:**
+
+- La arquitectura maestra asigna a Área 2 (DATA-30) la adquisición, recepción, preparación, ingesta, custodia y emisión de datasets/snapshots; Área 1 (RUNTIME-30) aporta procesamiento lingüístico/estructural y Área 3 consume/evalúa evidencia. Se corrigió esta asignación en `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md` y `3/docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`.
+- Los procedimientos de intake propio de Área 2 (`DATA_178`, `DATA_179`, `DATA_180`) quedan como ruta primaria; el staging de Área 1 se describe como herramienta separada para sus paquetes de runtime, no como dueño de adquisición DATA-30.
+- `ESTADO_INICIAL_FASES_30_IDIOMAS.md`: la secuencia «cerrar RUNTIME-30, luego DATA-30, luego COMPRENSIÓN-30» se reclasificó como propuesta histórica del 1 de diciembre y se sustituyó por el trabajo paralelo vigente.
+- `3/docs/PLAN_CIERRE_VALIDACION_HUMANA_30_IDIOMAS_97_VARIANTES.md`: se delimitó el plan al intake y gold humanos; ahora remite a la sección de COMPRENSIÓN-30 de `PROJECT_PERMISSIONS.md` y a la política específica de corpus. Se corrigió la referencia general a `AGENTS.md`, que regula RUNTIME-30 y no debe extrapolarse a Área 3.
+
+**Hallazgos cruzados pendientes, no modificados por propiedad de área:**
+
+- `2/README.md` conserva una declaración inicial de permiso `reference-only`/no adquisición que contradice la autorización DATA-159 y las instrucciones operativas recientes de Área 2.
+- `2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md` aún dice «antes de cualquier desarrollo de COMPRENSIÓN-30» y al cierre mantiene COMPRENSIÓN-30 bloqueada hasta terminar adquisición/preparación.
+- `2/docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md` mantiene «interpretación bloqueada» y en sus próximos pasos ordena mantener COMPRENSIÓN-30 bloqueada hasta completar adquisición/preparación.
+
+Esas frases contradicen la directiva raíz vigente `DESARROLLO_PARALELO_3_AREAS.md`, la arquitectura maestra y los encabezados actuales de `2/README.md`/`2/INSTRUCCIONES_IA.md` que ya ordenan trabajo simultáneo. No se editaron archivos de propiedad de Área 2 desde esta rama de Área 3; requieren reconciliación por el responsable de DATA-30. Hasta esa corrección, la regla raíz de desarrollo paralelo tiene precedencia y los gates DATA-30 solo limitan aceptación e integración dependiente.
+
+**Límite adicional:** esta tanda sigue siendo una revisión focalizada de documentos rectores y archivos de alta propagación; no equivale a cotejar semánticamente los 347 Markdown uno por uno.
+
+
+## Estado posterior de workflows (snapshot de commit anterior, 2026-12-06)
+
+En el commit `aa8d6583a8c307a5a55f67c7924676c4ff2e4df9` se observaron:
+- Área 3 Literary Analysis Quality (#47615111141): `failure`; type-check pasó y falló el paso combinado de build/tests.
+- Área 2→3 narrative integration (#47615111096): `cancelled`.
+- Cross-area contract integration (#47615111129): `cancelled`.
+
+Estos resultados corresponden a un commit anterior al HEAD documental actual (`fedec48b6fd1ba27819df678fe8d5a4228479b61`). Para este HEAD la consulta no devolvió runs. No atribuir los fallos/cancelaciones a los cambios de documentación: las modificaciones de esta rama son archivos Markdown; tampoco declarar CI aprobada.

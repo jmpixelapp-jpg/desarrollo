@@ -62,7 +62,7 @@ En paralelo con las Fases 1 y 2, desarrollar componentes, integrar anotaciones y
 
 ## Reglas de ejecución
 - Trabajar en las tres áreas simultáneamente; las dependencias solo limitan el uso de datos o la declaración de cobertura que todavía no esté validada, nunca el desarrollo independiente.
-- No priorizar variantes regionales, nuevas taxonomías o infraestructura secundaria antes de completar las tres fases base de los 30 idiomas.
+- La secuencia base 30/30 establece el mínimo de prioridad de cobertura, pero no prohíbe desarrollar en paralelo soporte regional, taxonomías ni infraestructura que sea necesaria para las siete capacidades. Las 97 variantes siguen formando parte del objetivo y de la aceptación final; ningún avance en los 30 códigos base debe presentarse como cobertura de las 97 variantes.
 - No contar fixtures antiguos como nuevos datos ni duplicar textos para inflar métricas.
 - No presentar pruebas sintéticas como corpus humano.
 - No declarar CI, pruebas, hashes o commits como exitosos sin observar su resultado.
@@ -88,7 +88,7 @@ Leer esta prioridad antes de cualquier tarea. Consultar el estado real de los 30
 
 
 ## Responsabilidad específica de Carpeta 3
-Carpeta 3 solo lidera la Fase 3: interpretar datos originales persistidos por Carpeta 2. No debe desplazar las Fases 1 y 2 ni confundir módulos, fixtures o datos sintéticos con corpus humano auténtico.
+Carpeta 3 es propietaria de la interpretación lingüística y contextual de COMPRENSIÓN-30: desarrolla las siete capacidades funcionales, integra evidencias y razona sobre escritos completos. La adquisición primaria, custodia y emisión de snapshots de datos corresponde a Carpeta 2/Área 1 según sus contratos; esta separación de responsabilidades no obliga a Carpeta 3 a esperar esos paquetes para desarrollar o probar trabajo independiente. Puede avanzar con fixtures propios/sintéticos claramente etiquetados, entradas disponibles y corpus externos admitidos por la política específica de Área 3. Cuando los paquetes originales persistidos estén disponibles, los consume mediante los contratos acordados y los usa para las pruebas e integraciones que dependan de ellos. Nunca contabiliza datos sintéticos o externos como corpus humano propio ni como gold.
 
 
 ## Decisión operativa posterior — desarrollo paralelo y datasets externos autorizados

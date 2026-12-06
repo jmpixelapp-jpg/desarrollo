@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: data30-wikidata-acquisition
+  group: data30-wikidata-acquisition-v2
   cancel-in-progress: false
 jobs:
   acquire-wikidata:

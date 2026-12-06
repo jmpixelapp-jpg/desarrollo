@@ -718,7 +718,7 @@ async function writePrivate(path, content) {
   if (parent.isSymbolicLink() || !parent.isDirectory()) throw new Error("Directorio de salida inseguro.");
   await writeFile(target, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
 }
-function parseArguments(argv) {
+async function parseArguments(argv) {
   const args = { mode: "prepare", format: "common-corpus-jsonl", inputs: [], allowAttribution: false, runId: "pilot-01" };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -761,7 +761,7 @@ function parseArguments(argv) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
-  const args = parseArguments(argv);
+  const args = await parseArguments(argv);
   if (args.help) {
     process.stdout.write([
       "External training-only corpus — Área 2",

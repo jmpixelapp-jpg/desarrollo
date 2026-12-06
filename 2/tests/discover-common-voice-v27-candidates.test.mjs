@@ -79,7 +79,10 @@ test("coverage report requires exact target tags and does not infer regional var
   };
   const report = buildCoverageReport({
     catalog,
-    candidates: [{ ...normalizeCommonVoiceCandidate(valid("cmu1234567890abc", "es")), detailVerified: true }],
+    candidates: [
+      { ...normalizeCommonVoiceCandidate(valid("cmu1234567890abc", "es")), detailVerified: true },
+      normalizeCommonVoiceCandidate(valid("cmu0987654321xyz", "es-MX"))
+    ],
     generatedAt: "2026-12-06T00:00:00.000Z"
   });
   assert.deepEqual(report.targetCoverage, {

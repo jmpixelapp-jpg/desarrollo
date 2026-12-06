@@ -10,7 +10,7 @@ async function main(){
  const info=await lstat(dir);if(info.isSymbolicLink()||!info.isDirectory())fail("Expected dataset directory.");
  const manifest=JSON.parse(await readFile(join(dir,"MIXED-NINE-TASK-MANIFEST.json"),"utf8"));
  if(manifest.status!=="MIXED_NINE_OBJECTIVE_PD_CC0_DATASET_READY_FOR_JOINT_PRETRAINING")fail("Dataset manifest status mismatch.");
- const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
+ const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag)),baseByTag=new Map(catalog.targets.map(x=>[x.languageTag,x.baseLanguage]));
  const counts={};const coverage={};const docs=new Map();const statuses={};
  for(const split of ["train","dev","test"]){
   const path=join(dir,split+".jsonl"),fi=await lstat(path);
@@ -31,7 +31,13 @@ async function main(){
   }
  }
  const missing=TASKS.filter(t=>counts.train[t]===0);if(missing.length)fail("Missing tasks in joint training: "+missing.join(", "));
- const result={status:"AUDITED_FOR_INITIAL_SHARED_NINE_OBJECTIVE_PRETRAINING_NOT_GOLD",counts,coverage:Object.fromEntries(TASKS.map(t=>[t,{source:[...coverage.train[t].source].sort(),target:[...coverage.train[t].target].sort()}])),supervisionStatuses:statuses,uniqueSourceDocuments:docs.size,allNineObjectivesPresent:true,strict97TagPerTaskGate:"not satisfied or implied",goldCompetence:"not established"};
+ const exactTagCoverage=Object.fromEntries(TASKS.map(t=>[t,{source:[...coverage.train[t].source].sort(),target:[...coverage.train[t].target].sort()}]));
+ const baseLanguageCoverage=Object.fromEntries(TASKS.map(t=>[t,{
+  source:[...new Set([...coverage.train[t].source].map(tag=>baseByTag.get(tag)))].sort(),
+  target:[...new Set([...coverage.train[t].target].map(tag=>baseByTag.get(tag)))].sort()
+ }]));
+ const regionalVariantExactTags=[...new Set([...coverage.train["regional-variant"].source,...coverage.train["regional-variant"].target].filter(tag=>baseByTag.get(tag)!==tag))].sort();
+ const result={status:"AUDITED_FOR_INITIAL_SHARED_NINE_OBJECTIVE_PRETRAINING_NOT_GOLD",counts,exactTagCoverage,baseLanguageCoverage,regionalVariantExactTags,baseLanguageGate:"30 base languages per objective is checked by audit-data30-nine-task-launch-readiness.mjs",supervisionStatuses:statuses,uniqueSourceDocuments:docs.size,allNineObjectivesPresent:true,goldCompetence:"not established"};
  process.stdout.write(JSON.stringify(result,null,2)+"\n");
 }
 main().catch(e=>{process.stderr.write("DATA30 MIXED NINE-TASK AUDIT FAILED: "+(e?.stack??String(e))+"\n");process.exitCode=1;});

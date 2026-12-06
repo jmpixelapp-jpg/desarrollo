@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
 import {
   Runtime30NeuralEngine,
   evaluateRuntime30NeuralModel,
@@ -282,4 +283,33 @@ test("requires enough neural vocabulary slots to represent every training langua
     authorizedSourceIds:new Set(multilingual.map(document=>document.sourceId)),
     maxVocabulary:8,
   }),/at least one code point for every training language/);
+});
+
+
+test("routes all 97 catalogued base and regional tags to an explicit neural base-language model",async()=>{
+  const allDocuments=LANGUAGE_CATALOG.map(entry=>({
+    sourceId:"source-"+entry.tag,
+    languageTag:entry.tag,
+    text:"A small original test sentence for "+entry.tag+"."
+  }));
+  const checkpoint=trainRuntime30NeuralModel(allDocuments,{
+    ...options,
+    authorizedSourceIds:new Set(allDocuments.map(document=>document.sourceId)),
+    maxVocabulary:512,
+  });
+  const engine=new Runtime30NeuralEngine({checkpoint});
+  let checked=0;
+  for(const entry of LANGUAGE_CATALOG){
+    const tags=[entry.tag,...entry.variants];
+    for(const tag of tags){
+      const result=await engine.analyze({text:"sample",languageTag:tag,requestedLayers:["orthography"]});
+      const evidence=result.evidence[0];
+      assert.ok(evidence, "expected explicit model evidence for "+tag);
+      assert.equal(evidence.payload.requestedLanguageTag,tag);
+      assert.equal(evidence.payload.modelLanguageTag,entry.tag);
+      assert.equal(evidence.payload.languageResolution,tag===entry.tag?"exact-training-locale":"base-language-fallback");
+      checked++;
+    }
+  }
+  assert.equal(checked,97);
 });

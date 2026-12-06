@@ -1349,3 +1349,10 @@ export {
 export type {
   Runtime30LanguageSpecialistEngineOptions,
 } from "./runtime30-language-specialist-engine.js";
+
+export {
+  createRuntime30EngineBundle,
+} from "./runtime30-engine-bundle.js";
+export type {
+  Runtime30EngineBundleOptions,
+} from "./runtime30-engine-bundle.js";

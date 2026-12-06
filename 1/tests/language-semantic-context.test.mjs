@@ -287,6 +287,50 @@ test("Turkic case folding matches dotted/dotless I without changing source spans
   ), "PARA");
 });
 
+test("an ineligible alternative sense cannot veto a sufficiently evidenced reading", async () => {
+  const rows = [
+    {
+      schemaVersion: "1.1.0",
+      entryId: "en:bank:financial-supported",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "financial-institution",
+      senseLabel: "financial institution",
+      semanticDomain: "finance",
+      contextCues: ["cash", "deposit"],
+      counterCues: [],
+      minimumEvidenceHits: 2,
+      minimumScoreMargin: 3
+    },
+    {
+      schemaVersion: "1.1.0",
+      entryId: "en:bank:river-unsupported",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "river-edge",
+      senseLabel: "land beside a river",
+      semanticDomain: "geography",
+      contextCues: ["north"],
+      counterCues: [],
+      minimumEvidenceHits: 2,
+      minimumScoreMargin: 8
+    }
+  ];
+  const { loaded } = await loadEnglishBankEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Mara deposited cash north of the bank.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete", JSON.stringify(result));
+  const occurrence = result.occurrences[0];
+  assert.equal(occurrence.decision, "resolved");
+  assert.equal(occurrence.selectedSenseId, "financial-institution");
+  const rejectedCompetitor = occurrence.candidates.find(item => item.senseId === "river-edge");
+  assert.equal(rejectedCompetitor.positiveCueHits, 1);
+  assert.equal(rejectedCompetitor.minimumEvidenceHits, 2);
+});
+
 test("equal contextual evidence stays ambiguous instead of being guessed", async () => {
   const { loaded } = await loadEnglishBankEntries();
   const text = "Mara looked north at the bank.";

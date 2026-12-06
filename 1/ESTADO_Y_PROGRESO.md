@@ -1,3 +1,12 @@
+## 2026-12-06 — guardas de locale antes del análisis lingüístico especializado
+
+- El adaptador del motor especializado valida ahora la etiqueta contra el catálogo canónico de RUNTIME-30 antes de invocar el runtime o acceder a recursos lingüísticos.
+- Etiquetas desconocidas, variantes no aprobadas y formas no canónicas generan abstención explícita; las pruebas verifican que no se ejecuta el runtime en esos casos.
+- Esto complementa la validación ya incorporada al motor estadístico y evita que una llamada directa al adaptador eluda la validación que normalmente realiza el orquestador.
+- Cambios pendientes de compilación y CI al momento de esta anotación; no se declara validación aprobada hasta que termine la ejecución.
+  
+---
+
 ## 2026-12-06 — cobertura multiescritura y validación del motor estadístico
 
 - El vocabulario neuronal deja de construirse únicamente con el top global de caracteres: ahora reserva una cuota de puntos de código por cada idioma de entrenamiento antes de completar los espacios restantes por frecuencia global. Esto evita que los caracteres frecuentes de unos pocos idiomas expulsen escrituras completas del vocabulario compartido.

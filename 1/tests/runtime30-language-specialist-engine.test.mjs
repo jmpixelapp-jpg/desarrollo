@@ -154,3 +154,17 @@ test("uses distinct evidence IDs for repeated unavailable specialist analyses",a
  assert.notEqual(first.evidence[0]?.evidenceId,second.evidence[0]?.evidenceId);
  assert.notEqual(first.evidence[1]?.evidenceId,second.evidence[1]?.evidenceId);
 });
+
+
+test("rejects unsupported and non-canonical language tags before invoking linguistic resources",async()=>{
+ let calls=0;
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  runtime:()=>{calls++;throw new Error("must not invoke resources for an invalid locale");}
+ });
+ for(const languageTag of ["xx","EN-us","es-MX"]){
+  const result=await engine.analyze({text:"test",languageTag,requestedLayers:["morphology"]});
+  assert.equal(result.evidence.length,0);
+  assert.match(result.diagnostics.join(" "),/not an exact canonical RUNTIME-30 catalogue entry/);
+ }
+ assert.equal(calls,0);
+});

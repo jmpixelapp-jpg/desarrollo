@@ -37,20 +37,24 @@ const holdout = engine.evaluate(testExamples);
 const artifact = engine.exportArtifact();
 ```
 
-## Estado honesto
+## Estado de ejecución verificado — 2026-12-06
 
-- **Código original implementado:** sí, primera arquitectura clasificadora entrenable.
-- **Entrenamiento de demostración con fixtures sintéticos:** las pruebas automatizadas lo ejercitan; no equivale a entrenamiento con corpus externo.
-- **Entrenamiento externo de COMPRENSIÓN-30:** no acreditado por este commit.
-- **Checkpoint de producción:** no generado ni validado.
-- **Generalización multilingüe:** no demostrada.
-- **Comprensión integral de historias:** no alcanzada por este módulo aislado.
+- **Código original implementado:** sí; prototipo MLP multitarea con ocho cabezas.
+- **Entrenamiento ejecutado:** sí; GitHub Actions run `47646956813`, conclusión `success`.
+- **Datos:** 1.940 escritos originales de proyecto DATA-77; 5.152 ejemplos de entrenamiento y 10.368 de evaluación.
+- **Capacidades entrenadas en la misma ejecución:** character, memory, event, dialogue, reference, temporal, causal y coherence.
+- **Pérdida final de entrenamiento:** 0.28018.
+- **Concordancia global en holdout con weak labels:** 92.197%.
+- **Checkpoint y reporte agregado:** artefacto privado de Actions `15986875908`, retención hasta 2027-01-05.
+- **Elegibilidad de producción:** no; el reporte establece `productionEligible: false`.
+- **Anotación gold humana:** no; las etiquetas son reglas léxicas/estructurales y el corpus no es de autoría humana.
+- **Generalización multilingüe y comprensión integral:** no demostradas.
 
 La exactitud de entrenamiento incluida en el reporte es diagnóstica, no una estimación de generalización. La aceptación requiere particiones holdout sin fuga, resultados por idioma/variante/tarea, evaluación adversarial, pruebas de memorización y revisión de artefactos.
 
 ## Límites técnicos pendientes
 
-La codificación actual es una bolsa normalizada de n-gramas y no conserva una representación composicional del orden de acontecimientos a escala de obra. Las cabezas clasifican unidades de evidencia previamente segmentadas/anotadas; no extraen todavía menciones, eventos ni cadenas referenciales de texto libre. No existe aún memoria narrativa persistente dentro de los pesos ni un mecanismo neuronal de razonamiento causal. Estas funciones deben conectarse progresivamente con los analizadores y contratos narrativos ya presentes en Área 3, sin reemplazarlos ni convertir candidatos en hechos.
+La codificación actual es una bolsa normalizada de n-gramas y no conserva una representación composicional del orden de acontecimientos a escala de obra. Las cabezas clasifican unidades de evidencia previamente segmentadas/anotadas; no extraen todavía menciones, eventos ni cadenas referenciales de texto libre. La cabeza `memory` se entrenó con señales léxicas de memoria y no equivale a memoria persistente aprendida; el componente `narrative-memory-store.ts` conserva hechos anotados con procedencia, pero no los extrae automáticamente. Estas funciones deben conectarse progresivamente con los analizadores y contratos narrativos ya presentes en Área 3, sin reemplazarlos ni convertir candidatos en hechos.
 
 ## Datos y corpus
 
@@ -58,4 +62,4 @@ COMPRENSIÓN-30 puede utilizar corpus externos admitidos conforme a `docs/POLITI
 
 ## Siguiente incremento
 
-Añadir un codificador secuencial neuronal con contexto de oración/documento, extracción de spans y cabezas estructuradas; integrar las representaciones con personajes, memoria, atribución de hablantes, cronología y causalidad; después ejecutar entrenamiento y evaluación real con paquetes externos licenciados y splits por obra/fuente. La cobertura de los 30 idiomas y 97 variantes se informa solo tras medir datos y resultados efectivos para cada combinación.
+Añadir un codificador secuencial neuronal con contexto de oración/documento, extracción de spans y cabezas estructuradas; integrar la extracción con memoria narrativa, atribución de hablantes, cronología y causalidad; validar con anotaciones gold humanas independientes y corpus narrativo autorizado, con particiones por obra/fuente. La cobertura de los 30 idiomas y 97 variantes se informa solo tras medir datos y resultados efectivos para cada combinación.

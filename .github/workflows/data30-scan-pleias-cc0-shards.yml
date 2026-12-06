@@ -1,4 +1,4 @@
-name: DATA-30 scan PleIAs Parquet metadata for CC0 candidates (no text)
+name: DATA-30 scan PleIAs Parquet metadata for Public Domain/CC0 candidates (no text)
 on:
   push:
     branches:
@@ -40,14 +40,14 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import {readFile} from 'node:fs/promises';
-          const report=JSON.parse(await readFile('2/.private-training-corpus/sources/pleias-shard-scan/CC0-SHARD-CANDIDATES.json','utf8'));
+          const report=JSON.parse(await readFile('2/.private-training-corpus/sources/pleias-shard-scan/PD-CC0-SHARD-CANDIDATES.json','utf8'));
           if(report.metadataOnly!==true||report.sourceTextDownloaded!==false||report.trainingCorpusCreated!==false) throw new Error('Metadata scan crossed its no-text boundary');
           console.log(JSON.stringify({status:report.status,candidatesScanned:report.candidatesScanned,pdCc0Candidates:report.eligiblePdCc0CandidateCount,errors:report.scanErrors.length},null,2));
           NODE
       - uses: actions/upload-artifact@v4
         with:
           name: data30-pleias-cc0-shard-metadata-scan-${{ github.run_id }}
-          path: 2/.private-training-corpus/sources/pleias-shard-scan/CC0-SHARD-CANDIDATES.json
+          path: 2/.private-training-corpus/sources/pleias-shard-scan/PD-CC0-SHARD-CANDIDATES.json
           if-no-files-found: error
           retention-days: 30
       - name: Remove private metadata staging

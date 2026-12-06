@@ -552,6 +552,46 @@ Fuentes:
 - https://github.com/AlonEirew/event-relation-resources/blob/main/datasets.md
 - https://github.com/dbamman/litbank
 
+### 4.44 multilingual-classics-markdown — nuevo candidato multilingüe con procedencia por obra
+
+- Repositorio: https://github.com/tideswellgroup/multilingual-classics-markdown
+- README consultado el 2026-12-06: declara 144 obras en 53 idiomas, 66 locales, 14 familias lingüísticas y 19 sistemas de escritura; archivos Markdown con frontmatter YAML, manifest.json y esquema verificable por CI.
+- La declaración del proyecto es: contenido CC0 cuando la obra ya está en dominio público; herramientas MIT. Cada obra incluye URL de origen, año de publicación y postura de licencia en su frontmatter. Esta separación facilita filtrar por obra, pero no constituye una aprobación jurídica automática para Brasil.
+- **Advertencia decisiva:** el propio README reconoce excepciones de transmisión/editoriales, entre ellas:
+  - Old Tibetan Chronicle (bo): transcripción académica bajo CC BY 4.0; excluir.
+  - Mwana Kupona / sw: transcripción editada, con nota de calidad y necesidad de volver a una edición de 1917; no admitir hasta resolver capa editorial.
+  - Varias obras usan bases de transmisión posteriores (p. ej. 1935, 1955, 1961, 2001–2013); revisar la naturaleza de la edición y derechos conexos/editoriales antes de cualquier uso.
+  - El README reconoce que IA ayudó a localizar, convertir y reparar textos; la mayor parte no ha sido revisada por un lector competente en cada idioma. No es gold anotado y requiere control de calidad lingüística.
+- Fuentes de origen heterogéneas: Project Gutenberg, Wikisource, Aozora Bunko, Project Ben-Yehuda, Ganjoor, sagadb.org, Internet Archive, africanpoems.net y Old Tibetan Documents Online. No heredar una licencia general sin validar la fuente y la capa de cada obra.
+- Potencial para COMPRENSIÓN-30: candidato para localizar textos literarios multilingües, probar tokenización/segmentación y crear anotaciones humanas originales. La presencia de 53 idiomas no demuestra cobertura suficiente ni etiquetas para character, memory, event, dialogue, reference, temporal, causal o coherence.
+- Regla de elegibilidad por libro:
+  1. Leer manifest.json, frontmatter y source_note del archivo individual.
+  2. Excluir sacred_text si no aplica a los criterios del proyecto, toda capa CC BY/CC BY-SA y toda transmisión editorial no despejada.
+  3. Verificar autoría, coautoría, traductor, fecha de fallecimiento, primera publicación, edición/transcripción y derechos en Brasil (vida + 70 años, con particularidades legales aplicables).
+  4. Guardar URL de origen y URL de edición, release/commit inmutable, locale BCP-47, checksum SHA-256 y decisión jurídica por obra.
+  5. Revisar manualmente una muestra de OCR/Unicode por lector competente; no asumir que el lint técnico garantiza fidelidad semántica.
+- Decisión: **candidato prioritario para selección por obra, no admitido en bloque y no descargado**. La declaración CC0 del repositorio no sustituye la comprobación brasileña ni alcanza las capas identificadas como CC BY.
+
+Fuentes:
+- https://github.com/tideswellgroup/multilingual-classics-markdown
+- https://github.com/tideswellgroup/multilingual-classics-markdown/blob/main/README.md
+- https://github.com/tideswellgroup/multilingual-classics-markdown/blob/main/manifest.json
+- https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
+
+### 4.45 Novel Dialogues — restricción de elegibilidad por título
+
+- Repositorio: https://github.com/nataliehouse/noveldialogues
+- README declara CSV con líneas de diálogo, personaje emisor, receptor y capítulo; anotación manual, con advertencia explícita de que algunos receptores se infieren contextualmente y pueden ser subjetivos. El repositorio incluye una licencia CC0-1.0 para los archivos de anotación.
+- De los cuatro títulos enumerados, únicamente A Study in Scarlet de Arthur Conan Doyle es candidato provisional para PD Brasil bajo el plazo general vida + 70 (autor fallecido en 1930), sujeto a confirmar la edición exacta de Project Gutenberg, traducciones inexistentes en el fichero, y derechos de la capa de anotación CC0. Los otros títulos no deben incorporarse por la mera presencia en el mismo repositorio: Agatha Christie falleció en 1976, Harry Harrison en 2012 y Andre Norton en 2005; sus obras no han cumplido el plazo general brasileño.
+- El campo receiver puede contener inferencia contextual; debe marcarse como etiqueta de menor certeza y revisarse por humanos antes de usarla como supervisión. Las filas repetidas por múltiples receptores no son ejemplos independientes y deben agruparse para evitar fuga entre splits.
+- Potencial: dialogue, character y relaciones entre personajes; no cubre las otras seis habilidades.
+- Decisión: **mantener solo A Study in Scarlet como candidato de alta prioridad**, sin importar el resto del repositorio ni tratar las etiquetas como gold hasta auditar muestra, offsets, errores y provenance. No se ha descargado ni incorporado.
+
+Fuentes:
+- https://github.com/nataliehouse/noveldialogues
+- https://github.com/nataliehouse/noveldialogues/blob/main/README.md
+- https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |
@@ -605,11 +645,11 @@ Orden requerido:
 
 ## 8. Estado real a la fecha
 
-- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.43 e incluye NorNENARC, anotaciones narrativas españolas, catálogo NLTK, Common Voice, dos depósitos Igbo CC0, US-PD-Books, books-ner y los catálogos CR4-Interact/NarraDetect; ver comentarios del issue #405.
+- Fuentes externas inspeccionadas y decisiones registradas; la auditoría llega hasta 4.45 e incluye NorNENARC, anotaciones narrativas españolas, catálogo NLTK, Common Voice, dos depósitos Igbo CC0, US-PD-Books, books-ner y los catálogos CR4-Interact/NarraDetect; ver comentarios del issue #405.
 - GerDraCor-Coref: auditoría técnica de commit/árbol y muestra CoNLL/DIRNDL; aprobación legal por obra pendiente.
 - Novel Dialogues / *A Study in Scarlet*: candidato provisional PD Brasil + CC0 anotaciones; parser, edición y paquete privado pendientes.
 - BYOB y Common Corpus: fuentes potenciales de texto, no gold; no lote admitido. NorNENARC queda bloqueado por la restricción de no redistribución de textos base; el dataset español de dos anotadores queda excluido por CC BY 4.0; Common Voice solo es auxiliar de idioma/segmentación. Igbo NLP I/II declara CC0, pero sus etiquetas son lingüísticas auxiliares y los metadatos demográficos se excluyen; US-PD-Books tiene CC0 solo para la estructura, no para los textos completos; books-ner limita CC0 a hechos bibliográficos; CR4-Interact/NarraDetect no acreditan licencia PD/CC0 en la página consultada.
-- No se descargó ni se incorporó ningún nuevo corpus de esta auditoría. CoNSSA queda como candidato textual condicionado; CLAUSE-ATLAS y LitBank se excluyen por CC BY-NC-SA/CC BY; BYOB-PD y Common Corpus no se admiten en bloque y exigen selección documental/obra por obra.
+- No se descargó ni se incorporó ningún nuevo corpus de esta auditoría. CoNSSA y multilingual-classics-markdown quedan como candidatos textuales condicionados; de Novel Dialogues solo A Study in Scarlet es candidato provisional para revisión PD Brasil; CLAUSE-ATLAS y LitBank se excluyen por CC BY-NC-SA/CC BY; BYOB-PD y Common Corpus no se admiten en bloque y exigen selección documental/obra por obra.
 - No se creó un paquete narrativo validado para entrenar COMPRENSIÓN-30.
 - No se ejecutó el entrenamiento de ocho habilidades ni se produjo checkpoint de COMPRENSIÓN-30.
 - El issue #405 sigue abierto porque el bloqueo real permanece: faltan ejemplos gold elegibles para completar las ocho tareas.

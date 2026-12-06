@@ -217,7 +217,8 @@ export interface LanguageSyntaxSuccess {
   readonly method:
     | "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
     | "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization"
-    | "reviewed-morphology-anchored-same-lemma-upos-sequence";
+    | "reviewed-morphology-anchored-same-lemma-upos-sequence"
+    | "unmatched-no-reviewed-template";
   readonly coverage: {
     readonly sentenceCount: number;
     readonly analyzedSentenceCount: number;
@@ -1181,13 +1182,13 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     status: complete ? "complete" : "partial",
     language: Object.freeze({ tag: locale.canonicalTag, baseLanguage: locale.baseLanguage, resolution: "exact-variant" }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
-    method: candidates.length > 0 && candidates.every(candidate =>
-      candidate.matchMode === "morphology-lemma-upos-sequence"
-    )
-      ? "reviewed-morphology-anchored-same-lemma-upos-sequence"
-      : candidates.every(candidate => candidate.annotationKind === "dependency-tree")
-        ? "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
-        : "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization",
+    method: candidates.length === 0
+      ? "unmatched-no-reviewed-template"
+      : candidates.every(candidate => candidate.matchMode === "morphology-lemma-upos-sequence")
+        ? "reviewed-morphology-anchored-same-lemma-upos-sequence"
+        : candidates.every(candidate => candidate.annotationKind === "dependency-tree")
+          ? "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
+          : "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization",
     coverage: Object.freeze({
       sentenceCount: 1,
       analyzedSentenceCount: status === "analyzed" ? 1 : 0,

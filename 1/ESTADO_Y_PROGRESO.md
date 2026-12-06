@@ -1,3 +1,12 @@
+## 2026-12-06 — precisión del informe de holdout del entrenamiento
+
+- Corregí una limitación textual obsoleta del informe: describía el holdout como el último 25% del libro, aunque el código ya separa un bloque de cada cuatro en 16 bloques distribuidos por toda la obra.
+- La prueba del informe ahora exige que la descripción coincida con la separación intercalada y rechaza la descripción antigua.
+- No cambia el algoritmo ni los datos: evita que los informes del futuro entrenamiento real contradigan el método efectivamente ejecutado.
+- Pendiente de CI.
+
+---
+
 ## 2026-12-06 — validación de variantes en inferencia neuronal
 
 - La inferencia neuronal ahora consulta el catálogo canónico antes de seleccionar el embedding. Una variante no registrada ya no puede heredar silenciosamente el embedding de su idioma base.

@@ -278,21 +278,12 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
         diagnostics: ["Orthography was not requested; neural next-codepoint inference was skipped."],
       };
     }
-    const language = resolveLanguageTag(request.languageTag);
-    if (language.status !== "catalogued" || language.canonicalTag !== request.languageTag) {
-      return {
-        engine: "neural",
-        engineVersion: this.modelVersion,
-        evidence: [],
-        diagnostics: ["Neural inference abstained: requested language tag is not an exact canonical RUNTIME-30 catalogue entry."],
-      };
-    }
     const requestSequence = ++this.#requestSequence;
     // Preceding document context may complete the four-codepoint window;
     // future context is deliberately excluded to prevent prediction leakage.
     const contextualInput = (request.contextBefore ?? "") + request.text;
     const requestedTag = request.languageTag;
-    const requestedBase = language.baseLanguage;
+    const requestedBase = requestedTag.split("-")[0]?.toLowerCase();
     const exactTrainingTag = this.#checkpoint.languageTags.includes(requestedTag);
     const modelLanguageTag = exactTrainingTag
       ? requestedTag

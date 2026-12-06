@@ -2641,8 +2641,8 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 - [ ] Validar el flujo 1→2→3 con fixtures multilingües, manteniendo la propiedad de cada área y sin duplicar módulos ajenos.
 - [ ] Superar la Puerta A: 30/30 idiomas con evidencia y CI aprobada; no basta con detectar el idioma o aceptar su código.
 
-### Fase B — interpretación correcta (bloqueada hasta Puerta A)
-- [ ] Solo después de A: completar y evaluar por idioma morfología, sintaxis, semántica, referencias, entidades, coreferencia, diálogo, eventos, relaciones, tiempo, causalidad, conocimiento y pragmática.
+### Fase B — interpretación correcta (desarrollo paralelo; aceptación dependiente de evidencia)
+- [ ] Desarrollar desde ahora, en paralelo con Fase A, morfología, sintaxis, semántica, referencias, entidades, coreferencia, diálogo, eventos, relaciones, tiempo, causalidad, conocimiento y pragmática. Utilizar contratos, fixtures sintéticos identificados y corpus externos admitidos individualmente cuando estén disponibles. No esperar al cierre 30/30 para implementar o probar componentes independientes.
 - [ ] Validar cada fenómeno con corpus, métricas, ambigüedades y revisión humana cuando corresponda; no extrapolar resultados entre idiomas.
 - [ ] Superar Puerta B con evidencia 30/30 antes de declarar interpretación multilingüe completa.
 

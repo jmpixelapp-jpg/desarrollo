@@ -1,3 +1,11 @@
+## 2026-12-06 — corrección de compilación detectada por CI
+
+- El workflow `RUNTIME-30 — reference-only policy and regression verification` (run `47622683642`) detectó un error TypeScript en la validación de tags del entrenador neuronal: el acceso a `canonicalTag` no estaba correctamente estrechado por el tipo discriminado.
+- Se corrigió resolviendo el tag una sola vez y estrechando explícitamente el resultado antes de leer `canonicalTag`.
+- Commit correctivo: `48d89ca10a3a81aed2419790d0f4a8e977c87a49`.
+- El run fallido corresponde al commit anterior `c68dd9b59537e0f61860c22e6bb627a6d66531f7`; no debe interpretarse como fallo de la corrección posterior. La nueva ejecución para el commit correctivo todavía no aparece disponible en Actions.
+- Por tanto, el error está corregido en código, pero el build y la suite completa siguen **pendientes de revalidación**.
+
 ## 2026-12-06 — contratos de evidencia estrictos entre motores
 
 - El orquestador valida ahora cada evidencia antes de agregarla al ledger: motor emisor, idioma exacto solicitado, capa solicitada, ID no vacío y unicidad del ID dentro de la respuesta.

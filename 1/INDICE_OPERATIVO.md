@@ -1,4 +1,4 @@
-> **POLÍTICA VIGENTE — 2026-12-06:** RUNTIME-30 no requiere validación humana externa. El asistente asume evaluación lingüística por IA, revisión adversarial, corrección y regresiones. Fuente de verdad: [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Los contadores humanos históricos 0/30 y 0/97 no son métricas de progreso AI-evaluated. Las autorizaciones de corpus siguen limitadas a la allowlist exacta.
+> **POLÍTICA VIGENTE — 2026-12-06:** RUNTIME-30 no requiere validación humana externa. El asistente asume evaluación lingüística por IA, revisión adversarial, corrección y regresiones. Fuente de verdad: [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Los contadores humanos históricos 0/30 y 0/97 no son métricas de progreso AI-evaluated. Los dos usos autorizados (estadístico y neuronal propio) se limitan a las mismas 30 fuentes exactas de la allowlist; ver [autorización neuronal](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md).
 
 ---
 

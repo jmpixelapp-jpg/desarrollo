@@ -29,6 +29,9 @@ La adquisición primaria y los paquetes que requieren los contratos de Área 2 s
 | `3/docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md` | Retirado el banner reference-only obsoleto; se mantiene la revisión individual de derechos y continuidad. |
 | `3/docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` | Marcada como solicitud histórica a Área 1, sin convertirla en prohibición general de Área 3. |
 | `3/docs/PLAN_CIERRE_VALIDACION_HUMANA_30_IDIOMAS_97_VARIANTES.md` | Corregida la regla CC0: no es aprobación automática, pero tampoco existe prohibición interna general; rige la revisión por fuente. |
+| `3/README.md` | El reporte CI del 5 de diciembre que probó bloqueos reference-only quedó marcado expresamente como histórico/supersedido, sin borrar el resultado real de esa ejecución. |
+| `3/BITACORA_DE_DESARROLLO.md` | Las decisiones reference-only del 4–6 de diciembre quedaron identificadas como históricas/supersedidas; los hechos de que en esas sesiones no se procesaron corpus se conservaron como hechos, no como prohibiciones. |
+| `3/PLAN_DE_TRABAJO.md` | Añadida regla de precedencia: los estados «no descargar» de candidatos concretos son decisiones históricas/específicas y no revocan el permiso general de Área 3. |
 
 ## 3. Documentos comprobados y coherentes en la lectura focalizada
 
@@ -42,7 +45,7 @@ La adquisición primaria y los paquetes que requieren los contratos de Área 2 s
 
 ## 4. Límites de esta auditoría
 
-El árbol de `3/` contiene 346 archivos Markdown en el momento del inventario. Esta tanda corrigió los documentos de entrada y un conjunto focalizado de políticas, planes y auditorías de fuentes. **No se han leído ni cotejado los 346 archivos completos**, ni se han validado todos los enlaces relativos, referencias cruzadas, scripts, workflows y documentos históricos. Por tanto, esta auditoría no certifica ausencia total de contradicciones en todo el repositorio.
+El árbol de `3/` contiene 347 archivos Markdown en el inventario actualizado del 2026-12-06. Esta tanda corrigió los documentos de entrada y un conjunto focalizado de políticas, planes, auditorías de fuentes y registros históricos de decisión. **No se han leído ni cotejado los 346 archivos completos**, ni se han validado todos los enlaces relativos, referencias cruzadas, scripts, workflows y documentos históricos. Por tanto, esta auditoría no certifica ausencia total de contradicciones en todo el repositorio.
 
 Queda pendiente:
 1. recorrer los 346 Markdown de Área 3 y clasificar cada mención de corpus, permisos, entrenamiento, evaluación, gold y cuarentena;

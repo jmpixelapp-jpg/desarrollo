@@ -204,7 +204,9 @@
     "train:approved-literature-runtime30": "npm run build && node scripts/train-approved-literature-runtime30.mjs",
     "test:runtime30:engines": "npm run build && node --test tests/runtime30-neural-engine.test.mjs tests/runtime30-statistical-engine.test.mjs tests/runtime30-language-specialist-engine.test.mjs tests/runtime30-multi-engine-orchestrator.test.mjs tests/runtime30-engine-bundle.test.mjs tests/train-approved-literature-runtime30.test.mjs",
     "discover:common-voice-cc0": "node scripts/discover-common-voice-cc0-candidates.mjs --check",
-    "test:common-voice-discovery": "node --test tests/common-voice-discovery.test.mjs"
+    "test:common-voice-discovery": "node --test tests/common-voice-discovery.test.mjs",
+    "discover:common-voice-spontaneous-cc0": "node scripts/discover-common-voice-spontaneous-cc0-candidates.mjs --check",
+    "test:common-voice-spontaneous-discovery": "node --test tests/common-voice-spontaneous-discovery.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -339,7 +339,7 @@ export class NarrativeNeuralEngine {
       const p = example.provenance;
       const key = [p.origin, p.sourceId, p.release, p.licenseId].join("|");
       return [key, { origin: p.origin, sourceId: p.sourceId, release: p.release, licenseId: p.licenseId,
-        ...(p.checksumSha256 ? { checksumSha256: p.checksumSha256 } : {}) }];
+        ...(p.checksumSha256 ? { checksumSha256: p.checksumSha256 } : {}) }] as const;
     })).values()];
     const provenanceCounts: Record<NarrativeDataOrigin, number> = {
       "external-corpus": 0, "project-original": 0, "synthetic-test": 0

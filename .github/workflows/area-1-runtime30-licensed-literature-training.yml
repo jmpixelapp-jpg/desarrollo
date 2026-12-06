@@ -22,6 +22,8 @@ on:
       - "1/tests/acquire-train-approved-literature-runtime30.test.mjs"
       - "1/tests/train-approved-literature-runtime30.test.mjs"
       - "1/tests/runtime30-specialist-corpus-training.test.mjs"
+      - "1/scripts/runtime30-private-checkpoint-store.mjs"
+      - "1/tests/runtime30-private-checkpoint-store.test.mjs"
       - ".github/workflows/area-1-runtime30-licensed-literature-training.yml"
       - "1/tests/project-external-corpus-authorization.test.mjs"
       - "1/tests/external-corpus-policy-hard-stop.test.mjs"

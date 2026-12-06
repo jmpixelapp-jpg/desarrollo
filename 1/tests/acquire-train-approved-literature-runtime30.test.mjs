@@ -238,7 +238,7 @@ test("real-text validation exercises every allowlisted language without training
 
 test("runtime validation aggregates multiple individually allowlisted works under one language",async()=>{
  const base=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
- const first=base.sources[0];
+ const first=base.sources.find(source=>source.sourceType==="cc0-repository-file"&&source.languageBase==="en");
  const second={...first,sourceId:"mcm-test-second-en-work",title:"Second approved test work",path:"books/en-test/second-work.md"};
  const registry={...base,sources:[...base.sources,second]};
  const report=await validateApprovedLiteratureRuntime30({maxCodePoints:8000},{

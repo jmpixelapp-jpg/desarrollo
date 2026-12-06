@@ -38,8 +38,8 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
         !["public-domain", "cc0-1.0"].every(license => source.defaultAllowedLicenses.includes(license))) {
       throw new Error("PleIAs CC0 shard approval or immutable source pin is incomplete.");
     }
-    if (!["metadata-review", "training"].includes(operation)) {
-      throw new Error("PleIAs operation is outside its pinned CC0-only training scope.");
+    if (!["metadata-review", "training-pinned-shard"].includes(operation)) {
+      throw new Error("PleIAs operation is outside its pinned CC0-only Parquet-shard scope.");
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "CC0-1.0-only-per-row", operation });
   }

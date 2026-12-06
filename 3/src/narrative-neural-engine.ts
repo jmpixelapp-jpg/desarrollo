@@ -168,8 +168,8 @@ export function encodeNarrativeSequence(text: string, size: number, seed: number
   invariant(Number.isSafeInteger(seed), "La semilla del codificador debe ser entera.");
   const vector = new Array<number>(size).fill(0);
   const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
-  const rawTokens = normalized.match(/[\\p{L}\\p{M}\\p{N}]+|[.!?;:…—–\\n\\r]/gu) ?? [];
-  const words = rawTokens.filter(token => /^[\\p{L}\\p{M}\\p{N}]+$/u.test(token));
+  const rawTokens = normalized.match(/[\p{L}\p{M}\p{N}]+|[.!?;:…—–\n\r]/gu) ?? [];
+  const words = rawTokens.filter(token => /^[\p{L}\p{M}\p{N}]+$/u.test(token));
   const add = (feature: string, weight: number) => {
     const hash = stableHash(seed.toString(36) + ":" + feature);
     const index = hash % size;
@@ -198,8 +198,8 @@ export function encodeNarrativeSequence(text: string, size: number, seed: number
   // Sentence/paragraph boundaries and their relative positions are explicit.
   let wordOffset = 0;
   for (const token of rawTokens) {
-    if (/^[.!?;:…—–\\n\\r]$/u.test(token)) {
-      const boundary = token === "\\n" || token === "\\r" ? "paragraph" : "clause:" + token;
+    if (/^[.!?;:…—–\n\r]$/u.test(token)) {
+      const boundary = token === "\n" || token === "\r" ? "paragraph" : "clause:" + token;
       add("boundary:" + boundary + ":" + Math.min(7, Math.floor(
         (wordOffset / Math.max(1, words.length)) * 8)), 0.3);
     } else {
@@ -209,10 +209,6 @@ export function encodeNarrativeSequence(text: string, size: number, seed: number
   if (words.length > 0) {
     add("document-first:" + words[0], 0.55);
     add("document-last:" + words[words.length - 1], 0.55);
-  }
-  for (let i = 0; i < normalized.length; i += 1) {
-    const point = Array.from(normalized.slice(0, i)).length;
-    if (point > 0) break;
   }
   const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0)) || 1;
   return vector.map(value => value / norm);

@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout} from "../scripts/train-approved-literature-runtime30.mjs";
+import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout,capRuntime30NeuralTrainingDocuments} from "../scripts/train-approved-literature-runtime30.mjs";
 import {sampleTextEvenly} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 
 const hash=value=>createHash("sha256").update(value).digest("hex");
@@ -39,6 +39,26 @@ async function fakeValidation(_options,dependencies){
   layerCoverage:{morphosyntax:{executedLanguages:0}}
  };
 }
+test("caps neural samples evenly by source while preserving each block as a contiguous window",()=>{
+ const documents=[];
+ for(const sourceId of ["source-a","source-b"]){
+  for(let block=0;block<12;block++){
+   documents.push({sourceId,languageTag:"en",text:"0123456789".repeat(10)});
+  }
+ }
+ const capped=capRuntime30NeuralTrainingDocuments(documents,240);
+ assert.equal(capped.sourceCount,2);
+ assert.ok(capped.codePointsUsed<=240);
+ assert.equal(capped.documents.length,24);
+ for(const sourceId of ["source-a","source-b"]){
+  const sourceDocs=capped.documents.filter(item=>item.sourceId===sourceId);
+  assert.equal(sourceDocs.length,12);
+  assert.ok(sourceDocs.every(item=>item.text.length===10));
+  assert.ok(sourceDocs.every(item=>"0123456789".repeat(10).includes(item.text)));
+ }
+ assert.throws(()=>capRuntime30NeuralTrainingDocuments(documents,1),{code:"NEURAL_TRAINING_CAPACITY_EXHAUSTED"});
+});
+
 test("training options are bounded and require private output outside the repository",()=>{
  const parsed=parseApprovedTrainingOptions(["--max-code-points=4000"]);
  assert.equal(parsed.maxCodePoints,4000);
@@ -117,6 +137,8 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.equal(result.neuralModelTrained,true);
  assert.equal(result.neuralLanguagesTrained,30);
  assert.ok(result.neuralTrainingExamples>0);
+ assert.ok(result.neuralTrainingCodePointsUsed>0);
+ assert.ok(result.neuralTrainingExamples<=1_500_000);
  const neural=JSON.parse(await readFile(neuralPath,"utf8"));
  assert.equal(neural.schema,"runtime30-position-aware-char-context-v4");
  assert.equal(neural.contextWindowSize,8);

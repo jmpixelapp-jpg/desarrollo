@@ -79,3 +79,7 @@ La política de desarrollo propio sin software de terceros sigue vigente. La aut
 ## 10. Regla de honestidad operativa
 
 Esta autorización no significa que ya se haya descargado, aprobado, entrenado o evaluado ningún corpus. Cada fuente y operación debe tener evidencia propia. Registrar por separado: autorizado por el propietario, derechos verificados, adquisición realizada, procesamiento realizado, entrenamiento ejecutado y evaluación ejecutada.
+
+## Límite expreso del propietario sobre fuentes externas
+
+COMPRENSIÓN-30 solo puede incorporar textos, anotaciones o datos externos cuya licencia individual y versión exacta acrediten dominio público o CC0-1.0. Se excluyen CC BY, CC BY-SA, ODC-By y otras licencias de atribución aunque permitan uso con atribución. Si una obra PD tiene una transcripción/OCR con licencia distinta, esa capa también debe ser PD/CC0. Common Voice/Mozilla está excluido por instrucción expresa del propietario y no puede usarse para adquisición, entrenamiento, calibración ni evaluación. Los paquetes de Área 2 deben conservar esta misma restricción en sus manifiestos; las etiquetas débiles o sintéticas no se convierten en gold por proceder de una fuente permitida.

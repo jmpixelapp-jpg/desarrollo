@@ -27,7 +27,9 @@ test("trains a deterministic own neural checkpoint and lowers its training loss"
   const first = trainRuntime30NeuralModel(docs, options);
   const second = trainRuntime30NeuralModel(docs, options);
   assert.deepEqual(first, second);
-  assert.equal(first.schema, "runtime30-char-context-v1");
+  assert.equal(first.schema, "runtime30-char-context-window-v2");
+  assert.equal(first.contextWindowSize, 4);
+  assert.equal(first.languageEmbeddings.length, first.languageTags.length * first.embeddingSize);
   assert.ok(first.training.examples > 0);
   assert.ok(first.training.finalLoss < first.training.lossByEpoch[0]);
   assert.deepEqual(first.languageTags, ["en", "es"]);
@@ -45,6 +47,7 @@ test("predicts Unicode code points and round-trips a private checkpoint", () => 
   const predictions = predictRuntime30NextCodePoint(checkpoint, "gat");
   assert.ok(predictions.length > 0);
   assert.ok(predictions.every((item) => Array.from(item.codePoint).length <= 1));
+  assert.throws(() => predictRuntime30NextCodePoint(checkpoint, "gat", 5, "fr"), /no parameters for language/);
   const restored = parseRuntime30NeuralCheckpoint(serializeRuntime30NeuralCheckpoint(checkpoint));
   assert.deepEqual(restored, checkpoint);
 });
@@ -76,4 +79,16 @@ test("evaluates disjoint holdout data with per-language metrics and provenance g
   assert.throws(()=>evaluateRuntime30NeuralModel(checkpoint,[
     {sourceId:"not-approved",languageTag:"en",text:"una frase"}
   ]),/not in the checkpoint provenance/);
+});
+
+test("conditions shared neural predictions on a four-codepoint context and language embedding",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const english=predictRuntime30NextCodePoint(checkpoint,"the c",5,"en");
+  const spanish=predictRuntime30NextCodePoint(checkpoint,"the c",5,"es");
+  assert.equal(checkpoint.contextWindowSize,4);
+  assert.equal(checkpoint.languageTags.length,2);
+  assert.ok(english.length>0&&spanish.length>0);
+  assert.ok(english.every(item=>Number.isFinite(item.score)));
+  assert.ok(spanish.every(item=>Number.isFinite(item.score)));
+  assert.notDeepEqual(english,spanish);
 });

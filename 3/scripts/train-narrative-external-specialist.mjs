@@ -59,7 +59,7 @@ const sourceWorks=[...new Map(examples.map(x=>[x.provenance.workId,{
   permissions:x.rightsManifest.permissions,privacyReview:x.rightsManifest.privacyReview,
   retention:x.rightsManifest.retention,accessControl:x.rightsManifest.accessControl,
   attributionRequired:x.rightsManifest.attributionRequired,attributionText:x.rightsManifest.attributionText??null,
-  annotationProvenance:x.annotationProvenance
+  variantReview:x.variantReview??null,annotationProvenance:x.annotationProvenance
 }])).values()];
 const report={
   schemaVersion:"1.0.0",status:"trained-calibrated-and-evaluated-external-specialist",

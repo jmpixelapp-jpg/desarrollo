@@ -2,6 +2,8 @@
 
 # Política operativa de corpus externo — RUNTIME-30
 
+> **Ampliación de autorización — 2026-12-06:** además del entrenamiento estadístico descrito en esta política, el propietario autoriza el entrenamiento privado de un motor neuronal multilingüe propio usando exclusivamente las mismas 30 fuentes exactas de la allowlist. Aplican controles de licencia por obra, privacidad, trazabilidad, evaluación y no publicación automática de checkpoints. La política normativa completa es [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). Esta ampliación no libera Tatoeba, Common Voice, UD ni ninguna otra fuente fuera de la allowlist.
+
 **Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05`  
 **Alcance:** únicamente RUNTIME-30 (`1/`).  
 **Registro canónico:** `1/data/external-corpus/authorized-literature-sources-v1.json`.

@@ -153,7 +153,7 @@ test("rejects language variants outside the canonical 30-language 97-tag target 
   ]), /Idioma fuera de los 30 idiomas/u);
 });
 
-test("private training CLI trains all seven narrative skills in one multitask run", async () => {
+test("private training CLI trains all eight narrative skills in one multitask run", async () => {
   const directory = await mkdtemp(join(tmpdir(), "comprension30-neural-"));
   const tasks = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
   const labels = [
@@ -185,10 +185,10 @@ test("private training CLI trains all seven narrative skills in one multitask ru
     ], { cwd: process.cwd(), encoding: "utf8" });
     assert.equal(successful.status, 0, successful.stderr);
     const metrics = JSON.parse(successful.stdout);
-    assert.equal(metrics.testExamples, 14);
+    assert.equal(metrics.testExamples, 16);
     assert.deepEqual(Object.keys(metrics.byTask).sort(), [...tasks].sort());
     for (const task of tasks) assert.equal(metrics.byTask[task].examples, 2);
-    assert.equal(metrics.trainingProvenanceCounts["synthetic-test"], 14);
+    assert.equal(metrics.trainingProvenanceCounts["synthetic-test"], 16);
     assert.equal(metrics.trainingProvenanceCounts["external-corpus"], 0);
     const artifactText = await readFile(checkpointPath, "utf8");
     assert.equal(artifactText.includes(trainingExamples[0].text), false);

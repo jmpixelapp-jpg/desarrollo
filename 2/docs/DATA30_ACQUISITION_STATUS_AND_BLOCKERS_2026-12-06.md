@@ -21,6 +21,17 @@ La selección activa ahora incorpora cinco familias no Mozilla: ONU Parallel Cor
 - Adquisición exacta de tags Wikidata: ejecución `47647538395` en curso.
 - El workflow mixto fue actualizado para esperar cinco fuentes y consumir los nuevos artefactos; todavía no se declara entrenamiento conjunto hasta que la auditoría confirme las nueve tareas.
 
+
+## Ampliación de adquisición: Tatoeba CC0 y búsqueda de shards PleIAs
+
+- Tatoeba vuelve a admitirse únicamente mediante una ruta nueva y cerrada: `sentences_CC0.tar.bz2`, el export oficial CC0-only de frases originales. La política bloquea el importador genérico/histórico; solo permite `training-cc0-export`.
+- El importador `2/scripts/acquire-tatoeba-cc0-original-sentences.mjs` valida el índice oficial, el host HTTPS, el tamaño del archivo, el contenido del tar y el hash SHA-256; extrae solo `sentences_CC0.csv`. No lee traducciones, audio, nombres de colaboradores ni datos demográficos.
+- Convierte ISO 639-3 a tags base DATA-30 mediante una tabla explícita; no crea tags regionales. Genera reconocimiento lingüístico, reconstrucción débil de orden, cloze y continuación; el contexto, cuando existe, es continuación entre cláusulas dentro de la misma frase.
+- La exportación oficial documenta que las frases CC0 son originales y no traducciones. El importador registra hash del archivo, fecha Last-Modified, ID por frase, hash por texto, licencia y splits.
+- Workflow: `.github/workflows/data30-acquire-tatoeba-cc0.yml`; artefacto privado con train/dev/test y manifiesto. La ejecución inicial falló únicamente por una aserción de test antigua que esperaba el bloqueo histórico; se corrigió para conservar el bloqueo genérico y admitir solo el export oficial. Reejecución en cola.
+- PleIAs: el primer shard Parquet completo se descargó y verificó correctamente, pero sus filas Open Culture no contenían documentos CC0 elegibles. No se aceptaron sus filas Public Domain (US). Se añadió `scan-pleias-cc0-shard-candidates.mjs`, que consulta solo columnas de metadatos mediante HTTP Range, sin leer ni descargar el texto, para encontrar shards con CC0 individual y tags exactos. Workflow de escaneo: `data30-scan-pleias-cc0-shards.yml`.
+- El constructor mixto ahora acepta seis familias PD/CC0, incluida Tatoeba, y documenta las limitaciones de cada fuente. El workflow de entrenamiento espera seis artefactos y mantiene el gate estricto de 97 tags; no comienza si falta cobertura.
+
 ## Estado actual y límites
 
 - ONU Parallel Corpus v1.0: adquisición completada; seis idiomas base y datos paralelos para traducción.

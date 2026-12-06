@@ -71,7 +71,7 @@ async function loadReviewedSources() {
       litManifest.datasetLicense?.id !== "CC-BY-4.0" ||
       litManifest.sourceWork?.status !== "public-domain-reviewed-for-Brazil-and-US" ||
       !litManifest.sourceWork.territoryReview.includes("BR") || !litManifest.sourceWork.territoryReview.includes("US") ||
-      !litReadme.includes("CC BY 4.0") || !litReadme.includes("training also permitted")) {
+      !litReadme.includes("CC BY 4.0") || !litReadme.includes("entrenamiento también permitido")) {
     throw new Error("LitBank source-specific rights contract is not satisfied.");
   }
   const litFiles = await readVerifiedFiles(LITBANK_ROOT, litManifest, [
@@ -91,7 +91,7 @@ async function loadReviewedSources() {
       storyManifest.sourceWork?.publicDomainInBrazilFrom !== "2014-01-01" ||
       !storyManifest.sourceWork.territoryReview.includes("BR") ||
       !storyManifest.sourceWork.territoryReview.includes("US") ||
-      !storyReadme.includes("MIT") || !storyReadme.includes("training and evaluation")) {
+      !storyReadme.includes("MIT") || !storyReadme.includes("Uso permitido para entrenamiento y evaluación")) {
     throw new Error("StorySparkQA source-specific rights contract is not satisfied.");
   }
   const storyFiles = await readVerifiedFiles(STORYSPARK_ROOT, storyManifest, [

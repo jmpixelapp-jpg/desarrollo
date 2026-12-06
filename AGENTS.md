@@ -6,7 +6,7 @@
 
 **Políticas vigentes de datos y entrenamiento RUNTIME-30:** estadísticas `OWNER-CC0-PD-TRAINING-2026-12-05`; motor neuronal propio `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`. La autorización neuronal está documentada en `1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md`.
 
-Para los pipelines específicos de entrenamiento estadístico/neural de RUNTIME-30, el propietario autoriza usar textos auténticos escritos por personas desde la lista cerrada `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 obras CC0 1.0 con derechos de la obra verificados, dos obras Project Gutenberg declaradas de dominio público en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial.
+Para los pipelines específicos de entrenamiento estadístico/neural de RUNTIME-30, los textos auténticos escritos por personas se admiten únicamente desde la lista cerrada `1/data/external-corpus/authorized-literature-sources-v1.json`, conforme a la autorización expresa del propietario: 27 obras CC0 1.0 con derechos de la obra verificados, dos obras Project Gutenberg declaradas de dominio público en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial.
 
 **Uso permitido:** pruebas funcionales, validación del runtime y entrenamiento estadístico acotado con la lista exacta de 30 fuentes; además, desde 2026-12-06, entrenamiento privado de un motor neuronal multilingüe propio con esas mismas 30 fuentes exactas. Se permiten checkpoints/pesos propios privados y trazables, sujetos a pruebas de memorización y auditoría antes de cualquier distribución. No se habilitan colecciones ni adaptadores externos genéricos. El perfil estadístico existente sigue siendo ortográfico y no equivale a modelo neuronal ni comprensión morfosintáctica, semántica o pragmática.
 

@@ -151,8 +151,8 @@
         "audio"
       ],
       "restriction": "Never attempt to identify speakers.",
-      "status": "approved-text-only-bulk-directory-import",
-      "discovery": "recursive validated_sentences.tsv under parent folder matching exact 30-language catalog tag",
+      "status": "hold-until-mozilla-data-collective-api-adapter-and-terms-check",
+      "discovery": "MDC-only; no legacy bulk-directory or third-party mirror intake",
       "requiredFilters": {
         "is_used": true,
         "clips_count": ">=1",
@@ -217,7 +217,18 @@
             "reason": "recurso de prueba comunitario de otra versión; no equivale al paquete oficial Scripted Speech v27.0"
           }
         ]
-      }
+      },
+      "acquisitionMode": "not-enabled; implement authenticated MDC dataset/session/download API adapter, consume privately in-place, never rehost or redistribute",
+      "blockers": [
+        "Common Voice documentation states datasets are exclusively downloadable through Mozilla Data Collective",
+        "Common Voice legal terms ask users not to post, distribute or mirror datasets on other platforms or services",
+        "Existing local bulk-directory TSV importer is not an authorized acquisition path and must not be presented as current source intake",
+        "MDC API credentials and a verified dataset-specific download flow are required before automated acquisition",
+        "Do not persist speaker identifiers, demographics, audio or clip paths for this text-only DATA-30 auxiliary task"
+      ],
+      "restrictions": [
+        "Never download from unofficial mirrors or rehost/redistribute Common Voice datasets; access and download only through MDC; retain private workspace controls and do not attempt speaker identification."
+      ]
     },
     {
       "datasetId": "huggingface-fineweb-2",

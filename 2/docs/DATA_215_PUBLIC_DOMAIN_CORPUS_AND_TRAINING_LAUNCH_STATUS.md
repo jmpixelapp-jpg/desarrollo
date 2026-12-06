@@ -112,3 +112,16 @@ Se añadió `scripts/audit-data30-nine-task-launch-readiness.mjs` y el comando `
 La auditoría no descarga datos, no fabrica etiquetas, no inicia entrenamiento ni escribe checkpoints. Solo informa contadores agregados, nunca texto fuente. Es una puerta de integridad de entrada, no una validación lingüística independiente ni prueba de calidad semántica.
 
 **Resultado actual:** puerta implementada en la rama; todavía no se ha ejecutado contra un corpus integral porque no existe evidencia de un JSONL que satisfaga los nueve contratos. Semántica y traducción continúan siendo bloqueantes hasta que se adquieran/anoten datos auténticos y verificables. El motor no se declara entrenando.
+
+
+## 10. DATA-220 — cobertura independiente de tags de origen y destino
+
+La revisión del gate DATA-218 detectó que el control anterior combinaba tags de origen y destino en un único conjunto. Ese cálculo podía contar un tag como cubierto aunque apareciera solo como origen o solo como destino. Se corrigió la auditoría para exigir, por cada una de las nueve tareas, cobertura independiente 97/97 de `sourceLanguageTag` y 97/97 de `targetLanguageTag`.
+
+Se añadió `tests/audit-data30-nine-task-launch-readiness.test.mjs` con dos escenarios automatizados:
+- fixture contractual con nueve tareas y 97 tags en ambos lados, que debe pasar la puerta;
+- fixture con tags de destino colapsados a un único tag, que debe fallar aunque los tags de origen cubran los 97.
+
+Los tests se añadieron al conjunto de pruebas de Área 2, pero **no se han ejecutado en esta sesión** porque la conexión GitHub no proporciona shell ni runner. No se presenta el test como aprobado hasta observar un run CI del commit.
+
+Este ajuste endurece la integridad de cobertura; no aporta corpus ni anotaciones, no resuelve la carencia de datos semánticos/traducción y no inicia entrenamiento.

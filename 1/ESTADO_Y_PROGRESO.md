@@ -1,3 +1,16 @@
+## 2026-12-06 — Evaluación lingüística: calidad de evidencia por idioma/variante
+
+- El informe IA ya no permite que fixtures sintéticos de contrato ni texto real sin anotación acrediten celdas lingüísticas aprobadas. Pueden seguir midiendo funcionamiento del pipeline, robustez y ejecución, pero no comprensión correcta.
+- Solo pueden cubrir una celda de aceptación interna los casos con fuente `project-original`, `ai-original` o `authorized-external`, además de requerir resultado pass, implementación completa, ejecución runtime y CI aprobada. Las fuentes externas siguen sujetas a la allowlist exacta, licencia y procedencia verificadas.
+- Se añadieron regresiones para los dos tipos que no deben contar y para casos externos autorizados con y sin CI aprobada.
+- Commits: `68346ee164e8f3c602c347b6d1be5263cd715756` (ledger) y `1acfaeeb09b3cd15c976763e2dcc84985be97f28` (tests).
+- No se encontraron workflows asociados a este commit al consultar GitHub; por tanto, el cambio está implementado pero su CI sigue pendiente. No se afirma que las pruebas hayan pasado.
+- Permiso de corpus vigente en el repositorio: `OWNER-CC0-PD-TRAINING-2026-12-05`. Autoriza únicamente el entrenador estadístico dedicado y el entrenador neuronal propio privado con la lista exacta de 30 fuentes CC0/dominio público. No autoriza Tatoeba, Common Voice, UD, LitBank, StorySparkQA, modelos/pesos/código externos, publicación de texto bruto ni incorporación de corpus al producto.
+- Esta tanda no realizó adquisición ni entrenamiento nuevo: la herramienta disponible no permite lanzar manualmente el workflow de entrenamiento; los workflows recientes consultados aún no exponían jobs. La evidencia histórica #47617808857 sigue siendo histórica y no valida esta revisión.
+- Estado de los cuatro frentes: estadística y motor especialista continúan con sus perfiles/candidatos; el entrenamiento neuronal mantiene shuffle de épocas reproducible pendiente de CI; la integración ya valida respuestas de motor; la evaluación ahora impide inflar aceptación con fixtures. No se atribuye cobertura lingüística aprobada a 30 idiomas/97 variantes sin casos y CI verificables.
+
+---
+
 ## 2026-12-06 — RUNTIME-30: validación estricta de evidencia entre motores
 
 - Integración: `1/src/runtime30-multi-engine-orchestrator.ts` ahora valida el contrato completo de cada respuesta antes de reconciliarla: motor y versión no vacíos, colecciones con forma correcta, estado de evidencia permitido, capa solicitada, idioma exacto, identidad única, procedencia no vacía, significado de score, score finito y spans UTF-16 dentro del texto analizado. También valida que los diagnósticos sean cadenas.

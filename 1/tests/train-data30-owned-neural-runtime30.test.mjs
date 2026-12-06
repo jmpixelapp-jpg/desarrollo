@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   createData30OwnedTrainingPlan,
+  evaluateData30PerTagFrequencyBaseline,
   flattenData30TargetRegistry,
   loadData30OwnedCorpus,
   parseData30NeuralTrainingArgs,
@@ -66,6 +67,30 @@ function createFixtureDocuments() {
   }
   return documents;
 }
+
+test("per-tag frequency baseline is deterministic and reports global and macro holdout accuracy", () => {
+  const result = evaluateData30PerTagFrequencyBaseline(
+    [
+      { sourceId: "train-en", languageTag: "en", text: "aaaa" },
+      { sourceId: "train-es", languageTag: "es", text: "bbbb" },
+    ],
+    [
+      { sourceId: "holdout-en", languageTag: "en", text: "aaaa" },
+      { sourceId: "holdout-es", languageTag: "es", text: "bbbb" },
+    ],
+  );
+  assert.equal(result.kind, "per-tag-unigram-majority-character");
+  assert.equal(result.examples, 6);
+  assert.equal(result.nextCodePointTop1Accuracy, 1);
+  assert.equal(result.macroNextCodePointTop1Accuracy, 1);
+  assert.equal(result.languagesEvaluated, 2);
+  assert.deepEqual(result.perLanguage.map(row => row.languageTag), ["en", "es"]);
+  assert.throws(() => evaluateData30PerTagFrequencyBaseline([], []), { code: "DATA30_BASELINE_INPUT_INVALID" });
+  assert.throws(() => evaluateData30PerTagFrequencyBaseline(
+    [{ sourceId: "train-en", languageTag: "en", text: "aaaa" }],
+    [{ sourceId: "holdout-es", languageTag: "es", text: "bbbb" }],
+  ), { code: "DATA30_BASELINE_TAG_MISSING" });
+});
 
 test("loads the committed DATA-30 corpus with exact 30-language and 97-variant coverage", async () => {
   const corpus = await loadData30OwnedCorpus();

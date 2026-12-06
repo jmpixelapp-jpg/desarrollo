@@ -1338,6 +1338,7 @@ export {
 } from "./runtime30-multi-engine-orchestrator.js";
 export type {
   Runtime30EngineFailure,
+  Runtime30MultiEngineOptions,
   Runtime30MultiEngineResult,
 } from "./runtime30-multi-engine-orchestrator.js";
 

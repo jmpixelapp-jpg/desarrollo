@@ -11,7 +11,6 @@ const guardPath = resolve(area2Root, "../1/scripts/external-corpus-policy-block.
 const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const guardedOperations = [
   "audit:owned-written-corpus:acquire",
-  "prepare:wikisource-training-corpus",
   "acquire:human-test-sample",
   "acquire:human-test-github-sample",
   "audit:human-test-corpus",
@@ -54,15 +53,12 @@ test("the shared hard stop executes for every quarantined package entrypoint wit
 });
 
 const guardedDirectScripts = [
-  "prepare-external-training-corpus.mjs",
   "audit-external-training-coverage.mjs",
-  "audit-common-voice-locale-intake.mjs",
   "audit-human-test-corpus.mjs",
   "prepare-human-test-corpus-workspace.mjs",
   "acquire-human-pd-cc0-test-corpus.mjs",
   "acquire-human-pd-cc0-github-test-corpus.mjs",
   "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs",
-  "prepare-wikisource-training-corpus.mjs",
   "audit-storysparkqa-sample.mjs",
   "audit-litbank-source.mjs",
   "acquire-pleias-common-corpus.mjs",
@@ -81,5 +77,20 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
     assert.notEqual(result.status, 0, script + " must refuse direct execution");
     assert.match(result.stderr, /BLOCKED: .*reference-only external-resource policy/u, script + " must identify the owner policy");
     assert.doesNotMatch(result.stdout, /downloaded|acquired|audit completed/iu, script + " must not report work");
+  }
+});
+
+ 
+test("approved Common Voice and Wikisource entrypoints use their source-specific guards, not the RUNTIME-30 reference-only hard stop", () => {
+  assert.match(packageJson.scripts["prepare:external-training-corpus"], /scripts\/prepare-external-training-corpus\.mjs/u);
+  assert.match(packageJson.scripts["prepare:common-voice-30"], /--mode prepare-common-voice-directory/u);
+  assert.match(packageJson.scripts["train:external-language-profiles"], /--mode train/u);
+  assert.match(packageJson.scripts["prepare:wikisource-training-corpus"], /scripts\/prepare-wikisource-training-corpus\.mjs/u);
+  for (const script of ["prepare-external-training-corpus.mjs","audit-common-voice-locale-intake.mjs","prepare-wikisource-training-corpus.mjs"]) {
+    const result=spawnSync(process.execPath,[resolve(area2Root,"scripts",script),"--help"],{
+      cwd:area2Root,encoding:"utf8",timeout:5000
+    });
+    assert.equal(result.error,undefined,script+" help must be available");
+    assert.equal(result.status,0,script+" help must not hit the retired global guard");
   }
 });

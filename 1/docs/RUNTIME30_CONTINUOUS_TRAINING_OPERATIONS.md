@@ -14,6 +14,16 @@ El entrenador actual no acepta checkpoints anteriores como entrada ni combina gr
 
 Tampoco se conserva un modelo activo entre ejecuciones: el workflow elimina expresamente los archivos generados. No se suben modelos, checkpoints, texto ni ejemplos a artifacts públicos, cachés compartidas ni al repositorio.
 
+## Capacidad neuronal añadida
+
+El motor neuronal propio ahora admite continuación de SGD desde un checkpoint compatible mediante `initialCheckpoint` en `trainRuntime30NeuralModel`. La continuación:
+- recupera los tensores entrenados en lugar de inicializarlos aleatoriamente;
+- acumula épocas, ejemplos, historial de pérdida y procedencia de fuentes;
+- actualiza el hash del manifiesto;
+- rechaza checkpoints incompatibles si cambian el esquema, vocabulario, idiomas, semilla, tasa de aprendizaje o dimensiones de tensores.
+
+Esta capacidad está protegida por pruebas automatizadas. Es una primitiva de continuación real, pero aún no está conectada al workflow recurrente ni a un almacenamiento de checkpoints.
+
 ## Siguiente fase obligatoria para aprendizaje incremental persistente
 
 1. Definir almacenamiento privado de checkpoints, independiente del repositorio público.

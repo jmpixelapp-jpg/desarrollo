@@ -82,12 +82,12 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
 
  
 test("approved Wikidata and PleIAs CC0 acquisition entrypoints use source-specific guards, not the RUNTIME-30 hard stop", async () => {
-  assert.match(packageJson.scripts["acquire:pleias-cc0-parquet-shard"], /scripts\\/acquire-pleias-cc0-parquet-shard\\.mjs/u);
-  assert.match(packageJson.scripts["acquire:wikidata-exact-language-tags"], /scripts\\/acquire-wikidata-exact-language-tags\\.mjs/u);
+  assert.ok(packageJson.scripts["acquire:pleias-cc0-parquet-shard"].includes("scripts/acquire-pleias-cc0-parquet-shard.mjs"));
+  assert.ok(packageJson.scripts["acquire:wikidata-exact-language-tags"].includes("scripts/acquire-wikidata-exact-language-tags.mjs"));
   const pleias = await readFile(resolve(area2Root, "scripts", "acquire-pleias-cc0-parquet-shard.mjs"), "utf8");
   const wikidata = await readFile(resolve(area2Root, "scripts", "acquire-wikidata-exact-language-tags.mjs"), "utf8");
-  assert.match(pleias, /assertArea2ExternalDatasetAllowed\\("pleias-common-corpus", "training"\\)/u);
-  assert.match(wikidata, /assertArea2ExternalDatasetAllowed\\("wikidata-exact-language-tags", "training"\\)/u);
+  assert.ok(pleias.includes('assertArea2ExternalDatasetAllowed("pleias-common-corpus", "training-pinned-shard")'));
+  assert.ok(wikidata.includes('assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags", "training")'));
   for (const script of ["acquire-pleias-cc0-parquet-shard.mjs", "acquire-wikidata-exact-language-tags.mjs"]) {
     const result = spawnSync(process.execPath, [resolve(area2Root, "scripts", script), "--help"], {
       cwd: area2Root, encoding: "utf8", timeout: 5_000

@@ -1,7 +1,7 @@
 # Auditoría de bloqueo operativo de corpus externo
 
 Fecha: 2026-12-04
-Política vinculante: `PROJECT_PERMISSIONS.md`, ID `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+Política vigente en la fecha de esta auditoría (2026-12-04): `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. **Actualización de precedencia — 2026-12-06:** esa restricción fue supersedida como prohibición general por la autorización transversal actual de `PROJECT_PERMISSIONS.md`. Los hallazgos sobre entrypoints/workflows desactivados siguen siendo hechos técnicos históricos; cada guard debe revisarse para distinguir restricciones de pipeline de una prohibición general que ya no existe.
 
 ## Resultado de inspección
 

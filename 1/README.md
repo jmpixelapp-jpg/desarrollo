@@ -1,3 +1,16 @@
+## 2026-12-06 — correcciones de trazabilidad sintáctica y determinismo pragmático
+
+- Sintaxis: el resultado de una oración sin coincidencia ya no declara falsamente que se usó una plantilla de dependencias; ahora informa `unmatched-no-reviewed-template`.
+- Pragmática: los candidatos empatados se ordenan mediante comparación ordinal UTF-16, sin depender del locale del sistema operativo.
+- Semántica y pragmática: se mantiene la regla de que solo lecturas que alcanzan su mínimo de evidencia compiten por el margen; las contraevidencias siguen reduciendo la puntuación de candidatos elegibles.
+- Regresiones nuevas: método sintáctico sin coincidencia y orden determinista Unicode de candidatos pragmáticos.
+- CI específica de política y regresiones: [#47608158035](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47608158035) SUCCESS; build/type-check y **349/349 pruebas PASS**, con **9/9** controles de autorización/licencia.
+- La suite general de Área 1 [#47608158048](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47608158048) estaba en ejecución al registrar esta nota; no se anticipa su resultado.
+- La autorización de corpus sigue limitada a las 30 fuentes exactas CC0/dominio público de la allowlist. No se amplía a Universal Dependencies: sus treebanks tienen licencias individuales y la colección no es uniformemente CC0; las licencias CC BY-SA/NC-SA están excluidas por la política del propietario.
+- Estos cambios corrigen trazabilidad y reproducibilidad; no convierten las capas de morfología/sintaxis en un parser general ni elevan la aceptación lingüística. Gold continúa en **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: ampliación sintáctica y ventanas de contexto\n\n- Runtime documental: schema **1.14.0**, engine **0.6.41**; sintaxis: schema **1.1.0**, engine **0.4.0**.\n- Se conectó la evidencia morfológica verificada con las plantillas sintácticas revisadas para reutilizar estructuras solo cuando la secuencia de lemas/UPOS y las fronteras de puntuación coinciden.\n- Las lecturas morfológicas alternativas permanecen visibles y mantienen la oración en estado `ambiguous`; no se fuerzan decisiones.\n- La desambiguación contextual y la pragmática usan la oración objetivo y sus vecinas inmediatas, evitando señales remotas de otros pasajes.\n- CI focal [#47517467423](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47517467423): build/type-check, **346/346 pruebas** y **9/9 controles de política/licencia PASS**.\n- La matriz multiplataforma completa aún no se acredita: una ejecución posterior se canceló antes de cerrar Windows y la suite extensa.\n- Alcance pendiente: parser general, cobertura profunda real por idioma/variante, datos semánticos/pragmáticos aprobados y revisión independiente. Gold sigue en **0/30 idiomas y 0/97 variantes**.\n\n---\n## 2026-12-05 — Segundo entrenamiento real autorizado RUNTIME-30 completado
 
 - Workflow [#47513452761](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47513452761): **success**. La adquisición, el entrenamiento estadístico, las pruebas de consumo por runtime y la etapa final de limpieza del runner terminaron correctamente.

@@ -28,6 +28,8 @@ export interface Runtime30NeuralTrainingOptions {
   readonly epochs?: number;
   readonly learningRate?: number;
   readonly maxVocabulary?: number;
+  /** Continue SGD from a compatible private checkpoint; vocabulary and language tags must match exactly. */
+  readonly initialCheckpoint?: Runtime30NeuralCheckpoint;
 }
 export interface Runtime30NeuralCheckpoint {
   readonly schema: typeof RUNTIME30_NEURAL_SCHEMA;
@@ -132,23 +134,40 @@ export function trainRuntime30NeuralModel(
   const exampleCount=sequences.reduce((sum,sequence)=>sum+Math.max(0,sequence.points.length-1),0);
   if(exampleCount<1||exampleCount>MAX_TRAINING_EXAMPLES)throw new Error("Training examples must be between 1 and "+MAX_TRAINING_EXAMPLES+".");
   const vocabSize=vocabulary.length;
-  const embeddings=new Float64Array(vocabSize*embeddingSize);
-  const languageEmbeddings=new Float64Array(languageTags.length*embeddingSize);
-  const positionEmbeddings=new Float64Array(RUNTIME30_NEURAL_CONTEXT_WINDOW*embeddingSize);
-  const outputWeights=new Float64Array(vocabSize*embeddingSize);
-  const outputBias=new Float64Array(vocabSize);
-  let randomState=seed>>>0;
-  const random=()=>{randomState^=randomState<<13;randomState^=randomState>>>17;randomState^=randomState<<5;return(randomState>>>0)/0x1_0000_0000;};
-  const scale=Math.sqrt(2/embeddingSize);
-  for(let i=0;i<embeddings.length;i++)embeddings[i]=(random()*2-1)*scale;
-  for(let i=0;i<languageEmbeddings.length;i++)languageEmbeddings[i]=(random()*2-1)*scale;
-  for(let i=0;i<positionEmbeddings.length;i++)positionEmbeddings[i]=(random()*2-1)*scale;
-  for(let i=0;i<outputWeights.length;i++)outputWeights[i]=(random()*2-1)*scale;
-  const lossByEpoch:number[]=[];
+  const previous=options.initialCheckpoint;
+  if(previous){
+    validateCheckpoint(previous);
+    if(previous.schema!==RUNTIME30_NEURAL_SCHEMA||previous.embeddingSize!==embeddingSize||
+       previous.contextWindowSize!==RUNTIME30_NEURAL_CONTEXT_WINDOW||
+       JSON.stringify(previous.vocabulary)!==JSON.stringify(vocabulary)||
+       JSON.stringify(previous.languageTags)!==JSON.stringify(languageTags)||
+       previous.seed!==seed||previous.learningRate!==learningRate||
+       previous.embeddings.length!==vocabSize*embeddingSize||
+       previous.languageEmbeddings.length!==languageTags.length*embeddingSize||
+       previous.positionEmbeddings.length!==RUNTIME30_NEURAL_CONTEXT_WINDOW*embeddingSize||
+       previous.outputWeights.length!==vocabSize*embeddingSize||previous.outputBias.length!==vocabSize){
+      throw new Error("Incremental neural training requires an exactly compatible checkpoint (schema, vocabulary, languages, seed, learning rate and tensor shapes).");
+    }
+  }
+  const embeddings=previous?Float64Array.from(previous.embeddings):new Float64Array(vocabSize*embeddingSize);
+  const languageEmbeddings=previous?Float64Array.from(previous.languageEmbeddings):new Float64Array(languageTags.length*embeddingSize);
+  const positionEmbeddings=previous?Float64Array.from(previous.positionEmbeddings):new Float64Array(RUNTIME30_NEURAL_CONTEXT_WINDOW*embeddingSize);
+  const outputWeights=previous?Float64Array.from(previous.outputWeights):new Float64Array(vocabSize*embeddingSize);
+  const outputBias=previous?Float64Array.from(previous.outputBias):new Float64Array(vocabSize);
+  if(!previous){
+    let randomState=seed>>>0;
+    const random=()=>{randomState^=randomState<<13;randomState^=randomState>>>17;randomState^=randomState<<5;return(randomState>>>0)/0x1_0000_0000;};
+    const scale=Math.sqrt(2/embeddingSize);
+    for(let i=0;i<embeddings.length;i++)embeddings[i]=(random()*2-1)*scale;
+    for(let i=0;i<languageEmbeddings.length;i++)languageEmbeddings[i]=(random()*2-1)*scale;
+    for(let i=0;i<positionEmbeddings.length;i++)positionEmbeddings[i]=(random()*2-1)*scale;
+    for(let i=0;i<outputWeights.length;i++)outputWeights[i]=(random()*2-1)*scale;
+  }
+  const lossByEpoch:number[]=[...(previous?.training.lossByEpoch??[])];
   // Seeded Fisher-Yates ordering gives SGD broader source/language exposure
   // each epoch while keeping every contiguous document sequence intact.
   // A separate PRNG prevents the shuffle from changing initialization weights.
-  let shuffleState=(seed^0x9e3779b9)>>>0;
+  let shuffleState=(seed^0x9e3779b9^(previous?.epochs??0))>>>0;
   if(shuffleState===0)shuffleState=0x6d2b79f5;
   const shuffleRandom=()=>{
     shuffleState^=shuffleState<<13;
@@ -219,10 +238,10 @@ export function trainRuntime30NeuralModel(
   }
   return {
     schema:RUNTIME30_NEURAL_SCHEMA,modelId:"runtime30-multilingual-context-window",modelVersion:RUNTIME30_NEURAL_VERSION,
-    manifestSha256:options.manifestSha256.toLowerCase(),sourceIds,languageTags,seed,epochs,learningRate,vocabulary,
+    manifestSha256:options.manifestSha256.toLowerCase(),sourceIds:[...new Set([...(previous?.sourceIds??[]),...sourceIds])].sort(compareOrdinal),languageTags,seed,epochs:(previous?.epochs??0)+epochs,learningRate,vocabulary,
     contextWindowSize:RUNTIME30_NEURAL_CONTEXT_WINDOW,embeddingSize,embeddings:Array.from(embeddings),
     languageEmbeddings:Array.from(languageEmbeddings),positionEmbeddings:Array.from(positionEmbeddings),outputWeights:Array.from(outputWeights),outputBias:Array.from(outputBias),
-    training:{examples:exampleCount,finalLoss:lossByEpoch[lossByEpoch.length-1]??0,lossByEpoch},
+    training:{examples:(previous?.training.examples??0)+exampleCount,finalLoss:lossByEpoch[lossByEpoch.length-1]??0,lossByEpoch},
   };
 }
 

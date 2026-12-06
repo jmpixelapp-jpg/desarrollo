@@ -123,13 +123,28 @@ async function ensurePrivate(path) {
     if (info.isSymbolicLink() || !info.isDirectory()) throw new Error("Workspace privado inseguro: " + current);
   }
 }
+async function verifyPinnedReleaseAsset(asset) {
+  const [,, name, expectedBytes] = asset;
+  const response = await fetch("https://api.github.com/repos/bltlab/mot/releases/tags/" + RELEASE, {
+    headers: { "Accept":"application/vnd.github+json", "User-Agent":"DATA-30-MOT-private-intake/1.0" }
+  });
+  if (!response.ok) throw new Error("No se pudo verificar metadatos del release MOT: HTTP " + response.status);
+  const release = await response.json();
+  if (release.id !== RELEASE_ID || release.tag_name !== RELEASE) throw new Error("El release MOT no coincide con el ID/tag fijado.");
+  const published = Array.isArray(release.assets) ? release.assets.find(item => item.name === name) : null;
+  if (!published || published.size !== expectedBytes || typeof published.browser_download_url !== "string" ||
+      published.browser_download_url !== "https://github.com/bltlab/mot/releases/download/" + RELEASE + "/" + name) {
+    throw new Error("El asset MOT no coincide con el manifiesto fijado: " + name);
+  }
+  return { releaseId:release.id, tag:release.tag_name, assetId:published.id, assetName:published.name, expectedBytes:published.size };
+}
 async function downloadAsset(asset, archivePath) {
   const [code, baseLanguage, name, expectedBytes] = asset;
   const url = "https://github.com/bltlab/mot/releases/download/" + RELEASE + "/" + name;
   const response = await fetch(url, { redirect: "follow", headers: { "User-Agent": "DATA-30-MOT-private-intake/1.0" } });
   if (!response.ok || !response.body) throw new Error("Descarga MOT fallida: HTTP " + response.status);
   const final = new URL(response.url);
-  if (final.protocol !== "https:" || !["github.com","release-assets.githubusercontent.com"].includes(final.hostname)) {
+  if (final.protocol !== "https:" || !["github.com","release-assets.githubusercontent.com","objects.githubusercontent.com"].includes(final.hostname)) {
     throw new Error("El asset terminó en un host no autorizado.");
   }
   const contentLength = Number(response.headers.get("content-length"));
@@ -169,7 +184,8 @@ async function run(argv) {
   if (!inside(PRIVATE_ROOT, output)) throw new Error("Ruta de salida inválida.");
   await ensurePrivate(output);
   const archivePath = join(output, name);
-  const receipt = await downloadAsset(asset, archivePath);
+  const pinnedAsset = await verifyPinnedReleaseAsset(asset);
+  const receipt = { ...await downloadAsset(asset, archivePath), pinnedRelease: pinnedAsset };
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const exactBaseTag = catalog.targets.find(item => item.languageTag === baseLanguage);
   const jsonlPath = join(output, "prepared-training.jsonl");

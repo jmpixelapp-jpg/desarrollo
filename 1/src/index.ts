@@ -1342,3 +1342,10 @@ export {
 export type {
   Runtime30StatisticalProfileEngineOptions,
 } from "./runtime30-statistical-engine.js";
+
+export {
+  Runtime30LanguageDocumentSpecialistEngine,
+} from "./runtime30-language-specialist-engine.js";
+export type {
+  Runtime30LanguageSpecialistEngineOptions,
+} from "./runtime30-language-specialist-engine.js";

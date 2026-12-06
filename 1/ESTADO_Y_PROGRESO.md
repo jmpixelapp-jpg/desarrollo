@@ -1,3 +1,11 @@
+## 2026-12-06 — contratos de evidencia estrictos entre motores
+
+- El orquestador valida ahora cada evidencia antes de agregarla al ledger: motor emisor, idioma exacto solicitado, capa solicitada, ID no vacío y unicidad del ID dentro de la respuesta.
+- Una respuesta que viole el contrato se rechaza como fallo aislado de ese motor; los otros motores continúan y sus evidencias válidas se conservan.
+- Se añadieron regresiones para idioma/capa incorrectos y IDs duplicados.
+- Commits: `af6de55401760005607d5a3703c23794a6135876` (implementación) y `c04e223cd920f13b5fdda2374803f9299445bc52` (pruebas).
+- CI aún pendiente para este último cambio.
+
 ## 2026-12-06 — protección de privacidad en fallos del orquestador (integración)
 
 - El orquestador ya no copia `Error.message` de motores a los diagnósticos. Las excepciones pueden incluir fragmentos de manuscritos, corpus o datos privados; ahora se conserva el registro del motor/código y se emite un mensaje genérico de redacción.

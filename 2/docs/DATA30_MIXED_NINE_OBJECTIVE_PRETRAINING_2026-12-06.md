@@ -1,57 +1,59 @@
-# DATA-30 — preentrenamiento conjunto de nueve objetivos (2026-12-06)
+# DATA-30 — preentrenamiento conjunto de nueve objetivos, solo PD/CC0 (2026-12-06)
 
-## Propósito
+## Regla no negociable
 
-Construir un único conjunto balanceado y trazable y entrenar un único modelo compartido. Las nueve tareas se intercalan en el mismo plan de entrenamiento; no se crean nueve modelos independientes.
+El conjunto de entrenamiento solo puede contener material fuente de dominio público o CC0 verificable. Se excluye el corpus original generado para el proyecto porque no tiene una dedicación PD/CC0 documentada. También se excluyen CC BY/SA, NC/ND, C-UDA, Apache/GPL y licencias ambiguas. Esto se valida registro por registro tanto si es `source-annotated` como si es `machine-derived`.
 
-## Fuentes y alcance de supervisión
+## Arquitectura de los nueve objetivos
 
-| Objetivo | Fuente | Estado de supervisión | Alcance y límites |
-|---|---|---|---|
-| Reconocimiento lingüístico | Corpus original del proyecto; Common Voice CC0 opcional | `machine-derived` / `source-annotated` si se adquiere | Common Voice tiene CC0 verificable, pero el run 47642961798 no descargó datos porque falta `MDC_API_KEY`. |
-| Morfología | Wikidata Lexeme CC0; UD 2.19 solo si hay coincidencia PD/CC0 | `source-annotated` cuando haya filas | UD 2.19 encontró dos treebanks PD/CC0 sin correspondencia a los tags actuales; Lexeme CC0 está en adquisición. |
-| Sintaxis | UD 2.19; corpus propio para proxies | `machine-derived` actualmente | No se encontró un treebank PD/CC0 de UD 2.19 compatible con los 30 idiomas base. No importar CC BY/SA. |
-| Semántica | Wikidata CC0 | `source-annotated` | Predicción de relaciones RDF estructuradas. No equivale a comprensión semántica contextual de oraciones. |
-| Contexto | Corpus original del proyecto | `machine-derived` | Predicción de oración adyacente; proxy débil, no anotación discursiva experta. |
-| Comprensión | Corpus original del proyecto | `machine-derived` | Recuperación de fragmentos tipo cloze; no es QA ni comprensión gold. |
-| Generación | Corpus original del proyecto | `machine-derived` | Continuación autoregresiva de texto observado; preentrenamiento inicial. |
-| Traducción | UN Parallel Corpus v1.0 | `source-annotated` | Traducciones manuales alineadas entre seis idiomas oficiales; muestra inicial de 30 direcciones. |
-| Variante regional | Corpus original del proyecto | `machine-derived` | Etiqueta exacta de variante procedente de metadatos; requiere corpus regional auténtico y evaluación por tag. |
+Un único modelo y un único conjunto JSONL; las nueve tareas se intercalan en el mismo plan:
 
-## Reglas de importación
+| Objetivo | Fuente PD/CC0 | Tipo de supervisión real |
+|---|---|---|
+| Reconocimiento lingüístico | Common Voice Text LID CC0 | Etiqueta `lang` proporcionada por la fuente (`source-annotated`) |
+| Morfología | Wikidata Lexeme CC0 | Lemas, formas y rasgos gramaticales estructurados (`source-annotated`) |
+| Sintaxis | Common Voice CC0 | Recuperación de orden de tokens tras permutación determinista (`machine-derived`, proxy débil; no es análisis sintáctico gold) |
+| Semántica | Wikidata CC0 + World Factbook CC0 | Relaciones RDF y hechos estructurados (`source-annotated` en las relaciones de origen; transformación a ejemplos marcada según proceda) |
+| Contexto | Finance Sentences Spanish CC0 + literatura polaca PD/CC0 | Pares de oraciones/párrafos adyacentes (`machine-derived`) |
+| Comprensión | Common Voice CC0 | Cloze de un token en contexto (`machine-derived`, proxy débil; no es QA gold) |
+| Generación | Common Voice CC0 + textos Spanish/Polish CC0 | Continuación de prefijo/sufijo o párrafo (`machine-derived`) |
+| Traducción | UN Parallel Corpus v1.0, dominio público | Pares manuales alineados (`source-annotated`) |
+| Variante regional | Common Voice CC0 | Solo etiquetas de origen que coincidan exactamente con tags no base registrados (`source-annotated`) |
 
-- Derechos: solo dominio público o CC0 explícito y verificable. CC BY, CC BY-SA, NC/ND, C-UDA, Apache/GPL y licencias ambiguas no se incorporan. Train/dev/test se mantienen separados.
-- ONU: solo el subcorpus 6-way de entrenamiento se convierte a pares de traducción. Se muestrean 2.000 filas alineadas y se generan ejemplos para las 30 direcciones entre los seis idiomas. El archivo oficial de test/dev se conserva aparte y no se mezcla con train.
-- Wikidata: solo datos estructurados CC0. Los triples se mantienen como relaciones JSON y Lexeme se usa para formas/rasgos morfológicos; no se inventan frases naturales. Los splits se agrupan por entidad/lexema para evitar fuga.
-- Corpus propio: el script de proxies registra `machine-derived` y `project-owned-original`; no se presenta como texto humano ni como gold.
-- Common Voice: el workflow exige aceptación de términos y secreto `MDC_API_KEY`; no se declara adquirido hasta obtener su artefacto.
+No se infiere una variante regional desde el idioma base. Las tareas débiles permanecen identificadas como machine-derived; ninguna se presenta como revisión humana ni como competencia terminada.
 
-## Fuentes CC0 textuales complementarias
+## Adquisición requerida
 
-Se añadieron tres fuentes MDC CC0 con derechos del contenido explícitos: Finance Sentences North American Spanish (base `es`, locale original `es-US`), Polish Public Domain 20th Century Literature (`pl`) y World Factbook JSON (`en`). El workflow opcional las convierte en pares machine-derived para generación/contexto y relaciones estructuradas para semántica. No se usan como anotaciones expertas. La adquisición está pendiente de `MDC_API_KEY`; si no existe artefacto, el entrenador continúa sin esa fuente y conserva los proxies claramente identificados.
+El workflow conjunto exige seis artefactos válidos de la rama:
 
-## Balance y entrenamiento
+1. UD 2.19: inventario/auditoría estricta; se permite un archivo de ejemplos vacío si no hay treebanks PD/CC0 compatibles, sin importar material incompatible.
+2. ONU: pares de traducción de dominio público.
+3. Wikidata estructurado: relaciones CC0.
+4. Wikidata Lexeme: formas y rasgos morfológicos CC0.
+5. Common Voice Text LID: reconocimiento, variantes exactas y objetivos derivados; requiere `MDC_API_KEY`.
+6. Tres corpus MDC CC0 seleccionados: español norteamericano, literatura polaca de dominio público y World Factbook; requieren `MDC_API_KEY`.
 
-El constructor `2/scripts/build-data30-mixed-nine-task-dataset.mjs` combina las nueve tareas en un JSONL único, limita la muestra a 2.000 ejemplos por tarea proxy/UD, hasta 3.000 para semántica y traducción (para preservar más idiomas/direcciones), 500 en dev/test y hasta 1.000 para semántica, y conserva el perfil de supervisión y procedencia de cada registro.
+Los dos workflows de MDC omiten la descarga si falta el secreto, pero el workflow de entrenamiento no continúa sin sus artefactos. Para habilitarlos, añadir el secreto en https://github.com/jmpixelapp-jpg/desarrollo/settings/secrets/actions y aceptar los términos de cada ficha. Después ejecutar Common Voice con `enable_download=true` y el workflow de MCD CC0. Nunca compartir el token en el chat ni versionarlo.
 
-El workflow `.github/workflows/data30-mixed-nine-objective-training.yml`:
-1. espera artefactos exitosos de UD (aunque su subconjunto DATA-30 sea vacío), ONU, Wikidata estructurado y Wikidata Lexeme CC0 de esta rama;
-2. incorpora Common Voice CC0 si existe un artefacto válido y prepara los objetivos proxy del corpus propio;
-3. construye y audita el conjunto mixto de nueve tareas;
-4. ejecuta dos épocas con los nueve objetivos intercalados sobre parámetros compartidos;
-5. publica checkpoint, manifiesto, auditoría y log;
-6. limpia datos y checkpoints locales del runner.
+## Integridad y controles
 
-El checkpoint declara que incluye proxies machine-derived y que la supervisión es mixta. Un entrenamiento completado demuestra que los nueve objetivos actualizaron el modelo, no que las nueve capacidades estén terminadas.
+- `2/scripts/build-data30-mixed-nine-task-dataset.mjs` no lee ni transforma el corpus original del proyecto.
+- Rechaza cualquier fila cuyo `rightsBasis` no sea exactamente `public-domain` o `CC0-1.0`.
+- Conserva sourceId, documentId, URL, derechos, hash, idioma/tag y split.
+- Separa train/dev/test; agrupa pares por documento/lexema para impedir fuga.
+- Exige al menos una muestra train para cada una de las nueve tareas antes de crear el conjunto.
+- `2/scripts/audit-data30-mixed-nine-task-dataset.mjs` vuelve a comprobar los derechos de todas las filas, las etiquetas exactas, los splits y la presencia de las nueve tareas.
+- El entrenamiento se realiza en un único modelo compartido y publica checkpoint, manifiesto, auditoría y log.
 
-## Estado de ejecución al documentar
+## Estado comprobado
 
-- ONU run `47642274267`: adquisición/importación completadas; artefacto con 60.000 pares de traducción.
-- UD run `47642693278`: dos treebanks PD/CC0, ninguno mapeable a tags DATA-30; no se importaron ejemplos. La repetición estricta `47642954898` estaba pendiente.
-- Common Voice run `47642961798`: no descargó por ausencia de `MDC_API_KEY`.
-- Wikidata estructurado `47642435156` y Lexeme `47643029461`: en adquisición, sin artefactos al último chequeo.
-- No hay checkpoint conjunto válido publicado en esta actualización.
+- ONU run `47642274267`: adquisición/importación completadas; 60.000 pares de traducción en el artefacto.
+- Catálogo MDC CC0 run `47643162995`: inventariados 47 candidatos NLP; tres fuentes pequeñas seleccionadas tras revisar los derechos del contenido subyacente.
+- Common Voice run `47642961798`: no descargó porque `MDC_API_KEY` está vacío.
+- UD 2.19: los treebanks PD/CC0 encontrados no corresponden a tags base DATA-30; no hay ejemplos UD utilizables por ahora.
+- Wikidata estructurado y Lexeme estaban en adquisición; sin artefactos verificados al último chequeo.
+- No hay checkpoint de nueve objetivos válido. Los intentos anteriores se cancelaron o fallaron antes del entrenamiento; no se presentan como entrenamiento completado.
 
-## Puerta de finalización
+## Criterio de finalización
 
-El preentrenamiento mixto no sustituye la puerta estricta de nueve tareas. Para declarar DATA-30 terminado se necesitarán anotaciones específicas, cobertura demostrada de los 97 tags por tarea, splits independientes sin fuga, evaluación por habilidad e idioma/variante, y revisión de calidad. No marcar datos `verified` si solo son `source-annotated` o `machine-derived`.
+Una ejecución exitosa solo prueba que el pipeline y el optimizador procesaron las nueve tareas. Para declarar capacidades reales se requiere evaluación independiente por habilidad y por cada uno de los 97 tags, cobertura de splits, calidad lingüística y revisión específica. La puerta estricta 97/97 por tarea sigue separada y no se considera satisfecha por esta fase de preentrenamiento.

@@ -1,7 +1,7 @@
 # RUNTIME-30 — arquitectura integrada de tres motores
 
 **Fecha:** 2026-12-06  
-**Estado:** arquitectura aprobada e incorporada como objetivo de producto; implementación neuronal todavía no realizada.  
+**Estado:** arquitectura híbrida incorporada. Los adaptadores estadístico, neuronal y lingüístico y el orquestador concurrente están implementados; el motor neuronal propio v0.3.0 ya dispone de entrenamiento, inferencia y checkpoint verificable. La adquisición/entrenamiento real con las 30 fuentes se considera pendiente hasta el resultado final del workflow correspondiente.  
 **Ámbito:** exclusivamente `1/` (RUNTIME-30), 30 idiomas y 97 variantes catalogadas.
 
 ## Decisión de arquitectura
@@ -9,7 +9,7 @@
 RUNTIME-30 se desarrollará como un sistema híbrido compuesto por tres motores cooperantes. Ninguno sustituye a los otros y los tres se desarrollan en paralelo, conectados mediante contratos tipados, evidencia trazable y pruebas de regresión.
 
 1. **Motor estadístico:** aprende regularidades cuantificables de los corpus autorizados. La capacidad ya ejecutada es un perfil privado de n-gramas Unicode de caracteres 1–3. En el futuro puede incorporar estadísticas lingüísticas adicionales si existe autorización, datos adecuados y una evaluación que demuestre utilidad. Sus puntuaciones son evidencia candidata, no etiquetas lingüísticas ni comprensión.
-2. **Motor neuronal multilingüe:** componente propio, entrenable, destinado a aprender representaciones contextuales y ayudar a interpretar estructuras, significados y contexto. Debe ser una implementación del proyecto; no se incorporarán código, APIs, servicios, pesos ni modelos preentrenados de terceros. Se investigarán y compararán arquitecturas pequeñas y eficientes antes de fijar una. No se afirmará que existe un modelo entrenado hasta disponer de artefactos reproducibles, datos/licencias trazables, métricas y pruebas de inferencia.
+2. **Motor neuronal multilingüe:** componente propio entrenable. La versión v0.3.0 implementa embeddings compartidos de caracteres, embeddings de idioma y posición relativa, proyección tanh y cabeza softmax para predecir el siguiente punto de código en una ventana de cuatro puntos. Ya existen entrenamiento SGD determinista, inferencia top-k, evaluación holdout por idioma y serialización/validación de checkpoint. Su alcance actual es ortográfico local; no debe describirse como comprensión semántica o sintáctica. No se incorporan código, APIs, servicios, pesos ni modelos preentrenados de terceros. El entrenamiento real con corpus solo se acredita al terminar el workflow privado con métricas, trazabilidad y consumo por runtime.
 3. **Motor lingüístico especializado:** integra y razona sobre morfología, sintaxis, semántica, relaciones gramaticales y semánticas, ambigüedad, pragmática, modismos y matices culturales. Conserva alternativas, offsets, procedencia y explicaciones; puede abstenerse cuando no hay evidencia suficiente.
 
 ## Flujo cooperativo

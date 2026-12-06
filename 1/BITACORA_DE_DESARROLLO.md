@@ -2869,3 +2869,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Modelo neuronal 512/4: 12,3018% global y 10,9966% macro. Modelo 2.048/8: 13,2002% global y 12,3542% macro. El modelo mayor mejora al baseline neuronal pequeño, pero todavía queda 2,0938 pp global y 2,1911 pp macro por debajo del baseline estadístico.
 - Decisión: no promover el modelo como mejor que el baseline. Investigar objetivo, inicialización, optimizador, regularización, más épocas/contexto y tokenización por escritura; mantener separación de datos y evaluación por tag.
 - Checkpoints de ambos experimentos fueron eliminados tras evaluación. Ningún texto ni peso se publicó.
+
+
+## 2026-12-06 — experimento de convergencia ampliada en DATA-30
+
+- Tras comprobar que el modelo neuronal 2.048/8 (una época) mejora al modelo 512/4 pero sigue por debajo del baseline de frecuencia por tag, se añadió un tercer experimento al workflow: vocabulario 2.048, embedding 8, tres épocas, learning rate 0,01 y semilla 30120628.
+- Se conserva exactamente el mismo split determinista por documento/tag para comparar sin cambiar la muestra de evaluación. El experimento no está ejecutado todavía; su resultado depende de CI.
+- Criterio de decisión: comparar top-1 global/macro, NLL, métricas por tag y gap train/holdout contra ambos modelos previos y el baseline de frecuencia. No promover una configuración si no supera el baseline y mantiene resultados estables por escritura.

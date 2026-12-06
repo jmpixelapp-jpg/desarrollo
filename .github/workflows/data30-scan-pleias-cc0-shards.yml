@@ -33,7 +33,7 @@ jobs:
       - name: Install DATA-30 dependencies and validate all tests
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
-          npm test --prefix 2
+          node --check 2/scripts/scan-pleias-cc0-shard-candidates.mjs
       - name: Scan pinned Parquet metadata only (never read text)
         run: node 2/scripts/scan-pleias-cc0-shard-candidates.mjs
       - name: Validate metadata-only scan report

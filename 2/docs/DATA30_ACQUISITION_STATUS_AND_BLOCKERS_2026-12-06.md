@@ -39,8 +39,8 @@ El clasificador reutilizable está en `2/scripts/data30-rights-policy.mjs`; sus 
 
 - Fuente oficial: https://universaldependencies.org/download.html
 - UD contiene licencias heterogéneas por treebank; su propia guía indica revisar README y LICENSE individuales y considerar los derechos del texto original.
-- La ejecución estricta `47642693278` descargó el archivo oficial (693.380.762 bytes; SHA-256 `f1f1f4974df9cc9bbe05d90004f80396ee1819d6a8479c51e8a598ef1ebac346`) y clasificó 402 treebanks: 1 PD/CC0, 3 en revisión y 398 excluidos.
-- El único treebank admisible fue Old Turkish; no corresponde a un tag base actual del registro DATA-30. El inventario tiene languageLabelCount=0 y cero filas de train/dev/test importadas. La auditoría falló deliberadamente al detectar cero ejemplos train utilizables. No se importó ni se entrenó con ellos.
+- La ejecución estricta `47643072407` descargó el archivo oficial (693.380.762 bytes; SHA-256 `f1f1f4974df9cc9bbe05d90004f80396ee1819d6a8479c51e8a598ef1ebac346`) y clasificó 402 treebanks: 1 PD/CC0, 3 en revisión y 398 excluidos.
+- El único treebank admisible fue Old Turkish; no corresponde a un tag base actual del registro DATA-30. El inventario tiene languageLabelCount=0 y cero filas de train/dev/test importadas. La auditoría informó `NO_DATA30_TAG_MATCHING_PD_CC0_TREEBANKS`; el workflow publicó el inventario y archivos JSONL vacíos. No se importó ni se entrenó con ellos.
 - Run anterior `47642177050` queda invalidado porque su artefacto permitió CC BY 4.0. No usar ese artefacto ni su checkpoint.
 - Se creó una política estricta y pruebas; el run `47643072407` completó la repetición estricta y publicó un inventario de 970.636 bytes; los JSONL de importación quedaron vacíos y no se incorporó ningún ejemplo UD.
 - Conclusión: UD 2.19 no aporta actualmente datos PD/CC0 compatibles para los idiomas modernos de DATA-30. Buscar treebanks alternativos únicamente si el texto y las anotaciones están ambos en PD/CC0.

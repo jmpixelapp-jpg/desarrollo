@@ -1,61 +1,43 @@
 # Motor neuronal narrativo propio — COMPRENSIÓN-30
 
-**Versión inicial:** 0.1.0  
+**Versión:** 0.1.0  
 **Arquitectura:** `unicode-ngram-mlp-multitask-v1`  
 **Implementación:** `src/narrative-neural-engine.ts`  
-**Pruebas:** `tests/narrative-neural-engine.test.mjs`
+**Entrenador:** `scripts/train-narrative-neural-engine.mjs`
 
-## Alcance de esta primera implementación
+## Ocho tareas conjuntas
 
-El módulo implementa desde cero en TypeScript/JavaScript puro:
+Una sola ejecución entrena ocho cabezas de clasificación sobre el codificador compartido y exporta un único checkpoint:
 
-1. Codificación determinista Unicode mediante rasgos léxicos y n-gramas de caracteres.
-2. Capa neuronal densa con activación tanh y retropropagación.
-3. Cabezas softmax independientes para clasificación multitarea: personaje, acontecimiento, diálogo, referencia, temporalidad, causalidad y coherencia.
-4. Entrenamiento reproducible con semilla, tasa de aprendizaje y épocas configurables.
-5. Inferencia con alternativas, confianza y abstención por umbral.
-6. Evaluación holdout separada del entrenamiento.
-7. Validación de procedencia, licencia y derechos para cada ejemplo externo.
-8. Exportación de pesos y metadatos agregados sin incorporar textos de entrenamiento.
+- `character`: identidad, rol y menciones de personajes.
+- `memory`: hechos, estados y compromisos retenidos, recuperados, modificados u olvidados.
+- `event`: acontecimientos, acciones, estados y participantes.
+- `dialogue`: turnos, texto atribuido y hablante anotado.
+- `reference`: correferencia, menciones y entidades referidas.
+- `temporal`: orden, duración, simultaneidad y relaciones antes/después.
+- `causal`: causa, consecuencia, motivación y relaciones explícitas.
+- `coherence`: consistencia global y continuidad entre unidades/capítulos.
 
-No utiliza modelos, pesos, código, bibliotecas, APIs ni servicios neuronales de terceros.
+Las ocho tareas deben tener al menos dos clases en train y cobertura en holdout. Los conjuntos train/test deben separar completamente los `workId`.
 
-## Uso mínimo
+## Ejecución privada
 
-Los ejemplos deben incluir tarea, etiqueta, idioma, variante y procedencia completa, incluido `workId` estable para agrupar capítulos/fragmentos de una misma obra. Para datos externos se exige `origin: "external-corpus"`, `rightsVerified: true`, `rightsEvidenceUrl` HTTPS, licencia identificada y partición/finalidad coherentes. Los datos sintéticos se etiquetan `synthetic-test` y nunca se cuentan como corpus auténtico.
-
-```ts
-const engine = NarrativeNeuralEngine.train(trainingExamples, {
-  inputSize: 384,
-  hiddenSize: 64,
-  epochs: 24,
-  learningRate: 0.035,
-  seed: 3012026
-});
-const prediction = engine.predict("dialogue", evidenceText, 0.55);
-const holdout = engine.evaluate(testExamples);
-const artifact = engine.exportArtifact();
+```bash
+npm run neural:train -- <train.jsonl> <test.jsonl> /tmp/comprension30-checkpoint.json [epochs]
 ```
 
-## Estado honesto
+El entrenador valida la cobertura de tareas, clases, IDs y separación por obra; genera métricas por tarea, idioma y variante. El checkpoint y las métricas se escriben fuera del repositorio con permisos privados. No se guardan textos fuente en el checkpoint.
 
-- **Código original implementado:** sí, primera arquitectura clasificadora entrenable.
-- **Entrenamiento de demostración con fixtures sintéticos:** las pruebas automatizadas lo ejercitan; no equivale a entrenamiento con corpus externo.
-- **Entrenamiento externo de COMPRENSIÓN-30:** no acreditado por este commit.
-- **Checkpoint de producción:** no generado ni validado.
-- **Generalización multilingüe:** no demostrada.
-- **Comprensión integral de historias:** no alcanzada por este módulo aislado.
+## Procedencia y derechos
 
-La exactitud de entrenamiento incluida en el reporte es diagnóstica, no una estimación de generalización. La aceptación requiere particiones holdout sin fuga, resultados por idioma/variante/tarea, evaluación adversarial, pruebas de memorización y revisión de artefactos.
+Cada ejemplo externo debe pasar la validación de derechos/licencia/evidencia del motor y cumplir la política vigente del repositorio. La entrada de producción debe conservar los metadatos DATA-30 de obra, documento, fuente, release, idioma/variante, checksum, privacidad y permisos de entrenamiento/evaluación. Esta CLI no convierte por sí sola un paquete no autorizado en admisible.
 
-## Límites técnicos pendientes
+Los fixtures sintéticos se usan exclusivamente para comprobar el pipeline y nunca se contabilizan como entrenamiento narrativo de producto.
 
-La codificación actual es una bolsa normalizada de n-gramas y no conserva una representación composicional del orden de acontecimientos a escala de obra. Las cabezas clasifican unidades de evidencia previamente segmentadas/anotadas; no extraen todavía menciones, eventos ni cadenas referenciales de texto libre. No existe aún memoria narrativa persistente dentro de los pesos ni un mecanismo neuronal de razonamiento causal. Estas funciones deben conectarse progresivamente con los analizadores y contratos narrativos ya presentes en Área 3, sin reemplazarlos ni convertir candidatos en hechos.
+## Límites conocidos
 
-## Datos y corpus
+La arquitectura actual es un clasificador MLP sobre n-gramas Unicode; no es todavía un modelo secuencial de contexto largo. Las cabezas clasifican evidencias ya anotadas: no extraen por sí solas todas las entidades/eventos ni implementan memoria persistente, razonamiento causal composicional o comprensión integral. La cabeza `memory` no equivale a memoria persistente. No se afirma cobertura efectiva de 30 idiomas o 97 variantes sin datos y evaluación suficientes.
 
-COMPRENSIÓN-30 puede utilizar corpus externos admitidos conforme a `docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`. Cada fuente/release debe tener derechos, licencia, finalidad, privacidad, idioma/variante, procedencia y checksum verificados. La adquisición primaria y preparación de paquetes corresponde a DATA-30; este módulo consume ejemplos admitidos mediante contratos explícitos. Los 29 archivos históricos en cuarentena no se utilizan. Los corpus brutos y los extractos protegidos no se versionan en este repositorio.
+## Estado
 
-## Siguiente incremento
-
-Añadir un codificador secuencial neuronal con contexto de oración/documento, extracción de spans y cabezas estructuradas; integrar las representaciones con personajes, memoria, atribución de hablantes, cronología y causalidad; después ejecutar entrenamiento y evaluación real con paquetes externos licenciados y splits por obra/fuente. La cobertura de los 30 idiomas y 97 variantes se informa solo tras medir datos y resultados efectivos para cada combinación.
+El código y las pruebas del pipeline multitarea pueden estar preparados sin que exista un entrenamiento de producto. No declarar checkpoint de producción ni aprendizaje real hasta que DATA-30 entregue un paquete autorizado y validado para las ocho tareas, con holdout por `workId`, y se ejecute la CLI en el entorno privado autorizado.

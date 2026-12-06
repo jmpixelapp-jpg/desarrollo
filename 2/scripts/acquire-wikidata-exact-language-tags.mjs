@@ -48,6 +48,7 @@ function splitForEntity(entityId){
 }
 
 async function main(){
+ assertArea2ExternalDatasetAllowed("wikidata-exact-language-tags","training");
  const catalog=await loadArea2SourceCorpusTargetCatalog();
  const output={train:[],dev:[],test:[]};
  const tagCounts=Object.fromEntries(catalog.targets.map(target=>[target.languageTag,0]));

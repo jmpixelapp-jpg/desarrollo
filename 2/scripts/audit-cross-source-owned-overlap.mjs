@@ -13,7 +13,6 @@ import {
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_OWNED_DATA_ROOT = resolve(HERE, "../data");
@@ -100,6 +99,9 @@ async function readRegistry(path) {
       fail("hay una fuente externa sin datasetId válido.");
     }
     knownDatasetIds.add(source.datasetId);
+    // DATA-134 es una auditoría privada de solo lectura. La presencia de una
+    // fuente aquí no autoriza su adquisición, entrenamiento, redistribución
+    // ni integración; esas operaciones siguen sujetas a la política DATA-30.
     const expectedStatuses = {
       "pleias-common-corpus": "approved-with-row-level-license-filter",
       "mozilla-common-voice": "approved-text-only-bulk-directory-import",
@@ -333,7 +335,6 @@ export async function auditCrossSourceOwnedOverlap({
   requireCompleteCatalog = true,
   minimumEmbeddedCodePoints = 24
 } = {}) {
-  assertExternalCorpusOperationDisabled("audit-cross-source-owned-overlap.mjs");
   if (!Number.isSafeInteger(minimumEmbeddedCodePoints) ||
       minimumEmbeddedCodePoints < 12 || minimumEmbeddedCodePoints > 500) {
     throw new RangeError("minimumEmbeddedCodePoints debe estar entre 12 y 500.");

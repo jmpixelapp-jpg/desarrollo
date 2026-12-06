@@ -78,6 +78,10 @@ export function trainRuntime30NeuralModel(
   if (!/^[a-f0-9]{64}$/iu.test(options.manifestSha256)) throw new Error("A SHA-256 manifest hash is required.");
   const sourceIds = [...new Set(documents.map((document) => document.sourceId))].sort();
   if (sourceIds.some((id) => !options.authorizedSourceIds.has(id))) throw new Error("Training blocked: a source is not in the approved RUNTIME-30 allowlist.");
+  const previousSourceIds = new Set(options.initialCheckpoint?.sourceIds ?? []);
+  if (sourceIds.some((id) => previousSourceIds.has(id))) {
+    throw new Error("Incremental neural training cannot replay a source already recorded in the checkpoint; use a new versioned source ID.");
+  }
   if (documents.some((document) => {
     if (typeof document.sourceId !== "string" || document.sourceId.trim().length === 0 ||
         typeof document.text !== "string" || document.text.length === 0 ||
@@ -105,36 +109,41 @@ export function trainRuntime30NeuralModel(
     countsByLanguage.set(document.languageTag,languageCounts);
   }
   const usableVocabularySize=maxVocabulary-1;
-  if(usableVocabularySize<languageTags.length)throw new Error("maxVocabulary must reserve at least one code point for every training language plus <unk>.");
-  // Reserve a per-language quota before global frequency ranking. A global
-  // top-N alone is dominated by whitespace/Latin and can erase entire scripts.
-  const perLanguageQuota=Math.max(1,Math.floor(usableVocabularySize/languageTags.length));
-  const selected=new Set<string>();
-  for(const languageTag of languageTags){
-    const languageCounts=countsByLanguage.get(languageTag);
-    if(!languageCounts)continue;
-    const ranked=[...languageCounts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0]));
-    let added=0;
-    for(const [point] of ranked){
-      if(selected.has(point))continue;
-      selected.add(point);
-      if(++added>=perLanguageQuota)break;
-    }
-  }
-  const globalRanked=[...counts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0]));
-  for(const [point] of globalRanked){
-    if(selected.size>=usableVocabularySize)break;
-    selected.add(point);
-  }
-  const vocabulary=[...selected].sort((a,b)=>(counts.get(b)??0)-(counts.get(a)??0)||compareOrdinal(a,b));
-  vocabulary.push("<unk>");
+  const previous=options.initialCheckpoint;
+  const vocabulary: string[] = previous
+    ? [...previous.vocabulary]
+    : (() => {
+      if(usableVocabularySize<languageTags.length)throw new Error("maxVocabulary must reserve at least one code point for every training language plus <unk>.");
+      // Reserve a per-language quota before global frequency ranking. A global
+      // top-N alone is dominated by whitespace/Latin and can erase entire scripts.
+      const perLanguageQuota=Math.max(1,Math.floor(usableVocabularySize/languageTags.length));
+      const selected=new Set<string>();
+      for(const languageTag of languageTags){
+        const languageCounts=countsByLanguage.get(languageTag);
+        if(!languageCounts)continue;
+        const ranked=[...languageCounts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0]));
+        let added=0;
+        for(const [point] of ranked){
+          if(selected.has(point))continue;
+          selected.add(point);
+          if(++added>=perLanguageQuota)break;
+        }
+      }
+      const globalRanked=[...counts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0]));
+      for(const [point] of globalRanked){
+        if(selected.size>=usableVocabularySize)break;
+        selected.add(point);
+      }
+      const selectedVocabulary=[...selected].sort((a,b)=>(counts.get(b)??0)-(counts.get(a)??0)||compareOrdinal(a,b));
+      selectedVocabulary.push("<unk>");
+      return selectedVocabulary;
+    })();
   const index=new Map(vocabulary.map((point,i)=>[point,i]));
   const languageIndex=new Map(languageTags.map((tag,i)=>[tag,i]));
   const sequences=documents.map(document=>({language:languageIndex.get(document.languageTag)??0,points:Array.from(normalizeUnicodeCanonical(document.text),point=>index.get(point)??vocabulary.length-1)}));
   const exampleCount=sequences.reduce((sum,sequence)=>sum+Math.max(0,sequence.points.length-1),0);
   if(exampleCount<1||exampleCount>MAX_TRAINING_EXAMPLES)throw new Error("Training examples must be between 1 and "+MAX_TRAINING_EXAMPLES+".");
   const vocabSize=vocabulary.length;
-  const previous=options.initialCheckpoint;
   if(previous){
     validateCheckpoint(previous);
     if(previous.schema!==RUNTIME30_NEURAL_SCHEMA||previous.embeddingSize!==embeddingSize||

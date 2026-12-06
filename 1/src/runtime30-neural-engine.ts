@@ -256,6 +256,11 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
 
 function validateCheckpoint(checkpoint: Runtime30NeuralCheckpoint): void {
   if (checkpoint.schema !== RUNTIME30_NEURAL_SCHEMA) throw new Error("Unsupported neural checkpoint schema.");
+  if (!Array.isArray(checkpoint.vocabulary) || !Array.isArray(checkpoint.languageTags) ||
+      !Array.isArray(checkpoint.sourceIds) || typeof checkpoint.training !== "object" ||
+      checkpoint.training === null) {
+    throw new Error("Neural checkpoint integrity validation failed.");
+  }
   const vocabulary = checkpoint.vocabulary;
   const languageTags = checkpoint.languageTags;
   const sourceIds = checkpoint.sourceIds;
@@ -263,7 +268,7 @@ function validateCheckpoint(checkpoint: Runtime30NeuralCheckpoint): void {
   const size = vocabulary.length * embeddingSize;
   const languageSize = languageTags.length * embeddingSize;
   const finiteArray = (values: readonly number[]): boolean => Array.isArray(values) && values.every(Number.isFinite);
-  const validTraining = checkpoint.training !== null &&
+  const validTraining = typeof checkpoint.training === "object" && checkpoint.training !== null &&
     Number.isSafeInteger(checkpoint.training.examples) && checkpoint.training.examples > 0 &&
     Number.isInteger(checkpoint.epochs) && checkpoint.epochs > 0 &&
     Array.isArray(checkpoint.training.lossByEpoch) &&

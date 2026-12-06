@@ -224,12 +224,20 @@ export function validateCommonVoiceLicenseManifest(manifest, { catalog, datasetV
       throw new Error("El manifiesto contiene un tag ausente o no catalogado.");
     }
     if (attestations.has(item.languageTag)) throw new Error("El manifiesto duplica el tag " + item.languageTag + ".");
-    if (item.license !== "CC0-1.0") throw new Error("El dataset " + item.languageTag + " no tiene una attestation CC0-1.0 exacta.");
+    if (item.license !== "CC0-1.0" || item.release !== datasetVersion ||
+        item.datasetLocale !== item.languageTag ||
+        item.metadataVersion !== "27.0" ||
+        item.metadataLicenseUrl !== "https://creativecommons.org/publicdomain/zero/1.0/" ||
+        item.metadataApiVerified !== true ||
+        typeof item.datasetId !== "string" || !/^[A-Za-z0-9_-]{8,100}$/u.test(item.datasetId) ||
+        typeof item.datasetName !== "string" || !/Common Voice.*27\.0/iu.test(item.datasetName)) {
+      throw new Error("El dataset " + item.languageTag + " no tiene metadata API exacta de Common Voice v27.0 / CC0.");
+    }
     let url;
     try { url = new URL(item.datasetUrl); } catch { throw new Error("URL de dataset Common Voice inválida para " + item.languageTag + "."); }
     if (url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
-        !/^\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(url.pathname) || url.search || url.hash) {
-      throw new Error("La URL de " + item.languageTag + " debe ser una página HTTPS oficial de Mozilla Data Collective.");
+        url.pathname !== "/datasets/" + item.datasetId || url.search || url.hash) {
+      throw new Error("La URL de " + item.languageTag + " debe ser la página HTTPS oficial del ID MDC verificado.");
     }
     if (typeof item.verifiedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(item.verifiedAt) ||
         Number.isNaN(Date.parse(item.verifiedAt + "T00:00:00Z")) ||
@@ -238,7 +246,9 @@ export function validateCommonVoiceLicenseManifest(manifest, { catalog, datasetV
     }
     assertArea2CommonVoiceLocaleAttestation({languageTag:item.languageTag,datasetUrl:url.href,license:item.license,release:datasetVersion});
     attestations.set(item.languageTag, Object.freeze({
-      languageTag: item.languageTag, datasetUrl: url.href, license: item.license, verifiedAt: item.verifiedAt
+      languageTag: item.languageTag, datasetLocale:item.datasetLocale, datasetId:item.datasetId,
+      datasetName:item.datasetName, metadataApiVerified:item.metadataApiVerified,
+      datasetUrl: url.href, license: item.license, verifiedAt: item.verifiedAt
     }));
   }
   for (const tag of requiredTags) {

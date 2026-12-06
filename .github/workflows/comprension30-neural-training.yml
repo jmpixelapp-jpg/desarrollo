@@ -6,11 +6,13 @@ on:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/src/narrative-neural-sequence-evidence-adapter.ts"
+      - "3/src/narrative-neural-external-package.ts"
       - "3/src/contracts.ts"
       - "3/src/multilingual-document-understanding.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
@@ -52,7 +54,7 @@ jobs:
         run: npm run build
       - name: Test RNN architecture, calibration isolation and narrative integration
         working-directory: 3
-        run: node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs
+        run: node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs
       - name: Train and evaluate on DATA-77 with validation calibration
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Upload model checkpoint and aggregate report

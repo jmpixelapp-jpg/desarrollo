@@ -146,7 +146,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
     invariant(Number.isSafeInteger(epochs) && epochs>=1 && epochs<=100, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
-    invariant(examples.length*maxTokens*hiddenSize*hiddenSize*epochs<=1_500_000_000, "Presupuesto computacional excedido.");
+    invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=1_500_000_000, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};

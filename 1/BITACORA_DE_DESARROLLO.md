@@ -1,5 +1,20 @@
 ## 2026-12-05 — evaluación holdout interna del entrenamiento estadístico autorizado
 
+## 2026-12-06 — puente de entrenamiento RUNTIME-30 ← DATA-30 (30 idiomas / 97 tags)
+
+**Rama:** `runtime30/data30-owned-corpus-training-20261206`
+
+- Se añadió `1/scripts/train-data30-owned-neural-runtime30.mjs` para conectar el corpus original de Área 2 con el entrenador neuronal propio de Área 1 mediante JSONL y manifiestos; no importa código fuente de Área 2.
+- El cargador valida el registro del corpus, el registro canónico de objetivos 30/97, los 15 shards, hashes SHA-256, 1.940 documentos, 30 idiomas base, 97 tags y 20 escritos por tag.
+- Se rechazan procedencias incompatibles: texto humano no declarado, contenido de terceros, gold, textos/IDs duplicados, tag no catalogado, idioma base discordante, texto vacío o UTF-16 malformado.
+- Se separan 16 documentos de entrenamiento y cuatro de holdout por tag (1.552/388) mediante orden estable SHA-256 de documentId; la partición no depende del orden de archivos.
+- El checkpoint y el reporte se escriben fuera del repositorio con permisos privados. El reporte registra hashes, cantidades, métricas y clasificación sintética, sin almacenar texto fuente.
+- Se añadió el comando `npm run train:data30-owned-neural` y seis pruebas de integración/validación, incluida lectura del corpus real comprometido.
+- El propietario amplió expresamente el permiso de entrenamiento neuronal para incluir el corpus propio DATA-30. Esta vía se mantiene separada de las 30 fuentes externas autorizadas y no convierte datos sintéticos en corpus humano ni gold.
+- **Estado:** pipeline y pruebas escritos; entrenamiento completo no ejecutado ni acreditado todavía. CI pendiente. No se declara checkpoint entrenado.
+- **Próximo paso:** ejecutar build, suite focal y suite completa; corregir errores; después ejecutar entrenamiento privado real y auditar memorización/regurgitación antes de conservar o distribuir el checkpoint. En paralelo continuar la adquisición externa y el desarrollo del motor generativo.
+
+
 - Cada texto de la allowlist se divide por puntos de código en un 75% inicial para entrenamiento y 25% final reservado. Los fragmentos de entrenamiento son de hasta 1.000 puntos de código para mantener límites de memoria.
 - El holdout se mantiene separado del acumulador. Tras finalizar el perfil, el scorer compara cada fragmento reservado con los 30 perfiles y registra top-1, top-3 y rango por idioma, sin imprimir ni conservar texto.
 - La medida es **interna a la misma obra** y está explícitamente marcada como no gold/no independiente; sirve para diagnosticar perfiles antes de ensayar otros dominios.
@@ -2840,18 +2855,3 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
-
-
-## 2026-12-06 — puente de entrenamiento RUNTIME-30 ← DATA-30 (30 idiomas / 97 tags)
-
-**Rama:** `runtime30/data30-owned-corpus-training-20261206`
-
-- Se añadió `1/scripts/train-data30-owned-neural-runtime30.mjs` para conectar el corpus original de Área 2 con el entrenador neuronal propio de Área 1 mediante JSONL y manifiestos; no importa código fuente de Área 2.
-- El cargador valida el registro del corpus, el registro canónico de objetivos 30/97, los 15 shards, hashes SHA-256, 1.940 documentos, 30 idiomas base, 97 tags y 20 escritos por tag.
-- Se rechazan procedencias incompatibles: texto humano no declarado, contenido de terceros, gold, textos/IDs duplicados, tag no catalogado, idioma base discordante, texto vacío o UTF-16 malformado.
-- Se separan 16 documentos de entrenamiento y cuatro de holdout por tag (1.552/388) mediante orden estable SHA-256 de documentId; la partición no depende del orden de archivos.
-- El checkpoint y el reporte se escriben fuera del repositorio con permisos privados. El reporte registra hashes, cantidades, métricas y clasificación sintética, sin almacenar texto fuente.
-- Se añadió el comando `npm run train:data30-owned-neural` y seis pruebas de integración/validación, incluida lectura del corpus real comprometido.
-- El propietario amplió expresamente el permiso de entrenamiento neuronal para incluir el corpus propio DATA-30. Esta vía se mantiene separada de las 30 fuentes externas autorizadas y no convierte datos sintéticos en corpus humano ni gold.
-- **Estado:** pipeline y pruebas escritos; entrenamiento completo no ejecutado ni acreditado todavía. CI pendiente. No se declara checkpoint entrenado.
-- **Próximo paso:** ejecutar build, suite focal y suite completa; corregir errores; después ejecutar entrenamiento privado real y auditar memorización/regurgitación antes de conservar o distribuir el checkpoint. En paralelo continuar la adquisición externa y el desarrollo del motor generativo.

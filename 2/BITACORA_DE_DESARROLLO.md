@@ -3993,3 +3993,16 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - **Entrenamiento no lanzado**: esta sesión no dispone de despacho de workflow ni runner/terminal Node con acceso al corpus privado. La búsqueda de ejecuciones del commit previo no encontró runs; no se fabricó un checkpoint.
 - Próximos pasos obligatorios: (1) arquitectura contextual y pérdidas/cabezas específicas por tarea; (2) ingestión verificable del corpus ONU y otras fuentes elegibles; (3) supervisión auténtica para semántica, morfología, sintaxis y demás tareas; (4) gate unificado 9 tareas × 97 tags; (5) runner privado con CI, checkpoint y métricas auditables.
 - Alcance respetado: solo Área 2 / DATA-30; sin cambios en `1/` ni `3/`.
+
+
+## 2026-12-06 — DATA-224: corrección del gradiente usando pesos del forward pass
+
+- Auditoría del algoritmo detectó un error matemático en `trainOne()`: el gradiente hacia estados ocultos se calculaba con `decoderWeights` después de haberlos actualizado en el mismo paso; de forma análoga, el gradiente hacia el embedding de tarea se calculaba con `encoderWeights` ya modificados. Eso no respeta la regla de la cadena del forward pass y produce una aproximación inconsistente del gradiente.
+- Corrección: tomar snapshots de las matrices decoder y encoder antes de actualizar parámetros y utilizarlos para propagar gradientes; las actualizaciones siguen aplicándose a las matrices entrenables.
+- Versión experimental incrementada a `0.1.1-experimental`.
+- Regresión ampliada: para las nueve tareas, cada época debe reportar pérdida finita y todas las matrices entrenadas deben conservar parámetros finitos. Esto comprueba estabilidad numérica básica, no demuestra corrección completa del gradiente ni calidad lingüística.
+- Fundamento matemático consultado: derivación de backpropagation de University of Toronto; la propagación hacia capas previas utiliza los pesos de la conexión del forward pass antes de aplicar la actualización. Fuente: https://www.teach.cs.toronto.edu/~csc311notes/neural_networks/backpropagation.html
+- Commits: motor `402e25c6961d8f61d4cd98a641c23e5a5f20210b`; prueba `c70f35e9a226e885e906fa723be970450f6523cc`.
+- **Validación aún no ejecutada**: esta conexión no proporciona runtime Node. La prueba quedó incorporada, pero no se informa como aprobada hasta que CI la ejecute.
+- No se inició entrenamiento: esta corrección mejora la consistencia del gradiente del baseline; no implementa aún las nueve pérdidas específicas ni resuelve las brechas de corpus y runner descritas en DATA-223.
+- Próximos pasos: pruebas de gradiente por diferencias finitas; cabezas y pérdidas específicas por tarea; encoder contextual con orden; corpus supervisados auténticos y cobertura 9 × 97; runner privado y entrenamiento conjunto verificable.

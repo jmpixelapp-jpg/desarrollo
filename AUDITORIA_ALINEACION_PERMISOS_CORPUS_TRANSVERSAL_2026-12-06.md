@@ -1,7 +1,7 @@
 # Auditoría de reconciliación documental — autorización transversal de corpus externos
 
 **Fecha de corte:** 2026-12-06  
-**Rama:** `docs/final-project-wide-docs-reconciliation-20261206-v2`  
+**Rama:** `docs/final-reconciliation-mainline-20261206`  
 **Ámbito:** autoridad documental, instrucciones operativas, políticas de corpus, planes, índices y registros históricos de RUNTIME-30, DATA-30 y COMPRENSIÓN-30.  
 **Estado:** reconciliación focalizada aplicada; no se declara una auditoría integral de todos los archivos.
 
@@ -43,6 +43,8 @@ Los estados de 0/30, 0/97, 0/291, falta de gold y revisión humana se conservan 
 Esta PR es documental. No modifica scripts, importadores, guards, workflows, manifiestos ni allowlists ejecutables. Por tanto:
 
 - los entrypoints DATA-78/126/127 y otros flujos heredados que hoy están desactivados no se han reactivado;
+- los launchers Windows históricos siguen sujetos a hard-stop; el test de CI distingue ese bloqueo de los flujos dedicados permitidos, como el entrenador de literatura de RUNTIME-30, que conserva su allowlist exacta;
+- el workflow de integración Área 2→3 todavía muestra el paso «External corpus overlap audit (retired by reference-only owner policy)» como omitido. La etiqueta «reference-only owner policy» es histórica y no describe la autorización vigente; el paso omitido tampoco demuestra que todos los usos externos estén bloqueados;
 - la allowlist de entrenamiento de RUNTIME-30 no se ha ampliado;
 - no se afirma que se haya descargado, procesado o entrenado ningún corpus por el hecho de existir autorización;
 - las cuarentenas source-specific siguen vigentes.
@@ -56,7 +58,7 @@ La documentación distingue ahora autorización legal del propietario, derechos 
 - Relectura de los documentos rectores modificados y cotejo de las diferencias respecto de `main`.
 - La rama se creó sobre `main` y se reconciliaron cambios concurrentes de los documentos rectores de permisos/estado.
 - CI y workflows de esta rama deben verificarse sobre su HEAD final antes de declarar aprobación.
-- **No se afirma que los 1.048 Markdown hayan sido leídos individualmente ni que se haya certificado ausencia absoluta de contradicciones en todo archivo, código, workflow o manifiesto.** Los documentos históricos y técnicos no seleccionados requieren auditoría integral posterior.
+- **No se afirma que los 1.049 Markdown hayan sido leídos individualmente ni que se haya certificado ausencia absoluta de contradicciones en todo archivo, código, workflow o manifiesto.** Los documentos históricos y técnicos no seleccionados requieren auditoría integral posterior.
 
 ## 7. Criterio de cierre
 

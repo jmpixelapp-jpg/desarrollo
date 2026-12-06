@@ -84,6 +84,15 @@ test("the expandable training registry covers all 30 languages and permitted sou
   assert.ok(types["cc0-repository-file"] > 75, "the CC0 source family must remain expandable beyond its initial batch");
   assert.equal(types["project-gutenberg"], 2);
   assert.equal(types["commons-public-domain-scan"], 1);
+  assert.equal(types["common-voice-sentence-collector"], 31);
+  assert.equal(new Set(registry.sources.filter(item=>item.sourceType==="common-voice-sentence-collector").map(item=>item.languageBase)).size, 30);
+  for (const source of registry.sources.filter(item=>item.sourceType==="common-voice-sentence-collector")) {
+    assert.equal(source.collectionLicense,"CC0-1.0");
+    assert.equal(source.workLicense,"CC0-1.0");
+    assert.equal(source.cc0Verified,true);
+    assert.match(source.path,/^server\/data\/.+\/sentence-collector\.txt$/u);
+    assert.equal(source.sourceCommit,"f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8");
+  }
   for (const source of registry.sources) {
     assert.equal(assertApprovedTestValidationSource(source), true, source.languageBase);
   }

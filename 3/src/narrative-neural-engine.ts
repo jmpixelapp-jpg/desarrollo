@@ -1,8 +1,8 @@
 /**
  * COMPRENSIÓN-30 — motor neuronal narrativo original (prototipo entrenable).
  *
- * Implementación propia en TypeScript/JavaScript puro: codificador Unicode por
- * n-gramas + red densa tanh + cabezas softmax independientes por tarea.
+ * Implementación propia en TypeScript/JavaScript puro: codificador secuencial Unicode
+ * con contexto y posiciones relativas + red densa tanh + cabezas softmax por tarea.
  * No carga modelos, pesos, código ni servicios de terceros.
  *
  * El modelo clasifica unidades de evidencia anotadas; no sustituye todavía la

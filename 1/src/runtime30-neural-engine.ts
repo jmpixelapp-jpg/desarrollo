@@ -4,6 +4,7 @@
  * No es un LLM ni un parser. No escribe archivos ni conserva textos fuente.
  */
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
+import { resolveLanguageTag } from "./language-catalog.js";
 import type {
   Runtime30EngineRequest,
   Runtime30EngineResponse,
@@ -75,7 +76,15 @@ export function trainRuntime30NeuralModel(
   if (!/^[a-f0-9]{64}$/iu.test(options.manifestSha256)) throw new Error("A SHA-256 manifest hash is required.");
   const sourceIds = [...new Set(documents.map((document) => document.sourceId))].sort();
   if (sourceIds.some((id) => !options.authorizedSourceIds.has(id))) throw new Error("Training blocked: a source is not in the approved RUNTIME-30 allowlist.");
-  if (documents.some((document) => document.text.length === 0 || document.languageTag.length === 0)) throw new Error("Training documents must have non-empty text and language tags.");
+  if (documents.some((document) =>
+    typeof document.sourceId !== "string" || document.sourceId.trim().length === 0 ||
+    typeof document.text !== "string" || document.text.length === 0 ||
+    typeof document.languageTag !== "string" ||
+    resolveLanguageTag(document.languageTag).status !== "catalogued" ||
+    resolveLanguageTag(document.languageTag).canonicalTag !== document.languageTag
+  )) {
+    throw new Error("Training documents require non-empty source IDs/text and exact canonical RUNTIME-30 language tags.");
+  }
   const seed=options.seed??30_120_626, epochs=options.epochs??3, learningRate=options.learningRate??0.025;
   const embeddingSize=options.embeddingSize??24, maxVocabulary=options.maxVocabulary??DEFAULT_MAX_VOCABULARY;
   if(!Number.isInteger(epochs)||epochs<1||epochs>MAX_EPOCHS)throw new Error("epochs must be between 1 and 20.");

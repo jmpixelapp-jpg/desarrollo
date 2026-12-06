@@ -37,7 +37,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: runtime30-approved-literature-training-${{ github.ref }}
+  group: runtime30-approved-literature-training-v2-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

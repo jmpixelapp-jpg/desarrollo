@@ -61,6 +61,7 @@ export interface MultilingualDocumentUnderstandingOptions {
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
   readonly semanticAnnotations?: MultilingualDocumentSemanticAnnotations;
   readonly neuralEngine?: NarrativeNeuralSequenceEngine;
+  /** Optional pool: prefers an admitted external specialist for an exact tag, otherwise the project model. */
   readonly neuralEngines?: readonly NarrativeNeuralSequenceEngine[];
   /** Estado del capítulo anterior; persistir el devuelto en report.neuralMemoryState. */
   readonly neuralMemoryState?: NarrativeNeuralSequenceMemoryState;

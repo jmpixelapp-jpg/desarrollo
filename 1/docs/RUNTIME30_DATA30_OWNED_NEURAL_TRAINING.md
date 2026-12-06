@@ -90,8 +90,8 @@ La evaluación es interna y sobre datos sintéticos del mismo proyecto. No equiv
 ## 8. Próximos pasos
 
 
-- Ejecutar type-check, suite focal y suite completa de Área 1.
-- Ejecutar el entrenamiento privado real y registrar el resultado exacto.
-- Añadir auditoría de memorización y prueba adversarial de extracción antes de conservar o distribuir el checkpoint.
+- Ejecutar type-check, suite focal y suite completa de Área 1 sobre el HEAD documental actualizado.
+- Ejecutar el segundo experimento añadido al workflow: vocabulario máximo 2.048, embedding 8, una época, learning rate 0,02 y semilla 30120627; comparar sus métricas por tag contra el baseline 512/4 antes de elegir configuración.
+- Añadir auditoría de memorización y prueba adversarial de extracción antes de conservar o distribuir cualquier checkpoint.
 - Comparar por tag la pérdida y exactitud, detectar idiomas/variantes con desempeño deficiente y corregir el modelo sin ocultar resultados.
 - En paralelo, DATA-30 continúa adquiriendo fuentes externas autorizadas y ampliando corpus; no se detiene por este entrenamiento.

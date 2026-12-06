@@ -1308,3 +1308,21 @@ export type {
   LanguageInterpretationReconciliationFailure,
   LanguageInterpretationReconciliationResult
 } from "./language-interpretation-reconciliation.js";
+
+
+export {
+  Runtime30NeuralEngine,
+  trainRuntime30NeuralModel,
+  predictRuntime30NextCodePoint,
+  serializeRuntime30NeuralCheckpoint,
+  parseRuntime30NeuralCheckpoint,
+  RUNTIME30_NEURAL_SCHEMA,
+  RUNTIME30_NEURAL_VERSION,
+} from "./runtime30-neural-engine.js";
+export type {
+  Runtime30TrainingDocument,
+  Runtime30NeuralTrainingOptions,
+  Runtime30NeuralCheckpoint,
+  Runtime30NeuralPrediction,
+  Runtime30NeuralEngineOptions,
+} from "./runtime30-neural-engine.js";

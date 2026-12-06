@@ -5,6 +5,8 @@
 **Estado:** protocolo operativo preparado; ejecución humana pendiente  
 **Ámbito:** 30 idiomas base / 97 variantes objetivo
 
+> **Alcance de este plan:** recepción y validación humana de originales propios o contribuciones humanas nuevas para la aceptación gold. No es una prohibición de corpus externos: su uso separado como datos de desarrollo, entrenamiento, calibración, regresión o evaluación se rige por `PROJECT_PERMISSIONS.md` (sección de COMPRENSIÓN-30) y `docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`. Los datos externos no se cuentan como aportes humanos propios ni gold independiente.
+
 ## 1. Decisión de cierre
 
 La integración técnica está implementada y el workflow transversal más reciente terminó en `success` para el commit `a7b84b169c54e9e1b135aea7010749530bc2115a`. Esto no equivale a aceptación lingüística.
@@ -31,7 +33,7 @@ El estado publicado en el catálogo operativo al corte es **0/97 variantes READY
 
 ## 3. Política de contenido y derechos (bloqueante)
 
-Aplicar siempre `PROJECT_PERMISSIONS.md` y `AGENTS.md`:
+Aplicar `PROJECT_PERMISSIONS.md` (sección específica de COMPRENSIÓN-30) y `docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`. `AGENTS.md` regula RUNTIME-30 (Área 1) y no se extrapola como política de Área 3:
 
 - Corpus externos: su uso como datos de desarrollo, entrenamiento, calibración y evaluación de componentes propios está autorizado por el propietario conforme a la política específica de COMPRENSIÓN-30 y sujeto a derechos/licencias por fuente. No se deben confundir estos datos con originales propios ni con gold humano independiente.
 - Una etiqueta CC0/dominio público no sustituye la verificación de titularidad, alcance, privacidad, procedencia y condiciones de la fuente. El uso de corpus externos como datos está autorizado para Área 3 cuando la revisión individual documente que la licencia y los términos cubren la finalidad prevista; no confundirlos con corpus propio ni gold humano.

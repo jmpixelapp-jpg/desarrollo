@@ -1,0 +1,31 @@
+name: DATA-30 acquire and inventory Universal Dependencies 2.19
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - "2/scripts/acquire-ud-2.19.mjs"
+      - ".github/workflows/data30-acquire-ud.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data30-ud-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire-ud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Download UD 2.19 and inspect per-treebank rights and annotations
+        run: node 2/scripts/acquire-ud-2.19.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data30-ud-2.19-inventory-${{ github.run_id }}
+          path: 2/.private-training-corpus/sources/ud-v2.19/
+          if-no-files-found: error
+          retention-days: 30

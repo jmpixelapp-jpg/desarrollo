@@ -49,7 +49,7 @@ Se añadió `src/multilingual-surface-analysis.ts`, exportado desde `src/index.t
 
 ## RESPONSABILIDAD VIGENTE — COMPRENSIÓN-30
 
-DATA-30 conserva la adquisición primaria, preparación y custodia de paquetes compartidos conforme a sus contratos. Esa asignación no restringe la autorización transversal ni impide que Área 3 investigue, seleccione, adquiera y utilice directamente fuentes/corpus externos admitidos para sus componentes propios, sujeto a derechos y términos por fuente/release. Cuando Área 3 use el circuito de intake o los contratos de paquetes de DATA-30, debe coordinar con Área 2 y respetar sus manifiestos, controles y custodia; no debe invadir ni modificar la carpeta de otra área. Área 3 no duplica el intake primario compartido, pero puede gestionar fuentes independientes autorizadas bajo su política. No llamar comprensión a métricas superficiales.
+DATA-30 conserva la adquisición primaria, preparación y custodia de paquetes compartidos conforme a sus contratos. Esa asignación no restringe la autorización transversal ni impide que Área 3 investigue, seleccione y utilice fuentes/corpus externos admitidos para sus componentes propios, sujeto a derechos y términos por fuente/release. Área 3 solo realiza adquisición directa cuando un contrato/ficha de fuente y la política aplicable se la asignen expresamente. Cuando Área 3 use el circuito de intake o los contratos de paquetes de DATA-30, debe coordinar con Área 2 y respetar sus manifiestos, controles y custodia; no debe invadir ni modificar la carpeta de otra área. Área 3 no duplica el intake primario compartido, pero puede gestionar fuentes independientes autorizadas bajo su política. No llamar comprensión a métricas superficiales.
 
 ## Control automático de desarrollo propio
 

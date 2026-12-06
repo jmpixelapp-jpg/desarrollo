@@ -14,11 +14,9 @@ const AREA=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const REGISTRY=path.join(AREA,"data","external-corpus","authorized-literature-sources-v1.json");
 const MCM="tideswellgroup/multilingual-classics-markdown";
 const PIN="9b46e42725b2a7409d057eed93498682a3801099";
-const COMMON_VOICE="common-voice/common-voice";
-const COMMON_VOICE_PIN="f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8";
 const MIN=4000,MIN_SOURCE_SAMPLE=16,DEFAULT_MAX=120000,RUNTIME_CHUNK=12000;
 const LANGS=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
-const HOSTS=new Set(["raw.githubusercontent.com","www.gutenberg.org","gutenberg.org","upload.wikimedia.org","commons.wikimedia.org","id.wikisource.org","www.wipo.int","commonvoice.mozilla.org"]);
+const HOSTS=new Set(["raw.githubusercontent.com","www.gutenberg.org","gutenberg.org","upload.wikimedia.org","commons.wikimedia.org","id.wikisource.org","www.wipo.int"]);
 function fail(message,code="RUNTIME30_TEXT_VALIDATION_FAILED"){throw Object.assign(new Error(message),{code});}
 
 /** Run independent source acquisitions with a small bounded worker pool.
@@ -198,78 +196,6 @@ async function cc0Proof(deps){
  if(parsed.corpus!=="multilingual-classics-markdown"||parsed.books?.length!==144)fail("Pinned corpus manifest mismatch.","SOURCE_MANIFEST_INVALID");
  return {manifest:parsed,manifestSha256:hash(manifest.bytes),licenseSha256:hash(license.bytes)};
 }
-async function commonVoiceProof(deps){
- const base="https://raw.githubusercontent.com/"+COMMON_VOICE+"/"+COMMON_VOICE_PIN+"/";
- const [license,readme,termsPage]=await Promise.all([
-  getText(base+"server/data/LICENSE","Common Voice data CC0 licence",100000,deps),
-  getText(base+"README.md","Common Voice data provenance README",200000,deps),
-  getText("https://commonvoice.mozilla.org/terms/en.html","Common Voice contributor CC0 terms",200000,deps)
- ]);
- const terms=htmlText(termsPage.text);
- if(!license.text.startsWith("CC0 1.0 Universal")||
-    !readme.text.includes("The majority of our sentence text in `/server/data`")||
-    !readme.text.includes("released under a [CC0 public domain Creative Commons license]")||
-    !readme.text.includes("europarl-VERSION-LANG.txt")||
-    !terms.includes("Creative Commons CC0 public domain dedication")||
-    !terms.includes("entirely your own creation")||
-    !terms.includes("do not infringe on any third parties")||
-    !terms.includes("not post, distribute, or mirror any Common Voice dataset")) {
-  fail("Common Voice sentence-collector CC0/source-scope proof is incomplete.","SOURCE_LICENSE_UNVERIFIED");
- }
- return {
-  commit:COMMON_VOICE_PIN,
-  licenseSha256:hash(license.bytes),
-  readmeSha256:hash(readme.bytes),
-  termsSha256:hash(termsPage.bytes),
-  licenseUrl:"https://github.com/"+COMMON_VOICE+"/blob/"+COMMON_VOICE_PIN+"/server/data/LICENSE",
-  readmeUrl:"https://github.com/"+COMMON_VOICE+"/blob/"+COMMON_VOICE_PIN+"/README.md",
-  termsUrl:"https://commonvoice.mozilla.org/terms/en.html"
- };
-}
-function commonVoiceUrl(source){
- return "https://raw.githubusercontent.com/"+COMMON_VOICE+"/"+COMMON_VOICE_PIN+"/"+source.path.split("/").map(encodeURIComponent).join("/");
-}
-function gitBlobSha1(bytes){
- const header=new TextEncoder().encode("blob "+bytes.length+"\0");
- const blob=new Uint8Array(header.length+bytes.length);
- blob.set(header,0);blob.set(bytes,header.length);
- return createHash("sha1").update(blob).digest("hex");
-}
-async function acquireCommonVoiceSentenceCollector(source,proof,deps){
- assertApprovedTestValidationSource(source);
- if(!proof||proof.commit!==COMMON_VOICE_PIN||
-    source.licenseProofUrl!==proof.licenseUrl||source.sourceProofUrl!==proof.readmeUrl||source.termsProofUrl!==proof.termsUrl) {
-  fail("Common Voice CC0 proof does not match the pinned source registry.","SOURCE_LICENSE_UNVERIFIED");
- }
- const file=await getText(commonVoiceUrl(source),source.sourceId,70*1024*1024,deps);
- if(file.bytes.length!==source.blobSize||gitBlobSha1(file.bytes)!==source.blobSha) {
-  fail("Common Voice sentence-collector file does not match the pinned Git blob.","SOURCE_HASH_MISMATCH");
- }
- const text=file.text.replace(/\r\n?/gu,"\n").trim();
- let recordCount=0,lineHasContent=false;
- for(let index=0;index<text.length;index++){
-  const code=text.charCodeAt(index);
-  if(code===10){if(lineHasContent)recordCount++;lineHasContent=false;}
-  else if(code!==9&&code!==13&&code!==32)lineHasContent=true;
- }
- if(lineHasContent)recordCount++;
- if(text.length<MIN||recordCount<100) {
-  fail("Common Voice sentence-collector file is too small or has too few non-empty records.","SOURCE_TEXT_TOO_SHORT");
- }
- return {
-  text,
-  rawSha256:hash(file.bytes),
-  textSha256:hash(new TextEncoder().encode(text)),
-  rawBytes:file.bytes.length,
-  recordCount,
-  license:"CC0-1.0",
-  sourceUrl:commonVoiceUrl(source),
-  proofUrl:source.licenseProofUrl,
-  sourceProofUrl:source.sourceProofUrl,
-  sentencePolicyUrl:source.sentencePolicyUrl,
-  ocr:null
- };
-}
 async function acquireCc0(source,proof,deps){
  assertApprovedTestValidationSource(source);
  const item=proof.manifest.books.find(entry=>entry.path===source.path);
@@ -315,7 +241,6 @@ async function acquireIndonesian(source,deps){
 }
 async function acquire(source,proof,deps){
  if(source.sourceType==="cc0-repository-file")return acquireCc0(source,proof,deps);
- if(source.sourceType==="common-voice-sentence-collector")return acquireCommonVoiceSentenceCollector(source,proof.commonVoice,deps);
  if(source.sourceType==="project-gutenberg")return acquireGutenberg(source,deps);
  if(source.sourceType==="commons-public-domain-scan")return acquireIndonesian(source,deps);
  fail("Source family is not allowlisted.","SOURCE_NOT_ALLOWLISTED");
@@ -497,6 +422,7 @@ export function executeRuntimeOnRealText(languageBase,value,chunkIndex=0){
 async function loadRegistry(deps){
  const registry=deps.registry??JSON.parse(await readFile(REGISTRY,"utf8"));
  if(registry?.schemaVersion!=="1.0.0"||registry.registryId!=="RUNTIME-30-LITERATURE-TRAINING-2026-12-05"||registry.policyId!==EXTERNAL_CORPUS_POLICY_ID||registry.purpose!=="unbounded-by-source-count statistical, private own-neural-model and specialist pretraining for RUNTIME-30 across 30 target languages, using any individually verified CC0/public-domain works in the versioned allowlist"||registry.neuralTrainingPolicyId!=="OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06"||registry.neuralTrainingAllowed!==true||registry.neuralCheckpointCreationAllowed!==true||registry.neuralCheckpointPublicArtifactsAllowed!==false||registry.neuralCheckpointRepositoryCommitAllowed!==false||registry.requiredLanguageCount!==30||!Array.isArray(registry.sources)||registry.sources.length<30||registry.trainingAllowed!==true||registry.modelCreationAllowed!==true||registry.derivedProfileCreationAllowed!==true||registry.rawTextPersistenceAllowed!==false||registry.rawTextUploadedAllowed!==false||registry.rawTextCommittedAllowed!==false)fail("Owner training source registry invalid.","SOURCE_REGISTRY_INVALID");
+ if(registry.sources.some(source=>source.sourceType==="common-voice-sentence-collector"||/common-voice|mozilla/i.test(JSON.stringify(source))))fail("Common Voice/Mozilla is explicitly excluded by owner policy.","SOURCE_NOT_ALLOWLISTED");
  const languages=registry.sources.map(source=>source.languageBase);
  const sourceIds=registry.sources.map(source=>source.sourceId);
  const presentLanguages=new Set(languages);
@@ -509,9 +435,7 @@ async function loadRegistry(deps){
 export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  const registry=await loadRegistry(deps);
  const baseProof=deps.cc0Proof??await cc0Proof(deps);
- const hasCommonVoice=registry.sources.some(source=>source.sourceType==="common-voice-sentence-collector");
- const commonVoice=hasCommonVoice?(deps.commonVoiceProof??(deps.acquireImpl?null:await commonVoiceProof(deps))):null;
- const proof={...baseProof,commonVoice};
+ const proof=baseProof;
  const maxConcurrentSources=options.maxConcurrentSources??3;
  const sources=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;

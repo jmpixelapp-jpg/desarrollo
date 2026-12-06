@@ -732,15 +732,15 @@ export async function main(argv = process.argv.slice(2)) {
   if (args.help) {
     process.stdout.write([
       "External training-only corpus — Área 2",
-      "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
-      "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --license-manifest ./cv-v27-licenses.json --input ./validated_sentences.tsv",
-      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
-      "Common Voice multiidioma: npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root --license-manifest ./cv-v27-licenses.json",
+      "Common Corpus generic import is disabled; use the dedicated pinned CC0 Parquet shard acquisition.",
+      "Mozilla Common Voice is rejected by owner instruction; no credentials or downloads are used.",
+      "Wikidata exact language tags: npm --prefix 2 run acquire:wikidata-exact-language-tags",
+      "PleIAs CC0-only shard: npm --prefix 2 run acquire:pleias-cc0-parquet-shard",
       "CC-BY/ODC-By: añade --allow-attribution.",
       "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
-      "Common Voice importa solo sentence de validated_sentences.tsv cuando is_used=true y clips_count>=1; nunca audio, IDs de hablante ni demografía.",
+      "Las rutas históricas de Common Voice permanecen deshabilitadas por instrucción del propietario.",
       "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256.",
-      "Common Voice escanea validated_sentences.tsv bajo carpetas de locale; exige attestation CC0-1.0 por locale y mide tags faltantes."
+      "Las etiquetas regionales se admiten únicamente cuando la fuente nueva contiene el BCP-47 exacto."
     ].join("\n") + "\n");
     return 0;
   }

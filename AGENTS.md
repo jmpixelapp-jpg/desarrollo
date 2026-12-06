@@ -22,7 +22,7 @@ Texto bruto solo en memoria; PDF e imágenes OCR solo en temporales privados que
 
 ## Fuentes que siguen bloqueadas
 
-Para RUNTIME-30, Tatoeba, Universal Dependencies, LitBank, StorySparkQA y cualquier fuente no verificada permanecen bloqueados hasta que cada obra/recurso supere los controles CC0/dominio público y se registre en la allowlist ampliable. Para DATA-30, Wikisource requiere revisión por obra/jurisdicción y pin exacto; PleIAs full-text y Tatoeba histórico siguen bloqueados según el registro de Área 2. COMPRENSIÓN-30 se rige por su política específica. No extender permisos por analogía ni eludir autenticación, paywalls, límites API o condiciones de acceso.
+Para RUNTIME-30, Tatoeba, Universal Dependencies, LitBank, StorySparkQA y cualquier fuente no verificada permanecen bloqueados hasta que cada obra/recurso supere los controles CC0/dominio público y se registre en la allowlist ampliable. Para DATA-30, Tatoeba solo aporta frases originales CC0 (20/30 idiomas base, sin traducciones ni tags regionales inferidos); PleIAs solo aporta documentos individuales PD/CC0 fijados por shard y hash (el shard validado actual contiene 18 documentos PD alemanes y carece de test para sintaxis, comprensión y generación); Wikisource requiere revisión por obra/jurisdicción y transcripción CC0. No usar FineWeb-2 mientras permanezca en hold. No contar una adquisición como entrenamiento hasta que el workflow de entrenamiento termine y publique su checkpoint. COMPRENSIÓN-30 se rige por su política específica. No extender permisos por analogía ni eludir autenticación, paywalls, límites API o condiciones de acceso.
 
 ## Cinco desarrollos RUNTIME-30 en paralelo
 

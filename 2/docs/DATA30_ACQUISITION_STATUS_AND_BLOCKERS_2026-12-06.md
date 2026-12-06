@@ -8,6 +8,23 @@ El clasificador reutilizable está en `2/scripts/data30-rights-policy.mjs`; sus 
 
 ## Fuentes y estado comprobado
 
+## Selección definitiva de manifiestos para el entrenamiento conjunto
+
+La selección queda cerrada en el registro ejecutable `2/data/source-manifests/DATA30_SELECTED_PD_CC0_TRAINING_SOURCES_2026-12-06.json`. Se requieren exactamente **cinco fuentes**:
+
+1. **ONU Parallel Corpus v1.0 — dominio público:** traducción paralela, seis idiomas base.
+2. **Wikidata Lexeme — CC0-1.0:** morfología y rasgos gramaticales; artefacto adquirido, 27/30 códigos base con filas.
+3. **Wikidata estructurado — CC0-1.0:** relaciones semánticas estructuradas; adquisición aún en curso.
+4. **Mozilla Common Voice Text Language Identification — CC0-1.0:** reconocimiento lingüístico; además proxies machine-derived de sintaxis, cloze/comprensión, continuación/generación y variante regional solo para tags exactos presentes en el origen.
+5. **Tres corpus MDC seleccionados — CC0-1.0/dominio público según ficha individual:** pares adyacentes para contexto/generación y relaciones estructuradas del World Factbook para semántica.
+
+**UD 2.19 no forma parte de los cinco manifiestos de entrenamiento.** Se conserva como inventario de auditoría, pero su único treebank PD/CC0 no coincide con ningún tag DATA-30; no aporta filas utilizables.
+
+El constructor necesita las cinco fuentes porque su combinación cubre los nueve objetivos. No se admite sustituir una fuente ausente con texto sintético, corpus del proyecto ni licencias no aprobadas. El workflow actualizado ya no espera ni descarga UD como fuente de entrenamiento.
+
+**Bloqueo operativo actual:** ONU y Wikidata Lexeme ya tienen artefactos; Wikidata estructurado sigue consultando; Common Voice y los tres corpus MDC no han publicado datos porque falta el secreto GitHub `MDC_API_KEY`. Sin ese secreto no existen los manifiestos descargables de esas dos fuentes y no se puede completar la cobertura de los nueve objetivos. Aceptar las condiciones del proveedor y guardar el token en GitHub Actions Secrets es el único paso manual; nunca compartirlo en el chat.
+
+
 ### ONU Parallel Corpus v1.0 — dominio público
 
 - Fuente oficial: https://www.un.org/dgacm/en/content/uncorpus
@@ -88,7 +105,7 @@ Fuentes auténticas verificadas actualmente:
 
 **El corpus original generado para el proyecto queda excluido del entrenamiento** porque no tiene una dedicación PD/CC0 verificable. El constructor nuevo rechaza cualquier registro que no sea `public-domain` o `CC0-1.0`, incluso si es machine-derived.
 
-El constructor ya no usa el corpus original ni proxies derivados de ese corpus. Requiere seis artefactos de adquisición: UD (inventario aunque sea vacío), ONU, Wikidata estructurado, Wikidata Lexeme, Common Voice y los tres corpus MDC CC0 seleccionados. La puerta de auditoría rechaza cualquier registro cuya base de derechos no sea PD o CC0, sea source-annotated o machine-derived. Si falta Common Voice o MDC, el entrenamiento se detiene; no degrada silenciosamente a datos no autorizados. El entrenamiento compartido no debe considerarse evidencia de dominio real mientras no existan evaluación independiente y cobertura por tag.
+El constructor ya no usa el corpus original ni proxies derivados de ese corpus. Requiere cinco manifiestos de adquisición: UD (inventario aunque sea vacío), ONU, Wikidata estructurado, Wikidata Lexeme, Common Voice y los tres corpus MDC CC0 seleccionados. La puerta de auditoría rechaza cualquier registro cuya base de derechos no sea PD o CC0, sea source-annotated o machine-derived. Si falta Common Voice o MDC, el entrenamiento se detiene; no degrada silenciosamente a datos no autorizados. El entrenamiento compartido no debe considerarse evidencia de dominio real mientras no existan evaluación independiente y cobertura por tag.
 
 ## Ejecuciones relevantes
 

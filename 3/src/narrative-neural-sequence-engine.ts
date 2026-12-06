@@ -409,7 +409,7 @@ export function selectNarrativeNeuralSequenceEngineForDocument(
     b.exportArtifact().training.examplesSeen - a.exportArtifact().training.examplesSeen
   )[0];
 }
-function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number[],initialState?:readonly number[]):number[]{
+function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):number[]{
   let state=initialState?Array.from(initialState):new Array<number>(hiddenSize).fill(0);
   for(const x of vectors){
     const next=new Array<number>(hiddenSize);

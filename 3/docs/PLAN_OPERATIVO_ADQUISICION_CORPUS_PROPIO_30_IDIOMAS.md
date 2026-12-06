@@ -1,3 +1,5 @@
+> **Alcance y vigencia (2026-12-06):** este plan regula la adquisición de corpus original propio y gold humano para los paquetes de Área 3. Las frases «no usar corpus externos como sustituto» y «no usar ... como si fueran corpus propios» significan que los datos externos no se contabilizan como originales propios ni gold humano; **no prohíben** su uso separado para entrenamiento, calibración, regresión o evaluación de componentes propios. Ese uso está autorizado y se rige por [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md), con revisión de derechos por fuente.
+
 # Plan operativo de adquisición de corpus propios — 30 idiomas
 
 **Fecha:** 2026-11-30  

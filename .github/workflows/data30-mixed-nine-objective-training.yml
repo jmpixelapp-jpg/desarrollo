@@ -7,6 +7,8 @@ on:
       - ".github/workflows/data30-mixed-nine-objective-training.yml"
       - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
       - "2/scripts/audit-data30-mixed-nine-task-dataset.mjs"
+      - "2/scripts/data30-rights-policy.mjs"
+      - "2/tests/data30-rights-policy.test.mjs"
       - "2/scripts/prepare-owned-multitask-proxies.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
       - "2/data/**"

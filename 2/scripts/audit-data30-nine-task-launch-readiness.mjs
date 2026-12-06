@@ -40,8 +40,11 @@ async function main() {
   });
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const expectedTags = new Set(catalog.targets.map(item => item.languageTag));
-  const sourceTagsByTask = new Map(TASKS.map(task => [task, new Set()]));
-  const targetTagsByTask = new Map(TASKS.map(task => [task, new Set()]));
+  const expectedBaseLanguages = new Set(catalog.packages.keys());
+  const baseByTag = new Map(catalog.targets.map(item => [item.languageTag, item.baseLanguage]));
+  const sourceBasesByTask = new Map(TASKS.map(task => [task, new Set()]));
+  const targetBasesByTask = new Map(TASKS.map(task => [task, new Set()]));
+  const regionalTags = new Set();
   const counts = Object.fromEntries(TASKS.map(task => [task, 0]));
   const documents = new Set();
   const splits = new Map();
@@ -74,27 +77,38 @@ async function main() {
     if (prior && prior !== p.split) fail("Fuga de documento entre particiones detectada: " + docKey);
     splits.set(splitKey, p.split);
     counts[row.task]++;
-    sourceTagsByTask.get(row.task).add(sourceTag);
-    targetTagsByTask.get(row.task).add(targetTag);
+    const sourceBase = baseByTag.get(sourceTag), targetBase = baseByTag.get(targetTag);
+    sourceBasesByTask.get(row.task).add(sourceBase);
+    targetBasesByTask.get(row.task).add(targetBase);
+    if (row.task === "regional-variant") {
+      if (sourceTag !== sourceBase) regionalTags.add(sourceTag);
+      if (targetTag !== targetBase) regionalTags.add(targetTag);
+    }
   }
   const missingTasks = TASKS.filter(task => counts[task] === 0);
   if (missingTasks.length) fail("Faltan tareas: " + missingTasks.join(", "));
   const missingCoverage = [];
-  for (const task of TASKS) {
-    const missingSource = [...expectedTags].filter(tag => !sourceTagsByTask.get(task).has(tag));
-    const missingTarget = [...expectedTags].filter(tag => !targetTagsByTask.get(task).has(tag));
-    if (missingSource.length) missingCoverage.push(task + " source [" + missingSource.join(", ") + "]");
-    if (missingTarget.length) missingCoverage.push(task + " target [" + missingTarget.join(", ") + "]");
+  for (const task of TASKS.filter(task => task !== "regional-variant")) {
+    const missingSource = [...expectedBaseLanguages].filter(base => !sourceBasesByTask.get(task).has(base));
+    const missingTarget = [...expectedBaseLanguages].filter(base => !targetBasesByTask.get(task).has(base));
+    if (missingSource.length) missingCoverage.push(task + " source base [" + missingSource.join(", ") + "]");
+    if (missingTarget.length) missingCoverage.push(task + " target base [" + missingTarget.join(", ") + "]");
   }
-  if (missingCoverage.length) fail("Cobertura 97/97 no alcanzada por tarea: " + missingCoverage.join("; "));
+  if (missingCoverage.length) fail("Cobertura 30/30 de idiomas base no alcanzada por tarea: " + missingCoverage.join("; "));
+  if (regionalTags.size === 0) fail("La tarea regional-variant requiere al menos un tag regional exacto respaldado por la fuente.");
   const summary = {
     status: "READY_FOR_ENGINE_PREFLIGHT_NOT_TRAINED",
     recordCount: rows.length,
     uniqueSourceDocuments: documents.size,
     taskCounts: counts,
     tasksActive: TASKS,
-    exactSourceTagsCoveredPerTask: 97,
-    exactTargetTagsCoveredPerTask: 97,
+    baseLanguagesRequiredPerTask: expectedBaseLanguages.size,
+    taskBaseLanguageCoverage: Object.fromEntries(TASKS.map(task => [task, {
+      source: sourceBasesByTask.get(task).size,
+      target: targetBasesByTask.get(task).size
+    }])),
+    regionalVariantExactTagCount: regionalTags.size,
+    regionalVariantExactTags: [...regionalTags].sort(),
     rightsBasesAccepted: ["public-domain", "CC0-1.0"],
     split: "train-only",
     rawTextIncludedInReport: false

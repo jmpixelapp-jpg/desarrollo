@@ -3343,3 +3343,11 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - **Regresión añadida:** `1/tests/runtime30-neural-engine.test.mjs` modifica un checkpoint serializado para introducir `en-ZZ` y comprueba que el parser lo rechace por integridad.
 - **Commits en main:** implementación `0367ab35d7883819c170b1158f7bef1bef932771`; prueba `154678b5770184b4a94fc25a06fe387b766b9c66`.
 - **Estado de validación:** la modificación está subida a `main`; CI/build/typecheck y la suite específica deben confirmarse en los workflows disparados por estos commits. No se declara todavía PASS ni se atribuye este cambio a una mejora de calidad lingüística.
+
+
+## 2026-12-06 — corrección de coherencia del estado público y repetición CI
+
+- La primera ejecución de la regresión sintética/política terminó con **348/349 pruebas**. El fallo no estaba en TypeScript ni en el checkpoint: el test de consistencia exigía la línea explícita `Evaluación lingüística RUNTIME-30: pendiente de medición AI-evaluated`, ausente en el README raíz aunque la directiva ya explicaba que la medición estaba pendiente.
+- Se corrigió el README raíz para mostrar ese estado explícitamente y se reforzó el test para comprobar la línea exacta.
+- Commit de corrección documental: `7b540ab261e8855a1b6404b0d687550f57afe4e4`; regresión de coherencia: `c3842b8d8a0a0df0157c2bd41d0d7d38bbe0ba2a`.
+- La repetición de CI debe ejecutarse sobre el commit posterior a estas correcciones. El fallo inicial queda conservado como fallo, no se transforma retroactivamente en PASS.

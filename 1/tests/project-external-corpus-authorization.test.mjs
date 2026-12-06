@@ -20,7 +20,7 @@ test("owner permission authorizes bounded statistical and private neural trainin
     assert.match(document, /authorized-literature-sources-v1\.json/u);
     assert.match(document, /entrenamiento estadístico/u);
     assert.match(document, /entrenamiento privado de un motor neuronal multilingüe propio/u);
-    assert.match(document, /perfiles privados derivados/u);
+    assert.match(document, /perfiles (?:estadísticos )?privados derivados/u);
     assert.match(document, /no versionar.*corpus bruto|No versionar.*corpus bruto/isu);
   }
   assert.match(permission, /No habrá validación humana externa obligatoria/u);

@@ -1,3 +1,5 @@
+> **POLÍTICA VIGENTE — 2026-12-06:** este módulo mide recuperación de candidatos y no es la puerta de aceptación lingüística de RUNTIME-30. No se exige revisión humana externa. La evaluación funcional de las cinco capas la asume el asistente mediante IA conforme a [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md). Los resultados de este módulo no deben confundirse con evaluación completa del idioma.
+
 # LNG-003B/C — evaluador estratificado de candidatos lingüísticos
 
 **Módulo:** `src/language-candidate-evaluation.ts`  
@@ -33,7 +35,7 @@ El resultado expone `languageAssignmentCount: 0`. No produce probabilidades, con
 
 - Máximo 500 fixtures y 2 Mi unidades UTF-16 agregadas por dataset.
 - Cada fixture reutiliza los límites del preclasificador LNG-003A; puede fijar límites más estrictos por fixture, y su agotamiento se propaga como `partial`.
-- El evaluador no entrena ni altera el preclasificador, no estima la calidad de una traducción y no sustituye revisión lingüística humana.
+- El evaluador no entrena ni altera el preclasificador ni estima la calidad de una traducción. No sustituye la evaluación funcional por IA definida en la política vigente.
 - Los resultados solo son representativos si el corpus cubre variantes, escrituras, géneros, longitudes, formatos y casos ambiguos de forma adecuada.
 
 ## Estratificación (LNG-003C)

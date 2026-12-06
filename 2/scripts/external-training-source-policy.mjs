@@ -31,7 +31,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
   const source = registry.sources.find(item => item?.datasetId === datasetId);
   if (!source) throw new Error("DATA-30 external dataset is not registered: " + datasetId);
   if (datasetId === "pleias-common-corpus") {
-    if (source.status !== "source-rights-approved; pinned-full-shard-acquisition-adapter-added; execution-pending" ||
+    if (!source.status?.startsWith("source-rights-approved; pinned-full-shard-acquisition-adapter-added;") ||
         source.pinnedRevision !== "307910e4c5d040d6f318e6edf2a2b97849155771" ||
         source.pinnedShard?.path !== "common_corpus_8/subset_72_10.parquet" ||
         source.pinnedShard?.sizeBytes !== 388062153 ||

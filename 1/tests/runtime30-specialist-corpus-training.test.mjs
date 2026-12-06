@@ -58,6 +58,15 @@ test("specialist pretraining rejects empty or malformed input",()=>{
   assert.throws(()=>trainRuntime30SpecialistCorpusProfiles([{sourceId:"x",languageTag:"en",text:" "}]),/metadata and text are required/u);
 });
 
+test("specialist pretraining rejects unsupported and non-canonical language tags",()=>{
+  for(const languageTag of ["xx","en-US"," EN "]) {
+    assert.throws(
+      ()=>trainRuntime30SpecialistCorpusProfiles([{sourceId:"invalid-tag",languageTag,text:"A valid-looking sentence."}]),
+      /exact canonical RUNTIME-30 language tag/u
+    );
+  }
+});
+
 test("sentence pretraining uses locale-aware Unicode boundaries across scripts",()=>{
   const samples=[
     {languageTag:"zh",text:"你好世界。世界你好！"},

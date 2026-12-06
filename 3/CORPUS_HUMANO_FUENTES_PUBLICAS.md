@@ -6,9 +6,9 @@ Este archivo conserva información bibliográfica y métricas de una adquisició
 
 ## Regla vigente
 
-El material de terceros —incluido el que una fuente agregadora describa como CC0 o dominio público— solo puede consultarse lícitamente como referencia para el desarrollo independiente. No se descarga/importa para uso del proyecto, no se procesa, no se usa como fixture, evaluación o entrenamiento y no se incorpora al producto.
+La autorización general del propietario para COMPRENSIÓN-30 permite utilizar datos externos para desarrollo, entrenamiento, calibración y evaluación cuando los derechos y términos de cada fuente cubran la operación. **Esta autorización no libera el lote histórico descrito en este archivo:** los 29 archivos concretos permanecen en cuarentena hasta revisión individual de procedencia, derechos, privacidad y decisión documentada de liberación.
 
-La anterior autorización específica de Área 3 quedó supersedida por [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y el [registro de autorización supersedido](corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md).
+La autorización general vigente de Área 3 se registra en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). La cuarentena de este lote histórico es una decisión separada y sigue vigente hasta la revisión individual.
 
 ## Registro histórico
 
@@ -26,4 +26,4 @@ Los conteos de UTF-16, oraciones, pronombres, señales narrativas, eventos, rela
 
 ## Desarrollo permitido
 
-Crear nuevos textos, ejemplos, guiones, documentos y fixtures originales del proyecto. Desarrollar el motor de comprensión con material propio o sintético, sin copiar ni adaptar los textos del lote histórico. El trabajo de anotación y gold debe utilizar exclusivamente contenido original con derechos claros y autorización válida de sus autores.
+Crear textos, ejemplos y fixtures originales. Los corpus externos nuevos pueden utilizarse conforme a la política vigente y a la licencia de cada fuente. No copiar ni adaptar los textos del lote histórico en cuarentena. El gold humano independiente mantiene sus propios requisitos de autoría, derechos, revisión y adjudicación.

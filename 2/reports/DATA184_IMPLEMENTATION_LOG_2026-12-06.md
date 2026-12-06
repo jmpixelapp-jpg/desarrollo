@@ -96,3 +96,13 @@
 - DATA-190 añadió `node --check` para ambos importadores al workflow. La única ejecución observada, run `47616147529` sobre un HEAD anterior, terminó `cancelled` mientras ejecutaba la suite de Área 2; no es una aprobación ni un fallo funcional concluyente. El HEAD posterior no muestra runs asociados.
 - DATA-193 corrigió el estado actual del README: Tatoeba mantiene autorización; Common Voice está en hold MDC; MOT tiene importador y entrenador CC-BY implementados, pero no ejecutados con asset real; PleIAs sigue bloqueado.
 - Se mantiene la PR abierta y sin fusionar. GitHub reporta `mergeable=false`; no se forzará integración. La validación de CI y el ensayo de un asset real siguen siendo gates pendientes.
+
+## DATA-194/195 — correcciones de ejecución detectadas en revisión (2026-12-06)
+
+- DATA-194: corregido el cierre del importador MOT. La atribución se emite una sola vez mediante `attributions.jsonl` en streaming; se eliminó una segunda escritura que referenciaba una variable inexistente (`attributions`) y habría abortado el proceso tras preparar los registros.
+- DATA-195: restaurado el punto de entrada CLI de `prepare-external-training-corpus.mjs`. La función `main()` existía, pero el bloque de ejecución directa estaba vacío; por tanto, las descargas/preparaciones/entrenamientos invocados por npm no se ejecutaban. Ahora la CLI invoca `main()` y reporta errores con código de salida no cero.
+- Ambos cambios están en la rama de esta PR. El workflow DATA-30 run `47616600547` está en cola/en ejecución para el HEAD nuevo; no hay resultado final todavía.
+- El workflow histórico de Tatoeba `47616600574` volvió a omitir su job de adquisición. No se ha descargado un corpus ni entrenado un modelo nuevo en este turno.
+- Pendientes inmediatos: obtener CI verde en HEAD actual; ensayar MOT con `ell_gr_voanews.tgz` y revisar el formato TAR real; ejecutar Tatoeba CC0 por un proceso de adquisición privado con recibo y entrenamiento; implementar el adaptador MDC solo cuando exista credencial y flujo oficial verificado.
+- Trabajo paralelo que sigue activo y no debe confundirse con adquisición externa: corpus originales humanos/IA separados; normalización Unicode/grafemas y segmentación; estructura narrativa (párrafos/diálogo/puntuación); integridad/deduplicación/incompletos; evaluación IA interna y métricas por idioma/tag; documentación y coordinación. Cada línea requiere sus propios recibos y pruebas; el corpus externo no incrementa inventario original ni cobertura regional inferida.
+

@@ -58,6 +58,13 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
+export interface NarrativeNeuralSequenceMemoryState {
+  readonly modelVersion: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly hiddenState: readonly number[];
+  readonly processedChunks: number;
+}
 export interface NarrativeNeuralSequencePrediction {
   readonly task: NarrativeNeuralTask;
   readonly label: string;
@@ -287,14 +294,65 @@ export class NarrativeNeuralSequenceEngine {
 
   supportsLanguage(language:string):boolean{return this.#artifact.training.languages.includes(language);}
   supportsVariant(variant:string):boolean{return this.#artifact.training.variants.includes(variant);}
-  predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,threshold=0.55):NarrativeNeuralSequencePrediction{
+  createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState {
+    invariant(this.supportsLanguage(language)&&this.supportsVariant(variant),"El modelo no cubre el idioma/variante solicitado.");
+    return Object.freeze({modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language,variant,
+      hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0});
+  }
+
+  advanceMemory(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequenceMemoryState {
+    invariant(this.supportsLanguage(language)&&this.supportsVariant(variant),"El modelo no cubre el idioma/variante solicitado.");
+    invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de memoria vacío o demasiado largo.");
+    let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
+    let processedChunks=previousState?.processedChunks??0;
+    if(previousState){
+      invariant(previousState.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&previousState.language===language&&
+        previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(Number.isFinite)&&
+        Number.isSafeInteger(processedChunks)&&processedChunks>=0,"El estado de memoria no corresponde a este modelo/idioma/variante.");
+    }
+    const tokens=tokenize(text,16384);
+    for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
+      const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
+        .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
+      state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
+        this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
+      processedChunks+=1;
+    }
+    return Object.freeze({modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language,variant,
+      hiddenState:Object.freeze(state),processedChunks});
+  }
+
+  predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction {
+    invariant(state.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&state.hiddenState.length===this.#artifact.hiddenSize&&
+      state.hiddenState.every(Number.isFinite),"Estado de memoria incompatible con el checkpoint.");
+    invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
+    const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
+    const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)));
+    const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
+      .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
+    const best=alternatives[0]!;
+    return Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
+      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
+  }
+
+  predictWithMemory(task:NarrativeNeuralTask,text:string,language:string,variant:string,
+    previousState?:NarrativeNeuralSequenceMemoryState,threshold=0.55):Readonly<{
+      prediction:NarrativeNeuralSequencePrediction;memoryState:NarrativeNeuralSequenceMemoryState
+    }> {
+    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    return Object.freeze({prediction:this.predictFromMemoryState(task,memoryState,threshold),memoryState});
+  }
+
+  predictForDocument(task:NarrativeNeuralTask,text:string,language:string,variant:string|undefined,
+    threshold=0.55,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequencePrediction {
     if(!this.supportsLanguage(language)||!variant||!this.supportsVariant(variant)){
       invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
       invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
       invariant(this.#artifact.heads[task],"No existe cabeza entrenada para "+task+".");
       return Object.freeze({task,label:"",confidence:0,alternatives:Object.freeze([]),modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
     }
-    return this.predict(task,text,threshold);
+    const memoryState=this.advanceMemory(text,language,variant,previousState);
+    return this.predictFromMemoryState(task,memoryState,threshold);
   }
 
   predict(task:NarrativeNeuralTask,text:string,threshold=0.55):NarrativeNeuralSequencePrediction{
@@ -351,8 +409,8 @@ export function selectNarrativeNeuralSequenceEngineForDocument(
     b.exportArtifact().training.examplesSeen - a.exportArtifact().training.examplesSeen
   )[0];
 }
-function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number):number[]{
-  let state=new Array<number>(hiddenSize).fill(0);
+function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number[],initialState?:readonly number[]):number[]{
+  let state=initialState?Array.from(initialState):new Array<number>(hiddenSize).fill(0);
   for(const x of vectors){
     const next=new Array<number>(hiddenSize);
     for(let h=0;h<hiddenSize;h+=1){

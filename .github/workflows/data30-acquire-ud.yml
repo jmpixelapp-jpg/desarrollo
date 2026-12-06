@@ -1,4 +1,4 @@
-name: DATA-30 acquire and import UD 2.19 source annotations
+name: DATA-30 acquire and import strictly PD/CC0 UD 2.19 source annotations
 on:
   push:
     branches:
@@ -13,7 +13,7 @@ concurrency:
   group: data30-ud-acquisition-only-v2
   cancel-in-progress: false
 jobs:
-  acquire-and-train-source-tasks:
+  acquire-and-audit-source-annotations:
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -27,7 +27,7 @@ jobs:
         run: npm test --prefix 2
       - name: Download UD 2.19, inventory rights and import source annotations
         run: node 2/scripts/acquire-ud-2.19.mjs
-      - name: Audit source-annotated PD CC0 examples and preserved splits
+      - name: Audit source-annotated PD/CC0-only examples and preserved splits
         run: node 2/scripts/audit-ud-source-annotated-import.mjs 2/.private-training-corpus/sources/ud-v2.19/source-annotated
       - name: Publish compact inventory, source annotations, checkpoint and evidence
         uses: actions/upload-artifact@v4

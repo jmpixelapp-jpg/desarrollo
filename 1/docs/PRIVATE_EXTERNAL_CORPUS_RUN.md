@@ -2,7 +2,9 @@
 >
 > Este documento describe un flujo histórico de adquisición y entrenamiento de corpus externos. Queda supersedido por la política vigente en /AGENTS.md y por DATA-159 en Área 2. No utilizar el antiguo tag de activación ni ejecutar los pasos históricos. No descargar, importar, almacenar, preparar, evaluar, separar holdouts ni entrenar con corpus externos.
 >
-> El permiso actual para material externo es exclusivamente consulta lícita como referencia para desarrollar de forma independiente código, reglas y recursos originales. No se permite copiar ni reutilizar el texto consultado, tampoco en pruebas, fixtures o memoria. Las pruebas usan únicamente ejemplos originales o sintéticos del proyecto. CC0 o dominio público no autorizan automáticamente incorporación, evaluación ni entrenamiento: cualquier excepción necesita aprobación específica documentada y verificación de derechos.
+> **Aviso de vigencia — 2026-12-06:** el permiso general `reference-only` descrito en este protocolo quedó supersedido por la autorización transversal de [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md). Este archivo conserva la descripción de una ejecución histórica y sus comandos no deben reactivarse sin revisar las políticas específicas del pipeline RUNTIME-30, la allowlist vigente y los controles de privacidad/procedencia.
+>
+> El protocolo siguiente describe el alcance y las restricciones de aquella ejecución histórica; no establece una prohibición general de uso de corpus externos para el proyecto. Las pruebas usan únicamente ejemplos originales o sintéticos del proyecto. CC0 o dominio público no autorizan automáticamente incorporación, evaluación ni entrenamiento: cualquier excepción necesita aprobación específica documentada y verificación de derechos.
 >
 > Los resultados históricos que siguen se conservan únicamente para trazabilidad. No acreditan autorización vigente, recursos aprobados del producto ni una adquisición que deba repetirse.
 

@@ -60,6 +60,27 @@ La documentación distingue ahora autorización legal del propietario, derechos 
 - CI y workflows de esta rama deben verificarse sobre su HEAD final antes de declarar aprobación.
 - **No se afirma que los 1.049 Markdown hayan sido leídos individualmente ni que se haya certificado ausencia absoluta de contradicciones en todo archivo, código, workflow o manifiesto.** Los documentos históricos y técnicos no seleccionados requieren auditoría integral posterior.
 
-## 7. Criterio de cierre
+## 7. Segunda pasada dirigida — alcance de Área 2 y Área 3 (2026-12-06)
+
+La lectura de los mandatos operativos de ambas áreas detectó una ambigüedad residual: algunas instrucciones de COMPRENSIÓN-30 decían que Área 3 no podía adquirir fuentes o que solo podía consumir paquetes, mientras la autorización transversal permite a las tres áreas utilizar datos externos. Se corrigió sin transferir la responsabilidad primaria de DATA-30.
+
+- **Área 3:** puede investigar, seleccionar y utilizar fuentes/corpus externos admitidos para desarrollar, entrenar/ajustar, calibrar, probar, hacer regresión y evaluar componentes propios. La adquisición primaria, preparación y custodia de paquetes compartidos siguen en DATA-30. Área 3 solo ejecuta adquisición directa cuando el contrato/ficha de la fuente y la política aplicable se la asignen expresamente; al usar el circuito compartido coordina con DATA-30 y no duplica su intake.
+- **Área 2:** el mandato operativo ya no prohíbe en bloque los datos de terceros. DATA-30 puede utilizar fuentes externas admitidas conforme a PROJECT_PERMISSIONS y DATA-159, separándolas de los originales humanos propios, de los lotes sintéticos y de los 194 slots de intake propio.
+- **DATA-163:** conserva su finalidad test-only para el lote concreto descrito en esa ficha; no limita otras fuentes ni finalidades autorizadas por PROJECT_PERMISSIONS/DATA-159.
+- **Área 3 — cuarentena:** los 29 archivos históricos permanecen bloqueados individualmente; la corrección no los libera.
+- **Desarrollo propio:** la autorización sigue cubriendo datos, no código, bibliotecas, modelos, pesos, APIs o servicios funcionales de terceros.
+
+**Archivos de esta segunda pasada dirigida (7):**
+- `2/INSTRUCCIONES_IA.md`
+- `2/PRIORIDAD_FASE_2_DATOS_ORIGINALES_30_IDIOMAS.md`
+- `2/PLAN_DE_TRABAJO.md`
+- `3/INSTRUCCIONES_IA.md`
+- `3/README.md`
+- `3/RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md`
+- `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`
+
+El árbol `main` consultado en esta pasada contiene 1.050 archivos Markdown. Esta segunda pasada modifica siete documentos adicionales y sigue siendo focalizada: no se presenta como lectura línea por línea de los 1.050 archivos. La PR resultante requiere comprobar CI sobre su HEAD final; no se afirma que se haya descargado, procesado o entrenado corpus por realizar estos cambios documentales.
+
+## 8. Criterio de cierre
 
 La documentación rectora y los conflictos conocidos de permisos transversales quedan reconciliados en esta rama. El cierre integral del repositorio requiere revisar el resto del inventario Markdown, los workflows, scripts, guards, manifiestos y referencias cruzadas; resolver cada hallazgo en el archivo propietario; ejecutar CI sobre el HEAD final; y verificar que ninguna restricción técnica se describa como prohibición general ni que una autorización general se presente como permiso automático para una fuente concreta.

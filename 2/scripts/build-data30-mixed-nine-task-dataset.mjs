@@ -26,9 +26,9 @@ function reservoir(state,row,task,split){
  else{const j=Math.floor(state.rng[split][task]()*state.counts[split][task]);if(j<cap)bucket[j]=row;}
 }
 async function main(){
- const [udDir,unDir,wikidataDir,outDir,mcvArg,lexemeDir,mcdArg,tatoebaArg]=process.argv.slice(2);
- const mcvDir=mcvArg&&mcvArg!=="-"?mcvArg:null,mcdDir=mcdArg&&mcdArg!=="-"?mcdArg:null,tatoebaDir=tatoebaArg&&tatoebaArg!=="-"?tatoebaArg:null;
- const [udRoot,unRoot,wikiRoot,outRoot,mcvRoot,lexemeRoot,mcdRoot,tatoebaRoot]=[udDir,unDir,wikidataDir,outDir,mcvDir,lexemeDir,mcdDir,tatoebaDir].map(x=>x?resolve(x):null);
+ const [udDir,unDir,wikidataDir,outDir,wikidataTagsArg,lexemeDir,pleiasArg,tatoebaArg]=process.argv.slice(2);
+ const wikidataTagsDir=wikidataTagsArg&&wikidataTagsArg!=="-"?wikidataTagsArg:null,pleiasDir=pleiasArg&&pleiasArg!=="-"?pleiasArg:null,tatoebaDir=tatoebaArg&&tatoebaArg!=="-"?tatoebaArg:null;
+ const [udRoot,unRoot,wikiRoot,outRoot,wikidataTagsRoot,lexemeRoot,pleiasRoot,tatoebaRoot]=[udDir,unDir,wikidataDir,outDir,wikidataTagsDir,lexemeDir,pleiasDir,tatoebaDir].map(x=>x?resolve(x):null);
  if([udRoot,unRoot,wikiRoot,outRoot,lexemeRoot].some(x=>!x))throw new Error("Usage: <ud-inventory-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> <mcv-dir-or-dash> <wikidata-lexeme-dir> <mcd-dir-or-dash> <tatoeba-dir-or-dash>");
  const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
  const state={};for(const split of Object.keys(CAPS))state[split]=Object.fromEntries(TASKS.map(t=>[t,[]]));
@@ -52,9 +52,9 @@ async function main(){
  for(const split of ["train","dev","test"])await ingest(join(udRoot,split+".jsonl"),split,"universal-dependencies-2.19-pd-cc0-only");
  await ingest(join(unRoot,"train.jsonl"),"train","united-nations-parallel-corpus-v1-public-domain");
  for(const split of ["train","dev","test"])await ingest(join(wikiRoot,split+".jsonl"),split,"wikidata-cc0-structured-relations");
- if(mcvRoot)for(const split of ["train","dev","test"])await ingest(join(mcvRoot,split+".jsonl"),split,"wikidata-cc0-exact-language-tags");
+ if(wikidataTagsRoot)for(const split of ["train","dev","test"])await ingest(join(wikidataTagsRoot,split+".jsonl"),split,"wikidata-cc0-exact-language-tags");
  for(const split of ["train","dev","test"])await ingest(join(lexemeRoot,split+".jsonl"),split,"wikidata-cc0-lexeme-morphology");
- if(mcdRoot)for(const split of ["train","dev","test"])await ingest(join(mcdRoot,split+".jsonl"),split,"pleias-common-corpus-cc0-parquet");
+ if(pleiasRoot)for(const split of ["train","dev","test"])await ingest(join(pleiasRoot,split+".jsonl"),split,"pleias-common-corpus-cc0-parquet");
  if(tatoebaRoot)for(const split of ["train","dev","test"])await ingest(join(tatoebaRoot,split+".jsonl"),split,"tatoeba-cc0-original-sentences");
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Joint training blocked: missing PD/CC0-only train data for tasks: "+missing.join(", "));
@@ -73,7 +73,7 @@ async function main(){
   await mkdir(outRoot,{recursive:true,mode:0o700});await writeFile(join(outRoot,split+".jsonl"),body,{mode:0o600});
   selected[split].total=all.length;selected[split].sha256=sha(body);
  }
- const manifest={schemaVersion:"2.0.0",status:"MIXED_NINE_OBJECTIVE_PD_CC0_DATASET_READY_FOR_JOINT_PRETRAINING",objective:"One shared model; all nine objective tasks interleaved in the same training plan.",rightsPolicy:"Only public-domain or verifiable CC0-1.0 source materials are admitted; project-owned generated text and all non-PD/CC0 sources are excluded.",tasks:TASKS,sourceTotals,selected,tagCoverage,supervisionProfile,limits:{defaultMaxTrainRowsPerTask:CAPS.train,semanticsAndTranslationTrainRows:3000,defaultMaxValidationRowsPerTask:CAPS.dev,semanticsValidationAndTestRows:1000,maxTestRowsPerTask:CAPS.test},importantLimitations:["This is initial mixed pretraining, not a gold-quality nine-skill dataset.","Machine-derived syntax, cloze and continuation objectives are weak proxies from CC0 source sentences, not expert annotations.","Context, cloze and continuation examples are machine-derived from individually licensed CC0 text records; semantic facts remain structured relations, not full contextual inference.","UD 2.19 currently has no PD/CC0 treebank that maps to DATA-30 tags; its empty inventory is retained without admitting incompatible corpora.","UN translation covers six official base languages only; official test/dev material is kept separate until an explicit importer validates it.","No claim of full linguistic competence or 97/97 per-task coverage is made."]};
+ const manifest={schemaVersion:"2.0.0",status:"MIXED_NINE_OBJECTIVE_PD_CC0_DATASET_READY_FOR_JOINT_PRETRAINING",objective:"One shared model; all nine objective tasks interleaved in the same training plan.",rightsPolicy:"Only public-domain or verifiable CC0-1.0 source materials are admitted; project-owned generated text and all non-PD/CC0 sources are excluded.",tasks:TASKS,sourceTotals,selected,tagCoverage,supervisionProfile,limits:{defaultMaxTrainRowsPerTask:CAPS.train,semanticsAndTranslationTrainRows:3000,defaultMaxValidationRowsPerTask:CAPS.dev,semanticsValidationAndTestRows:1000,maxTestRowsPerTask:CAPS.test},importantLimitations:["This is initial mixed pretraining, not a gold-quality nine-skill dataset.","Machine-derived syntax, cloze and continuation objectives are weak proxies from CC0 source sentences, not expert annotations.","PleIAs contributes machine-derived adjacent-segment, cloze and continuation objectives only from individually CC0-licensed documents; Tatoeba contributes CC0 original-sentence language labels, word-order reconstruction, cloze, continuation and intra-sentence clause continuation, not translations or regional tags. Semantic facts remain structured relations, not full contextual inference.","UD 2.19 currently has no PD/CC0 treebank that maps to DATA-30 tags; its empty inventory is retained without admitting incompatible corpora.","UN translation covers six official base languages only; official test/dev material is kept separate until an explicit importer validates it.","No claim of full linguistic competence or 97/97 per-task coverage is made."]};
  await writeFile(join(outRoot,"MIXED-NINE-TASK-MANIFEST.json"),JSON.stringify(manifest,null,2)+"\n",{mode:0o600});
  process.stdout.write(JSON.stringify({status:manifest.status,train:selected.train,validation:selected.dev,test:selected.test,activeTasks:TASKS,sourceTotals,supervisionProfile,outputDirectory:outRoot},null,2)+"\n");
 }

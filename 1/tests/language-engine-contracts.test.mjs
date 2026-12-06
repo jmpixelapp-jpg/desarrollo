@@ -2,14 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   reconcileRuntime30Evidence,
-  type Runtime30Evidence,
 } from "../dist/language-engine-contracts.js";
 
-function item(
-  evidenceId: string,
-  status: Runtime30Evidence["status"],
-  layer: Runtime30Evidence["layer"] = "semantics",
-): Runtime30Evidence {
+function item(evidenceId, status, layer = "semantics") {
   return {
     evidenceId,
     engine: "linguistic-specialist",

@@ -183,7 +183,8 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
   const baseByTag = new Map(catalog.targets.map(x => [x.languageTag, x.baseLanguage]));
   const expectedBaseLanguages = new Set(catalog.packages?.keys?.() ?? catalog.targets.map(x => x.baseLanguage));
   const foundTasks = new Set(), foundTags = new Set();
-  const foundBaseByTask = new Map(TASKS.map(task => [task, new Set()]));
+  const foundSourceBaseByTask = new Map(TASKS.map(task => [task, new Set()]));
+  const foundTargetBaseByTask = new Map(TASKS.map(task => [task, new Set()]));
   const foundRegionalTags = new Set();
   const normalized = examples.map((item, index) => {
     assertObject(item, "Ejemplo " + index);
@@ -194,7 +195,7 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
     if (typeof item.inputText !== "string" || !item.inputText.trim() || typeof item.targetText !== "string" || !item.targetText.trim()) throw new Error("El ejemplo " + index + " requiere inputText y targetText.");
     const sourceBase = baseByTag.get(sourceLanguageTag), targetBase = baseByTag.get(targetLanguageTag);
     foundTasks.add(item.task); foundTags.add(sourceLanguageTag); foundTags.add(targetLanguageTag);
-    foundBaseByTask.get(item.task).add(sourceBase); foundBaseByTask.get(item.task).add(targetBase);
+    foundSourceBaseByTask.get(item.task).add(sourceBase); foundTargetBaseByTask.get(item.task).add(targetBase);
     if (item.task === "regional-variant") {
       if (sourceLanguageTag !== sourceBase) foundRegionalTags.add(sourceLanguageTag);
       if (targetLanguageTag !== targetBase) foundRegionalTags.add(targetLanguageTag);
@@ -212,14 +213,17 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
   if (requireAllBaseLanguages) {
     const missing = [];
     for (const task of TASKS.filter(task => task !== "regional-variant")) {
-      const found = foundBaseByTask.get(task);
-      for (const base of expectedBaseLanguages) if (!found.has(base)) missing.push(task + " source/target:" + base);
+      const foundSource = foundSourceBaseByTask.get(task), foundTarget = foundTargetBaseByTask.get(task);
+      for (const base of expectedBaseLanguages) {
+        if (!foundSource.has(base)) missing.push(task + " source:" + base);
+        if (!foundTarget.has(base)) missing.push(task + " target:" + base);
+      }
     }
     if (missing.length) throw new Error("Cobertura de idiomas base incompleta; faltan idiomas en tareas: " + missing.join(", "));
     if (!foundTasks.has("regional-variant") || foundRegionalTags.size === 0) throw new Error("La tarea regional-variant requiere al menos un tag regional exacto documentado por la fuente.");
   }
   const observedBaseLanguages = new Set();
-  for (const tags of foundBaseByTask.values()) for (const base of tags) observedBaseLanguages.add(base);
+  for (const map of [foundSourceBaseByTask,foundTargetBaseByTask]) for (const tags of map.values()) for (const base of tags) observedBaseLanguages.add(base);
   return Object.freeze({
     examples:Object.freeze(normalized),taskCount:foundTasks.size,tagCount:foundTags.size,
     baseLanguageCount:observedBaseLanguages.size,regionalTagCount:foundRegionalTags.size,

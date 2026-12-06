@@ -161,8 +161,8 @@ test("DATA-183 rejects CC-BY even when attribution is supplied", () => {
     row: validRow({ license: "CC BY 4.0" })
   }], { catalog, datasetVersion: "2026-05-06", allowAttribution: true });
   assert.equal(result.accepted.length, 0);
-  assert.equal(result.rejected.length, 1);
-  assert.equal(result.rejected[0].reason, "license-outside-owner-pd-cc0-allowlist");
+  assert.equal(result.report.rejectedDocuments, 1);
+  assert.equal(result.report.rejectedByReason["license-outside-owner-pd-cc0-allowlist"], 1);
 });
 
 test("DATA-183 rejects likely direct personal data and duplicate text", () => {

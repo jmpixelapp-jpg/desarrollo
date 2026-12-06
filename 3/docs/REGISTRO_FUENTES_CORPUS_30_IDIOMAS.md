@@ -198,7 +198,7 @@ Se documentó `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. La búsqueda en 
 
 **Alcance:** voz y frases transcritas para evaluación ASR/pronunciación y texto corto; no documentos literarios completos, corpus narrativos, anotación morfosintáctica gold ni evidencia de continuidad. La disponibilidad de un locale no demuestra representatividad dialectal. La documentación de derechos exige que las frases incorporadas sean de dominio público y que el titular acepte el waiver CC0; comprobar ficha y términos de cada dataset/release. No intentar identificar hablantes y no trasladar datos demográficos.
 
-**Estado:** presencia catalográfica 30/30; fichas archivadas 0; descargas 0; archivos inspeccionados 0; hashes locales 0; recursos admitidos 0; READY_OFFLINE propios 0/30. Common Voice queda como `external-evaluation-only`, no paquete propio ni reemplazo de corpus literario.
+**Estado histórico de adquisición:** presencia catalográfica 30/30; fichas archivadas 0; descargas 0; archivos inspeccionados 0; hashes locales 0; recursos admitidos 0; READY_OFFLINE propios 0/30. La etiqueta `external-evaluation-only` de esta anotación inicial queda sustituida como limitación general: Common Voice puede considerarse como dato externo para desarrollo, entrenamiento, calibración, regresión o evaluación de componentes propios cuando los términos concretos del dataset/release lo permitan. No es paquete propio ni reemplazo de corpus literario.
 
 ## Ruta de adquisición propia por encargo — 2026-11-30
 
@@ -210,11 +210,11 @@ Ver `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`. La lista oficial de idiomas 
 
 ## Alcance por variante — LNG-011C.1
 
-La auditoría `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` transcribe los 97 tags `targetVariantTags` declarados en los 30 manifiestos Área 1. Resultado actual: 0/97 variantes con recursos/evidencia; 0/30 manifiestos con recursos. Los encargos y la evaluación deben reportar cobertura por etiqueta, no solo por idioma base. Para Leipzig, ver el addendum de licencia en `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`: el catálogo y los términos disponibles distinguen usos de interfaz y descargas; licencia exacta por archivo no verificada.
+La auditoría `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` es un snapshot del 2026-11-30: transcribió 93 tags `targetVariantTags` en los 30 manifiestos Área 1 y registró 0/93 con evidencia; no cubría todavía el catálogo ampliado. El catálogo funcional posterior se reconcilió a 97 variantes, como se explica abajo y en `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`. Los encargos y la evaluación deben reportar cobertura por etiqueta, no solo por idioma base. Para Leipzig, ver el addendum de licencia en `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`: el catálogo y los términos disponibles distinguen usos de interfaz y descargas; licencia exacta por archivo no verificada.
 
 ## Common Voice 27.0 — locales MDC identificados por idioma base
 
-Ver `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md`. La consulta de catálogo identificó al menos un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base; noruego aparece como `nb-NO` y `nn-NO`. No inferir cobertura regional a partir de locales genéricos. Uso limitado a posible evaluación ASR/voz en vía externa separada; no es corpus propio, no sustituye documentos largos/gold, no se re-hostea ni redistribuye y no se identifican hablantes. Estado operativo: no descargado, no inspeccionado, sin hashes ni DTO.
+Ver `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md`. La consulta de catálogo identificó al menos un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base; noruego aparece como `nb-NO` y `nn-NO`. No inferir cobertura regional a partir de locales genéricos. Puede considerarse como dato externo para desarrollo, entrenamiento, calibración, regresión o evaluación de componentes propios de voz/ASR cuando los términos del dataset/release lo permitan; no es corpus propio, no sustituye documentos largos/gold, no se re-hostea ni redistribuye y no se identifican hablantes. Estado de adquisición al corte de la ficha: no descargado, no inspeccionado, sin hashes ni DTO.
 
 
 ## Reconciliación del catálogo BCP 47 — 2026-12-01

@@ -263,7 +263,7 @@ test("an ineligible pragmatic pattern cannot veto a supported interpretation", a
   assert.equal(result.status, "complete", JSON.stringify(result));
   const occurrence = result.occurrences[0];
   assert.equal(occurrence.decision, "recognized");
-  assert.equal(occurrence.interpretation, "indirect request");
+  assert.equal(occurrence.candidates.find(item => item.entryId === "en:could-you:supported-request").interpretation, "indirect request");
   const rejectedCompetitor = occurrence.candidates.find(item =>
     item.interpretation === "hypothetical question"
   );

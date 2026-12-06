@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TASKS, ENGINE_ID, validateTrainingExamples, createTrainingPlan,
-  trainData30MultiTask, generateData30Text
+  trainData30MultiTask, generateData30Text, tokenize
 } from "../scripts/data30-multitask-neural-engine.mjs";
 import { createExamplesForDocument } from "../scripts/prepare-owned-multitask-proxies.mjs";
 
@@ -17,6 +17,11 @@ const examples = TASKS.map((task, index) => ({
   inputText: "la casa azul " + index,
   targetText: "casa azul"
 }));
+
+test("tokenizes source and target using their explicit locale tags", () => {
+  assert.deepEqual(tokenize("I", "tr"), ["ı"]);
+  assert.deepEqual(tokenize("I", "en"), ["i"]);
+});
 
 test("requires all nine objectives and exact DATA-30 language tags", () => {
   assert.equal(validateTrainingExamples(examples, catalog).taskCount, 9);

@@ -1,6 +1,6 @@
 /**
  * Owner authorization for bounded RUNTIME-30 statistical and private neural training
- * from the exact CC0/public-domain literature allowlist. Raw source text remains
+ * from the expandable individually verified CC0/public-domain literature allowlist. Raw source text remains
  * transient; generic and legacy corpus adapters remain blocked.
  */
 export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-CC0-PD-TRAINING-2026-12-05";
@@ -34,7 +34,7 @@ function rejectSource(sourceId, code, message) {
 /** Reject broad legacy training routes; the dedicated allowlisted trainer is separate. */
 export function assertExternalTrainingDisabled(operation = "generic external text model training") {
   const error = new Error(
-    "BLOCKED: " + operation + " is not permitted through generic adapters. Use only the dedicated RUNTIME-30 trainer and the exact 30-source CC0/public-domain allowlist."
+    "BLOCKED: " + operation + " is not permitted through generic adapters. Use only the dedicated RUNTIME-30 trainer and the expandable CC0/public-domain allowlist."
   );
   error.code = "EXTERNAL_TRAINING_DISABLED";
   throw error;
@@ -43,7 +43,7 @@ export function assertExternalTrainingDisabled(operation = "generic external tex
 /** Block broad adapters; they are not covered by the narrow testing grant. */
 export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
-    "BLOCKED: " + operation + " is outside the exact-source RUNTIME-30 owner grant " +
+    "BLOCKED: " + operation + " is outside the source-by-source RUNTIME-30 owner grant " +
     EXTERNAL_CORPUS_POLICY_ID + ". Only the dedicated statistical trainer and the privately authorized project-owned neural trainer may use the exact 30-source CC0/public-domain allowlist. Generic Tatoeba/Common Voice/UD, LitBank, StorySparkQA and historical adapters remain disabled; raw source text must never be persisted, printed, uploaded or committed."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";

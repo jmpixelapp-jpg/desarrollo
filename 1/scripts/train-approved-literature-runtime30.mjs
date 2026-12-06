@@ -25,7 +25,7 @@ const OWNER_ALLOWLIST=path.join(AREA,"data","external-corpus","authorized-litera
 const DEFAULT_OUTPUT=path.join(process.env.RUNNER_TEMP??tmpdir(),"runtime30-approved-training","runtime30-character-ngram-profile.json");
 const EXPECTED_LANGUAGES=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const DEFAULT_MAX_CODE_POINTS=4000;
-const MAX_TRAINING_CODE_POINTS=6000;
+const MAX_TRAINING_CODE_POINTS=120000;
 const RECORD_CHUNK_CODE_POINTS=1000;
 const MIN_CODE_POINTS=4000;
 const sha256=value=>createHash("sha256").update(value).digest("hex");
@@ -46,7 +46,7 @@ export function parseApprovedTrainingOptions(args){
   if(match[1]==="output")output=path.resolve(match[2]);
   else maxCodePoints=Number(match[2]);
  }
- if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("max-code-points must be between 4000 and 6000.","INVALID_ARGUMENT");
+ if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("max-code-points must be between 4000 and 120000.","INVALID_ARGUMENT");
  if(!output||path.extname(output).toLowerCase()!==".json")fail("Output must be a .json file.","INVALID_ARGUMENT");
  if(isWithin(REPOSITORY_ROOT,output))fail("Derived profile must be written outside the Git repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  return Object.freeze({outputPath:output,reportPath:output.replace(/\.json$/iu,".report.json"),maxCodePoints,overwrite,help});
@@ -121,7 +121,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const outputPath=path.resolve(options.outputPath??parsed.outputPath);
  const reportPath=path.resolve(options.reportPath??outputPath.replace(/\.json$/iu,".report.json"));
  const maxCodePoints=options.maxCodePoints??parsed.maxCodePoints??DEFAULT_MAX_CODE_POINTS;
- if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("maxCodePoints must be between 4000 and 6000.","INVALID_ARGUMENT");
+ if(!Number.isSafeInteger(maxCodePoints)||maxCodePoints<MIN_CODE_POINTS||maxCodePoints>MAX_TRAINING_CODE_POINTS)fail("maxCodePoints must be between 4000 and 120000.","INVALID_ARGUMENT");
  const overwrite=options.overwrite??parsed.overwrite??false;
  if(isWithin(REPOSITORY_ROOT,outputPath)||isWithin(REPOSITORY_ROOT,reportPath))fail("Profile and report must remain outside the repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  if(outputPath===reportPath)fail("Profile and provenance report must be separate files.","OUTPUT_PATH_COLLISION");

@@ -135,7 +135,7 @@ export async function pushRuntime30Checkpoint({url,token,key,inputPath,fetchImpl
     }else if(current.status!==404){
       throw new Error("Private checkpoint lookup before update failed with HTTP "+current.status+".");
     }
-    const body={message:"RUNTIME-30 encrypted neural checkpoint update",content:Buffer.from(encrypted,"utf8").toString("base64"),branch:"main",...(existingSha?{sha:existingSha}:{})};
+    const body={message:"RUNTIME-30 encrypted multi-engine checkpoint bundle update",content:Buffer.from(encrypted,"utf8").toString("base64"),branch:"main",...(existingSha?{sha:existingSha}:{})};
     const response=await fetchImpl(endpoint,{method:"PUT",headers:githubHeaders(token,{"content-type":"application/json"}),body:JSON.stringify(body)});
     if(!response.ok)throw new Error("Private GitHub checkpoint update failed with HTTP "+response.status+".");
   }else{

@@ -74,3 +74,11 @@
 - La comprobación de autorización por fuente necesita lectura asíncrona del registro. Se convirtió `parseArguments` en asíncrona y `main` ahora espera el resultado; se evita un `await` ilegal dentro de una función síncrona.
 - Añadida regresión CLI que intenta invocar el antiguo modo de directorio Common Voice y exige rechazo por fuente en hold, sin alcanzar lectura del directorio.
 - El workflow creado en DATA-188 se ejecutó para un HEAD previo; su resultado aún debe revisarse. Este nuevo commit debe disparar una ejecución posterior antes de aceptar los cambios.
+
+
+## DATA-191 — integración MOT con entrenamiento CC-BY (2026-12-06)
+
+- Se añadió autorización específica de `multilingual-open-text-mot` para entrenamiento auxiliar privado con `CC-BY-4.0`; el registro conserva `importerStatus=implemented-not-executed`. La autorización no implica adquisición ni entrenamiento ejecutados.
+- El entrenador valida licencia exacta por registro y, para CC-BY, exige `attributionRequired=true` y cita bibliográfica no vacía en cada registro. El modelo y el informe conservan un aviso de atribución por dataset/versión y el número de registros atribuibles.
+- Se añadió prueba de que MOT pasa la autorización con CC-BY, mientras Common Voice sigue rechazado por estado hold y PleIAs sigue bloqueado.
+- Aún no se ha ejecutado importador MOT contra asset real, por lo que no existe lote apto para entrenar. El próximo paso es validar formato real con el asset griego más pequeño y después ejecutar entrenamiento con holdout.

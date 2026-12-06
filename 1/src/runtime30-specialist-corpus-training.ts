@@ -282,10 +282,11 @@ export function trainRuntime30SpecialistCorpusProfiles(
     const documentId = document.sourceId + ":" + document.languageTag + ":" + seenDocuments.size;
     if (seenDocuments.has(documentId)) throw new TypeError("Duplicate specialist training document.");
     seenDocuments.add(documentId);
-    let language = languages.get(document.languageTag);
-    if (!language) {
-      language = createLanguage(document.languageTag);
-      languages.set(document.languageTag, language);
+    let language: MutableLanguage | undefined = languages.get(document.languageTag);
+    if (language === undefined) {
+      const createdLanguage: MutableLanguage = createLanguage(document.languageTag);
+      languages.set(document.languageTag, createdLanguage);
+      language = createdLanguage;
     }
     language.sources.add(document.sourceId);
     language.documents.add(documentId);

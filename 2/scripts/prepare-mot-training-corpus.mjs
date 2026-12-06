@@ -14,6 +14,7 @@ import { once } from "node:events";
 import { pipeline } from "node:stream/promises";
 import { Transform } from "node:stream";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { prepareExternalTrainingRecords } from "./prepare-external-training-corpus.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus/multilingual-open-text");
@@ -193,7 +194,8 @@ async function run(argv) {
   const reportPath = join(output, "intake-report.json");
   const jsonl = createWriteStream(jsonlPath, { flags:"wx", mode:0o600 });
   const attributionStream = createWriteStream(attributionPath, { flags:"wx", mode:0o600 });
-  let jsonFiles = 0, preparedRecords = 0, rejectedFiles = 0, bytesOfText = 0;
+  let jsonFiles = 0, preparedRecords = 0, rejectedFiles = 0, duplicateRecords = 0, bytesOfText = 0;
+  const seenTextHashes = new Set();
   try {
     for await (const entry of readTarEntries(createReadStream(archivePath).pipe(createGunzip()))) {
       jsonFiles += 1;
@@ -202,22 +204,24 @@ async function run(argv) {
       catch { rejectedFiles += 1; continue; }
       const text = extractText(document);
       if (!text || !exactBaseTag) { rejectedFiles += 1; continue; }
-      const attribution = {
-        dataset: "Multilingual Open Text (MOT) v1.11",
-        license: "CC-BY-4.0",
-        citation: CITATION,
-        title: typeof document.title === "string" ? document.title : null,
-        authors: Array.isArray(document.authors) ? document.authors.filter(x => typeof x === "string") : [],
-        sourceUrl: typeof document.url === "string" && /^https:\/\//u.test(document.url) ? document.url : null
-      };
-      const record = {
-        datasetId:"multilingual-open-text-mot", datasetVersion:RELEASE, baseLanguage,
-        languageTag:exactBaseTag.languageTag, sourceRecordId:sha256(entry.path),
-        sourcePath:entry.path, sourceUrl:attribution.sourceUrl, license:"CC-BY-4.0",
-        attributionRequired:true, attribution, text
-      };
+      const authors = Array.isArray(document.authors) ? document.authors.filter(x => typeof x === "string" && x.trim()) : [];
+      const sourceUrl = typeof document.url === "string" && /^https:\/\//u.test(document.url)
+        ? document.url : "https://github.com/bltlab/mot/releases/tag/" + RELEASE;
+      const sourceRecordId = sha256(entry.path);
+      const normalized = prepareExternalTrainingRecords([{
+        sourceRecordId, language:baseLanguage, license:"CC-BY-4.0",
+        creator:authors.length ? authors.join("; ") : "Palen-Michel, Chester; Kim, June; Lignos, Constantine",
+        title:typeof document.title === "string" && document.title.trim() ? document.title.trim() : "MOT v1.11 document " + entry.path,
+        sourceUrl, collection:"multilingual-open-text-mot", text
+      }], { datasetId:"multilingual-open-text-mot", datasetVersion:RELEASE, allowAttribution:true, catalog });
+      const record = normalized.accepted[0];
+      if (!record) { rejectedFiles += 1; continue; }
+      if (seenTextHashes.has(record.textSha256)) { duplicateRecords += 1; continue; }
+      seenTextHashes.add(record.textSha256);
+      record.sourcePath = entry.path;
+      record.attribution = { ...record.attribution, citation:CITATION, dataset:"Multilingual Open Text (MOT) v1.11" };
       await writeLine(jsonl, record);
-      await writeLine(attributionStream, { sourceRecordId:record.sourceRecordId, ...attribution });
+      await writeLine(attributionStream, { sourceRecordId:record.sourceRecordId, ...record.attribution });
       preparedRecords += 1;
       bytesOfText += Buffer.byteLength(text,"utf8");
     }
@@ -227,7 +231,7 @@ async function run(argv) {
     datasetId:"multilingual-open-text-mot", release:RELEASE, releaseId:RELEASE_ID,
     languageCode:code, baseLanguage, languageTag:exactBaseTag.languageTag,
     collectionLicense:"CC-BY-4.0", attributionRequired:true, citation:CITATION,
-    asset:receipt, jsonFiles, preparedRecords, rejectedFiles, bytesOfText,
+    asset:receipt, jsonFiles, preparedRecords, rejectedFiles, duplicateRecords, bytesOfText,
     preparedPath:jsonlPath, attributionPath, reportPath,
     regionalVariantCoverage:0, data30OwnedInventoryEffect:"none", productRuntimeIntake:false,
     note:"Preparación privada para entrenamiento auxiliar. No equivale a revisión nativa, corpus original propio ni comprensión semántica."

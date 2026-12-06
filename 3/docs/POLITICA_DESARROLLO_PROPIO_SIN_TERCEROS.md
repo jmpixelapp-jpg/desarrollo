@@ -56,7 +56,7 @@ Estas herramientas actuales son **excepciones de infraestructura explícitas y v
 
 ## 5. Datos, corpus y propiedad intelectual
 
-Desarrollar corpus y fixtures propios siempre que sea posible. Para cualquier material externo usado exclusivamente como dato de evaluación:
+Desarrollar corpus y fixtures propios siempre que sea posible. Para cualquier material externo utilizado como dato de entrenamiento, calibración o evaluación:
 - registrar origen, autor/proveedor, licencia, versión, fecha, checksum, permisos, idioma/variante y finalidad;
 - comprobar que la licencia permite el uso concreto;
 - separar claramente datos de evaluación de código y componentes funcionales;

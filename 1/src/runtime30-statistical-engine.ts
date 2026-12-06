@@ -26,6 +26,7 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
   readonly #projectId: string;
   readonly #documentId: string;
   readonly #revision: number;
+  #requestSequence = 0;
 
   constructor(options: Runtime30StatisticalProfileEngineOptions) {
     const session = createCharacterNgramProfileJsonScorer({
@@ -50,6 +51,7 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
         diagnostics: ["Orthography was not requested; statistical profile scoring was skipped."],
       };
     }
+    const requestSequence = ++this.#requestSequence;
     const result = this.#session.scoreBlock({
       projectId: this.#projectId,
       documentId: this.#documentId,
@@ -74,7 +76,7 @@ export class Runtime30CharacterNgramStatisticalEngine implements Runtime30Statis
       engine: "statistical",
       engineVersion: this.#session.profile.schemaVersion,
       evidence: top ? [{
-        evidenceId: "statistical-ngram:" + request.languageTag + ":" + request.text.length,
+        evidenceId: "statistical-ngram:" + request.languageTag + ":" + requestSequence + ":" + request.text.length,
         engine: "statistical",
         engineVersion: this.#session.profile.schemaVersion,
         languageTag: request.languageTag,

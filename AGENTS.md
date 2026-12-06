@@ -33,3 +33,8 @@ Estas cinco capas comparten contratos tipados y pruebas cruzadas; ninguna espera
 ## Validación y registro
 
 La aceptación operativa usa evaluación interna por IA conforme a `1/docs/RUNTIME30_AI_EVALUATION_POLICY.md`; la certificación humana externa no es requisito ni bloqueo. Distinguir evaluación IA, ejecución real de capas, CI aprobada/fallida/cancelada/en ejecución y certificación humana (fuera de alcance). No declarar comprensión universal ni cobertura que no se haya medido. Actualizar bitácora/estado de RUNTIME-30 en cada tanda con commit, rutas, pruebas, límites y siguientes pasos.
+
+
+## Separación de políticas por área
+
+Este archivo y la allowlist descrita arriba regulan **exclusivamente RUNTIME-30 (1/)**. No extienden sus restricciones de corpus a COMPRENSIÓN-30. Para el permiso y las condiciones de uso de datos externos en Área 3, consultar el apartado “Autorización del propietario — COMPRENSIÓN-30” en PROJECT_PERMISSIONS.md y la política específica 3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. La autorización de Área 3 no amplía la allowlist de RUNTIME-30 ni modifica las políticas de DATA-30.

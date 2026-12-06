@@ -102,7 +102,7 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 - El auditor de esta ficha no llama a ingest:source-corpus-jsonl, no escribe en 2/.private-source-intake/ y no crea entradas author-owned.
 - Los 30 idiomas base pueden probarse con obras originales en su lengua. Los 97 tags requieren evidencia regional exacta; una obra en español general no se cuenta como es-MX, una obra en inglés general no se cuenta como en-AU, etc.
 - La puerta humana DATA-30 sigue necesitando originales admisibles en el intake, titulares/referencias reales, revisión independiente y firmas verificables. La prueba externa no satisface esos criterios.
-- G-DATA-30 y G-EXTRACT-30 no cambian; COMPRENSIÓN-30 permanece bloqueada hasta el cumplimiento de las puertas precedentes.
+- G-DATA-30 y G-EXTRACT-30 no cambian; La aceptación de integraciones dependientes permanece condicionada a las puertas correspondientes; el desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo.
 
 ## 6. Referencias legales y bibliográficas consultadas
 
@@ -141,7 +141,7 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 - **Hallazgo de calidad que permanece abierto:** `languageFit.status=mixed` para el documento tamil; el estado no fue `consistent`. El registro demuestra que el adaptador adquiere, verifica bytes y ejecuta el observador, pero aún requiere revisar por qué la superficie mezcla escrituras/idiomas y necesita evaluación lingüística competente. No se declara naturalidad nativa ni calidad semántica aprobada.
 - El reporte representó 1/30 idiomas base y 1/97 tags; solo familia literaria (1), sin diálogo. `coverageStatus=incomplete` y `allBaseLanguagesRepresented=false`.
 - El texto fuente solo existió en el directorio privado temporal de GitHub Actions y el último paso lo eliminó. No se guardó el texto, HTML ni OCR en Git; el resumen de CI excluye contenido, nombres, URLs, IDs privados, hashes y rutas.
-- DATA-163 sigue siendo prueba auxiliar externa y no suma a DATA-30 ni a escritos propios, no entrenamiento, no gold, no producto/runtime y sin efectos en G-DATA-30/G-EXTRACT-30. COMPRENSIÓN-30 continúa bloqueada.
+- DATA-163 sigue siendo prueba auxiliar externa y no suma a DATA-30 ni a escritos propios, no entrenamiento, no gold, no producto/runtime y sin efectos en G-DATA-30/G-EXTRACT-30. COMPRENSIÓN-30 continúa en paralelo; DATA-163 no modifica sus criterios de aceptación ni limita otros usos de corpus externos autorizados.
 
 
 ## DATA-167 — diagnóstico de advertencias por capa sin exponer la fuente (4 de diciembre de 2026)

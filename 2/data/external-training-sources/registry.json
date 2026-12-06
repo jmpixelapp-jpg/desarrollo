@@ -142,7 +142,7 @@
     },
     {
       "datasetId": "tatoeba-cc0",
-      "datasetUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+      "datasetUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.tar.bz2",
       "license": "CC0-1.0",
       "use": "supplementary sentence-level surface-language training only",
       "fields": [
@@ -151,13 +151,15 @@
         "sentence text",
         "last modified date"
       ],
-      "provenance": "official Tatoeba weekly CC0-only sentence export",
+      "provenance": "Official Tatoeba weekly CC0-only export; official documentation states the CC0 export contains sentences available under CC0-1.0, and the CC0 contribution policy restricts these to original sentences, not translations.",
       "restrictions": [
-        "CC0-only file; do not substitute the general CC-BY export",
-        "no audio, usernames, or demographic metadata",
-        "language coverage measured from imported rows; no tag/region inference"
+        "Use only the dedicated sentences_CC0.tar.bz2 export; never substitute the general CC BY 2.0 FR export.",
+        "The CC0 export contains original sentences only; do not claim or use it as parallel translation data.",
+        "No audio, usernames, contributor identifiers, or demographic metadata.",
+        "Map ISO 639-3 codes only through the explicit DATA-30 mapping table; map to base tags only and never infer regional variants.",
+        "Keep per-sentence ID, source archive hash, last-modified date, rights evidence and document-level split."
       ],
-      "status": "imported-and-trained-provisional-2026-12-03",
+      "status": "approved-cc0-original-sentences-only",
       "lastImport": {
         "datasetVersion": "2026-12-03",
         "acceptedDocuments": 86952,
@@ -232,6 +234,26 @@
         "trainingOnly": true,
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
+      },
+      "rightsEvidence": [
+        "https://tatoeba.org/en/downloads",
+        "https://en.wiki.tatoeba.org/articles/show/cc0-contributions"
+      ],
+      "currentAcquisition": {
+        "workflow": "data30-acquire-tatoeba-cc0.yml",
+        "importer": "2/scripts/acquire-tatoeba-cc0-original-sentences.mjs",
+        "status": "implementation-added-acquisition-pending",
+        "taskScopes": [
+          "language-recognition",
+          "syntax",
+          "comprehension",
+          "generation"
+        ],
+        "limitations": [
+          "20 base languages were represented in the prior provisional import; ten were absent.",
+          "No translation or regional-variant supervision is derived from this source.",
+          "The previous 2026-12-03 import is historical; current acquisition re-downloads and re-verifies the official CC0 export."
+        ]
       }
     },
     {

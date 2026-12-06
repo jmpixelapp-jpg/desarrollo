@@ -1,6 +1,6 @@
 # Auditoría de Common Voice 27.0 como fuente complementaria para los 30 idiomas
 
- > **INFORME HISTÓRICO (30-11-2026):** esta auditoría documenta disponibilidad catalográfica y no una adquisición. La restricción general reference-only que se citaba entonces fue corregida el 06-12-2026. Common Voice puede evaluarse como fuente de datos solo tras revisar la ficha, release, licencia, privacidad y finalidad de cada recurso. Este informe no constituye aprobación de descarga ni de uso.
+ > **INFORME HISTÓRICO (30-11-2026):** esta auditoría documenta disponibilidad catalográfica y no una adquisición. La restricción general `reference-only` citada entonces fue corregida el 06-12-2026. Common Voice puede considerarse como dato externo para desarrollo, entrenamiento, calibración, regresión o evaluación de componentes propios de voz/ASR cuando la ficha, release, licencia, privacidad, finalidad y condiciones de acceso permitan el uso concreto. Este informe no aprueba por sí solo ninguna descarga ni operación.
 
 
 **Fecha de revisión:** 2026-11-30  
@@ -80,12 +80,12 @@ Los tamaños son los que muestra el catálogo indexado de Common Voice 27.0 y de
 
 1. Seleccionar release 27.0 y locale(s) explícitos por idioma; no usar un enlace genérico de “latest”.
 2. Guardar ficha de dataset, licencia visible, versión, locale, fecha de acceso, tamaño anunciado y terms vigentes.
-3. Descargar solo a almacenamiento de evaluación autorizado, nunca al runtime ni al repositorio público.
+3. Cualquier adquisición y uso debe realizarse por la vía de acceso autorizada por Mozilla Data Collective (MDC), en almacenamiento privado y controlado que cumpla los términos y la política de retención; nunca publicar, espejar ni redistribuir copias.
 4. Conservar el archivo publicado intacto y sus checksums; registrar tamaño real, archivos y número de filas/clips después de adquisición.
 5. Verificar correspondencia TSV↔MP3, duplicados, transcripciones vacías, clips repetidos, errores y consentimiento/condiciones.
 6. Excluir o aislar metadatos demográficos; nunca intentar identificar hablantes.
-7. Etiquetar cada recurso como `external-evaluation-only`, no como `owned-language-pack`.
-8. Área 1 debe confirmar si su intake permite una ruta separada para corpus externos de evaluación; no usar el staging de paquetes propios, cuyo contrato exige recursos creados por el equipo o encargados con derechos a favor del proyecto.
+7. Etiquetar cada recurso como dato externo con release, locale y finalidades autorizadas; nunca como `owned-language-pack` ni corpus propio.
+8. No usar el staging de paquetes propios, cuyo contrato exige recursos creados por el equipo o encargados con derechos a favor del proyecto. La adquisición primaria corresponde a Área 2; Área 3 consume el paquete/manifiesto autorizado y verifica la finalidad aprobada.
 9. Área 3 no declara adquisición hasta recibir DTO, evidencia de licencia y reporte verificable de la adquisición del productor autorizado.
 
 ## 6. Estado de adquisición tras esta auditoría
@@ -115,7 +115,7 @@ El catálogo consultado muestra, entre otros, los siguientes locale y tamaños: 
 
 Una revisión adicional de fichas individuales de Mozilla Data Collective (por ejemplo, Common Voice Scripted Speech 27.0 - Adja, Dameli, Dhatki, Fang, Loarki, Torwali y otras) muestra, además de CC0-1.0, la prohibición explícita de intentar identificar hablantes y de **re-host o re-share** el dataset. La ficha de cada locale/release debe comprobarse por separado; no asumir que la licencia CC0 elimina estas condiciones de plataforma/uso. La documentación general también confirma CC0 para los datasets de idioma y exige que los textos aportados por titulares se dediquen al dominio público mediante el waiver correspondiente. Véanse las fuentes oficiales indicadas en la revisión web del 2026-11-30.
 
-**Corrección operativa obligatoria:** retirar cualquier plan de copiar los archivos completos a un repositorio, biblioteca compartida, almacenamiento público o distribución propia. No usar el staging de paquetes propios ni conservar un espejo descargable. Antes de cualquier evaluación, obtener aclaración escrita del steward sobre el modo de acceso/procesamiento permitido y registrar términos exactos del locale. Si se permite una copia local temporal para evaluación, mantenerla privada, con acceso restringido, sin re-host ni redistribución y con eliminación/retención conforme a los términos. Hasta aclaración, estado `blocked-terms-review` para uso operativo.
+**Nota histórica sustituida por la corrección de términos del apartado siguiente y por la política vigente de COMPRENSIÓN-30:** se mantienen las prohibiciones de copiar a repositorios, bibliotecas compartidas o servicios públicos, espejar, re-hostear, re-compartir, redistribuir o identificar hablantes. No usar el staging de paquetes propios. La exigencia general de aclaración escrita del steward y el estado `blocked-terms-review` para todo uso quedaron sustituidos: el acceso ordinario debe seguir la vía MDC y las condiciones oficiales del release; revisar individualmente cualquier condición específica que exceda o limite el uso previsto.
 
 **No cambia la clasificación:** Common Voice es una fuente externa de voz/frases para ASR, no corpus literario propio ni documento de continuidad. Descargas/inspección/admisión continúan en cero.
 
@@ -123,4 +123,4 @@ Una revisión adicional de fichas individuales de Mozilla Data Collective (por e
 
 La lectura directa de los términos legales oficiales aclara el alcance: Common Voice se ofrece bajo CC0 para uso computacional; el acceso de terceros a los datasets debe realizarse exclusivamente a través de Mozilla Data Collective y Mozilla pide no publicar, distribuir ni espejar datasets en otras plataformas/servicios. También se prohíbe intentar determinar la identidad de hablantes. Por tanto, no debe describirse como “inutilizable” ni exigir una aclaración individual del steward como requisito general para el uso computacional ordinario. La condición correcta es: descargar/usar únicamente mediante MDC, mantenerlo fuera de repositorios y espejos, no redistribuir, no intentar identificar hablantes y respetar cualquier licencia específica distinta que muestre una ficha concreta. La política de retención/custodia interna debe seguir los términos aplicables y las obligaciones de privacidad.
 
-Esto **no** autoriza su ingreso al intake `stage:own-data` ni a `own-language-packs`: no es contenido creado/encargado con derechos a favor del proyecto. Puede ser candidato externo de evaluación de voz en un entorno controlado, sujeto a revisión de finalidad y privacidad. El estado de descargas/admisión del proyecto no cambia: 0. Fuente primaria: https://commonvoice.mozilla.org/terms/en.html; FAQ de no-rehosting: https://community.mozilladatacollective.com/faq-why-cant-i-re-host-or-share-common-voice-datasets-that-i-download-from-mdc/.
+Esto **no** autoriza su ingreso al intake `stage:own-data` ni a `own-language-packs`: no es contenido creado/encargado con derechos a favor del proyecto. Puede ser candidato externo para desarrollo, entrenamiento, calibración, regresión o evaluación de voz/ASR en un entorno controlado, sujeto a que los términos del release cubran la finalidad concreta y a los controles de privacidad indicados. El estado de descargas/admisión del proyecto no cambia: 0. Fuente primaria: https://commonvoice.mozilla.org/terms/en.html; FAQ de no-rehosting: https://community.mozilladatacollective.com/faq-why-cant-i-re-host-or-share-common-voice-datasets-that-i-download-from-mdc/.

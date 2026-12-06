@@ -3409,3 +3409,12 @@ El modelo neuronal es un predictor propio de siguiente punto de código con vent
 - La repetición del entrenamiento con el registro y la segmentación corregidos está en cola detrás de una ejecución anterior; no se atribuyen sus resultados a la versión nueva hasta que termine.
 
 Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb0aedf884`, `46fcf29601151ffd26a407ac7cef5fea7eb2b1ae`, `2743194c4e4537d02a44f19aad9b04dc9d0459f6`, `82204190ec0e7fbb58886e70795a8b37bfc3be1a`.
+
+## 2026-12-06 — seguimiento del entrenamiento multitarea RUNTIME-30
+
+- Se volvió a consultar la ejecución privada #47636616050: continúa `in_progress`. Los pasos de checkout, Node 22, dependencias, compilación, allowlist exacta 30/30, pruebas de motores y creación del directorio efímero finalizaron correctamente; el paso de entrenamiento permanece activo. No se declara finalización ni métricas finales hasta que concluyan el resumen y la limpieza.
+- Se inspeccionó `runtime30-neural-engine.ts`: el baseline neuronal actual es un predictor de siguiente punto de código con contexto corto; no constituye por sí solo comprensión, traducción, parser ni generación semántica general.
+- Se inspeccionó `runtime30-specialist-corpus-training.ts`: las nueve capas recogen señales distributivas candidatas en una pasada de los documentos. No son cabezas neuronales y no reciben supervisión lingüística gold. El script de entrenamiento ejecuta el baseline neuronal primero y el preentrenamiento distributivo después; compartir un workflow no equivale a optimización neuronal multitarea simultánea.
+- Se actualizó el plan de entrenamiento con esta distinción y con el siguiente gate: encoder compartido + nueve cabezas tipadas, pérdidas conjuntas solo donde haya señales verificables, métricas por tarea/idioma y evaluación independiente. No fabricar anotaciones ni elevar heurísticas a gold.
+- No se lanzó un segundo job redundante mientras el primero mantiene recursos de entrenamiento activos.
+- Ejecución: [RUNTIME-30 #47636616050](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47636616050). Plan: [RUNTIME30_NEURAL_MULTITASK_TRAINING_PLAN.md](RUNTIME30_NEURAL_MULTITASK_TRAINING_PLAN.md).

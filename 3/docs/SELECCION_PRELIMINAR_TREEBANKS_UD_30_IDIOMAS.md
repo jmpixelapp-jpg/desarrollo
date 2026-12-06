@@ -1,6 +1,6 @@
 # Selección preliminar y auditoría README de treebanks UD para 30 idiomas
 
-> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **REGISTRO HISTÓRICO DE CANDIDATOS — NO ES APROBACIÓN NI PROHIBICIÓN GENERAL:** este documento conserva la selección preliminar y la revisión de metadatos de UD realizada el 2026-11-30. La restricción general `reference-only` que se aplicó después fue corregida por la autorización reafirmada el 2026-12-06. Cada treebank/release puede considerarse para adquisición y uso como dato de desarrollo, entrenamiento, calibración, regresión o evaluación únicamente después de revisar licencia de anotaciones, derechos de textos subyacentes, condiciones de acceso, privacidad, procedencia, variantes y finalidad. Esta ficha no aprueba automáticamente ningún candidato. Consultar [política vigente de corpus externos](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
 
 **Fecha:** 2026-11-30  

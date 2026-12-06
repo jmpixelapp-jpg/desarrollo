@@ -21,8 +21,8 @@ El clasificador reutilizable está en `2/scripts/data30-rights-policy.mjs`; sus 
 
 - Política oficial: https://www.wikidata.org/wiki/Wikidata:Licensing
 - Los namespaces de datos estructurados main, Property, Lexeme y EntitySchema son CC0.
-- Run de relaciones estructuradas `47642435156`: seguía en consulta SPARQL sin artefacto al último chequeo.
-- Run de Lexeme y formas gramaticales `47643029461`: completado con éxito; 10.391 train, 375 dev y 813 test. Hubo filas en 27 de los 30 códigos base; hi, ur y no quedaron sin filas. Artefacto `data30-wikidata-lexemes-cc0-47643029461` (602.805 bytes; SHA-256 `bde3329b9812eb5b2df1485c70ad406760dfa691a9686851cdbbbcbdce149d8b`). El importador `2/scripts/acquire-wikidata-lexemes-cc0.mjs` guarda shards por idioma, formas y rasgos gramaticales, y separa por ID de lexema para evitar fuga entre splits.
+- Run anterior de relaciones estructuradas `47642435156` fue cancelado por atasco; la ejecución optimizada `47644011528` está consultando con límites y reintentos reducidos, sin artefacto todavía.
+- Run de Lexeme y formas gramaticales `47643566602`: completado con éxito; 10.280 train, 657 dev y 642 test. Hubo filas en 27 de los 30 códigos base; hi, ur y no quedaron sin filas. Artefacto `data30-wikidata-lexemes-cc0-47643566602` (603.418 bytes; SHA-256 `dff0146b54292385d6950e7263143c8b06ddd285b56a7430be7cc51c3d994ab8`). El importador `2/scripts/acquire-wikidata-lexemes-cc0.mjs` guarda shards por idioma, formas y rasgos gramaticales, y separa por ID de lexema para evitar fuga entre splits.
 - Workflow: `.github/workflows/data30-acquire-wikidata-lexemes.yml`.
 - Los triples sirven para relaciones semánticas estructuradas; los Lexemes pueden supervisar morfología. Ninguno prueba por sí solo semántica contextual, discurso o QA.
 
@@ -95,10 +95,10 @@ El constructor ya no usa el corpus original ni proxies derivados de ese corpus. 
 - ONU `47642274267`: success, artefacto publicado.
 - Common Voice `47642961798`: success técnico, sin artefacto por falta de `MDC_API_KEY`.
 - Wikidata relaciones `47642435156`: in progress, sin artefacto.
-- Wikidata Lexemes `47643029461`: success, 10.391/375/813 filas train/dev/test, 27/30 idiomas con datos, artefacto CC0 publicado.
+- Wikidata Lexemes `47643029461`: success, 10.280/657/642 filas train/dev/test, 27/30 idiomas con datos, artefacto CC0 publicado.
 - UD estricta `47642693278`: descarga correcta, auditoría sin filas compatibles para DATA-30.
 - UD repetición estricta `47642954898`: pending.
-- Las ejecuciones antiguas `47641775063` y `47643857085` del entrenamiento mixto fueron canceladas antes del paso de entrenamiento; `47641744127` tenía solicitud de cancelación en curso al último chequeo. No hay checkpoint de nueve objetivos válido en esta actualización.
+- Las ejecuciones antiguas `47641775063` y `47643857085` del entrenamiento mixto fueron canceladas antes del paso de entrenamiento; `47641744127` tenía solicitud de cancelación en curso al último chequeo. Los runs antiguos `47641106870`, `47641775063`, `47641744127` y `47643857085` fueron cancelados antes de producir un checkpoint utilizable. No hay checkpoint de nueve objetivos válido en esta actualización.
 
 ## Próximos pasos bloqueantes
 

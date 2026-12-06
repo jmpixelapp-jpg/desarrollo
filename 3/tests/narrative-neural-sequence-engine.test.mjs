@@ -41,6 +41,15 @@ test("keeps validation calibration separate from training and final test",()=>{
   assert.equal(model.evaluate(calibration,"calibration").examples,16);
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(calibration,{allowSyntheticTestData:true}),/Partición incorrecta/u);
 });
+test("processes full narrative text in ordered recurrent chunks rather than truncating at one window",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:52});
+  const text=Array.from({length:80},(_,i)=>"Mara recordó la promesa y regresó al pueblo número "+i+".").join(" ");
+  const state=model.advanceMemory(text,"es","es-ES");
+  assert.ok(text.length>8*8);
+  assert.ok(state.processedChunks>8);
+  assert.equal(state.chaptersSeen,1);
+});
+
 test("requires exact training language and variant before inference",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:49});
   assert.equal(model.supportsLanguage("es"),true);

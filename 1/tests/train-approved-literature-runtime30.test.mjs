@@ -67,6 +67,15 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(result.trainingKind,"statistical-profile-and-neural-next-codepoint-model");
  assert.equal(result.languagesTrained,30);
  assert.equal(result.runtimeProfileLanguagesVerified,30);
+ assert.equal(result.runtimeEngineBundleLanguagesVerified,30);
+ assert.equal(result.allThreeEnginesExecutedPerLanguage,true);
+ assert.equal(result.statisticalHoldoutLanguagesEvaluated,30);
+ assert.equal(result.trainingSequencesPerLanguage,12);
+ assert.equal(result.trainingSequenceBoundaryPolicy,"each-contiguous-block-is-a-separate-training-record-and-neural-sequence");
+ assert.ok(result.statisticalHoldoutTop1Accuracy>=0&&result.statisticalHoldoutTop1Accuracy<=1);
+ assert.ok(result.statisticalHoldoutTop3Recall>=0&&result.statisticalHoldoutTop3Recall<=1);
+ assert.ok(result.neuralHoldoutExamples>0);
+ assert.ok(Number.isFinite(result.neuralHoldoutMeanNegativeLogLikelihood));
  assert.ok(result.recordsUsedForTraining>=90);
  assert.equal(result.rawTextPersisted,false);
  assert.equal(result.rawTextUploaded,false);

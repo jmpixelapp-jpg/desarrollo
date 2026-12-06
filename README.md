@@ -35,13 +35,13 @@ El commit `d3ef43a2f5668a1024b201357644a1fc9a5cd2be` pasó [Área 1 #47278461730
 
 **Esto no cierra la evaluación lingüística funcional:** la evaluación IA por idioma/variante/capa sigue pendiente de medición documentada. Persisten brechas de recursos y cobertura lingüística descritas en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md). No declarar terminado el producto por una CI verde.
 
-## Estado actual verificable — 4 de diciembre de 2026
+## Snapshot histórico de estado — 4 de diciembre de 2026 (no es el estado actual)
 
-El contador **0/30** de RUNTIME-30 es la aceptación lingüística integral pendiente, no ausencia de implementación. El estado se divide así:
+El contador **0/30** de este corte registraba la aceptación lingüística humana/gold histórica de RUNTIME-30; no mide la evaluación operativa por IA establecida el 6 de diciembre de 2026. La cobertura AI-evaluated debe medirse por idioma, variante y capa conforme a [RUNTIME30_AI_EVALUATION_POLICY.md](1/docs/RUNTIME30_AI_EVALUATION_POLICY.md). Este bloque conserva un snapshot fechado, no un tablero actual. El estado se divide así:
 
 - **Runtime técnico:** rutas de prueba para las 30 bases y las 97 etiquetas de locale catalogadas; build y suite de Área 1 aprobados en [workflow #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671). Matriz Node.js 26 Linux/Windows/macOS: success. La validación no equivale a revisión lingüística gold.
 - **Integración:** los workflows [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) pasaron en el HEAD observado `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
-- **Evaluación lingüística RUNTIME-30:** pendiente de medición AI-evaluated por idioma, variante y capa; no se exige validación humana externa. DATA-30 y COMPRENSIÓN-30 mantienen sus propios gates y contadores.
+- **Evaluación lingüística RUNTIME-30 en ese corte:** la política AI-evaluated aún no estaba medida; desde el 6 de diciembre se aplica la evaluación interna por IA y no se exige validación humana externa. DATA-30 y COMPRENSIÓN-30 mantienen sus propios gates y criterios.
 - **Datos:** los borradores originales siguen sin equivaler a corpus humano gold. La primera ejecución autorizada #47502984183 adquirió temporalmente y entrenó con las 30 fuentes exactas de la allowlist: 30/30 idiomas, 90 registros, 120.000 puntos de código y verificación del perfil en 30/30; los temporales se eliminaron y no se publicaron artefactos. Esto no constituye aceptación lingüística ni comprensión profunda. Los materiales fuera de la allowlist permanecen bloqueados; una repetición sobre el runtime 0.6.37/0.4.0 sigue en validación.
 - **Brechas técnicas conocidas:** recursos lingüísticos y cobertura profunda por idioma/variante; adaptación de loaders/manifiestos que aún exigen referencias de dos revisores humanos para admitir procedencia `ai-reviewed`; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
 

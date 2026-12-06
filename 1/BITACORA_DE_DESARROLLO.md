@@ -2840,3 +2840,15 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
+
+
+## 2026-12-06 — DATA-30 + RUNTIME-30: entrenamiento externo, baseline, generación y memoria
+
+- Entrenamiento externo autorizado previo [#47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460): 30/30 obras exactas de allowlist, 180.000 puntos muestreados, 134.970 ejemplos train y 44.970 holdout; pérdida train 2,570987 y NLL 3,050505. Bundle de tres motores verificado en 30/30 idiomas. Checkpoint y textos temporales eliminados.
+- Entrenamiento DATA-30 propio [#47627514891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627514891): 1.940 documentos sintéticos originales, 30 idiomas/97 tags, 1.552 train, 388 holdout, 429.448 ejemplos train y 108.082 holdout. Modelo 2.048/8 mejora al 512/4: NLL 3,90944 vs 4,32897; top-1 global 13,2002% vs 12,3018%; macro 12,3542% vs 10,9966%.
+- Baseline de frecuencia por tag [#47627792145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47627792145): top-1 global 15,2939%, macro 14,5453%. El modelo 2.048/8 todavía queda por debajo en 2,0938 pp global y 2,1911 pp macro; no promover como ganador.
+- Se añadió un tercer experimento de convergencia (vocabulario 2.048, embedding 8, tres épocas, learning rate 0,01) pendiente de CI.
+- Se integró generación autoregresiva top-k/temperatura/semilla determinista en el motor v0.4.0/contexto 8, con pruebas de prompt, tags, límites y escritura no latina.
+- Se añadió memoria vectorial efímera basada en embeddings aprendidos, recuperación coseno, filtro por tag exacto, recuperación interlingüe explícita, FIFO y borrado. No serializa ni persiste. Es recuperación, no comprensión semántica.
+- DATA-188 alinea Common Voice v27 CC0 text-only y Wikisource con revisión por obra; PleIAs sigue bloqueado por acceso completo y Tatoeba no se reutiliza. Common Voice requiere descarga desde Mozilla Data Collective con email; no se afirma adquisición de archivos DATA-30.
+- Validación del HEAD de esta rama pendiente: build, suite completa, workflow de entrenamiento privado y pruebas de generación/memoria. Todos los artefactos de entrenamiento siguen privados/efímeros y se eliminan tras evaluación.

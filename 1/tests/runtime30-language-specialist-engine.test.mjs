@@ -161,7 +161,7 @@ test("abstains before specialist runtime for unsupported and non-canonical langu
  const engine=new Runtime30LanguageDocumentSpecialistEngine({
   runtime:()=>{calls++;throw new Error("runtime must not be called");}
  });
- for(const languageTag of ["xx","EN-us","es-MX","pt-AO"]){
+ for(const languageTag of ["xx","EN-us","es-CO","pt-AO"]){
   const result=await engine.analyze({
    text:"The manuscript fragment",languageTag,requestedLayers:["morphology","idioms"]
   });

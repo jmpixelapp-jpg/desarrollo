@@ -89,3 +89,10 @@
 - Antes de descargar un asset, el importador consulta la API oficial de GitHub Releases y exige el ID de release `217453338`, tag `v1.11`, nombre exacto, tamaño exacto y URL canónica del asset fijados en el manifiesto local.
 - El host final de descarga se restringe a dominios HTTPS oficiales de GitHub Releases. El SHA-256 local sigue siendo recibo de integridad del archivo recibido, no una comparación con checksum upstream publicado.
 - La verificación evita aceptar silenciosamente un asset cambiado bajo el mismo tag. Sigue pendiente ejecutar con el asset griego más pequeño y comprobar si el tar real usa únicamente los tipos de entrada admitidos.
+
+
+## DATA-190/193 — validación pendiente y conciliación de estados (2026-12-06)
+
+- DATA-190 añadió `node --check` para ambos importadores al workflow. La única ejecución observada, run `47616147529` sobre un HEAD anterior, terminó `cancelled` mientras ejecutaba la suite de Área 2; no es una aprobación ni un fallo funcional concluyente. El HEAD posterior no muestra runs asociados.
+- DATA-193 corrigió el estado actual del README: Tatoeba mantiene autorización; Common Voice está en hold MDC; MOT tiene importador y entrenador CC-BY implementados, pero no ejecutados con asset real; PleIAs sigue bloqueado.
+- Se mantiene la PR abierta y sin fusionar. GitHub reporta `mergeable=false`; no se forzará integración. La validación de CI y el ensayo de un asset real siguen siendo gates pendientes.

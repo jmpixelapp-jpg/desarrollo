@@ -150,8 +150,16 @@ function validateExample(example: NarrativeNeuralExample, operation: "training" 
   invariant(example.provenance.purpose === "training" || example.provenance.purpose === "calibration" ||
     example.provenance.purpose === "evaluation", "Finalidad de datos no admitida.");
   if (example.provenance.origin === "external-corpus") {
-    invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown",
-      "Corpus externo bloqueado: derechos y licencia deben estar verificados.");
+    invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
+      typeof example.provenance.sourceUrl === "string" && /^https:\/\//u.test(example.provenance.sourceUrl) &&
+      typeof example.provenance.checksumSha256 === "string" && /^[a-f0-9]{64}$/iu.test(example.provenance.checksumSha256) &&
+      example.provenance.privacyReviewed === true &&
+      (operation === "training" ? example.provenance.trainingAllowed === true : example.provenance.evaluationAllowed === true) &&
+      typeof example.documentId === "string" && example.documentId.trim().length > 0 &&
+      typeof example.sourceDocumentId === "string" && example.sourceDocumentId.trim().length > 0,
+      "Corpus externo bloqueado: se requieren derechos, licencia, URL, checksum, privacidad, permiso de uso y trazabilidad documental.");
+    invariant(example.provenance.purpose === (operation === "training" ? "training" : "evaluation"),
+      "La finalidad del corpus externo no coincide con la operación.");
   }
   if (example.provenance.origin === "synthetic-test") {
     invariant(example.provenance.split !== "train" || example.provenance.purpose === "training",
@@ -229,7 +237,20 @@ export class NarrativeNeuralEngine {
       const labels = taskLabels.get(example.task) ?? new Set<string>();
       labels.add(example.label); taskLabels.set(example.task, labels);
     }
-    if (config.requireAllTasks) invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].every(task => taskLabels.has(task)),\n      "El entrenamiento debe cubrir las ocho tareas narrativas.");\n    const observedVariants = new Set(examples.map(example => example.variant));\n    for (const variant of config.requiredVariants ?? []) invariant(observedVariants.has(variant),\n      "Falta cobertura de entrenamiento para la variante requerida " + variant + ".");\n    if (config.requireAllTasksPerVariant) {\n      for (const variant of config.requiredVariants ?? [...observedVariants]) {\n        for (const task of ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"]) {\n          invariant(examples.some(example => example.variant === variant && example.task === task),\n            "Falta la tarea " + task + " en la variante " + variant + ".");\n        }\n      }\n    }\n    for (const [task, labels] of taskLabels) invariant(labels.size >= 2,
+    if (config.requireAllTasks) invariant(["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"].every(task => taskLabels.has(task)),
+      "El entrenamiento debe cubrir las ocho tareas narrativas.");
+    const observedVariants = new Set(examples.map(example => example.variant));
+    for (const variant of config.requiredVariants ?? []) invariant(observedVariants.has(variant),
+      "Falta cobertura de entrenamiento para la variante requerida " + variant + ".");
+    if (config.requireAllTasksPerVariant) {
+      for (const variant of config.requiredVariants ?? [...observedVariants]) {
+        for (const task of ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"]) {
+          invariant(examples.some(example => example.variant === variant && example.task === task),
+            "Falta la tarea " + task + " en la variante " + variant + ".");
+        }
+      }
+    }
+    for (const [task, labels] of taskLabels) invariant(labels.size >= 2,
       "La tarea " + task + " requiere al menos dos clases para aprender.");
     const rng = randomGenerator(seed);
     const encoderWeights = Array.from({ length: hiddenSize }, () =>
@@ -288,13 +309,19 @@ export class NarrativeNeuralEngine {
     }
     const taskCounts: Record<string, number> = {};
     const labelCounts: Record<string, number> = {};
-    const languageVariantCounts: Record<string, number> = {};\n    const variantTaskCounts: Record<string, number> = {};\n    const provenanceCounts: Record<NarrativeDataOrigin, number> = {
+    const languageVariantCounts: Record<string, number> = {};
+    const variantTaskCounts: Record<string, number> = {};
+    const provenanceCounts: Record<NarrativeDataOrigin, number> = {
       "external-corpus": 0, "project-original": 0, "synthetic-test": 0
     };
     for (const example of examples) {
       taskCounts[example.task] = (taskCounts[example.task] ?? 0) + 1;
       const key = example.task + ":" + example.label;
       labelCounts[key] = (labelCounts[key] ?? 0) + 1;
+      const localeKey = example.language + "|" + example.variant;
+      languageVariantCounts[localeKey] = (languageVariantCounts[localeKey] ?? 0) + 1;
+      const taskKey = example.task + "|" + example.variant;
+      variantTaskCounts[taskKey] = (variantTaskCounts[taskKey] ?? 0) + 1;
       switch (example.provenance.origin) {
         case "external-corpus": provenanceCounts["external-corpus"] += 1; break;
         case "project-original": provenanceCounts["project-original"] += 1; break;
@@ -307,7 +334,7 @@ export class NarrativeNeuralEngine {
       trainingAccuracy: correct / examples.length,
       languages: [...new Set(examples.map(item => item.language))].sort(),
       variants: [...new Set(examples.map(item => item.variant))].sort(),
-      provenanceCounts,
+      provenanceCounts, languageVariantCounts, variantTaskCounts,
       limitations: [
         "La exactitud informada es sobre entrenamiento; no es una métrica de generalización.",
         "El clasificador aprende etiquetas de unidades de evidencia, no extrae por sí solo eventos ni entidades desde una obra.",
@@ -327,7 +354,9 @@ export class NarrativeNeuralEngine {
     invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "threshold fuera de rango.");
     const head = this.#artifact.heads[task];
     invariant(head, "El modelo no tiene una cabeza entrenada para la tarea " + task + ".");
-    if (language !== "und") invariant(TARGET_LANGUAGE_SET.has(language), "Idioma de inferencia fuera del catálogo.");\n    if (variant !== "und") invariant(TARGET_VARIANT_SCOPE[language]?.includes(variant), "Variante de inferencia fuera del catálogo de 97 tags.");\n    const vector = encode(text, this.#artifact.inputSize, this.#artifact.encoderSeed, language, variant);
+    if (language !== "und") invariant(TARGET_LANGUAGE_SET.has(language), "Idioma de inferencia fuera del catálogo.");
+    if (variant !== "und") invariant(TARGET_VARIANT_SCOPE[language]?.includes(variant), "Variante de inferencia fuera del catálogo de 97 tags.");
+    const vector = encode(text, this.#artifact.inputSize, this.#artifact.encoderSeed, language, variant);
     const hidden = forward(vector, this.#artifact.encoderWeights, this.#artifact.encoderBias);
     const probabilities = softmax(head.outputWeights.map((row, index) =>
       row.reduce((sum, value, i) => sum + value * hidden[i]!, head.outputBias[index]!)));
@@ -340,22 +369,30 @@ export class NarrativeNeuralEngine {
   }
 
   evaluate(examples: readonly NarrativeNeuralExample[]): Readonly<{
-    examples: number; correct: number; accuracy: number; byTask: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;\n    byTaskAndVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
+    examples: number; correct: number; accuracy: number; byTask: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
+    byTaskAndVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
   }> {
     invariant(Array.isArray(examples), "La evaluación debe ser una lista.");
     const ids = new Set<string>();
-    const byTask: Record<string, { examples: number; correct: number; accuracy: number }> = {};\n    const byTaskAndVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
+    const byTask: Record<string, { examples: number; correct: number; accuracy: number }> = {};
+    const byTaskAndVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     let correct = 0;
     for (const example of examples) {
-      validateExample(example);
-      invariant(example.provenance.split !== "train", "La evaluación no admite ejemplos de entrenamiento.");
+      validateExample(example, "evaluation");
+      invariant(example.provenance.split === "test" && example.provenance.purpose === "evaluation", "La evaluación requiere partición test/evaluation separada del entrenamiento.");
       invariant(!ids.has(example.id), "ID de evaluación duplicado: " + example.id); ids.add(example.id);
       const prediction = this.predict(example.task, example.text, 0, example.language, example.variant);
       const stats = byTask[example.task] ?? { examples: 0, correct: 0, accuracy: 0 };
       stats.examples += 1;
       if (prediction.label === example.label) { stats.correct += 1; correct += 1; }
       stats.accuracy = stats.correct / stats.examples;
-      byTask[example.task] = stats;\n      const localeKey = example.task + "|" + example.variant;\n      const localeStats = byTaskAndVariant[localeKey] ?? { examples: 0, correct: 0, accuracy: 0 };\n      localeStats.examples += 1;\n      if (prediction.label === example.label) localeStats.correct += 1;\n      localeStats.accuracy = localeStats.correct / localeStats.examples;\n      byTaskAndVariant[localeKey] = localeStats;
+      byTask[example.task] = stats;
+      const localeKey = example.task + "|" + example.variant;
+      const localeStats = byTaskAndVariant[localeKey] ?? { examples: 0, correct: 0, accuracy: 0 };
+      localeStats.examples += 1;
+      if (prediction.label === example.label) localeStats.correct += 1;
+      localeStats.accuracy = localeStats.correct / localeStats.examples;
+      byTaskAndVariant[localeKey] = localeStats;
     }
     return deepFreeze({ examples: examples.length, correct, accuracy: examples.length ? correct / examples.length : 0, byTask, byTaskAndVariant });
   }

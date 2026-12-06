@@ -43,6 +43,42 @@ export interface Runtime30MultiEngineResult {
   readonly unavailableEngines: readonly string[];
 }
 
+const RUNTIME30_EVIDENCE_STATUSES = new Set(["supported", "candidate", "contradicted", "abstained", "unavailable"]);
+const RUNTIME30_SOURCE_KINDS = new Set([
+  "project-owned", "authorized-statistical-profile", "ai-reference", "runtime-observation",
+]);
+
+function validEngineResponse(
+  response: Runtime30EngineResponse,
+  engine: Runtime30EngineFailure["engine"],
+  request: Runtime30EngineRequest,
+): boolean {
+  if (response.engine !== engine || typeof response.engineVersion !== "string" ||
+      response.engineVersion.trim().length === 0 || !Array.isArray(response.evidence) ||
+      !Array.isArray(response.diagnostics)) return false;
+  const evidenceIds = new Set<string>();
+  for (const item of response.evidence) {
+    if (!item || item.engine !== engine || item.languageTag !== request.languageTag ||
+        !request.requestedLayers.includes(item.layer) ||
+        typeof item.evidenceId !== "string" || item.evidenceId.trim().length === 0 ||
+        evidenceIds.has(item.evidenceId) ||
+        typeof item.engineVersion !== "string" || item.engineVersion.trim().length === 0 ||
+        !RUNTIME30_EVIDENCE_STATUSES.has(item.status) ||
+        typeof item.scoreMeaning !== "string" || item.scoreMeaning.trim().length === 0 ||
+        !RUNTIME30_SOURCE_KINDS.has(item.sourceKind) ||
+        !Array.isArray(item.provenance) || item.provenance.length === 0 ||
+        item.provenance.some(value => typeof value !== "string" || value.trim().length === 0) ||
+        (item.score !== undefined && !Number.isFinite(item.score))) return false;
+    if (item.span !== undefined && (
+      !Number.isInteger(item.span.start) || !Number.isInteger(item.span.end) ||
+      item.span.start < 0 || item.span.end <= item.span.start ||
+      item.span.end > request.text.length
+    )) return false;
+    evidenceIds.add(item.evidenceId);
+  }
+  return response.diagnostics.every(value => typeof value === "string");
+}
+
 function failureOf(engine: Runtime30EngineFailure["engine"], error: unknown): Runtime30EngineFailure {
   const value = error instanceof Error ? error : new Error(String(error));
   return Object.freeze({
@@ -96,18 +132,7 @@ export async function analyzeWithRuntime30Engines(
     if (!result || !job) continue;
     if (result.status === "fulfilled") {
       const response = result.value;
-      const evidenceIds = new Set<string>();
-      const invalidEvidence = response.evidence.some(item => {
-        const invalid = item.engine !== job.name ||
-          item.languageTag !== request.languageTag ||
-          !request.requestedLayers.includes(item.layer) ||
-          typeof item.evidenceId !== "string" ||
-          item.evidenceId.trim().length === 0 ||
-          evidenceIds.has(item.evidenceId);
-        if (typeof item.evidenceId === "string") evidenceIds.add(item.evidenceId);
-        return invalid;
-      });
-      if (response.engine !== job.name || invalidEvidence) {
+      if (!validEngineResponse(response, job.name, request)) {
         failures.push(failureOf(job.name, new Error("Engine response violates the registered engine, requested language/layers, or evidence identity contract.")));
         continue;
       }

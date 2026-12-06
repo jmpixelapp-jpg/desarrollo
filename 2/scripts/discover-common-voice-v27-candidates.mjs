@@ -9,7 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import { lstat, mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
@@ -153,6 +153,25 @@ async function ensurePrivateRoot() {
   }
 }
 
+async function ensurePrivateDirectory(target) {
+  const resolved = resolve(target);
+  const relativePath = relative(PRIVATE_ROOT, resolved);
+  if (relativePath === ".." || relativePath.startsWith(".." + sep) || relativePath === "" || relativePath.startsWith(sep)) {
+    throw new Error("DATA-30 discovery output must remain below the private corpus workspace.");
+  }
+  let current = PRIVATE_ROOT;
+  for (const part of relativePath.split(sep)) {
+    current = resolve(current, part);
+    try {
+      const info = await lstat(current);
+      if (info.isSymbolicLink() || !info.isDirectory()) throw new Error("DATA-30 private output path contains a non-directory or symbolic link.");
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      await mkdir(current, { mode: 0o700 });
+    }
+  }
+}
+
 export async function main(argv = process.argv.slice(2)) {
   if (argv.includes("--help")) {
     process.stdout.write("DATA-200: node scripts/discover-common-voice-v27-candidates.mjs\n" +
@@ -165,9 +184,9 @@ export async function main(argv = process.argv.slice(2)) {
   report.source.catalogTotal = catalogTotal;
   const outputDirectory = resolve(PRIVATE_ROOT, "mozilla-common-voice", "v27-discovery");
   await ensurePrivateRoot();
-  await mkdir(outputDirectory, { recursive: true, mode: 0o700 });
-  const outputPath = resolve(outputDirectory, "public-catalog-discovery.json");
-  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", { encoding: "utf8", flag: "w", mode: 0o600 });
+  await ensurePrivateDirectory(outputDirectory);
+  const outputPath = resolve(outputDirectory, "public-catalog-discovery-" + Date.now() + ".json");
+  await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
   const summary = {
     catalogTotal,
     candidateDatasets: candidateRecords.length,

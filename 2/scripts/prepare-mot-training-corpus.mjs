@@ -89,6 +89,7 @@ class ByteReader {
 async function* readTarEntries(gzipStream) {
   const reader = new ByteReader(gzipStream);
   let expanded = 0;
+  let pendingLongName = null;
   while (true) {
     const header = await reader.read(512);
     if (header.every(byte => byte === 0)) break;
@@ -100,9 +101,25 @@ async function* readTarEntries(gzipStream) {
     const size = parseOctal(header.subarray(124,136));
     expanded += size;
     if (expanded > MAX_EXPANDED_BYTES) throw new RangeError("El contenido expandido supera 8 GiB.");
-    if (type === "5") { if (size) throw new Error("Directorio tar con payload inesperado."); continue; }
+    if (type === "L") {
+      if (size < 1 || size > 4096) throw new RangeError("GNU longname tar supera el límite de 4 KiB.");
+      const rawName = await reader.read(size);
+      const longName = new TextDecoder("utf-8", { fatal:true }).decode(rawName).replace(/\0.*$/u,"").replace(/\n$/u,"");
+      safeArchivePath(longName);
+      const padding = (512 - (size % 512)) % 512;
+      if (padding) await reader.skip(padding);
+      if (pendingLongName !== null) throw new Error("Metadatos GNU longname consecutivos no admitidos.");
+      pendingLongName = longName;
+      continue;
+    }
+    if (type === "5") {
+      if (size) throw new Error("Directorio tar con payload inesperado.");
+      pendingLongName = null;
+      continue;
+    }
     if (type !== "0" && type !== "\0") throw new Error("Tipo tar no admitido (links/PAX/sparse bloqueados): " + type);
-    const relativePath = safeArchivePath(fullName);
+    const relativePath = safeArchivePath(pendingLongName ?? fullName);
+    pendingLongName = null;
     const isJson = relativePath.toLowerCase().endsWith(".json");
     if (isJson && size > MAX_JSON_ENTRY_BYTES) throw new RangeError("JSON MOT supera el límite de 16 MiB: " + relativePath);
     const data = isJson ? await reader.read(size) : (await reader.skip(size), null);

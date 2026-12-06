@@ -97,3 +97,12 @@ La revisión global de los 347 Markdown y la comprobación de todos sus enlaces 
 - Bitácora: `928e1891de00770dd87bed8c27584f358836b0c2`.
 
 También se revisaron los encabezados y restricciones relevantes de `POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`, `POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md`, `CORPUS_HUMANO_FUENTES_PUBLICAS.md`, `corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md`, la solicitud histórica a Área 2 y el plan de corpus propio. Sus restricciones restantes están delimitadas a software, lote histórico, solicitud/fecha o corpus propio; no se identificó en esa lectura una prohibición general vigente para datos externos.
+
+## 5. Quinta tanda — alcance de corpus y secuencia de desarrollo
+
+| Archivo | Contradicción corregida |
+|---|---|
+| `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md` | La cabecera restringía los textos externos a evaluación. Ahora remite a la autorización vigente para desarrollo, entrenamiento de componentes propios, calibración, regresión y evaluación, sujetos a derechos y términos de cada fuente/release. |
+| `3/SPRINT_ENTREGA_48_HORAS.md` | La cabecera ordenaba iniciar comprensión después de las puertas de Áreas 1 y 2. Se conserva el sprint como registro histórico y se aclara que el desarrollo es simultáneo; las puertas condicionan solo integración/aceptación dependiente. |
+
+**Commits:** `71c440906545822d09742f9c344f04641b88ab17` y `07e950f96aad0a623096d7366e8e0f6fb128fbb6`.

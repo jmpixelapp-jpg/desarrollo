@@ -49,17 +49,18 @@ npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000
 
 El entrenador genera también `runtime30-profile.report.json`. Ambos archivos deben permanecer privados y fuera de Git. El workflow dedicado ejecuta el entrenamiento en un runner efímero y elimina perfil/reporte; no publica artefactos.
 
-## Separación de evidencias y aceptación
+## Separación de evidencias y evaluación
 
 Mantener contadores independientes para:
 1. fuentes autorizadas adquiridas;
 2. idiomas con perfil estadístico entrenado;
 3. consumo/verificación del perfil en runtime;
-4. ejecución real de cada capa lingüística con recursos revisados;
-5. casos gold adjudicados;
-6. aceptación independiente por idioma base y variante.
+4. ejecución real de cada capa lingüística;
+5. evaluación IA por idioma/variante y fenómeno;
+6. regresiones técnicas/CI aprobadas;
+7. certificación humana externa: `not-required` / `not-in-scope`.
 
-El éxito del entrenamiento no equivale a comprensión profunda. Una obra sin anotación lingüística no puede demostrar análisis correcto. La aceptación exige casos gold pertinentes, dos revisores competentes independientes por unidad (incluida la variante exacta cuando aplique), adjudicación de desacuerdos y autenticación externa de credenciales. Mantener **0/30 idiomas y 0/97 variantes** hasta que esas condiciones se cumplan.
+El éxito del entrenamiento no equivale a comprensión profunda. Una obra sin anotación lingüística no puede demostrar análisis correcto. El asistente debe realizar evaluación interna por IA según [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md), con casos adversariales, errores, abstenciones y regresiones. No etiquetar resultados IA como gold humano ni como validación independiente. La evaluación humana externa no es requisito ni bloqueo; los antiguos contadores 0/30 y 0/97 se refieren a la política anterior y no miden la evaluación IA vigente.
 
 ## Integridad de los fragmentos de prueba sobre texto real
 

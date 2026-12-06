@@ -22,7 +22,7 @@ El clasificador reutilizable está en `2/scripts/data30-rights-policy.mjs`; sus 
 - Política oficial: https://www.wikidata.org/wiki/Wikidata:Licensing
 - Los namespaces de datos estructurados main, Property, Lexeme y EntitySchema son CC0.
 - Run de relaciones estructuradas `47642435156`: seguía en consulta SPARQL sin artefacto al último chequeo.
-- Nuevo run de Lexeme y formas gramaticales `47643029461`: en curso. El nuevo importador `2/scripts/acquire-wikidata-lexemes-cc0.mjs` guarda shards por idioma, formas y rasgos gramaticales, y separa por ID de lexema para evitar fuga entre splits.
+- Run de Lexeme y formas gramaticales `47643029461`: completado con éxito; 10.391 train, 375 dev y 813 test. Hubo filas en 27 de los 30 códigos base; hi, ur y no quedaron sin filas. Artefacto `data30-wikidata-lexemes-cc0-47643029461` (602.805 bytes; SHA-256 `bde3329b9812eb5b2df1485c70ad406760dfa691a9686851cdbbbcbdce149d8b`). El importador `2/scripts/acquire-wikidata-lexemes-cc0.mjs` guarda shards por idioma, formas y rasgos gramaticales, y separa por ID de lexema para evitar fuga entre splits.
 - Workflow: `.github/workflows/data30-acquire-wikidata-lexemes.yml`.
 - Los triples sirven para relaciones semánticas estructuradas; los Lexemes pueden supervisar morfología. Ninguno prueba por sí solo semántica contextual, discurso o QA.
 
@@ -30,7 +30,7 @@ El clasificador reutilizable está en `2/scripts/data30-rights-policy.mjs`; sus 
 
 - Ficha oficial: https://mozilladatacollective.com/datasets/cmj8ddapc02c8mb07l6wyr882
 - Declara CC0-1.0 y 19 millones de frases etiquetadas de más de 300 lenguas.
-- Run `47642961798` completó técnicamente, pero el log confirma que `MDC_API_KEY` no está configurado y **no descargó datos ni publicó artefacto**.
+- Runs `47642961798` y `47643558408` completaron los controles técnicos, pero el log confirma que `MDC_API_KEY` está vacío y **no descargaron datos ni publicaron artefacto**.
 - El workflow ahora intenta adquirirlo automáticamente cuando existe el secreto, y omite sin bloquear si falta.
 - Bloqueo concreto: añadir el secreto `MDC_API_KEY` en https://github.com/jmpixelapp-jpg/desarrollo/settings/secrets/actions después de aceptar los términos de Mozilla Data Collective. No pegar el token en el chat ni subirlo al repositorio.
 - El script conserva solo coincidencias exactas con los 97 tags DATA-30 y mantiene train/dev/test separados. Supervisa reconocimiento lingüístico, no dialecto ni calidad semántica.

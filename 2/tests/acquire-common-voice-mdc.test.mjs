@@ -222,7 +222,8 @@ test("authenticated MDC v27 intake validates API, checksum, text-only filter and
     assert.match(prepared,/Una oración original de ejemplo/u);
     assert.doesNotMatch(prepared,/Esta fila no debe importarse|Esta fila no tiene clips|private-audio/u);
     const reportJson=await readFile(join(localDirectory,"preparation-report.json"),"utf8");
-    assert.doesNotMatch(reportJson,/Una oración original de ejemplo|sentence_id|private-audio/u);
+    assert.doesNotMatch(reportJson,/Una oración original de ejemplo|private-audio|sourceRecordId|textSha256/u);
+    assert.match(reportJson,/"sentence_id"/u,"the report may name excluded fields, but must not contain sentence IDs or source text");
     assert.equal(buildMdcApiUrl("/datasets/"+datasetId).pathname,"/api/datasets/"+datasetId);
   }finally{
     await rm(directory,{recursive:true,force:true});

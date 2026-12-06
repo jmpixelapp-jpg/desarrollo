@@ -24,7 +24,7 @@ La autorización es para datos, no implementaciones. No permite copiar código, 
 
 ## 3. Documentación reconciliada
 
-Se modificaron **50 archivos** en las siguientes familias:
+Se actualizaron **49 archivos existentes** y se añadió **1 auditoría nueva** (**50 archivos en total**) en las siguientes familias:
 
 - **Raíz:** `PROJECT_PERMISSIONS.md`, `AGENTS.md`, `README.md`, `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, `ESTADO_INICIAL_FASES_30_IDIOMAS.md` y `DESARROLLO_PARALELO_3_AREAS.md`.
 - **Área 1:** README, índice, instrucciones, plan, estado de fase y progreso, políticas de desarrollo propio, políticas específicas RUNTIME-30 y protocolos/registros históricos Tatoeba, Common Voice y corpus externos.

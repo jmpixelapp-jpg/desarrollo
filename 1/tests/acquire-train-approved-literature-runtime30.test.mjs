@@ -268,3 +268,45 @@ test("evenly distributed sampling never duplicates overlapping source windows",(
  assert.equal(selected.startsWith(value.slice(0,500)),true);
  assert.equal(selected.endsWith(value.slice(-499)),true);
 });
+
+test("short works are accepted when their combined language sample reaches the minimum",async()=>{
+ const base=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
+ const firstByLanguage=new Map();
+ for(const source of base.sources)if(!firstByLanguage.has(source.languageBase))firstByLanguage.set(source.languageBase,source);
+ const english=firstByLanguage.get("en");
+ const secondEnglish={...english,sourceId:"mcm-test-second-short-en-work",title:"Second short approved English work",path:"books/en-test/second-short-work.md"};
+ const registry={...base,sources:[...firstByLanguage.values(),secondEnglish]};
+ const acquiredLengths=new Map();
+ const report=await validateApprovedLiteratureRuntime30({maxCodePoints:120000},{
+  registry,cc0Proof:{manifest:{books:[]}},
+  acquireImpl:async source=>{
+   const points=source.languageBase==="en"?2000:4000;
+   const text=Array.from(("Text "+source.languageBase+" — 真实🙂. ").repeat(points)).slice(0,points).join("");
+   acquiredLengths.set(source.sourceId,Array.from(text).length);
+   return {text,rawSha256:"a".repeat(64),textSha256:"b".repeat(64),rawBytes:1234,license:source.collectionLicense??source.workLicense,sourceUrl:"https://example.invalid/test",proofUrl:"https://example.invalid/rights",ocr:null};
+  },
+  runtimeImpl:(_languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
+ });
+ assert.equal(acquiredLengths.get(english.sourceId),2000);
+ assert.equal(acquiredLengths.get(secondEnglish.sourceId),2000);
+ assert.equal(report.languagesRuntimeValidated,30);
+ assert.equal(report.runtime.find(row=>row.languageBase==="en").codePointsTested>=4000,true);
+});
+
+test("combined text below the language minimum is rejected after all short works are acquired",async()=>{
+ const base=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
+ const firstByLanguage=new Map();
+ for(const source of base.sources)if(!firstByLanguage.has(source.languageBase))firstByLanguage.set(source.languageBase,source);
+ const english=firstByLanguage.get("en");
+ const secondEnglish={...english,sourceId:"mcm-test-second-insufficient-en-work",title:"Second insufficient English work",path:"books/en-test/second-insufficient-work.md"};
+ const registry={...base,sources:[...firstByLanguage.values(),secondEnglish]};
+ await assert.rejects(()=>validateApprovedLiteratureRuntime30({maxCodePoints:120000},{
+  registry,cc0Proof:{manifest:{books:[]}},
+  acquireImpl:async source=>{
+   const points=source.languageBase==="en"?1000:4000;
+   const text=Array.from(("Short "+source.languageBase+" 🙂. ").repeat(points)).slice(0,points).join("");
+   return {text,rawSha256:"a".repeat(64),textSha256:"b".repeat(64),rawBytes:1234,license:source.collectionLicense??source.workLicense,sourceUrl:"https://example.invalid/test",proofUrl:"https://example.invalid/rights",ocr:null};
+  },
+  runtimeImpl:(_languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
+ }),{code:"LANGUAGE_TEXT_TOO_SHORT"});
+});

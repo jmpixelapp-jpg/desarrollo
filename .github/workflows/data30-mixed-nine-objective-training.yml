@@ -1,0 +1,130 @@
+name: DATA-30 shared neural engine — mixed nine-objective joint pretraining
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - ".github/workflows/data30-mixed-nine-objective-training.yml"
+      - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
+      - "2/scripts/audit-data30-mixed-nine-task-dataset.mjs"
+      - "2/scripts/prepare-owned-multitask-proxies.mjs"
+      - "2/scripts/data30-multitask-neural-engine.mjs"
+      - "2/data/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: data30-mixed-nine-objective-joint-training
+  cancel-in-progress: false
+jobs:
+  prepare-and-train-all-nine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install DATA-30 dependencies and run tests
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm test --prefix 2
+      - name: Wait for successful current-branch UD, UN and Wikidata acquisition artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/data30/sources/ud" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata"
+          chmod 700 "$RUNNER_TEMP/data30"
+          declare -A RUN_IDS
+          WORKFLOWS=("data30-acquire-ud.yml" "data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml")
+          for attempt in $(seq 1 120); do
+            all_ready=true
+            for workflow in "${WORKFLOWS[@]}"; do
+              response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=$GITHUB_REF_NAME&per_page=20")"
+              latest="$(jq -c '[.workflow_runs[] | select(.event == "push" and .head_branch == env.GITHUB_REF_NAME)] | sort_by(.created_at) | last // empty' <<< "$response")"
+              if [[ -z "$latest" ]]; then all_ready=false; continue; fi
+              run_id="$(jq -r '.id' <<< "$latest")"
+              status="$(jq -r '.status' <<< "$latest")"
+              conclusion="$(jq -r '.conclusion // ""' <<< "$latest")"
+              if [[ "$status" != "completed" ]]; then all_ready=false; continue; fi
+              if [[ "$conclusion" != "success" ]]; then
+                echo "::error::Latest source acquisition $workflow run $run_id completed with conclusion $conclusion."
+                exit 1
+              fi
+              RUN_IDS["$workflow"]="$run_id"
+            done
+            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 3 ]]; then break; fi
+            if [[ "$attempt" -eq 120 ]]; then
+              echo "::error::Timed out waiting for all three source acquisition workflows."
+              exit 1
+            fi
+            sleep 30
+          done
+          download_artifact() {
+            local workflow="$1" run_id="$2" destination="$3"
+            local artifacts name
+            artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts")"
+            name="$(jq -r '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .name // empty' <<< "$artifacts")"
+            if [[ -z "$name" ]]; then echo "::error::No unexpired artifact for $workflow run $run_id"; exit 1; fi
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$destination"
+            echo "Downloaded $workflow run $run_id artifact $name"
+          }
+          download_artifact "data30-acquire-ud.yml" "${RUN_IDS[data30-acquire-ud.yml]}" "$RUNNER_TEMP/data30/sources/ud"
+          download_artifact "data30-acquire-un-corpus.yml" "${RUN_IDS[data30-acquire-un-corpus.yml]}" "$RUNNER_TEMP/data30/sources/un"
+          download_artifact "data30-acquire-wikidata.yml" "${RUN_IDS[data30-acquire-wikidata.yml]}" "$RUNNER_TEMP/data30/sources/wikidata"
+      - name: Prepare owned-corpus proxy objectives
+        run: node 2/scripts/prepare-owned-multitask-proxies.mjs
+      - name: Resolve source task datasets and build one balanced nine-task dataset
+        shell: bash
+        run: |
+          set -euo pipefail
+          find_one() {
+            local root="$1" pattern="$2"
+            local matches
+            matches="$(find "$root" -type f -path "$pattern" -print)"
+            local count
+            count="$(printf '%s\n' "$matches" | sed '/^$/d' | wc -l)"
+            if [[ "$count" -ne 1 ]]; then echo "::error::Expected one file matching $pattern under $root, found $count"; exit 1; fi
+            printf '%s\n' "$matches"
+          }
+          UD_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/ud" '*/source-annotated/train.jsonl')"
+          UN_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/un" '*/translation-source-annotated/train.jsonl')"
+          WIKI_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata" '*/semantic-relations/train.jsonl')"
+          UD_DIR="$(dirname "$UD_TRAIN")"
+          UN_DIR="$(dirname "$UN_TRAIN")"
+          WIKI_DIR="$(dirname "$WIKI_TRAIN")"
+          node 2/scripts/build-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/multitask-proxies "$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed
+      - name: Audit all nine objectives, source rights, supervision status and split integrity
+        run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"
+      - name: Train one shared neural model with all nine objectives interleaved
+        shell: bash
+        run: |
+          set -euo pipefail
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed/train.jsonl --epochs=2 --seed=DATA30-MIXED-NINE-OBJECTIVE-v1 --provenance=DATA30-mixed-source-annotated-and-machine-derived-proxies --includes-machine-derived-proxies --supervision-profile=mixed-source-annotated-and-machine-derived 2>&1 | tee "$RUNNER_TEMP/data30/mixed-training.log"
+          CHECKPOINT="$(find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | sort | tail -n 1)"
+          test -n "$CHECKPOINT"
+          grep -q '"trainingMode": "shared-parameter-multitask"' "$RUNNER_TEMP/data30/mixed-training.log"
+          for task in language-recognition morphology syntax semantics context comprehension generation translation regional-variant; do
+            grep -q "\"$task\"" "$RUNNER_TEMP/data30/mixed-training.log"
+          done
+          cp "$CHECKPOINT" "$RUNNER_TEMP/data30/"
+          cp 2/.private-training-corpus/neural-engine/nine-objective-mixed/MIXED-NINE-TASK-MANIFEST.json "$RUNNER_TEMP/data30/"
+          cp 2/.private-training-corpus/neural-engine/nine-objective-mixed/train.jsonl "$RUNNER_TEMP/data30/"
+      - name: Publish checkpoint, mixed dataset manifest, audit and training evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-shared-nine-objective-initial-pretraining-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/data30/mixed-audit.json
+            ${{ runner.temp }}/data30/mixed-training.log
+            ${{ runner.temp }}/data30/MIXED-NINE-TASK-MANIFEST.json
+            ${{ runner.temp }}/data30/train.jsonl
+            ${{ runner.temp }}/data30/data30-multitask-*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove local private sources, datasets and checkpoints
+        if: always()
+        run: rm -rf 2/.private-training-corpus "${{ runner.temp }}/data30"

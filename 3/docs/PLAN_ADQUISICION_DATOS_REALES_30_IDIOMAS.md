@@ -2,7 +2,7 @@
 
 **Fecha de apertura:** 2026-11-30  
 **Prioridad:** máxima para el frente de adquisición y preservación de Fase A; este trabajo avanza simultáneamente con la interpretación de Fase B, sin esperar su cierre.  
-**Área 3:** define criterios de aceptación y consume evidencia serializada; no sustituye al productor de ingesta de Área 1.  
+**Área 2 (DATA-30):** responsable de adquisición, recepción, preparación, ingesta, custodia y emisión de datasets/snapshots. **Área 1 (RUNTIME-30):** aporta procesamiento lingüístico y estructural mediante sus contratos; no es responsable de adquisición primaria. **Área 3:** define criterios de comprensión, consume evidencia serializada y evalúa sus límites.  
 **Política vigente (aclaración 2026-12-06):** el desarrollo no incorpora software funcional de terceros. Los corpus externos pueden utilizarse como datos para desarrollo, entrenamiento de componentes propios, calibración, regresión y evaluación cuando los derechos, licencias, privacidad, términos y procedencia de cada fuente/release cubran el uso concreto. Este plan conserva su foco en adquisición y evidencia de datos reales; no reduce la autorización general a evaluación únicamente. La política normativa es [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
 
 ## 1. Objetivo y definición de dato real
@@ -22,7 +22,7 @@ Los ejemplos sintéticos sirven para pruebas unitarias de estructura, pero **no 
 
 1. **Origen:** autor/propietario, publicación pública, dominio público verificado, licencia abierta compatible o permiso directo. Registrar referencia exacta y fecha de captura.
 2. **Custodia:** conservar el original en almacenamiento autorizado, con control de acceso y política de retención. No subir manuscritos privados ni datos personales a un repositorio público.
-3. **Área 1 (productor):** leer bytes, detectar formato/encoding, decodificar, preservar Unicode, segmentar, mapear bytes↔UTF-16 y emitir el snapshot/manifest serializado. No reconstruir el texto a partir de traducciones.
+3. **Área 2 (productor DATA-30):** adquirir/recibir y custodiar el original, verificar derechos/procedencia, preparar e ingerir los documentos y emitir datasets/manifiestos serializados. Cuando necesite decodificación, segmentación u offsets, consume las capacidades de RUNTIME-30 (Área 1) mediante contrato; no duplica ese procesamiento ni reconstruye textos a partir de traducciones.
 4. **Revisión lingüística:** dos revisores competentes anotan idioma base, variante BCP 47, script, dirección y mezcla; discrepancias quedan registradas y se adjudican, no se fuerzan.
 5. **Área 3 (consumidor):** verifica integridad/procedencia/offsets del DTO y acepta o rechaza el paquete para evaluación. No vuelve a leer ni a segmentar el archivo.
 6. **Evaluación:** separar documentos entre development, validation y test; impedir que fragmentos del mismo documento aparezcan en particiones distintas.
@@ -45,7 +45,7 @@ Si la disponibilidad del idioma no permite cumplir el umbral, el estado será **
 
 ## 4. Paquete de evidencia requerido por documento
 
-El productor debe entregar el manifiesto de corpus de Área 1 y sus referencias, conforme a language-corpus-manifest.ts (schema 1.1.0 al momento de esta especificación). Cada registro debe acreditar como mínimo:
+El productor DATA-30 (Área 2) debe entregar el manifiesto y sus referencias mediante el contrato versionado vigente. Los campos de idioma, variante, procedencia, derechos, integridad y extracción deben ser compatibles con las capacidades de RUNTIME-30 (Área 1) y el DTO de Área 3. Cada registro debe acreditar como mínimo:
 - recordId, sourceDocumentReference, sourceRevision, sourceStartUtf16;
 - partición development, validation o test;
 - SHA-256 y byteLength del archivo original;
@@ -61,7 +61,7 @@ Además, debe poder recuperarse el original bajo los permisos declarados para ve
 
 ## 5. Catálogo de adquisición — estado inicial honesto
 
-**Estado al abrir este plan: 0/30 idiomas acreditados aquí como corpus real completo.** En el árbol inspeccionado de Área 1 se encontró el código de manifiesto/evaluación de corpus y sus pruebas, pero no una colección de corpus reales por idioma; las pruebas examinadas usan fixtures sintéticos. Esto no prueba que no existan datos en almacenamiento privado o fuera del árbol consultado. Hasta recibir evidencia verificable, cada fila permanece pendiente.
+**Estado al abrir este plan: 0/30 idiomas acreditados aquí como corpus real completo.** En el corte histórico de esta ficha, el árbol de Área 2 y sus registros de adquisición no acreditaban un conjunto de corpus humano original admitido para los 30 idiomas; las pruebas examinadas usan fixtures sintéticos. Esto no prueba que no existan datos en almacenamiento privado o fuera del árbol consultado. Hasta recibir evidencia verificable, cada fila permanece pendiente.
 
 | Código | Idioma | Escritura/dirección a muestrear | Estado | Evidencia que falta |
 |---|---|---|---|---|
@@ -113,7 +113,7 @@ Solo VALIDADO-ADQUISICIÓN cuenta para Puerta A. No sumar registros de varios id
 
 ## 7. Próximas acciones ejecutables
 
-1. Solicitar al productor de Área 1 un paquete exportable por idioma: manifiesto serializado, referencias a originales autorizados, snapshots canónicos, digest y reporte de cobertura.
+1. Solicitar al productor de Área 2 un paquete exportable por idioma: manifiesto serializado, referencias a originales autorizados, snapshots canónicos, digest y reporte de cobertura.
 2. Inventariar qué corpus auténticos existen en almacenamiento privado del proyecto; no asumir que el repositorio público los contiene.
 3. Priorizar un piloto de 3 idiomas con escrituras diferentes (es, zh, ar) para validar el flujo de custodia, RTL/script mixto, offsets y derechos; no declararlos completos por ser piloto.
 4. Tras validar el piloto, repetir el mismo protocolo con los otros 27 idiomas.
@@ -135,26 +135,26 @@ No se consideran documentos independientes dos identidades distintas que declare
 
 ## Nueva comprobación por variante lingüística — readiness 0.4.0
 
-El inventario de adquisición debe transportar la lista `targetVariantTags` vigente de cada paquete de Área 1 como `targetVariantTagsByLanguage` en el DTO de Área 3. Para cada idioma se informan variantes objetivo, variantes presentes en documentos aceptados y variantes ausentes. Un idioma con variantes faltantes permanece parcial/bloqueado aunque alcance tres documentos en el código base.
+El inventario de adquisición debe transportar la lista canónica de `targetVariantTags` que usa DATA-30 para cada idioma como `targetVariantTagsByLanguage` en el DTO de Área 3, sincronizada con el catálogo compartido vigente de 97 variantes. Para cada idioma se informan variantes objetivo, variantes presentes en documentos aceptados y variantes ausentes. Un idioma con variantes faltantes permanece parcial/bloqueado aunque alcance tres documentos en el código base.
 
 No se debe reducir el alcance omitiendo variantes del manifiesto. Si una variante no dispone de recursos, registrar el bloqueo y la necesidad de encargo/obtención específica. La presencia de una muestra no prueba representatividad dialectal: requiere revisión de dos personas competentes y adjudicación.
 
 
 ## Requisito no opcional de alcance lingüístico — readiness 0.5.0
 
-Ningún idioma puede alcanzar `candidate-ready` si el DTO omite su lista explícita de variantes objetivo. El productor debe emitir `targetVariantTagsByLanguage` para los 30 idiomas, sincronizado con los manifiestos vigentes de Área 1. Una omisión genera `target-variant-scope-not-declared`; el reporte `not-scoped` es un bloqueo, no un estado neutral de adquisición.
+Ningún idioma puede alcanzar `candidate-ready` si el DTO omite su lista explícita de variantes objetivo. El productor DATA-30 (Área 2) debe emitir `targetVariantTagsByLanguage` para los 30 idiomas, sincronizada con el catálogo vigente de 97 variantes. Una omisión genera `target-variant-scope-not-declared`; el reporte `not-scoped` es un bloqueo, no un estado neutral de adquisición.
 
 No construir el inventario a partir de las variantes encontradas en los archivos recibidos: debe proceder del registro maestro para que una variante ausente siga visible como faltante. La medida cierra una falsa señal de preparación, pero no cambia el conteo de corpus auténticos recibidos.
 
 ## Actualización operativa LNG-011B.2 — 2026-11-30
 
-Área 1 ya dispone de un intake local propio para recursos creados por el equipo o encargados con derechos expresos: `1/scripts/stage-own-language-resource.mjs`. Preserva bytes y calcula SHA-256; no descarga ni genera datos. La auditoría local está en `1/scripts/audit-own-language-packages.mjs`. Leer primero `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md` y `1/docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`.
+DATA-30 (Área 2) dispone del intake privado de originales propios documentado en `2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md`, `DATA_179` y `DATA_180`, con workspace `2/.private-source-intake-v2`. Área 1 conserva una herramienta separada de staging de recursos lingüísticos para sus paquetes de runtime (`1/scripts/stage-own-language-resource.mjs`); esa herramienta no sustituye la adquisición, custodia e ingesta primaria de DATA-30.
 
 Área 3 preparó:
 - `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md`: brief de creación/encargo, derechos, privacidad, variantes, familias y entrega.
 - `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`: tablero de 30 lotes con estados de adquisición separados.
 
-Auditoría remota del registro Área 1: 30 manifiestos presentes, 30 con `resources: []`, registry `tracking-only`. No se localizaron ni contactaron autores, no se firmaron encargos, no se recibieron archivos y no se ejecutó auditoría local. El estado de paquetes completos permanece 0/30. El siguiente paso real es distribuir el brief, acordar los derechos mediante instrumentos privados revisados y recibir originales en el entorno local autorizado; no subir obras ni contratos a GitHub público.
+Snapshot histórico de inventario consultado: los manifiestos de paquetes de Área 1 estaban vacíos (`resources: []`, registry `tracking-only`); ese dato describe los paquetes de runtime de aquel corte y no debe confundirse con el estado actual de adquisición DATA-30. No se localizaron ni contactaron autores, no se firmaron encargos, no se recibieron archivos y no se ejecutó auditoría local. El estado de paquetes completos permanece 0/30. El siguiente paso real es distribuir el brief, acordar los derechos mediante instrumentos privados revisados y recibir originales en el entorno local autorizado; no subir obras ni contratos a GitHub público.
 
 ## Control de adquisición por variante — LNG-011C.1
 

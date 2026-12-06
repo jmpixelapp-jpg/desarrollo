@@ -3872,3 +3872,14 @@ Se endureció el preparador: ahora rechaza cualquier `sourceId` duplicado en el 
 ### DATA-213 — equilibrio de actualizaciones entre tareas activas
 
 Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo número de actualizaciones (máximo de ejemplos de una tarea); los conjuntos menores se recorren cíclicamente y no se descartan. Las métricas ahora registran `updatesByTask`. Se añadió regresión para un conjunto deliberadamente desbalanceado. Esto evita que el objetivo con más ejemplos domine automáticamente el número de pasos, aunque no elimina diferencias de dificultad/calidad ni sustituye la ponderación basada en evaluación.
+
+
+## 2026-12-06 — DATA-214: puerta de preparación para las nueve habilidades
+
+- Se añadió `docs/DATA_214_ALL_NINE_OBJECTIVES_TRAINING_READINESS_GATE.md` a la rama de trabajo de DATA-30.
+- El documento fija criterios verificables de datos, trazabilidad, particiones sin fuga, cobertura de los 97 tags, evaluación por tarea y condiciones para lanzar un único ciclo multitarea con nueve objetivos activos.
+- Se deja explícito que DATA-213 solo prepara siete objetivos y que semántica/traducción no deben suplirse con etiquetas inventadas ni texto monolingüe.
+- Se registran los límites de los proxies actuales y del corpus asistido por IA (no humano/no gold).
+- La política de corpus externa vigente no se modifica ni se elude. Se requiere confirmación explícita del propietario para cambiarla.
+- **Estado:** documentación de preparación añadida; no se inició entrenamiento; no existe checkpoint integral. No se declara capacidad lingüística.
+- **Próximos pasos:** resolver la política aplicable; desarrollar datos válidos de semántica y traducción; completar manifiesto y particiones; probar la puerta de nueve tareas; ejecutar en runner autorizado y registrar checkpoint/métricas/evaluación.

@@ -176,7 +176,7 @@ async function main() {
   }
   const taskCounts = Object.fromEntries(TASKS.map(task => [task, { train: 0, dev: 0, test: 0 }]));
   for (const record of eligibleRecords) {
-    const split = splitForDocument(record.sourceRecordId);
+    const split = splitOverrides.get(record.documentId) ?? splitForDocument(record.sourceRecordId);
     documents.add(record.documentId); baseLanguages.add(record.baseLanguage);
     if (record.languageTagWasExact && record.languageTag !== record.baseLanguage) exactRegionalTags.add(record.languageTag);
     for (const row of makeTaskExamples(record, split)) { output[split].push(row); taskCounts[row.task][split]++; }

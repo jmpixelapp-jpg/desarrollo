@@ -117,7 +117,7 @@ jobs:
           LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
           PLEIAS_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/pleias" "*/task-examples/train.jsonl")"
           PLEIAS_DIR="$(dirname "$PLEIAS_TRAIN")"
-          WIKIDATA_TAG_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-tags" "train.jsonl")"
+          WIKIDATA_TAG_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-tags" "*/train.jsonl")"
           WIKIDATA_TAG_DIR="$(dirname "$WIKIDATA_TAG_TRAIN")"
           BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$WIKIDATA_TAG_DIR" "$LEXEME_DIR" "$PLEIAS_DIR")
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"

@@ -3807,3 +3807,216 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+
+## DATA-210 — prototipo de motor neuronal multitarea compartido (2026-12-06)
+
+- Alcance exclusivo: DATA-30 (2/). No se modifican RUNTIME-30 (1/) ni COMPRENSIÓN-30 (3/).
+- Se añadió scripts/data30-multitask-neural-engine.mjs: prototipo neuronal CPU en JavaScript puro, con embeddings compartidos, codificador denso, decodificador autoregresivo y retropropagación.
+- Se definieron nueve objetivos coordinados: reconocimiento lingüístico, morfología, sintaxis, semántica, contexto, comprensión, generación, traducción y variantes regionales.
+- El plan round-robin intercala ejemplos de las nueve tareas y actualiza los mismos parámetros compartidos en cada época; se conservan métricas independientes por tarea.
+- El contrato exige tags exactos del catálogo DATA-30 y permite distinguir idioma fuente y destino para traducción. Se puede exigir cobertura de los 97 tags mediante requireAllTags.
+- Se añadió el comando npm run train:multitask-neural y pruebas unitarias para las nueve tareas, validación de tags y creación del checkpoint.
+- Checkpoints quedan destinados al workspace privado .private-training-corpus/neural-engine/; no se incorporan pesos ni textos de entrenamiento al repositorio.
+- Documentación: docs/DATA_210_SHARED_MULTITASK_NEURAL_ENGINE.md.
+- Estado real: prototipo de red entrenable añadido; build/type-check de Área 2 superado en la primera ejecución CI. La primera suite falló por una aserción con patrón textual desactualizado; se corrigió la aserción. La reejecución completa en esta rama basada directamente en main queda pendiente.
+- No se ejecutó entrenamiento con corpus lingüístico real ni se descargó/importó material externo durante DATA-210. Los fixtures de prueba son sintéticos y solo verifican el mecanismo numérico; no son evidencia de competencia lingüística.
+- Limitaciones: arquitectura compacta de referencia CPU, no Transformer ni modelo de producción; las tareas semánticas y de comprensión requieren pares supervisados de calidad; las frases sin etiquetas no bastan para supervisar las nueve tareas; no hay evidencia de cobertura o dominio de 30 idiomas/97 variantes.
+- Próximos pasos: (1) pasar CI completa y corregir fallos en 2/; (2) exigir manifiestos de procedencia/licencia por ejemplo y registrar anotaciones; (3) conectar corpus externos legítimos ya verificados y diseñar auto-supervisión/anotación para cada tarea; (4) crear particiones train/validation/test por documento y fuente; (5) añadir batching, clipping, checkpoints reanudables y control de memoria; (6) evaluar por tarea, idioma y variante con conjuntos retenidos; (7) escalar arquitectura solo con métricas que lo justifiquen.
+
+
+## 2026-12-06 — DATA-211: preflight de entrenamiento real del motor multitarea
+
+- Se inventarió la disponibilidad de datos antes de lanzar entrenamiento: el corpus propio declara 1.940 escritos para 30 idiomas/97 tags, pero está clasificado como escritura original asistida por IA, no humana y no gold; puede ser candidato para una futura auto-supervisión, no para evaluación independiente ni para crear etiquetas supervisadas ficticias.
+- El piloto `assistant-generated-corpus-pilot` queda limitado a QA mecánico, según su propio README.
+- Common Voice v27.0 tiene autorización de texto CC0 únicamente; no se descargó porque el acceso de Mozilla Data Collective requiere completar el flujo de acceso/condiciones y configurar credenciales por el propietario.
+- Wikisource requiere manifiestos y revisión de derechos por obra; no hay obras con atestación completa disponibles para esta corrida.
+- PleIAs sigue bloqueado para adquisición de texto completo por los límites técnicos documentados.
+- Se identificó un bloqueo técnico adicional: el motor v0.1 exige ejemplos supervisados para nueve tareas y todavía no implementa modelado autoregresivo autosupervisado para corpus de texto bruto. Copiar cada texto como su propio objetivo para las nueve tareas produciría una falsa impresión de comprensión, traducción y dominio regional; se descarta ese atajo.
+- Se añadió `docs/DATA_211_TRAINING_PREFLIGHT_AND_BLOCKERS.md` con inventario, puertas de salida, requisitos de trazabilidad, objetivos de aprendizaje, evaluación y condiciones de lanzamiento.
+- **Resultado:** no se lanzó entrenamiento lingüístico real ni se produjo checkpoint real. No se utilizaron fixtures sintéticos como sustituto. Build/type-check de DATA-30 observado en CI: success; el job de suite/integración cruzada seguía en ejecución al documentar esta entrada.
+- **Próximos pasos:** implementar auto-supervisión y preflight de manifiestos; preparar Common Voice con acceso del propietario y manifests exactos por locale; reunir obras Wikisource con revisión individual; construir anotaciones supervisadas para las nueve tareas; dividir por documento/fuente y ejecutar evaluación retenida antes del primer entrenamiento controlado.
+
+## DATA-212 — preentrenamiento de continuación de texto (2026-12-06)
+
+- Se inspeccionaron los 15 shards JSONL del corpus original: 1.940 documentos, 97 tags y 30 idiomas base; todos los registros revisados son JSON válidos y contienen procedencia y partición.
+- Distribución observada: 450 documentos `development`, 194 `validation` y 1.296 `test`. Solo `development` se utiliza para optimización; validation y test se exportan por separado y no se mezclan en entrenamiento.
+- Se añadió `scripts/prepare-owned-text-continuation.mjs`: valida dataset, procedencia, tags, IDs, hashes, particiones y fugas de sourceId; crea pares prefijo→continuación y manifiesto trazable en workspace privado.
+- Se añadió soporte explícito a entrenamiento con subconjunto de tareas. Las tareas ausentes ahora tienen métrica `null`; la pérdida media se calcula solo con tareas activas. El modo por defecto continúa exigiendo las nueve tareas.
+- Se añadieron comandos `prepare:owned-text-continuation` y `train:owned-text-continuation`, además de prueba unitaria para el modo de tarea única.
+- **Alcance del entrenamiento:** la primera etapa activa solo `generation` como objetivo de continuación textual. Los escritos son asistidos por IA, no humanos y no gold. No supervisan las otras ocho capacidades ni demuestran competencia lingüística.
+- **Estado de ejecución:** preparado en código, pero no se ha ejecutado el comando npm en un runner real desde esta sesión; no hay checkpoint real confirmado. No confundir CI de pruebas con entrenamiento.
+- Documentación: `docs/DATA_212_OWNED_TEXT_CONTINUATION_PRETRAINING.md`.
+- Próximos pasos: completar CI de DATA-30; ejecutar en runner autorizado; evaluar sin actualizar pesos sobre validation; mantener test sellado; desarrollar datos/objetivos independientes para las otras ocho tareas y su ciclo multitarea.
+
+### DATA-212 — corrección crítica de particiones y cobertura regional
+
+La auditoría por tag detectó que el campo heredado `partition` asignaba solo los 30 tags base a `development`; las 67 variantes regionales quedaban exclusivamente en validation/test. No se aceptó esa distribución para el entrenamiento. El preparador se actualizó para crear el split nuevo `DATA212-v1`, determinista y estratificado por tag exacto: 14 train + 3 validation + 3 test por cada uno de los 97 tags. Resultado esperado por diseño: 1.358/291/291 documentos y cobertura 97/97 en cada partición. El valor heredado se conserva como `originalPartition`. Esta corrección evita que una corrida anunciada como 30/97 deje fuera todas las variantes regionales.
+
+### DATA-212 — control adicional de fuga (sourceId)
+
+Se endureció el preparador: ahora rechaza cualquier `sourceId` duplicado en el inventario antes de asignar el split estratificado. No basta con que dos registros declaren la misma partición heredada; cada documento/fuente debe ser único para impedir que el mismo origen aparezca a ambos lados de train/validation/test.
+
+## DATA-213 — preparación del ciclo compartido de objetivos múltiples (2026-12-06)
+
+- Se añadió `scripts/prepare-owned-multitask-proxies.mjs`, que deriva ejemplos solo de señales explícitas del corpus original asistido por IA y conserva trazabilidad por documento, fuente, shard, hash y tag.
+- Se creó un split determinista DATA213-v1 antes de derivar ejemplos: 14/3/3 documentos por cada uno de los 97 tags (1.358 train, 291 validation, 291 test).
+- Objetivos preparados para ciclo compartido: reconocimiento de idioma desde etiqueta del registro; variante exacta desde etiqueta del registro; continuación textual; predicción de oración adyacente; reconstrucción de palabra enmascarada; recuperación de orden desde tokens mezclados; cloze de tramo enmascarado.
+- Se etiquetan los tres últimos como proxies débiles, no como anotaciones gold ni evidencia de morfología, sintaxis o comprensión general. Reconocimiento y variante también requieren evaluación independiente para descartar atajos de metadatos/fuente.
+- Semántica y traducción quedan bloqueadas en este ciclo: no hay pares semánticos anotados ni corpus paralelo alineado disponible. No se inventaron etiquetas ni se hizo pasar el texto monolingüe por traducción.
+- Se añadió CLI para exigir cobertura de los 97 tags, registrar semilla/procedencia, comando `train:owned-multitask-proxies` y prueba unitaria de objetivos derivados.
+- El motor intercalará las siete tareas activas en el mismo ciclo y actualizará parámetros compartidos; semántica/traducción seguirán ausentes hasta tener datos válidos. Esto es una etapa parcial, no el cumplimiento final de nueve habilidades.
+- **Estado:** preparación de código incorporada; CI pendiente. No se ejecutó aún entrenamiento real en runner y no existe checkpoint DATA-213 confirmado.
+- Documentación: `docs/DATA_213_SHARED_MULTIOBJECTIVE_PRETRAINING.md`.
+- Próximos pasos: pasar CI; ejecutar en runner autorizado; evaluar validation por tarea/tag y mantener test sellado; adquirir pares paralelos licenciados y crear anotaciones semánticas revisadas; sustituir proxies débiles por tareas lingüísticas válidas y lanzar las nueve juntas cuando estén disponibles.
+
+### DATA-213 — equilibrio de actualizaciones entre tareas activas
+
+Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo número de actualizaciones (máximo de ejemplos de una tarea); los conjuntos menores se recorren cíclicamente y no se descartan. Las métricas ahora registran `updatesByTask`. Se añadió regresión para un conjunto deliberadamente desbalanceado. Esto evita que el objetivo con más ejemplos domine automáticamente el número de pasos, aunque no elimina diferencias de dificultad/calidad ni sustituye la ponderación basada en evaluación.
+
+
+## 2026-12-06 — DATA-214: puerta de preparación para las nueve habilidades
+
+- Se añadió `docs/DATA_214_ALL_NINE_OBJECTIVES_TRAINING_READINESS_GATE.md` a la rama de trabajo de DATA-30.
+- El documento fija criterios verificables de datos, trazabilidad, particiones sin fuga, cobertura de los 97 tags, evaluación por tarea y condiciones para lanzar un único ciclo multitarea con nueve objetivos activos.
+- Se deja explícito que DATA-213 solo prepara siete objetivos y que semántica/traducción no deben suplirse con etiquetas inventadas ni texto monolingüe.
+- Se registran los límites de los proxies actuales y del corpus asistido por IA (no humano/no gold).
+- La política de corpus externa vigente no se modifica ni se elude. Se requiere confirmación explícita del propietario para cambiarla.
+- **Estado:** documentación de preparación añadida; no se inició entrenamiento; no existe checkpoint integral. No se declara capacidad lingüística.
+- **Próximos pasos:** resolver la política aplicable; desarrollar datos válidos de semántica y traducción; completar manifiesto y particiones; probar la puerta de nueve tareas; ejecutar en runner autorizado y registrar checkpoint/métricas/evaluación.
+
+
+---
+
+## 2026-12-06 — DATA-215: permiso PD/CC0 reafirmado y auditoría del lanzamiento neuronal
+
+- El propietario confirmó expresamente el uso de textos de Internet y corpus externos de dominio público para DATA-30.
+- Se cotejó la autorización con `PROJECT_PERMISSIONS.md` y DATA-159: DATA-30 ya dispone de autorización general para uso externo sujeto a derechos por fuente; no se requiere alterar una prohibición global.
+- Se corrigió DATA-214 para no repetir como vigente la restricción documental histórica del 5 de diciembre. Se distingue autorización de datos de los guards/workflows que siguen técnicamente desactivados.
+- Se añadió `2/docs/DATA_215_PUBLIC_DOMAIN_CORPUS_AND_TRAINING_LAUNCH_STATUS.md` con el estado de los nueve objetivos, requisitos de adquisición y evaluación, límites por fuente y próximos pasos.
+- Estado técnico: reconocimiento, variante, generación, contexto y tres proxies débiles (morfología, sintaxis y comprensión) tienen preparación parcial; semántica y traducción siguen sin datos/targets admisibles suficientes para el objetivo integral.
+- No se ha lanzado entrenamiento real. La integración GitHub disponible en esta sesión no ofrece dispatch de workflows ni ejecución de shell/runner. El último commit de la rama es `3278b9e01883d91a79dfbb28085837c8cbec3a93`; PR #395 continúa abierto y sin runs de CI visibles para ese HEAD al consultar.
+- No se habilitaron rutas legacy bloqueadas ni se modificaron las carpetas `1/` o `3/`. No se descargaron ni almacenaron corpus brutos en el repositorio.
+- Próximos pasos: adaptar importadores source-specific PD/CC0 dentro de `2/`; obtener pares paralelos auténticos y datos semánticos verificables; completar manifiesto de nueve tareas/97 tags; validar particiones y privacidad; ejecutar en runner real; conservar checkpoint y métricas independientes.
+
+
+## 2026-12-06 — DATA-216: revalidación CI y decisión de lanzamiento de nueve objetivos
+
+- Se revisó el HEAD `19b073c3537feb3d94945c329e52fe379f06bda4` de PR #395. Build/type-check de Área 2: success. Suite completa de Área 2: success.
+- Workflow Área 2→3 [47634403541](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634403541): failure en el paso de suite de Área 3; build de Área 3 pasó y la integración real 2→3 pasó. Se respeta el límite del encargo: no se modifica `3/`.
+- Workflow transversal [47634403630](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634403630) seguía in_progress en la última consulta; no se contabiliza como aprobado.
+- No hay workflow dedicado de entrenamiento DATA-30 en la rama. CI de compilación/pruebas no equivale a entrenar.
+- El motor tiene nueve objetivos en código, pero el dataset preparado DATA-213 solo cubre siete; semántica y traducción carecen todavía de datos/targets admisibles. No se ejecuta el modo subset ni se fabrican etiquetas.
+- **Resultado:** entrenamiento integral no iniciado; no existe run de entrenamiento ni checkpoint. Se mantiene el gate de nueve tareas, 97 tags exactos, procedencia/licencia, particiones sin fuga y evaluación retenida.
+- **Próximos pasos:** (1) resolver la suite fallida de Área 3 con el responsable de esa carpeta, sin modificarla desde DATA-30; (2) continuar adquisición source-specific PD/CC0 dentro de `2/`; (3) obtener datos semánticos verificables y pares paralelos auténticos; (4) cerrar el manifiesto de nueve tareas/97 tags; (5) preparar runner seguro y lanzar solo cuando el gate integral pase.
+
+
+## 2026-12-06 — DATA-217: inventario de workflows y contrato de lanzamiento
+
+- Se inspeccionó el inventario de `.github/workflows/`: el único `workflow_dispatch` cercano, `area-2-3-integration.yml`, compila y prueba las áreas 2/3; no ejecuta entrenamiento neuronal ni guarda checkpoints. No debe confundirse con un lanzador del motor.
+- Los workflows de adquisición/auditoría de Área 2 conservan pasos desactivados o guards específicos. No se reactivan ni eluden; requieren adaptación source-specific dentro de `2/`.
+- Se revisó el CLI completo: `train:multitask-neural` recibe JSONL privado, exige nueve tareas por defecto y puede exigir 97 tags con `--require-all-tags`; cada ejemplo necesita tarea, entrada/salida y tags exactos del catálogo. El checkpoint se escribe en workspace privado.
+- No existe en la rama un workflow dedicado con manifiesto completo, entrada de datos de nueve tareas y almacenamiento privado de checkpoints. La integración actual no puede sustituirlo.
+- **Resultado:** no se lanzó entrenamiento; no hay run ni checkpoint. No hay acción disponible en la conexión para despachar un workflow. Se evita iniciar una corrida incompleta.
+- **Próximos pasos:** (1) terminar corpus y ejemplos verificables de semántica/traducción; (2) completar cobertura 97/97 y manifiesto único; (3) implementar workflow dedicado con validación estricta, permisos mínimos y workspace privado; (4) ejecutar en runner autorizado; (5) registrar run, checkpoint y métricas por tarea/tag.
+
+
+## 2026-12-06 — DATA-218: puerta ejecutable de lanzamiento multitarea 9/9
+
+- Se implementó `scripts/audit-data30-nine-task-launch-readiness.mjs` y se expuso como `npm run audit:multitask-launch-readiness -- <training.jsonl>`.
+- La puerta exige en un único JSONL las nueve tareas y cobertura de los 97 tags en cada tarea; tags exactos del catálogo; entrada/objetivo; procedencia por registro (URL HTTPS, sourceId, documentId, SHA-256, evidencia de derechos y base PD verificable o CC0-1.0); split train; y supervisión específica verificada para cada tarea.
+- Los contratos de supervisión distinguen reconocimiento, análisis morfológico, análisis sintáctico, relación semántica, contexto discursivo, QA con evidencia, continuación, traducción paralela y atestación regional. No acepta texto monolingüe como traducción ni proxies genéricos como prueba de semántica.
+- El comando solo audita y emite contadores agregados; no descarga corpus, no altera textos, no inicia entrenamiento y no genera checkpoints.
+- Se añadió la descripción y el estado en `docs/DATA_215_PUBLIC_DOMAIN_CORPUS_AND_TRAINING_LAUNCH_STATUS.md`.
+- **Resultado:** nueva puerta fail-closed incorporada; no se ha ejecutado con un corpus integral válido y no se ha iniciado entrenamiento. No hay checkpoint. La implementación reduce el riesgo de lanzar con corpus incompleto o etiquetas inventadas, pero no sustituye revisión lingüística ni evaluación independiente.
+- **Próximos pasos:** conseguir/acceder a registros admisibles con anotación específica para semántica y traducción, completar 9/9 × 97/97, ejecutar esta auditoría en runner, conectar después el JSONL privado al CLI estricto y verificar run/checkpoint/métricas. Mantener intactas las áreas `1/` y `3/`.
+
+
+## 2026-12-06 — DATA-219: investigación de fuentes paralelas para traducción y semántica
+
+- Se evaluaron fuentes oficiales y sus licencias publicadas para ampliar el corpus paralelo y los datos multilingües.
+- Se documentó el United Nations Parallel Corpus v1.0 como candidato prioritario: la ONU declara documentos oficiales en dominio público, traducidos manualmente y alineados por frases en ar, zh, en, fr, ru y es. No cubre los otros 24 idiomas ni los 97 tags; requiere fijar release, adquirir y verificar documentos/enlaces/hashes.
+- Se documentó MultiHPLT como candidato paralelo CC0 de paquete, pero en espera: procede de crawls web y la licencia CC0 del empaquetado no acredita automáticamente los derechos de cada texto subyacente. Además, HPLT v1.2 está marcada como release obsoleta.
+- Se documentó HPLT Monolingual 3.0 como recurso de descubrimiento/monolingüe con 198 combinaciones idioma-escritura y metadatos de registro, pero no como corpus paralelo; la CC0 del empaquetado no se toma como autorización de cada texto subyacente.
+- Se concluyó que ninguna de estas fuentes genera por sí misma anotaciones humanas verificadas de relaciones semánticas, inferencia o QA. Se mantiene semántica bloqueada hasta localizar/adquirir conjuntos de anotación válidos.
+- Documento nuevo: `docs/DATA_219_EXTERNAL_CORPORA_FOR_SEMANTICS_TRANSLATION_AND_VARIANTS.md`.
+- **Resultado:** investigación documentada; adquisición no ejecutada, datos no admitidos al entrenamiento y ningún checkpoint creado. No se declara el motor entrenando.
+- **Próximos pasos:** adquirir y revisar el corpus ONU; comprobar derechos por documento; ampliar fuentes paralelas elegibles; resolver anotaciones semánticas; generar manifiesto integral 9 tareas × 97 tags; superar DATA-218 y solo entonces lanzar entrenamiento simultáneo.
+- Alcance conservado: únicamente `2/`; sin cambios en `1/` ni `3/`.
+
+
+## 2026-12-06 — DATA-220: endurecimiento de la puerta 9 tareas × 97 tags
+
+- Revisión del código real de `source-corpus-target-catalog.mjs`: se confirmó que el catálogo devuelve `targets[]` con `languageTag`, por lo que el acceso del gate DATA-218 al catálogo es correcto.
+- Se detectó una debilidad de cobertura en DATA-218: agrupaba tags de origen y destino. Se corrigió para exigir 97 tags de origen **y** 97 tags de destino, de forma independiente, en cada una de las nueve tareas.
+- El reporte de la auditoría ahora distingue `exactSourceTagsCoveredPerTask` y `exactTargetTagsCoveredPerTask`.
+- Se agregó `tests/audit-data30-nine-task-launch-readiness.test.mjs` con fixture completo contractual y fixture negativo que simula targets concentrados en un solo tag.
+- Se actualizó `docs/DATA_215_PUBLIC_DOMAIN_CORPUS_AND_TRAINING_LAUNCH_STATUS.md`.
+- Commits DATA-220: `5cfc7937a4649efb162a56a80ea9d46ac0499255` (gate), `0c0f51f11415129512251843c33e12f6b525cca0` (tests), `36d6f23bbeeb14003c47845c6c44167ad6e8ba96` (documentación).
+- **Validación pendiente:** el test no se ejecutó localmente ni en CI desde esta conexión; no se declara verde.
+- **Entrenamiento:** no iniciado. No existe aún un JSONL admisible con las nueve tareas y los 97 tags; semántica y traducción siguen sin datos suficientes/verificados. La conexión GitHub no ofrece dispatch ni ejecución de comandos.
+- Próximos pasos: ejecutar los tests de DATA-220 en CI; adquirir y verificar material paralelo PD/CC0; conseguir anotaciones semánticas verificables; construir y auditar el manifiesto integral; ejecutar el motor con las nueve tareas activas en un runner privado y registrar checkpoint/métricas.
+- Alcance: solo `2/`; sin cambios en `1/` o `3/`.
+
+
+## 2026-12-06 — DATA-221: criterios de ingestión del Corpus Paralelo ONU
+
+- Se contrastó la ficha DATA-219 con la página oficial de descarga y la ficha descriptiva del United Nations Parallel Corpus v1.0.
+- Se precisó el formato: TEI/XML por idioma, archivos de enlaces con IDs de frases, tipo y puntuación de calidad, bitextos por pares y subconjunto 6-way; los archivos grandes se distribuyen en fragmentos de hasta 1 GB.
+- Se documentaron las estadísticas publicadas por el proveedor (799.276 documentos, 1.727.539 pares de documentos alineados; subconjunto 6-way de 86.307 documentos y 11.365.709 líneas), dejando claro que DATA-30 todavía no ha descargado ni verificado esos conteos.
+- Se documentó reservar fuera de entrenamiento los sets oficiales de 2015 (4.000 frases 1:1) para evaluación externa, y conservar el descargo y la atribución a Naciones Unidas como condición de uso.
+- Fuentes oficiales consultadas: https://www.un.org/dgacm/en/content/uncorpus y https://www.un.org/dgacm/en/content/uncorpus/download.
+- Documento actualizado: `docs/DATA_219_EXTERNAL_CORPORA_FOR_SEMANTICS_TRANSLATION_AND_VARIANTS.md`.
+- **Resultado:** especificación de adquisición más precisa; descarga y admisión todavía no ejecutadas. Esta fuente cubre seis idiomas base y no los 97 tags, por lo que no permite por sí sola el lanzamiento multitarea integral.
+- Próximos pasos: obtener los archivos desde un runner autorizado, validar fragmentos y alineaciones, mantener 2015 como holdout, y continuar la búsqueda de anotaciones semánticas genuinas y cobertura faltante.
+
+
+## 2026-12-06 — DATA-222: corrección de normalización por idioma en entrenamiento
+
+- En una revisión directa del motor se detectó que el vocabulario se construía tokenizando `inputText` con `sourceLanguageTag`, pero el paso de entrenamiento volvía a tokenizar la entrada con `languageTag`. Cuando el ejemplo especificaba tags diferentes, la tokenización podía usar el locale equivocado y convertir tokens válidos en `<unk>`.
+- Se corrigió `trainOne` para utilizar `sourceLanguageTag` en el texto de entrada y `targetLanguageTag` en el objetivo, con fallback al campo heredado `languageTag`.
+- Se exportó el tokenizador y se añadió una prueba de regresión de localización turca frente a inglesa (`I` → `ı` en tr y `i` en en).
+- Archivos: `scripts/data30-multitask-neural-engine.mjs`, `tests/data30-multitask-neural-engine.test.mjs`.
+- Commits: `e1a8317213da9d513a9580bdcca67731967d27e7` (corrección), `6b27acd08f9930693c9a5925caab3091ac4d4281` (export del tokenizador), `aad1363bbe62cc91411502a8b9d38d5f1c8f632f` (prueba).
+- **Validación pendiente:** no se pudo ejecutar Node ni el conjunto de pruebas desde la conexión GitHub; no se declara el test aprobado.
+- **Entrenamiento:** no iniciado. La corrección mejora la fidelidad de tokenización, pero no reemplaza la falta de corpus válidos para semántica y traducción, ni la cobertura 9 tareas × 97 tags.
+- Próximos pasos: ejecutar CI; adquirir corpus paralelos y datos semánticos admisibles; producir el manifiesto íntegro; lanzar las nueve tareas en una corrida compartida en runner privado y verificar checkpoint/métricas.
+- Alcance: únicamente `2/`; no se modifican `1/` ni `3/`.
+
+
+## 2026-12-06 — DATA-223: auditoría de objetivos y bloqueo de lanzamiento integral
+
+- Se auditó directamente `scripts/data30-multitask-neural-engine.mjs`. El planificador sí alterna tareas y comparte parámetros, pero `trainOne()` aplica la misma pérdida de predicción de tokens a todas; no consume `supervision` ni optimiza objetivos específicos de clasificación, análisis morfológico/sintáctico, relaciones semánticas, QA con evidencia, traducción paralela o variante regional.
+- El encoder promedia embeddings y pierde orden/estructura; el decoder es una referencia autoregresiva compacta. El propio código declara que es experimental y sin pesos preentrenados. No se debe presentar como motor de razonamiento/ comprensión de producción.
+- Esta diferencia es bloqueante: nueve nombres de tarea y nueve curvas de pérdida no demuestran nueve habilidades aprendidas.
+- Creado `docs/DATA_223_MULTITASK_ENGINE_TRAINING_BLOCKERS_AND_EXECUTION_PLAN.md` con hallazgos, criterios de arquitectura, adquisición, ejecución privada y prueba de finalización.
+- Commit DATA-223: `a4fd4a5c90a10c5d74d42adf2091046056b02d6d`.
+- **Entrenamiento no lanzado**: esta sesión no dispone de despacho de workflow ni runner/terminal Node con acceso al corpus privado. La búsqueda de ejecuciones del commit previo no encontró runs; no se fabricó un checkpoint.
+- Próximos pasos obligatorios: (1) arquitectura contextual y pérdidas/cabezas específicas por tarea; (2) ingestión verificable del corpus ONU y otras fuentes elegibles; (3) supervisión auténtica para semántica, morfología, sintaxis y demás tareas; (4) gate unificado 9 tareas × 97 tags; (5) runner privado con CI, checkpoint y métricas auditables.
+- Alcance respetado: solo Área 2 / DATA-30; sin cambios en `1/` ni `3/`.
+
+
+## 2026-12-06 — DATA-224: corrección del gradiente usando pesos del forward pass
+
+- Auditoría del algoritmo detectó un error matemático en `trainOne()`: el gradiente hacia estados ocultos se calculaba con `decoderWeights` después de haberlos actualizado en el mismo paso; de forma análoga, el gradiente hacia el embedding de tarea se calculaba con `encoderWeights` ya modificados. Eso no respeta la regla de la cadena del forward pass y produce una aproximación inconsistente del gradiente.
+- Corrección: tomar snapshots de las matrices decoder y encoder antes de actualizar parámetros y utilizarlos para propagar gradientes; las actualizaciones siguen aplicándose a las matrices entrenables.
+- Versión experimental incrementada a `0.1.1-experimental`.
+- Regresión ampliada: para las nueve tareas, cada época debe reportar pérdida finita y todas las matrices entrenadas deben conservar parámetros finitos. Esto comprueba estabilidad numérica básica, no demuestra corrección completa del gradiente ni calidad lingüística.
+- Fundamento matemático consultado: derivación de backpropagation de University of Toronto; la propagación hacia capas previas utiliza los pesos de la conexión del forward pass antes de aplicar la actualización. Fuente: https://www.teach.cs.toronto.edu/~csc311notes/neural_networks/backpropagation.html
+- Commits: motor `402e25c6961d8f61d4cd98a641c23e5a5f20210b`; prueba `c70f35e9a226e885e906fa723be970450f6523cc`.
+- **Validación aún no ejecutada**: esta conexión no proporciona runtime Node. La prueba quedó incorporada, pero no se informa como aprobada hasta que CI la ejecute.
+- No se inició entrenamiento: esta corrección mejora la consistencia del gradiente del baseline; no implementa aún las nueve pérdidas específicas ni resuelve las brechas de corpus y runner descritas en DATA-223.
+- Próximos pasos: pruebas de gradiente por diferencias finitas; cabezas y pérdidas específicas por tarea; encoder contextual con orden; corpus supervisados auténticos y cobertura 9 × 97; runner privado y entrenamiento conjunto verificable.
+
+
+## 2026-12-06 — DATA-225: acumulación de gradientes antes de actualizar parámetros
+
+- Segunda auditoría de `trainOne()` después de DATA-224: aunque ya se congelaban los pesos encoder/decoder para propagar el gradiente, el entrenamiento seguía modificando embeddings de tokens, pesos decoder y bias durante el recorrido autoregresivo del mismo ejemplo. Los pasos posteriores podían leer parámetros distintos de los que definieron el forward pass original.
+- Corrección: congelar al inicio del ejemplo los embeddings, pesos y bias decoder y pesos encoder; calcular logits con esos snapshots; acumular gradientes de embeddings (incluyendo repeticiones de tokens), decoder, encoder, bias y embedding de tarea; aplicar una sola actualización al finalizar el backward pass del ejemplo.
+- Se incrementó el motor a `0.1.2-experimental`. Se fijó la versión en la prueba existente junto a las comprobaciones de parámetros finitos y pérdidas por las nueve tareas.
+- Fundamento: el procedimiento estándar calcula/ acumula todos los gradientes con los parámetros del forward pass antes de aplicar el paso del optimizador. Referencias consultadas: Markus Thill, “Backpropagation from Scratch” (https://markusthill.github.io/blog/2025/neural-nets-and-backprop/) y notas de CS224n de Stanford sobre gradient checking (https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1234/readings/cs224n-2019-notes03-neuralnets.pdf).
+- Archivos: `scripts/data30-multitask-neural-engine.mjs`, `tests/data30-multitask-neural-engine.test.mjs`.
+- Commits DATA-225: motor `93972337044249e6b8147d0f17a0a876c9c657b1`; prueba `8c13f622bb31b0356aeecfcd3be561d24b06d355`.
+- **Validación pendiente:** esta conexión no dispone de runtime Node ni despacho de Actions. La prueba está añadida, pero no se declara ejecutada ni aprobada. No se ha realizado todavía una comparación de gradientes por diferencias finitas.
+- **Entrenamiento integral no lanzado:** esta corrección mejora la consistencia matemática del paso de optimización, pero el motor aún aplica una pérdida autoregresiva común y no las nueve funciones objetivo específicas. Semántica y traducción siguen careciendo de supervisión admisible suficiente; la cobertura 9 tareas × 97 tags y el runner privado siguen siendo requisitos bloqueantes.
+- Próximos pasos: (1) separar forward/loss/backward y añadir gradient checking por diferencias finitas; (2) implementar objetivos y cabezas específicos para las nueve habilidades; (3) completar corpus supervisados trazables y cobertura 9 × 97; (4) ejecutar la puerta de lanzamiento; (5) configurar runner privado y lanzar una corrida conjunta solo tras superar los gates; (6) guardar checkpoint y métricas de validación por tarea/tag.
+- Alcance respetado: solo DATA-30 / Área 2; sin cambios en `1/` ni `3/`.

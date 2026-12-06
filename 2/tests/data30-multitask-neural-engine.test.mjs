@@ -1,0 +1,106 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  TASKS, ENGINE_ID, ENGINE_VERSION, validateTrainingExamples, createTrainingPlan,
+  trainData30MultiTask, generateData30Text, tokenize
+} from "../scripts/data30-multitask-neural-engine.mjs";
+import { createExamplesForDocument } from "../scripts/prepare-owned-multitask-proxies.mjs";
+
+const catalog = {
+  baseLanguageCount: 30,
+  targetVariantCount: 97,
+  targets: [{ baseLanguage: "es", languageTag: "es" }]
+};
+const examples = TASKS.map((task, index) => ({
+  task,
+  languageTag: "es",
+  inputText: "la casa azul " + index,
+  targetText: "casa azul"
+}));
+
+test("tokenizes source and target using their explicit locale tags", () => {
+  assert.deepEqual(tokenize("I", "tr"), ["ı"]);
+  assert.deepEqual(tokenize("I", "en"), ["i"]);
+});
+
+test("requires all nine objectives and exact DATA-30 language tags", () => {
+  assert.equal(validateTrainingExamples(examples, catalog).taskCount, 9);
+  assert.throws(() => validateTrainingExamples(examples.slice(1), catalog), /faltan tareas/);
+  assert.throws(() => validateTrainingExamples(examples.map(x => ({ ...x, languageTag: "es-XX" })), catalog), /tags de origen y destino exactos/);
+});
+
+test("creates one shared-parameter round-robin plan for all tasks", () => {
+  const plan = createTrainingPlan(examples, { epochs: 3 });
+  assert.equal(plan.mode, "shared-parameter-multitask");
+  assert.deepEqual(plan.taskOrder, TASKS);
+  assert.equal(plan.schedule.length, 9);
+  assert.deepEqual(plan.examplesByTask, Object.fromEntries(TASKS.map(task => [task, 1])));
+});
+
+test("updates shared neural parameters and emits a checkpoint with per-task losses", () => {
+  const checkpoint = trainData30MultiTask(examples, catalog, {
+    epochs: 12, embeddingSize: 12, learningRate: 0.04,
+    seed: "DATA30-test-deterministic"
+  });
+  assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
+  assert.equal(checkpoint.metadata.engineVersion, ENGINE_VERSION);
+  assert.equal(ENGINE_VERSION, "0.1.2-experimental");
+  assert.equal(checkpoint.metadata.pretrainedWeights, false);
+  assert.equal(checkpoint.metadata.observedTrainingTags, 1);
+  assert.equal(checkpoint.metrics.length, 12);
+  assert.deepEqual(Object.keys(checkpoint.metrics.at(-1).taskLosses), TASKS);
+  for (const metric of checkpoint.metrics) {
+    assert.deepEqual(metric.activeTasks, TASKS);
+    for (const task of TASKS) assert.ok(Number.isFinite(metric.taskLosses[task]), "loss finita para " + task);
+  }
+  for (const matrix of [checkpoint.model.embeddings, checkpoint.model.taskEmbeddings, checkpoint.model.encoderWeights, checkpoint.model.decoderWeights]) {
+    for (const row of matrix) for (const value of row) assert.ok(Number.isFinite(value), "parámetro entrenado finito");
+  }
+  assert.ok(checkpoint.model.embeddings.some(row => row.some(value => value !== 0)));
+  const output = generateData30Text(checkpoint, {
+    task: "generation", languageTag: "es", inputText: "la casa azul", maxTokens: 5
+  });
+  assert.equal(typeof output, "string");
+});
+
+test("permite una etapa declarada de objetivo único sin fingir pérdidas de tareas ausentes", () => {
+  const subset = trainData30MultiTask([{
+    task: "generation", languageTag: "es",
+    inputText: "la casa azul", targetText: "está junto al río"
+  }], catalog, { requireAllTasks: false, epochs: 2, embeddingSize: 8, seed: "DATA30-subset-test" });
+  assert.equal(subset.metadata.trainingMode, "shared-parameter-task-subset");
+  assert.deepEqual(subset.metadata.activeTasks, ["generation"]);
+  assert.equal(subset.metrics[0].taskLosses.generation > 0, true);
+  assert.equal(subset.metrics[0].taskLosses.comprehension, null);
+  assert.equal(subset.metrics[0].activeTasks.length, 1);
+  assert.equal(Number.isFinite(subset.metrics[0].meanLoss), true);
+});
+
+test("deriva objetivos proxy identificados sin inventar semántica ni traducción", () => {
+  const derived = createExamplesForDocument({
+    documentId: "fixture-doc-1",
+    baseLanguage: "es",
+    variantTag: "es",
+    text: "La niña encontró una pequeña llave junto al viejo puente. Después regresó a casa y escribió una carta para su familia."
+  });
+  const tasks = new Set(derived.map(x => x.task));
+  for (const task of ["language-recognition","regional-variant","generation","morphology","syntax","comprehension","context"]) {
+    assert.ok(tasks.has(task), "debe derivar " + task);
+  }
+  assert.equal(tasks.has("semantics"), false);
+  assert.equal(tasks.has("translation"), false);
+  assert.ok(derived.every(x => typeof x.objective === "string" && x.objective.length > 0));
+});
+
+test("equilibra actualizaciones por tarea sin descartar ejemplos minoritarios", () => {
+  const uneven = [
+    {task:"generation",languageTag:"es",inputText:"la casa azul",targetText:"está junto al río"},
+    {task:"generation",languageTag:"es",inputText:"el perro pequeño",targetText:"corre por el parque"},
+    {task:"context",languageTag:"es",inputText:"la tarde está tranquila",targetText:"comienza a llover"}
+  ];
+  const plan = createTrainingPlan(uneven, {epochs:1});
+  assert.equal(plan.updatesPerTaskPerEpoch, 2);
+  assert.deepEqual(plan.schedule, ["context","generation","context","generation"]);
+  const trained = trainData30MultiTask(uneven, catalog, {requireAllTasks:false,epochs:1,embeddingSize:8,seed:"DATA213-balanced"});
+  assert.deepEqual(trained.metrics[0].updatesByTask,{context:2,generation:2});
+});

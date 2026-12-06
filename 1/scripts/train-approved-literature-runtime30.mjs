@@ -427,7 +427,7 @@ export function approvedTrainingUsage(){
 async function main(){
  const options=parseApprovedTrainingOptions(process.argv.slice(2));
  if(options.help){process.stdout.write(approvedTrainingUsage()+"\n");return;}
- const result=await trainApprovedLiteratureRuntime30(options,{onProgress:event=>process.stdout.write(JSON.stringify(event)+"\\n")});
+ const result=await trainApprovedLiteratureRuntime30(options,{onProgress:event=>process.stdout.write(JSON.stringify(event)+"\n")});
  process.stdout.write(JSON.stringify(result,null,2)+"\n");
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){

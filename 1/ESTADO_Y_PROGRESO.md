@@ -1,3 +1,10 @@
+## 2026-12-06 — redacción de errores del motor lingüístico especializado
+
+- El adaptador del runtime lingüístico ya no expone el mensaje crudo de errores rechazados; conserva el código estable y redacta los detalles para evitar que un parser/validador filtre fragmentos del manuscrito.
+- Se añadió una regresión con texto señuelo que debe permanecer ausente de la respuesta diagnóstica.
+- Commits: `c6d18a55f33e7b35ab06fddcad0ca9e0887b888c` (implementación) y `c91ecfc38816da44b7f52d8d4f7a8db2002ff116` (pruebas).
+- CI pendiente para estos commits.
+
 ## 2026-12-06 — identidad estable de evidencias estadísticas
 
 - El adaptador estadístico asigna ahora un identificador incremental a cada análisis, incluso cuando el mismo texto/idioma se procesa varias veces en una misma sesión.

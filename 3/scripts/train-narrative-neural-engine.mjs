@@ -40,7 +40,7 @@ async function main() {
   ]);
   const training = parseJsonl(trainText, "train.jsonl");
   const testing = parseJsonl(testText, "test.jsonl");
-  const requiredTasks = ["character", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+  const requiredTasks = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
   for (const task of requiredTasks) {
     const taskExamples = training.filter(example => example.task === task);
     if (new Set(taskExamples.map(example => example.label)).size < 2) {

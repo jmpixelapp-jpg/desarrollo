@@ -66,3 +66,7 @@ La muestra LitBank centralizada en 2/data/external-litbank/ y los informes de ev
 ## Registros históricos
 
 Los resultados de workflows, decisiones de permisos y planes con fecha describen la ejecución o interpretación vigente en ese momento. Cuando una regla haya sido reemplazada, debe quedar rotulada como histórica/supersedida y no presentarse como instrucción operativa actual. Se conserva el registro factual de lo que ocurrió; no se reescriben retrospectivamente resultados de CI ni se atribuyen operaciones de corpus que no estén acreditadas.
+
+## External corpus policy — strict owner allowlist
+
+The LitBank (CC-BY-4.0) and StorySparkQA (MIT) adapters are retained only as historical, quarantined code. They are **not authorized for acquisition, evaluation, validation, training, import, or product use** under the current owner grant. Their tests verify that the policy guard rejects access before reading any dataset files. Only the exact 30-source CC0/public-domain allowlist may enter the dedicated RUNTIME-30 training path. A future change in this policy requires an explicit owner authorization and a separately reviewed source/license record; it must not be inferred from the presence of old files or tests.

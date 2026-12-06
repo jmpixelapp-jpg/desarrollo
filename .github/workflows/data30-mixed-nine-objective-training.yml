@@ -126,8 +126,6 @@ jobs:
           WIKI_DIR="$(dirname "$WIKI_TRAIN")"
           LEXEME_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-lexemes" '*/train.jsonl')"
           LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
-          PLEIAS_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/pleias" "*/task-examples/train.jsonl")"
-          PLEIAS_DIR="$(dirname "$PLEIAS_TRAIN")"
           WIKIDATA_TAG_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-tags" "*/train.jsonl")"
           WIKIDATA_TAG_DIR="$(dirname "$WIKIDATA_TAG_TRAIN")"
           TATOEBA_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/tatoeba" "*/train.jsonl")"

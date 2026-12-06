@@ -19,6 +19,17 @@ Este baseline es un predictor neuronal local de siguiente punto de código con v
 
 El llamador debe cargar únicamente documentos procedentes de data/external-corpus/authorized-literature-sources-v1.json, verificar cada obra/licencia/hash antes de entregar texto al entrenador y proporcionar el SHA-256 del manifiesto. No imprimir ni persistir el texto. Guardar la serialización únicamente en almacenamiento privado aislado; no subir checkpoint, vocabulario derivado ni corpus a Git.
 
+## Evidencia de entrenamiento real 30/30 — workflow 47618690814
+
+La ejecución [47618690814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690814) terminó en `success`:
+- 30/30 fuentes de la allowlist adquiridas y verificadas, 6.000 puntos de código por idioma (180.000 en total).
+- 75% de cada muestra para entrenamiento (4.500 puntos) y 25% para holdout (1.500 puntos).
+- Modelo neuronal v0.3.0 entrenado en 134.970 ejemplos, una época; pérdida final 2,570987. Holdout disjunto: 44.970 ejemplos, NLL 3,050505.
+- Checkpoint efímero privado: 50.631 bytes, SHA-256 `54e9bed5d8460b46760145e2b117a452f75c7ceb021db0623801875a1571b3e9`.
+- El runtime consumió el perfil y el bundle de tres motores en 30/30 idiomas. Texto bruto y checkpoint se eliminaron del runner al finalizar.
+
+Este resultado acredita adquisición y entrenamiento real, pero no comprensión semántica, evaluación lingüística general ni persistencia de pesos para reutilización. El holdout procede de las mismas obras y no es gold independiente. La ejecución ocurrió antes del endurecimiento posterior del validador de checkpoints; ese cambio requiere repetir el workflow.
+
 ## Evidencia de esta entrega
 
 La suite tests/runtime30-neural-engine.test.mjs cubre determinismo, descenso de pérdida, bloqueo de fuentes no autorizadas, predicción Unicode, condicionamiento por idioma, contexto sin fuga futura, round-trip y rechazo de checkpoints corruptos. Los resultados del commit actual deben confirmarse en CI. El entrenamiento con fuentes reales solo se declara al concluir el workflow dedicado.

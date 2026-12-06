@@ -233,6 +233,10 @@ function splitSentences(text: string, languageTag: string): string[] {
     .map(value => value.trim()).filter(Boolean);
 }
 
+function compareOrdinal(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function layerSummary(layer: MutableLayer): Runtime30SpecialistLayerTrainingSummary {
   const features = [...layer.features.entries()]
     .map(([literalFeature, item]) => ({
@@ -240,7 +244,7 @@ function layerSummary(layer: MutableLayer): Runtime30SpecialistLayerTrainingSumm
       occurrences: item.count,
       documentSupport: item.documents.size
     }))
-    .sort((left, right) => right.occurrences - left.occurrences || left.keyHash.localeCompare(right.keyHash))
+    .sort((left, right) => right.occurrences - left.occurrences || compareOrdinal(left.keyHash, right.keyHash))
     .slice(0, RETAINED_FEATURES_PER_LAYER_LANGUAGE);
   return Object.freeze({
     observations: layer.observations,
@@ -371,7 +375,7 @@ export function trainRuntime30SpecialistCorpusProfiles(
     }
   }
 
-  const summaries = [...languages.values()].sort((a, b) => a.languageTag.localeCompare(b.languageTag))
+  const summaries = [...languages.values()].sort((a, b) => compareOrdinal(a.languageTag, b.languageTag))
     .map(language => Object.freeze({
       languageTag: language.languageTag,
       sourceCount: language.sources.size,

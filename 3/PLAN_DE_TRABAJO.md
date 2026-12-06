@@ -178,7 +178,7 @@ La secuencia RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la aceptación in
 - [x] (Histórico/sustituido) Esperar evidencia de cierre RUNTIME-30 antes de desarrollar Área 3.
 - [x] (Histórico/sustituido) Esperar evidencia de cierre DATA-30/G-EXTRACT-30 antes de desarrollar Área 3.
 - [ ] Recibir snapshots y DTOs narrativos versionados de productores reales.
-- [ ] Solo entonces ejecutar integración y evaluación de comprensión por idioma/fenómeno.
+- [ ] Cuando se reciban snapshots/DTOs válidos, ejecutar la integración transversal y la evaluación sobre datos reales por idioma/fenómeno. Esta dependencia no impide probar y evaluar en paralelo los módulos independientes con fixtures sintéticos claramente identificados.
 
 No aumentar COMPRENSIÓN-30 por perfiles, catálogos, fixtures, métricas superficiales o demos sintéticas. El desarrollo independiente de Área 3 continúa en paralelo; las puertas solo condicionan aceptación e integración dependiente.
 

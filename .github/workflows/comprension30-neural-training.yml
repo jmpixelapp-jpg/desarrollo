@@ -36,7 +36,7 @@ jobs:
       - name: Upload model checkpoint and aggregate report
         uses: actions/upload-artifact@v4
         with:
-          name: comprension30-neural-multitask-\${{ github.sha }}
+          name: comprension30-neural-multitask
           path: |
             3/artifacts/comprension30-neural-model.json
             3/artifacts/comprension30-neural-training-report.json

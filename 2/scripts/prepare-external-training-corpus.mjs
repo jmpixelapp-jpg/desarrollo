@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
+import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -83,7 +83,6 @@ const hasLikelyDirectPersonalData = text =>
   /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/u.test(text) || /(?:\+\d{1,3}[\s().-]*)?(?:\d[\s().-]*){9,}/u.test(text);
 
 export function normalizeCommonCorpusRows(rows, datasetVersion) {
-  assertExternalCorpusOperationDisabled("normalizeCommonCorpusRows");
   if (!Array.isArray(rows)) throw new TypeError("Common Corpus requiere una lista de registros.");
   return rows.map((row, index) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) return row;
@@ -159,7 +158,6 @@ function parseTsvRow(line) {
  * Los campos de control se leen para filtrar; solo sentence pasa al registro.
  */
 export function parseCommonVoiceValidatedSentencesTsv(tsv, { language, datasetVersion, sourceNamespace = "", sourceUrl = DATASET_URLS["mozilla-common-voice"] }) {
-  assertExternalCorpusOperationDisabled("parseCommonVoiceValidatedSentencesTsv");
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Common Voice validated_sentences.tsv vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
   if (typeof language !== "string" || !language.trim()) throw new Error("Common Voice requiere un tag explícito.");
@@ -211,7 +209,6 @@ export function parseCommonVoiceValidatedSentencesTsv(tsv, { language, datasetVe
 export const parseCommonVoiceTsv = parseCommonVoiceValidatedSentencesTsv;
 
 export function validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion, requiredTags = [] } = {}) {
-  assertExternalCorpusOperationDisabled("validateCommonVoiceLicenseManifest");
   if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
   if (!manifest || manifest.schemaVersion !== "1.0.0" ||
@@ -239,6 +236,7 @@ export function validateCommonVoiceLicenseManifest(manifest, { catalog, datasetV
         new Date(item.verifiedAt + "T00:00:00Z").toISOString().slice(0, 10) !== item.verifiedAt) {
       throw new Error("verifiedAt debe ser una fecha ISO YYYY-MM-DD para " + item.languageTag + ".");
     }
+    assertArea2CommonVoiceLocaleAttestation({languageTag:item.languageTag,datasetUrl:url.href,license:item.license,release:datasetVersion});
     attestations.set(item.languageTag, Object.freeze({
       languageTag: item.languageTag, datasetUrl: url.href, license: item.license, verifiedAt: item.verifiedAt
     }));
@@ -250,7 +248,6 @@ export function validateCommonVoiceLicenseManifest(manifest, { catalog, datasetV
 }
 
 export async function findCommonVoiceValidatedSentencesTsvFiles(inputDirectory, catalog, { maxDepth = 6 } = {}) {
-  assertExternalCorpusOperationDisabled("findCommonVoiceValidatedSentencesTsvFiles");
   if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
   const rootCandidate = resolve(inputDirectory);
   const rootInfo = await lstat(rootCandidate);
@@ -288,7 +285,6 @@ async function loadCommonVoiceLicenseManifest(manifestPath, { catalog, datasetVe
 }
 
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
-  assertExternalCorpusOperationDisabled("parseTatoebaCc0Tsv");
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
   const rows = [];
@@ -318,7 +314,6 @@ export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
 }
 
 export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion, allowAttribution = false, catalog } = {}) {
-  assertExternalCorpusOperationDisabled("prepareExternalTrainingRecords");
   if (!Object.hasOwn(DATASET_URLS, datasetId)) throw new Error("Dataset externo no admitido.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
   if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) throw new TypeError("Catálogo de targets obligatorio.");
@@ -420,7 +415,6 @@ function compareTrainingSourcePreference(left, right) {
 }
 
 export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage = 100000, maxUniqueNgramsPerLanguage = 25000 } = {}) {
-  assertExternalCorpusOperationDisabled("trainCharacterNgramProfiles");
   if (!Array.isArray(records)) throw new TypeError("El entrenador requiere una lista de registros.");
   if (!Number.isSafeInteger(maxDocumentsPerLanguage) || maxDocumentsPerLanguage < 1 ||
       !Number.isSafeInteger(maxUniqueNgramsPerLanguage) || maxUniqueNgramsPerLanguage < 1) {
@@ -515,7 +509,6 @@ export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage =
 }
 
 export function scoreTextAgainstNgramProfile(text, profile) {
-  assertExternalCorpusOperationDisabled("scoreTextAgainstNgramProfile");
   if (typeof text !== "string" || !profile || !Array.isArray(profile.ngrams) || !profile.totalNgramOccurrences) {
     return { status: "unavailable", score: null, matchedNgramRatio: null };
   }
@@ -536,7 +529,6 @@ export function scoreTextAgainstNgramProfile(text, profile) {
  * Produce métricas agregadas; nunca devuelve textos, IDs ni hashes de documentos.
  */
 export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
-  assertExternalCorpusOperationDisabled("evaluateCharacterNgramHoldout");
   if (!Array.isArray(holdoutRecords)) throw new TypeError("La evaluación requiere una lista holdout.");
   if (!model || model.modelType !== "character-ngram-frequency-profile" ||
       !model.languages || typeof model.languages !== "object" || Array.isArray(model.languages)) {
@@ -736,7 +728,6 @@ function parseArguments(argv) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
-  assertExternalCorpusOperationDisabled("prepare-external-training-corpus.mjs");
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write([
@@ -752,6 +743,15 @@ export async function main(argv = process.argv.slice(2)) {
       "Common Voice escanea validated_sentences.tsv bajo carpetas de locale; exige attestation CC0-1.0 por locale y mide tags faltantes."
     ].join("\n") + "\n");
     return 0;
+  }
+  if (args.mode === "prepare-common-voice-directory" ||
+      (args.mode === "prepare" && args.format === "common-voice-tsv")) {
+    assertArea2ExternalDatasetAllowed("mozilla-common-voice", "text-import");
+  } else if (args.mode === "prepare") {
+    const datasetId = args.format === "common-voice-tsv" ? "mozilla-common-voice" : "pleias-common-corpus";
+    assertArea2ExternalDatasetAllowed(datasetId, "text-import");
+  } else if (args.mode === "download-tatoeba-cc0") {
+    assertArea2ExternalDatasetAllowed("tatoeba-cc0", "text-import");
   }
   await ensurePrivateRoot();
   const catalog = await loadArea2SourceCorpusTargetCatalog();
@@ -912,6 +912,12 @@ export async function main(argv = process.argv.slice(2)) {
       try { prepared.push(JSON.parse(line)); } catch { throw new Error("JSONL preparado inválido en línea " + (index + 1)); }
     }
   }
+  const datasets = [...new Set(prepared.map(item => item.datasetId))];
+  if (datasets.length !== 1 || datasets[0] !== "mozilla-common-voice" ||
+      prepared.some(item => item.license !== "cc0-1.0")) {
+    throw new Error("Only source-approved Common Voice v27.0 CC0 text can enter this Area 2 trainer.");
+  }
+  assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
   const model = trainCharacterNgramProfiles(prepared);
   model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
   model.licenses = [...new Set(prepared.map(item => item.license))].sort();
@@ -936,7 +942,8 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
-    assertExternalCorpusOperationDisabled("prepare-external-training-corpus.mjs");
-  }
+  main().catch(error => {
+    process.stderr.write((error instanceof Error ? error.message : "Error de adquisición externa.") + "\\n");
+    process.exitCode = 1;
+  });
 }

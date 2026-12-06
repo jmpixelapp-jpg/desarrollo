@@ -1,0 +1,110 @@
+name: DATA-30 acquire source-verified Public Domain Bible versions
+
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - ".github/workflows/data30-acquire-midvash-pd-bible.yml"
+      - "2/scripts/acquire-midvash-bible-data.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/data/source-manifests/MIDVASH_BIBLE_DATA_PD_RIGHTS_2026-12-06.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-midvash-pd-bible-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    name: Import only sourceVerified Public Domain versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sparse-checkout only the 18 approved version directories at the pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_DIR="$RUNNER_TEMP/midvash-bible-data"
+          PINNED="9586bd8228a747962df1ee8692730422fb7eb2ec"
+          git clone --filter=blob:none --no-checkout https://github.com/midvash/bible-data.git "$SOURCE_DIR"
+          git -C "$SOURCE_DIR" sparse-checkout init --no-cone
+          git -C "$SOURCE_DIR" sparse-checkout set --no-cone \
+            "README.md" "SOURCES.md" "DATA-LICENSE.md" "LICENSE" "SCHEMA.md" \
+            "versions/ar/svd/**" "versions/cs/bkr/**" \
+            "versions/de/elb1905/**" "versions/de/luth1912/**" \
+            "versions/en/asv/**" "versions/en/dra/**" "versions/en/geneva1599/**" "versions/en/web/**" \
+            "versions/fr/darby-fr/**" "versions/fr/martin1744/**" \
+            "versions/it/diodati/**" "versions/it/riveduta/**" \
+            "versions/nl/dutch1917/**" "versions/pl/bg/**" \
+            "versions/ru/synodal/**" "versions/sv/sv1917/**" \
+            "versions/uk/kp/**" "versions/vi/vi1934/**"
+          git -C "$SOURCE_DIR" checkout "$PINNED"
+          test "$(git -C "$SOURCE_DIR" rev-parse HEAD)" = "$PINNED"
+          for excluded in \
+            versions/en/kjv versions/fr/lsg versions/gr/tr versions/he/aleppo \
+            versions/he/wlc versions/nb/nb1930 versions/pt/almeida-livre \
+            versions/ro/vdc versions/zh/cuv versions/zh/cuvs \
+            versions/eo/lsb versions/hu/kar versions/la/clem versions/la/vulg; do
+            if [[ -e "$SOURCE_DIR/$excluded" ]]; then
+              echo "::error::Excluded or unverified version was checked out: $excluded"
+              exit 1
+            fi
+          done
+          echo "SOURCE_DIR=$SOURCE_DIR" >> "$GITHUB_ENV"
+
+      - name: Import only pinned source-verified Public Domain versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check 2/scripts/acquire-midvash-bible-data.mjs
+          OUT="$RUNNER_TEMP/data30/midvash-bible"
+          mkdir -p "$OUT"
+          chmod 700 "$OUT"
+          node 2/scripts/acquire-midvash-bible-data.mjs \
+            "$SOURCE_DIR" "$OUT" \
+            "2/data/source-manifests/MIDVASH_BIBLE_DATA_PD_RIGHTS_2026-12-06.json" \
+            | tee "$RUNNER_TEMP/midvash-acquisition.log"
+
+      - name: Verify all imported editions are Public Domain and source-verified
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'NODE'
+          import fs from "node:fs";
+          const root = process.env.RUNNER_TEMP + "/data30/midvash-bible";
+          const m = JSON.parse(fs.readFileSync(root + "/ACQUISITION-MANIFEST.json", "utf8"));
+          if (m.status !== "MIDVASH_SOURCE_VERIFIED_PUBLIC_DOMAIN_BIBLE_CORPUS_ACQUIRED") throw new Error("Unexpected acquisition status");
+          if (m.acceptedVersions.length !== 18) throw new Error("Expected exactly 18 approved editions");
+          for (const v of m.acceptedVersions) {
+            if (v.license !== "public-domain" || v.sourceVerified !== true) throw new Error("Unverified/non-PD edition imported: " + v.slug);
+          }
+          for (const task of ["language-recognition","syntax","context","comprehension","generation","translation","semantics"]) {
+            if (!m.taskCounts[task] || m.taskCounts[task].train < 1) throw new Error("Missing training rows for " + task);
+          }
+          for (const split of ["train","dev","test"]) {
+            if (!fs.existsSync(root + "/" + split + ".jsonl")) throw new Error("Missing split " + split);
+          }
+          console.log(JSON.stringify({status:m.status,editionCount:m.acceptedVersions.length,baseLanguages:[...new Set(m.acceptedVersions.map(x=>x.languageTag))],taskCounts:m.taskCounts,pairCount:m.pairStats.length}));
+          NODE
+
+      - name: Publish source-verified PD Bible task examples
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-midvash-pd-bible-task-examples-\${{ github.run_id }}
+          path: \${{ runner.temp }}/data30/midvash-bible/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove private source checkout and staged files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/midvash-bible-data" "$RUNNER_TEMP/data30" "$RUNNER_TEMP/midvash-acquisition.log"

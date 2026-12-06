@@ -141,7 +141,7 @@ export function capRuntime30NeuralTrainingDocuments(documents,maxCodePointBudget
   }
  }
  return Object.freeze({
-  documents:Object.freeze(selected),
+  documents:selected,
   sourceCount:grouped.size,
   codePointsUsed,
   perSourceBudget

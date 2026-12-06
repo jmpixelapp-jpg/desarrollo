@@ -116,3 +116,13 @@ test("separates idiom evidence from explicit cultural notes without universalizi
  assert.match(culture?.payload.culturalNotes[0]??"",/exact locale/u);
  assert.ok(culture?.provenance.includes("own-pragmatics-en-v1"));
 });
+
+test("redacts rejected runtime messages that may contain manuscript text",async()=>{
+ const secret="PRIVATE-SENTENCE-MUST-NOT-LEAK";
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({
+  runtime:()=>({status:"rejected",engineVersion:"test-runtime",error:{code:"unsafe-input",message:"Rejected near "+secret,stage:"input"}})
+ });
+ const result=await engine.analyze({text:"x",languageTag:"en",requestedLayers:["syntax"]});
+ assert.doesNotMatch(JSON.stringify(result),new RegExp(secret));
+ assert.match(result.diagnostics[0]??"",/details withheld to protect source text/);
+});

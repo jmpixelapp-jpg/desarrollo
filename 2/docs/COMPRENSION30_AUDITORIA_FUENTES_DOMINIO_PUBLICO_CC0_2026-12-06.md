@@ -185,6 +185,20 @@ Fuentes:
 
 La lista es una decisión de esta auditoría, no una afirmación de que todos esos recursos sean ilegales: se excluyen porque no cumplen el criterio positivo más estricto solicitado.
 
+### 4.12 OpenBoek — anotación narrativa valiosa, licencia incompatible
+
+- Repositorio y documentación: https://github.com/andreasvc/openboek
+- Artículo técnico: https://www.clinjournal.org/clinj/article/view/157
+- Dominio del texto: el repositorio declara que los textos son literatura neerlandesa de dominio público tomada de Project Gutenberg, pero algunas obras incluyen modificaciones manuales de ortografía. Deben distinguirse los archivos originales de las versiones corregidas.
+- Anotaciones disponibles: coreferencia corregida manualmente, entidades, hablantes de discurso directo y anotaciones de eventos con REALIS/IRREALIS y roles AGENT/PATIENT; aproximadamente 103.000 tokens en fragmentos literarios.
+- Licencia del corpus y sus capas: **CC BY 4.0**, expresamente indicada por el repositorio y el artículo. No equivale a CC0 ni a dominio público; el filtro vigente exige PD/CC0 verificable.
+- Decisión: **excluido** del paquete de entrenamiento COMPRENSIÓN-30. Se conserva únicamente como referencia bibliográfica/técnica para diseñar esquemas de eventos, agentes, pacientes y coreferencia. No descargar ni incorporar sus anotaciones ni sus versiones editadas de textos.
+
+Fuentes:
+- https://github.com/andreasvc/openboek
+- https://pure.rug.nl/ws/portalfiles/portal/568151840/14_Cranenburgh_openboek.pdf
+- https://www.clinjournal.org/clinj/article/view/157
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |

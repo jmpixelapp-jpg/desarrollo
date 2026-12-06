@@ -9,7 +9,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: write
 concurrency:
   group: data30-mcd-cc0-text-acquisition
   cancel-in-progress: false
@@ -19,10 +18,6 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - name: Cancel superseded Wikidata SPARQL acquisition
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run cancel 47644011528 --repo "$GITHUB_REPOSITORY" || true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

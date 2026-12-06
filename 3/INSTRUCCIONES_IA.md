@@ -47,7 +47,7 @@ Se añadió `src/multilingual-surface-analysis.ts`, exportado desde `src/index.t
 
 ## RESPONSABILIDAD VIGENTE — COMPRENSIÓN-30
 
-La adquisición de fuentes y preparación de documentos pertenece a Carpeta 2. Esta carpeta comprende los escritos recibidos desde DATA-30 usando las capacidades lingüísticas de Carpeta 1. La tarea incluye interpretación lingüística y literaria, diálogos, entidades, acciones, relaciones, tramas, subtramas, cronologías y continuidad en los 30 idiomas. Seguir RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md. No descargar corpus de terceros ni llamar comprensión a métricas superficiales.
+La adquisición primaria y preparación de paquetes corresponde a Carpeta 2. Área 3 puede definir requisitos y consumir paquetes externos autorizados, con manifiesto y evidencia de derechos, para desarrollar, entrenar, calibrar y evaluar componentes propios conforme a docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md. Área 3 no invade la carpeta de Área 2 ni adquiere fuentes por su cuenta. No llamar comprensión a métricas superficiales.
 
 ## Control automático de desarrollo propio
 
@@ -359,7 +359,7 @@ Consultar `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md`. La consulta 
 
 ## Continuidad obligatoria — intake de originales propios (2026-12-01)
 
-La política vigente y vinculante es `docs/POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md`. Cualquier instrucción histórica de investigar, descargar o incorporar Common Voice, Common Corpus, UD, Leipzig, OPUS, UN Parallel Corpus u otro material externo queda anulada por esa política. No utilizar esos materiales ni sus catálogos como datos de entrenamiento/evaluación. La única ruta empírica permitida es recibir originales humanos encargados directamente al proyecto.
+La política vigente de corpus externos para COMPRENSIÓN-30 es `docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`. La autorización del propietario permite adquirir y utilizar datos externos para entrenamiento, calibración, regresión y evaluación de componentes propios, siempre que los derechos y términos de cada fuente cubran el uso previsto. Área 2 conserva la adquisición primaria; Área 3 consume paquetes con manifiesto y revisión de derechos. Las instrucciones históricas de prohibición general quedan sustituidas. Los archivos históricos en cuarentena siguen bloqueados hasta revisión individual.
 
 Se añadió `src/multilingual-source-intake.ts`, exportado desde `src/index.ts`, con pruebas en `tests/multilingual-source-intake.test.mjs` y documentación en `docs/INTAKE_ORIGINALES_HUMANOS_MULTILINGUES.md`. Clasifica material sintético y asistido como excluido, y solo permite que un original humano completo llegue a `awaiting-independent-verification`; nunca lo admite automáticamente. No confundir las referencias declaradas con autenticación, digest recalculado o aprobación legal. Mantener los archivos originales y datos personales fuera del repositorio público.
 

@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  Runtime30NeuralEngine,
+  parseRuntime30NeuralCheckpoint,
+  predictRuntime30NextCodePoint,
+  serializeRuntime30NeuralCheckpoint,
+  trainRuntime30NeuralModel,
+} from "../dist/runtime30-neural-engine.js";
+
+const allowlist = new Set(["source-en", "source-es"]);
+const docs = [
+  { sourceId: "source-en", languageTag: "en", text: "the cat sat on the mat. the cat ran." },
+  { sourceId: "source-es", languageTag: "es", text: "el gato duerme. el gato corre." },
+];
+const options = {
+  authorizedSourceIds: allowlist,
+  manifestSha256: "a".repeat(64),
+  seed: 7,
+  epochs: 3,
+  embeddingSize: 8,
+  maxVocabulary: 64,
+};
+
+test("trains a deterministic own neural checkpoint and lowers its training loss", () => {
+  const first = trainRuntime30NeuralModel(docs, options);
+  const second = trainRuntime30NeuralModel(docs, options);
+  assert.deepEqual(first, second);
+  assert.equal(first.schema, "runtime30-char-context-v1");
+  assert.ok(first.training.examples > 0);
+  assert.ok(first.training.finalLoss < first.training.lossByEpoch[0]);
+  assert.deepEqual(first.languageTags, ["en", "es"]);
+});
+
+test("blocks any source outside the exact caller-supplied allowlist", () => {
+  assert.throws(
+    () => trainRuntime30NeuralModel([{ ...docs[0], sourceId: "unapproved" }], options),
+    /not in the approved RUNTIME-30 allowlist/,
+  );
+});
+
+test("predicts Unicode code points and round-trips a private checkpoint", () => {
+  const checkpoint = trainRuntime30NeuralModel(docs, options);
+  const predictions = predictRuntime30NextCodePoint(checkpoint, "gat");
+  assert.ok(predictions.length > 0);
+  assert.ok(predictions.every((item) => Array.from(item.codePoint).length <= 1));
+  const restored = parseRuntime30NeuralCheckpoint(serializeRuntime30NeuralCheckpoint(checkpoint));
+  assert.deepEqual(restored, checkpoint);
+});
+
+test("exposes neural evidence to the common runtime contract without claiming semantic parsing", async () => {
+  const checkpoint = trainRuntime30NeuralModel(docs, options);
+  const engine = new Runtime30NeuralEngine({ checkpoint });
+  const response = await engine.analyze({
+    text: "the cat",
+    languageTag: "en",
+    requestedLayers: ["orthography", "semantics"],
+  });
+  assert.equal(response.engine, "neural");
+  assert.equal(response.evidence[0]?.layer, "orthography");
+  assert.equal(response.evidence[0]?.status, "candidate");
+  assert.match(response.diagnostics[0] ?? "", /not a semantic or syntactic parser/);
+});

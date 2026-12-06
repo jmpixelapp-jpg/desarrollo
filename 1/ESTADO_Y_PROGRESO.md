@@ -3,13 +3,13 @@
 ## 2026-12-06 — los tres motores ya tienen adaptadores al contrato común
 
 ## 2026-12-06 — regresiones de motores y políticas aprobadas
-- **Regresión completa separada:** workflow `47613339797` ejecutó type-check/build y `npm test`, pero falló por dos problemas de pruebas: `language-engine-contracts.test.mjs` contenía anotaciones TypeScript dentro de un archivo JavaScript y el test de abstención del especialista exigía una frase de diagnóstico demasiado específica. Ambos se corrigieron en commits `0f67fdc` y `c3672b1`; la repetición completa `47613605644` está en curso. El workflow de 349 pruebas verdes es una suite distinta y no sustituye este gate.
+- **Regresión completa separada:** workflow `47613339797` ejecutó type-check/build y `npm test`, pero falló por dos problemas de pruebas: `language-engine-contracts.test.mjs` contenía anotaciones TypeScript dentro de un archivo JavaScript y el test de abstención del especialista exigía una frase de diagnóstico demasiado específica. Ambos se corrigieron en commits `0f67fdc` y `c3672b1`; la repetición completa `47613605644` sigue en curso. El workflow de 349 pruebas verdes es una suite distinta y no sustituye este gate.
 
 
 - CI de RUNTIME-30: workflow `47613339720` completado con éxito; compilación/type-check y **349 pruebas aprobadas, 0 fallidas** en el job `Build, synthetic RUNTIME-30 regressions and license-aware policy guards`.
 - CI de guardas de política: workflow `47613339750` completado con éxito; las pruebas sintácticas y de política de fuentes bloqueadas pasaron.
 - La batería incluye cobertura de los 30 idiomas y pruebas de catálogo/runtime para los 97 tags regionales. Esto prueba que los tags se ejecutan en las pruebas del runtime; no demuestra que cada variante tenga recursos lingüísticos profundos, datos externos propios o generalización validada.
-- El workflow de adquisición/entrenamiento de las 30 fuentes exactas sigue pendiente de ejecución en la cola de Actions; por eso todavía no se reportan textos adquiridos, perfil estadístico real ni checkpoint neuronal entrenado en esta tanda.
+- El workflow de adquisición/entrenamiento `47613339752` superó la verificación de allowlist, compilación y contratos; la etapa de adquisición de las 30 fuentes, entrenamiento estadístico/neural y verificación del runtime está ejecutándose. Hasta que termine no se reportan cantidades adquiridas, perfil estadístico real final ni checkpoint neuronal validado.
 
 
 

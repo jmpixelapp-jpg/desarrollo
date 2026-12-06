@@ -4,6 +4,16 @@
 **Estado:** arquitectura híbrida incorporada. Los adaptadores estadístico, neuronal y lingüístico y el orquestador concurrente están implementados. Evidencia de entrenamiento real anterior: [run 47621199460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47621199460) terminó correctamente y entrenó perfiles estadísticos para 30 idiomas y un predictor neuronal propio con 30 documentos/idiomas; el log registró 134.970 ejemplos de entrenamiento, 44.970 ejemplos de holdout, 1 época, pérdida final 2,57099 y NLL de holdout 3,05050. Ese checkpoint fue temporal y se eliminó al finalizar. La arquitectura neuronal del código actual es v0.4.0, con ventana de contexto de ocho puntos de código; el entrenamiento confirmado de 47621199460 correspondía a una versión anterior con ventana de cuatro, por lo que no acredita entrenamiento de la versión actual. La nueva ejecución de entrenamiento para el commit actual está pendiente de confirmación. No hay pesos persistentes disponibles ni checkpoints públicos.  
 **Ámbito:** exclusivamente `1/` (RUNTIME-30), 30 idiomas y 97 variantes catalogadas.
 
+## Actualización de preentrenamiento especialista — 2026-12-06
+
+- El pipeline privado `train-approved-literature-runtime30.mjs` incluye ahora un recorrido autosupervisado de las nueve capas especialistas (morfología, sintaxis, relaciones gramaticales, semántica, relaciones semánticas, pragmática, pragmática cultural, idiomatismos y ambigüedad) sobre los mismos segmentos de entrenamiento autorizados y sin introducir los bloques holdout.
+- El perfil especialista se genera por idioma y queda fuera del runtime de producción mientras no haya recursos lingüísticos exactos revisados. Sus observaciones son señales distribucionales, no análisis ni etiquetas lingüísticas.
+- El schema del artefacto se elevó a `runtime30-specialist-corpus-pretraining/1.1.0`. Las características se agregan por su forma literal únicamente durante la ejecución en memoria y se serializan como SHA-256 de 64 caracteres; no se conservan cadenas literales. Esto evita que colisiones del índice FNV-1a anterior fusionen características distintas.
+- TypeScript/build y la regresión del nuevo formato pasaron en [CI #47634270618](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634270618): 2.385/2.385 pruebas y 9/9 guardas aprobadas. El entrenamiento real del nuevo schema y la generación del checkpoint privado aún esperan el workflow dedicado [#47634270675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634270675).
+- El checkpoint especialista es privado y efímero en CI; no se sube a GitHub ni se incorpora automáticamente al producto. La evaluación de las capas productivas continúa dependiendo de recursos revisados y de evidencia de runtime, no de la mera existencia de un perfil de preentrenamiento.
+
+---
+
 ## Decisión de arquitectura
 
 RUNTIME-30 se desarrollará como un sistema híbrido compuesto por tres motores cooperantes. Ninguno sustituye a los otros y los tres se desarrollan en paralelo, conectados mediante contratos tipados, evidencia trazable y pruebas de regresión.

@@ -397,3 +397,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Se corrigió el inventario residual de 346 a **347 archivos Markdown** y se mantuvo explícito que la revisión semántica integral de los 347 continúa pendiente.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Decimotercera tanda de reconciliación (2026-12-06)
+
+- Se alineó el [desarrollo lingüístico real](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md) y el [estado de interpretación](ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md) con las siete capacidades normativas.
+- Se reconciliaron en [instrucciones IA](INSTRUCCIONES_IA.md) los registros históricos de Common Voice y de las 93 etiquetas auditadas frente al catálogo vigente de 97 variantes.
+- Se retiraron dos órdenes de bloqueo obsoletas del [plan de trabajo](PLAN_DE_TRABAJO.md).
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

@@ -41,7 +41,8 @@ test("training options are bounded and require private output outside the reposi
  const parsed=parseApprovedTrainingOptions(["--max-code-points=4000"]);
  assert.equal(parsed.maxCodePoints,4000);
  assert.equal(parseApprovedTrainingOptions(["--max-code-points=6000"]).maxCodePoints,6000);
- assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=6001"]),{code:"INVALID_ARGUMENT"});
+ assert.equal(parseApprovedTrainingOptions(["--max-code-points=120000"]).maxCodePoints,120000);
+ assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=120001"]),{code:"INVALID_ARGUMENT"});
  assert.equal(parsed.overwrite,false);
  assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=3999"]),{code:"INVALID_ARGUMENT"});
  assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=7000"]),{code:"INVALID_ARGUMENT"});

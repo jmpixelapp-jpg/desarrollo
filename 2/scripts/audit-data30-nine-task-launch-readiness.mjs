@@ -40,7 +40,8 @@ async function main() {
   });
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const expectedTags = new Set(catalog.targets.map(item => item.languageTag));
-  const taskTags = new Map(TASKS.map(task => [task, new Set()]));
+  const sourceTagsByTask = new Map(TASKS.map(task => [task, new Set()]));
+  const targetTagsByTask = new Map(TASKS.map(task => [task, new Set()]));
   const counts = Object.fromEntries(TASKS.map(task => [task, 0]));
   const documents = new Set();
   const splits = new Map();
@@ -73,15 +74,17 @@ async function main() {
     if (prior && prior !== p.split) fail("Fuga de documento entre particiones detectada: " + docKey);
     splits.set(splitKey, p.split);
     counts[row.task]++;
-    taskTags.get(row.task).add(sourceTag);
-    taskTags.get(row.task).add(targetTag);
+    sourceTagsByTask.get(row.task).add(sourceTag);
+    targetTagsByTask.get(row.task).add(targetTag);
   }
   const missingTasks = TASKS.filter(task => counts[task] === 0);
   if (missingTasks.length) fail("Faltan tareas: " + missingTasks.join(", "));
   const missingCoverage = [];
   for (const task of TASKS) {
-    const missing = [...expectedTags].filter(tag => !taskTags.get(task).has(tag));
-    if (missing.length) missingCoverage.push(task + " [" + missing.join(", ") + "]");
+    const missingSource = [...expectedTags].filter(tag => !sourceTagsByTask.get(task).has(tag));
+    const missingTarget = [...expectedTags].filter(tag => !targetTagsByTask.get(task).has(tag));
+    if (missingSource.length) missingCoverage.push(task + " source [" + missingSource.join(", ") + "]");
+    if (missingTarget.length) missingCoverage.push(task + " target [" + missingTarget.join(", ") + "]");
   }
   if (missingCoverage.length) fail("Cobertura 97/97 no alcanzada por tarea: " + missingCoverage.join("; "));
   const summary = {
@@ -90,7 +93,8 @@ async function main() {
     uniqueSourceDocuments: documents.size,
     taskCounts: counts,
     tasksActive: TASKS,
-    exactTagsCoveredPerTask: 97,
+    exactSourceTagsCoveredPerTask: 97,
+    exactTargetTagsCoveredPerTask: 97,
     rightsBasesAccepted: ["public-domain", "CC0-1.0"],
     split: "train-only",
     rawTextIncludedInReport: false

@@ -47,86 +47,6 @@
       "productRuntimeIntake": false
     },
     {
-      "datasetId": "pleias-common-corpus",
-      "datasetUrl": "https://huggingface.co/datasets/PleIAs/common_corpus",
-      "use": "long-form model training only",
-      "rightsStrategy": "per-document-license-filter",
-      "defaultAllowedLicenses": [
-        "public-domain",
-        "cc0-1.0"
-      ],
-      "optionalAttributionLicenses": [
-        "cc-by-4.0",
-        "odc-by-1.0"
-      ],
-      "optionalLicenseFlag": "--allow-attribution",
-      "requires": [
-        "document-license",
-        "original-source-url",
-        "language",
-        "source-record-id",
-        "creator-and-title-when-attribution-applies",
-        "exact dataset repository revision pinned to pinnedRevision",
-        "Hugging Face Hub repository SHA must match before and after metadata-only layout inspection",
-        "Dataset Viewer /rows row-group scan limit can block full-text access; never imply the Hub SHA fence attests each individual row",
-        "Parquet field row.open_type must equal Open Culture (exact casing and space); preserve concrete row.collection subcollection name",
-        "unique row identifier and HTTPS original-source URL for every accepted row",
-        "source text within the 2 MiB per-document cap and at least 1000 Unicode code points",
-        "exact target base/tag mapping from the local 30-language/97-tag catalog; never infer regional variants",
-        "Public Domain/CC0 default; CC-BY-4.0/ODC-By-1.0 only with explicit attribution flag and retained creator/title/source/license",
-        "private JSONL staging, aggregate-only report, and no DATA-30 owned-inventory or product-runtime admission"
-      ],
-      "coverageNote": "Published dataset card reports 33 languages above one billion tokens; exact 30-language coverage must be measured from imported rows.",
-      "status": "source-rights-approved; full-text-acquisition-blocked-by-dataset-viewer-rowgroup-limit",
-      "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
-      "snapshotDate": "2026-05-06",
-      "acquisitionAdapter": "scripts/inspect-pleias-common-corpus-layout.mjs",
-      "acquisitionMode": "pinned immutable Parquet shard footer inspection via bounded HTTP ranges; no row/text acquisition",
-      "privateOutput": ".private-training-corpus/pleias-common-corpus/",
-      "restrictions": [
-        "never import rows whose open_type is not exactly Open Culture; never relabel the specific collection subcollection",
-        "never accept NC, ND, SA, unknown or unrecognized document licenses",
-        "never enable attribution licenses without the explicit --allow-attribution flag",
-        "never infer regional language tags from a base-language label",
-        "never interpret the Hub metadata fence as a cryptographic per-row revision attestation; the rows API does not expose one",
-        "never publish private text, row identifiers, source URLs or per-document text hashes in CI artifacts or aggregate reports",
-        "never count these records as original project writing, human authorship, gold or DATA-30 owned-corpus coverage"
-      ],
-      "blockers": [
-        "Dataset Viewer /rows returns HTTP 422 because one Parquet row-group scan requires 808219040 bytes against the 300000000-byte service limit",
-        "Selected Parquet shards are each hundreds of MB; no full shard has been downloaded",
-        "Footer-only range inspection does not yet reveal or acquire individual source documents",
-        "Future bounded row reader must verify the complete shard SHA-256 before trusting extracted documents and preserve per-row license/attribution"
-      ],
-      "metadataProbeScript": "scripts/inspect-pleias-pinned-parquet-shard.mjs",
-      "pinnedProbeShard": {
-        "path": "common_corpus_8/subset_72_10.parquet",
-        "sizeBytes": 388062153,
-        "lfsOid": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055"
-      },
-      "parquetProbe": {
-        "method": "HTTP Range footer-only via hyparquet",
-        "maxSingleRangeBytes": 8388608,
-        "maxTotalBytes": 33554432,
-        "maxRequests": 128,
-        "requiresStatus": 206,
-        "requiresExactContentRange": true
-      },
-      "fullTreeInventoryEvidence": {
-        "workflowRunId": 47457211294,
-        "commit": "611b4f6784aef5b4f8b95c0efacc057f744cc843",
-        "treePaginationComplete": true,
-        "treePageCount": 201,
-        "treeEntryCount": 10031,
-        "parquetFileCount": 10000,
-        "totalParquetBytes": 4489486652558,
-        "status": "verified-metadata-only"
-      },
-      "allowedOpenTypes": [
-        "Open Culture"
-      ]
-    },
-    {
       "datasetId": "huggingface-fineweb-2",
       "datasetUrl": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-2",
       "datasetLicense": "ODC-By-1.0",
@@ -135,7 +55,7 @@
     },
     {
       "datasetId": "tatoeba-cc0",
-      "datasetUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+      "datasetUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.tar.bz2",
       "license": "CC0-1.0",
       "use": "supplementary sentence-level surface-language training only",
       "fields": [
@@ -144,13 +64,15 @@
         "sentence text",
         "last modified date"
       ],
-      "provenance": "official Tatoeba weekly CC0-only sentence export",
+      "provenance": "Official Tatoeba weekly CC0-only export; official documentation states the CC0 export contains sentences available under CC0-1.0, and the CC0 contribution policy restricts these to original sentences, not translations.",
       "restrictions": [
-        "CC0-only file; do not substitute the general CC-BY export",
-        "no audio, usernames, or demographic metadata",
-        "language coverage measured from imported rows; no tag/region inference"
+        "Use only the dedicated sentences_CC0.tar.bz2 export; never substitute the general CC BY 2.0 FR export.",
+        "The CC0 export contains original sentences only; do not claim or use it as parallel translation data.",
+        "No audio, usernames, contributor identifiers, or demographic metadata.",
+        "Map ISO 639-3 codes only through the explicit DATA-30 mapping table; map to base tags only and never infer regional variants.",
+        "Keep per-sentence ID, source archive hash, last-modified date, rights evidence and document-level split."
       ],
-      "status": "imported-and-trained-provisional-2026-12-03",
+      "status": "approved-cc0-original-sentences-only",
       "lastImport": {
         "datasetVersion": "2026-12-03",
         "acceptedDocuments": 86952,
@@ -225,6 +147,228 @@
         "trainingOnly": true,
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
+      },
+      "rightsEvidence": [
+        "https://tatoeba.org/en/downloads",
+        "https://en.wiki.tatoeba.org/articles/show/cc0-contributions"
+      ],
+      "currentAcquisition": {
+        "workflow": "data30-acquire-tatoeba-cc0.yml",
+        "importer": "2/scripts/acquire-tatoeba-cc0-original-sentences.mjs",
+        "status": "acquired-success-2026-12-06",
+        "taskScopes": [
+          "language-recognition",
+          "syntax",
+          "comprehension",
+          "generation"
+        ],
+        "limitations": [
+          "20 base languages were represented in the prior provisional import; ten were absent.",
+          "No translation or regional-variant supervision is derived from this source.",
+          "The previous 2026-12-03 import is historical; current acquisition re-downloads and re-verifies the official CC0 export.",
+          "Although 20 base tags appear, the export is highly imbalanced: only en, bn, fr, ru, sv and uk have more than 100 original sentences; ten base languages are absent."
+        ],
+        "workflowRun": 47650999472,
+        "artifactName": "data30-tatoeba-cc0-original-sentences-47650999472",
+        "archiveBytes": 7964404,
+        "archiveSha256": "483274b89de5ffde1c82cfbb97ffed41cbd9372effaf2cb12ca57334e41e0537",
+        "archiveLastModified": "Sat, 05 Dec 2026 06:27:15 GMT",
+        "acceptedOriginalSentences": 86963,
+        "baseLanguagesRepresented": [
+          "ar",
+          "bn",
+          "cs",
+          "da",
+          "de",
+          "en",
+          "es",
+          "fr",
+          "he",
+          "hi",
+          "it",
+          "ja",
+          "nl",
+          "no",
+          "pl",
+          "pt",
+          "ru",
+          "sv",
+          "uk",
+          "zh"
+        ],
+        "missingBaseLanguages": [
+          "el",
+          "fa",
+          "id",
+          "ko",
+          "ro",
+          "ta",
+          "th",
+          "tr",
+          "ur",
+          "vi"
+        ],
+        "taskCounts": {
+          "language-recognition": {
+            "train": 78145,
+            "dev": 4453,
+            "test": 4365
+          },
+          "syntax": {
+            "train": 66278,
+            "dev": 3807,
+            "test": 3683
+          },
+          "comprehension": {
+            "train": 66278,
+            "dev": 3807,
+            "test": 3683
+          },
+          "generation": {
+            "train": 66278,
+            "dev": 3807,
+            "test": 3683
+          },
+          "context": {
+            "train": 18350,
+            "dev": 1038,
+            "test": 995
+          }
+        }
+      }
+    },
+    {
+      "datasetId": "wikidata-exact-language-tags",
+      "datasetUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "use": "CC0 language-recognition and exact BCP-47 regional-tag supervision",
+      "status": "approved-cc0-exact-rdf-language-tags",
+      "license": "CC0-1.0",
+      "requires": [
+        "exact RDF literal xml:lang matched case-insensitively to one of the 97 canonical DATA-30 BCP-47 tags",
+        "Wikidata entity URI and exact language-tag evidence per record",
+        "source-document split grouped by Wikidata entity to prevent leakage"
+      ],
+      "restrictions": [
+        "never infer a regional tag from a base-language label",
+        "labels/descriptions are lexical metadata, not long-form prose or native-speaker quality evidence",
+        "no speaker, demographic or personal data is acquired"
+      ],
+      "rightsEvidence": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
+    },
+    {
+      "datasetId": "pd-text-corpus-bible",
+      "name": "PD Text Corpus — per-edition Public Domain / CC0 Bible translations",
+      "sourceUrl": "https://github.com/sangchy1972/pd-text-corpus",
+      "pinnedRevision": "0bf4ed97ed6f115a37d9254d75f94bf97d0eab92",
+      "status": "source-rights-approved; pinned-edition-manifest; execution-pending",
+      "sourceKind": "scripture-domain-supplement",
+      "rightsBasis": "per-edition Public Domain or CC0-1.0 only",
+      "defaultAllowedLicenses": [
+        "public-domain",
+        "CC0-1.0"
+      ],
+      "acquisitionMode": "Git sparse-checkout of only seven pinned Public Domain/CC0 edition directories; per-edition index and README rights verification; exact commit; no CC-BY or rights-uncertain editions",
+      "allowedEditionCodes": [
+        "en",
+        "en-bsb",
+        "zh-Hant",
+        "zh-Hans",
+        "de",
+        "fr",
+        "es"
+      ],
+      "excludedEditionCodes": [
+        "pt",
+        "es-bes",
+        "es-pddpt",
+        "pt-blivre"
+      ],
+      "rightsEvidence": [
+        "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/README.md",
+        "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/bibles/manifest.json",
+        "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/LICENSE"
+      ],
+      "restrictions": [
+        "Only allowedEditionCodes may be sparse-checked-out or read.",
+        "The Portuguese Almeida edition is excluded because the repository README itself requests additional edition-specific rights verification.",
+        "All CC-BY 3.0/4.0 editions are excluded.",
+        "The source is a religious-scripture domain supplement and must not be represented as general narrative coverage.",
+        "Derived syntax, context, comprehension, generation and semantic tasks must remain marked machine-derived, not expert-reviewed."
+      ],
+      "blockers": [
+        "Pinned importer and source workflow are being integrated; no corpus artifact has yet been published."
+      ],
+      "currentAcquisition": {
+        "status": "pending"
+      }
+    },
+    {
+      "datasetId": "midvash-bible-data-pd",
+      "name": "midvash/bible-data — sourceVerified Public Domain editions only",
+      "sourceUrl": "https://github.com/midvash/bible-data",
+      "pinnedRevision": "9586bd8228a747962df1ee8692730422fb7eb2ec",
+      "status": "source-rights-approved; per-version-public-domain; sourceVerified-true-only; execution-pending",
+      "sourceKind": "scripture-domain-supplement",
+      "rightsBasis": "per-version public-domain only",
+      "defaultAllowedLicenses": [
+        "public-domain"
+      ],
+      "acquisitionMode": "Git sparse checkout of only 18 pinned version directories with metadata license=public-domain and sourceVerified=true; verify metadata, SOURCES.md and DATA-LICENSE.md; exclude CC-BY, unverified and jurisdictionally uncertain editions",
+      "allowedEditionCodes": [
+        "ar/svd",
+        "cs/bkr",
+        "de/elb1905",
+        "de/luth1912",
+        "en/asv",
+        "en/dra",
+        "en/geneva1599",
+        "en/web",
+        "fr/darby-fr",
+        "fr/martin1744",
+        "it/diodati",
+        "it/riveduta",
+        "nl/dutch1917",
+        "pl/bg",
+        "ru/synodal",
+        "sv/sv1917",
+        "uk/kp",
+        "vi/vi1934"
+      ],
+      "excludedEditionCodes": [
+        "en/kjv",
+        "fr/lsg",
+        "gr/tr",
+        "he/aleppo",
+        "he/wlc",
+        "nb/nb1930",
+        "pt/almeida-livre",
+        "ro/vdc",
+        "zh/cuv",
+        "zh/cuvs",
+        "eo/lsb",
+        "hu/kar",
+        "la/clem",
+        "la/vulg"
+      ],
+      "rightsEvidence": [
+        "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/SOURCES.md",
+        "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/DATA-LICENSE.md",
+        "https://github.com/midvash/bible-data/blob/9586bd8228a747962df1ee8692730422fb7eb2ec/README.md"
+      ],
+      "restrictions": [
+        "Only allowedEditionCodes may be sparse-checked-out or read.",
+        "Every imported version must have license=public-domain and sourceVerified=true in its pinned metadata.json.",
+        "Exclude CC-BY, WLC-license, sourceVerified=false and jurisdictionally uncertain versions.",
+        "The source is a religious-scripture supplement, not general narrative coverage.",
+        "Derived syntax, context, comprehension, generation and semantic tasks must remain marked machine-derived."
+      ],
+      "blockers": [
+        "Pinned importer and acquisition workflow are being integrated; no artifact has yet been published."
+      ],
+      "currentAcquisition": {
+        "status": "pending"
       }
     }
   ],
@@ -299,5 +443,5 @@
   "excludedDatasets": [
     "mozilla-common-voice"
   ],
-  "excludedDatasetReason": "Explicit owner exclusion: Common Voice/Mozilla is not to be acquired, imported, trained on, calibrated or evaluated in DATA-30."
+  "excludedDatasetReason": "Explicit owner exclusion: no Common Voice/Mozilla acquisition, import, training, calibration or evaluation."
 }

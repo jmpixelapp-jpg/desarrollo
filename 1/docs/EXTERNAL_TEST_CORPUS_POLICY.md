@@ -1,3 +1,5 @@
+> **AVISO DE VIGENCIA — 2026-12-06:** este documento describe el permiso estadístico original. Su frase «únicamente entrenamiento estadístico» queda ampliada por `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`: también se autoriza entrenamiento privado de un motor neuronal propio con las mismas 30 fuentes exactas. No habilita otras fuentes ni modelos de terceros. La norma completa es [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md).
+
 # Área 1 — política vigente de corpus externo para RUNTIME-30
 
 **Entrenamiento estadístico autorizado para la allowlist exacta de 30 fuentes.**

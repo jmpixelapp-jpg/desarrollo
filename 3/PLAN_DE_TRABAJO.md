@@ -267,7 +267,7 @@ Consultar `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. El trabajo inmedia
 - [ ] Recibir/inventariar corpus auténtico privado autorizado, si existe.
 - [ ] Ejecutar piloto es/zh/ar con archivos reales, derechos aprobados, hashes y revisión gold.
 - [ ] Obtener y validar los restantes 27 idiomas con el mismo protocolo.
-- [ ] Superar Puerta A 30/30 antes de iniciar Fase B.
+- [x] (Histórico/sustituido) Superar Puerta A 30/30 antes de iniciar Fase B. La Puerta A condiciona la aceptación y la integración dependiente; Fase B se desarrolla en paralelo desde ahora.
 
 No modificar Área 1 desde Carpeta 3; solicitarle el paquete serializado con referencias de originales y resultados de digest/cobertura. No subir material privado al repositorio público.
 
@@ -2639,7 +2639,7 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 - [ ] Cerrar los perfiles y pruebas independientes de cada idioma; cubrir escrituras CJK, tailandesa y RTL, texto mixto, diacríticos y variantes.
 - [ ] Verificar evidencia literal y offsets contra el original, pérdidas, omisiones, duplicados, truncamientos y límites por formato.
 - [ ] Validar el flujo 1→2→3 con fixtures multilingües, manteniendo la propiedad de cada área y sin duplicar módulos ajenos.
-- [ ] Superar la Puerta A: 30/30 idiomas con evidencia y CI aprobada; no basta con detectar el idioma o aceptar su código.
+- [ ] Superar la Puerta A: 30/30 idiomas con evidencia y CI aprobada; no basta con detectar el idioma o aceptar su código. **Esta puerta condiciona la aceptación y la integración dependiente; no bloquea el desarrollo paralelo de Área 3.**
 
 ### Fase B — interpretación correcta (desarrollo paralelo; aceptación dependiente de evidencia)
 - [ ] Desarrollar desde ahora, en paralelo con Fase A, morfología, sintaxis, semántica, referencias, entidades, coreferencia, diálogo, eventos, relaciones, tiempo, causalidad, conocimiento y pragmática. Utilizar contratos, fixtures sintéticos identificados y corpus externos admitidos individualmente cuando estén disponibles. No esperar al cierre 30/30 para implementar o probar componentes independientes.

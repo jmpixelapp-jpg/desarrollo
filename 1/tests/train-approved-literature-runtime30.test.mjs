@@ -51,6 +51,7 @@ test("training options are bounded and require private output outside the reposi
  assert.throws(()=>parseApprovedTrainingOptions(["--download=true"]),{code:"INVALID_ARGUMENT"});
  const resumePath=path.join(os.tmpdir(),"runtime30-private","neural.json");
  assert.equal(parseApprovedTrainingOptions(["--resume-neural-checkpoint="+resumePath]).resumeNeuralCheckpointPath,resumePath);
+ assert.equal(parseApprovedTrainingOptions(["--resume-checkpoint-bundle="+resumePath]).resumeCheckpointBundlePath,resumePath);
  assert.throws(()=>parseApprovedTrainingOptions(["--resume-neural-checkpoint="+path.resolve("1/private.json")]),{code:"OUTPUT_PATH_INSIDE_REPOSITORY"});
 });
 test("multi-source allowlisted training aggregates works across 30 languages and verifies private runtime engines",async()=>{
@@ -59,6 +60,7 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  const reportPath=path.join(root,"runtime30-profile.report.json");
  const neuralPath=path.join(root,"runtime30-profile.neural-checkpoint.json");
  const specialistPath=path.join(root,"runtime30-profile.specialist-corpus-checkpoint.json");
+ const bundlePath=path.join(root,"runtime30-profile.checkpoint-bundle.json");
  const progress=[];
  const result=await trainApprovedLiteratureRuntime30({
   outputPath,reportPath,maxCodePoints:4000,overwrite:false
@@ -221,16 +223,24 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  const resumed=await trainApprovedLiteratureRuntime30({
   outputPath:secondOutput,
   reportPath:secondOutput.replace(/\.json$/u,".report.json"),
-  resumeNeuralCheckpointPath:neuralPath,
+  resumeCheckpointBundlePath:bundlePath,
   maxCodePoints:4000,
   overwrite:false
  },{
   validateImpl:fakeValidation
  });
  const resumedNeural=JSON.parse(await readFile(secondOutput.replace(/\.json$/u,".neural-checkpoint.json"),"utf8"));
+ const bundle=JSON.parse(await readFile(bundlePath,"utf8"));
+ assert.equal(bundle.schema,"runtime30-private-checkpoint-bundle/1");
+ assert.equal(bundle.sourceLedger.length,registry.sources.length);
+ assert.equal(bundle.statisticalProfile.languageCount,30);
+ assert.equal(bundle.specialistCheckpoint.languagesTrained,30);
  assert.equal(resumedNeural.epochs,neural.epochs,"unchanged source versions must not be trained twice");
  assert.equal(resumedNeural.training.examples,neural.training.examples);
  assert.deepEqual(resumedNeural.sourceIds,neural.sourceIds);
+ assert.equal(resumed.statisticalTrainingMode,"reused-unchanged-checkpoint");
+ assert.equal(resumed.neuralTrainingMode,"reused-unchanged-checkpoint");
+ assert.equal(resumed.recordsUsedForTraining,result.recordsUsedForTraining);
  assert.equal(resumed.neuralLanguagesTrained,30);
 });
 test("only exact owner-listed sources enter the trainer",async()=>{

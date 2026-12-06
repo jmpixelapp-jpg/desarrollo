@@ -11,9 +11,9 @@ import type {
   Runtime30NeuralEngine as Runtime30NeuralEngineContract,
 } from "./language-engine-contracts.js";
 
-export const RUNTIME30_NEURAL_SCHEMA = "runtime30-position-aware-char-context-v3";
-export const RUNTIME30_NEURAL_VERSION = "0.3.0";
-export const RUNTIME30_NEURAL_CONTEXT_WINDOW = 4;
+export const RUNTIME30_NEURAL_SCHEMA = "runtime30-position-aware-char-context-v4";
+export const RUNTIME30_NEURAL_VERSION = "0.4.0";
+export const RUNTIME30_NEURAL_CONTEXT_WINDOW = 8;
 
 export interface Runtime30TrainingDocument {
   readonly sourceId: string;
@@ -285,7 +285,7 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
       };
     }
     const requestSequence = ++this.#requestSequence;
-    // Preceding document context may complete the four-codepoint window;
+    // Preceding document context may complete the eight-codepoint window;
     // future context is deliberately excluded to prevent prediction leakage.
     const contextualInput = (request.contextBefore ?? "") + request.text;
     const requestedTag = request.languageTag;
@@ -327,7 +327,7 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
         provenance: [this.modelId, this.#checkpoint.manifestSha256],
       }],
       diagnostics: [
-        "Four-code-point multilingual context-window neural model with learned language embeddings; not yet a semantic or syntactic parser.",
+        "Eight-code-point multilingual context-window neural model with learned language embeddings; not yet a semantic or syntactic parser.",
         ...(exactTrainingTag ? [] : ["Requested locale " + requestedTag + " is not an exact training tag; predictions use the explicitly reported base-language fallback " + modelLanguageTag + "."]),
       ],
     };

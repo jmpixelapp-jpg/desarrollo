@@ -11,6 +11,10 @@ if(!inputPath){
 }
 const raw=await readFile(resolve(inputPath),"utf8");
 const examples=validateNarrativeNeuralExternalPackage(raw.split(/\r?\n/u).filter(line=>line.trim()).map(line=>JSON.parse(line)));
+if(examples.some(x=>x.rightsManifest.permissions.commercialUse!==true||
+  x.rightsManifest.permissions.redistribution!==true)){
+  throw new Error("El especialista integrado exige permiso explícito de uso comercial y redistribución del modelo.");
+}
 const training=examples.filter(x=>x.provenance.split==="train"&&x.provenance.purpose==="training");
 const calibration=examples.filter(x=>x.provenance.split==="calibration"&&x.provenance.purpose==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test"&&x.provenance.purpose==="evaluation");

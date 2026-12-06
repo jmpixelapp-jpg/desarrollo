@@ -47,6 +47,7 @@ export interface NarrativeNeuralModel {
   readonly training: Readonly<{
     exampleCount: number;
     taskCounts: Readonly<Record<NarrativeNeuralTask, number>>;
+    languageTagCounts: Readonly<Record<string, number>>;
     dataDigestSha256: string;
     sourceIds: readonly string[];
     licenses: readonly string[];
@@ -89,7 +90,8 @@ function assertNonEmpty(value: unknown, name: string): asserts value is string {
   }
 }
 const TARGET_TAGS = new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat());
-\nfunction canonicalLanguageTag(tag: string): string {
+
+function canonicalLanguageTag(tag: string): string {
   assertNonEmpty(tag, "languageTag");
   try {
     const canonical = Intl.getCanonicalLocales(tag);

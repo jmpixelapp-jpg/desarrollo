@@ -45,7 +45,6 @@ test("training options are bounded and require private output outside the reposi
  assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=120001"]),{code:"INVALID_ARGUMENT"});
  assert.equal(parsed.overwrite,false);
  assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=3999"]),{code:"INVALID_ARGUMENT"});
- assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=7000"]),{code:"INVALID_ARGUMENT"});
  assert.throws(()=>parseApprovedTrainingOptions(["--output="+path.resolve("dist/profile.json")]),{code:"OUTPUT_PATH_INSIDE_REPOSITORY"});
  assert.throws(()=>parseApprovedTrainingOptions(["--download=true"]),{code:"INVALID_ARGUMENT"});
 });

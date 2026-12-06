@@ -1,3 +1,5 @@
+> **Actualización técnica — 2026-12-06:** el repositorio ya contiene un pipeline que entrena el predictor neuronal de siguiente punto de código y, en el mismo proceso de adquisición, ejecuta preentrenamiento autosupervisado de nueve capas especializadas. La capa especializada registra perfiles distributivos candidatos; no son nueve cabezas neuronales ni un encoder compartido. Esta distinción es obligatoria en informes y resultados. El workflow de rama `.github/workflows/runtime30-neural-nine-layer-branch-training.yml` está ejecutándose para validar esa ruta con las 30 fuentes exactas. La ejecución previa #47621199460 (código de `main`) demuestra el predictor neuronal base 30/30, 134.970 ejemplos, una época y evaluación interna de 44.970 ejemplos; no demuestra las nueve capas especializadas del código de esta rama ni un modelo multitarea integrado.
+
 # RUNTIME-30 — plan de entrenamiento neuronal multitarea (nueve capacidades)
 
 **Fecha:** 2026-12-06  

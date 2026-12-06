@@ -347,7 +347,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    const source=allowedSources.get(row.sourceId);
    const license=source?.collectionLicense??source?.workLicense??"";
    return {sourceVersionId:row.sourceId+"@"+row.sampleSha256+"@"+sha256(license).slice(0,16),sourceId:row.sourceId,languageBase:row.languageBase,sampleSha256:row.sampleSha256,license};
-  }).sort((a,b)=>a.sourceVersionId.localeCompare(b.sourceVersionId)),
+  }).sort((a,b)=>a.sourceVersionId<b.sourceVersionId?-1:a.sourceVersionId>b.sourceVersionId?1:0),
   statisticalProfile:profile,
   neuralCheckpoint,
   specialistCheckpoint:specialistCorpusCheckpoint

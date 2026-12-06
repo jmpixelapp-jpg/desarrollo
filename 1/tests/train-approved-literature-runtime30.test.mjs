@@ -264,6 +264,7 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.deepEqual(resumedNeural.sourceIds,neural.sourceIds);
  assert.equal(resumed.statisticalTrainingMode,"reused-unchanged-checkpoint");
  assert.equal(resumed.neuralTrainingMode,"reused-unchanged-checkpoint");
+ assert.equal(resumed.specialistTrainingMode,"reused-unchanged-checkpoint");
  assert.equal(resumed.recordsUsedForTraining,result.recordsUsedForTraining);
  assert.equal(resumed.neuralLanguagesTrained,30);
 });

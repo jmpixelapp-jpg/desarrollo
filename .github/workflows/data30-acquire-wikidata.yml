@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: write
 concurrency:
   group: data30-wikidata-acquisition-v2
   cancel-in-progress: false
@@ -19,6 +20,10 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - name: Cancel superseded slow WDQS query before optimized acquisition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel 47644011528 --repo "$GITHUB_REPOSITORY" || true
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

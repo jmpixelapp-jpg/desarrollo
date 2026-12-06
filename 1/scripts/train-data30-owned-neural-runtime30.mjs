@@ -220,8 +220,10 @@ export async function loadData30OwnedCorpus(options = {}) {
   const targetBytes = await readFile(targetRegistryPath);
   const registry = parseJson(new TextDecoder("utf-8", { fatal: true }).decode(registryBytes), "DATA-30 registry");
   const targetRegistry = parseJson(new TextDecoder("utf-8", { fatal: true }).decode(targetBytes), "DATA-30 target registry");
-  if (!Array.isArray(registry.corpusFiles) || registry.corpusFiles.length === 0) {
-    fail("The DATA-30 registry has no corpus shard list.", "DATA30_CORPUS_SHARDS_MISSING");
+  if (!Array.isArray(registry.corpusFiles) ||
+      registry.corpusFiles.length !== registry.corpusShardCount ||
+      registry.corpusFiles.length !== 15) {
+    fail("The DATA-30 registry must list exactly its 15 declared corpus shards.", "DATA30_CORPUS_SHARDS_MISSING");
   }
   const documents = [];
   const shardHashes = [];
@@ -350,7 +352,7 @@ export function parseData30NeuralTrainingArgs(args) {
   if (!Number.isInteger(options.epochs) || options.epochs < 1 || options.epochs > 20 ||
       !Number.isFinite(options.learningRate) || options.learningRate <= 0 || options.learningRate > 1 ||
       !Number.isInteger(options.embeddingSize) || options.embeddingSize < 2 || options.embeddingSize > 128 ||
-      !Number.isInteger(options.maxVocabulary) || options.maxVocabulary < 8 || options.maxVocabulary > 4096 ||
+      !Number.isInteger(options.maxVocabulary) || options.maxVocabulary < EXPECTED_VARIANT_COUNT + 1 || options.maxVocabulary > 4096 ||
       !Number.isSafeInteger(options.seed)) {
     fail("Neural training hyperparameters are outside their supported limits.", "DATA30_NEURAL_ARGUMENT_INVALID");
   }
@@ -375,7 +377,8 @@ export async function trainData30OwnedNeuralRuntime30(options = {}) {
   const checkpointSha256 = sha256(checkpointJson);
   const report = Object.freeze({
     schemaVersion: "1.0.0",
-    trainingRunId: "RUNTIME30-DATA30-OWNED-NEURAL-2026-12-06",
+    trainingRunId: "RUNTIME30-DATA30-OWNED-NEURAL-2026-12-06-" + corpus.manifestSha256.slice(0, 12),
+    trainedAt: new Date().toISOString(),
     modelId: checkpoint.modelId,
     modelVersion: checkpoint.modelVersion,
     checkpointSchema: checkpoint.schema,
@@ -394,6 +397,19 @@ export async function trainData30OwnedNeuralRuntime30(options = {}) {
     variantCount: corpus.validation.variantCount,
     trainingDocumentCount: plan.trainingDocumentCount,
     holdoutDocumentCount: plan.holdoutDocumentCount,
+    trainingDocumentsByTag: Object.fromEntries(checkpoint.languageTags.map(tag => [
+      tag, plan.trainingDocuments.filter(document => document.languageTag === tag).length,
+    ])),
+    holdoutDocumentsByTag: Object.fromEntries(checkpoint.languageTags.map(tag => [
+      tag, plan.holdoutDocuments.filter(document => document.languageTag === tag).length,
+    ])),
+    hyperparameters: {
+      seed: checkpoint.seed,
+      epochs: checkpoint.epochs,
+      learningRate: checkpoint.learningRate,
+      embeddingSize: checkpoint.embeddingSize,
+      maxVocabulary: checkpoint.vocabulary.length,
+    },
     documentsPerTag: EXPECTED_DOCUMENTS_PER_TAG,
     holdoutPerTag: plan.holdoutPerTag,
     splitMethod: plan.splitMethod,

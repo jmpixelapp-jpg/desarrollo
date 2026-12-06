@@ -420,3 +420,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se armonizó la [selección preliminar de UD](docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md) con la autorización vigente, sin aprobar automáticamente treebanks ni sus textos fuente.
 - Se corrigieron restricciones de uso `evaluation-only` ya superadas en las [auditorías Common Voice](docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md) y [locales MDC](docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md), manteniendo los límites específicos del proveedor.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Decimoséptima tanda de reconciliación (2026-12-06)
+
+- Se actualizó el [registro maestro de continuidad](docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md) con la fecha y el alcance vigente de uso de datos externos en pruebas, sin confundir fixtures sintéticos con corpus externos admitidos.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

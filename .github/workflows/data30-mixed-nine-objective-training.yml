@@ -70,7 +70,8 @@ jobs:
               latest_active="$(jq -c '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_branch == env.GITHUB_REF_NAME and .status != "completed")] | sort_by(.created_at) | last // empty' <<< "$response")"
               if [[ -n "$latest_active" ]]; then
                 active_created="$(jq -r '.created_at' <<< "$latest_active")"
-                success_created="$(jq -r '.created_at // ""' <<< "$latest_success")"
+                success_created=""
+                if [[ -n "$latest_success" ]]; then success_created="$(jq -r '.created_at' <<< "$latest_success")"; fi
                 if [[ -z "$latest_success" || "$active_created" > "$success_created" ]]; then
                   all_ready=false
                   continue
@@ -139,7 +140,8 @@ jobs:
             PLEIAS_ACTIVE="$(jq -c '[.workflow_runs[] | select(.head_branch == env.GITHUB_REF_NAME and .status != "completed")] | sort_by(.created_at) | last // empty' <<< "$PLEIAS_RESPONSE")"
             if [[ -n "$PLEIAS_ACTIVE" ]]; then
               active_created="$(jq -r '.created_at' <<< "$PLEIAS_ACTIVE")"
-              success_created="$(jq -r '.created_at // ""' <<< "$PLEIAS_SUCCESS")"
+              success_created=""
+              if [[ -n "$PLEIAS_SUCCESS" ]]; then success_created="$(jq -r '.created_at' <<< "$PLEIAS_SUCCESS")"; fi
               if [[ -z "$PLEIAS_SUCCESS" || "$active_created" > "$success_created" ]]; then
                 sleep 30
                 continue

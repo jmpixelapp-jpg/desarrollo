@@ -7,7 +7,7 @@ import { evaluateLitBankSample } from "./evaluate-litbank-sample.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const AREA_ROOT = path.resolve(SCRIPT_DIR, "..");
-const SOURCE_ROOT = path.resolve(AREA_ROOT, "../../2/data/external-litbank/alice");
+const SOURCE_ROOT = path.resolve(AREA_ROOT, "../2/data/external-litbank/alice");
 const PRIVATE_ROOT = path.resolve(AREA_ROOT, ".private-training-corpus/comprehension30");
 
 function parseSpans(source, text, label) {

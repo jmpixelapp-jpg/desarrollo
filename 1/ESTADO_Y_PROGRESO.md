@@ -1,3 +1,12 @@
+## 2026-12-06 — corrección inmediata tras regresión de tokenización
+
+- La primera ejecución completa detectó un defecto introducido en la nueva ruta ICU: las expresiones Unicode `\\p{L}/\\p{M}/\\p{N}` quedaron doblemente escapadas en el código fuente y no reconocían letras/números. Esto dejó los contadores de tokens en cero y bloqueó el preentrenamiento especializado, lo que a su vez hizo fallar las pruebas de integración del entrenador.
+- Se corrigieron las expresiones regulares en `1/src/runtime30-specialist-corpus-training.ts` para usar propiedades Unicode válidas. Commit correctivo: `8fd73b5de8f7fb7ffef02ff0c93946944db4fee8`.
+- Los tres fallos observados en CI pertenecen al commit anterior `0d67fccc`: el fallo directo de tokenización y dos fallos en cascada del entrenador/overwrite. No se ocultan ni se cuentan como aprobados.
+- El siguiente build y la suite completa deben verificar el commit correctivo; hasta entonces, la extensión ICU permanece pendiente de validación. La CI sintética/política había pasado en una ejecución anterior, pero no sustituye la suite completa.
+
+---
+
 ## 2026-12-06 — segmentación por palabra en preentrenamiento especializado
 
 - Se mejoró `1/src/runtime30-specialist-corpus-training.ts`: chino, japonés, tailandés y vietnamita usan ahora `Intl.Segmenter` con granularidad `word` cuando está disponible; esto evita tratar las sílabas vietnamitas separadas por espacios como si siempre fueran palabras completas. Si el runtime no ofrece segmentador, chino/japonés/tailandés mantienen un fallback explícito por punto de código y vietnamita conserva grupos Unicode de letras/números. Si el runtime no ofrece segmentador, se mantiene un fallback explícito por punto de código.

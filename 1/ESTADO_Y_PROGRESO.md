@@ -1,3 +1,13 @@
+## 2026-12-06 — cierre de CI para la revisión estadística determinista
+
+- La revisión `0ed79fe3e2434992d5193d12c4f494a7e999d800` quedó validada por CI de Área 1 #47639609807: build/type-check, suite completa y benchmark SUCCESS; matriz Node.js 26 en Ubuntu, macOS y Windows SUCCESS (3/3).
+- La suite de regresiones RUNTIME-30 y guardas de política #47639609822 terminó SUCCESS. Esto valida las nuevas pruebas de orden determinista del perfil estadístico y del preentrenamiento especialista, junto con las guardas exact-allowlist.
+- La integración transversal #47639609805 seguía pendiente; no se declara aprobada. El workflow dedicado de entrenamiento de las 30 fuentes #47639463666 seguía en cola/sin jobs visibles; por tanto, esta revisión acredita compilación y regresiones, no un nuevo entrenamiento neuronal o estadístico real.
+- Entrenamiento real previamente acreditado: #47617808857, con adquisición y entrenamiento privado desde las 30 fuentes exactas y verificación de consumo del perfil por el runtime en 30/30 idiomas. No se atribuye ese checkpoint histórico al código posterior ni se afirma que haya retención persistente del checkpoint.
+- La mejora determinista afecta la serialización y el desempate; no cambia la cantidad de datos, hiperparámetros, pesos, rendimiento lingüístico ni la cobertura de variantes.
+
+---
+
 ## 2026-12-06 — RUNTIME-30: determinismo estadístico y evidencia de CI
 
 - Motor estadístico: se sustituyó `localeCompare` en la serialización del perfil, el orden de idiomas/licencias, los desempates de ranking y los resúmenes por comparación ordinal explícita. El scorer de evidencia también usa el mismo orden estable para empates. Esto elimina variaciones de artefactos/rankings causadas por ICU o locale del host.

@@ -20,6 +20,8 @@ on:
       - "2/scripts/inspect-pleias-pinned-parquet-shard.mjs"
       - ".github/workflows/data30-acquire-pleias-cc0-parquet.yml"
       - "2/scripts/acquire-wikidata-exact-language-tags.mjs"
+      - "2/scripts/acquire-tatoeba-cc0-original-sentences.mjs"
+      - ".github/workflows/data30-acquire-tatoeba-cc0.yml"
       - ".github/workflows/data30-acquire-wikidata-language-tags.yml"
       - ".github/workflows/data30-acquire-wikidata-lexemes.yml"
       - "2/tests/data30-rights-policy.test.mjs"
@@ -47,19 +49,19 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Wait for five PD/CC0 source artifacts (UN, Wikidata, Lexemes, exact Wikidata tags and the no-Mozilla PleIAs CC0 shard; UD has no compatible DATA-30 tags)
+      - name: Wait for six PD/CC0 source artifacts (UN, Wikidata, Lexemes, exact Wikidata tags, Tatoeba CC0 original sentences and the no-Mozilla PleIAs CC0 shard; UD has no compatible DATA-30 tags)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/pleias" "$RUNNER_TEMP/data30/sources/wikidata-tags"
+          mkdir -p "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/pleias" "$RUNNER_TEMP/data30/sources/wikidata-tags" "$RUNNER_TEMP/data30/sources/tatoeba"
           : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/train.jsonl"
           : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/dev.jsonl"
           : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/test.jsonl"
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
-          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-pleias-cc0-parquet.yml" "data30-acquire-wikidata-language-tags.yml")
+          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-pleias-cc0-parquet.yml" "data30-acquire-wikidata-language-tags.yml" "data30-acquire-tatoeba-cc0.yml")
           for attempt in $(seq 1 120); do
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do
@@ -76,9 +78,9 @@ jobs:
               fi
               RUN_IDS["$workflow"]="$run_id"
             done
-            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 5 ]]; then break; fi
+            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 6 ]]; then break; fi
             if [[ "$attempt" -eq 120 ]]; then
-              echo "::error::Timed out waiting for the five active PD/CC0 source acquisition workflows."
+              echo "::error::Timed out waiting for the six active PD/CC0 source acquisition workflows."
               exit 1
             fi
             sleep 30
@@ -97,6 +99,7 @@ jobs:
           download_artifact "data30-acquire-wikidata-lexemes.yml" "${RUN_IDS[data30-acquire-wikidata-lexemes.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"
           download_artifact "data30-acquire-pleias-cc0-parquet.yml" "${RUN_IDS[data30-acquire-pleias-cc0-parquet.yml]}" "$RUNNER_TEMP/data30/sources/pleias"
           download_artifact "data30-acquire-wikidata-language-tags.yml" "${RUN_IDS[data30-acquire-wikidata-language-tags.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-tags"
+          download_artifact "data30-acquire-tatoeba-cc0.yml" "${RUN_IDS[data30-acquire-tatoeba-cc0.yml]}" "$RUNNER_TEMP/data30/sources/tatoeba"
       - name: Resolve source task datasets and build one balanced nine-task dataset
         shell: bash
         run: |
@@ -122,7 +125,9 @@ jobs:
           PLEIAS_DIR="$(dirname "$PLEIAS_TRAIN")"
           WIKIDATA_TAG_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-tags" "*/train.jsonl")"
           WIKIDATA_TAG_DIR="$(dirname "$WIKIDATA_TAG_TRAIN")"
-          BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$WIKIDATA_TAG_DIR" "$LEXEME_DIR" "$PLEIAS_DIR")
+          TATOEBA_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/tatoeba" "*/train.jsonl")"
+          TATOEBA_DIR="$(dirname "$TATOEBA_TRAIN")"
+          BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$WIKIDATA_TAG_DIR" "$LEXEME_DIR" "$PLEIAS_DIR" "$TATOEBA_DIR")
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"

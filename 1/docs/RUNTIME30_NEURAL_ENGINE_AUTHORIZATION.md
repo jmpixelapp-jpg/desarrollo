@@ -88,3 +88,18 @@ Esta aprobación permite el desarrollo y entrenamiento privado del motor neurona
 ## 9. Registro y rendición de cuentas
 
 Mantener esta autorización como referencia canónica junto con `PROJECT_PERMISSIONS.md`, `AGENTS.md`, `1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md` y `1/docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md`. Toda ejecución debe actualizar `1/ESTADO_Y_PROGRESO.md` y la bitácora técnica con commit, cambios, fuentes/artefactos utilizados, pruebas, resultados, limitaciones y siguiente trabajo. No declarar implementación, entrenamiento, integración o éxito de CI sin evidencia verificable.
+
+
+## 10. Ampliación expresa del propietario — entrenamiento con DATA-30 propio (2026-12-06)
+
+La orden maestra del propietario del 2026-12-06 establece que el motor neuronal propio debe aprender de los datos de DATA-30 y autoriza crear, ampliar, preparar y utilizar los corpus del proyecto para desarrollar y entrenar el sistema. En consecuencia, además de la vía externa limitada a las 30 fuentes exactas de la allowlist, queda autorizada una vía separada de entrenamiento privado con los escritos originales creados por el proyecto y registrados en `2/data/original-written-corpus-30/`.
+
+Esta ampliación:
+- se limita al corpus original propio de DATA-30 con procedencia verificable;
+- mantiene la clasificación `assistant-generated-original-project-writing`, `humanAuthored=false`, `thirdPartyContentUsed=false` y `goldStatus=not-gold`;
+- no convierte datos sintéticos en corpus humano ni gold;
+- no amplía la allowlist de fuentes externas ni autoriza nuevas obras de terceros;
+- requiere checkpoints y reportes separados de la vía externa, con manifiesto, hashes, partición train/holdout y evaluación por cada uno de los 97 tags;
+- mantiene los checkpoints privados y bloquea su distribución hasta auditoría de memorización/regurgitación, licencia y privacidad.
+
+La implementación se especifica en [RUNTIME30_DATA30_OWNED_NEURAL_TRAINING.md](RUNTIME30_DATA30_OWNED_NEURAL_TRAINING.md). El script y las pruebas no acreditan entrenamiento ejecutado; solo el workflow/runner que complete el entrenamiento podrá hacerlo.

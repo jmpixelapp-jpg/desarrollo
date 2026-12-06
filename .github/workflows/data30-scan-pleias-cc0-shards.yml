@@ -36,6 +36,14 @@ jobs:
           npm test --prefix 2
       - name: Scan pinned Parquet metadata only (never read text)
         run: node 2/scripts/scan-pleias-cc0-shard-candidates.mjs
+      - name: Validate metadata-only scan report
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile} from 'node:fs/promises';
+          const report=JSON.parse(await readFile('2/.private-training-corpus/sources/pleias-shard-scan/CC0-SHARD-CANDIDATES.json','utf8'));
+          if(report.metadataOnly!==true||report.sourceTextDownloaded!==false||report.trainingCorpusCreated!==false) throw new Error('Metadata scan crossed its no-text boundary');
+          console.log(JSON.stringify({status:report.status,candidatesScanned:report.candidatesScanned,cc0Candidates:report.eligibleCc0CandidateCount,errors:report.scanErrors.length},null,2));
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: data30-pleias-cc0-shard-metadata-scan-${{ github.run_id }}

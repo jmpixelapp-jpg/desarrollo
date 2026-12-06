@@ -114,7 +114,8 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         readonly endUtf16: number;
         readonly analysis: { readonly status: string };
       }[];
-      const targetProfiles = profiles.filter(profile => profile.startUtf16 < targetEndUtf16 && profile.endUtf16 > targetStartUtf16);\n      if (targetProfiles.length === 0) {
+      const targetProfiles = profiles.filter(profile => profile.startUtf16 < targetEndUtf16 && profile.endUtf16 > targetStartUtf16);
+      if (targetProfiles.length === 0) {
         evidence.push({
           evidenceId: "specialist:" + descriptor.layer + ":unavailable:" + request.languageTag,
           engine: "linguistic-specialist",
@@ -225,7 +226,9 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     }
     const diagnostics = [
       ...complete.warnings,
-      ...complete.limitations,\n      ...(!contextAccepted ? ["External context was omitted because the combined context window exceeded the configured UTF-16 limit."] : []),\n      ...((contextBefore.length > 0 || contextAfter.length > 0) ? ["Caller-supplied context is interpreted as belonging to the exact requested languageTag; mixed-locale context is not detected automatically."] : []),
+      ...complete.limitations,
+      ...(!contextAccepted ? ["External context was omitted because the combined context window exceeded the configured UTF-16 limit."] : []),
+      ...((contextBefore.length > 0 || contextAfter.length > 0) ? ["Caller-supplied context is interpreted as belonging to the exact requested languageTag; mixed-locale context is not detected automatically."] : []),
       ...(evidence.length === 0 || evidence.every(item => item.status === "unavailable") ? ["Requested linguistic layers have no reviewed matching resource; explicit abstentions are preserved."] : []),
     ];
     return {

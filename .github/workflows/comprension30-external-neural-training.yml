@@ -7,6 +7,13 @@ on:
       - "2/data/external-storysparkqa/**"
       - "3/src/narrative-approved-external-supervision.ts"
       - "3/src/narrative-neural-engine.ts"
+      - "3/src/contracts.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/tests/narrative-neural-corpus-supervision.test.mjs"
+      - "3/tests/narrative-neural-engine.test.mjs"
+      - "3/tests/narrative-neural-multitask-training.test.mjs"
+      - ".github/workflows/comprension30-neural-training.yml"
       - "3/src/multilingual-document-understanding.ts"
       - "3/src/narrative-neural-evidence-adapter.ts"
       - "3/tests/multilingual-document-understanding-neural.integration.test.mjs"
@@ -49,9 +56,12 @@ jobs:
       - name: Build original COMPRENSIÓN-30 engine
         working-directory: 3
         run: npm run build
-      - name: Test external provenance, annotation alignment and all eight task mappings
+      - name: Test all neural contracts and external annotation alignment
         working-directory: 3
-        run: node --test tests/narrative-approved-external-supervision.test.mjs tests/narrative-neural-engine.test.mjs tests/multilingual-document-understanding-neural.integration.test.mjs
+        run: node --test tests/narrative-neural-corpus-supervision.test.mjs tests/narrative-neural-engine.test.mjs tests/narrative-neural-multitask-training.test.mjs tests/narrative-approved-external-supervision.test.mjs tests/multilingual-document-understanding-neural.integration.test.mjs
+      - name: Train multilingual heads on DATA-77 with isolated calibration and test
+        working-directory: 3
+        run: node scripts/train-narrative-neural-multitask.mjs
       - name: Train all eight neural heads on reviewed external data
         working-directory: 3
         run: node scripts/train-narrative-external-multitask.mjs
@@ -60,6 +70,8 @@ jobs:
         with:
           name: comprension30-external-neural-multitask
           path: |
+            3/artifacts/comprension30-neural-model.json
+            3/artifacts/comprension30-neural-training-report.json
             3/artifacts/comprension30-external-neural-model.json
             3/artifacts/comprension30-external-neural-training-report.json
           if-no-files-found: error

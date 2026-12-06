@@ -34,7 +34,7 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [POLITICA_USO_CO
 
 ## Auditoría documental y política de corpus externos — 2026-12-06
 
-- [Auditoría de reconciliación documental](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md): cambios aplicados, autoridad vigente, documentos revisados y alcance pendiente. La revisión es focalizada; no certifica todavía los 346 Markdown.
+- [Auditoría de reconciliación documental](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md): cambios aplicados, autoridad vigente, documentos revisados y alcance pendiente. El inventario del repositorio al corte es de 347 archivos Markdown; la revisión sigue siendo focalizada y no certifica todavía los 347 archivos.
 - Política operativa: [uso de corpus externos en COMPRENSIÓN-30](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md).
 
 ## Continuidad entre conversaciones y registro maestro

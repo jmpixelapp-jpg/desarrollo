@@ -1,3 +1,5 @@
+> **LECTURA OPERATIVA VIGENTE — 2026-12-06:** este archivo conserva snapshots históricos de gates y estados. Las menciones fechadas «interpretación BLOQUEADA» describen el estado/criterio del corte que documentan y no son una orden vigente para detener COMPRENSIÓN-30. Las tres áreas trabajan en paralelo; los gates DATA-30/EXTRACT-30 condicionan aceptación e integración dependiente, no desarrollo independiente. La autorización transversal para usar corpus externos está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md); cada fuente/release requiere derechos y términos compatibles.
+
 ## 2026-12-05 — búsqueda acotada de antecedentes pronominales
 
 - Se optimizó `closestMentionsByEntity` para localizar mediante búsqueda binaria el primer span dentro de la ventana del pronombre y detener el recorrido al superar su offset.

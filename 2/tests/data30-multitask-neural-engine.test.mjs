@@ -29,6 +29,33 @@ test("requires all nine objectives and exact DATA-30 language tags", () => {
   assert.throws(() => validateTrainingExamples(examples.map(x => ({ ...x, languageTag: "es-XX" })), catalog), /tags de origen y destino exactos/);
 });
 
+test("requires every base language in source and target for each objective, with exact regional evidence", () => {
+  const baseCatalog = {
+    packages: new Map([["es", {}], ["en", {}]]),
+    targets: [
+      { baseLanguage: "es", languageTag: "es" },
+      { baseLanguage: "en", languageTag: "en" },
+      { baseLanguage: "es", languageTag: "es-MX" }
+    ]
+  };
+  const complete = [];
+  for (const task of TASKS) {
+    if (task === "regional-variant") {
+      complete.push({ task, sourceLanguageTag: "es-MX", targetLanguageTag: "es-MX", inputText: "nombre regional", targetText: "es-MX" });
+    } else {
+      for (const tag of ["es", "en"]) complete.push({ task, sourceLanguageTag: tag, targetLanguageTag: tag, inputText: "source " + tag, targetText: "target " + tag });
+    }
+  }
+  const valid = validateTrainingExamples(complete, baseCatalog, { requireAllBaseLanguages: true });
+  assert.equal(valid.baseLanguageCount, 2);
+  assert.equal(valid.regionalTagCount, 1);
+  const missingTarget = complete.filter(row => !(row.task === "translation" && row.sourceLanguageTag === "en"));
+  assert.throws(
+    () => validateTrainingExamples(missingTarget, baseCatalog, { requireAllBaseLanguages: true }),
+    /Cobertura de idiomas base incompleta/
+  );
+});
+
 test("creates one shared-parameter round-robin plan for all tasks", () => {
   const plan = createTrainingPlan(examples, { epochs: 3 });
   assert.equal(plan.mode, "shared-parameter-multitask");

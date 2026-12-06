@@ -38,7 +38,7 @@ jobs:
       - name: Train provisional CC-BY profile with per-record citation
         run: >-
           npm --prefix 2 run train:external-language-profiles --
-          --input 2/.private-training-corpus/multilingual-open-text/v1.11/el/ell_gr_voanews/prepared-training.jsonl
+          --input .private-training-corpus/multilingual-open-text/v1.11/el/ell_gr_voanews/prepared-training.jsonl
           --run-id mot-el-pilot-2026-12-06
       - name: Publish aggregate reports only (never corpus text or model)
         uses: actions/upload-artifact@v4

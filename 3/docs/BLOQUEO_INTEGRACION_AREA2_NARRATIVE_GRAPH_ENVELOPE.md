@@ -3,7 +3,7 @@
 **Detectado:** 2026-12-01  
 **Ruta externa:** `2/src/narrative-graph-envelope.ts`, cerca de la línea 717  
 **Workflow afectado:** Área 2→3 y global 1→2→3  
-**Estado:** bloqueado, requiere corrección por el área propietaria.
+**Estado al corte de detección (2026-12-01):** bloqueado, requiere corrección por el área propietaria. Este registro no certifica que el bloqueo siga activo en el HEAD actual; verificar el workflow y el contrato vigente antes de usarlo como estado presente.
 
 ## Evidencia observada
 

@@ -82,9 +82,13 @@ Fuentes auténticas verificadas actualmente:
 - semántica estructurada: Wikidata CC0, pendiente de que termine la consulta;
 - morfología: Wikidata Lexeme CC0, adquisición en curso;
 - reconocimiento: Common Voice CC0, pendiente de credencial MDC;
-- sintaxis, contexto, comprensión, generación y variantes regionales: todavía dependen en buena parte de objetivos `machine-derived` del corpus original del proyecto. No se presentarán como anotaciones humanas ni como competencias demostradas.
+- sintaxis y comprensión: objetivos débiles `machine-derived` derivados exclusivamente de frases CC0 de Common Voice;
+- contexto y generación: pares derivados de fuentes CC0 (Common Voice, frases financieras en español y literatura polaca de dominio público);
+- variante regional: etiqueta de idioma/variante proporcionada por Common Voice, solo cuando coincide exactamente con un tag no base del registro DATA-30.
 
-El constructor ahora admite Common Voice opcional y Lexeme CC0. La puerta de auditoría del conjunto mixto rechaza cualquier registro fuente-anotado cuya base de derechos no sea PD o CC0. El entrenamiento compartido no debe considerarse evidencia de dominio real mientras no existan evaluación independiente y cobertura por tag.
+**El corpus original generado para el proyecto queda excluido del entrenamiento** porque no tiene una dedicación PD/CC0 verificable. El constructor nuevo rechaza cualquier registro que no sea `public-domain` o `CC0-1.0`, incluso si es machine-derived.
+
+El constructor ya no usa el corpus original ni proxies derivados de ese corpus. Requiere seis artefactos de adquisición: UD (inventario aunque sea vacío), ONU, Wikidata estructurado, Wikidata Lexeme, Common Voice y los tres corpus MDC CC0 seleccionados. La puerta de auditoría rechaza cualquier registro cuya base de derechos no sea PD o CC0, sea source-annotated o machine-derived. Si falta Common Voice o MDC, el entrenamiento se detiene; no degrada silenciosamente a datos no autorizados. El entrenamiento compartido no debe considerarse evidencia de dominio real mientras no existan evaluación independiente y cobertura por tag.
 
 ## Ejecuciones relevantes
 
@@ -100,8 +104,8 @@ El constructor ahora admite Common Voice opcional y Lexeme CC0. La puerta de aud
 
 1. Completar la adquisición de Wikidata estructurado y Lexeme CC0; verificar manifiestos, hashes, conteos y tags.
 2. Repetir UD con la política final y guardar inventario/auditoría aunque el resultado sea cero cobertura.
-3. Configurar `MDC_API_KEY` para descargar Common Voice CC0.
+3. Configurar `MDC_API_KEY` para descargar Common Voice CC0 y los tres corpus MDC CC0; ejecutar manualmente los workflows de Common Voice (con `enable_download=true`) y de MCD CC0.
 4. Buscar corpus de sintaxis, comprensión, contexto y variantes con evidencia PD/CC0 del texto y las anotaciones.
 5. Integrar solo artefactos que pasen la auditoría de derechos, integridad, splits y procedencia.
-6. Ejecutar el entrenamiento conjunto de las nueve tareas y publicar checkpoint, pérdidas por tarea, manifiesto y evaluación.
+6. Cuando estén los seis artefactos verificados, ejecutar el entrenamiento conjunto de las nueve tareas y publicar checkpoint, pérdidas por tarea, manifiesto y evaluación.
 7. No declarar 97/97 por tarea ni competencia completa sin muestras válidas y evaluación independiente en cada tag.

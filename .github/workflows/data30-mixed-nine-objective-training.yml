@@ -61,7 +61,7 @@ jobs:
           : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/test.jsonl"
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
-          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-pleias-cc0-parquet.yml" "data30-acquire-wikidata-language-tags.yml" "data30-acquire-tatoeba-cc0.yml")
+          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-wikidata-language-tags.yml" "data30-acquire-tatoeba-cc0.yml")
           for attempt in $(seq 1 120); do
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do

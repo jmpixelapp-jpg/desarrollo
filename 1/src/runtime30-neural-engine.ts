@@ -298,9 +298,13 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
       : undefined;
     const modelLanguageTag = exactTrainingTag
       ? requestedTag
-      : resolvedBaseTag !== undefined && this.#checkpoint.languageTags.includes(resolvedBaseTag)
-        ? resolvedBaseTag
-        : undefined;
+      : resolvedBaseTag === undefined
+        ? undefined
+        : this.#checkpoint.languageTags.find(tag => {
+            const trainingResolution = resolveLanguageTag(tag);
+            return trainingResolution.status === "catalogued" &&
+              trainingResolution.baseLanguage === resolvedBaseTag;
+          });
     if (modelLanguageTag === undefined) {
       return {
         engine: "neural",

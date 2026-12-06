@@ -153,6 +153,18 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    probeSamples.set(source.languageBase,probe);
    holdoutSamples.set(source.languageBase,heldOut);
    languageSeen.add(source.languageBase);
+   dependencies.onProgress?.(Object.freeze({
+    event:"source-acquired-and-validated",
+    languageBase:source.languageBase,
+    sourceId:source.sourceId,
+    sampledCodePoints:sampleCodePoints,
+    rawSourceBytes:acquired.rawBytes,
+    sourceSha256:acquired.rawSha256,
+    trainingCodePoints:trainingCodePoints.length,
+    holdoutCodePoints:holdoutCodePoints.length,
+    acquiredLanguageCount:languageSeen.size,
+    targetLanguageCount:30
+   }));
   }
  };
  const validation=await (dependencies.validateImpl??validateApprovedLiteratureRuntime30)({maxCodePoints}, {
@@ -170,6 +182,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const profileJson=JSON.stringify(profile,null,2)+"\n";
  const profileSha256=sha256(profileJson);
  const profileBytes=Buffer.byteLength(profileJson,"utf8");
+ dependencies.onProgress?.(Object.freeze({event:"statistical-profile-trained",languageCount:profile.languageCount,trainingRecords:profile.totalRecords,profileSha256,profileBytes}));
+ dependencies.onProgress?.(Object.freeze({event:"neural-training-started",languageCount:neuralTrainingDocuments.length,trainingDocuments:neuralTrainingDocuments.length,contextWindowSize:4}));
  const neuralCheckpoint=trainRuntime30NeuralModel(neuralTrainingDocuments,{
   authorizedSourceIds:new Set(allowedSources.keys()),
   manifestSha256:provenanceSha256,
@@ -368,7 +382,7 @@ export function approvedTrainingUsage(){
 async function main(){
  const options=parseApprovedTrainingOptions(process.argv.slice(2));
  if(options.help){process.stdout.write(approvedTrainingUsage()+"\n");return;}
- const result=await trainApprovedLiteratureRuntime30(options);
+ const result=await trainApprovedLiteratureRuntime30(options,{onProgress:event=>process.stdout.write(JSON.stringify(event)+"\\n")});
  process.stdout.write(JSON.stringify(result,null,2)+"\n");
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){

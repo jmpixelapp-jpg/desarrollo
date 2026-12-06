@@ -1,3 +1,5 @@
+> **ACTUALIZACIÓN DE VIGENCIA — 2026-12-06:** este documento es un snapshot de investigación del 5 de diciembre. Sus referencias a un bloqueo general de adquisición derivado de AGENTS.md/PROJECT_PERMISSIONS.md describen la política que existía en ese corte y quedaron supersedidas por la autorización transversal del propietario del 6 de diciembre. La norma vigente es [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y el procedimiento de Área 2 es [DATA-159](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Las fuentes candidatas de este informe no quedan automáticamente aprobadas: cada obra/documento/release requiere su propia revisión de derechos, términos, privacidad, procedencia y finalidad. Los bloqueos técnicos y source-specific solo permanecen cuando estén vigentes y documentados para esa fuente/operación.
+
 # DATA-187 — descubrimiento de fuentes web y límites de licencia (2026-12-05)
 
 **Área:** DATA-30 (carpeta 2)  
@@ -20,7 +22,7 @@ Se localizaron cuatro vías de alto valor y una vía de API reproducible:
 |---|---|---|---|
 | NBdigital | CC0 declarado para la colección; TXT/HTML UTF-8; metadatos de idioma y autor/productor | comprobar la obra y el registro exactos, idioma original, autoría, edición, OCR y jurisdicción; excluir cualquier registro con duda | candidata; no descargada |
 | Aozora | política expresa para obras con derechos expirados y distinción de las que siguen protegidas | comprobar ficha de autor y obra, base japonesa de expiración, edición/transcripción y estado concreto | candidata; no descargada |
-| Wikisource | política del portal y API con licencia y revisión | revisión por obra/edición/jurisdicción; separar obra de transcripción; pageId, revisionId y licencia fijados; atribución cuando corresponda | adaptador y pin de revisión documentados; adquisición nueva bloqueada por la política raíz actual |
+| Wikisource | política del portal y API con licencia y revisión | revisión por obra/edición/jurisdicción; separar obra de transcripción; pageId, revisionId y licencia fijados; atribución cuando corresponda | adaptador y pin de revisión documentados; candidata; cualquier adquisición requiere revisión por obra/revisión y manifiesto conforme a DATA-159 vigente |
 | PleIAs | metadatos por documento y licencia, idioma y fuente original | fijar snapshot; verificar documento, licencia y tipo de apertura exacto; conservar colección; validar hash de shard y procedencia | lector completo bloqueado por límite del visor; no adquirido |
 | Project Gutenberg | aviso por ebook y licencia del proveedor | verificación de jurisdicción, derechos del ebook y restricciones de acceso; no automatizar el sitio principal ni eludir condiciones | candidata; no descargada |
 
@@ -33,7 +35,7 @@ Se localizaron cuatro vías de alto valor y una vía de API reproducible:
 - Los escritos propios actualmente registrados como asistidos por IA siguen clasificados como no humanos/no gold; no se convierten en corpus humano por el hecho de ser originales del proyecto.
 - Los originales humanos solo se incorporan por el intake privado firmado y revisado. No se fabrican autores, firmas, titulares, revisores ni adjudicaciones.
 
-## 4. Bloqueo normativo y de ejecución que debe resolverse
+## 4. Bloqueo normativo y de ejecución — snapshot histórico del 2026-12-05
 
 En el HEAD examinado el 2026-12-05 existen instrucciones incompatibles:
 
@@ -41,9 +43,9 @@ En el HEAD examinado el 2026-12-05 existen instrucciones incompatibles:
 - 2/INSTRUCCIONES_IA.md conserva DATA-159 como autorización amplia de material lingüístico externo para desarrollo DATA-30.
 - 2/INDICE_OPERATIVO.md declara la política reference-only y mantiene suspendidos los importadores externos.
 
-**No se ha eludido el hard-stop de adquisición.** Esta ficha es investigación documental de fuentes oficiales, no descarga ni procesamiento de corpus. Para convertir una candidata en adquisición ejecutable, la autorización vigente de raíz, el registro de fuentes y las pruebas de los guards/workflows deben concordar primero. La autorización de un propietario no sustituye la licencia de la obra o transcripción ni las condiciones legales de acceso del proveedor.
+**Lectura vigente (2026-12-06):** la prohibición general de adquisición que se describía en el corte del 5 de diciembre ya no rige. La autorización transversal del propietario permite adquisición y uso de datos externos en DATA-30 cuando los derechos y términos de la fuente/release cubran la operación. La autorización no sustituye la licencia de la obra o transcripción ni las condiciones legales de acceso del proveedor. Los guards/workflows solo pueden mantener bloqueos técnicos específicos y documentados; no deben tratar este snapshot histórico como una prohibición general.
 
-## 5. Próximos pasos ejecutables cuando el permiso raíz y los guards estén alineados
+## 5. Próximos pasos operativos bajo DATA-159 vigente
 
 1. Elegir una obra y un idioma base de NBdigital/Aozora/Wikisource con derechos comprobados para esa obra, edición y transcripción.
 2. Crear un manifiesto por obra con URL, revisión/edición fijada, licencia, jurisdicción, autoría, idioma exacto, fecha y SHA-256.
@@ -52,6 +54,6 @@ En el HEAD examinado el 2026-12-05 existen instrucciones incompatibles:
 5. Emitir un informe agregado sin texto, fragmentos, IDs privados ni hashes individuales; mantenerlo separado del inventario author-owned.
 6. Repetir por idioma y después por variante con revisión lingüística competente. Un recurso por idioma no prueba cobertura de las 97 variantes.
 
-## 6. Evidencia y límites
+## 6. Evidencia y límites del snapshot del 2026-12-05
 
 La investigación se efectuó el 2026-12-05 sobre las páginas oficiales enlazadas arriba. El descubrimiento de una fuente y la declaración de licencia del catálogo no sustituyen la revisión jurídica y bibliográfica por obra. No se descargaron corpus, libros, HTML, OCR, Parquet o transcripciones; no se generaron datos externos de prueba y no cambian los contadores DATA-30 ni sus gates.

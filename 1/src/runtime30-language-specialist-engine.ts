@@ -75,8 +75,8 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
   readonly #runtime: (input: LanguageDocumentRuntimeInput) => LanguageDocumentRuntimeResult;
   readonly #projectId: string;
   readonly #documentIdPrefix: string;
-  readonly #corpusPretraining?: Runtime30SpecialistCorpusTrainingResult;
-  readonly #corpusPretrainingSha256?: string;
+  readonly #corpusPretraining: Runtime30SpecialistCorpusTrainingResult | undefined;
+  readonly #corpusPretrainingSha256: string | undefined;
   #requestSequence = 0;
 
   constructor(options: Runtime30LanguageSpecialistEngineOptions = {}) {

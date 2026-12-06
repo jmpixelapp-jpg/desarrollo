@@ -81,16 +81,18 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
 });
 
  
-test("approved Common Voice and Wikisource entrypoints use their source-specific guards, not the RUNTIME-30 reference-only hard stop", () => {
-  assert.match(packageJson.scripts["prepare:external-training-corpus"], /scripts\/prepare-external-training-corpus\.mjs/u);
-  assert.match(packageJson.scripts["prepare:common-voice-30"], /--mode prepare-common-voice-directory/u);
-  assert.match(packageJson.scripts["train:external-language-profiles"], /--mode train/u);
-  assert.match(packageJson.scripts["prepare:wikisource-training-corpus"], /scripts\/prepare-wikisource-training-corpus\.mjs/u);
-  for (const script of ["prepare-external-training-corpus.mjs","audit-common-voice-locale-intake.mjs","prepare-wikisource-training-corpus.mjs"]) {
-    const result=spawnSync(process.execPath,[resolve(area2Root,"scripts",script),"--help"],{
-      cwd:area2Root,encoding:"utf8",timeout:5000
+test("approved Wikidata and PleIAs CC0 acquisition entrypoints use source-specific guards, not the RUNTIME-30 hard stop", async () => {
+  assert.match(packageJson.scripts["acquire:pleias-cc0-parquet-shard"], /scripts\\/acquire-pleias-cc0-parquet-shard\\.mjs/u);
+  assert.match(packageJson.scripts["acquire:wikidata-exact-language-tags"], /scripts\\/acquire-wikidata-exact-language-tags\\.mjs/u);
+  const pleias = await readFile(resolve(area2Root, "scripts", "acquire-pleias-cc0-parquet-shard.mjs"), "utf8");
+  const wikidata = await readFile(resolve(area2Root, "scripts", "acquire-wikidata-exact-language-tags.mjs"), "utf8");
+  assert.match(pleias, /assertArea2ExternalDatasetAllowed\\("pleias-common-corpus", "training"\\)/u);
+  assert.match(wikidata, /assertArea2ExternalDatasetAllowed\\("wikidata-exact-language-tags", "training"\\)/u);
+  for (const script of ["acquire-pleias-cc0-parquet-shard.mjs", "acquire-wikidata-exact-language-tags.mjs"]) {
+    const result = spawnSync(process.execPath, [resolve(area2Root, "scripts", script), "--help"], {
+      cwd: area2Root, encoding: "utf8", timeout: 5_000
     });
-    assert.equal(result.error,undefined,script+" help must be available");
-    assert.equal(result.status,0,script+" help must not hit the retired global guard");
+    assert.equal(result.error, undefined, script + " help must be available");
+    assert.equal(result.status, 0, script + " help must not access the network");
   }
 });

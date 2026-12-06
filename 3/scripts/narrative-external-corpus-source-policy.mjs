@@ -71,6 +71,7 @@ export function assertApprovedNarrativeCorpusSource(manifest, sourceKey) {
     licenseId: expected.licenseId,
     sourceUrl: expected.sourceUrl,
     rightsEvidenceUrl: expected.rightsEvidenceUrl,
+    jurisdiction: sourceKey === "litbank" ? "BR,US" : "BR",
     rightsVerified: true,
     trainingAllowed: true,
     evaluationAllowed: true,

@@ -1,6 +1,6 @@
 # Solicitud de paquetes de corpus externos a Área 2 — COMPRENSIÓN-30
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta solicitud refleja una decisión anterior sobre adquisición o evaluación con materiales externos. La política vigente permite su consulta lícita únicamente como referencia para desarrollo independiente; no autoriza copiar, descargar/importar, entrenar, publicar, redistribuir ni integrar material de terceros en el producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **SOLICITUD HISTÓRICA — CONTEXTO VIGENTE ACLARADO:** esta solicitud documentó la petición original de paquetes externos. La autorización del propietario para COMPRENSIÓN-30 fue reafirmada el 2026-12-06 y permite el uso de datos externos para entrenamiento/evaluación de componentes propios, sujeto a derechos por fuente. Consultar [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md). Esta ficha no demuestra que Área 2 haya entregado paquetes.
 
 
 **Fecha:** 2026-12-02  

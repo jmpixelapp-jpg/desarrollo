@@ -1,3 +1,5 @@
+> **PRECEDENCIA OPERATIVA — 2026-12-06:** este archivo es una bitácora acumulativa. Las frases fechadas «interpretación bloqueada» describen el estado y los gates de los cortes históricos que documentan; no son instrucciones vigentes para detener COMPRENSIÓN-30. Las tres áreas trabajan en paralelo. G-DATA-30/G-EXTRACT-30 condicionan aceptación e integración dependiente, no el desarrollo independiente. Los datos externos pueden utilizarse conforme a PROJECT_PERMISSIONS y DATA-159, con derechos y trazabilidad por fuente/release. Las antiguas decisiones «no incorporar contenido de terceros bajo ninguna finalidad» quedan supersedidas como prohibición general; siguen aplicando solo a la clasificación y aceptación de originales humanos propios en DATA-10/DATA-11.
+
 ## 2026-12-05 — búsqueda acotada de antecedentes pronominales
 
 - Se optimizó `closestMentionsByEntity` para localizar mediante búsqueda binaria el primer span dentro de la ventana del pronombre y detener el recorrido al superar su offset.
@@ -1239,9 +1241,9 @@ El informe entrega filas por idioma y tag objetivo, recibos por documento sin te
 **Estado al registrar:** implementación y pruebas añadidas; typecheck/build/CI del paquete 0.12.38 pendientes de ejecución. El repositorio sigue sin paquetes locales staged con recursos. El comando es la entrada efectiva; hasta que haya archivos originales locales autorizados su salida seguirá indicando 0 documentos. G-DATA-30 y G-EXTRACT-30 no cambian.
 
 
-## PROPIO-02 — Enmienda obligatoria: contenido 100 % original, sin terceros (2026-11-30)
+## PROPIO-02 — Registro histórico: originales propios para DATA-10/DATA-11 (2026-11-30; alcance aclarado 2026-12-06)
 
-**Decisión del propietario:** no incorporar contenido de terceros bajo ninguna finalidad, incluidos corpus, textos, datos abiertos, dominio público, obras licenciadas, scraping, traducciones ajenas, fixtures, validación, test o evaluación. Solo se admiten textos escritos originalmente dentro del proyecto y con titularidad del proyecto. DATA-10 acepta únicamente `project-created`; DATA-11 únicamente `project-authored`; JSONL solo `rightsBasis: author-owned`. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico. Área 1 aún permite históricamente `project-commissioned` en su CLI; se registra como pendiente de alineación en su área propietaria. Ver `docs/PROPIO_02_CONTENIDO_100_ORIGINAL.md`.
+La decisión del 2026-11-30 conserva su vigencia únicamente para clasificar y aceptar el inventario de originales humanos propios: DATA-10 admite `project-created`; DATA-11 admite `project-authored`; JSONL de esos intake exige `rightsBasis: author-owned`. La frase histórica «no incorporar contenido de terceros bajo ninguna finalidad» quedó supersedida como prohibición general por PROJECT_PERMISSIONS.md y DATA-159 el 2026-12-06. Los materiales externos admitidos para desarrollo se registran como externos y no se convierten en originales humanos propios ni gold. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico.
 
 **Código actualizado en esta área:** DATA-10 y DATA-11 rechazan `project-commissioned` y licencias/permisos directos de terceros; se añadieron pruebas negativas específicas. La secuencia no cambia: adquisición propia en 30 idiomas primero, interpretación después.
 

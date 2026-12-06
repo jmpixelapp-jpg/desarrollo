@@ -1,0 +1,34 @@
+name: DATA-30 acquire official UN parallel corpus
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - "2/scripts/acquire-un-parallel-corpus.mjs"
+      - ".github/workflows/data30-acquire-un-corpus.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data30-un-corpus-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire-un-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Acquire, hash, and safely extract official UN corpus
+        run: node 2/scripts/acquire-un-parallel-corpus.mjs
+      - name: Publish source corpus and provenance manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-un-parallel-corpus-v1-${{ github.run_id }}
+          path: 2/.private-training-corpus/sources/un-parallel-corpus-v1/
+          if-no-files-found: error
+          retention-days: 30

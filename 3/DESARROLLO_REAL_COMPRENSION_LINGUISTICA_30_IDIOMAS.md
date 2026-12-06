@@ -2,7 +2,9 @@
 
 **Mandato prioritario y activo de Área 3 — no es una declaración de capacidad terminada.**
 
-El trabajo de esta fase se centra explícitamente en desarrollar y validar, con código ejecutable y pruebas por idioma, las cinco capacidades siguientes:
+Este documento desarrolla cinco frentes técnicos lingüísticos (morfosintaxis, contexto, relaciones, pragmática y validación). Son líneas de implementación parciales dentro de las siete capacidades obligatorias definidas en `OBJETIVO_FUNCIONAL_COMPRENSION_30.md`; no constituyen por sí solas el alcance completo ni reducen el mandato. Cada incremento debe declarar qué capacidad normativa habilita.
+
+El trabajo de este frente se centra en desarrollar y validar, con código ejecutable y pruebas por idioma, estos cinco frentes:
 
 1. **Comprensión morfológica y sintáctica completa.**
 2. **Interpretación de significados según el contexto.**
@@ -10,7 +12,7 @@ El trabajo de esta fase se centra explícitamente en desarrollar y validar, con 
 4. **Ambigüedad, expresiones idiomáticas, pragmática y matices culturales.**
 5. **Validación lingüística independiente por hablantes competentes.**
 
-Estas cinco capacidades son el objetivo del desarrollo real. No deben sustituirse por más infraestructura general, conteo de archivos, cobertura de Unicode o simples pruebas de que un idioma aparece en un catálogo. Cada incremento debe modificar el procesamiento lingüístico efectivo, conectarlo con evidencia original y demostrar su comportamiento mediante pruebas.
+Estos cinco frentes son objetivos técnicos de este documento, no sustitutos de las siete capacidades del producto. No deben sustituirse por más infraestructura general, conteo de archivos, cobertura de Unicode o simples pruebas de que un idioma aparece en un catálogo. Cada incremento debe modificar el procesamiento lingüístico efectivo, conectarlo con evidencia autorizada y declarar qué capacidad normativa habilita; las pruebas sintéticas no acreditan comprensión ni aceptación humana.
 
 ## Desarrollo práctico incorporado — 4 de diciembre de 2026
 
@@ -110,7 +112,7 @@ Cada fase debe tener implementación, tests, evidencia de procedencia, resultado
 
 ## Criterio de finalización
 
-Solo declarar comprensión completa cuando las cinco capacidades estén implementadas para cada variante objetivo, los casos ambiguos se resuelvan o se abstengan correctamente, existan modismos/pragmática revisados cuando corresponda y la validación humana independiente más evaluación gold demuestren calidad por lengua. Hasta entonces, informar estado parcial y límites concretos.
+Este documento, por sí solo, no autoriza declarar comprensión completa. COMPRENSIÓN-30 solo puede declararse terminado cuando las siete capacidades normativas estén implementadas e integradas y la evidencia independiente demuestre calidad para los 30 idiomas y 97 variantes objetivo. Para este frente técnico, además deben implementarse sus cinco líneas, resolverse o abstenerse correctamente ante ambigüedades, revisarse modismos/pragmática cuando corresponda y completarse validación humana independiente y evaluación gold por variante. Hasta entonces, informar estado parcial y límites concretos.
 
 ## Registro de cambios
 

@@ -42,16 +42,16 @@ async function findArchive(){
 }
 function safePaths(list){for(const raw of list.split(/\r?\n/u).filter(Boolean)){const p=raw.replace(/\\/gu,"/");if(p.startsWith("/")||/^[A-Za-z]:/u.test(p)||p.split("/").includes(".."))throw new Error("Ruta insegura en tar: "+p);}}
 function readLicense(readme,license){
- const m=readme.match(/^\\s*(?:\\*\\*)?License(?:\\*\\*)?\\s*:\\s*(.+?)\\s*$/imu);
+ const m=readme.match(/^\s*(?:\*\*)?License(?:\*\*)?\s*:\s*(.+?)\s*$/imu);
  const readmeValue=m?.[1]?.trim()??"";
  const licenseText=license.trim().slice(0,12000);
- const label=(readmeValue||licenseText.split(/\\r?\\n/u).slice(0,16).join(" ")).trim();
+ const label=(readmeValue||licenseText.split(/\r?\n/u).slice(0,16).join(" ")).trim();
  const normalized=label.toLowerCase();
  let classification="REVIEW_REQUIRED";
- if(/\\b(?:nc|non[ -]?commercial|nd|no[ -]?derivatives)\\b/iu.test(normalized))classification="EXCLUDED_RESTRICTIVE_OR_NONCOMMERCIAL";
- else if(/^(?:public domain|public-domain|pd|cc0(?:[- ]1\\.0)?(?: universal)?|creative commons zero)$/iu.test(normalized))classification="AUTO_ADMISSIBLE_PD_CC0";
- else if(/^cc by 4\\.0(?:\\s|$)/iu.test(normalized))classification="AUTO_ADMISSIBLE_CC_BY_4";
- else if(/^cc by(?:-sa)? [234]\\.0(?:\\s|$)/iu.test(normalized))classification="REVIEW_REQUIRED_ATTRIBUTION_OR_SHAREALIKE";
+ if(/\b(?:nc|non[ -]?commercial|nd|no[ -]?derivatives)\b/iu.test(normalized))classification="EXCLUDED_RESTRICTIVE_OR_NONCOMMERCIAL";
+ else if(/^(?:public domain|public-domain|pd|cc0(?:[- ]1\.0)?(?: universal)?|creative commons zero)$/iu.test(normalized))classification="AUTO_ADMISSIBLE_PD_CC0";
+ else if(/^cc by 4\.0(?:\s|$)/iu.test(normalized))classification="AUTO_ADMISSIBLE_CC_BY_4";
+ else if(/^cc by(?:-sa)? [234]\.0(?:\s|$)/iu.test(normalized))classification="REVIEW_REQUIRED_ATTRIBUTION_OR_SHAREALIKE";
  return {readmeLicense:readmeValue,licenseFileExcerpt:licenseText,classification};
 }
 function parseConllu(text){

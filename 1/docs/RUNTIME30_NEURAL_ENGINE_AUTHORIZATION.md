@@ -3,7 +3,7 @@
 **Identificador:** `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`  
 **Fecha de aprobación:** 2026-12-06  
 **Ámbito exclusivo:** RUNTIME-30, carpeta `1/`, repositorio `jmpixelapp-jpg/desarrollo`.  
-**Estado:** autorización concedida por el propietario; su ejecución técnica y validación siguen pendientes.
+**Estado:** autorización concedida por el propietario; entrenamiento privado v0.3 y verificación del bundle 30/30 completados en CI #47617808857. La retención persistente del checkpoint sigue pendiente; la repetición con fronteras de secuencia corregidas está pendiente.
 
 ## 1. Autorización
 

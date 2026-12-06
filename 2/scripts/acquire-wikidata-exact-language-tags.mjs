@@ -9,6 +9,7 @@ import {createHash} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {loadArea2SourceCorpusTargetCatalog} from "./source-corpus-target-catalog.mjs";
+import {assertArea2ExternalDatasetAllowed} from "./external-training-source-policy.mjs";
 
 const ENDPOINT="https://query.wikidata.org/sparql";
 const OUT=resolve("2/.private-training-corpus/sources/wikidata-language-tags");

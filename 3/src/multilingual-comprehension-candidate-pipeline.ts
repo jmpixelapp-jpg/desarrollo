@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { NARRATIVE_NEURAL_TASKS, predictNarrativeNeuralTask, type NarrativeNeuralModel, type NarrativeNeuralPrediction, type NarrativeNeuralTask } from "./narrative-neural-engine.js";
 import type { DocumentSnapshot, EngineLanguage } from "./contracts.js";
 import { resolveMultilingualLocaleContext, type MultilingualLocaleContext } from "./multilingual-locale-context.js";
 import {
@@ -41,6 +42,8 @@ export interface MultilingualComprehensionCandidatePipelineInput {
   readonly contextualLexiconDrafts?: readonly unknown[];
   readonly polysemyDrafts?: readonly unknown[];
   readonly lexicalRelationDrafts?: readonly unknown[];
+  readonly neuralModel?: NarrativeNeuralModel;
+  readonly neuralTasks?: readonly NarrativeNeuralTask[];
 }
 
 export interface MultilingualComprehensionCandidatePipelineReport {
@@ -58,6 +61,7 @@ export interface MultilingualComprehensionCandidatePipelineReport {
   readonly humanValidationStatus: "not-performed";
   readonly idiomaticExpressionCoverage: "no-reviewed-idiom-inventory";
   readonly baseUnderstanding: MultilingualDocumentUnderstandingReport;
+  readonly neuralEvidenceScores: readonly NarrativeNeuralPrediction[] | null;
   readonly morphosyntax: MultilingualMorphosyntaxCandidateAnalysisReport | null;
   readonly pragmaticFigurative: MultilingualPragmaticFigurativeCandidateAnalysisReport | null;
   readonly contextualLexicalSenses: MultilingualContextualLexicalSenseAnalysisReport | null;
@@ -174,6 +178,10 @@ export function analyzeMultilingualComprehensionCandidates(
   const lexicalRelationDrafts = input.lexicalRelationDrafts ?? [];
 
   const baseUnderstanding = input.baseUnderstanding ?? understandMultilingualDocument(snapshot);
+  const neuralEvidenceScores = input.neuralModel
+    ? Object.freeze([...(input.neuralTasks ?? NARRATIVE_NEURAL_TASKS)].map(task =>
+        predictNarrativeNeuralTask(input.neuralModel!, task, input.localeTag ?? snapshot.language, snapshot.text)))
+    : null;
   const localeContext = resolveMultilingualLocaleContext({
     language: snapshot.language,
     ...(input.localeTag !== undefined ? { localeTag: input.localeTag } : {})
@@ -236,6 +244,7 @@ export function analyzeMultilingualComprehensionCandidates(
     humanValidationStatus: "not-performed",
     idiomaticExpressionCoverage: "no-reviewed-idiom-inventory",
     baseUnderstanding,
+    neuralEvidenceScores,
     morphosyntax,
     pragmaticFigurative,
     contextualLexicalSenses,
@@ -277,7 +286,8 @@ export function analyzeMultilingualComprehensionCandidates(
       "Las preferencias de sentido y relaciones léxicas permanecen candidatas; los empates y falta de evidencia deben conservarse como ambigüedad o abstención.",
       "No hay inventario de modismos revisado ni interpretación cultural confirmada.",
       "La cola de revisión solicita dos revisores competentes independientes y adjudicación de desacuerdo; ninguna validación humana real se presume.",
-      "No se admite ningún resultado automáticamente al producto ni al corpus gold."
+      "No se admite ningún resultado automáticamente al producto ni al corpus gold.",
+      ...(neuralEvidenceScores ? ["Las puntuaciones neuronales son hipótesis aprendidas y no confirman hablantes, referentes, eventos, cronología, causalidad ni coherencia; requieren contraste con evidencia y revisión."] : [])
     ])
   });
 }

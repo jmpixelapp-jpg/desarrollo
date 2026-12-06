@@ -426,7 +426,7 @@ export class NarrativeNeuralEngine {
     let correct = 0;
     for (const example of examples) {
       validateExample(example, "evaluation");
-      invariant(example.provenance.split === "test" && example.provenance.purpose === "evaluation", "La evaluación requiere partición test/evaluation separada del entrenamiento.");
+      invariant(example.provenance.split === "test" && example.provenance.purpose === "evaluation", "La evaluación no admite ejemplos de entrenamiento; requiere partición test/evaluation separada.");
       invariant(!ids.has(example.id), "ID de evaluación duplicado: " + example.id); ids.add(example.id);
       const prediction = this.predict(example.task, example.text, 0, example.language, example.variant);
       const stats = byTask[example.task] ?? { examples: 0, correct: 0, accuracy: 0 };

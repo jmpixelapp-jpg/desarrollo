@@ -61,6 +61,8 @@ const report={
   trainingWorks:trainWorks.size,calibrationWorks:calWorks.size,evaluationWorks:testWorks.size,
   trainingLoss:model.training.finalTrainingLoss,trainingAccuracy:model.training.trainingAccuracy,
   trainingAccuracyByTask:model.training.trainingAccuracyByTask,
+  sequence:{maxTokens:model.maxTokens,sampledExamples:model.training.sampledExamples,
+    averageTokenCoverage:model.training.averageTokenCoverage,truncatedExamples:model.training.truncatedExamples},
   selectedHyperparameters:selected.config,
   calibrationAccuracy:selected.metrics.accuracy,calibrationByTask:selected.metrics.byTask,
   evaluationAccuracy:metrics.accuracy,evaluationByTask:metrics.byTask,

@@ -1,3 +1,14 @@
+## 2026-12-06 — eficiencia del motor lingüístico especializado
+
+- El especialista ahora omite por completo el runtime lingüístico cuando la solicitud no contiene ninguna capa que le corresponda; por ejemplo, una solicitud solo de ortografía ya no dispara análisis morfológico/sintáctico innecesario.
+- Los IDs de evidencia del especialista incorporan el contador de solicitud también para abstenciones y perfiles coincidentes, evitando colisiones al repetir análisis idénticos.
+- Se añadieron regresiones que verifican que el runtime no se invoca en solicitudes ajenas y que los IDs cambian entre análisis repetidos.
+- Commits: `8d889bcb858e01a11010960396e62b1a39cd7696` (motor) y `494f39cbc817121033c7de332e37d6d045967b8a` (pruebas).
+- La integración entre áreas `47623140765` ya completó con éxito los builds independientes de las carpetas 1, 2 y 3 y las auditorías iniciales de los 30 paquetes/idiomas; las suites unitarias y pruebas cruzadas aún estaban en ejecución al actualizar esta nota.
+- El workflow de entrenamiento `47623072174` fue cancelado por una nueva actualización de la rama antes de iniciar un job; no se considera entrenamiento ejecutado ni se declara un checkpoint nuevo. Se requiere una ejecución que llegue a completar el job.
+
+---
+
 ## 2026-12-06 — correcciones de integración neuronal y trazabilidad de evaluación
 
 - El adaptador neuronal ahora respeta `requestedLayers`: si `orthography` no fue solicitada, omite la inferencia de siguiente punto de código y no emite evidencia fuera del contrato.

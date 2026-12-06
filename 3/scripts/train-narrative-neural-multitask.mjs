@@ -28,10 +28,12 @@ const tasks = ["character", "memory", "event", "dialogue", "reference", "tempora
 
 for (const task of tasks) {
   const trainLabels = new Set(training.filter(x => x.task === task).map(x => x.label));
-  const calibrationCount = calibration.filter(x => x.task === task).length;
+  const calibrationExamples = calibration.filter(x => x.task === task);
+  const calibrationLabels = new Set(calibrationExamples.map(x => x.label));
   const testLabels = new Set(evaluation.filter(x => x.task === task).map(x => x.label));
-  if (trainLabels.size < 2 || calibrationCount === 0 || testLabels.size < 1) {
-    throw new Error("Cobertura train/calibration/test insuficiente para " + task + "; no se emite checkpoint.");
+  if (trainLabels.size < 2 || calibrationExamples.length === 0 || testLabels.size < 1 ||
+      [...calibrationLabels, ...testLabels].some(label => !trainLabels.has(label))) {
+    throw new Error("Cobertura de clases train/calibration/test insuficiente para " + task + "; no se emite checkpoint.");
   }
 }
 const languages = new Set(docs.map(d => d.baseLanguage));

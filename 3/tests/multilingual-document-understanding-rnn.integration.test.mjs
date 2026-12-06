@@ -53,8 +53,9 @@ function sourceModel(origin, variants) {
 test("connects all eight RNN heads to document analysis as exact-span candidates",()=>{
   const text='Mara dijo: “Volveré porque es necesario”. Después, ella salió.';
   const start=text.indexOf("Mara");
+  const engine=trainedEngine();
   const report=understandMultilingualDocument(snapshot("es",text),{
-    neuralEngine:trainedEngine(),
+    neuralEngine:engine,
     entityMentions:[{entityId:"mara",entityKind:"PER",status:"supported",annotationOrigin:"synthetic-test",
       evidence:{projectId:"rnn-integration",documentId:"story-1",revision:1,start,end:start+4,excerpt:"Mara"}}]
   });
@@ -66,6 +67,12 @@ test("connects all eight RNN heads to document analysis as exact-span candidates
   assert.ok(report.neuralEvidence.results.every(x=>x.status==="candidate"||x.status==="insufficient-evidence"));
   assert.equal(report.counts.neuralEvidenceCandidates,report.neuralEvidence.candidateCount);
   assert.ok(report.limitations.some(x=>x.includes("no confirman personajes")));
+  assert.ok(report.neuralMemoryState && report.neuralMemoryState.processedChunks > 0);
+  const nextChapter=understandMultilingualDocument(snapshot("es","Mara volvió al pueblo al amanecer."),{
+    neuralEngine:engine,neuralMemoryState:report.neuralMemoryState
+  });
+  assert.ok(nextChapter.neuralMemoryState);
+  assert.ok(nextChapter.neuralMemoryState.processedChunks>report.neuralMemoryState.processedChunks);
 });
 
 test("routes English to the external specialist and other trained variants to the multilingual project model",()=>{

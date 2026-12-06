@@ -25,7 +25,7 @@ Las siguientes condiciones específicas se conservan además de la autorización
 
 ### RUNTIME-30 — autorización específica de entrenamiento y evaluación
 
-**Ampliación expresa del 2026-12-06:** el propietario autoriza el diseño, implementación y entrenamiento privado de un motor neuronal multilingüe propio con las mismas 30 fuentes exactas de la allowlist. La autorización completa, sus límites de licencia, privacidad, checkpoints, evaluación y publicación están en [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). Esta ampliación modifica el límite anterior que restringía el entrenamiento externo al perfil estadístico: desde esta fecha también se permite entrenamiento neuronal propio, sin ampliar las fuentes autorizadas.
+**Ampliación expresa del 2026-12-06:** el propietario autoriza el diseño, implementación y entrenamiento privado de los motores estadístico y neuronal propios de RUNTIME-30 con **tantas fuentes como sean necesarias**, sin límite de cantidad ni de obras por idioma. Cada obra/recurso debe verificarse individualmente como CC0 1.0 o dominio público comprobable y añadirse a la allowlist versionada antes de adquisición. La autorización completa, sus límites de licencia, privacidad, checkpoints y evaluación están en [RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md](1/docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md). No se requiere autorización adicional por cada nueva fuente.
 
 **Políticas de corpus y entrenamiento vigentes:** `OWNER-CC0-PD-TRAINING-2026-12-05` (estadístico) y `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` (motor neuronal propio)  
 **Política de evaluación vigente:** `1/docs/RUNTIME30_AI_EVALUATION_POLICY.md`  
@@ -60,7 +60,7 @@ Esta autorización sustituye la restricción anterior de uso exclusivo para prue
 
 #### Fuentes y usos que siguen bloqueados
 
-Solo CC0 1.0 o dominio público verificable por obra y jurisdicción. Se excluyen CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier derecho dudoso. No usar Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA ni fuentes no incluidas exactamente en la allowlist. Una fuente nueva requiere revisión y autorización específica.
+Solo CC0 1.0 o dominio público verificable por obra y jurisdicción. Se excluyen CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier derecho dudoso. No se aprueba automáticamente ningún corpus por su nombre: Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y cualquier otra fuente deben superar la verificación individual CC0/dominio público y quedar registradas en la allowlist. La autorización del propietario ya cubre la incorporación de nuevas fuentes; no se requiere permiso adicional por cada una.
 
 #### Privacidad, almacenamiento y artefactos
 

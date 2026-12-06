@@ -1,7 +1,7 @@
 # Motor neuronal narrativo propio — COMPRENSIÓN-30
 
-**Versión inicial:** 0.1.0  
-**Arquitectura:** `unicode-ngram-mlp-multitask-v1`  
+**Versión:** 0.2.0  
+**Arquitectura:** `unicode-sequence-context-mlp-multitask-v2`  
 **Implementación:** `src/narrative-neural-engine.ts`  
 **Pruebas:** `tests/narrative-neural-engine.test.mjs`
 
@@ -9,7 +9,7 @@
 
 El módulo implementa desde cero en TypeScript/JavaScript puro:
 
-1. Codificación determinista Unicode mediante rasgos léxicos y n-gramas de caracteres.
+1. Codificación Unicode sensible al orden: posición relativa, secuencias ordenadas y ventanas contextuales direccionales de hasta tres tokens.
 2. Capa neuronal densa con activación tanh y retropropagación.
 3. Cabezas softmax independientes para clasificación multitarea: personaje, acontecimiento, diálogo, referencia, temporalidad, causalidad y coherencia.
 4. Entrenamiento reproducible con semilla, tasa de aprendizaje y épocas configurables.
@@ -54,7 +54,7 @@ La exactitud de entrenamiento incluida en el reporte es diagnóstica, no una est
 
 ## Límites técnicos pendientes
 
-La codificación actual es una bolsa normalizada de n-gramas y no conserva una representación composicional del orden de acontecimientos a escala de obra. Las cabezas clasifican unidades de evidencia previamente segmentadas/anotadas; no extraen todavía menciones, eventos ni cadenas referenciales de texto libre. La cabeza `memory` se entrenó con señales léxicas de memoria y no equivale a memoria persistente aprendida; el componente `narrative-memory-store.ts` conserva hechos anotados con procedencia, pero no los extrae automáticamente. Estas funciones deben conectarse progresivamente con los analizadores y contratos narrativos ya presentes en Área 3, sin reemplazarlos ni convertir candidatos en hechos.
+La versión 0.2.0 incorpora orden local, posición y contexto direccional de hasta tres tokens; la capa MLP compartida se ajusta mediante retropropagación conjunta desde las cabezas multitarea. Todavía no implementa recurrencia, atención neuronal aprendida ni dependencias narrativas a escala de obra. Las cabezas clasifican unidades de evidencia previamente segmentadas/anotadas; no extraen todavía menciones, eventos ni cadenas referenciales de texto libre. La cabeza `memory` se entrenó con señales léxicas de memoria y no equivale a memoria persistente aprendida; el componente `narrative-memory-store.ts` conserva hechos anotados con procedencia, pero no los extrae automáticamente. Estas funciones deben conectarse progresivamente con los analizadores y contratos narrativos ya presentes en Área 3, sin reemplazarlos ni convertir candidatos en hechos.
 
 ## Datos y corpus
 

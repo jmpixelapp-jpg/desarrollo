@@ -49,6 +49,19 @@ function parseConllu(text){
  }
  return {sentences,tokens,annotatedTokens:annotated};
 }
+async function findTreebankDirectories(root){
+ const found=[];
+ async function walk(dir,depth){
+  if(depth>3)return;
+  for(const entry of await readdir(dir,{withFileTypes:true})){
+   if(entry.isSymbolicLink())continue;
+   const path=join(dir,entry.name);
+   if(entry.isDirectory()&&entry.name.startsWith("UD_")){found.push({name:entry.name,path});continue;}
+   if(entry.isDirectory())await walk(path,depth+1);
+  }
+ }
+ await walk(root,0);return found;
+}
 async function main(){
  await mkdir(OUT,{recursive:true,mode:0o700});
  const {url,landingUrl}=await findArchive(),archive=join(OUT,ARCHIVE);
@@ -59,9 +72,9 @@ async function main(){
  const {stdout}=await exec("tar",["-tzf",archive],{maxBuffer:256*1024*1024});safePaths(stdout);
  const root=join(OUT,"extracted");await mkdir(root,{recursive:true,mode:0o700});
  await exec("tar",["-xzf",archive,"-C",root,"--no-same-owner","--no-same-permissions"],{maxBuffer:32*1024*1024});
- const dirs=await readdir(root,{withFileTypes:true}),treebanks=[];
- for(const dir of dirs.filter(x=>x.isDirectory()&&x.name.startsWith("UD_"))){
-  const folder=join(root,dir.name),files=await readdir(folder);
+ const dirs=await findTreebankDirectories(root),treebanks=[];
+ for(const dir of dirs){
+  const folder=dir.path,files=await readdir(folder);
   const readmeName=files.find(x=>/^README(?:\.md|\.txt)?$/iu.test(x)),licenseName=files.find(x=>/^LICENSE(?:\.txt|\.md)?$/iu.test(x));
   const readme=readmeName?await readFile(join(folder,readmeName),"utf8"):"";
   const license=licenseName?await readFile(join(folder,licenseName),"utf8"):"";
@@ -71,10 +84,10 @@ async function main(){
    const file=files.find(x=>x.toLowerCase().endsWith("-ud-"+split+".conllu"));
    if(file){const text=await readFile(join(folder,file),"utf8");splits[split]={file,...parseConllu(text),sha256:createHash("sha256").update(text).digest("hex")};}
   }
-  const lang=dir.name.match(/^UD_([A-Za-z0-9]+)-/u)?.[1]??null;
-  treebanks.push({directory:dir.name,languageCode:lang,readmeFile:readmeName??null,licenseFile:licenseName??null,...lic,splits});
+  const lang=readme.match(/^Language\s*:\s*(.+?)\s*$/imu)?.[1]?.trim()??null;
+  treebanks.push({directory:dir.name,languageLabel:lang,readmeFile:readmeName??null,licenseFile:licenseName??null,...lic,splits});
  }
- const summary={dataset:"Universal Dependencies 2.19",releaseDate:"2026-11-15",officialLandingPage:LANDING,officialHandle:HANDLE,resolvedLandingUrl:landingUrl,archiveUrl:url,archive:{name:ARCHIVE,bytes:archiveBytes,sha256:await hash(archive)},acquiredAt:new Date().toISOString(),treebankCount:treebanks.length,languageCodeCount:new Set(treebanks.map(x=>x.languageCode).filter(Boolean)).size,licenseCounts:Object.fromEntries([...new Set(treebanks.map(x=>x.classification))].map(k=>[k,treebanks.filter(x=>x.classification===k).length])),treebanks,limitations:["A UD treebank language code is not evidence of regional BCP-47 tag coverage.","CoNLL-U provides morphology and syntax annotations where populated; it does not supervise all nine DATA-30 tasks.","Only PD/CC0 treebanks are automatically admissible. Other license classes require individual rights review; NC and ND are excluded.","Source-provided annotations are not independent human verification by DATA-30.","Preserve original README, LICENSE and train/dev/test splits; do not merge evaluation splits into training."]};
+ const summary={dataset:"Universal Dependencies 2.19",releaseDate:"2026-11-15",officialLandingPage:LANDING,officialHandle:HANDLE,resolvedLandingUrl:landingUrl,archiveUrl:url,archive:{name:ARCHIVE,bytes:archiveBytes,sha256:await hash(archive)},acquiredAt:new Date().toISOString(),treebankCount:treebanks.length,languageLabelCount:new Set(treebanks.map(x=>x.languageLabel).filter(Boolean)).size,licenseCounts:Object.fromEntries([...new Set(treebanks.map(x=>x.classification))].map(k=>[k,treebanks.filter(x=>x.classification===k).length])),treebanks,limitations:["A UD treebank language code is not evidence of regional BCP-47 tag coverage.","CoNLL-U provides morphology and syntax annotations where populated; it does not supervise all nine DATA-30 tasks.","Only PD/CC0 treebanks are automatically admissible. Other license classes require individual rights review; NC and ND are excluded.","Source-provided annotations are not independent human verification by DATA-30.","Preserve original README, LICENSE and train/dev/test splits; do not merge evaluation splits into training."]};
  await writeFile(join(OUT,"UD-2.19-INVENTORY.json"),JSON.stringify(summary,null,2)+"\n",{flag:"wx",mode:0o600});
  process.stdout.write(JSON.stringify({status:"DOWNLOADED_AND_INVENTORIED",outputDirectory:OUT,archive:summary.archive,treebankCount:summary.treebankCount,languageCodeCount:summary.languageCodeCount,licenseCounts:summary.licenseCounts,autoAdmissible:summary.licenseCounts.AUTO_ADMISSIBLE_PD_CC0??0,trainingReadiness:"INVENTORY_ONLY_NOT_YET_IMPORTED"},null,2)+"\n");
 }

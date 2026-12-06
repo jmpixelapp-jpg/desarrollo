@@ -110,10 +110,14 @@ async function readEncryptedPayload(response,githubContents){
 export async function pullRuntime30Checkpoint({url,token,key,outputPath,fetchImpl=fetch}){
   const endpoint=validateEndpoint(url);
   const githubContents=isGitHubContentsApi(endpoint);
-  const response=await fetchImpl(endpoint,{method:"GET",headers:githubContents?githubHeaders(token):authHeaders(token,{accept:"application/json"})});
+  const pullHeaders=githubContents
+    ?authHeaders(token,{"accept":"application/vnd.github.raw+json","x-github-api-version":"2022-11-28"})
+    :authHeaders(token,{accept:"application/json"});
+  const response=await fetchImpl(endpoint,{method:"GET",headers:pullHeaders});
   if(response.status===404||response.status===204)return Object.freeze({found:false});
   if(!response.ok)throw new Error("Private checkpoint download failed with HTTP "+response.status+".");
-  const plaintext=decryptRuntime30Checkpoint(await readEncryptedPayload(response,githubContents),key);
+  const encryptedPayload=await response.text();
+  const plaintext=decryptRuntime30Checkpoint(encryptedPayload,key);
   await writePrivateFile(outputPath,plaintext);
   return Object.freeze({found:true,sha256:sha256(plaintext),bytes:Buffer.byteLength(plaintext,"utf8")});
 }

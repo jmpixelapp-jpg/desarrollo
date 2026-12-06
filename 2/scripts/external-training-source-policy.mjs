@@ -24,6 +24,12 @@ function loadRegistry() {
 
 /** Admit only a source family whose current registry status permits this exact operation. */
 export function assertArea2ExternalDatasetAllowed(datasetId, operation = "training") {
+  if (datasetId === "mozilla-common-voice") {
+    throw new Error("Mozilla Common Voice is rejected by the project owner; no account, token, terms acceptance or data acquisition is permitted.");
+  }
+  const registry = loadRegistry();
+  const source = registry.sources.find(item => item?.datasetId === datasetId);
+  if (!source) throw new Error("DATA-30 external dataset is not registered: " + datasetId);
   if (datasetId === "pleias-common-corpus") {
     if (source.status !== "source-rights-approved; pinned-full-shard-acquisition-adapter-added; execution-pending" ||
         source.pinnedRevision !== "307910e4c5d040d6f318e6edf2a2b97849155771" ||

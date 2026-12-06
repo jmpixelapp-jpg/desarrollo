@@ -1,5 +1,7 @@
 ## Arquitectura integrada y permisos de los tres motores — 2026-12-06
 
+Plan de entrenamiento simultáneo de las nueve capacidades: [RUNTIME30_NEURAL_MULTITASK_TRAINING_PLAN.md](docs/RUNTIME30_NEURAL_MULTITASK_TRAINING_PLAN.md).
+
 RUNTIME-30 se desarrolla como cuatro frentes simultáneos: (A) motor estadístico, (B) motor neuronal multilingüe propio, (C) motor lingüístico especializado e (D) integración/evaluación IA. El permiso expreso `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06` autoriza entrenar privadamente el motor neuronal propio con las mismas 30 fuentes exactas de la allowlist; no habilita fuentes nuevas ni modelos/pesos/código/APIs de terceros. Los checkpoints propios permanecen privados hasta auditoría de licencia, privacidad y memorización. Documentos normativos: [autorización neuronal](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md), [arquitectura y plan técnico](docs/RUNTIME30_ARQUITECTURA_TRES_MOTORES.md), [política de corpus](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md), [permisos generales](../PROJECT_PERMISSIONS.md). El modelo neuronal está autorizado, pero todavía no debe declararse implementado ni entrenado sin evidencia técnica.
 
 ---

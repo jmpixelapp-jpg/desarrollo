@@ -611,3 +611,12 @@ G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
 - Se importa únicamente `sentence` después de `is_used=true` y `clips_count>=1`. No se conserva audio, TSV bruto ni el paquete. El staging y perfiles son privados; el informe no contiene texto fuente.
 - **No se ejecutó descarga en este corte:** el propietario debe aceptar términos en MDC y crear/configurar `MDC_API_KEY` localmente. Estado: 0 paquetes nuevos, 0 frases nuevas, 0 modelos Common Voice nuevos.
 - Guía: [DATA-189](docs/DATA_189_COMMON_VOICE_MDC_API_ACQUISITION_2026-12-06.md). CI pendiente del HEAD final; no declarar PASS por anticipado.
+
+
+## DATA-190 — descubrimiento por API pública de 97 locales Common Voice v27 (2026-12-06)
+
+- Se añadió `scripts/discover-common-voice-v27-targets.mjs` y la regresión `tests/discover-common-voice-v27-targets.test.mjs`.
+- Consulta metadata pública MDC para Scripted Speech v27.0 / ASR / CC0-1.0 / MP3 y pagina el catálogo; solo reconoce un tag si `locale` coincide exactamente con uno de los 97 tags del catálogo. Los candidatos múltiples quedan en revisión y los tags ausentes no reciben fallback base.
+- El workflow Área 2→3 publica el informe metadata-only con 30 días de retención. No pide API key, no obtiene URL firmada, no descarga archivos y no incluye texto.
+- Estado de cobertura real: pendiente del primer CI que ejecute DATA-190. Las cifras de descarga/importación/entrenamiento siguen en cero hasta recibos de DATA-189.
+- Ficha: [DATA-190](docs/DATA_190_COMMON_VOICE_V27_EXACT_TARGET_DISCOVERY_2026-12-06.md).

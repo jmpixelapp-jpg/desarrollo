@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "2/data/original-written-corpus-30/**"
+      - "2/data/external-narrative-admission/**"
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/src/narrative-neural-sequence-evidence-adapter.ts"
       - "3/src/narrative-neural-external-package.ts"
@@ -11,6 +12,7 @@ on:
       - "3/src/multilingual-document-understanding.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/train-narrative-external-specialist.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
@@ -57,6 +59,14 @@ jobs:
         run: node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs
       - name: Train and evaluate on DATA-77 with validation calibration
         run: node 3/scripts/train-narrative-neural-multitask.mjs
+      - name: Train external specialist only when Area 2 has admitted a complete rights-reviewed package
+        shell: bash
+        run: |
+          if [ -f 2/data/external-narrative-admission/examples.jsonl ]; then
+            COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL="$GITHUB_WORKSPACE/2/data/external-narrative-admission/examples.jsonl" node 3/scripts/train-narrative-external-specialist.mjs
+          else
+            echo "External specialist skipped: no per-work approved package is present."
+          fi
       - name: Upload model checkpoint and aggregate report
         uses: actions/upload-artifact@v4
         with:
@@ -64,5 +74,7 @@ jobs:
           path: |
             3/artifacts/comprension30-neural-model.json
             3/artifacts/comprension30-neural-training-report.json
-          if-no-files-found: error
+            3/artifacts/comprension30-external-neural-model.json
+            3/artifacts/comprension30-external-neural-training-report.json
+          if-no-files-found: ignore
           retention-days: 30

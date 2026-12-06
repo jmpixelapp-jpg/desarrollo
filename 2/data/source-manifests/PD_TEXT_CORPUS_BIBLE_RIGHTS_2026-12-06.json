@@ -1,0 +1,87 @@
+{
+  "datasetId": "pd-text-corpus-bible",
+  "repository": "sangchy1972/pd-text-corpus",
+  "pinnedCommit": "0bf4ed97ed6f115a37d9254d75f94bf97d0eab92",
+  "datasetLicenseScope": "Repository code and metadata are MIT; each translation edition retains its own individual rights. Only the explicitly approved Public Domain or CC0 editions below may be read or used.",
+  "rightsEvidence": [
+    "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/README.md",
+    "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/bibles/manifest.json",
+    "https://github.com/sangchy1972/pd-text-corpus/blob/0bf4ed97ed6f115a37d9254d75f94bf97d0eab92/LICENSE"
+  ],
+  "allowedEditions": [
+    {
+      "code": "en",
+      "languageTag": "en",
+      "name": "King James Version 1769",
+      "rightsBasis": "public-domain",
+      "evidence": "README per-edition rights table and bibles/en/index.json; upstream Project Gutenberg edition."
+    },
+    {
+      "code": "zh-Hant",
+      "languageTag": "zh-Hant",
+      "name": "Chinese Union Version 1919 Traditional",
+      "rightsBasis": "public-domain",
+      "evidence": "README per-edition rights table and bibles/zh-Hant/index.json; 1919 edition."
+    },
+    {
+      "code": "zh-Hans",
+      "languageTag": "zh-Hans",
+      "name": "Chinese Union Version 1919 Simplified",
+      "rightsBasis": "public-domain",
+      "evidence": "README identifies this as a mechanical OpenCC conversion of the 1919 Public Domain Traditional edition; bibles/zh-Hans/index.json."
+    },
+    {
+      "code": "de",
+      "languageTag": "de",
+      "name": "Luther Bible 1912",
+      "rightsBasis": "public-domain",
+      "evidence": "README per-edition rights table and bibles/de/index.json; 1912 edition."
+    },
+    {
+      "code": "fr",
+      "languageTag": "fr",
+      "name": "Louis Segond 1910",
+      "rightsBasis": "public-domain",
+      "evidence": "README per-edition rights table and bibles/fr/index.json; 1910 edition."
+    },
+    {
+      "code": "es",
+      "languageTag": "es",
+      "name": "Reina-Valera 1909",
+      "rightsBasis": "public-domain",
+      "evidence": "README per-edition rights table and bibles/es/index.json; 1909 edition."
+    },
+    {
+      "code": "en-bsb",
+      "languageTag": "en",
+      "name": "Berean Standard Bible",
+      "rightsBasis": "CC0-1.0",
+      "evidence": "README states the Berean Standard Bible was placed in the Public Domain under CC0 on 2023-04-30; bibles/en-bsb/index.json."
+    }
+  ],
+  "excludedEditions": [
+    {
+      "code": "pt",
+      "reason": "README explicitly cautions that the exact Almeida edition must be independently verified before assuming Public Domain."
+    },
+    {
+      "code": "es-bes",
+      "reason": "CC BY 4.0; not authorized for this project."
+    },
+    {
+      "code": "es-pddpt",
+      "reason": "CC BY 4.0; not authorized for this project."
+    },
+    {
+      "code": "pt-blivre",
+      "reason": "CC BY 3.0/4.0; not authorized for this project."
+    }
+  ],
+  "dataDomain": "religious-scripture",
+  "limitations": [
+    "This is a domain-specific supplementary corpus, not a substitute for narrative, conversational, scientific or general-purpose text in the 30 target languages.",
+    "Only the exact pinned edition directories in allowedEditions may be checked out or read.",
+    "Portuguese Almeida is excluded until its exact edition rights are independently established.",
+    "All derived task labels must be marked source-annotated or machine-derived; machine-derived labels are not expert annotations."
+  ]
+}

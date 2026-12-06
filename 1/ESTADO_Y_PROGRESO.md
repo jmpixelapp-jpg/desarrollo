@@ -1,5 +1,16 @@
 > **PRECEDENCIA VIGENTE — 2026-12-06:** esta bitácora acumulativa registra decisiones históricas de RUNTIME-30. Las notas fechadas «reference-only», fuentes bloqueadas o pipelines omitidos describen sus respectivos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
 
+## 2026-12-06 — scoring estadístico contextual y nueva tanda de CI
+
+- El adaptador estadístico ahora puntúa fragmentos con el texto objetivo más el contexto anterior y posterior del mismo idioma solicitado. Es una tarea de evidencia ortográfica/documental, por lo que ambos lados son válidos; no se reutiliza el contexto futuro para la predicción neuronal del siguiente grafema.
+- La evidencia devuelve solo longitudes UTF-16 y la política de uso del contexto; no devuelve ni registra el texto contextual. El tamaño combinado se limita con el mismo máximo configurado por el scorer de perfiles, para evitar una discrepancia entre el adaptador y el validador.
+- Se añadió una prueba que comprueba el uso de ambos contextos y que sus contenidos brutos no aparecen en la respuesta. Commits: `f2423aea` (implementación), `ecd33c5c` (prueba), `f0deaa59` (alineación del límite).
+- CI de la prueba [#47634962327](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634962327) y regresiones de política [#47634962332](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634962332) están en ejecución; no se atribuye PASS hasta que finalicen.
+- El entrenamiento privado anterior [#47634270675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634270675) completó validación de allowlist y preparación de directorio temporal; la adquisición/entrenamiento de las 30 fuentes seguía en ejecución. No hay métricas finales ni checkpoint v0.4.0 confirmados todavía.
+- La integración entre áreas [#47634586733](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634586733) completó 34/34 pruebas reales de integración, y suites de Áreas 1 y 2; la suite de Área 3 terminó con 2.879/2.882 y tres fallos heredados de verificaciones LitBank/StorySparkQA. No se atribuyen a RUNTIME-30, pero la integración transversal completa permanece no aprobada.
+
+---
+
 ## 2026-12-06 — endurecimiento del preentrenamiento especialista y regresiones aprobadas
 
 - El preentrenamiento autosupervisado de las nueve capas especialistas ya conservaba únicamente claves de características hasheadas, pero utilizaba FNV-1a de 32 bits y agregaba directamente por ese hash. Eso permitía que una colisión teórica fusionara dos características distintas.

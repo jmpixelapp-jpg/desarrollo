@@ -81,7 +81,7 @@
       "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
       "snapshotDate": "2026-05-06",
       "acquisitionAdapter": "scripts/inspect-pleias-common-corpus-layout.mjs",
-      "acquisitionMode": "full pinned Parquet shard download with full SHA-256 verification, per-row CC0-only filtering, no Dataset Viewer or Mozilla credentials",
+      "acquisitionMode": "full pinned Parquet shard download with full SHA-256 verification, per-row exact Public Domain or CC0 filtering (US federal PD excluded), no Dataset Viewer or Mozilla credentials",
       "privateOutput": ".private-training-corpus/pleias-common-corpus/",
       "restrictions": [
         "never import rows whose open_type is not exactly Open Culture; never relabel the specific collection subcollection",
@@ -92,13 +92,13 @@
         "never publish private text, row identifiers, source URLs or per-document text hashes in CI artifacts or aggregate reports",
         "never count these records as original project writing, human authorship, gold or DATA-30 owned-corpus coverage",
         "No Mozilla account, token, or Mozilla Data Collective dependency is used.",
-        "Rows marked Public Domain (US) are excluded pending jurisdiction-specific verification; only individual CC0-1.0 rows are accepted by the new shard importer."
+        "Accept only exact per-document Public Domain or CC0-1.0 labels; exclude US federal/Public Domain (US), misspelled, unknown and incompatible license labels.",
+        "The PleIAs dataset card distinguishes uncopyrighted Public Domain and CC0 data from US federal public domain; retain the exact per-row license text and original source URL."
       ],
       "blockers": [
-        "Dataset Viewer /rows returns HTTP 422 because one Parquet row-group scan requires 808219040 bytes against the 300000000-byte service limit",
-        "Selected Parquet shards are each hundreds of MB; no full shard has been downloaded",
-        "Footer-only range inspection does not yet reveal or acquire individual source documents",
-        "Future bounded row reader must verify the complete shard SHA-256 before trusting extracted documents and preserve per-row license/attribution"
+        "Dataset Viewer /rows returns HTTP 422 because one Parquet row-group scan requires 808219040 bytes against the 300000000-byte service limit; the importer therefore uses a full pinned shard download.",
+        "The first pinned shard was downloaded and verified; its metadata reports 9,301 exact Public Domain rows and 30 misspelled 'Publc Domain' rows in Open Culture. The importer admits the 9,301 exact Public Domain rows and rejects the misspelled label.",
+        "Exact 30-language/97-tag coverage is measured from the imported records; no coverage is inferred from the dataset card."
       ],
       "metadataProbeScript": "scripts/inspect-pleias-pinned-parquet-shard.mjs",
       "pinnedProbeShard": {
@@ -131,7 +131,11 @@
         "path": "common_corpus_8/subset_72_10.parquet",
         "sizeBytes": 388062153,
         "lfsOid": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055"
-      }
+      },
+      "rightsEvidence": [
+        "https://huggingface.co/datasets/PleIAs/common_corpus",
+        "https://huggingface.co/datasets/PleIAs/common_corpus/blob/main/README.md"
+      ]
     },
     {
       "datasetId": "huggingface-fineweb-2",

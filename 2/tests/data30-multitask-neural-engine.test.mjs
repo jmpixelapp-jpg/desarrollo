@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  TASKS, ENGINE_ID, validateTrainingExamples, createTrainingPlan,
+  trainData30MultiTask, generateData30Text
+} from "../scripts/data30-multitask-neural-engine.mjs";
+
+const catalog = {
+  baseLanguageCount: 30,
+  targetVariantCount: 97,
+  targets: [{ baseLanguage: "es", languageTag: "es" }]
+};
+const examples = TASKS.map((task, index) => ({
+  task,
+  languageTag: "es",
+  inputText: "la casa azul " + index,
+  targetText: "casa azul"
+}));
+
+test("requires all nine objectives and exact DATA-30 language tags", () => {
+  assert.equal(validateTrainingExamples(examples, catalog).taskCount, 9);
+  assert.throws(() => validateTrainingExamples(examples.slice(1), catalog), /faltan tareas/);
+  assert.throws(() => validateTrainingExamples(examples.map(x => ({ ...x, languageTag: "es-XX" })), catalog), /tag exacto/);
+});
+
+test("creates one shared-parameter round-robin plan for all tasks", () => {
+  const plan = createTrainingPlan(examples, { epochs: 3 });
+  assert.equal(plan.mode, "shared-parameter-multitask");
+  assert.deepEqual(plan.taskOrder, TASKS);
+  assert.equal(plan.schedule.length, 9);
+  assert.deepEqual(plan.examplesByTask, Object.fromEntries(TASKS.map(task => [task, 1])));
+});
+
+test("updates shared neural parameters and emits a checkpoint with per-task losses", () => {
+  const checkpoint = trainData30MultiTask(examples, catalog, {
+    epochs: 12, embeddingSize: 12, learningRate: 0.04,
+    seed: "DATA30-test-deterministic"
+  });
+  assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
+  assert.equal(checkpoint.metadata.pretrainedWeights, false);
+  assert.equal(checkpoint.metadata.observedTrainingTags, 1);
+  assert.equal(checkpoint.metrics.length, 12);
+  assert.deepEqual(Object.keys(checkpoint.metrics.at(-1).taskLosses), TASKS);
+  assert.ok(checkpoint.model.embeddings.some(row => row.some(value => value !== 0)));
+  const output = generateData30Text(checkpoint, {
+    task: "generation", languageTag: "es", inputText: "la casa azul", maxTokens: 5
+  });
+  assert.equal(typeof output, "string");
+});

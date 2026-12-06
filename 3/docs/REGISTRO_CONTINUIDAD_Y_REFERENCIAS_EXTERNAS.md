@@ -8,17 +8,17 @@
 
 > **Regla operativa vigente:** desarrollo simultáneo de las tres áreas. RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan juntas; los gates son criterios de aceptación, no bloqueos de inicio. Política: [DESARROLLO_PARALELO_3_AREAS.md](../../DESARROLLO_PARALELO_3_AREAS.md).
 
-> **Instrucción para conversaciones y agentes:** recuperar este documento al continuar el trabajo. No volver a pedir autorización general para consultar referencias externas de forma lícita. Antes de toda tarea externa, leer también `/PROJECT_PERMISSIONS.md` y `/AGENTS.md`; esos archivos prevalecen sobre este registro y sobre cualquier conversación o autorización histórica contradictoria.
+> **Instrucción para conversaciones y agentes:** recuperar este documento al continuar el trabajo. La autorización del propietario para COMPRENSIÓN-30 incluye el uso de corpus externos como datos de desarrollo, entrenamiento, calibración, regresión y evaluación, siempre sujeto a derechos y términos por fuente. Leer la política específica [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md) y el apartado de Área 3 en `/PROJECT_PERMISSIONS.md`. Las reglas de RUNTIME-30 en `/AGENTS.md` no deben extenderse a Área 3.
 
 ## 1. Autorización vigente: alcance exacto
 
-El propietario ya autorizó la consulta lícita de recursos externos como **referencia para desarrollar componentes originales e independientes**. No se debe volver a solicitar permiso general para esa consulta.
+El propietario autorizó el uso de corpus externos en COMPRENSIÓN-30 y reafirmó expresamente esa autorización el 2026-12-06. **El permiso no se limita a consulta bibliográfica.** Puede incluir adquisición, descarga, almacenamiento controlado, procesamiento, entrenamiento de componentes propios, calibración, regresión y evaluación, cuando la licencia y los derechos de cada fuente cubran el uso previsto.
 
-La autorización vigente **no autoriza** descargar/importar corpus para reutilización, copiar, almacenar colecciones, hacer scraping, procesar fuentes como corpus, crear fixtures con ellas, traducir/adaptar/parafrasear, entrenar/ajustar modelos, evaluar el producto con textos externos, redistribuir ni incorporar materiales de terceros al producto. Esto incluye recursos CC0 o de dominio público: su licencia no amplía por sí sola el permiso interno del proyecto.
+La autorización general del propietario no aprueba automáticamente cada fuente. Antes de adquirir o procesar un corpus se debe verificar el texto fuente y por separado las anotaciones, la licencia, jurisdicción, finalidad, condiciones de acceso, privacidad, procedencia, retención y restricciones. No usar fuentes con derechos inciertos o términos incompatibles. No eludir controles de acceso.
 
-Para una operación más amplia se requiere aprobación específica documentada del propietario para el recurso, versión, operación y destino concretos, además de verificar derechos y términos del titular. Hasta entonces, el recurso permanece en modalidad de referencia solamente.
+El permiso cubre datos, no software: no autoriza copiar código, incorporar bibliotecas, APIs, servicios, motores, modelos preentrenados ni pesos de terceros. Los componentes funcionales continúan siendo desarrollo propio. Área 2 conserva la adquisición primaria; Área 3 define requisitos y consume paquetes autorizados con manifiesto.
 
-**Corrección de continuidad:** cualquier nota conversacional anterior que haya descrito el permiso como autorización general para descargar e incorporar materiales queda supersedida por `PROJECT_PERMISSIONS.md` y `AGENTS.md`. No repetir esa interpretación.
+**Corrección de continuidad:** las instrucciones posteriores que declaraban el permiso reference-only o prohibían en general el uso de corpus externos quedan sustituidas por la política específica de COMPRENSIÓN-30. Esta corrección no libera los archivos históricos en cuarentena.
 
 ## 2. Qué puede hacerse sin volver a pedir permiso
 
@@ -68,7 +68,7 @@ La presencia de esos archivos en Git es únicamente trazabilidad histórica; no 
 
 ## 5. Registro de referencias externas identificadas
 
-Los siguientes nombres surgieron en la investigación previa como posibles referencias para estudiar cobertura, metodologías, licencias declaradas o fenómenos lingüísticos. **No son materiales descargados, validados, admitidos ni autorizados para incorporación.** La inclusión en esta tabla no certifica licencia, cobertura de las 97 variantes ni idoneidad lingüística. Consultar únicamente documentación/páginas de acceso lícito y no descargar/importar los conjuntos.
+Los siguientes nombres surgieron en la investigación previa como candidatos para estudiar cobertura, metodologías, licencias y fenómenos lingüísticos. Su inclusión no significa que estén descargados, validados o aprobados para una finalidad concreta. Pueden evaluarse para adquisición/uso como datos bajo la autorización vigente de COMPRENSIÓN-30, pero cada fuente, release, texto y anotación requiere revisión individual de derechos, privacidad y condiciones antes de procesarse. Consultar la política específica de corpus externos.
 
 | Recurso | Qué puede investigarse como referencia | Estado de esta bitácora |
 |---|---|---|
@@ -81,7 +81,7 @@ Los siguientes nombres surgieron en la investigación previa como posibles refer
 | Universal Dependencies | Esquemas de anotación, documentación y descripción de treebanks | Candidato de referencia; sin descarga ni admisión |
 | Wikisource | Metadatos bibliográficos, historia editorial y declaraciones de derechos de cada obra | Candidato de referencia; sin descarga ni admisión |
 
-Para cada consulta futura registrar: proveedor/autor, título, URL oficial, fecha de consulta, idioma/variante, licencia/términos observados, finalidad de referencia y conclusión propia. No registrar fragmentos de corpus ni copiar entradas o estructuras.
+Para cada fuente registrar: proveedor/autor, título, URL oficial, release, fecha, idioma/variante, licencia del texto y anotaciones, finalidad prevista, checksum cuando se obtenga, privacidad, restricciones y decisión de admisión. No copiar código ni implementaciones.
 
 ## 6. Flujo permitido para crear evidencia propia
 
@@ -103,7 +103,7 @@ La contribución de una persona que lee un prompt no convierte el prompt en text
 - **B — Convocatoria y recepción propia:** diseñar recepción privada, consentimiento, seudonimización y verificación de procedencia.
 - **C — Revisión y gold:** asignar revisores por variante, anotación ciega y adjudicación.
 - **D — Ingeniería:** mantener analizadores, contratos, reportes y CI usando fixtures propios/sintéticos.
-- **E — Referencias externas:** consulta lícita de documentación y registro de notas propias; nunca convertir fuentes consultadas en datasets.
+- **E — Corpus externos:** investigación, selección y uso de datos externos conforme a la autorización vigente, licencia por fuente y manifiestos; mantener separado el uso de datos de la adopción de software o código de terceros.
 - **F — Cobertura y cierre:** reconciliar los 97 tags, 30 idiomas, 194 revisiones y 97 adjudicaciones; informar pendientes por variante.
 
 No esperar a terminar un carril para avanzar en otro cuando las dependencias lo permitan. No declarar completado un carril sin evidencia.
@@ -111,7 +111,7 @@ No esperar a terminar un carril para avanzar en otro cuando las dependencias lo 
 ## 8. Protocolo obligatorio al abrir una conversación nueva
 
 1. Abrir este registro maestro.
-2. Leer `PROJECT_PERMISSIONS.md` y `AGENTS.md`; prevalecen si existe contradicción.
+2. Leer `PROJECT_PERMISSIONS.md`, el apartado aplicable a Área 3 y `3/docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`. `AGENTS.md` contiene instrucciones de RUNTIME-30 y no debe extenderse automáticamente a Área 3.
 3. Leer el plan vigente `3/docs/PLAN_CIERRE_VALIDACION_HUMANA_30_IDIOMAS_97_VARIANTES.md`.
 4. Comprobar los últimos commits, workflows e informes antes de afirmar el estado actual.
 5. No pedir de nuevo permiso general para consultar referencias lícitas.

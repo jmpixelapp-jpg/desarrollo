@@ -213,6 +213,16 @@ export function trainRuntime30SpecialistCorpusProfiles(
           observe(language, "morphology", "suf:" + points.slice(-width).join(""), documentId);
         }
       }
+      // For scripts without whitespace-delimited words, retain within-sentence
+      // character-sequence candidates instead of silently leaving morphology untrained.
+      if (CJK_LANGUAGES.has(document.languageTag.split("-")[0] ?? "")) {
+        const scriptUnits = Array.from(sentence).filter(character => /[\\p{L}\\p{M}\\p{N}]/u.test(character));
+        for (let width = 2; width <= 4 && width <= scriptUnits.length; width++) {
+          for (let index = 0; index + width <= scriptUnits.length; index++) {
+            observe(language, "morphology", "script-sequence:" + scriptUnits.slice(index, index + width).join(""), documentId);
+          }
+        }
+      }
 
       // Syntax: sentence-length and position patterns, plus local word order.
       observe(language, "syntax", "sentence-length:" + Math.min(32, tokens.length), documentId);

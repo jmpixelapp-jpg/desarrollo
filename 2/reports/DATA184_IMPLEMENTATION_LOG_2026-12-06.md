@@ -120,3 +120,20 @@
 - Se reemplazó la expectativa de bloqueo global por pruebas de acceso al núcleo DATA-30, autorización específica de Tatoeba, rechazo de Common Voice en estado hold y mantenimiento del bloqueo del auditor Common Voice legacy que depende de la política de referencia de `1/`.
 - La prueba de entrypoints ahora verifica que Tatoeba CC0 está autorizado y que Common Voice permanece rechazado hasta completar el adaptador MDC oficial.
 - La suite de validación del HEAD actualizado aún debe terminar. Las ejecuciones previas fueron canceladas por `concurrency.cancel-in-progress` al entrar nuevos commits; la ejecución fallida anterior (`47616342581`) registró 1309 pruebas aprobadas y 2 fallidas por expectativas obsoletas, no por fallos de build. Revalidar tras estos cambios; no declarar CI verde todavía.
+
+## DATA-204 — primera adquisición y entrenamiento Tatoeba CC0 ejecutados (2026-12-06)
+
+- Ejecución GitHub Actions verificada: run `47616719662`, conclusión `success`, commit de ejecución `1e6e639ad099c27fd12a9955c039239dd84670a8`. El job descargó el export oficial `https://downloads.tatoeba.org/exports/sentences_CC0.csv`, preparó registros, ejecutó entrenamiento auxiliar de perfiles n-gramas y evaluación holdout, y publicó el informe agregado `tatoeba-cc0-aggregate-report-2026-12-06` (artifact ID `15972989547`).
+- Export: 41,873,598 bytes; SHA-256 local `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`. Es un hash calculado del archivo recibido, no un checksum upstream del editor.
+- Preparación: 86,954 registros aceptados; 475,361 rechazados; 0 duplicados detectados; 20 idiomas base representados; 0 tags regionales explícitos; 0 registros con tags regionales explícitos. De los aceptados, 86,954 tienen licencia CC0-1.0 y no requieren atribución.
+- Motivos de rechazo: 475,350 idiomas fuera del catálogo objetivo de 30 idiomas, 7 posibles correos/teléfonos y 4 textos vacíos o demasiado cortos. El catálogo contiene 97 tags regionales, pero el export de Tatoeba no proporciona evidencia regional: los 86,954 registros se asignaron mediante fallback de idioma base. Por ello no aumenta la cobertura de ninguna variante regional.
+- Distribución de idiomas aceptados: `bn` 7,151; `en` 41,515; `fr` 14,202; `ru` 23,127; `uk` 393; `sv` 208; `pl` 57; `hi` 57; `nl` 50; `de` 46; `es` 37; `da` 34; `he` 27; `pt` 17; `it` 19; `no` 5; `cs` 4; `ar` 2; `ja` 2; `zh` 1.
+- Perfiles entrenados: `bn`, `en`, `fr`, `ru`, `uk`. Los otros 15 idiomas representados no alcanzaron el mínimo de entrenamiento/evaluación del pipeline. No presentar el resultado como entrenamiento suficiente de 20 idiomas.
+- Holdout determinista 10%: 8,715 elegibles; 8,651 puntuados; top-1 global 98.3586%; macro promedio reportado 98.7847%. Por idioma evaluado: `bn` 713/713; `en` 4,104/4,107; `fr` 1,471/1,472; `ru` 2,187/2,325 (94.0645%); `uk` 34/34. Evaluación provisional del clasificador de perfiles de caracteres, no comprensión semántica ni validación de 30 idiomas.
+- Hallazgo crítico: la matriz de confusión registra 138 textos rusos clasificados como ucranianos; se debe revisar la discriminación entre idiomas cercanos, calibración y robustez frente a texto corto/código mixto. Accuracy global no oculta este fallo.
+- El informe agregado excluye texto fuente, IDs de documento y hashes por documento; no incluye TSV, corpus preparado ni artefacto de modelo. Efecto declarado en DATA-30 inventory/product corpus: none. Los datos quedan solo en workspace efímero del runner, no versionados en Git.
+
+## DATA-205 — corrección de fixture de prueba (2026-12-06)
+
+- La primera suite posterior a DATA-199/200 falló por una fixture vacía usada para probar `parseTatoebaCc0Tsv`; la función correctamente rechaza TSV vacío. Se sustituyó por una fila TSV válida con cuatro columnas y se corrigieron los escapes `\\t` a `\t`.
+- La suite completa debe repetirse sobre el HEAD actual; no declarar CI verde hasta obtener `success`.

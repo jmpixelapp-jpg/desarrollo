@@ -3178,3 +3178,10 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - **CI integrado aprobado:** workflow `47617243826` terminó en éxito: Área 1 **2.344/2.344** pruebas; guard de política **9/9**; Área 2 **1.314/1.314**; Área 3 **2.874/2.874**; integración transversal **34/34**. Build de las tres áreas, auditoría 30/97 e ingestión de recursos propios también completados.
 - **Reentrenamiento con v0.3 y validación real del bundle:** workflow `47617808857` iniciado con el grupo de concurrencia v3. Está ejecutando de nuevo la adquisición privada de las 30 fuentes; todavía no hay métricas finales de esta nueva versión.
 - Límite: un libro por idioma y un holdout interno no demuestran generalización, competencia morfosintáctica/semántica ni gold independiente. El especialista debe abstenerse cuando no haya recursos lingüísticos revisados.
+## 2026-12-06 — evaluación de corpus más representativa
+
+- El pipeline de entrenamiento autorizado ahora usa holdout estratificado dentro de cada obra: 16 bloques contiguos, cada cuarto bloque reservado para evaluación; 75% entrenamiento / 25% holdout, distribuidos a lo largo del texto.
+- Los textos brutos continúan transitorios y no se guardan en repositorio, logs ni artefactos públicos. Los perfiles y pesos derivados siguen siendo privados.
+- El informe de entrenamiento pasa a schema 1.3.0 e incluye estrategia, proporciones y disjunción de muestras.
+- Pruebas añadidas para comprobar cobertura del inicio, medio y final, ausencia de pérdida/duplicación y configuración inválida.
+- Limitación conservada: el holdout es de la misma obra, por lo que no sustituye validación independiente por obras/autores ni evaluación humana.

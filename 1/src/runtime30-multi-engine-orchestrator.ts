@@ -28,6 +28,11 @@ export interface Runtime30EngineFailure {
   readonly code: string;
   readonly message: string;
 }
+export interface Runtime30MultiEngineOptions {
+  /** Per-engine deadline; timed-out engines fail independently while others continue. */
+  readonly timeoutMs?: number;
+}
+
 export interface Runtime30MultiEngineResult {
   readonly status: "complete" | "partial" | "failed";
   readonly responses: readonly Runtime30EngineResponse[];
@@ -52,13 +57,34 @@ function failureOf(engine: Runtime30EngineFailure["engine"], error: unknown): Ru
 export async function analyzeWithRuntime30Engines(
   bundle: Runtime30EngineBundle,
   request: Runtime30EngineRequest,
+  options: Runtime30MultiEngineOptions = {},
 ): Promise<Runtime30MultiEngineResult> {
+  const timeoutMs = options.timeoutMs ?? 5_000;
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60_000) {
+    throw new RangeError("timeoutMs must be an integer between 1 and 60000.");
+  }
   const jobs = [
     { name: "statistical" as const, run: () => bundle.statistical.analyze(request) },
     ...(bundle.neural ? [{ name: "neural" as const, run: () => bundle.neural!.analyze(request) }] : []),
     { name: "linguistic-specialist" as const, run: () => bundle.linguisticSpecialist.analyze(request) },
   ];
-  const settled = await Promise.allSettled(jobs.map(job => job.run()));
+  const settled = await Promise.allSettled(jobs.map(async job => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        job.run(),
+        new Promise<Runtime30EngineResponse>((_, reject) => {
+          timer = setTimeout(() => {
+            const error = new Error("Engine exceeded its " + timeoutMs + " ms execution deadline.");
+            Object.assign(error, {code:"ENGINE_TIMEOUT"});
+            reject(error);
+          }, timeoutMs);
+        }),
+      ]);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
+  }));
   const responses: Runtime30EngineResponse[] = [];
   const failures: Runtime30EngineFailure[] = [];
   const executedEngines: string[] = [];

@@ -26,6 +26,10 @@ Construir un único conjunto balanceado y trazable y entrenar un único modelo c
 - Corpus propio: el script de proxies registra `machine-derived` y `project-owned-original`; no se presenta como texto humano ni como gold.
 - Common Voice: el workflow exige aceptación de términos y secreto `MDC_API_KEY`; no se declara adquirido hasta obtener su artefacto.
 
+## Fuentes CC0 textuales complementarias
+
+Se añadieron tres fuentes MDC CC0 con derechos del contenido explícitos: Finance Sentences North American Spanish (base `es`, locale original `es-US`), Polish Public Domain 20th Century Literature (`pl`) y World Factbook JSON (`en`). El workflow opcional las convierte en pares machine-derived para generación/contexto y relaciones estructuradas para semántica. No se usan como anotaciones expertas. La adquisición está pendiente de `MDC_API_KEY`; si no existe artefacto, el entrenador continúa sin esa fuente y conserva los proxies claramente identificados.
+
 ## Balance y entrenamiento
 
 El constructor `2/scripts/build-data30-mixed-nine-task-dataset.mjs` combina las nueve tareas en un JSONL único, limita la muestra a 2.000 ejemplos por tarea proxy/UD, hasta 3.000 para semántica y traducción (para preservar más idiomas/direcciones), 500 en dev/test y hasta 1.000 para semántica, y conserva el perfil de supervisión y procedencia de cada registro.

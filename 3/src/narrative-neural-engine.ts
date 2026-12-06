@@ -405,11 +405,24 @@ export class NarrativeNeuralEngine {
   evaluate(examples: readonly NarrativeNeuralExample[]): Readonly<{
     examples: number; correct: number; accuracy: number; byTask: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
     byTaskAndVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
+    byLanguage: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
+    byVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
+    byLanguageVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
   }> {
     invariant(Array.isArray(examples), "La evaluación debe ser una lista.");
     const ids = new Set<string>();
     const byTask: Record<string, { examples: number; correct: number; accuracy: number }> = {};
     const byTaskAndVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
+    const byLanguage: Record<string, { examples: number; correct: number; accuracy: number }> = {};
+    const byVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
+    const byLanguageVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
+    const update = (target: Record<string, { examples: number; correct: number; accuracy: number }>, key: string, matched: boolean) => {
+      const stats = target[key] ?? { examples: 0, correct: 0, accuracy: 0 };
+      stats.examples += 1;
+      if (matched) stats.correct += 1;
+      stats.accuracy = stats.correct / stats.examples;
+      target[key] = stats;
+    };
     let correct = 0;
     for (const example of examples) {
       validateExample(example, "evaluation");
@@ -421,6 +434,9 @@ export class NarrativeNeuralEngine {
       if (prediction.label === example.label) { stats.correct += 1; correct += 1; }
       stats.accuracy = stats.correct / stats.examples;
       byTask[example.task] = stats;
+      update(byLanguage, example.language, prediction.label === example.label);
+      update(byVariant, example.variant, prediction.label === example.label);
+      update(byLanguageVariant, example.language + "/" + example.variant, prediction.label === example.label);
       const localeKey = example.task + "|" + example.variant;
       const localeStats = byTaskAndVariant[localeKey] ?? { examples: 0, correct: 0, accuracy: 0 };
       localeStats.examples += 1;
@@ -428,7 +444,7 @@ export class NarrativeNeuralEngine {
       localeStats.accuracy = localeStats.correct / localeStats.examples;
       byTaskAndVariant[localeKey] = localeStats;
     }
-    return deepFreeze({ examples: examples.length, correct, accuracy: examples.length ? correct / examples.length : 0, byTask, byTaskAndVariant });
+    return deepFreeze({ examples: examples.length, correct, accuracy: examples.length ? correct / examples.length : 0, byTask, byTaskAndVariant, byLanguage, byVariant, byLanguageVariant });
   }
 
   /** Exporta solo arquitectura, pesos y metadatos agregados; nunca ejemplos ni textos. */

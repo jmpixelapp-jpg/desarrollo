@@ -1,3 +1,14 @@
+> **PRECEDENCIA VIGENTE — 2026-12-06:** este archivo es una bitácora acumulativa de RUNTIME-30. Sus entradas fechadas de «reference-only», fuentes bloqueadas o pipelines omitidos describen decisiones y ejecuciones de aquellos cortes. La autorización transversal de datos externos para las áreas 1/2/3 está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). La allowlist de 30 fuentes sigue aplicando específicamente a los pipelines de entrenamiento estadístico/neural de RUNTIME-30; no es una prohibición general para DATA-30 ni COMPRENSIÓN-30.
+
+## 2026-12-06 — resultado verificable del holdout estratificado
+
+- CI `47622184814` terminó en `success`: TypeScript/build y guardas de política aprobados; suite reportó `349 pass / 0 fail`.
+- El commit validado incluye el split intercalado 16 bloques/25% holdout y las pruebas de no pérdida, no duplicación y cobertura de varias regiones del texto.
+- El pipeline privado de entrenamiento real desde las 30 fuentes exactas tiene una ejecución dedicada pendiente/encolada `47622165056`; la ejecución anterior `47621199460` seguía activa al consultar GitHub. No atribuir a este nuevo split un checkpoint final hasta que termine la ejecución de entrenamiento.
+- La repetición de validación de runtime y QA multiplataforma continúa separada de la suite sintética; los tres motores no se declaran lingüísticamente completos por haber pasado regresiones de infraestructura.
+
+---
+
 ## 2026-12-06 — límites de latencia por motor y trazabilidad de fallback neuronal
 
 - Integración: el orquestador ahora impone un deadline independiente por motor (5.000 ms por defecto, configurable 1–60.000 ms). Un motor lento produce `ENGINE_TIMEOUT`; las evidencias de los motores que sí respondieron se conservan y el resultado se marca parcial. El deadline no afirma cancelar físicamente un trabajo que no admita cancelación.
@@ -3178,3 +3189,10 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - **CI integrado aprobado:** workflow `47617243826` terminó en éxito: Área 1 **2.344/2.344** pruebas; guard de política **9/9**; Área 2 **1.314/1.314**; Área 3 **2.874/2.874**; integración transversal **34/34**. Build de las tres áreas, auditoría 30/97 e ingestión de recursos propios también completados.
 - **Reentrenamiento con v0.3 y validación real del bundle:** workflow `47617808857` iniciado con el grupo de concurrencia v3. Está ejecutando de nuevo la adquisición privada de las 30 fuentes; todavía no hay métricas finales de esta nueva versión.
 - Límite: un libro por idioma y un holdout interno no demuestran generalización, competencia morfosintáctica/semántica ni gold independiente. El especialista debe abstenerse cuando no haya recursos lingüísticos revisados.
+## 2026-12-06 — evaluación de corpus más representativa
+
+- El pipeline de entrenamiento autorizado ahora usa holdout estratificado dentro de cada obra: 16 bloques contiguos, cada cuarto bloque reservado para evaluación; 75% entrenamiento / 25% holdout, distribuidos a lo largo del texto.
+- Los textos brutos continúan transitorios y no se guardan en repositorio, logs ni artefactos públicos. Los perfiles y pesos derivados siguen siendo privados.
+- El informe de entrenamiento pasa a schema 1.3.0 e incluye estrategia, proporciones y disjunción de muestras.
+- Pruebas añadidas para comprobar cobertura del inicio, medio y final, ausencia de pérdida/duplicación y configuración inválida.
+- Limitación conservada: el holdout es de la misma obra, por lo que no sustituye validación independiente por obras/autores ni evaluación humana.

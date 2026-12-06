@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Syntax-check Wikidata CC0 acquisition script
+        run: node --check 2/scripts/acquire-wikidata-cc0.mjs
       - name: Query Wikidata structured CC0 data and lexemes
         run: node 2/scripts/acquire-wikidata-cc0.mjs
       - name: Prepare source-annotated structured semantic relation examples

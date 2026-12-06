@@ -11,13 +11,13 @@ test("el estado público separa cobertura técnica de aceptación lingüística"
     read("../ESTADO_FASE_1_30_IDIOMAS.md")
   ]);
   assert.match(rootReadme, /rutas de prueba para las 30 bases y las 97 etiquetas/u);
-  assert.match(rootReadme, /RUNTIME-30 0\/30 bases y 0\/97 variantes; DATA-30 0\/30; COMPRENSIÓN-30 0\/30/u);
+  assert.match(rootReadme, /Evaluación lingüística RUNTIME-30:.*pendiente de medición AI-evaluated/u);
   assert.match(phaseStatus, /Cobertura técnica de rutas base \| 30\/30 probadas/u);
   assert.match(phaseStatus, /Cobertura técnica de etiquetas catalogadas \| 97\/97 probadas/u);
-  assert.match(phaseStatus, /Aceptación lingüística integral \| 0\/30 bases; 0\/97 variantes/u);
+  assert.match(phaseStatus, /Evaluación IA por idioma\/variante\/capa \| Pendiente de medición/u);
   assert.match(phaseStatus, /zh, ja, th y vi/u);
   assert.match(phaseStatus, /sin ese léxico.*other.*partial/iu);
-  assert.match(areaReadme, /la aceptación lingüística sigue en 0\/30 bases y 0\/97 variantes/u);
+  assert.match(areaReadme, /la evaluación IA funcional por idioma\/variante\/capa está pendiente de medición documentada/u);
 });
 
 test("los documentos reflejan el permiso de prueba/validación y mantienen bloqueos legacy", async () => {

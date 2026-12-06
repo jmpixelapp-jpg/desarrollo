@@ -3,6 +3,9 @@
 ## 2026-12-06 — los tres motores ya tienen adaptadores al contrato común
 
 ## 2026-12-06 — regresiones de motores y políticas aprobadas
+- Repetición completa `47613605644`: **PASS**, TypeScript/type-check, compilación y `npm test`; **2.339 pruebas aprobadas, 0 fallidas**, más 9 guardas de autorización/política aprobadas. Quedaron verificadas las pruebas de adaptadores estadístico y lingüístico, orquestación concurrente, preservación de contradicciones, bundle de tres motores y evaluación neuronal holdout. Los dos fallos previos de sintaxis JavaScript y de expectativa de diagnóstico ya están corregidos.
+- El entrenamiento con textos reales sigue en el paso de adquisición/entrenamiento del workflow `47613339752`; compilación y verificación de la allowlist pasaron. Aún no hay resultado final de adquisición ni checkpoint validado.
+
 - **Regresión completa separada:** workflow `47613339797` ejecutó type-check/build y `npm test`, pero falló por dos problemas de pruebas: `language-engine-contracts.test.mjs` contenía anotaciones TypeScript dentro de un archivo JavaScript y el test de abstención del especialista exigía una frase de diagnóstico demasiado específica. Ambos se corrigieron en commits `0f67fdc` y `c3672b1`; la repetición completa `47613605644` sigue en curso. El workflow de 349 pruebas verdes es una suite distinta y no sustituye este gate.
 
 

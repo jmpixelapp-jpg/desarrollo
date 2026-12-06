@@ -55,6 +55,16 @@ test("blocks any source outside the exact caller-supplied allowlist", () => {
   );
 });
 
+test("rejects checkpoints containing unknown or non-canonical language tags", () => {
+  const checkpoint = trainRuntime30NeuralModel(docs, options);
+  const invalid = JSON.parse(serializeRuntime30NeuralCheckpoint(checkpoint));
+  invalid.languageTags[0] = "en-ZZ";
+  assert.throws(
+    () => parseRuntime30NeuralCheckpoint(JSON.stringify(invalid)),
+    /checkpoint integrity validation failed/,
+  );
+});
+
 test("predicts Unicode code points and round-trips a private checkpoint", () => {
   const checkpoint = trainRuntime30NeuralModel(docs, options);
   const predictions = predictRuntime30NextCodePoint(checkpoint, "gat");

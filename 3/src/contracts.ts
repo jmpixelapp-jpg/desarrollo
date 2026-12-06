@@ -14,6 +14,8 @@ export interface DocumentSnapshot {
   readonly language: EngineLanguage;
   /** Exact regional/script variant used for model routing; absent tags force neural abstention. */
   readonly variantTag?: string;
+  /** Stable ID shared by chapters belonging to the same narrative work. */
+  readonly narrativeId?: string;
   readonly title?: string;
   readonly text: string;
   readonly sourceFormat: "txt" | "md" | "epub" | "pdf" | "docx" | "html" | "unknown";

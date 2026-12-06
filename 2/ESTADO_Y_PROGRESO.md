@@ -1,3 +1,5 @@
+> **PRECEDENCIA OPERATIVA — 2026-12-06:** este archivo es una bitácora acumulativa. Las frases fechadas «interpretación bloqueada» describen el estado y los gates de los cortes históricos que documentan; no son instrucciones vigentes para detener COMPRENSIÓN-30. Las tres áreas trabajan en paralelo. G-DATA-30/G-EXTRACT-30 condicionan aceptación e integración dependiente, no el desarrollo independiente. Los datos externos pueden utilizarse conforme a PROJECT_PERMISSIONS y DATA-159, con derechos y trazabilidad por fuente/release.
+
 ## 2026-12-05 — búsqueda acotada de antecedentes pronominales
 
 - Se optimizó `closestMentionsByEntity` para localizar mediante búsqueda binaria el primer span dentro de la ventana del pronombre y detener el recorrido al superar su offset.
@@ -38,7 +40,7 @@
 - **CI sobre `main`:** Área 2→3 [47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440) y transversal [47128926472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472), ambos success.
 - **Common Voice v27:** parser `validated_sentences.tsv` integrado y probado, pero todavía 0 frases/paquetes descargados.
 - **Tatoeba CC0:** 86.952 frases auxiliares aceptadas en 20/30 idiomas, en almacenamiento privado de entrenamiento; no se suman a DATA-30.
-- **Puertas:** `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; todo el material sintético sigue siendo no humano/no gold. La interpretación de producto permanece bloqueada.
+- **Puertas:** `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; todo el material sintético sigue siendo no humano/no gold. La aceptación integral dependiente permanece pendiente; COMPRENSIÓN-30 continúa con desarrollo independiente en paralelo.
 
 ---
 

@@ -249,7 +249,7 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [Ficha DATA-67](docs/DATA_67_THIRD_DIALOGUE_ALL_97_TAGS.md): 97 escenas, una por tag, cuatro intervenciones; 30 base y 67 regionales.
 - Corpus: 970 documentos, diez por tag; tres diálogos por cada uno de los 97 tags.
 - Quinto shard publicado; runner 0.32.0 y suite ampliados para cinco shards.
-- CI DATA-67 pendiente de confirmación. No iniciar interpretación.
+- CI DATA-67 pendiente de confirmación en aquel corte. No declarar aceptación de integración dependiente sin CI; COMPRENSIÓN-30 continúa desarrollando y probando tareas independientes en paralelo.
 
 
 ## Continuidad DATA-70

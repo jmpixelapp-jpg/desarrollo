@@ -7,6 +7,7 @@
  * annotations and MUST NOT be promoted to production parses without review.
  */
 import { Sha256 } from "./sha256.js";
+import { resolveLanguageTag } from "./language-catalog.js";
 
 export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.2.0" as const;
 
@@ -269,10 +270,14 @@ export function trainRuntime30SpecialistCorpusProfiles(
   const seenDocuments = new Set<string>();
 
   for (const document of documents) {
-    if (!document || typeof document.sourceId !== "string" || !document.sourceId ||
+    if (!document || typeof document.sourceId !== "string" || !document.sourceId.trim() ||
         typeof document.languageTag !== "string" || !document.languageTag ||
         typeof document.text !== "string" || !document.text.trim()) {
       throw new TypeError("Specialist pretraining document metadata and text are required.");
+    }
+    const language = resolveLanguageTag(document.languageTag);
+    if (language.status !== "catalogued" || language.canonicalTag !== document.languageTag) {
+      throw new TypeError("Specialist pretraining requires an exact canonical RUNTIME-30 language tag.");
     }
     const documentId = document.sourceId + ":" + document.languageTag + ":" + seenDocuments.size;
     if (seenDocuments.has(documentId)) throw new TypeError("Duplicate specialist training document.");

@@ -5,6 +5,7 @@
  * records engine failures as diagnostics. Reconciliation never converts raw
  * scores into confidence or discards contradictory readings.
  */
+import { resolveLanguageTag } from "./language-catalog.js";
 import {
   reconcileRuntime30Evidence,
   type Runtime30EngineBundle,
@@ -14,6 +15,13 @@ import {
   type Runtime30Layer,
   type Runtime30ReconciliationResult,
 } from "./language-engine-contracts.js";
+
+const RUNTIME30_ALLOWED_LAYERS = new Set<Runtime30Layer>([
+  "orthography", "morphology", "syntax", "semantics", "grammatical-relations",
+  "semantic-relations", "pragmatics", "idioms", "cultural-pragmatics", "ambiguity", "integration",
+]);
+export const RUNTIME30_MAX_ANALYSIS_TEXT_UNITS = 1_048_576;
+export const RUNTIME30_MAX_CONTEXT_TEXT_UNITS = 65_536;
 
 export interface Runtime30EngineFailure {
   readonly engine: "statistical" | "neural" | "linguistic-specialist";
@@ -92,8 +100,20 @@ export function createRuntime30EngineRequest(input: {
   readonly contextAfter?: string;
 }): Runtime30EngineRequest {
   if (typeof input.text !== "string" || input.text.length === 0) throw new TypeError("Runtime text must not be empty.");
-  if (typeof input.languageTag !== "string" || input.languageTag.trim().length === 0) throw new TypeError("A language tag is required.");
+  if (input.text.length > RUNTIME30_MAX_ANALYSIS_TEXT_UNITS) throw new RangeError("Runtime text exceeds the configured analysis limit.");
+  const language = resolveLanguageTag(input.languageTag);
+  if (language.status !== "catalogued" || language.canonicalTag !== input.languageTag) {
+    throw new TypeError("Runtime languageTag must be an exact canonical tag from the RUNTIME-30 catalogue.");
+  }
   if (!Array.isArray(input.requestedLayers) || input.requestedLayers.length === 0) throw new TypeError("At least one analysis layer is required.");
+  if (input.requestedLayers.some(layer => !RUNTIME30_ALLOWED_LAYERS.has(layer))) {
+    throw new TypeError("A requested analysis layer is not supported by RUNTIME-30.");
+  }
+  if (input.contextBefore !== undefined && typeof input.contextBefore !== "string") throw new TypeError("contextBefore must be a string.");
+  if (input.contextAfter !== undefined && typeof input.contextAfter !== "string") throw new TypeError("contextAfter must be a string.");
+  if ((input.contextBefore?.length ?? 0) + (input.contextAfter?.length ?? 0) > RUNTIME30_MAX_CONTEXT_TEXT_UNITS) {
+    throw new RangeError("Caller-supplied context exceeds the configured context limit.");
+  }
   return Object.freeze({
     text: input.text,
     languageTag: input.languageTag,

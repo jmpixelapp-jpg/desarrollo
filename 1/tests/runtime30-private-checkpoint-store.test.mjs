@@ -62,7 +62,7 @@ test("stores only encrypted checkpoint blobs in a separate private GitHub reposi
   const inputPath=path.join(temp,"github-checkpoint.json");
   const outputPath=path.join(temp,"github-restored.json");
   await writeFile(inputPath,payload,{mode:0o600});
-  const url="https://api.github.com/repos/owner/runtime30-private-checkpoints/contents/runtime30/neural-checkpoint.json";
+  const url="https://api.github.com/repos/owner/runtime30-private-checkpoints/contents/runtime30/checkpoint-bundle.json";
   let putBody;
   const pushed=await pushRuntime30Checkpoint({
     url,token:"github-fine-grained-token-with-sufficient-length",key,inputPath,

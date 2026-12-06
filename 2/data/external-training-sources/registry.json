@@ -329,7 +329,10 @@
         "trainingOnly": true,
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
-      }
+      },
+      "acquisitionWorkflow": ".github/workflows/area2-external-corpus-intake.yml",
+      "currentAuthorization": "DATA-159 and DATA-184 authorize official CC0-only Tatoeba export for private auxiliary training; do not count as original DATA-30 corpus",
+      "reacquisitionStatus": "enabled-pending-workflow-run"
     },
     {
       "datasetId": "multilingual-open-text-mot",

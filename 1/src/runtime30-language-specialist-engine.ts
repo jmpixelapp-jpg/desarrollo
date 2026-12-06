@@ -149,7 +149,6 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         });
       }
     }
-    const requested = new Set(request.requestedLayers);
     const pragmaticsProfiles = complete.pragmaticsProfiles.filter(profile =>
       profile.startUtf16 < targetEndUtf16 && profile.endUtf16 > targetStartUtf16
     );
@@ -211,7 +210,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
             occurrences: matches,
             coverage: analysis.status === "complete" || analysis.status === "partial" ? analysis.coverage : null,
             culturalNotes: layer === "cultural-pragmatics"
-              ? matches.flatMap(occurrence => occurrence.candidates.map(candidate => candidate.culturalNote).filter(Boolean))
+              ? matches.flatMap(occurrence => occurrence.candidates.map(candidate => candidate.culturalNote).filter((note): note is string => typeof note === "string" && note.length > 0))
               : [],
             interpretationScope: layer === "idioms"
               ? "reviewed idiom/figurative-expression patterns with sentence context"

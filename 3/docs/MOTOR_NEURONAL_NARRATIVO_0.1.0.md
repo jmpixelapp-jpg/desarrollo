@@ -3,6 +3,8 @@
 **Versión inicial:** 0.1.0  
 **Arquitectura:** `unicode-ngram-mlp-multitask-v1`  
 **Implementación:** `src/narrative-neural-engine.ts`  
+**Adaptador:** `src/narrative-neural-evidence-adapter.ts`  
+**Entrenador privado:** `scripts/train-narrative-neural-engine.mjs`  
 **Pruebas:** `tests/narrative-neural-engine.test.mjs`
 
 ## Alcance de esta primera implementación
@@ -36,6 +38,12 @@ const prediction = engine.predict("dialogue", evidenceText, 0.55);
 const holdout = engine.evaluate(testExamples);
 const artifact = engine.exportArtifact();
 ```
+
+## Entrenamiento reproducible
+
+El comando `npm run neural:train -- <train.jsonl> <test.jsonl> <checkpoint-privado.json> [epochs]` compila el paquete, entrena con ejemplos JSONL previamente admitidos, evalúa en un archivo holdout separado y guarda checkpoint/métricas agregadas con permisos privados. El checkpoint se crea fuera del directorio del paquete (rutas absolutas limitadas a `/tmp` o `/var/tmp`) y no incluye textos fuente. La entrada debe contener los campos definidos por `NarrativeNeuralExample`, incluida procedencia y finalidad. El proceso no descarga corpus ni elude las puertas de DATA-30.
+
+El adaptador `classifyNarrativeEvidenceWithNeuralEngine` aplica las cabezas entrenadas a spans propuestos por analizadores existentes y verifica offsets exactos contra el snapshot. Las salidas permanecen en estado candidato/insuficiente; no confirma hablantes, identidades, eventos ni causas.
 
 ## Estado honesto
 

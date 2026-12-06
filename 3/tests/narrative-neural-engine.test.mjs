@@ -20,6 +20,10 @@ const training = [
   example("c2", "character", "Elena reconoce sus temores y decide quién quiere ser.", "character-centered"),
   example("c3", "character", "La tormenta derribó el puente durante la noche.", "event-centered"),
   example("c4", "character", "Una explosión destruyó la antigua torre.", "event-centered"),
+  example("m1", "memory", "Mara recuerda la promesa que hizo ayer.", "memory-recalled"),
+  example("m2", "memory", "Elena recordó cada detalle de aquella noche.", "memory-recalled"),
+  example("m3", "memory", "La puerta se abrió y el mensajero huyó.", "no-memory-signal"),
+  example("m4", "memory", "La lluvia cubrió el camino vacío.", "no-memory-signal"),
   example("e1", "event", "El mensajero abrió la puerta y huyó.", "physical-action"),
   example("e2", "event", "La reina entregó la carta al guardia.", "physical-action"),
   example("e3", "event", "Aunque lo deseaba, nunca llegó a perdonarla.", "mental-state"),
@@ -47,6 +51,7 @@ test("defines an original trainable multi-task neural architecture", () => {
   assert.equal(artifact.training.provenanceCounts["synthetic-test"], training.length);
   assert.equal(artifact.training.provenanceCounts["external-corpus"], 0);
   assert.ok(engine.predict("dialogue", "—Volveré mañana —dijo Ana.").confidence > 0);
+  assert.ok(engine.predict("memory", "Mara recuerda la promesa.", 0).confidence > 0);
   assert.ok(Object.isFrozen(artifact));
 });
 

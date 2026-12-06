@@ -30,6 +30,8 @@ const MAX_TRAINING_CODE_POINTS=120000;
 const RECORD_CHUNK_CODE_POINTS=1000;
 const MIN_CODE_POINTS=4000;
 const MIN_SOURCE_CODE_POINTS=16;
+const NEURAL_MAX_CUMULATIVE_EXAMPLES=2_000_000;
+const NEURAL_INITIAL_EXAMPLE_BUDGET=1_500_000;
 const sha256=value=>createHash("sha256").update(value).digest("hex");
 const fail=(message,code="RUNTIME30_TRAINING_FAILED")=>{throw Object.assign(new Error(message),{code});};
 function isWithin(parent,candidate){
@@ -109,6 +111,43 @@ function sourceMetadata(source,acquired){
   ocr:acquired.ocr??null
  };
 }
+export function capRuntime30NeuralTrainingDocuments(documents,maxCodePointBudget){
+ if(!Array.isArray(documents)||documents.length===0||!Number.isSafeInteger(maxCodePointBudget)||maxCodePointBudget<1){
+  fail("Neural sampling requires documents and a positive integer code-point budget.","NEURAL_SAMPLING_INVALID");
+ }
+ const grouped=new Map();
+ for(const document of documents){
+  const bucket=grouped.get(document.sourceId)??[];
+  bucket.push(document);
+  grouped.set(document.sourceId,bucket);
+ }
+ const perSourceBudget=Math.floor(maxCodePointBudget/grouped.size);
+ if(perSourceBudget<2)fail("Remaining neural training budget cannot represent every new source version.","NEURAL_TRAINING_CAPACITY_EXHAUSTED");
+ const selected=[];
+ let codePointsUsed=0;
+ for(const [sourceId,sourceDocuments] of grouped){
+  const perDocumentBudget=Math.max(2,Math.floor(perSourceBudget/sourceDocuments.length));
+  for(const document of sourceDocuments){
+   const points=Array.from(document.text);
+   const take=Math.min(points.length,perDocumentBudget);
+   if(take<2)continue;
+   const start=Math.floor((points.length-take)/2);
+   const text=points.slice(start,start+take).join("");
+   selected.push({...document,text});
+   codePointsUsed+=take;
+  }
+  if(selected.filter(document=>document.sourceId===sourceId).length===0){
+   fail("Neural sampling omitted a new source version.","NEURAL_SAMPLING_SOURCE_DROPPED");
+  }
+ }
+ return Object.freeze({
+  documents:Object.freeze(selected),
+  sourceCount:grouped.size,
+  codePointsUsed,
+  perSourceBudget
+ });
+}
+
 async function writePrivateFile(target,content,overwrite){
  const directory=path.dirname(target);
  await mkdir(directory,{recursive:true,mode:0o700});
@@ -302,16 +341,24 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  dependencies.onProgress?.(Object.freeze({
   event:"neural-training-started",
   languageCount:30,
-  trainingDocuments:neuralTrainingDocuments.length,
+  trainingDocuments:unseenNeuralDocuments.length,
   contiguousSequencesPerLanguage:12,
   contextWindowSize:8
  }));
  const previousNeuralSources=new Set(previousNeuralCheckpoint?.sourceIds??[]);
  const unseenNeuralDocuments=neuralTrainingDocuments.filter(document=>!previousNeuralSources.has(document.sourceId));
+ const neuralCodePointBudget=previousNeuralCheckpoint
+  ?NEURAL_MAX_CUMULATIVE_EXAMPLES-previousNeuralCheckpoint.training.examples
+  :NEURAL_INITIAL_EXAMPLE_BUDGET;
+ const sampledNeural=unseenNeuralDocuments.length>0
+  ?capRuntime30NeuralTrainingDocuments(unseenNeuralDocuments,neuralCodePointBudget)
+  :{documents:[],sourceCount:0,codePointsUsed:0,perSourceBudget:0};
+ const selectedNeuralDocuments=sampledNeural.documents;
+ dependencies.onProgress?.(Object.freeze({event:"neural-training-sample-selected",sourceCount:sampledNeural.sourceCount,codePointsUsed:sampledNeural.codePointsUsed,codePointBudget:neuralCodePointBudget,policy:"balanced-by-source; one contiguous center window per interleaved source block; source and block boundaries preserved"}));
  const neuralCheckpoint=previousNeuralCheckpoint&&unseenNeuralDocuments.length===0
   ?Object.freeze({...previousNeuralCheckpoint,manifestSha256:provenanceSha256})
-  :trainRuntime30NeuralModel(unseenNeuralDocuments.length>0?unseenNeuralDocuments:neuralTrainingDocuments,{
-   authorizedSourceIds:new Set((unseenNeuralDocuments.length>0?unseenNeuralDocuments:neuralTrainingDocuments).map(document=>document.sourceId)),
+  :trainRuntime30NeuralModel(selectedNeuralDocuments,{
+   authorizedSourceIds:new Set(selectedNeuralDocuments.map(document=>document.sourceId)),
    manifestSha256:provenanceSha256,
    seed:30120626,
    epochs:1,
@@ -321,6 +368,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    ...(previousNeuralCheckpoint?{initialCheckpoint:previousNeuralCheckpoint}:{})
   });
  neuralTrainingDocuments.length=0;
+ selectedNeuralDocuments.length=0;
  const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
  const neuralHoldoutVocabularyCoverage=evaluateRuntime30NeuralVocabularyCoverage(neuralCheckpoint,neuralHoldoutDocuments);
  dependencies.onProgress?.(Object.freeze({event:"neural-training-completed",languageCount:neuralCheckpoint.languageTags.length,trainingExamples:neuralCheckpoint.training.examples,epochs:neuralCheckpoint.epochs,finalLoss:neuralCheckpoint.training.finalLoss,holdoutExamples:neuralHoldoutEvaluation.examples,holdoutNll:neuralHoldoutEvaluation.meanNegativeLogLikelihood}));

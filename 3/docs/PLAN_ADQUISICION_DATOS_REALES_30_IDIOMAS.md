@@ -121,7 +121,7 @@ Solo VALIDADO-ADQUISICIÓN cuenta para Puerta A. No sumar registros de varios id
 
 ## 8. Límites y decisión requerida para continuar la recolección real
 
-En el repositorio consultado existe un validador de manifiestos y evaluación de corpus en Área 1, pero no se encontró un conjunto de archivos de corpus auténtico para los 30 idiomas. No voy a fabricar ejemplos, hashes, licencias ni revisiones gold. Para pasar de especificación a incorporar corpus real hace falta acceso a las fuentes originales autorizadas (o a un almacenamiento/carpeta de corpus del proyecto) y sus condiciones de uso. Si ya existen fuera del repositorio, el equipo debe exportar los manifiestos/snapshots con las referencias de acceso correspondientes.
+En el corte histórico de esta ficha se localizó en Área 1 un validador de paquetes de runtime; ese componente no acreditaba por sí mismo adquisición de corpus por DATA-30. No se encontró entonces un conjunto de corpus humano original admitido para los 30 idiomas. No se fabrican ejemplos, hashes, licencias ni revisiones gold. La adquisición y emisión de evidencia corresponde a Área 2, que debe proporcionar manifiestos/snapshots verificables conforme a sus procedimientos vigentes.
 
 **No se afirma cobertura 30/30. Puerta A abierta.** La aceptación integral dependiente de evidencia permanece bloqueada; Fase B continúa desarrollándose en paralelo.**
 
@@ -154,7 +154,7 @@ DATA-30 (Área 2) dispone del intake privado de originales propios documentado e
 - `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md`: brief de creación/encargo, derechos, privacidad, variantes, familias y entrega.
 - `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`: tablero de 30 lotes con estados de adquisición separados.
 
-Snapshot histórico de inventario consultado: los manifiestos de paquetes de Área 1 estaban vacíos (`resources: []`, registry `tracking-only`); ese dato describe los paquetes de runtime de aquel corte y no debe confundirse con el estado actual de adquisición DATA-30. No se localizaron ni contactaron autores, no se firmaron encargos, no se recibieron archivos y no se ejecutó auditoría local. El estado de paquetes completos permanece 0/30. El siguiente paso real es distribuir el brief, acordar los derechos mediante instrumentos privados revisados y recibir originales en el entorno local autorizado; no subir obras ni contratos a GitHub público.
+**Snapshot histórico del 2026-11-30:** los manifiestos de paquetes de runtime de Área 1 estaban vacíos (`resources: []`, registry `tracking-only`); ese dato no describe el estado de adquisición DATA-30. En ese corte no se habían localizado/contactado autores, firmado encargos ni recibido archivos, y no se había ejecutado auditoría local. No reutilizar esa observación como estado actual sin consultar los registros de DATA-30. La ruta operativa vigente de recepción de originales está en `2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md` y sus procedimientos relacionados; los originales y contratos privados no se suben a GitHub público.
 
 ## Control de adquisición por variante — LNG-011C.1
 

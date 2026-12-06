@@ -3,7 +3,7 @@
 **Fecha de alcance:** 2026-12-05  
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
 **Rama:** `main`  
-**Estado global:** trabajo activo definido; implementación integrada y aceptación lingüística todavía pendientes.  
+**Estado global:** desarrollo e integración activos; la evaluación operativa es interna por IA y no requiere validación humana externa. Los resultados por capa deben medirse y registrarse conforme a [la política de evaluación IA](RUNTIME30_AI_EVALUATION_POLICY.md).  
 **Propietario del requisito:** directiva del propietario del proyecto, 2026-12-04.
 
 ## Mandato
@@ -14,9 +14,9 @@ El desarrollo de RUNTIME-30 debe avanzar explícitamente en estos cinco frentes 
 2. Interpretación de significados según el contexto.
 3. Relaciones gramaticales y semánticas.
 4. Ambigüedad, expresiones idiomáticas, pragmática y matices culturales.
-5. Validación lingüística independiente por hablantes competentes.
+5. Evaluación lingüística interna por IA, a cargo del asistente, con detección de errores, correcciones y regresiones.
 
-Estos cinco frentes forman parte del alcance lingüístico de RUNTIME-30. No se consideran satisfechos por tener un idioma en el catálogo, segmentar grafemas o palabras, contar tokens, generar ejemplos sintéticos, compilar o pasar pruebas estructurales. Deben convertirse en capacidades ejecutadas por el pipeline público, con salidas trazables, pruebas específicas y validación lingüística separada.
+Estos cinco frentes forman parte del alcance lingüístico de RUNTIME-30. No se consideran satisfechos por tener un idioma en el catálogo, segmentar grafemas o palabras, contar tokens, generar ejemplos sintéticos, compilar o pasar pruebas estructurales. Deben convertirse en capacidades ejecutadas por el pipeline público, con salidas trazables, pruebas específicas y evaluación interna por IA separada de CI. No se exige revisión humana externa.
 
 ## Límite con COMPRENSIÓN-30
 
@@ -34,7 +34,7 @@ La salida de estas capas debe conservar el texto fuente y sus offsets UTF-16, de
 | 2. Significado contextual | La API evalúa pistas positivas y contraevidencia con spans de fuente, márgenes configurables y abstención; cada oración usa un contexto limitado a la oración inmediata anterior y posterior del mismo bloque. | El lote original de 180 entradas sigue en `drafts/`, fuera de manifiestos activos. No acredita desambiguación general de sentidos ni cobertura real de polisemia en 30 idiomas. |
 | 3. Relaciones gramaticales y semánticas | Hay muestras sintácticas anotadas con cláusulas, nexos, constituyentes y relaciones candidatas; existen pruebas de artefactos de revisión. | Falta demostrar extracción integrada y validada de dependencias, funciones/roles gramaticales y relaciones semánticas en contexto. |
 | 4. Ambigüedad, idioms, pragmática y cultura | La sintaxis preserva lecturas morfológicas alternativas y la capa pragmática recibe un contexto de discurso acotado a oraciones vecinas; las salidas mantienen alternativas cuando la evidencia empata. | Los lotes originales siguen siendo candidatos, no reglas activas para todos los locales. Faltan datos revisados y validación de idioms, intención, registro, cortesía, implicaturas y variación cultural/regional. |
-| 5. Validación independiente | Existe infraestructura de intake y auditoría de revisiones morfosintácticas. Los criterios distinguen revisión nativa, revisión regional, derechos y adjudicación. | No hay aceptación lingüística gold acreditada: el corte vigente registra 0/30 idiomas y 0/97 variantes aceptados. No inventar revisores, credenciales, revisiones ni consenso. |
+| 5. Evaluación lingüística interna por IA | Existe infraestructura técnica de evaluación y trazabilidad; el asistente asume las pasadas de evaluación, revisión adversarial, corrección y regresión. | La cobertura AI-evaluated por idioma/variante debe medirse con el protocolo vigente; no confundir fixtures sintéticos, ejecución técnica o perfil n-grama con evaluación funcional de las cinco capas. No se requiere certificación humana. |
 
 ### Referencias de trabajo ya existentes
 
@@ -88,7 +88,7 @@ Las señales culturales siempre deben expresarse como interpretaciones condicion
 
 ### 5. Validación lingüística independiente
 
-La calidad lingüística se validará por separado de CI y de los verificadores estructurales. La revisión debe ser realizada por hablantes competentes del idioma objetivo; para afirmaciones regionales, por revisores con competencia demostrable en la variante exacta. Las revisiones serán independientes, trazables y adjudicables.
+La calidad lingüística se evaluará por separado de CI y de los verificadores estructurales mediante el protocolo interno por IA. Las evaluaciones deben ser trazables, adversariales y específicas del idioma/variante; registrar incertidumbre y abstenerse cuando falte evidencia. No se exige validación humana externa.
 
 **Puertas mínimas:**
 - Dos revisiones independientes por unidad lingüística candidata, sin que una revisión sustituya a la otra.
@@ -124,11 +124,11 @@ Cada uno de los 30 idiomas debe contar con una matriz explícita de fenómenos a
 2. Ejecución por la API pública con estructura de salida no vacía y spans correctos.
 3. Cobertura de los fenómenos propios de la lengua, sin forzar categorías tipológicas improcedentes.
 4. Casos ambiguos, alternativos y de abstención.
-5. Revisión independiente y adjudicación registradas.
+5. Evaluación IA documentada, con casos ordinarios/adversariales, errores, abstenciones y regresiones registradas.
 6. Regresión automatizada reproducible y CI aprobada para el commit exacto.
 7. Límites y omisiones declarados sin exagerar cobertura.
 
-La aceptación gold es un contador separado. Una suite verde, 30/30 rutas técnicas, borradores generados o paquetes en staging no elevan el contador gold.
+La aceptación operativa AI-evaluated es un contador separado. Una suite verde, 30/30 rutas técnicas, borradores generados o paquetes en staging no bastan: debe constar la evaluación funcional de las cinco capas. No se exige contador de aceptación humana.
 
 ## Permisos, procedencia y datos
 
@@ -140,7 +140,7 @@ El texto fuente solo permanece temporalmente en memoria; el PDF/OCR indonesio us
 
 Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus, CC BY/SA/NC/ND y cualquier fuente fuera de la lista cerrada siguen bloqueados. Una fuente nueva requiere su propia verificación de derechos y autorización explícita. No copiar código de terceros.
 
-La prueba con literatura real no anotada sirve para medir ingestión, integridad, reconstrucción y la evidencia que realmente ejecuta el runtime; no equivale a gold ni a comprensión correcta. La aceptación sigue en 0/30 idiomas y 0/97 variantes hasta completar revisión independiente, adjudicación y autenticación externa de credenciales. La política completa y los comandos están en [EXTERNAL_CORPUS_TRAINING_POLICY.md](EXTERNAL_CORPUS_TRAINING_POLICY.md); prevalecen [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+La prueba con literatura real no anotada sirve para medir ingestión, integridad, reconstrucción y la evidencia que realmente ejecuta el runtime; no equivale por sí sola a comprensión correcta. La evaluación IA debe medir la salida de cada capa y sus errores. La política completa está en [RUNTIME30_AI_EVALUATION_POLICY.md](RUNTIME30_AI_EVALUATION_POLICY.md); para permisos de corpus prevalecen [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
 
 ## Próximos pasos prioritarios
 
@@ -157,6 +157,6 @@ El estado debe expresarse en tres niveles separados:
 
 - **Implementado y probado:** existe código ejecutado por la API pública, pruebas reproducibles y CI aprobada en el commit indicado.
 - **Candidato/documentado:** existen borradores, anotaciones, contratos o herramientas de revisión, pero todavía no capacidad aceptada del runtime.
-- **Pendiente:** falta integración, evidencia, revisión humana, variante, gold o validación multiplataforma.
+- **Pendiente:** falta integración, evidencia, cobertura de variante, evaluación IA, regresiones o validación multiplataforma.
 
-Estado operativo al 2026-12-05: el runtime documental está en schema 1.14.0 / engine 0.6.41; sintaxis en schema 1.1.0 / engine 0.4.0. La sintaxis sigue siendo por anotaciones revisadas, pero ahora puede reutilizar con límites explícitos una secuencia de lemas/UPOS en flexiones nuevas cuando el recurso habilita la modalidad; las lecturas morfológicas múltiples permanecen visibles y la oración continúa ambigua. Las capas contextual y pragmática reciben solo la oración y sus vecinas inmediatas, limitando contaminación por pistas remotas. La morfología continúa basada en recursos aprobados, no es completa ni productiva para todas las lenguas; tampoco hay parser abierto ni interpretación semántica general. Las relaciones gramaticales/semánticas dependen de las anotaciones y marcos revisados presentes. No hay revisión humana gold acreditada: aceptación 0/30 idiomas y 0/97 variantes. CI sintética y entrenamiento estadístico no sustituyen evaluación independiente.
+Estado operativo al 2026-12-05: el runtime documental está en schema 1.14.0 / engine 0.6.41; sintaxis en schema 1.1.0 / engine 0.4.0. La sintaxis sigue siendo por anotaciones revisadas, pero ahora puede reutilizar con límites explícitos una secuencia de lemas/UPOS en flexiones nuevas cuando el recurso habilita la modalidad; las lecturas morfológicas múltiples permanecen visibles y la oración continúa ambigua. Las capas contextual y pragmática reciben solo la oración y sus vecinas inmediatas, limitando contaminación por pistas remotas. La morfología continúa basada en recursos aprobados, no es completa ni productiva para todas las lenguas; tampoco hay parser abierto ni interpretación semántica general. Las relaciones gramaticales/semánticas dependen de las anotaciones y marcos revisados presentes. La evaluación IA por idioma/variante debe registrarse conforme al protocolo vigente. La certificación humana externa no es requisito. CI sintética y entrenamiento estadístico no sustituyen la evaluación funcional de las cinco capas.

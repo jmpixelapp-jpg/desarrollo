@@ -72,7 +72,7 @@ test("blocks external examples without verifiable rights and license", () => {
     ...invalid,
     provenance: { ...invalid.provenance, origin: "external-corpus", rightsVerified: false, licenseId: "unknown" }
   };
-  assert.throws(() => NarrativeNeuralEngine.train([external, training[1]]), /derechos y licencia/u);
+  assert.throws(() => NarrativeNeuralEngine.train([external, training[1]]), /derechos, licencia/u);
 });
 
 test("requires two classes per task and rejects duplicate IDs", () => {

@@ -34,13 +34,13 @@ test("los documentos reflejan el permiso de prueba/validación y mantienen bloqu
   const policy = "OWNER-CC0-PD-TRAINING-2026-12-05";
   assert.match(rootReadme, new RegExp(policy, "u"));
   assert.match(ownerInstructions, new RegExp(policy, "u"));
-  assert.match(ownerInstructions, /únicamente desde la lista cerrada/u);
+  assert.match(ownerInstructions, /allowlist versionada/u);
   assert.match(ownerInstructions, /No se admiten CC BY, CC BY-SA, CC BY-NC, CC BY-ND/u);
   assert.match(ownerInstructions, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   assert.match(permissions, new RegExp(policy, "u"));
-  assert.match(permissions, /Adquirir los 30 textos exactos de la allowlist y utilizarlos para entrenamiento estadístico/u);
+  assert.match(permissions, /tantas fuentes como sean necesarias/u);
   assert.equal(registry.policyId, policy);
-  assert.equal(registry.sources.length, 30);
+  assert.ok(registry.sources.length > 30);
   assert.equal(registry.trainingAllowed, true);
   assert.equal(registry.modelCreationAllowed, true);
   assert.equal(registry.derivedProfileCreationAllowed, true);
@@ -51,7 +51,7 @@ test("los documentos reflejan el permiso de prueba/validación y mantienen bloqu
   assert.equal(registry.rawTextCommittedAllowed, false);
   assert.equal(registry.productIncorporationAllowed, false);
   assert.equal(registry.runtimeValidationAllowed, true);
-  assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, 30);
+  assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, registry.sources.length);
   assert.match(launcher, /exit \/b 9/u);
   assert.doesNotMatch(launcher, /\b(?:npm|node)\s/iu);
   assert.match(guard, /EXTERNAL CORPUS OPERATION BLOCKED/u);

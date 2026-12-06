@@ -1,3 +1,14 @@
+## 2026-12-06 — entrenamiento privado lanzado desde rama de trabajo
+
+- Se añadió el workflow `.github/workflows/runtime30-neural-nine-layer-branch-training.yml`, limitado a `work/data30-neural-engine-main-20261206`, con adquisición y entrenamiento privados, verificación de allowlist, pruebas de motores y borrado de temporales/checkpoints al terminar el runner.
+- GitHub Actions run **#47636616050** inició correctamente. Job: `Acquire 30 approved works, train neural model and nine specialist profiles`. Último estado consultado: en ejecución, en la etapa de compilación y verificación de permisos.
+- El pipeline existente `train-approved-literature-runtime30.mjs` entrena un predictor neuronal de siguiente punto de código y ejecuta en el mismo ciclo de trabajo un preentrenamiento distributivo autosupervisado de nueve capas especializadas: morfología, sintaxis, relaciones gramaticales, semántica, relaciones semánticas, pragmática, pragmática cultural, candidatos idiomáticos y ambigüedad.
+- Importante: esas nueve capas son perfiles distributivos candidatos, no nueve cabezas neuronales ni un modelo con encoder compartido. La corrida no debe presentarse como comprensión, traducción o generación general demostrada.
+- Evidencia previa comprobada en CI #47621199460 (versión de `main`): predictor neuronal entrenado con 30 idiomas, 134.970 ejemplos, 1 época, pérdida final 2,570987 y holdout interno de 44.970 ejemplos con NLL 3,050505. No es gold independiente y no prueba generalización entre obras.
+- Próximo paso: esperar el resultado de #47636616050; corregir cualquier fallo; después separar encoder y cabezas y construir señales de entrenamiento verificables para las capacidades que no reciben supervisión válida. No publicar checkpoints ni texto bruto.
+
+---
+
 ## 2026-12-06 — preparación documentada del entrenamiento neuronal multitarea de nueve capacidades
 
 - Se añadió `docs/RUNTIME30_NEURAL_MULTITASK_TRAINING_PLAN.md` en el commit `fc4209ac7e22d7ebc071ad74830a3f2366fdaa17`.

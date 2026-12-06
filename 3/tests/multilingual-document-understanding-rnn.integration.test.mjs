@@ -35,7 +35,9 @@ function sourceModel(origin,variants){
           purpose:"training",split:"train"};
         examples.push({id:origin+":"+language+":"+task+":"+i,task,
           text:"Narrative sequence training example "+task+" "+i,label:i===0?"label-a":"label-b",
-          language,variant,provenance});
+          language,variant,provenance,
+          ...(origin==="external-corpus"?{annotationProvenance:{status:"source-annotation",method:"fixture annotation",
+            licenseId:"CC-BY-4.0",rightsVerified:true,rightsEvidenceUrl:"https://creativecommons.org/licenses/by/4.0/"}}:{})});
       }
     }
   }

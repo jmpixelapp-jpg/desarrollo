@@ -7,7 +7,7 @@ import {
 
 const languages=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 
-test("all eight specialist objectives receive language-specific corpus signals in one pass",()=>{
+test("all nine specialist objectives receive language-specific corpus signals in one pass",()=>{
   const documents=languages.map((languageTag,index)=>({
     sourceId:"approved-source-"+languageTag,
     languageTag,
@@ -25,6 +25,7 @@ test("all eight specialist objectives receive language-specific corpus signals i
   assert.equal(result.languages.length,30);
   for(const language of result.languages){
     assert.equal(Object.keys(language.layers).length,9);
+    if(["zh","ja","th"].includes(language.languageTag)) assert.ok(language.sentenceCount>=2,"CJK/Thai sentence boundaries must not depend on spaces");
     for(const layer of Object.values(language.layers)){
       assert.ok(layer.observations>0);
       assert.ok(layer.distinctFeatureCount>0);

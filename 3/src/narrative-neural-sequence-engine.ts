@@ -57,6 +57,14 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly heads: Readonly<Record<string, SequenceHead>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
+export interface NarrativeNeuralSequencePrediction {
+  readonly task: NarrativeNeuralTask;
+  readonly label: string;
+  readonly confidence: number;
+  readonly alternatives: readonly { readonly label: string; readonly probability: number }[];
+  readonly modelVersion: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
+  readonly abstained: boolean;
+}
 type Metrics = { examples: number; correct: number; accuracy: number };
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
@@ -269,7 +277,7 @@ export class NarrativeNeuralSequenceEngine {
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }
 
-  predict(task:NarrativeNeuralTask,text:string,threshold=0.55):NarrativeNeuralPrediction{
+  predict(task:NarrativeNeuralTask,text:string,threshold=0.55):NarrativeNeuralSequencePrediction{
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");

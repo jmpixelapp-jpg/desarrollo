@@ -15,4 +15,4 @@
 
 ### Límites
 
-No se modifican escritos, léxicos, textos fuente, fuentes externas ni reglas de promoción. ICU permanece como canal técnico auxiliar, no gold ni revisión nativa. Este cambio reduce coste de auditoría/minería; no cambia el número de documentos ni de residuos y no cierra G-DATA-30/G-EXTRACT-30. COMPRENSIÓN-30 continúa bloqueada.
+No se modifican escritos, léxicos, textos fuente, fuentes externas ni reglas de promoción. ICU permanece como canal técnico auxiliar, no gold ni revisión nativa. Este cambio reduce coste de auditoría/minería; no cambia el número de documentos ni de residuos y no cierra G-DATA-30/G-EXTRACT-30. La interpretación dependiente sigue sujeta a esos gates; el desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo.

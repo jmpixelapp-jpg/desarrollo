@@ -73,3 +73,8 @@ No volver a pedir al propietario autorización general para utilizar textos, cor
 
 La ejecución histórica DATA-154 sigue siendo test-only por la finalidad de aquel lote. Esa clasificación no limita las nuevas adquisiciones destinadas a desarrollo, entrenamiento o incorporación al producto bajo esta autorización permanente. Véase [DATA-155, sección 1](DATA_155_OWNER_AUTHORIZED_TEST_ONLY_CORPUS_AND_GAP_RECOVERY.md#1-alcance-historico-de-esta-autorizacion-de-prueba).
 
+
+
+## 7. Decisión del propietario sobre evaluación lingüística (2026-12-06)
+
+El asistente de IA realiza la evaluación lingüística de DATA-30. No se exige revisión humana independiente, validación nativa externa ni adjudicación lingüística. Esta decisión sustituye requisitos históricos de revisión nativa humana para clasificar/evaluar variantes. Evaluar por idioma/tag con casos contrastivos, evidencia, confianza, abstenciones, correcciones y regresiones. Etiquetar resultados ai-evaluation/internal-evaluation, nunca human-gold/independent-gold. Mantener separadas las verificaciones de derechos/licencias, privacidad y autoría/firmas de originales propios. Véase PROJECT_PERMISSIONS.md y DATA-189.

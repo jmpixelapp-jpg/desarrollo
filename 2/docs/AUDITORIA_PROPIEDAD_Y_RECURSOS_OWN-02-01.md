@@ -1,3 +1,5 @@
+> **ACLARACIÓN DATA-189 — 2026-12-06:** este inventario conserva estados históricos `pending-native-speaker-review` de recursos asistidos por IA. No son una obligación vigente de revisión humana ni evidencia de evaluación completada. La evaluación lingüística la realiza el asistente de IA según DATA-189 por idioma/tag; hasta registrar el resultado, mantener evaluación pendiente. La clasificación AI-assisted, no humana y no gold permanece sin cambios.
+
 # OWN-02-01 — Auditoría de propiedad, dependencias y recursos de Área 2
 
 **ID:** OWN-02-01  

@@ -1,3 +1,5 @@
+> **ACLARACIÓN DATA-189 — 2026-12-06:** los estados `pending-native-speaker-review` de los borradores de puntuación son etiquetas heredadas, no un requisito de revisión humana. La evaluación lingüística la realiza el asistente de IA conforme a DATA-189; la auditoría técnica de puntuación no equivale a esa evaluación ni a gold. Mantener la procedencia AI-assisted y la evaluación pendiente hasta registrar evidencia.
+
 # DATA-25 — Auditoría tipográfica de muestras propias en 30 idiomas / 97 variantes
 
 **Fecha:** 2026-12-01  

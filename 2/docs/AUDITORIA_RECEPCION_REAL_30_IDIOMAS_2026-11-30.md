@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE ESTADO — 2026-12-06:** esta auditoría es una fotografía histórica de la recepción de datos al 2026-11-30. Las referencias a `pending-native-speaker-review` no establecen un gate humano vigente: la evaluación lingüística se realiza mediante DATA-189 por IA. Las cifras de autoría humana, recepción y cobertura reportadas en esa fecha se conservan como hechos históricos y no se actualizan retroactivamente.
+
 # Auditoría de recepción de datos reales — 30 idiomas / 97 variantes
 
 **Fecha de corte:** 2026-11-30 (hora local del proyecto)  

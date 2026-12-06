@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** los estados `pending-native-speaker-review` de estos borradores léxicos son etiquetas heredadas. La evaluación lingüística la realiza el asistente de IA por idioma/tag conforme a DATA-189; no se exige revisión nativa humana. Estos borradores asistidos por IA conservan su procedencia y no se convierten en autoría humana ni gold. Falta migrar parser, métricas y estados a evidencia IA; los controles de derechos/privacidad y la elegibilidad del intake siguen siendo independientes.
+
 # DATA-15 — Auditoría separada de borradores léxicos no registrados
 
 **Área:** 2 — adquisición y observabilidad de recursos lingüísticos  

@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** los campos `humanReviewPendingPercent` y `pending-human-review` describen el contrato histórico de seguimiento de intake humano. No deben interpretarse como una obligación de revisión lingüística humana. La evaluación de idioma/naturalidad/calidad corresponde al asistente de IA conforme a DATA-189. Mantener por separado los indicadores de verificación de autoría, derechos, privacidad y firmas; migrar los nombres y cálculos heredados antes de afirmar que el informe mide la evaluación DATA-189.
+
 # DATA-150 — seguimiento de recepción por los 97 tags
 
 ## Objetivo

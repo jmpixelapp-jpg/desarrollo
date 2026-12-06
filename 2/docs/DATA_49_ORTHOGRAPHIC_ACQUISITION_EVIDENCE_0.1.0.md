@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** los perfiles ortográficos son señales técnicas y no validación lingüística. Su ampliación y evaluación se realizan mediante el protocolo IA DATA-189 por idioma/variante; no se requiere revisión nativa humana. La procedencia, autoría, derechos y privacidad siguen siendo controles distintos. La frase «revisión competente» en esta ficha debe leerse como evaluación IA trazable, no como dependencia de un revisor humano.
+
 # DATA-49 — señales ortográficas candidatas de adquisición en 30 idiomas (0.1.0)
 
 **Área:** 2 — adquisición de datos originales y señales escriturales  

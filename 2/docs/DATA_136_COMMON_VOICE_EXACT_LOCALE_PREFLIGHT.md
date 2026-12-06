@@ -1,6 +1,6 @@
 # DATA-136 — preflight de Common Voice por locale exacto y licencia
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **ACLARACIÓN DE POLÍTICA VIGENTE — 2026-12-06:** esta ficha conserva resultados y decisiones históricas de un preflight de Common Voice. La política reference-only de 2026-12-03 quedó sustituida para DATA-30 por DATA-159 y PROJECT_PERMISSIONS.md: se permite adquirir/utilizar texto externo cuando la licencia, los términos, la privacidad y los derechos del release y artefacto exactos cubran la operación. Esta ficha no autoriza por sí sola reutilizar archivos ni habilita su pipeline: verificar release, campos, licencias y privacidad y migrar guards antes de ejecutar. La revisión humana de la fuente mencionada aquí se refiere a derechos/licencia, no a validación lingüística; esta última la realiza IA conforme a DATA-189.
 
 
 **Área:** 2 — adquisición y preparación de fuentes auxiliares.  

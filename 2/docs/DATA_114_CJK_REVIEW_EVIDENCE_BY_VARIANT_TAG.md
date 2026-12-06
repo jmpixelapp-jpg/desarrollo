@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** el estado `pending-native-linguistic-review` de los candidatos CJK es un estado de esquema legado. La clasificación de candidatos y su aptitud lingüística se evalúan mediante IA conforme a DATA-189, con confianza y abstención; no se exige revisión nativa humana. No promover automáticamente candidatos léxicos ni confundir evaluación IA con adjudicación gold.
+
 # DATA-114 — cola de revisión CJK con evidencia separada por variante regional
 
 **Fecha:** 3 de diciembre de 2026  

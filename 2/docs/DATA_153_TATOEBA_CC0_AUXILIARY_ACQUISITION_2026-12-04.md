@@ -1,9 +1,9 @@
 # DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **ACLARACIÓN DE POLÍTICA VIGENTE — 2026-12-06:** esta ficha conserva resultados y decisiones históricas de una ejecución anterior. La prohibición reference-only de 2026-12-03 quedó sustituida para DATA-30 por DATA-159 y PROJECT_PERMISSIONS.md: ahora se pueden adquirir/utilizar corpus externos para desarrollo y entrenamiento cuando la licencia, los términos, la privacidad y los derechos de cada recurso y release cubran la operación concreta. Esta nota no aprueba automáticamente reutilizar el archivo, perfil o artefacto histórico: verificar de nuevo versión, campos, licencia, procedencia, condiciones, retención y permisos; migrar los guards técnicos antes de ejecutar importadores. La allowlist cerrada de RUNTIME-30 no limita DATA-30. Los resultados históricos no equivalen a cobertura 30/97 ni a gold.
 
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **ACLARACIÓN DE POLÍTICA VIGENTE — 2026-12-06:** esta ficha conserva resultados y decisiones históricas de una ejecución anterior. La prohibición reference-only de 2026-12-03 quedó sustituida para DATA-30 por DATA-159 y PROJECT_PERMISSIONS.md: ahora se pueden adquirir/utilizar corpus externos para desarrollo y entrenamiento cuando la licencia, los términos, la privacidad y los derechos de cada recurso y release cubran la operación concreta. Esta nota no aprueba automáticamente reutilizar el archivo, perfil o artefacto histórico: verificar de nuevo versión, campos, licencia, procedencia, condiciones, retención y permisos; migrar los guards técnicos antes de ejecutar importadores. La allowlist cerrada de RUNTIME-30 no limita DATA-30. Los resultados históricos no equivalen a cobertura 30/97 ni a gold.
 
 
 **Fecha de ejecución:** 4 de diciembre de 2026 (UTC)  
@@ -76,7 +76,7 @@ La evaluación usa una partición determinista del 10% del mismo export, no un c
 - Perfiles evaluados: `bn`, `en`, `fr`, `ru`, `uk`.
 - Los otros 15 idiomas de bajo volumen no recibieron un perfil puntuable; por tanto, la métrica no representa los 30 idiomas ni las 97 variantes.
 
-Resultados top-1 por perfil evaluado: bengalí 713/713; inglés 4.104/4.107; francés 1.471/1.472; ruso 2.187/2.325; ucraniano 34/34. Estos resultados describen consistencia interna del propio conjunto Tatoeba; **no** demuestran generalización lingüística ni sustituyen revisión nativa, evaluación independiente o corpus gold. La matriz de confusión registra especialmente confusiones ruso/ucraniano.
+Resultados top-1 por perfil evaluado: bengalí 713/713; inglés 4.104/4.107; francés 1.471/1.472; ruso 2.187/2.325; ucraniano 34/34. Estos resultados describen consistencia interna del propio conjunto Tatoeba; **no** demuestran generalización lingüística ni constituyen gold. No se exige revisión nativa humana: cualquier reutilización actual para evaluación DATA-30 requiere una ejecución de evaluación IA separada y trazable conforme a DATA-189. La matriz de confusión registra especialmente confusiones ruso/ucraniano.
 
 ## Rechazos y privacidad
 

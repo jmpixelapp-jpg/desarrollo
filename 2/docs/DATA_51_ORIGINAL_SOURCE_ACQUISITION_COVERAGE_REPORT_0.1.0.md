@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** la columna histórica `pending-human-review` no debe convertirse en una puerta de revisión lingüística humana. El asistente de IA realiza la evaluación por idioma/variante según DATA-189. La revisión de autoría, derechos, privacidad y autenticidad de firmas se registra por separado. Este informe y su CLI todavía requieren migración de estados/campos para distinguir: recibido, estructuralmente íntegro, derechos/privacidad verificados y evaluación IA completada. No inferir calidad lingüística del estado estructural.
+
 # DATA-51 — informe operativo de brechas de adquisición original (0.1.0)
 
 **Área:** 2 — adquisición original en 30 idiomas  

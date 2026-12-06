@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** la falta de revisión nativa indicada en este snapshot es una limitación histórica de evaluación, no un requisito humano vigente. La evaluación lingüística pendiente debe realizarse por IA conforme a DATA-189 y registrarse por idioma/tag. Este informe técnico no demuestra por sí solo calidad lingüística ni autoría humana.
+
 # DATA-44 — conteo independiente de eojeol en la auditoría 30/97
 
 **Módulo:** `scripts/audit-assistant-generated-corpus.mjs`  

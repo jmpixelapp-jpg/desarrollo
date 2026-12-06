@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE PRECEDENCIA — 2026-12-06:** este documento conserva entradas históricas. Las restricciones reference-only de 2026-12-03 y las exigencias de revisión lingüística humana/nativa quedaron sustituidas para DATA-30 por DATA-159 y DATA-189. DATA-30 puede adquirir corpus externos para desarrollo, pruebas, evaluación y entrenamiento tras revisión de derechos/licencia/términos/privacidad por fuente y release. La evaluación lingüística la realiza el asistente de IA; no se exige validación humana/nativa. Los estados `pending-native-speaker-review` son etiquetas de esquema históricas pendientes de migración, no gates vigentes. Las comprobaciones humanas de autoría, consentimiento, titularidad, derechos y privacidad siguen separadas. La allowlist cerrada de RUNTIME-30 no limita DATA-30. El desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo; los gates solo condicionan la integración/interpretación que dependa de entradas no acreditadas.
+
 ## 2026-12-05 — búsqueda acotada de antecedentes pronominales
 
 - Se optimizó `closestMentionsByEntity` para localizar mediante búsqueda binaria el primer span dentro de la ventana del pronombre y detener el recorrido al superar su offset.
@@ -1707,7 +1709,7 @@ Ficha: **docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md**. Commits: código
 
 **Validación:** CI del HEAD que contiene DATA-29 pendiente de consulta. No se afirma typecheck/build/suite aprobados sin ejecución.
 
-**P0 sin cambios:** 194 slots de literatura/diálogo siguen sin originales humanos recibidos; G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano **0**, interpretación **BLOQUEADA**. No se modificó Área 1/3 ni manifests. Próximo paso productivo: recibir originales creados dentro del proyecto por tag/familia, completar procedencia/derechos/privacidad y revisión humana independiente, registrar autorizadamente y ejecutar ingesta Ed25519.
+**P0 sin cambios:** 194 slots de literatura/diálogo siguen sin originales humanos recibidos; G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano **0**, interpretación **BLOQUEADA**. No se modificó Área 1/3 ni manifests. Próximo paso productivo: recibir originales creados dentro del proyecto por tag/familia, completar procedencia/derechos/privacidad, ejecutar evaluación lingüística IA DATA-189, verificar autoría humana cuando corresponda, registrar autorizadamente y ejecutar ingesta trazable.
 ## DATA-30 — identidad global de resourceId entre slots y familias (2026-12-01)
 
 Paquete **0.12.78**; preflight **0.4.0**. Se amplía la unicidad de resourceId de DATA-28/29: antes se bloqueaban repeticiones entre tags BCP 47 distintos; ahora también se bloquea la reutilización entre dos slots distintos del mismo tag, por ejemplo literary-corpus y dialogue-corpus. El criterio para la identidad del recurso pasa a ser occurrence.slots.size > 1. DATA-27 conserva sus reglas previas de sourceId y SHA-256 de texto entre tags.

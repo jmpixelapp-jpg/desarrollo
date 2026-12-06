@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** el piloto de escritos asistidos por IA sigue siendo una clase de datos separada y no debe etiquetarse como autoría humana. La evaluación lingüística de estos escritos y de los demás materiales la realiza el asistente de IA conforme a DATA-189; no se requiere revisión nativa/humana. El estado `pending-native-speaker-review` citado en snapshots de este piloto es un campo legado y debe sustituirse por evidencia de evaluación IA (idioma/tag, versión del evaluador, rúbrica, puntuación, confianza, errores y abstención). Las declaraciones de autoría humana solo aplican a la clase human-authored.
+
 # DATA-17 — Paquete piloto de contenido original asistido por IA para QA multilingüe
 
 **Versión:** 0.1.0  

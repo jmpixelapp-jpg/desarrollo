@@ -6,7 +6,7 @@
 - `scripts/audit-cjk-residual-patterns.mjs` y `scripts/mine-cjk-residual-candidates.mjs` reutilizan los mismos spans de adquisición en lugar de volver a segmentar cada documento.
 - La CLI directa muestra solo conteos/estado/locale; no publica superficies. Pruebas: `tests/source-text-units.test.mjs`, `tests/cjk-residual-candidate-miner.test.mjs` y `tests/observe-source-text-cli.test.mjs`.
 
-**Límite:** `Intl.Segmenter` depende de la versión ICU del runtime. Es una propuesta reproducible dentro de la misma ejecución, no un diccionario, análisis morfológico, revisión nativa ni certificación gold. G-DATA-30/G-EXTRACT-30 no se alteran; COMPRENSIÓN-30 permanece bloqueada.
+**Límite:** `Intl.Segmenter` depende de la versión ICU del runtime. Es una propuesta reproducible dentro de la misma ejecución, no un diccionario, análisis morfológico, revisión nativa ni certificación gold. G-DATA-30/G-EXTRACT-30 no se alteran; la interpretación que dependa de estos datos sigue sujeta a sus gates, mientras el desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo.
 
 ---
 

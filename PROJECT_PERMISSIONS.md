@@ -68,3 +68,25 @@ El propietario confirma y reafirma el 6 de diciembre de 2026 la autorización pa
 Esta autorización es independiente de la allowlist cerrada de RUNTIME-30 descrita arriba: no la amplía ni la modifica. Tampoco autoriza incorporar software, código, bibliotecas, APIs, servicios, motores, modelos preentrenados o pesos de terceros. Los algoritmos y componentes funcionales de COMPRENSIÓN-30 siguen siendo propios.
 
 La autorización del propietario no equivale a aprobación automática de todas las fuentes. Cada obra, release, anotación y finalidad debe pasar la revisión individual de procedencia, licencia, privacidad, condiciones de acceso y custodia descrita en la política específica de Área 3. Los materiales históricos en cuarentena no quedan liberados automáticamente.
+
+
+---
+
+# Autorización del propietario — DATA-30 (Área 2)
+
+**Identificador documental:** DATA-159 / consolidación 2026-12-06  
+**Ámbito:** exclusivamente 2/ — DATA-30.
+
+El propietario autoriza buscar, consultar, descargar, adquirir, almacenar privadamente, preparar, limpiar, normalizar, segmentar, deduplicar, alinear, analizar, evaluar y utilizar materiales lingüísticos externos para desarrollo y entrenamiento de DATA-30, siempre que los derechos, licencias, permisos, términos de acceso y privacidad del recurso concreto cubran la operación prevista. Se incluyen obras narrativas/literarias, diálogos, corpus monolingües, multilingües y paralelos, diccionarios, léxicos, gramáticas, traducciones, transcripciones, anotaciones y recursos lingüísticos equivalentes.
+
+**DATA-30 no tiene una allowlist global cerrada.** La allowlist y los límites descritos en el apartado RUNTIME-30 de este documento se aplican exclusivamente a 1/ y no limitan DATA-30. La autorización general del propietario no sustituye los derechos de terceros ni aprueba automáticamente cada fuente u operación.
+
+Por cada recurso y, cuando corresponda, obra, edición, traducción, transcripción/OCR, anotación y compilación, registrar procedencia, release, URL, autor/titular, idioma/tag con evidencia, licencia/version/atribución, jurisdicción, términos de acceso, privacidad, SHA-256, transformaciones, finalidad y restricciones de redistribución/entrenamiento. CC0 y dominio público verificable se usan dentro del alcance acreditado; CC BY/CC BY-SA requieren cumplir atribución y ShareAlike cuando aplique. NC, ND, derechos desconocidos o términos ambiguos bloquean solo la operación afectada hasta resolverla. No eludir autenticación, paywalls, cuotas, límites API ni términos del proveedor.
+
+La evaluación lingüística de DATA-30 la realiza el asistente de IA según 2/docs/DATA_189_AI_LINGUISTIC_EVALUATION_PROTOCOL.md. No se exige revisión lingüística humana, nativa ni independiente externa. Mantener separados los resultados ai-evaluation/internal-evaluation de human-gold/independent-gold/native-certified, que no deben atribuirse a evaluación IA. Esta decisión no elimina las revisiones legales, de privacidad, autoría/firmas del intake propio ni pruebas técnicas.
+
+Separar corpus externos licenciados, originales asistidos por IA, originales humanos propios y fixtures sintéticos. No contar materiales externos como escritos propios ni gold. No publicar corpus bruto, OCR, extractos ni datos personales salvo que los derechos y permisos lo permitan.
+
+La aceptación de DATA-30 para integración dependiente requiere evidencia real de adquisición y preparación en los 30 idiomas y 97 variantes. Hasta demostrarlo no declarar superada la puerta DATA-30 ni iniciar interpretación dependiente de ese corpus. El desarrollo independiente de otras áreas puede continuar en paralelo.
+
+**Estado técnico:** varios entrypoints de 2/package.json siguen delegando en 1/scripts/external-corpus-policy-block.mjs y terminan bloqueados antes de la operación. Ese guard heredado es una deuda técnica, no una prohibición normativa de DATA-30. Migrarlo a controles específicos por fuente/operación con pruebas; no saltarlo. Ver DATA-191.

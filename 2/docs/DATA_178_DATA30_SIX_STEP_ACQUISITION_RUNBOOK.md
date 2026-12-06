@@ -1,16 +1,18 @@
+> **ACLARACIÓN DE PRECEDENCIA — 2026-12-06:** este runbook describe únicamente el intake de escritos humanos originales propios. No limita la adquisición de corpus externos autorizados por DATA-159, que utiliza un circuito separado. La prioridad de DATA-30 es demostrar adquisición/preparación en los 30 idiomas y 97 tags antes de aceptar la interpretación dependiente de esos datos; no impide que COMPRENSIÓN-30 desarrolle en paralelo tareas independientes. La evaluación lingüística la realiza IA conforme a DATA-189; las firmas/revisiones humanas de este runbook se limitan a autoría, titularidad, derechos, consentimiento y privacidad, no a validación nativa o calidad lingüística.
+
 # DATA-178 — procedimiento operativo de adquisición y preparación en seis pasos
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30  
 **Repositorio y rama:** `jmpixelapp-jpg/desarrollo` · `main`  
 **Alcance:** escritos originales del proyecto en 30 idiomas base y 97 tags BCP 47.  
-**Prioridad:** adquisición y preparación demostrable antes de cualquier desarrollo de COMPRENSIÓN-30.
+**Prioridad:** adquisición y preparación demostrable antes de la aceptación de interpretación que dependa de estos datos; el desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo.
 
 ## Objetivo y límites
 
 Este procedimiento define la ruta para recibir, preparar, auditar y acreditar **escritos humanos originales propios** en el inventario DATA-30. El corpus de textos originales asistidos por IA permanece etiquetado como tal y no se cuenta como autoría humana ni gold. El intake humano es privado y separado.
 
-**Aclaración de alcance:** la política del propietario OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 también autoriza adquirir, almacenar y utilizar fuentes externas licenciadas en entrenamiento/evaluación cuando la licencia de cada obra, anotación, transcripción y archivo cubra la operación concreta. Esa vía auxiliar se tramita mediante su propio manifiesto, revisión por fuente y jurisdicción; **no** entra en el intake de originales humanos ni incrementa la cobertura de los 194 slots propios. Véase [DATA-159 — autorización para material externo licenciado](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
+**Aclaración de alcance:** la política del propietario OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 también autoriza adquirir, almacenar y utilizar fuentes externas licenciadas para desarrollo, pruebas, evaluación y entrenamiento cuando los derechos, licencia, términos y privacidad de cada obra, anotación, transcripción y archivo cubran la operación concreta. Esa vía auxiliar se tramita mediante su propio manifiesto, revisión por fuente y jurisdicción; **no** entra en el intake de originales humanos ni incrementa la cobertura de los 194 slots propios. Véase [DATA-159 — autorización para material externo licenciado](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
 ## Los seis pasos obligatorios
 
@@ -49,7 +51,7 @@ Cada archivo `documents.jsonl` contiene una fila JSON por escrito original. Se p
 
 Mínimos estructurales por slot/tag y familia: tres documentos, tres fuentes, dos titulares internos, al menos dos géneros y las particiones `development`, `validation` y `test`. Cada variante debe aportar contenido realmente escrito para ese tag. Una `sourceId`, un texto o un `resourceId` no se puede reutilizar indebidamente entre variantes o slots.
 
-**Salida:** escritos originales en staging privado, todavía pendientes de preflight y revisión.
+**Salida:** escritos originales en staging privado, todavía pendientes de preflight, verificación de autoría/derechos/privacidad y evaluación lingüística IA DATA-189.
 
 ### Paso 4 — preparar sin alterar la fuente
 
@@ -76,9 +78,9 @@ Los nombres de proyecto y salida anteriores son ejemplos locales, no identificad
 
 **Salida:** informe auditable por idioma, tag y familia, con parciales, bloqueos y pendientes visibles.
 
-### Paso 6 — revisión independiente, firmas y puertas de aceptación
+### Paso 6 — evaluación lingüística por IA, verificación de autoría/derechos y puertas de aceptación
 
-Cada recurso completo necesita dos revisores humanos independientes, evidencia de revisión y adjudicación. La firma de autoría del creador se verifica contra `authority/creator-trust-store.json`; las firmas de revisión de los dos revisores autorizados constituyen controles posteriores y separados. La firma del autor comprueba posesión de la clave inscrita y la integridad de su declaración ligada al hash del documento, no identidad civil, humanidad ni competencia nativa.
+La evaluación lingüística la realiza el asistente de IA conforme a DATA-189: idioma/tag, naturalidad observable, ortografía, gramática, segmentación, estructura, coherencia y fenómenos aplicables; se documentan evidencias, confianza, límites, errores, correcciones y regresiones. No se exige validación lingüística humana/nativa independiente ni adjudicación externa. Por separado, la firma de autoría del creador se verifica contra authority/creator-trust-store.json; las firmas y comprobaciones administrativas que el intake requiera sirven para autoría, derechos, privacidad e integridad, no como validación lingüística. La firma del autor comprueba posesión de la clave inscrita y la integridad de su declaración ligada al hash del documento, no identidad civil ni competencia lingüística.
 
 Solo después de acreditar los requisitos de derechos, privacidad, revisión y firmas puede solicitarse la integración correspondiente. La cobertura técnica 30/97 no es aceptación lingüística gold. `G-DATA-30` y `G-EXTRACT-30` no se elevan por compilar, por pasar fixtures sintéticos ni por completar solo el inventario asistido por IA.
 
@@ -99,7 +101,7 @@ Solo después de acreditar los requisitos de derechos, privacidad, revisión y f
 1. Confirmar en CI el build y las regresiones de DATA-179; registrar los conteos reales y no inferir un PASS de ejecuciones canceladas o pendientes.
 2. Recibir originales humanos internos por idioma/tag/familia y ejecutar el preflight por tanda.
 3. Resolver cada bloqueo de procedencia, integridad, duplicación, privacidad o variante antes de contar el slot.
-4. Obtener dos revisiones independientes y firmas válidas para cada recurso que supere el preflight.
+4. Ejecutar evaluación lingüística por IA y regresiones; verificar por separado autoría, derechos, privacidad y firmas exigibles al intake.
 5. Mantener sin cambios las puertas DATA-30/EXTRACT-30 y COMPRENSIÓN-30 hasta que la evidencia requerida cubra los 30 idiomas y 97 tags.
 
 ## Referencias internas

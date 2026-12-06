@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   pinned-parquet-footer:
-    if: false # OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03: no external corpus acquisition, storage, inspection, processing or evaluation.
+    if: false # Pending source-specific rights, terms, field/privacy review and DATA-30 guard migration under DATA-159; not a blanket prohibition on external corpora.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE ALCANCE — DATA-163 / DATA-159 / DATA-189 (2026-12-06):** la autorización DATA-163 sigue siendo específica para las pruebas privadas descritas en esta ficha; no se amplía por esta nota a entrenamiento o producto. Las nuevas adquisiciones externas de DATA-30 se rigen por DATA-159 y revisión por fuente/release/operación. La evaluación lingüística de las muestras se realiza por IA conforme a DATA-189; la falta de revisión nativa humana es una limitación del snapshot, no un requisito vigente. Los límites de uso test-only de este conjunto concreto se conservan.
+
 # DATA-163 — autorización limitada para corpus humano de prueba PD/CC0
 
 **Fecha:** 4 de diciembre de 2026  

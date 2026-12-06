@@ -1,3 +1,5 @@
+> **ACLARACIÓN DATA-189 — 2026-12-06:** los borradores y estados `pending-native-speaker-review` descritos en este informe son históricos. La evaluación lingüística corresponde al asistente de IA por idioma/tag conforme a DATA-189; no se exige validación humana/nativa. Mantener los textos AI-assisted, no humanos y no gold hasta registrar la evaluación, sin confundir integridad de spans con calidad lingüística.
+
 # DATA-18 — Señales numéricas por escritura y auditoría de spans ampliada
 
 **Fecha:** 2026-12-01  

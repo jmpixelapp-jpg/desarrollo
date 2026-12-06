@@ -1,3 +1,7 @@
+> **REGISTRO HISTÓRICO — 2026-12-04, POLÍTICA SUPERADA EL 2026-12-06:** esta auditoría describe los bloqueos implementados bajo la política reference-only vigente en esa fecha. No representa la autorización actual de DATA-30. La política actual permite corpus externos para desarrollo/entrenamiento bajo DATA-159 y PROJECT_PERMISSIONS.md; RUNTIME-30 conserva su allowlist separada. Los hard-stops descritos aquí son deuda técnica que debe migrarse de forma explícita y segura, no una prohibición vigente del propietario. No saltar guards.
+
+---
+
 # Auditoría de bloqueo operativo de corpus externo
 
 Fecha: 2026-12-04

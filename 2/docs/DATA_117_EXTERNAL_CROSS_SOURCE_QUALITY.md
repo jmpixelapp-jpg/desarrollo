@@ -1,6 +1,6 @@
 # DATA-117 — calidad de entrenamiento externo entre fuentes y cobertura exacta por tag
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe preparación, auditoría o evaluación de corpus externos bajo instrucciones anteriores. La política vigente permite solo consulta lícita como referencia para desarrollo independiente; no autoriza descargar, copiar, importar, auditar contenido, entrenar, redistribuir ni integrar material de terceros. No reutilizar datos o perfiles descritos aquí. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **ACLARACIÓN DE POLÍTICA VIGENTE — 2026-12-06:** esta auditoría conserva resultados históricos obtenidos bajo una política anterior. DATA-30 puede adquirir y utilizar corpus externos para desarrollo/entrenamiento cuando se verifiquen licencia, términos, privacidad, atribución y derechos para cada recurso, release y operación concreta, según DATA-159 y PROJECT_PERMISSIONS.md. Las restricciones reference-only de esta ficha están supersedidas y no son política actual. Los resultados históricos no autorizan por sí solos reutilizar los archivos descritos ni acreditan cobertura 30/97; revisar cada recurso de nuevo antes de descargar/importar/entrenar.
 
 **Área:** 2 — adquisición y preparación.  
 **Estado:** intake real de Tatoeba validado en CI; validación final del HEAD de la PR en curso.  

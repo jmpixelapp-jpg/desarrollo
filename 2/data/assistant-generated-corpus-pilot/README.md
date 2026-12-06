@@ -1,3 +1,5 @@
+> **ACLARACIÓN DATA-189 — 2026-12-06:** `humanReviewStatus: pending-native-speaker-review` es un campo legado de este paquete QA. La evaluación lingüística de los borradores la realiza el asistente de IA según DATA-189; no se exige revisión nativa humana. Hasta ejecutar y registrar esa evaluación, el estado es not-run/pending-ai-evaluation. La clasificación assistant-generated-original-draft, humanAuthored:false, not-gold y exclusión del intake productivo se conserva sin cambios.
+
 # Paquete de QA asistido por IA — 30 idiomas / 97 variantes
 
 > **NO ES CORPUS HUMANO. NO ES GOLD. NO ES APTO PARA EL INTAKE PRODUCTIVO.**

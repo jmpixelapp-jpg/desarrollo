@@ -15,7 +15,7 @@ Evitar que una cola de revisión CJK acepte informes cuyos totales por tag regio
 - Cuando una candidata por tag también está presente en la lista agregada visible del idioma, cada canal se compara por separado (`exactBoundaryNgram` e `icuWholeWord`). Ninguna de sus cuatro métricas de evidencia puede exceder el agregado del mismo canal.
 - Los candidatos omitidos por los límites top-N no se inventan ni se reconstruyen; por eso la comparación de candidatos se limita a superficies presentes en ambos niveles.
 - La cola incorpora `partitionConservation`, `tagPartitionConservationVerified` y el contador de comparaciones para que el resultado sea inspeccionable.
-- La política no cambia: revisión lingüística nativa pendiente, cero inserciones automáticas en el léxico, datos externos no se incorporan y las puertas DATA-30/EXTRACT-30 permanecen bloqueadas.
+- La conservación de particiones sigue siendo un control técnico. La evaluación lingüística corresponde al asistente de IA conforme a DATA-189; no hay requisito de revisión nativa humana independiente. Los resultados de esta auditoría no insertan automáticamente términos en el léxico. Los datos externos pueden adquirirse para desarrollo/entrenamiento bajo DATA-159 y se contabilizan por separado de los originales propios. Los gates mantienen sus criterios de evidencia, no una espera por validación humana.
 
 ## Pruebas añadidas
 

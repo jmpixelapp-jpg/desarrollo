@@ -3,7 +3,7 @@
 **Fecha:** 4 de diciembre de 2026  
 **Ámbito:** Carpeta 2 — DATA-30; 30 idiomas base y 97 tags  
 **Tipo de entrega:** investigación y metadatos de fuentes; **no es una adquisición de corpus**.  
-**Norma aplicable:** [AGENTS.md](../../AGENTS.md), [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [DATA-159](DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+**Norma aplicable:** [AGENTS.md](../../AGENTS.md), [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [DATA-159](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
 
 ## 1. Resultado ejecutivo
 
@@ -68,7 +68,7 @@ La columna Wikisource refleja presencia del nombre del idioma en el índice mult
 - Política de licencias: https://en.wikisource.org/wiki/Wikisource:Licensing
 - Uso de esta referencia: localizar títulos y estudiar convenciones de obras extensas, estructura editorial y diversidad de escrituras.
 - Límite de derechos: la política de Wikisource exige que cada obra sea de dominio público o tenga una licencia compatible con contenido libre. La traducción, grabación, edición o transcripción puede incorporar derechos distintos de los de la obra subyacente. No inferir que el título, todas sus ediciones o todas las transcripciones tienen el mismo estado.
-- Requisito previo a cualquier reutilización futura: revisión de título/obra, autor, fecha, edición exacta, transcriptor/traductor, país/jurisdicción, licencia visible y términos de acceso. La consulta de catálogo no autoriza descargar, copiar, procesar o incorporar el contenido.
+- Antes de adquirir o procesar: revisar título/obra, autor, fecha, edición exacta, transcriptor/traductor, país/jurisdicción, licencia visible, términos de acceso, privacidad y operación prevista. La consulta de catálogo no equivale por sí sola a autorización; una vez aprobado el expediente, la operación puede ejecutarse dentro de su alcance.
 
 ### 3.2 Project Gutenberg — segundo catálogo de obras extensas
 
@@ -98,7 +98,7 @@ La columna Wikisource refleja presencia del nombre del idioma en el índice mult
 - Descargas y licencias: https://tatoeba.org/en/downloads
 - Uso de esta referencia: estudiar el esquema de metadatos, la diversidad de pares lingüísticos y la diferencia entre licencia de colección y licencia por contribución.
 - Límite: la página de descargas indica que la exportación general se distribuye bajo CC BY 2.0 FR y que solo un subconjunto de frases está marcado CC0-1.0. El audio tiene condiciones separadas. Las frases breves no reemplazan escritos literarios largos.
-- No reutilizar exports, frases, traducciones, audio, perfiles derivados ni resultados de importaciones históricas en el desarrollo actual.
+- No reutilizar exports, frases, traducciones, audio, perfiles derivados ni resultados de importaciones históricas sin una revisión actual del release, derechos, licencia, términos, privacidad y operación prevista.
 
 ### 3.6 Common Voice — referencia de disponibilidad y ASR, no corpus literario
 
@@ -106,7 +106,7 @@ La columna Wikisource refleja presencia del nombre del idioma en el índice mult
 - Catálogo/descargas: https://commonvoice.mozilla.org/en/datasets
 - Uso de esta referencia: estudiar cobertura de locales, estructura de paquetes y separación entre audio, transcripción y metadatos.
 - Límite: se trata de datos de voz/transcripciones para reconocimiento de voz, no de narrativa de larga duración. Los paquetes y versiones deben revisarse individualmente; la documentación señala que el modo de descarga cambió y que deben respetarse las reglas de privacidad, sin intentar identificar hablantes.
-- No descargar paquetes, transcripciones, audio o identificadores para el proyecto mientras se mantenga la política reference-only.
+- No descargar paquetes, transcripciones, audio o identificadores hasta completar la revisión de derechos, licencia, términos, privacidad y necesidad de cada artefacto; los permisos de texto no se extienden automáticamente a audio o identificadores.
 
 ## 4. Registro de licencia y trazabilidad recomendado
 
@@ -127,13 +127,13 @@ No almacenar en el registro pasajes, frases, archivos de fuente, transcripciones
 
 La política del propietario vigente en [AGENTS.md](../../AGENTS.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) prevalece sobre permisos históricos, pipelines antiguos y cualquier licencia abierta. En particular:
 
-- Una autorización genérica para buscar o consultar no equivale a autorización para descargar, importar, conservar, usar como fixture, evaluar, entrenar o integrar.
-- CC0 o dominio público no eliminan los controles internos actuales: cualquier operación más amplia requiere una excepción específica documentada para el recurso, versión y uso concretos, además de verificar los derechos aplicables.
-- No ejecutar los comandos prepare:external-training-corpus, train:external-language-profiles, download:tatoeba-cc0-training, prepare:common-voice-30 ni otros pipelines externos bloqueados.
+- Una autorización genérica para buscar o consultar no equivale a autorización para descargar, importar, conservar, usar como fixture, evaluar, entrenar o integrar; cada operación requiere que la licencia y términos de la fuente la cubran y que el expediente DATA-159 lo registre.
+- CC0 o dominio público no eliminan la revisión de privacidad, derechos de terceros, transcripción, edición, compilación, base de datos y términos; no se requiere una excepción global adicional cuando la licencia y los permisos ya cubren la operación concreta, pero sí registrar el análisis.
+- No ejecutar los comandos prepare:external-training-corpus, train:external-language-profiles, download:tatoeba-cc0-training, prepare:common-voice-30 ni otros pipelines externos bloqueados hasta migrar guards/manifiestos y validar el expediente por fuente. El bloqueo actual es técnico.
 - No modificar el hard-stop ni añadir bypass basándose en esta ficha.
 - Los datos propios/sintéticos existentes pueden seguir preparándose por sus comandos independientes y deben conservar su procedencia real; no elevar por ello estados humanos, nativos o gold.
 
-Para proponer una excepción, documentar la fuente exacta, versión, titular, licencia y evidencia, la operación concreta solicitada, destino/retención, redistribución prevista, obligaciones de atribución y aprobación específica del propietario. Después se revisará por separado si los términos de la fuente permiten esa operación y qué guardas técnicas deben cambiarse.
+Para autorizar una operación, documentar la fuente exacta, versión, titular, licencia y evidencia, la operación concreta, destino/retención, redistribución prevista, obligaciones de atribución y condiciones de privacidad. Después se revisará por separado si los términos de la fuente permiten esa operación y qué guardas técnicas deben migrarse.
 
 ## 6. Límites de este corte
 

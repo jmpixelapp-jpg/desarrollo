@@ -1,5 +1,7 @@
 > **ENMIENDA DEL PROPIETARIO (2026-12-02):** se autoriza el uso de corpus externo exclusivamente para entrenamiento auxiliar. La excepción afecta solo a DATOS; la prohibición de copiar código, añadir dependencias funcionales y usar modelos/APIs/servicios externos permanece. Fuentes, licencia y procedencia se filtran por documento; los archivos se aíslan en `2/.private-training-corpus/`, no se mezclan con DATA-30/QA/gold y no elevan gates. Common Voice solo sentence CC0, sin audio/identificadores/demografía; FineWeb2 en revisión de derechos CommonCrawl.
 
+ > **ACLARACIÓN DE PRECEDENCIA — 2026-12-06:** esta prioridad mantiene el desarrollo de código propio, pero las prohibiciones generales de corpus externos que aparecen en su texto quedaron supersedidas por DATA-159 y PROJECT_PERMISSIONS.md. DATA-30 puede utilizar corpus externos para desarrollo, pruebas, evaluación y entrenamiento bajo revisión de licencia/derechos/términos/privacidad por fuente y release. La evaluación lingüística la realiza IA conforme a DATA-189; no se exige revisión nativa humana. Mantener separados código propio, originales humanos, originales asistidos por IA, corpus externos y fixtures.
+
 > **CORRECCIÓN VIGENTE DEL PROPIETARIO:** la prioridad que se ejecuta aquí es desarrollar exclusivamente la carpeta 2/. No hay que esperar a Carpeta 1 ni utilizarla como requisito para implementar, ejecutar o probar los extractores de Área 2. No editar carpetas ajenas. Los perfiles, extractores, métricas y pruebas se desarrollan dentro de 2/ con texto original propio y entradas directas del programa.
 
 # MANDATO P0 — INCLUSIÓN FUNCIONAL REAL DE LOS 30 IDIOMAS
@@ -96,16 +98,16 @@ Prioridad del código:
 
 ## 6. Regla sobre contenido y recursos
 
-Se mantiene la política del propietario: todo el código, reglas, herramientas y contenido funcional deben ser de desarrollo propio. No se incorporarán corpus, diccionarios, traducciones, obras, paquetes, modelos, APIs, servicios ni programas de terceros. No se utilizará contenido externo en tests, fixtures, gold o evaluación.
+Se mantiene la política de código propio: algoritmos, importadores, extractores, reglas y capacidades funcionales no delegan en programas, modelos, APIs o servicios de terceros. Los corpus externos pueden utilizarse en DATA-30 para desarrollo, pruebas, evaluación y entrenamiento solo con autorización por fuente/release/operación y trazabilidad de derechos, licencia, términos, privacidad y atribución.
 
-Los ejemplos mínimos escritos por el desarrollador para probar una regla se etiquetan como **fixtures técnicos propios**. No son corpus literario, no constituyen evidencia de adquisición empírica, no son gold y no se registran como datos humanos. Los borradores asistidos por IA no se convierten en recursos funcionales ni en validación nativa. Los recursos lingüísticos propios que requieran revisión especializada se marcan pendientes hasta que exista revisión humana real.
+Los ejemplos mínimos escritos por el desarrollador para probar una regla se etiquetan como **fixtures técnicos propios**. No son corpus literario, no constituyen evidencia de adquisición empírica, no son gold y no se registran como datos humanos. Los borradores asistidos por IA conservan esa procedencia y no se presentan como autoría humana. La evaluación lingüística de todos los recursos se realiza por el asistente de IA conforme a DATA-189; no se exige revisión nativa humana. La revisión de derechos, privacidad y autoría permanece separada.
 
 ## 7. Secuencia de adquisición en Carpeta 2
 
 1. Implementar perfiles y recorrido operativo propios por idioma; no esperar a otras carpetas.
 2. Ejecutar observadores y extractores sobre texto recibido directamente y devolver spans, perfiles, avisos, límites y omisiones.
 3. Preparar corpus originales propios y mantener cada borrador sintético separado de la autoría humana.
-4. Validar extracción integral por idioma con documentos autorizados, anotación y revisión reales, métricas, variantes y CI.
+4. Validar extracción integral por idioma con documentos autorizados, evidencia de DATA-189, métricas por variante, pruebas de regresión y CI.
 5. No abrir interpretación profunda mientras la adquisición que le sirve de base no esté validada.
 
 El desarrollo de ingeniería y la validación empírica son estados distintos: PROFILE-30 demuestra que el código específico de perfil existe y se ejecuta; G-EXTRACT-30 exige evidencia empírica real por idioma. Ningún paso requiere modificar o esperar a otra carpeta.

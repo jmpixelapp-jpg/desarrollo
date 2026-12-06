@@ -1,3 +1,5 @@
+> **ACLARACIÓN VIGENTE — DATA-189 (2026-12-06):** los estados pending-native-speaker-review / pending native review descritos en esta ficha pertenecen al esquema histórico de recepción de borradores léxicos y muestras ortográficas. No constituyen un requisito vigente de validación lingüística humana o nativa. La evaluación lingüística la realiza el asistente de IA por idioma/tag según DATA-189. Los registros de esta versión todavía no guardan evidencia DATA-189; migrar el esquema y el parser antes de presentar esos recursos como evaluados. Mantener las etiquetas AI-assisted y no reclasificar los borradores como escritos humanos, gold ni corpus empírico. Los controles técnicos de integridad, procedencia, privacidad y autoría se mantienen.
+
 # DATA-11 — Entrada ejecutable de corpus original desde Área 1 (0.1.0)
 
 **ID:** `2-DATA-11-AREA1-AREA2-LOCAL-INGESTION-001`  
@@ -114,7 +116,7 @@ Los 480 registros son borradores asistidos por IA, no corpus de escritura humana
 
 La auditoría de los 30 manifiestos encontró dos recursos léxicos por idioma base: core 0.1.0 y expanded 0.2.0, ambos con `review.status=pending`. La versión core declara `project-original-ai-assisted-draft`; la expansión declara `assistant-generated-original-draft`. El parser de Área 2 acepta ambas etiquetas cerradas y homogéneas por recurso, no autoría humana ni fuentes de terceros.
 
-La prueba end-to-end lee todos los manifiestos y JSONL, recalcula SHA-256 y byteLength y contrasta cada recurso del informe. Comprueba también que el informe no exponga las palabras ni definiciones. La cobertura sigue limitada a las variantes base de los 30 idiomas; las variantes regionales y las otras 13 familias no quedan cubiertas. Todos los léxicos continúan pendientes de revisión nativa y no abren G-DATA-30/G-EXTRACT-30.
+La prueba end-to-end lee todos los manifiestos y JSONL, recalcula SHA-256 y byteLength y contrasta cada recurso del informe. Comprueba también que el informe no exponga las palabras ni definiciones. La cobertura sigue limitada a las variantes base de los 30 idiomas; las variantes regionales y las otras 13 familias no quedan cubiertas. Todos los léxicos conservan en este corte el estado heredado de revisión nativa pendiente; ese estado no es un gate humano vigente. La evaluación IA conforme a DATA-189 aún debe ejecutarse y registrarse; no se abren G-DATA-30/G-EXTRACT-30.
 
 
 ## DATA-12.3 — compatibilidad estricta con `semanticScopeEs`
@@ -132,7 +134,7 @@ Se verificaron los 60 archivos JSONL referenciados en los 30 manifiestos actuale
 | expanded 0.2.0 | 30 | 32 | 960 |
 | **Total léxico** | **60** | **48 por idioma base** | **1.440** |
 
-Los 60 recursos y las 1.440 entradas siguen pendientes de revisión nativa; todas las filas están marcadas como borrador AI-assisted. Solo hay recepción léxica para la variante base de cada uno de los 30 idiomas; las 67 variantes restantes no reciben cobertura por inferencia. El corpus literario/dialogal y los documentos de autor todavía suman cero en esta adquisición. Solo 1 de las 14 familias de datos está presente. G-DATA-30 y G-EXTRACT-30 siguen cerradas; la interpretación sigue bloqueada.
+Los 60 recursos y las 1.440 entradas conservan el estado heredado pending-native-speaker-review; todas las filas están marcadas como borrador AI-assisted. Ese estado histórico no exige revisión humana; la evaluación IA DATA-189 sigue pendiente de ejecución y registro. Solo hay recepción léxica para la variante base de cada uno de los 30 idiomas; las 67 variantes restantes no reciben cobertura por inferencia. El corpus literario/dialogal y los documentos de autor todavía suman cero en esta adquisición. Solo 1 de las 14 familias de datos está presente. G-DATA-30 y G-EXTRACT-30 siguen cerradas; la interpretación sigue bloqueada.
 
 La prueba en vivo contrasta todos los manifiestos y JSONL, verifica SHA-256 y byteLength por archivo, comprueba autoría/procedencia/estado y no permite que el informe filtre lemas, glosas, definiciones o alcances semánticos.
 
@@ -145,6 +147,6 @@ La prueba en vivo contrasta todos los manifiestos y JSONL, verifica SHA-256 y by
 
 El comando ingest:own-data ya procesa esta familia aparte de lexicon y de corpus literario/dialogal. El informe informa recursos y muestras, tipos, escritura y dirección, pero no devuelve text, noteEs, sampleId, codePoints ni contenido de muestra.
 
-Estado actual: 30 recursos / 180 muestras de ortografía, todos pending-native-speaker-review y AI-assisted. Se suman a 60 recursos / 1.440 entradas de léxico. Cobertura limitada a 30 tags base de 97; 2 de 14 familias. No hay corpus literario/dialogal humano recibido por esta entrada. G-DATA-30 completo = 0/30 y G-EXTRACT-30 integral = 0/30; la interpretación permanece BLOQUEADA.
+Estado del snapshot histórico: 30 recursos / 180 muestras de ortografía, todos etiquetados pending-native-speaker-review y AI-assisted. La etiqueta de revisión nativa es heredada, no una exigencia vigente; falta migrar el parser a DATA-189 y ejecutar la evaluación IA. Se suman a 60 recursos / 1.440 entradas de léxico. Cobertura limitada a 30 tags base de 97; 2 de 14 familias. No hay corpus literario/dialogal humano recibido por esta entrada. G-DATA-30 completo = 0/30 y G-EXTRACT-30 integral = 0/30; la interpretación permanece BLOQUEADA.
 
 CI del commit f3d440f: typecheck/build Área 2 correcto, suite Área 2 818/818, test vivo de los 90 recursos correcto y prueba real de integración 2→3 correcta. La suite de Área 3 falla en zh-Hans; Área 1 mantiene errores de integridad de referencias CLDR/UCD. Ninguna carpeta fuera de 2/ fue modificada.

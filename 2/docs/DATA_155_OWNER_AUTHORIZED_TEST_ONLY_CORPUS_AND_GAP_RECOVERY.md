@@ -1,12 +1,16 @@
-## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
+> **POLÍTICA VIGENTE — 2026-12-06:** DATA-30 puede adquirir/usar corpus externos para desarrollo y entrenamiento bajo DATA-159 y PROJECT_PERMISSIONS.md, con revisión de derechos/licencia/privacidad por recurso. La allowlist cerrada corresponde solo a RUNTIME-30. La evaluación lingüística la realiza el asistente de IA; no se exige validación humana/nativa/independiente externa. Los requisitos de autoría, firmas, derechos y privacidad se mantienen separados. Las entradas históricas incompatibles de este archivo quedan sustituidas y no son instrucciones actuales. Protocolo: DATA-189. Matriz: DATA-190.
 
-Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.
+---
 
-El propietario permite consultar material de terceros, incluido material protegido por derechos de autor, **únicamente como referencia lícita para estudiar y desarrollar de manera independiente recursos y contenido originales del proyecto**. No se autoriza copiar, reproducir, traducir, adaptar, redistribuir, publicar ni incluir obras, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos o recursos derivados de terceros en el producto, sus paquetes o sus datasets. Tampoco se autoriza utilizarlos para entrenar o ajustar modelos del proyecto. Esta autorización no sustituye permisos de titulares ni excepciones legales aplicables.
+## CORRECCIÓN HISTÓRICA DEL PROPIETARIO — SUPERADA EL 2026-12-06
+
+Este bloque registró una restricción temporal de 2026-12-04. **Queda sustituido por la autorización posterior DATA-159 y PROJECT_PERMISSIONS.md, consolidados el 2026-12-06. No es una instrucción vigente para DATA-30.**
+
+La regla histórica permitía solo consulta de referencia. La política actual permite adquirir y utilizar materiales externos para desarrollo/entrenamiento DATA-30 cuando la licencia y los términos cubran la operación concreta; revisar derechos por recurso y no redistribuir sin permiso.
 
 Se pueden estudiar características generales no protegibles (patrones lingüísticos, reglas, estructuras gramaticales, frecuencias agregadas y técnicas) e implementarlas con código propio y contenido redactado desde cero, sin reproducir expresión protegida ni conjuntos sustanciales de las fuentes. Una paráfrasis, traducción, embedding o transformación no elimina automáticamente derechos de autor. Mantener procedencia y notas de auditoría.
 
-**CC0 y dominio público verificado:** no quedan automáticamente autorizados para incorporación o entrenamiento; requieren aprobación específica documentada para el recurso y la operación concreta. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
+**CC0 y dominio público verificado:** pueden utilizarse dentro del alcance acreditado por recurso. CC BY/SA y otras licencias se rigen por sus obligaciones; NC/ND, derechos desconocidos o términos ambiguos se bloquean para la operación incompatible. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias.
 
 ---
 
@@ -113,11 +117,10 @@ Los 19 documentos históricos de DATA-154 no cambian de clasificación por esta 
 Esta aclaración no autoriza copiar código fuente, software, bibliotecas, runtimes o servicios de terceros sin una licencia/permiso propio, ni permite ignorar condiciones de acceso, privacidad o redistribución.
 
 
-## Corrección vigente del alcance (2026-12-04)
+## Nota de corrección documental (2026-12-06)
 
-La autorización amplia citada en versiones anteriores queda revocada. Los materiales protegidos por derechos de autor se consultan únicamente como referencia lícita para desarrollar recursos originales e independientes. No copiar, incorporar al producto, redistribuir ni entrenar/ajustar modelos con esos materiales. Los 19 documentos históricos DATA-154 siguen siendo solo material de prueba y no se reclasifican. CC0/dominio público requieren aprobación específica documentada antes de incorporación o entrenamiento.
+El bloque de revocación de 2026-12-04 que antecede a esta nota queda **sustituido** por la autorización posterior DATA-159 y por PROJECT_PERMISSIONS.md consolidado el 2026-12-06. Para nuevas adquisiciones DATA-30 se permite desarrollo y entrenamiento cuando la licencia/permiso cubra cada operación. Los 19 documentos históricos de DATA-154 siguen siendo solo material de prueba y no se reclasifican retroactivamente. Esta ficha no impone una restricción test-only a las nuevas adquisiciones. La evaluación lingüística la realiza el asistente de IA según DATA-189; no se exige validación humana/nativa independiente. La revisión de derechos, privacidad y términos de acceso se mantiene.
 
+## Binding correction — superseded historical policy
 
-## Binding correction — owner rule dated 2026-12-04
-
-This historical DATA-154 test record does not authorize future copying, training, product integration, or redistribution. The current policy is [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md): third-party copyrighted material may be consulted only as lawful reference for independent original development. The 19 historical documents remain classified as test material for that past execution and must not be promoted into training, gold, or product datasets. CC0/public-domain resources also require specific documented approval before training or product incorporation. Any earlier wording in this file that appears to grant broader permission is superseded.
+The previous reference-only restriction is superseded for DATA-30 by the owner's later DATA-159 authorization and the consolidated PROJECT_PERMISSIONS.md dated 2026-12-06. New DATA-30 acquisitions may be used for development and training when the exact license and terms permit. The 19 historical DATA-154 documents remain test-only and are not retroactively reclassified. Linguistic evaluation is performed by the AI assistant under DATA-189; legal rights, privacy and access checks remain mandatory.

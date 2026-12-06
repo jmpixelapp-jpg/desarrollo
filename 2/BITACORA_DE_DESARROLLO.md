@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE PRECEDENCIA — 2026-12-06:** este documento conserva entradas históricas. Las restricciones reference-only de 2026-12-03 y las exigencias de revisión lingüística humana/nativa quedaron sustituidas para DATA-30 por DATA-159 y DATA-189. DATA-30 puede adquirir corpus externos para desarrollo, pruebas, evaluación y entrenamiento tras revisión de derechos/licencia/términos/privacidad por fuente y release. La evaluación lingüística la realiza el asistente de IA; no se exige validación humana/nativa. Los estados `pending-native-speaker-review` son etiquetas de esquema históricas pendientes de migración, no gates vigentes. Las comprobaciones humanas de autoría, consentimiento, titularidad, derechos y privacidad siguen separadas. La allowlist cerrada de RUNTIME-30 no limita DATA-30. El desarrollo independiente de COMPRENSIÓN-30 continúa en paralelo; los gates solo condicionan la integración/interpretación que dependa de entradas no acreditadas.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.
@@ -2590,7 +2592,7 @@ En la revisión del nuevo preflight se detectó una discrepancia: los contadores
 
 **Validación:** commit de código `94c5cb64977e5d1c59eb66c2b8a83caeaffe7df4`; prueba `f79182813e82612bbb266c389e1192094b1cc039`; versión `a4239e26191484d3adaae71d5438327963eb4b36`; ficha `ebd6ef99efe61123a671667dc5153b7a349bc25c`; estado `65c21056c33267807b890ab08bde5f12c7fb3237`; plan `38a10d9bd533e3b4071c3a7a2f82a2e3793c0c44`. CI del HEAD DATA-28 todavía no verificada en este registro: no se declara aprobación de build/typecheck/tests.
 
-**Resultado de adquisición:** no se recibió ni creó corpus. G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano 0; interpretación BLOQUEADA. Siguiente paso operativo: originales internos reales por cada tag/familia, procedencia/derechos/privacidad, revisión humana independiente, registro en Área 1 e ingesta Ed25519 en Área 2. Los espacios sin originales permanecen not-received.
+**Resultado de adquisición:** no se recibió ni creó corpus. G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano 0; interpretación BLOQUEADA. Siguiente paso operativo: originales internos reales por cada tag/familia, procedencia/derechos/privacidad, evaluación lingüística IA DATA-189, verificación administrativa de autoría cuando corresponda, registro en Área 1 e ingesta trazable en Área 2. Los espacios sin originales permanecen not-received.
 ## DATA-29 — registrar resourceId antes de validar bytes o importar (2026-12-01)
 
 **Objetivo:** impedir que una identidad declarada en un recurso fallido desaparezca del control de duplicados y permita que otro tag BCP 47 use el mismo resourceId.

@@ -44,4 +44,4 @@ La comparación se limita al mismo idioma base. La vista NFKC/minúsculas/espaci
 
 El informe contiene agregados por los 30 idiomas y 97 tags, pero no cuerpos, IDs de documentos, IDs de fuente, huellas comparativas ni hashes individuales. El contador por tag refleja pares que involucran ese tag; una coincidencia entre dos tags se atribuye a ambos, por lo que esos contadores no se suman para reconstruir el total global. El auditor valida que la procedencia declarada siga siendo la del corpus asistido por IA: no humano certificado, no gold y fuera de admisión automática del producto.
 
-**No cambia DATA-30, G-DATA-30, G-EXTRACT-30 ni el bloqueo de interpretación.** La revisión humana y nativa continúa pendiente; esta mejora añade observabilidad de calidad, no sustituye esa revisión.
+**No cambia DATA-30, G-DATA-30, G-EXTRACT-30 ni el bloqueo de interpretación.** La evaluación lingüística IA conforme a DATA-189 continúa pendiente si no existe evidencia registrada; esta mejora añade observabilidad de calidad, no sustituye ni demuestra por sí sola dicha evaluación.

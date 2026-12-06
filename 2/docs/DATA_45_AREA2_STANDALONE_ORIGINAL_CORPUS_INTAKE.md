@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** este workspace y CLI siguen destinados a escritos originales de autoría propia declarada; no se deben reclasificar como propios los corpus externos ni los textos asistidos por IA. La revisión lingüística humana mencionada en esta ficha no es un requisito vigente: el asistente de IA evalúa idioma, variante y calidad conforme a DATA-189. La evidencia de autoría, titularidad, derechos y privacidad se conserva como control separado. El esquema y el preflight que todavía exijan revisión lingüística humana deben migrarse; hasta entonces, describir ese estado como deuda técnica, no como norma del proyecto.
+
 # DATA-45 — intake de originales autónomo en Área 2 (30 idiomas / 97 variantes)
 
 **Paquete:** 0.12.96  

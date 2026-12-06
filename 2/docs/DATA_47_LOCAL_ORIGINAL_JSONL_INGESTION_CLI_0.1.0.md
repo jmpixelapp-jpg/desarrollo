@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** los estados `pending-human-review` y los gates descritos en esta versión reflejan un diseño legado. No se exige revisión humana/nativa para evaluar idioma, variante o calidad: esa evaluación la realiza el asistente de IA según DATA-189. Los controles de autoría, titularidad, derechos, privacidad y autenticidad de las firmas siguen siendo independientes. El CLI y sus recibos todavía deben migrar el estado lingüístico a evidencia DATA-189; no se debe declarar un recurso lingüísticamente validado solo por superar el preflight estructural.
+
 # DATA-47 — importación local de corpus original JSONL (CLI 0.1.0)
 
 **Área:** 2 — adquisición de corpus narrativo propio  

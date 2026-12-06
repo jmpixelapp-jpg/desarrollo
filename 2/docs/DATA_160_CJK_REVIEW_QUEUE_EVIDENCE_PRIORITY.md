@@ -1,3 +1,5 @@
+> **ACLARACIÓN NORMATIVA DATA-189 — 2026-12-06:** los estados `pending-native-linguistic-review` y la referencia a revisión humana nativa describen el flujo histórico de la cola CJK. La evaluación lingüística actual la realiza IA según DATA-189 por idioma/tag; los parsers y reportes que aún exigen revisión nativa deben migrarse. La priorización de candidatos no equivale a evaluación ejecutada ni autoriza inserción automática.
+
 # DATA-160 — priorización reproducible de la cola de revisión CJK
 
 **Integrado en `main`:** PR [#331](https://github.com/jmpixelapp-jpg/desarrollo/pull/331), commit `979ff08ba1f180829b1deac2d67fce27d57330cd`.  

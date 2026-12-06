@@ -25,6 +25,8 @@ Puertas vigentes por fuente: Common Voice v27, texto CC0 únicamente y locale ex
 
 La auditoría de solapamiento `DATA-134` es una operación privada de solo lectura: compara corpus ya preparados con `original-written-*`, emite únicamente métricas agregadas y no autoriza adquirir, entrenar, reexportar ni integrar fuentes. Comando: `npm --prefix 2 run audit:cross-source-owned-overlap`.
 
+La alineación y el estado verificable de esta orden se registran en [DATA-188 — orden maestra y fuentes autorizadas](docs/DATA_188_MASTER_ORDER_POLICY_ALIGNMENT_2026-12-06.md). La prueba DATA-134 de solo lectura queda incluida en la suite normal; las suites heredadas dependientes de corpus históricos siguen excluidas.
+
 La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
 
 La conservación train/holdout por idioma base y tag exacto está documentada en [DATA-161 — conservación de particiones y evidencia CJK por tag](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).

@@ -64,7 +64,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(progress.find(event=>event.event==="neural-training-started")?.languageCount,30);
  assert.ok(progress.filter(event=>event.event==="source-acquired-and-validated").every(event=>!Object.hasOwn(event,"text")&&!Object.hasOwn(event,"sample")));
  assert.equal(result.status,"trained-and-runtime-verified");
- assert.equal(result.trainingKind,"statistical-character-ngram-profile");
+ assert.equal(result.trainingKind,"statistical-profile-and-neural-next-codepoint-model");
  assert.equal(result.languagesTrained,30);
  assert.equal(result.runtimeProfileLanguagesVerified,30);
  assert.ok(result.recordsUsedForTraining>=90);
@@ -74,9 +74,10 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(result.neuralLanguagesTrained,30);
  assert.ok(result.neuralTrainingExamples>0);
  const neural=JSON.parse(await readFile(neuralPath,"utf8"));
- assert.equal(neural.schema,"runtime30-char-context-window-v2");
+ assert.equal(neural.schema,"runtime30-position-aware-char-context-v3");
  assert.equal(neural.contextWindowSize,4);
  assert.equal(neural.languageEmbeddings.length,neural.languageTags.length*neural.embeddingSize);
+ assert.equal(neural.positionEmbeddings.length,neural.contextWindowSize*neural.embeddingSize);
  assert.equal(neural.languageTags.length,30);
  assert.equal(neural.sourceIds.length,30);
  assert.ok(neural.training.examples>0);
@@ -100,6 +101,10 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(neural.manifestSha256,report.provenanceSha256);
  assert.equal(report.languagesTrained,30);
  assert.equal(report.runtimeProfileLanguagesVerified,30);
+ assert.equal(report.runtimeEngineBundleChecks.length,30);
+ assert.equal(report.runtimeEngineBundleLanguagesVerified,30);
+ assert.equal(report.allThreeEnginesExecutedPerLanguage,true);
+ assert.ok(report.runtimeEngineBundleChecks.every(item=>item.allThreeEnginesExecuted&&item.failureCount===0));
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");
  assert.equal(report.withinWorkHoldoutEvaluation.recordsEvaluated,30);
  assert.equal(report.withinWorkHoldoutEvaluation.languagesEvaluated,30);

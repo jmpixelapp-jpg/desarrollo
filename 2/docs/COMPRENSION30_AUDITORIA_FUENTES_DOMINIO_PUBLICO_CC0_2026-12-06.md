@@ -106,6 +106,57 @@ Fuentes:
 - El texto de frases del corpus puede tener licencia CC0 según la versión/exportación; no se debe confundir con audio, voz, identidad de hablantes ni narraciones.
 - Puede servir como señal lingüística auxiliar tras comprobar release/idioma/registro concreto. No es gold de memoria, eventos, causalidad o coherencia narrativa.
 
+
+
+### 3.6 Naturalistic Free Recall Dataset (NFRD) — CC0 declarado, pero no admitido aún
+
+- Artículo: https://www.nature.com/articles/s41597-024-04082-6
+- Depósito OSF: https://osf.io/h2pkv/
+- El artículo declara CC0 1.0 para el depósito. Incluye transcripciones de cuatro estímulos narrativos, recuerdos libres hablados de cientos de participantes, transcripciones de esos recuerdos revisadas por personas y marcas temporales por palabra.
+- Potencial: `memory` (recuerdo libre, omisiones y orden de recuperación), y señal auxiliar para `event`/`temporal`.
+- Bloqueo de derechos: el paquete incluye los cuatro textos y audios de estímulo. La declaración CC0 del depósito no basta por sí sola para probar que los autores/productores de cada narración original dedicaron también sus obras al dominio público/CC0 ni que las transcripciones derivadas puedan reutilizarse sin restricción. Deben verificarse por separado cada narración, su audio, autoría, fuente y relación con las transcripciones de recuerdo.
+- Bloqueo de privacidad/consentimiento: los recalls proceden de participantes humanos y el paquete incluye encuestas/demografía. Se requiere revisar consentimiento y alcance de la cesión para entrenamiento comercial, excluir demografía/cuestionarios y cualquier dato personal/sensible, y comprobar si los recuerdos textuales contienen datos identificables.
+- Decisión: **no descargar ni incorporar todavía**. Mantener como candidato de memoria en espera de evidencia documental de derechos de los cuatro estímulos, consentimiento compatible, revisión de privacidad y autorización en allowlist. Si no se puede demostrar, excluirlo por completo.
+
+Fuentes:
+- https://www.nature.com/articles/s41597-024-04082-6
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC11615391/
+- https://osf.io/h2pkv/
+
+### 3.7 CLEVRER-Humans — CC0, pero no gold narrativo humano admisible
+
+- Material suplementario: https://proceedings.neurips.cc/paper_files/paper/2022/file/32fea358f4811ec6d703e8c17028ce1d-Supplemental-Datasets_and_Benchmarks.pdf#page=11
+- Los autores declaran CC0 para los datos. El recurso contiene descripciones de eventos físicos y grafos de relaciones causales; se obtuvieron descripciones humanas en etapas de crowdsourcing, pero el artículo también describe generación automática de descripciones mediante un modelo a partir de respuestas recogidas.
+- Potencial temático: `event` y `causal`, pero son eventos físicos representados en clips sintéticos, no comprensión de narrativas humanas.
+- Restricción del repositorio: no usar datos sintéticos/automáticamente generados como gold humano ni como aprendizaje de producto. La licencia CC0 resuelve la condición de licencia declarada del conjunto, pero no cambia su naturaleza de dominio (escenas físicas) ni permite presentar las descripciones generadas por máquina como anotación humana.
+- Decisión: **excluido del gold de COMPRENSIÓN-30 y no incorporado**. No convertirlo en cobertura narrativa causal/evento. Solo podría reconsiderarse como evaluación auxiliar separada si una política futura lo autoriza expresamente, preservando la distinción entre respuesta humana, descripción generada y etiqueta de relación.
+
+Fuente:
+- https://proceedings.neurips.cc/paper_files/paper/2022/file/32fea358f4811ec6d703e8c17028ce1d-Supplemental-Datasets_and_Benchmarks.pdf
+
+### 3.8 NEMAR Free Recall of Word Lists — CC0, fuera del dominio narrativo
+
+- Fuente: https://ww2.nemar.org/dataset/on005411
+- Versión: v1.0.0; DOI https://doi.org/10.82901/nemar.on005411
+- El catálogo declara CC0 y describe 48 participantes en una tarea de recuerdo libre de listas de palabras repetidas, con datos conductuales y registros intracraneales.
+- No contiene narraciones ni etiquetas de comprensión de eventos/personajes/relaciones; el recurso es principalmente conductual/neurofisiológico y pesa aproximadamente 157 GB.
+- Decisión: **no incorporar a COMPRENSIÓN-30**. La licencia CC0 es positiva, pero el contenido y la modalidad no satisfacen la necesidad de ejemplos lingüísticos narrativos. No descargar datos clínicos/neurofisiológicos innecesarios.
+
+Fuente:
+- https://ww2.nemar.org/dataset/on005411
+
+### 3.9 The “Narratives” fMRI dataset — CC0 parcial, estímulos no despejados
+
+- Artículo: https://www.nature.com/articles/s41597-021-01033-3
+- OpenNeuro: https://openneuro.org/datasets/ds002345
+- El artículo indica que los datos MRI y metadatos se publican bajo CC0. También contiene estímulos narrativos, transcripciones temporizadas y derivados; esa declaración específica sobre MRI/metadatos no prueba que los textos/audios narrativos subyacentes sean CC0 ni que las transcripciones de estímulos puedan incorporarse.
+- Las respuestas de comprensión/recuerdo y los datos derivados deben revisarse por separado para derechos de los estímulos, consentimiento y privacidad.
+- Decisión: **no admitir como corpus textual** hasta obtener licencia explícita y trazable para cada estímulo/transcripción y revisar el consentimiento. La licencia CC0 de neuroimagen/metadatos no se extiende por inferencia a la obra literaria/audio.
+
+Fuentes:
+- https://www.nature.com/articles/s41597-021-01033-3
+- https://openneuro.org/datasets/ds002345
+
 ## 4. Fuentes descartadas bajo el filtro solicitado
 
 | Fuente | Motivo de exclusión |

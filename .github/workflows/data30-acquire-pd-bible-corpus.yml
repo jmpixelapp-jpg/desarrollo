@@ -1,0 +1,97 @@
+name: DATA-30 acquire pinned per-edition Public Domain and CC0 scripture corpus
+
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - ".github/workflows/data30-acquire-pd-bible-corpus.yml"
+      - "2/scripts/acquire-pd-bible-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/data/source-manifests/PD_TEXT_CORPUS_BIBLE_RIGHTS_2026-12-06.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-pd-bible-corpus-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    name: Sparse-checkout only verified PD/CC0 editions and create aligned examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Sparse-checkout only the seven approved edition directories at the pinned commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_DIR="$RUNNER_TEMP/pd-text-corpus"
+          PINNED="0bf4ed97ed6f115a37d9254d75f94bf97d0eab92"
+          git clone --filter=blob:none --no-checkout https://github.com/sangchy1972/pd-text-corpus.git "$SOURCE_DIR"
+          git -C "$SOURCE_DIR" sparse-checkout init --cone
+          git -C "$SOURCE_DIR" sparse-checkout set README.md LICENSE \
+            bibles/en bibles/en-bsb bibles/zh-Hant bibles/zh-Hans \
+            bibles/de bibles/fr bibles/es
+          git -C "$SOURCE_DIR" checkout "$PINNED"
+          test "$(git -C "$SOURCE_DIR" rev-parse HEAD)" = "$PINNED"
+          for excluded in pt es-bes es-pddpt pt-blivre; do
+            if [[ -e "$SOURCE_DIR/bibles/$excluded" ]]; then
+              echo "::error::Excluded edition was checked out: $excluded"
+              exit 1
+            fi
+          done
+          echo "SOURCE_DIR=$SOURCE_DIR" >> "$GITHUB_ENV"
+
+      - name: Syntax-check and import only pinned Public Domain/CC0 editions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check 2/scripts/acquire-pd-bible-corpus.mjs
+          OUT="$RUNNER_TEMP/data30/bible"
+          mkdir -p "$OUT"
+          chmod 700 "$OUT"
+          node 2/scripts/acquire-pd-bible-corpus.mjs \
+            "$SOURCE_DIR" "$OUT" \
+            "2/data/source-manifests/PD_TEXT_CORPUS_BIBLE_RIGHTS_2026-12-06.json" \
+            | tee "$RUNNER_TEMP/pd-bible-acquisition.log"
+
+      - name: Verify edition rights, task outputs, and provenance manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module - <<'NODE'
+          import fs from "node:fs";
+          const m = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/data30/bible/ACQUISITION-MANIFEST.json", "utf8"));
+          if (m.status !== "PD_BIBLE_CORPUS_PER_EDITION_PD_CC0_ACQUIRED") throw new Error("Unexpected acquisition status");
+          const expected = ["en","en-bsb","zh-Hant","zh-Hans","de","fr","es"];
+          if (JSON.stringify(m.acceptedEditionCodes) !== JSON.stringify(expected)) throw new Error("Edition allowlist mismatch");
+          if (m.sourceTextIncludedInManifest !== false) throw new Error("Manifest must not contain source text");
+          for (const task of ["language-recognition","syntax","context","comprehension","generation","translation","semantics","regional-variant"]) {
+            if (!m.taskCounts[task] || m.taskCounts[task].train < 1) throw new Error("Missing train examples for " + task);
+          }
+          for (const split of ["train","dev","test"]) {
+            if (!fs.existsSync(process.env.RUNNER_TEMP + "/data30/bible/" + split + ".jsonl")) throw new Error("Missing split " + split);
+          }
+          console.log(JSON.stringify({status:m.status,acceptedEditionCodes:m.acceptedEditionCodes,taskCounts:m.taskCounts,pairCount:m.pairStats.length}));
+          NODE
+
+      - name: Publish PD/CC0 scripture task examples
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-pd-bible-corpus-task-examples-\${{ github.run_id }}
+          path: \${{ runner.temp }}/data30/bible/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove private source checkout and staged files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/pd-text-corpus" "$RUNNER_TEMP/data30" "$RUNNER_TEMP/pd-bible-acquisition.log"

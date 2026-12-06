@@ -60,9 +60,9 @@ async function inspectCandidate(file,catalog,library){
   rowStart:0,rowEnd:rowsToScan,includeRowIndex:true
  });
  const summary=summarizePleiasMetadataRows(rows,catalog);
- const eligibleByTag=Object.create(null),eligibleByBase=Object.create(null);
+ const eligibleByTag=Object.create(null),eligibleByBase=Object.create(null),eligibleLongByBase=Object.create(null);
  const rawLicenseCounts=Object.create(null),eligibleLicenseCounts=Object.create(null);
- let publicDomainRows=0,cc0Rows=0,eligibleRows=0,eligibleWithHttps=0,eligibleWithTitleCreator=0;
+ let publicDomainRows=0,cc0Rows=0,eligibleRows=0,eligibleLongDocumentRows=0,eligibleWithHttps=0,eligibleWithTitleCreator=0;
  let eligibleExactTagRows=0;
  for(const row of rows){
   if(!row||row.open_type!=="Open Culture")continue;
@@ -84,6 +84,11 @@ async function inspectCandidate(file,catalog,library){
   eligibleRows++;
   eligibleByTag[mapped.languageTag]=(eligibleByTag[mapped.languageTag]??0)+1;
   eligibleByBase[mapped.baseLanguage]=(eligibleByBase[mapped.baseLanguage]??0)+1;
+  const wordCount=Number(row.word_count);
+  if(Number.isFinite(wordCount)&&wordCount>=100){
+   eligibleLongDocumentRows++;
+   eligibleLongByBase[mapped.baseLanguage]=(eligibleLongByBase[mapped.baseLanguage]??0)+1;
+  }
   if(mapped.languageTagWasExact&&mapped.languageTag!==mapped.baseLanguage)eligibleExactTagRows++;
  }
  const exactTags=Object.keys(eligibleByTag).sort();
@@ -93,7 +98,7 @@ async function inspectCandidate(file,catalog,library){
   rowCount,metadataRowsScanned:rows.length,metadataScanComplete:rows.length===rowCount,
   rangeBytesTransferred:rangeFile.transferredBytes,rangeRequests:rangeFile.requestCount,
   openCultureRows:summary.openCultureRows,
-  publicDomainRows,cc0Rows,eligiblePublicDomainOrCc0Rows:eligibleRows,
+  publicDomainRows,cc0Rows,eligiblePublicDomainOrCc0Rows:eligibleRows,eligibleLongDocumentRows,eligibleLongRowsByBase:eligibleLongByBase,
   eligibleWithHttps,eligibleWithTitleCreator,eligibleExactRegionalRows:eligibleExactTagRows,
   eligibleExactTagCount:exactTags.length,eligibleExactTags:exactTags,
   eligibleRegionalTags:regionalTags,eligibleBaseLanguageCount:Object.keys(eligibleByBase).length,
@@ -127,6 +132,7 @@ async function main(){
   (b.eligibleExactRegionalRows-a.eligibleExactRegionalRows)||
   (b.eligibleExactTagCount-a.eligibleExactTagCount)||
   (b.eligibleBaseLanguageCount-a.eligibleBaseLanguageCount)||
+  (b.eligibleLongDocumentRows-a.eligibleLongDocumentRows)||
   (b.eligiblePublicDomainOrCc0Rows-a.eligiblePublicDomainOrCc0Rows)||
   (a.sizeBytes-b.sizeBytes)
  );

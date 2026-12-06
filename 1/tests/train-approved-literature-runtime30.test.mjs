@@ -49,6 +49,9 @@ test("training options are bounded and require private output outside the reposi
  assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=3999"]),{code:"INVALID_ARGUMENT"});
  assert.throws(()=>parseApprovedTrainingOptions(["--output="+path.resolve("dist/profile.json")]),{code:"OUTPUT_PATH_INSIDE_REPOSITORY"});
  assert.throws(()=>parseApprovedTrainingOptions(["--download=true"]),{code:"INVALID_ARGUMENT"});
+ const resumePath=path.join(os.tmpdir(),"runtime30-private","neural.json");
+ assert.equal(parseApprovedTrainingOptions(["--resume-neural-checkpoint="+resumePath]).resumeNeuralCheckpointPath,resumePath);
+ assert.throws(()=>parseApprovedTrainingOptions(["--resume-neural-checkpoint="+path.resolve("1/private.json")]),{code:"OUTPUT_PATH_INSIDE_REPOSITORY"});
 });
 test("multi-source allowlisted training aggregates works across 30 languages and verifies private runtime engines",async()=>{
  const root=await temporaryDirectory();
@@ -214,6 +217,21 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.equal(serialized.includes("語言"),false);
  assert.equal(serialized.includes("ngram"),true);
  assert.ok(result.profileBytes>0);
+ const secondOutput=path.join(root,"runtime30-resumed-profile.json");
+ const resumed=await trainApprovedLiteratureRuntime30({
+  outputPath:secondOutput,
+  reportPath:secondOutput.replace(/\.json$/u,".report.json"),
+  resumeNeuralCheckpointPath:neuralPath,
+  maxCodePoints:4000,
+  overwrite:false
+ },{
+  validateImpl:fakeValidation
+ });
+ const resumedNeural=JSON.parse(await readFile(secondOutput.replace(/\.json$/u,".neural-checkpoint.json"),"utf8"));
+ assert.equal(resumedNeural.epochs,neural.epochs,"unchanged source versions must not be trained twice");
+ assert.equal(resumedNeural.training.examples,neural.training.examples);
+ assert.deepEqual(resumedNeural.sourceIds,neural.sourceIds);
+ assert.equal(resumed.neuralLanguagesTrained,30);
 });
 test("only exact owner-listed sources enter the trainer",async()=>{
  const root=await temporaryDirectory();

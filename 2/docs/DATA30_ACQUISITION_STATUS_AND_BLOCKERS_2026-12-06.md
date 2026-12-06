@@ -97,7 +97,7 @@ El constructor ya no usa el corpus original ni proxies derivados de ese corpus. 
 - Wikidata relaciones `47644011528`: in progress, sin artefacto; las dos consultas antiguas se cancelaron.
 - Wikidata Lexemes `47643566602`: success, 10.280/657/642 filas train/dev/test, 27/30 idiomas con datos, artefacto CC0 publicado.
 - UD estricta `47643072407`: success; 1 treebank PD/CC0 (Old Turkish), sin tag DATA-30 y cero filas importadas.
-- Las ejecuciones antiguas `47641775063` y `47643857085` del entrenamiento mixto fueron canceladas antes del paso de entrenamiento; `47641744127` también fue cancelado. Los runs antiguos `47641106870`, `47641775063`, `47641744127` y `47643857085` fueron cancelados antes de producir un checkpoint utilizable. El run mixto `47644343572` superó sintaxis y tests, pero sigue esperando los seis artefactos; el paso de entrenamiento aún no ha comenzado. No hay checkpoint de nueve objetivos válido en esta actualización.
+- Las ejecuciones antiguas `47641775063` y `47643857085` del entrenamiento mixto fueron canceladas antes del paso de entrenamiento; `47641744127` también fue cancelado. Los runs antiguos `47641106870`, `47641775063`, `47641744127` y `47643857085` fueron cancelados antes de producir un checkpoint utilizable. El run mixto `47644343572` superó sintaxis y tests, pero sigue esperando los seis artefactos; el paso de entrenamiento aún no ha comenzado. La validación independiente `47644343528` terminó success: `node --check`, `python -m py_compile` y `npm test` pasaron. No hay checkpoint de nueve objetivos válido en esta actualización.
 
 ## Próximos pasos bloqueantes
 

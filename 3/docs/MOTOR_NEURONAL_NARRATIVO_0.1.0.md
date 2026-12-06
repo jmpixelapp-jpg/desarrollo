@@ -70,3 +70,10 @@ El comando `npm run neural:train` consume un JSONL privado en `3/.private-traini
 Para exigir las ocho tareas en las 97 variantes: `npm run neural:train -- --require-all-97`. El checkpoint se escribe en el mismo espacio privado y nunca se versiona. El artefacto contiene pesos y metadatos agregados, no textos.
 
 La tubería `analyzeMultilingualComprehensionCandidates` acepta `neuralModel` y `neuralTasks` opcionales. El modelo puntúa hasta 100 unidades ortográficas del snapshot; cada salida permanece como hipótesis no confirmada, sin promoverla a hecho, gold ni resultado de producción.
+
+
+### Primer entrenamiento externo acotado
+
+`npm run neural:train:litbank` ejecuta una primera tanda real con anotaciones del release fijado de LitBank (CC BY 4.0, obra subyacente revisada como dominio público en Brasil y EE. UU.). Produce un checkpoint privado en `3/.private-training-corpus/comprehension30/`. Esta muestra entrena cuatro cabezas de clasificación derivadas de anotaciones (personas, eventos, menciones de referencia y diálogo atribuido); no entrena memoria, cronología, causalidad ni coherencia global. Es un solo capítulo inglés, sin holdout independiente: sus métricas de entrenamiento son diagnósticas, no una evaluación de generalización.
+
+StorySparkQA se admite por una compuerta separada y valida 19 pares QA/9 secciones del release MIT fijado. Su carga acredita integridad y disponibilidad del benchmark, no exactitud del modelo. Ninguna de estas dos muestras acredita cobertura de 30 idiomas o 97 variantes.

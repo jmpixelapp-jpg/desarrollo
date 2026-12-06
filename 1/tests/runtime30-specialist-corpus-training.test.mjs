@@ -30,8 +30,14 @@ test("all nine specialist objectives receive language-specific corpus signals in
     assert.equal(Object.keys(language.layers).length,9);
     if(["zh","ja","th"].includes(language.languageTag)) {
       assert.ok(language.sentenceCount>=2,"CJK/Thai sentence boundaries must not depend on spaces");
+    }
+    if(["zh","ja","th","vi"].includes(language.languageTag)) {
       assert.equal(language.tokenizationStrategy,
-        typeof Intl.Segmenter === "function" ? "icu-word-segmentation" : "unicode-codepoint-fallback");
+        typeof Intl.Segmenter === "function"
+          ? "icu-word-segmentation"
+          : ["zh","ja","th"].includes(language.languageTag)
+            ? "unicode-codepoint-fallback"
+            : "unicode-letter-number-runs");
     } else {
       assert.equal(language.tokenizationStrategy,"unicode-letter-number-runs");
     }

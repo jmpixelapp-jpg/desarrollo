@@ -5,7 +5,7 @@ export function classifyData30Rights(readme, license) {
   const match = readmeText.match(/^\s*(?:\*\*)?License(?:\*\*)?\s*:\s*(.+?)\s*$/imu);
   const declared = (match?.[1] ?? "").trim().toLowerCase().replace(/\s+/gu, " ");
   const evidence = (readmeText + "\n" + licenseText).toLowerCase();
-  const hasExcludedTerms = /\b(?:cc\s*by(?:[- ]sa)?[- ]nc|nc|non[ -]?commercial|nd|no[ -]?derivatives|c-uda|gpl|apache)\b/iu.test(evidence);
+  const hasExcludedTerms = /(?:\bcc[- ]?by\b|creativecommons\.org\/licenses\/by(?:-sa)?\/|\bnon[ -]?commercial\b|\bno[ -]?derivatives\b|\bnd\b|\bnc\b|\bc-uda\b|\bgpl\b|\bapache\b)/iu.test(evidence);
   if (hasExcludedTerms) {
     return { readmeLicense: match?.[1]?.trim() ?? "", licenseFileExcerpt: licenseText.trim().slice(0, 12000), classification: "EXCLUDED_NON_PD_CC0_OR_RESTRICTIVE" };
   }

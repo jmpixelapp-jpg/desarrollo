@@ -4,7 +4,9 @@
 **Estado:** especificación operativa; no declara adquisiciones recibidas  
 **Versión:** 1.0.0  
 **Alcance:** 30 idiomas base y 97 etiquetas BCP-47  
-**Procedencia de este intake:** únicamente material original creado específicamente para el proyecto. Este procedimiento no incorpora corpus externos al corpus original propio; los datasets externos para entrenamiento/evaluación se gestionan por separado según docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md.
+**Procedencia de este intake:** únicamente material original creado específicamente para el proyecto. Este procedimiento regula la recepción, revisión y admisión del corpus original propio y la evidencia humana; no es el procedimiento de adquisición de datasets externos. Los corpus externos se gestionan en un carril separado y pueden utilizarse como datos para desarrollo, entrenamiento, calibración, regresión y evaluación conforme a `docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md`, previa admisión individual de cada fuente/release/finalidad. No contabilizar esos datos como corpus original propio ni como gold humano independiente.
+
+> **Precedencia y separación de carriles (2026-12-06):** las referencias a `admitted-reference-only`, `countsAsHumanCorpus: false`, originales creados para el proyecto y revisión humana describen exclusivamente el flujo de admisión de contribuciones humanas originales de este procedimiento. No limitan ni sustituyen el carril de corpus externos autorizado en la política específica de COMPRENSIÓN-30. Una fuente externa admitida debe registrarse y custodiarse en su propio manifiesto y no se convierte por ello en contribución humana propia.
 
 ## 1. Objetivo y límites
 

@@ -338,6 +338,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const profileSha256=sha256(profileJson);
  const profileBytes=Buffer.byteLength(profileJson,"utf8");
  dependencies.onProgress?.(Object.freeze({event:"statistical-profile-trained",languageCount:profile.languageCount,trainingRecords:profile.totalRecords,profileSha256,profileBytes}));
+ const previousNeuralSources=new Set(previousNeuralCheckpoint?.sourceIds??[]);
+ const unseenNeuralDocuments=neuralTrainingDocuments.filter(document=>!previousNeuralSources.has(document.sourceId));
  dependencies.onProgress?.(Object.freeze({
   event:"neural-training-started",
   languageCount:30,
@@ -345,8 +347,6 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   contiguousSequencesPerLanguage:12,
   contextWindowSize:8
  }));
- const previousNeuralSources=new Set(previousNeuralCheckpoint?.sourceIds??[]);
- const unseenNeuralDocuments=neuralTrainingDocuments.filter(document=>!previousNeuralSources.has(document.sourceId));
  const neuralCodePointBudget=previousNeuralCheckpoint
   ?NEURAL_MAX_CUMULATIVE_EXAMPLES-previousNeuralCheckpoint.training.examples
   :NEURAL_INITIAL_EXAMPLE_BUDGET;

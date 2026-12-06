@@ -330,6 +330,60 @@ Ruta controlada propuesta, todavía no ejecutada:
 
 Esta ruta requiere trabajo humano autorizado y revisión jurídica por obra; el repositorio no debe simular que ya se obtuvieron esos datos.
 
+### 4.22 Brahe-Novels — paquete CC0 declarado con anotaciones mixtas; no gold humano admisible
+
+- Ficha: https://huggingface.co/datasets/Pclanglais/Brahe-Novels
+- La ficha indica licencia `cc0-1.0`, 8.226 filas y 25,8 MB; contiene fragmentos narrativos y campos como resumen, tropo, arco narrativo, enunciación, tono, género, personajes activos y tiempo diegético.
+- El propio responsable declara que las anotaciones son una mezcla de anotaciones sintéticas y manuales. La ficha no proporciona un campo fiable para separar, por fila, qué anotación fue humana, cuál sintética y cuál híbrida.
+- La afirmación de que datos sintéticos son dominio público según una interpretación del Copyright Office estadounidense no prueba su condición jurídica en Brasil ni convierte esas etiquetas en gold humano.
+- Los textos proceden mayoritariamente de Project Gutenberg; no se facilita en la vista auditada un manifiesto legal por obra/edición que pruebe PD en Brasil. La presencia de textos en español, portugués y otros idiomas exige comprobar autor, traductor, editor y transcriptor individualmente.
+- Decisión: **no incorporar como gold, entrenamiento ni evaluación oficial**. Se conserva como candidato de investigación para estudiar un esquema de metadatos de narrativa, sujeto a separar etiquetas humanas/sintéticas, validar la procedencia y revisar cada obra. No inferir que las 8.226 filas son anotaciones humanas.
+
+### 4.23 ScANT — anotación narrativa relevante, licencia incompatible
+
+- Paper: https://ceur-ws.org/Vol-3370/paper15.pdf
+- DOI de corpus y guías: https://doi.org/10.15131/shef.data.21517908
+- Contiene 14 capítulos de seis fuentes, 2.796 oraciones y 55.635 palabras, con segmentación manual de escenas; dos estudiantes doctorales nativos anotaron el corpus.
+- La licencia declarada para corpus y guías es CC BY-NC 4.0. El artículo incluye además una obra infantil con permiso específico del autor, no dominio público.
+- Las otras obras incluyen títulos Gutenberg que se declaran fuera de copyright en EE. UU./Reino Unido, lo que no despeja derechos de las anotaciones CC BY-NC ni garantiza PD en Brasil.
+- Decisión: **excluido**. La estructura de SceneML y las definiciones de escena/relaciones narrativas pueden consultarse como referencia técnica, sin copiar el corpus ni sus anotaciones.
+
+### 4.24 Igbosyncorp — recurso CC0 de narrativas orales, candidato limitado y sensible a procedencia
+
+- Harvard Dataverse: https://doi.org/10.7910/DVN/YB9FWK
+- La ficha de depósito declara CC0 1.0. Describe narrativas orales en igbo, 110 grabaciones, transcripciones ELAN; subconjunto gold de 90 minutos (19.722 palabras / 2.761 oraciones) con transcripción fonética y ortográfica, traducción al inglés, glosas y etiquetas POS. El resto se describe como non-gold.
+- El registro declara consentimiento de consultores para publicar en acceso abierto; no obstante, antes de incorporar se debe revisar el documento de consentimiento, los archivos de metadatos demográficos, los identificadores, la correspondencia audio/transcripción y cualquier dato personal o cultural sensible.
+- El conjunto no contiene anotaciones explícitas de las ocho habilidades narrativas. Su posible valor es un recurso lingüístico auxiliar y una fuente de narrativas orales para una eventual anotación humana nueva, si la política y el consentimiento cubren expresamente ese uso.
+- Decisión: **candidato CC0 en cuarentena; no descargado ni incorporado**. No incluir audio ni metadatos demográficos en DATA-30. Evaluar únicamente transcripciones/textos tras confirmar consentimiento, anonimización, licencia de cada capa y derechos de traducciones/glosas.
+
+### 4.25 N2 Narrative Corpus — no se puede usar en bloque
+
+- Sitio del proyecto: https://narrative.csail.mit.edu/n2/
+- El corpus declara 96 historias y 42.280 palabras, anotadas en múltiples capas sintácticas y semánticas. Aproximadamente la mitad procede de una colección del Center for Strategic Communication y está sujeta a un Data-Use Agreement, con restricciones FOUO y acceso limitado a participantes del programa DARPA N2.
+- No hay una dedicación CC0/PD general que cubra todas las historias y anotaciones. El acuerdo restringido impide admitir el corpus completo.
+- Decisión: **excluido en bloque**. No acceder ni copiar el subconjunto restringido. Cualquier obra restante requeriría licencia y procedencia individual demostrada antes de consideración.
+
+### 4.26 Narrative Framing Corpus — fuente textual CC0 no transmite derechos a anotaciones MIT
+
+- Paper: https://aclanthology.org/2023.acl-long.486/
+- El estudio utiliza 428 artículos de noticias NELA 2017–2019, que declara CC0 1.0; sin embargo, publica el Narrative Frames Corpus y su código bajo licencia MIT.
+- Incluye etiquetas de marcos, entidades, roles narrativos y categorías de stakeholders. MIT no equivale a PD/CC0 bajo la política del proyecto. El hecho de que los artículos fuente sean CC0 no cambia la licencia de las anotaciones.
+- Decisión: **excluido como dataset anotado**. Los artículos NELA podrían estudiarse como fuentes de texto por separado, pero cada artículo requiere procedencia, licencia CC0 efectiva y verificación de jurisdicción; no se importó nada.
+
+### 4.27 REDEWIEDERGABE — anotación narrativa humana útil, condiciones de uso insuficientes
+
+- Recurso: https://lrec2020.lrec-conf.org/en/shared-lrs/
+- Corpus histórico alemán con aproximadamente 490.000 tokens, textos narrativos y periodísticos (1840–1920), anotación de representación de habla/pensamiento/escritura directa, indirecta y libre indirecta, medio, frase de encuadre y fuente. La ficha informa consenso de dos anotadores independientes y formatos TEI, XMI y CoNLL.
+- La ficha indica “Conditions of use: Freely Available” pero no establece una licencia CC0 ni una prueba suficiente de dominio público de las anotaciones.
+- Decisión: **bloqueado** hasta recibir una licencia PD/CC0 verificable que cubra texto y anotaciones, además de revisión de derechos por obra. “Freely available” no equivale a CC0.
+
+### 4.28 Thai Sentence Boundaries — subconjunto CC0 pequeño, solo auxiliar de segmentación
+
+- Repositorio: https://github.com/capytron/thai-sentence-boundaries
+- Declara 905 oraciones verificadas manualmente en ocho registros. El campo `license` distingue 26 documentos CC0 (incluye literatura PD, estatutos, un registro de diálogo novelístico y prosa) de 150 documentos Tatoeba CC BY 2.0-FR.
+- El repositorio recomienda filtrar estrictamente por `license`; la mezcla total no se puede incorporar en bloque. Las anotaciones son límites de oración, no gold de las ocho tareas narrativas.
+- Decisión: **solo candidato auxiliar CC0 para pruebas de segmentación tailandesa**, sujeto a fijar commit, revisar la lista exacta de 26 documentos, verificar obras y hashes. Excluir todas las filas CC-BY y no usarlo para declarar cobertura narrativa.
+
 ## 5. Matriz de cobertura para COMPRENSIÓN-30
 
 | Habilidad | Candidato con evidencia PD/CC0 actual | Estado |

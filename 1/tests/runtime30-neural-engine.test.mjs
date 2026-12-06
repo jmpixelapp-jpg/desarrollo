@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   Runtime30NeuralEngine,
+  evaluateRuntime30NeuralModel,
   parseRuntime30NeuralCheckpoint,
   predictRuntime30NextCodePoint,
   serializeRuntime30NeuralCheckpoint,
@@ -60,4 +61,19 @@ test("exposes neural evidence to the common runtime contract without claiming se
   assert.equal(response.evidence[0]?.layer, "orthography");
   assert.equal(response.evidence[0]?.status, "candidate");
   assert.match(response.diagnostics[0] ?? "", /not a semantic or syntactic parser/);
+});
+
+test("evaluates disjoint holdout data with per-language metrics and provenance guard",()=>{
+  const checkpoint=trainRuntime30NeuralModel(docs,options);
+  const report=evaluateRuntime30NeuralModel(checkpoint,[
+    {sourceId:"source-en",languageTag:"en",text:"the cat slept by the door"},
+    {sourceId:"source-es",languageTag:"es",text:"el gato duerme junto a la puerta"},
+  ]);
+  assert.equal(report.languagesEvaluated,2);
+  assert.ok(report.examples>0);
+  assert.ok(Number.isFinite(report.meanNegativeLogLikelihood));
+  assert.ok(report.nextCodePointTop1Accuracy>=0&&report.nextCodePointTop1Accuracy<=1);
+  assert.throws(()=>evaluateRuntime30NeuralModel(checkpoint,[
+    {sourceId:"not-approved",languageTag:"en",text:"una frase"}
+  ]),/not in the checkpoint provenance/);
 });

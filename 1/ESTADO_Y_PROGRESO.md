@@ -1,3 +1,15 @@
+## 2026-12-06 — integridad del checkpoint neuronal y trazabilidad del estado v0.3.0
+
+- Frente neuronal: endurecida la validación del checkpoint privado. Ahora se rechazan dimensiones incoherentes, tensores no finitos, vocabulario duplicado o sin `<unk>` final, tags de idioma y fuentes duplicados/vacíos, metadatos de modelo ausentes, hiperparámetros inválidos y ledger de pérdidas por época incompleto o no finito.
+- Regresiones añadidas: corrupción de procedencia, tags, vocabulario, ledger, pérdida y dimensiones; además, rechazo explícito de checkpoint sin ledger de entrenamiento.
+- Documentación reconciliada: arquitectura de tres motores y guía neuronal actualizadas para describir el modelo contextual v0.3.0 (ventana de cuatro puntos, embeddings de idioma y posiciones relativas), sin presentarlo como parser o comprensión semántica.
+- Commits de implementación: `d9010a9657013c284c9778fe7d128922d89b58fd`, `2b2ae988a93db012fd7800678be62560c5da0e0b`, `d3ce97465a1e0cb95793ee92a26520b1d7485d06`. Commits de documentación: `5458afa760324120799b8214b00efb7635207173`, `e2449267ae2d6b0d30e8488628606d72cc1045c0`.
+- Evidencia CI previa al cambio: Área 1 [`47618690900`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690900) PASS en Node 26 (Ubuntu, Windows y macOS), build/type-check, suite y auditoría de paquetes propios. Integración cruzada [`47618690797`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47618690797) PASS.
+- Estado de validación de los nuevos cambios: la ejecución focal [`47620572341`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47620572341) y las suites completas asociadas al commit `d3ce974` están en curso/cola; no se atribuye PASS hasta que concluyan. El entrenamiento real más reciente [`47620581847`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47620581847) está en cola; no se declara checkpoint neuronal real entrenado ni persistido.
+- Alcance no alterado: solo las 30 fuentes exactas de la allowlist; texto bruto y pesos/checkpoints fuera del repositorio público; sin modelos, pesos, código o servicios neuronales de terceros. La cobertura objetivo sigue siendo 30 idiomas y 97 variantes, sin inferir aceptación de variantes a partir de cobertura de tags.
+
+---
+
 ## 2026-12-06 — entrenamiento neuronal conectado al corpus autorizado e integración concurrente de motores
 
 ## 2026-12-06 — los tres motores ya tienen adaptadores al contrato común

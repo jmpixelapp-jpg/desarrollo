@@ -385,3 +385,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Se precisó en la [auditoría técnica histórica](docs/AUDITORIA_CONTINUIDAD_TECNICA_Y_PERMISOS_2026-12-04.md) la separación entre corpus externos y originales propios.
 - Se fechó como histórico el estado del [bloqueo de integración Área 2](docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md), evitando presentarlo como bloqueo actual sin comprobar CI.
 - Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).
+
+## Undécima tanda de reconciliación (2026-12-06)
+
+- Se reclasificó como histórico el [mandato P0 de entrega del 3 de diciembre](INSTRUCCIONES_IA.md), para que no desplace el mandato vigente de siete capacidades.
+- Se aclaró que el [informe de desarrollo lingüístico](ESTADO_FASE_3_INTERPRETACION_30_IDIOMAS.md) cubre cinco líneas técnicas dentro del objetivo normativo de siete capacidades.
+- Se marcó como transcurrida la fecha del [sprint de 48 horas](SPRINT_ENTREGA_48_HORAS.md) y se separó su contexto de integración de la política de corpus externos.
+- Evidencia: [auditoría de reconciliación](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md).

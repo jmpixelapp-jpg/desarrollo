@@ -289,7 +289,8 @@ export const findCommonVoiceValidatedTsvFiles = findCommonVoiceValidatedSentence
 
 export function buildCommonVoiceMdcMetadataApiUrl(path) {
   if (typeof path !== "string" || !path.trim()) throw new TypeError("MDC metadata path must be non-empty.");
-  const relativePath = path.replace(/^\\/+|^\\/+/u, "");
+  let relativePath = path;
+  while (relativePath.startsWith("/")) relativePath = relativePath.slice(1);
   return new URL(relativePath, "https://mozilladatacollective.com/api/");
 }
 

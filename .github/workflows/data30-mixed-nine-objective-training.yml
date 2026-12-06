@@ -85,7 +85,13 @@ jobs:
           mcv_success="$(jq -c '[.workflow_runs[] | select(.conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$mcv_response")"
           if [[ -n "$mcv_success" ]]; then
             mcv_run_id="$(jq -r '.id' <<< "$mcv_success")"
-            download_artifact "data30-acquire-mcv-lid.yml" "$mcv_run_id" "$RUNNER_TEMP/data30/sources/mcv"
+            mcv_artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$mcv_run_id/artifacts")"
+            mcv_artifact_name="$(jq -r '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .name // empty' <<< "$mcv_artifacts")"
+            if [[ -n "$mcv_artifact_name" ]]; then
+              download_artifact "data30-acquire-mcv-lid.yml" "$mcv_run_id" "$RUNNER_TEMP/data30/sources/mcv"
+            else
+              echo "Latest Common Voice run had no artifact (likely no MDC_API_KEY); continue with the documented language-recognition proxy."
+            fi
           else
             echo "Common Voice CC0 artifact not found; continue with the documented language-recognition proxy."
           fi

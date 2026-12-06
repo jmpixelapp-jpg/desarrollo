@@ -147,3 +147,30 @@ Para las tres áreas, solo se incorporan textos/datos externos cuando el manifie
 - RUNTIME-30: #47650876394 sigue ejecutando el paso privado de adquisición y entrenamiento. Compilación y verificación de la allowlist completadas; el paso de adquisición/entrenamiento aún no ha concluido. No hay checkpoint v0.4 persistente confirmado al corte.
 - COMPRENSIÓN-30: se restauró el workflow principal a la versión de entrenamiento sobre corpus originales del proyecto y la rama de trabajo ya no contiene archivos de LitBank/StorySparkQA, adaptadores ni scripts externos derivados de esas fuentes. La verificación del árbol de la rama confirma cero rutas residuales con esos nombres. La ejecución #47650914352 sigue excluida por licencia; su artefacto histórico no debe descargarse ni utilizarse. El conector disponible no expone una operación para borrar artefactos de Actions; queda marcado como no autorizado y no reutilizable hasta su expiración automática.
 - La documentación operativa de esta corrección está en esta ficha y el cambio de limpieza se limita a la rama de trabajo de COMPRENSIÓN-30; no se ha incorporado ese contenido a main.
+## 10. Evidencia actualizada — corte 2026-12-06 12:55 UTC
+
+### DATA-30 — nuevos paquetes PD/CC0
+
+- **Tatoeba CC0**, workflow [#47651617936](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651617936): adquisición oficial finalizada; 86.963 frases originales; 20/30 idiomas base; 10 ausentes (el, fa, id, ko, ro, ta, th, tr, ur, vi). Solo frases originales CC0-1.0; excluye traducciones, audio y metadatos de participantes. Se generaron particiones train/dev/test para cinco tareas. Artefacto privado Actions de 17.241.180 bytes, SHA-256 del ZIP `8c1d23deff0ad886b7383e07e1dd79a750f9717654fe1b77cdc5c038e3fb2458`.
+- **PleIAs**, workflow [#47651617969](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651617969): shard fijado por hash, 18 documentos individualmente admitidos como Public Domain (18 PD, 0 CC0), un idioma base y cero tags regionales exactos. Conteos: reconocimiento de idioma 16/1/1; sintaxis 58/3/0; contexto 80/5/5; comprensión 58/3/0; generación 58/3/0 (train/dev/test). No usar este shard como test para sintaxis, comprensión ni generación. Artefacto privado Actions 28.930 bytes, SHA-256 `4674c440a0f99fada0c2ff6f9e6611caa86adda40054101d5a6ca595a7f87de3`.
+- La validación estricta DATA-30 [#47651682837](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651682837) terminó correctamente. La adquisición por edición PD/CC0 de Escrituras [#47651648556](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651648556) está en ejecución; la adquisición de tags exactos Wikidata [#47651617992](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651617992) sigue pendiente.
+- El entrenamiento compartido de nueve objetivos [#47651749456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651749456) sigue pendiente y todavía no tiene jobs. No hay checkpoint DATA-30 conjunto generado en esta tanda. Las adquisiciones Tatoeba y PleIAs no equivalen a que ese entrenamiento haya comenzado.
+
+### COMPRENSIÓN-30 y Área 3
+
+- Entrenamiento del motor narrativo de ocho tareas [#47651741310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651741310): 5.152 ejemplos train, 10.368 ejemplos test, pérdida 0,2837919993, exactitud train 86,04% y test 92,13% contra etiquetas débiles. Checkpoint e informe empaquetados en artefacto Actions privado de 53.661 bytes.
+- **Procedencia:** DATA-77, 1.940 escritos originales generados/auxiliados por IA dentro del proyecto; no son corpus externos PD/CC0 ni textos humanos. Las etiquetas son reglas léxicas/estructurales, humanAuthored=false, goldEvaluation=false, productionEligible=false. El resultado acredita ejecución de entrenamiento, no comprensión humana generalizable ni gold.
+- Área 3 [#47651741315](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47651741315): TypeScript build y **2.888 pruebas aprobadas, 0 fallidas** en el commit de main de esa ejecución.
+- En la rama de trabajo COMPRENSIÓN-30 se corrigió candidateCount: ahora cuenta únicamente resultados no abstendidos, no todos los spans evaluados. También se retiró el comando obsoleto train:external-narrative, que apuntaba a un entrenador ya eliminado por la revisión de licencias. La revisión del árbol de la rama feature/comprension30-external-multitask-v1 confirma que no quedan rutas de datos ni scripts LitBank/StorySparkQA ni el entrenador externo retirado. Commits de corrección: a02d7f6ceb449ceac572c863d0f6f4d19f107eec y 76aed983e9f17d4a07038c786615041ad60ca0c0 (la rama continúa recibiendo commits concurrentes).
+
+### RUNTIME-30
+
+- La ejecución privada [#47650876394](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47650876394) continúa en progreso en el paso de adquisición de obras autorizadas, reanudación del bundle privado y verificación. El build y la validación de allowlist terminaron, pero el paso principal no ha reportado finalización; no se confirma checkpoint v0.4 persistido. No se publican textos ni pesos en el repositorio.
+
+### Próximos hitos bloqueantes
+
+1. Completar Escrituras PD/CC0 y tags exactos; verificar ONU, Wikidata estructurado y Lexemes como artefactos válidos de la misma rama antes de lanzar el entrenamiento compartido.
+2. Conseguir que el workflow de nueve objetivos pase a in_progress, descargue las seis fuentes requeridas, supere los gates de 30 idiomas y publique el checkpoint más el manifiesto/auditoría.
+3. Completar RUNTIME-30 y verificar que el checkpoint privado se conserva realmente; si solo existe en el runner temporal, no cuenta como persistencia.
+4. Mantener COMPRENSIÓN-30 con su corpus original separado del corpus externo y preparar la siguiente ruta de supervisión narrativa solo con documentos individualmente PD/CC0 o CC0 y anotaciones verificables. No convertir tareas de oración de Tatoeba en etiquetas narrativas gold.
+5. Mantener evaluación nativa y gold independiente por idioma, variante y tarea; las métricas weak-label actuales no sustituyen esa validación.

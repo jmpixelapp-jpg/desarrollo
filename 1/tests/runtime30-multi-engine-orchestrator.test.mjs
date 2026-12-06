@@ -152,3 +152,41 @@ test("rejects duplicate evidence identifiers from one engine",async()=>{
   assert.deepEqual(result.unavailableEngines,["statistical"]);
   assert.equal(result.evidence.length,0);
 });
+
+
+test("rejects malformed evidence metadata, non-finite scores and out-of-range spans",async()=>{
+  const invalidItems=[
+    {...evidence("statistical","candidate"),score:Number.NaN},
+    {...evidence("statistical","candidate"),span:{start:-1,end:2}},
+    {...evidence("statistical","candidate"),span:{start:2,end:999}},
+    {...evidence("statistical","candidate"),provenance:[]},
+    {...evidence("statistical","candidate"),scoreMeaning:""},
+    {...evidence("statistical","candidate"),sourceKind:"unknown"},
+  ];
+  for(const invalid of invalidItems){
+    const bundle={
+      statistical:{kind:"statistical",analyze:async()=>response("statistical",[invalid])},
+      linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+    };
+    const result=await analyzeWithRuntime30Engines(bundle,request);
+    assert.equal(result.status,"partial");
+    assert.deepEqual(result.unavailableEngines,["statistical"]);
+    assert.equal(result.evidence.length,0);
+  }
+});
+
+test("rejects empty engine versions and malformed diagnostics",async()=>{
+  const invalidResponses=[
+    {...response("statistical",[]),engineVersion:"  "},
+    {...response("statistical",[]),diagnostics:[42]},
+  ];
+  for(const invalidResponse of invalidResponses){
+    const bundle={
+      statistical:{kind:"statistical",analyze:async()=>invalidResponse},
+      linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+    };
+    const result=await analyzeWithRuntime30Engines(bundle,request);
+    assert.equal(result.status,"partial");
+    assert.deepEqual(result.unavailableEngines,["statistical"]);
+  }
+});

@@ -1,4 +1,4 @@
-name: DATA-30 shared neural engine — seven available objectives
+name: DATA-30 shared neural engine — gated nine-task training
 
 on:
   push:
@@ -7,8 +7,9 @@ on:
     paths:
       - ".github/workflows/data30-shared-multitask-training.yml"
       - "2/scripts/data30-multitask-neural-engine.mjs"
+      - "2/scripts/audit-data30-nine-task-launch-readiness.mjs"
       - "2/scripts/prepare-owned-multitask-proxies.mjs"
-      - "2/data/original-written-corpus-30/**"
+      - "2/data/**"
       - "2/package.json"
       - "2/tsconfig.json"
       - "2/src/**"
@@ -18,15 +19,16 @@ on:
 permissions:
   contents: read
 
+# Queue this strict run behind any already-running DATA-30 job; never cancel it.
 concurrency:
   group: data30-shared-multitask-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  train-seven-available-objectives:
-    name: Prepare owned corpus and jointly train shared DATA-30 neural engine
+  train-nine-objectives:
+    name: Audit and jointly train all nine DATA-30 objectives
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,31 +44,51 @@ jobs:
       - name: Run DATA-30 tests and type checks
         run: npm test --prefix 2
 
-      - name: Prepare provenance-checked private multitask examples and train shared model
+      - name: Require the private, provenance-rich nine-task dataset
         shell: bash
         run: |
           set -euo pipefail
+          DATASET="2/.private-training-corpus/neural-engine/nine-task/train.jsonl"
+          if [[ ! -s "$DATASET" ]]; then
+            echo "::error::Nine-task training is blocked: $DATASET is absent. Acquire and license-audit real supervision for all nine tasks before training. Seven-task proxy data is not a substitute."
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/data30"
           chmod 700 "$RUNNER_TEMP/data30"
-          npm run train:owned-multitask-proxies --prefix 2 2>&1 | tee "$RUNNER_TEMP/data30/training.log"
+          echo "DATASET=$DATASET" >> "$GITHUB_ENV"
 
-      - name: Verify checkpoint and training report exist
+      - name: Audit rights, task-specific supervision, splits, and 97-tag coverage
         shell: bash
         run: |
           set -euo pipefail
-          test -s 2/.private-training-corpus/neural-engine/multitask-proxies/manifest.json
-          find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | grep -q .
-          grep -q '"trainingMode": "shared-parameter-task-subset"' "$RUNNER_TEMP/data30/training.log"
-          grep -q '"activeTasks"' "$RUNNER_TEMP/data30/training.log"
+          node 2/scripts/audit-data30-nine-task-launch-readiness.mjs "$DATASET" | tee "$RUNNER_TEMP/data30/readiness.json"
+          grep -q '"status": "READY_FOR_ENGINE_PREFLIGHT_NOT_TRAINED"' "$RUNNER_TEMP/data30/readiness.json"
 
-      - name: Publish private-model checkpoint and aggregate training evidence
+      - name: Train one shared model on all nine objectives
+        shell: bash
+        run: |
+          set -euo pipefail
+          node 2/scripts/data30-multitask-neural-engine.mjs "$DATASET" --require-all-tags --epochs=8 --seed=DATA30-nine-task-v1 --provenance=verified-public-domain-or-CC0-nine-task-supervision 2>&1 | tee "$RUNNER_TEMP/data30/training.log"
+
+      - name: Verify all nine tasks updated the shared model and checkpoint exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHECKPOINT="$(find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | sort | tail -n 1)"
+          test -n "$CHECKPOINT"
+          grep -q '"trainingMode": "shared-parameter-multitask"' "$RUNNER_TEMP/data30/training.log"
+          for task in language-recognition morphology syntax semantics context comprehension generation translation regional-variant; do
+            grep -q "\"$task\"" "$RUNNER_TEMP/data30/training.log"
+          done
+          cp "$CHECKPOINT" "$RUNNER_TEMP/data30/"
+          echo "Verified checkpoint: $CHECKPOINT"
+
+      - name: Publish private checkpoint and aggregate evidence
         uses: actions/upload-artifact@v4
         with:
-          name: data30-shared-neural-seven-objectives-${{ github.run_id }}
+          name: data30-shared-neural-nine-objectives-${{ github.run_id }}
           path: |
-            2/.private-training-corpus/neural-engine/data30-multitask-*.json
-            2/.private-training-corpus/neural-engine/multitask-proxies/manifest.json
-            ${{ runner.temp }}/data30/training.log
+            ${{ runner.temp }}/data30/*
           if-no-files-found: error
           retention-days: 14
 

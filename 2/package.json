@@ -76,7 +76,8 @@
     "train:owned-multitask-proxies": "npm run prepare:owned-multitask-proxies && node scripts/data30-multitask-neural-engine.mjs .private-training-corpus/neural-engine/multitask-proxies/development.jsonl --allow-task-subset --require-all-tags --epochs=8 --seed=DATA213-v1 --provenance=DATA213-owned-AI-assisted-corpus-not-gold-metadata-labels-denoising-proxies",
     "audit:multitask-launch-readiness": "node scripts/audit-data30-nine-task-launch-readiness.mjs",
     "acquire:pleias-cc0-parquet-shard": "node scripts/acquire-pleias-cc0-parquet-shard.mjs",
-    "acquire:wikidata-exact-language-tags": "node scripts/acquire-wikidata-exact-language-tags.mjs"
+    "acquire:wikidata-exact-language-tags": "node scripts/acquire-wikidata-exact-language-tags.mjs",
+    "acquire:tatoeba-cc0-original-sentences": "node scripts/acquire-tatoeba-cc0-original-sentences.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

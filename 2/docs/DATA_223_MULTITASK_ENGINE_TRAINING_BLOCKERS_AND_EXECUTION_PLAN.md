@@ -76,3 +76,18 @@ Solo informar «entrenamiento integral ejecutado» cuando exista una corrida rea
 3. Conseguir corpus supervisados elegibles para los otros idiomas/tags y tareas.
 4. Unificar gate y motor, completar 9 × 97.
 5. Configurar runner privado real, ejecutar CI y lanzar entrenamiento integral.
+
+
+## Actualización de evidencia DATA-30 — 2026-12-06 (hora São Paulo)
+
+Esta actualización supersede las frases de esta auditoría que indiquen que el UN Parallel Corpus era solo candidato o que no se habían adquirido fuentes externas. Las observaciones anteriores siguen siendo históricas y correctas para su fecha/run; el nuevo lote está registrado íntegramente en [DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md](DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md).
+
+Adquisiciones con artefacto real ya publicado en la rama de corrección:
+- Tatoeba CC0: 86.963 oraciones; 20/30 idiomas base; ausentes el/fa/id/ko/ro/ta/th/tr/ur/vi. Volúmenes muy desiguales.
+- Wikidata Lexemes CC0: 10.568 train, 345 dev, 666 test; 30/30 idiomas base para morfología.
+- Wikidata estructurado CC0: 870 relaciones source-annotated en 29/30 idiomas; noruego no completó por HTTP 502.
+- UN Parallel Corpus v1.0: adquisición y hashes comprobados; 2.000 alineaciones muestreadas para 60.000 ejemplos en 30 direcciones de seis idiomas oficiales; sets oficiales de evaluación separados.
+
+Al último control seguían ejecutándose la adquisición de 97 tags Wikidata exactos, las siete ediciones PD Text Corpus y las 18 versiones Midvash PD sourceVerified. El workflow experimental de entrenamiento [47723327295](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47723327295) seguía en la espera de los siete artefactos requeridos; no había creado el dataset mixto ni confirmado actualizaciones de pesos/checkpoint.
+
+La nueva evidencia mejora el acceso a datos reales, pero no elimina los bloqueos arquitectónicos de esta auditoría: el motor v0.1 sigue promediando embeddings, usa una pérdida genérica de predicción de tokens para las tareas y no tiene objetivos/pérdidas especializadas ni evaluación independiente. Se mantiene la decisión: no declarar el sistema como motor funcional de nueve habilidades y no lanzar entrenamiento de producción. El workflow experimental debe continuar cerrado por sus puertas; si falta 30/30 o supervisión adecuada, debe fallar y reportar el hueco.

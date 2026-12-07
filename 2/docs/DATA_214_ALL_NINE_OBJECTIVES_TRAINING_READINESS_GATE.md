@@ -104,3 +104,10 @@ Próximos pasos:
 6. Conservar checkpoint, hashes, métricas, logs y evaluación; actualizar esta bitácora con resultados reales.
 
 **Regla de comunicación:** nunca informar “entrenando”, “entrenado” o “habilidad adquirida” sin evidencia de ejecución, checkpoint y evaluación correspondiente.
+
+
+## Actualización de la puerta estricta — 2026-12-06
+
+Se ha iniciado en paralelo una cadena de preentrenamiento experimental [47723327295](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47723327295), basada en los artefactos reales de Tatoeba, Wikidata, UN Corpus y las dos fuentes bíblicas fijadas. En el último control sigue en espera de siete artefactos de la misma rama y no hay evidencia de que se haya iniciado el entrenamiento.
+
+La puerta de este documento sigue siendo más estricta y no se sustituye por el preflight experimental: exige objetivos específicos y trazables para nueve tareas, cobertura de 97 tags por tarea, train/dev/test sin fuga, evaluación retenida y checkpoint auditable. Los resultados ya adquiridos se registran por fuente y no amplían automáticamente la cobertura. Consulte [DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md](DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md). Estado de la puerta completa: bloqueada; ninguna de las casillas finales se marca por la sola existencia de artefactos parciales.

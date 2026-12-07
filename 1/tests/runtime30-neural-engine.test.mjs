@@ -25,6 +25,34 @@ const options = {
   maxVocabulary: 64,
 };
 
+test("trains and evaluates one shared neural checkpoint across every one of the 30 base languages", () => {
+  const trainingDocuments = LANGUAGE_CATALOG.map((language, index) => ({
+    sourceId: "catalogue-source-" + language.tag,
+    languageTag: language.tag,
+    text: [
+      "RUNTIME-30 language sample " + index,
+      "Unicode script and language-specific characters: " + language.tag,
+      "A second sentence provides a distinct local context."
+    ].join(". "),
+  }));
+  const checkpoint = trainRuntime30NeuralModel(trainingDocuments, {
+    authorizedSourceIds: new Set(trainingDocuments.map(document => document.sourceId)),
+    manifestSha256: "c".repeat(64),
+    seed: 30120626,
+    epochs: 1,
+    embeddingSize: 4,
+    maxVocabulary: 128,
+  });
+  assert.equal(checkpoint.languageTags.length, 30);
+  assert.deepEqual(checkpoint.languageTags, LANGUAGE_CATALOG.map(language => language.tag).sort());
+  assert.equal(checkpoint.sourceIds.length, 30);
+  assert.ok(checkpoint.training.examples > 0);
+  const report = evaluateRuntime30NeuralModel(checkpoint, trainingDocuments);
+  assert.equal(report.languagesEvaluated, 30);
+  assert.equal(report.perLanguage.length, 30);
+  assert.ok(report.perLanguage.every(row => row.examples > 0));
+});
+
 test("trains a deterministic own neural checkpoint and lowers its training loss", () => {
   const first = trainRuntime30NeuralModel(docs, options);
   const second = trainRuntime30NeuralModel(docs, options);

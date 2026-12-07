@@ -7,7 +7,7 @@ function item(id,status="weak"){
   rightsManifest:{provider:"Wikisource",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
    checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"US",
-   permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},
+   permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:true},
    privacyReview:{status:"approved",reviewerReference:"DATA30-PRIVACY-001",reviewedAt:"2026-12-06",evidenceUrl:"https://example.org/privacy-001"},
    retention:"private-90-days",accessControl:"restricted-area2-artifact",attributionRequired:false},
   variantReview:{status:"approved",reviewerReference:"DATA30-VARIANT-001",reviewedAt:"2026-12-06",method:"human-reviewed-language-tag-v1",evidenceUrl:"https://example.org/variant-001"},
@@ -19,6 +19,17 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
+test("blocks attribution licenses and excluded Common Voice/Mozilla sources",()=>{
+ const attributed=item("cc-by");
+ attributed.provenance.licenseId="CC-BY-4.0";
+ attributed.rightsManifest.textLicenseId="CC-BY-4.0";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([attributed]),/solo admite dominio público o CC0-1.0/u);
+ const mozilla=item("mozilla");
+ mozilla.provenance.sourceId="mozilla-common-voice";
+ mozilla.rightsManifest.provider="Mozilla Common Voice";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([mozilla]),/Common Voice\/Mozilla están excluidos/u);
+});
+
 test("rejects text without verified rights and evidence",()=>{
  const bad=item("bad");bad.provenance.rightsVerified=false;
  assert.throws(()=>validateNarrativeNeuralExternalPackage([bad]),/Derechos\/procedencia/u);

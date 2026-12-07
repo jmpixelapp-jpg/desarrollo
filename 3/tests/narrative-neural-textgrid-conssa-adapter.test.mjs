@@ -27,7 +27,8 @@ function record() {
       metadataEvidenceUrl: evidence, textLicenseId: "PDM-1.0",
       teiLicenseId: "CC-BY-4.0", metadataLicenseId: "CC-BY-4.0",
       workLicenseId: "PUBLIC-DOMAIN", workRightsEvidenceUrl: evidence,
-      workRightsReview: review("WORK"), teiRightsReview: review("TEI"),
+      workRightsReview: review("WORK"), textRightsReview: review("TEXT"),
+      teiRightsReview: review("TEI"),
       metadataRightsReview: review("METADATA")
     }
   };

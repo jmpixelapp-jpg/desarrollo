@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration } from "../dist/narrative-neural-calibration-scoring.js";
-import { annotateArea2OriginalWriting } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
@@ -17,7 +17,7 @@ for(const shard of shards){
   for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
 }
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
-const projectExamples=docs.flatMap(annotateArea2OriginalWriting);
+const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});\nconst splitDocs=rebalanceArea2OriginalWritingSplits(docs);\nconst projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalExamples=[];
 const externalAdmissionReport=null;
 const examples=[...projectExamples,...externalExamples];
@@ -118,7 +118,7 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; final test partition preserved unchanged",\n  trainingDocuments:new Set(training.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,\n  evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,\n  trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs},
   taskCounts:model.training.taskCounts,trainingLoss:model.training.finalTrainingLoss,

@@ -2784,3 +2784,7 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Commit de la corrección: `2deace73`; documento: `0e95ec3f`; índice README: `af540356`.
 - Rama de trabajo: `area3/cc0-license-diagnostic-20261207`, creada sobre el HEAD observado de PR #421. La rama base se movió después; se debe mantener como PR dependiente y comprobar que el cambio de mensaje sigue vigente en el HEAD base más reciente.
 - **Validación pendiente:** no declarar PASS hasta ejecutar prueba focal, suite neural e integración en CI para el HEAD exacto de esta corrección. No se descargaron corpus, no se modificaron pesos y no se ejecutó entrenamiento en esta entrega.
+
+
+- Seguimiento de validación en PR #439: la primera ejecución reveló una segunda expectativa de compatibilidad, `/licencia no admitida/`, usada por pruebas generales del mismo validador. Se ajustó el único mensaje para preservar ambas expresiones: «licencia no admitida» y «CC0 o dominio público». No se cambió la allowlist ni la lógica.
+- Commit de mensaje compatible: `88310ba1`; documentación actualizada: `bf69c03c`. La siguiente ejecución CI debe confirmar ambas regresiones sobre el merge base actualizado de PR #421.

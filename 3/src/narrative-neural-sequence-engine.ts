@@ -152,6 +152,9 @@ function tokenize(text: string, maxTokens: number): string[] {
   }
   return sampled;
 }
+function languageConditionTokens(language: string, variant: string): readonly string[] {
+  return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
+}
 export function sampleNarrativeSequenceTokens(text: string, maxTokens: number): readonly string[] {
   invariant(typeof text === "string" && Number.isSafeInteger(maxTokens) && maxTokens >= 8 && maxTokens <= 256,
     "Texto o límite de muestreo inválido.");
@@ -309,8 +312,10 @@ export class NarrativeNeuralSequenceEngine {
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
     const continuityContext=buildContinuityContexts(examples);
-    const vectors=examples.map(ex=>tokenize(continuityContext.textsById.get(ex.id) ?? ex.text,maxTokens)
-      .map(token=>tokenVector(token,tokenSize,seed)));
+    const vectors=examples.map(ex=>[
+      ...languageConditionTokens(ex.language,ex.variant),
+      ...tokenize(continuityContext.textsById.get(ex.id) ?? ex.text,maxTokens-2)
+    ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
@@ -459,7 +464,7 @@ export class NarrativeNeuralSequenceEngine {
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
-    const tokens=tokenize(text,16_384);
+    const tokens=[...languageConditionTokens(language,variant),...tokenize(text,16_382)];
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
       const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));

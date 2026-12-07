@@ -1,5 +1,5 @@
 ## DATA-186 — OASST1, corpus de pares humanos en preparación
-- Revisión y SHA-256 fijados; importador usa solo train y empareja mensajes con parent_id transitorio. PII labels se usan solo para rechazo y se descartan; user_id no se lee. Adquisición real pendiente.
+- Workflow #47949116584 SUCCESS: 49.176 pares OASST1 preparados en 19/30 idiomas; aporta cs (7) pero no he/no/ro. Unión auxiliar Aya+OASST1 27/30; faltan he/no/ro. pt-BR 708 y uk-UA 314 explícitos. No se entrenó RUNTIME-30.
 - [Ficha DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
 
 ## DATA-184 — Aya Dataset, adquisición fijada en desarrollo

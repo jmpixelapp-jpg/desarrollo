@@ -23,8 +23,11 @@ El auditor:
 - rechaza tags fuera del registro;
 - exige entradas y objetivos no vacíos;
 - admite únicamente `public-domain` y `CC0-1.0`;
+- exige URL HTTPS de origen y evidencia concreta de derechos por documento, además de `public-domain` o `CC0-1.0`;
 - verifica identificadores de fuente/documento, SHA-256 y partición;
-- verifica que el estado de supervisión esté etiquetado;
+- comprueba el tipo de supervisión específico de cada tarea y sus estados permitidos;
+- rechaza la reutilización del mismo documento entre `train`, `dev` y `test`;
+- valida que las etiquetas de reconocimiento y variante coincidan con el idioma base/tag exacto;
 - nunca incluye el texto de los documentos en el informe.
 
 No modifica ni descarga corpus y no inicia entrenamiento.
@@ -47,7 +50,7 @@ node scripts/audit-data30-mixed-nine-task-coverage.mjs <directorio-dataset>
 
 - [x] Implementar auditoría por tarea, split, idioma base y tag regional.
 - [x] Mantener intacta la barrera estricta de lanzamiento existente.
-- [x] Añadir pruebas automatizadas de cobertura completa, cobertura parcial y rechazo de derechos no admitidos.
+- [x] Añadir pruebas automatizadas de cobertura completa, cobertura parcial, derechos no admitidos, supervisión incorrecta y fuga de documentos entre particiones.
 - [ ] Ejecutar sobre el dataset real generado por DATA-235.
 - [ ] Usar el informe para dirigir adquisiciones verificadas a los huecos por idioma.
 - [ ] No promover el estado a completo hasta que la evidencia del dataset real satisfaga todos los criterios.

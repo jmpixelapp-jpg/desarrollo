@@ -4435,7 +4435,6 @@ export class IndexedDbProjectStore implements ProjectStore {
         : "No se pudo guardar la memoria neuronal narrativa."));
       transaction.onerror = () => reject(transaction.error ?? new Error("Error al guardar memoria neuronal narrativa."));
     });
-    this.publishNarrativeChange(record.projectId);
   }
 
   async deleteNarrativeNeuralSequenceMemoryIfUnchanged(
@@ -4474,10 +4473,7 @@ export class IndexedDbProjectStore implements ProjectStore {
         ? "Conflicto CAS: la memoria neuronal cambió antes de reiniciarse."
         : "No se pudo eliminar la memoria neuronal narrativa."));
       transaction.onerror = () => reject(transaction.error ?? new Error("Error al reiniciar memoria neuronal narrativa."));
-      transaction.oncomplete = () => {
-        if (deleted) this.publishNarrativeChange(key.projectId);
-        resolve();
-      };
+      transaction.oncomplete = () => resolve();
     });
   }
 

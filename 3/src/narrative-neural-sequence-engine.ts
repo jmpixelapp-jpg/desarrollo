@@ -174,7 +174,20 @@ function workHash(workId: string): string { return hash(workId).toString(16).pad
 
 export class NarrativeNeuralSequenceEngine {
   readonly #artifact: NarrativeNeuralSequenceArtifact;
-  private constructor(artifact: NarrativeNeuralSequenceArtifact) { this.#artifact = freeze(artifact); }
+  readonly #memoryModelVersion: string;
+  private constructor(artifact: NarrativeNeuralSequenceArtifact) {
+    this.#artifact = freeze(artifact);
+    const identity = JSON.stringify({
+      version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
+      hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
+      inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads
+    });
+    const forward = hash(identity).toString(16).padStart(8, "0");
+    const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
+    this.#memoryModelVersion = artifact.version + "@" + forward + reverse;
+  }
+  get memoryModelVersion(): string { return this.#memoryModelVersion; }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length >= 16 && examples.length <= 25000, "Se requieren entre 16 y 25.000 ejemplos.");
@@ -350,7 +363,7 @@ export class NarrativeNeuralSequenceEngine {
 
   createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{
     invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
-    return Object.freeze({modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language,variant,
+    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
       hiddenState:Object.freeze(new Array<number>(this.#artifact.hiddenSize).fill(0)),processedChunks:0,chaptersSeen:0});
   }
 
@@ -361,7 +374,7 @@ export class NarrativeNeuralSequenceEngine {
     let processedChunks=previousState?.processedChunks??0;
     const chaptersSeen=(previousState?.chaptersSeen??0)+1;
     if(previousState){
-      invariant(previousState.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&previousState.language===language&&
+      invariant(previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
         previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(Number.isFinite)&&
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
@@ -374,12 +387,12 @@ export class NarrativeNeuralSequenceEngine {
         this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
       processedChunks+=1;
     }
-    return Object.freeze({modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language,variant,
+    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
       hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
   }
 
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
-    invariant(state.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&this.supportsLanguageVariant(state.language,state.variant)&&
+    invariant(state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
       state.hiddenState.length===this.#artifact.hiddenSize&&state.hiddenState.every(Number.isFinite)&&
       Number.isSafeInteger(state.processedChunks)&&state.processedChunks>=0&&
       Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0,

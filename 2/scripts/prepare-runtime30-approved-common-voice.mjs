@@ -435,7 +435,7 @@ export async function prepareRuntime30ApprovedCommonVoiceCollectors(options = {}
       }),
       text: record.text
     }));
-    allRecords.push(...sourceReceipts);
+    for (const receipt of sourceReceipts) allRecords.push(receipt);
 
     return Object.freeze({
       sourceId: source.sourceId,

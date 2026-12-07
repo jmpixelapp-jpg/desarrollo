@@ -3976,3 +3976,13 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - El proceso usa almacenamiento temporal privado del runner y elimina textos/OCR/perfiles temporales al finalizar. La persistencia incremental depende de los tres secretos de almacenamiento cifrado; la última auditoría disponible mostró que estaban vacíos, por lo que no se afirma persistencia remota.
 - El ciclo entrenará los datos autorizados que pasen los guards por obra; el registro de 141 entradas no equivale a 141 adquisiciones exitosas en esta ejecución. El resultado debe confirmar fuentes adquiridas, idiomas, registros, métricas por idioma, cobertura neuronal y limitaciones del motor especialista.
 - Esta activación es independiente de la nueva CI de contratos de DATA-30/RUNTIME-30 y no altera el PR draft ni fusiona cambios a `main`.
+
+
+### RUNTIME-30 — corrección del contrato de evidencia y reintento de corpus externo (2026-12-07)
+
+- La suite completa de Área 1 encontró un fallo en `runtime30-engine-bundle.test.mjs`: el adaptador de perfil especialista emitía `sourceKind=authorized-statistical-profile`, mientras el contrato de inferencia de la prueba espera `runtime-observation` para las observaciones calculadas durante la petición. La prueba comprobaba 3 evidencias y recibió 0.
+- Se restauró `sourceKind=runtime-observation` exclusivamente para la evidencia inferida en tiempo de ejecución; la procedencia del checkpoint sigue enlazada por SHA-256 y los perfiles preentrenados permanecen candidatos distributivos, no parses revisados.
+- El reintento del workflow de adquisición/entrenamiento de fuentes autorizadas está activo: [47806045461](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47806045461). Compilación y validación de la allowlist en curso; no se contabilizan todavía descargas ni entrenamiento externo.
+- La ejecución anterior [47805365436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805365436) fue cancelada al iniciar el nuevo reintento; sus fuentes/entrenamiento no se cuentan como completados.
+- La matriz de Node 26 en Windows y Ubuntu pasó. La suite integrada del job de preflight falló únicamente en la prueba indicada; el macOS quedó pendiente en la última consulta. La corrección se encuentra en el commit `acaf99a03616ddf84791a51899a16968865b9acd` y requiere nueva validación.
+- Próximos pasos: confirmar suites completas tras la corrección; dejar terminar adquisición, entrenamiento y limpieza; publicar solo reportes agregados privados y verificar 30 idiomas/97 variantes sin afirmar cobertura de datos no adquiridos.

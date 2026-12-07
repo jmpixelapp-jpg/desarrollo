@@ -1,3 +1,12 @@
+## DATA-241 — auditoría de integración DATA-30 ↔ RUNTIME-30 neuronal (2026-12-07)
+
+- Auditoría de código en `2/` y del baseline neuronal existente en `1/`; identifica límites de entrenamiento, integración, variantes y persistencia de checkpoints.
+- CI observado: workflow 47817709198 success; los pasos de adquisición del job estaban omitidos, por lo que no equivale a nueva adquisición.
+- Próximo trabajo: intake fuente-específico rumano/tamil (DATA-240), adaptador versionado de datos elegibles al trainer y evaluación independiente por tag.
+- [Informe DATA-241](docs/DATA_241_CROSS_AREA_DATA30_RUNTIME30_NEURAL_INTEGRATION_AUDIT_2026-12-07.md).
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

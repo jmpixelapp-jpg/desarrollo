@@ -100,3 +100,16 @@ test("recognizes Bengali narrative signals across all eight tasks",()=>{
     assert.equal(hasNarrativeWeakSignal(task,text),true,task);
   }
 });
+
+test("recognizes Unicode-bounded reference cues across additional language families",()=>{
+ const samples=[
+  "Ele entregou a carta a ela.", "Hij gaf het boek aan haar.",
+  "Han gav brevet till henne.", "Ona oddała list jemu.",
+  "El i-a dat scrisoarea ei.", "Αυτός της έδωσε το γράμμα.",
+  "Onlar mektubu ona verdi.", "Dia memberikan surat itu kepada mereka.",
+  "Anh ấy đưa lá thư cho cô ấy.", "เขามอบจดหมายให้เธอ",
+  "وہ اسے خط دے کر واپس آیا۔", "అతను ఆమెకు లేఖ ఇచ్చాడు.",
+  "ಅವಳು ಅದನ್ನು ಅವರಿಗೆ ಕೊಟ್ಟಳು.", "वह उसे पत्र देकर लौट आया।"
+ ];
+ for(const sample of samples) assert.equal(hasNarrativeWeakSignal("reference",sample),true,sample);
+});

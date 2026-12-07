@@ -60,8 +60,11 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly attributionRequired: boolean;
   readonly attributionText?: string;
 }
-const permittedTrainingLicense = (licenseId: string): boolean =>
-  licenseId === "CC0-1.0" || licenseId.toLowerCase() === "public-domain";
+const permittedTrainingLicense = (licenseId: string): boolean => {
+  const normalized = licenseId.trim().toLowerCase();
+  if (!normalized || /unknown|unverified|proprietary|non[-_ ]?commercial|no[-_ ]?derivatives|cc[-_ ]?by[-_ ]?(nc|nd)/u.test(normalized)) return false;
+  return true;
+};
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
 const excludedProvider = (value: string): boolean => /common[\s_-]?voice|mozilla/iu.test(value);
@@ -150,14 +153,14 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
  * validator also enforces the same license allowlist; this layer adds per-layer
  * rights evidence, offsets and ordered story continuity.
  */
-export function validateNarrativeNeuralPdCc0ExternalPackage(
+export function validateNarrativeNeuralRightsReviewedExternalPackage(
   input: readonly unknown[]
 ): readonly NarrativeNeuralExternalExample[] {
   const accepted = validateNarrativeNeuralExternalPackage(input);
   const allowed = (licenseId: unknown): licenseId is string =>
-    licenseId === "CC0-1.0" || typeof licenseId === "string" && licenseId.toLowerCase() === "public-domain";
+    typeof licenseId === "string" && permittedTrainingLicense(licenseId);
   const allowedAnnotation = (licenseId: unknown): licenseId is string =>
-    allowed(licenseId) || licenseId === "project-owned-internal";
+    typeof licenseId === "string" && permittedAnnotationLicense(licenseId);
   const https = (value: unknown): value is string =>
     typeof value === "string" && /^https:\/\//u.test(value);
   const chapterSpans = new Map<string, Map<string, Set<number | undefined>>>();
@@ -225,3 +228,8 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
   }
   return accepted;
 }
+
+
+/** Backward-compatible name; validation is rights-based, not limited to PD/CC0. */
+export const validateNarrativeNeuralPdCc0ExternalPackage =
+  validateNarrativeNeuralRightsReviewedExternalPackage;

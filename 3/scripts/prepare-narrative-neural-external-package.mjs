@@ -18,6 +18,7 @@ const PERMISSIONS = Object.freeze({
 
 function fail(message) { throw new TypeError("COMPRENSIÓN-30 Area2 adapter: " + message); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
+function normalizeLicenseId(value) { return String(value ?? "").trim().toUpperCase().replace(/[\\s_]+/gu, "-"); }
 function isHttps(value) {
   try { const url = new URL(value); return url.protocol === "https:"; } catch { return false; }
 }
@@ -95,7 +96,7 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
       source.reviewedSourcePin.expectedTranscriptionLicenseId !== record.license ||
       source.transcriptionLicenseEvidence !== "mediawiki-rest-page-license-metadata" ||
       !isHttps(source.platformLicenseUrl) || !isHttps(source.workLicenseEvidenceUrl) ||
-      !WORK_LICENSES.has(source.workLicense) || !TEXT_LICENSES.has(record.license)) {
+      !WORK_LICENSES.has(normalizeLicenseId(source.workLicense)) || !TEXT_LICENSES.has(normalizeLicenseId(record.license))) {
     fail("pin de página/revisión, licencia de transcripción o licencia de obra no coincide con DATA-148.");
   }
   const review = source.rightsReview;
@@ -105,10 +106,10 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
       typeof review.jurisdiction !== "string" || !review.jurisdiction.trim()) {
     fail("falta la revisión humana de derechos por obra y jurisdicción.");
   }
-  if (source.workLicense === "public-domain" && !/\bBrazil\b|\bBR\b/iu.test(review.jurisdiction)) {
+  if (normalizeLicenseId(source.workLicense) === "PUBLIC-DOMAIN" && !/\bBrazil\b|\bBR\b/iu.test(review.jurisdiction)) {
     fail("la declaración de dominio público no tiene jurisdicción brasileña comprobada para este pipeline.");
   }
-  const attributionRequired = ATTRIBUTION_LICENSES.has(record.license);
+  const attributionRequired = ATTRIBUTION_LICENSES.has(normalizeLicenseId(record.license));
   if (record.attributionRequired !== attributionRequired ||
       (attributionRequired && (!record.attribution || !record.attribution.creator ||
         !record.attribution.title || !isHttps(record.attribution.sourceUrl)))) {
@@ -200,7 +201,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         layer: "text", licenseId, evidenceUrl: source.platformLicenseUrl,
         platformVerification, permissions: PERMISSIONS,
         attributionRequired, ...(attributionRequired ? { attributionText } : {}),
-        ...(SHARE_ALIKE_LICENSES.has(licenseId) ? { shareAlikeRequired: true } : {})
+        ...(SHARE_ALIKE_LICENSES.has(normalizeLicenseId(licenseId)) ? { shareAlikeRequired: true } : {})
       },
       {
         layer: "underlying-work", licenseId: source.workLicense,

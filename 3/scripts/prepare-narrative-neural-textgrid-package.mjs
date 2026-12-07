@@ -91,8 +91,8 @@ function validateRecord(record, manifest) {
       fail("la variante lingüística necesita revisión humana exacta.");
     }
   }
-  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/iu.test(record.text)) {
-    fail("texto retenido por posible dato de contacto personal.");
+  if (containsDirectContactDetails(record.text)) {
+    fail("texto retenido por posible correo o teléfono identificable.");
   }
 }
 function assignmentsFor(records, manifest) {

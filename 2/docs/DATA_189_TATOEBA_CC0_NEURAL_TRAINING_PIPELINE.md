@@ -1,54 +1,45 @@
-# DATA-189 — adquisición Tatoeba CC0 y entrenamiento neuronal privado
+# DATA-189 — entrenamiento neuronal privado con Common Voice v27.0 CC0
 
 **Fecha:** 2026-12-07  
 **Área:** 2 — DATA-30 / motor neuronal propio  
 **Estado:** implementación incorporada a rama; CI pendiente.  
-**Fuente:** export oficial Tatoeba CC0, separado del export CC BY general.
+**Fuente:** Mozilla Common Voice Scripted Speech v27.0; solo texto validado CC0.
 
 ## Implementación
 
-`scripts/train-neural-external-corpus.mjs` orquesta una adquisición real del archivo CC0 oficial mediante el importador existente y entrena un modelo neuronal pequeño por idioma base. No modifica los importadores existentes ni desactiva guardas. Utiliza el control de autorización específico DATA-30 para `tatoeba-cc0`.
+`scripts/train-neural-external-corpus.mjs` entrena un modelo neuronal pequeño por tag exacto a partir del JSONL privado producido por el importador de Common Voice ya aprobado. La preparación de datos exige el paquete oficial descargado por el operador y un manifiesto de licencia CC0 por locale.
 
-La tubería:
-1. Descarga el export CC0 oficial por HTTPS y valida host, tamaño, UTF-8, versión y hash mediante el importador ya existente.
-2. Lee solo JSONL preparado en `2/.private-training-corpus`.
-3. Revalida por registro dataset, versión, licencia CC0, URL oficial, idioma base, hash del texto y exclusión de audio/metadatos de hablante.
-4. Deduplica texto NFC/minúsculas por idioma y separa train/holdout determinísticamente por superficie normalizada.
-5. Limita documentos, puntos de código, vocabulario y dimensiones para evitar crecimiento descontrolado.
-6. Entrena embeddings + softmax con SGD/entropía cruzada por idioma base.
-7. Escribe pesos y métricas solo en staging privado; no sube texto, pesos ni identificadores a Git.
-
-## Ejecución
+Comandos:
 
 ```bash
-npm --prefix 2 run build
-cd 2
-node scripts/train-neural-external-corpus.mjs --dataset-version 2026-12-07
+npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir PATH_DEL_PAQUETE_EXTRAIDO --license-manifest PATH_DEL_MANIFIESTO_CC0
+npm --prefix 2 run train:neural-common-voice -- --input 2/.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl --run-id cv27-neural-01
 ```
 
-También se registra el comando `npm --prefix 2 run train:neural-tatoeba -- --dataset-version 2026-12-07`.
+La primera orden solo extrae el campo `sentence` de `validated_sentences.tsv` cuando `is_used=true` y `clips_count>=1`. Se excluyen audio, identificadores de hablante y demografía. La segunda vuelve a verificar el registro, versión, CC0, URL oficial, hash, tags exactos y exclusión de audio/metadatos.
 
-## Parámetros iniciales
+## Entrenamiento
 
-- Hasta 300 documentos por idioma.
-- Hasta 3.000 puntos de código por idioma.
-- Embedding 8.
-- Vocabulario máximo 256 símbolos por modelo.
-- Una época.
-- Partición determinista 80/20 aproximada, con holdout separado por texto.
-- 30 idiomas posibles; Tatoeba solo cubre los idiomas que realmente aparezcan en el export y pasen filtros. No implica 30/30 ni 97/97.
+- Un modelo independiente por tag exacto validado, no inferido.
+- Deduplicación por superficie NFC/minúsculas dentro del tag.
+- Holdout determinista aproximado 80/20, sin IDs compartidos con train.
+- Hasta 300 documentos y 3.000 puntos de código por tag.
+- Embedding 8, vocabulario máximo 256, una época inicial.
+- SGD y entropía cruzada sobre embeddings y softmax.
+- Pesos y métricas almacenados solo en `2/.private-training-corpus/models/`.
 
-## Alcance y límites
+## Fuente y restricciones
 
-Este es entrenamiento neuronal real de parámetros con texto externo CC0, pero sigue siendo un baseline de bigramas de caracteres. No prueba comprensión semántica, razonamiento, traducción ni generación de calidad. El holdout procede del mismo proveedor y no es gold humano independiente. Tatoeba no demuestra cobertura regional: cada registro se mantiene en idioma base, sin inferir variantes.
+Common Voice v27.0 declara CC0-1.0 por dataset, pero cada locale necesita su página oficial y su manifiesto exacto. El proyecto prohíbe intentar identificar hablantes y re-alojar o redistribuir el dataset. Por ello este pipeline usa solo texto y no publica el corpus ni los pesos. Los idiomas/tags sin paquete y atestación no se contabilizan.
 
-El corpus bruto, el JSONL preparado, los checkpoints y los informes completos permanecen fuera de Git en el workspace privado. Solo se versiona este código y su documentación. Los resultados no aumentan el inventario de originales DATA-30 ni habilitan producto/runtime.
+## Límites
+
+Este es entrenamiento neuronal real de parámetros, pero sigue siendo un baseline de bigramas de caracteres. No demuestra comprensión semántica, razonamiento, traducción ni generación de calidad. La evaluación procede del mismo release, no de gold humano independiente. Los datos Common Voice son frases de habla leída, no sustituyen corpus literarios ni escritos originales DATA-30.
 
 ## Próximos pasos paralelos
 
-1. Integrar Common Voice Scripted Speech v27.0 CC0 por locale con su manifiesto oficial, solo texto `validated_sentences.tsv` y sin audio/demografía.
-2. Añadir fuentes literarias PD/CC0 con revisión por obra, edición y jurisdicción.
-3. Reemplazar el baseline por tokenizer subword y arquitectura causal con atención/contexto largo.
-4. Comparar modelos por idioma con holdout independiente y pruebas humanas nativas; no confundir la pérdida con comprensión.
-5. Añadir checkpoints versionados, reanudación y controles de memoria.
-6. Expandir el muestreo y entrenamiento por idioma según volumen, evitando afirmar cobertura de tags regionales sin evidencia.
+1. Ampliar el manifiesto CC0 con las páginas oficiales verificadas de todos los locales objetivo disponibles.
+2. Preparar un muestreo equilibrado por idioma/tag y géneros con corpus literarios PD/CC0.
+3. Añadir tokenizer subword, atención causal, contexto largo y memoria.
+4. Incorporar checkpoints, reanudación, validación cruzada y perfiles de rendimiento.
+5. Ejecutar evaluación nativa independiente por idioma y variante.

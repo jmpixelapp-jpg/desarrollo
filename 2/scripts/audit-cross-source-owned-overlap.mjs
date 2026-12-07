@@ -611,11 +611,19 @@ export async function runCrossSourceOwnedOverlapCli(argv = process.argv.slice(2)
     reportId: report.reportId,
     status: report.status,
     ownedDocuments: report.inventory.ownedDocumentCount,
+    externalPreparedFiles: report.inventory.externalPreparedFileCount,
     externalRecords: report.inventory.externalRecordCount,
     exactMatchPairs: report.overlap.exactMatchPairs,
     embeddedSentenceCandidatePairs: report.overlap.embeddedSentenceCandidatePairs,
+    sourceTextsIncluded: report.privacy.sourceTextsIncluded,
+    identifiersIncluded: report.privacy.ownedDocumentIdsIncluded ||
+      report.privacy.externalDocumentIdsIncluded || report.privacy.sourceRecordIdsIncluded,
+    individualHashesIncluded: report.privacy.individualTextHashesIncluded,
+    excerptsIncluded: report.privacy.excerptsIncluded,
+    privatePathsIncluded: report.privacy.privatePathsIncluded,
+    gateEffect: report.policy.gateEffect,
     output: options.writeReport ? options.reportPath : null
-  }) + "\n");
+  }) + "\\n");
   return report.status === "needs-manual-review" ? 3 : 0;
 }
 

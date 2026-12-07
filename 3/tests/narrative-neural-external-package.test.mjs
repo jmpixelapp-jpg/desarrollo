@@ -67,3 +67,16 @@ test("rejects rights layers that do not authorize commercial use",()=>{
  nonCommercial.rightsManifest.rightsLayers[0].permissions.commercialUse=false;
  assert.throws(()=>validateNarrativeNeuralExternalPackage([nonCommercial]),/capas|Manifiesto de derechos/u);
 });
+
+
+test("rejects CC-BY and other licenses outside the project's PD/CC0 training allowlist",()=>{
+ const textBy=item("cc-by-text");
+ textBy.rightsManifest.textLicenseId="CC-BY-4.0";
+ textBy.provenance.licenseId="CC-BY-4.0";
+ textBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([textBy]),/Manifiesto de derechos/u);
+ const annotationBy=item("cc-by-annotations");
+ annotationBy.rightsManifest.annotationLicenseId="CC-BY-4.0";
+ annotationBy.annotationProvenance.licenseId="CC-BY-4.0";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([annotationBy]),/Procedencia\/licencia de las etiquetas/u);
+});

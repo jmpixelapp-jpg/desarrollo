@@ -291,14 +291,17 @@ async function loadCommonVoiceLicenseManifest(manifestPath, { catalog, datasetVe
 }
 
 /** Aya human-annotation pairs; only the default annotations split is accepted. */
-export function parseAyaDatasetRows(rows, { datasetVersion, sourceRevision, sourceUrl = DATASET_URLS["aya-dataset"] } = {}) {
+export function parseAyaDatasetRows(rows, { datasetVersion, sourceRevision, sourceUrl = null } = {}) {
   if (!Array.isArray(rows)) throw new TypeError("Aya requiere una lista de anotaciones.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("Aya datasetVersion no válida.");
-  if (typeof sourceRevision !== "string" || !/^[a-f0-9]{40}$/u.test(sourceRevision)) {
-    throw new Error("Aya requiere el SHA completo e inmutable de la revisión del repositorio.");
+  if (typeof sourceRevision !== "string" || !/^[a-f0-9]{40}$/u.test(sourceRevision) ||
+      datasetVersion !== sourceRevision) {
+    throw new Error("Aya requiere que datasetVersion coincida con el SHA completo e inmutable de la revisión.");
   }
-  if (!isHttps(sourceUrl) || new URL(sourceUrl).hostname !== "huggingface.co") {
-    throw new Error("Aya requiere una URL HTTPS oficial de Hugging Face.");
+  const expectedSourceUrl = "https://huggingface.co/datasets/CohereLabs/aya_dataset/tree/" + sourceRevision + "/data";
+  const pinnedSourceUrl = sourceUrl ?? expectedSourceUrl;
+  if (!isHttps(pinnedSourceUrl) || pinnedSourceUrl !== expectedSourceUrl) {
+    throw new Error("Aya requiere la URL HTTPS exacta de la revisión fijada de CohereLabs/aya_dataset.");
   }
   return rows.map((row, index) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) return row;
@@ -309,7 +312,7 @@ export function parseAyaDatasetRows(rows, { datasetVersion, sourceRevision, sour
     const annotationType = typeof row.annotation_type === "string" ? row.annotation_type.trim() : "";
     return {
       sourceRecordId: "aya-train-" + String(index).padStart(8, "0"),
-      sourceUrl, sourceRevision, language: languageCode,
+      sourceUrl: pinnedSourceUrl, sourceRevision, language: languageCode,
       sourceLanguageName: language, license: "Apache-2.0",
       creator: "Cohere Labs and Aya Dataset contributors",
       title: "Aya human-annotated instruction pair " + String(index + 1),

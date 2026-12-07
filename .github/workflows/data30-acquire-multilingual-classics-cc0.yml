@@ -1,0 +1,48 @@
+name: DATA-30 acquire pinned multilingual classics CC0 corpus
+
+on:
+  push:
+    branches:
+      - fix/data30-source-intake-20261206
+    paths:
+      - "2/scripts/acquire-multilingual-classics-cc0.mjs"
+      - "2/scripts/tests/data30-multilingual-classics-cc0.test.mjs"
+      - "2/data/source-corpus-intake/target-registry.json"
+      - ".github/workflows/data30-acquire-multilingual-classics-cc0.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-multilingual-classics-cc0
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout DATA-30 project and exact target catalog
+        uses: actions/checkout@v4
+        with:
+          ref: fix/data30-source-intake-20261206
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate importer syntax and focused tests
+        working-directory: 2
+        run: |
+          node --check scripts/acquire-multilingual-classics-cc0.mjs
+          node --test scripts/tests/data30-multilingual-classics-cc0.test.mjs
+      - name: Download and audit exact-tag CC0/public-domain book texts
+        working-directory: 2
+        run: node scripts/acquire-multilingual-classics-cc0.mjs --output-dir="${{ runner.temp }}/data30/multilingual-classics"
+      - name: Publish acquired text and provenance manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-multilingual-classics-cc0-${{ github.run_id }}
+          path: ${{ runner.temp }}/data30/multilingual-classics/
+          if-no-files-found: error
+          compression-level: 9
+          retention-days: 14

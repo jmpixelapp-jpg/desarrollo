@@ -5,7 +5,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/in
 import { buildNarrativeExternalExamplesFromArea2TextGrid } from "../scripts/prepare-narrative-neural-textgrid-package.mjs";
 
 const date = "2026-12-07";
-const evidence = "https://textgridrep.org/browse/40wrh.0";
+const evidence = "https://example.org/conssa-fixture";
 function review(name) {
   return { status: "approved", reviewerReference: "DATA148-" + name,
     reviewedAt: date, method: "independent-human-layer-review-v1", jurisdiction: "Brazil",
@@ -20,11 +20,11 @@ function record() {
     datasetId: "textgrid-conssa", datasetVersion: "2.0.0", textType: "document",
     languageTagWasExplicit: true, speakerMetadataIncluded: false, audioIncluded: false,
     baseLanguage: "es", languageTag: "es", title: "Fortunata y Jacinta",
-    creator: "Benito Pérez Galdós", sourceRecordId: "tg-record-1", documentId: "textgrid-40wrh",
+    creator: "Benito Pérez Galdós", sourceRecordId: "tg-record-1", documentId: "textgrid-abcde",
     sourceUrl: evidence, text, textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
     teiXml,
     textgrid: {
-      pid: "hdl:21.11113/0000-000F-793C-7", textgridUri: "textgrid:40wrh.0",
+      pid: "hdl:21.11113/0000-0000-0000-0000-0000-0000", textgridUri: "textgrid:abcde.0",
       revision: 0, teiSha256: createHash("sha256").update(teiXml, "utf8").digest("hex"), objectUrl: evidence,
       metadataEvidenceUrl: evidence, textLicenseId: "PDM-1.0",
       teiLicenseId: "CC-BY-4.0", metadataLicenseId: "CC-BY-4.0",
@@ -79,7 +79,7 @@ test("rejects canonical-work leakage across train and test partitions", () => {
   const first = record();
   const second = record();
   second.sourceRecordId = "tg-record-2";
-  second.documentId = "textgrid-40wrh-copy";
+  second.documentId = "textgrid-abcde-copy";
   const data = manifest();
   data.records.push({ sourceRecordId: "tg-record-2", canonicalWorkId: "galdos-fortunata-jacinta",
     sequenceIndex: 1, sequenceBaseOffset: 1000, split: "test" });

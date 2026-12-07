@@ -174,3 +174,19 @@ test("keeps LitBank and StorySparkQA quarantined under compact and spaced provid
     assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/no está admitido|bloqueado|cuarentena/u);
   }
 });
+
+
+test("rejects impossible calendar dates in privacy, variant and annotation reviews", () => {
+  const privacy = item("invalid-privacy-date");
+  privacy.rightsManifest.privacyReview.reviewedAt = "2026-02-30";
+  assert.throws(() => validateNarrativeNeuralExternalPackage([privacy]), /Manifiesto de derechos/u);
+  const variant = item("invalid-variant-date");
+  variant.variantReview.reviewedAt = "2026-13-01";
+  assert.throws(() => validateNarrativeNeuralExternalPackage([variant]), /Revisión de variante/u);
+  const annotation = item("invalid-annotation-date");
+  annotation.annotationProvenance.reviewedAt = "2026-04-31";
+  assert.throws(() => validateNarrativeNeuralExternalPackage([annotation]), /etiquetas externas/u);
+  const validLeapDay = item("valid-leap-day");
+  validLeapDay.rightsManifest.privacyReview.reviewedAt = "2024-02-29";
+  assert.equal(validateNarrativeNeuralExternalPackage([validLeapDay]).length, 1);
+});

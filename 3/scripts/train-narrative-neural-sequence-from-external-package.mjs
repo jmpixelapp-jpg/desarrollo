@@ -1,0 +1,186 @@
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  NarrativeNeuralSequenceEngine,
+  NARRATIVE_NEURAL_SEQUENCE_TASKS,
+  validateNarrativeNeuralExternalPackage
+} from "../dist/index.js";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+function assertOutsideRepository(filename, label) {
+  const absolute = path.resolve(filename);
+  const relative = path.relative(REPO_ROOT, absolute);
+  const insideRepository = relative === "" || (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+  if (insideRepository) {
+    throw new TypeError(label + " debe quedar fuera del repositorio para mantener privados los corpus y checkpoints.");
+  }
+  return absolute;
+}
+
+export function parseNarrativeExternalPackageJsonl(source) {
+  if (typeof source !== "string" || source.length === 0) throw new TypeError("El paquete JSONL está vacío.");
+  const lines = source.split(/\r?\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  const rows = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!lines[index].trim()) throw new TypeError("Línea vacía en el paquete externo: " + (index + 1) + ".");
+    try {
+      rows.push(JSON.parse(lines[index]));
+    } catch {
+      throw new TypeError("JSON inválido en la línea " + (index + 1) + " del paquete externo.");
+    }
+  }
+  return rows;
+}
+
+function countTasks(examples, split) {
+  const counts = Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task => [task, 0]));
+  for (const example of examples) {
+    if (example.provenance.split !== split) continue;
+    counts[example.task] += 1;
+  }
+  return counts;
+}
+
+function assertAllTasks(counts, split) {
+  const missing = NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task => counts[task] === 0);
+  if (missing.length) throw new RangeError("La partición " + split + " no cubre las ocho tareas: " + missing.join(", ") + ".");
+}
+
+export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
+  const accepted = validateNarrativeNeuralExternalPackage(rows);
+  const training = accepted.filter(example => example.provenance.split === "train");
+  const holdout = accepted.filter(example => example.provenance.split === "test");
+  if (training.length < 16 || training.length > 25000) {
+    throw new RangeError("Se requieren entre 16 y 25.000 ejemplos externos de entrenamiento.");
+  }
+  if (holdout.length === 0 || holdout.length > 25000) {
+    throw new RangeError("Se requiere un holdout externo independiente de entre 1 y 25.000 ejemplos.");
+  }
+  assertAllTasks(countTasks(training, "train"), "train");
+  assertAllTasks(countTasks(holdout, "test"), "test");
+
+  const model = NarrativeNeuralSequenceEngine.train(training, config);
+  const evaluation = model.evaluate(holdout);
+  const sourceSummaries = new Map();
+  for (const example of accepted) {
+    const manifest = example.rightsManifest;
+    const key = [example.provenance.sourceId, manifest.provider, manifest.title, manifest.release,
+      manifest.textLicenseId, manifest.annotationLicenseId, manifest.jurisdiction].join("|");
+    const item = sourceSummaries.get(key) ?? {
+      sourceId: example.provenance.sourceId,
+      provider: manifest.provider,
+      title: manifest.title,
+      authorOrRightsholder: manifest.authorOrRightsholder,
+      sourceUrl: manifest.sourceUrl,
+      rightsEvidenceUrl: example.provenance.rightsEvidenceUrl,
+      release: manifest.release,
+      retrievedAt: manifest.retrievedAt,
+      checksumSha256: manifest.checksumSha256,
+      textLicenseId: manifest.textLicenseId,
+      annotationLicenseId: manifest.annotationLicenseId,
+      annotationMethod: example.annotationProvenance.method,
+      annotationReviewerReference: example.annotationProvenance.reviewerReference,
+      annotationReviewedAt: example.annotationProvenance.reviewedAt,
+      jurisdiction: manifest.jurisdiction,
+      permissions: manifest.permissions,
+      privacyReview: manifest.privacyReview,
+      retention: manifest.retention,
+      accessControl: manifest.accessControl,
+      attributionRequired: manifest.attributionRequired,
+      ...(manifest.attributionText ? { attributionText: manifest.attributionText } : {}),
+      languages: new Set(),
+      variants: new Set(),
+      trainExamples: 0,
+      testExamples: 0
+    };
+    item.languages.add(example.language);
+    item.variants.add(example.variant);
+    if (example.provenance.split === "train") item.trainExamples += 1;
+    if (example.provenance.split === "test") item.testExamples += 1;
+    sourceSummaries.set(key, item);
+  }
+  const sources = [...sourceSummaries.values()].map(item => ({
+    ...item,
+    languages: [...item.languages].sort(),
+    variants: [...item.variants].sort()
+  })).sort((a, b) => a.provider < b.provider ? -1 : a.provider > b.provider ? 1 : a.title < b.title ? -1 : 1);
+
+  const report = Object.freeze({
+    schemaVersion: "comprension30-external-sequence-training-report-0.1.0",
+    architecture: model.exportArtifact().architecture,
+    modelVersion: model.exportArtifact().version,
+    examples: { total: accepted.length, train: training.length, test: holdout.length },
+    tasks: { train: countTasks(training, "train"), test: countTasks(holdout, "test") },
+    languages: [...new Set(accepted.map(item => item.language))].sort(),
+    variants: [...new Set(accepted.map(item => item.variant))].sort(),
+    sourceCount: sources.length,
+    sources,
+    training: model.exportArtifact().training,
+    evaluation,
+    labelQuality: "external-weak-or-source-annotation-not-project-gold",
+    productionEligible: false,
+    privacy: {
+      rawTextWritten: false,
+      checkpointContainsSourceText: false,
+      reportContainsSourceText: false,
+      corpusFilesCopied: false
+    },
+    limitations: [
+      "Los textos se leen en memoria; el script no copia ni imprime corpus bruto.",
+      "Las etiquetas weak/source-annotation no son gold adjudicado del proyecto.",
+      "Las métricas describen exclusivamente las obras y anotaciones del paquete validado.",
+      "La cobertura reportada no certifica competencia lingüística de todas las variantes objetivo.",
+      "El checkpoint permanece privado y no es elegible para producción sin auditoría adicional."
+    ]
+  });
+  return Object.freeze({ model, report });
+}
+
+export async function runNarrativeExternalSequenceTraining({
+  inputPath, checkpointPath, reportPath, config = {}
+}) {
+  if (!inputPath || !checkpointPath || !reportPath) {
+    throw new TypeError("Se requieren rutas de entrada JSONL, checkpoint privado e informe privado.");
+  }
+  const checkpoint = assertOutsideRepository(checkpointPath, "El checkpoint");
+  const reportFile = assertOutsideRepository(reportPath, "El informe");
+  if (checkpoint === reportFile) throw new TypeError("Checkpoint e informe deben usar rutas distintas.");
+  const bytes = await readFile(path.resolve(inputPath));
+  const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  const rows = parseNarrativeExternalPackageJsonl(source);
+  const trained = trainNarrativeSequenceFromExternalPackage(rows, config);
+  const artifactJson = JSON.stringify(trained.model.exportArtifact()) + "\n";
+  const reportJson = JSON.stringify(trained.report, null, 2) + "\n";
+  await mkdir(path.dirname(checkpoint), { recursive: true, mode: 0o700 });
+  await mkdir(path.dirname(reportFile), { recursive: true, mode: 0o700 });
+  await writeFile(checkpoint, artifactJson, { encoding: "utf8", flag: "wx", mode: 0o600 });
+  await writeFile(reportFile, reportJson, { encoding: "utf8", flag: "wx", mode: 0o600 });
+  return Object.freeze({
+    status: "external-sequence-training-completed",
+    checkpointPath: checkpoint,
+    reportPath: reportFile,
+    examples: trained.report.examples,
+    sourceCount: trained.report.sourceCount,
+    productionEligible: false
+  });
+}
+
+const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (invoked && import.meta.url === invoked) {
+  const [inputPath, checkpointPath, reportPath] = process.argv.slice(2);
+  if (!inputPath || !checkpointPath || !reportPath) {
+    process.stderr.write("Uso: node scripts/train-narrative-neural-sequence-from-external-package.mjs <external-package.jsonl> <private-checkpoint.json> <private-report.json>\n");
+    process.exitCode = 2;
+  } else {
+    try {
+      const result = await runNarrativeExternalSequenceTraining({ inputPath, checkpointPath, reportPath });
+      process.stdout.write(JSON.stringify(result) + "\n");
+    } catch (error) {
+      process.stderr.write(String(error?.message ?? error) + "\n");
+      process.exitCode = 1;
+    }
+  }
+}

@@ -589,3 +589,9 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+## DATA-241 — candidato externo rumano ELTeC-ROM (2026-12-07)
+- Fuente fijada: COST-ELTeC/ELTeC-rom v0.9.0, 95 XML TEI, commit/tree y hashes declarados en el manifiesto.
+- Importador privado con pin de fuente, validación de cada blob, idioma/licencia TEI, extracción de párrafos, normalización NFC, atribución y SHA-256.
+- Registrado como fuente externa; no aumenta el inventario de originales propios ni acredita variantes regionales.
+- La ejecución real de descarga/ingesta y la CI están pendientes; no contar aún como adquisición validada.
+- Documento: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).

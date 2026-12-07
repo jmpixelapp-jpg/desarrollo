@@ -263,7 +263,7 @@ test("admits per-layer rights-reviewed commercial licenses and blocks incompatib
     /Corpus externo bloqueado/u);
   const litbank=makeExternal();litbank.provenance.sourceId="litbank";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
-    /fuente.*excluida|LitBank/u);
+    /Corpus externo bloqueado/u);
   const unreviewed=makeExternal();delete unreviewed.rightsManifest;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
     /Manifiesto de derechos|revisión independiente|Corpus externo bloqueado/u);

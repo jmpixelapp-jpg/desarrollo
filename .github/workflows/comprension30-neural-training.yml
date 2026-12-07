@@ -20,7 +20,6 @@ on:
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/scripts/train-narrative-neural-sequence-from-external-package.mjs"
       - "3/tests/external-reference-material-policy.test.mjs"
-      - "3/scripts/train-narrative-external-specialist.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
@@ -49,7 +48,6 @@ on:
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/tests/external-reference-material-policy.test.mjs"
-      - "3/scripts/train-narrative-external-specialist.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
@@ -82,7 +80,7 @@ jobs:
         run: npm run build
       - name: Test RNN architecture, calibration isolation and narrative integration
         working-directory: 3
-        run: node --check scripts/train-narrative-neural-sequence-from-external-package.mjs && node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-external-sequence-training.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs tests/narrative-neural-memory-session.test.mjs tests/narrative-neural-memory-project-store-adapter.test.mjs tests/narrative-neural-project-memory.integration.test.mjs tests/build-comprension30-external-examples.test.mjs
+        run: node --check scripts/train-narrative-neural-sequence-from-external-package.mjs && node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-external-sequence-training.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs tests/narrative-neural-memory-session.test.mjs tests/narrative-neural-memory-project-store-adapter.test.mjs tests/narrative-neural-project-memory.integration.test.mjs
       - name: Run the complete COMPRENSIÓN-30 project test suite
         working-directory: 3
         run: npm test

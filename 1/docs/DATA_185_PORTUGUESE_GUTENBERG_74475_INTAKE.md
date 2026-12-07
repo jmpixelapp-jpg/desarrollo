@@ -23,6 +23,7 @@ La ficha oficial identifica autor, fechas, idioma, publicación original y estat
 - Añadida la identidad exacta (ID, título, autor, idioma, año de fallecimiento y eBook ID) al mapa de fuentes Project Gutenberg en `scripts/external-corpus-policy.mjs`.
 - La validación existente exige HTTPS/host permitido, página oficial de derechos, título, autor, idioma, texto UTF-8 y marcadores Gutenberg; mantiene la muestra de texto transitoria.
 - Añadida regresión de identidad del autor y actualizado el recuento de familias: 102 archivos CC0/PD del repositorio fijado, 31 sentence collectors Common Voice, 8 obras Gutenberg y 1 escaneo indonesio. Total: 142 entradas.
+- La CI detectó dos expectativas obsoletas en pruebas de contrato: el origen de evidencia de preentrenamiento especialista cambió a `runtime-observation`, y una suite histórica aún esperaba siete obras Gutenberg. Se actualizaron esas aserciones para que coincidan con el contrato actual y el nuevo registro; no se cambió el comportamiento del motor.
 
 ## Límites
 

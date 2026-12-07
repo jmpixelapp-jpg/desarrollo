@@ -3820,3 +3820,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Commits: desacoplamiento `11359ecb`; script package `8ca2c153`; integración agregada `a1af413a`; ficha `70817acb`; índice README `b2bc63db`.
 - Rama: `area2/data233-authorized-overlap-audit-20261207`, creada desde HEAD de DATA-231 (#435). **Validación pendiente** hasta completar build, prueba focal, suite de Área 2 e integración en CI. No se descargaron corpus, no se adquirieron nuevas obras y no se entrenó ningún modelo en esta entrega.
 - Próximo paso: revisar los logs de CI de esta rama dependiente; corregir fallos sin tocar el trabajo de DATA-231 y, tras integrar #435, validar el auditor sobre el HEAD integrado. Después continuar la ampliación real de fuentes por idioma/tag exacto con manifiestos por fuente y separación de datos externos/propios.
+
+
+### DATA-233 — corrección de contrato CLI/CI (2026-12-07)
+
+- La primera ejecución del workflow tras habilitar el auditor construyó correctamente Áreas 2 y 3, preparó/auditó el intake y ejecutó el audit de calidad de originales. El paso DATA-134 falló porque el workflow trató el JSON plano que emite `runCrossSourceOwnedOverlapCli` como si fuera el informe interno anidado (`inventory/overlap/privacy/policy`); fue una expectativa equivocada en el workflow, no una detección de contaminación.
+- Se amplió el resumen CLI con los campos agregados reales y sus banderas de privacidad/efecto de gate. El newline del resumen se mantiene como salida de línea real.
+- Se añadió una regresión que invoca el CLI con un fixture propio aislado y workspace externo vacío; comprueba el esquema exacto, `not-run-no-private-training-corpus`, conteos cero y ausencia de texto, IDs, hashes, excerpts y rutas, además de `gateEffect=none`.
+- El workflow ahora consume ese esquema plano, valida exactamente sus claves y exige todos los flags de privacidad en `false` y `gateEffect=none`. No publica el informe interno ni rutas/texto.
+- Commits de esta corrección: CLI/resumen `ef2f5b55`; newline CLI `6a32388d`; prueba del contrato `006f98c8`; consumo/validación del esquema en workflow `c9eb740a`; newline Markdown real `b8250da1`.
+- **Validación pendiente:** runs #47753348615 y #47753348595 corresponden al HEAD anterior y fueron cancelados/sustituidos durante commits secuenciales. La validación que cuenta debe ser la ejecución del HEAD final `b8250da1` o posterior. No se contabilizan estos fixtures como corpus ni como entrenamiento.

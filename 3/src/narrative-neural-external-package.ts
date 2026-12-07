@@ -134,6 +134,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         typeof item.language !== "string" || !item.language.trim() ||
         typeof item.variant !== "string" || !item.variant.trim() ||
         !item.provenance.sourceId?.trim() || !item.provenance.workId?.trim() ||
+        !item.provenance.canonicalWorkId?.trim() ||
         !item.provenance.release?.trim() || !item.provenance.licenseId?.trim() ||
         !["train", "calibration", "test"].includes(item.provenance.split) ||
         item.provenance.purpose !== expectedPurpose) {

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "part": 9,
+  "offset": 64,
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "files": [
+    {
+      "sourceId": "mcm-pl-pan-tadeusz",
+      "path": "books/pl/Adam Mickiewicz/Pan Tadeusz.md",
+      "languageBase": "pl",
+      "locale": "pl",
+      "gitBlobSha1": "5f372bb39d8c51abb4f09632cb77e9ef30fd4b6e",
+      "sizeBytes": 90604
+    },
+    {
+      "sourceId": "mcm-add-pl-23f88fec",
+      "path": "books/pl/Bolesław Prus/Kamizelka.md",
+      "languageBase": "pl",
+      "locale": "pl",
+      "gitBlobSha1": "ead0b45054d014d2f4f639ab3286fdf2fe02b888",
+      "sizeBytes": 20459
+    },
+    {
+      "sourceId": "mcm-add-pl-68c3a42b",
+      "path": "books/pl/Jan Kochanowski/Treny.md",
+      "languageBase": "pl",
+      "locale": "pl",
+      "gitBlobSha1": "cef6ca79786be00d68230e4b16cdfd00d613c490",
+      "sizeBytes": 27773
+    },
+    {
+      "sourceId": "mcm-add-pt-dc097200",
+      "path": "books/pt-BR/Bernardo Guimarães/A Escrava Isaura.md",
+      "languageBase": "pt",
+      "locale": "pt-BR",
+      "gitBlobSha1": "c07b276a4952d3e9ff7aae630dd752fb2d8062b5",
+      "sizeBytes": 320210
+    },
+    {
+      "sourceId": "mcm-add-pt-ca00d926",
+      "path": "books/pt-BR/José de Alencar/Iracema.md",
+      "languageBase": "pt",
+      "locale": "pt-BR",
+      "gitBlobSha1": "e8efe78e5c58e078930105eb9945fb4df15d566c",
+      "sizeBytes": 183735
+    },
+    {
+      "sourceId": "mcm-add-pt-71827d5a",
+      "path": "books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md",
+      "languageBase": "pt",
+      "locale": "pt-BR",
+      "gitBlobSha1": "70039b0e754ea265459c557957eebd9ea9e76201",
+      "sizeBytes": 372301
+    },
+    {
+      "sourceId": "mcm-pt-viagens-na-minha-terra",
+      "path": "books/pt-PT/Almeida Garrett/Viagens na Minha Terra.md",
+      "languageBase": "pt",
+      "locale": "pt-PT",
+      "gitBlobSha1": "0591bd5a477afb33ef42ab039d782c46e518ca4f",
+      "sizeBytes": 427030
+    },
+    {
+      "sourceId": "mcm-add-pt-a15400b0",
+      "path": "books/pt-PT/Camilo Castelo Branco/Amor de Perdição.md",
+      "languageBase": "pt",
+      "locale": "pt-PT",
+      "gitBlobSha1": "fabedbd20bbbe5efb6d178a0528f68174f2e5949",
+      "sizeBytes": 290248
+    }
+  ]
+}

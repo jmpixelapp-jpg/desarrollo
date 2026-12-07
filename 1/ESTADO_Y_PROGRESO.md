@@ -3792,3 +3792,15 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Se reintentó el job fallido; el reintento #47725528385 / job 146349304412 estaba en ejecución en el último chequeo, todavía en la instalación de OCR. La ejecución de reintento no incorpora por sí misma los commits nuevos de reintentos; el workflow disparado por los commits nuevos debe validarlos por separado.
 - La integración transversal anterior #47725548007 terminó SUCCESS. Esto valida contratos/build/tests entre áreas, no el entrenamiento real del nuevo inventario.
 - Próximo gate: CI del commit documental/código actual, después adquisición completa de las fuentes allowlisted, y solo entonces métricas de los tres motores más evaluación holdout. Sin checkpoint privado disponible, el workflow inicia desde cero y no se declara entrenamiento incremental persistente.
+
+
+## 2026-12-07 — integridad de reproducibilidad neuronal y estado de ejecución
+
+- Se detectó que el entrenador neuronal aplicaba operaciones bitwise al valor de `seed` sin validar antes que fuera un entero seguro. Valores como `NaN`, infinitos, decimales o enteros fuera del rango seguro podían producir inicializaciones no reproducibles o un checkpoint que luego no superaría su propia validación.
+- Se añadió validación temprana de `Number.isSafeInteger(seed)` y una regresión para los cuatro tipos de entrada inválida.
+- Commits: `5bf89f5` (motor neuronal) y `0dee7d5` (prueba). La validación CI del nuevo cambio queda pendiente de la ejecución posterior a estos commits.
+- El ciclo de adquisición/entrenamiento #47733994670 continúa registrado como `in_progress`, con el paso de adquisición y entrenamiento privado activo. El ciclo usa el commit `9f8cb7ad`, por lo que **no incorpora** esta corrección neuronal más reciente. Los logs del job no están disponibles para comprobar avance interno ni métricas; no se atribuye ningún resultado adicional.
+- La matriz de TypeScript/QA y los jobs Node.js 26 de Ubuntu, macOS y Windows del commit `9f8cb7ad` finalizaron correctamente. Los pasos de preflight y adquisición externa dentro de esa matriz estuvieron omitidos; esos éxitos no prueban entrenamiento con corpus.
+- La suite sintética/de política y la integración entre áreas en el commit `b47420ab` finalizaron correctamente.
+
+**Alcance simultáneo:** se mantienen activos los cuatro frentes: adquisición y perfiles estadísticos; entrenamiento neuronal propio; recursos y análisis lingüístico especializado; integración, ledger y evaluación. Esta corrección mejora la reproducibilidad del motor neuronal, pero no constituye por sí sola un avance de comprensión lingüística ni cambia las métricas de corpus.

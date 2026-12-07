@@ -198,7 +198,8 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
     },
     languages: [...new Set(accepted.map(item => item.language))].sort(),
     variants: [...new Set(accepted.map(item => item.variant))].sort(),
-    sourceCount: sources.length,
+    sourceCount: new Set(sources.map(item => item.sourceId)).size,
+    workCount: sources.length,
     sources,
     training: model.exportArtifact().training,
     hyperparameters: Object.freeze({

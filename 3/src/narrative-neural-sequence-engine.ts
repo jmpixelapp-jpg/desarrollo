@@ -8,10 +8,10 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.3.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.4.0" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "unicode-token-elman-rnn-bptt-multitask-v1" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -137,8 +137,25 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
     invariant(split === "evaluation" || example.provenance.purpose === "training", "Finalidad sintética inválida.");
   } else invariant(example.provenance.origin === "project-original", "Origen de datos no admitido.");
 }
-function tokenize(text: string, maxTokens: number): string[] {
-  const all = text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+const localeSegmenters = new Map<string, Intl.Segmenter>();
+
+function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
+  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  let all: string[];
+  try {
+    let segmenter = localeSegmenters.get(locale);
+    if (!segmenter) {
+      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
+      localeSegmenters.set(locale, segmenter);
+    }
+    // Native Unicode word boundaries support scripts without whitespace word
+    // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
+    all = Array.from(segmenter.segment(normalized), part => part.segment)
+      .filter(part => part.trim().length > 0);
+  } catch {
+    // Deterministic fallback when a BCP-47 locale is unavailable.
+    all = normalized.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+  }
   if (all.length <= maxTokens) return all;
   // Uniform ordered sampling spans the whole document instead of dropping its middle.
   const sampled: string[] = [];
@@ -151,10 +168,10 @@ function tokenize(text: string, maxTokens: number): string[] {
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
 }
-export function sampleNarrativeSequenceTokens(text: string, maxTokens: number): readonly string[] {
+export function sampleNarrativeSequenceTokens(text: string, maxTokens: number, locale = "und"): readonly string[] {
   invariant(typeof text === "string" && Number.isSafeInteger(maxTokens) && maxTokens >= 8 && maxTokens <= 256,
     "Texto o límite de muestreo inválido.");
-  return Object.freeze(tokenize(text, maxTokens));
+  return Object.freeze(tokenize(text, maxTokens, locale));
 }
 function tokenVector(token: string, size: number, seed: number): number[] {
   const result = new Array<number>(size).fill(0);
@@ -295,10 +312,10 @@ export class NarrativeNeuralSequenceEngine {
       taskCounts[ex.task]=(taskCounts[ex.task] ?? 0)+1;
       labelCounts[ex.task+":"+ex.label]=(labelCounts[ex.task+":"+ex.label] ?? 0)+1;
       provenanceCounts[ex.provenance.origin]=(provenanceCounts[ex.provenance.origin] ?? 0)+1;
-      const tokenCount=ex.text.normalize("NFKC").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu)?.length ?? 0;
+      const tokenCount=tokenize(ex.text,Number.MAX_SAFE_INTEGER,ex.variant).length;
       totalTokens+=tokenCount;
-      retainedTokens+=Math.min(tokenCount,maxTokens);
-      if(tokenCount>maxTokens) sampledExamples+=1;
+      retainedTokens+=Math.min(tokenCount,maxTokens-2);
+      if(tokenCount>maxTokens-2) sampledExamples+=1;
       if (ex.provenance.origin==="synthetic-test" && config.allowSyntheticTestData!==true) {
         throw new TypeError("Datos sintéticos solo permitidos con allowSyntheticTestData=true.");
       }
@@ -321,7 +338,7 @@ export class NarrativeNeuralSequenceEngine {
     const continuityContext=buildContinuityContexts(examples);
     const vectors=examples.map(ex=>[
       ...languageConditionTokens(ex.language,ex.variant),
-      ...tokenize(continuityContext.textsById.get(ex.id) ?? ex.text,maxTokens-2)
+      ...tokenize(continuityContext.textsById.get(ex.id) ?? ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
@@ -488,7 +505,7 @@ export class NarrativeNeuralSequenceEngine {
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
-    const tokens=[...languageConditionTokens(language,variant),...tokenize(text,16_382)];
+    const tokens=[...languageConditionTokens(language,variant),...tokenize(text,16_382,variant)];
     for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
       const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
         .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
@@ -537,11 +554,11 @@ export class NarrativeNeuralSequenceEngine {
     return this.predictFromMemoryState(task,memoryState,threshold);
   }
 
-  predict(task:NarrativeNeuralTask,text:string,threshold=0.55):NarrativeNeuralSequencePrediction{
+  predict(task:NarrativeNeuralTask,text:string,threshold=0.55,locale="und"):NarrativeNeuralSequencePrediction{
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");
-    const vectors=tokenize(text,this.#artifact.maxTokens).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
+    const vectors=tokenize(text,this.#artifact.maxTokens,locale).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
     const state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
     const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)));
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));

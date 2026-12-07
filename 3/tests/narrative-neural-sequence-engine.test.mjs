@@ -424,3 +424,34 @@ test("orders multiple same-chapter spans by source offset rather than input orde
   assert.equal(model.exportArtifact().training.continuityExamples,2);
   assert.equal(model.exportArtifact().training.maximumContinuityDepth,2);
 });
+
+
+test("segments CJK, Japanese, Thai and Myanmar narratives with exact locale word boundaries",()=>{
+  const cases=[
+    {locale:"zh-Hans",text:"他走进房间，然后关上门。",expected:"走进"},
+    {locale:"ja",text:"彼女は手紙を読み、静かに帰った。",expected:"手紙"},
+    {locale:"th",text:"เขาเดินเข้าห้องแล้วปิดประตู",expected:"ประตู"},
+    {locale:"my",text:"သူသည်အခန်းထဲဝင်ပြီးတံခါးကိုပိတ်လိုက်သည်။",expected:"တံခါး"}
+  ];
+  for(const item of cases){
+    const tokens=sampleNarrativeSequenceTokens(item.text,64,item.locale);
+    assert.ok(tokens.length>4,item.locale+" must not collapse a no-space narrative into one token");
+    assert.ok(tokens.includes(item.expected),item.locale+" should preserve a locale-segmented lexical unit");
+  }
+});
+
+test("reports actual locale-aware token coverage after reserving language and variant tokens",()=>{
+  const cjkTrain=train.map((item,index)=>({
+    ...item,
+    text:"他走进房间，然后关上门。".repeat(8),
+    language:"zh",
+    variant:"zh-Hans",
+    provenance:{...item.provenance,workId:"cjk-work-"+index}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(cjkTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:32,epochs:1,seed:7401
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.sampledExamples,16);
+  assert.ok(Math.abs(report.averageTokenCoverage-(30/64))<1e-12);
+});

@@ -210,7 +210,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     const source = record.wikisource;
     const privacyReview = privacyReviews.get(assignment.workId);
     const licenseId = record.license;
-    const attributionRequired = ATTRIBUTION_LICENSES.has(licenseId);
+    const attributionRequired = ATTRIBUTION_LICENSES.has(normalizeLicenseId(licenseId));
     const attributionText = attributionRequired
       ? [record.creator, record.title, record.sourceUrl, licenseId].join(" — ") : undefined;
     const platformVerification = {
@@ -245,7 +245,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         layer: "transcription", licenseId, evidenceUrl: source.platformLicenseUrl,
         platformVerification, permissions: PERMISSIONS,
         attributionRequired, ...(attributionRequired ? { attributionText } : {}),
-        ...(SHARE_ALIKE_LICENSES.has(licenseId) ? { shareAlikeRequired: true } : {})
+        ...(SHARE_ALIKE_LICENSES.has(normalizeLicenseId(licenseId)) ? { shareAlikeRequired: true } : {})
       },
       {
         layer: "annotation", licenseId: "project-owned-internal", evidenceUrl: RIGHTS_EVIDENCE_CODE_URL,

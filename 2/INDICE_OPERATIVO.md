@@ -437,3 +437,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Los archivos se guardan en `.private-downloads/`, ahora excluido por `.gitignore`. No se publican ni redistribuyen.
 - Primer lote sugerido: `he,nb-NO,nn-NO` (235.13 MB publicados en las fichas). Comando y límites en [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).
 - Bloqueo operativo: no hay API key ni aceptación de términos disponibles en este entorno; el downloader está listo pero no se ha ejecutado. CI pendiente.
+
+## DATA-192 — downloader oficial MDC (2026-12-07)
+
+- Se añadió `scripts/download-common-voice-v27.mjs` y `npm run download:common-voice-27`.
+- Usa la API REST oficial; requiere `MDC_API_KEY` local, perfil completo y aceptación de términos en la interfaz MDC. La clave nunca se guarda en el repositorio.
+- Solo descarga tags explícitos del manifiesto CC0 de 14 locales; valida locale, ID, release, licencia, tamaño y SHA-256, y deja recibos privados. Respeta el máximo de 7 descargas por organización/día.
+- Lote inicial recomendado: `he,nb-NO,nn-NO` (235.13 MB). Sin API key y aceptación de términos no puede ejecutarse desde esta sesión; no se afirma adquisición.
+- [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md). CI pendiente.

@@ -419,3 +419,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Regresiones: tag válido, tag inventado, fallback, ausencia de allowlist y allowlist parcial.
 - Implementación y límites: [DATA-184](docs/DATA_184_COMMON_VOICE_EXACT_TAG_TRAINING_GUARD.md).
 - CI pendiente; no contar como integrado ni como adquisición/entrenamiento ejecutado.
+
+
+## DATA-185 — evidencia adicional Common Voice v27.0 (2026-12-07)
+
+- Añadidas páginas individuales CC0-1.0 y tags exactos `en` y `zh-TW` al registro de fuentes.
+- El catálogo de publicación ahora registra 5 tags; solo 3 tienen página individual/ID, y 2 siguen en evidencia de listado.
+- Todos siguen con `imported=false`: no se descargaron paquetes, no hay recibos de adquisición ni entrenamiento derivado de esta actualización.
+- Ficha y próximos pasos: [DATA-185](docs/DATA_185_COMMON_VOICE_V27_ADDITIONAL_LOCALE_EVIDENCE_2026-12-07.md).

@@ -751,3 +751,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadidas regresiones para fechas no existentes (29/31 de febrero, 31 de abril y mes 13) y para una fecha válida.
 - El cambio protege la trazabilidad temporal del paquete y evita que metadatos inválidos entren al entrenamiento. No incorpora corpus, no eleva etiquetas débiles a gold y no altera métricas de ejemplos externos.
 - Pendiente ejecutar la suite y CI; no se declara validación aprobada.
+
+
+## 2026-12-07 — aislamiento de continuidad por idioma y variante
+
+- Corregido un cruce de contexto en la memoria secuencial: antes, fragmentos de traducciones/ediciones distintas de una misma obra podían agruparse bajo el mismo `continuityId`, mezclando idiomas o provocando colisiones de `sequenceOffset`.
+- La continuidad ahora se particiona por la terna exacta `continuityId + language + variant`, tanto al validar offsets como al construir contextos de entrenamiento/evaluación. Así, cada traducción conserva su propia secuencia y no recibe fragmentos de otra variante.
+- Añadida regresión con una misma obra en es-ES y en-US, offsets paralelos idénticos y ocho cabezas; espera dos flujos de continuidad independientes.
+- Commits: `c90b5f9` (corrección) y `fc58edb` (prueba).
+- La prueba está añadida, pero no se declara ejecutada ni aprobada: aún se requiere CI. Este cambio no incorpora corpus externo ni modifica el recuento de ejemplos externos; el paquete narrativo privado admitido de Área 2 sigue siendo requisito para entrenamiento narrativo real.

@@ -81,3 +81,27 @@ La ejecución posterior a este informe terminó correctamente:
 Ejecuciones: [matriz y QA #47763075665](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47763075665) · [guardas #47763075720](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47763075720).
 
 **Conclusión actualizada:** la base TypeScript compila y supera las regresiones técnicas en tres sistemas operativos; el pipeline de entrenamiento privado anterior está acreditado por #47754018866. La cobertura de 97 variantes, los recursos lingüísticos aprobados por variante, la evaluación IA completa y la retención remota de checkpoints todavía no están acreditados. El entrenamiento neuronal sigue siendo predicción local de siguiente carácter, no comprensión profunda.
+
+
+## Ejecución paralela adicional — 2026-12-07 06:27 UTC
+
+### Integración RUNTIME-30
+- Commit `39e40371`: el orquestador ahora rechaza IDs de evidencia que colisionan entre motores, no solo duplicados dentro de una respuesta individual.
+- Commit `06ca3f43`: añade regresión que simula una colisión estadístico/neural y comprueba que la respuesta conflictiva se excluya sin perder evidencias válidas de los otros motores.
+- CI #47763524875 terminó en **success**: compilación/type-check y regresiones; **2.436/2.436 pruebas** y **9/9 guardas de política**, 0 fallidas. El job declara expresamente que es una verificación sintética/de referencia y no invoca adquisición de corpus.
+- Para evitar la cola de concurrencia anterior, el grupo de concurrencia del workflow de entrenamiento privado pasó de v8 a v9 (commit `ce3cb9c5`). Se inició la ejecución #47763891282. En la última consulta estaba en compilación y verificación de allowlist; la adquisición y el entrenamiento todavía no habían comenzado. No atribuirle nuevos datos ni pesos hasta que termine.
+
+### COMPRENSIÓN-30
+- La ejecución #47763633859 terminó correctamente: build, suite completa, entrenamiento DATA-77 y publicación del informe agregado.
+- Entrenamiento con **1.940 documentos originales del proyecto**, **3.656 ejemplos de entrenamiento** y **10.368 ejemplos de evaluación**, distribuidos en ocho tareas (personaje, memoria, evento, diálogo, referencia, temporalidad, causalidad y coherencia).
+- Exactitud agregada reportada: **87,74% frente a etiquetas débiles** generadas por reglas; no es gold humano ni prueba de comprensión generalizable. El informe conserva `goldEvaluation=false` y `productionEligible=false`.
+- La ejecución #47763552556 había fallado tras 2.961 pruebas aprobadas por un `SyntaxError` al cargar el script de entrenamiento; la versión posterior del script y la ejecución #47763633859 terminaron correctamente. La corrección no convierte la métrica de etiquetas débiles en validación independiente.
+
+### DATA-30
+- El piloto de adquisición rumano/tamil #47763872457 seguía ejecutando las pruebas de Área 2; adquisición de textos ELTeC-rom y Project Madurai, entrenamiento y evaluación aún estaban pendientes en la última lectura.
+- Una ejecución anterior (#47763844577) fue cancelada antes de la adquisición. No contarla como adquisición ni entrenamiento completado.
+
+### Límites vigentes
+- La ejecución de COMPRENSIÓN-30 usa DATA-77 original del proyecto; no es evidencia de que se hayan incorporado corpus externos.
+- La ejecución RUNTIME-30 #47763891282 es la que debe confirmar el siguiente ciclo de adquisición/entrenamiento CC0/PD de sus 141 candidatos; hasta completar el paso de adquisición no hay nuevos conteos.
+- No se ha acreditado entrenamiento independiente de las 97 variantes ni persistencia remota de checkpoints en esta tanda.

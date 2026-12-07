@@ -114,6 +114,7 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   assert.equal(ENGINE_VERSION, "0.3.0-dual-classification-heads-experimental");
   assert.equal(checkpoint.metadata.pretrainedWeights, false);
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
+  assert.equal(checkpoint.metadata.classifierDiscriminability["regional-variant"], "single-class-not-discriminative");
   assert.equal(checkpoint.metrics.length, 12);
   assert.deepEqual(Object.keys(checkpoint.metrics.at(-1).taskLosses), TASKS);
   for (const metric of checkpoint.metrics) {
@@ -138,6 +139,7 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
     task: "generation", languageTag: "es", inputText: "la casa azul", maxTokens: 5
   });
   assert.equal(typeof output, "string");
+  assert.throws(() => generateData30Text(checkpoint, { task:"regional-variant", languageTag:"es", inputText:"la casa azul" }), /al menos dos clases observadas/);
 });
 
 test("permite una etapa declarada de objetivo único sin fingir pérdidas de tareas ausentes", () => {

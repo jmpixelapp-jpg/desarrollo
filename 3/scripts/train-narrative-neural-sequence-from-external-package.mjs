@@ -67,8 +67,8 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   const sourceSummaries = new Map();
   for (const example of accepted) {
     const manifest = example.rightsManifest;
-    const key = [manifest.provider, manifest.title, manifest.release, manifest.textLicenseId,
-      manifest.annotationLicenseId, manifest.jurisdiction].join("|");
+    const key = [example.provenance.sourceId, manifest.provider, manifest.title, manifest.release,
+      manifest.textLicenseId, manifest.annotationLicenseId, manifest.jurisdiction].join("|");
     const item = sourceSummaries.get(key) ?? {
       sourceId: example.provenance.sourceId,
       provider: manifest.provider,
@@ -82,7 +82,15 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
       textLicenseId: manifest.textLicenseId,
       annotationLicenseId: manifest.annotationLicenseId,
       annotationMethod: example.annotationProvenance.method,
+      annotationReviewerReference: example.annotationProvenance.reviewerReference,
+      annotationReviewedAt: example.annotationProvenance.reviewedAt,
       jurisdiction: manifest.jurisdiction,
+      permissions: manifest.permissions,
+      privacyReview: manifest.privacyReview,
+      retention: manifest.retention,
+      accessControl: manifest.accessControl,
+      attributionRequired: manifest.attributionRequired,
+      ...(manifest.attributionText ? { attributionText: manifest.attributionText } : {}),
       languages: new Set(),
       variants: new Set(),
       trainExamples: 0,

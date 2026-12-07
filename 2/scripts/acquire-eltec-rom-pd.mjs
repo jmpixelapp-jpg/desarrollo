@@ -157,25 +157,27 @@ async function main() {
   const report={schemaVersion:"1.0.0",source:"ELTeC-rom@418e9a9e",declaredRelease:"v0.9.0 (README; repository snapshot may include additional entries)",pinnedCommit:ELTEC_COMMIT,collectionLicense:"CC-BY-4.0",rightsBasis:"public-domain",metadataRows:metadataRows.length,eligibleByYear:selected.length,documentsFetched:0,documentsAccepted:0,documentsQuarantined:0,examplesBySplit:{train:0,dev:0,test:0},selectedExamplesBySplit:{train:0,dev:0,test:0},caps:CAPS,quarantinedReasons:{},rawTextIncluded:false};
   const documentResults = await mapLimit(selected,4,async row => {
     const url=ELTEC_BASE+"/level1/"+row.filename+".xml";
+    let fetched=false;
     try {
       const bytes=await fetchText(url);
+      fetched=true;
       if (bytes.byteLength>MAX_XML_BYTES) throw new Error("XML exceeds 12 MiB");
       const xml=bytes.toString("utf8");
       if (!xml.includes("<TEI") || !xml.includes('xml:lang="ro"')) throw new Error("TEI language is not Romanian");
       const rows=buildContinuationRows({xml,metadata:row});
       if (!rows.length) throw new Error("No usable public-domain paragraphs after extraction");
-      return {row,rows,split:rows[0].provenance.split};
+      return {row,rows,split:rows[0].provenance.split,fetched};
     } catch (error) {
-      return {row,error:error?.message??String(error)};
+      return {row,error:error?.message??String(error),fetched};
     }
   });
   for (const result of documentResults) {
+    if (result.fetched) report.documentsFetched++;
     if (result.error) {
       report.documentsQuarantined++;
       report.quarantinedReasons[result.error]=(report.quarantinedReasons[result.error]??0)+1;
       continue;
     }
-    report.documentsFetched++;
     report.documentsAccepted++;
     report.examplesBySplit[result.split]+=result.rows.length;
     for (const row of result.rows) reservoirPush(state,seen,random,row,result.split);

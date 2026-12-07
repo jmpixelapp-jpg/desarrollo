@@ -39,3 +39,10 @@ Tras incorporar esta rama, CI debe volver a ejecutar las pruebas completas y cad
 3. Comprobar cobertura por tarea e idioma base; informar faltantes, sin interpolar ni inferir variantes.
 4. Despachar entrenamiento solo si las puertas aceptan datos reales adecuados; conservar checkpoint privado y métricas reproducibles.
 5. Añadir evaluación independiente train/dev/test y métricas específicas por objetivo antes de considerar cualquier capacidad validada.
+
+
+---
+
+## Evidencia de ejecuciones reales posteriores (2026-12-06, hora local)
+
+La bitácora consolidada con runs, artefactos, hashes, contadores, ausencias y estado de entrenamiento se encuentra en `DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md`. Esta ficha de correcciones no sustituye las métricas por fuente. El resumen confirmado es: 86.963 oraciones Tatoeba CC0 (20/30 idiomas base); 10.568 ejemplos Wikidata Lexemes CC0 de entrenamiento (30 idiomas); 870 relaciones estructuradas Wikidata CC0 (29/30 idiomas, consulta noruega con HTTP 502); y 60.000 ejemplos de traducción derivados de 2.000 alineaciones ONU muestreadas en 30 direcciones de seis idiomas. Las importaciones PD Text Corpus, Midvash y tags exactos seguían en curso al último control. El workflow conjunto seguía esperando los siete artefactos y todavía no había actualizado pesos ni producido checkpoint.

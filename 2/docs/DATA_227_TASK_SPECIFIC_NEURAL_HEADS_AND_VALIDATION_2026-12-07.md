@@ -62,3 +62,16 @@ No se declaran resultados para esas ejecuciones hasta recibir su conclusión y a
 6. Mantener los artefactos de entrenamiento privados y publicar únicamente métricas, manifiestos agregados y evidencia no sensible.
 
 **Estado honesto:** cabezas específicas implementadas; 1.336 pruebas aprobadas; dos adquisiciones externas nuevas confirmadas; entrenamiento conjunto y cobertura multilingüe completa aún no demostrados.
+
+
+## Actualización de escaneo PleIAs — 2026-12-07
+
+[Run 47756338237](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47756338237) terminó SUCCESS. El escaneo fue metadata-only: 40 shards candidatos examinados, 40 con metadatos de filas elegibles PD/CC0, cero errores, sin leer ni descargar la columna de texto y sin crear corpus de entrenamiento.
+
+- Los 40 candidatos examinados cubren ocho idiomas base entre sus filas elegibles: ar, de, en, es, fr, it, ja y sv.
+- El primer candidato incluye 128 filas PD/CC0 y 111 documentos largos elegibles en la muestra; el muestreo del shard es parcial (46.374 filas de 77.230), por lo que estos números son indicios de metadatos y no recuentos de documentos finalmente aceptados.
+- No se detectaron tags regionales exactos en la muestra de ese primer candidato.
+- El escaneo no autoriza importar automáticamente los 40 shards. Cada shard que se seleccione deberá pasar descarga completa, SHA-256/LFS OID, revisión fijada, filtro por licencia individual, URL de fuente HTTPS, título/autor, idioma exacto, calidad, deduplicación y split por documento antes de publicar ejemplos privados.
+- Este resultado amplía la lista de candidatos, no el corpus entrenable ni la cobertura validada.
+
+La validación estricta del motor sigue en SUCCESS: 1.336 PASS, 0 FAIL. Los workflows de Wikidata exact-tags, Midvash y Biblia PD/CC0 todavía deben terminar y entregar artefactos antes de ejecutar la etapa mixta.

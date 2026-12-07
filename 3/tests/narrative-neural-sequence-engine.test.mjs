@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, sampleNarrativeSequenceTokens } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, sampleNarrativeSequenceTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
     label,language:"es",variant:"es-ES",
     provenance:{origin:"synthetic-test",sourceId:"sequence-fixture-v1",workId,release:"1.0.0",licenseId:"project-fixture",
-      rightsVerified:false,purpose:split==="train"?"training":"evaluation",split}};
+      rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}};
 }
 const train=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example(task+"-a",task,"class-a"),example(task+"-b",task,"class-b")
@@ -22,6 +22,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(Object.keys(artifact.heads).length,8);
   assert.equal(artifact.training.examplesSeen,16);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
+  assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
 test("evaluates holdout by task, language and variant without reusing training works",()=>{
@@ -31,6 +32,96 @@ test("evaluates holdout by task, language and variant without reusing training w
   assert.equal(metrics.byTask.event.examples,2);
   assert.equal(metrics.byLanguageVariant["es/es-ES"].examples,16);
 });
+const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+  example("cal-"+task+"-a",task,"class-a","calibration","calibration-work-a"),
+  example("cal-"+task+"-b",task,"class-b","calibration","calibration-work-b")
+].map(item=>({...item,provenance:{...item.provenance,origin:"project-original",licenseId:"project-created-internal",rightsVerified:true}})));
+test("refuses to score holdout variants absent from the training checkpoint",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:47});
+  const unsupported=holdout.map(item=>({...item,language:"en",variant:"en-US"}));
+  assert.throws(()=>model.evaluate(unsupported),/variante no entrenada/u);
+});
+
+test("keeps validation calibration separate from training and final test",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:48});
+  assert.equal(model.evaluate(calibration,"calibration").examples,16);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(calibration,{allowSyntheticTestData:true}),/Partición incorrecta/u);
+});
+test("processes full narrative text in ordered recurrent chunks rather than truncating at one window",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:52});
+  const text=Array.from({length:80},(_,i)=>"Mara recordó la promesa y regresó al pueblo número "+i+".").join(" ");
+  const state=model.advanceMemory(text,"es","es-ES");
+  assert.ok(text.length>8*8);
+  assert.ok(state.processedChunks>8);
+  assert.equal(state.chaptersSeen,1);
+});
+
+test("requires exact training language and variant before inference",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:49});
+  assert.equal(model.supportsLanguage("es"),true);
+  assert.equal(model.supportsVariant("es-ES"),true);
+  assert.equal(model.supportsVariant("es-MX"),false);
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("es","pt-BR"),false);
+  assert.equal(model.supportsLanguageVariant("pt","pt-BR"),false);
+  assert.equal(model.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
+  assert.equal(model.predictForDocument("event","The queen opened the door.","en","en-US",0).abstained,true);
+});
+test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
+  const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");
+  const second=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES",first);
+  const fresh=model.advanceMemory("Al día siguiente regresó a la casa.","es","es-ES");
+  assert.equal(first.chaptersSeen,1);
+  assert.equal(second.chaptersSeen,2);
+  assert.ok(second.processedChunks>first.processedChunks);
+  assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
+  assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
+  assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
+});
+test("does not infer cross-language coverage from independent language and variant sets",()=>{
+  const portuguese=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("pt-"+task+"-a",task,"class-a"),language:"pt",variant:"pt-BR"},
+    {...example("pt-"+task+"-b",task,"class-b"),language:"pt",variant:"pt-BR"}
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train([...train,...portuguese],{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:551
+  });
+  assert.equal(model.supportsLanguage("es"),true);
+  assert.equal(model.supportsVariant("pt-BR"),true);
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("pt","pt-BR"),true);
+  assert.equal(model.supportsLanguageVariant("es","pt-BR"),false);
+  assert.equal(model.supportsLanguageVariant("pt","es-ES"),false);
+  assert.equal(model.predictForDocument("event","Texto en español.","es","pt-BR",0).abstained,true);
+  assert.throws(()=>model.createInitialMemoryState("es","pt-BR"),/par idioma\/variante/u);
+  assert.throws(()=>model.advanceMemory("Texto de prueba.","es","pt-BR"),/par idioma\/variante/u);
+  const corrupted=JSON.parse(JSON.stringify(model.exportArtifact()));
+  corrupted.training.languageVariants.push("es/pt-BR");
+  corrupted.training.languageVariants.sort();
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(corrupted),/Par idioma\/variante/u);
+});
+
+test("routes external English specialist and project multilingual model by exact variant",()=>{
+  const externalExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("ext-"+task+"-a",task,"class-a"),language:"en",variant:"en",
+      provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task+"-a",release:"1.0.0",licenseId:"public-domain",rightsVerified:true,
+        rightsEvidenceUrl:"https://example.org/rights/public-domain",purpose:"training",split:"train"}},
+    {...example("ext-"+task+"-b",task,"class-b"),language:"en",variant:"en",
+      provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task+"-b",release:"1.0.0",licenseId:"public-domain",rightsVerified:true,
+        rightsEvidenceUrl:"https://example.org/rights/public-domain",purpose:"training",split:"train"}}
+  ]);
+  const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES"},
+    {...example("project-es-"+task+"-b",task,"class-b"),language:"es",variant:"es-ES"}
+  ])];
+  const external=NarrativeNeuralSequenceEngine.train(externalExamples,{tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:53});
+  const project=NarrativeNeuralSequenceEngine.train(projectExamples,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:54});
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"en","en"),external);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-ES"),project);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-MX"),undefined);
+});
+
 test("rejects work-level leakage across train and test",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:46});
   const leaked=example("leaked","event","class-a","test",train[0].provenance.workId);
@@ -49,6 +140,19 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(incomplete,{allowSyntheticTestData:true}),/Faltan tareas o clases/u);
   const invalid={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",rightsVerified:false,licenseId:"unknown"}};
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Corpus externo bloqueado/u);
+});
+
+test("admits verified CC-BY training and still blocks unapproved licenses and Common Voice",()=>{
+  const ccBy={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",licenseId:"CC-BY-4.0",
+    rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"}};
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}));
+  const nonCommercial={...ccBy,provenance:{...ccBy.provenance,licenseId:"CC-BY-NC-4.0"}};
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([nonCommercial,...train.slice(1)],{allowSyntheticTestData:true}),
+    /licencia no admitida/u);
+  const mozilla={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"mozilla-common-voice",
+    licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"}};
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
+    /Common Voice\/Mozilla excluidos/u);
 });
 
 test("samples tokens across the beginning, middle and end of long narrative documents",()=>{

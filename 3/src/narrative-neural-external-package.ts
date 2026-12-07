@@ -230,9 +230,15 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     const representationLayers = layers.filter(layer =>
       layer.layer === "edition" || layer.layer === "translation" || layer.layer === "transcription");
     const attributionRequired = layers.some(layer => layer.attributionRequired);
-    const brazilPublicDomain = manifest.textLicenseId.toLowerCase() !== "public-domain" ||
+    const isPublicDomainLicense = (licenseId: string): boolean => {
+      const normalized = licenseId.trim().toUpperCase().replace(/[\s_]+/gu, "-");
+      return normalized === "PUBLIC-DOMAIN" || normalized === "PUBLIC-DOMAIN-MARK-1.0" ||
+        normalized === "PDM-1.0";
+    };
+    const publicDomainClaimed = layers.some(layer => isPublicDomainLicense(layer.licenseId));
+    const brazilPublicDomain = !publicDomainClaimed ||
       /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction) &&
-      underlyingWorkLayers.length === 1 && underlyingWorkLayers[0]!.licenseId.toLowerCase() === "public-domain";
+      underlyingWorkLayers.length === 1 && isPublicDomainLicense(underlyingWorkLayers[0]!.licenseId);
     const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
       layers.some(layer => layer.layer === "underlying-work") &&
       layers.some(layer => layer.layer === "transcription");

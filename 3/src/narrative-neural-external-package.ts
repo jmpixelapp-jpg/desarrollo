@@ -62,6 +62,8 @@ export interface NarrativeNeuralExternalRightsLayer {
 }
 const permittedTrainingLicense = (licenseId: string): boolean =>
   licenseId === "CC0-1.0" || licenseId.toLowerCase() === "public-domain";
+const permittedAnnotationLicense = (licenseId: string): boolean =>
+  permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
 const excludedProvider = (value: string): boolean => /common[\s_-]?voice|mozilla/iu.test(value);
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
@@ -96,7 +98,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     if (excludedProvider(item.provenance.sourceId) || excludedProvider(manifest?.provider ?? "") ||
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
-        !permittedTrainingLicense(manifest?.annotationLicenseId ?? "")) {
+        !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
       throw new TypeError("Corpus externo bloqueado: licencia no admitida para entrenamiento o Common Voice/Mozilla excluidos.");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
@@ -128,7 +130,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     const annotation = item.annotationProvenance;
     if (!annotation || (annotation.status !== "weak" && annotation.status !== "source-annotation") ||
       typeof annotation.method !== "string" || !annotation.method.trim() ||
-      !annotation.licenseId || annotation.licenseId === "unknown" || annotation.rightsVerified !== true ||
+      !annotation.licenseId || !permittedAnnotationLicense(annotation.licenseId) || annotation.rightsVerified !== true ||
       typeof annotation.rightsEvidenceUrl !== "string" || !/^https:\/\//u.test(annotation.rightsEvidenceUrl) ||
       !annotation.reviewerReference?.trim() || !datePattern.test(annotation.reviewedAt) ||
       manifest.annotationLicenseId !== annotation.licenseId) {
@@ -154,6 +156,8 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
   const accepted = validateNarrativeNeuralExternalPackage(input);
   const allowed = (licenseId: unknown): licenseId is string =>
     licenseId === "CC0-1.0" || typeof licenseId === "string" && licenseId.toLowerCase() === "public-domain";
+  const allowedAnnotation = (licenseId: unknown): licenseId is string =>
+    allowed(licenseId) || licenseId === "project-owned-internal";
   const https = (value: unknown): value is string =>
     typeof value === "string" && /^https:\/\//u.test(value);
   const chapterSpans = new Map<string, Map<string, Set<number | undefined>>>();
@@ -173,12 +177,13 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
     offsets.add(item.continuity.sequenceOffset);
     spans.set(item.text, offsets);
     chapterSpans.set(chapterKey, spans);
-    if (!allowed(manifest.textLicenseId) || !allowed(manifest.annotationLicenseId) ||
-        !allowed(item.annotationProvenance.licenseId) || manifest.permissions.commercialUse !== true ||
+    if (!allowed(manifest.textLicenseId) || !allowedAnnotation(manifest.annotationLicenseId) ||
+        !allowedAnnotation(item.annotationProvenance.licenseId) || manifest.permissions.commercialUse !== true ||
         !Array.isArray(layers) || layers.length === 0) {
       throw new TypeError("El paquete estricto requiere CC0 o dominio público y derechos por capa en línea " + (index + 1) + ".");
     }
-    const validLayers = layers.every(layer => layer && allowed(layer.licenseId) && https(layer.evidenceUrl) &&
+    const validLayers = layers.every(layer => layer &&
+      (layer.layer === "annotation" ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId)) && https(layer.evidenceUrl) &&
       layer.rightsReview?.status === "approved" &&
       typeof layer.rightsReview.reviewerReference === "string" && layer.rightsReview.reviewerReference.trim().length > 0 &&
       /^\d{4}-\d{2}-\d{2}$/u.test(layer.rightsReview.reviewedAt) &&

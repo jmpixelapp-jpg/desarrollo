@@ -1,3 +1,12 @@
+## DATA-184 — Aya Dataset, adquisición fijada en desarrollo
+
+- Fuente Apache-2.0, revisión y SHA-256 exactos registrados; parser, importador Parquet y pruebas añadidos.
+- Solo campos de prompt/completion/idioma/tipo de anotación; user_id y datos demográficos excluidos.
+- La adquisición real y la integración/entrenamiento en RUNTIME-30 siguen pendientes de ejecución verificable.
+- Especificación: [DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md).
+
+---
+
 ## Actualización operativa — 2026-12-07
 
 - Política externa armonizada: el corte 2026-12-05 que decía cuarentena global queda marcado como histórico/supersedido; rigen PROJECT_PERMISSIONS.md y DATA-159, con revisión y bloqueos por fuente.

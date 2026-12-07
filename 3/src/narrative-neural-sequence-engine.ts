@@ -335,7 +335,7 @@ export class NarrativeNeuralSequenceEngine {
    * fragmento/capítulo. No conserva texto fuente ni afirma que el estado
    * recurrente equivalga a memoria semántica validada.
    */
-  advanceState(text: string, previousState: NarrativeNeuralSequenceState = this.createInitialState()): NarrativeNeuralSequenceState {
+  advanceState(text: string, previousState: NarrativeNeuralSequenceState = this.createInitialState("__single-inference__")): NarrativeNeuralSequenceState {
     invariant(typeof text === "string" && text.trim().length > 0 && text.length <= 16384,
       "El fragmento de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");
     invariant(previousState && previousState.version === NARRATIVE_NEURAL_SEQUENCE_VERSION &&

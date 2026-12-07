@@ -2388,3 +2388,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Descarga vía API oficial MDC con clave del titular y aceptación de términos. Máximo 7 descargas por organización/día; SHA-256 y recibos privados.
 - No se ha ejecutado en esta sesión por falta de credenciales/consentimiento de cuenta. No contar descargas ni corpus hasta verificar recibos.
 - [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).
+
+## DATA-193 — arquitectura recurrente entrenable (2026-12-07)
+
+- Se incorporó un RNN vanilla con BPTT, embeddings, estado recurrente, softmax y generación greedy del siguiente token.
+- El entrenamiento Common Voice conecta BPE train-only → IDs → RNN por locale, guardando checkpoints en el staging privado.
+- El modelo es una base contextual funcional, no un Transformer ni una demostración de razonamiento. No hay métricas de corpus real aún porque no se ha ejecutado la descarga MDC.
+- Pruebas y compilación pendientes de CI del PR #499.

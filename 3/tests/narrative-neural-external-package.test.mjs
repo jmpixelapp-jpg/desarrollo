@@ -7,8 +7,8 @@ function item(id,status="weak"){
   rightsManifest:{provider:"Wikisource",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
    checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"US",
-   permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},
-   privacyReview:{status:"approved",reviewerReference:"DATA30-PRIVACY-001",reviewedAt:"2026-12-06",evidenceUrl:"https://example.org/privacy-001"},
+   permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:true},
+   privacyReview:{status:"approved",reviewerReference:"DATA30-PRIVACY-001",reviewedAt:"2026-12-06",evidenceUrl:"https://example.org/privacy-001",method:"reviewed-fictional-source-no-personal-data-v1"},
    retention:"private-90-days",accessControl:"restricted-area2-artifact",attributionRequired:false},
   variantReview:{status:"approved",reviewerReference:"DATA30-VARIANT-001",reviewedAt:"2026-12-06",method:"human-reviewed-language-tag-v1",evidenceUrl:"https://example.org/variant-001"},
   annotationProvenance:{status,method:"area2-reviewed-annotation-v1",licenseId:"CC0-1.0",rightsVerified:true,
@@ -19,6 +19,31 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
+test("accepts CC-BY texts and separately licensed MIT/CC-BY annotations",()=>{
+ const attributed=item("cc-by");
+ attributed.provenance.licenseId="CC-BY-4.0";
+ attributed.rightsManifest.textLicenseId="CC-BY-4.0";
+ attributed.rightsManifest.annotationLicenseId="MIT";
+ attributed.annotationProvenance.licenseId="MIT";
+ assert.equal(validateNarrativeNeuralExternalPackage([attributed]).length,1);
+ const masc=item("masc-because");
+ masc.provenance.licenseId="CC-BY-3.0-US";
+ masc.rightsManifest.textLicenseId="CC-BY-3.0-US";
+ masc.rightsManifest.annotationLicenseId="MIT";
+ masc.annotationProvenance.licenseId="MIT";
+ assert.equal(validateNarrativeNeuralExternalPackage([masc]).length,1);
+ const nonCommercial=item("cc-by-nc");
+ nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
+ nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([nonCommercial]),/licencia no admitida/u);
+ const mozilla=item("mozilla");
+ mozilla.provenance.sourceId="mozilla-common-voice";
+ mozilla.rightsManifest.provider="Mozilla Common Voice";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([mozilla]),/Common Voice\/Mozilla excluidos/u);
+ const commonVoice=item("common-voice");commonVoice.provenance.sourceId="fixture";commonVoice.rightsManifest.provider="Common Voice";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([commonVoice]),/Common Voice\/Mozilla excluidos/u);
+});
+
 test("rejects text without verified rights and evidence",()=>{
  const bad=item("bad");bad.provenance.rightsVerified=false;
  assert.throws(()=>validateNarrativeNeuralExternalPackage([bad]),/Derechos\/procedencia/u);

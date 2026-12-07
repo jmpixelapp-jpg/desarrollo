@@ -42,7 +42,7 @@ export class InMemoryNarrativeNeuralSequenceMemoryRepository implements Narrativ
   async save(key:NarrativeNeuralMemoryKey,state:NarrativeNeuralSequenceMemoryState,expectedState?:NarrativeNeuralSequenceMemoryState):Promise<void>{
     const id=keyOf(key);
     if(state.modelVersion!==key.modelVersion||state.language!==key.language||state.variant!==key.variant||
-      state.modelVersion!==NARRATIVE_NEURAL_SEQUENCE_VERSION||!Array.isArray(state.hiddenState)||
+      !Array.isArray(state.hiddenState)||
       state.hiddenState.length===0||!state.hiddenState.every(Number.isFinite)||
       !Number.isSafeInteger(state.processedChunks)||state.processedChunks<0||
       !Number.isSafeInteger(state.chaptersSeen)||state.chaptersSeen<1||

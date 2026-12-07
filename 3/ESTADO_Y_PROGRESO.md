@@ -548,3 +548,13 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Interpretación: estas métricas miden concordancia con etiquetas heurísticas débiles generadas por el corpus del proyecto, no comprensión validada por expertos ni calidad gold. `reference` sigue siendo la debilidad más clara; no se declara elegibilidad de producción ni memoria narrativa persistente.
 - Reporte agregado no sensible: artifact ID `16053960475`, [descarga desde la ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805636483/artifacts/16053960475), retención 14 días.
 - Próximo paso: aumentar ejemplos externos narrativos admitidos en Área 2, con anotaciones/licencias verificadas separadamente, y repetir holdout por obra/fuente; priorizar resolución de referencias y memoria entre capítulos.
+
+
+## Puente de admisión de narrativas externas — 2026-12-07
+
+- Se añadió `scripts/narrative-external-package-loader.mjs`: carga solo JSONL privado fuera del repositorio, con límite de 128 MiB/100.000 registros, UTF-8 estricto, archivo regular sin symlink, validación de derechos por obra/capa y validación exacta de los tags del catálogo 30/97.
+- `train-narrative-neural-multitask.mjs` ya consume opcionalmente `COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL`; el informe publica únicamente agregados de fuentes, obras, tareas, particiones y licencias, nunca texto.
+- Se añadieron pruebas de admisión válida, rechazo de archivo dentro del repositorio, rechazo de capa no revisada, rechazo de tag inventado y ausencia explícita de paquete.
+- El workflow incluye ahora loader y pruebas como triggers. Ejecución pendiente: [47807081324](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807081324).
+- Esta mejora prepara la ruta de integración, pero no descarga corpus por sí sola. Si la variable no está configurada, el entrenador informa `externalExamples=0`; no se afirma uso de corpus narrativo externo hasta que se entregue un paquete que supere el gate estricto.
+- No se rebajan los requisitos legales: las obras PD deben contar con revisión de derechos aplicable a Brasil por capa; Common Voice/Mozilla sigue excluido de COMPRENSIÓN-30 por ser corpus de frases de voz, no narrativa.

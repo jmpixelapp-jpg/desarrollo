@@ -70,19 +70,22 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         typeof layer.licenseId === "string" && layer.licenseId.trim() && layer.licenseId !== "unknown" &&
         https(layer.evidenceUrl) && layer.permissions?.download === true && layer.permissions?.storage === true &&
         layer.permissions?.processing === true && layer.permissions?.training === true && layer.permissions?.evaluation === true &&
-        typeof layer.permissions?.commercialUse === "boolean" && typeof layer.permissions?.redistribution === "boolean" &&
+        layer.permissions?.commercialUse === true && typeof layer.permissions?.redistribution === "boolean" &&
         typeof layer.attributionRequired === "boolean" &&
         (!layer.attributionRequired || typeof layer.attributionText === "string" && layer.attributionText.trim()));
     const textLayers = validRightsLayers ? manifest.rightsLayers.filter(layer => layer.layer === "text") : [];
     const layerAttributionRequired = validRightsLayers && manifest.rightsLayers.some(layer => layer.attributionRequired);
+    const wikisourceLayersComplete = !/wikisource/iu.test(manifest?.provider ?? "") ||
+      validRightsLayers && manifest.rightsLayers.some(layer => layer.layer === "underlying-work") &&
+      manifest.rightsLayers.some(layer => layer.layer === "transcription");
     if (!manifest || !manifest.provider?.trim() || !manifest.title?.trim() || !manifest.authorOrRightsholder?.trim() ||
         !https(manifest.sourceUrl) || manifest.release !== item.provenance.release ||
         !Number.isFinite(Date.parse(manifest.retrievedAt)) || !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256) ||
         manifest.textLicenseId !== item.provenance.licenseId || !manifest.jurisdiction?.trim() ||
-        !validRightsLayers || textLayers.length !== 1 || textLayers[0].licenseId !== manifest.textLicenseId ||
+        !validRightsLayers || !wikisourceLayersComplete || textLayers.length !== 1 || textLayers[0].licenseId !== manifest.textLicenseId ||
         !manifest.permissions || manifest.permissions.download !== true || manifest.permissions.storage !== true ||
         manifest.permissions.processing !== true || manifest.permissions.training !== true ||
-        manifest.permissions.evaluation !== true || typeof manifest.permissions.commercialUse !== "boolean" ||
+        manifest.permissions.evaluation !== true || manifest.permissions.commercialUse !== true ||
         typeof manifest.permissions.redistribution !== "boolean" ||
         manifest.privacyReview?.status !== "approved" || !manifest.privacyReview.reviewerReference?.trim() ||
         !datePattern.test(manifest.privacyReview.reviewedAt) || !https(manifest.privacyReview.evidenceUrl) ||

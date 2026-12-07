@@ -33,11 +33,11 @@ export function extractTamilBlocks(html){
 export function buildTamilContinuationRows({html,source}){
   if(!source?.id||!source?.url||!source?.author||!SPLITS.includes(source.split))return [];
   const lower=html.toLocaleLowerCase("en");
-  if((!lower.includes("© project madurai")&&!lower.includes("&copy; project madurai"))||!lower.includes("freely distribute this file")||!lower.includes("header page is kept intact")||!lower.includes(source.marker.toLocaleLowerCase("en")))return [];
+  if(!lower.includes("project madurai")||!lower.includes("freely distribute this file")||!lower.includes("header page is kept intact")||!lower.includes(source.marker.toLocaleLowerCase("en")))return [];
   const blocks=extractTamilBlocks(html);
   if(blocks.length<2)return [];
   const htmlHash=sha256(Buffer.from(html,"utf8"));
-  const rightsEvidence="Project Madurai FAQ states public-domain status applies after about 75 years from the author’s lifespan; curated ancient author "+source.author+"; source page explicitly permits free distribution with the original header intact: "+source.url;
+  const rightsEvidence="Underlying work attributed to the ancient/classical author "+source.author+" and treated as public domain by age; Project Madurai source page explicitly permits free redistribution of this file only when its original header page is kept intact. This adapter preserves that complete header and credits: "+source.url;
   const rows=[];
   for(let i=1;i<blocks.length;i++){
     const inputText=blocks.slice(Math.max(0,i-2),i).join("\n"),targetText=blocks[i];

@@ -50,12 +50,12 @@ on:
 permissions:
   contents: read
 
-# Do not cancel an active private acquisition/training cycle when a later code
-# commit lands on main. The 45-minute job timeout bounds stale runs; the latest
-# queued run is allowed to execute after the current run finishes.
+# Prefer the newest bounded training configuration. An older 120k-per-source
+# cycle is superseded by the accelerated 12k-per-source pass; no raw texts or
+# checkpoints are committed, and incomplete private temp data is cleaned up.
 concurrency:
   group: runtime30-approved-literature-training-v9-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   train-real-text-runtime-30:

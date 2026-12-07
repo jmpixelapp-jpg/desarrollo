@@ -2840,3 +2840,15 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
+
+
+## 2026-12-06 — implementación de continuación neuronal acotada
+
+- Se incorporó inferencia generativa del baseline RUNTIME-30 v0.4.0 a partir de su distribución de siguiente punto de código.
+- La función pública `generateRuntime30NeuralContinuation` y el método del motor `generateContinuation` permiten greedy o top-k con muestreo determinista por semilla.
+- La salida se limita a 512 puntos de código, usa solo los ocho puntos de contexto finales y descarta el token desconocido.
+- Se exige idioma canónico exacto presente en el checkpoint; no se atribuye a un locale regional el embedding del idioma base.
+- Se agregaron pruebas para repetibilidad, límites, modo greedy y abstención ante idioma/variante sin embedding exacto.
+- No se cambiaron pesos, arquitectura ni corpus. Esta capacidad sigue siendo ortográfica: no demuestra sintaxis, semántica ni generación fluida.
+- CI y entrenamiento real de esta revisión quedan pendientes hasta que finalicen los workflows disparados desde la rama de trabajo.
+

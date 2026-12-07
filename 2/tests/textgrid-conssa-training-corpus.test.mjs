@@ -13,6 +13,8 @@ const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
 function review(id) {
   return { status: "approved", reviewerReference: "DATA148-" + id, reviewedAt: date,
     method: "independent-human-review-v1", jurisdiction: "Brazil",
+    permissions: { download: true, storage: true, processing: true, training: true,
+      evaluation: true, commercialUse: true, redistribution: false },
     evidenceUrl: "https://example.org/review/" + id };
 }
 function manifest() {
@@ -33,7 +35,8 @@ function manifest() {
       textLicenseId: "PDM-1.0", teiLicenseId: "CC-BY-4.0",
       metadataLicenseId: "CC-BY-4.0", workLicenseId: "PUBLIC-DOMAIN",
       workRightsEvidenceUrl: "https://example.org/work-rights",
-      workRightsReview: review("WORK"), teiRightsReview: review("TEI"),
+      workRightsReview: review("WORK"), textRightsReview: review("TEXT"),
+      teiRightsReview: review("TEI"),
       metadataRightsReview: review("METADATA"),
       sequenceIndex: 0, sequenceBaseOffset: 0, split: "train"
     }],

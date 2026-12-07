@@ -1,0 +1,38 @@
+name: RUNTIME-30 single-work public-domain source verification
+
+on:
+  pull_request:
+    paths:
+      - "1/data/external-corpus/authorized-literature-sources-v1.json"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/scripts/acquire-train-approved-literature-runtime30.mjs"
+      - "1/scripts/verify-one-approved-gutenberg-source.mjs"
+      - "1/package.json"
+      - ".github/workflows/runtime30-single-source-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime30-single-source-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-portuguese-gutenberg-work:
+    name: Verify Project Gutenberg #74475 without retaining text
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install RUNTIME-30 dependencies
+        run: npm install --prefix 1 --no-audit --no-fund
+      - name: Build project-owned runtime
+        run: npm run build --prefix 1
+      - name: Acquire and verify exact allowlisted Portuguese work in memory
+        run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-pt-a-escrava-isaura-74475

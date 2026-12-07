@@ -1,6 +1,5 @@
 import type { DocumentSnapshot } from "./contracts.js";
 import {
-  NARRATIVE_NEURAL_SEQUENCE_VERSION,
   selectNarrativeNeuralSequenceEngineForDocument,
   NarrativeNeuralSequenceEngine,
   type NarrativeNeuralSequenceMemoryState
@@ -93,7 +92,7 @@ export class NarrativeNeuralSequenceMemorySession{
     }
     const key:NarrativeNeuralMemoryKey={
       projectId:snapshot.projectId,narrativeId:snapshot.narrativeId??snapshot.documentId,
-      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language:snapshot.language,variant:snapshot.variantTag
+      modelVersion:engine.memoryModelVersion,language:snapshot.language,variant:snapshot.variantTag
     };
     const previousState=await this.repository.load(key);
     const report=understandMultilingualDocument(snapshot,{
@@ -105,9 +104,11 @@ export class NarrativeNeuralSequenceMemorySession{
 
   async reset(snapshot:Pick<DocumentSnapshot,"projectId"|"documentId"|"narrativeId"|"language"|"variantTag">):Promise<void>{
     if(!snapshot.variantTag)return;
+    const engine=selectNarrativeNeuralSequenceEngineForDocument(this.engines,snapshot.language,snapshot.variantTag);
+    if(!engine)return;
     const key={
       projectId:snapshot.projectId,narrativeId:snapshot.narrativeId??snapshot.documentId,
-      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language:snapshot.language,variant:snapshot.variantTag
+      modelVersion:engine.memoryModelVersion,language:snapshot.language,variant:snapshot.variantTag
     };
     const previousState=await this.repository.load(key);
     if(previousState)await this.repository.delete(key,previousState);

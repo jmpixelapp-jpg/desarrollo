@@ -25,14 +25,23 @@ const options = {
   maxVocabulary: 64,
 };
 
-test("trains and evaluates one shared neural checkpoint across every one of the 30 base languages", () => {
+test("trains on approved documents and evaluates a disjoint holdout across all 30 base languages", () => {
   const trainingDocuments = LANGUAGE_CATALOG.map((language, index) => ({
-    sourceId: "catalogue-source-" + language.tag,
+    sourceId: "approved-training-" + language.tag,
     languageTag: language.tag,
     text: [
-      "RUNTIME-30 language sample " + index,
+      "RUNTIME-30 training sample " + index,
       "Unicode script and language-specific characters: " + language.tag,
       "A second sentence provides a distinct local context."
+    ].join(". "),
+  }));
+  const holdoutDocuments = LANGUAGE_CATALOG.map((language, index) => ({
+    sourceId: "approved-holdout-" + language.tag,
+    languageTag: language.tag,
+    text: [
+      "Independent evaluation passage " + index,
+      "A different sentence tests generalization for " + language.tag,
+      "This held-out material was not supplied to gradient updates."
     ].join(". "),
   }));
   const checkpoint = trainRuntime30NeuralModel(trainingDocuments, {
@@ -47,10 +56,14 @@ test("trains and evaluates one shared neural checkpoint across every one of the 
   assert.deepEqual(checkpoint.languageTags, LANGUAGE_CATALOG.map(language => language.tag).sort());
   assert.equal(checkpoint.sourceIds.length, 30);
   assert.ok(checkpoint.training.examples > 0);
-  const report = evaluateRuntime30NeuralModel(checkpoint, trainingDocuments);
+  const report = evaluateRuntime30NeuralModel(checkpoint, holdoutDocuments, {
+    authorizedEvaluationSourceIds: new Set(holdoutDocuments.map(document => document.sourceId)),
+    requireDisjointSources: true,
+  });
   assert.equal(report.languagesEvaluated, 30);
   assert.equal(report.perLanguage.length, 30);
   assert.ok(report.perLanguage.every(row => row.examples > 0));
+  assert.equal(holdoutDocuments.some(document => checkpoint.sourceIds.includes(document.sourceId)), false);
 });
 
 test("trains a deterministic own neural checkpoint and lowers its training loss", () => {

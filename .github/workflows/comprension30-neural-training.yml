@@ -13,6 +13,7 @@ on:
       - "3/src/index.ts"
       - "3/package.json"
       - "3/src/multilingual-document-understanding.ts"
+      - "3/src/multilingual-project-understanding.ts"
       - "3/src/narrative-neural-memory-session.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
@@ -21,6 +22,7 @@ on:
       - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
+      - "3/tests/narrative-neural-project-memory.integration.test.mjs"
       - "3/tests/narrative-neural-memory-session.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   push:
@@ -36,6 +38,7 @@ on:
       - "3/src/index.ts"
       - "3/package.json"
       - "3/src/multilingual-document-understanding.ts"
+      - "3/src/multilingual-project-understanding.ts"
       - "3/src/narrative-neural-memory-session.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
@@ -44,6 +47,7 @@ on:
       - "3/tests/narrative-neural-external-package.test.mjs"
       - "3/tests/narrative-neural-corpus-supervision.test.mjs"
       - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
+      - "3/tests/narrative-neural-project-memory.integration.test.mjs"
       - "3/tests/narrative-neural-memory-session.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:

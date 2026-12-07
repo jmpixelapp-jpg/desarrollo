@@ -3623,3 +3623,38 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - No se añadieron ni ampliaron fuentes en esta tanda. La allowlist vigente se conserva sin cambios; el entrenamiento continúa limitado a cada obra que haya superado su verificación individual CC0 1.0/dominio público.
 - Persistencia: el workflow solo restaura/guarda checkpoints si están configurados los tres secretos del almacén privado. Si no están configurados, entrena desde cero y elimina los artefactos temporales al final; no se debe describir ese modo como entrenamiento continuo persistente.
 - Siguiente verificación: confirmar que el workflow nuevo se inicia, observar adquisición por obra, entrenamiento estadístico/neural/especialista, ejecución de los tres motores en 30 idiomas y limpieza; registrar el resultado y los hashes sin publicar corpus ni pesos.
+
+---
+
+## 2026-12-06 — reanudación de RUNTIME-30 con inventario ampliado y cuatro frentes en paralelo
+
+### Inventario de fuentes autorizado
+
+- Se comprobó directamente el registro `1/data/external-corpus/authorized-literature-sources-v1.json`: **136 entradas candidatas**, en los **30 idiomas base**, con esta composición: 102 archivos/obras de la colección de clásicos fijada a commit; 31 archivos sentence-collector de Common Voice declarados CC0; dos obras de Project Gutenberg; un escaneo indonesio de dominio público con OCR.
+- Distribución observada: entre 2 y 15 entradas por idioma. No es una cobertura equilibrada. Las 136 entradas no equivalen a 136 obras ya descargadas ni entrenadas; la adquisición comprueba cada entrada individualmente antes de permitir que contribuya.
+- El registro no se amplió en esta tanda y no se habilitaron fuentes por el mero nombre de una colección. Se mantienen las reglas de derechos por obra/recurso, pin de versión, procedencia, hash, privacidad y ausencia de código/modelos/pesos externos.
+- Se corrigió el inventario obsoleto de `AGENTS.md` (91 entradas) para reflejar las 136 candidatas y su desglose, dejando explícito que no son todas adquisiciones ejecutadas.
+
+### Correcciones operativas del entrenamiento
+
+- Workflow `.github/workflows/area-1-runtime30-licensed-literature-training.yml`: `cancel-in-progress: false` para que los commits posteriores no cancelen una adquisición/entrenamiento activo; `timeout-minutes: 90` para permitir procesar el inventario ampliado; se quitó la entrada obsoleta `package-manager-cache` de `setup-node`.
+- Commits: `747635f40ed8e9d72e788c3ba191495c1b98adb8` (no cancelar ejecuciones activas), `d43162f717ad705a4a337b9cc368e79ba2b9984c` (ventana de 90 minutos y limpieza de configuración) y `c29c2733825d0e7517c0d13d16134bec1eadda7b` (inventario de fuentes en instrucciones).
+- La consulta de ejecuciones asociadas a los dos últimos commits no devolvió una ejecución nueva al momento de esta anotación. Por tanto, el entrenamiento del inventario actual de 136 entradas **no se declara iniciado ni completado** en esta tanda.
+
+### Evidencia histórica que se mantiene separada
+
+- El workflow exitoso `#47617808857` adquirió y entrenó históricamente 30 fuentes reales (una por idioma): 30 idiomas procesados, 150 registros estadísticos, 134.970 ejemplos neuronales, 1 época, pérdida final 2,570987 y NLL holdout 3,050505. El runtime verificó los 30 perfiles y el bundle de motores en 30/30 idiomas.
+- Ese resultado prueba un ciclo real anterior con 30 fuentes; no prueba el entrenamiento de las 136 entradas actuales, ni las 97 variantes, ni persistencia de checkpoint entre ejecuciones. Los artefactos temporales fueron eliminados al terminar el runner.
+
+### Trabajo simultáneo y límites actuales
+
+1. **Estadístico:** el entrenador real consume muestras de fuentes verificadas y genera perfiles de n-gramas Unicode. Sigue siendo evidencia ortográfica/distribucional; no equivale a análisis sintáctico o semántico.
+2. **Neuronal propio:** hay predictor autosupervisado de siguiente punto de código e inferencia; el ciclo histórico anterior lo entrenó realmente. El entrenamiento actualizado con las 136 candidatas y la persistencia privada incremental requieren nueva ejecución verificable.
+3. **Especialista lingüístico:** nueve capas de preentrenamiento de perfiles están implementadas; las señales de corpus no son anotaciones gold y las capas sin recursos lingüísticos exactos deben abstenerse.
+4. **Integración/evaluación IA:** el orquestador integra y valida contratos/evidencia de motores. La evaluación integral adversarial por cada una de las 97 variantes no queda demostrada por las pruebas de enrutamiento ni por el smoke test del corpus.
+
+### Validación de esta tanda
+
+- Verificado por lectura de GitHub: registro de 136 entradas / 30 idiomas; workflows y política actualizados; inventario corregido.
+- No se ejecutó build ni suite local desde esta sesión; no hay una ejecución CI nueva visible para los commits recientes. No se declara PASS de compilación/pruebas ni entrenamiento de la revisión actual.
+- Próxima evidencia requerida: nueva ejecución completa que registre adquisiciones aceptadas/rechazadas por fuente, totales por idioma, entrenamiento estadístico/neural/especialista, métricas holdout, inferencia integrada, auditoría de memorización, hashes y borrado de temporales; comprobar además si los tres secretos del almacén privado están configurados antes de afirmar retención de checkpoints.

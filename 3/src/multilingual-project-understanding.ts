@@ -212,7 +212,7 @@ export async function understandMultilingualProjectWithNeuralMemory(
   const reports: MultilingualDocumentUnderstandingReport[] = [];
   for (const entry of ordered) {
     reports.push(await session.analyzeChapter(entry.item.snapshot, {
-      entityMentions: (entry.item.entityMentions ?? []).map(mention => ({
+      entityMentions: (entry.item.entityMentions ?? []).map((mention: ProjectEntityMention) => ({
         entityId: mention.entityId, entityKind: mention.entityKind,
         status: mention.status, annotationOrigin: mention.annotationOrigin,
         evidence: mention.evidence

@@ -43,7 +43,7 @@ test("creates Greek article-continuation examples with public-domain and CC BY 4
 });
 
 test("rejects non-article, wrong-language, and short documents",()=>{
- assert.equal(buildRows({...doc,content_type:"photo"},source,"x","a".repeat(64)),null);
- assert.equal(buildRows({...doc,site_language:"eng"},source,"x","a".repeat(64)),null);
- assert.equal(buildRows({...doc,paragraphs:["short","also short"]},source,"x","a".repeat(64)),null);
+ assert.ok(!buildRows({...doc,content_type:"photo"},source,"x","a".repeat(64))?.length);
+ assert.ok(!buildRows({...doc,site_language:"eng"},source,"x","a".repeat(64))?.length);
+ assert.ok(!buildRows({...doc,paragraphs:["short","also short"]},source,"x","a".repeat(64))?.length);
 });

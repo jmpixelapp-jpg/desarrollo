@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TASKS, ENGINE_ID, ENGINE_VERSION, validateTrainingExamples, createTrainingPlan,
-  trainData30MultiTask, generateData30Text, tokenize
+  trainData30MultiTask, generateData30Text, evaluateData30MultiTask, tokenize
 } from "../scripts/data30-multitask-neural-engine.mjs";
 import { createExamplesForDocument } from "../scripts/prepare-owned-multitask-proxies.mjs";
 
@@ -101,6 +101,41 @@ test("uses dedicated softmax classification heads for base language and exact lo
   assert.throws(() => trainData30MultiTask(rows.map(x => x.task === "language-recognition" ? {...x,targetText:"zz"} : x), multiCatalog, {
     epochs: 1, embeddingSize: 8
   }), /language-recognition debe coincidir/);
+});
+
+
+test("evaluates all active objectives on held-out data without updating model parameters", () => {
+  const evalCatalog = {
+    packages: new Map([["es", {}], ["en", {}]]),
+    targets: [
+      { baseLanguage: "es", languageTag: "es" },
+      { baseLanguage: "es", languageTag: "es-MX" },
+      { baseLanguage: "en", languageTag: "en" },
+      { baseLanguage: "en", languageTag: "en-GB" }
+    ]
+  };
+  const trainRows = [], heldOutRows = [];
+  for (const task of TASKS) {
+    const tags = task === "regional-variant" ? ["es-MX", "en-GB"] : ["es", "en"];
+    for (const tag of tags) {
+      const target = task === "language-recognition" ? (tag.startsWith("es") ? "es" : "en")
+        : task === "regional-variant" ? tag : "target phrase";
+      trainRows.push({ task, languageTag: tag, inputText: "training sample " + tag, targetText: target });
+      heldOutRows.push({ task, languageTag: tag, inputText: "held out sample " + tag, targetText: target });
+    }
+  }
+  const checkpoint = trainData30MultiTask(trainRows, evalCatalog, { epochs: 2, embeddingSize: 8, seed: "DATA30-held-out-eval" });
+  const before = JSON.stringify(checkpoint.model);
+  const report = evaluateData30MultiTask(checkpoint, heldOutRows, evalCatalog, { split: "test" });
+  assert.equal(report.status, "HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE");
+  assert.equal(report.split, "test");
+  assert.deepEqual(report.activeTasks, TASKS);
+  for (const task of TASKS) {
+    assert.equal(report.perTask[task].examples, 2);
+    assert.equal(Number.isFinite(report.perTask[task].meanLoss), true);
+    assert.equal(Number.isFinite(report.perTask[task].accuracy), true);
+  }
+  assert.equal(JSON.stringify(checkpoint.model), before, "evaluation must not update parameters");
 });
 
 test("updates shared neural parameters and emits a checkpoint with per-task losses", () => {

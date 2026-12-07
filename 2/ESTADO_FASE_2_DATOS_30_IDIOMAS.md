@@ -1,3 +1,19 @@
+# ACTUALIZACIÓN OPERATIVA — 2026-12-07 (DATA-251 / piloto Tatoeba CC0)
+
+**Trabajo en paralelo:** continúan DATA-30, el motor neuronal y las integraciones Área 2–3 / Áreas 1–2–3. Los resultados siguientes son evidencias de un piloto, no finalización del proyecto.
+
+- Tatoeba oficial CC0: adquisición completada, 1.558 oraciones originales, 20/30 idiomas base, 0/97 variantes regionales.
+- Entrenamiento piloto completado: 5.028 ejemplos, cinco tareas activas, 2 épocas, embedding 8, vocabulario 256. Dev: 298 ejemplos; test: 321.
+- Evaluación: clasificación de idioma 9,76% dev / 13,95% test y macro-F1 0,0089 / 0,0122; exact match free-running 0% en sintaxis, contexto, comprensión y generación. Este checkpoint no es competente y no debe promoverse.
+- Diagnóstico y métricas completas: [DATA-251](docs/DATA_251_TATOEBA_CC0_PILOT_RESULTS_AND_GAPS_2026-12-07.md).
+- Corrección del locale no definido en evaluación free-running aplicada en la rama de PR #460; el resultado de la ejecución posterior debe verificarse por separado.
+- Integración Área 2–3: ejecución 47780608561 completada con success. Integración transversal 1–2–3: sigue en ejecución al último sondeo.
+- Pilotos paralelos: ELTeC-rom + ocho idiomas MOT + Tamil CC0 (adquisición/entrenamiento en ejecución); corpus literario CC0 de siete tareas (entrenamiento/evaluación en ejecución).
+
+**Siguiente prioridad:** completar los pilotos activos, descargar y auditar sus manifiestos y checkpoints; ampliar cobertura a los diez idiomas que Tatoeba no aportó y obtener datos revisados por variante. Mantener separados los ejemplos machine-derived de las anotaciones gold. No declarar 30/30, 97/97 ni competencia semántica/razonamiento sin evidencia independiente.
+
+---
+
 > **AVISO DE PRECEDENCIA — 2026-12-06:** registro histórico de adquisición. Las expresiones «interpretación bloqueada» y «no iniciar interpretación» describen snapshots antiguos y quedan sustituidas como instrucciones operativas por [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md). COMPRENSIÓN-30 continúa en paralelo; los gates condicionan aceptación e integración dependiente. Las declaraciones históricas de «no incorporar contenido de terceros bajo ninguna finalidad» describen políticas de sus fechas y quedaron supersedidas como prohibición general el 2026-12-06; conservan alcance únicamente para clasificar/admitir originales humanos propios en DATA-10/DATA-11. La autorización de corpus externos se rige por [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y DATA-159.
 
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).

@@ -201,3 +201,24 @@ test("rejects duplicated event or utterance provenance identifiers", () => {
     references: [reference], continuity, events, dialogue: duplicatedDialogue
   }), /duplicados/u);
 });
+
+test("rejects dialogue and continuity context candidates absent from the source reference", () => {
+  const extraDialogue = {
+    ...dialogue,
+    matches: [{ ...dialogue.matches[0], candidateEntityIds: ["ana", "bea", "orphan"] }]
+  };
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity, events, dialogue: extraDialogue
+  }), /dialogue.candidateEntityIds debe ser subconjunto/u);
+
+  const extraContinuity = {
+    ...continuity,
+    contexts: [{ ...continuity.contexts[0], candidates: [
+      ...continuity.contexts[0].candidates,
+      { ...continuity.contexts[0].candidates[0], entityId: "orphan" }
+    ] }]
+  };
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity: extraContinuity, events, dialogue
+  }), /continuity.candidates debe ser subconjunto/u);
+});

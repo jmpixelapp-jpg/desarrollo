@@ -41,3 +41,16 @@ La ampliación solo se considera útil si mejora métricas reservadas sin romper
 - Implementación preparada en esta rama.
 - CI y adquisición/entrenamiento de la ampliación pendientes.
 - No se declara todavía ninguna mejora de calidad.
+
+## Resultado medido de la ampliación (run #47790934363)
+
+- Filas de fuente: 562.315.
+- Frases originales elegibles CC0: 86.963.
+- Frases originales admitidas por el límite equilibrado: 2.959.
+- Idiomas base representados: 20.
+- Ejemplos de entrenamiento derivados: 9.608.
+- Checkpoint creado; cuatro épocas, embedding 16 y vocabulario 512 en esa ejecución.
+- Dev: accuracy 8,97 %, macro-F1 0,8235 %.
+- Test: accuracy 10,81 %, macro-F1 0,9756 %.
+
+La macro-F1 y la exactitud siguen siendo insuficientes. El aumento de frases no corrigió el problema de representación del clasificador; DATA-251 prueba una rama de n-gramas Unicode para abordar ese cuello de botella. Los resultados de DATA-251 deben medirse en una ejecución nueva y no se atribuyen a este run.

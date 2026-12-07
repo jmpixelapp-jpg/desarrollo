@@ -3,9 +3,13 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - experiment/data30-char-ngram-language-head-20261207
     paths:
       - "2/scripts/acquire-un-parallel-corpus.mjs"
       - "2/scripts/import-un-parallel-translation.mjs"
+      - "2/scripts/data30-multitask-neural-engine.mjs"
+      - "2/tests/import-un-parallel-translation.test.mjs"
+      - "2/tests/data30-multitask-neural-engine.test.mjs"
       - ".github/workflows/data30-acquire-un-corpus.yml"
   workflow_dispatch:
 permissions:
@@ -26,8 +30,13 @@ jobs:
           node-version: "22"
       - name: Acquire, hash, and safely extract official UN corpus
         run: node 2/scripts/acquire-un-parallel-corpus.mjs
-      - name: Import a reproducible source-annotated sample for all 30 translation directions
+      - name: Test deterministic held-out translation split and source provenance
+        run: node --test 2/tests/import-un-parallel-translation.test.mjs
+      - name: Import reproducible source-annotated sample with document-level train-dev-test separation
         run: node 2/scripts/import-un-parallel-translation.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/six-way-source
+      - name: Train translation objective on authorized parallel sentences and evaluate held-out splits
+        run: |
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/train.jsonl --allow-task-subset --epochs=1 --embedding-size=8 --max-vocabulary=256 --max-target-tokens=48 --dev-file=2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/dev.jsonl --test-file=2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/test.jsonl --provenance=UN-Parallel-Corpus-v1.0-six-way-PD --supervision-profile=source-annotated-parallel-translation > 2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/TRAINING-RESULT.json
       - name: Publish compact translation examples and provenance manifest
         uses: actions/upload-artifact@v4
         with:
@@ -36,5 +45,7 @@ jobs:
             2/.private-training-corpus/sources/un-parallel-corpus-v1/ACQUISITION-MANIFEST.json
             2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/*.jsonl
             2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/MANIFEST.json
+            2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/TRAINING-RESULT.json
+            2/.private-training-corpus/neural-engine/*.json
           if-no-files-found: error
           retention-days: 30

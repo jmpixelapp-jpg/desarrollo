@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  TASKS, ENGINE_ID, ENGINE_VERSION, validateTrainingExamples, createTrainingPlan,
-  trainData30MultiTask, generateData30Text, evaluateData30MultiTask, tokenize
+  TASKS, ENGINE_ID, ENGINE_VERSION, validateTrainingExamples, createTrainingPlan, sourcePositionWeights,
+  trainData30MultiTask, generateData30Text, evaluateData30MultiTask, tokenize, tokenizeClassification
 } from "../scripts/data30-multitask-neural-engine.mjs";
 import { createExamplesForDocument } from "../scripts/prepare-owned-multitask-proxies.mjs";
 
@@ -18,11 +18,32 @@ const examples = TASKS.map((task, index) => ({
   targetText: task === "language-recognition" || task === "regional-variant" ? "es" : "casa azul"
 }));
 
+
+test("uses normalized position weights so source token order contributes to the encoder",()=>{
+ assert.deepEqual(sourcePositionWeights(1),[1]);
+ const weights=sourcePositionWeights(4);
+ assert.equal(weights.length,4);
+ assert.ok(Math.abs(weights.reduce((sum,value)=>sum+value,0)-1)<1e-12);
+ assert.ok(weights.every((value,index)=>index===0||value>weights[index-1]));
+ assert.throws(()=>sourcePositionWeights(0),/tokenCount/);
+});
+
 test("tokenizes source and target using their explicit locale tags", () => {
   assert.deepEqual(tokenize("I", "tr"), ["ı"]);
   assert.deepEqual(tokenize("I", "en"), ["i"]);
 });
 
+
+test("creates script-aware character n-gram features for language classification", () => {
+  const chinese = tokenizeClassification("你好世界", "zh");
+  const thai = tokenizeClassification("ภาษาไทย", "th");
+  const japanese = tokenizeClassification("こんにちは", "ja");
+  assert.ok(chinese.some(x => x.startsWith("char2:")));
+  assert.ok(chinese.includes("script:Han"));
+  assert.ok(thai.includes("script:Thai"));
+  assert.ok(japanese.some(x => x.startsWith("char3:")));
+  assert.ok(tokenizeClassification("I", "tr").some(x => x.includes("ı")));
+});
 test("requires all nine objectives and exact DATA-30 language tags", () => {
   assert.equal(validateTrainingExamples(examples, catalog).taskCount, 9);
   assert.throws(() => validateTrainingExamples(examples.slice(1), catalog), /faltan tareas/);
@@ -92,6 +113,8 @@ test("uses dedicated softmax classification heads for base language and exact lo
   assert.deepEqual(checkpoint.model.classifierLabels["regional-variant"], ["en", "es-MX"]);
   assert.equal(checkpoint.model.classifierWeights["language-recognition"].length, 2);
   assert.equal(checkpoint.model.classifierWeights["regional-variant"].length, 2);
+  assert.ok(checkpoint.vocabulary.some(token => token.startsWith("char2:")), "the vocabulary must include character n-gram features");
+  assert.equal(checkpoint.metadata.classifierFeatureRepresentation, "NFC grapheme character n-grams of lengths 2-4 plus Unicode script indicators");
   assert.equal(generateData30Text(checkpoint, {
     task: "language-recognition", languageTag: "es", inputText: "good morning world"
   }).length > 0, true);
@@ -120,8 +143,9 @@ test("evaluates all active objectives on held-out data without updating model pa
     for (const tag of tags) {
       const target = task === "language-recognition" ? (tag.startsWith("es") ? "es" : "en")
         : task === "regional-variant" ? tag : "target phrase";
-      trainRows.push({ task, languageTag: tag, inputText: "training sample " + tag, targetText: target });
-      heldOutRows.push({ task, languageTag: tag, inputText: "held out sample " + tag, targetText: target });
+      const targetTag = task === "translation" ? (tag === "es" ? "en" : "es") : tag;
+      trainRows.push({ task, languageTag: tag, sourceLanguageTag: tag, targetLanguageTag: targetTag, inputText: "training sample " + tag, targetText: target });
+      heldOutRows.push({ task, languageTag: tag, sourceLanguageTag: tag, targetLanguageTag: targetTag, inputText: "held out sample " + tag, targetText: target });
     }
   }
   const checkpoint = trainData30MultiTask(trainRows, evalCatalog, { epochs: 2, embeddingSize: 8, seed: "DATA30-held-out-eval" });
@@ -130,6 +154,13 @@ test("evaluates all active objectives on held-out data without updating model pa
   assert.equal(report.status, "HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE");
   assert.equal(report.split, "test");
   assert.deepEqual(report.activeTasks, TASKS);
+  assert.deepEqual(Object.keys(report.perLanguageDirection).sort(), ["en->es","es->en"]);
+  for (const direction of Object.values(report.perLanguageDirection)) {
+    assert.equal(direction.examples,1);
+    assert.equal(Number.isFinite(direction.meanLoss),true);
+    assert.equal(Number.isFinite(direction.tokenAccuracy),true);
+    assert.ok(direction.exactMatchRate >= 0 && direction.exactMatchRate <= 1);
+  }
   for (const task of TASKS) {
     assert.equal(report.perTask[task].examples, 2);
     assert.equal(Number.isFinite(report.perTask[task].meanLoss), true);
@@ -138,6 +169,13 @@ test("evaluates all active objectives on held-out data without updating model pa
   for (const task of ["language-recognition", "regional-variant"]) {
     const diagnostics = report.perTask[task];
     assert.equal(Number.isFinite(diagnostics.macroF1), true);
+    assert.equal(Number.isFinite(diagnostics.balancedAccuracy), true);
+    assert.equal(diagnostics.perClassMetrics.length, diagnostics.confusionMatrix.labels.length);
+    assert.ok(diagnostics.perClassMetrics.every(item =>
+      typeof item.label === "string" && Number.isSafeInteger(item.support) &&
+      Number.isFinite(item.precision) && Number.isFinite(item.recall) && Number.isFinite(item.f1)
+    ));
+    assert.equal(diagnostics.perClassMetrics.reduce((sum,item)=>sum+item.support,0),diagnostics.scoredUnits);
     assert.deepEqual(diagnostics.confusionMatrix.labels, checkpoint.model.classifierLabels[task]);
     assert.equal(diagnostics.confusionMatrix.counts.length, diagnostics.confusionMatrix.labels.length);
     assert.ok(diagnostics.confusionMatrix.counts.every(row => row.length === diagnostics.confusionMatrix.labels.length));
@@ -153,7 +191,7 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   });
   assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
   assert.equal(checkpoint.metadata.engineVersion, ENGINE_VERSION);
-  assert.equal(ENGINE_VERSION, "0.3.0-dual-classification-heads-experimental");
+  assert.equal(ENGINE_VERSION, "0.6.0-position-aware-pooled-encoder");
   assert.equal(checkpoint.metadata.pretrainedWeights, false);
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
   assert.equal(checkpoint.metadata.classifierDiscriminability["regional-variant"], "single-class-not-discriminative");

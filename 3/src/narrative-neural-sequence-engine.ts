@@ -66,6 +66,19 @@ export interface NarrativeNeuralSequencePrediction {
   readonly modelVersion: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly abstained: boolean;
 }
+export interface NarrativeNeuralSequenceState {
+  readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
+  readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
+  readonly modelFingerprint: string;
+  readonly continuityId: string;
+  readonly processedTokens: number;
+  readonly chunksProcessed: number;
+  readonly hiddenState: readonly number[];
+}
+export interface NarrativeNeuralSequenceStatefulPrediction {
+  readonly prediction: NarrativeNeuralSequencePrediction;
+  readonly state: NarrativeNeuralSequenceState;
+}
 type Metrics = { examples: number; correct: number; accuracy: number };
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
@@ -146,7 +159,17 @@ function workHash(workId: string): string { return hash(workId).toString(16).pad
 
 export class NarrativeNeuralSequenceEngine {
   readonly #artifact: NarrativeNeuralSequenceArtifact;
-  private constructor(artifact: NarrativeNeuralSequenceArtifact) { this.#artifact = freeze(artifact); }
+  readonly #modelFingerprint: string;
+  private constructor(artifact: NarrativeNeuralSequenceArtifact) {
+    this.#artifact = freeze(artifact);
+    const fingerprintPayload = JSON.stringify({
+      version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
+      hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
+      inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads
+    });
+    this.#modelFingerprint = hash(fingerprintPayload).toString(16).padStart(8, "0");
+  }
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length >= 16 && examples.length <= 25000, "Se requieren entre 16 y 25.000 ejemplos.");
@@ -292,17 +315,82 @@ export class NarrativeNeuralSequenceEngine {
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }
 
-  predict(task:NarrativeNeuralTask,text:string,threshold=0.55):NarrativeNeuralSequencePrediction{
-    invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
-    invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
-    const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");
-    const vectors=tokenize(text,this.#artifact.maxTokens).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
-    const state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
-    const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)));
-    const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
-    const best=alternatives[0]!;
-    return Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
-      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
+  /** Crea un estado narrativo vacío ligado criptográficamente por hash al checkpoint cargado. */
+  createInitialState(continuityId: string): NarrativeNeuralSequenceState {
+    invariant(typeof continuityId === "string" && continuityId.trim().length > 0 && continuityId === continuityId.trim() && continuityId.length <= 256,
+      "continuityId debe identificar una historia de forma canónica.");
+    return freeze({
+      version: NARRATIVE_NEURAL_SEQUENCE_VERSION,
+      architecture: NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,
+      modelFingerprint: this.#modelFingerprint,
+      continuityId,
+      processedTokens: 0,
+      chunksProcessed: 0,
+      hiddenState: new Array<number>(this.#artifact.hiddenSize).fill(0)
+    });
+  }
+
+  /**
+   * Procesa un fragmento y conserva el estado recurrente para el siguiente
+   * fragmento/capítulo. No conserva texto fuente ni afirma que el estado
+   * recurrente equivalga a memoria semántica validada.
+   */
+  advanceState(text: string, previousState: NarrativeNeuralSequenceState = this.createInitialState("__single-inference__")): NarrativeNeuralSequenceState {
+    invariant(typeof text === "string" && text.trim().length > 0 && text.length <= 16384,
+      "El fragmento de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");
+    invariant(previousState && previousState.version === NARRATIVE_NEURAL_SEQUENCE_VERSION &&
+      previousState.architecture === NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE &&
+      previousState.modelFingerprint === this.#modelFingerprint &&
+      typeof previousState.continuityId === "string" && previousState.continuityId.trim().length > 0,
+      "El estado recurrente no pertenece a este checkpoint.");
+    invariant(Number.isSafeInteger(previousState.processedTokens) && previousState.processedTokens >= 0 &&
+      Number.isSafeInteger(previousState.chunksProcessed) && previousState.chunksProcessed >= 0 &&
+      Array.isArray(previousState.hiddenState) && previousState.hiddenState.length === this.#artifact.hiddenSize &&
+      previousState.hiddenState.every(Number.isFinite),
+      "El estado recurrente está mal formado o contiene valores no finitos.");
+    const tokens = tokenize(text, this.#artifact.maxTokens);
+    const vectors = tokens.map(token => tokenVector(token, this.#artifact.tokenSize, this.#artifact.seed));
+    const hiddenState = thisForward(vectors, this.#artifact.inputWeights, this.#artifact.recurrentWeights,
+      this.#artifact.recurrentBias, this.#artifact.hiddenSize, previousState.hiddenState);
+    invariant(Number.isSafeInteger(previousState.processedTokens + tokens.length) &&
+      Number.isSafeInteger(previousState.chunksProcessed + 1),
+      "Los contadores del estado recurrente exceden el rango seguro.");
+    return freeze({
+      version: NARRATIVE_NEURAL_SEQUENCE_VERSION,
+      architecture: NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,
+      modelFingerprint: this.#modelFingerprint,
+      continuityId: previousState.continuityId,
+      processedTokens: previousState.processedTokens + tokens.length,
+      chunksProcessed: previousState.chunksProcessed + 1,
+      hiddenState
+    });
+  }
+
+  /** Predice con contexto recurrente previo y devuelve el nuevo estado para el siguiente fragmento. */
+  predictWithState(task: NarrativeNeuralTask, text: string,
+    previousState: NarrativeNeuralSequenceState = this.createInitialState("__single-inference__"), threshold = 0.55): NarrativeNeuralSequenceStatefulPrediction {
+    invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "Umbral inválido.");
+    const head = this.#artifact.heads[task];
+    invariant(head, "No existe cabeza entrenada para " + task + ".");
+    const state = this.advanceState(text, previousState);
+    const probabilities = softmax(head.weights.map((row, i) =>
+      row.reduce((sum, weight, h) => sum + weight * state.hiddenState[h]!, head.bias[i]!)));
+    const alternatives = head.labels.map((label, i) => ({ label, probability: probabilities[i]! }))
+      .sort((a, b) => b.probability - a.probability || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+    const best = alternatives[0]!;
+    return freeze({
+      prediction: {
+        task, label: best.label, confidence: best.probability,
+        alternatives: Object.freeze(alternatives),
+        modelVersion: NARRATIVE_NEURAL_SEQUENCE_VERSION,
+        abstained: best.probability < threshold
+      },
+      state
+    });
+  }
+
+  predict(task: NarrativeNeuralTask, text: string, threshold = 0.55): NarrativeNeuralSequencePrediction {
+    return this.predictWithState(task, text, this.createInitialState("__single-inference__"), threshold).prediction;
   }
 
   evaluate(examples:readonly NarrativeNeuralExample[]):Readonly<{
@@ -330,8 +418,8 @@ export class NarrativeNeuralSequenceEngine {
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}
 }
-function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number):number[]{
-  let state=new Array<number>(hiddenSize).fill(0);
+function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):number[]{
+  let state=initialState ? [...initialState] : new Array<number>(hiddenSize).fill(0);
   for(const x of vectors){
     const next=new Array<number>(hiddenSize);
     for(let h=0;h<hiddenSize;h+=1){

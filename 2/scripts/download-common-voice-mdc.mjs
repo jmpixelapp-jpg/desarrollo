@@ -186,8 +186,34 @@ async function loadLocaleAttestation(languageTag, datasetVersion) {
   return validateCommonVoiceLocaleRecord(source, languageTag, datasetVersion);
 }
 
+export async function fetchWithTransientRetry(url, options = {}, { fetchImpl = fetch, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), maxAttempts = 3 } = {}) {
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 4) {
+    throw new RangeError("maxAttempts debe estar entre 1 y 4.");
+  }
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(url, options);
+    } catch (error) {
+      lastError = error;
+      if (attempt === maxAttempts || !(error instanceof TypeError)) throw error;
+      await sleep(attempt * 500);
+      continue;
+    }
+    if (![500, 502, 503, 504].includes(response.status) || attempt === maxAttempts) return response;
+    const retryAfter = Number(response.headers?.get?.("retry-after"));
+    const delay = Number.isFinite(retryAfter) && retryAfter > 0
+      ? Math.min(5000, retryAfter * 1000)
+      : attempt * 500;
+    await response.body?.cancel?.().catch?.(() => {});
+    await sleep(delay);
+  }
+  throw lastError ?? new Error("Solicitud temporal fallida.");
+}
+
 async function downloadToFile(url, targetPath, expectedBytes) {
-  const response = await fetch(url, { redirect: "follow", headers: { "User-Agent": "DATA-30-CommonVoice-Text-Intake/1.0" } });
+  const response = await fetchWithTransientRetry(url, { redirect: "follow", headers: { "User-Agent": "DATA-30-CommonVoice-Text-Intake/1.0" } });
   if (!response.ok || !response.body) throw new Error("Descarga MDC falló con HTTP " + response.status + ".");
   const finalUrl = new URL(response.url || url);
   if (finalUrl.protocol !== "https:") throw new Error("La descarga MDC terminó fuera de HTTPS.");
@@ -197,7 +223,7 @@ async function downloadToFile(url, targetPath, expectedBytes) {
 }
 
 async function requestDatasetDetails(attestation) {
-  const response = await fetch(MDC_API_BASE + "/datasets/" + encodeURIComponent(attestation.datasetId), {
+  const response = await fetchWithTransientRetry(MDC_API_BASE + "/datasets/" + encodeURIComponent(attestation.datasetId), {
     method: "GET", headers: { Accept: "application/json" }
   });
   if (!response.ok) throw new Error("No se pudo verificar la ficha pública MDC (HTTP " + response.status + ").");
@@ -205,7 +231,7 @@ async function requestDatasetDetails(attestation) {
 }
 
 async function requestDownloadMetadata(datasetId, apiKey) {
-  const response = await fetch(MDC_API_BASE + "/datasets/" + encodeURIComponent(datasetId) + "/download", {
+  const response = await fetchWithTransientRetry(MDC_API_BASE + "/datasets/" + encodeURIComponent(datasetId) + "/download", {
     method: "POST",
     headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" }
   });

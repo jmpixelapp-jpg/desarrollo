@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - work/data30-classifier-source-tag-consistency-20261207
     paths:
       - ".github/workflows/data30-acquire-pd-bible-corpus.yml"
       - "2/scripts/acquire-pd-bible-corpus.mjs"

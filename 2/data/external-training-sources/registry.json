@@ -326,7 +326,7 @@
       "verifiedRelease": "v0.9.0",
       "pinnedRevision": "d88f336cbe1606d804621f8c7a5d5eb7b1e3176d",
       "pinnedTree": "2b9689ecc258982f43a954222e5f05f27253c738",
-      "use": "Romanian long-form literature acquisition and private external-text preparation; attribution retained",
+      "use": "Romanian long-form literature acquisition, private preparation and quality audit; not an approved RUNTIME-30 neural-training input",
       "languageCoverage": [
         "ro"
       ],
@@ -343,7 +343,7 @@
         "Unicode preparation",
         "deduplication",
         "quality audit",
-        "private development and training when license obligations are met"
+        "rights review"
       ],
       "requires": [
         "exact pinned release v0.9.0, commit and tree SHA",
@@ -359,7 +359,9 @@
         "Never treat extracted paragraphs as semantic gold labels or proof of comprehension",
         "Never commit raw source texts, OCR or private training JSONL",
         "The source README public-domain declaration is not an independent legal opinion for every jurisdiction",
-        "Respect CC-BY-4.0 attribution for the TEI textual markup and derived uses"
+        "Respect CC-BY-4.0 attribution for the TEI textual markup and derived uses",
+        "RUNTIME-30 Area 1 policy explicitly denies CC-BY-4.0; do not pass these records into neuronal training under the current allowlist.",
+        "No RUNTIME-30 training admission until per-work public-domain status is verified and Area 1 explicitly updates its allowlist/policy."
       ],
       "privateOutput": ".private-training-corpus/eltec-rom/v0.9.0/",
       "data30InventoryEffect": "none-external-source-only",
@@ -378,8 +380,12 @@
         "privateStaging": "ephemeral-runner-storage-deleted-after-job",
         "persistentRetention": false,
         "neuronalTraining": false,
-        "independentGoldValidation": false
-      }
+        "independentGoldValidation": false,
+        "runtime30TrainingEligibility": "blocked-by-area1-cc-by-4.0-denylist-and-pending-per-work-public-domain-review",
+        "allowedRuntimeTraining": false,
+        "reason": "Current Area 1 authorized-literature-sources-v1.json denies CC-BY-4.0; per-work public-domain review is not complete."
+      },
+      "runtime30TrainingEligibility": "blocked-by-area1-cc-by-4.0-denylist-and-pending-per-work-public-domain-review"
     }
   ],
   "storage": {

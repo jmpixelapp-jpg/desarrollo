@@ -62,10 +62,16 @@ export interface NarrativeNeuralExternalRightsLayer {
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
-  // COMPRENSIÓN-30 accepts any individually reviewed license whose evidence
-  // grants download, storage, processing, training, evaluation and commercial use.
-  // Public-domain works additionally require the project's Brazil jurisdiction proof.
-  return normalized.length > 0 && !["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized);
+  const licenseTokens = normalized.split(/[-_\s]+/u);
+  // A reviewer attestation cannot override a license's explicit NC/ND restriction.
+  // Training requires commercial use and processing/adaptation, so known NC/ND
+  // Creative Commons variants remain blocked even if a manifest misstates permissions.
+  const explicitlyRestricted = ["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized) ||
+    licenseTokens.includes("NC") || licenseTokens.includes("ND") ||
+    licenseTokens.includes("NONCOMMERCIAL") || licenseTokens.includes("NODERIVATIVES");
+  // Other licenses may proceed only after independent per-layer review and
+  // explicit download, storage, processing, training, evaluation and commercial permissions.
+  return normalized.length > 0 && !explicitlyRestricted;
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";

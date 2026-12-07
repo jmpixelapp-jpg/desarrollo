@@ -237,7 +237,7 @@ test("admits independently reviewed commercial licenses and blocks missing permi
     const restricted=makeExternal(licenseId);
     restricted.rightsManifest.rightsLayers[0].permissions[permission]=false;
     assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
-      /Derechos por capa/u);
+      /Corpus externo bloqueado|Derechos por capa/u);
   }
   const mit=makeExternal();
   mit.rightsManifest.annotationLicenseId="MIT";

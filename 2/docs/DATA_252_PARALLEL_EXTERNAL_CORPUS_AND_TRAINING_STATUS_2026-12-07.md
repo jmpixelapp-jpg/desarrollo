@@ -96,3 +96,7 @@ Los contadores, hashes de manifiestos y métricas finales se publicarán únicam
 ## Nuevo frente de traducción supervisada con corpus paralelo
 
 Se añadió DATA-253: [entrenamiento y evaluación UN Parallel Corpus](DATA_253_UN_PARALLEL_TRANSLATION_TRAINING_AND_HELDOUT_EVALUATION_2026-12-07.md). El importador prepara 30 direcciones de traducción de los seis idiomas oficiales, separa por ID de oración alineada antes de generar pares y el workflow entrena solo la tarea `translation` con dev/test internos reservados. El run #47794917015 fue disparado y la adquisición seguía en curso al momento del registro; métricas y checkpoint quedan pendientes hasta terminar CI. No se cuenta este flujo como cobertura 30/97 ni como evidencia de comprensión general.
+
+## Supervisión fuente-anotada para morfología y sintaxis
+
+Se amplió el workflow UD 2.19 para que, tras la auditoría de licencias y splits, entrene los objetivos `morphology` y `syntax` con anotaciones CoNLL-U reales en un checkpoint subset y mida dev/test. El piloto limita el muestreo a 500 train, 100 dev y 100 test por tarea para acelerar CPU. La documentación detallada está en DATA-255. Run [47795585983](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47795585983): tests generales ejecutándose tras completar syntax-check e instalación; la adquisición todavía no se atribuye como completada.

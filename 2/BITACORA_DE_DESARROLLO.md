@@ -1,3 +1,11 @@
+## 2026-12-07 — DATA-184: nuevo intake multilingüe Aya
+
+- Se revisó la tarjeta oficial CohereLabs/Aya Dataset y el archivo de entrenamiento Parquet; se fijaron revisión `476abc28e9c61b77c600bd5239a3d007c583887d`, tamaño 137.195.800 bytes y SHA-256 `51baa85043b569ba117f41516b32d1b0e4e2647fb203a08933f98a556fb1fb06`. La tarjeta declara Apache-2.0 y 65 idiomas/71 etiquetas con dialectos/escrituras.
+- Se agregó registro source-specific, admisión Apache-2.0 con atribución explícita, parser de pares prompt/completion, importador Parquet con verificación de tamaño/hash/esquema/filas y exclusión de user_id/demográficos, comando `acquire:aya-dataset-training` y pruebas dedicadas.
+- Se conserva el split train solamente y los pares se almacenan en staging privado; no se modifica el inventario de originales ni el runtime del producto.
+- **No se ha descargado ni entrenado Aya todavía.** La adquisición real requiere ejecutar el comando en runner conectado; RUNTIME-30 necesita admitir independientemente la fuente y emitir recibo de entrenamiento antes de afirmar aprendizaje neuronal.
+- Documentación: [DATA-184](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md). CI y ejecución real pendientes.
+
 ## 2026-12-07 — armonización de política externa y propiedad del motor neuronal
 
 - Auditoría documental de `2/README.md`: se detectó que el apartado fechado 2026-12-05 presentaba la cuarentena histórica de LitBank/Tatoeba/Common Voice como prohibición global vigente, en contradicción con la autorización de desarrollo/entrenamiento reafirmada el 2026-12-06 en `PROJECT_PERMISSIONS.md` y DATA-159.

@@ -369,6 +369,82 @@
       ],
       "data30InventoryEffect": "none",
       "productRuntimeIntake": false
+    },
+    {
+      "datasetId": "oasst1-dataset",
+      "datasetUrl": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+      "use": "auxiliary human-reviewed prompt/completion pair training only; never DATA-30 owned corpus, RUNTIME-30 or product runtime",
+      "status": "approved-pinned-training-only",
+      "license": "Apache-2.0",
+      "licenseEvidenceUrl": "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/fdf72ae0827c1cda404aff25b6603abec9e3399b/LICENSE",
+      "pinnedRevision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+      "pinnedTrainFile": "data/train-00000-of-00001-b42a775f407cee45.parquet",
+      "pinnedTrainFileBytes": 39516251,
+      "pinnedTrainFileSha256": "bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e",
+      "expectedTrainRows": 84437,
+      "importSplit": "train",
+      "importFields": [
+        "message_id",
+        "parent_id",
+        "text",
+        "role",
+        "lang",
+        "review_count",
+        "review_result",
+        "deleted",
+        "synthetic",
+        "rank"
+      ],
+      "transientJoinFields": [
+        "message_id",
+        "parent_id"
+      ],
+      "excludedFields": [
+        "user_id",
+        "created_date",
+        "message_tree_id",
+        "labels",
+        "detoxify",
+        "emojis",
+        "model_name",
+        "validation"
+      ],
+      "privacyPolicy": "never read or persist user_id; use message_id and parent_id only transiently to reconstruct parent-child pairs, then discard both; filter likely direct emails and phone numbers from prompt/completion text",
+      "pairPolicy": "only prompter parent -> assistant child, exact same source lang code, both non-deleted and non-synthetic, assistant review_result true; retain optional review_count and rank; never use validation or spam exports",
+      "languagePolicy": "map only exact source lang codes through the 30-language catalog; do not infer regional tags from names or sibling locales; nb may fall back to base no without claiming a separate regional variant",
+      "attributionPolicy": "retain OpenAssistant contributor attribution, Apache-2.0 license and source revision/file SHA",
+      "sourceEvidence": {
+        "datasetCard": "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/fdf72ae0827c1cda404aff25b6603abec9e3399b/README.md",
+        "repositoryPage": "https://huggingface.co/datasets/OpenAssistant/oasst1/tree/fdf72ae0827c1cda404aff25b6603abec9e3399b",
+        "trainFile": "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/fdf72ae0827c1cda404aff25b6603abec9e3399b/data/train-00000-of-00001-b42a775f407cee45.parquet",
+        "trainCommit": "https://huggingface.co/datasets/OpenAssistant/oasst1/commit/ce64ff0",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0"
+      },
+      "publishedLanguageNotes": {
+        "datasetCardLanguages": 35,
+        "datasetCardCountsForAyaGaps": {
+          "cs": 372,
+          "he": 255,
+          "ro": 200,
+          "nb": 133
+        },
+        "note": "Counts are from the dataset card across the published corpus, not the pinned train split; actual accepted coverage must be measured after import."
+      },
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "restrictions": [
+        "only the pinned train Parquet file may be acquired",
+        "never acquire or train on the validation split, spam export or prompt-only export",
+        "never read or persist user_id",
+        "message_id and parent_id may be read only transiently for pair reconstruction and must never be persisted or reported",
+        "only pairs with a prompter parent and assistant child of the same exact source lang code are accepted",
+        "both messages must be non-deleted and non-synthetic; assistant review_result must be true",
+        "preserve prompt/completion separation and optional preference rank; do not infer quality labels beyond the explicit review result",
+        "never infer regional language coverage from dataset language display names",
+        "filter likely direct emails and phone numbers; reject incomplete pairs and unsupported language codes",
+        "retain Apache-2.0 attribution and source provenance",
+        "keep prepared rows in private training storage; no DATA-30 owned-inventory or product-runtime admission"
+      ]
     }
   ],
   "storage": {

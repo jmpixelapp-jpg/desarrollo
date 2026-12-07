@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   validateCommonVoiceLocaleRecord,
   parseMdcDownloadMetadata,
+  validateMdcDatasetDetails,
   selectValidatedSentencesMember,
   validateCommonVoiceTsvHeader,
   mergeCommonVoiceLicenseManifest,
@@ -37,12 +38,26 @@ test("accepts only exact CC0 locale attestations from the DATA-30 source registr
   }, "nb-NO").baseLanguage, "no");
 });
 
+test("preflights the public MDC dataset record and rejects paid or mismatched datasets", () => {
+  const details = {
+    id: locale.datasetId, datasetUrl: locale.datasetUrl, locale: "nl",
+    licenseAbbreviation: "CC0-1.0", name: "Common Voice Scripted Speech 27.0 - Dutch",
+    pricing: { isPaid: false }, visibility: "public"
+  };
+  assert.equal(validateMdcDatasetDetails(details, locale).isPaid, false);
+  assert.throws(() => validateMdcDatasetDetails({...details, pricing:{isPaid:true}}, locale), /condición gratuita/u);
+  assert.throws(() => validateMdcDatasetDetails({...details, licenseAbbreviation:"CC-BY-4.0"}, locale), /licencia CC0/u);
+  assert.throws(() => validateMdcDatasetDetails({...details, locale:"nl-BE"}, locale), /locale/u);
+  assert.throws(() => validateMdcDatasetDetails({...details, name:"Common Voice Scripted Speech 26.0"}, locale), /v27.0/u);
+});
+
 test("validates the official MDC presigned download response without retaining credentials", () => {
   const result = parseMdcDownloadMetadata({
     accessRecordId: "access-123",
     downloadUrl: "https://storage.example.net/common-voice.tar.gz?signature=secret",
     sizeBytes: "123456",
     checksum: "a".repeat(64),
+    contentType: "application/gzip",
     filename: "common-voice.tar.gz"
   });
   assert.equal(result.sizeBytes, 123456);
@@ -51,7 +66,7 @@ test("validates the official MDC presigned download response without retaining c
   assert.equal("downloadToken" in result, false);
   assert.throws(() => parseMdcDownloadMetadata({
     accessRecordId: "x", downloadUrl: "http://localhost/file.tar.gz",
-    sizeBytes: "1", checksum: "a".repeat(64), filename: "file.tar.gz"
+    sizeBytes: "1", checksum: "a".repeat(64), contentType: "application/gzip", filename: "file.tar.gz"
   }), /HTTPS/u);
   assert.throws(() => parseMdcDownloadMetadata({
     accessRecordId: "x", downloadUrl: "https://storage.example.net/file",

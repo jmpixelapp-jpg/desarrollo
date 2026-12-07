@@ -74,7 +74,7 @@ test("rejects corpus inputs from ordinary repository paths while keeping private
       outputPath:path.join(outputRoot,"package.jsonl"),
       reportPath:path.join(outputRoot,"report.json")
     }),
-    /solo puede estar dentro de 2\\/.private-training-corpus o fuera del repositorio/u
+    /solo puede estar dentro de 2\/\.private-training-corpus o fuera del repositorio/u
   );
 });
 test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{

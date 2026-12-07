@@ -66,10 +66,11 @@ export function assertArea2CommonVoicePreparedRecords(records, { allowedTags } =
   if (!Array.isArray(records) || records.length === 0) {
     throw new Error("Common Voice training requires a non-empty private prepared-record set.");
   }
-  if (!Array.isArray(allowedTags) || allowedTags.length === 0 ||
-      allowedTags.some(tag => typeof tag !== "string" || !tag.trim()) ||
-      new Set(allowedTags).size !== allowedTags.length) {
-    throw new Error("Common Voice training requires the exact, unique 30/97 target-tag allowlist.");
+  if (!Array.isArray(allowedTags) || allowedTags.length !== 97 ||
+      allowedTags.some(tag => typeof tag !== "string" ||
+        !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/iu.test(tag)) ||
+      new Set(allowedTags).size !== 97) {
+    throw new Error("Common Voice training requires the complete, exact, unique 97-tag DATA-30 allowlist.");
   }
   const allowedTagSet = new Set(allowedTags);
   for (const record of records) {

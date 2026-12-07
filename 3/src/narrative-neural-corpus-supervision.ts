@@ -45,7 +45,7 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
   const purpose = split === "train" ? "training" as const : split === "calibration" ? "calibration" as const : "evaluation" as const;
   return Object.freeze(TASKS.map(task => Object.freeze({
     id: document.documentId + ":" + task, task, text: document.text,
-    label: hasSignal(task, document.text, document.genre) ? "signal-present" : "signal-absent",
+    label: hasSignal(task, document.text, document.genre) ? "weak-signal-present" : "unresolved",
     language: document.baseLanguage, variant: document.variantTag,
     provenance: Object.freeze({
       origin: "project-original" as const, sourceId: document.sourceId,

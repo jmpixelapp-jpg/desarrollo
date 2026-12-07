@@ -275,6 +275,20 @@
             "imported": false
           },
           {
+            "languageTag": "nl",
+            "baseLanguage": "nl",
+            "title": "Common Voice Scripted Speech 27.0 - Dutch",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu62gjbl00nso107n7ct8dyl",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "validatedSentenceCount": 260921,
+            "totalSentenceCount": 271439,
+            "imported": false
+          },
+          {
             "languageTag": "nn-NO",
             "baseLanguage": "no",
             "title": "Common Voice Scripted Speech 27.0 - Norwegian Nynorsk",

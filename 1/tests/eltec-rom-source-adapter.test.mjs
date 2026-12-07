@@ -10,6 +10,7 @@ const paragraphB = "Al doilea paragraf conține diacritice: ă â î ș ț și e
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="ROM001" xml:lang="ro">
  <teiHeader><fileDesc><titleStmt><title>Roman de probă</title><author>Autor Test</author></titleStmt>
+ <publicationStmt><availability><licence target="https://creativecommons.org/licenses/by/4.0/"/></availability></publicationStmt>
  <sourceDesc><bibl type="firstEdition"><date>1894</date></bibl></sourceDesc></fileDesc></teiHeader>
  <text><body><div><head>Capitol</head><p>${paragraphA}</p>
  <p>${paragraphB.replace(/&/gu, "&amp;")}</p></div></body></text>

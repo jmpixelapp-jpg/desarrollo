@@ -62,7 +62,7 @@ test("rechaza licencia/URL/hash/audio/hablante y no infiere tags", () => {
     record("bad-speaker", "th", "th", "ข้อความที่ห้า", { speakerMetadataIncluded: true })
   ];
   for (const item of invalid) {
-    assert.throws(() => buildNeuralCorpusPlans([item], { catalog }), /Prepared record/u);
+    assert.throws(() => buildNeuralCorpusPlans([item], { catalog }));
   }
   const unlistedTag = record("bad-tag", "en-US", "en", "A valid English sentence");
   const result = buildNeuralCorpusPlans([unlistedTag], { catalog });

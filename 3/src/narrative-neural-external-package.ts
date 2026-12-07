@@ -180,13 +180,20 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
       (!layer.attributionRequired || typeof layer.attributionText === "string" && layer.attributionText.trim()));
     const textLayers = layers.filter(layer => layer.layer === "text");
     const annotationLayers = layers.filter(layer => layer.layer === "annotation");
+    const underlyingWorkLayers = layers.filter(layer => layer.layer === "underlying-work");
+    const representationLayers = layers.filter(layer =>
+      layer.layer === "edition" || layer.layer === "translation" || layer.layer === "transcription");
     const attributionRequired = layers.some(layer => layer.attributionRequired);
+    const brazilPublicDomain = manifest.textLicenseId !== "public-domain" ||
+      /\\bBrazil\\b|\\bBR\\b/iu.test(manifest.jurisdiction) &&
+      underlyingWorkLayers.length === 1 && underlyingWorkLayers[0]!.licenseId === "public-domain";
     const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
       layers.some(layer => layer.layer === "underlying-work") &&
       layers.some(layer => layer.layer === "transcription");
     if (!validLayers || textLayers.length !== 1 || textLayers[0]!.licenseId !== manifest.textLicenseId ||
         annotationLayers.length !== 1 || annotationLayers[0]!.licenseId !== manifest.annotationLicenseId ||
-        !wikisourceComplete || attributionRequired !== manifest.attributionRequired) {
+        underlyingWorkLayers.length !== 1 || representationLayers.length === 0 ||
+        !brazilPublicDomain || !wikisourceComplete || attributionRequired !== manifest.attributionRequired) {
       throw new TypeError("Derechos por capa incompletos o incompatibles en línea " + (index + 1) + ".");
     }
   }

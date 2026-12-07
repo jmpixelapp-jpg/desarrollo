@@ -151,8 +151,14 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
 
   await mkdir(destinationDirectory, { recursive: true, mode: 0o700 });
   const canonicalDirectory = await realpath(destinationDirectory);
-  const downloadRoot = resolve(PRIVATE_ROOT, "..", ".private-downloads");
-  if (!within(await realpath(downloadRoot), canonicalDirectory)) throw new Error("Directorio de descarga fuera del staging privado.");
+  const baseRoot = await realpath(resolve(PRIVATE_ROOT, ".."));
+  const downloadRoot = resolve(baseRoot, ".private-downloads");
+  const downloadRootInfo = await lstat(downloadRoot);
+  if (downloadRootInfo.isSymbolicLink() || !downloadRootInfo.isDirectory()) throw new Error("Raíz de descargas privada insegura.");
+  const canonicalDownloadRoot = await realpath(downloadRoot);
+  if (!within(baseRoot, canonicalDownloadRoot) || !within(canonicalDownloadRoot, canonicalDirectory)) {
+    throw new Error("Directorio de descarga fuera del staging privado.");
+  }
   const finalPath = resolve(canonicalDirectory, filename);
   const partPath = finalPath + ".part";
   const finalInfo = await lstat(finalPath).catch(() => null);
@@ -228,6 +234,12 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const root = await realpath(resolve(PRIVATE_ROOT, ".."));
   if (!within(root, apiRoot)) throw new Error("Ruta de descargas privada inválida.");
   await mkdir(apiRoot, { recursive: true, mode: 0o700 });
+  const canonicalBase = await realpath(resolve(PRIVATE_ROOT, ".."));
+  const canonicalDownloadRoot = await realpath(resolve(canonicalBase, ".private-downloads"));
+  const canonicalApiRoot = await realpath(apiRoot);
+  if (!within(canonicalBase, canonicalDownloadRoot) || !within(canonicalDownloadRoot, canonicalApiRoot)) {
+    throw new Error("La ruta de descarga resuelve fuera del workspace privado.");
+  }
   const maxPerFile = args.maxTotalBytes;
   const results = [];
   let totalBytes = 0;

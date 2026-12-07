@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout,capRuntime30NeuralTrainingDocuments,resolveRuntime30NeuralEpochs} from "../scripts/train-approved-literature-runtime30.mjs";
+import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout,capRuntime30NeuralTrainingDocuments,resolveRuntime30NeuralEpochs,classifyRuntime30WorkSplit} from "../scripts/train-approved-literature-runtime30.mjs";
 import {sampleTextEvenly} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 
 const hash=value=>createHash("sha256").update(value).digest("hex");
@@ -18,8 +18,8 @@ async function temporaryDirectory(){
 async function fakeValidation(_options,dependencies){
  for(const source of registry.sources){
   const unit="Proyecto propio de prueba "+source.languageBase+" — परीक्षण 語言🙂. ";
-  const sourcesForLanguage=registry.sources.filter(item=>item.languageBase===source.languageBase).length;
-  const perSourceTarget=Math.max(16,Math.ceil(4000/sourcesForLanguage));
+  const trainingSourcesForLanguage=registry.sources.filter(item=>item.languageBase===source.languageBase&&classifyRuntime30WorkSplit(item)!=="whole-work-holdout").length;
+  const perSourceTarget=Math.max(16,Math.ceil(4000/trainingSourcesForLanguage));
   const sample=Array.from(unit.repeat(perSourceTarget)).slice(0,perSourceTarget).join("");
   await dependencies.onAcquiredSample(source,sample,{
    rawSha256:hash("raw:"+source.sourceId),

@@ -82,3 +82,13 @@ Las ediciones están restringidas a sus allowlists fijadas por commit. El cambio
 6. Exigir evaluación independiente por tarea, idioma y tag exacto antes de afirmar capacidades. La puerta final de 97 tags sigue siendo obligatoria.
 
 **Estado al cierre de este registro:** adquisición externa real completada para cuatro fuentes (una con cobertura parcial); tres adquisiciones principales en curso; suite de software aprobada; entrenamiento conjunto todavía esperando artefactos; ningún resultado de comprensión, razonamiento o competencia 30/97 afirmado.
+
+
+## Incidente de publicación PD Text Corpus / corrección (2026-12-07 UTC)
+
+- Run [47722927957](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927957): checkout sparse de la revisión fijada y lectura de las siete ediciones permitidas completados. La validación del manifiesto confirmó exactamente `en`, `en-bsb`, `zh-Hant`, `zh-Hans`, `de`, `fr`, `es`, 40 pares de ediciones y los siguientes recuentos train/dev/test: language-recognition, syntax, context, comprehension y generation 700/105/105 cada uno; translation y semantics 2.000/400/400 cada uno; regional-variant 200/30/30.
+- La ejecución quedó en **failure únicamente al publicar el artefacto**: la ruta de `actions/upload-artifact` contenía una barra invertida antes de `${{ runner.temp }}`, de modo que no coincidía con la carpeta temporal donde el importador había escrito y la validación acababa de comprobar manifiesto/splits. Los archivos privados fueron eliminados por el paso `always()`; el run no dejó artefacto descargable y no es elegible para el constructor ni para entrenamiento.
+- Se corrigieron las expresiones de GitHub Actions y el path de subida en ambos workflows bíblicos (PD Text Corpus y Midvash), se añadió una regresión en la suite estándar y se dejó a los workflows afectados reejecutarse por sus filtros de cambio.
+- El run conjunto [47723327295](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47723327295) terminó `failure` en la espera de fuentes porque el proveedor PD Text Corpus quedó marcado fallido; no alcanzó el paso de construcción de dataset, auditoría ni actualización de pesos. No hubo entrenamiento ni checkpoint en esa corrida.
+- Wikidata exact language tags [47722927975](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927975) y Midvash [47722927961](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927961) permanecían en curso al último control; no se afirma que hayan publicado artefactos.
+

@@ -3,6 +3,7 @@ import test from "node:test";
 import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
 import {
   Runtime30NeuralEngine,
+  allocateRuntime30VocabularyQuotas,
   evaluateRuntime30NeuralModel,
   evaluateRuntime30NeuralVocabularyCoverage,
   parseRuntime30NeuralCheckpoint,
@@ -24,6 +25,24 @@ const options = {
   embeddingSize: 8,
   maxVocabulary: 64,
 };
+
+
+test("allocates neural vocabulary proportionally to distinct script inventory and redistributes saturated slots", () => {
+  const quotas = allocateRuntime30VocabularyQuotas(new Map([
+    ["en", 26], ["es", 30], ["zh", 2400], ["ja", 1800], ["ta", 180],
+  ]), 120);
+  assert.equal([...quotas.values()].reduce((sum, value) => sum + value, 0), 120);
+  assert.ok([...quotas].every(([tag, quota]) => quota >= 1 &&
+    quota <= new Map([["en", 26], ["es", 30], ["zh", 2400], ["ja", 1800], ["ta", 180]]).get(tag)));
+  assert.ok(quotas.get("zh") > quotas.get("en"));
+  assert.ok(quotas.get("ja") > quotas.get("es"));
+  assert.equal(allocateRuntime30VocabularyQuotas(new Map([["en", 26], ["es", 30]]), 100).get("en"), 26);
+  assert.equal(allocateRuntime30VocabularyQuotas(new Map([["en", 26], ["es", 30]]), 100).get("es"), 30);
+  assert.throws(() => allocateRuntime30VocabularyQuotas(new Map([["en", 26], ["zh", 2400]]), 1),
+    /at least one code point for every non-empty language/);
+  assert.throws(() => allocateRuntime30VocabularyQuotas(new Map([["en", -1]]), 8),
+    /non-negative integer counts/);
+});
 
 test("trains on approved documents and evaluates a disjoint holdout across all 30 base languages", () => {
   const trainingDocuments = LANGUAGE_CATALOG.map((language, index) => ({

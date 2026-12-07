@@ -12,8 +12,9 @@
 Comandos:
 
 ```bash
-npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir PATH_DEL_PAQUETE_EXTRAIDO --license-manifest PATH_DEL_MANIFIESTO_CC0
-npm --prefix 2 run train:neural-common-voice -- --input 2/.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl --run-id cv27-neural-01
+cd 2
+npm run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./.private-downloads/cv27 --license-manifest ./data/external-training-sources/common-voice-v27-cc0-manifest.json
+npm run train:neural-common-voice -- --input ./.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl --run-id cv27-neural-01
 ```
 
 La primera orden solo extrae el campo `sentence` de `validated_sentences.tsv` cuando `is_used=true` y `clips_count>=1`. Se excluyen audio, identificadores de hablante y demografía. La segunda vuelve a verificar el registro, versión, CC0, URL oficial, hash, tags exactos y exclusión de audio/metadatos.

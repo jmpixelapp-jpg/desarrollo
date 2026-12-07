@@ -92,7 +92,7 @@ interface MutableLanguage {
 
 const MAX_FEATURES_PER_LAYER_LANGUAGE = 20_000;
 const RETAINED_FEATURES_PER_LAYER_LANGUAGE = 256;
-const ICU_WORD_SEGMENTATION_LANGUAGES = new Set(["zh", "ja", "th", "vi"]);
+// Prefer locale-aware ICU word boundaries for every supported language when available.
 
 const FEATURE_ENCODER = new TextEncoder();
 
@@ -135,7 +135,6 @@ function wordSegmenterFor(languageTag: string): Runtime30WordSegmenter | null {
 
 function tokenizationStrategy(languageTag: string): Runtime30SpecialistLanguageTrainingSummary["tokenizationStrategy"] {
   const base = languageTag.split("-")[0] ?? "";
-  if (!ICU_WORD_SEGMENTATION_LANGUAGES.has(base)) return "unicode-letter-number-runs";
   if (wordSegmenterFor(languageTag)) return "icu-word-segmentation";
   return base === "zh" || base === "ja" || base === "th"
     ? "unicode-codepoint-fallback"
@@ -183,16 +182,14 @@ function observe(language: MutableLanguage, layerName: Runtime30SpecialistTraini
 
 function tokenize(text: string, languageTag: string): string[] {
   const base = languageTag.split("-")[0] ?? "";
-  if (ICU_WORD_SEGMENTATION_LANGUAGES.has(base)) {
-    const segmenter = wordSegmenterFor(languageTag);
-    if (segmenter) {
-      return Array.from(segmenter.segment(text))
-        .filter(item => item.isWordLike !== false && /[\p{L}\p{M}\p{N}]/u.test(item.segment))
-        .map(item => item.segment);
-    }
-    if (base === "zh" || base === "ja" || base === "th") {
-      return Array.from(text).filter(character => /[\p{L}\p{M}\p{N}]/u.test(character));
-    }
+  const segmenter = wordSegmenterFor(languageTag);
+  if (segmenter) {
+    return Array.from(segmenter.segment(text))
+      .filter(item => item.isWordLike !== false && /[\p{L}\p{M}\p{N}]/u.test(item.segment))
+      .map(item => item.segment);
+  }
+  if (base === "zh" || base === "ja" || base === "th") {
+    return Array.from(text).filter(character => /[\p{L}\p{M}\p{N}]/u.test(character));
   }
   return Array.from(text.matchAll(/[\p{L}\p{M}\p{N}]+/gu), match => match[0] ?? "");
 }

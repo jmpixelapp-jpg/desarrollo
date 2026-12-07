@@ -6,16 +6,16 @@
 
 ## Locales verificados
 
-Se comprobaron páginas de detalle de Mozilla Data Collective para once locales de Common Voice Scripted Speech v27.0. Todas declaran CC0-1.0 y tienen un identificador y URL de dataset exactos:
+Se comprobaron páginas de detalle de Mozilla Data Collective para catorce locales de Common Voice Scripted Speech v27.0. Todas declaran CC0-1.0 y tienen un identificador y URL de dataset exactos:
 
 | Tag exacto | Idioma base | Dataset ID | Tamaño del paquete |
 |---|---|---|---:|
 | ar | ar | cmu5wom3z00ceo107guxtg4xa | 3.30 GB |
 | cs | cs | cmu5wz04e00eenq07xy4d6rhz | 5.57 GB |
-| fa | fa | cmu5xazgy00finq074vaqo1b3 | 10.46 GB |
+| fa | fa | cmu5xazgy00finq074vaqo1b3 | 10.46 GB |\n| he | he | cmu5pryjm010xmi07rcfd1gs1 | 143.78 MB |
 | it | it | cmu5xagm300dyo1075qdhf20m | 9.82 GB |
-| ja | ja | cmu5xbhnf00fmnq07z9p3aa70 | 14.36 GB |
-| nl | nl | cmu62gjbl00nso107n7ct8dyl | 3.17 GB |
+| ja | ja | cmu5xbhnf00fmnq07z9p3aa70 | 14.36 GB |\n| nb-NO | no | cmu5p575y00zkmi07xsde3jep | 52.40 MB |
+| nl | nl | cmu62gjbl00nso107n7ct8dyl | 3.17 GB |\n| nn-NO | no | cmu5ox9rt00ylmh073m7dl7ij | 38.95 MB |
 | pt | pt | cmu5wui2w00e8nq07idithpm6 | 4.85 GB |
 | ru | ru | cmu5x45pn00dao107j4o9w2yv | 6.61 GB |
 | ta | ta | cmu5x7cbc00dqo1071wdidlpf | 8.58 GB |
@@ -25,10 +25,10 @@ Se comprobaron páginas de detalle de Mozilla Data Collective para once locales 
 Fuentes oficiales por locale:
 - https://mozilladatacollective.com/datasets/cmu5wom3z00ceo107guxtg4xa
 - https://mozilladatacollective.com/datasets/cmu5wz04e00eenq07xy4d6rhz
-- https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3
+- https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3\n- https://mozilladatacollective.com/datasets/cmu5pryjm010xmi07rcfd1gs1
 - https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m
-- https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70
-- https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl
+- https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70\n- https://mozilladatacollective.com/datasets/cmu5p575y00zkmi07xsde3jep
+- https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl\n- https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij
 - https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6
 - https://mozilladatacollective.com/datasets/cmu5x45pn00dao107j4o9w2yv
 - https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf
@@ -50,7 +50,7 @@ No se infieren variantes a partir del idioma base. Aunque una ficha describa var
 
 ## Estado real
 
-- 11 locales con páginas oficiales CC0 y manifiesto registrado.
+- 14 locales con páginas oficiales CC0 y manifiesto registrado.
 - 0 paquetes descargados por este cambio.
 - 0 nuevas frases importadas por este cambio.
 - 0 modelos entrenados con estos nuevos paquetes por este cambio.

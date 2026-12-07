@@ -1,0 +1,90 @@
+name: DATA-30 ELTeC Romanian public-domain acquisition and pilot training
+
+on:
+  pull_request:
+    paths:
+      - "2/scripts/acquire-eltec-rom-pd.mjs"
+      - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
+      - "2/scripts/data30-multitask-neural-engine.mjs"
+      - "2/tests/acquire-eltec-rom-pd.test.mjs"
+      - "2/tests/build-data30-mixed-nine-task-eltec.integration.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/data30-eltec-rom-pd-training.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-eltec-rom-pd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-train:
+    name: Acquire verified Romanian PD novels and train a generation-only pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Folder 2 dependencies
+        run: npm install --prefix 2 --no-audit --no-fund
+
+      - name: Run Folder 2 tests
+        run: npm test --prefix 2
+
+      - name: Acquire pinned ELTeC-rom PD documents
+        run: npm run acquire:eltec-rom-pd --prefix 2 -- 2/.private-training-corpus/external/eltec-rom
+
+      - name: Train and evaluate Romanian continuation pilot
+        run: |
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/external/eltec-rom/train.jsonl \
+            --allow-task-subset \
+            --epochs=8 \
+            --dev-file=2/.private-training-corpus/external/eltec-rom/dev.jsonl \
+            --test-file=2/.private-training-corpus/external/eltec-rom/test.jsonl \
+            --seed=DATA30-ELTEC-ROM-20261207 \
+            --provenance=ELTeC-rom-commit-418e9a9e-public-domain-novels \
+            --supervision-profile=machine-derived-weak-continuation
+
+      - name: Write privacy-safe acquisition and training summary
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync, writeFileSync } from "node:fs";
+          const path = "2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json";
+          const manifest = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {status:"acquisition-not-completed"};
+          const report = {
+            source: manifest.source ?? "ELTeC-rom",
+            pinnedCommit: manifest.pinnedCommit ?? null,
+            documentsFetched: manifest.documentsFetched ?? 0,
+            documentsAccepted: manifest.documentsAccepted ?? 0,
+            documentsQuarantined: manifest.documentsQuarantined ?? 0,
+            examplesBySplit: manifest.examplesBySplit ?? null,
+            quarantineReasons: manifest.quarantinedReasons ?? {},
+            trainingTask: "generation",
+            supervision: "machine-derived weak continuation",
+            rawTextIncluded: false,
+            note: "A Romanian single-task pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
+          };
+          writeFileSync(process.env.RUNNER_TEMP + "/data30-eltec-rom-summary.json", JSON.stringify(report,null,2) + "\n");
+          console.log(JSON.stringify(report,null,2));
+          NODE
+
+      - name: Upload checkpoint and privacy-safe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-eltec-rom-pd-pilot
+          path: |
+            2/.private-training-corpus/neural-engine/data30-multitask-*.json
+            2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json
+            ${{ runner.temp }}/data30-eltec-rom-summary.json
+          if-no-files-found: warn
+          retention-days: 30

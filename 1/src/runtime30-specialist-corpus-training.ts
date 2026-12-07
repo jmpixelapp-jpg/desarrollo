@@ -279,10 +279,11 @@ export function trainRuntime30SpecialistCorpusProfiles(
     if (languageResolution.status !== "catalogued" || languageResolution.canonicalTag !== document.languageTag) {
       throw new TypeError("Specialist pretraining requires an exact canonical RUNTIME-30 language tag.");
     }
-    // A source/language pair identifies one acquired training document.
-    // Do not append a counter here: doing so would make duplicate detection
-    // impossible and silently overweight repeated corpus inputs.
-    const documentId = document.sourceId + ":" + document.languageTag;
+    // One approved work can be split into several legitimate training
+    // segments. Identify a document by source, language and exact text digest:
+    // this preserves distinct segments while rejecting a repeated segment.
+    const documentId = document.sourceId + ":" + document.languageTag + ":" +
+      hashFeature(document.text.normalize("NFC"));
     if (seenDocuments.has(documentId)) throw new TypeError("Duplicate specialist training document.");
     seenDocuments.add(documentId);
     let language: MutableLanguage | undefined = languages.get(document.languageTag);

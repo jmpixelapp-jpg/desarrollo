@@ -178,7 +178,7 @@ export function parseArguments(argv) {
 async function main() {
   const args = parseArguments(process.argv.slice(2));
   if (args.help) {
-    process.stdout.write("DATA-243: node scripts/audit-runtime30-allowlist-exact-locales.mjs [--allowlist=PATH] [--targets=PATH] [--output=PATH]\\n");
+    process.stdout.write("DATA-243: node scripts/audit-runtime30-allowlist-exact-locales.mjs [--allowlist=PATH] [--targets=PATH] [--output=PATH]\n");
     return;
   }
   const [allowlistText, targetText] = await Promise.all([
@@ -191,13 +191,13 @@ async function main() {
   });
   if (args.outputPath) {
     await mkdir(dirname(args.outputPath), { recursive: true });
-    await writeFile(args.outputPath, JSON.stringify(report, null, 2) + "\\n", { flag: "wx", encoding: "utf8" });
+    await writeFile(args.outputPath, JSON.stringify(report, null, 2) + "\n", { flag: "wx", encoding: "utf8" });
   }
-  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => {
-    process.stderr.write("DATA-243: " + String(error?.message ?? error) + "\\n");
+    process.stderr.write("DATA-243: " + String(error?.message ?? error) + "\n");
     process.exitCode = 1;
   });
 }

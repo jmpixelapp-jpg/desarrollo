@@ -1,3 +1,12 @@
+## 2026-12-07 — DATA-30: corrección de regresión de versión y reactivación de CI
+
+- **Fallo observado en CI:** la suite de DATA-30 falló en el test `updates shared neural parameters and emits a checkpoint with per-task losses`. El código había actualizado `ENGINE_VERSION` a `0.3.1-classifier-source-tag-consistency`, pero la aserción del test seguía exigiendo la versión anterior `0.3.0-dual-classification-heads-experimental`.
+- **Impacto:** los trabajos Tatoeba y rumano/MOT/tamil detuvieron la adquisición y el entrenamiento antes de descargar corpus; sus informes registraron cero documentos/ejemplos y estado `NOT_COMPLETED`. No se contabilizan como entrenamiento.
+- **Corrección:** se alineó la aserción de versión del test con la versión actual del motor. No se relajó la validación ni se alteró el código de entrenamiento.
+- **Integración:** el build independiente de Áreas 1, 2 y 3 y las pruebas de integración entre áreas finalizaron correctamente; la suite de Área 2 falló por esta aserción. La suite de Área 3 y la integración real 2→3 finalizaron correctamente.
+- **Estado:** corrección subida a la rama aislada de PR #464; CI debe repetirse automáticamente. Adquisición y entrenamiento externos siguen pendientes de una nueva ejecución exitosa.
+- **Próximo paso inmediato:** confirmar que CI pase, luego ejecutar de nuevo las adquisiciones CC0/PD y revisar métricas, cobertura, hashes y checkpoints antes de declarar resultados.
+
 ## 2026-12-07 — DATA-30: coherencia de tags para clasificación de idioma y variante
 
 - **Problema:** la validación aceptaba `targetLanguageTag` distinto de `sourceLanguageTag` para `language-recognition` y `regional-variant`, aunque ambas etiquetas objetivo clasifican el texto de origen. Esto podía introducir metadatos contradictorios y tokenizar la etiqueta bajo un locale incorrecto.

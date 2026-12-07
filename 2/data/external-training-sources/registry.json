@@ -302,6 +302,21 @@
             "imported": false
           },
           {
+            "languageTag": "pl",
+            "baseLanguage": "pl",
+            "title": "Common Voice Scripted Speech 27.0 - Polish",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5wsxwp00e0nq07m8v0274j",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wsxwp00e0nq07m8v0274j",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "4.49 GB",
+            "validatedSentenceCount": 230314,
+            "totalSentenceCount": 253879,
+            "imported": false
+          },
+          {
             "languageTag": "pt",
             "baseLanguage": "pt",
             "title": "Common Voice Scripted Speech 27.0 - Portuguese",

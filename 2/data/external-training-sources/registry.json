@@ -319,6 +319,56 @@
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
       }
+    },
+    {
+      "datasetId": "aya-dataset",
+      "datasetUrl": "https://huggingface.co/datasets/CohereLabs/aya_dataset",
+      "use": "auxiliary multilingual supervised instruction-pair training only; never DATA-30 owned corpus or product runtime",
+      "status": "approved-pinned-training-only",
+      "license": "Apache-2.0",
+      "licenseEvidenceUrl": "https://huggingface.co/datasets/CohereLabs/aya_dataset",
+      "pinnedRevision": "476abc28e9c61b77c600bd5239a3d007c583887d",
+      "pinnedTrainFile": "data/train-00000-of-00001.parquet",
+      "pinnedTrainFileBytes": 137195800,
+      "pinnedTrainFileSha256": "51baa85043b569ba117f41516b32d1b0e4e2647fb203a08933f98a556fb1fb06",
+      "expectedAnnotationRows": 202362,
+      "importSplit": "train",
+      "importFields": [
+        "inputs",
+        "targets",
+        "language",
+        "language_code",
+        "annotation_type"
+      ],
+      "excludedFields": [
+        "user_id",
+        "demographics",
+        "age_range",
+        "gender",
+        "country",
+        "languages",
+        "dialects",
+        "test"
+      ],
+      "privacyPolicy": "never persist user_id or demographic fields; reject likely direct emails/phone numbers in prompt or completion; training split only",
+      "languagePolicy": "map only exact catalog base-language codes; preserve original language_code; do not infer regional tags or treat dialect codes as separately validated variants",
+      "attributionPolicy": "retain dataset license, repository revision, source URL, Cohere Labs/Aya contributor attribution and Apache-2.0 notice",
+      "sourceEvidence": {
+        "datasetCard": "https://huggingface.co/datasets/CohereLabs/aya_dataset",
+        "pinnedFile": "https://huggingface.co/datasets/CohereLabs/aya_dataset/blob/476abc28e9c61b77c600bd5239a3d007c583887d/data/train-00000-of-00001.parquet",
+        "pinnedCommit": "https://huggingface.co/datasets/CohereLabs/aya_dataset/commit/476abc28e9c61b77c600bd5239a3d007c583887d"
+      },
+      "restrictions": [
+        "only the pinned default human-annotation train Parquet file may be acquired",
+        "never acquire the demographics configuration or test split as training data",
+        "never persist user_id or demographic fields",
+        "retain prompt/completion pairing and annotation_type",
+        "never infer regional language coverage from language display names or dialect labels",
+        "count coverage only for exact catalogued base language codes",
+        "keep raw and prepared records in private training storage; no DATA-30 owned-inventory or product-runtime admission"
+      ],
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
     }
   ],
   "storage": {

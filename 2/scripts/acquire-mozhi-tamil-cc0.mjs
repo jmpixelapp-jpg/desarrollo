@@ -92,6 +92,7 @@ async function main(){
     report.shardsFound++;
     const shardHash=sha(await readFile(path));
     const file=await asyncBufferFromFile(path);
+    // The pinned Parquet files omit the card-documented `id` field; buildTamilRows derives a stable SHA-256 document ID from text.
     const rows=await parquetReadObjects({file,columns:["text","source","url","license","date_collected","language_score","quality_score","domain","register"]});
     report.rowsRead+=rows.length;
     let eligible=0;

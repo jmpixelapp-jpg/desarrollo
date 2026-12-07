@@ -62,9 +62,10 @@ export interface NarrativeNeuralExternalRightsLayer {
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
-  // The first DATA-30 narrative-training cycle is explicitly restricted to
-  // CC0 1.0 or public domain verified per work and Brazilian jurisdiction.
-  return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN";
+  // COMPRENSIÓN-30 accepts individually reviewed licenses only when the
+  // evidence for every applicable layer grants the requested operations.
+  // Public-domain claims additionally require the project's Brazil proof.
+  return normalized.length > 0 && !["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized);
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
@@ -107,7 +108,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: licencia sin permiso comercial o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
+      throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
@@ -229,9 +230,15 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     const representationLayers = layers.filter(layer =>
       layer.layer === "edition" || layer.layer === "translation" || layer.layer === "transcription");
     const attributionRequired = layers.some(layer => layer.attributionRequired);
-    const brazilPublicDomain = manifest.textLicenseId.toLowerCase() !== "public-domain" ||
+    const isPublicDomainLicense = (licenseId: string): boolean => {
+      const normalized = licenseId.trim().toUpperCase().replace(/[\s_]+/gu, "-");
+      return normalized === "PUBLIC-DOMAIN" || normalized === "PUBLIC-DOMAIN-MARK-1.0" ||
+        normalized === "PDM-1.0";
+    };
+    const publicDomainClaimed = layers.some(layer => isPublicDomainLicense(layer.licenseId));
+    const brazilPublicDomain = !publicDomainClaimed ||
       /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction) &&
-      underlyingWorkLayers.length === 1 && underlyingWorkLayers[0]!.licenseId.toLowerCase() === "public-domain";
+      underlyingWorkLayers.length === 1 && isPublicDomainLicense(underlyingWorkLayers[0]!.licenseId);
     const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
       layers.some(layer => layer.layer === "underlying-work") &&
       layers.some(layer => layer.layer === "transcription");

@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: data30-pd-bible-corpus-\${{ github.ref }}
+  group: data30-pd-bible-corpus-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -90,8 +90,8 @@ jobs:
       - name: Publish PD/CC0 scripture task examples
         uses: actions/upload-artifact@v4
         with:
-          name: data30-pd-bible-corpus-task-examples-\${{ github.run_id }}
-          path: \${{ runner.temp }}/data30/bible/*
+          name: data30-pd-bible-corpus-task-examples-${{ github.run_id }}
+          path: ${{ runner.temp }}/data30/bible/*
           if-no-files-found: error
           retention-days: 14
 

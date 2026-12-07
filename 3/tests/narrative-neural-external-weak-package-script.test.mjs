@@ -24,8 +24,8 @@ function fragment(index){
   return {
     id:"fragment-"+index,
     text:index%2===0
-      ?"Mara remembered the promise because the storm had begun. She said, \"I will return tomorrow.\""
-      :"At dawn, Mara entered the station. Therefore, she changed her plan.",
+      ?"Yesterday, Mara remembered the promise because the storm began. She said, \"I will return tomorrow.\" However, she left."
+      :"The quiet room contained a chair, a window, and a table.",
     genre:"literary narrative",language:"en",variant:"en",
     provenance:{
       origin:"external-corpus",sourceId:"approved-pd-cc0-corpus",workId,

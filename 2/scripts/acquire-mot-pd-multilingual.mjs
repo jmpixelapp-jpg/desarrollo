@@ -26,7 +26,7 @@ export const MOT_SOURCES=[
  {tag:"vi",iso3:"vie",asset:"vie_voatiengviet.tgz",size:356287673}
 ];
 export const MOT_SPLITS=["train","dev","test"],MOT_CAPS={train:2000,dev:500,test:500};
-const MAX_ARCHIVE=450*1024*1024,MAX_JSON=16*1024*1024,MAX_FILES=250000;
+const MAX_ARCHIVE=450*1024*1024,MAX_JSON=16*1024*1024,MAX_FILES=500000;
 const sha=b=>createHash("sha256").update(b).digest("hex");
 function rng(seed){let n=Number.parseInt(sha(seed).slice(0,8),16)>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/0x100000000;};}
 export function splitFor(id){const n=Number.parseInt(sha(id).slice(0,8),16)%10;return n===0?"dev":n===1?"test":"train";}

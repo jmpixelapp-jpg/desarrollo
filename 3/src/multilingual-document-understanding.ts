@@ -256,6 +256,9 @@ function validateSnapshot(snapshot: DocumentSnapshot): asserts snapshot is Docum
   if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) throw new TypeError("revision debe ser un entero no negativo.");
   if (typeof snapshot.text !== "string") throw new TypeError("text debe ser una cadena.");
   if (!LANGUAGES.has(snapshot.language as SupportedLanguage)) throw new RangeError("Se requiere uno de los 30 idiomas objetivo.");
+  if (snapshot.variantTag !== undefined && (typeof snapshot.variantTag !== "string" || !snapshot.variantTag.trim() || snapshot.variantTag !== snapshot.variantTag.trim())) {
+    throw new TypeError("variantTag debe ser un tag BCP-47 explícito y no vacío cuando se proporciona.");
+  }
   if (snapshot.text.length > MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS) {
     throw new RangeError("El documento supera el límite de 2.000.000 unidades UTF-16.");
   }

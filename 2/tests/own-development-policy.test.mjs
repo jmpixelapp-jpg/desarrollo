@@ -20,6 +20,7 @@ import {
   assertArea2ExternalDatasetAllowed,
   assertArea2CommonVoicePreparedRecords
 } from "../scripts/external-training-source-policy.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import {
   auditCommonVoiceLocaleIntake,
   runCommonVoiceLocaleIntakeCli
@@ -122,7 +123,10 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
   }
 });
 
-test("Common Voice training rejects records without an exact DATA-30 target tag", () => {
+test("Common Voice training requires the complete 97-tag catalog and rejects non-target tags", async () => {
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const allowedTags = catalog.targets.map(target => target.languageTag);
+  assert.equal(allowedTags.length, 97);
   const valid = {
     datasetId: "mozilla-common-voice",
     datasetVersion: "v27.0",
@@ -138,9 +142,9 @@ test("Common Voice training rejects records without an exact DATA-30 target tag"
     sourceUrl: "https://mozilladatacollective.com/datasets/example",
     textSha256: "bc658c641ef71739fb9995bded59b21150bbff4367f6e4e4c7934b489b9d2c00"
   };
-  assert.equal(assertArea2CommonVoicePreparedRecords([valid], { allowedTags: ["en-US"] }), true);
+  assert.equal(assertArea2CommonVoicePreparedRecords([valid], { allowedTags }), true);
   assert.throws(
-    () => assertArea2CommonVoicePreparedRecords([{ ...valid, languageTag: "en-XX", sourceLanguageCode: "en-XX" }], { allowedTags: ["en-US"] }),
+    () => assertArea2CommonVoicePreparedRecords([{ ...valid, languageTag: "en-XX", sourceLanguageCode: "en-XX" }], { allowedTags }),
     /exact-tag sentence-only schema/u
   );
   assert.throws(

@@ -1,3 +1,13 @@
+## 2026-12-07 — integridad de contexto en referencias pronominales
+
+- El escáner `scanMultilingualPronounReferenceCandidates` ahora valida la segmentación ortográfica reutilizada contra el snapshot exacto: versión, proyecto/documento/revisión/idioma, ordinales, IDs de unidad, offsets UTF-16, extractos literales, límites de segmento y contadores.
+- Antes solo comparaba metadatos identificadores; una segmentación alterada podía conservar los mismos IDs y asociar el pronombre a un contexto falso. Ahora se rechazan spans manipulados, unidades desordenadas, pares sustitutos Unicode divididos y contadores inconsistentes.
+- Regresiones añadidas para evidencia falsificada, orden alterado y contadores de límites incorrectos.
+- CI Área 3 run `47815566217`: TypeScript PASS y suite **2.965/2.965**, 0 fallos.
+- Commits: `e15717f` validación y `44c299d` pruebas.
+- Esta mejora refuerza integridad de evidencia para la tarea de referencias; no se presenta como mejora de precisión lingüística ni como evaluación gold.
+- Los corpus externos reales siguen pendientes de DATA-148; la shortlist de 12 obras de Galdós es solo candidata hasta que Área 2 entregue pins API y revisión por obra/capa. Ningún texto externo fue entrenado en esta tanda.
+
 ## 2026-12-07 — CI aprobada: cronología de memoria entre capítulos
 
 - Run Área 3 `47815097824` sobre commit `3d236be`: TypeScript PASS y suite completa **2.963/2.963**, 0 fallos.

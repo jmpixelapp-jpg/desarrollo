@@ -1,3 +1,9 @@
+## 2026-12-07 — DATA-183: ajuste de regresión tras CI
+
+- La primera ejecución de integración detectó que una prueba heredada esperaba un error de licencia observado en la API, pero el nuevo gate CC0-only rechaza correctamente una licencia esperada CC BY antes de realizar cualquier petición de red.
+- Se actualizó la regresión para comprobar el contrato más estricto: `expectedTranscriptionLicenseId` incompatible se rechaza durante la validación del manifiesto y el contador de red permanece en cero.
+- No se debilitó la política ni se permitió CC BY; se adelantó el bloqueo. Nueva CI disparada por el commit de prueba; pendiente de resultado.
+
 ## 2026-12-07 — DATA-183: restringir Wikisource a transcripciones CC0
 
 - Se detectó una discrepancia entre la política autorizada por el usuario (solo dominio público o CC0 verificable) y el preparador Wikisource, que admitía licencias de transcripción CC BY/CC BY-SA aunque la obra subyacente fuera de dominio público.

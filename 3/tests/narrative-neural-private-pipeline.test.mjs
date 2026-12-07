@@ -102,6 +102,13 @@ test("runs the private external narrative pipeline through weak labels, eight-he
     const weakPackage = await readFile(weakPackagePath, "utf8");
     const weakReport = JSON.parse(await readFile(weakReportPath, "utf8"));
     const localeCoverage = weakReport.coverageByLanguageVariant["es/es-ES"];
+    assert.equal(weakReport.targetLocaleCoverage.targetLanguageCount, 30);
+    assert.equal(weakReport.targetLocaleCoverage.targetVariantCount, 97);
+    assert.equal(weakReport.targetLocaleCoverage.observedLanguageVariantCount, 1);
+    assert.deepEqual(weakReport.targetLocaleCoverage.observedLanguageVariants, ["es/es-ES"]);
+    assert.equal(weakReport.targetLocaleCoverage.missingLanguageVariants.length, 96);
+    assert.ok(weakReport.targetLocaleCoverage.missingLanguageVariants.includes("pt/pt-BR"));
+    assert.ok(!weakReport.targetLocaleCoverage.missingLanguageVariants.includes("es/es-ES"));
     assert.equal(localeCoverage.sourceFragments, 20);
     assert.equal(localeCoverage.bySplit.train.sourceFragments, 16);
     assert.equal(localeCoverage.bySplit.calibration.sourceFragments, 2);

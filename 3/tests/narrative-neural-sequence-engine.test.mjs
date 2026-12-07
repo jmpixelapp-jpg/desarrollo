@@ -201,7 +201,7 @@ test("rejects checkpoints that omit a narrative head or contain non-canonical la
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(missingHead),/exactamente las ocho cabezas/u);
   const unsortedLabels=JSON.parse(JSON.stringify(model.exportArtifact()));
   unsortedLabels.heads.event.labels.reverse();
-  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(unsortedLabels),/cabeza neuronal secuencial inválida/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(unsortedLabels),/cabeza neuronal secuencial inválida/iu);
 });
 
 test("refuses incomplete task coverage and external data without rights evidence",()=>{

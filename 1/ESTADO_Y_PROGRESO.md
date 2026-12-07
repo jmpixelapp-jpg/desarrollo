@@ -3658,3 +3658,9 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Verificado por lectura de GitHub: registro de 136 entradas / 30 idiomas; workflows y política actualizados; inventario corregido.
 - No se ejecutó build ni suite local desde esta sesión; no hay una ejecución CI nueva visible para los commits recientes. No se declara PASS de compilación/pruebas ni entrenamiento de la revisión actual.
 - Próxima evidencia requerida: nueva ejecución completa que registre adquisiciones aceptadas/rechazadas por fuente, totales por idioma, entrenamiento estadístico/neural/especialista, métricas holdout, inferencia integrada, auditoría de memorización, hashes y borrado de temporales; comprobar además si los tres secretos del almacén privado están configurados antes de afirmar retención de checkpoints.
+
+### Reinicio solicitado del ciclo de adquisición/entrenamiento
+
+- Se solicitó a GitHub Actions reintentar el job cancelado del workflow `#47652248635` (job original `146311608828`); la API confirmó `success: true`.
+- La consulta posterior muestra el workflow `#47652248635` en estado `pending`, sin jobs todavía visibles. Es un reinicio sobre el commit original `ddbd42b1b7c7b4e018de0bea5fd46056aada5936`, no una ejecución sobre el último commit de `main`; por eso se considerará evidencia de ejecución del código de ese commit, no de cambios posteriores.
+- No se declara que la adquisición haya empezado, que las 136 entradas hayan sido aceptadas ni que haya entrenamiento nuevo hasta observar steps/logs y un resultado final. Se evitarán nuevos commits que disparen ese workflow mientras el reintento esté pendiente.

@@ -49,7 +49,8 @@ test("rechaza evidencia fuera de rango, revisiones cruzadas y órdenes duplicado
  assert.throws(()=>build({projectId:"book",candidates:[bad],temporalReferences:[]}));
  assert.throws(()=>build({projectId:"book",candidates:[candidate("k1","ch1",1,10)],temporalReferences:[],
   documentOrder:[{documentId:"ch1",order:1},{documentId:"ch2",order:1}]}));
- assert.throws(()=>build({projectId:"book",candidates:[candidate("k1","ch1",1,10)],temporalReferences:[temporal("t","ch1",2,10)]}));
+ const crossRevision={...candidate("k1","ch1",1,10),triggerEvidence:evidence("ch1",2,11,"que")};
+ assert.throws(()=>build({projectId:"book",candidates:[crossRevision],temporalReferences:[]}));
 });
 test("rechaza proyectos mezclados e identificadores duplicados",()=>{
  assert.throws(()=>build({projectId:"book",candidates:[candidate("k","ch1",1,10),candidate("k","ch1",1,30)],temporalReferences:[]}));

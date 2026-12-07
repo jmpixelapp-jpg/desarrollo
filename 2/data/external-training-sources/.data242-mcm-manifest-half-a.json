@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "partRange": [
+    1,
+    7
+  ],
+  "files": [
+    {
+      "sourceId": "mcm-add-ar-7242da4a",
+      "path": "books/ar/أبو محمد القاسم بن علي الحريري/مقامات الحريري.md",
+      "languageBase": "ar",
+      "locale": "ar",
+      "gitBlobSha1": "234c7226b29154be8b22e23017d9a759ffa04fd7",
+      "sizeBytes": 82812
+    },
+    {
+      "sourceId": "mcm-add-ar-fc3ab7b7",
+      "path": "books/ar/ابن طفيل/حي بن يقظان.md",
+      "languageBase": "ar",
+      "locale": "ar",
+      "gitBlobSha1": "5b57dcba94b7d38cb781cb0b4362bec58102ed28",
+      "sizeBytes": 175899
+    },
+    {
+      "sourceId": "mcm-ar--",
+      "path": "books/ar/مجهول/ألف ليلة وليلة - الجزء الأول.md",
+      "languageBase": "ar",
+      "locale": "ar",
+      "gitBlobSha1": "1f9e592809d19125bd601b5ef1468cba159ec55b",
+      "sizeBytes": 247541
+    },
+    {
+      "sourceId": "mcm-bn--",
+      "path": "books/bn/বঙ্কিমচন্দ্র চট্টোপাধ্যায়/কপালকুণ্ডলা.md",
+      "languageBase": "bn",
+      "locale": "bn",
+      "gitBlobSha1": "579f36bc65b6fc36e22d21cae170212e89cdeb01",
+      "sizeBytes": 404090
+    },
+    {
+      "sourceId": "mcm-add-bn-e9ae6259",
+      "path": "books/bn/রবীন্দ্রনাথ ঠাকুর/গীতাঞ্জলি.md",
+      "languageBase": "bn",
+      "locale": "bn",
+      "gitBlobSha1": "20be05948cd6663bf0d95d7019a0a936dde9ad77",
+      "sizeBytes": 172009
+    },
+    {
+      "sourceId": "mcm-add-bn-5c15bd5e",
+      "path": "books/bn/শরৎচন্দ্র চট্টোপাধ্যায়/দেবদাস.md",
+      "languageBase": "bn",
+      "locale": "bn",
+      "gitBlobSha1": "1063d2139374d529d11ede135e30d4418c81a31c",
+      "sizeBytes": 401353
+    },
+    {
+      "sourceId": "mcm-cs-babi-ka",
+      "path": "books/cs/Božena Němcová/Babička.md",
+      "languageBase": "cs",
+      "locale": "cs",
+      "gitBlobSha1": "d56b34f8644b8da172291ac4467f49d9c422e423",
+      "sizeBytes": 477569
+    },
+    {
+      "sourceId": "mcm-add-cs-a4bf5634",
+      "path": "books/cs/Karel Čapek/R.U.R.md",
+      "languageBase": "cs",
+      "locale": "cs",
+      "gitBlobSha1": "4228c6a0f91c45992207540417edd532531952de",
+      "sizeBytes": 124225
+    },
+    {
+      "sourceId": "mcm-add-de-c7815fb2",
+      "path": "books/de-AT/Arthur Schnitzler/Leutnant Gustl.md",
+      "languageBase": "de",
+      "locale": "de-AT",
+      "gitBlobSha1": "4f9bd25aaadac4daa74dfdae82b5c2d8116c0b15",
+      "sizeBytes": 78025
+    },
+    {
+      "sourceId": "mcm-add-de-41244d10",
+      "path": "books/de-AT/Hugo von Hofmannsthal/Der Tor und der Tod.md",
+      "languageBase": "de",
+      "locale": "de-AT",
+      "gitBlobSha1": "7510ff203ca98a8e4c743c4a57e3ea8558797635",
+      "sizeBytes": 27881
+    },
+    {
+      "sourceId": "mcm-add-de-564e05c4",
+      "path": "books/de-AT/Stefan Zweig/Brennendes Geheimnis.md",
+      "languageBase": "de",
+      "locale": "de-AT",
+      "gitBlobSha1": "b1b9cc6a3543cef7f5679b9ed994bb9fefaaa38d",
+      "sizeBytes": 143388
+    },
+    {
+      "sourceId": "mcm-add-de-3a4f5cce",
+      "path": "books/de-DE/E. T. A. Hoffmann/Der Sandmann.md",
+      "languageBase": "de",
+      "locale": "de-DE",
+      "gitBlobSha1": "77a3bd6879a06d05fcb001f87c719345a86f9750",
+      "sizeBytes": 80897
+    },
+    {
+      "sourceId": "mcm-add-de-6cfd0c1e",
+      "path": "books/de-DE/Franz Kafka/Die Verwandlung.md",
+      "languageBase": "de",
+      "locale": "de-DE",
+      "gitBlobSha1": "a254ecacf866bdd9308150522d257625e3857012",
+      "sizeBytes": 124107
+    },
+    {
+      "sourceId": "mcm-de-die-leiden-des-jungen-werthers",
+      "path": "books/de-DE/Johann Wolfgang von Goethe/Die Leiden des jungen Werthers.md",
+      "languageBase": "de",
+      "locale": "de-DE",
+      "gitBlobSha1": "1741c8395e4290e7ab2b08a75e27c8ce295e1e68",
+      "sizeBytes": 245021
+    },
+    {
+      "sourceId": "mcm-el--",
+      "path": "books/el/Αλέξανδρος Παπαδιαμάντης/Διηγήματα.md",
+      "languageBase": "el",
+      "locale": "el",
+      "gitBlobSha1": "0c5a78a11d8974d1b75c8c8deeb3f6519b237119",
+      "sizeBytes": 294074
+    },
+    {
+      "sourceId": "mcm-add-en-18873100",
+      "path": "books/en-AU/A. B. Paterson/The Man from Snowy River and Other Verses.md",
+      "languageBase": "en",
+      "locale": "en-AU",
+      "gitBlobSha1": "d39c50cf6b2a20280d396d8620c266d5995fecc1",
+      "sizeBytes": 48421
+    },
+    {
+      "sourceId": "mcm-add-en-9dc6a252",
+      "path": "books/en-AU/Henry Lawson/While the Billy Boils.md",
+      "languageBase": "en",
+      "locale": "en-AU",
+      "gitBlobSha1": "c349ffbc063cc552e1172af765fb445df0facd2b",
+      "sizeBytes": 454644
+    },
+    {
+      "sourceId": "mcm-add-en-f00aa88a",
+      "path": "books/en-CA/E. Pauline Johnson/Flint and Feather.md",
+      "languageBase": "en",
+      "locale": "en-CA",
+      "gitBlobSha1": "a1b63398ac7974dd753aa3582c10540460da7df4",
+      "sizeBytes": 147639
+    },
+    {
+      "sourceId": "mcm-en-anne-of-green-gables",
+      "path": "books/en-CA/L. M. Montgomery/Anne of Green Gables.md",
+      "languageBase": "en",
+      "locale": "en-CA",
+      "gitBlobSha1": "2b05943ff4a9e73e2282e066430ba248f0a0647c",
+      "sizeBytes": 574114
+    },
+    {
+      "sourceId": "mcm-add-en-848f8959",
+      "path": "books/en-CA/Stephen Leacock/Sunshine Sketches of a Little Town.md",
+      "languageBase": "en",
+      "locale": "en-CA",
+      "gitBlobSha1": "c32e487e2989854830fef8ed2a778a70caa22eb6",
+      "sizeBytes": 327864
+    },
+    {
+      "sourceId": "mcm-add-en-cbb12fe3",
+      "path": "books/en-GB/William Shakespeare/Shake-speares Sonnets.md",
+      "languageBase": "en",
+      "locale": "en-GB",
+      "gitBlobSha1": "d5080d12d4090c96de71bd2faf73f56b59789207",
+      "sizeBytes": 102731
+    },
+    {
+      "sourceId": "mcm-add-en-2efc7dc1",
+      "path": "books/en-IE/James Joyce/Dubliners.md",
+      "languageBase": "en",
+      "locale": "en-IE",
+      "gitBlobSha1": "cd0e0ab0428723057439c57ee7a8d0c72b8ef1fd",
+      "sizeBytes": 377708
+    },
+    {
+      "sourceId": "mcm-add-en-75a8b54f",
+      "path": "books/en-IN/Rabindranath Tagore/Gitanjali.md",
+      "languageBase": "en",
+      "locale": "en-IN",
+      "gitBlobSha1": "f331e201d99bfa47026e212dd99a42acf4b515cd",
+      "sizeBytes": 77331
+    },
+    {
+      "sourceId": "mcm-add-en-41f89951",
+      "path": "books/en-IN/Sarojini Naidu/The Golden Threshold.md",
+      "languageBase": "en",
+      "locale": "en-IN",
+      "gitBlobSha1": "1c7b0a740d88c33da89dfc751e7eec5f662647e0",
+      "sizeBytes": 47065
+    },
+    {
+      "sourceId": "mcm-add-en-3c021f3a",
+      "path": "books/en-IN/Toru Dutt/Ancient Ballads and Legends of Hindustan.md",
+      "languageBase": "en",
+      "locale": "en-IN",
+      "gitBlobSha1": "18a2697c44ea6c469be4b3c4b6c373f285bbceb7",
+      "sizeBytes": 128975
+    },
+    {
+      "sourceId": "mcm-add-en-1d158a54",
+      "path": "books/en-JM/Claude McKay/Constab Ballads.md",
+      "languageBase": "en",
+      "locale": "en-JM",
+      "gitBlobSha1": "059dcd4697b3e01da9c63f115b5ca7b6850fe2d4",
+      "sizeBytes": 62904
+    },
+    {
+      "sourceId": "mcm-add-en-a37c4ad1",
+      "path": "books/en-NZ/Katherine Mansfield/The Garden Party and Other Stories.md",
+      "languageBase": "en",
+      "locale": "en-NZ",
+      "gitBlobSha1": "69cf04069758b5206ad8ba3b2e0bfedffabed8f6",
+      "sizeBytes": 329840
+    },
+    {
+      "sourceId": "mcm-add-en-1d06aaee",
+      "path": "books/en-US/Walt Whitman/Leaves of Grass (1855).md",
+      "languageBase": "en",
+      "locale": "en-US",
+      "gitBlobSha1": "d72a4cd4b581a45db7322e85bf007563a48f90eb",
+      "sizeBytes": 175345
+    },
+    {
+      "sourceId": "mcm-add-en-8c8776a4",
+      "path": "books/en-ZA/Olive Schreiner/The Story of an African Farm.md",
+      "languageBase": "en",
+      "locale": "en-ZA",
+      "gitBlobSha1": "0ef6b8cd0b8ac06b58ecd2913c77a9f886f6bdcb",
+      "sizeBytes": 551171
+    },
+    {
+      "sourceId": "mcm-add-es-3f1b0a1c",
+      "path": "books/es-ES/Anonymous/Lazarillo de Tormes.md",
+      "languageBase": "es",
+      "locale": "es-ES",
+      "gitBlobSha1": "282b72a065ccd4b18ff0e23705d2034e60723e1a",
+      "sizeBytes": 109569
+    },
+    {
+      "sourceId": "mcm-add-es-76bac32a",
+      "path": "books/es-ES/Gustavo Adolfo Bécquer/Obras escogidas.md",
+      "languageBase": "es",
+      "locale": "es-ES",
+      "gitBlobSha1": "46f1b659ff60a5c9050a4782d4b9192f1aee483f",
+      "sizeBytes": 553825
+    },
+    {
+      "sourceId": "mcm-es-don-quijote-de-la-mancha",
+      "path": "books/es-ES/Miguel de Cervantes Saavedra/Don Quijote de la Mancha.md",
+      "languageBase": "es",
+      "locale": "es-ES",
+      "gitBlobSha1": "e99d54830ffec4b7739dc8c1725277683f299611",
+      "sizeBytes": 1019594
+    },
+    {
+      "sourceId": "mcm-add-es-a59ce3ce",
+      "path": "books/es-MX/Amado Nervo/Perlas negras.md",
+      "languageBase": "es",
+      "locale": "es-MX",
+      "gitBlobSha1": "8143141e1c92a9e62a9cdd0914af3a0e50a9ede4",
+      "sizeBytes": 34687
+    },
+    {
+      "sourceId": "mcm-add-es-486a12c2",
+      "path": "books/es-MX/Heriberto Frías/Tomóchic.md",
+      "languageBase": "es",
+      "locale": "es-MX",
+      "gitBlobSha1": "062f848938d9872d0e398fd7a157bcb1990e290b",
+      "sizeBytes": 401029
+    },
+    {
+      "sourceId": "mcm-add-es-229df25f",
+      "path": "books/es-MX/Ignacio Manuel Altamirano/El Zarco.md",
+      "languageBase": "es",
+      "locale": "es-MX",
+      "gitBlobSha1": "1090d0156dbdc76cbbb29a627a057139347a2c18",
+      "sizeBytes": 305070
+    },
+    {
+      "sourceId": "mcm-add-fa-a93db48a",
+      "path": "books/fa/حافظ شیرازی/غزلیات.md",
+      "languageBase": "fa",
+      "locale": "fa",
+      "gitBlobSha1": "5409409e1c45bb2f3bf76dd9d2b667cf128d9edd",
+      "sizeBytes": 58367
+    },
+    {
+      "sourceId": "mcm-fa--",
+      "path": "books/fa/سعدی شیرازی/گلستان.md",
+      "languageBase": "fa",
+      "locale": "fa",
+      "gitBlobSha1": "bd503540a935bd3010930215d1a039acb7e57543",
+      "sizeBytes": 300900
+    },
+    {
+      "sourceId": "mcm-add-fa-b48321f6",
+      "path": "books/fa/عمر خیام/رباعیات.md",
+      "languageBase": "fa",
+      "locale": "fa",
+      "gitBlobSha1": "e7632780d1c5e21eba4c378a470f29ea312172c7",
+      "sizeBytes": 45736
+    },
+    {
+      "sourceId": "mcm-add-fr-776344f9",
+      "path": "books/fr-CA/Laure Conan/Angéline de Montbrun.md",
+      "languageBase": "fr",
+      "locale": "fr-CA",
+      "gitBlobSha1": "e301e904bfbfcef0b57d8aa2998d592d8d116486",
+      "sizeBytes": 273104
+    },
+    {
+      "sourceId": "mcm-add-fr-f803a136",
+      "path": "books/fr-CA/Philippe Aubert de Gaspé/Les Anciens Canadiens.md",
+      "languageBase": "fr",
+      "locale": "fr-CA",
+      "gitBlobSha1": "cc0c6bc66979d1cf2c1b343d12c935e2b37b2560",
+      "sizeBytes": 738652
+    },
+    {
+      "sourceId": "mcm-add-fr-2be596fc",
+      "path": "books/fr-FR/Guy de Maupassant/Boule de Suif.md",
+      "languageBase": "fr",
+      "locale": "fr-FR",
+      "gitBlobSha1": "b978a55119052f80b41bd24a4019ae04c1b3459d",
+      "sizeBytes": 118912
+    },
+    {
+      "sourceId": "mcm-fr-notre-dame-de-paris",
+      "path": "books/fr-FR/Victor Hugo/Notre-Dame de Paris.md",
+      "languageBase": "fr",
+      "locale": "fr-FR",
+      "gitBlobSha1": "55effa17fc82a0801a6f87af675cc277e16ac51c",
+      "sizeBytes": 1074422
+    },
+    {
+      "sourceId": "mcm-add-fr-f46fa85a",
+      "path": "books/fr-FR/Voltaire/Candide.md",
+      "languageBase": "fr",
+      "locale": "fr-FR",
+      "gitBlobSha1": "21ee5d48c2f361950017b17c6b7d299bfa37f481",
+      "sizeBytes": 208600
+    },
+    {
+      "sourceId": "mcm-add-he-0fb256c2",
+      "path": "books/he/חיים נחמן ביאליק/אריה בעל גוף.md",
+      "languageBase": "he",
+      "locale": "he",
+      "gitBlobSha1": "a1527568e872933fd28a7c4e3e114ef6616266d0",
+      "sizeBytes": 131844
+    },
+    {
+      "sourceId": "mcm-he--",
+      "path": "books/he/יוסף חיים ברנר/מסביב לנקודה.md",
+      "languageBase": "he",
+      "locale": "he",
+      "gitBlobSha1": "92e707502fb4c7338c9bfaa3c189024f284e123d",
+      "sizeBytes": 367263
+    },
+    {
+      "sourceId": "mcm-add-he-ff2e1d7a",
+      "path": "books/he/שלום עליכם/שושנה.md",
+      "languageBase": "he",
+      "locale": "he",
+      "gitBlobSha1": "d5664ea64a0e3d1b4581d5d9ff0be26d9dde8ca6",
+      "sizeBytes": 32161
+    },
+    {
+      "sourceId": "mcm-add-hi-17f7ad8d",
+      "path": "books/hi/प्रेमचंद/नमक का दारोगा.md",
+      "languageBase": "hi",
+      "locale": "hi",
+      "gitBlobSha1": "dd20896ba46a66db4e6d34bc609d95e0020e70c1",
+      "sizeBytes": 38313
+    },
+    {
+      "sourceId": "mcm-hi--",
+      "path": "books/hi/प्रेमचंद/पंच परमेश्वर.md",
+      "languageBase": "hi",
+      "locale": "hi",
+      "gitBlobSha1": "317d81289366af0cdc2fd847c855ef2195874ef6",
+      "sizeBytes": 49749
+    },
+    {
+      "sourceId": "mcm-add-hi-0e1021b1",
+      "path": "books/hi/भारतेन्दु हरिश्चंद्र/अंधेर नगरी.md",
+      "languageBase": "hi",
+      "locale": "hi",
+      "gitBlobSha1": "bfd1e5f4e1dba6de4d947279cfadf1a137ebf00d",
+      "sizeBytes": 47542
+    },
+    {
+      "sourceId": "mcm-it-le-avventure-di-pinocchio",
+      "path": "books/it/Carlo Collodi/Le avventure di Pinocchio.md",
+      "languageBase": "it",
+      "locale": "it",
+      "gitBlobSha1": "e6f3f13c7ea08e3bc39996e864692935fd901fb1",
+      "sizeBytes": 247193
+    },
+    {
+      "sourceId": "mcm-add-it-5ccbd77d",
+      "path": "books/it/Giacomo Leopardi/I Canti.md",
+      "languageBase": "it",
+      "locale": "it",
+      "gitBlobSha1": "913ad01cf418325f69162be6969b4799f006db77",
+      "sizeBytes": 156031
+    },
+    {
+      "sourceId": "mcm-add-it-307ae10d",
+      "path": "books/it/Giovanni Boccaccio/Decameron.md",
+      "languageBase": "it",
+      "locale": "it",
+      "gitBlobSha1": "50ed5d9c9c3ab55a39c1cc64ca80e00efd91484f",
+      "sizeBytes": 91376
+    },
+    {
+      "sourceId": "mcm-ja--",
+      "path": "books/ja/夏目漱石/坊っちゃん.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "c14723be1dcfd7d971e161ad74d76f56a433fe41",
+      "sizeBytes": 266131
+    },
+    {
+      "sourceId": "mcm-add-ja-ainshutain-1921",
+      "path": "books/ja/寺田寅彦/アインシュタイン.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "027a9e7bc2d37d937ad74a90198ebe26fbf4e9bd",
+      "sizeBytes": 37140
+    },
+    {
+      "sourceId": "mcm-add-ja-chawan-no-yu-1922",
+      "path": "books/ja/寺田寅彦/茶わんの湯.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "8a1a7aee4cd688b4defdd18395e2185db5429863",
+      "sizeBytes": 12269
+    },
+    {
+      "sourceId": "mcm-add-ja-maihime-1890",
+      "path": "books/ja/森鴎外/舞姫.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "a885fc49c24690098f859bd839d05b1c78a7ff77",
+      "sizeBytes": 46881
+    }
+  ]
+}

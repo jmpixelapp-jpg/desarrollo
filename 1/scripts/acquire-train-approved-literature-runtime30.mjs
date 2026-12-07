@@ -553,8 +553,25 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  const sampledCodePointsByLanguage=new Map();
  await mapSourcesWithConcurrency(registry.sources,maxConcurrentSources,async (source,sourceIndex)=>{
   let acquired=null,sample="";
+  const acquisitionStartedAt=Date.now();
+  deps.onProgress?.(Object.freeze({
+   event:"source-acquisition-started",
+   sourceId:source.sourceId,
+   languageBase:source.languageBase,
+   sourceIndex:sourceIndex+1,
+   totalSources:registry.sources.length
+  }));
   try{
    acquired=await(deps.acquireImpl??acquire)(source,proof,deps);
+   deps.onProgress?.(Object.freeze({
+    event:"source-acquisition-completed",
+    sourceId:source.sourceId,
+    languageBase:source.languageBase,
+    sourceIndex:sourceIndex+1,
+    totalSources:registry.sources.length,
+    rawSourceBytes:acquired.rawBytes,
+    elapsedMilliseconds:Date.now()-acquisitionStartedAt
+   }));
    if(typeof acquired?.text!=="string")fail("Source did not produce a transient text string: "+source.sourceId,"SOURCE_TEXT_INVALID");
    const rawText=acquired.text;
    sample=sampleTextEvenly(rawText,options.maxCodePoints??DEFAULT_MAX);
@@ -575,6 +592,27 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    const rows=runtimeByLanguage.get(source.languageBase)??[];
    rows.push(row);runtimeByLanguage.set(source.languageBase,rows);
    totalBytes+=acquired.rawBytes;totalSampledCodePoints+=samplePoints;totalSegments+=checks.length;
+   deps.onProgress?.(Object.freeze({
+    event:"source-runtime-validation-completed",
+    sourceId:source.sourceId,
+    languageBase:source.languageBase,
+    sourceIndex:sourceIndex+1,
+    totalSources:registry.sources.length,
+    sampledCodePoints:samplePoints,
+    runtimeSegments:checks.length,
+    elapsedMilliseconds:Date.now()-acquisitionStartedAt
+   }));
+  }catch(error){
+   deps.onProgress?.(Object.freeze({
+    event:"source-acquisition-or-validation-failed",
+    sourceId:source.sourceId,
+    languageBase:source.languageBase,
+    sourceIndex:sourceIndex+1,
+    totalSources:registry.sources.length,
+    errorCode:error?.code??"SOURCE_ACQUISITION_FAILED",
+    elapsedMilliseconds:Date.now()-acquisitionStartedAt
+   }));
+   throw error;
   }finally{
    sample="";
    if(acquired&&typeof acquired==="object")acquired.text="";

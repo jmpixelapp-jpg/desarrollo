@@ -29,7 +29,7 @@ test("creates PD continuation rows with header-preservation provenance",()=>{
   assert.ok(rows.length>=1);
   assert.ok(rows.every(row=>row.task==="generation"));
   assert.ok(rows.every(row=>row.sourceLanguageTag==="ta"&&row.targetLanguageTag==="ta"));
-  assert.ok(rows.every(row=>row.provenance.rightsBasis==="public-domain"));
+  assert.ok(rows.every(row=>row.provenance.rightsBasis==="permission-to-redistribute-candidate"));
   assert.ok(rows.every(row=>row.provenance.documentId==="pmuni0001"));
   assert.ok(rows.every(row=>row.provenance.split==="train"));
   assert.ok(rows.every(row=>row.provenance.sha256.length===64));

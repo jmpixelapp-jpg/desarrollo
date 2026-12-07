@@ -2785,3 +2785,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Rama: `work/comprehension30-split-integrity-20261207`. Commits: `1a6c0207d3beb67bcba890e080097545db9a53dd` (implementación) y `802a735438df9da4f8fa393f07f5bc7b82ae5c12` (pruebas).
 - Estado: pendiente de CI en PR; no se afirma todavía que el cambio esté integrado ni que mejore comprensión semántica. Es una mejora de integridad del entrenamiento, no una nueva capacidad cognitiva.
 - Próximos pasos: ejecutar CI completa; revisar el pipeline que reúne ejemplos para asegurar que ningún documento de calibración/evaluación entre en entrenamiento; después ampliar las etiquetas débiles multilingües mediante evidencia contextual, sin convertirlas en gold.
+
+
+### Ampliación del 2026-12-07 — abstención ante ausencia de señal léxica
+
+- La supervisión heurística ya no etiqueta automáticamente como `signal-absent` los ejemplos donde una expresión regular no encuentra palabras clave. La ausencia de una coincidencia léxica no prueba que un personaje, recuerdo, acontecimiento, referencia temporal o relación causal esté ausente.
+- Las etiquetas pasan a ser `weak-signal-present` cuando hay un indicio léxico/estructural y `unresolved` cuando no lo hay. Ambas siguen siendo etiquetas débiles, nunca hechos narrativos confirmados ni gold.
+- Se agregaron pruebas que impiden reintroducir falsos negativos por ausencia de palabras clave.
+- Commits de esta ampliación: `56a1da3ea5854cc4c7b2f94d9e6e66904084194e` y `1f0db01b0b88f07135a83a037c34917294229f39`.
+- Impacto esperado: reducir supervisión negativa espuria; no se afirma mejora de precisión hasta medirla en un conjunto independiente con etiquetas revisadas.

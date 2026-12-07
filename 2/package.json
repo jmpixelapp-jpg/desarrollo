@@ -78,7 +78,8 @@
     "acquire:pleias-cc0-parquet-shard": "node scripts/acquire-pleias-cc0-parquet-shard.mjs",
     "acquire:wikidata-exact-language-tags": "node scripts/acquire-wikidata-exact-language-tags.mjs",
     "acquire:tatoeba-cc0-original-sentences": "node scripts/acquire-tatoeba-cc0-original-sentences.mjs",
-    "acquire:multilingual-classics-cc0": "node scripts/acquire-multilingual-classics-cc0.mjs"
+    "acquire:multilingual-classics-cc0": "node scripts/acquire-multilingual-classics-cc0.mjs",
+    "acquire:eltec-rom-pd": "node scripts/acquire-eltec-rom-pd.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

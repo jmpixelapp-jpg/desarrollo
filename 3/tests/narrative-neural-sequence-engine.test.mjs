@@ -451,3 +451,18 @@ test("reports per-task macro-F1, balanced accuracy and per-label confusion count
     assert.ok(Number.isFinite(value.f1)&&value.f1>=0&&value.f1<=1);
   }
 });
+
+
+test("includes predicted-only classes in macro-F1 while balancing recall over gold classes",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7308
+  });
+  const unseen=holdout.map(item=>item.task==="event"&&item.label==="class-a"
+    ? {...item,label:"unseen-class"}:item);
+  const event=model.evaluate(unseen).byTask.event;
+  assert.equal(event.byLabel["unseen-class"].support,1);
+  assert.equal(event.byLabel["unseen-class"].predicted,0);
+  assert.equal(event.byLabel["unseen-class"].recall,0);
+  assert.ok(Number.isFinite(event.macroF1)&&event.macroF1>=0&&event.macroF1<=1);
+  assert.ok(Number.isFinite(event.balancedAccuracy)&&event.balancedAccuracy>=0&&event.balancedAccuracy<=1);
+});

@@ -12,8 +12,8 @@ jobs:
     runs-on: [self-hosted, private-corpus]
     timeout-minutes: 120
     env:
-      COMPRENSION30_PRIVATE_CORPUS_DIR: ${{ vars.COMPRENSION30_PRIVATE_CORPUS_DIR }}
-      COMPRENSION30_PRIVATE_OUTPUT_DIR: ${{ vars.COMPRENSION30_PRIVATE_OUTPUT_DIR }}
+      COMPRENSION30_PRIVATE_CORPUS_DIR: ${{ secrets.COMPRENSION30_PRIVATE_CORPUS_DIR }}
+      COMPRENSION30_PRIVATE_OUTPUT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_OUTPUT_DIR }}
     steps:
       - name: Checkout project code
         uses: actions/checkout@v4
@@ -31,8 +31,8 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          : "${COMPRENSION30_PRIVATE_CORPUS_DIR:?Configure the private corpus mount as a repository variable}"
-          : "${COMPRENSION30_PRIVATE_OUTPUT_DIR:?Configure the private output mount as a repository variable}"
+          : "${COMPRENSION30_PRIVATE_CORPUS_DIR:?Configure the private corpus mount as a repository secret}"
+          : "${COMPRENSION30_PRIVATE_OUTPUT_DIR:?Configure the private output mount as a repository secret}"
           repo_real="$(realpath "$GITHUB_WORKSPACE")"
           corpus_real="$(realpath "$COMPRENSION30_PRIVATE_CORPUS_DIR")"
           mkdir -m 700 -p "$COMPRENSION30_PRIVATE_OUTPUT_DIR"
@@ -42,6 +42,9 @@ jobs:
           esac
           case "$output_real" in
             "$repo_real"|"$repo_real"/*) echo "Private outputs must be outside the public checkout." >&2; exit 1 ;;
+          esac
+          case "$output_real" in
+            "$corpus_real"|"$corpus_real"/*) echo "Private outputs must not be written inside the source corpus mount." >&2; exit 1 ;;
           esac
           run_dir="$output_real/run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           mkdir -m 700 "$run_dir"

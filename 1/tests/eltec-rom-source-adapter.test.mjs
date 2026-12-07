@@ -5,12 +5,14 @@ import { assertApprovedTestValidationSource } from "../scripts/external-corpus-p
 import { classifyRuntime30WorkSplit } from "../scripts/train-approved-literature-runtime30.mjs";
 import { parseEltecRomTei } from "../scripts/eltec-rom-source-adapter.mjs";
 
+const paragraphA = "Acesta este un paragraf românesc suficient de lung pentru testarea extracției. ".repeat(25);
+const paragraphB = "Al doilea paragraf conține diacritice: ă â î ș ț și entități & semne. ".repeat(25);
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <TEI xmlns="http://www.tei-c.org/ns/1.0" xml:id="ROM001" xml:lang="ro">
  <teiHeader><fileDesc><titleStmt><title>Roman de probă</title><author>Autor Test</author></titleStmt>
  <sourceDesc><bibl type="firstEdition"><date>1894</date></bibl></sourceDesc></fileDesc></teiHeader>
- <text><body><div><head>Capitol</head><p>Acesta este un paragraf românesc suficient de lung pentru testarea extracției.</p>
- <p>Al doilea paragraf conține diacritice: ă â î ș ț și entități &amp; semne.</p></div></body></text>
+ <text><body><div><head>Capitol</head><p>${paragraphA}</p>
+ <p>${paragraphB.replace("&", "&amp;")}</p></div></body></text>
 </TEI>`;
 
 test("extracts only Romanian TEI body paragraphs and preserves Unicode metadata", () => {

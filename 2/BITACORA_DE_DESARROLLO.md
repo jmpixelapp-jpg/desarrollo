@@ -3830,3 +3830,7 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El workflow ahora consume ese esquema plano, valida exactamente sus claves y exige todos los flags de privacidad en `false` y `gateEffect=none`. No publica el informe interno ni rutas/texto.
 - Commits de esta corrección: CLI/resumen `ef2f5b55`; newline CLI `6a32388d`; prueba del contrato `006f98c8`; consumo/validación del esquema en workflow `c9eb740a`; newline Markdown real `b8250da1`.
 - **Validación pendiente:** runs #47753348615 y #47753348595 corresponden al HEAD anterior y fueron cancelados/sustituidos durante commits secuenciales. La validación que cuenta debe ser la ejecución del HEAD final `b8250da1` o posterior. No se contabilizan estos fixtures como corpus ni como entrenamiento.
+
+
+- Ajuste adicional del workflow tras el segundo intento: para asegurar que el archivo capturado sea JSON puro, el paso invoca directamente `node 2/scripts/audit-cross-source-owned-overlap.mjs --no-report`, evitando cualquier encabezado informativo que `npm run` pudiera anteponer a stdout. El próximo CI debe confirmar esta versión exacta.
+- Commit: `44851c8e`. La documentación DATA-233 incorpora esta condición.

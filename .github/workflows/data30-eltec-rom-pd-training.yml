@@ -13,6 +13,7 @@ on:
       - "2/tests/acquire-mot-pd-multilingual.test.mjs"
       - "2/tests/acquire-mozhi-tamil-cc0.test.mjs"
       - "2/tests/acquire-tatoeba-cc0-original-sentences.test.mjs"
+      - "2/tests/acquire-tatoeba-cc0-archive-security.test.mjs"
       - "2/tests/build-data30-mixed-nine-task-eltec.integration.test.mjs"
       - "2/package.json"
       - "2/docs/DATA_241_ELTEC_ROM_PD_ACQUISITION_ADAPTER_2026-12-07.md"

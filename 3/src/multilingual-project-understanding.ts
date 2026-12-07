@@ -45,6 +45,9 @@ export interface MultilingualProjectDocumentInput {
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
   readonly semanticAnnotations?: MultilingualDocumentUnderstandingOptions["semanticAnnotations"];
   readonly comprehensionDrafts?: Omit<MultilingualComprehensionCandidatePipelineInput, "snapshot" | "baseUnderstanding">;
+  /** Explicit narrative identity and editorial order are required for chapter-to-chapter RNN memory. */
+  readonly narrativeId?: string;
+  readonly chapterOrder?: number;
 }
 export type MultilingualProjectComprehensionReviewItem =
   | Readonly<{documentId:string;revision:number;module:"morphosyntax";task:MultilingualComprehensionCandidatePipelineReport["humanReviewQueue"]["morphosyntax"][number]}>
@@ -193,6 +196,8 @@ export function understandMultilingualProject(input: {
   readonly interpretationRevisions?: readonly NarrativeInterpretationRevisionInput[];
   readonly perspectiveClaims?: readonly NarrativeClaimPerspectiveInput[];
   readonly characterArcAnnotations?: readonly NarrativeCharacterArcAnnotation[];
+  readonly neuralEngine?: MultilingualDocumentUnderstandingOptions["neuralEngine"];
+  readonly neuralEngines?: MultilingualDocumentUnderstandingOptions["neuralEngines"];
 }): MultilingualProjectUnderstandingReport {
   if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
   canonicalId(input.projectId, "projectId");
@@ -211,6 +216,8 @@ export function understandMultilingualProject(input: {
   let mentionCount = 0;
   const languageCounts: Partial<Record<SupportedLanguage, number>> = {};
   const documents: MultilingualDocumentUnderstandingReport[] = [];
+  const neuralMemoryByNarrativeLocale = new Map<string, NonNullable<MultilingualDocumentUnderstandingReport["neuralMemoryState"]>>();
+  const previousChapterOrderByNarrativeLocale = new Map<string, number>();
   const comprehensionCandidatePipelines: Array<Readonly<{documentId:string;revision:number;report:MultilingualComprehensionCandidatePipelineReport}>> = [];
   const dialogueParticipantAssignments = input.dialogueParticipantAssignments === undefined ? undefined : adaptNarrativeDialogueParticipantWire({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), payload: input.dialogueParticipantAssignments });
   const importedReferencesByDocument = new Map((dialogueParticipantAssignments?.documents ?? []).map(item => [item.documentId, item.references]));
@@ -265,11 +272,41 @@ export function understandMultilingualProject(input: {
       if (pronounSpans.has(key)) throw new RangeError("Una referencia pronominal aparece tanto en la entrada directa como en el envelope de Área 2.");
       pronounSpans.add(key);
     }
+    const hasNarrativeId = item.narrativeId !== undefined;
+    const hasChapterOrder = item.chapterOrder !== undefined;
+    if (hasNarrativeId !== hasChapterOrder) {
+      throw new TypeError("narrativeId y chapterOrder deben proporcionarse juntos para continuidad neuronal.");
+    }
+    let neuralMemoryKey: string | undefined;
+    let previousNeuralMemory: NonNullable<MultilingualDocumentUnderstandingReport["neuralMemoryState"]> | undefined;
+    if (hasNarrativeId && hasChapterOrder) {
+      canonicalId(item.narrativeId!, "documents[" + index + "].narrativeId");
+      if (!Number.isSafeInteger(item.chapterOrder) || item.chapterOrder! < 0) {
+        throw new RangeError("chapterOrder debe ser un entero no negativo.");
+      }
+      if (!snapshot.variantTag) {
+        throw new TypeError("La memoria neuronal entre capítulos requiere variantTag explícito en cada snapshot.");
+      }
+      neuralMemoryKey = [item.narrativeId, snapshot.language, snapshot.variantTag].join("\u0000");
+      const previousOrder = previousChapterOrderByNarrativeLocale.get(neuralMemoryKey);
+      if (previousOrder !== undefined && item.chapterOrder! <= previousOrder) {
+        throw new RangeError("Los capítulos de una misma narración/variante deben llegar en orden editorial estrictamente creciente.");
+      }
+      previousChapterOrderByNarrativeLocale.set(neuralMemoryKey, item.chapterOrder!);
+      previousNeuralMemory = neuralMemoryByNarrativeLocale.get(neuralMemoryKey);
+    }
     const report = understandMultilingualDocument(snapshot, {
       entityMentions: mentions,
       pronounAntecedents: explicitReferences,
-      semanticAnnotations: item.semanticAnnotations
+      semanticAnnotations: item.semanticAnnotations,
+      ...(input.neuralEngine ? { neuralEngine: input.neuralEngine } : {}),
+      ...(input.neuralEngines ? { neuralEngines: input.neuralEngines } : {}),
+      ...(previousNeuralMemory ? { neuralMemoryState: previousNeuralMemory } : {})
     });
+    if (neuralMemoryKey) {
+      if (report.neuralMemoryState) neuralMemoryByNarrativeLocale.set(neuralMemoryKey, report.neuralMemoryState);
+      else neuralMemoryByNarrativeLocale.delete(neuralMemoryKey);
+    }
     documents.push(report);
     if (item.comprehensionDrafts !== undefined) {
       const candidateReport = analyzeMultilingualComprehensionCandidates({ snapshot, baseUnderstanding: report, ...item.comprehensionDrafts });

@@ -101,7 +101,6 @@ test("uses dedicated softmax classification heads for base language and exact lo
   assert.throws(() => trainData30MultiTask(rows.map(x => x.task === "language-recognition" ? {...x,targetText:"zz"} : x), multiCatalog, {
     epochs: 1, embeddingSize: 8
   }), /language-recognition debe coincidir/);
-  assert.throws(() => generateData30Text(checkpoint, { task:"semantics", languageTag:"es", inputText:"hola" }), /no fue entrenada/);
 });
 
 test("updates shared neural parameters and emits a checkpoint with per-task losses", () => {
@@ -153,6 +152,7 @@ test("permite una etapa declarada de objetivo único sin fingir pérdidas de tar
   assert.equal(subset.metrics[0].taskLosses.comprehension, null);
   assert.equal(subset.metrics[0].activeTasks.length, 1);
   assert.equal(Number.isFinite(subset.metrics[0].meanLoss), true);
+  assert.throws(() => generateData30Text(subset, { task:"semantics", languageTag:"es", inputText:"hola" }), /no fue entrenada/);
 });
 
 test("deriva objetivos proxy identificados sin inventar semántica ni traducción", () => {

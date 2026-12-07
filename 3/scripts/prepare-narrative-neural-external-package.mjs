@@ -140,6 +140,23 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   if (hasDirectContactDetails(record.text)) fail("texto bloqueado por posible correo o teléfono identificable.");
   if (!dateOnly(retrievedAt)) fail("retrievedAt del manifiesto no es una fecha ISO válida.");
 }
+function mapPrivacyReviews(manifest, assignments) {
+  if (!Array.isArray(manifest.privacyReviews)) fail("el manifiesto de secuencia debe incluir revisión humana de privacidad por obra.");
+  const requiredWorks = new Set([...assignments.values()].map(entry => entry.workId));
+  const reviews = new Map();
+  for (const review of manifest.privacyReviews) {
+    if (!review || !isSafeId(review.workId) || review.status !== "approved" ||
+        !isSafeId(review.reviewerReference) || !dateOnly(review.reviewedAt) ||
+        !isHttps(review.evidenceUrl) || typeof review.method !== "string" || !review.method.trim() ||
+        !requiredWorks.has(review.workId) || reviews.has(review.workId)) {
+      fail("revisión humana de privacidad por obra ausente, duplicada o incompleta.");
+    }
+    reviews.set(review.workId, review);
+  }
+  if (reviews.size !== requiredWorks.size) fail("cada obra necesita su propia revisión humana de privacidad.");
+  return reviews;
+}
+
 function mapWorkEntries(records, manifest) {
   if (!manifest || manifest.schemaVersion !== "1.0.0" ||
       manifest.datasetId !== "wikimedia-wikisource" ||
@@ -174,6 +191,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
   }
   const retrievedAt = sequenceManifest?.retrievedAt;
   const assignments = mapWorkEntries(records, sequenceManifest);
+  const privacyReviews = mapPrivacyReviews(sequenceManifest, assignments);
   const examples = [];
   const taskCounts = Object.fromEntries(TASKS.map(task => [task, 0]));
   const languageCounts = Object.create(null);
@@ -190,6 +208,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     if (spans.length === 0) fail("un documento no contiene fragmentos narrativos de longitud útil.");
     const reviewDate = dateOnly(retrievedAt);
     const source = record.wikisource;
+    const privacyReview = privacyReviews.get(assignment.workId);
     const licenseId = record.license;
     const attributionRequired = ATTRIBUTION_LICENSES.has(licenseId);
     const attributionText = attributionRequired
@@ -268,9 +287,10 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
             jurisdiction: source.rightsReview.jurisdiction,
             permissions: PERMISSIONS, rightsLayers,
             privacyReview: {
-              status: "automated-screened", reviewedAt: reviewDate,
-              evidenceUrl: RIGHTS_EVIDENCE_CODE_URL,
-              method: "automated-email-phone-screen-no-identifiers-detected",
+              status: "approved", reviewerReference: privacyReview.reviewerReference,
+              reviewedAt: dateOnly(privacyReview.reviewedAt),
+              evidenceUrl: privacyReview.evidenceUrl,
+              method: privacyReview.method,
               screening: {
                 status: "passed", directIdentifiersDetected: 0,
                 method: "email-and-direct-phone-pattern-screen-v1", version: "1.0.0"
@@ -307,12 +327,12 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     languages: languageCounts,
     variants: variantCounts,
     annotationQuality: "project-generated-weak-cue-labels-not-human-gold",
-    privacy: { rawTextInReport: false, directIdentifiersDetected: 0, method: "email-and-direct-phone-pattern-screen-v1" },
+    privacy: { rawTextInReport: false, humanReview: "per-work-attested", automatedScreen: "email-and-direct-phone-pattern-screen-v1", directIdentifiersDetected: 0 },
     limitations: [
       "La señal de entrenamiento es débil y determinista; no equivale a anotación semántica gold.",
       "El manifiesto de secuencia debe mantener cada obra en una sola partición y declarar capítulos/offsets reales.",
       "La revisión humana de derechos por obra procede del manifiesto DATA-148; este adaptador no la autentica.",
-      "La pantalla automática de contacto no sustituye una evaluación integral de privacidad."
+      "La pantalla automática de contacto complementa, pero no sustituye, la revisión humana de privacidad por obra; el adaptador conserva la atestación y no autentica al revisor."
     ]
   });
   return Object.freeze({ examples: Object.freeze(examples), report });

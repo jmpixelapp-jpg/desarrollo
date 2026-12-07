@@ -53,7 +53,12 @@ function manifestFor(records) {
       sourceRecordId: record.sourceRecordId, workId: "the-old-bridge",
       sequenceIndex: index, sequenceBaseOffset: index * 100000,
       split: "train"
-    }))
+    })),
+    privacyReviews: [{
+      workId: "the-old-bridge", status: "approved",
+      reviewerReference: "fixture-privacy-reviewer", reviewedAt: "2026-12-06",
+      evidenceUrl: rightsUrl, method: "fixture-human-privacy-review"
+    }]
   };
 }
 test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{
@@ -66,7 +71,7 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.ok(prepared.examples.every(item=>item.provenance.sourceId==="wikimedia-wikisource"));
   assert.ok(prepared.examples.every(item=>item.annotationProvenance.status==="weak"));
   assert.ok(prepared.examples.every(item=>item.annotationProvenance.licenseId==="project-owned-internal"));
-  assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.status==="automated-screened"));
+  assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.status==="approved"));
   assert.ok(prepared.examples.every(item=>item.continuity.continuityId==="the-old-bridge"));
   assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
   assert.equal(prepared.report.sourceRecords,records.length);

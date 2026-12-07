@@ -5,7 +5,6 @@ import {
   NarrativeNeuralSequenceEngine,
   NarrativeNeuralSequenceMemorySession,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
-  NARRATIVE_NEURAL_SEQUENCE_VERSION,
   understandMultilingualProject,
   understandMultilingualProjectWithNeuralMemory
 } from "../dist/index.js";
@@ -41,7 +40,8 @@ test("project understanding carries recurrent model state across explicitly orde
   const first = snapshot("chapter-1", "Mara encontró una carta y recordó la promesa.");
   const second = snapshot("chapter-2", "Al día siguiente, Mara cumplió la promesa.");
   const repository = new InMemoryNarrativeNeuralSequenceMemoryRepository();
-  const session = new NarrativeNeuralSequenceMemorySession(repository, [trainedEngine()]);
+  const model = trainedEngine();
+  const session = new NarrativeNeuralSequenceMemorySession(repository, [model]);
   const report = await understandMultilingualProjectWithNeuralMemory({
     projectId: "project-a",
     documents: [
@@ -58,7 +58,7 @@ test("project understanding carries recurrent model state across explicitly orde
   assert.equal(report.counts.neuralDocuments, 2);
   assert.equal(report.counts.neuralMemoryDocuments, 2);
   const stored = await repository.load({
-    projectId: "project-a", narrativeId: "story-a", modelVersion: NARRATIVE_NEURAL_SEQUENCE_VERSION,
+    projectId: "project-a", narrativeId: "story-a", modelVersion: model.memoryModelVersion,
     language: "es", variant: "es-ES"
   });
   assert.equal(stored.chaptersSeen, 2);

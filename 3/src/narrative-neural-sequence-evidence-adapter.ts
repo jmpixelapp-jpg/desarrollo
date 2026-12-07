@@ -115,6 +115,7 @@ export function classifyNarrativeEvidenceWithSequenceContext(input:{
     return Object.freeze({unitId:unit.unitId,task:unit.task,evidence,prediction:output.prediction,
       status:output.prediction.abstained?"insufficient-evidence" as const:"candidate" as const});
   });
+  if (input.units.length === 0) state = input.engine.advanceState(snapshot.text, state);
   return Object.freeze({
     version:"0.1.0",projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
     modelVersion:"sequence-"+input.engine.exportArtifact().version,candidateCount:results.length,
@@ -125,6 +126,94 @@ export function classifyNarrativeEvidenceWithSequenceContext(input:{
       "El estado es una representación numérica opaca, no memoria semántica explícita ni un registro de hechos.",
       "La propagación de estado entre capítulos aún requiere entrenamiento y evaluación específicos con secuencias narrativas completas.",
       "Las salidas siguen siendo candidatas y no modifican identidad, cronología, causalidad ni canon."
+    ])
+  });
+}
+
+
+export interface NarrativeNeuralSequenceProjectDocument {
+  readonly sequenceIndex: number;
+  readonly snapshot: DocumentSnapshot;
+  readonly units: readonly NarrativeNeuralSequenceEvidenceUnit[];
+}
+
+export interface NarrativeNeuralSequenceProjectContextReport {
+  readonly version: "0.1.0";
+  readonly projectId: string;
+  readonly continuityId: string;
+  readonly documentCount: number;
+  readonly candidateCount: number;
+  readonly abstainedCount: number;
+  readonly productionEligible: false;
+  readonly documents: readonly NarrativeNeuralSequenceContextReport[];
+  readonly state: NarrativeNeuralSequenceState;
+  readonly limitations: readonly string[];
+}
+
+/**
+ * Executes the eight-head recurrent classifier over an ordered multi-document
+ * narrative, carrying one checkpoint-bound state across chapters. Each
+ * document is independently evidence-checked; no result is promoted to fact.
+ */
+export function classifyNarrativeProjectWithSequenceContext(input: {
+  readonly engine: NarrativeNeuralSequenceEngine;
+  readonly continuityId: string;
+  readonly documents: readonly NarrativeNeuralSequenceProjectDocument[];
+  readonly initialState?: NarrativeNeuralSequenceState;
+  readonly threshold?: number;
+}): NarrativeNeuralSequenceProjectContextReport {
+  if (!input || !(input.engine instanceof NarrativeNeuralSequenceEngine) ||
+      !Array.isArray(input.documents) || input.documents.length === 0 || input.documents.length > 10000) {
+    throw new TypeError("Se requieren motor secuencial y documentos narrativos ordenados.");
+  }
+  if (typeof input.continuityId !== "string" || !input.continuityId.trim() ||
+      input.continuityId !== input.continuityId.trim() || input.continuityId.length > 256) {
+    throw new TypeError("continuityId debe identificar una historia de forma canónica.");
+  }
+  let state = input.initialState ?? input.engine.createInitialState(input.continuityId);
+  if (state.continuityId !== input.continuityId) throw new RangeError("El estado recurrente pertenece a otra historia.");
+  const firstProjectId = input.documents[0]?.snapshot?.projectId;
+  if (typeof firstProjectId !== "string" || !firstProjectId.trim()) throw new TypeError("projectId ausente.");
+  const documentIds = new Set<string>();
+  let previousSequenceIndex = -1;
+  const reports = input.documents.map(document => {
+    if (!document || !Number.isSafeInteger(document.sequenceIndex) ||
+        document.sequenceIndex < 0 || document.sequenceIndex <= previousSequenceIndex) {
+      throw new RangeError("Los documentos deben tener índices secuenciales enteros y estrictamente ascendentes.");
+    }
+    previousSequenceIndex = document.sequenceIndex;
+    if (!document.snapshot || document.snapshot.projectId !== firstProjectId ||
+        typeof document.snapshot.documentId !== "string" || !document.snapshot.documentId.trim() ||
+        documentIds.has(document.snapshot.documentId)) {
+      throw new RangeError("Los documentos deben pertenecer al mismo proyecto y tener IDs únicos.");
+    }
+    documentIds.add(document.snapshot.documentId);
+    const report = classifyNarrativeEvidenceWithSequenceContext({
+      snapshot: document.snapshot,
+      engine: input.engine,
+      units: document.units,
+      initialState: state,
+      continuityId: input.continuityId,
+      ...(input.threshold === undefined ? {} : { threshold: input.threshold })
+    });
+    state = report.state;
+    return report;
+  });
+  return Object.freeze({
+    version: "0.1.0",
+    projectId: firstProjectId,
+    continuityId: input.continuityId,
+    documentCount: reports.length,
+    candidateCount: reports.reduce((sum, report) => sum + report.candidateCount, 0),
+    abstainedCount: reports.reduce((sum, report) => sum + report.abstainedCount, 0),
+    productionEligible: false as const,
+    documents: Object.freeze(reports),
+    state,
+    limitations: Object.freeze([
+      "La continuidad se propaga entre documentos en el orden explícito suministrado; el adaptador no infiere el orden editorial.",
+      "El estado recurrente es una representación numérica opaca, no una memoria semántica validada ni un registro de hechos.",
+      "Los analizadores existentes proponen las unidades de evidencia; la RNN las clasifica y no sustituye su extracción.",
+      "Las salidas permanecen como candidatas y no modifican personajes, cronología, causalidad ni canon."
     ])
   });
 }

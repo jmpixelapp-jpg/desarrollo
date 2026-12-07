@@ -1,3 +1,10 @@
+## 2026-12-07 — objetivo combinado de calibración RNN
+
+- La ejecución v0.6.0 mostró que priorizar solo balanced accuracy puede premiar una sobrepredicción positiva que hunde macro-F1 (36,373%).
+- El selector incorpora macroTaskBalancedF1, media armónica de macro balanced accuracy y macro-F1, como objetivo primario. Balanced accuracy y macro-F1 siguen como desempates; luego macro-task accuracy y micro accuracy.
+- Pruebas de regresión aseguran que una pequeña mejora de recall no oculte una pérdida grande de precisión/F1.
+- Próximo entrenamiento v0.7.0 usará este criterio combinado y ponderación de clase 0,85 con límite 12:1. El reporte deberá compararse contra v0.4, v0.5 y v0.6; no se acepta solo por accuracy.
+
 ## 2026-12-07 — resultados RNN v0.6.0 y ajuste v0.7.0
 
 - Workflow #47813573614 completado correctamente; suite completa aprobada y entrenamiento RNN v0.6.0 finalizado.

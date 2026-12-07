@@ -242,3 +242,18 @@ test("rejects continuity metadata that attempts to join a different source work"
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301208
   }),/continuidad narrativa/u);
 });
+
+
+test("groups multiple evidence spans from one chapter into the same recurrent context",()=>{
+  const chapterGrouped=train.map((row,index)=>{
+    const continuityId=index%2===0?"story-chapter-a":"story-chapter-b";
+    return {...row,provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2}};
+  });
+  const model=NarrativeNeuralSequenceEngine.train(chapterGrouped,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301211
+  });
+  assert.equal(model.exportArtifact().training.continuityGroups,2);
+  assert.equal(model.exportArtifact().training.continuityExamples,16);
+  assert.equal(model.exportArtifact().training.maximumContinuityDepth,2);
+});

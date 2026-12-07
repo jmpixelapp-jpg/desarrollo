@@ -69,7 +69,7 @@
     "inspect:pleias-layout": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-layout",
     "inspect:pleias-shard-footer": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-footer",
     "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata",
-    "train:neural-tatoeba": "npm run build && node scripts/train-neural-external-corpus.mjs"
+    "train:neural-common-voice": "npm run build && node scripts/train-neural-external-corpus.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

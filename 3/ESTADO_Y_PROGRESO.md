@@ -768,3 +768,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La comprobación de regresión entrena una obra paralela es-ES/en-US y exige dos grupos de continuidad independientes; ahora recorre también la construcción de contexto, no solo la agrupación.
 - Commit: `0cc2958`.
 - Pendiente ejecutar la suite/CI; no se afirma que el cambio haya pasado pruebas. No modifica el estado de admisión de corpus ni cuenta datos sintéticos como entrenamiento externo.
+
+
+## 2026-12-07 — validación calendárica de las atestaciones de admisión
+
+- El validador estricto del paquete narrativo ahora comprueba que las fechas de revisión de derechos por capa, privacidad, variante y anotación sean fechas ISO calendáricas reales, no solo cadenas con formato YYYY-MM-DD.
+- Añadidas regresiones para fechas imposibles en la revisión jurídica, revisión de privacidad y revisión de variante; se conserva el control previo de `generatedAt`.
+- Commits: `71fb3cc` (validador) y `77757cc` (pruebas).
+- Pendiente comprobar CI de esta rama; este cambio refuerza la admisión y no significa que haya llegado corpus narrativo externo ni que se haya ejecutado entrenamiento narrativo real.

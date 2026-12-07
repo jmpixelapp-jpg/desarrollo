@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFile, writeFile, mkdir, realpath, stat } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve, sep, isAbsolute as pathIsAbsolute } from "node:path";
+import { dirname, relative, resolve, sep, isAbsolute as pathIsAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { prepareNarrativeNeuralWeakExternalPackage } from "../dist/index.js";
 

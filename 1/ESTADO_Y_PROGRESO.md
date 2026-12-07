@@ -3734,3 +3734,11 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La primera ejecución de la nueva prueba para 97 etiquetas falló correctamente al detectar una expectativa excesiva: el motor devuelve evidencia provisional `candidate` en algunas capas por reglas genéricas existentes, aunque no exista evidencia suficiente para declararla `supported`.
 - Se corrigió la prueba para exigir evidencia explícita en las nueve capas y prohibir que se convierta en `supported` sin recursos validados; se permiten estados provisionales `candidate`, `unavailable` o `abstained`. Esto evita etiquetar incorrectamente toda evidencia del motor como ausencia total de análisis.
 - La corrección está en el commit `85d86b4`; la ejecución de regresiones del commit está en curso. La ejecución de entrenamiento `#47723769826` continúa en su paso privado de adquisición/entrenamiento, sin logs descargables ni resultado final disponible al momento de esta actualización.
+
+### Regresiones confirmadas en commit 85d86b4 — 2026-12-07
+
+- Suite completa de Área 1: **2.422 pruebas aprobadas, 0 fallidas** en el workflow de regresiones.
+- La prueba del especialista recorre las 97 etiquetas y las nueve capas sin exigir falsamente que toda evidencia sea `unavailable`; la suite terminó en verde.
+- El workflow de QA de 30 idiomas y preflight también terminó correctamente; los jobs Node.js 26 de Ubuntu, macOS y Windows finalizaron correctamente.
+- Los checks de QA usan muestras originales del proyecto y benchmarks sintéticos donde se indica expresamente; no son entrenamiento con corpus externo.
+- El workflow dedicado de corpus/entrenamiento sigue en adquisición y entrenamiento privado. Su paso de adquisición aún no ha finalizado y no hay nuevas métricas publicables; los logs del job no están disponibles en la API en esta consulta.

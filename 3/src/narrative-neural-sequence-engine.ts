@@ -4,6 +4,7 @@
  * multitarea. Implementación TypeScript/JavaScript propia, sin pesos externos.
  */
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
+import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrative-neural-external-package.js";
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
@@ -100,67 +101,9 @@ function rng(seed: number): () => number {
   let state = seed >>> 0 || 1;
   return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
 }
-function permittedNarrativeCorpusLicense(licenseId: string): boolean {
-  const normalized = licenseId.trim().toLowerCase();
-  return normalized === "cc0-1.0" || normalized === "public-domain";
-}
-function excludedNarrativeCorpusSource(sourceId: string): boolean {
-  const normalized = sourceId.toLowerCase().replace(/[^a-z0-9]/gu, "");
-  return normalized.includes("commonvoice") || normalized.includes("mozilla") ||
-    normalized.includes("litbank") || normalized.includes("storysparkqa");
-}
-function hasRightsReviewedExternalManifest(example: NarrativeNeuralExample): boolean {
-  const external = example as NarrativeNeuralExample & {
-    rightsManifest?: {
-      readonly textLicenseId?: string;
-      readonly annotationLicenseId?: string;
-      readonly jurisdiction?: string;
-      readonly provider?: string;
-      readonly permissions?: { readonly training?: boolean; readonly evaluation?: boolean; readonly commercialUse?: boolean };
-      readonly privacyReview?: { readonly status?: string };
-      readonly rightsLayers?: readonly {
-        readonly layer?: string;
-        readonly licenseId?: string;
-        readonly evidenceUrl?: string;
-        readonly permissions?: { readonly training?: boolean; readonly evaluation?: boolean; readonly commercialUse?: boolean };
-        readonly rightsReview?: { readonly status?: string; readonly jurisdiction?: string; readonly evidenceUrl?: string };
-      }[];
-    };
-    annotationProvenance?: {
-      readonly licenseId?: string;
-      readonly rightsVerified?: boolean;
-      readonly rightsEvidenceUrl?: string;
-      readonly method?: string;
-      readonly reviewerReference?: string;
-      readonly reviewedAt?: string;
-    };
-  };
-  const manifest = external.rightsManifest;
-  const annotation = external.annotationProvenance;
-  if (!manifest || manifest.textLicenseId !== example.provenance.licenseId ||
-      !manifest.annotationLicenseId || !annotation || manifest.annotationLicenseId !== annotation.licenseId ||
-      annotation.rightsVerified !== true || !annotation.method?.trim() || !annotation.reviewerReference?.trim() ||
-      !/^https:\/\//u.test(annotation.rightsEvidenceUrl ?? "") ||
-      !manifest.permissions || manifest.permissions.training !== true ||
-      manifest.permissions.evaluation !== true || manifest.permissions.commercialUse !== true ||
-      manifest.privacyReview?.status !== "approved" ||
-      !Array.isArray(manifest.rightsLayers) || manifest.rightsLayers.length < 4 ||
-      excludedNarrativeCorpusSource(manifest.provider ?? "")) return false;
-  const layers = manifest.rightsLayers;
-  const reviewed = layers.every(layer =>
-    typeof layer.licenseId === "string" && permittedNarrativeCorpusLicense(layer.licenseId) ||
-    layer.layer === "annotation" && layer.licenseId === "project-owned-internal"
-  );
-  const approvals = layers.every(layer => layer.permissions?.training === true &&
-    layer.permissions.evaluation === true && layer.permissions.commercialUse === true &&
-    layer.rightsReview?.status === "approved" &&
-    layer.rightsReview.jurisdiction === manifest.jurisdiction &&
-    /^https:\/\//u.test(layer.rightsReview.evidenceUrl ?? ""));
-  return reviewed && approvals &&
-    layers.some(layer => layer.layer === "text" && layer.licenseId === manifest.textLicenseId) &&
-    layers.some(layer => layer.layer === "underlying-work") &&
-    layers.some(layer => ["edition", "translation", "transcription"].includes(layer.layer ?? "")) &&
-    layers.some(layer => layer.layer === "annotation" && layer.licenseId === manifest.annotationLicenseId);
+function validateExternalExamples(examples: readonly NarrativeNeuralExample[]): void {
+  const external = examples.filter(example => example.provenance?.origin === "external-corpus");
+  if (external.length > 0) validateNarrativeNeuralRightsReviewedExternalPackage(external);
 }
 function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation"): void {
   invariant(example && typeof example === "object", "Ejemplo secuencial inválido.");
@@ -187,10 +130,6 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
       "La continuidad narrativa debe identificar la obra y un índice secuencial entero no negativo.");
   }
   if (example.provenance.origin === "external-corpus") {
-    invariant(permittedNarrativeCorpusLicense(example.provenance.licenseId) &&
-      !excludedNarrativeCorpusSource(example.provenance.sourceId) &&
-      hasRightsReviewedExternalManifest(example),
-      "Corpus externo bloqueado: falta revisión independiente de derechos por capa o la fuente está excluida.");
     invariant(example.provenance.rightsVerified &&
       typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
       "Corpus externo bloqueado: faltan derechos, licencia o evidencia HTTPS.");
@@ -325,6 +264,7 @@ export class NarrativeNeuralSequenceEngine {
 
   static train(examples: readonly NarrativeNeuralExample[], config: NarrativeNeuralSequenceConfig = {}): NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length >= 16 && examples.length <= 25000, "Se requieren entre 16 y 25.000 ejemplos.");
+    validateExternalExamples(examples);
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     invariant(Number.isSafeInteger(tokenSize) && tokenSize>=16 && tokenSize<=256, "tokenSize fuera de rango.");
@@ -586,6 +526,7 @@ export class NarrativeNeuralSequenceEngine {
     byVariant:Readonly<Record<string,Metrics>>;byLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
+    validateExternalExamples(examples);
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);

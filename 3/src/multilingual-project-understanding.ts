@@ -268,6 +268,9 @@ export function understandMultilingualProject(input: {
       }
       neuralReportsByDocument.set(report.documentId, report);
     }
+    if (neuralReportsByDocument.size !== input.documents.length) {
+      throw new RangeError("neuralReports debe cubrir cada documentId exactamente una vez.");
+    }
   }
   const documentIds = new Set<string>();
   let mentionCount = 0;

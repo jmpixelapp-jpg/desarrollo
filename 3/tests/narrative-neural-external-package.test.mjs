@@ -150,3 +150,11 @@ test("rejects a PD/CC0 layer without its own independent rights review", () => {
   assert.throws(() => validateNarrativeNeuralRightsReviewedExternalPackage([invalid]),
     /Derechos por capa incompletos o incompatibles/u);
 });
+
+test("keeps LitBank and StorySparkQA quarantined under compact and spaced provider names",()=>{
+  for(const provider of ["LitBank","lit-bank","StorySparkQA","Story Spark QA"]){
+    const candidate=item("quarantined-"+provider);
+    candidate.rightsManifest.provider=provider;
+    assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/no está admitido|bloqueado|cuarentena/u);
+  }
+});

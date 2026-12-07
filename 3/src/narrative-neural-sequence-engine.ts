@@ -670,6 +670,8 @@ export class NarrativeNeuralSequenceEngine {
     byVariant:Readonly<Record<string,Metrics>>;byLanguageVariant:Readonly<Record<string,Metrics>>;
     /** Per-task metrics for each exact language/variant pair; key: task|language|variant. */
     byTaskLanguageVariant:Readonly<Record<string,Metrics>>;
+    /** Explicit per-locale audit: absent tasks remain visible instead of disappearing from aggregate metrics. */
+    taskCoverageByLanguageVariant:Readonly<Record<string,{examples:number;tasksPresent:readonly NarrativeNeuralTask[];tasksMissing:readonly NarrativeNeuralTask[];taskCounts:Readonly<Record<string,number>>}>>;
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
     validateExternalExamples(examples);
@@ -720,8 +722,24 @@ export class NarrativeNeuralSequenceEngine {
       const balancedAccuracy=goldLabels.length?goldLabels.reduce((sum,label)=>sum+byLabel[label]!.recall,0)/goldLabels.length:0;
       detailedByTask[task]=Object.freeze({...base,macroF1,balancedAccuracy,byLabel:Object.freeze(byLabel)});
     }
+    const taskCoverage:Record<string,{examples:number;tasksPresent:readonly NarrativeNeuralTask[];tasksMissing:readonly NarrativeNeuralTask[];taskCounts:Readonly<Record<string,number>>}>={};
+    for(const [key,stats] of Object.entries(byTaskLanguageVariant)){
+      const separator=key.indexOf("|"),localeKey=key.slice(separator+1);
+      const current=taskCoverage[localeKey]??{examples:0,tasksPresent:[] as NarrativeNeuralTask[],tasksMissing:[] as NarrativeNeuralTask[],taskCounts:{} as Record<string,number>};
+      current.examples+=stats.examples;
+      const task=key.slice(0,separator) as NarrativeNeuralTask;
+      (current.taskCounts as Record<string,number>)[task]=stats.examples;
+      taskCoverage[localeKey]=current;
+    }
+    for(const coverage of Object.values(taskCoverage)){
+      const present=NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>(coverage.taskCounts as Record<string,number>)[task]!==undefined);
+      (coverage as {tasksPresent:readonly NarrativeNeuralTask[]}).tasksPresent=Object.freeze(present);
+      (coverage as {tasksMissing:readonly NarrativeNeuralTask[]}).tasksMissing=Object.freeze(NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>!present.includes(task)));
+      Object.freeze(coverage.taskCounts);Object.freeze(coverage);
+    }
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
-      byTask:detailedByTask,byLanguage,byVariant,byLanguageVariant,byTaskLanguageVariant});
+      byTask:detailedByTask,byLanguage,byVariant,byLanguageVariant,byTaskLanguageVariant,
+      taskCoverageByLanguageVariant:taskCoverage});
   }
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}

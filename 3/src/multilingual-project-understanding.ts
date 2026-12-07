@@ -245,7 +245,7 @@ export function understandMultilingualProject(input: {
         !Number.isSafeInteger(checkpoint.state.chaptersSeen) || checkpoint.state.chaptersSeen < 1) {
       throw new TypeError("Checkpoint de memoria neuronal inválido.");
     }
-    const key = [checkpoint.narrativeId, checkpoint.language, checkpoint.variant].join("\\u0000");
+    const key = [checkpoint.narrativeId, checkpoint.language, checkpoint.variant].join("\u0000");
     if (neuralMemoryByNarrativeLocale.has(key)) throw new RangeError("Checkpoint duplicado para narración/idioma/variante.");
     neuralMemoryByNarrativeLocale.set(key, Object.freeze({ ...checkpoint.state, hiddenState: Object.freeze([...checkpoint.state.hiddenState]) }));
     previousChapterOrderByNarrativeLocale.set(key, checkpoint.lastChapterOrder);
@@ -464,7 +464,7 @@ export function understandMultilingualProject(input: {
     projectId: input.projectId,
     documents: Object.freeze(documents),
     neuralMemoryCheckpoints: Object.freeze([...neuralMemoryByNarrativeLocale.entries()].map(([key, state]) => {
-      const [narrativeId, language, variant] = key.split("\\u0000");
+      const [narrativeId, language, variant] = key.split("\u0000");
       return Object.freeze({ projectId: input.projectId, narrativeId, language: language as EngineLanguage, variant,
         lastChapterOrder: previousChapterOrderByNarrativeLocale.get(key)!, state });
     })),

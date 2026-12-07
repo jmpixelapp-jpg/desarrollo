@@ -188,6 +188,28 @@ test("routes external English specialist and project multilingual model by exact
   assert.equal(selectNarrativeNeuralSequenceEngineForDocument([project,external],"es","es-MX"),undefined);
 });
 
+test("rejects ambiguous chunk order inside a chapter instead of using input-array order",()=>{
+  const ambiguous=train.map((item,index)=>index<2?{
+    ...item,
+    provenance:{...item.provenance,workId:"ambiguous-work"},
+    continuity:{continuityId:"ambiguous-work",sequenceIndex:0}
+  }:item);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(ambiguous,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:461
+  }),/sequenceOffset explícito/u);
+});
+test("accepts multi-chunk chapters when every chunk has an explicit source offset",()=>{
+  const ordered=train.map((item,index)=>index<2?{
+    ...item,
+    provenance:{...item.provenance,workId:"ordered-work"},
+    continuity:{continuityId:"ordered-work",sequenceIndex:0,sequenceOffset:index===0?120:20}
+  }:item);
+  const model=NarrativeNeuralSequenceEngine.train(ordered,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:462
+  });
+  assert.equal(model.exportArtifact().training.continuityGroups,1);
+  assert.equal(model.exportArtifact().training.continuityExamples,2);
+});
 test("rejects work-level leakage across train and test",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:46});
   const leaked=example("leaked","event","class-a","test",train[0].provenance.workId);

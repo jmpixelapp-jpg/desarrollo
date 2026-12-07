@@ -110,7 +110,7 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   });
   assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
   assert.equal(checkpoint.metadata.engineVersion, ENGINE_VERSION);
-  assert.equal(ENGINE_VERSION, "0.2.0-task-specific-heads-experimental");
+  assert.equal(ENGINE_VERSION, "0.3.0-dual-classification-heads-experimental");
   assert.equal(checkpoint.metadata.pretrainedWeights, false);
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
   assert.equal(checkpoint.metrics.length, 12);

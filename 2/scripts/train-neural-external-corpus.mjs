@@ -25,6 +25,7 @@ const within = (root, candidate) => {
 };
 const safeId = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$/u.test(value);
 const codePointLength = value => Array.from(value).length;
+const compareText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
 function parseArgs(argv) {
   const args = {
@@ -117,7 +118,7 @@ export function buildNeuralCorpusPlans(records, {
   }
 
   const plans = [];
-  for (const [languageTag, bucket] of [...candidatesByTag.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [languageTag, bucket] of [...candidatesByTag.entries()].sort(([a], [b]) => compareText(a, b))) {
     const baseLanguage = targetByTag.get(languageTag).baseLanguage;
     const ordered = [...bucket.values()].sort((a, b) => a.normalizedHash.localeCompare(b.normalizedHash));
     const trainingDocuments = [];

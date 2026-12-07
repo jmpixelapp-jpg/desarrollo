@@ -49,7 +49,7 @@ export interface NarrativeNeuralExample {
   readonly variant: string;
   readonly provenance: NarrativeNeuralProvenance;
   /** Ordered chapter/span identity for cross-document recurrent training. */
-  readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number };
+  readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
 }
 
 export interface NarrativeNeuralConfig {

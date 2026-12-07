@@ -47,13 +47,27 @@ test("prefers class-balanced recall and macro-F1 over deceptively high accuracy"
   assert.ok(compareNarrativeNeuralCalibrationScores(improved, collapsed) > 0);
 });
 
-test("uses macro-F1, then macro accuracy and micro accuracy as deterministic tie-breakers", () => {
-  const balanced = Array(8).fill(0.7);
-  const f1Higher = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, balanced, Array(8).fill(0.75)));
-  const f1Lower = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, balanced, Array(8).fill(0.65)));
-  assert.ok(compareNarrativeNeuralCalibrationScores(f1Higher, f1Lower) > 0);
-  const accuracyHigher = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.8), 0.8, balanced, Array(8).fill(0.75)));
-  assert.ok(compareNarrativeNeuralCalibrationScores(accuracyHigher, f1Higher) > 0);
+test("uses balanced accuracy, macro-F1, macro accuracy and micro accuracy as deterministic tie-breakers", () => {
+  const highBalanced = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.8), Array(8).fill(0.6)));
+  const highF1 = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.6), Array(8).fill(0.8)));
+  assert.equal(highBalanced.macroTaskBalancedF1, highF1.macroTaskBalancedF1);
+  assert.ok(compareNarrativeNeuralCalibrationScores(highBalanced, highF1) > 0);
+  const accuracyHigher = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.8), 0.7, Array(8).fill(0.8), Array(8).fill(0.6)));
+  assert.ok(compareNarrativeNeuralCalibrationScores(accuracyHigher, highBalanced) > 0);
+  const microHigher = scoreNarrativeNeuralCalibration(metrics(Array(8).fill(0.7), 0.8, Array(8).fill(0.8), Array(8).fill(0.6)));
+  assert.ok(compareNarrativeNeuralCalibrationScores(microHigher, highBalanced) > 0);
+});
+
+test("uses the harmonic mean so a small balanced-accuracy gain cannot hide a large macro-F1 loss", () => {
+  const higherRecallCollapsed = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.85), 0.85, Array(8).fill(0.56), Array(8).fill(0.35)
+  ));
+  const balancedPrecision = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.75), 0.75, Array(8).fill(0.52), Array(8).fill(0.49)
+  ));
+  assert.ok(higherRecallCollapsed.macroTaskBalancedAccuracy > balancedPrecision.macroTaskBalancedAccuracy);
+  assert.ok(balancedPrecision.macroTaskBalancedF1 > higherRecallCollapsed.macroTaskBalancedF1);
+  assert.ok(compareNarrativeNeuralCalibrationScores(balancedPrecision, higherRecallCollapsed) > 0);
 });
 
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {

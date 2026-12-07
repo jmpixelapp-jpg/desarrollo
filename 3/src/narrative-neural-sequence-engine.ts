@@ -448,6 +448,7 @@ export class NarrativeNeuralSequenceEngine {
           for(let j=0;j<hiddenSize;j+=1) gradientSquaredNorm+=gradRecurrent[h]![j]!*gradRecurrent[h]![j]!;
         }
         const gradientNorm=Math.sqrt(gradientSquaredNorm);
+        invariant(Number.isFinite(gradientNorm),"Gradiente BPTT no finito; actualización cancelada.");
         maximumGradientNorm=Math.max(maximumGradientNorm,gradientNorm);
         const gradientScale=gradientNorm>NARRATIVE_NEURAL_GRADIENT_CLIP_NORM
           ? NARRATIVE_NEURAL_GRADIENT_CLIP_NORM/gradientNorm : 1;
@@ -506,6 +507,10 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
+    invariant(artifact.training?.gradientClipNorm===NARRATIVE_NEURAL_GRADIENT_CLIP_NORM&&
+      Number.isFinite(artifact.training.maximumObservedGradientNorm)&&artifact.training.maximumObservedGradientNorm>=0&&
+      Number.isSafeInteger(artifact.training.clippedGradientSteps)&&artifact.training.clippedGradientSteps>=0,
+      "Diagnósticos de estabilidad BPTT inválidos.");
     invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&

@@ -52,7 +52,7 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly attributionText?: string;
 }
 const permittedTrainingLicense = (licenseId: string): boolean =>
-  ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0-US", "MIT"].includes(licenseId) || licenseId.toLowerCase() === "public-domain";
+  licenseId === "CC0-1.0" || licenseId.toLowerCase() === "public-domain";
 const excludedProvider = (value: string): boolean => /common[\s_-]?voice|mozilla/iu.test(value);
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */

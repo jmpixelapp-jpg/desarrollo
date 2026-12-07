@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { assertApprovedTestValidationSource } from "../scripts/external-corpus-policy.mjs";
 import { parseEltecRomTei } from "../scripts/eltec-rom-source-adapter.mjs";
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -31,4 +33,21 @@ test("rejects DTD/entity declarations, unknown entities and malformed XML", () =
   assert.throws(() => parseEltecRomTei(xml.replace("<TEI ", '<!DOCTYPE TEI [<!ENTITY x "boom">]><TEI '), "ROM001"), /DOCTYPE/);
   assert.throws(() => parseEltecRomTei(xml.replace("&amp;", "&custom;"), "ROM001"), /entidad/);
   assert.throws(() => parseEltecRomTei(xml.replace("</body>", ""), "ROM001"), /desequilibrada|abiertos/);
+});
+
+test("the pinned runtime registry admits exactly the 95 Romanian ELTeC work entries", () => {
+  const registry = JSON.parse(readFileSync(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
+  const entries = registry.sources.filter(source => source.sourceType === "eltec-rom-xml");
+  assert.equal(entries.length, 95);
+  assert.equal(new Set(entries.map(source => source.sourceId)).size, 95);
+  for (const source of entries) assert.equal(assertApprovedTestValidationSource(source), true);
+});
+
+test("the ELTeC policy rejects changed pins, unverified text rights and unsupported regional tags", () => {
+  const registry = JSON.parse(readFileSync(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
+  const source = registry.sources.find(item => item.sourceId === "eltec-rom-rom001");
+  assert.ok(source);
+  assert.throws(() => assertApprovedTestValidationSource({ ...source, blobSha: "0".repeat(40) }), /not pinned|allowlisted/);
+  assert.throws(() => assertApprovedTestValidationSource({ ...source, publicDomainVerified: false }), /not pinned|allowlisted/);
+  assert.throws(() => assertApprovedTestValidationSource({ ...source, languageTag: "ro-MD" }), /not pinned|allowlisted/);
 });

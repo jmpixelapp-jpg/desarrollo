@@ -52,6 +52,7 @@ function validEngineResponse(
   response: Runtime30EngineResponse,
   engine: Runtime30EngineFailure["engine"],
   request: Runtime30EngineRequest,
+  globallySeenEvidenceIds: ReadonlySet<string>,
 ): boolean {
   if (response.engine !== engine || typeof response.engineVersion !== "string" ||
       response.engineVersion.trim().length === 0 || !Array.isArray(response.evidence) ||
@@ -61,7 +62,7 @@ function validEngineResponse(
     if (!item || item.engine !== engine || item.languageTag !== request.languageTag ||
         !request.requestedLayers.includes(item.layer) ||
         typeof item.evidenceId !== "string" || item.evidenceId.trim().length === 0 ||
-        evidenceIds.has(item.evidenceId) ||
+        evidenceIds.has(item.evidenceId) || globallySeenEvidenceIds.has(item.evidenceId) ||
         typeof item.engineVersion !== "string" || item.engineVersion.trim().length === 0 ||
         !RUNTIME30_EVIDENCE_STATUSES.has(item.status) ||
         typeof item.scoreMeaning !== "string" || item.scoreMeaning.trim().length === 0 ||
@@ -130,16 +131,20 @@ export async function analyzeWithRuntime30Engines(
   const responses: Runtime30EngineResponse[] = [];
   const failures: Runtime30EngineFailure[] = [];
   const executedEngines: string[] = [];
+  // Evidence IDs are ledger keys, so they must be unique across the complete
+  // three-engine response, not merely within each engine's local payload.
+  const globallySeenEvidenceIds = new Set<string>();
   for (let index = 0; index < settled.length; index++) {
     const result = settled[index];
     const job = jobs[index];
     if (!result || !job) continue;
     if (result.status === "fulfilled") {
       const response = result.value;
-      if (!validEngineResponse(response, job.name, safeRequest)) {
-        failures.push(failureOf(job.name, new Error("Engine response violates the registered engine, requested language/layers, or evidence identity contract.")));
+      if (!validEngineResponse(response, job.name, safeRequest, globallySeenEvidenceIds)) {
+        failures.push(failureOf(job.name, new Error("Engine response violates the registered engine, requested language/layers, or globally unique evidence identity contract.")));
         continue;
       }
+      for (const item of response.evidence) globallySeenEvidenceIds.add(item.evidenceId);
       responses.push(response);
       executedEngines.push(job.name);
     } else {

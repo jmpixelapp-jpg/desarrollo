@@ -476,7 +476,7 @@ export class NarrativeNeuralSequenceEngine {
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
-        "La pérdida usa ponderación por tarea con raíz cuadrada y ponderación inversa por clase con exponente 1 y relación máxima 32:1; ambas se normalizan a media 1 para reducir el dominio de clases mayoritarias.",
+        "La pérdida usa ponderación por tarea con raíz cuadrada y ponderación inversa por clase con exponente 0.85 y relación máxima 12:1; ambas se normalizan a media 1 para reducir el dominio de clases mayoritarias.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

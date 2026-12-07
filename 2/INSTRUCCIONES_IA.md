@@ -1359,7 +1359,7 @@ La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 
 Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
 
 
-## DATA-189 / DATA-190 — entrenamiento neuronal privado con Common Voice CC0 (2026-12-07)
+## DATA-189 / DATA-190 — entrenamiento neuronal privado con Common Voice CC0 (2026-12-05)
 
 - Se incorpora un baseline neuronal propio entrenable (embeddings de caracteres + softmax + SGD/entropía cruzada) en `src/neural-character-bigram.ts`. No es Transformer/LLM y no demuestra comprensión semántica ni razonamiento.
 - La nueva ruta de entrenamiento consume únicamente JSONL privado preparado desde Mozilla Common Voice Scripted Speech v27.0 CC0, con validación de fuente, licencia, URL oficial, hash, tag exacto y exclusión de audio/metadatos de hablante.
@@ -1370,7 +1370,7 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 - Fichas: [DATA-188](docs/DATA_188_NEURAL_CHARACTER_BIGRAM_FOUNDATION.md), [DATA-189](docs/DATA_189_COMMON_VOICE_CC0_NEURAL_TRAINING_PIPELINE.md), [DATA-190](docs/DATA_190_COMMON_VOICE_V27_CC0_LOCALE_DISCOVERY.md). Código y pruebas pendientes de CI de PR #499.
 
 
-## DATA-191 — tokenizador subword BPE propio (2026-12-07)
+## DATA-191 — tokenizador subword BPE propio (2026-12-05)
 
 - Se añadió `src/byte-pair-tokenizer.ts`: BPE determinista, Unicode NFC por puntos de código, vocabulario por frecuencia, `<unk>`, límites de memoria y funciones encode/decode.
 - El pipeline neuronal Common Voice entrena un tokenizer BPE por tag exacto solo con documentos de train y lo guarda en staging privado junto al modelo de caracteres. No se filtra evaluación al vocabulario.
@@ -1378,7 +1378,7 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 - Ficha: [DATA-191](docs/DATA_191_MULTILINGUAL_BPE_TOKENIZER.md).
 
 
-## DATA-192 — downloader oficial de Common Voice (2026-12-07)
+## DATA-192 — downloader oficial de Common Voice (2026-12-05)
 
 - Se añadió `scripts/download-common-voice-v27.mjs`, que usa la API REST oficial de Mozilla Data Collective, no scraping.
 - Requiere `MDC_API_KEY` en variable de entorno, perfil completo y aceptación de términos en la interfaz del proveedor. No pedir ni guardar la clave en chat o Git.
@@ -1387,7 +1387,7 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 - Primer lote sugerido: `he,nb-NO,nn-NO` (235.13 MB publicados en las fichas). Comando y límites en [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).
 - Bloqueo operativo: no hay API key ni aceptación de términos disponibles en este entorno; el downloader está listo pero no se ha ejecutado. CI pendiente.
 
-## DATA-192 — downloader oficial MDC (2026-12-07)
+## DATA-192 — downloader oficial MDC (2026-12-05)
 
 - Se añadió `scripts/download-common-voice-v27.mjs` y `npm run download:common-voice-27`.
 - Usa la API REST oficial; requiere `MDC_API_KEY` local, perfil completo y aceptación de términos en la interfaz MDC. La clave nunca se guarda en el repositorio.
@@ -1395,7 +1395,7 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 - Lote inicial recomendado: `he,nb-NO,nn-NO` (235.13 MB). Sin API key y aceptación de términos no puede ejecutarse desde esta sesión; no se afirma adquisición.
 - [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md). CI pendiente.
 
-## DATA-193 — RNN recurrente con BPTT (2026-12-07)
+## DATA-193 — RNN recurrente con BPTT (2026-12-05)
 
 - Se añadió `src/neural-recurrent-language-model.ts`: embeddings, RNN tanh, softmax, BPTT, clipping de gradiente, holdout, predicción y generación autoregresiva greedy.
 - El pipeline DATA-189 integra ahora el RNN: tokenizer BPE entrenado solo con train, secuencias tokenizadas y pesos recurrentes privados por tag exacto.
@@ -1403,7 +1403,7 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 - Pruebas: curva de pérdida en secuencias repetidas, separación train/holdout, predicción/generación y validación de IDs. CI pendiente.
 - Ficha: [DATA-193](docs/DATA_193_RECURRENT_NEURAL_LANGUAGE_MODEL.md).
 
-## Validación integral y bloqueo externo — 2026-12-07
+## Validación integral y bloqueo externo — 2026-12-05
 
 - CI Área 2–3, run `47928498135`: build, suite Área 2, auditoría de adquisición, suite Área 3 e integración real Área 2→3 aprobados.
 - CI transversal, run `47928498086`: suite Área 2 aprobada, suite Área 3 aprobada e integración real transversal aprobada.
@@ -1411,7 +1411,7 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 - Common Voice v27.0: 14 tags exactos con metadata CC0 (13 idiomas base), pero 0 paquetes descargados/importados y 0 modelos entrenados con esta ampliación. El downloader requiere API key MDC y aceptación de términos del titular.
 - Próximo paso operativo: ejecutar lote `he,nb-NO,nn-NO` con `MDC_API_KEY` configurada localmente; extraer solo `validated_sentences.tsv`; importar y entrenar BPE + RNN; guardar métricas privadas.
 
-## DATA-194 — Tatoeba CC0-only + entrenamiento neuronal (2026-12-07)
+## DATA-194 — Tatoeba CC0-only + entrenamiento neuronal (2026-12-05)
 
 - Se habilitó una nueva descarga desde el export oficial separado sentences_CC0.csv, sin usar el export general CC BY.
 - Política de fuente específica: CC0-1.0, fecha de snapshot, hash de exportación, IDs/URLs/hash por frase, staging privado.

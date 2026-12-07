@@ -11,7 +11,7 @@ test("propone identidad candidata por descripción explícita compartida sin fus
   {entityId:"blade",labels:[label("El arma legendaria","ch4")]}
  ]});
  assert.equal(c.reason,"shared-reviewed-description");assert.equal(c.ambiguity,"pair-only");
- assert.equal(c.mergePerformed,false);assert.deepEqual(c.evidence.map(x=>x.documentId),["ch1","ch4"]);
+ assert.equal(c.mergePerformed,false);assert.deepEqual(c.evidence.map(x=>x.documentId),["ch4","ch1"]);
 });
 test("marca una descripción compartida por tres objetos como ambigua",()=>{
  const r=discover({projectId:"p",entities:[sword,blade,key],profiles:[

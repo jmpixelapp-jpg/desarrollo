@@ -21,6 +21,8 @@ const USER_AGENT="DATA-30-Tatoeba-CC0-Original-Sentences/1.0";
 const MAX_ARCHIVE_BYTES=50*1024*1024,MAX_EXPORT_BYTES=200*1024*1024;
 // Initial fast CPU validation cap; increase only after measured time/memory and held-out quality.
 export const MAX_SENTENCES_PER_BASE_LANGUAGE=500;
+export const MIN_LANGUAGE_RECOGNITION_SENTENCES_PER_BASE_LANGUAGE=100;
+export const MAX_LANGUAGE_RECOGNITION_SENTENCES_PER_BASE_LANGUAGE=200;
 const ISO6393_TO_BASE=Object.freeze({
  eng:"en",zho:"zh",cmn:"zh",spa:"es",fra:"fr",fre:"fr",deu:"de",ger:"de",
  rus:"ru",jpn:"ja",por:"pt",ita:"it",ara:"ar",kor:"ko",nld:"nl",dut:"nl",
@@ -56,6 +58,17 @@ export function selectBalancedSentences(groups,limit=MAX_SENTENCES_PER_BASE_LANG
   const ordered=[...rows].sort((a,b)=>hash(a.id).localeCompare(hash(b.id)));
   return [base,ordered.slice(0,limit)];
  }));
+}
+export function selectBalancedLanguageRecognitionSentences(
+ groups,
+ minimum=MIN_LANGUAGE_RECOGNITION_SENTENCES_PER_BASE_LANGUAGE,
+ limit=MAX_LANGUAGE_RECOGNITION_SENTENCES_PER_BASE_LANGUAGE
+){
+ if(!(groups instanceof Map)||!Number.isSafeInteger(minimum)||minimum<1||!Number.isSafeInteger(limit)||limit<1){
+  throw new Error("Se requiere mapa de idiomas y límites positivos para clasificación.");
+ }
+ const eligible=new Map([...groups].filter(([,rows])=>Array.isArray(rows)&&rows.length>=minimum));
+ return selectBalancedSentences(eligible,limit);
 }
 function provenance(id,text,split,archiveSha,lastModified){
  return {
@@ -169,6 +182,10 @@ async function main(){
   const eligibleSentenceCountsByBaseLanguage=Object.fromEntries([...groups].map(([base,rows])=>[base,rows.length]));
   const selectedGroups=selectBalancedSentences(groups);
   const selected=[...selectedGroups.values()].flat();
+  // Keep all eligible original sentences for sequence tasks, but train the
+  // language classifier only on classes with enough real examples for splits.
+  const languageRecognitionGroups=selectBalancedLanguageRecognitionSentences(selectedGroups);
+  const languageRecognitionIds=new Set([...languageRecognitionGroups.values()].flat().map(row=>row.id));
   const output={train:[],dev:[],test:[]};
   const taskCounts=Object.fromEntries(["language-recognition","syntax","comprehension","generation","context"].map(task=>[task,{train:0,dev:0,test:0}]));
   const languageCounts=Object.fromEntries([...selectedGroups.keys()].sort().map(tag=>[tag,selectedGroups.get(tag).length]));
@@ -176,6 +193,7 @@ async function main(){
    for(const sentence of rows){
     const split=splitForId(sentence.id);
     for(const row of makeExamples(sentence.id,base,sentence.text,split,archiveSha,sentence.lastModified)){
+     if(row.task==="language-recognition"&&!languageRecognitionIds.has(sentence.id))continue;
      output[split].push(row);taskCounts[row.task][split]++;
     }
    }
@@ -198,7 +216,15 @@ async function main(){
    baseLanguagesRepresented:[...groups.keys()].sort(),baseLanguageCount:groups.size,
    missingBaseLanguages:[...allowed].filter(tag=>!groups.has(tag)).sort(),
    sentenceCountsByBaseLanguage:languageCounts,unmappedIso6393Codes:unmappedCodes,
-   taskCounts,regionalTagsInferred:false,translationsIncluded:false,audioIncluded:false,
+   taskCounts,
+   languageRecognitionSampling:{
+    minimumSentencesPerBaseLanguage:MIN_LANGUAGE_RECOGNITION_SENTENCES_PER_BASE_LANGUAGE,
+    maximumSentencesPerBaseLanguage:MAX_LANGUAGE_RECOGNITION_SENTENCES_PER_BASE_LANGUAGE,
+    baseLanguageCount:languageRecognitionGroups.size,
+    sentenceCountsByBaseLanguage:Object.fromEntries([...languageRecognitionGroups].map(([tag,rows])=>[tag,rows.length])),
+    excludedLowResourceLanguages:[...selectedGroups.keys()].filter(tag=>!languageRecognitionGroups.has(tag)).sort()
+   },
+   regionalTagsInferred:false,translationsIncluded:false,audioIncluded:false,
    supervision:{
     sourceAnnotated:["language-recognition"],
     machineDerived:["syntax","comprehension","generation","context"],

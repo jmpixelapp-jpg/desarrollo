@@ -17,7 +17,9 @@ for(const shard of shards){
   for(const line of raw.split(/\r?\n/u))if(line.trim())docs.push(JSON.parse(line));
 }
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
-const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});\nconst splitDocs=rebalanceArea2OriginalWritingSplits(docs);\nconst projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
+const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
+const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
+const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
 const externalExamples=[];
 const externalAdmissionReport=null;
 const examples=[...projectExamples,...externalExamples];
@@ -118,7 +120,9 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; final test partition preserved unchanged",\n  trainingDocuments:new Set(training.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,\n  evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,\n  trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; final test partition preserved unchanged",
+  trainingDocuments:new Set(training.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,\n  evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
+  trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs},
   taskCounts:model.training.taskCounts,trainingLoss:model.training.finalTrainingLoss,

@@ -73,7 +73,7 @@ export class NarrativeNeuralSequenceMemorySession{
     options:Omit<MultilingualDocumentUnderstandingOptions,"neuralEngine"|"neuralEngines"|"neuralMemoryState">={}
   ):Promise<MultilingualDocumentUnderstandingReport>{
     const engine=selectNarrativeNeuralSequenceEngineForDocument(this.engines,snapshot.language,snapshot.variantTag)??this.engines[0]!;
-    if(!snapshot.variantTag||!engine.supportsLanguage(snapshot.language)||!engine.supportsVariant(snapshot.variantTag)){
+    if(!snapshot.variantTag||!engine.supportsLanguageVariant(snapshot.language,snapshot.variantTag)){
       return understandMultilingualDocument(snapshot,{...options,neuralEngine:engine});
     }
     const key:NarrativeNeuralMemoryKey={

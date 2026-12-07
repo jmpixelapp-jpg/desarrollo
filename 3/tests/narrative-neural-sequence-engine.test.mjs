@@ -397,3 +397,18 @@ test("conditions the shared recurrent state on exact language and variant tags",
   const esMx=model.advanceMemory(text,"es","es-MX");
   assert.notDeepEqual(esEs.hiddenState,esMx.hiddenState);
 });
+
+
+test("incremental chapter segments match one-pass recurrent encoding without counting each span as a chapter",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:7103});
+  const text="Mara encontró la carta. Después recordó la promesa y regresó al pueblo.";
+  const split=text.indexOf("Después");
+  const whole=model.advanceMemory(text,"es","es-ES");
+  let partial=model.advanceMemorySegment(text.slice(0,split),"es","es-ES");
+  partial=model.advanceMemorySegment(text.slice(split),"es","es-ES",partial);
+  assert.deepEqual(partial.hiddenState,whole.hiddenState);
+  assert.equal(partial.processedChunks,whole.processedChunks);
+  assert.equal(partial.chaptersSeen,0);
+  const nextChapter=model.advanceMemory("Al amanecer volvió a casa.","es","es-ES",partial);
+  assert.equal(nextChapter.chaptersSeen,1);
+});

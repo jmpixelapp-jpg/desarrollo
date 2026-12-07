@@ -81,6 +81,10 @@ export interface MultilingualProjectUnderstandingReport {
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
+    neuralDocuments: number;
+    neuralMemoryDocuments: number;
+    neuralEvidenceCandidates: number;
+    neuralEvidenceAbstentions: number;
     comprehensionCandidateDocuments: number;
     comprehensionCandidateModulesExecuted: number;
     comprehensionHumanReviewTasks: number;
@@ -494,6 +498,10 @@ export function understandMultilingualProject(input: {
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
+      neuralDocuments: documents.filter(item => !!item.neuralEvidence).length,
+      neuralMemoryDocuments: documents.filter(item => !!item.neuralMemoryState).length,
+      neuralEvidenceCandidates: documents.reduce((sum, item) => sum + (item.counts.neuralEvidenceCandidates ?? 0), 0),
+      neuralEvidenceAbstentions: documents.reduce((sum, item) => sum + (item.counts.neuralEvidenceAbstentions ?? 0), 0),
       comprehensionCandidateDocuments: comprehensionCandidatePipelines.length,
       comprehensionCandidateModulesExecuted: comprehensionCandidatePipelines.reduce((sum,item)=>sum+item.report.moduleCoverage.executedModuleCount,0),
       comprehensionHumanReviewTasks: comprehensionCandidatePipelines.reduce((sum,item)=>sum+item.report.humanReviewQueue.totalTaskCount,0),
@@ -605,6 +613,7 @@ export function understandMultilingualProject(input: {
       ...(claimPerspectiveAudit ? claimPerspectiveAudit.limitations : []),
       ...eventInterpretationSynthesis.limitations,
       ...(characterArcSynthesis ? characterArcSynthesis.limitations : []),
+      ...(input.neuralReports ? ["La memoria recurrente sigue el chapterOrder editorial explícito suministrado por el llamador; ese orden no demuestra por sí solo la cronología diegética."] : []),
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

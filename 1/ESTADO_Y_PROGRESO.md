@@ -3902,3 +3902,11 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Se añadió una prueba de carga con 20.000 casos que comprueba que los duplicados de una misma celda no inflan cobertura ni aceptación.
 - Commits: \`aee2ab0c620be8db0f2ce0fd6074e25b59b1ba87\` (optimización) y \`e598c1be6fe4794d6c196fd22902515b5c3f8cd7\` (prueba).
 - La suite completa de Área 1, typecheck/build y regresiones (incluida la prueba de carga de 20.000 casos) terminó `success` en [run 47758975583](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47758975583). La matriz Node.js 26 de Ubuntu, macOS y Windows y la suite completa de Área 1 también terminó `success` en [run 47758975585](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47758975585). La integración transversal entre áreas seguía en ejecución al último chequeo.
+
+### Segunda tanda de desarrollo simultáneo — 2026-12-07
+
+- **Motor neuronal:** se eliminó el valor fijo de una época en el pipeline. El entrenamiento siguiente usa **2 épocas por defecto**, con override controlado por \`RUNTIME30_NEURAL_EPOCHS\` entre 1 y 20; cualquier valor inválido se rechaza antes de entrenar. Se añadió prueba unitaria para valores predeterminados, límites y entradas inválidas.
+- **Evaluación IA:** permanece la optimización del ledger por tag exacto y la prueba de carga de 20.000 casos; la suite dedicada de Área 1 pasó en CI #47758975583.
+- **Integración transversal:** CI #47758975903 confirmó compilación independiente de las áreas 1, 2 y 3, auditoría de 30 paquetes lingüísticos, verificación de muestras base y ejecución de interpretación sintética de 30 idiomas; en la última consulta seguían corriendo las suites unitarias de las áreas 2 y 3 y la integración cruzada.
+- **Estado de la nueva configuración:** commits \`ffaf581fbcc6e9c3d3b3d4a444f8fb1bebfc5a74\` (pipeline multi-época), \`cc61e566c9ac754fc8964c3753381cfbef4bde2a\` (prueba), y \`2781181b358e60288fad90f9dd43673798446e60\` (autorización/documentación). CI asociada a la prueba: #47759372840 y #47759372675, en cola al último chequeo.
+- **No se ha ejecutado aún un nuevo ciclo de corpus con el valor de dos épocas.** El entrenamiento real verificado sigue siendo el de CI #47754018866, con una época. La nueva configuración se promoverá solo después de CI y de observar métricas holdout por idioma en una nueva ejecución.

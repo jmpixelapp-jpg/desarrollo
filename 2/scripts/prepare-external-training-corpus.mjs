@@ -817,6 +817,11 @@ export async function main(argv = process.argv.slice(2)) {
     if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "downloads.tatoeba.org") {
       throw new Error("La descarga terminó fuera del host oficial de Tatoeba.");
     }
+    const lastModified = response.headers.get("last-modified");
+    const sourceDate = lastModified ? new Date(lastModified) : null;
+    if (!sourceDate || Number.isNaN(sourceDate.getTime()) || sourceDate.toISOString().slice(0, 10) !== args.datasetVersion) {
+      throw new Error("La fecha --dataset-version debe coincidir con Last-Modified de la exportación CC0 oficial.");
+    }
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -846,6 +851,7 @@ export async function main(argv = process.argv.slice(2)) {
       license: "CC0-1.0",
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
+      sourceLastModified: lastModified,
       sourceBytes: bytes.byteLength,
       sourceSha256: sha256(text),
       rawExportPath: rawPath,

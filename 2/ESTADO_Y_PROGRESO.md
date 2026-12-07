@@ -2372,3 +2372,12 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - El pipeline neuronal Common Voice entrena un tokenizer BPE por tag exacto solo con documentos de train y lo guarda en staging privado junto al modelo de caracteres. No se filtra evaluación al vocabulario.
 - Pruebas: merges deterministas, round-trip multiescritura, emoji, desconocidos y límites. CI pendiente.
 - Ficha: [DATA-191](docs/DATA_191_MULTILINGUAL_BPE_TOKENIZER.md).
+
+
+## DATA-192 — adquisición oficial automatizada (2026-12-07)
+
+- Se añadió downloader vía API oficial MDC con lista explícita de tags, verificación de metadata/licencia/locale/release, presupuesto de bytes, checksum SHA-256 y recibos privados.
+- Requiere que el propietario de la cuenta cree API key y acepte los términos en la interfaz; la clave se pasa solo por `MDC_API_KEY`. El sistema no elude 401/403 ni pagos.
+- Descarga inicial sugerida: tags `he,nb-NO,nn-NO`, 235.13 MB en total según páginas oficiales.
+- No se ha ejecutado: no hay API key/consentimiento de cuenta disponibles en esta sesión. No declarar corpus adquirido hasta tener recibos.
+- Ficha: [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).

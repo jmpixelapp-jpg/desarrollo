@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - work/data30-classifier-source-tag-consistency-20261207
     paths:
       - "2/scripts/acquire-un-parallel-corpus.mjs"
       - "2/scripts/import-un-parallel-translation.mjs"

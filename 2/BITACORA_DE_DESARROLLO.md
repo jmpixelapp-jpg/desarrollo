@@ -1,3 +1,12 @@
+## 2026-12-07 — DATA-259: resultado verificado del entrenamiento UN ampliado
+
+- Workflow #47799617310 terminó con éxito; artefacto ID `16050918067`, ZIP SHA-256 `357ba858a06ca447b822fb61133e28c5bf26ee44dc8fca144460bfe67b2f0f9d`.
+- Manifiesto: 1.200 filas alineadas de 11.365.709; 1.087 train / 54 dev / 59 test; 30 direcciones entre ar, zh, en, fr, ru y es; 32.610 ejemplos train, 1.620 dev y 1.770 test.
+- Entrenamiento real: 32.610 updates, una época, tarea única translation, loss train 2,353602. Dev token accuracy 55,5394%, loss 2,797896, exact match 0%. Test token accuracy 56,3581%, loss 2,765348, exact match 0%.
+- Frente al piloto anterior de 120 filas (dev 52,9730%; test 57,3219%), dev mejora ~2,57 pp y test cae ~0,96 pp. No se demuestra mejora general; exact match continúa 0. Evaluación teacher-forced, no generación libre.
+- Solo seis idiomas base y cero variantes regionales observadas. No demuestra comprensión, razonamiento ni cobertura 30/97.
+- Informe actualizado: [DATA-259](docs/DATA_259_UN_PARALLEL_SAMPLE_SCALE_2026-12-07.md). Próximo paso: investigar métrica test/exact-match y mejorar generación/evaluación antes de aumentar otra vez.
+
 ## 2026-12-07 — DATA-259: ampliar muestra del entrenamiento UN 10x
 
 - El importador de UN Parallel Corpus aumenta de 120 a 1.200 filas alineadas deterministas por reservoir sampling, configurable de 120 a 10.000 mediante `DATA30_UN_MAX_ALIGNED_SENTENCES`.

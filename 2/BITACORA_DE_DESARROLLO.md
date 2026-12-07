@@ -3807,3 +3807,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+## DATA-242 — adquisición real de las 102 obras MCM ya aprobadas por RUNTIME-30 (2026-12-07)
+
+- Workflow #47921941870: **success**, 8/8 pruebas adversariales, adquisición completa y borrado de staging.
+- Manifiesto fijado: commit `9b46e42725b2a7409d057eed93498682a3801099`, tree `6247b3fae4607aeadf2a13d43e0cd4e90c230ba4`; exactamente 102 obras de la allowlist de Área 1, no el repositorio completo.
+- Métricas verificadas: 20.709.490 bytes; 16.781.355 puntos de código; 75.407 párrafos; 27 idiomas base; 35 tags exactos.
+- En este subconjunto faltan `da`, `id` y `ro`; las variantes se cuentan por locale exacto, sin inferencia.
+- Los textos estuvieron solo en staging privado temporal y fueron eliminados. DATA-242 prepara datos; no entrena pesos neuronales ni genera checkpoint. Entrenamiento real debe acreditarse en el workflow canónico de Área 1.
+- Ficha: [DATA-242](docs/DATA_242_RUNTIME30_APPROVED_MCM_PRIVATE_INGESTION.md).

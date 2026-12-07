@@ -44,3 +44,14 @@ test("does not leak genre metadata into character or dialogue weak labels", () =
   assert.equal(hasNarrativeWeakSignal("dialogue", cjkExchange), true);
   assert.equal(hasNarrativeWeakSignal("character", cjkExchange), true);
 });
+
+test("recognizes non-Latin narrative cues without ASCII word-boundary failures", () => {
+  assert.equal(hasNarrativeWeakSignal("reference", "她把钥匙交给他。"), true);
+  assert.equal(hasNarrativeWeakSignal("memory", "他记得那封信。"), true);
+  assert.equal(hasNarrativeWeakSignal("event", "她打开门，发现一封信。"), true);
+  assert.equal(hasNarrativeWeakSignal("temporal", "昨天她回来了。"), true);
+  assert.equal(hasNarrativeWeakSignal("causal", "因为下雨，所以他们留下。"), true);
+  assert.equal(hasNarrativeWeakSignal("coherence", "然而，他没有离开。"), true);
+  assert.equal(hasNarrativeWeakSignal("reference", "هو عاد إلى البيت."), true);
+  assert.equal(hasNarrativeWeakSignal("memory", "هو تذكر الرسالة."), true);
+});

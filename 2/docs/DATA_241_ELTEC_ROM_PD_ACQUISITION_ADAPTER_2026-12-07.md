@@ -56,8 +56,8 @@ Se añaden pruebas unitarias para:
 - [x] Adaptador implementado.
 - [x] Integración opcional en constructor multitarea.
 - [x] Pruebas automatizadas escritas.
-- [x] Añadir workflow de CI que descarga el corpus fijado, entrena el piloto rumano de generación durante ocho épocas y evalúa dev/test; publica checkpoint y reporte sin incluir texto bruto.
-- [ ] CI de la rama y artefactos del piloto.
+- [x] Workflow de CI que descarga ELTeC-rom + MOT v1.11 (ocho idiomas adicionales), entrena piloto de generación multilingüe durante ocho épocas y evalúa dev/test; publica checkpoint y reporte sin incluir texto bruto.
+- [ ] CI de la rama y artefactos del piloto rumano + ocho idiomas MOT.
 - [ ] Verificar cantidad real de documentos aceptados/rechazados.
 - [ ] Medir cuántos ejemplos rumanos aporta a train/dev/test.
 - [ ] Ejecutar entrenamiento multitarea de nueve objetivos con el dataset combinado y registrar métricas.

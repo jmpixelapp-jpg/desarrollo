@@ -1,12 +1,10 @@
-## 2026-12-07 — progresión de conocimiento entre capítulos
+## 2026-12-07 — revisión de arquitectura longitudinal
 
-- Nuevo módulo `src/character-knowledge-work-audit.ts` con `auditCharacterKnowledgeAcrossDocuments`: acepta snapshots de varios capítulos y eventos de conocimiento anclados a sus revisiones exactas; ejecuta primero el auditor local existente y añade comparaciones longitudinales por personaje, knowledgeId y timelineId.
-- Detecta como candidatos de revisión: uso anterior a la primera adquisición anotada en otro capítulo, uso apoyado después de olvido/rechazo declarado y adquisición por un receptor anterior al primer conocimiento anotado de la fuente inmediata.
-- Los empates cronológicos se excluyen; los eventos ambiguos no generan conclusiones; se validan IDs globales, pertenencia de documentos, offsets, revisiones y texto exacto. La cronología sigue siendo aportada por el analizador narrativo, nunca inferida del orden editorial.
-- Pruebas nuevas: casos positivos/negativos entre capítulos, olvido, transmisión, empates y evidencias inválidas; se añadieron regresiones para evitar falsos positivos cuando hay órdenes empatados.
-- Commits: `01db8cf` módulo, `2f82020` exportación, `7057043` pruebas iniciales, `74acc44` protección de empates, `738e2d7` regresiones de ambigüedad.
-- Validación CI del nuevo módulo pendiente: no hay run asociado al último commit al momento de esta anotación. No declarar este módulo compilado o probado hasta que la suite lo confirme.
-- El entrenamiento con corpus externo real sigue pendiente del paquete privado DATA-148; los candidatos Wikisource documentados en el issue #405 aún no equivalen a obras revisadas ni a un paquete admitido.
+- Se comprobó que la evolución de conocimiento/memoria entre capítulos ya está cubierta por `narrative-character-knowledge-evolution.ts`, `narrative-knowledge-transmission.ts` y el compositor `narrative-project-character-knowledge-context.ts`, con continuidad de identidad revisada y orden editorial explícito.
+- Se descartó y retiró una implementación paralela redundante para no duplicar ni debilitar esos contratos. No queda módulo adicional de auditoría por capítulo.
+- Próximo trabajo: ampliar pruebas y corregir huecos en el compositor existente, especialmente manejo de órdenes empatados, fuentes ambiguas y trazabilidad de eventos entre documentos.
+- La validación y el entrenamiento con corpus externo real siguen dependiendo del paquete privado DATA-148 de Área 2.
+
 
 ## 2026-12-07 — integración funcional Área 2→3 verificada
 

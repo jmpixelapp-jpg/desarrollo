@@ -35,3 +35,5 @@ La ejecución #47793244217 redujo los fallos de la suite a 52 (1.668 aprobadas),
 - El módulo de hilos abiertos formula el límite como `no una confirmación automática`; el test ahora comprueba esa redacción conservadora sin cambiar la lógica.
 
 Estas correcciones son solo expectativas/datos de prueba. La suite del Motor Literario sigue con fallos independientes que no se atribuyen a esta PR.
+
+La CI #47793905808 bajó a 48 fallos (1.672 aprobadas). Se detectó que una sustitución de expectativas había afectado al test de revisión obsoleta en lugar del test de evidencia de sujeto externo. Se corrigieron por separado: revisión/documents inválidos esperan el error de observación fuera de la misma revisión; evidencia de sujeto de otro documento espera el error específico de evidencia de sujeto. Esta corrección vuelve a ser solo de expectativas de test.

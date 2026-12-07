@@ -73,14 +73,42 @@ function safeUrl(value){
  let url;try{url=new URL(value);}catch{fail("Invalid source URL.","SOURCE_URL_INVALID");}
  if(url.protocol!=="https:"||!HOSTS.has(url.hostname))fail("Source host is not allowlisted: "+url.hostname,"SOURCE_HOST_NOT_ALLOWLISTED");
 }
-async function getBytes(url,label,max=12*1024*1024,deps={}){
+export async function getBytes(url,label,max=12*1024*1024,deps={}){
  safeUrl(url);
- const response=await(deps.fetchImpl??fetch)(url,{redirect:"follow",signal:AbortSignal.timeout(90000),headers:{accept:"*/*","user-agent":"MotorLiterario-RUNTIME30-test-validation/1.0"}});
- if(!response.ok)fail(label+" HTTP "+response.status,"SOURCE_HTTP_"+response.status);
- safeUrl(response.url||url);
- const bytes=new Uint8Array(await response.arrayBuffer());
- if(!bytes.length||bytes.length>max)fail(label+" size invalid.","SOURCE_SIZE_INVALID");
- return bytes;
+ const fetchImpl=deps.fetchImpl??fetch;
+ const sleep=deps.sleepImpl??(milliseconds=>new Promise(resolve=>setTimeout(resolve,milliseconds)));
+ let lastNetworkError=null;
+ for(let attempt=0;attempt<3;attempt++){
+  let response;
+  try{
+   response=await fetchImpl(url,{redirect:"follow",signal:AbortSignal.timeout(90000),headers:{accept:"*/*","user-agent":"MotorLiterario-RUNTIME30-test-validation/1.0"}});
+  }catch(error){
+   lastNetworkError=error;
+   if(attempt===2)break;
+   await sleep(250*(2**attempt));
+   continue;
+  }
+  if(!response.ok){
+   const retryable=response.status===408||response.status===425||response.status===429||response.status>=500;
+   if(retryable&&attempt<2){
+    await sleep(250*(2**attempt));
+    continue;
+   }
+   fail(label+" HTTP "+response.status,"SOURCE_HTTP_"+response.status);
+  }
+  safeUrl(response.url||url);
+  let bytes;
+  try{bytes=new Uint8Array(await response.arrayBuffer());}
+  catch(error){
+   lastNetworkError=error;
+   if(attempt===2)break;
+   await sleep(250*(2**attempt));
+   continue;
+  }
+  if(!bytes.length||bytes.length>max)fail(label+" size invalid.","SOURCE_SIZE_INVALID");
+  return bytes;
+ }
+ fail(label+" network acquisition failed after three bounded attempts: "+String(lastNetworkError?.name??"network error"),"SOURCE_NETWORK_RETRIES_EXHAUSTED");
 }
 async function getText(url,label,max=12*1024*1024,deps={}){
  const bytes=await getBytes(url,label,max,deps);let text;

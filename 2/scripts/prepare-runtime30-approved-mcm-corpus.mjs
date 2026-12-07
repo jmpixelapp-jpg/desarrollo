@@ -10,6 +10,7 @@ const ROOT = resolve(AREA2, "..");
 export const ALLOWLIST_PATH = resolve(ROOT, "1/data/external-corpus/authorized-literature-sources-v1.json");
 export const TARGETS_PATH = resolve(AREA2, "data/source-corpus-intake/target-registry.json");
 export const DEFAULT_OUTPUT = resolve(AREA2, ".private-training-corpus/runtime30-approved-mcm/v1");
+export const SOURCE_MANIFEST_PATH = resolve(AREA2, "data/external-training-sources/runtime30-approved-mcm-v1.manifest.json");
 export const MCM_REPOSITORY = "tideswellgroup/multilingual-classics-markdown";
 export const MCM_COMMIT = "9b46e42725b2a7409d057eed93498682a3801099";
 export const MCM_TREE_SHA = "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4";
@@ -206,17 +207,62 @@ function decodeUtf8(bytes, label) {
   try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
   catch { fail(label + " no es UTF-8 válido.", "DATA242_SOURCE_ENCODING_INVALID"); }
 }
-function validateTree(tree) {
-  if (!isObject(tree) || tree.sha !== MCM_COMMIT || tree.truncated === true || !Array.isArray(tree.tree)) {
-    fail("Git tree no coincide con el árbol fijado o viene truncado.", "DATA242_SOURCE_TREE_INVALID");
+function validateSourceManifest(manifest, selected) {
+  if (!isObject(manifest) || manifest.schemaVersion !== "1.0.0" ||
+      manifest.datasetId !== "runtime30-approved-mcm" ||
+      manifest.repository !== MCM_REPOSITORY ||
+      manifest.commitSha !== MCM_COMMIT ||
+      manifest.treeSha !== MCM_TREE_SHA ||
+      manifest.area1RegistryId !== selected.registryId ||
+      manifest.area1PolicyId !== selected.policyId ||
+      manifest.approvedSourceCount !== selected.sources.length ||
+      !Array.isArray(manifest.files) ||
+      manifest.files.length !== selected.sources.length ||
+      !Array.isArray(manifest.proofFiles) || manifest.proofFiles.length !== 3) {
+    fail("El manifiesto de blobs no coincide con la fuente o la allowlist fijadas.", "DATA242_SOURCE_MANIFEST_INVALID");
   }
-  const files = new Map();
-  for (const item of tree.tree) {
-    if (item?.type !== "blob") continue;
-    if (files.has(item.path)) fail("Ruta Git duplicada.", "DATA242_SOURCE_TREE_INVALID");
-    files.set(item.path, item);
+  const proofByPath = new Map();
+  for (const proof of manifest.proofFiles) {
+    if (!isObject(proof) || !["README.md", "LICENSE-CONTENT.md", "LICENSE-CODE.md"].includes(proof.path) ||
+        !/^[0-9a-f]{40}$/u.test(proof.gitBlobSha1 ?? "") ||
+        !Number.isInteger(proof.sizeBytes) || proof.sizeBytes < 1 ||
+        proofByPath.has(proof.path)) {
+      fail("Evidencia de licencia duplicada o inválida en el manifiesto.", "DATA242_SOURCE_MANIFEST_INVALID");
+    }
+    proofByPath.set(proof.path, proof);
   }
-  return files;
+  if (proofByPath.size !== 3) fail("Faltan documentos de evidencia del manifiesto.", "DATA242_SOURCE_MANIFEST_INVALID");
+  const bySourceId = new Map();
+  const seenPaths = new Set();
+  let totalBytes = 0;
+  for (const entry of manifest.files) {
+    if (!isObject(entry) || typeof entry.sourceId !== "string" ||
+        typeof entry.path !== "string" || !/^books\/.+\.md$/u.test(entry.path) ||
+        !/^[0-9a-f]{40}$/u.test(entry.gitBlobSha1 ?? "") ||
+        !Number.isInteger(entry.sizeBytes) || entry.sizeBytes < 1 || entry.sizeBytes > MAX_FILE_BYTES ||
+        bySourceId.has(entry.sourceId) || seenPaths.has(entry.path)) {
+      fail("Entrada de archivo inválida o duplicada en el manifiesto.", "DATA242_SOURCE_MANIFEST_INVALID");
+    }
+    bySourceId.set(entry.sourceId, entry);
+    seenPaths.add(entry.path);
+    totalBytes += entry.sizeBytes;
+  }
+  if (totalBytes !== manifest.totalBytes || totalBytes > MAX_TOTAL_BYTES) {
+    fail("El total de bytes del manifiesto no coincide con sus entradas.", "DATA242_SOURCE_MANIFEST_INVALID");
+  }
+  for (const source of selected.sources) {
+    const entry = bySourceId.get(source.sourceId);
+    if (!entry || entry.path !== source.path ||
+        entry.languageBase !== source.languageBase ||
+        entry.locale !== source.locale) {
+      fail("El manifiesto no corresponde a la allowlist de Área 1 para " + source.sourceId + ".", "DATA242_SOURCE_MANIFEST_ALLOWLIST_MISMATCH");
+    }
+  }
+  return Object.freeze({
+    filesBySourceId: bySourceId,
+    proofByPath,
+    totalBytes
+  });
 }
 function validateRights(readme, contentLicense, codeLicense) {
   if (!/public domain/iu.test(readme) ||
@@ -229,34 +275,32 @@ function validateRights(readme, contentLicense, codeLicense) {
 }
 export async function prepareRuntime30ApprovedMcmCorpus(options = {}, dependencies = {}) {
   const selected = selectArea1McmAllowlist(options.registry, options.targetRegistry, { strictCounts: dependencies.strictCounts !== false });
+  const sourceManifest = validateSourceManifest(options.sourceManifest, selected);
   const limit = options.limit;
   if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > selected.sources.length)) throw new RangeError("limit fuera del rango de fuentes MCM aprobadas.");
   const sources = limit ? selected.sources.slice(0, limit) : selected.sources;
   const fetchImpl = dependencies.fetchImpl ?? fetch;
-  const apiFetch = async url => {
-    const response = await fetchImpl(url, {
-      method: "GET", redirect: "error",
-      headers: { accept: "application/vnd.github+json", "user-agent": USER_AGENT },
-      signal: AbortSignal.timeout(30000)
-    });
-    if (!response.ok) fail("GitHub API HTTP " + response.status + ".", "DATA242_GITHUB_API_FAILED");
-    return Buffer.from(await response.arrayBuffer());
-  };
-  const commitUrl = "https://api.github.com/repos/" + MCM_REPOSITORY + "/git/commits/" + MCM_COMMIT;
-  const treeUrl = "https://api.github.com/repos/" + MCM_REPOSITORY + "/git/trees/" + MCM_COMMIT + "?recursive=1";
-  const commit = JSON.parse((await apiFetch(commitUrl)).toString("utf8"));
-  if (commit.sha !== MCM_COMMIT || commit.tree?.sha !== MCM_TREE_SHA) fail("Commit/tree SHA no coincide con el pin MCM.", "DATA242_SOURCE_COMMIT_INVALID");
-  const tree = JSON.parse((await apiFetch(treeUrl)).toString("utf8"));
-  const treeFiles = validateTree(tree);
-  const proofs = await Promise.all(["README.md", "LICENSE-CONTENT.md", "LICENSE-CODE.md"].map(path => fetchBytes(rawUrl(path), { fetchImpl })));
-  validateRights(decodeUtf8(proofs[0], "README"), decodeUtf8(proofs[1], "LICENSE-CONTENT"), decodeUtf8(proofs[2], "LICENSE-CODE"));
+  const proofByName = new Map();
+  for (const proofName of ["README.md", "LICENSE-CONTENT.md", "LICENSE-CODE.md"]) {
+    const proof = sourceManifest.proofByPath.get(proofName);
+    const bytes = await fetchBytes(rawUrl(proofName), { fetchImpl, retries: options.retries ?? 2 });
+    if (bytes.length !== proof.sizeBytes || gitBlobSha1(bytes) !== proof.gitBlobSha1) {
+      fail("El hash/tamaño del documento de licencia no coincide: " + proofName, "DATA242_RIGHTS_PROOF_HASH_MISMATCH");
+    }
+    proofByName.set(proofName, decodeUtf8(bytes, proofName));
+  }
+  validateRights(
+    proofByName.get("README.md"),
+    proofByName.get("LICENSE-CONTENT.md"),
+    proofByName.get("LICENSE-CODE.md")
+  );
   let acquiredBytes = 0;
   const records = await mapLimit(sources, options.concurrency ?? MAX_WORKERS, async source => {
-    const entry = treeFiles.get(source.path);
-    if (!entry || !/^[0-9a-f]{40}$/u.test(entry.sha ?? "") || !Number.isInteger(entry.size) ||
-        entry.size < 1 || entry.size > MAX_FILE_BYTES) fail("Archivo MCM no aparece en Git tree o supera límites.", "DATA242_TREE_ENTRY_INVALID");
+    const entry = sourceManifest.filesBySourceId.get(source.sourceId);
     const bytes = await fetchBytes(rawUrl(source.path), { fetchImpl, retries: options.retries ?? 2 });
-    if (bytes.length !== entry.size || gitBlobSha1(bytes) !== entry.sha) fail("Git blob SHA-1/tamaño no coincide para fuente MCM.", "DATA242_BLOB_HASH_MISMATCH");
+    if (bytes.length !== entry.sizeBytes || gitBlobSha1(bytes) !== entry.gitBlobSha1) {
+      fail("Git blob SHA-1/tamaño no coincide para fuente MCM.", "DATA242_BLOB_HASH_MISMATCH");
+    }
     acquiredBytes += bytes.length;
     if (acquiredBytes > MAX_TOTAL_BYTES) fail("Se superó el presupuesto total de descarga.", "DATA242_BYTE_BUDGET_EXCEEDED");
     const rawText = decodeUtf8(bytes, source.sourceId);
@@ -272,20 +316,21 @@ export async function prepareRuntime30ApprovedMcmCorpus(options = {}, dependenci
     const paragraphs = prepared.text.split(/\n{2,}/u).filter(p => p.trim().length > 0);
     return Object.freeze({
       schemaVersion: "1.0.0", datasetId: "runtime30-approved-mcm",
-      recordId: sha256(Buffer.from(source.sourceId + ":" + entry.sha, "utf8")),
+      recordId: sha256(Buffer.from(source.sourceId + ":" + entry.gitBlobSha1, "utf8")),
       sourceId: source.sourceId, languageBase: source.languageBase,
       sourceLocale: source.locale, targetVariantTag: targetTag, exactTargetTagMatch: targetTag !== null,
       document: { title: f.title, author: f.author, year: f.year ?? null, sourceProvider: f.source ?? null, sourceUrl: f.source_url },
       source: {
         repository: MCM_REPOSITORY, commit: MCM_COMMIT, treeSha: MCM_TREE_SHA,
-        path: source.path, gitBlobSha1: entry.sha, sizeBytes: bytes.length,
+        path: source.path, gitBlobSha1: entry.gitBlobSha1, sizeBytes: bytes.length,
         sourceSha256: sha256(bytes), sourceUrl: rawUrl(source.path)
       },
       rights: {
         rightsBasis: "public-domain-in-united-states", workLicense: source.workLicense,
         collectionLicense: source.collectionLicense, jurisdiction: source.rightsJurisdiction ?? "United States",
-        publicDomainVerifiedInArea1Allowlist: true, area1RegistryId: selected.registryId,
-        area1PolicyId: selected.policyId, runtime30PrivateTrainingApproved: true,
+        publicDomainVerifiedInArea1Allowlist: true,
+        area1RegistryId: selected.registryId, area1PolicyId: selected.policyId,
+        runtime30PrivateTrainingApproved: true,
         licenseEvidenceUrl: source.licenseProofUrl, sourceProofUrl: source.sourceProofUrl ?? null,
         attributionRetained: true,
         limitation: "No worldwide public-domain assertion; retain the jurisdiction recorded in the owner allowlist."
@@ -380,8 +425,17 @@ async function main() {
     process.stdout.write("DATA-242: node scripts/prepare-runtime30-approved-mcm-corpus.mjs [--output=PATH] [--limit=N] [--concurrency=1..4]\n");
     return;
   }
-  const [registryText, targetsText] = await Promise.all([readFile(ALLOWLIST_PATH, "utf8"), readFile(TARGETS_PATH, "utf8")]);
-  const result = await prepareRuntime30ApprovedMcmCorpus({ ...args, registry: JSON.parse(registryText), targetRegistry: JSON.parse(targetsText) });
+  const [registryText, targetsText, manifestText] = await Promise.all([
+    readFile(ALLOWLIST_PATH, "utf8"),
+    readFile(TARGETS_PATH, "utf8"),
+    readFile(SOURCE_MANIFEST_PATH, "utf8")
+  ]);
+  const result = await prepareRuntime30ApprovedMcmCorpus({
+    ...args,
+    registry: JSON.parse(registryText),
+    targetRegistry: JSON.parse(targetsText),
+    sourceManifest: JSON.parse(manifestText)
+  });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

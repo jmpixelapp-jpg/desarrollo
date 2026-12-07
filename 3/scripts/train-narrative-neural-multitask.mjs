@@ -141,6 +141,13 @@ const report={
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
   trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort(),byLanguage:trainingCoverageBreakdown.byLanguage,byVariant:trainingCoverageBreakdown.byVariant,byLanguageVariant:trainingCoverageBreakdown.byLanguageVariant},
   trainingPairSufficiency,
+  robustTrainingCoverage:{
+    independentWorkThreshold:8,
+    supportedLanguageVariantPairs:trainingPairSufficiency.pairsWithAtLeastEightIndependentWorks,
+    targetLanguageVariantPairs:targetVariantTags.length,
+    coveragePercent:trainingPairSufficiency.pairsWithAtLeastEightIndependentWorks/targetVariantTags.length*100,
+    insufficientlySupportedPairs:trainingPairSufficiency.pairsBelowEightIndependentWorks
+  },
   trainingTaskClassDistribution:trainingCoverageBreakdown.taskLabelCounts,
   calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
   evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
@@ -183,5 +190,5 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
-  trainingCoverage:report.trainingCoverage,trainingPairSufficiency:report.trainingPairSufficiency,evaluationCoverage:report.evaluationCoverage
+  trainingCoverage:report.trainingCoverage,trainingPairSufficiency:report.trainingPairSufficiency,robustTrainingCoverage:report.robustTrainingCoverage,evaluationCoverage:report.evaluationCoverage
 },null,2));

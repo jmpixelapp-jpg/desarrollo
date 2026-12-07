@@ -4,7 +4,7 @@
 - Controles: límite entre 1 y 512 puntos de código, top-k entre 1 y 32, temperatura greedy o top-k, semilla reproducible y exclusión del token desconocido durante la salida.
 - La generación exige un tag canónico exacto con embedding en el checkpoint. Una variante regional sin embedding exacto no puede utilizar fallback base para generación.
 - Se añadieron pruebas de repetibilidad, longitud acotada, modo greedy, límites de configuración y rechazo de idioma/variante no entrenados.
-- **Validación:** pendiente de la CI de esta rama. No se declara compilación ni pruebas aprobadas hasta recibir los resultados.
+- **Validación inicial:** el primer build TypeScript pasó, pero la suite detectó una regresión en el rechazo de prompts de solo espacios (2.416/2.417 pruebas aprobadas). Se corrigió el validador; la nueva ejecución CI sigue pendiente.
 - **Alcance:** continuación carácter a carácter; no equivale a generación semántica, fluidez, gramática o comprensión. No cambia pesos ni arquitectura.
 - **Próximo paso:** ejecutar la CI completa y el entrenamiento privado autorizado sobre el mismo commit; comprobar métricas por idioma, cobertura de vocabulario del holdout y persistencia del checkpoint privado.
 

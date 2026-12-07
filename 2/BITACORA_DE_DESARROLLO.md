@@ -1,3 +1,12 @@
+## 2026-12-07 — DATA-262: presencia de fuentes externas para 30/30 idiomas base
+
+- Cruce del catálogo DATA-30 con dos campañas: Tatoeba CC0 aportó 20 códigos base (`ar,bn,cs,da,de,en,es,fr,he,hi,it,ja,nl,no,pl,pt,ru,sv,uk,zh`) y ELTeC-rom + MOT v1.11 + Tamil IndicCorpV2 CC0 aportó los 10 ausentes (`ro,el,fa,id,ko,th,tr,ur,vi,ta`).
+- El conjunto combinado coincide exactamente con los 30 códigos `SOURCE_CORPUS_LANGUAGE_CODES`: **presencia de fuente 30/30**, distribuida entre corpus y checkpoints separados; no es un corpus unificado.
+- Tatoeba: 2.959 frases originales aceptadas, pero volumen desigual (ar=2, ja=2, zh=1, cs=4, no=5, etc.). ELTeC: 88 documentos; MOT: 1.172.295 leídos / 815.866 usados en ocho idiomas; Tamil: 546.966 filas leídas / 294.651 elegibles.
+- Las tareas entrenadas no son equivalentes: Tatoeba incluye reconocimiento y proxies débiles; ELTeC/MOT/Tamil, continuación débil; UN, traducción supervisada en seis idiomas.
+- **0/97 variantes regionales demostradas** por estas campañas. La presencia 30/30 no implica volumen suficiente ni competencia lingüística.
+- Informe: [DATA-262](docs/DATA_262_CROSS_SOURCE_30_LANGUAGE_ACQUISITION_COVERAGE_2026-12-07.md). Próximo paso: ampliar fuentes para idiomas de baja representación y adquirir evidencia exacta para variantes regionales.
+
 ## 2026-12-07 — DATA-260: experimento de capacidad para traducción UN
 
 - Tras verificar el entrenamiento de 1.200 filas (32.610 updates, dev 55,54%, test 56,36%, exact match 0%), se prepara una comparación controlada con la misma muestra determinista, particiones, semilla y objetivo.

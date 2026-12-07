@@ -79,6 +79,11 @@ export interface NarrativeNeuralExternalRightsLayer {
   /** Explicitly preserves CC BY-SA obligations for any downstream adaptation/distribution. */
   readonly shareAlikeRequired?: boolean;
 }
+const isRealIsoCalendarDate = (value: unknown): value is string => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 const normalizeLicenseId = (licenseId: string): string =>
   licenseId.trim().toUpperCase().replace(/[\s_]+/gu, "-");
 const ATTRIBUTION_LICENSES = new Set([
@@ -140,7 +145,6 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
       throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
     }
-    const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
     const manifestIssues: string[] = [];
     if (!manifest) manifestIssues.push("rightsManifest");
@@ -166,7 +170,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       if (!manifest.permissions || typeof manifest.permissions.redistribution !== "boolean") manifestIssues.push("permissions.redistribution");
       if (manifest.privacyReview?.status !== "approved") manifestIssues.push("privacyReview.status");
       if (!manifest.privacyReview?.reviewerReference?.trim()) manifestIssues.push("privacyReview.reviewerReference");
-      if (!datePattern.test(manifest.privacyReview?.reviewedAt ?? "")) manifestIssues.push("privacyReview.reviewedAt");
+      if (!isRealIsoCalendarDate(manifest.privacyReview?.reviewedAt)) manifestIssues.push("privacyReview.reviewedAt");
       if (!https(manifest.privacyReview?.evidenceUrl)) manifestIssues.push("privacyReview.evidenceUrl");
       if (!manifest.privacyReview?.method?.trim()) manifestIssues.push("privacyReview.method");
       if (!manifest.retention?.trim()) manifestIssues.push("retention");
@@ -181,7 +185,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     if (item.variant !== item.language) {
       const review = item.variantReview;
       if (!review || review.status !== "approved" || !review.reviewerReference?.trim() ||
-          !datePattern.test(review.reviewedAt) || !review.method?.trim() || !https(review.evidenceUrl)) {
+          !isRealIsoCalendarDate(review.reviewedAt) || !review.method?.trim() || !https(review.evidenceUrl)) {
         throw new TypeError("Revisión de variante ausente o no aprobada en línea " + (i + 1) + ".");
       }
     }
@@ -190,7 +194,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       typeof annotation.method !== "string" || !annotation.method.trim() ||
       !annotation.licenseId || !permittedAnnotationLicense(annotation.licenseId) || annotation.rightsVerified !== true ||
       typeof annotation.rightsEvidenceUrl !== "string" || !/^https:\/\//u.test(annotation.rightsEvidenceUrl) ||
-      !annotation.reviewerReference?.trim() || !datePattern.test(annotation.reviewedAt) ||
+      !annotation.reviewerReference?.trim() || !isRealIsoCalendarDate(annotation.reviewedAt) ||
       manifest.annotationLicenseId !== annotation.licenseId) {
       throw new TypeError("Procedencia/licencia de las etiquetas externas no verificada en línea " + (i + 1) + ".");
     }

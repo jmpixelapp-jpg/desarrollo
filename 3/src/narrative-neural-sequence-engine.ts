@@ -442,7 +442,8 @@ export class NarrativeNeuralSequenceEngine {
         "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
-      const matched=this.predict(ex.task,ex.text,0).label===ex.label;if(matched)correct+=1;
+      const memoryState=this.advanceMemory(ex.text,ex.language,ex.variant);
+      const matched=this.predictFromMemoryState(ex.task,memoryState,0).label===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
     }

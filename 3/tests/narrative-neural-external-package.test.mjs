@@ -6,10 +6,15 @@ function requireAttribution(value, layerIndex, attributionText) {
  value.rightsManifest.attributionText=attributionText;
  value.rightsManifest.rightsLayers[layerIndex].attributionRequired=true;
  value.rightsManifest.rightsLayers[layerIndex].attributionText=attributionText;
+ const transcription=value.rightsManifest.rightsLayers.find(layer=>layer.layer==="transcription");
+ if(transcription && transcription.licenseId===value.rightsManifest.textLicenseId) {
+  transcription.attributionRequired=true;
+  transcription.attributionText=attributionText;
+ }
 }
 function item(id,status="weak"){
  return {id,task:"event",text:"The traveller opened the gate and entered the city.",label:"event",language:"en",variant:"en-US",
-  provenance:{origin:"external-corpus",sourceId:"wikisource-work-001",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
+  provenance:{origin:"external-corpus",sourceId:"wikimedia-wikisource",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
   continuity:{continuityId:"work-001",sequenceIndex:0},
   rightsManifest:{provider:"Wikisource",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
@@ -147,12 +152,15 @@ test("strict training admission enforces independently reviewed rights for every
  pdUnderlyingOutsideBrazil.provenance.jurisdiction="US";
  for(const layer of pdUnderlyingOutsideBrazil.rightsManifest.rightsLayers) layer.rightsReview.jurisdiction="US";
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([pdUnderlyingOutsideBrazil]),/Derechos por capa/u);
- const publicDomainMark=item("strict-public-domain-mark");
- publicDomainMark.provenance.licenseId="CC0-1.0";
- publicDomainMark.rightsManifest.textLicenseId="CC0-1.0";
- publicDomainMark.rightsManifest.rightsLayers[0].licenseId="CC0-1.0";
- publicDomainMark.rightsManifest.rightsLayers[1].licenseId="Public Domain Mark 1.0";
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([publicDomainMark]).length,1);
+ const cc0WorkOutsideBrazil=item("strict-cc0-work-outside-brazil");
+ cc0WorkOutsideBrazil.provenance.licenseId="CC0-1.0";
+ cc0WorkOutsideBrazil.rightsManifest.textLicenseId="CC0-1.0";
+ cc0WorkOutsideBrazil.rightsManifest.rightsLayers[0].licenseId="CC0-1.0";
+ cc0WorkOutsideBrazil.rightsManifest.rightsLayers[1].licenseId="CC0-1.0";
+ cc0WorkOutsideBrazil.rightsManifest.jurisdiction="US";
+ cc0WorkOutsideBrazil.provenance.jurisdiction="US";
+ for(const layer of cc0WorkOutsideBrazil.rightsManifest.rightsLayers) layer.rightsReview.jurisdiction="US";
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([cc0WorkOutsideBrazil]).length,1);
  const noTranscription=item("strict-no-transcription");
  noTranscription.rightsManifest.rightsLayers=noTranscription.rightsManifest.rightsLayers.filter(layer=>layer.layer!=="transcription");
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noTranscription]),/Derechos por capa/u);

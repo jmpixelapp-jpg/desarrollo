@@ -16,10 +16,11 @@ function externalRightsFixture(textLicenseId="CC0-1.0"){
     rightsReview:{status:"approved",reviewerReference:"fixture-reviewer-"+name,reviewedAt:"2026-12-07",
       method:"fixture layer review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+name},
     attributionRequired:requiresAttribution,
-    ...(requiresAttribution?{attributionText:"Author, title, source URL, "+textLicenseId}:{})
+    ...(requiresAttribution?{attributionText:"Author, title, source URL, "+textLicenseId}:{}),
+    ...(name==="transcription" && textLicenseId.startsWith("CC-BY-SA-")?{shareAlikeRequired:true}:{})
   });
   return {
-    provider:"approved-source",title:"Licensed narrative work",authorOrRightsholder:"Example author",
+    provider:"Wikisource",title:"Licensed narrative work",authorOrRightsholder:"Example author",
     sourceUrl:"https://example.org/source",release:"1.0.0",retrievedAt:"2026-12-07T00:00:00Z",
     checksumSha256:"c".repeat(64),textLicenseId,annotationLicenseId:"project-owned-internal",
     jurisdiction:"Brazil",
@@ -31,7 +32,7 @@ function externalRightsFixture(textLicenseId="CC0-1.0"){
     rightsLayers:[
       layer("text",textLicenseId,attributionRequired),
       layer("underlying-work","public-domain"),
-      layer("transcription","CC0-1.0"),
+      layer("transcription",textLicenseId,attributionRequired),
       layer("annotation","project-owned-internal")
     ]
   };
@@ -224,7 +225,7 @@ test("admits per-layer rights-reviewed commercial licenses and blocks incompatib
   const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
     id:"external-"+licenseId,
-    provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-source",
+    provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"wikimedia-wikisource",
       workId:"external-work",release:"1.0.0",licenseId,rightsVerified:true,
       rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil"},
     continuity:{continuityId:"external-work",sequenceIndex:0},
@@ -248,15 +249,15 @@ test("admits per-layer rights-reviewed commercial licenses and blocks incompatib
   noDerivatives.rightsManifest.rightsLayers[0].permissions.training=false;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([noDerivatives,...train.slice(1)],{allowSyntheticTestData:true}),
     /Derechos por capa/u);
-  const mit=makeExternal();
-  mit.rightsManifest.annotationLicenseId="MIT";
-  mit.rightsManifest.rightsLayers[3].licenseId="MIT";
-  mit.rightsManifest.rightsLayers[3].attributionRequired=true;
-  mit.rightsManifest.rightsLayers[3].attributionText="Copyright holder and MIT permission notice";
-  mit.rightsManifest.attributionRequired=true;
-  mit.rightsManifest.attributionText="Copyright holder and MIT permission notice";
-  mit.annotationProvenance={...externalAnnotationFixture(),licenseId:"MIT"};
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}));
+  const shareAlike=makeExternal("CC-BY-SA-4.0");
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([shareAlike,...train.slice(1)],{allowSyntheticTestData:true}));
+  const unknown=makeExternal("CUSTOM-UNKNOWN-LICENSE");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([unknown,...train.slice(1)],{allowSyntheticTestData:true}),
+    /Corpus externo bloqueado/u);
+  const wrongSource=makeExternal();
+  wrongSource.provenance.sourceId="unreviewed-source";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([wrongSource,...train.slice(1)],{allowSyntheticTestData:true}),
+    /Corpus externo bloqueado/u);
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);

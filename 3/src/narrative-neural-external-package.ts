@@ -60,15 +60,21 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly attributionRequired: boolean;
   readonly attributionText?: string;
 }
-const permittedTrainingLicense = (licenseId: string): boolean => {
-  const normalized = licenseId.trim().toUpperCase();
-  // COMPRENSIÓN-30 accepts individually reviewed licenses only when the
-  // evidence for every applicable layer grants the requested operations.
-  // Public-domain claims additionally require the project's Brazil proof.
-  return normalized.length > 0 && !["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized);
-};
+const normalizeLicenseId = (licenseId: string): string =>
+  licenseId.trim().toUpperCase().replace(/[\\s_]+/gu, "-");
+const NARRATIVE_TEXT_LICENSES = new Set([
+  "CC0-1.0", "PUBLIC-DOMAIN",
+  "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"
+]);
+const NARRATIVE_WORK_LICENSES = new Set(["CC0-1.0", "PUBLIC-DOMAIN"]);
+const ATTRIBUTION_LICENSES = new Set([
+  "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"
+]);
+const SHARE_ALIKE_LICENSES = new Set(["CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
+const permittedTrainingLicense = (licenseId: string): boolean =>
+  NARRATIVE_TEXT_LICENSES.has(normalizeLicenseId(licenseId));
 const permittedAnnotationLicense = (licenseId: string): boolean =>
-  permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
+  permittedTrainingLicense(licenseId) || normalizeLicenseId(licenseId) === "PROJECT-OWNED-INTERNAL";
 const excludedProvider = (value: string): boolean => {
   const normalized = value.toLowerCase().replace(/[^a-z0-9]/gu, "");
   return normalized.includes("commonvoice") || normalized.includes("mozilla") ||
@@ -104,11 +110,13 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         item.provenance.purpose !== expectedPurpose) {
       throw new TypeError("Ejemplo externo, tarea o partición/purpose inválidos en línea " + (i + 1) + ".");
     }
-    if (excludedProvider(item.provenance.sourceId) || excludedProvider(manifest?.provider ?? "") ||
+    if (item.provenance.sourceId !== "wikimedia-wikisource" ||
+        !/wikisource/iu.test(manifest?.provider ?? "") ||
+        excludedProvider(item.provenance.sourceId) || excludedProvider(manifest?.provider ?? "") ||
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
+      throw new TypeError("Corpus externo bloqueado: fuente narrativa no admitida o licencia fuera del registro Wikisource (PD/CC0/CC BY/CC BY-SA).");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
@@ -223,6 +231,9 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       layer.permissions?.evaluation === true && layer.permissions?.commercialUse === true &&
       typeof layer.permissions.redistribution === "boolean" &&
       typeof layer.attributionRequired === "boolean" &&
+      (!ATTRIBUTION_LICENSES.has(normalizeLicenseId(layer.licenseId)) ||
+        layer.attributionRequired === true && typeof layer.attributionText === "string" && layer.attributionText.trim()) &&
+      (!SHARE_ALIKE_LICENSES.has(normalizeLicenseId(layer.licenseId)) || layer.shareAlikeRequired === true) &&
       (!layer.attributionRequired || typeof layer.attributionText === "string" && layer.attributionText.trim()));
     const textLayers = layers.filter(layer => layer.layer === "text");
     const annotationLayers = layers.filter(layer => layer.layer === "annotation");
@@ -235,16 +246,17 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       return normalized === "PUBLIC-DOMAIN" || normalized === "PUBLIC-DOMAIN-MARK-1.0" ||
         normalized === "PDM-1.0";
     };
-    const publicDomainClaimed = layers.some(layer => isPublicDomainLicense(layer.licenseId));
-    const brazilPublicDomain = !publicDomainClaimed ||
-      /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction) &&
-      underlyingWorkLayers.length === 1 && isPublicDomainLicense(underlyingWorkLayers[0]!.licenseId);
+    const underlyingWorkLicense = underlyingWorkLayers.length === 1
+      ? normalizeLicenseId(underlyingWorkLayers[0]!.licenseId) : "";
+    const underlyingWorkAllowed = NARRATIVE_WORK_LICENSES.has(underlyingWorkLicense);
+    const brazilPublicDomain = underlyingWorkLicense !== "PUBLIC-DOMAIN" ||
+      /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction);
     const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
       layers.some(layer => layer.layer === "underlying-work") &&
       layers.some(layer => layer.layer === "transcription");
     if (!validLayers || textLayers.length !== 1 || textLayers[0]!.licenseId !== manifest.textLicenseId ||
         annotationLayers.length !== 1 || annotationLayers[0]!.licenseId !== manifest.annotationLicenseId ||
-        underlyingWorkLayers.length !== 1 || representationLayers.length === 0 ||
+        underlyingWorkLayers.length !== 1 || !underlyingWorkAllowed || representationLayers.length === 0 ||
         !brazilPublicDomain || !wikisourceComplete || attributionRequired !== manifest.attributionRequired) {
       throw new TypeError("Derechos por capa incompletos o incompatibles en línea " + (index + 1) + ".");
     }

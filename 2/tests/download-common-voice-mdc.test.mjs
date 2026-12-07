@@ -145,3 +145,24 @@ test("refuses to update a symlink as a private manifest", async () => {
     await rm(directory, {recursive:true, force:true});
   }
 });
+
+
+test("admits the independently verified Polish v27 CC0 locale by exact tag and dataset ID", () => {
+  const polish = {
+    languageTag:"pl", baseLanguage:"pl", datasetId:"cmu5wsxwp00e0nq07m8v0274j",
+    datasetUrl:"https://mozilladatacollective.com/datasets/cmu5wsxwp00e0nq07m8v0274j",
+    license:"CC0-1.0", release:"v27.0", verifiedAt:"2026-12-07"
+  };
+  const source = {
+    datasetId:"mozilla-common-voice",
+    status:"approved-text-only-bulk-directory-import",
+    verifiedRelease:"v27.0",
+    license:"CC0-1.0",
+    requiresPerLocaleDatasetManifest:true,
+    importFields:["sentence"],
+    excludedFields:["audio","client_id","age","gender"],
+    releaseDiscovery:{verifiedPublishedLocales:[polish]}
+  };
+  assert.deepEqual(validateCommonVoiceLocaleRecord(source,"pl"),polish);
+  assert.throws(() => validateCommonVoiceLocaleRecord(source,"pl-PL"), /No existe una atestación CC0 exacta/u);
+});

@@ -50,6 +50,11 @@ function validateRightsManifest(record, narrativeTraining) {
     fail("el manifiesto de derechos o privacidad no coincide con la página preparada " + record.documentId + ".");
   }
   const layers = manifest.rightsLayers;
+  const restrictedLayer = layers.find(layer => isPlainRecord(layer) &&
+    typeof layer.licenseId === "string" &&
+    ["NC", "ND", "NONCOMMERCIAL", "NODERIVATIVES"].some(token =>
+      layer.licenseId.toUpperCase().split(/[-_\\s]+/u).includes(token)));
+  if (restrictedLayer) fail("la licencia de una capa de derechos contiene NC/ND y no permite el uso previsto.");
   if (layers.length < 3 || layers.some(layer => !isPlainRecord(layer) || layer.layer === "annotation" ||
       typeof layer.licenseId !== "string" || !layer.licenseId.trim() ||
       ["NC", "ND", "NONCOMMERCIAL", "NODERIVATIVES"].some(token =>
@@ -75,7 +80,7 @@ function validateRightsManifest(record, narrativeTraining) {
       work[0].rightsReview.evidenceUrl !== source.rightsReview.evidenceUrl) {
     fail("las capas text/underlying-work/transcription no coinciden con las licencias y revisiones fijadas.");
   }
-  if (source.workLicense === "public-domain" && !/\\bBrazil\\b|\\bBR\\b/iu.test(manifest.jurisdiction)) {
+  if (source.workLicense === "public-domain" && !/\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction)) {
     fail("la obra declarada public-domain no tiene verificación de dominio público en Brasil.");
   }
   const requiresAttribution = layers.some(layer => layer.attributionRequired);

@@ -40,6 +40,13 @@ async function download(url,path,expectedSize){
  await pipeline(Readable.fromWeb(response.body),createWriteStream(path,{flags:"wx",mode:0o600}));
  const info=await stat(path);if(info.size!==expectedSize)throw new Error("Downloaded size mismatch: "+info.size+" != "+expectedSize);
 }
+export function parseAndHashDocumentBytes(rawBytes) {
+ const bytes = Buffer.from(rawBytes);
+ let text;
+ try { text = new TextDecoder("utf-8", {fatal:true}).decode(bytes); }
+ catch { throw new Error("MOT JSON document contains invalid UTF-8 bytes."); }
+ return {document:JSON.parse(text),sha256:sha(bytes)};
+}
 export function validateTarListing(verboseLines, entryCount = verboseLines.length) {
  if (!Array.isArray(verboseLines) || verboseLines.length !== entryCount) throw new Error("Tar verbose listing count mismatch.");
  for (const line of verboseLines) {
@@ -108,11 +115,11 @@ async function main(){
    let documentsRead=0,documentsUsed=0,examples=0;
    for(const file of files){
     const info=await stat(file);if(info.size>MAX_JSON)continue;
-    let doc;try{doc=JSON.parse(await readFile(file,"utf8"));}catch{continue;}
+    let parsed;try{parsed=parseAndHashDocumentBytes(await readFile(file));}catch{continue;}
+    const {document:doc,sha256:rawHash}=parsed;
     documentsRead++;
     if(doc.content_type!=="article"||doc.site_language!==source.iso3)continue;
     const rel=relative(dest,file).split(sep).join("/");
-    const rawHash=sha(JSON.stringify(doc));
     const built=buildRows(doc,source,rel,rawHash);if(!built||!built.rows.length)continue;
     documentsUsed++;examples+=built.rows.length;
     for(const row of built.rows)pushReservoir(state,seen,random,built.split,{...row,provenance:{...row.provenance,sourceArchiveSha256:archiveHash}});

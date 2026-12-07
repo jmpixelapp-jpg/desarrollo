@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
 import { understandMultilingualDocument, type MultilingualDocumentUnderstandingOptions, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
+import type { NarrativeNeuralSequenceMemorySession } from "./narrative-neural-memory-session.js";
 import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 import { buildNarrativeWorkContext, type NarrativeWorkContextReport } from "./narrative-work-context.js";
 import { auditNarrativeEventChains, type NarrativeEventChainAuditReport } from "./narrative-event-chain-audit.js";
@@ -45,6 +47,8 @@ export interface MultilingualProjectDocumentInput {
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
   readonly semanticAnnotations?: MultilingualDocumentUnderstandingOptions["semanticAnnotations"];
   readonly comprehensionDrafts?: Omit<MultilingualComprehensionCandidatePipelineInput, "snapshot" | "baseUnderstanding">;
+  /** Orden editorial explícito; necesario para propagar memoria recurrente entre capítulos. */
+  readonly chapterOrder?: number;
 }
 export type MultilingualProjectComprehensionReviewItem =
   | Readonly<{documentId:string;revision:number;module:"morphosyntax";task:MultilingualComprehensionCandidatePipelineReport["humanReviewQueue"]["morphosyntax"][number]}>
@@ -77,6 +81,10 @@ export interface MultilingualProjectUnderstandingReport {
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
+    neuralDocuments: number;
+    neuralMemoryDocuments: number;
+    neuralEvidenceCandidates: number;
+    neuralEvidenceAbstentions: number;
     comprehensionCandidateDocuments: number;
     comprehensionCandidateModulesExecuted: number;
     comprehensionHumanReviewTasks: number;
@@ -174,6 +182,50 @@ function canonicalId(value: unknown, label: string): asserts value is string {
 }
 
 /**
+ * Runs the original project-wide analysis while carrying the project's own
+ * recurrent neural state across explicitly ordered chapters. Chapter order is
+ * supplied by the caller; it is never inferred from array order or timestamps.
+ */
+export async function understandMultilingualProjectWithNeuralMemory(
+  input: Omit<Parameters<typeof understandMultilingualProject>[0], "neuralReports">,
+  session: Pick<NarrativeNeuralSequenceMemorySession, "analyzeChapter">
+): Promise<MultilingualProjectUnderstandingReport> {
+  if (!input || typeof input !== "object" || !session || typeof session.analyzeChapter !== "function") {
+    throw new TypeError("Se requieren un proyecto y una sesión de memoria neuronal.");
+  }
+  if (!Array.isArray(input.documents) || input.documents.length < 1 ||
+      input.documents.length > MAX_MULTILINGUAL_PROJECT_DOCUMENTS) {
+    throw new RangeError("documents debe contener entre 1 y 1.000 snapshots.");
+  }
+  const seenOrders = new Set<string>();
+  const ordered = input.documents.map((item, index) => {
+    if (!item?.snapshot || !Number.isSafeInteger(item.chapterOrder) || (item.chapterOrder ?? -1) < 0) {
+      throw new TypeError("documents[" + index + "] requiere snapshot y chapterOrder entero explícito.");
+    }
+    const narrativeId = item.snapshot.narrativeId ?? item.snapshot.documentId;
+    canonicalId(narrativeId, "snapshot.narrativeId");
+    const orderKey = narrativeId + "\u001f" + item.chapterOrder;
+    if (seenOrders.has(orderKey)) throw new RangeError("chapterOrder duplicado dentro de narrativeId: " + narrativeId);
+    seenOrders.add(orderKey);
+    return { item, narrativeId, chapterOrder: item.chapterOrder as number };
+  }).sort((a, b) => a.narrativeId < b.narrativeId ? -1 : a.narrativeId > b.narrativeId ? 1 :
+    a.chapterOrder - b.chapterOrder || (a.item.snapshot.documentId < b.item.snapshot.documentId ? -1 : 1));
+  const reports: MultilingualDocumentUnderstandingReport[] = [];
+  for (const entry of ordered) {
+    reports.push(await session.analyzeChapter(entry.item.snapshot, {
+      entityMentions: (entry.item.entityMentions ?? []).map((mention: ProjectEntityMention) => ({
+        entityId: mention.entityId, entityKind: mention.entityKind,
+        status: mention.status, annotationOrigin: mention.annotationOrigin,
+        evidence: mention.evidence
+      })),
+      ...(entry.item.pronounAntecedents ? { pronounAntecedents: entry.item.pronounAntecedents } : {}),
+      ...(entry.item.semanticAnnotations ? { semanticAnnotations: entry.item.semanticAnnotations } : {})
+    }));
+  }
+  return understandMultilingualProject({ ...input, neuralReports: reports });
+}
+
+/**
  * Runs the complete-document interpretation pass for an ordered project document set,
  * then composes cross-document character recurrence from upstream entity IDs.
  * It never merges identities, concatenates offsets, or infers chronology from file order.
@@ -193,6 +245,8 @@ export function understandMultilingualProject(input: {
   readonly interpretationRevisions?: readonly NarrativeInterpretationRevisionInput[];
   readonly perspectiveClaims?: readonly NarrativeClaimPerspectiveInput[];
   readonly characterArcAnnotations?: readonly NarrativeCharacterArcAnnotation[];
+  /** Informes exactos ya calculados por una sesión recurrente de capítulos. */
+  readonly neuralReports?: readonly MultilingualDocumentUnderstandingReport[];
 }): MultilingualProjectUnderstandingReport {
   if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
   canonicalId(input.projectId, "projectId");
@@ -206,6 +260,21 @@ export function understandMultilingualProject(input: {
   if (!Array.isArray(input.documents) || input.documents.length < 1 ||
       input.documents.length > MAX_MULTILINGUAL_PROJECT_DOCUMENTS) {
     throw new RangeError("documents debe contener entre 1 y 1.000 snapshots.");
+  }
+  const neuralReportsByDocument = new Map<string, MultilingualDocumentUnderstandingReport>();
+  if (input.neuralReports !== undefined) {
+    if (!Array.isArray(input.neuralReports) || input.neuralReports.length !== input.documents.length) {
+      throw new RangeError("neuralReports debe contener exactamente un informe por snapshot.");
+    }
+    for (const report of input.neuralReports) {
+      if (!report || report.projectId !== input.projectId || neuralReportsByDocument.has(report.documentId)) {
+        throw new RangeError("neuralReports contiene proyecto incorrecto o documentId duplicado.");
+      }
+      neuralReportsByDocument.set(report.documentId, report);
+    }
+    if (neuralReportsByDocument.size !== input.documents.length) {
+      throw new RangeError("neuralReports debe cubrir cada documentId exactamente una vez.");
+    }
   }
   const documentIds = new Set<string>();
   let mentionCount = 0;
@@ -265,11 +334,25 @@ export function understandMultilingualProject(input: {
       if (pronounSpans.has(key)) throw new RangeError("Una referencia pronominal aparece tanto en la entrada directa como en el envelope de Área 2.");
       pronounSpans.add(key);
     }
-    const report = understandMultilingualDocument(snapshot, {
-      entityMentions: mentions,
-      pronounAntecedents: explicitReferences,
-      semanticAnnotations: item.semanticAnnotations
-    });
+    const neuralReport = neuralReportsByDocument.get(snapshot.documentId);
+    if (input.neuralReports !== undefined && !neuralReport) {
+      throw new RangeError("Falta el informe neuronal del documentId: " + snapshot.documentId);
+    }
+    let report: MultilingualDocumentUnderstandingReport;
+    if (neuralReport) {
+      const snapshotHash = createHash("sha256").update(snapshot.text, "utf8").digest("hex");
+      if (neuralReport.revision !== snapshot.revision || neuralReport.language !== snapshot.language ||
+          neuralReport.sourceTextSha256 !== snapshotHash) {
+        throw new RangeError("El informe neuronal no corresponde al snapshot exacto del proyecto.");
+      }
+      report = neuralReport;
+    } else {
+      report = understandMultilingualDocument(snapshot, {
+        entityMentions: mentions,
+        pronounAntecedents: explicitReferences,
+        semanticAnnotations: item.semanticAnnotations
+      });
+    }
     documents.push(report);
     if (item.comprehensionDrafts !== undefined) {
       const candidateReport = analyzeMultilingualComprehensionCandidates({ snapshot, baseUnderstanding: report, ...item.comprehensionDrafts });
@@ -415,6 +498,10 @@ export function understandMultilingualProject(input: {
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
+      neuralDocuments: documents.filter(item => !!item.neuralEvidence).length,
+      neuralMemoryDocuments: documents.filter(item => !!item.neuralMemoryState).length,
+      neuralEvidenceCandidates: documents.reduce((sum, item) => sum + (item.counts.neuralEvidenceCandidates ?? 0), 0),
+      neuralEvidenceAbstentions: documents.reduce((sum, item) => sum + (item.counts.neuralEvidenceAbstentions ?? 0), 0),
       comprehensionCandidateDocuments: comprehensionCandidatePipelines.length,
       comprehensionCandidateModulesExecuted: comprehensionCandidatePipelines.reduce((sum,item)=>sum+item.report.moduleCoverage.executedModuleCount,0),
       comprehensionHumanReviewTasks: comprehensionCandidatePipelines.reduce((sum,item)=>sum+item.report.humanReviewQueue.totalTaskCount,0),
@@ -526,6 +613,7 @@ export function understandMultilingualProject(input: {
       ...(claimPerspectiveAudit ? claimPerspectiveAudit.limitations : []),
       ...eventInterpretationSynthesis.limitations,
       ...(characterArcSynthesis ? characterArcSynthesis.limitations : []),
+      ...(input.neuralReports ? ["La memoria recurrente sigue el chapterOrder editorial explícito suministrado por el llamador; ese orden no demuestra por sí solo la cronología diegética."] : []),
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

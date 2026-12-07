@@ -71,7 +71,7 @@ export function prepareNarrativeNeuralWeakExternalPackage(
         (fragment.continuity.sequenceOffset !== undefined &&
           (!Number.isSafeInteger(fragment.continuity.sequenceOffset) || fragment.continuity.sequenceOffset < 0)) ||
         !fragment.rightsManifest || !Array.isArray(fragment.rightsManifest.rightsLayers) ||
-        fragment.rightsManifest.rightsLayers.some(layer => layer.layer === "annotation")) {
+        fragment.rightsManifest.rightsLayers.some((layer: NarrativeNeuralExternalRightsLayer) => layer.layer === "annotation")) {
       throw new TypeError("Fragmento externo o procedencia/continuidad inválidos en índice " + index + ".");
     }
     fragmentIds.add(fragment.id);

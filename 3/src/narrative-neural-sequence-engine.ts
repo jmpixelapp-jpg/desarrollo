@@ -200,15 +200,18 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
-    const prior = chunks.get(example.text);
+    const chunkKey = example.continuity.sequenceOffset === undefined
+      ? "text:" + example.text
+      : "offset:" + example.continuity.sequenceOffset;
+    const prior = chunks.get(chunkKey);
     if (!prior) {
-      chunks.set(example.text, {
+      chunks.set(chunkKey, {
         text: example.text,
         ...(example.continuity.sequenceOffset === undefined ? {} : { offset: example.continuity.sequenceOffset }),
         order: chunks.size
       });
-    } else if (prior.offset !== example.continuity.sequenceOffset) {
-      throw new TypeError("El mismo span narrativo no puede tener offsets contradictorios.");
+    } else if (prior.text !== example.text || prior.offset !== example.continuity.sequenceOffset) {
+      throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
     }
   }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>

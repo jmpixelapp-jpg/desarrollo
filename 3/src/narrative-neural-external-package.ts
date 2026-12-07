@@ -59,6 +59,8 @@ export interface NarrativeNeuralExternalRightsLayer {
   };
   readonly attributionRequired: boolean;
   readonly attributionText?: string;
+  /** Explicitly preserves CC BY-SA obligations for any downstream adaptation/distribution. */
+  readonly shareAlikeRequired?: boolean;
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
@@ -216,8 +218,12 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
         !Array.isArray(layers) || layers.length === 0) {
       throw new TypeError("El paquete estricto requiere licencia autorizada y derechos independientes por capa en línea " + (index + 1) + ".");
     }
+    const requiresShareAlike = (licenseId: string): boolean =>
+      /^CC-BY-SA(?:-|$)/u.test(licenseId.trim().toUpperCase().replace(/[\\s_]+/gu, "-"));
     const validLayers = layers.every(layer => layer &&
-      (layer.layer === "annotation" ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId)) && https(layer.evidenceUrl) &&
+      (layer.layer === "annotation" ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId)) &&
+      (!requiresShareAlike(layer.licenseId) || layer.shareAlikeRequired === true) &&
+      https(layer.evidenceUrl) &&
       layer.rightsReview?.status === "approved" &&
       typeof layer.rightsReview.reviewerReference === "string" && layer.rightsReview.reviewerReference.trim().length > 0 &&
       /^\d{4}-\d{2}-\d{2}$/u.test(layer.rightsReview.reviewedAt) &&

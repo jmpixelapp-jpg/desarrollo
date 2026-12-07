@@ -27,7 +27,7 @@ La primera orden solo extrae el campo `sentence` de `validated_sentences.tsv` cu
 - Hasta 300 documentos y 3.000 puntos de código por tag.
 - Embedding 8, vocabulario de caracteres máximo 256, una época inicial; tokenizer BPE independiente con hasta 512 subwords entrenadas solo sobre train.
 - SGD y entropía cruzada sobre embeddings y softmax.
-- Pesos y métricas almacenados solo en `2/.private-training-corpus/models/`.
+- Pesos, tokenizadores BPE y métricas almacenados solo en `2/.private-training-corpus/models/`.
 
 ## Fuente y restricciones
 
@@ -41,6 +41,6 @@ Este es entrenamiento neuronal real de parámetros, pero sigue siendo un baselin
 
 1. Ampliar el manifiesto CC0 con las páginas oficiales verificadas de todos los locales objetivo disponibles.
 2. Preparar un muestreo equilibrado por idioma/tag y géneros con corpus literarios PD/CC0.
-3. Añadir tokenizer subword, atención causal, contexto largo y memoria.
+3. Conectar los IDs del tokenizer BPE a una arquitectura Transformer causal con atención y contexto largo.
 4. Incorporar checkpoints, reanudación, validación cruzada y perfiles de rendimiento.
 5. Ejecutar evaluación nativa independiente por idioma y variante.

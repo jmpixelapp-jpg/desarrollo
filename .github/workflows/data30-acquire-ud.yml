@@ -8,6 +8,7 @@ on:
       - "2/scripts/acquire-ud-2.19.mjs"
       - "2/scripts/audit-ud-source-annotated-import.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
+      - "2/tests/data30-multitask-neural-engine.test.mjs"
       - "2/scripts/data30-rights-policy.mjs"
       - "2/tests/data30-rights-policy.test.mjs"
   workflow_dispatch:

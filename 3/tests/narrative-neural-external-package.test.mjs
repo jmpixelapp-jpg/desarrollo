@@ -176,3 +176,25 @@ test("keeps LitBank and StorySparkQA quarantined under compact and spaced provid
     assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/no está admitido|bloqueado|cuarentena/u);
   }
 });
+
+test("hard-blocks NC/ND license identifiers even when manifests claim commercial and training permission",()=>{
+ for(const [index,license] of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"].entries()){
+  const candidate=item("contradictory-license-"+index);
+  candidate.provenance.licenseId=license;
+  candidate.rightsManifest.textLicenseId=license;
+  candidate.rightsManifest.rightsLayers[0].licenseId=license;
+  candidate.rightsManifest.permissions.commercialUse=true;
+  candidate.rightsManifest.permissions.training=true;
+  candidate.rightsManifest.rightsLayers[0].permissions.commercialUse=true;
+  candidate.rightsManifest.rightsLayers[0].permissions.training=true;
+  assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/Corpus externo bloqueado/u);
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([candidate]),/Corpus externo bloqueado/u);
+ }
+ const annotation=item("contradictory-annotation-license");
+ annotation.rightsManifest.annotationLicenseId="CC-BY-NC-SA-4.0";
+ annotation.annotationProvenance.licenseId="CC-BY-NC-SA-4.0";
+ annotation.rightsManifest.rightsLayers[3].licenseId="CC-BY-NC-SA-4.0";
+ annotation.rightsManifest.rightsLayers[3].permissions.commercialUse=true;
+ annotation.rightsManifest.rightsLayers[3].permissions.training=true;
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([annotation]),/Corpus externo bloqueado|etiquetas externas/u);
+});

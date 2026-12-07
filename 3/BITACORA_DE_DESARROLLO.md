@@ -1,3 +1,11 @@
+## 2026-12-07 — COMPRENSIÓN-30: reparar dos bloqueos sintácticos de CI
+
+- El validador de fecha de revisión por capa contenía doble escape en su regex, por lo que no aceptaba fechas ISO reales. Se corrige para validar `YYYY-MM-DD`, sin alterar el estándar de derechos.
+- Una prueba del adaptador Wikisource contenía los dos caracteres literales `\\n` dentro de una línea JavaScript en lugar de un salto de línea real, causando `SyntaxError: Invalid or unexpected token` antes de ejecutar la prueba. Se corrige el salto de línea del fixture.
+- Ambos defectos se identificaron en CI; la corrección se aplica sobre el HEAD colaborativo actualizado `d4a5d529d74d69e9b5ba1096cb649a617d9bfdbd` para no revertir cambios concurrentes.
+- No se relajan allowlists, permisos, atribución, revisiones independientes ni filtros de privacidad.
+- Próximo paso: validar las suites completas y revisar cualquier fallo funcional que quede tras desbloquear la ejecución.
+
 ## 2026-12-05 — mandato funcional explícito COMPRENSIÓN-30 y alineación documental transversal
 
 - Se estableció como objetivo obligatorio que COMPRENSIÓN-30 interprete y razone sobre escritos completos y capítulos, no solo que ejecute detectores aislados o validadores.

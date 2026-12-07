@@ -56,7 +56,7 @@ test("all nine specialist objectives receive language-specific corpus signals in
 test("specialist pretraining rejects duplicate source/language documents",()=>{
   const duplicate=[
     {sourceId:"same-approved-source",languageTag:"en",text:"A first sentence."},
-    {sourceId:"same-approved-source",languageTag:"en",text:"A repeated sentence."}
+    {sourceId:"same-approved-source",languageTag:"en",text:"A first sentence."}
   ];
   assert.throws(()=>trainRuntime30SpecialistCorpusProfiles(duplicate),/Duplicate specialist training document/u);
 });

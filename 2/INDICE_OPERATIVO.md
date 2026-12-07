@@ -436,3 +436,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Nueva regresión contra una allowlist artificial de 97 tags manipulada.
 - Ficha: [DATA-186](docs/DATA_186_CANONICAL_97_TAG_TRAINING_GUARD_2026-12-07.md).
 - CI del nuevo head pendiente; no declarar integración hasta su resultado.
+
+
+## DATA-185 — ampliación de evidencia Common Voice v27.0 (2026-12-07)
+
+- Se amplió el registro de 5 a **13 tags con evidencia de publicación**: 11 fichas individuales y 2 entradas de catálogo.
+- Ocho fichas individuales nuevas: `pt`, `ru`, `ja`, `it`, `fa`, `ta`, `ur`, `cs`; todas CC0-1.0 y `imported=false`.
+- La evidencia se refiere a paquetes completos que contienen audio; el pipeline solo debe extraer `validated_sentences.tsv`, excluyendo audio y metadatos personales.
+- No se han descargado estos ocho paquetes ni se cuenta su contenido como corpus adquirido o entrenado.
+- Detalle e IDs oficiales: [DATA-185](docs/DATA_185_COMMON_VOICE_V27_ADDITIONAL_LOCALE_EVIDENCE_2026-12-07.md).

@@ -56,9 +56,9 @@ async function walk(dir){
  return out.sort();
 }
 export function buildRows(doc,source,documentId,rawHash){
- if(doc.content_type!=="article"||doc.site_language!==source.iso3||!Array.isArray(doc.paragraphs)||doc.paragraphs.length<2)return [];
+ if(doc.content_type!=="article"||doc.site_language!==source.iso3||!Array.isArray(doc.paragraphs)||doc.paragraphs.length<2)return null;
  const paragraphs=doc.paragraphs.map(x=>typeof x==="string"?x.replace(/\s+/gu," ").trim():"").filter(x=>x.length>=80&&x.length<=12000);
- if(paragraphs.length<2)return [];
+ if(paragraphs.length<2)return null;
  const split=splitFor(source.tag+":"+documentId);
  const rows=[];
  for(let i=1;i<paragraphs.length;i++){

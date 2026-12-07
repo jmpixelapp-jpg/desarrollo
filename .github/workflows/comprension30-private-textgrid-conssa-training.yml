@@ -3,12 +3,12 @@ name: COMPRENSIÓN-30 private CoNSSA TextGrid training
 on:
   workflow_dispatch:
     inputs:
-      textgrid_records_path:
-        description: Absolute path to DATA-148 CoNSSA records JSONL inside 2/.private-training-corpus (includes pinned TEI bytes)
+      rights_manifest_path:
+        description: Absolute path to the DATA-148 per-object and per-layer reviewed manifest inside 2/.private-training-corpus/textgrid-conssa
         required: true
         type: string
-      sequence_manifest_path:
-        description: Absolute path to per-canonical-work rights, privacy, sequence and split manifest inside 2/.private-training-corpus
+      dataset_version:
+        description: Safe version identifier for this exact CoNSSA/TextGrid snapshot
         required: true
         type: string
       private_training_directory:
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   train-private-conssa-engine:
-    name: Prepare and train on reviewed CoNSSA/TextGrid narratives
+    name: Acquire reviewed CoNSSA objects, prepare and train the recurrent engine
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 120
     steps:
@@ -41,10 +41,21 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm test
-      - name: Build private CoNSSA/TextGrid package
+      - name: Acquire exact, rights-reviewed TextGrid revisions privately
         env:
-          TEXTGRID_RECORDS: ${{ inputs.textgrid_records_path }}
-          SEQUENCE_MANIFEST: ${{ inputs.sequence_manifest_path }}
+          RIGHTS_MANIFEST: ${{ inputs.rights_manifest_path }}
+          DATASET_VERSION: ${{ inputs.dataset_version }}
+        run: |
+          set -euo pipefail
+          node 2/scripts/prepare-textgrid-conssa-training-corpus.mjs \
+            "$RIGHTS_MANIFEST" "$DATASET_VERSION"
+          AREA2_DIR="$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa/$DATASET_VERSION"
+          test -s "$AREA2_DIR/prepared-training.jsonl"
+          test -s "$AREA2_DIR/sequence-manifest.json"
+          printf 'AREA2_JSONL=%s\n' "$AREA2_DIR/prepared-training.jsonl" >> "$GITHUB_ENV"
+          printf 'SEQUENCE_MANIFEST=%s\n' "$AREA2_DIR/sequence-manifest.json" >> "$GITHUB_ENV"
+      - name: Build private Area2-to-COMPRENSIÓN-30 package
+        env:
           PRIVATE_ROOT: ${{ inputs.private_training_directory }}
         run: |
           set -euo pipefail
@@ -52,7 +63,7 @@ jobs:
           mkdir -p "$PRIVATE_DIR"
           chmod 700 "$PRIVATE_DIR"
           node 3/scripts/prepare-narrative-neural-textgrid-package.mjs \
-            "$TEXTGRID_RECORDS" "$SEQUENCE_MANIFEST" \
+            "$AREA2_JSONL" "$SEQUENCE_MANIFEST" \
             "$PRIVATE_DIR/comprension30-external-package.jsonl" \
             "$PRIVATE_DIR/comprension30-adapter-report.json"
           printf 'PRIVATE_DIR=%s\n' "$PRIVATE_DIR" >> "$GITHUB_ENV"

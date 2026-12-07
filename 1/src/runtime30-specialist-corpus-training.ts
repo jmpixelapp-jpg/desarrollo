@@ -243,7 +243,14 @@ function layerSummary(layer: MutableLayer): Runtime30SpecialistLayerTrainingSumm
       occurrences: item.count,
       documentSupport: item.documents.size
     }))
-    .sort((left, right) => right.occurrences - left.occurrences || compareOrdinal(left.keyHash, right.keyHash))
+    // Prefer evidence replicated across independent documents before raw
+    // within-document frequency. This reduces the chance that a long/repetitive
+    // work dominates the compact profile with one-off local patterns.
+    .sort((left, right) =>
+      right.documentSupport - left.documentSupport ||
+      right.occurrences - left.occurrences ||
+      compareOrdinal(left.keyHash, right.keyHash)
+    )
     .slice(0, RETAINED_FEATURES_PER_LAYER_LANGUAGE);
   return Object.freeze({
     observations: layer.observations,

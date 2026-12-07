@@ -1,0 +1,381 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "partRange": [
+    8,
+    13
+  ],
+  "files": [
+    {
+      "sourceId": "mcm-add-ja-rashomon-1915",
+      "path": "books/ja/芥川龍之介/羅生門.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "22029abf917726c8a48e505fe4863cb693143909",
+      "sizeBytes": 17409
+    },
+    {
+      "sourceId": "mcm-add-ko-jindallaekkot-1925",
+      "path": "books/ko/김소월/진달래꽃.md",
+      "languageBase": "ko",
+      "locale": "ko",
+      "gitBlobSha1": "7ca94ae1df2b1a329feddc08e29a82b921a476f2",
+      "sizeBytes": 14344
+    },
+    {
+      "sourceId": "mcm-add-ko-0734b2bc",
+      "path": "books/ko/유길준/서유견문.md",
+      "languageBase": "ko",
+      "locale": "ko",
+      "gitBlobSha1": "00c02ccd10c310be5827d06825299566ffb52ed2",
+      "sizeBytes": 51838
+    },
+    {
+      "sourceId": "mcm-ko--",
+      "path": "books/ko/허균/홍길동전.md",
+      "languageBase": "ko",
+      "locale": "ko",
+      "gitBlobSha1": "016fc12c972312102d07dc98b932d4b87199c6b5",
+      "sizeBytes": 80177
+    },
+    {
+      "sourceId": "mcm-add-ko-8cd86b61",
+      "path": "books/ko/헌경왕후/한중록.md",
+      "languageBase": "ko",
+      "locale": "ko",
+      "gitBlobSha1": "577034b9539c27c5cf6f6413c30bdbbd9cc204de",
+      "sizeBytes": 76951
+    },
+    {
+      "sourceId": "mcm-add-nl-b6c9449e",
+      "path": "books/nl/Frederik van Eeden/De kleine Johannes.md",
+      "languageBase": "nl",
+      "locale": "nl",
+      "gitBlobSha1": "8661244f68f440d2f920135b527f1de5b5967669",
+      "sizeBytes": 222727
+    },
+    {
+      "sourceId": "mcm-nl-max-havelaar",
+      "path": "books/nl/Multatuli/Max Havelaar.md",
+      "languageBase": "nl",
+      "locale": "nl",
+      "gitBlobSha1": "9f9d97e0bc35effff70e135d80570a06914f270a",
+      "sizeBytes": 752350
+    },
+    {
+      "sourceId": "mcm-no-markens-gr-de",
+      "path": "books/no/Knut Hamsun/Markens grøde.md",
+      "languageBase": "no",
+      "locale": "no",
+      "gitBlobSha1": "eaa63769ae6991afcbf25ce99678786537d82092",
+      "sizeBytes": 654681
+    },
+    {
+      "sourceId": "mcm-pl-pan-tadeusz",
+      "path": "books/pl/Adam Mickiewicz/Pan Tadeusz.md",
+      "languageBase": "pl",
+      "locale": "pl",
+      "gitBlobSha1": "5f372bb39d8c51abb4f09632cb77e9ef30fd4b6e",
+      "sizeBytes": 90604
+    },
+    {
+      "sourceId": "mcm-add-pl-23f88fec",
+      "path": "books/pl/Bolesław Prus/Kamizelka.md",
+      "languageBase": "pl",
+      "locale": "pl",
+      "gitBlobSha1": "ead0b45054d014d2f4f639ab3286fdf2fe02b888",
+      "sizeBytes": 20459
+    },
+    {
+      "sourceId": "mcm-add-pl-68c3a42b",
+      "path": "books/pl/Jan Kochanowski/Treny.md",
+      "languageBase": "pl",
+      "locale": "pl",
+      "gitBlobSha1": "cef6ca79786be00d68230e4b16cdfd00d613c490",
+      "sizeBytes": 27773
+    },
+    {
+      "sourceId": "mcm-add-pt-dc097200",
+      "path": "books/pt-BR/Bernardo Guimarães/A Escrava Isaura.md",
+      "languageBase": "pt",
+      "locale": "pt-BR",
+      "gitBlobSha1": "c07b276a4952d3e9ff7aae630dd752fb2d8062b5",
+      "sizeBytes": 320210
+    },
+    {
+      "sourceId": "mcm-add-pt-ca00d926",
+      "path": "books/pt-BR/José de Alencar/Iracema.md",
+      "languageBase": "pt",
+      "locale": "pt-BR",
+      "gitBlobSha1": "e8efe78e5c58e078930105eb9945fb4df15d566c",
+      "sizeBytes": 183735
+    },
+    {
+      "sourceId": "mcm-add-pt-71827d5a",
+      "path": "books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md",
+      "languageBase": "pt",
+      "locale": "pt-BR",
+      "gitBlobSha1": "70039b0e754ea265459c557957eebd9ea9e76201",
+      "sizeBytes": 372301
+    },
+    {
+      "sourceId": "mcm-pt-viagens-na-minha-terra",
+      "path": "books/pt-PT/Almeida Garrett/Viagens na Minha Terra.md",
+      "languageBase": "pt",
+      "locale": "pt-PT",
+      "gitBlobSha1": "0591bd5a477afb33ef42ab039d782c46e518ca4f",
+      "sizeBytes": 427030
+    },
+    {
+      "sourceId": "mcm-add-pt-a15400b0",
+      "path": "books/pt-PT/Camilo Castelo Branco/Amor de Perdição.md",
+      "languageBase": "pt",
+      "locale": "pt-PT",
+      "gitBlobSha1": "fabedbd20bbbe5efb6d178a0528f68174f2e5949",
+      "sizeBytes": 290248
+    },
+    {
+      "sourceId": "mcm-add-pt-a6c0c17e",
+      "path": "books/pt-PT/Eça de Queirós/O Mandarim.md",
+      "languageBase": "pt",
+      "locale": "pt-PT",
+      "gitBlobSha1": "5a5912e2ef42eb0537b3f6dc5b676e5bb45d188a",
+      "sizeBytes": 125004
+    },
+    {
+      "sourceId": "mcm-add-ru-0cbb1497",
+      "path": "books/ru/Александр Сергеевич Пушкин/Пиковая дама.md",
+      "languageBase": "ru",
+      "locale": "ru",
+      "gitBlobSha1": "e5d017d49edbb64fe82caf799b1a1fa098ad0451",
+      "sizeBytes": 75772
+    },
+    {
+      "sourceId": "mcm-ru--",
+      "path": "books/ru/Лев Николаевич Толстой/Смерть Ивана Ильича.md",
+      "languageBase": "ru",
+      "locale": "ru",
+      "gitBlobSha1": "94b9d2d72ef3e22a7e872f20028b11bc0675d54c",
+      "sizeBytes": 197429
+    },
+    {
+      "sourceId": "mcm-add-ru-92de744b",
+      "path": "books/ru/Николай Васильевич Гоголь/Шинель.md",
+      "languageBase": "ru",
+      "locale": "ru",
+      "gitBlobSha1": "4e12e5a8faa206adaf99ab451b4908bebffbde4d",
+      "sizeBytes": 118485
+    },
+    {
+      "sourceId": "mcm-sv-r-da-rummet",
+      "path": "books/sv/August Strindberg/Röda rummet.md",
+      "languageBase": "sv",
+      "locale": "sv",
+      "gitBlobSha1": "4813b30097e2a2aa465937c9541709a045ed7c61",
+      "sizeBytes": 559996
+    },
+    {
+      "sourceId": "mcm-add-sv-398ff12c",
+      "path": "books/sv/Selma Lagerlöf/Bannlyst.md",
+      "languageBase": "sv",
+      "locale": "sv",
+      "gitBlobSha1": "dedeb2d3a55392dd63af79c70a86afcd1e475aa5",
+      "sizeBytes": 443256
+    },
+    {
+      "sourceId": "mcm-add-ta-78cc4220",
+      "path": "books/ta/சுப்பிரமணிய பாரதி/தேசிய கீதங்கள்.md",
+      "languageBase": "ta",
+      "locale": "ta",
+      "gitBlobSha1": "42ace759959e91dcb1ac4f4e41085319ccf5e1d1",
+      "sizeBytes": 216067
+    },
+    {
+      "sourceId": "mcm-ta--",
+      "path": "books/ta/திருவள்ளுவர்/திருக்குறள்.md",
+      "languageBase": "ta",
+      "locale": "ta",
+      "gitBlobSha1": "c5cf8454a6c7da5f1778970bdcfd0114974e6369",
+      "sizeBytes": 243286
+    },
+    {
+      "sourceId": "mcm-add-ta-12a1404f",
+      "path": "books/ta/பல ஆசிரியர்கள்/குறுந்தொகை.md",
+      "languageBase": "ta",
+      "locale": "ta",
+      "gitBlobSha1": "4a3f8213addc37d337ee09ca882cd2d89df916f9",
+      "sizeBytes": 242050
+    },
+    {
+      "sourceId": "mcm-add-th-khun-chang-khun-phaen-1872",
+      "path": "books/th/ไม่ปรากฏ/ขุนช้างขุนแผน.md",
+      "languageBase": "th",
+      "locale": "th",
+      "gitBlobSha1": "b00eb19e9b4e45549f0015d3a82e6e7100a5547b",
+      "sizeBytes": 43374
+    },
+    {
+      "sourceId": "mcm-add-th-nirat-phukhao-thong-1828",
+      "path": "books/th/สุนทรภู่/นิราศภูเขาทอง.md",
+      "languageBase": "th",
+      "locale": "th",
+      "gitBlobSha1": "b1b474365230c102481c0cfc20a82a05218cd0fa",
+      "sizeBytes": 28292
+    },
+    {
+      "sourceId": "mcm-th--",
+      "path": "books/th/สุนทรภู่/นิราศเมืองแกลง.md",
+      "languageBase": "th",
+      "locale": "th",
+      "gitBlobSha1": "2160cb1f30d2e62b1d2e77bf66cac599f6e55f9f",
+      "sizeBytes": 78586
+    },
+    {
+      "sourceId": "mcm-tr-se-me-hik-yeler",
+      "path": "books/tr/Ömer Seyfettin/Seçme Hikâyeler.md",
+      "languageBase": "tr",
+      "locale": "tr",
+      "gitBlobSha1": "89127d121ba2ac2578fa4bfb77c741e818a23584",
+      "sizeBytes": 82376
+    },
+    {
+      "sourceId": "mcm-add-uk-0dedc98a",
+      "path": "books/uk/Леся Українка/Лісова пісня.md",
+      "languageBase": "uk",
+      "locale": "uk",
+      "gitBlobSha1": "febc8c1391160bde158f6364ea81311db1cbb0cf",
+      "sizeBytes": 155722
+    },
+    {
+      "sourceId": "mcm-uk--",
+      "path": "books/uk/Михайло Коцюбинський/Тіні забутих предків.md",
+      "languageBase": "uk",
+      "locale": "uk",
+      "gitBlobSha1": "846972947a6ca1736ec3e7a68f7d9dccd006bdab",
+      "sizeBytes": 175632
+    },
+    {
+      "sourceId": "mcm-add-uk-b110d928",
+      "path": "books/uk/Тарас Шевченко/Кобзарь.md",
+      "languageBase": "uk",
+      "locale": "uk",
+      "gitBlobSha1": "352f1ddb54fb95cd12bdae34f901b53710375544",
+      "sizeBytes": 65393
+    },
+    {
+      "sourceId": "mcm-ur--",
+      "path": "books/ur/محمد اقبال/بانگ درا.md",
+      "languageBase": "ur",
+      "locale": "ur",
+      "gitBlobSha1": "65e56d3626fe005679f1fa4cf9a5ba257e657080",
+      "sizeBytes": 345130
+    },
+    {
+      "sourceId": "mcm-add-ur-b11e67d3",
+      "path": "books/ur/مرزا غالب/دیوان غالب.md",
+      "languageBase": "ur",
+      "locale": "ur",
+      "gitBlobSha1": "48e274bcc911a0aa93784fdcb99f1793316a39be",
+      "sizeBytes": 226832
+    },
+    {
+      "sourceId": "mcm-add-ur-9a8d83f1",
+      "path": "books/ur/میر تقی میر/ساقی نامہ.md",
+      "languageBase": "ur",
+      "locale": "ur",
+      "gitBlobSha1": "636b79c7aa68fdc3cce985ede3f4a9cc4b5ae1a0",
+      "sizeBytes": 16867
+    },
+    {
+      "sourceId": "mcm-add-vi-b9910efc",
+      "path": "books/vi/Hồ Xuân Hương/Thơ Hồ Xuân Hương.md",
+      "languageBase": "vi",
+      "locale": "vi",
+      "gitBlobSha1": "2cc257f0153214258970de3c34b5f9b1aef65351",
+      "sizeBytes": 7968
+    },
+    {
+      "sourceId": "mcm-vi-l-c-v-n-ti-n",
+      "path": "books/vi/Nguyễn Đình Chiểu/Lục Vân Tiên.md",
+      "languageBase": "vi",
+      "locale": "vi",
+      "gitBlobSha1": "be91f99ba8a9a830b57a2dbd18ab139b4487c2a5",
+      "sizeBytes": 91212
+    },
+    {
+      "sourceId": "mcm-add-vi-2886033c",
+      "path": "books/vi/Nguyễn Du/Truyện Kiều (Opening).md",
+      "languageBase": "vi",
+      "locale": "vi",
+      "gitBlobSha1": "df7b2f96a84b83b7dd7bdf7e7e174ef5d6d88082",
+      "sizeBytes": 22294
+    },
+    {
+      "sourceId": "mcm-add-zh-analects",
+      "path": "books/zh-Hans/孔子/论语.md",
+      "languageBase": "zh",
+      "locale": "zh-Hans",
+      "gitBlobSha1": "0a8a19ddd78b01e16bcd7922260111f2e0237d36",
+      "sizeBytes": 66987
+    },
+    {
+      "sourceId": "mcm-add-zh-three-kingdoms",
+      "path": "books/zh-Hans/罗贯中/三国演义.md",
+      "languageBase": "zh",
+      "locale": "zh-Hans",
+      "gitBlobSha1": "ce5f94739116a6953b18e9c112d73fd7e113c282",
+      "sizeBytes": 47764
+    },
+    {
+      "sourceId": "mcm-zh--",
+      "path": "books/zh-Hans/老子/道德经.md",
+      "languageBase": "zh",
+      "locale": "zh-Hans",
+      "gitBlobSha1": "20b9ef88734abad4d93cffa83bd5b79d16ac86af",
+      "sizeBytes": 89789
+    },
+    {
+      "sourceId": "mcm-add-zh-diary-madman-1918",
+      "path": "books/zh-Hans/鲁迅/狂人日记.md",
+      "languageBase": "zh",
+      "locale": "zh-Hans",
+      "gitBlobSha1": "5247e1b66f173d1f6394fb064b29d73f215bf414",
+      "sizeBytes": 14977
+    },
+    {
+      "sourceId": "mcm-add-zh-art-of-war",
+      "path": "books/zh-Hant/孫武/孫子兵法.md",
+      "languageBase": "zh",
+      "locale": "zh-Hant",
+      "gitBlobSha1": "ec584123a3877bc856e35a3d331b79a617fd78ed",
+      "sizeBytes": 23389
+    },
+    {
+      "sourceId": "mcm-add-zh-three-hundred-tang-poems",
+      "path": "books/zh-Hant/孫洙/唐詩三百首.md",
+      "languageBase": "zh",
+      "locale": "zh-Hant",
+      "gitBlobSha1": "ab3a5a4b1a11fbf8e533b39c993c3d0dcd0d88c5",
+      "sizeBytes": 10690
+    },
+    {
+      "sourceId": "mcm-add-zh-beiying-1925",
+      "path": "books/zh-Hant/朱自清/背影.md",
+      "languageBase": "zh",
+      "locale": "zh-Hant",
+      "gitBlobSha1": "6c63e2b275651bfaa757a428a0b0910faf0dd9eb",
+      "sizeBytes": 4409
+    },
+    {
+      "sourceId": "mcm-add-zh-liaozhai-1766",
+      "path": "books/zh-Hant/蒲松齡/聊齋誌異.md",
+      "languageBase": "zh",
+      "locale": "zh-Hant",
+      "gitBlobSha1": "7dabc3b0eb3a96e17f9c3801873a55eba12fb6c0",
+      "sizeBytes": 36622
+    }
+  ]
+}

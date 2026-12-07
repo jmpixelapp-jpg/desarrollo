@@ -50,3 +50,9 @@ Es un piloto de referencia CPU con pesos inicializados desde cero; no es un mode
 - Incorporar más textos PD/CC0 para cada locale ausente.
 - Obtener anotaciones humanas/nativas para semántica, traducción y análisis lingüístico.
 - Mantener evaluación independiente por fuente y por variante.
+
+## Auditoría de la primera ejecución
+
+La prueba de selección y derechos y la adquisición fijada terminaron correctamente. El entrenamiento llegó a iniciarse, pero la ejecución #47768210240 fue cancelada por una actualización posterior de la rama antes de generar el resultado JSON final. El paso de resumen falló porque intentó analizar ese archivo vacío. Se corrigió el resumen para tratar archivos inexistentes, vacíos o JSON incompletos como entrenamiento no completado, sin ocultar la cancelación.
+
+La nueva configuración reduce el piloto CPU a dos épocas, embedding 8 y vocabulario 256. El checkpoint y la evaluación solo se declararán cuando la nueva ejecución termine y su artefacto sea inspeccionado.

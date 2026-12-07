@@ -12,6 +12,7 @@ import { PRIVATE_ROOT } from "./prepare-external-training-corpus.mjs";
 import { assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { trainNeuralCharacterBigramModel } from "../dist/neural-character-bigram.js";
+import { trainBytePairTokenizer } from "../dist/byte-pair-tokenizer.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SOURCE_ID = "mozilla-common-voice";
@@ -206,6 +207,11 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
   const models = [];
   for (const plan of prepared.plans) {
     const seed = Number.parseInt(sha256(plan.languageTag + ":" + DATASET_VERSION).slice(0, 8), 16) >>> 0;
+    const tokenizer = trainBytePairTokenizer(plan.trainingDocuments, {
+      maxVocabularySize: 512,
+      minPairFrequency: 2,
+      maxCodePoints: Math.max(32, plan.trainingCodePoints)
+    });
     const model = trainNeuralCharacterBigramModel({
       corpusId: SOURCE_ID + "-" + DATASET_VERSION + "-" + plan.languageTag,
       corpusVersion: DATASET_VERSION,
@@ -221,6 +227,7 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
       languageTag: plan.languageTag,
       baseLanguage: plan.baseLanguage,
       model,
+      tokenizer,
       selectedDocuments: plan.selectedDocuments,
       trainingCodePoints: plan.trainingCodePoints,
       evaluationCodePoints: plan.evaluationCodePoints
@@ -260,6 +267,8 @@ export async function main(argv = process.argv.slice(2)) {
   for (const item of result.models) {
     const modelPath = resolve(target, item.languageTag.replace(/[^A-Za-z0-9_-]/gu, "_") + ".model.json");
     await writePrivate(modelPath, JSON.stringify(item.model) + "\n");
+    const tokenizerPath = resolve(target, item.languageTag.replace(/[^A-Za-z0-9_-]/gu, "_") + ".tokenizer.json");
+    await writePrivate(tokenizerPath, JSON.stringify(item.tokenizer) + "\\n");
     const last = item.model.metrics.at(-1);
     languageReports.push({
       languageTag: item.languageTag,
@@ -272,6 +281,9 @@ export async function main(argv = process.argv.slice(2)) {
       trainingCodePoints: item.trainingCodePoints,
       evaluationCodePoints: item.evaluationCodePoints,
       vocabularySize: item.model.vocabulary.length,
+      subwordVocabularySize: item.tokenizer.vocabulary.length,
+      subwordMergeCount: item.tokenizer.merges.length,
+      tokenizerPath,
       epochs: item.model.metrics.length,
       trainingLoss: last?.trainingLoss ?? null,
       evaluationLoss: last?.evaluationLoss ?? null,
@@ -292,6 +304,7 @@ export async function main(argv = process.argv.slice(2)) {
     demographicMetadataIncluded: false,
     modelWeightsStoredPrivately: true,
     modelType: "character-embedding-softmax-bigram",
+    tokenizerType: "unicode-codepoint-bpe",
     architectureVersion: "0.1.0",
     hyperparameters: {
       maxDocumentsPerLanguage: args.maxDocumentsPerLanguage,

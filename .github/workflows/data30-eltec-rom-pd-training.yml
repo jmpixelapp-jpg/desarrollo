@@ -151,8 +151,8 @@ jobs:
       - name: Install Folder 2 dependencies
         run: npm install --prefix 2 --no-audit --no-fund
 
-      - name: Run Tatoeba importer tests
-        run: node --test 2/tests/acquire-tatoeba-cc0-original-sentences.test.mjs
+      - name: Run Folder 2 unit suite before Tatoeba acquisition
+        run: npm test --prefix 2
 
       - name: Acquire official Tatoeba CC0-only original sentences
         run: node 2/scripts/acquire-tatoeba-cc0-original-sentences.mjs

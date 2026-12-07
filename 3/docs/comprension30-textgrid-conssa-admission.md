@@ -18,6 +18,20 @@ References:
 - TextGrid CoNSSA collection: https://textgridrep.org/project/TGPR-8b44ca41-6fa1-9b49-67b7-6374d97e29eb
 - TextGrid TG-crud READ API (exact revision URI, data and metadata): https://doc.textgridlab.org/submodules/tg-crud/tgcrud-webapp/docs/
 
+## Area 2 exact-object acquisition
+
+The private acquisition command is `npm --prefix 2 run prepare:textgrid-conssa-training-corpus -- <manifest-path> <dataset-version>`. The rights manifest must already be inside `2/.private-training-corpus/textgrid-conssa/` and include one exact record per reviewed object:
+- `sourceRecordId`, `documentId`, `canonicalWorkId`, `pid`, exact revision URI `textgridUri`, and numeric `revision`;
+- `expectedTeiSha256` and `expectedMetadataSha256` for the exact revision bytes independently reviewed by Area 2;
+- title, creator, Spanish language tag, source/object/metadata URLs;
+- exact layer license IDs and the three independent rights-review attestations;
+- sequence index, base offset and work-disjoint split;
+- one privacy review per canonical work.
+
+The acquisition script first validates the whole manifest and all rights reviews, then retrieves only the explicitly pinned `/metadata` and `/data` endpoints for each revision. It verifies both SHA-256 values, confirms the metadata contains the exact TextGrid URI, extracts text from the TEI body (excluding `teiHeader`), rejects DTD/external entities and email/phone patterns, and writes the raw TEI plus prepared records only to the gitignored private Area 2 workspace. It does not enumerate or bulk-download the 219 publishable objects.
+
+The private workflow then converts those records into the eight-task package and invokes the existing recurrent trainer. The exact metadata and TEI checksums must be prepared during the independent review; a collection-level license statement is not a substitute.
+
 ## Private records JSONL
 
 Input: one JSON object per line, in `2/.private-training-corpus/textgrid-conssa/`. Each record must contain:

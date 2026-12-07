@@ -70,7 +70,7 @@ test("OASST1 parser reconstructs only reviewed prompter-to-assistant pairs and d
 
 test("OASST1 prepared records map only exact source codes and retain pair provenance", () => {
   const rows = parseOasst1DatasetRows([
-    { message_id: "p-en", text: "How do I start?", role: "prompter", lang: "en", deleted: false, synthetic: false },
+    { message_id: "p-en", text: "How do I start?", role: "prompter", lang: "en", review_result: true, deleted: false, synthetic: false },
     { message_id: "a-en", parent_id: "p-en", text: "Start with a small, testable step.", role: "assistant", lang: "en", review_result: true, deleted: false, synthetic: false, review_count: 3, rank: 0 },
     { message_id: "p-nb", text: "Hvordan går jeg videre?", role: "prompter", lang: "nb", review_result: true, deleted: false, synthetic: false },
     { message_id: "a-nb", parent_id: "p-nb", text: "Ta ett trinn om gangen.", role: "assistant", lang: "nb", review_result: true, deleted: false, synthetic: false, review_count: 1 }

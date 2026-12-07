@@ -2774,3 +2774,34 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Área 3 CI `47652786960`: 2.899/2.899 pruebas aprobadas.
 - El contrato externo ahora exige checksum, release, licencias separadas, permisos de uso, privacidad aprobada, retención, acceso, atribución y revisión específica de variante.
 - No se usó corpus externo: `externalExamples=0`; la adquisición primaria sigue en Área 2.
+
+
+## 2026-12-07 — remediación de checkpoints expuestos en artefactos CI públicos
+
+- Auditoría de permisos: `PROJECT_PERMISSIONS.md` (apartado de checkpoints/artefactos) exige que los checkpoints/pesos permanezcan privados y prohíbe subirlos a artefactos CI públicos; solo permite hashes, metadatos no sensibles y métricas agregadas.
+- Se verificó que el repo es público (`private=false`) y que `.github/workflows/comprension30-neural-training.yml` subía `3/artifacts/comprension30-neural-model.json` y `3/artifacts/comprension30-neural-training-report.json` con retención de 30 días. Por ello, no debían calificarse como privados.
+- Se identificaron siete artefactos de esa familia que siguen marcados como no expirados al momento de la auditoría: IDs `15989081073`, `16031076231`, `16031236670`, `16030904171`, `16031635715`, `16030448726` y `16030264912`. La tabla de runs/expiración/tamaño está en `docs/COMPRENSION30_PUBLIC_CI_CHECKPOINT_ARTIFACT_REMEDIATION_2026-12-07.md`. El artefacto histórico `15989081073` (run 47652319162) también continúa no expirado; por tanto, la lista comprobada incluye siete, no seis.
+- Remediación del workflow: se quitó `actions/upload-artifact@v4` para checkpoint e informe; se agregó limpieza `if: always()` del runner para ambos JSON. Los logs existentes conservan métricas agregadas, no el archivo de pesos.
+- Se añadió `tests/neural-training-workflow-privacy.test.mjs`, que falla si se reintroduce el uploader público y comprueba el paso de limpieza.
+- Commits: workflow `e2743bdf`; test corregido `97d600d8`; ficha inicial `df923401`; inventario ampliado de artefactos `db867b51`; enlace README `02e4f5cb`.
+- **Limitación operativa:** las herramientas disponibles para esta sesión permiten listar/descargar artefactos, pero no eliminarlos. No se ha borrado ninguno de los siete artefactos antiguos. Un responsable con permiso de escritura debe eliminarlos manualmente desde **Actions → run → Artifacts → Delete artifact** siguiendo los IDs de la ficha. No basta con quitar el uploader para revocar los ZIP ya emitidos.
+- Los siete fueron devueltos como no expirados en los listados consultados; vencimientos registrados: seis el 2027-01-06 y uno el 2027-01-05. La caducidad automática no sustituye la eliminación inmediata.
+- **Validación pendiente:** build, prueba focal, suite completa, nuevo entrenamiento y control interáreas deben pasar en el HEAD final de esta rama. No se declara remediación completamente verificada hasta que CI demuestre que el workflow no vuelve a crear artefactos con pesos y la limpieza local se ejecuta incluso tras fallos.
+- No se alteró ningún corpus, no se publicó un checkpoint nuevo desde esta rama todavía, no se modificaron pesos ya entrenados y no se adquirieron datos externos en esta tarea.
+
+
+### Validación parcial de la remediación de artefactos
+
+- Run `47754230085` sobre el commit `e2743bdf`: build COMPRENSIÓN-30 success. El job falló en el test preexistente `narrative-neural-external-weak-package-script.test.mjs`: no hay dos clases train para las tareas `reference`, `causal`, `coherence` (61/62 en el bloque focal). La causa es la construcción/distribución de weak labels, no el guard de privacidad.
+- Aunque el job falló, el paso `Keep neural checkpoint and detailed report runner-local` terminó success y eliminó los dos JSON. Es evidencia de que `if: always()` limpia archivos aun tras fallo de pruebas.
+- Se separó la prueba `neural-training-workflow-privacy.test.mjs` en un paso dedicado inmediatamente después del build para que su resultado no quede oculto por el fallo ajeno.
+- Commit del paso aislado: `75d669f9`. Pendiente de comprobar el test independiente y el último run de entrenamiento de esta rama.
+
+
+### COMPRENSIÓN-30 — evidencia CI de no-publicación y nueva regresión de attestations
+
+- Run `47754715056` en HEAD `8c4bb218`: workflow completo success; test focal 62/62, suite total 2.944/2.944, entrenamiento interno ejecutado, limpieza local del checkpoint/informe success y listado de GitHub Actions artifacts vacío. Esto confirma que la configuración sin uploader no publicó un artefacto en esa ejecución.
+- Métricas del run: estado `trained-calibrated-and-evaluated`, 1.940 documentos de proyecto, 3.600 training examples, 1.552 calibration examples, 10.368 evaluation examples, `externalExamples=0`; train coverage 30/97 (30,9278%) y evaluación weak-label 97/97. No afirmar comprensión humana ni adquisición externa por esta cobertura de evaluación.
+- La etapa PD/CC0 se saltó con mensaje explícito porque no había `examples.jsonl` ni `fragments.jsonl`; no se sustituyeron por datos sintéticos.
+- Tras avanzar la rama base, run `47754829834` en HEAD `75d98034`: build success; prueba aislada `neural-training-workflow-privacy.test.mjs` success (1/1); cleanup `if: always()` success; artifacts list vacío. El job global falló antes de suite/entrenamiento en tres tests que intentan entrenar/rutear con paquetes sin revisión de derechos independiente por capa: `multilingual-document-understanding-rnn.integration.test.mjs:83`, `narrative-neural-sequence-engine.test.mjs:125` y `:165`. Los fixtures actuales no satisfacen el nuevo contrato de attestations; no se modificó ese código de otro trabajo dentro de esta PR.
+- La PR #441 está abierta y dependiente de #421. La remediación ya fue ejercitada con un workflow completo success sin artefactos y un test aislado success, pero la rama base en evolución hace que el job integral más reciente no esté verde.

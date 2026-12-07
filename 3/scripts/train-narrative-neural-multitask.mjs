@@ -128,7 +128,7 @@ const report={
   classLossWeightExponent:model.training.classLossWeightExponent,classLossWeightMaxRatio:model.training.classLossWeightMaxRatio,classLossWeights:model.training.classLossWeights,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro-balanced-accuracy-across-eight-heads; macro-F1, macro-task-accuracy, then micro-accuracy break ties",
+  hyperparameterSelectionObjective:"harmonic-mean-of-macro-balanced-accuracy-and-macro-F1; balanced accuracy, macro-F1, macro-task-accuracy, then micro-accuracy break ties",
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskBalancedAccuracyWeakLabels:x.calibrationScore.macroTaskBalancedAccuracy,
     calibrationMacroTaskF1WeakLabels:x.calibrationScore.macroTaskF1,

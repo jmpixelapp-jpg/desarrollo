@@ -24,6 +24,7 @@ Era un acoplamiento entre áreas y un bloqueo más amplio que la política del p
 3. El workflow `.github/workflows/area-2-3-integration.yml` vuelve a ejecutar el auditor después de un build correcto de Área 2.
 4. La salida de CI se limita a estados y conteos agregados: documentos propios, archivos/registros externos preparados, coincidencias exactas y candidatas incrustadas. No expone texto fuente, IDs, hashes individuales, extractos, rutas privadas ni identificadores de revisores.
 5. Una coincidencia devuelve estado `needs-manual-review` y exit code 3. La integración la representa como advertencia, nunca como prueba automática de copia o contaminación. Un error de ejecución/integridad (otros códigos distintos de 0/3) sigue fallando el paso.
+6. El CLI emite un resumen plano con esquema versionable: estado, conteos agregados, banderas de texto/identificadores/hashes/excerpts/rutas y efecto sobre gates. El workflow verifica exactamente ese esquema y exige que las banderas de privacidad sean `false` y `gateEffect=none` antes de publicar el job summary.
 6. Sin archivos privados preparados el resultado sigue siendo `not-run-no-private-training-corpus`; no se interpreta como «sin solapamiento».
 
 ## Controles que permanecen
@@ -45,9 +46,12 @@ La suite existente `tests/audit-cross-source-owned-overlap.test.mjs` cubre:
 - CC-BY solo cuando una fuente permite atribución y el registro está completo;
 - rechazo de licencias no admitidas para la fuente;
 - rechazo de hash alterado;
-- rechazo de dataset no aprobado.
+- rechazo de dataset no aprobado;
+- contrato CLI de salida plana, privacidad, efecto de gate y estado `not-run-no-private-training-corpus`.
 
-**Pendiente:** build, prueba focal, suite completa de Área 2 y workflow de integración sobre el commit final de DATA-233. No se declara PASS antes de que finalice CI.
+**Validación inicial:** el primer intento del nuevo paso de CI falló porque el workflow interpretó el JSON plano del CLI como si fuese el objeto de informe anidado; el build de Áreas 2/3 y las auditorías anteriores a ese paso sí pasaron. Se corrigió el contrato: el CLI expone explícitamente los conteos y señales privacy-safe, se añadió una regresión de esquema y el workflow valida ese esquema plano antes de escribir el resumen.
+
+**Pendiente:** build, prueba focal, suite completa de Área 2 y workflow de integración sobre el commit corregido final de DATA-233. No se declara PASS antes de que finalice CI.
 
 ## Alcance negativo explícito
 

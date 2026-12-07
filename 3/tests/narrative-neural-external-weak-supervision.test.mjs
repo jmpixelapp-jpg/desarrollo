@@ -69,20 +69,20 @@ test("creates eight project-owned weak labels from each licensed external fragme
   assert.ok(result.examples.every(example=>example.continuity.continuityId===example.provenance.workId));
 });
 
-test("accepts commercially permitted CC-BY with attribution and rejects non-commercial text",()=>{
+test("prepares weak annotations from CC0 and rejects CC-BY or non-commercial text",()=>{
+  const cc0=fragment(0);
+  const prepared=prepareNarrativeNeuralWeakExternalPackage(
+    [cc0,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
+  );
+  assert.equal(prepared.examples.length,48);
+  assert.ok(prepared.examples.every(example=>example.rightsManifest.textLicenseId==="CC0-1.0"));
   const ccBy=fragment(0);
   ccBy.provenance.licenseId="CC-BY-4.0";
   ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
   ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
-  ccBy.rightsManifest.rightsLayers[0].attributionRequired=true;
-  ccBy.rightsManifest.rightsLayers[0].attributionText="Author and source";
-  ccBy.rightsManifest.attributionRequired=true;
-  ccBy.rightsManifest.attributionText="Author and source";
-  const prepared=prepareNarrativeNeuralWeakExternalPackage(
+  assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
     [ccBy,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
-  );
-  assert.equal(prepared.examples.length,48);
-  assert.ok(prepared.examples.every(example=>example.rightsManifest.textLicenseId==="CC-BY-4.0"));
+  ),/licencia no admitida/u);
   const nonCommercial=fragment(0);
   nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
   nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";

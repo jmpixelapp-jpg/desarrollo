@@ -4127,3 +4127,17 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 3. Esperar los manifests de UN, Wikidata, Lexemes, PleIAs scan y corpus bíblicos; distinguir texto narrativo de datos léxicos/estructurados y de metadatos.
 4. Ejecutar la auditoría del dataset mixto de nueve tareas solo cuando existan los directorios y manifests de todas las fuentes; conservar split por documento y rightsEvidence.
 5. Seguir con el piloto corregido Tatoeba/ELTeC/MOT/Tamil después de que la cola libere los runners. No entrenar sobre material no PD/CC0 ni sustituir fuentes originales con texto sintético.
+
+
+### Resultado verificado del primer entrenamiento PleIAs — 2026-12-07
+
+- Run de entrenamiento: `47776532285` — **completed / success**. Artifact: `data30-pleias-pd-neural-checkpoint-and-evaluation-47776532285` (707,025 bytes), inspeccionado después de descargarlo.
+- Checkpoint no vacío: 2,497,617 bytes. Motor `0.3.1-classifier-source-tag-consistency`, 270 ejemplos reales de origen PD, dos épocas, embedding=12, vocabulario=512, 80 updates por tarea activa y época.
+- Tareas activas en el checkpoint: `language-recognition`, `syntax`, `context`, `comprehension`, `generation`. No se entrenaron morphology, semantics, translation ni regional-variant; no había ejemplos para esas tareas en este shard.
+- Loss media de entrenamiento: 4.884346 (época 1) → 4.509245 (época 2). Las losses de sintaxis, contexto, cloze y generación bajaron entre épocas. Language-recognition loss=0 porque el corpus contiene una sola clase (`de`); el propio checkpoint la marca `single-class-not-discriminative`. No interpretar ese 0 como precisión multilingüe.
+- Evaluación dev (15 ejemplos): sintaxis token accuracy 0.50 / exact match 0; contexto 0.512048 / exact match 0; comprensión 0.454545 / exact match 0; generación 0.45 / exact match 0. Reconocimiento de idioma 1/1 pero trivial, una sola clase.
+- Evaluación test (6 ejemplos): contexto token accuracy 0.490196 / exact match 0; reconocimiento de idioma 1/1 trivial. Test pequeño y parcial; métricas teacher-forced, no miden generación libre ni competencia.
+- El checkpoint confirma `pretrainedWeights=false`, `trainingDataIsSynthetic=false`, `trainingDataIncludesMachineDerivedProxies=true`; no es un modelo multilingüe terminado, ni una prueba de razonamiento o comprensión general.
+- Este resultado prueba que el pipeline descargó datos reales PD, preparó splits y entrenó el motor compartido con esos datos. Es el primer ciclo end-to-end real, limitado a alemán y cinco tareas.
+- La exploración de metadatos PleIAs terminó con artifact `16040548159`: 10,031 entradas de árbol, 10,000 shards, 40 candidatos inspeccionados, 40 candidatos elegibles en el filtro de metadatos, 1,853,540 filas de metadatos escaneadas. Los candidatos muestran registros largos PD/CC0 en alemán, francés, japonés, árabe, inglés, sueco, español e italiano (aproximadamente 8 idiomas), pero solo 10/40 candidatos tienen metadata scan complete; los shards aún no tienen hash completo verificado ni textos descargados. No contar candidatos como corpus adquirido.
+- **Siguiente avance prioritario:** extender la adquisición PleIAs de un shard fijo a varios shards elegidos por cobertura de idioma, verificando SHA-256/LFS OID y derechos por documento en cada shard; después combinar splits sin fuga por documento y reentrenar. Paralelamente, cerrar UN/Wikidata/Lexemes/Bible y los pilotos ELTeC/MOT/Tamil.

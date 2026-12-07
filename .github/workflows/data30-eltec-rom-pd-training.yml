@@ -1,4 +1,4 @@
-name: DATA-30 Romanian and Tamil public-domain acquisition and pilot training
+name: DATA-30 Romanian and Tamil public-domain acquisition and pilot training # Run on every source-adapter and fixture revision
 
 on:
   pull_request:
@@ -11,6 +11,8 @@ on:
       - "2/tests/acquire-project-madurai-pd.test.mjs"
       - "2/tests/build-data30-mixed-nine-task-eltec.integration.test.mjs"
       - "2/package.json"
+      - "2/docs/DATA_241_ELTEC_ROM_PD_ACQUISITION_ADAPTER_2026-12-07.md"
+      - "2/docs/DATA_242_PROJECT_MADURAI_TAMIL_PD_ACQUISITION_2026-12-07.md"
       - ".github/workflows/data30-eltec-rom-pd-training.yml"
   workflow_dispatch:
 

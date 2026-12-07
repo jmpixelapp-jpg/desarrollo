@@ -427,3 +427,13 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El pipeline neuronal Common Voice entrena un tokenizer BPE por tag exacto solo con documentos de train y lo guarda en staging privado junto al modelo de caracteres. No se filtra evaluación al vocabulario.
 - Pruebas: merges deterministas, round-trip multiescritura, emoji, desconocidos y límites. CI pendiente.
 - Ficha: [DATA-191](docs/DATA_191_MULTILINGUAL_BPE_TOKENIZER.md).
+
+
+## DATA-192 — downloader oficial de Common Voice (2026-12-07)
+
+- Se añadió `scripts/download-common-voice-v27.mjs`, que usa la API REST oficial de Mozilla Data Collective, no scraping.
+- Requiere `MDC_API_KEY` en variable de entorno, perfil completo y aceptación de términos en la interfaz del proveedor. No pedir ni guardar la clave en chat o Git.
+- Descarga solo tags explícitos del manifiesto de 14 locales, comprueba metadata CC0/locale/release, tamaño y SHA-256, y guarda recibos privados por locale.
+- Los archivos se guardan en `.private-downloads/`, ahora excluido por `.gitignore`. No se publican ni redistribuyen.
+- Primer lote sugerido: `he,nb-NO,nn-NO` (235.13 MB publicados en las fichas). Comando y límites en [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).
+- Bloqueo operativo: no hay API key ni aceptación de términos disponibles en este entorno; el downloader está listo pero no se ha ejecutado. CI pendiente.

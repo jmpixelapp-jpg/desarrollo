@@ -1,12 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateNarrativeNeuralExternalPackage } from "../dist/index.js";
+import { validateNarrativeNeuralExternalPackage, validateNarrativeNeuralPdCc0ExternalPackage } from "../dist/index.js";
 function item(id,status="weak"){
  return {id,task:"event",text:"The traveller opened the gate and entered the city.",label:"event",language:"en",variant:"en-US",
   provenance:{origin:"external-corpus",sourceId:"wikisource-work-001",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
+  continuity:{continuityId:"work-001",sequenceIndex:0},
   rightsManifest:{provider:"Wikisource",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
    checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"US",
+   rightsLayers:[
+    {layer:"text",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
+    {layer:"underlying-work",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
+    {layer:"transcription",licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/transcription-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
+    {layer:"annotation",licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/annotations-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false}
+   ],
    permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:true},
    privacyReview:{status:"approved",reviewerReference:"DATA30-PRIVACY-001",reviewedAt:"2026-12-06",evidenceUrl:"https://example.org/privacy-001",method:"reviewed-fictional-source-no-personal-data-v1"},
    retention:"private-90-days",accessControl:"restricted-area2-artifact",attributionRequired:false},
@@ -74,4 +81,22 @@ test("rejects invalid task names, empty content and mismatched split-purpose met
  assert.throws(()=>validateNarrativeNeuralExternalPackage([purposeMismatch]),/tarea o partición\/purpose inválidos/u);
  const jurisdictionMismatch=item("jurisdiction-mismatch");jurisdictionMismatch.provenance.jurisdiction="BR";
  assert.throws(()=>validateNarrativeNeuralExternalPackage([jurisdictionMismatch]),/Manifiesto de derechos/u);
+});
+
+
+test("strict training admission accepts only PD/CC0 rights for every applicable layer and ordered continuity",()=>{
+ const valid=item("strict-valid");
+ assert.equal(validateNarrativeNeuralPdCc0ExternalPackage([valid]).length,1);
+ const missingLayers=item("strict-no-layers");delete missingLayers.rightsManifest.rightsLayers;
+ assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([missingLayers]),/derechos por capa/u);
+ const ccBy=item("strict-cc-by");
+ ccBy.provenance.licenseId="CC-BY-4.0";
+ ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
+ ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
+ assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([ccBy]),/CC0 o dominio público/u);
+ const noContinuity=item("strict-no-continuity");delete noContinuity.continuity;
+ assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([noContinuity]),/continuidad narrativa/u);
+ const noTranscription=item("strict-no-transcription");
+ noTranscription.rightsManifest.rightsLayers=noTranscription.rightsManifest.rightsLayers.filter(layer=>layer.layer!=="transcription");
+ assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([noTranscription]),/Derechos por capa/u);
 });

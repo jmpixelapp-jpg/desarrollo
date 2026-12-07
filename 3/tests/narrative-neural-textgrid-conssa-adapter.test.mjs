@@ -89,7 +89,7 @@ test("rejects text that does not match the pinned TEI XML content", () => {
   const bad = record();
   bad.text = "A different sentence that is not present in the TEI source document.";
   bad.textSha256 = createHash("sha256").update(bad.text, "utf8").digest("hex");
-  assert.throws(() => buildNarrativeExternalExamplesFromArea2TextGrid([bad], manifest()), /no coincide|no contiene/u);
+  assert.throws(() => buildNarrativeExternalExamplesFromArea2TextGrid([bad], manifest()), /registro privado Area2 incompleto/u);
 });
 
 test("rejects DTD and external entity declarations in TEI input", () => {

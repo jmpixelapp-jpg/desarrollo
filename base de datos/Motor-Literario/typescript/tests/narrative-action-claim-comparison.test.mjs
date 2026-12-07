@@ -111,7 +111,7 @@ test("preserva evidencia de perspectiva, fuente y negación en cada lado de la d
  assert.equal(finding.secondEpistemicEvidence.excerpt,"dijo que ");
  assert.equal(finding.secondSourceEntityId,"ana");
  assert.equal(finding.secondSourceEvidence.excerpt,"Ana");
- assert.equal(finding.secondPolarityEvidence.excerpt,"no ");
+ assert.equal(finding.secondPolarityEvidence.excerpt,"no");
 });
 test("rechaza evidencia epistémica malformada aunque la afirmación principal sea válida",()=>{
  const observations=discoverNarrativeObservationCandidates({

@@ -26,7 +26,7 @@ export const MOT_SOURCES=[
  {tag:"vi",iso3:"vie",asset:"vie_voatiengviet.tgz",size:356287673}
 ];
 export const MOT_SPLITS=["train","dev","test"],MOT_CAPS={train:2000,dev:500,test:500};
-const MAX_ARCHIVE=450*1024*1024,MAX_JSON=16*1024*1024,MAX_FILES=250000;
+const MAX_ARCHIVE=450*1024*1024,MAX_JSON=16*1024*1024,MAX_FILES=500000;
 const sha=b=>createHash("sha256").update(b).digest("hex");
 function rng(seed){let n=Number.parseInt(sha(seed).slice(0,8),16)>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/0x100000000;};}
 export function splitFor(id){const n=Number.parseInt(sha(id).slice(0,8),16)%10;return n===0?"dev":n===1?"test":"train";}
@@ -40,14 +40,27 @@ async function download(url,path,expectedSize){
  await pipeline(Readable.fromWeb(response.body),createWriteStream(path,{flags:"wx",mode:0o600}));
  const info=await stat(path);if(info.size!==expectedSize)throw new Error("Downloaded size mismatch: "+info.size+" != "+expectedSize);
 }
+export function validateTarListing(verboseLines, entryCount = verboseLines.length) {
+ if (!Array.isArray(verboseLines) || verboseLines.length !== entryCount) throw new Error("Tar verbose listing count mismatch.");
+ for (const line of verboseLines) {
+  const type = line[0];
+  // Only regular files and directories are needed by the JSON corpus adapter.
+  // Reject symlinks, hard links, devices, FIFOs and other special entries before extraction.
+  if (type !== "-" && type !== "d") throw new Error("Unsafe tar entry type (links/special files are forbidden): " + line);
+ }
+ return true;
+}
 function listTar(archive){
- const result=spawnSync("tar",["-tzf",archive],{encoding:"utf8",maxBuffer:256*1024*1024});
+ const result=spawnSync("tar",["--quoting-style=escape","-tzf",archive],{encoding:"utf8",maxBuffer:256*1024*1024});
  if(result.status!==0)throw new Error("Cannot list archive: "+(result.stderr||result.error?.message||result.status));
  const entries=result.stdout.split(/\r?\n/u).filter(Boolean);
  if(entries.length>MAX_FILES)throw new Error("Archive exceeds file-count cap: "+entries.length);
  for(const name of entries){
   if(name.startsWith("/")||name.split("/").some(part=>part===".."||part==="."))throw new Error("Unsafe tar path: "+name);
  }
+ const verbose=spawnSync("tar",["--quoting-style=escape","-tvzf",archive],{encoding:"utf8",maxBuffer:256*1024*1024});
+ if(verbose.status!==0)throw new Error("Cannot inspect archive entry types: "+(verbose.stderr||verbose.error?.message||verbose.status));
+ validateTarListing(verbose.stdout.split(/\r?\n/u).filter(Boolean),entries.length);
  return entries;
 }
 async function walk(dir){

@@ -113,6 +113,7 @@ function initialize(vocabSize, options, seed, examples) {
     vocabularySize: vocabSize
   };
 }
+// This deterministic position bias breaks permutation invariance; it is not self-attention or a contextual sequence model.
 export function sourcePositionWeights(tokenCount) {
   if (!Number.isSafeInteger(tokenCount) || tokenCount < 1) throw new Error("tokenCount debe ser un entero positivo.");
   if (tokenCount === 1) return [1];

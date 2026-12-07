@@ -1,7 +1,8 @@
 import type { NarrativeLanguageCode } from "./source-surface-observations.js";
 import { assessDeclaredSourceLanguageOrthographicEvidence } from "./source-language-orthographic-evidence.js";
 
-export const SOURCE_LANGUAGE_VARIANT_ACQUISITION_VERSION = "0.1.0" as const;
+export const SOURCE_LANGUAGE_VARIANT_ACQUISITION_VERSION = "0.2.0" as const;
+export const SOURCE_LANGUAGE_VARIANT_MIN_DISTINCT_CONTRAST_PAIRS = 2 as const;
 
 export type SourceLanguageVariantKind =
   | "base"
@@ -47,6 +48,8 @@ export interface SourceLanguageVariantAssessment {
   readonly status: SourceLanguageVariantAssessmentStatus;
   readonly observedChineseOrthography: ChineseOrthographyObserved;
   readonly observedMarkerCount: number;
+  /** Number of distinct simplified/traditional character pairs observed; repeated copies count once. */
+  readonly distinctContrastPairCount: number;
   readonly matchingMarkerCount: number;
   readonly contraryMarkerCount: number;
   readonly mixedEvidence: boolean;
@@ -114,8 +117,8 @@ const CHINESE_ORTHOGRAPHY_PAIRS: readonly ChineseOrthographyPair[] = Object.free
   { simplified: "对", traditional: "對" }
 ]);
 
-const SIMPLIFIED_MARKERS = new Set(CHINESE_ORTHOGRAPHY_PAIRS.map(pair => pair.simplified));
-const TRADITIONAL_MARKERS = new Set(CHINESE_ORTHOGRAPHY_PAIRS.map(pair => pair.traditional));
+const SIMPLIFIED_MARKER_PAIR_INDEX = new Map(CHINESE_ORTHOGRAPHY_PAIRS.map((pair, index) => [pair.simplified, index]));
+const TRADITIONAL_MARKER_PAIR_INDEX = new Map(CHINESE_ORTHOGRAPHY_PAIRS.map((pair, index) => [pair.traditional, index]));
 
 const LANGUAGE_ALIASES: Readonly<Record<string, NarrativeLanguageCode>> = Object.freeze({
   nb: "no",
@@ -194,7 +197,7 @@ export function resolveSourceLanguageVariantProfile(
       ruleSetId: "zh-hans-hant-contrast-set-v1",
       expectedChineseOrthography: expected,
       regionalRulesStatus: "implemented-limited-signal-set",
-      warning: "El contraste simplificado/tradicional usa un conjunto interno limitado de caracteres discriminantes; no convierte texto ni valida por completo la norma regional."
+      warning: "El contraste simplificado/tradicional usa un conjunto interno limitado y exige dos pares distintos; no convierte texto ni valida por completo la norma regional."
     });
   }
 
@@ -244,11 +247,21 @@ export function assessSourceLanguageVariant(
 
   let simplifiedCount = 0;
   let traditionalCount = 0;
+  const observedContrastPairs = new Set<number>();
   for (const character of text) {
-    if (SIMPLIFIED_MARKERS.has(character)) simplifiedCount += 1;
-    if (TRADITIONAL_MARKERS.has(character)) traditionalCount += 1;
+    const simplifiedPairIndex = SIMPLIFIED_MARKER_PAIR_INDEX.get(character);
+    if (simplifiedPairIndex !== undefined) {
+      simplifiedCount += 1;
+      observedContrastPairs.add(simplifiedPairIndex);
+    }
+    const traditionalPairIndex = TRADITIONAL_MARKER_PAIR_INDEX.get(character);
+    if (traditionalPairIndex !== undefined) {
+      traditionalCount += 1;
+      observedContrastPairs.add(traditionalPairIndex);
+    }
   }
   const observedMarkerCount = simplifiedCount + traditionalCount;
+  const distinctContrastPairCount = observedContrastPairs.size;
   const observedChineseOrthography: ChineseOrthographyObserved =
     simplifiedCount > 0 && traditionalCount > 0 ? "mixed"
       : simplifiedCount > 0 ? "simplified"
@@ -256,11 +269,14 @@ export function assessSourceLanguageVariant(
   const matchingMarkerCount = expected === "simplified" ? simplifiedCount : traditionalCount;
   const contraryMarkerCount = expected === "simplified" ? traditionalCount : simplifiedCount;
   const mixedEvidence = simplifiedCount > 0 && traditionalCount > 0;
-  const status: SourceLanguageVariantAssessmentStatus = observedMarkerCount === 0
-    ? "unverifiable"
-    : mixedEvidence ? "mixed"
-      : contraryMarkerCount > 0 ? "mismatch"
-        : matchingMarkerCount > 0 ? "consistent" : "unverifiable";
+  // One glyph (even repeated many times) can come from a name, quotation or
+  // short sample. Require two different contrast pairs before classifying.
+  const status: SourceLanguageVariantAssessmentStatus =
+    distinctContrastPairCount < SOURCE_LANGUAGE_VARIANT_MIN_DISTINCT_CONTRAST_PAIRS
+      ? "unverifiable"
+      : mixedEvidence ? "mixed"
+        : contraryMarkerCount > 0 ? "mismatch"
+          : matchingMarkerCount > 0 ? "consistent" : "unverifiable";
 
   return Object.freeze({
     profile,
@@ -268,6 +284,7 @@ export function assessSourceLanguageVariant(
     status,
     observedChineseOrthography,
     observedMarkerCount,
+    distinctContrastPairCount,
     matchingMarkerCount,
     contraryMarkerCount,
     mixedEvidence

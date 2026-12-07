@@ -77,3 +77,13 @@ La adquisición se realizó en almacenamiento temporal del runner y el workflow 
 - [ ] Mantener separada la cobertura de rumano base de la cobertura de variantes regionales.
 
 **No declarar:** entrenamiento, mejora neuronal, comprensión rumana ni cobertura de variantes. Los 95 documentos son una fuente externa rumana preparada; no se admiten en RUNTIME-30 mientras CC-BY-4.0 permanezca denegada y falte la revisión jurídica por obra.
+## 7. Verificación de integración del commit de derechos (2026-12-07)
+
+**Commit evaluado:** `de905487d69a94895aa4f65f71e74f8a41887b5c)
+
+- [Integración Área 2–3 #47916189448](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189448): **success**. Compilación independiente de Áreas 2 y 3, suite de Área 2, auditoría QA y suite de Área 3; la prueba real de integración Área 2 → Área 3 también terminó en éxito.
+- [Integración cruzada Áreas 1–2–3 #47916189548](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189548): **failure global**. Compilaron las tres áreas, la ingesta original local, las auditorías de paquetes, la suite de Área 2, QA 30/97, la suite de Área 3 y la prueba real de integración cruzada. La suite de Área 1 figura como fallida; el log disponible termina después de 434 resultados individuales `ok`, sin resumen TAP ni mensaje de error recuperable. La causa exacta no está determinada. Ningún archivo de Área 1 fue modificado por esta PR.
+- La verificación de CI dedicada a DATA-241 del código inicial continúa documentada en [#47915414613](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613): adquisición completa 95/95 y métricas agregadas. El cambio posterior de estado/gate se cubre por la suite completa de Área 2 en #47916189448.
+- La ejecución pull-request dedicada más reciente #47916189118 quedó en estado `pending` sin jobs asignados; no se cuenta como aprobada.
+
+**Conclusión:** DATA-241 está implementado y las pruebas completas de Área 2 y su integración con Área 3 pasan. La integración global no queda verde por el fallo de la suite de Área 1, cuya causa no se pudo identificar en los logs disponibles. No se declara terminado el proyecto DATA-30 ni la cobertura de 30 idiomas/97 variantes.

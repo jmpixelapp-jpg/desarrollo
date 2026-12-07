@@ -78,10 +78,10 @@ test("Area 3 admits only the private CC0/public-domain multi-chapter runner", as
   const baselineTrainer = await read("scripts/train-narrative-neural-multitask.mjs");
   assert.doesNotMatch(baselineTrainer, /COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL/u);
   assert.match(baselineTrainer, /const externalExamples=\[\]/u);
-  assert.match(validator, /validateNarrativeNeuralPdCc0ExternalPackage/u);
+  assert.match(validator, /validateNarrativeNeuralRightsReviewedExternalPackage/u);
   assert.match(validator, /rightsLayers/u);
   assert.match(validator, /CC0-1\.0/u);
-  assert.match(runner, /validateNarrativeNeuralPdCc0ExternalPackage/u);
+  assert.match(runner, /validateNarrativeNeuralRightsReviewedExternalPackage/u);
   assert.match(engine, /licenseId === "CC0-1\.0"/u);
   assert.doesNotMatch(engine, /CC-BY/u);
 });

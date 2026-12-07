@@ -3774,3 +3774,12 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La mejora de segmentación ICU está validada por esa ejecución; no demuestra comprensión semántica ni entrenamiento con corpus reales.
 - El entrenamiento/adquisición más reciente visible sigue en cola (`47725121966`). La ejecución activa `47723769826` usa el commit anterior `f3927a6ddef8754734d7e9dde56c91e52a52d9fa`, por lo que no acredita las correcciones de tokenización posteriores. Su paso de adquisición y entrenamiento continúa activo; los logs del job no están disponibles para verificar métricas en este momento.
 - El registro contiene 136 fuentes candidatas en los 30 idiomas y los validadores aceptan múltiples obras por idioma. El número de candidatas no equivale a obras adquiridas: solo se contabilizarán como entrenadas las que superen la adquisición y validación individual.
+
+
+## 2026-12-07 — corrección de normalización canónica en preentrenamiento especialista
+
+- La matriz multiplataforma de RUNTIME-30 detectó que la deduplicación del preentrenador llamaba a `String.normalize("NFC")`, lo que incumple la política de normalización Unicode propia e independiente del host. TypeScript y build pasaban, pero la auditoría Unicode fallaba en macOS, Windows y Linux.
+- Se sustituyó esa llamada por `normalizeUnicodeCanonical`, la implementación propia basada en datos Unicode 18.0.0 del proyecto.
+- Se añadió una regresión que comprueba que dos textos canónicamente equivalentes (NFC/NFD) del mismo origen e idioma se detectan como duplicados.
+- Commits: `959f03e0e893a906a96b2fd52bf2c496739f434c` (corrección) y `f7e4f0dff738d3d1b8fb8d29636d5098fd38f17f` (prueba).
+- La matriz que reveló el fallo corresponde al commit anterior; la corrección necesita nueva CI multiplataforma. No se declara resuelta hasta que esa auditoría pase.

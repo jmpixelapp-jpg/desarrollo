@@ -6,9 +6,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const testsDirectory = join(projectRoot, "tests");
 
-// These suites exercise third-party corpus acquisition, import, auditing or
-// training workflows that are now retired by OWNER-COPYRIGHT-REFERENCE-ONLY.
-// Keep policy guards and all project-owned/synthetic runtime tests in the suite.
+// Legacy corpus suites below are excluded from the deterministic offline test
+// runner because they depend on retired source adapters, old manifests or
+// external downloads. This is not a blanket prohibition on licensed corpus use:
+// the current allowlisted RUNTIME-30 acquisition, parser and trainer suites
+// remain included and are validated separately by their current source policy.
 const retiredExternalCorpusTestPattern =
   /^(?:cc0-test-corpus|common-voice-.*|download-and-import-common-voice|external-corpus-(?:language-source-signals|quality-audit)|external-training-.*|language-corpus-.*|prepare-and-train-external-corpus-profiles|prepare-ud-word-segmentation-profiles|private-external-training-preparation|read-conllu-word-segmentation-corpus|runtime-on-external-corpus-audit|tatoeba-corpus-.*|ud-five-variant-profile-output|ud-word-segmentation-(?:catalog|private-acquisition-doc))\.test\.mjs$/u;
 

@@ -100,34 +100,53 @@ function makeDocument(source = makeSource(), body = "This is a prepared literary
   return frontmatter + "# " + source.title + "\n\n" + body + "\n";
 }
 
-function createFetch(source, document, options = {}) {
-  const bytes = Buffer.from(document, "utf8");
-  const treeEntry = {
-    path: source.path,
-    type: "blob",
-    sha: gitBlobSha1(bytes),
-    size: bytes.length
+function createSourceManifest(source, document) {
+  const book = Buffer.from(document, "utf8");
+  const proofContent = [
+    ["README.md", README],
+    ["LICENSE-CONTENT.md", LICENSE_CONTENT],
+    ["LICENSE-CODE.md", LICENSE_CODE]
+  ].map(([path, text]) => {
+    const bytes = Buffer.from(text, "utf8");
+    return { path, gitBlobSha1: gitBlobSha1(bytes), sizeBytes: bytes.length };
+  });
+  return {
+    schemaVersion: "1.0.0",
+    datasetId: "runtime30-approved-mcm",
+    repository: MCM_REPOSITORY,
+    commitSha: MCM_COMMIT,
+    treeSha: MCM_TREE_SHA,
+    area1RegistryId: "RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
+    area1PolicyId: "OWNER-CC0-PD-TRAINING-2026-12-05",
+    neuralTrainingPolicyId: "OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06",
+    approvedSourceCount: 1,
+    totalBytes: book.length,
+    proofFiles: proofContent,
+    files: [{
+      sourceId: source.sourceId,
+      path: source.path,
+      languageBase: source.languageBase,
+      locale: source.locale,
+      gitBlobSha1: gitBlobSha1(book),
+      sizeBytes: book.length
+    }]
   };
-  const tree = { sha: MCM_COMMIT, truncated: false, tree: [treeEntry] };
-  const commit = { sha: MCM_COMMIT, tree: { sha: MCM_TREE_SHA } };
+}
+
+function createFetch(source, document, options = {}) {
   const rawBase = "https://raw.githubusercontent.com/" + MCM_REPOSITORY + "/" + MCM_COMMIT + "/";
-  const apiCommit = "https://api.github.com/repos/" + MCM_REPOSITORY + "/git/commits/" + MCM_COMMIT;
-  const apiTree = "https://api.github.com/repos/" + MCM_REPOSITORY + "/git/trees/" + MCM_COMMIT + "?recursive=1";
   const calls = [];
   const fetchImpl = async url => {
     calls.push(url);
-    if (url === apiCommit) return response(JSON.stringify(commit), 200, url);
-    if (url === apiTree) return response(JSON.stringify(tree), 200, url);
-    if (url === rawBase + "README.md") return response(options.readme ?? README, 200, url);
-    if (url === rawBase + "LICENSE-CONTENT.md") return response(options.contentLicense ?? LICENSE_CONTENT, 200, url);
-    if (url === rawBase + "LICENSE-CODE.md") return response(options.codeLicense ?? LICENSE_CODE, 200, url);
+    if (url === rawBase + "README.md") return response(README, 200, url);
+    if (url === rawBase + "LICENSE-CONTENT.md") return response(LICENSE_CONTENT, 200, url);
+    if (url === rawBase + "LICENSE-CODE.md") return response(LICENSE_CODE, 200, url);
     if (url === rawBase + source.path.split("/").map(encodeURIComponent).join("/")) {
-      const changed = options.changedDocument ?? document;
-      return response(changed, 200, url);
+      return response(options.changedDocument ?? document, 200, url);
     }
     return response("not found", 404, url);
   };
-  return { fetchImpl, calls, treeEntry };
+  return { fetchImpl, calls };
 }
 
 test("DATA-242 calculates a Git blob SHA-1 compatible with Git object identity", () => {
@@ -189,6 +208,7 @@ test("DATA-242 downloads, hashes, validates metadata, retains exact locale and s
   const report = await prepareRuntime30ApprovedMcmCorpus({
     registry: makeArea1Registry(source),
     targetRegistry: TARGET_REGISTRY,
+    sourceManifest: createSourceManifest(source, document),
     outputRoot,
     limit: 1,
     concurrency: 1
@@ -200,7 +220,7 @@ test("DATA-242 downloads, hashes, validates metadata, retains exact locale and s
   assert.equal(report.byExactTargetTag["en-AU"], 1);
   assert.equal(report.runtime30TrainingEligibility, "approved-by-area1-owner-allowlist-for-private-training");
   assert.equal(report.neuralTrainingPerformedByAdapter, false);
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, 4);
 
   const jsonl = await readFile(join(outputRoot, "prepared-training.jsonl"), "utf8");
   const record = JSON.parse(jsonl.trim());
@@ -227,6 +247,7 @@ test("DATA-242 does not infer a project regional tag from a non-target source lo
   const report = await prepareRuntime30ApprovedMcmCorpus({
     registry: makeArea1Registry(source),
     targetRegistry: TARGET_REGISTRY,
+    sourceManifest: createSourceManifest(source, document),
     limit: 1
   }, { fetchImpl, strictCounts: false });
   assert.equal(report.byExactTargetTag["en-JM"], undefined);
@@ -243,6 +264,7 @@ test("DATA-242 rejects mismatched Git blob content before preparing a record", a
     () => prepareRuntime30ApprovedMcmCorpus({
       registry: makeArea1Registry(source),
       targetRegistry: TARGET_REGISTRY,
+      sourceManifest: createSourceManifest(source, makeDocument(source)),
       limit: 1
     }, { fetchImpl, strictCounts: false }),
     /Git blob SHA-1\/tamaño no coincide/u
@@ -262,6 +284,7 @@ test("DATA-242 never overwrites an existing private staging directory", async t 
     () => prepareRuntime30ApprovedMcmCorpus({
       registry: makeArea1Registry(source),
       targetRegistry: TARGET_REGISTRY,
+      sourceManifest: createSourceManifest(source, makeDocument(source)),
       outputRoot,
       limit: 1
     }, { fetchImpl, strictCounts: false }),

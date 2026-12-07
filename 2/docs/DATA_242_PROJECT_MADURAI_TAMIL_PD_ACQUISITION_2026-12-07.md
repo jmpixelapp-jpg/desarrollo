@@ -31,9 +31,7 @@ La única tarea generada es continuación de bloques de versos. Es una señal au
 
 ## Integración de entrenamiento
 
-El workflow `.github/workflows/data30-eltec-rom-pd-training.yml` adquiere ELTeC-rom y Project Madurai, combina sus ejemplos de continuación en train/dev/test, entrena ocho épocas con el motor DATA-30 en modo de tarea parcial (`generation`) y evalúa ambos splits held-out. El checkpoint y el resumen de métricas/manifiestos se publican como artefacto sin incluir texto bruto.
-
-Este es un piloto bilingüe rumano+tamil de una tarea, no el entrenamiento final de nueve tareas ni una demostración de cobertura 30/30 o 97 variantes.
+**No se admite actualmente en entrenamiento.** La condición de Project Madurai permite redistribuir el archivo conservando su encabezado, pero no formula expresamente una licencia de adaptación/uso derivado para la edición electrónica. Por prudencia, este adaptador queda como candidato de investigación y no se incluye en el workflow ni en el conjunto de entrenamiento DATA-30 hasta obtener confirmación de derechos. El entrenamiento activo usa ELTeC-rom y MOT v1.11; ver DATA-243.
 
 ## Pruebas
 
@@ -44,8 +42,8 @@ Se añaden pruebas para extracción Unicode Tamil, exclusión de créditos ingle
 - [x] Adaptador Tamil implementado.
 - [x] HTML original con encabezado preservado.
 - [x] Integración opcional en el constructor.
-- [x] Workflow de adquisición y piloto bilingüe.
+- [ ] Uso en entrenamiento: retenido hasta aclaración expresa de derechos de adaptación.
 - [x] Pruebas unitarias y de integración escritas.
-- [ ] CI y descarga real del workflow.
+- [ ] Confirmación expresa de derechos de adaptación/entrenamiento.
 - [ ] Verificar conteos aceptados/rechazados y métricas held-out.
 - [ ] Incorporar fuentes adicionales para completar el resto de los idiomas y las nueve tareas.

@@ -100,7 +100,7 @@ async function validateHumanGoldExternalExamples(inputPath) {
     }
   }
   const sourceFragments = new Set(examples.map(example =>
-    JSON.stringify([example.provenance.sourceId, example.provenance.workId, example.continuity.sequenceIndex])
+    JSON.stringify([example.provenance.sourceId, example.provenance.workId, example.continuity.sequenceIndex, example.continuity.sequenceOffset ?? null])
   )).size;
   return Object.freeze({
     examples,

@@ -46,7 +46,7 @@ function pageSpec(overrides = {}) {
     workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
     expectedPageId: 73,
     expectedRevisionId: 914,
-    expectedTranscriptionLicenseId: "cc-by-sa-4.0",
+    expectedTranscriptionLicenseId: "cc0-1.0",
     rightsReview: {
       status: "approved",
       jurisdiction: "United States",
@@ -130,8 +130,8 @@ function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense =
         content_model: "wikitext",
         html_url: "https://en.wikisource.org/w/rest.php/v1/page/A_sample_work/html",
         license: {
-          title: metadataLicense?.title ?? "CC BY-SA 4.0",
-          url: metadataLicense?.url ?? "https://creativecommons.org/licenses/by-sa/4.0/"
+          title: metadataLicense?.title ?? "CC0 1.0 Universal",
+          url: metadataLicense?.url ?? "https://creativecommons.org/publicdomain/zero/1.0/"
         }
       };
       return response(canonicalOrigin + parsed.pathname, JSON.stringify(metadata));
@@ -194,7 +194,7 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.deepEqual(record.wikisource.reviewedSourcePin, {
     expectedPageId: 73,
     expectedRevisionId: 914,
-    expectedTranscriptionLicenseId: "cc-by-sa-4.0",
+    expectedTranscriptionLicenseId: "cc0-1.0",
     status: "exact-match"
   });
   assert.equal(record.wikisource.rightsReview.reviewerReference, "reviewer-001");
@@ -205,10 +205,10 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(record.text.includes("Navigation"), false);
   assert.equal(record.text.includes("Sidebar"), false);
   assert.equal(record.text.includes("javascript"), false);
-  assert.equal(record.license, "cc-by-sa-4.0");
-  assert.equal(record.attributionRequired, true);
+  assert.equal(record.license, "cc0-1.0");
+  assert.equal(record.attributionRequired, false);
   assert.equal(record.wikisource.workLicense, "public-domain");
-  assert.equal(record.wikisource.transcriptionLicense, "cc-by-sa-4.0");
+  assert.equal(record.wikisource.transcriptionLicense, "cc0-1.0");
   assert.equal(report.privacy.sourceTextIncluded, false);
 });
 
@@ -439,31 +439,28 @@ test("DATA-148 bloquea una licencia de transcripción ausente o no reconocida po
   assert.equal(calls.length, 1);
 });
 
-test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por MediaWiki", async t => {
-  const root = await mkdtemp(join(tmpdir(), "data148-cc-by-sa-3-"));
+test("DATA-183 bloquea CC BY-SA 3.0 aunque la obra subyacente sea de dominio público", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data183-cc-by-sa-3-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const manifestPath = await manifestFile(root, [pageSpec({
     workLicense: "public-domain",
     workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
-    expectedTranscriptionLicenseId: "cc-by-sa-3.0"
+    expectedTranscriptionLicenseId: "cc0-1.0"
   })]);
-  const { fetchImpl } = createFetch({
+  const { fetchImpl, calls } = createFetch({
     metadataLicense: {
       title: "Creative Commons Attribution-Share Alike 3.0",
       url: "//creativecommons.org/licenses/by-sa/3.0/"
     }
   });
-  const report = await prepareWikisourceTrainingCorpus({
-    manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
-    catalog, fetchImpl, minCodePoints: 20, delayMs: 0
-  });
-  assert.equal(report.pagesPrepared, 1);
-  const path = join(root, "private", "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl");
-  const record = JSON.parse((await readFile(path, "utf8")).trim());
-  assert.equal(record.license, "cc-by-sa-3.0");
-  assert.equal(record.attributionRequired, true);
-  assert.equal(record.wikisource.workLicense, "public-domain");
-  assert.equal(record.wikisource.platformLicenseUrl, "https://creativecommons.org/licenses/by-sa/3.0/");
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /licencia de transcripción admitida/u
+  );
+  assert.equal(calls.length, 1, "debe rechazar la licencia antes de descargar el HTML");
 });
 
 test("DATA-148 CLI rejects custom output roots and keeps production output private", async () => {

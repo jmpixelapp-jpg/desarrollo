@@ -130,7 +130,7 @@ jobs:
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |
           set +e
-          npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report > "$RUNNER_TEMP/area2-cross-source-overlap.json"
+          node 2/scripts/audit-cross-source-owned-overlap.mjs --no-report > "$RUNNER_TEMP/area2-cross-source-overlap.json"
           audit_code=$?
           set -e
           if [ "$audit_code" -ne 0 ] && [ "$audit_code" -ne 3 ]; then

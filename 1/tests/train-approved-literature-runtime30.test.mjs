@@ -165,7 +165,14 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.equal(profile.privacy.rawSentencesStored,false);
  assert.equal(profile.privacy.ngramStringsStored,false);
  assert.equal(profile.privacy.outputMustRemainPrivate,true);
- assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.6.0");
+ assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.7.0");
+ assert.ok(report.sourceLocaleCoverage["en-AU"]>0);
+ assert.ok(report.sourceLocaleCoverage["en-US"]>0);
+ assert.ok(report.sourceLocaleTags.includes("zh-Hant"));
+ assert.ok(report.variantSourceLocaleTags.includes("en-AU"));
+ assert.equal(report.variantTrainingStatus,"not-trained-separately; all corpus documents are assigned to their 30 base-language profiles");
+ assert.equal(result.variantTrainingStatus,report.variantTrainingStatus);
+ assert.deepEqual(result.sourceLocaleCoverage,report.sourceLocaleCoverage);
  assert.equal(report.specialistCorpusPretrainingTrained,true);
  assert.equal(report.specialistCorpusPretraining.languagesTrained,30);
  assert.equal(report.specialistCorpusPretraining.layersTrained.length,9);

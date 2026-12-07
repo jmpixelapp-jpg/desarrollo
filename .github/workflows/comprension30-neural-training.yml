@@ -20,6 +20,8 @@ on:
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/scripts/train-narrative-neural-sequence-from-external-package.mjs"
+      - "3/scripts/prepare-narrative-neural-weak-external-package.mjs"
+      - "3/src/narrative-neural-external-weak-supervision.ts"
       - "3/tests/external-reference-material-policy.test.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/tests/narrative-neural-external-package.test.mjs"
@@ -27,6 +29,8 @@ on:
       - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
       - "3/tests/narrative-neural-project-memory.integration.test.mjs"
       - "3/tests/narrative-neural-external-sequence-training.test.mjs"
+      - "3/tests/narrative-neural-external-weak-supervision.test.mjs"
+      - "3/tests/narrative-neural-external-weak-package-script.test.mjs"
       - "3/tests/narrative-neural-external-weak-supervision.test.mjs"
       - "3/tests/narrative-neural-memory-session.test.mjs"
       - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
@@ -51,8 +55,12 @@ on:
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/scripts/train-narrative-neural-sequence-from-external-package.mjs"
+      - "3/scripts/prepare-narrative-neural-weak-external-package.mjs"
+      - "3/src/narrative-neural-external-weak-supervision.ts"
       - "3/tests/external-reference-material-policy.test.mjs"
       - "3/tests/narrative-neural-external-sequence-training.test.mjs"
+      - "3/tests/narrative-neural-external-weak-supervision.test.mjs"
+      - "3/tests/narrative-neural-external-weak-package-script.test.mjs"
       - "3/tests/narrative-neural-external-weak-supervision.test.mjs"
       - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
@@ -87,25 +95,33 @@ jobs:
         run: npm run build
       - name: Test RNN architecture, calibration isolation and narrative integration
         working-directory: 3
-        run: node --check scripts/train-narrative-neural-sequence-from-external-package.mjs && node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-external-sequence-training.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs tests/narrative-neural-memory-session.test.mjs tests/narrative-neural-memory-project-store-adapter.test.mjs tests/narrative-neural-project-memory.integration.test.mjs
+        run: node --check scripts/train-narrative-neural-sequence-from-external-package.mjs && node --check scripts/prepare-narrative-neural-weak-external-package.mjs && node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-external-sequence-training.test.mjs tests/narrative-neural-external-weak-supervision.test.mjs tests/narrative-neural-external-weak-package-script.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs tests/narrative-neural-memory-session.test.mjs tests/narrative-neural-memory-project-store-adapter.test.mjs tests/narrative-neural-project-memory.integration.test.mjs
       - name: Run the complete COMPRENSIÓN-30 project test suite
         working-directory: 3
         run: npm test
       - name: Train DATA-77 with project-original examples only
         run: node 3/scripts/train-narrative-neural-multitask.mjs
-      - name: Train on a private PD/CC0 multi-chapter package when Area 2 delivers it
+      - name: Prepare weak annotations and train on a private PD/CC0 narrative package
         shell: bash
         run: |
           set -euo pipefail
-          input="$GITHUB_WORKSPACE/2/data/external-narrative-admission/examples.jsonl"
-          if [ -f "$input" ]; then
-            private_dir="$RUNNER_TEMP/comprension30-pd-cc0"
+          examples="$GITHUB_WORKSPACE/2/data/external-narrative-admission/examples.jsonl"
+          fragments="$GITHUB_WORKSPACE/2/data/external-narrative-admission/fragments.jsonl"
+          private_dir="$RUNNER_TEMP/comprension30-pd-cc0"
+          if [ -f "$examples" ] || [ -f "$fragments" ]; then
             mkdir -m 700 -p "$private_dir"
             trap 'rm -rf "$private_dir"' EXIT
+            if [ -f "$examples" ]; then
+              training_input="$examples"
+            else
+              node 3/scripts/prepare-narrative-neural-weak-external-package.mjs \
+                "$fragments" "$private_dir/examples.jsonl" "$private_dir/weak-report.json"
+              training_input="$private_dir/examples.jsonl"
+            fi
             node 3/scripts/train-narrative-neural-sequence-from-external-package.mjs \
-              "$input" "$private_dir/checkpoint.json" "$private_dir/report.json"
+              "$training_input" "$private_dir/checkpoint.json" "$private_dir/report.json"
           else
-            echo "PD/CC0 narrative package not delivered; external training skipped without substituting synthetic data."
+            echo "PD/CC0 narrative fragments/package not delivered; external training skipped without substituting synthetic data."
           fi
       - name: Upload project-original multilingual model checkpoint and aggregate report
         uses: actions/upload-artifact@v4

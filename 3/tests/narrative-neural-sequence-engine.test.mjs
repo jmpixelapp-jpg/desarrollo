@@ -337,14 +337,14 @@ test("groups multiple evidence spans from one chapter into the same recurrent co
   const chapterGrouped=train.map((row,index)=>{
     const continuityId=index%2===0?"story-chapter-a":"story-chapter-b";
     return {...row,provenance:{...row.provenance,workId:continuityId},
-      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2}};
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)%2,sequenceOffset:index}};
   });
   const model=NarrativeNeuralSequenceEngine.train(chapterGrouped,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301211
   });
   assert.equal(model.exportArtifact().training.continuityGroups,2);
   assert.equal(model.exportArtifact().training.continuityExamples,16);
-  assert.equal(model.exportArtifact().training.maximumContinuityDepth,5);
+  assert.equal(model.exportArtifact().training.maximumContinuityDepth,8);
 });
 
 
@@ -396,4 +396,31 @@ test("conditions the shared recurrent state on exact language and variant tags",
   const esEs=model.advanceMemory(text,"es","es-ES");
   const esMx=model.advanceMemory(text,"es","es-MX");
   assert.notDeepEqual(esEs.hiddenState,esMx.hiddenState);
+});
+
+
+test("rejects ambiguous within-chapter order when distinct spans omit source offsets",()=>{
+  const ambiguous=train.map((item,index)=>index<2?{
+    ...item,
+    text:"Fragmento narrativo "+index,
+    provenance:{...item.provenance,workId:"same-narrative-work"},
+    continuity:{continuityId:"same-narrative-work",sequenceIndex:0}
+  }:item);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(ambiguous,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:771
+  }),/sequenceOffset para preservar el orden narrativo/u);
+});
+
+test("orders multiple same-chapter spans by source offset rather than input order",()=>{
+  const ordered=train.map((item,index)=>index<2?{
+    ...item,
+    text:"Fragmento narrativo "+index,
+    provenance:{...item.provenance,workId:"ordered-narrative-work"},
+    continuity:{continuityId:"ordered-narrative-work",sequenceIndex:0,sequenceOffset:index===0?200:100}
+  }:item);
+  const model=NarrativeNeuralSequenceEngine.train(ordered,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:772
+  });
+  assert.equal(model.exportArtifact().training.continuityExamples,2);
+  assert.equal(model.exportArtifact().training.maximumContinuityDepth,2);
 });

@@ -165,7 +165,7 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.equal(profile.privacy.rawSentencesStored,false);
  assert.equal(profile.privacy.ngramStringsStored,false);
  assert.equal(profile.privacy.outputMustRemainPrivate,true);
- assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.8.0");
+ assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.9.0");
  assert.ok(report.sourceLocaleDeclaredLabels.Danish>0);
  assert.ok(report.sourceLocaleDeclaredLabels.Dutch>0);
  assert.equal(report.sourceLocaleCoverage.Danish,undefined);

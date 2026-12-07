@@ -19,7 +19,7 @@ Mozilla Data Collective documenta que el endpoint de descarga exige una API key 
 4. Descarga el archivo a un área temporal privada.
 5. Inspecciona el tar y extrae por stdout únicamente el archivo regular único `validated_sentences.tsv`; no extrae clips de audio.
 6. Valida columnas requeridas, calcula hash del TSV y escribe recibo privado y manifiesto CC0 por locale.
-7. Elimina el archivo comprimido que contiene audio; no guarda API key, token, URL firmada, audio, IDs de hablante ni metadatos demográficos.
+7. Elimina el archivo comprimido que contiene audio; no guarda API key, token, URL firmada, audio, IDs de hablante ni metadatos demográficos.\n8. Actualiza el manifiesto privado de forma incremental para que cada locale posterior se agregue al manifiesto ya existente, sin perder los locales adquiridos anteriormente. Rechaza destinos simbólicos.
 
 ## Uso local o en runner privado
 
@@ -35,3 +35,4 @@ El registro de fuentes conserva `imported=false` hasta que el recibo y el report
 ## Validación
 
 Las pruebas unitarias cubren atestación exacta, respuesta MDC, tamaño/checksum, rutas de archivo tar, rechazo de enlaces, cabecera TSV y manifiesto por locale. No se ha realizado descarga real porque requiere credenciales y aceptación de términos del titular de la cuenta.
+\n\n## Corrección de persistencia incremental — 2026-12-07\n\nLa revisión detectó que la adquisición del segundo locale validaba correctamente que el manifiesto ya existía, pero luego intentaba crearlo con modo exclusivo. Eso bloqueaba campañas de varios idiomas después del primer paquete. Se corrigió el escritor privado para permitir la actualización controlada del manifiesto existente y se añadieron pruebas de regresión para (a) conservar `nl` al agregar `el` y (b) rechazar un destino que sea enlace simbólico. La descarga de datos sigue requiriendo acceso MDC real; esta corrección no simula una importación.\n

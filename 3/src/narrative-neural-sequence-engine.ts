@@ -35,6 +35,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly continuityGroups: number;
   readonly continuityExamples: number;
   readonly maximumContinuityDepth: number;
+  readonly meanContinuityDepth: number;
   readonly examplesSeen: number;
   readonly epochs: number;
   readonly finalTrainingLoss: number;
@@ -189,6 +190,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly groups: number;
   readonly examples: number;
   readonly maximumDepth: number;
+  readonly meanDepth: number;
 } {
   type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
@@ -213,6 +215,8 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();
   let maximumDepth = 0;
+  let depthSum = 0;
+  let depthCount = 0;
   for (const example of examples) {
     if (!example.continuity) { textsById.set(example.id, example.text); continue; }
     const chapters = groups.get(example.continuity.continuityId)!;
@@ -225,14 +229,18 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
         chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset &&
         chunk.text !== example.text);
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
-    maximumDepth = Math.max(maximumDepth, context.length + 1);
+    const depth = context.length + 1;
+    maximumDepth = Math.max(maximumDepth, depth);
+    depthSum += depth;
+    depthCount += 1;
     textsById.set(example.id, [...context, example.text].join(" "));
   }
   return Object.freeze({
     textsById,
     groups: groups.size,
     examples: examples.filter(example => example.continuity !== undefined).length,
-    maximumDepth
+    maximumDepth,
+    meanDepth: depthCount ? depthSum / depthCount : 0
   });
 }
 
@@ -372,6 +380,7 @@ export class NarrativeNeuralSequenceEngine {
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
       maximumContinuityDepth:continuityContext.maximumDepth,
+      meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),

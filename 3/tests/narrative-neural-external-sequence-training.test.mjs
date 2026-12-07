@@ -187,8 +187,12 @@ test("requires eight distinct training works and two works per narrative task", 
   }));
   const trainRows = tooFewWorks.filter(row => row.provenance.split === "train");
   const retainedWorks = new Set(trainRows.map(row => row.provenance.workId).slice(0, 4));
-  for (const row of trainRows) {
-    if (!retainedWorks.has(row.provenance.workId)) row.provenance.workId = "train-shared-work";
+  for (const [index, row] of trainRows.entries()) {
+    if (!retainedWorks.has(row.provenance.workId)) {
+      row.provenance.workId = "train-shared-work";
+      row.continuity.continuityId = "train-shared-work";
+      row.continuity.sequenceOffset = index * 10 + row.continuity.sequenceIndex;
+    }
   }
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(tooFewWorks), /al menos ocho obras/u);
 
@@ -199,6 +203,10 @@ test("requires eight distinct training works and two works per narrative task", 
   }));
   const eventTrain = oneWorkForTask.filter(row => row.provenance.split === "train" && row.task === "event");
   const eventWork = eventTrain[0].provenance.workId;
-  for (const row of eventTrain) row.provenance.workId = eventWork;
+  for (const [index, row] of eventTrain.entries()) {
+    row.provenance.workId = eventWork;
+    row.continuity.continuityId = eventWork;
+    row.continuity.sequenceOffset = index * 10 + row.continuity.sequenceIndex;
+  }
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(oneWorkForTask), /al menos dos obras distintas/u);
 });

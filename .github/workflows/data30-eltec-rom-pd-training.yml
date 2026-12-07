@@ -129,7 +129,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-romanian-mot-eight-plus-tamil-cc0-generation-pilot
+          name: data30-romanian-mot-aggregate-report
           path: ${{ runner.temp }}/data30-romanian-mot-summary.json
           if-no-files-found: warn
           retention-days: 30
@@ -200,7 +200,7 @@ jobs:
             epochs: training?.metadata?.epochs ?? 0,
             metrics: training?.metrics ?? [],
             heldOutEvaluation: training?.evaluation ?? {},
-            checkpointPath: training?.checkpointPath ?? null,
+            checkpointCreated: Boolean(training?.checkpointPath),
             rawTextIncluded: false,
             limitations: [
               "Tatoeba supplies original CC0 sentences, not parallel translation pairs.",
@@ -217,7 +217,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-tatoeba-cc0-multilingual-five-task-pilot
+          name: data30-tatoeba-aggregate-report
           path: ${{ runner.temp }}/data30-tatoeba-summary.json
           if-no-files-found: warn
           retention-days: 30
@@ -317,7 +317,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-multilingual-classics-cc0-seven-task-pilot
+          name: data30-multilingual-classics-aggregate-report
           path: ${{ runner.temp }}/data30-multilingual-classics-summary.json
           if-no-files-found: warn
           retention-days: 30

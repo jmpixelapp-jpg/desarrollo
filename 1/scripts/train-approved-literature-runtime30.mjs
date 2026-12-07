@@ -276,6 +276,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  };
  const validation=await (dependencies.validateImpl??validateApprovedLiteratureRuntime30)({maxCodePoints}, {
   ...dependencies.validationDependencies,
+  onProgress:dependencies.onProgress,
   onAcquiredSample:runtimeOptions.onAcquiredSample
  });
  if(validation.languagesRuntimeValidated!==30||validation.trainingPerformed!==false)fail("Source ingestion did not complete the 30-language validation pass.","RUNTIME30_ACQUISITION_INCOMPLETE");

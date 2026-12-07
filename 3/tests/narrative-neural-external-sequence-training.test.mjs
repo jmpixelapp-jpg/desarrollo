@@ -98,9 +98,11 @@ test("rejects train/test contamination by narrative work", () => {
   const contaminated = packageRows.map(row => ({ ...row }));
   contaminated[2].provenance.workId = contaminated[0].provenance.workId;
   contaminated[2].continuity.continuityId = contaminated[0].continuity.continuityId;
+  contaminated[2].continuity.sequenceOffset = 0;
   contaminated[3].provenance.workId = contaminated[0].provenance.workId;
   contaminated[3].continuity.continuityId = contaminated[0].continuity.continuityId;
   contaminated[3].continuity.sequenceIndex = 3;
+  contaminated[3].continuity.sequenceOffset = 1;
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(contaminated, {
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301208
   }), /Fuga train\/test por obra/u);

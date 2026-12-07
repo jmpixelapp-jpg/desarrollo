@@ -74,8 +74,8 @@
       "workflow": "data30-acquire-tatoeba-cc0.yml",
       "rightsBasis": "CC0-1.0",
       "source": "Official Tatoeba sentences_CC0.tar.bz2; original sentences only",
-      "artifactRun": 47759491457,
-      "artifactName": "data30-tatoeba-cc0-original-sentences-47759491457",
+      "artifactRun": 47759645884,
+      "artifactName": "data30-tatoeba-cc0-original-sentences-47759645884",
       "status": "acquired-success-2026-12-07",
       "taskScopes": [
         "language-recognition",
@@ -132,7 +132,7 @@
           "test": 995
         }
       },
-      "artifactId": 16033388448
+      "artifactId": 16032928173
     },
     {
       "id": "pd-text-corpus-bible-per-edition-pd-cc0",
@@ -301,8 +301,8 @@
       "workflow": "data30-acquire-pleias-cc0-parquet.yml",
       "rightsBasis": "Public Domain or CC0-1.0 per document",
       "source": "PleIAs Common Corpus pinned Parquet shard; only Open Culture rows with individual CC0-1.0 license",
-      "artifactRun": 47758523149,
-      "artifactName": "data30-pleias-pd-cc0-task-examples-47758523149",
+      "artifactRun": 47759645852,
+      "artifactName": "data30-pleias-pd-cc0-task-examples-47759645852",
       "status": "acquired-success-limited-coverage-2026-12-07",
       "taskScopes": [
         "language-recognition",
@@ -354,9 +354,9 @@
           "test": 0
         }
       },
-      "artifactId": 16032638597
+      "artifactId": 16034060331
     }
   ],
   "lastEvidenceRefresh": "2026-12-07",
-  "lastEvidenceNote": "Tatoeba CC0 manifest and artifact ID refreshed from successful run 47759491457; accepted 86,963 original sentences, 20/30 base languages; no regional variants inferred."
+  "lastEvidenceNote": "Latest successful artifact IDs cross-checked: Tatoeba 47759645884 (86,963 original CC0 sentences, 20/30 base languages) and PleIAs 47759645852 (18 individually Public Domain documents, German only; no CC0 rows in this shard)."
 }

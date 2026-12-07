@@ -93,13 +93,15 @@ export function buildNeuralCorpusPlans(records, {
   let duplicateTexts = 0;
 
   for (const record of records) {
-    const url = (() => { try { return new URL(record.sourceUrl); } catch { return null; } })();
+    const url = (() => { try { return new URL(record?.sourceUrl); } catch { return null; } })();
+    const sourcePath = url?.pathname.split("/") ?? [];
     const sourceUrlValid = datasetId === "mozilla-common-voice"
       ? Boolean(url && url.protocol === "https:" && url.hostname === "mozilladatacollective.com" &&
-        /^\\/datasets\\/[A-Za-z0-9_-]+\\/?$/u.test(url.pathname) && !url.search && !url.hash)
+        sourcePath.length === 3 && sourcePath[1] === "datasets" && /^[A-Za-z0-9_-]+$/u.test(sourcePath[2]) && !url.search && !url.hash)
       : Boolean(url && url.protocol === "https:" && url.hostname === "tatoeba.org" &&
-        /^\\/en\\/sentences\\/show\\/\\d+$/u.test(url.pathname) && !url.search && !url.hash &&
-        url.pathname.split("/").at(-1) === record.sourceRecordId);
+        sourcePath.length === 5 && sourcePath[1] === "en" && sourcePath[2] === "sentences" &&
+        sourcePath[3] === "show" && /^\\d+$/u.test(sourcePath[4]) && !url.search && !url.hash &&
+        sourcePath[4] === String(record?.sourceRecordId));
     if (!record || record.schemaVersion !== "1.0.0" ||
         record.datasetId !== datasetId || record.datasetVersion !== datasetVersion ||
         record.license !== "cc0-1.0" || record.textType !== "sentence" ||
@@ -227,7 +229,7 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
     });
     const model = trainNeuralCharacterBigramModel({
       corpusId: datasetId + "-" + datasetVersion + "-" + plan.languageTag,
-      corpusVersion: DATASET_VERSION,
+      corpusVersion: datasetVersion,
       trainingDocuments: plan.trainingDocuments,
       evaluationDocuments: plan.evaluationDocuments,
       embeddingSize,

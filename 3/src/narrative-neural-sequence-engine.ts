@@ -124,7 +124,9 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
     invariant(example.continuity && typeof example.continuity.continuityId === "string" &&
       example.continuity.continuityId.trim() === example.continuity.continuityId &&
       example.continuity.continuityId.length > 0 && example.continuity.continuityId === example.provenance.workId &&
-      Number.isSafeInteger(example.continuity.sequenceIndex) && example.continuity.sequenceIndex >= 0,
+      Number.isSafeInteger(example.continuity.sequenceIndex) && example.continuity.sequenceIndex >= 0 &&
+      (example.continuity.sequenceOffset === undefined ||
+        Number.isSafeInteger(example.continuity.sequenceOffset) && example.continuity.sequenceOffset >= 0),
       "La continuidad narrativa debe identificar la obra y un índice secuencial entero no negativo.");
   }
   if (example.provenance.origin === "external-corpus") {
@@ -188,14 +190,20 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly examples: number;
   readonly maximumDepth: number;
 } {
-  const groups = new Map<string, Map<number, Map<string, string>>>();
+  const groups = new Map<string, Map<number, Map<string, { text: string; offset?: number; order: number }>>>();
   for (const example of examples) {
     if (!example.continuity) continue;
     let chapters = groups.get(example.continuity.continuityId);
     if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
-    chunks.set(example.text, example.text);
+    if (!chunks.has(example.text)) {
+      chunks.set(example.text, {
+        text: example.text,
+        ...(example.continuity.sequenceOffset === undefined ? {} : { offset: example.continuity.sequenceOffset }),
+        order: chunks.size
+      });
+    }
   }
   const textsById = new Map<string, string>();
   let maximumDepth = 0;
@@ -205,8 +213,12 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
     const prior = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
-      .flatMap(([, chunks]) => [...chunks.values()]);
-    const currentChapter = [...(chapters.get(example.continuity.sequenceIndex)?.values() ?? [])];
+      .flatMap(([, chunks]) => [...chunks.values()].sort((a, b) =>
+        a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order))
+      .map(chunk => chunk.text);
+    const currentChapter = [...(chapters.get(example.continuity.sequenceIndex)?.values() ?? [])]
+      .sort((a, b) => a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order)
+      .map(chunk => chunk.text);
     const chapterDepth = [...chapters.keys()].filter(index => index <= example.continuity!.sequenceIndex).length;
     maximumDepth = Math.max(maximumDepth, chapterDepth);
     textsById.set(example.id, [...prior, ...currentChapter].join(" "));

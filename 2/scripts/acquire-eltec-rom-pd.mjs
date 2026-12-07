@@ -14,8 +14,22 @@ const REPO = "https://github.com/COST-ELTeC/ELTeC-rom";
 const MAX_XML_BYTES = 12 * 1024 * 1024;
 const MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
 const SPLITS = ["train","dev","test"];
+const CAPS = Object.freeze({train:2000,dev:500,test:500});
 
 const sha256 = value => createHash("sha256").update(value).digest("hex");
+function seeded(seed) {
+  let state=Number.parseInt(sha256(seed).slice(0,8),16)>>>0;
+  return ()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/0x100000000;};
+}
+function reservoirPush(state,seen,random,row,split) {
+  seen[split]++;
+  const cap=CAPS[split],bucket=state[split];
+  if(bucket.length<cap) bucket.push(row);
+  else {
+    const index=Math.floor(random[split]()*seen[split]);
+    if(index<cap) bucket[index]=row;
+  }
+}
 const decodeXml = value => value
   .replace(/&#x([0-9a-f]+);/giu, (_, hex) => String.fromCodePoint(Number.parseInt(hex,16)))
   .replace(/&#([0-9]+);/gu, (_, dec) => String.fromCodePoint(Number.parseInt(dec,10)))
@@ -138,7 +152,9 @@ async function main() {
   const metadataRows=parseMetadataTsv(metadataTsv);
   const selected=metadataRows.filter(row=>Number.isInteger(row.firstEditionYear)&&row.firstEditionYear<=1928);
   const state=Object.fromEntries(SPLITS.map(split=>[split,[]]));
-  const report={schemaVersion:"1.0.0",source:"ELTeC-rom@418e9a9e",declaredRelease:"v0.9.0 (README; repository snapshot may include additional entries)",pinnedCommit:ELTEC_COMMIT,collectionLicense:"CC-BY-4.0",rightsBasis:"public-domain",metadataRows:metadataRows.length,eligibleByYear:selected.length,documentsFetched:0,documentsAccepted:0,documentsQuarantined:0,examplesBySplit:{train:0,dev:0,test:0},quarantinedReasons:{},rawTextIncluded:false};
+  const seen=Object.fromEntries(SPLITS.map(split=>[split,0]));
+  const random=Object.fromEntries(SPLITS.map(split=>[split,seeded("ELTeC-rom:"+ELTEC_COMMIT+":"+split)]));
+  const report={schemaVersion:"1.0.0",source:"ELTeC-rom@418e9a9e",declaredRelease:"v0.9.0 (README; repository snapshot may include additional entries)",pinnedCommit:ELTEC_COMMIT,collectionLicense:"CC-BY-4.0",rightsBasis:"public-domain",metadataRows:metadataRows.length,eligibleByYear:selected.length,documentsFetched:0,documentsAccepted:0,documentsQuarantined:0,examplesBySplit:{train:0,dev:0,test:0},selectedExamplesBySplit:{train:0,dev:0,test:0},caps:CAPS,quarantinedReasons:{},rawTextIncluded:false};
   const documentResults = await mapLimit(selected,4,async row => {
     const url=ELTEC_BASE+"/level1/"+row.filename+".xml";
     try {
@@ -161,8 +177,8 @@ async function main() {
     }
     report.documentsFetched++;
     report.documentsAccepted++;
-    state[result.split].push(...result.rows);
     report.examplesBySplit[result.split]+=result.rows.length;
+    for (const row of result.rows) reservoirPush(state,seen,random,row,result.split);
   }
   if (!report.documentsAccepted) throw new Error("No ELTeC-rom documents passed the PD/TEI gate.");
   await mkdir(outputDir,{recursive:true,mode:0o700});

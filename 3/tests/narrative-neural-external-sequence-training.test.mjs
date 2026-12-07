@@ -35,6 +35,14 @@ function externalExample(id, task, label, split) {
           evaluation: true, commercialUse: true, redistribution: false
         },
         attributionRequired: false
+      },
+      {
+        layer: "annotation", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/annotations",
+        permissions: {
+          download: true, storage: true, processing: true, training: true,
+          evaluation: true, commercialUse: true, redistribution: false
+        },
+        attributionRequired: false
       }],
       jurisdiction: "test-jurisdiction",
       permissions: {
@@ -43,7 +51,7 @@ function externalExample(id, task, label, split) {
       },
       privacyReview: {
         status: "approved", reviewerReference: "fixture-reviewer", reviewedAt: "2026-12-07",
-        evidenceUrl: "https://example.org/privacy"
+        evidenceUrl: "https://example.org/privacy", method: "fixture privacy review"
       },
       retention: "temporary-test-fixture", accessControl: "private-test",
       attributionRequired: false

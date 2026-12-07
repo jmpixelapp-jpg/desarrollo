@@ -603,7 +603,7 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
 
   for (const record of holdoutRecords) {
     if (!record || record.schemaVersion !== "1.0.0" ||
-        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"].includes(record.license) ||
+        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0", "apache-2.0"].includes(record.license) ||
         typeof record.documentId !== "string" || !record.documentId.trim() ||
         typeof record.baseLanguage !== "string" || !Object.hasOwn(ALIASES, record.baseLanguage) ||
         typeof record.text !== "string" || !record.text.trim() ||

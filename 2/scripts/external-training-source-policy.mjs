@@ -72,7 +72,23 @@ export function assertArea2CommonVoicePreparedRecords(records, { allowedTags } =
       new Set(allowedTags).size !== 97) {
     throw new Error("Common Voice training requires the complete, exact, unique 97-tag DATA-30 allowlist.");
   }
-  const allowedTagSet = new Set(allowedTags);
+  const targetRegistryPath = resolve(dirname(fileURLToPath(import.meta.url)), "../data/source-corpus-intake/target-registry.json");
+  const targetRegistry = JSON.parse(readFileSync(targetRegistryPath, "utf8"));
+  if (targetRegistry?.schemaVersion !== "1.0.0" ||
+      targetRegistry?.registryId !== "AREA2-OWN-SOURCE-CORPUS-TARGETS-30-97" ||
+      targetRegistry?.purpose !== "target-configuration-only-no-corpus" ||
+      targetRegistry?.requiredLanguageCount !== 30 ||
+      targetRegistry?.requiredVariantCount !== 97 ||
+      !Array.isArray(targetRegistry.languages) || targetRegistry.languages.length !== 30) {
+    throw new Error("Common Voice training cannot verify the canonical DATA-30 target registry.");
+  }
+  const canonicalTags = targetRegistry.languages.flatMap(language => language.targetVariantTags ?? []);
+  if (canonicalTags.length !== 97 || new Set(canonicalTags).size !== 97 ||
+      canonicalTags.some(tag => typeof tag !== "string" || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/iu.test(tag)) ||
+      canonicalTags.some((tag, index) => tag !== allowedTags[index])) {
+    throw new Error("Common Voice training allowlist does not exactly match the canonical DATA-30 97-tag registry.");
+  }
+  const allowedTagSet = new Set(canonicalTags);
   for (const record of records) {
     const primaryLanguage = typeof record?.languageTag === "string"
       ? record.languageTag.split("-")[0].toLowerCase() : "";

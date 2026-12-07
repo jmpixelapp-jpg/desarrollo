@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
+  NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
   validateNarrativeNeuralRightsReviewedExternalPackage
 } from "../dist/index.js";
 
@@ -112,7 +113,19 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertNarrativeSequences(calibration, "calibration");
   assertNarrativeSequences(holdout, "test");
 
-  const model = NarrativeNeuralSequenceEngine.train(training, config);
+  const tokenSize = config.tokenSize ?? 24;
+  const hiddenSize = config.hiddenSize ?? 16;
+  const epochs = config.epochs ?? 4;
+  const learningRate = config.learningRate ?? 0.025;
+  const seed = config.seed ?? 301207;
+  const budgetMaxTokens = Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS /
+    (training.length * hiddenSize * (tokenSize + hiddenSize) * epochs));
+  const maxTokens = config.maxTokens ?? Math.min(96, budgetMaxTokens);
+  if (!Number.isSafeInteger(maxTokens) || maxTokens < 8) {
+    throw new RangeError("El paquete excede el presupuesto de entrenamiento incluso con una ventana de ocho tokens.");
+  }
+  const effectiveConfig = { ...config, tokenSize, hiddenSize, maxTokens, epochs, learningRate, seed };
+  const model = NarrativeNeuralSequenceEngine.train(training, effectiveConfig);
   const calibrationMetrics = model.evaluate(calibration, "calibration");
   const evaluation = model.evaluate(holdout, "test");
   const sourceSummaries = new Map();
@@ -177,6 +190,11 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
     sourceCount: sources.length,
     sources,
     training: model.exportArtifact().training,
+    hyperparameters: Object.freeze({
+      tokenSize, hiddenSize, maxTokens, epochs, learningRate, seed,
+      operationBudget: NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
+      estimatedOperations: training.length * maxTokens * hiddenSize * (tokenSize + hiddenSize) * epochs
+    }),
     calibration: calibrationMetrics,
     evaluation,
     labelQuality: "external-weak-or-source-annotation-not-project-gold",

@@ -26,10 +26,12 @@ test("approved corpus downloads do not retry permanent HTTP failures",async()=>{
 
 test("approved corpus downloads stop after eight bounded network failures",async()=>{
  let calls=0;const delays=[];
- await assert.rejects(()=>getBytes("https://raw.githubusercontent.com/owner/repo/file.txt","fixture",100,{
+ const error=await assert.rejects(()=>getBytes("https://raw.githubusercontent.com/owner/repo/file.txt","fixture",100,{
   fetchImpl:async()=>{calls++;throw new Error("temporary network outage");},
   sleepImpl:async milliseconds=>delays.push(milliseconds)
  }),{code:"SOURCE_NETWORK_RETRIES_EXHAUSTED"});
+ assert.match(error.message,/after eight bounded attempts/u);
+ assert.doesNotMatch(error.message,/five bounded attempts/u);
  assert.equal(calls,8);
  assert.deepEqual(delays,[1000,2000,4000,8000,10000,10000,10000]);
 });

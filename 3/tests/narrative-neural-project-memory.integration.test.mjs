@@ -65,6 +65,18 @@ test("project understanding carries recurrent model state across explicitly orde
   assert.equal(stored.processedChunks, secondReport.neuralMemoryState.processedChunks);
 });
 
+test("project memory requires an explicit stable narrativeId", async () => {
+  const repository = new InMemoryNarrativeNeuralSequenceMemoryRepository();
+  const session = new NarrativeNeuralSequenceMemorySession(repository, [trainedEngine()]);
+  const { narrativeId, ...withoutNarrativeId } = snapshot("chapter-without-story", "Mara llegó.");
+  await assert.rejects(
+    understandMultilingualProjectWithNeuralMemory({
+      projectId: "project-a", documents: [{ snapshot: withoutNarrativeId, chapterOrder: 1 }]
+    }, session),
+    /narrativeId y chapterOrder explícitos/u
+  );
+});
+
 test("project memory refuses implicit chapter order and duplicate order within one narrative", async () => {
   const repository = new InMemoryNarrativeNeuralSequenceMemoryRepository();
   const session = new NarrativeNeuralSequenceMemorySession(repository, [trainedEngine()]);

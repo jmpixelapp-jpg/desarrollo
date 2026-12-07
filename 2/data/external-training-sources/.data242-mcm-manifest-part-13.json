@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "part": 13,
+  "offset": 96,
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "files": [
+    {
+      "sourceId": "mcm-zh--",
+      "path": "books/zh-Hans/老子/道德经.md",
+      "languageBase": "zh",
+      "locale": "zh-Hans",
+      "gitBlobSha1": "20b9ef88734abad4d93cffa83bd5b79d16ac86af",
+      "sizeBytes": 89789
+    },
+    {
+      "sourceId": "mcm-add-zh-diary-madman-1918",
+      "path": "books/zh-Hans/鲁迅/狂人日记.md",
+      "languageBase": "zh",
+      "locale": "zh-Hans",
+      "gitBlobSha1": "5247e1b66f173d1f6394fb064b29d73f215bf414",
+      "sizeBytes": 14977
+    },
+    {
+      "sourceId": "mcm-add-zh-art-of-war",
+      "path": "books/zh-Hant/孫武/孫子兵法.md",
+      "languageBase": "zh",
+      "locale": "zh-Hant",
+      "gitBlobSha1": "ec584123a3877bc856e35a3d331b79a617fd78ed",
+      "sizeBytes": 23389
+    },
+    {
+      "sourceId": "mcm-add-zh-three-hundred-tang-poems",
+      "path": "books/zh-Hant/孫洙/唐詩三百首.md",
+      "languageBase": "zh",
+      "locale": "zh-Hant",
+      "gitBlobSha1": "ab3a5a4b1a11fbf8e533b39c993c3d0dcd0d88c5",
+      "sizeBytes": 10690
+    },
+    {
+      "sourceId": "mcm-add-zh-beiying-1925",
+      "path": "books/zh-Hant/朱自清/背影.md",
+      "languageBase": "zh",
+      "locale": "zh-Hant",
+      "gitBlobSha1": "6c63e2b275651bfaa757a428a0b0910faf0dd9eb",
+      "sizeBytes": 4409
+    },
+    {
+      "sourceId": "mcm-add-zh-liaozhai-1766",
+      "path": "books/zh-Hant/蒲松齡/聊齋誌異.md",
+      "languageBase": "zh",
+      "locale": "zh-Hant",
+      "gitBlobSha1": "7dabc3b0eb3a96e17f9c3801873a55eba12fb6c0",
+      "sizeBytes": 36622
+    }
+  ]
+}

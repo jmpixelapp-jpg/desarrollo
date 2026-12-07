@@ -1,4 +1,4 @@
-name: DATA-30 ELTeC Romanian public-domain acquisition and pilot training
+name: DATA-30 Romanian and Tamil public-domain acquisition and pilot training
 
 on:
   pull_request:
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   acquire-and-train:
-    name: Acquire verified Romanian PD novels and train a generation-only pilot
+    name: Acquire Romanian and Tamil PD texts and train a bilingual generation-only pilot
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -98,7 +98,7 @@ jobs:
             rawTextIncluded: false,
             note: "A Romanian+Tamil generation-only pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
           };
-          writeFileSync(process.env.RUNNER_TEMP + "/data30-eltec-rom-summary.json", JSON.stringify(report,null,2) + "\n");
+          writeFileSync(process.env.RUNNER_TEMP + "/data30-romanian-tamil-summary.json", JSON.stringify(report,null,2) + "\n");
           console.log(JSON.stringify(report,null,2));
           NODE
 
@@ -106,12 +106,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-eltec-rom-pd-pilot
+          name: data30-romanian-tamil-pd-generation-pilot
           path: |
             2/.private-training-corpus/neural-engine/data30-multitask-*.json
             2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json
             2/.private-training-corpus/external/project-madurai/PROJECT-MADURAI-INTAKE-MANIFEST.json
-            ${{ runner.temp }}/data30-eltec-rom-summary.json
+            ${{ runner.temp }}/data30-romanian-tamil-summary.json
             ${{ runner.temp }}/data30-romanian-tamil-training.json
           if-no-files-found: warn
           retention-days: 30

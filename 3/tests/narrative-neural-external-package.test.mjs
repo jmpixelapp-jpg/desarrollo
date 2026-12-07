@@ -9,10 +9,30 @@ function item(id,status="weak"){
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
    checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"Brazil and US",
    rightsLayers:[
-    {layer:"text",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
-    {layer:"underlying-work",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
-    {layer:"transcription",licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/transcription-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
-    {layer:"annotation",licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/annotations-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false}
+    {layer:"text",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",
+        rightsReview: {
+          status: "approved", reviewerReference: "fixture-rights-reviewer-text",
+          reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
+          jurisdiction: "Brazil and US", evidenceUrl: "https://example.org/rights/work-001"
+        },permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
+    {layer:"underlying-work",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",
+        rightsReview: {
+          status: "approved", reviewerReference: "fixture-rights-reviewer-underlying-work",
+          reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
+          jurisdiction: "Brazil and US", evidenceUrl: "https://example.org/rights/work-001"
+        },permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
+    {layer:"transcription",licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/transcription-001",
+        rightsReview: {
+          status: "approved", reviewerReference: "fixture-rights-reviewer-transcription",
+          reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
+          jurisdiction: "Brazil and US", evidenceUrl: "https://example.org/rights/transcription-001"
+        },permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
+    {layer:"annotation",licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/annotations-001",
+        rightsReview: {
+          status: "approved", reviewerReference: "fixture-rights-reviewer-annotation",
+          reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
+          jurisdiction: "Brazil and US", evidenceUrl: "https://example.org/rights/annotations-001"
+        },permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false}
    ],
    permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:true},
    privacyReview:{status:"approved",reviewerReference:"DATA30-PRIVACY-001",reviewedAt:"2026-12-06",evidenceUrl:"https://example.org/privacy-001",method:"reviewed-fictional-source-no-personal-data-v1"},
@@ -122,4 +142,11 @@ test("preserves repeated identical quotations when each occurrence has its own s
  second.continuity.sequenceOffset=92;
  assert.equal(first.text,second.text);
  assert.equal(validateNarrativeNeuralPdCc0ExternalPackage([first,second]).length,2);
+});
+
+test("rejects a PD/CC0 layer without its own independent rights review", () => {
+  const invalid = item("unreviewed-layer");
+  invalid.rightsManifest.rightsLayers[1].rightsReview = undefined;
+  assert.throws(() => validateNarrativeNeuralPdCc0ExternalPackage([invalid]),
+    /Derechos por capa incompletos o incompatibles/u);
 });

@@ -169,7 +169,7 @@ test("uses human-reviewed annotations for calibration and test without persistin
   assert.equal(result.productionEligible, false);
   assert.equal(result.weakPackagePersisted, false);
   assert.equal(result.files.weakPackage, "not-generated");
-  const reviewReport = await readFile(join(outputDir, result.files.weakReport), "utf8");
+  const reviewReport = await readFile(join(outputDir, result.files.labelReport), "utf8");
   assert.equal(reviewReport.includes(sourceText), false);
   assert.equal((await readdir(outputDir)).some(name => name.endsWith("examples.jsonl")), false);
 });

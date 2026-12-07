@@ -147,6 +147,20 @@ function stableHash(value: string): number {
   }
   return hash >>> 0;
 }
+/** Dual independent 32-bit fingerprints reduce accidental work-identity collisions in holdout isolation. */
+function stableIdentityHash(value: string): string {
+  let first = 2166136261;
+  let second = 0x9e3779b9;
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    first ^= code;
+    first = Math.imul(first, 16777619);
+    second ^= code + 0x7ed55d16 + (second << 12) + (second >>> 19);
+    second = Math.imul(second, 2246822519);
+  }
+  return (first >>> 0).toString(16).padStart(8, "0") +
+    (second >>> 0).toString(16).padStart(8, "0");
+}
 function randomGenerator(seed: number): () => number {
   let state = seed >>> 0 || 1;
   return () => {
@@ -295,7 +309,7 @@ export class NarrativeNeuralEngine {
       "Dimensiones del checkpoint fuera de rango.");
     invariant(Number.isSafeInteger(artifact.encoderSeed), "Semilla del checkpoint inválida.");
     invariant(Array.isArray(artifact.trainingWorkHashes) &&
-      artifact.trainingWorkHashes.every(hash => typeof hash === "string" && /^[0-9a-f]{8}$/u.test(hash)) &&
+      artifact.trainingWorkHashes.every(hash => typeof hash === "string" && /^[0-9a-f]{16}$/u.test(hash)) &&
       new Set(artifact.trainingWorkHashes).size === artifact.trainingWorkHashes.length,
       "Hashes de obras de entrenamiento inválidos.");
     invariant(Array.isArray(artifact.encoderWeights) && artifact.encoderWeights.length === artifact.hiddenSize &&
@@ -339,7 +353,7 @@ export class NarrativeNeuralEngine {
     invariant(examples.length * inputSize * hiddenSize * epochs <= 1_500_000_000,
       "Se superó el presupuesto computacional del entrenamiento; reduzca ejemplos, dimensiones o épocas.");
     const ids = new Set<string>();
-    const trainingWorkHashes = [...new Set(examples.map(example => stableHash(example.provenance.canonicalWorkId ?? example.provenance.workId).toString(16).padStart(8, "0")))].sort();
+    const trainingWorkHashes = [...new Set(examples.map(example => stableIdentityHash(example.provenance.canonicalWorkId ?? example.provenance.workId)))].sort();
     for (const example of examples) {
       validateExample(example);
       invariant(example.provenance.split === "train" && example.provenance.purpose === "training",

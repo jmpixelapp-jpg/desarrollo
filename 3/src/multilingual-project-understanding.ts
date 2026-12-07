@@ -200,10 +200,11 @@ export async function understandMultilingualProjectWithNeuralMemory(
   const seenOrders = new Set<string>();
   const ordered = input.documents.map((item, index) => {
     if (!item?.snapshot || item.snapshot.projectId !== input.projectId ||
+        typeof item.snapshot.narrativeId !== "string" || !item.snapshot.narrativeId.trim() ||
         !Number.isSafeInteger(item.chapterOrder) || (item.chapterOrder ?? -1) < 0) {
-      throw new TypeError("documents[" + index + "] requiere snapshot del proyecto correcto y chapterOrder entero explícito.");
+      throw new TypeError("documents[" + index + "] requiere snapshot del proyecto correcto, narrativeId y chapterOrder explícitos.");
     }
-    const narrativeId = item.snapshot.narrativeId ?? item.snapshot.documentId;
+    const narrativeId = item.snapshot.narrativeId;
     canonicalId(narrativeId, "snapshot.narrativeId");
     const orderKey = narrativeId + "\\u001f" + item.chapterOrder;
     if (seenOrders.has(orderKey)) throw new RangeError("chapterOrder duplicado dentro de narrativeId: " + narrativeId);

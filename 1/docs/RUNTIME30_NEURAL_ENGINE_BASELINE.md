@@ -110,3 +110,17 @@ El pipeline actualizado preserva ahora las fronteras de los 16 bloques intercala
 ## 2026-12-06 — evolución v0.4.0: ventana contextual ampliada
 
 Se amplió la ventana de contexto neuronal de 4 a 8 puntos de código, conservando embeddings de idioma y posiciones relativas aprendidas. El cambio incrementa el contexto disponible para la predicción de siguiente punto de código; **no convierte el modelo en parser morfológico, sintáctico o semántico**. El esquema del checkpoint cambia a `runtime30-position-aware-char-context-v4` para impedir la carga accidental de pesos v0.3 con dimensiones posicionales incompatibles. La validación de build, pruebas y reentrenamiento de corpus autorizado para v0.4 queda pendiente hasta completar CI.
+
+
+## 2026-12-07 — evidencia v0.4.0 y contrato de runtime de 97 tags
+
+La ejecución de entrenamiento real [#47754018866](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47754018866) terminó correctamente con 141 entradas de la allowlist adquiridas/procesadas y el motor neuronal v0.4.0 entrenado en los 30 idiomas base:
+- 1.430.846 ejemplos de entrenamiento y vocabulario compartido de 6.295 unidades (límite 8.192).
+- Ventana contextual de ocho puntos de código Unicode.
+- NLL medio de holdout: 3,40818. Este indicador mide predicción de siguiente carácter; no demuestra comprensión lingüística.
+- Checkpoint temporal: 2.213.216 bytes, SHA-256 `74456e342b5c20565117cb1f55efda200fe5442257bc87efe2e95be496bc74f9`.
+- Bundle combinado: 72.242.953 bytes, SHA-256 `d11fcad735eab33641cf9b56ab2668fa53324f037b14c9bc0192aeb07a33ef18`.
+
+El checkpoint y el bundle de esa ejecución fueron temporales y se eliminaron al terminar el runner. Esta evidencia no acredita persistencia durable ni que el último ciclo de entrenamiento actualmente en curso haya terminado.
+
+El commit `03e413c789cf08f051c8876289762653e253921d` amplió la prueba de contrato del bundle para solicitar las 11 capas (ortografía, morfología, sintaxis, semántica, relaciones gramaticales, relaciones semánticas, pragmática, modismos, pragmática cultural, ambigüedad e integración) en los 97 tags catalogados. La ejecución de regresión [#47774578761](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47774578761) terminó en éxito. Esta es cobertura técnica con fixtures sintéticos: confirma el contrato y la orquestación de motores, no la calidad lingüística de cada tag ni 97 modelos entrenados por separado.

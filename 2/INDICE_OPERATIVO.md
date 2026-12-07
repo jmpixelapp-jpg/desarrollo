@@ -445,3 +445,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Solo descarga tags explícitos del manifiesto CC0 de 14 locales; valida locale, ID, release, licencia, tamaño y SHA-256, y deja recibos privados. Respeta el máximo de 7 descargas por organización/día.
 - Lote inicial recomendado: `he,nb-NO,nn-NO` (235.13 MB). Sin API key y aceptación de términos no puede ejecutarse desde esta sesión; no se afirma adquisición.
 - [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md). CI pendiente.
+
+## DATA-193 — RNN recurrente (2026-12-07)
+
+- [DATA-193](docs/DATA_193_RECURRENT_NEURAL_LANGUAGE_MODEL.md): RNN tanh con BPTT, embeddings, softmax, evaluación holdout y generación autoregresiva.
+- Integrado en DATA-189: BPE train-only → secuencias por tag → RNN → pesos y métricas privadas.
+- Estado: código en PR [#499](https://github.com/jmpixelapp-jpg/desarrollo/pull/499); CI pendiente; no entrenado todavía con los nuevos paquetes MDC.

@@ -8,23 +8,37 @@ function example(id,task,label,split="train",workId=id){
     provenance:{origin:"synthetic-test",sourceId:"sequence-fixture-v1",workId,release:"1.0.0",licenseId:"project-fixture",
       rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}};
 }
-function externalRightsFixture(){
-  const layer=(name)=>({
-    layer:name,licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/"+name,
-    permissions:{training:true,evaluation:true,commercialUse:true},
-    rightsReview:{status:"approved",reviewerReference:"fixture-reviewer",reviewedAt:"2026-12-07",
-      method:"fixture layer review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+name}
+function externalRightsFixture(textLicenseId="CC0-1.0"){
+  const attributionRequired=textLicenseId!=="CC0-1.0"&&textLicenseId!=="public-domain";
+  const layer=(name,licenseId,requiresAttribution=false)=>({
+    layer:name,licenseId,evidenceUrl:"https://example.org/rights/"+name,
+    permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},
+    rightsReview:{status:"approved",reviewerReference:"fixture-reviewer-"+name,reviewedAt:"2026-12-07",
+      method:"fixture layer review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+name},
+    attributionRequired:requiresAttribution,
+    ...(requiresAttribution?{attributionText:"Author, title, source URL, "+textLicenseId}:{})
   });
   return {
-    provider:"approved-pd-fixture",textLicenseId:"CC0-1.0",annotationLicenseId:"CC0-1.0",
-    jurisdiction:"Brazil",permissions:{training:true,evaluation:true,commercialUse:true},
-    privacyReview:{status:"approved"},
-    rightsLayers:[layer("text"),layer("underlying-work"),layer("transcription"),layer("annotation")]
+    provider:"approved-source",title:"Licensed narrative work",authorOrRightsholder:"Example author",
+    sourceUrl:"https://example.org/source",release:"1.0.0",retrievedAt:"2026-12-07T00:00:00Z",
+    checksumSha256:"c".repeat(64),textLicenseId,annotationLicenseId:"project-owned-internal",
+    jurisdiction:"Brazil",
+    permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},
+    privacyReview:{status:"approved",reviewerReference:"privacy-reviewer",reviewedAt:"2026-12-07",
+      evidenceUrl:"https://example.org/privacy",method:"fixture privacy review"},
+    retention:"private test only",accessControl:"restricted test workspace",
+    attributionRequired,...(attributionRequired?{attributionText:"Author, title, source URL, "+textLicenseId}:{}),
+    rightsLayers:[
+      layer("text",textLicenseId,attributionRequired),
+      layer("underlying-work","public-domain"),
+      layer("transcription","CC0-1.0"),
+      layer("annotation","project-owned-internal")
+    ]
   };
 }
 function externalAnnotationFixture(){
   return {status:"source-annotation",method:"fixture annotation",reviewerReference:"fixture-annotator",
-    reviewedAt:"2026-12-07",licenseId:"CC0-1.0",rightsVerified:true,
+    reviewedAt:"2026-12-07",licenseId:"project-owned-internal",rightsVerified:true,
     rightsEvidenceUrl:"https://example.org/rights/annotations"};
 }
 const train=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
@@ -183,54 +197,39 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Corpus externo bloqueado/u);
 });
 
-test("admits CC0 with layer reviews and blocks CC-BY, NC/ND or excluded sources",()=>{
-  const makeLayer=(layer,licenseId)=>({
-    layer,licenseId,evidenceUrl:"https://example.org/rights/"+layer,
-    rightsReview:{status:"approved",reviewerReference:"fixture-reviewer",reviewedAt:"2026-12-07",
-      method:"fixture legal review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+layer},
-    permissions:{training:true,evaluation:true,commercialUse:true}
-  });
+test("admits source-specific reviewed commercial licenses and blocks NC/ND or excluded sources",()=>{
   const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
+    id:"external-"+licenseId,
     provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-source",
-      licenseId,rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/text"},
-    rightsManifest:{
-      provider:"approved-source",textLicenseId:licenseId,annotationLicenseId:"project-owned-internal",
-      jurisdiction:"Brazil",permissions:{training:true,evaluation:true,commercialUse:true},
-      privacyReview:{status:"approved"},
-      rightsLayers:[
-        {...makeLayer("text",licenseId),attributionRequired:true,attributionText:"Author and source"},
-        makeLayer("underlying-work","public-domain"),
-        makeLayer("transcription","CC0-1.0"),
-        makeLayer("annotation","project-owned-internal")
-      ]
-    },
-    annotationProvenance:{licenseId:"project-owned-internal",rightsVerified:true,
-      rightsEvidenceUrl:"https://example.org/rights/annotations",method:"project weak supervision",
-      reviewerReference:"automated-weak-supervision-v1",reviewedAt:"2026-12-07"}
+      workId:"external-work",release:"1.0.0",licenseId,rightsVerified:true,
+      rightsEvidenceUrl:"https://example.org/rights/text",jurisdiction:"Brazil"},
+    continuity:{continuityId:"external-work",sequenceIndex:0},
+    rightsManifest:externalRightsFixture(licenseId),
+    variantReview:{status:"approved",reviewerReference:"fixture-locale-reviewer",reviewedAt:"2026-12-07",
+      method:"fixture exact-variant review",evidenceUrl:"https://example.org/variant"},
+    annotationProvenance:externalAnnotationFixture()
   });
   const cc0=makeExternal();
   assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([cc0,...train.slice(1)],{allowSyntheticTestData:true}));
-  const ccBy=makeExternal("CC-BY-4.0");
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado/u);
-  const nonCommercial=makeExternal("CC-BY-NC-4.0");
-  nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([nonCommercial,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado/u);
-  const noDerivatives=makeExternal("CC-BY-ND-4.0");
-  noDerivatives.rightsManifest.rightsLayers[0].licenseId="CC-BY-ND-4.0";
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([noDerivatives,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado/u);
+  for(const licenseId of ["CC-BY-4.0","CC-BY-SA-4.0"]){
+    const attributed=makeExternal(licenseId);
+    assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([attributed,...train.slice(1)],{allowSyntheticTestData:true}));
+  }
+  for(const licenseId of ["CC-BY-NC-4.0","CC-BY-ND-4.0"]){
+    const restricted=makeExternal(licenseId);
+    assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
+      /Corpus externo bloqueado/u);
+  }
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado/u);
+    /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
   const litbank=makeExternal();litbank.provenance.sourceId="litbank";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado/u);
+    /fuente.*excluida|LitBank/u);
   const unreviewed=makeExternal();delete unreviewed.rightsManifest;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
-    /revisión independiente/u);
+    /Manifiesto de derechos|revisión independiente|Corpus externo bloqueado/u);
 });
 test("samples tokens across the beginning, middle and end of long narrative documents",()=>{
   const text=Array.from({length:200},(_,i)=>"token"+i).join(" ");

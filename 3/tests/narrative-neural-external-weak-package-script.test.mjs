@@ -60,7 +60,7 @@ test("writes only private weak-package artifacts and excludes source text from i
     const input=join(directory,"fragments.jsonl");
     const output=join(directory,"examples.jsonl");
     const report=join(directory,"report.json");
-    await writeFile(input,[0,1,2,3,4,5].map(index=>JSON.stringify(fragment(index))).join("\\n")+"\\n",{mode:0o600});
+    await writeFile(input,[0,1,2,3,4,5].map(index=>JSON.stringify(fragment(index))).join("\n")+"\n",{mode:0o600});
     const summary=await preparePrivateWeakPackage(input,output,report,"2026-12-07");
     assert.equal(summary.examples,48);
     const outputStat=await stat(output);
@@ -69,7 +69,7 @@ test("writes only private weak-package artifacts and excludes source text from i
     assert.equal(reportStat.mode&0o777,0o600);
     const reportText=await readFile(report,"utf8");
     assert.doesNotMatch(reportText,/Mara remembered|At dawn/u);
-    assert.equal((await readFile(output,"utf8")).trim().split("\\n").length,48);
+    assert.equal((await readFile(output,"utf8")).trim().split("\n").length,48);
   }finally{
     await rm(directory,{recursive:true,force:true});
   }
@@ -79,7 +79,7 @@ test("refuses to write weak packages inside the public repository",async()=>{
   const directory=await mkdtemp(join(tmpdir(),"comprension30-weak-input-"));
   try{
     const input=join(directory,"fragments.jsonl");
-    await writeFile(input,[0,1,2,3,4,5].map(index=>JSON.stringify(fragment(index))).join("\\n")+"\\n");
+    await writeFile(input,[0,1,2,3,4,5].map(index=>JSON.stringify(fragment(index))).join("\n")+"\n");
     const inside=resolve(process.cwd(),"3/artifacts/unsafe-examples.jsonl");
     await assert.rejects(
       preparePrivateWeakPackage(input,inside,join(directory,"report.json"),"2026-12-07"),

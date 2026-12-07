@@ -206,7 +206,8 @@
     "discover:common-voice-cc0": "node scripts/discover-common-voice-cc0-candidates.mjs --check",
     "test:common-voice-discovery": "node --test tests/common-voice-discovery.test.mjs",
     "discover:common-voice-spontaneous-cc0": "node scripts/discover-common-voice-spontaneous-cc0-candidates.mjs --check",
-    "test:common-voice-spontaneous-discovery": "node --test tests/common-voice-spontaneous-discovery.test.mjs"
+    "test:common-voice-spontaneous-discovery": "node --test tests/common-voice-spontaneous-discovery.test.mjs",
+    "verify:gutenberg-work": "node scripts/verify-one-approved-gutenberg-source.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

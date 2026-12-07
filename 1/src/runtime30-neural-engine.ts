@@ -537,6 +537,9 @@ export interface Runtime30NeuralEvaluationReport {
   readonly meanNegativeLogLikelihood: number;
   readonly nextCodePointTop1Accuracy: number;
   readonly languagesEvaluated: number;
+  /** Base languages absent from this evaluation batch; never infer coverage from a partial average. */
+  readonly missingLanguages: readonly string[];
+  readonly completeLanguageCoverage: boolean;
   readonly perLanguage: readonly {
     readonly languageTag: string;
     readonly examples: number;
@@ -740,9 +743,14 @@ export function evaluateRuntime30NeuralModel(
   const totalLoss=rows.reduce((sum,row)=>sum+row.meanNegativeLogLikelihood*row.examples,0);
   const totalCorrect=rows.reduce((sum,row)=>sum+row.nextCodePointTop1Accuracy*row.examples,0);
   if(examples===0)throw new Error("Neural holdout evaluation requires at least one next-code-point example.");
+  const evaluatedLanguages=new Set(rows.map(row=>row.languageTag));
+  const missingLanguages=checkpoint.languageTags.filter(languageTag=>!evaluatedLanguages.has(languageTag));
   return Object.freeze({
     examples,meanNegativeLogLikelihood:totalLoss/examples,
     nextCodePointTop1Accuracy:totalCorrect/examples,
-    languagesEvaluated:rows.length,perLanguage:Object.freeze(rows),
+    languagesEvaluated:rows.length,
+    missingLanguages:Object.freeze(missingLanguages),
+    completeLanguageCoverage:missingLanguages.length===0,
+    perLanguage:Object.freeze(rows),
   });
 }

@@ -7,8 +7,49 @@
 import {createHash} from "node:crypto";
 import {lstat,mkdir,readFile,writeFile} from "node:fs/promises";
 import {resolve,join} from "node:path";
+import {fileURLToPath} from "node:url";
 import {loadArea2SourceCorpusTargetCatalog} from "./source-corpus-target-catalog.mjs";
-const TASKS=["language-recognition","morphology","syntax","semantics","context","comprehension","generation","translation","regional-variant"];
+export const TASKS=["language-recognition","morphology","syntax","semantics","context","comprehension","generation","translation","regional-variant"];
+
+const normalizeFingerprintText=value=>String(value).normalize("NFC").trim().replace(/\s+/gu," ");
+export function exampleFingerprint(row){
+ if(!row||typeof row!=="object"||!TASKS.includes(row.task)||
+    typeof row.sourceLanguageTag!=="string"||typeof row.targetLanguageTag!=="string"||
+    typeof row.inputText!=="string"||typeof row.targetText!=="string"){
+  throw new TypeError("No se puede calcular fingerprint de un ejemplo DATA-30 inválido.");
+ }
+ const canonical=[row.task,row.sourceLanguageTag,row.targetLanguageTag,
+  normalizeFingerprintText(row.inputText),normalizeFingerprintText(row.targetText)];
+ return sha(JSON.stringify(canonical));
+}
+export function createExampleDeduplicator(){
+ const seen=new Map();
+ const counts={
+  test:{kept:0,duplicatesDropped:0,sameSplitDuplicates:0,crossSplitDuplicates:0},
+  dev:{kept:0,duplicatesDropped:0,sameSplitDuplicates:0,crossSplitDuplicates:0},
+  train:{kept:0,duplicatesDropped:0,sameSplitDuplicates:0,crossSplitDuplicates:0}
+ };
+ return {
+  keep(row,split){
+   if(!Object.hasOwn(counts,split))throw new Error("Split DATA-30 inválido para deduplicación: "+split);
+   const fingerprint=exampleFingerprint(row),prior=seen.get(fingerprint);
+   if(prior){
+    counts[split].duplicatesDropped++;
+    if(prior.split===split)counts[split].sameSplitDuplicates++;
+    else counts[split].crossSplitDuplicates++;
+    return false;
+   }
+   seen.set(fingerprint,{split,sourceId:row.provenance?.sourceId??null,documentId:row.provenance?.documentId??null});
+   counts[split].kept++;
+   return true;
+  },
+  summary(){
+   const bySplit=Object.fromEntries(Object.entries(counts).map(([split,value])=>[split,{...value}]));
+   const duplicatesDropped=Object.values(counts).reduce((sum,value)=>sum+value.duplicatesDropped,0);
+   return {strategy:"sha256(task, exact source/target BCP-47 tags, NFC+whitespace-normalized input/target)",splitPriority:["test","dev","train"],uniqueExampleFingerprints:seen.size,duplicatesDropped,bySplit};
+  }
+ };
+}
 const CAPS={train:2000,dev:500,test:500};
 const TASK_CAPS={train:{semantics:3000,translation:3000},dev:{semantics:1000},test:{semantics:1000}};
 const capFor=(split,task)=>TASK_CAPS[split]?.[task]??CAPS[split];
@@ -36,28 +77,35 @@ async function main(){
  const rng={};for(const split of Object.keys(CAPS))rng[split]=Object.fromEntries(TASKS.map(t=>[t,rngFor("DATA30-MIXED-PDCC0-v2:"+split+":"+t)]));
  state.counts=counts;state.rng=rng;
  const sourceTotals={};
+ const deduplicator=createExampleDeduplicator();
  async function ingest(path,expectedSplit,sourceName){
-  const rows=await readJsonl(path);sourceTotals[sourceName]??={available:0,selectedByTask:{}};
+  const rows=await readJsonl(path);sourceTotals[sourceName]??={observed:0,available:0,duplicateRowsDropped:0,selectedByTask:{}};
   for(const row of rows){
    const task=row.task,split=expectedSplit;
+   sourceTotals[sourceName].observed++;
    if(!TASKS.includes(task))throw new Error("Unexpected task in "+sourceName+": "+task);
    if(!allowed.has(row.sourceLanguageTag)||!allowed.has(row.targetLanguageTag))throw new Error("Tag outside exact DATA-30 registry in "+sourceName+": "+row.sourceLanguageTag+" -> "+row.targetLanguageTag);
    if(typeof row.inputText!=="string"||!row.inputText.trim()||typeof row.targetText!=="string"||!row.targetText.trim())continue;
    if(!row.provenance||!["public-domain","CC0-1.0"].includes(row.provenance.rightsBasis))throw new Error("Non-PD/CC0 material rejected from "+sourceName+": "+JSON.stringify(row.provenance?.rightsBasis));
    if(row.provenance.split!==split||!row.provenance.sourceId||!row.provenance.documentId||!/^[a-f0-9]{64}$/u.test(row.provenance.sha256))throw new Error("Missing or mismatched provenance/split in "+sourceName);
    if(!row.supervision||!["source-annotated","machine-derived"].includes(row.supervision.reviewStatus))throw new Error("Supervision status must remain source-annotated or machine-derived in "+sourceName);
+   if(!deduplicator.keep(row,split)){sourceTotals[sourceName].duplicateRowsDropped++;continue;}
    reservoir(state,row,task,split);sourceTotals[sourceName].available++;sourceTotals[sourceName].selectedByTask[task]=(sourceTotals[sourceName].selectedByTask[task]??0)+1;
   }
  }
- for(const split of ["train","dev","test"])await ingest(join(udRoot,split+".jsonl"),split,"universal-dependencies-2.19-pd-cc0-only");
- await ingest(join(unRoot,"train.jsonl"),"train","united-nations-parallel-corpus-v1-public-domain");
- for(const split of ["train","dev","test"])await ingest(join(wikiRoot,split+".jsonl"),split,"wikidata-cc0-structured-relations");
- if(wikidataTagsRoot)for(const split of ["train","dev","test"])await ingest(join(wikidataTagsRoot,split+".jsonl"),split,"wikidata-cc0-exact-language-tags");
- for(const split of ["train","dev","test"])await ingest(join(lexemeRoot,split+".jsonl"),split,"wikidata-cc0-lexeme-morphology");
- if(pleiasRoot)for(const split of ["train","dev","test"])await ingest(join(pleiasRoot,split+".jsonl"),split,"pleias-common-corpus-cc0-parquet");
- if(tatoebaRoot)for(const split of ["train","dev","test"])await ingest(join(tatoebaRoot,split+".jsonl"),split,"tatoeba-cc0-original-sentences");
- if(bibleRoot)for(const split of ["train","dev","test"])await ingest(join(bibleRoot,split+".jsonl"),split,"pd-text-corpus-bible-per-edition-pd-cc0");
- if(midvashRoot)for(const split of ["train","dev","test"])await ingest(join(midvashRoot,split+".jsonl"),split,"midvash-bible-data-source-verified-pd");
+ // Keep holdout duplicates rather than letting a training copy win:
+ // process test, then dev, then train across every source.
+ for(const split of ["test","dev","train"]){
+  await ingest(join(udRoot,split+".jsonl"),split,"universal-dependencies-2.19-pd-cc0-only");
+  if(split==="train")await ingest(join(unRoot,"train.jsonl"),"train","united-nations-parallel-corpus-v1-public-domain");
+  await ingest(join(wikiRoot,split+".jsonl"),split,"wikidata-cc0-structured-relations");
+  if(wikidataTagsRoot)await ingest(join(wikidataTagsRoot,split+".jsonl"),split,"wikidata-cc0-exact-language-tags");
+  await ingest(join(lexemeRoot,split+".jsonl"),split,"wikidata-cc0-lexeme-morphology");
+  if(pleiasRoot)await ingest(join(pleiasRoot,split+".jsonl"),split,"pleias-common-corpus-cc0-parquet");
+  if(tatoebaRoot)await ingest(join(tatoebaRoot,split+".jsonl"),split,"tatoeba-cc0-original-sentences");
+  if(bibleRoot)await ingest(join(bibleRoot,split+".jsonl"),split,"pd-text-corpus-bible-per-edition-pd-cc0");
+  if(midvashRoot)await ingest(join(midvashRoot,split+".jsonl"),split,"midvash-bible-data-source-verified-pd");
+ }
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Joint training blocked: missing PD/CC0-only train data for tasks: "+missing.join(", "));
  const selected={},tagCoverage={},supervisionProfile={};
@@ -75,8 +123,10 @@ async function main(){
   await mkdir(outRoot,{recursive:true,mode:0o700});await writeFile(join(outRoot,split+".jsonl"),body,{mode:0o600});
   selected[split].total=all.length;selected[split].sha256=sha(body);
  }
- const manifest={schemaVersion:"2.0.0",status:"MIXED_NINE_OBJECTIVE_PD_CC0_DATASET_READY_FOR_JOINT_PRETRAINING",objective:"One shared model; all nine objective tasks interleaved in the same training plan.",rightsPolicy:"Only public-domain or verifiable CC0-1.0 source materials are admitted; project-owned generated text and all non-PD/CC0 sources are excluded.",tasks:TASKS,sourceTotals,selected,tagCoverage,supervisionProfile,limits:{defaultMaxTrainRowsPerTask:CAPS.train,semanticsAndTranslationTrainRows:3000,defaultMaxValidationRowsPerTask:CAPS.dev,semanticsValidationAndTestRows:1000,maxTestRowsPerTask:CAPS.test},importantLimitations:["This is initial mixed pretraining, not a gold-quality nine-skill dataset.","Machine-derived syntax, cloze and continuation objectives are weak proxies from CC0 source sentences, not expert annotations.","PleIAs contributes machine-derived adjacent-segment, cloze and continuation objectives only from individually Public Domain/CC0-licensed documents; Tatoeba contributes CC0 original-sentence language labels, word-order reconstruction, cloze, continuation and intra-sentence clause continuation, not translations or regional tags. Semantic facts remain structured relations, not full contextual inference.","UD 2.19 currently has no PD/CC0 treebank that maps to DATA-30 tags; its empty inventory is retained without admitting incompatible corpora.","UN translation covers six official base languages only; official test/dev material is kept separate until an explicit importer validates it.","The PD Bible sources are scripture-domain supplements; they do not establish general narrative coverage. No claim of full linguistic competence or 30/30 base-language coverage per task is made."]};
+ const manifest={schemaVersion:"2.1.0",status:"MIXED_NINE_OBJECTIVE_PD_CC0_DATASET_READY_FOR_JOINT_PRETRAINING",deduplication:deduplicator.summary(),objective:"One shared model; all nine objective tasks interleaved in the same training plan.",rightsPolicy:"Only public-domain or verifiable CC0-1.0 source materials are admitted; project-owned generated text and all non-PD/CC0 sources are excluded.",tasks:TASKS,sourceTotals,selected,tagCoverage,supervisionProfile,limits:{defaultMaxTrainRowsPerTask:CAPS.train,semanticsAndTranslationTrainRows:3000,defaultMaxValidationRowsPerTask:CAPS.dev,semanticsValidationAndTestRows:1000,maxTestRowsPerTask:CAPS.test},importantLimitations:["This is initial mixed pretraining, not a gold-quality nine-skill dataset.","Machine-derived syntax, cloze and continuation objectives are weak proxies from CC0 source sentences, not expert annotations.","PleIAs contributes machine-derived adjacent-segment, cloze and continuation objectives only from individually Public Domain/CC0-licensed documents; Tatoeba contributes CC0 original-sentence language labels, word-order reconstruction, cloze, continuation and intra-sentence clause continuation, not translations or regional tags. Semantic facts remain structured relations, not full contextual inference.","UD 2.19 currently has no PD/CC0 treebank that maps to DATA-30 tags; its empty inventory is retained without admitting incompatible corpora.","UN translation covers six official base languages only; official test/dev material is kept separate until an explicit importer validates it.","The PD Bible sources are scripture-domain supplements; they do not establish general narrative coverage. No claim of full linguistic competence or 30/30 base-language coverage per task is made."]};
  await writeFile(join(outRoot,"MIXED-NINE-TASK-MANIFEST.json"),JSON.stringify(manifest,null,2)+"\n",{mode:0o600});
  process.stdout.write(JSON.stringify({status:manifest.status,train:selected.train,validation:selected.dev,test:selected.test,activeTasks:TASKS,sourceTotals,supervisionProfile,outputDirectory:outRoot},null,2)+"\n");
 }
-main().catch(e=>{process.stderr.write("DATA30 MIXED DATASET BUILD FAILED: "+(e?.stack??String(e))+"\n");process.exitCode=1;});
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ main().catch(e=>{process.stderr.write("DATA30 MIXED DATASET BUILD FAILED: "+(e?.stack??String(e))+"\n");process.exitCode=1;});
+}

@@ -171,3 +171,29 @@ Se sustituyó el workflow anterior, que entrenaba automáticamente siete objetiv
 - Estado observado: `pending`. Está encolado porque el run previo `47638027343` todavía figura `in_progress`; la concurrencia está configurada para no cancelar el anterior.
 - Este run nuevo solo podrá llegar al entrenamiento si el dataset privado de nueve tareas existe y supera la auditoría. Si falta, terminará como bloqueado antes de modificar pesos.
 - La documentación de este estado quedó actualizada en el commit `432f0d939f9fd774ffcce4af20273f532dd5e70d`.
+
+
+## Actualización posterior — lote externo y estado del workflow conjunto (2026-12-06, hora São Paulo)
+
+La sección histórica que informa que no había adquisición ni entrenamiento corresponde a los runs anteriores consignados arriba. En una tanda posterior, documentada en [DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md](DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md), quedaron confirmadas estas adquisiciones:
+- Tatoeba CC0: 86.963 frases originales, 20/30 idiomas base.
+- Wikidata Lexemes CC0: 10.568 train / 345 dev / 666 test, 30/30 idiomas base para morfología.
+- Wikidata estructurado CC0: 870 relaciones, 29/30 idiomas; noruego con fallo temporal HTTP 502.
+- UN Parallel Corpus: 2.000 alineaciones muestreadas y 60.000 ejemplos de entrenamiento en 30 direcciones entre seis idiomas oficiales, preservando evaluación oficial separada.
+
+La importación de tags BCP-47 exactos, PD Text Corpus y Midvash estaba en curso. El run experimental de preentrenamiento conjunto [47723327295](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47723327295) seguía esperando siete artefactos same-branch. No se confirmó construcción del dataset mixto, actualización de pesos ni checkpoint. Los resultados no demuestran aún 30/30 cobertura de tareas ni 97/97 variantes.
+
+Se confirma además que la limitación arquitectónica descrita en DATA-223 sigue vigente: la pérdida del motor v0.1 continúa siendo genérica; no hay evidencia de nueve objetivos especializados ni evaluación independiente de comprensión/razonamiento.
+
+
+## Revalidación tras nueva arquitectura experimental v0.2
+
+La corrida estricta [47724975791](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724975791) terminó en `success`: 1.344 pruebas aprobadas, 0 fallidas, incluyendo v0.2 y la regresión de rutas de publicación. Esta suite prueba código y entrenamiento unitario con fixtures sintéticos explícitamente segregados; no demuestra aprendizaje del corpus ni produce un checkpoint real de DATA-30. El entrenamiento mixto de datos seguía bloqueado por el artefacto PD Text Corpus ausente, y no se confirmó actualización de pesos.
+
+## Estado de adquisiciones y entrenamiento actualizado — 2026-12-07 UTC
+
+Se publicó el corpus de literatura clásica CC0/PD: 92 libros, 2.436.333 palabras, 35 tags exactos y 27 idiomas base; artefacto 16018479183, run 47725952580. Es una adquisición de texto en staging y **no se conectó al entrenador**, no tiene splits ni checkpoint. Los idiomas base ausentes en esta fuente son da/id/ro.
+
+También terminó la adquisición PD Text Corpus: run 47724838958, artefacto 16019531918, siete ediciones y ejemplos por ocho etiquetas de tarea; la utilidad de esas etiquetas y el aislamiento de los splits por fuente/obra siguen pendientes de auditoría. No se integra todavía al entrenamiento.
+
+La validación estricta de código [47725952508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47725952508) terminó `success` con **1.349 pruebas aprobadas y 0 fallidas**. Este resultado es de software y fixtures unitarios; no equivale a un entrenamiento de corpus real. El motor v0.2 sigue siendo experimental y no está conectado al preentrenamiento mixto.

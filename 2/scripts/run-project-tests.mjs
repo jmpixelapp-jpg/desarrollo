@@ -35,7 +35,9 @@ async function collectTestFiles(directory) {
 }
 
 export async function collectProjectTestFiles() {
-  return collectTestFiles(join(projectRoot, "tests"));
+  const standard = await collectTestFiles(join(projectRoot, "tests"));
+  const engineTests = await collectTestFiles(join(projectRoot, "scripts", "tests"));
+  return [...standard, ...engineTests].sort();
 }
 
 async function main() {

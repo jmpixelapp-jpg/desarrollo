@@ -109,3 +109,15 @@ La primera ejecución será una corrida controlada y reproducible. Se conservar�
 5. Ejecutar validación independiente, luego una primera corrida controlada de las nueve tareas en el mismo ciclo compartido.
 
 **Regla:** no sustituir ningún bloqueo de datos/licencias/anotaciones con datos inventados, no llamar gold a material asistido por IA y no afirmar que el motor fue entrenado hasta que exista un registro reproducible de una corrida real.
+
+
+## Actualización de adquisiciones externas — 2026-12-06
+
+La afirmación de la sección 5 “ninguno” se refiere al lote histórico/run descrito en esa sección. Después se realizó una nueva tanda de adquisición externa en la rama fix/data30-source-intake-20261206:
+- Tatoeba CC0: 86.963 oraciones, 20/30 idiomas base.
+- Wikidata Lexemes CC0: 10.568/345/666 ejemplos train/dev/test, 30/30 base para morfología.
+- Wikidata estructurado CC0: 870 relaciones, 29/30 base.
+- UN Parallel Corpus v1.0: 60.000 ejemplos source-annotated de traducción a partir de 2.000 alineaciones muestreadas, 30 direcciones y seis idiomas oficiales.
+- Wikidata exact BCP-47, PD Text Corpus y Midvash continuaban en ejecución al último control.
+
+Bitácora: [DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md](DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md). La nueva adquisición no valida nueve capacidades: no se ha confirmado un entrenamiento mixto, ni checkpoint ni evaluación. El preentrenamiento conjunto permanece en espera de fuentes [47723327295](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47723327295).

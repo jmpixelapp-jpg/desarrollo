@@ -148,7 +148,7 @@ test("reconoce marcadores ingleses y portugueses sin traducir el contenido", () 
   const text = [
     "Bruno promised to return before dawn.",
     "Ana ofereceu a Luis ajuda imediata."
-  ].join("\\n");
+  ].join("\n");
   const found = discover(text);
   assert.deepEqual(found.map(item => item.kind), ["promise", "offer"]);
   assert.equal(found[0].contentEvidence.excerpt, "return before dawn.");
@@ -160,7 +160,7 @@ test("reconoce marcadores ingleses y portugueses sin traducir el contenido", () 
 
 test("declara truncamiento cuando supera el límite de candidatos", () => {
   const text = Array.from({ length: MAX_NARRATIVE_COMMITMENT_CANDIDATES + 1 },
-    () => "Ana prometió volver.").join("\\n");
+    () => "Ana prometió volver.").join("\n");
   const result = discoverResult(text);
   assert.equal(result.status, "limit-reached");
   assert.equal(result.candidates.length, MAX_NARRATIVE_COMMITMENT_CANDIDATES);

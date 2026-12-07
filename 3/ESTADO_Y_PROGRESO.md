@@ -536,3 +536,15 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - El script actual declara `externalExamples=[]`; por tanto, esta ejecución no debe contabilizarse como entrenamiento con fuentes externas. Su función es avanzar el motor narrativo y la evaluación mientras RUNTIME-30 procesa la allowlist externa.
 - El entrenamiento debe mantener separación por obra entre train/calibration/test y reportar resultados débiles por tarea, idioma y variante; no es evidencia de comprensión general ni elegibilidad de producción.
 - La ejecución se activó por el cambio del workflow en la rama; el resultado final y el artefacto agregado se documentarán cuando CI termine.
+
+
+## Resultado verificable de entrenamiento RNN 0.3.0 — 2026-12-07
+
+- Workflow [47805636483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805636483) terminó con `success`: suite completa 2.941/2.941 y entrenamiento/calibración/evaluación de RNN Elman Unicode con BPTT y ocho cabezas multitarea.
+- Corpus: 1.940 documentos DATA-77; 3.656 ejemplos train, 1.496 calibration y 10.368 evaluación; separación por obra conservada. Datos externos: **0 ejemplos** en esta ejecución.
+- Arquitectura: `unicode-token-elman-rnn-bptt-multitask-v1`, versión 0.3.0; hiperparámetros elegidos por calibración: tokenSize 24, hiddenSize 16, maxTokens 53, 6 epochs, learningRate 0.025, seed 3012026.
+- Pérdida de entrenamiento 0,3391; exactitud de train frente a etiquetas débiles 86,46%; calibración frente a etiquetas débiles 84,63%; evaluación frente a etiquetas débiles **87,74%**.
+- Evaluación cubre 30/30 idiomas y 97/97 tags (100% del conjunto de evaluación). Exactitud débil por tarea: character 95,60%; memory 95,60%; event 89,66%; dialogue 87,73%; reference 62,73%; temporal 83,56%; causal 95,76%; coherence 91,28%.
+- Interpretación: estas métricas miden concordancia con etiquetas heurísticas débiles generadas por el corpus del proyecto, no comprensión validada por expertos ni calidad gold. `reference` sigue siendo la debilidad más clara; no se declara elegibilidad de producción ni memoria narrativa persistente.
+- Reporte agregado no sensible: artifact ID `16053960475`, [descarga desde la ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805636483/artifacts/16053960475), retención 14 días.
+- Próximo paso: aumentar ejemplos externos narrativos admitidos en Área 2, con anotaciones/licencias verificadas separadamente, y repetir holdout por obra/fuente; priorizar resolución de referencias y memoria entre capítulos.

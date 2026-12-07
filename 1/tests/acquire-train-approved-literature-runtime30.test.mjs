@@ -1,8 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,splitRuntimeChunks,authorIdentityMatches,validateApprovedLiteratureRuntime30,summarizeRuntime30LayerEvidence,summarizeRuntimeLayerCoverage} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
+import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,splitRuntimeChunks,authorIdentityMatches,getBytes,validateApprovedLiteratureRuntime30,summarizeRuntime30LayerEvidence,summarizeRuntimeLayerCoverage} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 import {assertApprovedTestValidationSource,assertExternalTrainingDisabled,EXTERNAL_CORPUS_POLICY_ID} from "../scripts/external-corpus-policy.mjs";
+
+test("approved corpus downloads retry transient server errors with bounded backoff",async()=>{
+ let calls=0;const delays=[];
+ const bytes=await getBytes("https://raw.githubusercontent.com/owner/repo/file.txt","fixture",100,{
+  fetchImpl:async()=>{calls++;return calls<3?{ok:false,status:503}:{ok:true,status:200,url:"https://raw.githubusercontent.com/owner/repo/file.txt",arrayBuffer:async()=>new TextEncoder().encode("approved text").buffer};},
+  sleepImpl:async milliseconds=>delays.push(milliseconds)
+ });
+ assert.equal(new TextDecoder().decode(bytes),"approved text");
+ assert.equal(calls,3);
+ assert.deepEqual(delays,[250,500]);
+});
+
+test("approved corpus downloads do not retry permanent HTTP failures",async()=>{
+ let calls=0;
+ await assert.rejects(()=>getBytes("https://raw.githubusercontent.com/owner/repo/file.txt","fixture",100,{
+  fetchImpl:async()=>{calls++;return {ok:false,status:404};},
+  sleepImpl:async()=>{throw new Error("must not sleep for a permanent 404");}
+ }),{code:"SOURCE_HTTP_404"});
+ assert.equal(calls,1);
+});
+
+test("approved corpus downloads stop after three network failures",async()=>{
+ let calls=0;const delays=[];
+ await assert.rejects(()=>getBytes("https://raw.githubusercontent.com/owner/repo/file.txt","fixture",100,{
+  fetchImpl:async()=>{calls++;throw new Error("temporary network outage");},
+  sleepImpl:async milliseconds=>delays.push(milliseconds)
+ }),{code:"SOURCE_NETWORK_RETRIES_EXHAUSTED"});
+ assert.equal(calls,3);
+ assert.deepEqual(delays,[250,500]);
+});
 
 test("extractors strip only metadata and transport markers",()=>{
  assert.equal(stripMarkdownFrontmatter("---\ntitle: x\n---\n# Chapter\nText."),"Chapter\nText.");

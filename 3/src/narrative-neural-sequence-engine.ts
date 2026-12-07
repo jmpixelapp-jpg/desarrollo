@@ -70,6 +70,7 @@ export interface NarrativeNeuralSequenceState {
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
   readonly modelFingerprint: string;
+  readonly continuityId: string;
   readonly processedTokens: number;
   readonly chunksProcessed: number;
   readonly hiddenState: readonly number[];
@@ -315,11 +316,14 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   /** Crea un estado narrativo vacío ligado criptográficamente por hash al checkpoint cargado. */
-  createInitialState(): NarrativeNeuralSequenceState {
+  createInitialState(continuityId: string): NarrativeNeuralSequenceState {
+    invariant(typeof continuityId === "string" && continuityId.trim().length > 0 && continuityId === continuityId.trim() && continuityId.length <= 256,
+      "continuityId debe identificar una historia de forma canónica.");
     return freeze({
       version: NARRATIVE_NEURAL_SEQUENCE_VERSION,
       architecture: NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,
       modelFingerprint: this.#modelFingerprint,
+      continuityId,
       processedTokens: 0,
       chunksProcessed: 0,
       hiddenState: new Array<number>(this.#artifact.hiddenSize).fill(0)
@@ -336,7 +340,8 @@ export class NarrativeNeuralSequenceEngine {
       "El fragmento de inferencia debe ser no vacío y no superar 16.384 unidades UTF-16.");
     invariant(previousState && previousState.version === NARRATIVE_NEURAL_SEQUENCE_VERSION &&
       previousState.architecture === NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE &&
-      previousState.modelFingerprint === this.#modelFingerprint,
+      previousState.modelFingerprint === this.#modelFingerprint &&
+      typeof previousState.continuityId === "string" && previousState.continuityId.trim().length > 0,
       "El estado recurrente no pertenece a este checkpoint.");
     invariant(Number.isSafeInteger(previousState.processedTokens) && previousState.processedTokens >= 0 &&
       Number.isSafeInteger(previousState.chunksProcessed) && previousState.chunksProcessed >= 0 &&
@@ -354,6 +359,7 @@ export class NarrativeNeuralSequenceEngine {
       version: NARRATIVE_NEURAL_SEQUENCE_VERSION,
       architecture: NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,
       modelFingerprint: this.#modelFingerprint,
+      continuityId: previousState.continuityId,
       processedTokens: previousState.processedTokens + tokens.length,
       chunksProcessed: previousState.chunksProcessed + 1,
       hiddenState
@@ -362,7 +368,7 @@ export class NarrativeNeuralSequenceEngine {
 
   /** Predice con contexto recurrente previo y devuelve el nuevo estado para el siguiente fragmento. */
   predictWithState(task: NarrativeNeuralTask, text: string,
-    previousState: NarrativeNeuralSequenceState = this.createInitialState(), threshold = 0.55): NarrativeNeuralSequenceStatefulPrediction {
+    previousState: NarrativeNeuralSequenceState = this.createInitialState("__single-inference__"), threshold = 0.55): NarrativeNeuralSequenceStatefulPrediction {
     invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1, "Umbral inválido.");
     const head = this.#artifact.heads[task];
     invariant(head, "No existe cabeza entrenada para " + task + ".");
@@ -384,7 +390,7 @@ export class NarrativeNeuralSequenceEngine {
   }
 
   predict(task: NarrativeNeuralTask, text: string, threshold = 0.55): NarrativeNeuralSequencePrediction {
-    return this.predictWithState(task, text, this.createInitialState(), threshold).prediction;
+    return this.predictWithState(task, text, this.createInitialState("__single-inference__"), threshold).prediction;
   }
 
   evaluate(examples:readonly NarrativeNeuralExample[]):Readonly<{

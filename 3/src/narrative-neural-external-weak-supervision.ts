@@ -34,6 +34,7 @@ export interface NarrativeNeuralWeakPackageReport {
   readonly sourceFragments: number;
   readonly examples: number;
   readonly examplesByTask: Readonly<Record<NarrativeNeuralTask, number>>;
+  readonly labelDistributionByTask: Readonly<Record<NarrativeNeuralTask, { readonly signalPresent: number; readonly signalAbsent: number }>>;
   readonly labelQuality: "weak-not-human-gold";
   readonly sourceTextPersistedByThisFunction: false;
   readonly limitations: readonly string[];
@@ -57,6 +58,12 @@ export function prepareNarrativeNeuralWeakExternalPackage(
   const counts: Record<NarrativeNeuralTask, number> = {
     character: 0, memory: 0, event: 0, dialogue: 0,
     reference: 0, temporal: 0, causal: 0, coherence: 0
+  };
+  const labelDistribution: Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }> = {
+    character: { signalPresent: 0, signalAbsent: 0 }, memory: { signalPresent: 0, signalAbsent: 0 },
+    event: { signalPresent: 0, signalAbsent: 0 }, dialogue: { signalPresent: 0, signalAbsent: 0 },
+    reference: { signalPresent: 0, signalAbsent: 0 }, temporal: { signalPresent: 0, signalAbsent: 0 },
+    causal: { signalPresent: 0, signalAbsent: 0 }, coherence: { signalPresent: 0, signalAbsent: 0 }
   };
   const fragmentIds = new Set<string>();
   for (let index = 0; index < fragments.length; index += 1) {
@@ -103,11 +110,15 @@ export function prepareNarrativeNeuralWeakExternalPackage(
       rightsLayers: Object.freeze([...fragment.rightsManifest.rightsLayers, annotationLayer])
     });
     for (const task of Object.keys(counts) as NarrativeNeuralTask[]) {
+      const signalPresent = hasNarrativeWeakSignal(task, fragment.text, fragment.genre);
+      const label = signalPresent ? "signal-present" : "signal-absent";
+      if (signalPresent) labelDistribution[task].signalPresent += 1;
+      else labelDistribution[task].signalAbsent += 1;
       const example: NarrativeNeuralExternalExample = Object.freeze({
         id: fragment.id + ":" + task,
         task,
         text: fragment.text,
-        label: hasNarrativeWeakSignal(task, fragment.text, fragment.genre) ? "signal-present" : "signal-absent",
+        label,
         language: fragment.language,
         variant: fragment.variant,
         provenance: Object.freeze({ ...fragment.provenance, purpose }),
@@ -136,6 +147,9 @@ export function prepareNarrativeNeuralWeakExternalPackage(
       sourceFragments: fragments.length,
       examples: accepted.length,
       examplesByTask: Object.freeze(counts),
+      labelDistributionByTask: Object.freeze(Object.fromEntries(
+        Object.entries(labelDistribution).map(([task, distribution]) => [task, Object.freeze(distribution)])
+      ) as Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }>),
       labelQuality: "weak-not-human-gold",
       sourceTextPersistedByThisFunction: false,
       limitations: Object.freeze([

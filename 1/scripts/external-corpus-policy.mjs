@@ -162,7 +162,7 @@ export function assertApprovedTestValidationSource(source) {
         source.rightsProofUrl !== ELTEC_ROM_README || source.sourceProofUrl !== ELTEC_ROM_DOI ||
         source.workLicense !== "Public domain (ELTeC-rom v0.9.0 release declaration)" ||
         source.collectionLicense !== "CC-BY-4.0 (TEI markup only; not used as training text)" ||
-        source.publicDomainVerified !== true || source.rightsJurisdiction !== "Romania" ||
+        source.publicDomainVerified !== true || source.rightsJurisdiction !== "not-specified-by-release" ||
         !/^[a-f0-9]{40}$/u.test(String(source.blobSha ?? "")) ||
         !Number.isSafeInteger(source.blobSize) || source.blobSize < 1 || source.blobSize > 2 * 1024 * 1024 ||
         source.trainingSampleCodePointLimit !== 4000) {

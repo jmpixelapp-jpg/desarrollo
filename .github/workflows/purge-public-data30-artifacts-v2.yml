@@ -67,7 +67,16 @@ jobs:
           count=0
           while IFS= read -r artifact_id; do
             [[ -n "$artifact_id" ]] || continue
-            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}" >/dev/null
-            count=$((count + 1))
+            error_file="$(mktemp)"
+            if gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}" >/dev/null 2>"$error_file"; then
+              count=$((count + 1))
+            elif grep -q "Not Found" "$error_file"; then
+              echo "Artifact ${artifact_id} was already removed by a concurrent cleanup."
+            else
+              cat "$error_file" >&2
+              rm -f "$error_file"
+              exit 1
+            fi
+            rm -f "$error_file"
           done <<< "$artifact_ids"
           echo "Deleted $count public DATA-30 artifacts across all pages."

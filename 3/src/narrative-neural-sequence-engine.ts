@@ -182,7 +182,15 @@ function freeze<T>(value: T): T {
   }
   return value;
 }
-function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+/**
+ * 128-bit deterministic work fingerprint for split-leakage checks.
+ * This is a collision-resistant identifier, not a cryptographic anonymization primitive.
+ */
+function workHash(workId: string): string {
+  const reversed = Array.from(workId).reverse().join("");
+  const inputs = [workId, "\u0001" + workId, reversed, workId.length.toString(36) + ":" + workId];
+  return inputs.map(value => hash(value).toString(16).padStart(8, "0")).join("");
+}
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
@@ -411,7 +419,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(artifact.tokenSize)&&artifact.tokenSize>=16&&artifact.tokenSize<=256&&
       Number.isSafeInteger(artifact.hiddenSize)&&artifact.hiddenSize>=8&&artifact.hiddenSize<=256&&
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
-    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
+    invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{32}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&

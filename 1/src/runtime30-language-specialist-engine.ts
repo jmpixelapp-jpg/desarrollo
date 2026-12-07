@@ -354,7 +354,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
           scoreCalibrated: false,
         },
         scoreMeaning: "count of matching SHA-256 feature keys; not a probability, correctness score, or linguistic confidence",
-        sourceKind: "runtime-observation",
+        sourceKind: "authorized-statistical-profile",
         resourceVersion: checkpoint.schema,
         provenance: [
           "authorized-CC0-or-public-domain-corpus-pretraining",

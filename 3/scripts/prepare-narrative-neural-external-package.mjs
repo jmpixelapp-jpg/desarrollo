@@ -10,7 +10,7 @@ const TASKS = ["character", "memory", "event", "dialogue", "reference", "tempora
 const TEXT_LICENSES = new Set(["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const ATTRIBUTION_LICENSES = new Set(["CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const SHARE_ALIKE_LICENSES = new Set(["CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
-const WORK_LICENSES = new Set(["public-domain", "CC0-1.0"]);
+const WORK_LICENSES = new Set(["PUBLIC-DOMAIN", "CC0-1.0"]);
 const PERMISSIONS = Object.freeze({
   download: true, storage: true, processing: true, training: true,
   evaluation: true, commercialUse: true, redistribution: false

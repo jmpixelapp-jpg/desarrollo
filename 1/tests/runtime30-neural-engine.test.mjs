@@ -222,9 +222,10 @@ test("evaluates disjoint holdout data with per-language metrics and provenance g
     {sourceId:"source-en",languageTag:"en",text:"the cat slept by the door"},
     {sourceId:"source-es",languageTag:"es",text:"el gato duerme junto a la puerta"},
   ]);
+  assert.deepEqual(checkpoint.languageTags, ["en", "es"]);
   assert.equal(report.languagesEvaluated,2);
-  assert.deepEqual(report.missingLanguages, LANGUAGE_CATALOG.map(language => language.tag).filter(tag => !["en","es"].includes(tag)).sort());
-  assert.equal(report.completeLanguageCoverage, false);
+  assert.deepEqual(report.missingLanguages, []);
+  assert.equal(report.completeLanguageCoverage, true);
   assert.ok(report.examples>0);
   assert.ok(Number.isFinite(report.meanNegativeLogLikelihood));
   assert.ok(report.nextCodePointTop1Accuracy>=0&&report.nextCodePointTop1Accuracy<=1);

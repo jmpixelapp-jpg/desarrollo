@@ -291,7 +291,9 @@ export async function main(argv = process.argv.slice(2)) {
     const modelPath = resolve(target, item.languageTag.replace(/[^A-Za-z0-9_-]/gu, "_") + ".model.json");
     await writePrivate(modelPath, JSON.stringify(item.model) + "\n");
     const tokenizerPath = resolve(target, item.languageTag.replace(/[^A-Za-z0-9_-]/gu, "_") + ".tokenizer.json");
-    await writePrivate(tokenizerPath, JSON.stringify(item.tokenizer) + "\\n");
+    await writePrivate(tokenizerPath, JSON.stringify(item.tokenizer) + "\n");
+    const rnnModelPath = resolve(target, item.languageTag.replace(/[^A-Za-z0-9_-]/gu, "_") + ".rnn.model.json");
+    await writePrivate(rnnModelPath, JSON.stringify(item.rnnModel) + "\n");
     const last = item.model.metrics.at(-1);
     languageReports.push({
       languageTag: item.languageTag,

@@ -94,3 +94,40 @@ test("DATA-127 no permite que un candidato de otra versión se cuele como eviden
  badHost.releaseDiscovery.nonEquivalentCandidates[0].catalogUrl = "https://example.org/datasets";
  assert.throws(() => summarizeCommonVoiceReleaseDiscovery(badHost, catalog), /listado oficial de Mozilla/u);
 });
+
+test("DATA-128 admite nuevas páginas CC0 v27 verificadas por locale sin confundir publicación con importación", () => {
+ const extra = [
+  ["ar", "Arabic", "cmu5wom3z00ceo107guxtg4xa", "3.30 GB", 59439],
+  ["fa", "Persian", "cmu5xazgy00finq074vaqo1b3", "10.46 GB", 58854],
+  ["it", "Italian", "cmu5xagm300dyo1075qdhf20m", "9.82 GB", 925181],
+  ["ja", "Japanese", "cmu5xbhnf00fmnq07z9p3aa70", "14.36 GB", 44606],
+  ["pt", "Portuguese", "cmu5wui2w00e8nq07idithpm6", "4.85 GB", 43656],
+  ["ru", "Russian", "cmu5x45pn00dao107j4o9w2yv", "6.61 GB", 48002],
+  ["ta", "Tamil", "cmu5x7cbc00dqo1071wdidlpf", "8.58 GB", 118292]
+ ];
+ const expandedCatalog = { targets: [
+  ...catalog.targets,
+  ...extra.map(([tag]) => ({baseLanguage:tag,languageTag:tag}))
+ ] };
+ const expandedSource = structuredClone(source);
+ expandedSource.releaseDiscovery.verifiedAt = "2026-12-07";
+ expandedSource.releaseDiscovery.verifiedPublishedLocales.push(...extra.map(([tag,name,id,size,count]) => ({
+  languageTag:tag,baseLanguage:tag,title:"Common Voice Scripted Speech 27.0 - "+name,
+  evidenceKind:"dataset-detail",datasetId:id,
+  datasetUrl:"https://mozilladatacollective.com/datasets/"+id,
+  license:"CC0-1.0",release:"v27.0",verifiedAt:"2026-12-07",
+  packageSize:size,validatedSentenceCount:count,imported:false
+ })));
+ const result = summarizeCommonVoiceReleaseDiscovery(expandedSource, expandedCatalog);
+ assert.equal(result.verifiedPublishedTargetTagCount, 10);
+ assert.equal(result.verifiedBaseLanguageCount, 9);
+ assert.deepEqual(result.detailPageVerifiedTags, ["ar","fa","it","ja","pt","ru","ta","th"]);
+ assert.equal(result.localeEvidence.find(x=>x.languageTag==="ru").validatedSentenceCount,48002);
+ assert.equal(result.localeEvidence.every(x=>x.imported === undefined),true);
+ assert.ok(result.notYetVerifiedTargetTags.includes("ko"));
+});
+test("DATA-128 exige fecha ISO explícita para cada nueva evidencia", () => {
+ const invalid = structuredClone(source);
+ invalid.releaseDiscovery.verifiedPublishedLocales[0].verifiedAt = "today";
+ assert.throws(() => summarizeCommonVoiceReleaseDiscovery(invalid,catalog), /evidencia Common Voice v27 contiene/u);
+});

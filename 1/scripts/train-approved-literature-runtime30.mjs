@@ -274,7 +274,11 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    }
    let heldOutSegments=split?split.holdoutSegments.map(segment=>segment.join("")):[];
    if(wholeWorkHoldout){
-    heldOutSegments=[sample];
+    heldOutSegments=Array.from({length:4},(_,index)=>{
+     const start=Math.floor(index*codePoints.length/4);
+     const end=Math.floor((index+1)*codePoints.length/4);
+     return codePoints.slice(start,end).join("");
+    }).filter(segment=>segment.length>0);
     eltecRomHoldoutDocuments.push({sourceId:sourceVersionId+"@whole-work-holdout",languageTag:source.languageBase,text:sample});
     eltecRomHoldoutWorkIds.push(source.sourceId);
    }else if(wholeWorkTraining){
@@ -523,8 +527,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  }
  const withinWorkHoldoutEvaluation={
   status:holdoutRecordsScored===30?"complete":"partial",
-  method:"interleaved-16-contiguous-blocks-reserving-every-fourth-block-with-boundary-preservation",
-  scope:"same-source interleaved internal holdout; not independent external gold",
+  method:"source-specific holdout: interleaved blocks for legacy sources and four contiguous evaluation-only segments per whole-work ELTeC holdout novel",
+  scope:"ELTeC Romanian holdout novels are excluded entirely from training; legacy sources retain internal block holdout; not independent human gold",
   scoreInterpretation:"unnormalized ranking diagnostics; score margins are not calibrated probabilities or confidence",
   recordsEvaluated:holdoutRecordsScored,
   languagesEvaluated:perLanguageHoldout.length,

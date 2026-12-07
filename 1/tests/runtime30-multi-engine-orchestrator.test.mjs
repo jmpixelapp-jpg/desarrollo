@@ -190,3 +190,39 @@ test("rejects empty engine versions and malformed diagnostics",async()=>{
     assert.deepEqual(result.unavailableEngines,["statistical"]);
   }
 });
+
+
+test("revalidates direct JavaScript requests before exposing text to any engine",async()=>{
+  let calls=0;
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>{calls++;return response("statistical",[]);}},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>{calls++;return response("linguistic-specialist",[]);}},
+  };
+  await assert.rejects(
+    ()=>analyzeWithRuntime30Engines(bundle,{text:"hello",languageTag:"en-ZZ",requestedLayers:["syntax"]}),
+    /exact canonical tag/,
+  );
+  await assert.rejects(
+    ()=>analyzeWithRuntime30Engines(bundle,{text:"hello",languageTag:"en",requestedLayers:["translation"]}),
+    /layer is not supported/,
+  );
+  await assert.rejects(
+    ()=>analyzeWithRuntime30Engines(bundle,{text:"hello",languageTag:"en",requestedLayers:["syntax"],contextBefore:"x".repeat(65_537)}),
+    /context limit/,
+  );
+  assert.equal(calls,0,"invalid input must be rejected before any engine receives it");
+});
+
+test("snapshots mutable direct requests so engine execution uses a frozen deduplicated layer list",async()=>{
+  let received;
+  const direct={text:"hello",languageTag:"en",requestedLayers:["syntax","syntax"]};
+  const bundle={
+    statistical:{kind:"statistical",analyze:async value=>{received=value;return response("statistical",[]);}},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  await analyzeWithRuntime30Engines(bundle,direct);
+  direct.requestedLayers.push("semantics");
+  assert.deepEqual(received.requestedLayers,["syntax"]);
+  assert.equal(Object.isFrozen(received),true);
+  assert.equal(Object.isFrozen(received.requestedLayers),true);
+});

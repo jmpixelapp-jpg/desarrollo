@@ -428,9 +428,24 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(artifact.recurrentWeights)&&artifact.recurrentWeights.length===h&&artifact.recurrentWeights.every(r=>r.length===h&&r.every(Number.isFinite)),
       "Pesos recurrentes inválidos.");
     invariant(Array.isArray(artifact.recurrentBias)&&artifact.recurrentBias.length===h&&artifact.recurrentBias.every(Number.isFinite),"Sesgos recurrentes inválidos.");
+    const expectedHeadTasks=[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort();
+    invariant(artifact.heads&&typeof artifact.heads==="object"&&
+      JSON.stringify(Object.keys(artifact.heads).sort())===JSON.stringify(expectedHeadTasks),
+      "El checkpoint debe contener exactamente las ocho cabezas neuronales.");
+    invariant(Array.isArray(artifact.training.languages)&&artifact.training.languages.length>0&&
+      artifact.training.languages.every((value,index,array)=>typeof value==="string"&&value.length>0&&
+        value.trim()===value&&(index===0||array[index-1]!<value)),
+      "Idiomas de entrenamiento inválidos o no canónicos.");
+    invariant(Array.isArray(artifact.training.variants)&&artifact.training.variants.length>0&&
+      artifact.training.variants.every((value,index,array)=>typeof value==="string"&&value.length>0&&
+        value.trim()===value&&(index===0||array[index-1]!<value)),
+      "Variantes de entrenamiento inválidas o no canónicas.");
     for(const [task,head] of Object.entries(artifact.heads)){
-      invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&head.labels.length>=2&&
-        new Set(head.labels).size===head.labels.length&&head.weights.length===head.labels.length&&
+      invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&
+        Array.isArray(head.labels)&&head.labels.length>=2&&
+        head.labels.every((label,index,array)=>typeof label==="string"&&label.length>0&&label.trim()===label&&
+          (index===0||array[index-1]!<label))&&
+        new Set(head.labels).size===head.labels.length&&Array.isArray(head.weights)&&head.weights.length===head.labels.length&&
         head.weights.every(r=>r.length===h&&r.every(Number.isFinite))&&head.bias.length===head.labels.length&&head.bias.every(Number.isFinite),
         "Cabeza neuronal secuencial inválida.");
     }

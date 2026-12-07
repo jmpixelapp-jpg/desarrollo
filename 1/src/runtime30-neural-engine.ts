@@ -97,7 +97,7 @@ export function trainRuntime30NeuralModel(
   if(!Number.isInteger(epochs)||epochs<1||epochs>MAX_EPOCHS)throw new Error("epochs must be between 1 and 20.");
   if(!Number.isFinite(learningRate)||learningRate<=0||learningRate>1)throw new Error("learningRate must be in (0, 1].");
   if(!Number.isInteger(embeddingSize)||embeddingSize<2||embeddingSize>MAX_EMBEDDING_SIZE)throw new Error("embeddingSize must be between 2 and 128.");
-  if(!Number.isInteger(maxVocabulary)||maxVocabulary<8||maxVocabulary>4096)throw new Error("maxVocabulary must be between 8 and 4096.");
+  if(!Number.isInteger(maxVocabulary)||maxVocabulary<8||maxVocabulary>8192)throw new Error("maxVocabulary must be between 8 and 8192.");
   const previous=options.initialCheckpoint;
   const counts=new Map<string,number>();
   const countsByLanguage=new Map<string,Map<string,number>>();

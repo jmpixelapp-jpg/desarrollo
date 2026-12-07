@@ -20,7 +20,7 @@ const OUT=resolve("2/.private-training-corpus/sources/tatoeba-cc0-original-sente
 const USER_AGENT="DATA-30-Tatoeba-CC0-Original-Sentences/1.0";
 const MAX_ARCHIVE_BYTES=50*1024*1024,MAX_EXPORT_BYTES=200*1024*1024;
 // Initial fast CPU validation cap; increase only after measured time/memory and held-out quality.
-export const MAX_SENTENCES_PER_BASE_LANGUAGE=200;
+export const MAX_SENTENCES_PER_BASE_LANGUAGE=500;
 const ISO6393_TO_BASE=Object.freeze({
  eng:"en",zho:"zh",cmn:"zh",spa:"es",fra:"fr",fre:"fr",deu:"de",ger:"de",
  rus:"ru",jpn:"ja",por:"pt",ita:"it",ara:"ar",kor:"ko",nld:"nl",dut:"nl",

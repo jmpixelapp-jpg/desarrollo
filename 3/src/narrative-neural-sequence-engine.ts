@@ -627,7 +627,8 @@ export class NarrativeNeuralSequenceEngine {
     const detailedByTask:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
     for(const [task,base] of Object.entries(byTask)){
       const matrix=taskConfusions.get(task)!;
-      const labels=[...matrix.keys()].sort();
+      const goldLabels=[...matrix.keys()].sort();
+      const labels=[...new Set([...goldLabels,...[...matrix.values()].flatMap(row=>[...row.keys()])])].sort();
       const byLabel:Record<string,NarrativeNeuralSequenceClassMetrics>={};
       for(const label of labels){
         const support=[...(matrix.get(label)?.values()??[])].reduce((sum,count)=>sum+count,0);
@@ -640,7 +641,7 @@ export class NarrativeNeuralSequenceEngine {
         byLabel[label]=Object.freeze({support,predicted,truePositive,precision,recall,f1});
       }
       const macroF1=labels.length?labels.reduce((sum,label)=>sum+byLabel[label]!.f1,0)/labels.length:0;
-      const balancedAccuracy=labels.length?labels.reduce((sum,label)=>sum+byLabel[label]!.recall,0)/labels.length:0;
+      const balancedAccuracy=goldLabels.length?goldLabels.reduce((sum,label)=>sum+byLabel[label]!.recall,0)/goldLabels.length:0;
       detailedByTask[task]=Object.freeze({...base,macroF1,balancedAccuracy,byLabel:Object.freeze(byLabel)});
     }
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,

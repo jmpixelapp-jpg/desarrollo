@@ -558,3 +558,9 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - El workflow incluye ahora loader y pruebas como triggers. Ejecución pendiente: [47807081324](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807081324).
 - Esta mejora prepara la ruta de integración, pero no descarga corpus por sí sola. Si la variable no está configurada, el entrenador informa `externalExamples=0`; no se afirma uso de corpus narrativo externo hasta que se entregue un paquete que supere el gate estricto.
 - No se rebajan los requisitos legales: las obras PD deben contar con revisión de derechos aplicable a Brasil por capa; Common Voice/Mozilla sigue excluido de COMPRENSIÓN-30 por ser corpus de frases de voz, no narrativa.
+
+
+### Corrección de prueba del loader externo — 2026-12-07
+
+- La primera CI del nuevo loader validó correctamente la admisión positiva y el rechazo de paquetes dentro del repositorio. Un assert negativo falló únicamente por sensibilidad a mayúsculas del mensaje español (`Tag` frente a `tag`), no por admisión de datos.
+- Se ajustó la expresión regular de esa aserción a comparación insensible a mayúsculas. Nueva ejecución [47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312) en curso; todavía no se declara PASS.

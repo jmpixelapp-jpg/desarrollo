@@ -1,0 +1,69 @@
+name: COMPRENSIÓN-30 private external corpus training
+
+on:
+  workflow_dispatch:
+    inputs:
+      area2_jsonl_path:
+        description: Absolute path to the private DATA-148 Wikisource JSONL package mounted on the private runner
+        required: true
+        type: string
+      sequence_manifest_path:
+        description: Absolute path to the private per-work chapter/split manifest
+        required: true
+        type: string
+      private_training_directory:
+        description: Absolute directory outside the repository for package, checkpoint and aggregate reports
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  train-private-narrative-engine:
+    name: Prepare and train the original recurrent engine on reviewed Wikisource narratives
+    runs-on: [self-hosted, linux, comprension30-private]
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies and run all COMPRENSIÓN-30 tests
+        working-directory: 3
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+      - name: Build private Area2-to-COMPRENSIÓN-30 package
+        env:
+          AREA2_JSONL: ${{ inputs.area2_jsonl_path }}
+          SEQUENCE_MANIFEST: ${{ inputs.sequence_manifest_path }}
+          PRIVATE_DIR: ${{ inputs.private_training_directory }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$PRIVATE_DIR"
+          node 3/scripts/prepare-narrative-neural-external-package.mjs \
+            "$AREA2_JSONL" "$SEQUENCE_MANIFEST" \
+            "$PRIVATE_DIR/comprension30-external-package.jsonl" \
+            "$PRIVATE_DIR/comprension30-adapter-report.json"
+      - name: Train, calibrate and evaluate all eight narrative heads
+        env:
+          PRIVATE_DIR: ${{ inputs.private_training_directory }}
+        run: |
+          set -euo pipefail
+          node 3/scripts/train-narrative-neural-sequence-from-external-package.mjs \
+            "$PRIVATE_DIR/comprension30-external-package.jsonl" \
+            "$PRIVATE_DIR/comprension30-external-model.json" \
+            "$PRIVATE_DIR/comprension30-external-training-report.json"
+      - name: Verify private outputs without printing source data
+        env:
+          PRIVATE_DIR: ${{ inputs.private_training_directory }}
+        run: |
+          set -euo pipefail
+          test -s "$PRIVATE_DIR/comprension30-external-package.jsonl"
+          test -s "$PRIVATE_DIR/comprension30-adapter-report.json"
+          test -s "$PRIVATE_DIR/comprension30-external-model.json"
+          test -s "$PRIVATE_DIR/comprension30-external-training-report.json"
+          git status --short

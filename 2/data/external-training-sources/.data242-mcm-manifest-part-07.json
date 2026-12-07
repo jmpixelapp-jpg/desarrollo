@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "part": 7,
+  "offset": 48,
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "files": [
+    {
+      "sourceId": "mcm-add-hi-0e1021b1",
+      "path": "books/hi/भारतेन्दु हरिश्चंद्र/अंधेर नगरी.md",
+      "languageBase": "hi",
+      "locale": "hi",
+      "gitBlobSha1": "bfd1e5f4e1dba6de4d947279cfadf1a137ebf00d",
+      "sizeBytes": 47542
+    },
+    {
+      "sourceId": "mcm-it-le-avventure-di-pinocchio",
+      "path": "books/it/Carlo Collodi/Le avventure di Pinocchio.md",
+      "languageBase": "it",
+      "locale": "it",
+      "gitBlobSha1": "e6f3f13c7ea08e3bc39996e864692935fd901fb1",
+      "sizeBytes": 247193
+    },
+    {
+      "sourceId": "mcm-add-it-5ccbd77d",
+      "path": "books/it/Giacomo Leopardi/I Canti.md",
+      "languageBase": "it",
+      "locale": "it",
+      "gitBlobSha1": "913ad01cf418325f69162be6969b4799f006db77",
+      "sizeBytes": 156031
+    },
+    {
+      "sourceId": "mcm-add-it-307ae10d",
+      "path": "books/it/Giovanni Boccaccio/Decameron.md",
+      "languageBase": "it",
+      "locale": "it",
+      "gitBlobSha1": "50ed5d9c9c3ab55a39c1cc64ca80e00efd91484f",
+      "sizeBytes": 91376
+    },
+    {
+      "sourceId": "mcm-ja--",
+      "path": "books/ja/夏目漱石/坊っちゃん.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "c14723be1dcfd7d971e161ad74d76f56a433fe41",
+      "sizeBytes": 266131
+    },
+    {
+      "sourceId": "mcm-add-ja-ainshutain-1921",
+      "path": "books/ja/寺田寅彦/アインシュタイン.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "027a9e7bc2d37d937ad74a90198ebe26fbf4e9bd",
+      "sizeBytes": 37140
+    },
+    {
+      "sourceId": "mcm-add-ja-chawan-no-yu-1922",
+      "path": "books/ja/寺田寅彦/茶わんの湯.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "8a1a7aee4cd688b4defdd18395e2185db5429863",
+      "sizeBytes": 12269
+    },
+    {
+      "sourceId": "mcm-add-ja-maihime-1890",
+      "path": "books/ja/森鴎外/舞姫.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "a885fc49c24690098f859bd839d05b1c78a7ff77",
+      "sizeBytes": 46881
+    }
+  ]
+}

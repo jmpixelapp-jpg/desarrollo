@@ -65,7 +65,7 @@ test("quarantined LitBank and StorySparkQA have no acquisition, evaluation or tr
   assert.doesNotMatch(workflow, /external-litbank|evaluate-litbank|evaluate-storysparkqa|train-narrative-external-specialist/u);
 });
 
-test("Area 3 admits only the private CC0/public-domain multi-chapter runner", async () => {
+test("Area 3 admits external corpora only through private per-layer rights-reviewed training", async () => {
   const pkg = JSON.parse(await read("package.json"));
   for (const scriptName of ["corpus:public-domain-audit", "corpus:public-domain-analyze"]) {
     assert.match(pkg.scripts[scriptName], /external-corpus-policy-block\.mjs/u);

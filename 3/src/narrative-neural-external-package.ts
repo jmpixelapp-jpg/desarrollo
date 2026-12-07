@@ -61,9 +61,10 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly attributionText?: string;
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
-  const normalized = licenseId.trim().toLowerCase();
-  if (!normalized || /unknown|unverified|proprietary|non[-_ ]?commercial|no[-_ ]?derivatives|cc[-_ ]?by[-_ ]?(nc|nd)/u.test(normalized)) return false;
-  return true;
+  const normalized = licenseId.trim().toUpperCase();
+  // DATA-30/Issue #405 limits this training cycle to CC0 1.0 or
+  // public domain verified per work and jurisdiction; no CC-BY/SA in this cycle.
+  return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN";
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";

@@ -37,6 +37,22 @@ function externalExample(id, task, label, split) {
         attributionRequired: false
       },
       {
+        layer: "underlying-work", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/work",
+        permissions: {
+          download: true, storage: true, processing: true, training: true,
+          evaluation: true, commercialUse: true, redistribution: false
+        },
+        attributionRequired: false
+      },
+      {
+        layer: "transcription", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/transcription",
+        permissions: {
+          download: true, storage: true, processing: true, training: true,
+          evaluation: true, commercialUse: true, redistribution: false
+        },
+        attributionRequired: false
+      },
+      {
         layer: "annotation", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/annotations",
         permissions: {
           download: true, storage: true, processing: true, training: true,

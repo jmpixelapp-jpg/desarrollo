@@ -118,3 +118,16 @@ test("produce la misma secuencia al permutar eventos con IDs Unicode",()=>{
  assert.deepEqual(first.tracks.map(x=>x.trackId),second.tracks.map(x=>x.trackId));
  assert.deepEqual(first.tracks.map(x=>x.entries.map(e=>e.entryId)),second.tracks.map(x=>x.entries.map(e=>e.entryId)));
 });
+
+test("accepts a source event in an earlier chapter even when its local chronology number is larger",()=>{
+ const knowledgeEvents=[{eventId:"origin-earlier-chapter",characterId:"ana",knowledgeId:"key",timelineId:"main",chronologyOrder:9,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot,"Ana descubre la clave.")}];
+ const memoryEvents=[{eventId:"recall-later-chapter",characterId:"ana",memoryId:"signal",sourceEventId:"origin-earlier-chapter",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"recalled",originKind:"personal-experience",useMode:"relied-on",evidence:ev(snapshot2,"Ana usa la clave.")}];
+ const report=build({knowledgeEvents,memoryEvents});
+ assert.equal(report.tracks.find(track=>track.domain==="memory").entries[0].sourceEventId,"origin-earlier-chapter");
+});
+
+test("rejects a source event in a later chapter even when its local chronology number is smaller",()=>{
+ const knowledgeEvents=[{eventId:"origin-later-chapter",characterId:"ana",knowledgeId:"key",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(snapshot2,"Ana usa la clave.")}];
+ const memoryEvents=[{eventId:"recall-earlier-chapter",characterId:"ana",memoryId:"signal",sourceEventId:"origin-later-chapter",timelineId:"main",chronologyOrder:9,status:"supported",eventKind:"recalled",originKind:"personal-experience",useMode:"relied-on",evidence:ev(snapshot,"Ana recuerda la señal.")}];
+ assert.throws(()=>build({knowledgeEvents,memoryEvents}),/orden documental y la cronología interna/u);
+});

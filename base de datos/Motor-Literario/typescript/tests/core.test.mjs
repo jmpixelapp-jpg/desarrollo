@@ -2232,6 +2232,7 @@ test("IndexedDB crea el esquema completo al inicializar una base nueva", async (
     assert.deepEqual(createdStores, [
       { name: "narrative-reference-repair-audits", keyPath: ["projectId", "operationId"] },
       { name: "narrative-reference-repair-pending", keyPath: ["projectId", "operationId"] },
+      { name: "narrative-neural-sequence-memory", keyPath: ["projectId", "narrativeId", "modelVersion", "language", "variant"] },
       { name: "project-settings", keyPath: ["projectId", "key"] },
       { name: "language-profiles", keyPath: ["projectId", "id"] },
       { name: "language-resource-refs", keyPath: ["projectId", "id"] },
@@ -2350,7 +2351,9 @@ test("IndexedDB crea el esquema completo al inicializar una base nueva", async (
       ["dictionary-entry-entities", "by-entry"],
       ["dictionary-entry-entities", "by-record"],
       ["narrative-reference-repair-audits", "by-project"],
-      ["narrative-reference-repair-pending", "by-project"]
+      ["narrative-reference-repair-pending", "by-project"],
+      ["narrative-neural-sequence-memory", "by-project"],
+      ["narrative-neural-sequence-memory", "by-project-narrative"]
     ]);
     assert.equal(createdIndexes.find(index => index.name === "by-document-sequence")?.unique, true);
   } finally {

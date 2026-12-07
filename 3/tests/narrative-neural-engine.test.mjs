@@ -73,6 +73,35 @@ test("keeps holdout evaluation separate from training", () => {
   assert.throws(() => engine.evaluate([training[0]]), /no admite ejemplos de entrenamiento/u);
 });
 
+test("reports abstention, selective accuracy and per-task exact-variant evaluation", () => {
+  const engine = NarrativeNeuralEngine.train(training, {
+    inputSize: 128, hiddenSize: 24, epochs: 18, seed: 20261207
+  });
+  const holdout = [
+    example("metric-hold-es-1", "character", "Mara cambió su identidad tras la promesa.", "character-centered", "test"),
+    example("metric-hold-es-2", "character", "La tormenta derribó el puente.", "event-centered", "test"),
+    { ...example("metric-hold-esmx-1", "character", "Mara reconoce su miedo.", "character-centered", "test"), variant: "es-MX" }
+  ];
+  const raw = engine.evaluate(holdout);
+  assert.equal(raw.examples, 3);
+  assert.equal(raw.accepted, 3);
+  assert.equal(raw.abstained, 0);
+  assert.equal(raw.coverage, 1);
+  assert.equal(raw.abstentionRate, 0);
+  assert.equal(raw.byTask.character.examples, 3);
+  assert.equal(raw.byLanguageVariant["es/es-ES"].examples, 2);
+  assert.equal(raw.byLanguageVariant["es/es-MX"].examples, 1);
+  const esEsKey = JSON.stringify(["character", "es", "es-ES"]);
+  const esMxKey = JSON.stringify(["character", "es", "es-MX"]);
+  assert.equal(raw.byTaskLanguageVariant[esEsKey].examples, 2);
+  assert.equal(raw.byTaskLanguageVariant[esMxKey].examples, 1);
+  const selective = engine.evaluate(holdout, { abstentionThreshold: 1 });
+  assert.equal(selective.abstentionThreshold, 1);
+  assert.equal(selective.accepted + selective.abstained, 3);
+  assert.equal(selective.coverage + selective.abstentionRate, 1);
+  assert.equal(selective.byTask.character.abstained + selective.byTask.character.accepted, 3);
+  assert.throws(() => engine.evaluate(holdout, { abstentionThreshold: 1.1 }), /abstentionThreshold/u);
+});
 test("blocks external examples without verifiable rights and license", () => {
   const invalid = example("bad-rights", "character", "Una persona cambia.", "character-centered");
   const external = {

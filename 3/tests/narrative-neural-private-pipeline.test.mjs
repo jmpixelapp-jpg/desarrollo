@@ -123,7 +123,7 @@ test("runs the private Area-2-fragments to eight-task RNN pipeline without expos
 });
 
 test("uses human-reviewed annotations for calibration and test without persisting examples", async t => {
-  const root = await mkdtemp(join(tmpdir(), "comprension30-human-gold-"));
+  const root = await mkdtemp(join(tmpdir(), "comprension30-human-reviewed-"));
   const corpusDir = join(root, "corpus");
   const outputDir = join(root, "output");
   const fixtureWeakDir = join(root, "fixture-weak");
@@ -158,7 +158,7 @@ test("uses human-reviewed annotations for calibration and test without persistin
   });
 
   const result = await runPrivateExternalNarrativeTraining({
-    corpusDir, outputDir, runId: "human-gold-001", generatedAt: "2026-12-07",
+    corpusDir, outputDir, runId: "human-source-annotation-001", generatedAt: "2026-12-07",
     inputKind: "reviewed-examples",
     config: { epochs: 1, hiddenSize: 12, tokenSize: 24, maxTokens: 64 }
   });
@@ -174,7 +174,7 @@ test("uses human-reviewed annotations for calibration and test without persistin
   assert.equal((await readdir(outputDir)).some(name => name.endsWith("examples.jsonl")), false);
 });
 
-test("rejects weak-only calibration and test labels in the human-gold path", async t => {
+test("rejects weak-only calibration and test labels in the human-reviewed path", async t => {
   const root = await mkdtemp(join(tmpdir(), "comprension30-gold-reject-"));
   const corpusDir = join(root, "corpus");
   const outputDir = join(root, "output");
@@ -194,7 +194,7 @@ test("rejects weak-only calibration and test labels in the human-gold path", asy
   });
   await assert.rejects(
     runPrivateExternalNarrativeTraining({
-      corpusDir, outputDir, runId: "reject-weak-gold", inputKind: "reviewed-examples"
+      corpusDir, outputDir, runId: "reject-weak-reviewed", inputKind: "reviewed-examples"
     }),
     /calibration debe contener exclusivamente anotaciones humanas\/source-annotation/u
   );

@@ -103,6 +103,8 @@ test("uses dedicated softmax classification heads for base language and exact lo
   assert.deepEqual(checkpoint.model.classifierLabels["regional-variant"], ["en", "es-MX"]);
   assert.equal(checkpoint.model.classifierWeights["language-recognition"].length, 2);
   assert.equal(checkpoint.model.classifierWeights["regional-variant"].length, 2);
+  assert.ok(checkpoint.vocabulary.some(token => token.startsWith("char2:")), "the vocabulary must include character n-gram features");
+  assert.equal(checkpoint.metadata.classifierFeatureRepresentation, "NFC grapheme character n-grams of lengths 2-4 plus Unicode script indicators");
   assert.equal(generateData30Text(checkpoint, {
     task: "language-recognition", languageTag: "es", inputText: "good morning world"
   }).length > 0, true);

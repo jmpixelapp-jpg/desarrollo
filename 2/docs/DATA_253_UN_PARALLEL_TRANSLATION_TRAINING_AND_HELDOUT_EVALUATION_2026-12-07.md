@@ -78,3 +78,7 @@ La adquisición oficial y la ejecución completa del primer piloto finalizaron c
 El resultado acredita adquisición real, preparación con pares paralelos source-annotated y actualización real de pesos para la tarea `translation`. **No acredita traducción correcta de frases completas**: exact match es 0 %, la evaluación es teacher-forced y el piloto es pequeño. Tampoco acredita comprensión semántica o razonamiento.
 
 El artefacto de la ejecución contiene manifiesto, hashes, splits, resultado de entrenamiento y checkpoint. El corpus original y los textos permanecen en el workspace privado del runner y no se publicaron como artefacto.
+
+## Evaluación por dirección
+
+Se añade `perLanguageDirection` para informar loss, token accuracy y exact match por cada dirección fuente→destino en los splits retenidos. El objetivo es detectar asimetrías y no depender solo del promedio de la tarea. Está documentado en DATA-257; CI pendiente.

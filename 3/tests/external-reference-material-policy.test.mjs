@@ -88,8 +88,14 @@ test("Area 3 admits external corpora only through private per-layer rights-revie
   assert.match(engine, /validateExternalExamples/u);
   assert.match(engine, /validateNarrativeNeuralRightsReviewedExternalPackage/u);
   assert.doesNotMatch(engine, /hasRightsReviewedExternalManifest/u);
-  assert.match(validator, /normalized === "CC0-1.0"/u);
-  assert.match(validator, /normalized === "PUBLIC-DOMAIN"/u);
+  const trainingLicenseGate=validator.slice(
+    validator.indexOf("const permittedTrainingLicense"),
+    validator.indexOf("const permittedAnnotationLicense")
+  );
+  assert.match(trainingLicenseGate, /normalized.length > 0/u);
+  assert.doesNotMatch(trainingLicenseGate, /normalized === "CC0-1.0"|normalized === "PUBLIC-DOMAIN"/u);
+  assert.match(validator, /publicDomainClaimed/u);
+  assert.match(validator, /brazilPublicDomain/u);
   const weakBuilder = await read("src/narrative-neural-external-weak-supervision.ts");
   assert.match(weakBuilder, /weak-not-human-gold/u);
   assert.match(weakBuilder, /project-owned-internal/u);

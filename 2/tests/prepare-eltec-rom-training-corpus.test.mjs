@@ -93,7 +93,7 @@ function createFetch(xml = XML, readme = README) {
 }
 
 test("DATA-241 decodifica entidades XML estándar y numéricas sin aceptar entidades externas", () => {
-  assert.equal(decodeXmlEntities("&amp; &lt; &gt; &quot; &apos; &#233; &#xE9;"), "& < > \\" ' é é");
+  assert.equal(decodeXmlEntities("&amp; &lt; &gt; &quot; &apos; &#233; &#xE9;"), "& < > \" ' é é");
   assert.throws(() => decodeXmlEntities("&externalEntity;"), /Entidad XML no permitida/u);
   assert.throws(() => decodeXmlEntities("&unterminated"), /sin terminar/u);
   assert.throws(() => decodeXmlEntities("&#xD800;"), /fuera de rango/u);

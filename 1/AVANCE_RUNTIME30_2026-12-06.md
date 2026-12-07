@@ -36,3 +36,27 @@ El proceso especializado sigue siendo preentrenamiento autosupervisado basado en
 3. Medir por idioma y por motor; separar loss de entrenamiento, holdout y métricas lingüísticas revisadas.
 4. Desarrollar evaluación lingüística con ejemplos contrastivos y anotación revisada antes de promover señales a recursos de inferencia.
 5. Extender el motor neuronal más allá de la predicción de siguiente carácter, manteniendo arquitectura propia y evaluación independiente por idioma.
+
+
+## Auditoría operativa adicional — 2026-12-06
+
+### Registro de fuentes y permisos
+
+- Se corrigió `PROJECT_PERMISSIONS.md` en el commit `39fabe3fbb5a4cdde45dc744e8e09f4d43449609`: el registro versionado contiene 136 entradas, no 91.
+- Desglose del registro: 102 archivos CC0 de obras del repositorio literario fijado, 31 archivos CC0 del recolector de oraciones Common Voice (incluidas dos variantes noruegas), dos obras de Project Gutenberg y un escaneo indonesio de dominio público.
+- Hay entradas para los 30 idiomas base, con distribución desigual. La presencia en la allowlist no acredita adquisición ni entrenamiento: cada entrada debe pasar las comprobaciones individuales del pipeline.
+- No se agregaron fuentes durante esta auditoría.
+
+### CI y entrenamiento real
+
+- Workflow `47722119763`: compilación TypeScript, verificaciones de autorización/licencias y regresiones sintéticas RUNTIME-30 completadas con éxito.
+- Workflow `47722119769`: suite de regresiones de Área 1 completada con éxito.
+- Workflow `47722119800`: la instalación, compilación y verificación de allowlist/entrenador finalizaron correctamente; el paso privado combinado de adquisición, entrenamiento estadístico, neuronal y especialista seguía en ejecución al registrar esta actualización.
+- Por tanto, no se atribuyen todavía cantidades de obras adquiridas, muestras entrenadas, métricas holdout ni checkpoint persistido a la ejecución `47722119800`. Deben tomarse del informe final de ese workflow.
+
+### Estado de cobertura y límites
+
+- El motor neuronal propio existente es `runtime30-position-aware-char-context-v4` (v0.4.0): predictor de siguiente grafema con ventana contextual posicional. Es una base neuronal funcional, no un LLM ni un modelo de comprensión lingüística general.
+- El entrenamiento está organizado por 30 idiomas base. Las variantes regionales pueden usar explícitamente el modelo de idioma base cuando no existe embedding exacto; el runtime registra esa resolución como `base-language-fallback`. Esto no debe presentarse como entrenamiento independiente de las 97 variantes.
+- El motor especialista produce perfiles autosupervisados distribucionales para nueve capas. Esas señales no son anotaciones lingüísticas gold ni análisis revisados; sin recursos exactos revisados, el runtime debe abstenerse.
+- La persistencia de checkpoints privados solo se considera confirmada cuando la ejecución demuestre almacenamiento privado cifrado y recuperación posterior. Si el almacenamiento remoto no está configurado, el workflow entrena desde cero y elimina los artefactos temporales al terminar.

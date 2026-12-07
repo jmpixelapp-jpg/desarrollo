@@ -28,7 +28,7 @@
 - [DATA-184 — adquisición fijada de pares de instrucción Aya](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md)
 - [DATA-186 — adquisición OASST1 train-only para pares humanos](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md)
 
-**Adquisición real DATA-184:** CI #47947731748 SUCCESS; 79.918 pares preparados en 26/30 idiomas base. Sin entrenamiento neuronal ni cobertura regional demostrada.
+**Adquisiciones reales DATA-184 + DATA-186:** Aya 79.918 pares (26/30); OASST1 49.176 pares (19/30). Unión auxiliar 27/30, faltan he/no/ro. OASST1 incluye 1.022 tags regionales explícitos (pt-BR/uk-UA). Ningún entrenamiento neuronal ejecutado.
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)

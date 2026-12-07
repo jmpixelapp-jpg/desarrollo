@@ -254,6 +254,7 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
       excludedSources: ["StorySparkQA is held until per-section Project Gutenberg text verification and its privacy/adjudication metadata are complete."],
       limitations: [
         "LitBank is one English literary excerpt and is used only for training, never for external test metrics.",
+        "Source annotations are not independently adjudicated by the project.",
         "Character, event, reference, memory and dialogue labels are explicit source annotations or deterministic conversions from them.",
         "The memory pair task is derived from source coreference clusters; it is not a human-adjudicated character-knowledge timeline.",
         "No LitBank labels are mapped to causal or diegetic-temporal relations.",

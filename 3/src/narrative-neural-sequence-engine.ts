@@ -95,7 +95,7 @@ function permittedNarrativeCorpusLicense(licenseId:string):boolean{
   return licenseId==="CC0-1.0"||licenseId.toLowerCase()==="public-domain";
 }
 function excludedNarrativeCorpusSource(sourceId:string):boolean{
-  return /common[\\s_-]?voice|mozilla/iu.test(sourceId);
+  return /common[\s_-]?voice|mozilla/iu.test(sourceId);
 }
 function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation"): void {
   invariant(example && typeof example === "object", "Ejemplo secuencial inválido.");

@@ -3910,3 +3910,12 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - **Integración transversal:** CI #47758975903 confirmó compilación independiente de las áreas 1, 2 y 3, auditoría de 30 paquetes lingüísticos, verificación de muestras base y ejecución de interpretación sintética de 30 idiomas; en la última consulta seguían corriendo las suites unitarias de las áreas 2 y 3 y la integración cruzada.
 - **Estado de la nueva configuración:** commits \`ffaf581fbcc6e9c3d3b3d4a444f8fb1bebfc5a74\` (pipeline multi-época), \`cc61e566c9ac754fc8964c3753381cfbef4bde2a\` (prueba), y \`2781181b358e60288fad90f9dd43673798446e60\` (autorización/documentación). CI asociada a la prueba: #47759372840 y #47759372675, en cola al último chequeo.
 - **No se ha ejecutado aún un nuevo ciclo de corpus con el valor de dos épocas.** El entrenamiento real verificado sigue siendo el de CI #47754018866, con una época. La nueva configuración se promoverá solo después de CI y de observar métricas holdout por idioma en una nueva ejecución.
+
+### Verificación posterior de la segunda tanda — 2026-12-07
+
+- La suite de regresión y guardas de política de la nueva configuración terminó **SUCCESS** en CI #47759372840.
+- La matriz Node.js 26 en **Ubuntu, macOS y Windows** terminó **SUCCESS** en CI #47759399888, incluyendo build, normalización Unicode, tablas de normalización/case-fold y pruebas multilingües.
+- La auditoría de políticas de corpus y los fixtures sintéticos de RUNTIME-30 terminaron **SUCCESS** en CI #47759418805.
+- La integración transversal #47759418803 seguía ejecutándose: las áreas 1 y 2, auditoría de paquetes de 30 idiomas, muestras originales e ingestión de recursos ya habían pasado; el build y las pruebas restantes de Área 3 e integración seguían pendientes.
+- El ciclo de adquisición y entrenamiento #47759372765 permanecía en estado pending sin job asignado al último chequeo. Por ello **no** se afirma que el entrenamiento de dos épocas haya ocurrido. El último entrenamiento real demostrado continúa siendo el ciclo de una época #47754018866.
+- El evaluador neuronal ya genera métricas de holdout por idioma en el reporte; la próxima lectura del ciclo nuevo debe revisar esas métricas, no solo el promedio global.

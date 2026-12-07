@@ -589,3 +589,11 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+## DATA-242 — adquisición real de las 102 obras MCM ya aprobadas por RUNTIME-30 (2026-12-07)
+
+- Workflow #47921941870: **success**, 8/8 pruebas adversariales, adquisición completa y borrado de staging.
+- Manifiesto fijado: commit `9b46e42725b2a7409d057eed93498682a3801099`, tree `6247b3fae4607aeadf2a13d43e0cd4e90c230ba4`; exactamente 102 obras de la allowlist de Área 1, no el repositorio completo.
+- Métricas verificadas: 20.709.490 bytes; 16.781.355 puntos de código; 75.407 párrafos; 27 idiomas base; 35 tags exactos.
+- En este subconjunto faltan `da`, `id` y `ro`; las variantes se cuentan por locale exacto, sin inferencia.
+- Los textos estuvieron solo en staging privado temporal y fueron eliminados. DATA-242 prepara datos; no entrena pesos neuronales ni genera checkpoint. Entrenamiento real debe acreditarse en el workflow canónico de Área 1.
+- Ficha: [DATA-242](docs/DATA_242_RUNTIME30_APPROVED_MCM_PRIVATE_INGESTION.md).

@@ -40,3 +40,8 @@ Las pruebas dedicadas están en `scripts/tests/data30-multitask-neural-engine-v2
 3. Diseñar objetivos diferenciados de morfología, dependencias sintácticas, relaciones semánticas y comprensión fundamentada en evidencia.
 4. Mejorar el encoder secuencial (GRU/LSTM/Transformer pequeño con atención) y estudiar memoria/contexto extendido.
 5. Integrar con los artefactos PD/CC0 solo después del gate de derechos y calidad; no sustituir el pipeline v0.1 activo ni afirmar nueve habilidades completas.
+
+
+## Primer pase CI y correcciones de integración de pruebas
+
+El run inicial [47724647770](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724647770) detectó dos problemas de pruebas: la función pura `validateExamplesV2` no estaba exportada para la suite, y la prueba del contrato de subida resolvía la raíz del repositorio desde `2/` en vez de desde la raíz Git. Se exportó la función y se corrigió la ruta del fixture en `data30-source-artifact-workflow.test.mjs`. La suite anterior registró 1.337 aprobadas y 2 fallidas; ambas eran fallos de carga/ubicación de tests. Se requiere un nuevo run verde para aceptar la v0.2.

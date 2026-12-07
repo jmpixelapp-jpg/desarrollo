@@ -332,7 +332,7 @@ function makeTaskLabelIndices(model) {
     task, new Map(model.classifierHeads[task].labels.map((label, index) => [label, index]))
   ]));
 }
-function validateExamplesV2(examples, catalog, options = {}) {
+export function validateExamplesV2(examples, catalog, options = {}) {
   if (!Array.isArray(examples) || examples.length === 0) throw new Error("El conjunto de entrenamiento está vacío.");
   if (!catalog || !Array.isArray(catalog.targets) || catalog.targets.length === 0) throw new Error("El catálogo de idiomas no es válido.");
   const tagMap = new Map(catalog.targets.map(target => [target.languageTag, target]));

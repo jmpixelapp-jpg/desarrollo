@@ -1,3 +1,4 @@
+// Artifact consumers must use the workflow's runner.temp/data30/midvash-bible output path; keep staged texts private.
 #!/usr/bin/env node
 /**
  * Import only midvash Bible versions whose pinned metadata says

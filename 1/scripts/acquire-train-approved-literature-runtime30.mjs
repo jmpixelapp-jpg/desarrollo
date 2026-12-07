@@ -402,6 +402,26 @@ async function acquire(source,proof,deps){
  fail("Source family is not allowlisted.","SOURCE_NOT_ALLOWLISTED");
 }
 
+/** Acquire and validate one exact allowlisted Gutenberg work without retaining or returning its text. */
+export async function verifyAndAcquireGutenbergWork(sourceId,deps={}){
+ const registry=JSON.parse(await readFile(REGISTRY,"utf8"));
+ const source=registry.sources.find(item=>item.sourceId===sourceId);
+ if(!source||source.sourceType!=="project-gutenberg"){
+  fail("Requested source is not an individually allowlisted Project Gutenberg work.","SOURCE_NOT_ALLOWLISTED");
+ }
+ const acquired=await acquireGutenberg(source,deps);
+ const textCodePoints=Array.from(acquired.text).length;
+ if(textCodePoints<MIN)fail("Verified Gutenberg text is below the minimum usable source size.","SOURCE_TEXT_TOO_SHORT");
+ return {
+  sourceId:source.sourceId,languageBase:source.languageBase,title:source.title,author:source.author,
+  ebookId:source.ebookId,workLicense:acquired.license,sourceUrl:acquired.sourceUrl,
+  rightsProofUrl:acquired.proofUrl,rawBytes:acquired.rawBytes,rawSha256:acquired.rawSha256,
+  textSha256:acquired.textSha256,textCodePoints,
+  rightsPageVerified:true,gutenbergStartEndMarkersVerified:true,
+  rawTextReturned:false,rawTextPersisted:false
+ };
+}
+
 const LAYER_NOT_EXECUTED = "not-executed-no-reviewed-resource";
 
 /** Summarize a public runtime profile without copying source text or annotations. */

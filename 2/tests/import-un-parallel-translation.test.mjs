@@ -4,7 +4,9 @@ import {LANGS,MAX_ALIGNED_SENTENCES,splitAlignedId,createTranslationExamples} fr
 
 test("keeps the six official UN languages within the DATA-30 base catalog",()=>{
  assert.deepEqual(LANGS,["en","fr","es","ru","zh","ar"]);
- assert.equal(MAX_ALIGNED_SENTENCES,120);
+ assert.equal(MAX_ALIGNED_SENTENCES,1200);
+ assert.ok(Number.isSafeInteger(MAX_ALIGNED_SENTENCES));
+ assert.ok(MAX_ALIGNED_SENTENCES>=120&&MAX_ALIGNED_SENTENCES<=10000);
 });
 
 test("assigns each aligned sentence deterministically to exactly one held-out split",()=>{

@@ -1,3 +1,38 @@
+## 2026-12-07 — DATA-262: presencia de fuentes externas para 30/30 idiomas base
+
+- Cruce del catálogo DATA-30 con dos campañas: Tatoeba CC0 aportó 20 códigos base (`ar,bn,cs,da,de,en,es,fr,he,hi,it,ja,nl,no,pl,pt,ru,sv,uk,zh`) y ELTeC-rom + MOT v1.11 + Tamil IndicCorpV2 CC0 aportó los 10 ausentes (`ro,el,fa,id,ko,th,tr,ur,vi,ta`).
+- El conjunto combinado coincide exactamente con los 30 códigos `SOURCE_CORPUS_LANGUAGE_CODES`: **presencia de fuente 30/30**, distribuida entre corpus y checkpoints separados; no es un corpus unificado.
+- Tatoeba: 2.959 frases originales aceptadas, pero volumen desigual (ar=2, ja=2, zh=1, cs=4, no=5, etc.). ELTeC: 88 documentos; MOT: 1.172.295 leídos / 815.866 usados en ocho idiomas; Tamil: 546.966 filas leídas / 294.651 elegibles.
+- Las tareas entrenadas no son equivalentes: Tatoeba incluye reconocimiento y proxies débiles; ELTeC/MOT/Tamil, continuación débil; UN, traducción supervisada en seis idiomas.
+- **0/97 variantes regionales demostradas** por estas campañas. La presencia 30/30 no implica volumen suficiente ni competencia lingüística.
+- Informe: [DATA-262](docs/DATA_262_CROSS_SOURCE_30_LANGUAGE_ACQUISITION_COVERAGE_2026-12-07.md). Próximo paso: ampliar fuentes para idiomas de baja representación y adquirir evidencia exacta para variantes regionales.
+
+## 2026-12-07 — DATA-260: experimento de capacidad para traducción UN
+
+- Tras verificar el entrenamiento de 1.200 filas (32.610 updates, dev 55,54%, test 56,36%, exact match 0%), se prepara una comparación controlada con la misma muestra determinista, particiones, semilla y objetivo.
+- Nueva configuración experimental: 4 épocas, embedding 16 y vocabulario 512; antes: 1 época, embedding 8 y vocabulario 256. Se mantiene límite de 48 tokens destino.
+- El cambio solo afecta el workflow de experimentación; no cambia el contrato de datos, las licencias ni el muestreo. La nueva ejecución debe producir un artefacto independiente.
+- Hipótesis a comprobar: si mayor capacidad/actualizaciones reducen loss y mejoran token accuracy sin degradar el test. No se presume que mejore.
+- Próximo paso: comparar métricas dev/test y exact match por dirección; revertir la configuración si sobreajusta o excede presupuesto de ejecución.
+
+## 2026-12-07 — DATA-259: resultado verificado del entrenamiento UN ampliado
+
+- Workflow #47799617310 terminó con éxito; artefacto ID `16050918067`, ZIP SHA-256 `357ba858a06ca447b822fb61133e28c5bf26ee44dc8fca144460bfe67b2f0f9d`.
+- Manifiesto: 1.200 filas alineadas de 11.365.709; 1.087 train / 54 dev / 59 test; 30 direcciones entre ar, zh, en, fr, ru y es; 32.610 ejemplos train, 1.620 dev y 1.770 test.
+- Entrenamiento real: 32.610 updates, una época, tarea única translation, loss train 2,353602. Dev token accuracy 55,5394%, loss 2,797896, exact match 0%. Test token accuracy 56,3581%, loss 2,765348, exact match 0%.
+- Frente al piloto anterior de 120 filas (dev 52,9730%; test 57,3219%), dev mejora ~2,57 pp y test cae ~0,96 pp. No se demuestra mejora general; exact match continúa 0. Evaluación teacher-forced, no generación libre.
+- Solo seis idiomas base y cero variantes regionales observadas. No demuestra comprensión, razonamiento ni cobertura 30/97.
+- Informe actualizado: [DATA-259](docs/DATA_259_UN_PARALLEL_SAMPLE_SCALE_2026-12-07.md). Próximo paso: investigar métrica test/exact-match y mejorar generación/evaluación antes de aumentar otra vez.
+
+## 2026-12-07 — DATA-259: ampliar muestra del entrenamiento UN 10x
+
+- El importador de UN Parallel Corpus aumenta de 120 a 1.200 filas alineadas deterministas por reservoir sampling, configurable de 120 a 10.000 mediante `DATA30_UN_MAX_ALIGNED_SENTENCES`.
+- El workflow admite `workflow_dispatch.sample_size`; mantiene split por ID alineado antes de expandir las 30 direcciones y mantiene el test/dev oficial fuera de train.
+- Se añadió prueba del límite predeterminado y documentación en [DATA-259](docs/DATA_259_UN_PARALLEL_SAMPLE_SCALE_2026-12-07.md).
+- PR #481, rama `experiment/data30-un-corpus-scale-20261207`. Workflow #47799617310 ejecuta adquisición, importación y entrenamiento ampliado; al escribir esta entrada sigue en curso. No declarar 1.200 filas ni métricas como verificadas hasta leer el manifiesto y TRAINING-RESULT del artefacto.
+- Límites: solo seis idiomas base; cero variantes regionales probadas por esta fuente; objetivo de traducción solamente; no es entrenamiento completo sobre los 11,36 millones de filas observadas.
+- Próximo paso: verificar CI y artefacto, comparar contra la muestra de 120 con la misma configuración y actualizar el informe con resultados reales.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

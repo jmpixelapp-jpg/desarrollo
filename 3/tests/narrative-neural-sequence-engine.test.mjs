@@ -69,6 +69,19 @@ test("evaluates holdout by task, language and variant without reusing training w
     assert.equal(exact.examples,2,task+" must expose exact language/variant evaluation");
     assert.ok(Number.isFinite(exact.accuracy));
   }
+  const coverage=metrics.taskCoverageByLanguageVariant["es|es-ES"];
+  assert.deepEqual(coverage.tasksPresent,[...NARRATIVE_NEURAL_SEQUENCE_TASKS]);
+  assert.deepEqual(coverage.tasksMissing,[]);
+  assert.equal(Object.keys(coverage.taskCounts).length,8);
+});
+
+test("makes absent narrative heads explicit for partially covered locale holdouts",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:4501});
+  const partial=model.evaluate(holdout.filter(item=>item.task==="event"));
+  const coverage=partial.taskCoverageByLanguageVariant["es|es-ES"];
+  assert.deepEqual(coverage.tasksPresent,["event"]);
+  assert.deepEqual(coverage.tasksMissing,NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>task!=="event"));
+  assert.equal(coverage.examples,2);
 });
 
 test("evaluates long holdout documents through the same recurrent memory path used at inference",()=>{

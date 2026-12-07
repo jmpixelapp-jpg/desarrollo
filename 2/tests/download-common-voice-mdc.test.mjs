@@ -11,6 +11,7 @@ import {
   validateCommonVoiceTsvHeader,
   mergeCommonVoiceLicenseManifest,
   writePrivate,
+  fetchWithTransientRetry,
   MAX_ARCHIVE_BYTES
 } from "../scripts/download-common-voice-mdc.mjs";
 
@@ -165,4 +166,43 @@ test("admits the independently verified Polish v27 CC0 locale by exact tag and d
   };
   assert.deepEqual(validateCommonVoiceLocaleRecord(source,"pl"),polish);
   assert.throws(() => validateCommonVoiceLocaleRecord(source,"pl-PL"), /No existe una atestación CC0 exacta/u);
+});
+
+
+test("retries bounded transient MDC 5xx responses and succeeds without retrying authorization or quota errors", async () => {
+  const waits = [];
+  const statuses = [503, 502, 200];
+  const response = status => ({
+    status, headers: { get: name => name === "retry-after" ? null : null },
+    body: { cancel: async () => {} }
+  });
+  const result = await fetchWithTransientRetry("https://mozilladatacollective.com/api/test", {}, {
+    fetchImpl: async () => response(statuses.shift()),
+    sleep: async ms => { waits.push(ms); },
+    maxAttempts: 3
+  });
+  assert.equal(result.status, 200);
+  assert.deepEqual(waits, [500, 1000]);
+
+  let calls = 0;
+  const quota = await fetchWithTransientRetry("https://mozilladatacollective.com/api/test", {}, {
+    fetchImpl: async () => { calls += 1; return response(429); },
+    sleep: async () => { throw new Error("429 must not be retried"); }
+  });
+  assert.equal(quota.status, 429);
+  assert.equal(calls, 1);
+});
+
+test("respects Retry-After for transient server errors with a bounded wait", async () => {
+  const waits = [];
+  const responses = [
+    {status:503, headers:{get:()=>"90"}, body:{cancel:async()=>{}}},
+    {status:200, headers:{get:()=>null}, body:null}
+  ];
+  const result = await fetchWithTransientRetry("https://mozilladatacollective.com/api/test", {}, {
+    fetchImpl: async () => responses.shift(),
+    sleep: async ms => { waits.push(ms); }
+  });
+  assert.equal(result.status, 200);
+  assert.deepEqual(waits, [5000]);
 });

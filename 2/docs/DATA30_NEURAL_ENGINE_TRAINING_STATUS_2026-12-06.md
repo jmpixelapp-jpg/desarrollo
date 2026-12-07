@@ -189,3 +189,11 @@ Se confirma además que la limitación arquitectónica descrita en DATA-223 sigu
 ## Revalidación tras nueva arquitectura experimental v0.2
 
 La corrida estricta [47724975791](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724975791) terminó en `success`: 1.344 pruebas aprobadas, 0 fallidas, incluyendo v0.2 y la regresión de rutas de publicación. Esta suite prueba código y entrenamiento unitario con fixtures sintéticos explícitamente segregados; no demuestra aprendizaje del corpus ni produce un checkpoint real de DATA-30. El entrenamiento mixto de datos seguía bloqueado por el artefacto PD Text Corpus ausente, y no se confirmó actualización de pesos.
+
+## Estado de adquisiciones y entrenamiento actualizado — 2026-12-07 UTC
+
+Se publicó el corpus de literatura clásica CC0/PD: 92 libros, 2.436.333 palabras, 35 tags exactos y 27 idiomas base; artefacto 16018479183, run 47725952580. Es una adquisición de texto en staging y **no se conectó al entrenador**, no tiene splits ni checkpoint. Los idiomas base ausentes en esta fuente son da/id/ro.
+
+También terminó la adquisición PD Text Corpus: run 47724838958, artefacto 16019531918, siete ediciones y ejemplos por ocho etiquetas de tarea; la utilidad de esas etiquetas y el aislamiento de los splits por fuente/obra siguen pendientes de auditoría. No se integra todavía al entrenamiento.
+
+La validación estricta de código [47725952508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47725952508) terminó `success` con **1.349 pruebas aprobadas y 0 fallidas**. Este resultado es de software y fixtures unitarios; no equivale a un entrenamiento de corpus real. El motor v0.2 sigue siendo experimental y no está conectado al preentrenamiento mixto.

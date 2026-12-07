@@ -33,3 +33,13 @@ Este flujo solo descarga y audita texto. **No crea splits train/dev/test, no adj
 ## Próximo paso
 
 Verificar CI, el número y hashes de los libros descargados y el manifiesto del artefacto. Solo entonces registrar la adquisición como efectiva. Las fuentes seguirán identificadas por su localidad exacta original y nunca como validación de fluidez regional o comprensión.
+
+## Adquisición efectiva
+
+El workflow [47725952580](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47725952580) terminó con éxito y publicó el artefacto **16018479183** (`data30-multilingual-classics-cc0-47725952580`), 6.287.452 bytes ZIP, SHA-256 `ac377bcf54e6fe049afa66ee60eca267eeca998b3da570fd65777d18229a0a0f`.
+
+**Resultado confirmado:** 92 libros; 2.436.333 palabras reportadas por el manifiesto de la fuente; 17.745.289 bytes originales; 35 locales/tag values exactos; 27 idiomas base. Tags: `ar, bn, cs, de-AT, de-DE, el, en-AU, en-CA, en-GB, en-US, es-ES, es-MX, fa, fr-CA, fr-FR, he, hi, it, ja, ko, nl, no, pl, pt-BR, pt-PT, ru, sv, ta, th, tr, uk, ur, vi, zh-Hans, zh-Hant`. Idiomas base aún ausentes: `da, id, ro`.
+
+El importador fijó el commit upstream `9b46e42725b2a7409d057eed93498682a3801099`, seleccionó solo tags del catálogo DATA-30 con coincidencia literal, licencia por libro Public Domain in the United States, CC0 para la contribución de la colección, y exclusión de los cuatro casos con flags activos de calidad/procedencia. Verificó frontmatter, tamaño por libro, UTF-8, SHA-256 y duplicados.
+
+El estado del artefacto permanece `ACQUIRED_PRIVATE_STAGING_NOT_YET_TRAINING_ELIGIBLE`: no se generaron splits ni se iniciaron tareas o entrenamiento. Obras con menos de 2.000 palabras quedan como metadata-only; japonés (710 palabras en total) y zh-Hant (669) no son cobertura útil de entrenamiento.

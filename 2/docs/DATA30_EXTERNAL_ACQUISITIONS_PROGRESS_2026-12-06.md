@@ -101,3 +101,28 @@ Las ediciones están restringidas a sus allowlists fijadas por commit. El cambio
 - Exact BCP-47 tags run [47722927975](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927975) y primer Midvash run [47722927961](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927961) aún activos al último control. Se conservan como ejecuciones en curso; no se cuentan como artefactos.
 - Entrenamiento conjunto anterior [47724838882](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724838882) falló porque el proveedor PD Text Corpus no había publicado artefacto. No construyó dataset mixto ni actualizó pesos.
 - Nueva validación estricta [47724975791](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724975791): **1.344/1.344 tests**. El resultado de código es independiente del estado de entrenamiento.
+
+## Nuevas adquisiciones verificadas — actualización 2026-12-07 UTC
+
+### Literatura clásica multilingüe CC0 + obras Public Domain
+
+- Workflow [47725952580](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47725952580) terminó `success`.
+- Artefacto `data30-multilingual-classics-cc0-47725952580`, ID `16018479183`, 6.287.452 bytes comprimidos, SHA-256 del ZIP `ac377bcf54e6fe049afa66ee60eca267eeca998b3da570fd65777d18229a0a0f`.
+- Resultado real: **92 libros**, **2.436.333 palabras** según el manifiesto upstream, **17.745.289 bytes** de texto original, **35 tags BCP-47 exactos** y **27 idiomas base**.
+- Tags exactos: `ar, bn, cs, de-AT, de-DE, el, en-AU, en-CA, en-GB, en-US, es-ES, es-MX, fa, fr-CA, fr-FR, he, hi, it, ja, ko, nl, no, pl, pt-BR, pt-PT, ru, sv, ta, th, tr, uk, ur, vi, zh-Hans, zh-Hant`.
+- Idiomas base ausentes en esta fuente: `da, id, ro`.
+- Los ficheros japoneses suman solo 710 palabras y los de chino tradicional 669; los registros de menos de 2.000 palabras quedan marcados metadata-only y no aptos para el entrenamiento actual.
+- Pinned upstream commit `9b46e42725b2a7409d057eed93498682a3801099`; verificación por libro de frontmatter, tamaño, UTF-8 y SHA-256; deduplicación binaria global del lote sin colisiones.
+- El artefacto es **adquisición documental privada, todavía no dataset de entrenamiento**: no se crearon splits, no se inventaron etiquetas de sintaxis/semántica, no hay checkpoint ni actualización de pesos.
+
+### PD Text Corpus (siete ediciones bíblicas permitidas)
+
+- Workflow [47724838958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724838958) terminó `success`.
+- Artefacto `data30-pd-bible-corpus-task-examples-47724838958`, ID `16019531918`, 1.047.267 bytes, SHA-256 del ZIP `ea06f47c1c7d5e39fa2f48d5fa39017b497f56edc0177359a79d19d1e82bcd87`.
+- Ediciones aceptadas: `en, en-bsb, zh-Hant, zh-Hans, de, fr, es`; 40 pares de versiones.
+- Recuentos train/dev/test declarados por el manifiesto: language-recognition, syntax, context, comprehension y generation 700/105/105 cada una; translation y semantics 2.000/400/400 cada una; regional-variant 200/30/30.
+- El manifiesto de adquisición confirma que no incluye el texto fuente directamente. La existencia de ejemplos no demuestra que las etiquetas sean anotaciones humanas ni que los splits sean independientes por obra. Se conserva fuera del entrenamiento mixto hasta auditar constructor, procedencia de cada etiqueta, fuga entre libros/versículos y correspondencia exacta de tags DATA-30.
+
+### Estado de otras adquisiciones
+
+Midvash sourceVerified (run `47724838988`) y Wikidata exact BCP-47 (run `47722927975`) seguían activos al último sondeo. No se contabilizan como adquiridos hasta disponer de artefacto publicado y controles finales. Los runs anteriores de Midvash no se cuentan dos veces.

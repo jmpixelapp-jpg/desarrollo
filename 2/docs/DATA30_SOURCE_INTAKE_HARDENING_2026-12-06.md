@@ -53,3 +53,9 @@ La bitácora consolidada con runs, artefactos, hashes, contadores, ausencias y e
 Se identificó que los workflows PD Text Corpus y Midvash habían escapado las expresiones `${{ ... }}` en `concurrency.group`, nombre de artefacto y `path`, por lo que `upload-artifact` buscaba una ruta con barra invertida literal. El importador PD Text Corpus había generado y verificado su manifiesto y splits, pero el job terminó sin artefacto y limpió los archivos del runner. Se corrigieron ambos YAML y se añadieron pruebas. La repetición PD run `47724838958` y Midvash `47724838988` estaban activas al último control. El preentrenamiento que usaba el run fallido `47724838882` no llegó a entrenar.
 
 La arquitectura experimental v0.2 se añadió en `DATA30_ENGINE_V2_SEQUENCE_AWARE_TASK_HEADS_2026-12-06.md`; el run estricto `47724975791` pasó con 1.344 tests y cero fallos. v0.2 no está conectada aún al pretraining real ni al checkpoint v0.1. No afirmar 9 habilidades, comprensión, razonamiento, 30/30 idiomas o 97/97 tags por esta validación.
+
+## Nuevas adquisiciones verificadas posteriores
+
+La literatura clásica CC0/PD se descargó y publicó correctamente: run 47725952580, artefacto 16018479183, 92 obras y 35 tags exactos/27 idiomas base. El dataset continúa fuera del entrenamiento hasta crear splits por libro y evaluación; resumen completo en DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md.
+
+PD Text Corpus publicó correctamente run 47724838958, artefacto 16019531918, siete ediciones y recuentos de task examples. No se integra hasta auditar etiquetas y fuga de splits. Las otras importaciones pendientes quedan separadas.

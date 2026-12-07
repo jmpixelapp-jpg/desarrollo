@@ -37,6 +37,10 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
     readonly reviewedAt: string;
   };
 }
+const permittedTrainingLicense = (licenseId: string): boolean =>
+  licenseId === "CC0-1.0" || licenseId.toLowerCase() === "public-domain";
+const excludedProvider = (value: string): boolean => /common[\\s_-]?voice|mozilla/iu.test(value);
+
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
 export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]): readonly NarrativeNeuralExternalExample[] {
   if (!Array.isArray(input) || input.length === 0 || input.length > 100000) throw new RangeError("El paquete externo debe contener entre 1 y 100.000 ejemplos.");
@@ -50,6 +54,12 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       throw new TypeError("Derechos/procedencia del texto externo no verificados en línea " + (i + 1) + ".");
     }
     const manifest = item.rightsManifest;
+    if (excludedProvider(item.provenance.sourceId) || excludedProvider(manifest?.provider ?? "") ||
+        !permittedTrainingLicense(item.provenance.licenseId) ||
+        !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
+        !permittedTrainingLicense(manifest?.annotationLicenseId ?? "")) {
+      throw new TypeError("Corpus externo bloqueado: COMPRENSIÓN-30 solo admite dominio público o CC0-1.0; Common Voice/Mozilla están excluidos.");
+    }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
     if (!manifest || !manifest.provider?.trim() || !manifest.title?.trim() || !manifest.authorOrRightsholder?.trim() ||

@@ -40,7 +40,7 @@ jobs:
         env:
           AREA2_JSONL: ${{ inputs.area2_jsonl_path }}
           SEQUENCE_MANIFEST: ${{ inputs.sequence_manifest_path }}
-          PRIVATE_DIR: ${{ inputs.private_training_directory }}/comprension30-run-${{ github.run_id }}/comprension30-run-${{ github.run_id }}
+          PRIVATE_DIR: ${{ inputs.private_training_directory }}/comprension30-run-${{ github.run_id }}
         run: |
           set -euo pipefail
           node 3/scripts/prepare-narrative-neural-external-package.mjs \

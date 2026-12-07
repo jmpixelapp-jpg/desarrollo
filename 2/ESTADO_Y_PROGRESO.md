@@ -2353,3 +2353,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Workflow transversal `47617243826`: build independiente de Áreas 1, 2 y 3; suites **2.344 + 9 guardas + 1.314 + 2.874 + 34 integraciones**, todas aprobadas, sin fallos.
 - El intake externo ahora distingue las autorizaciones: Common Voice v27.0 solo texto CC0 por locale; Wikisource con revisión por obra/jurisdicción y pin exacto. PleIAs full-text sigue bloqueado por límite técnico y Tatoeba histórico no se reutiliza.
 - La suite no acredita que se haya descargado Common Voice en esta tanda. El código de adquisición está habilitado bajo sus guards source-specific, pero aún requiere el release local y el manifiesto CC0 exacto por locale. Los corpus externos no cuentan como originales propios ni cobertura de los 194 slots.
+## DATA-242 — adquisición real de las 102 obras MCM ya aprobadas por RUNTIME-30 (2026-12-07)
+
+- Workflow #47921941870: **success**, 8/8 pruebas adversariales, adquisición completa y borrado de staging.
+- Manifiesto fijado: commit `9b46e42725b2a7409d057eed93498682a3801099`, tree `6247b3fae4607aeadf2a13d43e0cd4e90c230ba4`; exactamente 102 obras de la allowlist de Área 1, no el repositorio completo.
+- Métricas verificadas: 20.709.490 bytes; 16.781.355 puntos de código; 75.407 párrafos; 27 idiomas base; 35 tags exactos.
+- En este subconjunto faltan `da`, `id` y `ro`; las variantes se cuentan por locale exacto, sin inferencia.
+- Los textos estuvieron solo en staging privado temporal y fueron eliminados. DATA-242 prepara datos; no entrena pesos neuronales ni genera checkpoint. Entrenamiento real debe acreditarse en el workflow canónico de Área 1.
+- Ficha: [DATA-242](docs/DATA_242_RUNTIME30_APPROVED_MCM_PRIVATE_INGESTION.md).

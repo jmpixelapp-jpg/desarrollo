@@ -137,3 +137,12 @@ Se añadieron regresiones para tags desconocidos/no canónicos, variantes exacta
 El orquestador admite ahora un plazo independiente por motor (5.000 ms por defecto; rango configurable de 1 a 60.000 ms). Si un motor no responde dentro del plazo, se registra como fallo `ENGINE_TIMEOUT`; los resultados de los otros motores se conservan y el resultado global queda `partial`, sin bloquear indefinidamente el análisis del editor. La cancelación física del trabajo interno no se promete: el deadline limita la espera del orquestador, no aborta una operación que no implemente cancelación.
 
 Se añadieron pruebas con un motor que nunca resuelve, comprobando que los otros dos motores devuelven evidencia y que los límites de configuración se validan.
+
+
+## Continuación generativa acotada — baseline ortográfico (2026-12-06)
+
+Se incorporó `generateRuntime30NeuralContinuation` y el método `Runtime30NeuralEngine.generateContinuation`. Ambos reutilizan la distribución neuronal de siguiente punto de código, permiten decodificación greedy o muestreo top-k con semilla reproducible y limitan la salida por cantidad de puntos de código.
+
+**Alcance probado:** inferencia sobre un checkpoint válido, límite máximo de salida, repetibilidad con la misma semilla, modo greedy y rechazo de etiquetas que no tengan un embedding entrenado exacto. La ruta de generación no acepta el fallback regional al idioma base.
+
+**Límite obligatorio:** esto es continuación carácter a carácter. No demuestra generación semántica, corrección gramatical, seguimiento de instrucciones, hechos correctos ni fluidez. El modelo sigue sin ser un LLM y la salida no debe tratarse como respuesta lingüística validada. La arquitectura/los pesos no cambian en esta entrega.

@@ -1833,7 +1833,7 @@ export class IndexedDbProjectStore implements ProjectStore {
           });
         }
         if (!db.objectStoreNames.contains(NARRATIVE_NEURAL_SEQUENCE_MEMORY)) {
-          const memory = db.createObjectStore(NARRATIVE_NEURAL_SEQUENCE_MEMORY, {
+          db.createObjectStore(NARRATIVE_NEURAL_SEQUENCE_MEMORY, {
             keyPath: ["projectId", "narrativeId", "modelVersion", "language", "variant"]
           });
           // Los índices se crean abajo mediante ensureIndex para mantener el manifiesto físico auditable.

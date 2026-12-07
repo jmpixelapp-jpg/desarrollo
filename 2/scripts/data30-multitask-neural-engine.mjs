@@ -406,7 +406,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     // fed back to the model. This strict exact-match metric complements the
     // teacher-forced token metrics above; it is not a semantic-quality score.
     const generated = generateData30Text(checkpoint, {
-      task, sourceLanguageTag, targetLanguageTag, inputText: example.inputText,
+      task, sourceLanguageTag: example.sourceLanguageTag, targetLanguageTag: example.targetLanguageTag, inputText: example.inputText,
       maxTokens: Math.min(64, Math.max(8, target.length + 2))
     });
     const generatedTokens = tokenize(generated, targetLanguageTag);

@@ -55,8 +55,31 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, operation });
   }
-  // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
-  // old provisional import is historical and is not reusable under this policy.
+  if (datasetId === "tatoeba-cc0") {
+    if (source.datasetUrl !== "https://downloads.tatoeba.org/exports/sentences_CC0.csv" ||
+        source.license !== "CC0-1.0" ||
+        source.provenance !== "official Tatoeba weekly CC0-only sentence export" ||
+        source.status !== "imported-and-trained-provisional-2026-12-03" ||
+        !Array.isArray(source.fields) ||
+        !["sentence id", "ISO 639-3 language code", "sentence text", "last modified date"].every(field => source.fields.includes(field)) ||
+        !Array.isArray(source.restrictions) ||
+        !source.restrictions.includes("CC0-only file; do not substitute the general CC-BY export") ||
+        !source.restrictions.includes("no audio, usernames, or demographic metadata") ||
+        !source.restrictions.includes("language coverage measured from imported rows; no tag/region inference")) {
+      throw new Error("Tatoeba CC0 source-specific approval or export schema is incomplete or has changed.");
+    }
+    if (!["metadata-review", "text-import", "training", "evaluation"].includes(operation)) {
+      throw new Error("Tatoeba CC0 operation is outside its approved sentence-text-only scope.");
+    }
+    return Object.freeze({
+      policyId: AREA2_EXTERNAL_DATA_POLICY_ID,
+      datasetId,
+      license: "CC0-1.0",
+      operation,
+      scope: "sentence-text-only-no-audio-no-speaker-metadata-no-regional-tag-inference"
+    });
+  }
+  // PleIAs full-text access remains blocked by the row-group limit.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
 }
 

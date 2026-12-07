@@ -1836,8 +1836,7 @@ export class IndexedDbProjectStore implements ProjectStore {
           const memory = db.createObjectStore(NARRATIVE_NEURAL_SEQUENCE_MEMORY, {
             keyPath: ["projectId", "narrativeId", "modelVersion", "language", "variant"]
           });
-          memory.createIndex("by-project", "projectId", { unique: false });
-          memory.createIndex("by-project-narrative", ["projectId", "narrativeId"], { unique: false });
+          // Los índices se crean abajo mediante ensureIndex para mantener el manifiesto físico auditable.
         }
         if (!db.objectStoreNames.contains(PROJECT_SETTINGS)) {
           const settings = db.createObjectStore(PROJECT_SETTINGS, {
@@ -2098,6 +2097,8 @@ export class IndexedDbProjectStore implements ProjectStore {
         };
         ensureIndex(NARRATIVE_REFERENCE_REPAIR_AUDITS, "by-project", "projectId");
         ensureIndex(NARRATIVE_REFERENCE_REPAIR_PENDING, "by-project", "projectId");
+        ensureIndex(NARRATIVE_NEURAL_SEQUENCE_MEMORY, "by-project", "projectId");
+        ensureIndex(NARRATIVE_NEURAL_SEQUENCE_MEMORY, "by-project-narrative", ["projectId", "narrativeId"]);
         ensureIndex(PROJECT_SETTINGS, "by-project", "projectId");
         ensureIndex(LANGUAGE_PROFILES, "by-project", "projectId");
         ensureIndex(LANGUAGE_PROFILES, "by-project-language", ["projectId", "languageIdentifier"]);

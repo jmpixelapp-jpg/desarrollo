@@ -54,6 +54,8 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.architecture,NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE);
   assert.equal(Object.keys(artifact.heads).length,8);
   assert.equal(artifact.training.examplesSeen,16);
+  assert.ok(artifact.trainingWorkHashes.every(value => /^[0-9a-f]{32}$/u.test(value)));
+  assert.equal(new Set(artifact.trainingWorkHashes).size, artifact.trainingWorkHashes.length);
   assert.ok(Number.isFinite(artifact.training.finalTrainingLoss));
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);

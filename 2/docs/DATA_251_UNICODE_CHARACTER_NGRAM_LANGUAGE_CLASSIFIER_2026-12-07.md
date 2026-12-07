@@ -63,3 +63,7 @@ DATA-251 añade una política independiente para la tarea de reconocimiento:
 - excluye únicamente las clases con recursos insuficientes de la cabeza de reconocimiento, y registra las exclusiones y los conteos en el manifiesto.
 
 Con la distribución observada, se esperan seis clases adecuadas para el piloto de reconocimiento: bn, en, fr, ru, sv y uk. El resultado exacto depende de la siguiente adquisición y debe leerse desde su manifiesto. Esta reducción de clases es una medida experimental para conseguir una evaluación válida, no una afirmación de cobertura 30/30.
+
+## DATA-254 — métricas diagnósticas ampliadas
+
+El evaluador ahora añade precisión, recall, F1 y soporte por clase, además de balanced accuracy y matriz de confusión. Esto permite detectar clases que no aparecen en el split, clases nunca predichas y errores asimétricos. La implementación está documentada en `DATA_254_CLASSIFIER_PER_CLASS_METRICS_AND_BALANCED_ACCURACY_2026-12-07.md`; CI y comparación de resultados permanecen pendientes.

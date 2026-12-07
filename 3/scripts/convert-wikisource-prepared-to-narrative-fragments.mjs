@@ -53,7 +53,7 @@ function validateRightsManifest(record, narrativeTraining) {
   if (layers.length < 3 || layers.some(layer => !isPlainRecord(layer) || layer.layer === "annotation" ||
       typeof layer.licenseId !== "string" || !layer.licenseId.trim() ||
       ["NC", "ND", "NONCOMMERCIAL", "NODERIVATIVES"].some(token =>
-        layer.licenseId.toUpperCase().split(/[-_\\s]+/u).includes(token)) ||
+        layer.licenseId.toUpperCase().split(/[-_\s]+/u).includes(token)) ||
       typeof layer.evidenceUrl !== "string" || !layer.evidenceUrl.startsWith("https://") ||
       !isPlainRecord(layer.rightsReview) || layer.rightsReview.status !== "approved" ||
       typeof layer.rightsReview.reviewerReference !== "string" || !layer.rightsReview.reviewerReference.trim() ||
@@ -224,7 +224,7 @@ export async function convertWikisourcePreparedFile(inputPath, outputPath) {
   if (existing) fail("la salida ya existe; no se sobrescribe ningún paquete privado.");
   const bytes = await readFile(inputReal);
   const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  const lines = text.split(/\\r?\\n/u).filter(line => line.trim().length > 0);
+  const lines = text.split(/\r?\n/u).filter(line => line.trim().length > 0);
   if (lines.length > MAX_ROWS) fail("el paquete preparado excede el máximo de filas.");
   const records = lines.map((line, index) => {
     try { return JSON.parse(line); }

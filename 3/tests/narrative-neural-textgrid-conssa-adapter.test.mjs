@@ -9,6 +9,8 @@ const evidence = "https://textgridrep.org/browse/40wrh.0";
 function review(name) {
   return { status: "approved", reviewerReference: "DATA148-" + name,
     reviewedAt: date, method: "independent-human-layer-review-v1", jurisdiction: "Brazil",
+    permissions: { download: true, storage: true, processing: true, training: true,
+      evaluation: true, commercialUse: true, redistribution: false },
     evidenceUrl: "https://example.org/review/" + name };
 }
 function record() {

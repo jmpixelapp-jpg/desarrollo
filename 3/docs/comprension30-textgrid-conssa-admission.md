@@ -1,6 +1,6 @@
 # COMPRENSIÓN-30 — CoNSSA / TextGrid private intake contract
 
-This adapter is source-specific. It does not crawl TextGrid, acquire works, or authorize a whole corpus. Area 2 must prepare the two private DATA-148 inputs after an independent per-work and per-layer review.
+This source adapter is source-specific and does not crawl or bulk-download TextGrid. Area 2's acquisition script fetches only exact revisions explicitly listed in a private DATA-148 manifest, after independent per-work and per-layer review. The Area 3 adapter only converts the resulting private records into the training package.
 
 ## Rights boundary
 

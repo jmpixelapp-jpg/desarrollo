@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 test("DATA-30 scripture artifact workflows use evaluated expressions and upload actual output directories", async () => {
   for (const [file, directory] of [

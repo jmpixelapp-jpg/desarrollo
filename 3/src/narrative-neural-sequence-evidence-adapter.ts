@@ -54,8 +54,9 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
     !Number.isSafeInteger(s.revision)||s.revision<0||s.language==="und")throw new RangeError("Snapshot inválido.");
   const threshold=input.threshold??0.55;
   if(!Number.isFinite(threshold)||threshold<0||threshold>1)throw new RangeError("Umbral fuera de rango.");
-  const languageSupported=input.engine.supportsLanguage(s.language);
-  const variantSupported=!!s.variantTag&&input.engine.supportsVariant(s.variantTag);
+  const languageVariantSupported=!!s.variantTag&&input.engine.supportsLanguageVariant(s.language,s.variantTag);
+  const languageSupported=languageVariantSupported;
+  const variantSupported=languageVariantSupported;
   const nextMemoryState=languageSupported&&variantSupported
     ? input.engine.advanceMemory(s.text,s.language,s.variantTag!,input.memoryState) : undefined;
   const ids=new Set<string>();

@@ -1,3 +1,10 @@
+## 2026-12-07 — macro-F1 sin ocultar clases predichas fuera del gold
+
+- `macroF1` ahora promedia la unión de clases gold y predichas; `balancedAccuracy` promedia recall solo sobre clases gold. Evita omitir falsos positivos en clases que no aparecen como etiqueta real del holdout.
+- Añadida regresión para una clase de evaluación no observada en entrenamiento.
+- Commits: `1520eaa` (métrica), `08dc200` (prueba).
+- CI de estos commits aún no observada.
+
 ## 2026-12-07 — obligaciones ShareAlike y versión del RNN
 
 - La admisión por capas ahora exige `shareAlikeRequired: true` en cada capa CC BY-SA, para no perder la obligación al preparar informes/derivados. Se conserva el rechazo de NC/ND.

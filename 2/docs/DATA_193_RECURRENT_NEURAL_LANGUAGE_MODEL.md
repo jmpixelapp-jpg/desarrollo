@@ -38,4 +38,12 @@ Es un RNN pequeño de siguiente token, no un Transformer. Puede aprender regular
 - Primera ejecución de la suite: falló la prueba de predicción/generación porque la validación del prompt rechazaba el token interno `<bos>` que el propio RNN inserta al iniciar el estado.
 - Corrección: ahora `runPrefix` permite `<bos>` únicamente en la posición inicial y sigue rechazando IDs reservados/invalidos dentro del prompt.
 - La compilación de TypeScript había pasado; la corrección se envió en el commit `0be5a319a1e4ab40c2b9b3c9292fcadaa4431616`.
-- Reejecución de CI: pendiente de resultado. No marcar la prueba como aprobada hasta ver la suite completa en verde.
+- Reejecución de CI: la suite de Área 2 pasó; la validación Área 2–3 y la integración real también pasaron en la ejecución posterior.
+
+
+## Resultado CI verificado — 2026-12-07
+
+- Run Área 2–3: `47928498135` — compilación Área 2, suite Área 2, auditoría de adquisición, suite Área 3 e integración real Área 2→3: **success**.
+- Run transversal: `47928498086` — suite Área 2: **success**; suite Área 3: **success**; integración real transversal: **success**.
+- El run transversal terminó con conclusión global **failure** por tres pruebas de Área 1, no por Área 2: `consumes private corpus pretraining as provisional distributional evidence only` (esperaba 9, obtuvo 0), `regional variants use an exact base-language profile` (metadato `base-language-fallback` ausente) y `resolves Norwegian Bokmål and Nynorsk aliases` (esperaba 2, obtuvo 0 para `nb`).
+- Esas pruebas pertenecen a `1/tests/runtime30-language-specialist-engine.test.mjs`; no se modificó Área 1 para respetar el trabajo de otros colaboradores. La integración real sí terminó correctamente.

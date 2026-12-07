@@ -84,3 +84,26 @@ test("rejects canonical-work leakage across train and test partitions", () => {
     sequenceIndex: 1, sequenceBaseOffset: 1000, split: "test" });
   assert.throws(() => buildNarrativeExternalExamplesFromArea2TextGrid([first, second], data), /fuga de obra canónica/u);
 });
+
+test("rejects text that does not match the pinned TEI XML content", () => {
+  const bad = record();
+  bad.text = "A different sentence that is not present in the TEI source document.";
+  bad.textSha256 = createHash("sha256").update(bad.text, "utf8").digest("hex");
+  assert.throws(() => buildNarrativeExternalExamplesFromArea2TextGrid([bad], manifest()), /no coincide|no contiene/u);
+});
+
+test("rejects DTD and external entity declarations in TEI input", () => {
+  const bad = record();
+  bad.teiXml = '<!DOCTYPE TEI [<!ENTITY x SYSTEM "file:///etc/passwd">]><TEI><text><p>Blocked external entity content.</p></text></TEI>';
+  bad.textgrid.teiSha256 = createHash("sha256").update(bad.teiXml, "utf8").digest("hex");
+  assert.throws(() => buildNarrativeExternalExamplesFromArea2TextGrid([bad], manifest()), /DTD o entidades externas/u);
+});
+
+test("rejects phone-like direct identifiers before creating weak labels", () => {
+  const bad = record();
+  bad.text = "Fortunata called the office at +55 11 98765-4321 before entering the crowded room.";
+  bad.teiXml = "<TEI><text><body><p>" + bad.text + "</p></body></text></TEI>";
+  bad.textSha256 = createHash("sha256").update(bad.text, "utf8").digest("hex");
+  bad.textgrid.teiSha256 = createHash("sha256").update(bad.teiXml, "utf8").digest("hex");
+  assert.throws(() => buildNarrativeExternalExamplesFromArea2TextGrid([bad], manifest()), /correo o teléfono/u);
+});

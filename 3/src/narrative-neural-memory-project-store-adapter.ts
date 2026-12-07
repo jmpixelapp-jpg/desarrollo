@@ -36,8 +36,12 @@ function validateKey(key:NarrativeNeuralMemoryKey):void{
 function validateState(state:NarrativeNeuralSequenceMemoryState,key:NarrativeNeuralMemoryKey):void{
   if(!state||state.modelVersion!==key.modelVersion||state.language!==key.language||state.variant!==key.variant||
     !Array.isArray(state.hiddenState)||state.hiddenState.length<1||state.hiddenState.length>4096||
-    !state.hiddenState.every(Number.isFinite)||!Number.isSafeInteger(state.processedChunks)||state.processedChunks<0||
-    !Number.isSafeInteger(state.chaptersSeen)||state.chaptersSeen<1)
+    !state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)||
+    !Number.isSafeInteger(state.processedChunks)||state.processedChunks<1||
+    state.processedChunks>=Number.MAX_SAFE_INTEGER||
+    !Number.isSafeInteger(state.chaptersSeen)||state.chaptersSeen<1||
+    state.chaptersSeen>=Number.MAX_SAFE_INTEGER||state.processedChunks<state.chaptersSeen||
+    (state.generation!==undefined&&(!Number.isSafeInteger(state.generation)||state.generation<1||state.generation>=Number.MAX_SAFE_INTEGER)))
     throw new RangeError("El estado neuronal no coincide con la clave durable.");
 }
 
@@ -64,9 +68,13 @@ export class ProjectStoreNarrativeNeuralSequenceMemoryRepository implements Narr
     if(record.projectId!==key.projectId||record.narrativeId!==key.narrativeId||
       record.modelVersion!==key.modelVersion||record.language!==key.language||record.variant!==key.variant||
       !Number.isSafeInteger(record.generation)||record.generation<1||
-      !Array.isArray(record.hiddenState)||record.hiddenState.length<1||
-      !record.hiddenState.every(Number.isFinite)||!Number.isSafeInteger(record.processedChunks)||
-      record.processedChunks<0||!Number.isSafeInteger(record.chaptersSeen)||record.chaptersSeen<1)
+      !Array.isArray(record.hiddenState)||record.hiddenState.length<1||record.hiddenState.length>4096||
+      !record.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)||
+      !Number.isSafeInteger(record.processedChunks)||record.processedChunks<1||
+      record.processedChunks>=Number.MAX_SAFE_INTEGER||
+      !Number.isSafeInteger(record.chaptersSeen)||record.chaptersSeen<1||
+      record.chaptersSeen>=Number.MAX_SAFE_INTEGER||record.processedChunks<record.chaptersSeen||
+      !Number.isFinite(record.updatedAt)||record.updatedAt<0)
       throw new RangeError("ProjectStore devolvió memoria neuronal incompatible o corrupta.");
     return Object.freeze({
       modelVersion:record.modelVersion,language:record.language,variant:record.variant,

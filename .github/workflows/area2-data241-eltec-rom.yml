@@ -1,0 +1,84 @@
+name: DATA-241 ELTeC-ROM private acquisition
+
+on:
+  push:
+    branches:
+      - "area2/data241-eltec-rom-intake-20261207"
+    paths:
+      - "2/scripts/prepare-eltec-rom-training-corpus.mjs"
+      - "2/data/external-training-sources/eltec-rom-v0.9.0.manifest.json"
+      - "2/tests/prepare-eltec-rom-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - ".github/workflows/area2-data241-eltec-rom.yml"
+  pull_request:
+    paths:
+      - "2/scripts/prepare-eltec-rom-training-corpus.mjs"
+      - "2/data/external-training-sources/eltec-rom-v0.9.0.manifest.json"
+      - "2/tests/prepare-eltec-rom-training-corpus.test.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - ".github/workflows/area2-data241-eltec-rom.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data241-eltec-rom-${ github.ref }
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-audit:
+    name: Validate and acquire 95 pinned Romanian TEI documents
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run DATA-241 adversarial tests
+        run: node --test 2/tests/prepare-eltec-rom-training-corpus.test.mjs
+
+      - name: Acquire all pinned ELTeC-ROM records into ephemeral private runner storage
+        env:
+          OUTPUT_ROOT: ${ runner.temp }/data241-eltec-rom-v0.9.0
+        run: |
+          node 2/scripts/prepare-eltec-rom-training-corpus.mjs --output "$OUTPUT_ROOT"
+
+      - name: Verify aggregate receipt without printing source text
+        env:
+          REPORT_PATH: ${ runner.temp }/data241-eltec-rom-v0.9.0/aggregate-report.json
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.env.REPORT_PATH, "utf8"));
+          assert.equal(report.status, "prepared-external-training-candidate");
+          assert.equal(report.documentsPrepared, 95);
+          assert.equal(report.manifestDocuments, 95);
+          assert.equal(report.byBaseLanguage.ro, 95);
+          assert.equal(report.byExactLanguageTag.ro, 95);
+          assert.equal(report.data30OwnedCorpusEffect, "none-external-source-only");
+          assert.equal(report.regionalVariantCoverage, "not-inferred-from-base-language-ro");
+          console.log(JSON.stringify({
+            datasetId: report.datasetId,
+            status: report.status,
+            documentsPrepared: report.documentsPrepared,
+            bytesAcquired: report.bytesAcquired,
+            paragraphs: report.paragraphCount,
+            codePoints: report.extractedCodePoints,
+            baseLanguage: report.byBaseLanguage,
+            exactTag: report.byExactLanguageTag,
+            data30OwnedCorpusEffect: report.data30OwnedCorpusEffect,
+            independentGoldValidation: report.independentGoldValidation
+          }, null, 2));
+          NODE
+
+      - name: Delete all downloaded source text and temporary records
+        if: always()
+        env:
+          OUTPUT_ROOT: ${ runner.temp }/data241-eltec-rom-v0.9.0
+        run: rm -rf "$OUTPUT_ROOT"

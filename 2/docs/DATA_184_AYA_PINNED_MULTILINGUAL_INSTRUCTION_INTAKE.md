@@ -53,7 +53,7 @@ La salida es un paquete privado de instrucción supervisada, no un checkpoint ne
 
 ## Validación real — workflow #47947731748
 
-**Estado:** <badge>success</badge> — 7 de diciembre de 2026. Ejecución sobre el merge ref de PR #504; job privado completado y limpieza ejecutada.
+**Estado:** SUCCESS — 7 de diciembre de 2026. Ejecución sobre el merge ref de PR #504; job privado completado y limpieza ejecutada.
 
 - Archivo descargado: 137.195.800 bytes.
 - SHA-256: `51baa85043b569ba117f41516b32d1b0e4e2647fb203a08933f98a556fb1fb06` — coincidencia exacta.

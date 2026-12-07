@@ -102,3 +102,27 @@ test("rights-verified authorized external cases may count only with all executio
   assert.equal(pending?.coveredCells,29);
   assert.equal(pending?.aiEvaluationStatus,"partial");
 });
+
+test("indexes large evaluation batches by exact locale without inflating covered cells", () => {
+  const repeated = Array.from({length: 20_000}, (_, index) => ({
+    caseId: "en-load-" + index,
+    languageTag: "en",
+    dimension: "morphology",
+    scenario: "ordinary",
+    sourceClass: "ai-original",
+    outcome: "pass",
+    implementationStatus: "implemented",
+    runtimeExecutionStatus: "executed",
+    technicalCiStatus: "passed",
+    evidenceRefs: ["evaluation-output:en-load-" + index],
+    commitSha: "e".repeat(40),
+    runtimeVersion: "runtime30-load-test-1",
+  }));
+  const report = createRuntime30AIEvaluationReport(repeated);
+  const english = report.units.find(item => item.languageTag === "en");
+  assert.equal(report.caseCount, 20_000);
+  assert.equal(english?.cases, 20_000);
+  assert.equal(english?.coveredCells, 1);
+  assert.equal(english?.aiEvaluationStatus, "partial");
+  assert.equal(report.pendingTags, 96);
+});

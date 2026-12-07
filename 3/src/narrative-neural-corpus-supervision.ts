@@ -24,6 +24,14 @@ function hasSignal(task: NarrativeNeuralTask, text: string, genre: string): bool
   if ((task === "dialogue" || task === "character") && dialogueGenre) return true;
   return SIGNALS[task].test(text);
 }
+
+/** Exposes the deterministic weak-label signal without claiming human annotation. */
+export function hasNarrativeWeakSignal(task: NarrativeNeuralTask, text: string, genre = ""): boolean {
+  if (!TASKS.includes(task) || typeof text !== "string" || typeof genre !== "string") {
+    throw new TypeError("La señal narrativa débil requiere tarea y texto válidos.");
+  }
+  return hasSignal(task, text, genre);
+}
 /** Explainable weak labels from project-owned original writing; never human/gold annotations. */
 export function annotateArea2OriginalWriting(document: Area2OriginalWriting): readonly NarrativeNeuralExample[] {
   if (!document || typeof document.text !== "string" || !document.text.trim() ||

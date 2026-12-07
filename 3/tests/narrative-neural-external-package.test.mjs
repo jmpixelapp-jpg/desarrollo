@@ -62,3 +62,16 @@ test("requires per-work source, privacy, commercial-use and variant attestations
  const badVariant=item("bad-variant");delete badVariant.variantReview;
  assert.throws(()=>validateNarrativeNeuralExternalPackage([badVariant]),/Revisión de variante/u);
 });
+
+test("rejects invalid task names, empty content and mismatched split-purpose metadata",()=>{
+ const invalidTask=item("invalid-task");invalidTask.task="sentiment";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([invalidTask]),/tarea o partición\/purpose inválidos/u);
+ const emptyText=item("empty-text");emptyText.text="  ";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([emptyText]),/tarea o partición\/purpose inválidos/u);
+ const splitMismatch=item("split-mismatch");splitMismatch.provenance.split="test";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([splitMismatch]),/tarea o partición\/purpose inválidos/u);
+ const purposeMismatch=item("purpose-mismatch");purposeMismatch.provenance.purpose="evaluation";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([purposeMismatch]),/tarea o partición\/purpose inválidos/u);
+ const jurisdictionMismatch=item("jurisdiction-mismatch");jurisdictionMismatch.provenance.jurisdiction="BR";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([jurisdictionMismatch]),/Manifiesto de derechos/u);
+});

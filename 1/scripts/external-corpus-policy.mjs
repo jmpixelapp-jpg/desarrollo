@@ -23,6 +23,27 @@ const COMMON_VOICE_LOCALE_LANGUAGE = new Map([
   ["ta","ta"]
 ]);
 const GUTENBERG = new Map([
+  ["project-gutenberg-fr-voyage-centre-terre-4791", {
+    ebookId:4791,title:"Voyage au Centre de la Terre",author:"Jules Verne",
+    expectedLanguage:"French",authorDeathYear:1905,
+    sourceUrl:"https://www.gutenberg.org/ebooks/4791.txt.utf-8"
+  }],
+  ["project-gutenberg-es-don-quijote-2000", {
+    ebookId:2000,title:"Don Quijote",author:"Miguel de Cervantes Saavedra",
+    expectedLanguage:"Spanish",authorDeathYear:1616
+  }],
+  ["project-gutenberg-pt-papeis-avulsos-57001", {
+    ebookId:57001,title:"Papeis Avulsos",author:"Machado de Assis",
+    expectedLanguage:"Portuguese",authorDeathYear:1908
+  }],
+  ["project-gutenberg-it-divina-commedia-1012", {
+    ebookId:1012,title:"La Divina Commedia di Dante",author:"Dante Alighieri",
+    expectedLanguage:"Italian",authorDeathYear:1321
+  }],
+  ["project-gutenberg-nl-specialiteiten-10664", {
+    ebookId:10664,title:"Specialiteiten",author:"Multatuli",
+    expectedLanguage:"Dutch",authorDeathYear:1887
+  }],
   ["project-gutenberg-ro-nuvele-64597", {
     ebookId:64597,title:"Nuvele",author:"Ion Luca Caragiale",
     expectedLanguage:"Romanian",authorDeathYear:1912
@@ -114,8 +135,8 @@ export function assertApprovedTestValidationSource(source) {
         source.authorDeathYear !== approved.authorDeathYear ||
         source.workLicense !== "Public domain in the USA" ||
         source.rightsJurisdiction !== "United States" ||
-        source.sourceUrl !== "https://www.gutenberg.org/cache/epub/" + approved.ebookId +
-          "/pg" + approved.ebookId + ".txt" ||
+        source.sourceUrl !== (approved.sourceUrl ?? ("https://www.gutenberg.org/cache/epub/" + approved.ebookId +
+          "/pg" + approved.ebookId + ".txt")) ||
         source.rightsProofUrl !== "https://www.gutenberg.org/ebooks/" + approved.ebookId) {
       rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Project Gutenberg source does not match a specifically verified book and rights record.");
     }

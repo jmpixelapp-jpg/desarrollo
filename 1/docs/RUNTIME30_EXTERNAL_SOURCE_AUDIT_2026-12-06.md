@@ -335,3 +335,18 @@ La misma ejecución midió el vocabulario neuronal de 4.096: cobertura por ocurr
 Después de esa medición, el límite de vocabulario y el presupuesto de entrenamiento se elevaron a 8.192 en `main`, con pruebas de límite. La validación y reejecución de entrenamiento de esa configuración quedan pendientes; no atribuirle todavía mejoras.
 
 El workflow confirma que no había almacén privado cifrado configurado: el checkpoint neuronal y el bundle multi-motor fueron temporales y se eliminaron. La persistencia recuperable entre ejecuciones continúa pendiente. La ejecución no acredita entrenamiento independiente ni aceptación de las 97 variantes.
+
+
+## Nuevas obras Project Gutenberg incorporadas a la allowlist — 2026-12-07
+
+La revisión individual de las fichas y de los textos de cada ebook verificó la identidad, el idioma y la declaración `Public domain in the USA` de cinco obras adicionales. Se incorporaron a `authorized-literature-sources-v1.json` mediante IDs y URLs fijos; no se habilitó adquisición masiva del catálogo:
+
+| Idioma | Obra | Autor | Ebook | Evidencia individual |
+|---|---|---|---:|---|
+| Francés | Voyage au Centre de la Terre | Jules Verne | 4791 | https://www.gutenberg.org/ebooks/4791 |
+| Español | Don Quijote | Miguel de Cervantes Saavedra | 2000 | https://www.gutenberg.org/ebooks/2000 |
+| Portugués | Papeis Avulsos | Machado de Assis | 57001 | https://www.gutenberg.org/ebooks/57001 |
+| Italiano | La Divina Commedia di Dante | Dante Alighieri | 1012 | https://www.gutenberg.org/ebooks/1012 |
+| Neerlandés | Specialiteiten | Multatuli | 10664 | https://www.gutenberg.org/ebooks/10664 |
+
+Las páginas individuales declaran el idioma y `Public domain in the USA`; los textos planos de los ebooks 2000, 57001, 1012 y 10664 también se comprobaron para identidad, idioma y cabecera del ebook. El ebook 4791 ofrece el enlace de texto plano `https://www.gutenberg.org/ebooks/4791.txt.utf-8`. Se conserva la jurisdicción de derechos registrada (Estados Unidos) y la adquisición/entrenamiento queda pendiente hasta una ejecución satisfactoria del pipeline. El registro crece de 136 a **141 recursos**: 102 MCM, 31 Common Voice, 7 Gutenberg y 1 escaneo indonesio.

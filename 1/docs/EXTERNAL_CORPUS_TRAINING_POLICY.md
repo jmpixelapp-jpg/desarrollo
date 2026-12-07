@@ -10,11 +10,11 @@
 
 ## Autorización vigente
 
-Se autoriza adquirir y procesar para entrenamiento estadístico privado todas las fuentes que se incorporen al registro canónico después de verificar cada obra/recurso. No existe un límite máximo de fuentes ni de obras por idioma. El registro contiene ahora 136 entradas en 30 idiomas (102 obras MCM fijadas, 31 archivos Common Voice sentence-collector, dos títulos Project Gutenberg y un escaneo indonesio); ese número es el estado del inventario, no el alcance máximo de la autorización:
+Se autoriza adquirir y procesar para entrenamiento estadístico privado todas las fuentes que se incorporen al registro canónico después de verificar cada obra/recurso. No existe un límite máximo de fuentes ni de obras por idioma. El registro contiene ahora 141 entradas en 30 idiomas (102 obras MCM fijadas, 31 archivos Common Voice sentence-collector, siete títulos Project Gutenberg y un escaneo indonesio); ese número es el estado del inventario, no el alcance máximo de la autorización:
 
 - 102 obras del repositorio `tideswellgroup/multilingual-classics-markdown`, fijado al commit `9b46e42725b2a7409d057eed93498682a3801099`, con colección CC0 1.0 y verificación de dominio público de cada obra en EE. UU.
 - 31 archivos `sentence-collector.txt` de Common Voice (30 idiomas, dos variantes noruegas), fijados al commit `f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8`, con licencia CC0 1.0 del directorio `server/data`, README de procedencia y política de frases CC0.
-- Dos obras concretas de Project Gutenberg, declaradas de dominio público en EE. UU. y verificadas por ficha/obra.
+- Siete obras concretas de Project Gutenberg, declaradas de dominio público en EE. UU. y verificadas por ficha/obra. Cinco nuevas entradas añadidas el 2026-12-07: francés, español, portugués, italiano y neerlandés.
 - Un escaneo indonesio de 1918, con evidencia específica de dominio público en Indonesia; su OCR permanece señalado como no revisado.
 
 El registro es una allowlist versionada y ampliable, no una lista cerrada. La autorización permite añadir obras y repositorios sin pedir permiso adicional por cada fuente, pero **no** habilita la adquisición automática de colecciones completas ni el uso de un adaptador genérico sin auditoría. Cada obra/recurso nuevo necesita evidencia propia de licencia, titularidad/dominio público, jurisdicción, identidad, idioma, edición y procedencia. La autorización del propietario no reemplaza la comprobación de derechos de cada fuente.
@@ -110,10 +110,23 @@ Common Voice catalogado en MDC (run #9): 31 datasets Scripted Speech v27.0 / 30 
 
 El registro incorpora 31 archivos de texto `server/data/{locale}/sentence-collector.txt` de Common Voice, cubriendo los 30 idiomas objetivo (Bokmål y Nynorsk son dos locales del noruego). La licencia de `server/data` es CC0 1.0; el README oficial especifica que las frases de esa carpeta se liberan bajo CC0 y distingue los archivos Europarl. La política de contribución exige que cada frase sea PD/CC0, con cita pertinente y revisión comunitaria. Se fijó el repositorio al commit `f7f266927a264bdaa0b4c9e495f8ab0bb4aba4b8`; el validador exige exactamente la ruta `sentence-collector.txt`, hash de blob y tamaño de Git, además de las pruebas CC0. No se admiten archivos Europarl ni otros ficheros de `server/data` por inferencia.
 
-Inventario actualizado: **136 fuentes** = 102 MCM CC0/PD + 31 Common Voice sentence-collector CC0 + 2 Gutenberg PD + 1 escaneo indonesio PD. La cifra es allowlist, no adquisición ejecutada ni entrenamiento completado.
+Inventario actualizado al 2026-12-07: **141 fuentes** = 102 MCM CC0/PD + 31 Common Voice sentence-collector CC0 + 7 Gutenberg PD + 1 escaneo indonesio PD. La cifra es allowlist, no adquisición ejecutada ni entrenamiento completado.
 
 
-La ejecución RUNTIME-30 con 136 fuentes usa `--max-code-points=120000` por fuente, no 6.000. El muestreo distribuido conserva ventanas de inicio/centro/final y opera por iteración Unicode sin materializar matrices completas, para evitar picos de memoria con los archivos grandes de Common Voice. El límite es un máximo por fuente, no una afirmación de que se utilicen todos los bytes de cada archivo.
+La ejecución RUNTIME-30 anterior con 136 fuentes usó `--max-code-points=120000` por fuente, no 6.000. El muestreo distribuido conserva ventanas de inicio/centro/final y opera por iteración Unicode sin materializar matrices completas, para evitar picos de memoria con los archivos grandes de Common Voice. El límite es un máximo por fuente, no una afirmación de que se utilicen todos los bytes de cada archivo.
 
 
 El adaptador Common Voice sentence-collector exige además los términos legales oficiales de Mozilla: cada contribución debe ser creación propia, no infringir derechos de terceros y quedar bajo CC0; el dataset no se puede re-alojar ni redistribuir. Se comprueban en ejecución la licencia `server/data/LICENSE`, el README fijado y `https://commonvoice.mozilla.org/terms/en.html`; se registran hashes de prueba, sin copiar los términos ni los textos fuente al runtime.
+
+
+## Ampliación verificada de Project Gutenberg — 2026-12-07
+
+Se añadieron cinco obras concretas a la allowlist versionada, cada una con ficha individual de derechos, idioma, título, autor, identificador y URL de texto plano. Las fichas de Project Gutenberg declaran expresamente `Public domain in the USA`; la descarga se mantiene limitada a esos cinco identificadores y no se habilita un rastreador general del catálogo.
+
+- Francés — *Voyage au Centre de la Terre*, Jules Verne (ebook 4791): https://www.gutenberg.org/ebooks/4791. La ficha identifica autor, idioma francés y dominio público en EE. UU.; el enlace de texto plano es `https://www.gutenberg.org/ebooks/4791.txt.utf-8`.
+- Español — *Don Quijote*, Miguel de Cervantes Saavedra (ebook 2000): https://www.gutenberg.org/ebooks/2000. La ficha identifica autor, idioma español y dominio público en EE. UU.
+- Portugués — *Papeis Avulsos*, Machado de Assis (ebook 57001): https://www.gutenberg.org/ebooks/57001. La ficha identifica autor, idioma portugués y dominio público en EE. UU.; la edición fuente indica publicación original en 1882.
+- Italiano — *La Divina Commedia di Dante*, Dante Alighieri (ebook 1012): https://www.gutenberg.org/ebooks/1012. La ficha identifica autor, idioma italiano y dominio público en EE. UU.
+- Neerlandés — *Specialiteiten*, Multatuli (ebook 10664): https://www.gutenberg.org/ebooks/10664. La ficha identifica autor, idioma neerlandés y dominio público en EE. UU.; el texto fuente indica la edición de 1878.
+
+La adquisición y el entrenamiento de estas cinco entradas **no** se cuentan todavía: quedan pendientes de la próxima ejecución del pipeline, que debe verificar de nuevo los derechos y la integridad del contenido. El inventario pasa de 136 a 141 recursos registrados; no significa que haya 141 libros ni que los cinco nuevos recursos ya hayan sido descargados o entrenados.

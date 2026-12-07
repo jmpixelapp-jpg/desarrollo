@@ -4,7 +4,7 @@
 
 - El workflow `.github/workflows/area-1-runtime30-licensed-literature-training.yml` conserva los disparadores de cambios relevantes y ejecución manual.
 - Se añadió una ejecución programada diaria a las 03:17 UTC.
-- La concurrencia usa un grupo por rama y `cancel-in-progress: false`; una ejecución activa no se cancela por otra que llegue después.
+- La concurrencia usa `runtime30-approved-literature-training-v9-${{ github.ref }}` con `cancel-in-progress: true`: un nuevo push que coincida con los filtros del workflow puede cancelar la ejecución activa. Evitar commits en esas rutas mientras haya una adquisición larga en curso; los cambios de documentación fuera de los filtros no la cancelan.
 - Cada ejecución instala dependencias, compila, verifica la allowlist legal, adquiere las fuentes aprobadas, entrena los motores estadístico, neuronal propio y las nueve capas especialistas, y ejecuta las comprobaciones del runtime.
 - El texto fuente, los archivos OCR, los perfiles y los checkpoints permanecen en almacenamiento temporal del runner y se eliminan al terminar, incluso si falla el job.
 

@@ -59,7 +59,7 @@ jobs:
           retention-days: 90
 
   acquire-aya-dataset-training:
-    name: Acquire and verify pinned Aya CC0/Apache-licensed training records privately
+    name: Acquire and verify pinned Aya Apache-2.0 training records privately
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25

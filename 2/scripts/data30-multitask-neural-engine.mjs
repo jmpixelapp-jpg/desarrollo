@@ -347,6 +347,84 @@ export function generateData30Text(checkpoint, { task, languageTag, sourceLangua
   }
   return output.join(" ");
 }
+export function evaluateData30MultiTask(checkpoint, examples, catalog, { split = "held-out" } = {}) {
+  if (!checkpoint?.model || !Array.isArray(checkpoint.vocabulary)) throw new Error("Checkpoint inválido para evaluación.");
+  const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: false });
+  const model = checkpoint.model, vocabulary = checkpoint.vocabulary;
+  const ids = new Map(vocabulary.map((token, index) => [token, index]));
+  const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, loss: 0, units: 0, correct: 0, exact: 0, unseenLabels: 0 }]));
+  for (const example of validation.examples) {
+    const task = example.task;
+    if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("No se puede evaluar una tarea ausente del checkpoint: " + task);
+    const taskIndex = TASKS.indexOf(task), source = tokenize(example.inputText, example.sourceLanguageTag).map(token => ids.get(token) ?? 1);
+    if (!source.length) throw new Error("Ejemplo de evaluación sin tokens de entrada.");
+    const { hidden } = forwardEncoder(model, source, taskIndex);
+    const stats = accumulators[task];
+    stats.examples++;
+    if (task === "language-recognition" || task === "regional-variant") {
+      const labels = model.classifierLabels[task], expected = labels.indexOf(example.targetText.trim());
+      if (expected < 0) { stats.unseenLabels++; continue; }
+      const weights = model.classifierWeights[task], bias = model.classifierBias[task], logits = new Float64Array(labels.length);
+      for (let k = 0; k < labels.length; k++) {
+        let score = bias[k];
+        for (let j = 0; j < model.embeddingSize; j++) score += weights[k][j] * hidden[j];
+        logits[k] = score;
+      }
+      const probabilities = softmax(logits);
+      let best = 0;
+      for (let k = 1; k < probabilities.length; k++) if (probabilities[k] > probabilities[best]) best = k;
+      stats.loss += -Math.log(Math.max(probabilities[expected], 1e-12));
+      stats.units++;
+      if (best === expected) { stats.correct++; stats.exact++; }
+      continue;
+    }
+    const targetTag = example.targetLanguageTag;
+    const target = [...tokenize(example.targetText, targetTag), SPECIAL_TOKENS[3]].map(token => ids.get(token) ?? 1);
+    let previous = 2, exact = true;
+    for (const expected of target) {
+      const logits = new Float64Array(model.vocabularySize);
+      for (let k = 0; k < model.vocabularySize; k++) {
+        let score = model.taskDecoderBias[taskIndex][k];
+        for (let j = 0; j < model.embeddingSize; j++) score += model.taskDecoderWeights[taskIndex][k][j] * (hidden[j] + model.embeddings[previous][j]);
+        logits[k] = score;
+      }
+      const probabilities = softmax(logits);
+      let best = 0;
+      for (let k = 1; k < probabilities.length; k++) if (probabilities[k] > probabilities[best]) best = k;
+      stats.loss += -Math.log(Math.max(probabilities[expected], 1e-12));
+      stats.units++;
+      if (best === expected) stats.correct++; else exact = false;
+      previous = expected;
+    }
+    if (exact) stats.exact++;
+  }
+  const perTask = {};
+  for (const task of TASKS) {
+    const s = accumulators[task];
+    if (!s.examples) continue;
+    perTask[task] = {
+      examples: s.examples,
+      scoredUnits: s.units,
+      meanLoss: s.units ? Number((s.loss / s.units).toFixed(6)) : null,
+      accuracy: s.units ? Number((s.correct / s.units).toFixed(6)) : null,
+      exactMatchRate: s.units ? Number((s.exact / s.examples).toFixed(6)) : null,
+      unseenLabels: s.unseenLabels
+    };
+  }
+  return {
+    status: "HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE",
+    split,
+    exampleCount: validation.exampleCount,
+    activeTasks: Object.keys(perTask),
+    perTask,
+    limitations: [
+      "Sequence metrics are teacher-forced token loss/accuracy, not free-generation quality.",
+      "Classification metrics cover only labels already observed in training; unseen labels are counted and not scored.",
+      "Small or imbalanced held-out sets do not establish language competence, reasoning or general comprehension.",
+      "Evaluation does not update model parameters."
+    ]
+  };
+}
 export async function trainFromJsonlFile(inputPath, options = {}) {
   const absolute=resolve(inputPath), info=await lstat(absolute);
   if(info.isSymbolicLink()||!info.isFile()||info.size<=0||info.size>256*1024*1024)throw new Error("El archivo de ejemplos debe ser regular, no vacío y menor de 256 MiB.");
@@ -354,20 +432,30 @@ export async function trainFromJsonlFile(inputPath, options = {}) {
   const examples=raw.split(/\r?\n/u).filter(Boolean).map((line,index)=>{try{return JSON.parse(line);}catch{throw new Error("JSONL inválido en línea "+(index+1)+".");}});
   const catalog=await loadArea2SourceCorpusTargetCatalog();
   const checkpoint=trainData30MultiTask(examples,catalog,options);
+  const evaluation = {};
+  for (const split of ["dev","test"]) {
+    const validationPath = options[split+"File"];
+    if (!validationPath) continue;
+    const validationAbsolute = resolve(validationPath), validationInfo = await lstat(validationAbsolute);
+    if (validationInfo.isSymbolicLink() || !validationInfo.isFile() || validationInfo.size <= 0 || validationInfo.size > 256*1024*1024) throw new Error("El archivo "+split+" debe ser regular, no vacío y menor de 256 MiB.");
+    const validationRaw = await readFile(validationAbsolute,"utf8");
+    const validationExamples = validationRaw.split(/\\r?\\n/u).filter(Boolean).map((line,index)=>{try{return JSON.parse(line);}catch{throw new Error("JSONL inválido en "+split+":"+ (index+1));}});
+    evaluation[split] = evaluateData30MultiTask(checkpoint, validationExamples, catalog, {split});
+  }
   const root=resolve(options.outputDirectory??ROOT);
   await mkdir(root,{recursive:true,mode:0o700});
   const rootInfo=await lstat(root);if(rootInfo.isSymbolicLink()||!rootInfo.isDirectory())throw new Error("La carpeta privada de checkpoints no es segura.");
   const target=resolve(root,"data30-multitask-"+Date.now()+".json");
   const rel=relative(root,target);if(rel===".."||rel.startsWith(".."+sep)||isAbsolute(rel))throw new Error("Ruta de checkpoint fuera del workspace.");
   await writeFile(target,JSON.stringify(checkpoint,null,2)+"\n",{encoding:"utf8",flag:"wx",mode:0o600});
-  return {checkpointPath:target,metrics:checkpoint.metrics,metadata:checkpoint.metadata};
+  return {checkpointPath:target,metrics:checkpoint.metrics,metadata:checkpoint.metadata,evaluation};
 }
 async function main(argv=process.argv.slice(2)){
-  if(argv.includes("--help")){process.stdout.write("Uso: node scripts/data30-multitask-neural-engine.mjs <training-examples.jsonl> [--epochs=N] [--embedding-size=N] [--max-vocabulary=N] [--max-target-tokens=N] [--learning-rate=N] [--allow-task-subset] [--require-all-tags] [--require-all-base-languages]\nPor defecto exige las nueve tareas. --require-all-base-languages exige cobertura de los 30 idiomas base en cada objetivo (regional-variant requiere tags regionales exactos disponibles). --require-all-tags mantiene la comprobación estricta de los 97 tags.\n");return;}
+  if(argv.includes("--help")){process.stdout.write("Uso: node scripts/data30-multitask-neural-engine.mjs <training-examples.jsonl> [--epochs=N] [--embedding-size=N] [--max-vocabulary=N] [--max-target-tokens=N] [--learning-rate=N] [--allow-task-subset] [--require-all-tags] [--require-all-base-languages] [--dev-file=PATH] [--test-file=PATH]\nPor defecto exige las nueve tareas. --require-all-base-languages exige cobertura de los 30 idiomas base en cada objetivo (regional-variant requiere tags regionales exactos disponibles). --require-all-tags mantiene la comprobación estricta de los 97 tags.\n");return;}
   const input=argv.find(x=>!x.startsWith("--"));if(!input)throw new Error("Indica el JSONL privado de ejemplos multitarea.");
   const epochsArg=argv.find(x=>x.startsWith("--epochs="));
   const numericOption=(prefix,fallback)=>{const value=argv.find(x=>x.startsWith(prefix+"="));return value?Number(value.slice(prefix.length+1)):fallback;};
-  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs,embeddingSize:numericOption("--embedding-size",DEFAULTS.embeddingSize),maxVocabulary:numericOption("--max-vocabulary",DEFAULTS.maxVocabulary),maxTargetTokens:numericOption("--max-target-tokens",DEFAULTS.maxTargetTokens),learningRate:numericOption("--learning-rate",DEFAULTS.learningRate),requireAllTasks:!argv.includes("--allow-task-subset"),requireAllTags:argv.includes("--require-all-tags"),requireAllBaseLanguages:argv.includes("--require-all-base-languages"),seed:argv.find(x=>x.startsWith("--seed="))?.slice(7)??"DATA30-v0.1",corpusProvenance:argv.find(x=>x.startsWith("--provenance="))?.slice(13)??"not-specified-by-caller",trainingDataIncludesMachineDerivedProxies:argv.includes("--includes-machine-derived-proxies"),supervisionProfile:argv.find(x=>x.startsWith("--supervision-profile="))?.slice(22)??"not-specified-by-caller"});
+  const result=await trainFromJsonlFile(input,{epochs:epochsArg?Number(epochsArg.slice(9)):DEFAULTS.epochs,embeddingSize:numericOption("--embedding-size",DEFAULTS.embeddingSize),maxVocabulary:numericOption("--max-vocabulary",DEFAULTS.maxVocabulary),maxTargetTokens:numericOption("--max-target-tokens",DEFAULTS.maxTargetTokens),learningRate:numericOption("--learning-rate",DEFAULTS.learningRate),requireAllTasks:!argv.includes("--allow-task-subset"),requireAllTags:argv.includes("--require-all-tags"),requireAllBaseLanguages:argv.includes("--require-all-base-languages"),seed:argv.find(x=>x.startsWith("--seed="))?.slice(7)??"DATA30-v0.1",corpusProvenance:argv.find(x=>x.startsWith("--provenance="))?.slice(13)??"not-specified-by-caller",devFile:argv.find(x=>x.startsWith("--dev-file="))?.slice(11),testFile:argv.find(x=>x.startsWith("--test-file="))?.slice(12),trainingDataIncludesMachineDerivedProxies:argv.includes("--includes-machine-derived-proxies"),supervisionProfile:argv.find(x=>x.startsWith("--supervision-profile="))?.slice(22)??"not-specified-by-caller"});
   process.stdout.write(JSON.stringify(result,null,2)+"\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{process.stderr.write((error?.stack??String(error))+"\n");process.exitCode=1;});

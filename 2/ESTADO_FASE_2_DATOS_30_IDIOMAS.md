@@ -602,3 +602,7 @@ G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
 - El corpus temporal se eliminó al finalizar el workflow. Sin retención persistente, entrenamiento o inferencia de variantes.
 ### Gate de entrenamiento neuronal (DATA-241)
 No enviar ELTeC-ROM a RUNTIME-30 bajo la política actual: CC-BY-4.0 está en la lista de licencias denegadas de Área 1 y falta revisión de dominio público por obra. La adquisición/normalización 95/95 continúa siendo una evidencia de preparación de datos, no de entrenamiento.
+### DATA-241 — validación de integración
+- [Área 2–3 #47916189448](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189448): éxito, incluidos builds, suites completas A2/A3 y prueba real de integración.
+- [Cross-area #47916189548](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189548): build de las 3 carpetas, suites A2/A3, auditoría QA 30/97 e integración real completadas; fallo global por suite Área 1, causa no visible en el log descargable.
+- El cierre global queda pendiente; no usar este resultado para declarar 30/97 terminado.

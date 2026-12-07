@@ -36,6 +36,11 @@ export interface NarrativeNeuralWeakPackageReport {
   readonly examples: number;
   readonly examplesByTask: Readonly<Record<NarrativeNeuralTask, number>>;
   readonly labelDistributionByTask: Readonly<Record<NarrativeNeuralTask, { readonly signalPresent: number; readonly signalAbsent: number }>>;
+  /** Aggregate weak-label balance for each exact locale; contains no source text or work IDs. */
+  readonly coverageByLanguageVariant: Readonly<Record<string, {
+    readonly sourceFragments: number;
+    readonly byTask: Readonly<Record<NarrativeNeuralTask, { readonly signalPresent: number; readonly signalAbsent: number }>>;
+  }>>;
   readonly labelQuality: "weak-not-human-gold";
   readonly sourceTextPersistedByThisFunction: false;
   readonly limitations: readonly string[];
@@ -66,6 +71,10 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     reference: { signalPresent: 0, signalAbsent: 0 }, temporal: { signalPresent: 0, signalAbsent: 0 },
     causal: { signalPresent: 0, signalAbsent: 0 }, coherence: { signalPresent: 0, signalAbsent: 0 }
   };
+  const coverageByLanguageVariant = new Map<string, {
+    sourceFragments: number;
+    byTask: Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }>;
+  }>();
   const fragmentIds = new Set<string>();
   for (let index = 0; index < fragments.length; index += 1) {
     const fragment = fragments[index]!;
@@ -111,9 +120,23 @@ export function prepareNarrativeNeuralWeakExternalPackage(
       annotationLicenseId: PROJECT_ANNOTATION_LICENSE,
       rightsLayers: Object.freeze([...fragment.rightsManifest.rightsLayers, annotationLayer])
     });
+    const localeKey = fragment.language + "/" + fragment.variant;
+    let localeCoverage = coverageByLanguageVariant.get(localeKey);
+    if (!localeCoverage) {
+      localeCoverage = {
+        sourceFragments: 0,
+        byTask: Object.fromEntries((Object.keys(counts) as NarrativeNeuralTask[]).map(task => [
+          task, { signalPresent: 0, signalAbsent: 0 }
+        ])) as Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }>
+      };
+      coverageByLanguageVariant.set(localeKey, localeCoverage);
+    }
+    localeCoverage.sourceFragments += 1;
     for (const task of Object.keys(counts) as NarrativeNeuralTask[]) {
       const signalPresent = hasNarrativeWeakSignal(task, fragment.text, fragment.genre);
       const label = signalPresent ? "signal-present" : "signal-absent";
+      if (signalPresent) localeCoverage.byTask[task].signalPresent += 1;
+      else localeCoverage.byTask[task].signalAbsent += 1;
       if (signalPresent) labelDistribution[task].signalPresent += 1;
       else labelDistribution[task].signalAbsent += 1;
       const example: NarrativeNeuralExternalExample = Object.freeze({
@@ -192,6 +215,15 @@ export function prepareNarrativeNeuralWeakExternalPackage(
       labelDistributionByTask: Object.freeze(Object.fromEntries(
         Object.entries(labelDistribution).map(([task, distribution]) => [task, Object.freeze(distribution)])
       ) as Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }>),
+      coverageByLanguageVariant: Object.freeze(Object.fromEntries(
+        [...coverageByLanguageVariant.entries()].sort(([left], [right]) => left.localeCompare(right))
+          .map(([locale, coverage]) => [locale, Object.freeze({
+            sourceFragments: coverage.sourceFragments,
+            byTask: Object.freeze(Object.fromEntries(
+              Object.entries(coverage.byTask).map(([task, distribution]) => [task, Object.freeze(distribution)])
+            ) as Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }>)
+          })])
+      )),
       labelQuality: "weak-not-human-gold",
       sourceTextPersistedByThisFunction: false,
       limitations: Object.freeze([

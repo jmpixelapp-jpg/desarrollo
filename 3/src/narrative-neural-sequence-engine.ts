@@ -381,6 +381,7 @@ export class NarrativeNeuralSequenceEngine {
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
     invariant(state.modelVersion===NARRATIVE_NEURAL_SEQUENCE_VERSION&&this.supportsLanguageVariant(state.language,state.variant)&&
       state.hiddenState.length===this.#artifact.hiddenSize&&state.hiddenState.every(Number.isFinite)&&
+      Number.isSafeInteger(state.processedChunks)&&state.processedChunks>=0&&
       Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0,
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");

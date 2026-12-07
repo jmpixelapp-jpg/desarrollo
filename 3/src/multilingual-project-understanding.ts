@@ -465,7 +465,7 @@ export function understandMultilingualProject(input: {
     documents: Object.freeze(documents),
     neuralMemoryCheckpoints: Object.freeze([...neuralMemoryByNarrativeLocale.entries()].map(([key, state]) => {
       const [narrativeId, language, variant] = key.split("\u0000");
-      return Object.freeze({ projectId: input.projectId, narrativeId, language: language as EngineLanguage, variant,
+      return Object.freeze({ projectId: input.projectId, narrativeId: narrativeId!, language: language as EngineLanguage, variant: variant!,
         lastChapterOrder: previousChapterOrderByNarrativeLocale.get(key)!, state });
     })),
     ...(comprehensionCandidatePipelines.length ? { comprehensionCandidatePipelines: Object.freeze(comprehensionCandidatePipelines) } : {}),

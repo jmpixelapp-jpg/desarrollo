@@ -28,6 +28,8 @@ test("blocks attribution licenses and excluded Common Voice/Mozilla sources",()=
  mozilla.provenance.sourceId="mozilla-common-voice";
  mozilla.rightsManifest.provider="Mozilla Common Voice";
  assert.throws(()=>validateNarrativeNeuralExternalPackage([mozilla]),/Common Voice\/Mozilla están excluidos/u);
+ const commonVoice=item("common-voice");commonVoice.provenance.sourceId="fixture";commonVoice.rightsManifest.provider="Common Voice";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([commonVoice]),/Common Voice\/Mozilla están excluidos/u);
 });
 
 test("rejects text without verified rights and evidence",()=>{

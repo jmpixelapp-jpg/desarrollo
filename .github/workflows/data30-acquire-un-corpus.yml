@@ -28,13 +28,3 @@ jobs:
         run: node 2/scripts/acquire-un-parallel-corpus.mjs
       - name: Import a reproducible source-annotated sample for all 30 translation directions
         run: node 2/scripts/import-un-parallel-translation.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/six-way-source
-      - name: Publish compact translation examples and provenance manifest
-        uses: actions/upload-artifact@v4
-        with:
-          name: data30-un-parallel-corpus-v1-${{ github.run_id }}
-          path: |
-            2/.private-training-corpus/sources/un-parallel-corpus-v1/ACQUISITION-MANIFEST.json
-            2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/*.jsonl
-            2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/MANIFEST.json
-          if-no-files-found: error
-          retention-days: 30

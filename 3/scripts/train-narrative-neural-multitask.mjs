@@ -161,6 +161,8 @@ console.log(JSON.stringify({
   trainingLoss:report.trainingLoss,trainingAccuracyWeakLabels:report.trainingAccuracyWeakLabels,
   trainingAccuracyByTaskWeakLabels:report.trainingAccuracyByTaskWeakLabels,
   calibrationAccuracyWeakLabels:report.calibrationAccuracyWeakLabels,
+  calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
+  evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage
 },null,2));

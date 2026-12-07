@@ -62,7 +62,7 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly shareAlikeRequired?: boolean;
 }
 const normalizeLicenseId = (licenseId: string): string =>
-  licenseId.trim().toUpperCase().replace(/[\\s_]+/gu, "-");
+  licenseId.trim().toUpperCase().replace(/[\s_]+/gu, "-");
 const NARRATIVE_TEXT_LICENSES = new Set([
   "CC0-1.0", "PUBLIC-DOMAIN",
   "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"

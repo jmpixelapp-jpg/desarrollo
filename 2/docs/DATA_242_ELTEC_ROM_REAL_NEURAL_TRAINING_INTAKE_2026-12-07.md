@@ -66,7 +66,7 @@ El adaptador de adquisición en `1/scripts/acquire-train-approved-literature-run
 
 ### Holdout por novela
 
-El trainer `1/scripts/train-approved-literature-runtime30.mjs` asigna a evaluación independiente cada quinta obra ELTeC (19/95) y no la incluye en `neuralTrainingDocuments` ni en el corpus de preentrenamiento especialista. Las 76 restantes se entrenan como documentos completos. Se calcula una evaluación separada mediante `authorizedEvaluationSourceIds` y `requireDisjointSources=true`. Si un checkpoint anterior contiene cualquiera de las 19 obras reservadas, el checkpoint previo se invalida y se reconstruye para impedir contaminación histórica del holdout. La política y el reparto están cubiertos por `1/tests/eltec-rom-source-adapter.test.mjs`.
+El trainer `1/scripts/train-approved-literature-runtime30.mjs` asigna a evaluación independiente cada quinta obra ELTeC (19/95) y no la incluye en `neuralTrainingDocuments` ni en el corpus de preentrenamiento especialista. Las 76 restantes se entrenan como documentos completos. El ledger persistente del checkpoint contiene solo las fuentes con puntos de entrenamiento; las 19 novelas reservadas no aparecen en ese ledger. Se calcula una evaluación separada mediante `authorizedEvaluationSourceIds` y `requireDisjointSources=true`. Si un checkpoint anterior contiene cualquiera de las 19 obras reservadas, el checkpoint previo se invalida y se reconstruye para impedir contaminación histórica del holdout. La política y el reparto están cubiertos por `1/tests/eltec-rom-source-adapter.test.mjs`.
 
 ## 3. Separación de datos
 

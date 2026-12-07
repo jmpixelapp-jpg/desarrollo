@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, readFile, stat, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile, stat, chmod, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runPrivateExternalNarrativeTraining } from "../scripts/run-private-external-narrative-training.mjs";
@@ -112,6 +112,24 @@ test("runs the private Area-2-fragments to eight-task RNN pipeline without expos
     assert.doesNotMatch(checkpoint, /Mr\. Vega said yesterday/u);
     assert.match(weakPackage, /Mr\. Vega said yesterday/u);
     assert.equal((await stat(weakPackagePath)).mode & 0o777, 0o600);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("rejects private corpus files readable by group or other users", async () => {
+  const root = await mkdtemp(join(tmpdir(), "comprension30-private-mode-"));
+  const corpusDir = join(root, "corpus");
+  const outputDir = join(root, "private-output");
+  await mkdir(corpusDir, { recursive: true, mode: 0o700 });
+  const input = join(corpusDir, "fragments.jsonl");
+  await writeFile(input, JSON.stringify(fragment("private-mode", "train", 0, "A short source fragment.")) + "\n", { mode: 0o600 });
+  await chmod(input, 0o644);
+  try {
+    await assert.rejects(
+      runPrivateExternalNarrativeTraining({ corpusDir, outputDir, runId: "public-mode" }),
+      /permisos privados/u
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
   }

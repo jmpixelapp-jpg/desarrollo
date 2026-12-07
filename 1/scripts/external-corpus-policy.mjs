@@ -51,6 +51,10 @@ const GUTENBERG = new Map([
   ["project-gutenberg-da-hans-raaskov-41956", {
     ebookId:41956,title:"Hans Råskov",author:"Knud Hjortø",
     expectedLanguage:"Danish",authorDeathYear:1931
+  }],
+  ["project-gutenberg-pt-a-escrava-isaura-74475", {
+    ebookId:74475,title:"A escrava Isaura : romance",author:"Bernardo Guimarães",
+    expectedLanguage:"Portuguese",authorDeathYear:1884
   }]
 ]);
 const INDONESIAN_SOURCE_ID = "commons-id-si-djamin-dan-si-djohan-1918";

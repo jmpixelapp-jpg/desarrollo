@@ -25,7 +25,8 @@ const fail = message => { throw new Error(message); };
 
 async function readRows(path, split, allowedTags, baseByTag, documentSplits) {
   let info;
-  try { info = await lstat(path); } catch { return []; }
+  try { info = await lstat(path); }
+  catch (error) { if (error?.code === "ENOENT") return []; throw error; }
   if (info.isSymbolicLink() || !info.isFile() || info.size > 512 * 1024 * 1024) fail("Dataset file inválido: " + path);
   const raw = await readFile(path, "utf8"), rows = [];
   for (const [index,line] of raw.split(/\r?\n/u).entries()) {

@@ -25,6 +25,14 @@ function externalExample(id, task, label, split) {
       sourceUrl: "https://example.org/source", release: "fixture-release-1",
       retrievedAt: "2026-12-07T00:00:00.000Z", checksumSha256: "a".repeat(64),
       textLicenseId: "CC0-1.0", annotationLicenseId: "CC0-1.0",
+      rightsLayers: [{
+        layer: "text", licenseId: "CC0-1.0", evidenceUrl: "https://example.org/rights/text",
+        permissions: {
+          download: true, storage: true, processing: true, training: true,
+          evaluation: true, commercialUse: true, redistribution: false
+        },
+        attributionRequired: false
+      }],
       jurisdiction: "test-jurisdiction",
       permissions: {
         download: true, storage: true, processing: true, training: true,

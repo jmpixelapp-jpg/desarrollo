@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import {
   buildNarrativeExternalExamplesFromArea2TextGrid,
   validateNarrativeNeuralRightsReviewedExternalPackage
@@ -14,7 +15,6 @@ function review(name) {
 }
 function record() {
   const text = "Fortunata walked through the crowded room and remembered the promise made the previous evening. Jacinta watched from the doorway.";
-  const { createHash } = awaitImportCrypto();
   return {
     datasetId: "textgrid-conssa", datasetVersion: "2.0.0", textType: "document",
     languageTagWasExplicit: true, speakerMetadataIncluded: false, audioIncluded: false,
@@ -32,11 +32,7 @@ function record() {
     }
   };
 }
-// Kept local to tests: the digest is over a synthetic fixture, never a corpus sample.
-function awaitImportCrypto() {
-  return { createHash: requireCreateHash };
-}
-import { createHash as requireCreateHash } from "node:crypto";
+// Fixture content is synthetic and used only to test admission; it is never training data.
 
 function manifest() {
   return {

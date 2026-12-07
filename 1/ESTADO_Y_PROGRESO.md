@@ -1,4 +1,5 @@
 ## 2026-12-07 — ejecución simultánea RUNTIME-30 y ajuste de inferencia neuronal
+- README actualizado en commit `b1dffe66ac61db9d87155daac67eceaaa440010b`: corregidas las referencias vigentes que confundían 30 idiomas con 30 fuentes, documentadas las 141 entradas del registro actual y acreditado el entrenamiento v0.4.0 con el workflow real. Se conserva la nota de que esta tanda no añadió ni modificó fuentes.
 
 ### Evidencia de entrenamiento real consultada
 - Workflow de entrenamiento privado [#47634270675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634270675): job único finalizado en `success`; los nueve pasos del job, incluida la limpieza, finalizaron en `success`.

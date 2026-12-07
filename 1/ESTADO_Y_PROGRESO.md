@@ -3986,3 +3986,12 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La ejecución anterior [47805365436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805365436) fue cancelada al iniciar el nuevo reintento; sus fuentes/entrenamiento no se cuentan como completados.
 - La matriz de Node 26 en Windows y Ubuntu pasó. La suite integrada del job de preflight falló únicamente en la prueba indicada; el macOS quedó pendiente en la última consulta. La corrección se encuentra en el commit `acaf99a03616ddf84791a51899a16968865b9acd` y requiere nueva validación.
 - Próximos pasos: confirmar suites completas tras la corrección; dejar terminar adquisición, entrenamiento y limpieza; publicar solo reportes agregados privados y verificar 30 idiomas/97 variantes sin afirmar cobertura de datos no adquiridos.
+
+
+## RUNTIME-30 — inventario verificable de adquisición y ciclo externo (2026-12-07)
+
+- El registro dedicado contiene **141 entradas** distribuidas en 30 idiomas base: 102 obras Markdown del repositorio CC0 con declaración de dominio público de EE. UU.; 31 sentence collectors Common Voice CC0; 7 obras Project Gutenberg con dominio público de EE. UU.; y 1 escaneo histórico con dominio público declarado en Indonesia.
+- La allowlist y el trainer compilaron y pasaron su verificación en workflow [47806045461](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47806045461). En la última consulta, la etapa de adquisición/entrenamiento privado seguía ejecutándose; no hay aún reporte final verificable de obras adquiridas, idiomas procesados ni métricas.
+- La función de adquisición procesa texto transitorio, valida SHA/host/licencia y ejecuta los tres motores. El reporte funcional separado no equivale por sí solo a entrenamiento; el ciclo de entrenamiento es el paso posterior del workflow.
+- Limitación de alcance: las 102 obras del repositorio y las 7 de Gutenberg declaran dominio público de EE. UU., no universal; el escaneo indonesio se limita a su jurisdicción indicada. No se deben describir como dominio público mundial ni redistribuir. Common Voice se limita al archivo CC0 sentence-collector exacto; no se adquiere audio ni datos de hablantes.
+- Próximo paso: obtener el resultado final del workflow y revisar `worksAcquired`, `languagesRuntimeValidated`, `statisticalNewSourceCount`, `neuralNewSourceCount`, métricas holdout y estados de capas; si falla o no concluye, informar el bloqueo sin atribuir entrenamiento completado.

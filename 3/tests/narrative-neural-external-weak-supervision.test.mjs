@@ -70,25 +70,27 @@ test("creates eight project-owned weak labels from each licensed external fragme
 });
 
 test("prepares weak annotations from CC0 and rejects CC-BY or non-commercial text",()=>{
-  const cc0=fragment(0);
-  const prepared=prepareNarrativeNeuralWeakExternalPackage(
-    [cc0,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
-  );
+  const cc0=fragment(0,"train");
+  const splitFragments=(first)=>[
+    first,fragment(1,"train"),fragment(2,"calibration"),fragment(3,"calibration"),
+    fragment(4,"test"),fragment(5,"test")
+  ];
+  const prepared=prepareNarrativeNeuralWeakExternalPackage(splitFragments(cc0),"2026-12-07");
   assert.equal(prepared.examples.length,48);
   assert.ok(prepared.examples.every(example=>example.rightsManifest.textLicenseId==="CC0-1.0"));
-  const ccBy=fragment(0);
+  const ccBy=fragment(0,"train");
   ccBy.provenance.licenseId="CC-BY-4.0";
   ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
   ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
   assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
-    [ccBy,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
+    splitFragments(ccBy),"2026-12-07"
   ),/Corpus externo bloqueado/u);
-  const nonCommercial=fragment(0);
+  const nonCommercial=fragment(0,"train");
   nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
   nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
   nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
   assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
-    [nonCommercial,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
+    splitFragments(nonCommercial),"2026-12-07"
   ),/Corpus externo bloqueado/u);
 });
 test("does not relabel weak heuristics as human-gold or accept source-supplied annotation layers",()=>{

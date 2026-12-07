@@ -322,10 +322,14 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
 
   constructor(options: Runtime30NeuralEngineOptions) {
     validateCheckpoint(options.checkpoint);
+    const topK = options.topK ?? 5;
+    if (!Number.isInteger(topK) || topK < 1 || topK > 32) {
+      throw new Error("topK must be an integer between 1 and 32.");
+    }
     this.#checkpoint = options.checkpoint;
     this.modelId = options.checkpoint.modelId;
     this.modelVersion = options.checkpoint.modelVersion;
-    this.#topK = options.topK ?? 5;
+    this.#topK = topK;
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {

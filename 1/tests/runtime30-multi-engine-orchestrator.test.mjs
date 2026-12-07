@@ -247,3 +247,38 @@ test("rejects evidence ID collisions across different engines to protect the sha
   assert.equal(result.evidence[0]?.evidenceId,sharedId);
   assert.equal(result.reconciliation.evidence.length,1);
 });
+
+
+test("rejects evidence spans that split a supplementary Unicode code point",async()=>{
+  const unicodeRequest=createRuntime30EngineRequest({
+    text:"A😀B",languageTag:"en",requestedLayers:["syntax"],
+  });
+  for(const span of [{start:1,end:2},{start:2,end:3}]){
+    const bundle={
+      statistical:{kind:"statistical",analyze:async()=>response("statistical",[
+        {...evidence("statistical","candidate","syntax","split-surrogate"),span}
+      ])},
+      linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+    };
+    const result=await analyzeWithRuntime30Engines(bundle,unicodeRequest);
+    assert.equal(result.status,"partial");
+    assert.deepEqual(result.unavailableEngines,["statistical"]);
+    assert.equal(result.evidence.length,0);
+  }
+});
+
+test("accepts evidence spans covering a complete supplementary Unicode code point",async()=>{
+  const unicodeRequest=createRuntime30EngineRequest({
+    text:"A😀B",languageTag:"en",requestedLayers:["syntax"],
+  });
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[
+      {...evidence("statistical","candidate","syntax","whole-code-point"),span:{start:1,end:3}}
+    ])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,unicodeRequest);
+  assert.equal(result.status,"complete");
+  assert.equal(result.evidence.length,1);
+  assert.deepEqual(result.evidence[0].span,{start:1,end:3});
+});

@@ -1,3 +1,10 @@
+## 2026-12-07 — integridad de relaciones en evolución de personajes
+
+- `narrative-character-arc-synthesis.ts` rechaza autoenlaces de una anotación a sí misma y referencias duplicadas; antes podían convertirse en relaciones aparentemente `linked` o deduplicarse silenciosamente.
+- Se añadieron dos regresiones para autoenlaces y duplicados.
+- Commits: `2144555` (código), `6f8fd10` (pruebas).
+- CI no disponible para estos commits en esta sesión; no se declara suite aprobada. La validación sigue siendo estructural y no infiere causalidad ni motivaciones.
+
 ## 2026-12-07 — métricas equilibradas para evaluación multitarea del RNN
 
 - `narrative-neural-sequence-engine.ts` ahora calcula por cada tarea `macroF1`, `balancedAccuracy` y métricas por clase (`support`, `predicted`, `truePositive`, precision, recall y F1), además de conservar accuracy y conteos agregados.

@@ -79,7 +79,7 @@ export function buildContinuationRows({xml,metadata,commit=ELTEC_COMMIT}) {
       provenance:{
         rightsBasis:"public-domain",
         sourceUrl,
-        sourceId:"ELTeC-rom-v0.9.0",
+        sourceId:"ELTeC-rom@418e9a9e",
         documentId,
         sha256:xmlHash,
         rightsEvidence,
@@ -138,7 +138,7 @@ async function main() {
   const metadataRows=parseMetadataTsv(metadataTsv);
   const selected=metadataRows.filter(row=>Number.isInteger(row.firstEditionYear)&&row.firstEditionYear<=1928);
   const state=Object.fromEntries(SPLITS.map(split=>[split,[]]));
-  const report={schemaVersion:"1.0.0",source:"ELTeC-rom-v0.9.0",pinnedCommit:ELTEC_COMMIT,collectionLicense:"CC-BY-4.0",rightsBasis:"public-domain",metadataRows:metadataRows.length,eligibleByYear:selected.length,documentsFetched:0,documentsAccepted:0,documentsQuarantined:0,examplesBySplit:{train:0,dev:0,test:0},quarantinedReasons:{},rawTextIncluded:false};
+  const report={schemaVersion:"1.0.0",source:"ELTeC-rom@418e9a9e",declaredRelease:"v0.9.0 (README; repository snapshot may include additional entries)",pinnedCommit:ELTEC_COMMIT,collectionLicense:"CC-BY-4.0",rightsBasis:"public-domain",metadataRows:metadataRows.length,eligibleByYear:selected.length,documentsFetched:0,documentsAccepted:0,documentsQuarantined:0,examplesBySplit:{train:0,dev:0,test:0},quarantinedReasons:{},rawTextIncluded:false};
   const documentResults = await mapLimit(selected,4,async row => {
     const url=ELTEC_BASE+"/level1/"+row.filename+".xml";
     try {

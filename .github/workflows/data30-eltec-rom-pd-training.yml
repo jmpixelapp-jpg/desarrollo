@@ -46,6 +46,9 @@ jobs:
       - name: Acquire pinned ELTeC-rom PD documents
         run: npm run acquire:eltec-rom-pd --prefix 2 -- .private-training-corpus/external/eltec-rom
 
+      - name: Acquire eight MOT public-domain languages
+        run: npm run acquire:mot-pd-multilingual --prefix 2 -- .private-training-corpus/external/mot-v1.11
+
       - name: Combine Romanian + eight MOT language continuation examples
         run: |
           mkdir -p 2/.private-training-corpus/external/data30-generation-pilot

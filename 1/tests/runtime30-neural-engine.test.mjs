@@ -172,7 +172,7 @@ test("refuses neural generation without an exact trained language and bounded de
     /temperature must be 0 or between 0.05 and 2/,
   );
   assert.throws(
-    () => generateRuntime30NeuralContinuation(checkpoint, "   ", { languageTag: "en" }),
+    () => generateRuntime30NeuralContinuation(checkpoint, " \t\n ", { languageTag: "en" }),
     /non-empty prompt/,
   );
 });

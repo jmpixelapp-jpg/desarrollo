@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import {
   buildNarrativeExternalExamplesFromArea2Wikisource
 } from "../scripts/prepare-narrative-neural-external-package.mjs";
+import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
 
 const rightsUrl = "https://en.wikisource.org/wiki/Help:Public_domain";
 function makeRecord(sourceRecordId, pageId, revisionId, text) {
@@ -59,6 +60,7 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifestFor(records));
   assert.equal(prepared.examples.length,records.length*2*8);
+  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage(prepared.examples).length,prepared.examples.length);
   assert.equal(new Set(prepared.examples.map(item=>item.task)).size,8);
   assert.ok(prepared.examples.every(item=>item.provenance.origin==="external-corpus"));
   assert.ok(prepared.examples.every(item=>item.provenance.sourceId==="wikimedia-wikisource"));

@@ -43,6 +43,15 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly layer: "text" | "underlying-work" | "edition" | "translation" | "transcription" | "dataset" | "compilation" | "metadata" | "annotation";
   readonly licenseId: string;
   readonly evidenceUrl: string;
+  /** Independent human/legal review of this exact rights layer, not a provider-wide assertion. */
+  readonly rightsReview: {
+    readonly status: "approved";
+    readonly reviewerReference: string;
+    readonly reviewedAt: string;
+    readonly method: string;
+    readonly jurisdiction: string;
+    readonly evidenceUrl: string;
+  };
   readonly permissions: {
     readonly download: boolean; readonly storage: boolean; readonly processing: boolean;
     readonly training: boolean; readonly evaluation: boolean;
@@ -170,6 +179,12 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
       throw new TypeError("El paquete estricto requiere CC0 o dominio público y derechos por capa en línea " + (index + 1) + ".");
     }
     const validLayers = layers.every(layer => layer && allowed(layer.licenseId) && https(layer.evidenceUrl) &&
+      layer.rightsReview?.status === "approved" &&
+      typeof layer.rightsReview.reviewerReference === "string" && layer.rightsReview.reviewerReference.trim().length > 0 &&
+      /^\\d{4}-\\d{2}-\\d{2}$/u.test(layer.rightsReview.reviewedAt) &&
+      typeof layer.rightsReview.method === "string" && layer.rightsReview.method.trim().length > 0 &&
+      typeof layer.rightsReview.jurisdiction === "string" && layer.rightsReview.jurisdiction.trim().length > 0 &&
+      https(layer.rightsReview.evidenceUrl) &&
       layer.permissions?.download === true && layer.permissions?.storage === true &&
       layer.permissions?.processing === true && layer.permissions?.training === true &&
       layer.permissions?.evaluation === true && layer.permissions?.commercialUse === true &&

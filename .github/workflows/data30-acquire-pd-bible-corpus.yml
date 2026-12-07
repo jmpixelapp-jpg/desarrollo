@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - fix/data30-source-intake-20261206
     paths:
       - ".github/workflows/data30-acquire-pd-bible-corpus.yml"
       - "2/scripts/acquire-pd-bible-corpus.mjs"
@@ -73,8 +74,11 @@ jobs:
           import fs from "node:fs";
           const m = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/data30/bible/ACQUISITION-MANIFEST.json", "utf8"));
           if (m.status !== "PD_BIBLE_CORPUS_PER_EDITION_PD_CC0_ACQUIRED") throw new Error("Unexpected acquisition status");
-          const expected = ["en","en-bsb","zh-Hant","zh-Hans","de","fr","es"];
-          if (JSON.stringify(m.acceptedEditionCodes) !== JSON.stringify(expected)) throw new Error("Edition allowlist mismatch");
+          const expected = ["en","en-bsb","zh-Hant","zh-Hans","de","fr","es"].sort();
+          const actual = [...m.acceptedEditionCodes].sort();
+          if (actual.length !== expected.length || new Set(actual).size !== expected.length || JSON.stringify(actual) !== JSON.stringify(expected)) {
+            throw new Error("Edition allowlist mismatch: actual=" + JSON.stringify(actual));
+          }
           if (m.sourceTextIncludedInManifest !== false) throw new Error("Manifest must not contain source text");
           for (const task of ["language-recognition","syntax","context","comprehension","generation","translation","semantics","regional-variant"]) {
             if (!m.taskCounts[task] || m.taskCounts[task].train < 1) throw new Error("Missing train examples for " + task);

@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
 
@@ -87,14 +88,22 @@ async function readJson(path) {
   try { return JSON.parse(await readFile(path, "utf8")); }
   catch (error) { fail("No se pudo leer " + path + ": " + (error?.message ?? String(error))); }
 }
+export function isVerifiedPinnedPublicDomainEditionMetadata(metadata, spec, allowedTags) {
+  return Boolean(metadata && spec && allowedTags instanceof Set &&
+    metadata.slug === spec.slug &&
+    metadata.language === spec.language &&
+    metadata.license === "public-domain" &&
+    metadata.sourceVerified === true &&
+    spec.license === "public-domain" &&
+    spec.sourceVerified === true &&
+    allowedTags.has(spec.languageTag));
+}
+
 async function loadEdition(sourceRoot, spec, allowedTags, sourcesText) {
   const versionRoot = join(sourceRoot, "versions", spec.language, spec.slug);
   const metadataText = await readFile(join(versionRoot, "metadata.json"), "utf8");
   const metadata = JSON.parse(metadataText);
-  if (metadata.slug !== spec.slug || metadata.language !== spec.language ||
-      metadata.license !== "public-domain" || metadata.sourceVerified !== true ||
-      spec.license !== "public-domain" || spec.sourceVerified !== true ||
-      metadata.name !== spec.name || !allowedTags.has(spec.languageTag)) {
+  if (!isVerifiedPinnedPublicDomainEditionMetadata(metadata, spec, allowedTags)) {
     fail("La edición no satisface el pin per-version public-domain/sourceVerified: " + spec.language + "/" + spec.slug);
   }
   if (typeof metadata.licenseNote !== "string" || !metadata.licenseNote.toLowerCase().includes("public domain")) {
@@ -268,7 +277,7 @@ async function main() {
     datasetId:DATASET_ID,repository:SOURCE_REPO,pinnedCommit:PINNED_COMMIT,
     readmeSha256:hash(readme),sourcesSha256:hash(sourcesText),dataLicenseSha256:hash(dataLicense),
     rightsManifestSha256:hash(await readFile(RIGHTS_PATH,"utf8")),
-    acceptedVersions:editions.map(x=>({language:x.language,slug:x.slug,languageTag:x.languageTag,name:x.name,
+    acceptedVersions:editions.map(x=>({language:x.language,slug:x.slug,languageTag:x.languageTag,name:x.metadata.name,displayName:x.name,
       license:x.metadata.license,sourceVerified:x.metadata.sourceVerified,metadataSha256:x.metadataSha256,
       sourceUrl:x.sourceUrl,booksRead:x.bookFileCount,versesAccepted:x.verseCount})),
     excludedVersions:rights.excludedEditions,
@@ -287,7 +296,9 @@ async function main() {
   process.stdout.write(JSON.stringify({status:manifest.status,acceptedVersions:manifest.acceptedVersions.map(x=>x.language+"/"+x.slug),
     taskCounts,pairCount:pairStats.length,outputDirectory:OUT,sourceTextIncludedInManifest:false},null,2)+"\n");
 }
-main().catch(error=>{
-  process.stderr.write("MIDVASH PD BIBLE ACQUISITION FAILED: "+(error?.stack??String(error))+"\n");
-  process.exitCode=1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error=>{
+    process.stderr.write("MIDVASH PD BIBLE ACQUISITION FAILED: "+(error?.stack??String(error))+"\n");
+    process.exitCode=1;
+  });
+}

@@ -27,7 +27,7 @@ const USER_AGENT = "MotorLiterario-DATA-186-OASST1-Intake/1.0";
 const MAX_DOWNLOAD_BYTES = 60 * 1024 * 1024;
 const REQUIRED_COLUMNS = Object.freeze([
   "message_id", "parent_id", "text", "role", "lang",
-  "review_count", "review_result", "deleted", "synthetic", "rank"
+  "review_count", "review_result", "deleted", "synthetic", "rank", "labels"
 ]);
 const ALLOWED_DOWNLOAD_HOST = hostname =>
   hostname === "huggingface.co" || hostname.endsWith(".huggingface.co") ||
@@ -128,7 +128,7 @@ export async function readPinnedOasst1TrainingRows(bytes, { parquetLibrary = nul
   }
   return {
     rows, rowCount, columnsRead: [...REQUIRED_COLUMNS],
-    excludedColumns: ["user_id", "created_date", "message_tree_id", "labels", "detoxify", "emojis", "model_name"]
+    excludedColumns: ["user_id", "created_date", "message_tree_id", "labels", "detoxify", "emojis", "model_name"], transientReviewFields: ["labels"]
   };
 }
 
@@ -188,6 +188,7 @@ export async function acquireOasst1DatasetTraining({ fetchImpl = globalThis.fetc
     columnsRead,
     excludedColumns,
     transientJoinFields: ["message_id", "parent_id"],
+    transientReviewFields: ["labels"],
     userIdRead: false,
     userIdPersisted: false,
     sourceMessageIdsPersisted: false,
@@ -206,7 +207,8 @@ export async function acquireOasst1DatasetTraining({ fetchImpl = globalThis.fetc
       userIdRead: false,
       messageIdsPersisted: false,
       demographicsRead: false,
-      likelyDirectEmailsOrPhonesFiltered: true
+      likelyDirectEmailsOrPhonesFiltered: true,
+      explicitPiiLabelFilterApplied: true
     },
     preparedPath,
     attributionPath,

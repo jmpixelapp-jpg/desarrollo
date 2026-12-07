@@ -809,3 +809,12 @@ test("rejects malformed event candidates before reading negation or modality sta
  const invalidStatus={...report,eventCandidates:report.eventCandidates.map((event,index)=>index===0?{...event,status:"confirmed"}:event)};
  assert.throws(()=>identifyNarrativeTemporalRelationCandidates(invalidStatus),/estado, tipo, señales/u);
 });
+
+
+test("rejects event signal groups that diverge from their source sentence",()=>{
+ const report=analyze("Mara abrió la puerta. Después, Mara salió.");
+ const first=report.eventCandidates[0];
+ const foreignSignal=report.eventCandidates[1].predicateSignals[0];
+ const tampered={...report,eventCandidates:report.eventCandidates.map((event,index)=>index===0?{...event,predicateSignals:[foreignSignal]}:event)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(tampered),/colecciones de señales del acontecimiento/u);
+});

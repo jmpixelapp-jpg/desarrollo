@@ -49,6 +49,11 @@ function validateRightsReview(review, jurisdiction, label) {
     fail("falta revisión humana independiente por capa (" + label + ").");
   }
 }
+function containsDirectContactDetails(text) {
+  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/iu.test(text)) return true;
+  const candidates = text.match(/\\+?[0-9][0-9 ().-]{8,}[0-9]/gu) ?? [];
+  return candidates.some(value => (value.match(/[0-9]/gu) ?? []).length >= 10);
+}
 function validateRecord(record, manifest) {
   if (!record || record.datasetId !== "textgrid-conssa" ||
       record.datasetVersion !== manifest.datasetVersion || record.textType !== "document" ||
@@ -57,6 +62,7 @@ function validateRecord(record, manifest) {
       typeof record.languageTag !== "string" || !record.baseLanguage.trim() || !record.languageTag.trim() ||
       !safeId(record.sourceRecordId) || !safeId(record.documentId) ||
       typeof record.text !== "string" || !record.text.trim() ||
+      typeof record.teiXml !== "string" || !record.teiXml.trim() ||
       !/^[0-9a-f]{64}$/u.test(record.textSha256) || sha256(record.text) !== record.textSha256 ||
       !https(record.sourceUrl) || !record.title?.trim() || !record.creator?.trim()) {
     fail("registro privado Area2 incompleto, sin hash o no correspondiente a CoNSSA.");
@@ -65,7 +71,8 @@ function validateRecord(record, manifest) {
   if (!tg || !/^hdl:21\.11113\//u.test(tg.pid ?? "") ||
       !/^textgrid:[a-z0-9]+\.\d+$/u.test(tg.textgridUri ?? "") ||
       !Number.isSafeInteger(tg.revision) || tg.revision < 0 ||
-      !/^[0-9a-f]{64}$/u.test(tg.teiSha256 ?? "") ||
+      !/^[0-9a-f]{64}$/u.test(tg.teiSha256 ?? "") || sha256(record.teiXml) !== tg.teiSha256 ||
+      !tg.textgridUri.endsWith("." + tg.revision) ||
       !https(tg.metadataEvidenceUrl) || !https(tg.objectUrl) ||
       tg.textLicenseId !== "PDM-1.0" || tg.teiLicenseId !== ATTRIBUTION ||
       tg.metadataLicenseId !== ATTRIBUTION || tg.workLicenseId !== "PUBLIC-DOMAIN") {

@@ -12,7 +12,8 @@ import { PRIVATE_ROOT } from "./prepare-external-training-corpus.mjs";
 import { assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { trainNeuralCharacterBigramModel } from "../dist/neural-character-bigram.js";
-import { trainBytePairTokenizer } from "../dist/byte-pair-tokenizer.js";
+import { trainBytePairTokenizer, encodeBytePairTokens } from "../dist/byte-pair-tokenizer.js";
+import { trainNeuralRecurrentLanguageModel } from "../dist/neural-recurrent-language-model.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SOURCE_ID = "mozilla-common-voice";
@@ -224,11 +225,32 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
       learningRate: 0.08,
       seed
     });
+    const rnnVocabulary = Object.freeze(["<bos>", "<eos>", ...tokenizer.vocabulary]);
+    const tokenToId = new Map(rnnVocabulary.map((token, index) => [token, index]));
+    const encodeDocuments = documents => documents.map(document => ({
+      documentId: document.documentId,
+      tokenIds: encodeBytePairTokens(tokenizer, document.text)
+        .map(token => tokenToId.get(token) ?? 2)
+        .slice(0, 512)
+    }));
+    const rnnModel = trainNeuralRecurrentLanguageModel({
+      corpusId: SOURCE_ID + "-" + DATASET_VERSION + "-" + plan.languageTag + "-rnn",
+      corpusVersion: DATASET_VERSION,
+      vocabulary: rnnVocabulary,
+      trainingSequences: encodeDocuments(plan.trainingDocuments),
+      evaluationSequences: encodeDocuments(plan.evaluationDocuments),
+      embeddingSize: 16,
+      hiddenSize: 16,
+      epochs: 1,
+      learningRate: 0.04,
+      seed: (seed + 1) >>> 0
+    });
     models.push(Object.freeze({
       languageTag: plan.languageTag,
       baseLanguage: plan.baseLanguage,
       model,
       tokenizer,
+      rnnModel,
       selectedDocuments: plan.selectedDocuments,
       trainingCodePoints: plan.trainingCodePoints,
       evaluationCodePoints: plan.evaluationCodePoints
@@ -285,6 +307,13 @@ export async function main(argv = process.argv.slice(2)) {
       subwordVocabularySize: item.tokenizer.vocabulary.length,
       subwordMergeCount: item.tokenizer.merges.length,
       tokenizerPath,
+      rnnArchitecture: item.rnnModel.kind,
+      rnnHiddenSize: item.rnnModel.hiddenSize,
+      rnnTrainingLoss: item.rnnModel.metrics.at(-1)?.trainingLoss ?? null,
+      rnnEvaluationLoss: item.rnnModel.metrics.at(-1)?.evaluationLoss ?? null,
+      rnnTrainingTokens: item.rnnModel.metrics.at(-1)?.trainingTokens ?? 0,
+      rnnEvaluationTokens: item.rnnModel.metrics.at(-1)?.evaluationTokens ?? 0,
+      rnnModelPath,
       epochs: item.model.metrics.length,
       trainingLoss: last?.trainingLoss ?? null,
       evaluationLoss: last?.evaluationLoss ?? null,
@@ -304,7 +333,8 @@ export async function main(argv = process.argv.slice(2)) {
     speakerIdentifiersIncluded: false,
     demographicMetadataIncluded: false,
     modelWeightsStoredPrivately: true,
-    modelType: "character-embedding-softmax-bigram",
+    modelType: "vanilla-rnn-next-token-with-character-bigram-baseline",
+    recurrentArchitectureVersion: "0.1.0",
     tokenizerType: "unicode-codepoint-bpe",
     architectureVersion: "0.1.0",
     hyperparameters: {

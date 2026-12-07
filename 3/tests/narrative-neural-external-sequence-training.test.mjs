@@ -6,10 +6,10 @@ import {
 } from "../scripts/train-narrative-neural-sequence-from-external-package.mjs";
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "../dist/index.js";
 
-function externalExample(id, task, label, split) {
+function externalExample(id, task, label, split, sequenceIndex = 0) {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
   const chapterIndex = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(task);
-  const workId = split + "-story-" + label.slice(-1);
+  const workId = split + "-story-" + task + "-" + label.slice(-1);
   return {
     id, task, text: "Fixture externo no publicable: " + task + " " + label,
     label, language: "es", variant: "es-ES",
@@ -22,7 +22,7 @@ function externalExample(id, task, label, split) {
       purpose,
       split
     },
-    continuity: { continuityId: workId, sequenceIndex: chapterIndex, sequenceOffset: chapterIndex },
+    continuity: { continuityId: workId, sequenceIndex, sequenceOffset: chapterIndex + sequenceIndex * 100 },
     rightsManifest: {
       provider: "fixture-provider", title: "fixture-title", authorOrRightsholder: "fixture-rightsholder",
       sourceUrl: "https://example.org/source", release: "fixture-release-1",
@@ -104,27 +104,33 @@ function externalExample(id, task, label, split) {
   };
 }
 const packageRows = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
-  externalExample("train-" + task + "-a", task, "class-a", "train"),
-  externalExample("train-" + task + "-b", task, "class-b", "train"),
-  externalExample("cal-" + task + "-a", task, "class-a", "calibration"),
-  externalExample("cal-" + task + "-b", task, "class-b", "calibration"),
-  externalExample("test-" + task + "-a", task, "class-a", "test"),
-  externalExample("test-" + task + "-b", task, "class-b", "test")
+  externalExample("train-" + task + "-a-0", task, "class-a", "train", 0),
+  externalExample("train-" + task + "-a-1", task, "class-a", "train", 1),
+  externalExample("train-" + task + "-b-0", task, "class-b", "train", 0),
+  externalExample("train-" + task + "-b-1", task, "class-b", "train", 1),
+  externalExample("cal-" + task + "-a-0", task, "class-a", "calibration", 0),
+  externalExample("cal-" + task + "-a-1", task, "class-a", "calibration", 1),
+  externalExample("cal-" + task + "-b-0", task, "class-b", "calibration", 0),
+  externalExample("cal-" + task + "-b-1", task, "class-b", "calibration", 1),
+  externalExample("test-" + task + "-a-0", task, "class-a", "test", 0),
+  externalExample("test-" + task + "-a-1", task, "class-a", "test", 1),
+  externalExample("test-" + task + "-b-0", task, "class-b", "test", 0),
+  externalExample("test-" + task + "-b-1", task, "class-b", "test", 1)
 ]);
 
 test("trains and evaluates the recurrent model from a rights-verified external package", () => {
   const result = trainNarrativeSequenceFromExternalPackage(packageRows, {
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 2, seed: 301207
   });
-  assert.equal(result.report.examples.train, 16);
-  assert.equal(result.report.examples.calibration, 16);
-  assert.equal(result.report.examples.test, 16);
+  assert.equal(result.report.examples.train, 32);
+  assert.equal(result.report.examples.calibration, 32);
+  assert.equal(result.report.examples.test, 32);
   assert.equal(result.report.sourceCount, 1);
   assert.equal(result.report.productionEligible, false);
   assert.equal(result.report.labelQuality, "external-weak-or-source-annotation-not-project-gold");
-  assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 16);
-  assert.equal(result.report.calibration.examples, 16);
-  assert.equal(result.report.evaluation.examples, 16);
+  assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 32);
+  assert.equal(result.report.calibration.examples, 32);
+  assert.equal(result.report.evaluation.examples, 32);
   assert.equal(result.report.privacy.rawTextWritten, false);
   assert.doesNotMatch(JSON.stringify(result.report), /Fixture externo no publicable/u);
 });
@@ -138,9 +144,9 @@ test("rejects train/test contamination by narrative work", () => {
   const contaminated = packageRows.map(row => ({
     ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
   }));
-  const trainingStory = contaminated.find(row => row.id === "train-character-a");
-  const testStoryA = contaminated.find(row => row.id === "test-character-a");
-  const testStoryB = contaminated.find(row => row.id === "test-character-b");
+  const trainingStory = contaminated.find(row => row.id === "train-character-a-0");
+  const testStoryA = contaminated.find(row => row.id === "test-character-a-0");
+  const testStoryB = contaminated.find(row => row.id === "test-character-b-0");
   testStoryA.provenance.workId = trainingStory.provenance.workId;
   testStoryA.continuity.continuityId = trainingStory.continuity.continuityId;
   testStoryA.continuity.sequenceIndex = 8;
@@ -163,12 +169,44 @@ test("rejects calibration/test work overlap before fitting or scoring",()=>{
   const contaminated=packageRows.map(row=>({
     ...row,provenance:{...row.provenance},continuity:{...row.continuity}
   }));
-  const calibrationStory=contaminated.find(row=>row.id==="cal-character-a");
-  const testStory=contaminated.find(row=>row.id==="test-character-a");
+  const calibrationStory=contaminated.find(row=>row.id==="cal-character-a-0");
+  const testStory=contaminated.find(row=>row.id==="test-character-a-0");
   calibrationStory.provenance.workId=testStory.provenance.workId;
   calibrationStory.continuity.continuityId=testStory.continuity.continuityId;
   calibrationStory.continuity.sequenceIndex=8;
   assert.throws(()=>trainNarrativeSequenceFromExternalPackage(contaminated,{
     tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301209
   }),/Fuga calibration\/test por obra/u);
+});
+
+test("requires eight distinct training works and two works per narrative task", () => {
+  const tooFewWorks = packageRows.map(row => ({
+    ...row,
+    provenance: { ...row.provenance },
+    continuity: { ...row.continuity }
+  }));
+  const trainRows = tooFewWorks.filter(row => row.provenance.split === "train");
+  const retainedWorks = new Set(trainRows.map(row => row.provenance.workId).slice(0, 4));
+  for (const [index, row] of trainRows.entries()) {
+    if (!retainedWorks.has(row.provenance.workId)) {
+      row.provenance.workId = "train-shared-work";
+      row.continuity.continuityId = "train-shared-work";
+      row.continuity.sequenceOffset = index * 10 + row.continuity.sequenceIndex;
+    }
+  }
+  assert.throws(() => trainNarrativeSequenceFromExternalPackage(tooFewWorks), /al menos ocho obras/u);
+
+  const oneWorkForTask = packageRows.map(row => ({
+    ...row,
+    provenance: { ...row.provenance },
+    continuity: { ...row.continuity }
+  }));
+  const eventTrain = oneWorkForTask.filter(row => row.provenance.split === "train" && row.task === "event");
+  const eventWork = eventTrain[0].provenance.workId;
+  for (const [index, row] of eventTrain.entries()) {
+    row.provenance.workId = eventWork;
+    row.continuity.continuityId = eventWork;
+    row.continuity.sequenceOffset = index * 10 + row.continuity.sequenceIndex;
+  }
+  assert.throws(() => trainNarrativeSequenceFromExternalPackage(oneWorkForTask), /al menos dos obras distintas/u);
 });

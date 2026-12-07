@@ -174,6 +174,32 @@ test("uses human-reviewed annotations for calibration and test without persistin
   assert.equal((await readdir(outputDir)).some(name => name.endsWith("examples.jsonl")), false);
 });
 
+test("rejects weak-only calibration and test labels in the human-gold path", async t => {
+  const root = await mkdtemp(join(tmpdir(), "comprension30-gold-reject-"));
+  const corpusDir = join(root, "corpus");
+  const outputDir = join(root, "output");
+  const fixtureWeakDir = join(root, "fixture-weak");
+  await mkdir(corpusDir, { recursive: true, mode: 0o700 });
+  await mkdir(outputDir, { recursive: true, mode: 0o700 });
+  await mkdir(fixtureWeakDir, { recursive: true, mode: 0o700 });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const fragmentsPath = join(corpusDir, "fragments.jsonl");
+  await writeFile(fragmentsPath, fragments().map(row => JSON.stringify(row)).join("\n") + "\n", {
+    encoding: "utf8", mode: 0o600, flag: "wx"
+  });
+  const weakPath = join(fixtureWeakDir, "weak-examples.jsonl");
+  await preparePrivateWeakPackage(fragmentsPath, weakPath, join(fixtureWeakDir, "weak-report.json"), "2026-12-07");
+  await writeFile(join(corpusDir, "examples.jsonl"), await readFile(weakPath), {
+    mode: 0o600, flag: "wx"
+  });
+  await assert.rejects(
+    runPrivateExternalNarrativeTraining({
+      corpusDir, outputDir, runId: "reject-weak-gold", inputKind: "reviewed-examples"
+    }),
+    /calibration debe contener exclusivamente anotaciones humanas\/source-annotation/u
+  );
+});
+
 test("rejects private corpus files readable by group or other users", async () => {
   const root = await mkdtemp(join(tmpdir(), "comprension30-private-mode-"));
   const corpusDir = join(root, "corpus");

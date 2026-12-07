@@ -1,5 +1,11 @@
 import { createHash } from "node:crypto";
+import { readFile, writeFile, mkdir, realpath, chmod, lstat } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
 
 const TASKS = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
 const PROJECT_EVIDENCE = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/scripts/prepare-narrative-neural-textgrid-package.mjs";
@@ -265,4 +271,86 @@ export function buildNarrativeExternalExamplesFromArea2TextGrid(records, manifes
       rawTextInReport: false, sourceTextsCopiedToPublicRepository: false
     })
   });
+}
+
+function within(root, candidate) {
+  const relative = path.relative(root, candidate);
+  return relative === "" || (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+}
+async function assertPrivateInput(filename, label) {
+  const absolute = path.resolve(filename);
+  const privateRoot = path.resolve(REPO_ROOT, "2/.private-training-corpus");
+  const rootInfo = await lstat(privateRoot);
+  if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink()) fail("el workspace privado DATA-148 no es un directorio regular.");
+  const [rootReal, targetReal] = await Promise.all([realpath(privateRoot), realpath(absolute)]);
+  if (!within(rootReal, targetReal)) fail(label + " debe permanecer dentro de 2/.private-training-corpus.");
+  const info = await lstat(absolute);
+  if (!info.isFile() || info.isSymbolicLink()) fail(label + " debe ser un archivo regular no simbólico.");
+  return absolute;
+}
+async function assertPrivateOutput(filename, label) {
+  const absolute = path.resolve(filename);
+  const repositoryReal = await realpath(REPO_ROOT);
+  const parentReal = await realpath(path.dirname(absolute));
+  if (within(repositoryReal, absolute) || within(repositoryReal, parentReal)) {
+    fail(label + " debe permanecer fuera del repositorio.");
+  }
+  try { await lstat(absolute); fail(label + " ya existe; no se sobrescriben salidas privadas."); }
+  catch (error) { if (error?.code !== "ENOENT") throw error; }
+  return absolute;
+}
+function parseJsonl(source, label) {
+  const lines = source.split(/\r?\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  if (!lines.length) fail(label + " está vacío.");
+  return lines.map((line, index) => {
+    if (!line.trim()) fail("línea vacía en " + label + ": " + (index + 1));
+    try { return JSON.parse(line); } catch { fail("JSON inválido en " + label + ": " + (index + 1)); }
+  });
+}
+export async function runArea2TextGridNarrativePackagePreparation({
+  inputPath, sequenceManifestPath, outputPath, reportPath
+}) {
+  if (![inputPath, sequenceManifestPath, outputPath, reportPath].every(value =>
+      typeof value === "string" && value.trim())) {
+    throw new TypeError("Se requieren rutas privadas para registros TextGrid, manifiesto, paquete e informe.");
+  }
+  const [input, manifestFile, output, reportFile] = await Promise.all([
+    assertPrivateInput(inputPath, "Los registros CoNSSA/TextGrid"),
+    assertPrivateInput(sequenceManifestPath, "El manifiesto DATA-148"),
+    assertPrivateOutput(outputPath, "El paquete COMPRENSIÓN-30"),
+    assertPrivateOutput(reportPath, "El informe agregado")
+  ]);
+  if (new Set([input, manifestFile, output, reportFile]).size !== 4) {
+    fail("cada entrada y salida debe usar una ruta distinta.");
+  }
+  const [inputBytes, manifestBytes] = await Promise.all([readFile(input), readFile(manifestFile)]);
+  const records = parseJsonl(new TextDecoder("utf-8", { fatal: true }).decode(inputBytes), "JSONL TextGrid");
+  const manifest = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes));
+  const prepared = buildNarrativeExternalExamplesFromArea2TextGrid(records, manifest);
+  const outputJsonl = prepared.examples.map(example => JSON.stringify(example)).join("\n") + "\n";
+  const reportJson = JSON.stringify(prepared.report, null, 2) + "\n";
+  await mkdir(path.dirname(output), { recursive: true, mode: 0o700 });
+  await mkdir(path.dirname(reportFile), { recursive: true, mode: 0o700 });
+  await chmod(path.dirname(output), 0o700);
+  await chmod(path.dirname(reportFile), 0o700);
+  await writeFile(output, outputJsonl, { encoding: "utf8", flag: "wx", mode: 0o600 });
+  await writeFile(reportFile, reportJson, { encoding: "utf8", flag: "wx", mode: 0o600 });
+  return Object.freeze({ status: "area2-textgrid-conssa-narrative-package-prepared",
+    sourceRecords: records.length, examples: prepared.examples.length,
+    tasks: prepared.report.tasks, outputPath: output, reportPath: reportFile,
+    rawTextWrittenToReport: false, rawTeiWrittenToOutput: false });
+}
+const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (invoked && import.meta.url === invoked) {
+  const [inputPath, sequenceManifestPath, outputPath, reportPath] = process.argv.slice(2);
+  try {
+    const result = await runArea2TextGridNarrativePackagePreparation({
+      inputPath, sequenceManifestPath, outputPath, reportPath
+    });
+    process.stdout.write(JSON.stringify(result) + "\n");
+  } catch (error) {
+    process.stderr.write(String(error?.message ?? error) + "\n");
+    process.exitCode = 1;
+  }
 }

@@ -36,3 +36,12 @@ La implementación del evaluador conserva agregados globales por tarea y métric
 ## Límites
 
 Esta corrección es una reparación de pruebas del formato de métricas. No mejora por sí misma la capacidad neuronal, no entrena el modelo y no cambia el estado de los gates DATA-30/EXTRACT-30 ni la aceptación de COMPRENSIÓN-30.
+
+
+## Verificación posterior a la corrección
+
+La nueva ejecución sobre el commit documentado terminó correctamente:
+- Integración transversal Áreas 1–2–3: [run 47786990050](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47786990050), **success**.
+- Integración narrativa Área 2–3: [run 47786990088](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47786990088), **success**.
+
+Con esto queda verificada la corrección de la aserción dentro de ambas integraciones. El workflow separado de adquisición/entrenamiento [run 47786990091](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47786990091) seguía en estado **pending**, sin jobs publicados al momento del sondeo; no se atribuye todavía ninguna adquisición, cobertura o entrenamiento nuevo a ese piloto.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -509,6 +509,10 @@ test("balances minority labels within each recurrent task without changing each 
   });
   const weights=model.exportArtifact().training.classLossWeights;
   assert.ok(weights["event:class-b"]>weights["event:class-a"]);
+  assert.ok(Math.abs(weights["event:class-b"]/weights["event:class-a"]-
+    Math.pow(8,NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT))<1e-10);
+  assert.equal(model.exportArtifact().training.classLossWeightExponent,NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT);
+  assert.ok(weights["event:class-b"]/weights["event:class-a"]>Math.sqrt(8));
   for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
     const entries=Object.entries(weights).filter(([key])=>key.startsWith(task+":"));
     const weightedMean=entries.reduce((sum,[key,weight])=>{

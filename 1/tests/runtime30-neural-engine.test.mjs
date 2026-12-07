@@ -44,6 +44,14 @@ test("allocates neural vocabulary proportionally to distinct script inventory an
     /non-negative integer counts/);
 });
 
+test("supports the expanded 8192-codepoint multilingual vocabulary budget and rejects overflow", () => {
+  const expanded = trainRuntime30NeuralModel(docs, { ...options, epochs: 1, maxVocabulary: 8192 });
+  assert.ok(expanded.vocabulary.length <= 8192);
+  assert.throws(() => trainRuntime30NeuralModel(docs, {
+    ...options, epochs: 1, maxVocabulary: 8193,
+  }), /between 8 and 8192/);
+});
+
 test("trains on approved documents and evaluates a disjoint holdout across all 30 base languages", () => {
   const trainingDocuments = LANGUAGE_CATALOG.map((language, index) => ({
     sourceId: "approved-training-" + language.tag,

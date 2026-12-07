@@ -71,7 +71,8 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     const fragment = fragments[index]!;
     if (!fragment || typeof fragment.id !== "string" || !fragment.id.trim() ||
         fragmentIds.has(fragment.id) || typeof fragment.text !== "string" || !fragment.text.trim() ||
-        typeof fragment.genre !== "string" || !fragment.language.trim() || !fragment.variant.trim() ||
+        typeof fragment.genre !== "string" || typeof fragment.language !== "string" || !fragment.language.trim() ||
+        typeof fragment.variant !== "string" || !fragment.variant.trim() ||
         !fragment.provenance || fragment.provenance.origin !== "external-corpus" ||
         fragment.provenance.rightsVerified !== true ||
         fragment.continuity?.continuityId !== fragment.provenance.workId ||

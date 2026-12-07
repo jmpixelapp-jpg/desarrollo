@@ -786,3 +786,6 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Commits: `60940a9` (tipo de procedencia), `cf9088e` (gate de admisión), `6d57fc5` (aislamiento), `dab7be4` (fixtures), `eec1327` (regresión de fuga), más el reporte y sus aserciones.
 - Área 2 debe proporcionar el mismo `canonicalWorkId` para todas las ediciones y traducciones de una obra; no inferirlo desde títulos ambiguos. Este contrato no admite ni descarga corpus por sí solo.
 - Pendiente CI y paquete narrativo privado real. Los fixtures de prueba son sintéticos y no cuentan como entrenamiento externo.
+
+- Endurecimiento adicional del contrato: el tipo TypeScript de `NarrativeNeuralExternalExample` ahora exige `provenance.canonicalWorkId` en compilación, además de la comprobación de runtime. Los tests también serializan JSONL con saltos de línea reales y verifican explícitamente la fuga train/calibration.
+- Commits finales de esta iteración: `1f6c74d` (diversidad por obra canónica), `718f96a` (corrección y cierre de regresión), `0c37693` (campo obligatorio en tipo externo).

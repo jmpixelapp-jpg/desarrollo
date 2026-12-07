@@ -14,6 +14,7 @@ on:
       - "2/scripts/prepare-external-training-corpus.mjs"
       - "2/data/external-training-sources/registry.json"
   pull_request:
+    types: [opened]
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
       - "2/scripts/acquire-aya-dataset-training.mjs"

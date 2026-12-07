@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: data241-eltec-rom-${ github.ref }
+  group: data241-eltec-rom-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,13 +44,13 @@ jobs:
 
       - name: Acquire all pinned ELTeC-ROM records into ephemeral private runner storage
         env:
-          OUTPUT_ROOT: ${ runner.temp }/data241-eltec-rom-v0.9.0
+          OUTPUT_ROOT: ${{ runner.temp }}/data241-eltec-rom-v0.9.0
         run: |
           node 2/scripts/prepare-eltec-rom-training-corpus.mjs --output "$OUTPUT_ROOT"
 
       - name: Verify aggregate receipt without printing source text
         env:
-          REPORT_PATH: ${ runner.temp }/data241-eltec-rom-v0.9.0/aggregate-report.json
+          REPORT_PATH: ${{ runner.temp }}/data241-eltec-rom-v0.9.0/aggregate-report.json
         run: |
           node --input-type=module <<'NODE'
           import assert from "node:assert/strict";
@@ -80,5 +80,5 @@ jobs:
       - name: Delete all downloaded source text and temporary records
         if: always()
         env:
-          OUTPUT_ROOT: ${ runner.temp }/data241-eltec-rom-v0.9.0
+          OUTPUT_ROOT: ${{ runner.temp }}/data241-eltec-rom-v0.9.0
         run: rm -rf "$OUTPUT_ROOT"

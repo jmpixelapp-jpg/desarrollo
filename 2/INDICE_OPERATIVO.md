@@ -410,3 +410,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+## DATA-242 — adquisición real de las 102 obras MCM ya aprobadas por RUNTIME-30 (2026-12-07)
+
+- Workflow #47921941870: **success**, 8/8 pruebas adversariales, adquisición completa y borrado de staging.
+- Manifiesto fijado: commit `9b46e42725b2a7409d057eed93498682a3801099`, tree `6247b3fae4607aeadf2a13d43e0cd4e90c230ba4`; exactamente 102 obras de la allowlist de Área 1, no el repositorio completo.
+- Métricas verificadas: 20.709.490 bytes; 16.781.355 puntos de código; 75.407 párrafos; 27 idiomas base; 35 tags exactos.
+- En este subconjunto faltan `da`, `id` y `ro`; las variantes se cuentan por locale exacto, sin inferencia.
+- Los textos estuvieron solo en staging privado temporal y fueron eliminados. DATA-242 prepara datos; no entrena pesos neuronales ni genera checkpoint. Entrenamiento real debe acreditarse en el workflow canónico de Área 1.
+- Ficha: [DATA-242](docs/DATA_242_RUNTIME30_APPROVED_MCM_PRIVATE_INGESTION.md).

@@ -8,10 +8,10 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.3.1" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.4.0" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "unicode-token-elman-rnn-bptt-multitask-v1" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -150,11 +150,27 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
     invariant(split === "evaluation" || example.provenance.purpose === "training", "Finalidad sintética inválida.");
   } else invariant(example.provenance.origin === "project-original", "Origen de datos no admitido.");
 }
-function tokenizeComplete(text: string): string[] {
-  return text.normalize("NFKC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
+const localeSegmenters = new Map<string, Intl.Segmenter>();
+
+function tokenizeComplete(text: string, locale = "und"): string[] {
+  const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+  try {
+    let segmenter = localeSegmenters.get(locale);
+    if (!segmenter) {
+      segmenter = new Intl.Segmenter(locale, { granularity: "word" });
+      localeSegmenters.set(locale, segmenter);
+    }
+    // Native Unicode word boundaries support scripts without whitespace word
+    // separators (CJK, Thai, Lao, Khmer, Myanmar, and others).
+    return Array.from(segmenter.segment(normalized), part => part.segment)
+      .filter(part => part.trim().length > 0);
+  } catch {
+    // Deterministic fallback when a BCP-47 locale is unavailable.
+    return normalized.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+  }
 }
-function tokenize(text: string, maxTokens: number): string[] {
-  const all = tokenizeComplete(text);
+function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
+  const all = tokenizeComplete(text, locale);
   if (all.length <= maxTokens) return all;
   // Uniform ordered sampling spans the whole document instead of dropping its middle.
   const sampled: string[] = [];
@@ -165,34 +181,13 @@ function tokenize(text: string, maxTokens: number): string[] {
   return sampled;
 }
 
-/**
- * Builds a bounded training window without allowing old chapters to crowd out
- * the span whose label is being learned. Keep the complete current span when it
- * fits; fill remaining capacity with the most recent preceding narrative tokens.
- * If the current span alone is too long, retain the existing document-wide
- * uniform sampler so its beginning, middle and ending remain represented.
- */
-export function sampleNarrativeContextTokens(
-  priorContext: string,
-  currentText: string,
-  maxTokens: number
-): readonly string[] {
-  invariant(typeof priorContext === "string" && typeof currentText === "string" &&
-    currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
-    maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
-  const current = tokenizeComplete(currentText);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens));
-  const prior = tokenizeComplete(priorContext);
-  const availablePrior = maxTokens - current.length;
-  return Object.freeze([...prior.slice(-availablePrior), ...current]);
-}
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
 }
-export function sampleNarrativeSequenceTokens(text: string, maxTokens: number): readonly string[] {
+export function sampleNarrativeSequenceTokens(text: string, maxTokens: number, locale = "und"): readonly string[] {
   invariant(typeof text === "string" && Number.isSafeInteger(maxTokens) && maxTokens >= 8 && maxTokens <= 256,
     "Texto o límite de muestreo inválido.");
-  return Object.freeze(tokenize(text, maxTokens));
+  return Object.freeze(tokenize(text, maxTokens, locale));
 }
 function tokenVector(token: string, size: number, seed: number): number[] {
   const result = new Array<number>(size).fill(0);
@@ -357,7 +352,7 @@ export class NarrativeNeuralSequenceEngine {
     const continuityContext=buildContinuityContexts(examples);
     const vectors=examples.map(ex=>[
       ...languageConditionTokens(ex.language,ex.variant),
-      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2)
+      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2,ex.variant)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
@@ -526,7 +521,7 @@ export class NarrativeNeuralSequenceEngine {
     }
     // La inferencia de memoria debe recorrer el documento completo: el muestreo uniforme
     // solo se permite al construir ejemplos de entrenamiento, nunca al leer capítulos.
-    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text)];
+    const tokens=[...languageConditionTokens(language,variant),...tokenizeComplete(text,variant)];
     const operations=tokens.length*this.#artifact.hiddenSize*(this.#artifact.tokenSize+this.#artifact.hiddenSize);
     invariant(Number.isSafeInteger(operations)&&operations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
       "El documento excede el presupuesto de inferencia secuencial; dividirlo en capítulos o fragmentos menores.");

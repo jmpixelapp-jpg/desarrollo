@@ -3860,3 +3860,45 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La suite sintética/de política y la integración entre áreas en el commit `b47420ab` finalizaron correctamente.
 
 **Alcance simultáneo:** se mantienen activos los cuatro frentes: adquisición y perfiles estadísticos; entrenamiento neuronal propio; recursos y análisis lingüístico especializado; integración, ledger y evaluación. Esta corrección mejora la reproducibilidad del motor neuronal, pero no constituye por sí sola un avance de comprensión lingüística ni cambia las métricas de corpus.
+
+## 2026-12-07 — primer ciclo completo de adquisición y entrenamiento RUNTIME-30
+
+**Evidencia:** GitHub Actions run [47754018866](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47754018866), job \`146413155345\`, terminó \`success\`. La adquisición/entrenamiento ejecutó el commit de su workflow y completó la limpieza de temporales.
+
+### Adquisición y motor estadístico
+- Se adquirieron y validaron individualmente las **141 entradas** de la allowlist vigente; los registros de adquisición alcanzaron los 30 idiomas base. La cifra 141 corresponde a fuentes/segmentos autorizados que efectivamente contribuyeron a este ciclo, no solo a candidatas.
+- El perfil estadístico se reconstruyó desde cero con **141 fuentes** y perfiles para **30 idiomas base**.
+- La validación de caracteres reportó cobertura de puntos de código por idioma; esa métrica mide cobertura ortográfica del inventario observado, no comprensión ni calidad gramatical.
+- Las variantes aparecen en la procedencia de algunas fuentes, pero el propio informe indica \`variantTrainingStatus: not-trained-separately\`; no se declara entrenamiento independiente de 97 variantes.
+
+### Motor neuronal propio
+- Entrenamiento inicial real completado: arquitectura \`runtime30-position-aware-char-context-v4\`, versión \`0.4.0\`, 30 embeddings de idioma base.
+- **1.430.846 ejemplos** de entrenamiento, **1 época**, ventana contextual de 8 puntos de código y vocabulario de 6.295 unidades.
+- Pérdida final de entrenamiento: \`3.629294390629845\`; evaluación holdout: **3.057.068 ejemplos**, NLL media \`3.408183061272604\`.
+- Checkpoint neuronal temporal: SHA-256 \`74456e342b5c20565117cb1f55efda200fe5442257bc87efe2e95be496bc74f9\`, 2.213.216 bytes.
+- Este resultado acredita entrenamiento e inferencia ortográfica de siguiente punto de código; no acredita análisis neuronal morfosintáctico, semántico ni pragmático.
+
+### Motor lingüístico especializado
+- Preentrenamiento de corpus completado con **1.692 documentos** en 30 idiomas base.
+- Nueve capas entrenadas: morfología, sintaxis, relaciones gramaticales, semántica, relaciones semánticas, pragmática, pragmática cultural, idiomatismos y ambigüedad.
+- Checkpoint temporal: SHA-256 \`206d6e729c7ba53ce1658b1125826bedea65c7e3d47a2605ea5e3da85c52263e\`, 13.150.186 bytes.
+- Estas señales son perfiles distribucionales de preentrenamiento, no parses gold ni comprensión profunda demostrada.
+
+### Privacidad, persistencia y limitaciones
+- El informe de ejecución confirma \`rawTextPersisted: false\` y \`rawTextUploaded: false\`; el paso final de limpieza terminó correctamente.
+- **La persistencia privada remota NO quedó configurada:** las variables \`RUNTIME30_CHECKPOINT_STORE_URL\`, \`RUNTIME30_CHECKPOINT_STORE_TOKEN\` y \`RUNTIME30_CHECKPOINT_ENCRYPTION_KEY\` estaban vacías. El workflow entrenó desde cero, eliminó los artefactos temporales y no afirma entrenamiento incremental persistente. Los hashes anteriores son trazabilidad de esa ejecución, no una ubicación de recuperación.
+- Los cuatro frentes siguen abiertos. No se ha evaluado ni aceptado internamente ninguna de las 97 etiquetas por el mero hecho de entrenar los 30 idiomas base.
+- El entrenamiento y holdout ortográficos no sustituyen las evaluaciones IA por seis dimensiones y cinco escenarios del ledger.
+
+### Siguiente tanda simultánea
+1. Configurar almacenamiento privado cifrado con secretos válidos y probar restauración/reanudación real antes de afirmar persistencia.
+2. Ampliar el presupuesto de entrenamiento con evaluación por idioma y controles de desequilibrio; investigar inventarios de caracteres no cubiertos (especialmente japonés, chino, coreano, persa y urdu).
+3. Convertir los perfiles especialistas en señales utilizables por capas de runtime con abstención explícita y recursos de idioma/variante exactos.
+4. Ejecutar la matriz IA 97 tags × 6 dimensiones × 5 escenarios, registrar evidencia por celda y corregir regresiones.
+5. Mantener build, suite de regresión y matriz Node.js 26 en Ubuntu/macOS/Windows como gates obligatorios.
+
+### Cambios del ledger de evaluación — 2026-12-07
+- Se optimizó \`createRuntime30AIEvaluationReport\`: los casos ahora se indexan una vez por tag exacto en lugar de filtrar la lista completa para cada uno de los 97 tags.
+- Se añadió una prueba de carga con 20.000 casos que comprueba que los duplicados de una misma celda no inflan cobertura ni aceptación.
+- Commits: \`aee2ab0c620be8db0f2ce0fd6074e25b59b1ba87\` (optimización) y \`e598c1be6fe4794d6c196fd22902515b5c3f8cd7\` (prueba).
+- La validación CI de esos commits está en ejecución; no se declara aprobada hasta recibir su resultado final.

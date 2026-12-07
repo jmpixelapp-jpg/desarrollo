@@ -113,6 +113,7 @@ function trainClassificationOne(model, vocab, example, options, taskIndex) {
   const probabilities = softmax(logits);
   const loss = -Math.log(Math.max(probabilities[expected], 1e-12));
   const hiddenGradient = new Float64Array(model.embeddingSize);
+  const encoderWeightsBeforeUpdate = model.encoderWeights.map(row => Float64Array.from(row));
   const rate = options.learningRate;
   for (let k=0;k<labels.length;k++) {
     const gradient = probabilities[k] - (k === expected ? 1 : 0);
@@ -130,7 +131,7 @@ function trainClassificationOne(model, vocab, example, options, taskIndex) {
     model.encoderBias[i] -= rate * preActivationGradient[i];
     for (let j=0;j<model.embeddingSize;j++) {
       model.encoderWeights[i][j] -= rate * preActivationGradient[i] * combined[j];
-      const contribution = model.encoderWeights[i][j] * preActivationGradient[i];
+      const contribution = encoderWeightsBeforeUpdate[i][j] * preActivationGradient[i];
       taskGradient[j] += contribution;
       for (const id of source) embeddingGradient[id][j] += contribution / source.length;
     }

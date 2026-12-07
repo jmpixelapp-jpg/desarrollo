@@ -319,6 +319,66 @@
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
       }
+    },
+    {
+      "datasetId": "eltec-rom-v0.9.0",
+      "datasetUrl": "https://github.com/COST-ELTeC/ELTeC-rom/tree/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d",
+      "releaseUrl": "https://doi.org/10.5281/zenodo.4662599",
+      "use": "Romanian public-domain text for private RUNTIME-30 statistical and neural training; not DATA-30 owned writing or product corpus",
+      "status": "approved-pinned-public-domain-text-per-release",
+      "languageBase": "ro",
+      "workLicense": "public-domain-per-ELTeC-rom-v0.9.0-README",
+      "collectionLicense": "CC-BY-4.0-for-TEI-markup-only; markup excluded from training text",
+      "repository": "COST-ELTeC/ELTeC-rom",
+      "pinnedCommit": "d88f336cbe1606d804621f8c7a5d5eb7b1e3176d",
+      "expectedWorkCount": 95,
+      "sourcePathPattern": "level1/ROM001.xml through level1/ROM095.xml",
+      "requiredChecks": [
+        "exact pinned commit",
+        "exact file size and Git blob SHA-1",
+        "UTF-8 decoding",
+        "TEI xml:lang=ro and xml:id match",
+        "first edition year 1840-1920",
+        "extract body paragraphs only",
+        "record SHA-256 of raw XML and extracted text",
+        "document-level identity retained for holdout"
+      ],
+      "trainingAdapter": "../1/scripts/acquire-train-approved-literature-runtime30.mjs",
+      "sourcePolicy": "../1/scripts/external-corpus-policy.mjs",
+      "privateTextPersistenceAllowed": false,
+      "data30InventoryEffect": "none",
+      "originalAuthorshipEffect": "none",
+      "regionalVariantInferenceAllowed": false,
+      "notes": [
+        "The ELTeC-rom README explicitly states all included texts are public domain and separately licenses textual markup under CC BY 4.0.",
+        "Only extracted body text is sent to training; CC-BY TEI markup is not used as model text.",
+        "No Romanian regional tag is inferred from this base-language collection.",
+        "The release README does not name a jurisdiction for its public-domain declaration; the registry preserves that uncertainty rather than inferring Romanian or US law."
+      ],
+      "rightsJurisdiction": "not-specified-by-release"
+    },
+    {
+      "datasetId": "project-madurai-tamil",
+      "datasetUrl": "https://www.projectmadurai.org/",
+      "use": "Potential Tamil source; no training or acquisition until per-work PD evidence and terms for transformed/private training use are confirmed",
+      "status": "candidate-pending-per-work-rights-and-header-conditions",
+      "languageBase": "ta",
+      "rightsEvidenceUrl": "https://www.projectmadurai.org/faq.html",
+      "distributionTermsUrl": "https://www.projectmadurai.org/",
+      "requiredChecks": [
+        "verify each work is public domain rather than consent-only",
+        "confirm the exact Unicode UTF-8 edition",
+        "retain full attribution/header and credits in provenance",
+        "confirm private training/derivative processing terms with coordinators where ambiguous",
+        "exclude TSCII unless a verified conversion is available"
+      ],
+      "trainingAllowed": false,
+      "data30InventoryEffect": "none",
+      "regionalVariantInferenceAllowed": false,
+      "notes": [
+        "Project Madurai states its collection mixes public-domain works and works included with author consent.",
+        "The website permits redistribution with header intact and asks third parties to contact coordinators before online distribution; this does not automatically establish every training use."
+      ]
     }
   ],
   "storage": {

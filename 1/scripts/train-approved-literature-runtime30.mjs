@@ -102,14 +102,17 @@ function sourceMetadata(source,acquired){
   languageName:source.languageName,
   locale:source.locale??source.expectedLanguage??source.languageBase,
   sourceId:source.sourceId,
-  title:source.title,
-  author:source.author,
+  title:acquired.title??source.title,
+  author:acquired.author??source.author,
+  firstEditionYear:acquired.firstEditionYear??null,
   sourceType:source.sourceType,
   workLicense:source.workLicense,
   collectionLicense:source.collectionLicense??null,
   jurisdiction:source.rightsJurisdiction??"United States",
   sourceUrl:acquired.sourceUrl,
   rightsProofUrl:acquired.proofUrl,
+  sourceProofUrl:acquired.sourceProofUrl??null,
+  recordCount:acquired.recordCount??null,
   rawSourceSha256:acquired.rawSha256,
   normalizedTextSha256:acquired.textSha256,
   sampleSha256:acquired.sampleSha256,
@@ -119,6 +122,12 @@ function sourceMetadata(source,acquired){
   holdoutCodePoints:acquired.holdoutCodePoints,
   ocr:acquired.ocr??null
  };
+}
+export function classifyRuntime30WorkSplit(source){
+ if(source?.sourceType!=="eltec-rom-xml")return "within-work";
+ const match=/^eltec-rom-rom(\d{3})$/u.exec(String(source.sourceId??""));
+ if(!match)fail("ELTeC Romanian work source ID is not canonical.","SOURCE_MANIFEST_MISMATCH");
+ return Number(match[1])%5===0?"whole-work-holdout":"whole-work-training";
 }
 export function capRuntime30NeuralTrainingDocuments(documents,maxCodePointBudget){
  if(!Array.isArray(documents)||documents.length===0||!Number.isSafeInteger(maxCodePointBudget)||maxCodePointBudget<1){
@@ -221,10 +230,13 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const neuralTrainingDocuments=[];
  const specialistTrainingDocuments=[];
  const neuralHoldoutDocuments=[];
+ const eltecRomHoldoutDocuments=[];
  const probeSamples=new Map();
  const holdoutSamples=new Map();
  const languageSeen=new Set();
  const languageSampleCodePoints=new Map();
+ const eltecRomTrainingWorkIds=[];
+ const eltecRomHoldoutWorkIds=[];
  const runtimeProbe=dependencies.runtimeProfileProbe??processLanguageDocument;
  const runtimeOptions={
   maxCodePoints,
@@ -240,9 +252,12 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    languageSampleCodePoints.set(source.languageBase,(languageSampleCodePoints.get(source.languageBase)??0)+sampleCodePoints);
    const sampleHash=sha256(new TextEncoder().encode(sample));
    const codePoints=Array.from(sample);
-   const split=splitRuntime30TrainingHoldout(codePoints);
-   const trainingCodePoints=split.training;
-   const holdoutCodePoints=split.holdout;
+   const partition=classifyRuntime30WorkSplit(source);
+   const wholeWorkHoldout=partition==="whole-work-holdout";
+   const wholeWorkTraining=partition==="whole-work-training";
+   const split=partition==="within-work"?splitRuntime30TrainingHoldout(codePoints):null;
+   const trainingCodePoints=split?split.training:(wholeWorkHoldout?[]:codePoints);
+   const holdoutCodePoints=split?split.holdout:(wholeWorkHoldout?codePoints:[]);
    sourceRows.push(sourceMetadata(source,{
     ...acquired,
     sampleSha256:sampleHash,
@@ -250,22 +265,44 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
     holdoutCodePoints:holdoutCodePoints.length
    }));
    const sourceVersionId=source.sourceId+"@"+sampleHash+"@"+sha256(license).slice(0,16);
-   for(const segment of split.trainingSegments){
+   const trainingSegments=split?split.trainingSegments:(wholeWorkTraining?[codePoints]:[]);
+   for(const segment of trainingSegments){
     const segmentText=segment.join("");
     const trainingDocument={sourceId:sourceVersionId,languageTag:source.languageBase,text:segmentText};
     neuralTrainingDocuments.push(trainingDocument);
     specialistTrainingDocuments.push(trainingDocument);
    }
-   const heldOutSegments=split.holdoutSegments.map(segment=>segment.join(""));
-   for(const segmentText of heldOutSegments){
-    neuralHoldoutDocuments.push({sourceId:sourceVersionId,languageTag:source.languageBase,text:segmentText});
+   let heldOutSegments=split?split.holdoutSegments.map(segment=>segment.join("")):[];
+   if(wholeWorkHoldout){
+    heldOutSegments=Array.from({length:4},(_,index)=>{
+     const start=Math.floor(index*codePoints.length/4);
+     const end=Math.floor((index+1)*codePoints.length/4);
+     return codePoints.slice(start,end).join("");
+    }).filter(segment=>segment.length>0);
+    eltecRomHoldoutDocuments.push({sourceId:sourceVersionId+"@whole-work-holdout",languageTag:source.languageBase,text:sample});
+    eltecRomHoldoutWorkIds.push(source.sourceId);
+   }else if(wholeWorkTraining){
+    eltecRomTrainingWorkIds.push(source.sourceId);
+   }else{
+    for(const segmentText of heldOutSegments){
+     neuralHoldoutDocuments.push({sourceId:sourceVersionId,languageTag:source.languageBase,text:segmentText});
+    }
    }
-   const probe=split.trainingSegments[0]?.slice(0,2000).join("")??"";
-   if(probe.length===0||heldOutSegments.length===0||heldOutSegments.some(segment=>segment.length===0))fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
-   const existingProbe=probeSamples.get(source.languageBase)??"";
-   probeSamples.set(source.languageBase,(existingProbe+"\n"+probe).slice(0,12000));
-   const existingHoldout=holdoutSamples.get(source.languageBase)??[];
-   holdoutSamples.set(source.languageBase,[...existingHoldout,...heldOutSegments]);
+   const probe=trainingSegments[0]?.slice(0,2000).join("")??"";
+   if((partition==="within-work"&&(probe.length===0||heldOutSegments.length===0))||
+      (wholeWorkHoldout&&heldOutSegments.length===0)||
+      (wholeWorkTraining&&probe.length===0)||
+      heldOutSegments.some(segment=>segment.length===0)){
+    fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
+   }
+   if(probe.length>0){
+    const existingProbe=probeSamples.get(source.languageBase)??"";
+    probeSamples.set(source.languageBase,(existingProbe+"\n"+probe).slice(0,12000));
+   }
+   if(heldOutSegments.length>0){
+    const existingHoldout=holdoutSamples.get(source.languageBase)??[];
+    holdoutSamples.set(source.languageBase,[...existingHoldout,...heldOutSegments]);
+   }
    languageSeen.add(source.languageBase);
    dependencies.onProgress?.(Object.freeze({
     event:"source-acquired-and-validated",
@@ -288,8 +325,12 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  });
  if(validation.languagesRuntimeValidated!==30||validation.trainingPerformed!==false)fail("Source ingestion did not complete the 30-language validation pass.","RUNTIME30_ACQUISITION_INCOMPLETE");
  if(languageSeen.size!==30||sourceRows.length!==validation.worksAcquired||sourceRows.some(row=>!allowedSources.has(row.sourceId)))fail("Training input coverage does not match the successfully acquired authorized source set.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
+ const eltecRomTrainSet=new Set(eltecRomTrainingWorkIds);
+ if(eltecRomHoldoutWorkIds.some(sourceId=>eltecRomTrainSet.has(sourceId)))fail("ELTeC Romanian train/holdout work identities overlap.","RUNTIME_HOLDOUT_SOURCE_LEAKAGE");
+ if(eltecRomTrainingWorkIds.length+eltecRomHoldoutWorkIds.length!==sourceRows.filter(row=>row.sourceType==="eltec-rom-xml").length)fail("ELTeC Romanian work partition omitted an acquired work.","RUNTIME_HOLDOUT_SPLIT_INVALID");
+ if(eltecRomTrainingWorkIds.length>0&&eltecRomHoldoutWorkIds.length===0)fail("ELTeC Romanian source set has no whole-work holdout.","RUNTIME_HOLDOUT_SPLIT_INVALID");
  if(!Array.isArray(validation.sourceFailures)||validation.sourceFailures.some(item=>!allowedSources.has(item.sourceId)||!/^SOURCE_HTTP_5\d\d$/u.test(item.errorCode)))fail("Acquisition quarantine contains an unapproved source or failure class.","RUNTIME30_SOURCE_FAILURE_REPORT_INVALID");
- const currentSourceVersionIds=new Set(sourceRows.map(row=>{
+ const currentSourceVersionIds=new Set(sourceRows.filter(row=>row.trainingCodePoints>0).map(row=>{
   const source=allowedSources.get(row.sourceId);
   const license=source?.collectionLicense??source?.workLicense??"";
   return row.sourceId+"@"+row.sampleSha256+"@"+sha256(license).slice(0,16);
@@ -384,6 +425,13 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  selectedNeuralDocuments.length=0;
  const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
  const neuralHoldoutVocabularyCoverage=evaluateRuntime30NeuralVocabularyCoverage(neuralCheckpoint,neuralHoldoutDocuments);
+ const eltecRomEvaluationSourceIds=new Set(eltecRomHoldoutDocuments.map(document=>document.sourceId));
+ const eltecRomDocumentHoldoutEvaluation=eltecRomHoldoutDocuments.length>0
+  ?evaluateRuntime30NeuralModel(neuralCheckpoint,eltecRomHoldoutDocuments,{authorizedEvaluationSourceIds:eltecRomEvaluationSourceIds,requireDisjointSources:true})
+  :null;
+ const eltecRomDocumentHoldoutVocabularyCoverage=eltecRomHoldoutDocuments.length>0
+  ?evaluateRuntime30NeuralVocabularyCoverage(neuralCheckpoint,eltecRomHoldoutDocuments,{authorizedEvaluationSourceIds:eltecRomEvaluationSourceIds,requireDisjointSources:true})
+  :null;
  dependencies.onProgress?.(Object.freeze({event:"neural-training-completed",languageCount:neuralCheckpoint.languageTags.length,trainingExamples:neuralCheckpoint.training.examples,epochs:neuralCheckpoint.epochs,finalLoss:neuralCheckpoint.training.finalLoss,holdoutExamples:neuralHoldoutEvaluation.examples,holdoutNll:neuralHoldoutEvaluation.meanNegativeLogLikelihood}));
  neuralHoldoutDocuments.length=0;
  const previousSpecialistLedger=new Set((previousCheckpointBundle?.sourceLedger??[]).map(item=>item.sourceVersionId));
@@ -415,7 +463,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  if([neuralCheckpointPath,checkpointBundlePath,specialistCheckpointPath].some(target=>target===outputPath||target===reportPath)||new Set([outputPath,reportPath,neuralCheckpointPath,specialistCheckpointPath,checkpointBundlePath]).size!==5)fail("Private checkpoint paths collide with another output.","OUTPUT_PATH_COLLISION");
  const checkpointBundle={
   schema:"runtime30-private-checkpoint-bundle/1",
-  sourceLedger:sourceRows.map(row=>{
+  sourceLedger:sourceRows.filter(row=>row.trainingCodePoints>0).map(row=>{
    const source=allowedSources.get(row.sourceId);
    const license=source?.collectionLicense??source?.workLicense??"";
    return {sourceVersionId:row.sourceId+"@"+row.sampleSha256+"@"+sha256(license).slice(0,16),sourceId:row.sourceId,languageBase:row.languageBase,sampleSha256:row.sampleSha256,license};
@@ -479,8 +527,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  }
  const withinWorkHoldoutEvaluation={
   status:holdoutRecordsScored===30?"complete":"partial",
-  method:"interleaved-16-contiguous-blocks-reserving-every-fourth-block-with-boundary-preservation",
-  scope:"same-source interleaved internal holdout; not independent external gold",
+  method:"source-specific holdout: interleaved blocks for legacy sources and four contiguous evaluation-only segments per whole-work ELTeC holdout novel",
+  scope:"ELTeC Romanian holdout novels are excluded entirely from training; legacy sources retain internal block holdout; not independent human gold",
   scoreInterpretation:"unnormalized ranking diagnostics; score margins are not calibrated probabilities or confidence",
   recordsEvaluated:holdoutRecordsScored,
   languagesEvaluated:perLanguageHoldout.length,
@@ -635,8 +683,11 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   runtimeEngineBundleChecks,
   runtimeEngineBundleLanguagesVerified,
   authorizedSourceCount:ownerRegistry.sources.length,
-  worksTrained:sourceRows.length,
+  worksAcquired:sourceRows.length,
+  worksTrained:sourceRows.filter(row=>row.trainingCodePoints>0).length,
+  eltecRomWorksReservedForIndependentHoldout:eltecRomHoldoutWorkIds.length,
   sourcesPerLanguage:Object.fromEntries(EXPECTED_LANGUAGES.map(language=>[language,sourceRows.filter(row=>row.languageBase===language).length])),
+  trainedSourcesPerLanguage:Object.fromEntries(EXPECTED_LANGUAGES.map(language=>[language,sourceRows.filter(row=>row.languageBase===language&&row.trainingCodePoints>0).length])),
   sourceLocaleDeclaredLabels,
   sourceLocaleUnmappedLabels,
   sourceLocaleCoverage,
@@ -645,11 +696,22 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   variantTrainingStatus:"not-trained-separately; all corpus documents are assigned to their 30 base-language profiles",
   allThreeEnginesExecutedPerLanguage:runtimeEngineBundleLanguagesVerified===30,
   withinWorkHoldoutEvaluation,
+  eltecRomDocumentHoldout:{
+   strategy:"deterministic whole-work holdout: every fifth ROMnnn work ID is reserved entirely for evaluation",
+   acquiredWorks:eltecRomTrainingWorkIds.length+eltecRomHoldoutWorkIds.length,
+   trainingWorks:eltecRomTrainingWorkIds.length,
+   holdoutWorks:eltecRomHoldoutWorkIds.length,
+   disjointWorkIds:eltecRomHoldoutWorkIds.every(sourceId=>!eltecRomTrainSet.has(sourceId)),
+   holdoutSourceIds:eltecRomHoldoutWorkIds
+  },
+  eltecRomIndependentNeuralEvaluation:eltecRomDocumentHoldoutEvaluation,
+  eltecRomIndependentVocabularyCoverage:eltecRomDocumentHoldoutVocabularyCoverage,
   holdoutSplit:{
-   strategy:"interleaved-contiguous-blocks-with-separate-sequences",
+   strategy:"source-specific split: ELTeC-rom uses whole-work holdout; other approved works retain interleaved contiguous-block holdout",
    blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,
-   scope:"within-each-allowlisted-work",disjoint:true,
-   sequenceBoundaryPolicy:"each-contiguous-block-is-a-separate-training-record-and-neural-sequence"
+   scope:"ELTeC-rom: entire works; other sources: within-work blocks",
+   disjoint:true,
+   sequenceBoundaryPolicy:"each contiguous block is a separate training record; held-out ELTeC novels are never supplied to gradient updates"
   },
   neuralModelTrained:true,
   neuralModel:{
@@ -663,7 +725,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    finalLoss:neuralCheckpoint.training.finalLoss,
    lossByEpoch:neuralCheckpoint.training.lossByEpoch,
    holdoutEvaluation:neuralHoldoutEvaluation,
-   holdoutScope:"interleaved 25 percent of each same allowlisted literary work per language; each contiguous block evaluated as a separate sequence; internal diagnostic, not independent gold",
+   holdoutScope:"general evaluation uses interleaved blocks for sources without document-level reservation; ELTeC Romanian whole-novel holdout is evaluated separately with disjoint source IDs; neither is independent human gold",
    manifestSha256:neuralCheckpoint.manifestSha256,
    checkpointSha256:neuralCheckpointSha256,
    checkpointBytes:neuralCheckpointBytes,

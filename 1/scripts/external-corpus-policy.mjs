@@ -53,6 +53,10 @@ const GUTENBERG = new Map([
     expectedLanguage:"Danish",authorDeathYear:1931
   }]
 ]);
+const ELTEC_ROM_REPOSITORY = "COST-ELTeC/ELTeC-rom";
+const ELTEC_ROM_COMMIT = "d88f336cbe1606d804621f8c7a5d5eb7b1e3176d";
+const ELTEC_ROM_README = "https://raw.githubusercontent.com/COST-ELTeC/ELTeC-rom/" + ELTEC_ROM_COMMIT + "/README.md";
+const ELTEC_ROM_DOI = "https://doi.org/10.5281/zenodo.4662599";
 const INDONESIAN_SOURCE_ID = "commons-id-si-djamin-dan-si-djohan-1918";
 const INDONESIAN_SOURCE_URL = "https://upload.wikimedia.org/wikipedia/commons/3/33/Si_Djamin_dan_si_Djohan.pdf";
 
@@ -139,6 +143,31 @@ export function assertApprovedTestValidationSource(source) {
           "/pg" + approved.ebookId + ".txt")) ||
         source.rightsProofUrl !== "https://www.gutenberg.org/ebooks/" + approved.ebookId) {
       rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Project Gutenberg source does not match a specifically verified book and rights record.");
+    }
+    return true;
+  }
+  if (source.sourceType === "eltec-rom-xml") {
+    const match = /^level1\/(ROM\d{3})\.xml$/u.exec(String(source.path ?? ""));
+    const id = match?.[1];
+    const expectedSourceId = id ? "eltec-rom-" + id.toLowerCase() : "";
+    const expectedUrl = id
+      ? "https://raw.githubusercontent.com/" + ELTEC_ROM_REPOSITORY + "/" + ELTEC_ROM_COMMIT + "/level1/" + id + ".xml"
+      : "";
+    if (source.languageBase !== "ro" || source.languageName !== "Romanian" ||
+        source.iso6393 !== "ron" || source.locale !== "ro" ||
+        (source.languageTag !== undefined && source.languageTag !== "ro") ||
+        source.sourceId !== expectedSourceId ||
+        source.sourceRepo !== ELTEC_ROM_REPOSITORY || source.sourceCommit !== ELTEC_ROM_COMMIT ||
+        source.sourceUrl !== expectedUrl ||
+        source.rightsProofUrl !== ELTEC_ROM_README || source.sourceProofUrl !== ELTEC_ROM_DOI ||
+        source.workLicense !== "Public domain (ELTeC-rom v0.9.0 release declaration)" ||
+        source.collectionLicense !== "CC-BY-4.0 (TEI markup only; not used as training text)" ||
+        source.publicDomainVerified !== true || source.rightsJurisdiction !== "not-specified-by-release" ||
+        !/^[a-f0-9]{40}$/u.test(String(source.blobSha ?? "")) ||
+        !Number.isSafeInteger(source.blobSize) || source.blobSize < 1 || source.blobSize > 2 * 1024 * 1024 ||
+        source.trainingSampleCodePointLimit !== 4000) {
+      rejectSource(id ?? "unknown", "SOURCE_NOT_ALLOWLISTED",
+        "ELTeC-rom entry is not pinned to a verified Romanian public-domain TEI work and the v0.9.0 release.");
     }
     return true;
   }

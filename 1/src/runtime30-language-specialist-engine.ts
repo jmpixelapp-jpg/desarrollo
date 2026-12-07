@@ -133,12 +133,21 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     });
     if (result.status === "rejected" || result.status === "unavailable") {
       const failure = result as LanguageDocumentRuntimeFailure;
+      // A missing reviewed parser/resource must not suppress the independent
+      // self-supervised checkpoint signal. Keep it explicitly provisional and
+      // never run it for a rejected input.
+      const safeDistributionalInput = typeof request.text === "string" &&
+        request.text.length > 0 && request.text.length <= 1_048_576 &&
+        Array.isArray(request.requestedLayers);
+      const distributional = this.#corpusPretraining && safeDistributionalInput
+        ? this.#buildDistributionalEvidence(request, requestSequence, failure.engineVersion)
+        : [];
       return {
         engine: "linguistic-specialist",
         engineVersion: failure.engineVersion,
-        evidence: [],
+        evidence: distributional,
         // Runtime error messages may echo source fragments; expose only the stable error code.
-        diagnostics: [failure.error.code + ": analysis rejected; details withheld to protect source text."],
+        diagnostics: [failure.error.code + ": analysis unavailable; details withheld to protect source text."],
       };
     }
     const complete = result as LanguageDocumentRuntimeComplete;
@@ -345,7 +354,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
           scoreCalibrated: false,
         },
         scoreMeaning: "count of matching SHA-256 feature keys; not a probability, correctness score, or linguistic confidence",
-        sourceKind: "runtime-observation",
+        sourceKind: "authorized-statistical-profile",
         resourceVersion: checkpoint.schema,
         provenance: [
           "authorized-CC0-or-public-domain-corpus-pretraining",

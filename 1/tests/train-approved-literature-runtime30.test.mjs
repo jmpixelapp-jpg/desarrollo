@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout,capRuntime30NeuralTrainingDocuments,resolveRuntime30NeuralEpochs} from "../scripts/train-approved-literature-runtime30.mjs";
+import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout,capRuntime30NeuralTrainingDocuments,resolveRuntime30NeuralEpochs,classifyRuntime30WorkSplit} from "../scripts/train-approved-literature-runtime30.mjs";
 import {sampleTextEvenly} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 
 const hash=value=>createHash("sha256").update(value).digest("hex");
@@ -18,8 +18,8 @@ async function temporaryDirectory(){
 async function fakeValidation(_options,dependencies){
  for(const source of registry.sources){
   const unit="Proyecto propio de prueba "+source.languageBase+" — परीक्षण 語言🙂. ";
-  const sourcesForLanguage=registry.sources.filter(item=>item.languageBase===source.languageBase).length;
-  const perSourceTarget=Math.max(16,Math.ceil(4000/sourcesForLanguage));
+  const trainingSourcesForLanguage=registry.sources.filter(item=>item.languageBase===source.languageBase&&classifyRuntime30WorkSplit(item)!=="whole-work-holdout").length;
+  const perSourceTarget=Math.max(16,Math.ceil(4000/trainingSourcesForLanguage));
   const sample=Array.from(unit.repeat(perSourceTarget)).slice(0,perSourceTarget).join("");
   await dependencies.onAcquiredSample(source,sample,{
    rawSha256:hash("raw:"+source.sourceId),
@@ -194,11 +194,21 @@ test("multi-source allowlisted training aggregates works across 30 languages and
   typeof language.tokenizationStrategy==="string"&&language.tokenCount>0&&language.sentenceCount>0));
  assert.equal(report.trainingExecuted,true);
  assert.deepEqual(report.holdoutSplit,{
-  strategy:"interleaved-contiguous-blocks-with-separate-sequences",
+  strategy:"source-specific split: ELTeC-rom uses whole-work holdout; other approved works retain interleaved contiguous-block holdout",
   blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,
-  scope:"within-each-allowlisted-work",disjoint:true,
-  sequenceBoundaryPolicy:"each-contiguous-block-is-a-separate-training-record-and-neural-sequence"
+  scope:"ELTeC-rom: entire works; other sources: within-work blocks",
+  disjoint:true,
+  sequenceBoundaryPolicy:"each contiguous block is a separate training record; held-out ELTeC novels are never supplied to gradient updates"
  });
+ assert.equal(report.worksAcquired,registry.sources.length);
+ assert.equal(report.worksTrained,registry.sources.length-19);
+ assert.equal(report.eltecRomWorksReservedForIndependentHoldout,19);
+ assert.equal(report.eltecRomDocumentHoldout.trainingWorks,76);
+ assert.equal(report.eltecRomDocumentHoldout.holdoutWorks,19);
+ assert.equal(report.eltecRomDocumentHoldout.disjointWorkIds,true);
+ assert.equal(report.eltecRomIndependentNeuralEvaluation.languagesEvaluated,1);
+ assert.ok(report.eltecRomIndependentNeuralEvaluation.examples>0);
+ assert.equal(report.eltecRomIndependentVocabularyCoverage.languagesEvaluated,1);
  assert.equal(report.neuralModelTrained,true);
  assert.equal(report.neuralModel.languageCount,30);
  assert.ok(report.neuralModel.trainingExamples>0);
@@ -215,9 +225,9 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.allThreeEnginesExecuted&&item.failureCount===0));
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses.idioms?.unavailable===1));
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses["cultural-pragmatics"]?.unavailable===1));
- assert.equal(report.withinWorkHoldoutEvaluation.method,"interleaved-16-contiguous-blocks-reserving-every-fourth-block-with-boundary-preservation");
- assert.equal(report.withinWorkHoldoutEvaluation.scope,"same-source interleaved internal holdout; not independent external gold");
- assert.equal(report.neuralModel.holdoutScope,"interleaved 25 percent of each same allowlisted literary work per language; each contiguous block evaluated as a separate sequence; internal diagnostic, not independent gold");
+ assert.equal(report.withinWorkHoldoutEvaluation.method,"source-specific holdout: interleaved blocks for legacy sources and four contiguous evaluation-only segments per whole-work ELTeC holdout novel");
+ assert.equal(report.withinWorkHoldoutEvaluation.scope,"ELTeC Romanian holdout novels are excluded entirely from training; legacy sources retain internal block holdout; not independent human gold");
+ assert.equal(report.neuralModel.holdoutScope,"general evaluation uses interleaved blocks for sources without document-level reservation; ELTeC Romanian whole-novel holdout is evaluated separately with disjoint source IDs; neither is independent human gold");
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");
  assert.ok(report.limitations.some(item=>item.includes("every fourth block across 16 contiguous blocks")));
  assert.ok(report.limitations.every(item=>!item.includes("final 25%")));
@@ -239,7 +249,7 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.equal(report.withinWorkHoldoutEvaluation.rawTextStored,false);
  assert.equal(report.sources.length,registry.sources.length);
  assert.equal(report.authorizedSourceCount,registry.sources.length);
- assert.equal(report.worksTrained,registry.sources.length);
+ assert.equal(report.worksTrained,registry.sources.length-19);
  assert.ok(report.sourcesPerLanguage.en>1);
  const languageTotals=new Map();
  for(const row of report.sources){
@@ -276,8 +286,9 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  const resumedNeural=JSON.parse(await readFile(secondOutput.replace(/\.json$/u,".neural-checkpoint.json"),"utf8"));
  const bundle=JSON.parse(await readFile(bundlePath,"utf8"));
  assert.equal(bundle.schema,"runtime30-private-checkpoint-bundle/1");
- assert.equal(bundle.sourceLedger.length,registry.sources.length);
+ assert.equal(bundle.sourceLedger.length,registry.sources.length-19);
  const sourceVersionIds=bundle.sourceLedger.map(item=>item.sourceVersionId);
+ assert.ok(report.eltecRomDocumentHoldout.holdoutSourceIds.every(sourceId=>!bundle.sourceLedger.some(item=>item.sourceId===sourceId)));
  assert.deepEqual(sourceVersionIds,[...sourceVersionIds].sort((a,b)=>a<b?-1:a>b?1:0));
  assert.equal(bundle.statisticalProfile.languageCount,30);
  assert.equal(bundle.specialistCheckpoint.languagesTrained,30);

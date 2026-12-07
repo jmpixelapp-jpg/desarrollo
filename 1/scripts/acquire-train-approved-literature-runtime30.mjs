@@ -8,6 +8,7 @@ import {promisify} from "node:util";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {LANGUAGE_CATALOG,processLanguageDocument} from "../dist/index.js";
 import {assertApprovedTestValidationSource,EXTERNAL_CORPUS_POLICY_ID} from "./external-corpus-policy.mjs";
+import {parseEltecRomTei,ELTEC_ROM_README_URL,ELTEC_ROM_COMMIT} from "./eltec-rom-source-adapter.mjs";
 
 const execFile=promisify(execCb);
 const AREA=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
@@ -369,6 +370,42 @@ async function acquireGutenberg(source,deps){
  const file=await getText(source.sourceUrl,source.sourceId,12*1024*1024,deps),text=stripProjectGutenberg(file.text);
  return {text,rawSha256:hash(file.bytes),textSha256:hash(new TextEncoder().encode(text)),rawBytes:file.bytes.length,license:"Public domain in the USA",sourceUrl:source.sourceUrl,proofUrl:source.rightsProofUrl,ocr:null};
 }
+async function acquireEltecRom(source,proof,deps){
+ assertApprovedTestValidationSource(source);
+ const releaseProof=proof?.eltecRom?.text;
+ if(typeof releaseProof!=="string"||
+    !releaseProof.includes("All texts included in this collection are in the public domain.")||
+    !releaseProof.includes("The textual markup is provided with a Creative Commons Attribution International 4.0 licence")||
+    !releaseProof.includes("v0.9.0, April 2021: 95 novels encoded at level 1")) {
+  fail("ELTeC-rom release README does not verify the pinned PD text / CC-BY markup distinction.","SOURCE_LICENSE_UNVERIFIED");
+ }
+ if(source.sourceCommit!==ELTEC_ROM_COMMIT)fail("ELTeC-rom commit pin changed.","SOURCE_REVISION_MISMATCH");
+ const bytes=await getBytes(source.sourceUrl,source.sourceId,2*1024*1024,deps);
+ if(bytes.length!==source.blobSize||gitBlobSha1(bytes)!==source.blobSha){
+  fail("ELTeC-rom XML size or Git blob SHA-1 does not match the pinned release tree: "+source.sourceId,"SOURCE_HASH_MISMATCH");
+ }
+ let xml;
+ try{xml=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
+ catch{fail("ELTeC-rom XML is not valid UTF-8.","SOURCE_ENCODING_INVALID");}
+ const id=source.path.match(/ROM\d{3}/u)?.[0];
+ if(!id)fail("ELTeC-rom source path has no exact work identifier.","SOURCE_MANIFEST_MISMATCH");
+ const parsed=parseEltecRomTei(xml,id);
+ return {
+  text:parsed.text,
+  title:parsed.title,
+  author:parsed.author,
+  firstEditionYear:parsed.firstEditionYear,
+  recordCount:parsed.paragraphs,
+  rawSha256:hash(bytes),
+  textSha256:hash(new TextEncoder().encode(parsed.text)),
+  rawBytes:bytes.length,
+  license:"Public domain (ELTeC-rom v0.9.0)",
+  sourceUrl:source.sourceUrl,
+  proofUrl:source.rightsProofUrl,
+  sourceProofUrl:source.sourceProofUrl,
+  ocr:null
+ };
+}
 async function acquireIndonesian(source,deps){
  assertApprovedTestValidationSource(source);
  const [rightsPage,authorPage,lawPage]=await Promise.all([getText(source.rightsProofUrl,"Indonesian Commons rights",2000000,deps),getText(source.authorProofUrl,"Indonesian author",1500000,deps),getText(source.lawProofUrl,"Indonesian copyright law",2000000,deps)]);
@@ -398,6 +435,7 @@ async function acquire(source,proof,deps){
  if(source.sourceType==="cc0-repository-file")return acquireCc0(source,proof,deps);
  if(source.sourceType==="common-voice-sentence-collector")return acquireCommonVoiceSentenceCollector(source,proof.commonVoice,deps);
  if(source.sourceType==="project-gutenberg")return acquireGutenberg(source,deps);
+ if(source.sourceType==="eltec-rom-xml")return acquireEltecRom(source,proof,deps);
  if(source.sourceType==="commons-public-domain-scan")return acquireIndonesian(source,deps);
  fail("Source family is not allowlisted.","SOURCE_NOT_ALLOWLISTED");
 }
@@ -592,7 +630,9 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  const baseProof=deps.cc0Proof??await cc0Proof(deps);
  const hasCommonVoice=registry.sources.some(source=>source.sourceType==="common-voice-sentence-collector");
  const commonVoice=hasCommonVoice?(deps.commonVoiceProof??(deps.acquireImpl?null:await commonVoiceProof(deps))):null;
- const proof={...baseProof,commonVoice};
+ const hasEltecRom=registry.sources.some(source=>source.sourceType==="eltec-rom-xml");
+ const eltecRom=hasEltecRom?(deps.eltecRomProof??await getText(ELTEC_ROM_README_URL,"ELTeC-rom release rights proof",300000,deps)):null;
+ const proof={...baseProof,commonVoice,eltecRom};
  const maxConcurrentSources=options.maxConcurrentSources??4;
  const sources=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
@@ -621,7 +661,8 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    }));
    if(typeof acquired?.text!=="string")fail("Source did not produce a transient text string: "+source.sourceId,"SOURCE_TEXT_INVALID");
    const rawText=acquired.text;
-   sample=sampleTextEvenly(rawText,options.maxCodePoints??DEFAULT_MAX);
+   const sourceSampleLimit=source.trainingSampleCodePointLimit??(options.maxCodePoints??DEFAULT_MAX);
+   sample=sampleTextEvenly(rawText,Math.min(options.maxCodePoints??DEFAULT_MAX,sourceSampleLimit));
    const samplePoints=Array.from(sample).length;
    if(samplePoints<MIN_SOURCE_SAMPLE)fail("Source sample too short to split safely for "+source.languageBase,"SOURCE_TEXT_TOO_SHORT");
    sampledCodePointsByLanguage.set(source.languageBase,(sampledCodePointsByLanguage.get(source.languageBase)??0)+samplePoints);
@@ -634,7 +675,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    }
    const codePoints=checks.reduce((sum,check)=>sum+check.codePointsSubmitted,0);
    const sampleSha256=hash(new TextEncoder().encode(sample));
-   sources[sourceIndex]={languageBase:source.languageBase,languageName:source.languageName,sourceId:source.sourceId,title:source.title,author:source.author,locale:source.locale??source.expectedLanguage??source.languageBase,sourceType:source.sourceType,sourceUrl:acquired.sourceUrl,rightsProofUrl:acquired.proofUrl,sourceProofUrl:acquired.sourceProofUrl??source.sourceProofUrl??null,sentencePolicyUrl:acquired.sentencePolicyUrl??source.sentencePolicyUrl??null,termsProofUrl:source.termsProofUrl??null,license:acquired.license,jurisdiction:source.rightsJurisdiction??"United States",rawSourceSha256:acquired.rawSha256,normalizedTextSha256:acquired.textSha256,sampleSha256,rawSourceBytes:acquired.rawBytes,recordCount:acquired.recordCount??null,sampledCodePoints:samplePoints,ocr:acquired.ocr??null};
+   sources[sourceIndex]={languageBase:source.languageBase,languageName:source.languageName,sourceId:source.sourceId,title:acquired.title??source.title,author:acquired.author??source.author,firstEditionYear:acquired.firstEditionYear??null,locale:source.locale??source.expectedLanguage??source.languageBase,sourceType:source.sourceType,sourceUrl:acquired.sourceUrl,rightsProofUrl:acquired.proofUrl,sourceProofUrl:acquired.sourceProofUrl??source.sourceProofUrl??null,sentencePolicyUrl:acquired.sentencePolicyUrl??source.sentencePolicyUrl??null,termsProofUrl:source.termsProofUrl??null,license:acquired.license,jurisdiction:source.rightsJurisdiction??"United States",rawSourceSha256:acquired.rawSha256,normalizedTextSha256:acquired.textSha256,sampleSha256,rawSourceBytes:acquired.rawBytes,recordCount:acquired.recordCount??null,sampledCodePoints:samplePoints,ocr:acquired.ocr??null};
    const row={languageBase:source.languageBase,sourceId:source.sourceId,segmentsTested:checks.length,codePointsTested:codePoints,statuses:checks.reduce((counts,check)=>(counts[check.status]=(counts[check.status]??0)+1,counts),{}),allReconstructedExactly:checks.every(check=>check.reconstructionExact),layersByChunk:checks.map((check,index)=>({sourceId:source.sourceId,chunkIndex:index,...(check.layerEvidence??summarizeRuntime30LayerEvidence(null))}))};
    const rows=runtimeByLanguage.get(source.languageBase)??[];
    rows.push(row);runtimeByLanguage.set(source.languageBase,rows);

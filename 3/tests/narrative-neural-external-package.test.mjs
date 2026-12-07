@@ -113,3 +113,13 @@ test("requires stable source offsets when distinct evidence spans share a chapte
  second.continuity.sequenceOffset=58;
  assert.equal(validateNarrativeNeuralPdCc0ExternalPackage([first,second]).length,2);
 });
+
+
+test("preserves repeated identical quotations when each occurrence has its own source offset",()=>{
+ const first=item("repeat-first");
+ const second=item("repeat-second");
+ first.continuity.sequenceOffset=14;
+ second.continuity.sequenceOffset=92;
+ assert.equal(first.text,second.text);
+ assert.equal(validateNarrativeNeuralPdCc0ExternalPackage([first,second]).length,2);
+});

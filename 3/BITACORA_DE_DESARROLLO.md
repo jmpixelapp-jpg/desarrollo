@@ -1,3 +1,10 @@
+## 2026-12-07 — COMPRENSIÓN-30: corregir fecha de revisión de derechos por capa
+
+- CI detectó que el patrón RegExp de `rightsReview.reviewedAt` buscaba literalmente `\\d` por doble escape, en vez de validar cuatro dígitos de año. Las pruebas afectadas terminaban con el error genérico de derechos por capa antes de alcanzar comprobaciones de offsets y aislamiento train/test.
+- Corregido el patrón a `/^\d{4}-\d{2}-\d{2}$/u`; no se modificaron allowlists, licencias, permisos ni requisitos de revisión independiente.
+- Cambio aislado en rama `fix/comprension30-layer-review-date-regex-v2-20261207`, derivada del HEAD colaborativo actualizado `16dcd3e35cba28f73cdefbdbe8adfe837c37e566`, para conservar todos los avances recientes de la rama base.
+- Próximo paso: validar en CI la corrección y atender únicamente fallos restantes con evidencia.
+
 ## 2026-12-05 — mandato funcional explícito COMPRENSIÓN-30 y alineación documental transversal
 
 - Se estableció como objetivo obligatorio que COMPRENSIÓN-30 interprete y razone sobre escritos completos y capítulos, no solo que ejecute detectores aislados o validadores.

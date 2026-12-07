@@ -571,3 +571,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - En la nueva ejecución [47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312), la etapa **Build and run the complete COMPRENSIÓN-30 test suite** terminó con `success`; el entrenamiento de la RNN 0.3.0 ya comenzó.
 - La ejecución independiente de Área 3 [47807286357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807286357) también está ejecutando build y pruebas automatizadas.
 - El paquete externo sigue siendo opcional y no está configurado en el workflow actual; el entrenamiento que se ejecute sin ese archivo seguirá informando `externalExamples=0`. La admisión estricta no se rebaja para fabricar ejemplos.
+
+
+### Resultado del reentrenamiento con loader integrado — 2026-12-07
+
+- Workflow [47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312) terminó `success`: **2.945/2.945 pruebas** y entrenamiento/calibración/evaluación RNN 0.3.0 completados.
+- Métricas idénticas al ciclo anterior porque no se configuró un paquete externo: 3.656 train, 1.496 calibration, 10.368 evaluación; `externalExamples=0`; evaluación débil 87,7411%; cobertura de evaluación 30/30 idiomas y 97/97 tags.
+- Nuevo reporte agregado: artifact ID `16054397298`, [descarga desde la ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312/artifacts/16054397298), retención 14 días.
+- La CI independiente de Área 3 [47807286357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807286357) terminó `success`.
+- Resultado: loader externo y sus defensas están probados; el entrenamiento narrativo sigue sin corpus externo real hasta que exista un paquete que supere el gate estricto y sea entregado al runner.

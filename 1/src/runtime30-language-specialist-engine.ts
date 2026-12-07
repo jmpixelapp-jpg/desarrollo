@@ -136,7 +136,10 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       // A missing reviewed parser/resource must not suppress the independent
       // self-supervised checkpoint signal. Keep it explicitly provisional and
       // never run it for a rejected input.
-      const distributional = result.status === "unavailable" && this.#corpusPretraining
+      const safeDistributionalInput = typeof request.text === "string" &&
+        request.text.length > 0 && request.text.length <= 1_048_576 &&
+        Array.isArray(request.requestedLayers);
+      const distributional = this.#corpusPretraining && safeDistributionalInput
         ? this.#buildDistributionalEvidence(request, requestSequence, failure.engineVersion)
         : [];
       return {

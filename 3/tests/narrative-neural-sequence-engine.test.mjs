@@ -162,15 +162,17 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Corpus externo bloqueado/u);
 });
 
-test("admits verified CC-BY training and still blocks unapproved licenses and Common Voice",()=>{
-  const ccBy={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",licenseId:"CC-BY-4.0",
+test("admits verified CC0 and blocks CC-BY, non-commercial licenses and Common Voice",()=>{
+  const cc0={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",licenseId:"CC0-1.0",
     rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"}};
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}));
-  const nonCommercial={...ccBy,provenance:{...ccBy.provenance,licenseId:"CC-BY-NC-4.0"}};
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([cc0,...train.slice(1)],{allowSyntheticTestData:true}));
+  const ccBy={...cc0,provenance:{...cc0.provenance,licenseId:"CC-BY-4.0"}};
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}),
+    /licencia no admitida/u);
+  const nonCommercial={...cc0,provenance:{...cc0.provenance,licenseId:"CC-BY-NC-4.0"}};
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([nonCommercial,...train.slice(1)],{allowSyntheticTestData:true}),
     /licencia no admitida/u);
-  const mozilla={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"mozilla-common-voice",
-    licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"}};
+  const mozilla={...cc0,provenance:{...cc0.provenance,sourceId:"mozilla-common-voice"}};
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /Common Voice\/Mozilla excluidos/u);
 });

@@ -841,6 +841,9 @@ export async function main(argv = process.argv.slice(2)) {
     await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
+      datasetId: "tatoeba-cc0",
+      datasetVersion: args.datasetVersion,
+      license: "CC0-1.0",
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
       sourceBytes: bytes.byteLength,

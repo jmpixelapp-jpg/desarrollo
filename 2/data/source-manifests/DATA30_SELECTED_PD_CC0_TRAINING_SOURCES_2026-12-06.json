@@ -74,9 +74,9 @@
       "workflow": "data30-acquire-tatoeba-cc0.yml",
       "rightsBasis": "CC0-1.0",
       "source": "Official Tatoeba sentences_CC0.tar.bz2; original sentences only",
-      "artifactRun": 47650999472,
-      "artifactName": "data30-tatoeba-cc0-original-sentences-47650999472",
-      "status": "acquired-success",
+      "artifactRun": 47758523111,
+      "artifactName": "data30-tatoeba-cc0-original-sentences-47758523111",
+      "status": "acquired-success-2026-12-07",
       "taskScopes": [
         "language-recognition",
         "syntax",
@@ -131,7 +131,8 @@
           "dev": 1038,
           "test": 995
         }
-      }
+      },
+      "artifactId": 16033521741
     },
     {
       "id": "pd-text-corpus-bible-per-edition-pd-cc0",
@@ -300,9 +301,9 @@
       "workflow": "data30-acquire-pleias-cc0-parquet.yml",
       "rightsBasis": "Public Domain or CC0-1.0 per document",
       "source": "PleIAs Common Corpus pinned Parquet shard; only Open Culture rows with individual CC0-1.0 license",
-      "artifactRun": 47650999532,
-      "artifactName": "data30-pleias-pd-cc0-task-examples-47650999532",
-      "status": "acquired-success-limited-coverage",
+      "artifactRun": 47758523149,
+      "artifactName": "data30-pleias-pd-cc0-task-examples-47758523149",
+      "status": "acquired-success-limited-coverage-2026-12-07",
       "taskScopes": [
         "language-recognition",
         "syntax",
@@ -352,7 +353,10 @@
           "dev": 3,
           "test": 0
         }
-      }
+      },
+      "artifactId": 16032638597
     }
-  ]
+  ],
+  "lastEvidenceRefresh": "2026-12-07",
+  "lastEvidenceNote": "Latest successful Tatoeba and PleIAs artifact IDs/run IDs cross-checked against GitHub Actions. No expansion of source rights or language coverage inferred."
 }

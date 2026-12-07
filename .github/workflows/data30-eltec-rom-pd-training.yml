@@ -40,7 +40,7 @@ jobs:
         run: npm test --prefix 2
 
       - name: Acquire pinned ELTeC-rom PD documents
-        run: npm run acquire:eltec-rom-pd --prefix 2 -- 2/.private-training-corpus/external/eltec-rom
+        run: npm run acquire:eltec-rom-pd --prefix 2 -- .private-training-corpus/external/eltec-rom
 
       - name: Train and evaluate Romanian continuation pilot
         run: |
@@ -51,7 +51,7 @@ jobs:
             --test-file=2/.private-training-corpus/external/eltec-rom/test.jsonl \
             --seed=DATA30-ELTEC-ROM-20261207 \
             --provenance=ELTeC-rom-commit-418e9a9e-public-domain-novels \
-            --supervision-profile=machine-derived-weak-continuation
+            --supervision-profile=machine-derived-weak-continuation > "$RUNNER_TEMP/data30-eltec-rom-training.json"
 
       - name: Write privacy-safe acquisition and training summary
         if: always()
@@ -60,6 +60,8 @@ jobs:
           import { readFileSync, existsSync, writeFileSync } from "node:fs";
           const path = "2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json";
           const manifest = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {status:"acquisition-not-completed"};
+          const trainingPath = process.env.RUNNER_TEMP + "/data30-eltec-rom-training.json";
+          const training = existsSync(trainingPath) ? JSON.parse(readFileSync(trainingPath,"utf8")) : null;
           const report = {
             source: manifest.source ?? "ELTeC-rom",
             pinnedCommit: manifest.pinnedCommit ?? null,
@@ -67,8 +69,16 @@ jobs:
             documentsAccepted: manifest.documentsAccepted ?? 0,
             documentsQuarantined: manifest.documentsQuarantined ?? 0,
             examplesBySplit: manifest.examplesBySplit ?? null,
+            selectedExamplesBySplit: manifest.selectedExamplesBySplit ?? null,
             quarantineReasons: manifest.quarantinedReasons ?? {},
+            trainingStatus: training ? "CHECKPOINT_CREATED" : "NOT_COMPLETED",
             trainingTask: "generation",
+            activeTasks: training?.metadata?.activeTasks ?? [],
+            trainingExampleCount: training?.metadata?.trainingExampleCount ?? 0,
+            epochs: training?.metadata?.epochs ?? 0,
+            metrics: training?.metrics ?? [],
+            heldOutEvaluation: training?.evaluation ?? {},
+            checkpointPath: training?.checkpointPath ?? null,
             supervision: "machine-derived weak continuation",
             rawTextIncluded: false,
             note: "A Romanian single-task pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
@@ -86,5 +96,6 @@ jobs:
             2/.private-training-corpus/neural-engine/data30-multitask-*.json
             2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json
             ${{ runner.temp }}/data30-eltec-rom-summary.json
+            ${{ runner.temp }}/data30-eltec-rom-training.json
           if-no-files-found: warn
           retention-days: 30

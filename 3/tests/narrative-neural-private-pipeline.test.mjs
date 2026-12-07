@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, stat, rm } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runPrivateExternalNarrativeTraining } from "../scripts/run-private-external-narrative-training.mjs";
+import { prepareNarrativeNeuralWeakExternalPackage } from "../dist/index.js";
 
 const permissions = {"download":true,"storage":true,"processing":true,"training":true,"evaluation":true,"commercialUse":true,"redistribution":false};
 function rightsLayer(layer, licenseId) {
@@ -139,6 +140,16 @@ test("runs the private external narrative pipeline through weak labels, eight-he
     await rm(root, { recursive: true, force: true });
   }
 });
+test("rejects impossible calendar dates instead of accepting Date.parse normalization", () => {
+  for (const invalidDate of ["2026-02-29", "2026-02-31", "2026-04-31", "2026-13-01"]) {
+    assert.throws(
+      () => prepareNarrativeNeuralWeakExternalPackage(fragments(), invalidDate),
+      /fecha ISO calendárica real/u
+    );
+  }
+  assert.doesNotThrow(() => prepareNarrativeNeuralWeakExternalPackage(fragments(), "2026-12-07"));
+});
+
 test("rejects overlapping corpus and private-output mounts before reading source data", async () => {
   const root = await mkdtemp(join(tmpdir(), "comprension30-private-overlap-"));
   try {

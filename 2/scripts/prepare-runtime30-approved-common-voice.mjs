@@ -367,7 +367,8 @@ export async function prepareRuntime30ApprovedCommonVoiceCollectors(options = {}
     if (proof.path === "server/data/LICENSE") {
       const license = decodeUtf8(bytes, proof.path);
       if (!license.startsWith("CC0 1.0 Universal") ||
-          !license.includes("Creative Commons does not recommend this License for use with trademarks or patents.")) {
+          !license.includes("4. Limitations and Disclaimers.") ||
+          !license.includes("https://creativecommons.org/publicdomain/zero/1.0/")) {
         fail("El archivo LICENSE ya no contiene la evidencia CC0 esperada.", "DATA244_LICENSE_PROOF_INVALID");
       }
     }

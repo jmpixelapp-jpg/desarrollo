@@ -31,13 +31,29 @@ La ejecución #47754018866 entrenó con las 141 entradas anteriores; no incluye 
 
 El entrenamiento v0.4.0 sigue siendo un predictor neuronal propio de siguiente punto de código Unicode; esta ampliación no demuestra comprensión semántica ni cobertura independiente de las 97 variantes.
 
-## Validación pendiente
+## Adquisición real verificada — workflow #47948157443
 
-1. Ejecutar CI de la rama/PR para confirmar build, política y pruebas.
-2. En la siguiente ejecución autorizada de `area-1-runtime30-licensed-literature-training.yml`, comprobar adquisición de eBook #74475, derechos, idioma, tamaño/hash y muestra.
-3. Confirmar que el reporte cuenta 142 fuentes adquiridas y que el portugués incluye esta obra.
-4. Entrenar y evaluar con holdout interno disjunto; registrar ejemplos, pérdida, métricas por idioma y hashes del checkpoint.
-5. No declarar persistencia incremental hasta configurar los tres secretos del almacén privado y verificar pull/train/push cifrado.
+**Estado:** SUCCESS — 7 de diciembre de 2026.
+
+- CI instaló dependencias, compiló RUNTIME-30 y ejecutó el verificador de una sola obra.
+- Página oficial de derechos y autor: verificados.
+- eBook #74475: `Public domain in the USA`; idioma portugués; autor Bernardo Guimarães.
+- Descarga: 348.122 bytes.
+- SHA-256 del archivo: `b6d2b54ed8fed44044d6c0a4c4f4306f38b7b0cb579e927aedfc3a12b1c444fc`.
+- SHA-256 del texto extraído tras retirar marcadores: `f1b9067affd85a6270eff75ddb011067d4c405414cb92ab5ba4e422a5d9c8567`.
+- Texto útil: 321.938 puntos de código Unicode.
+- Marcadores Gutenberg de inicio/fin: verificados.
+- Texto bruto y texto extraído: no devueltos en el reporte ni persistidos por el job.
+- Reporte: metadatos, URLs y hashes únicamente.
+
+La obra está adquirida y validada en memoria en CI, pero aún no ha sido consumida por la ejecución de entrenamiento de RUNTIME-30.
+
+## Validación y próximos pasos
+
+1. Esperar que terminen las suites CI de la PR; el verificador de obra individual ya pasó.
+2. En la siguiente ejecución autorizada de `runtime30-authorized-literature-training.yml`, confirmar que el reporte procesa 142 fuentes y que el portugués incluye esta obra.
+3. Registrar ejemplos/puntos de código consumidos, pérdida, métricas por idioma y hashes del checkpoint; no atribuir resultados hasta el reporte terminal.
+4. No declarar persistencia incremental hasta configurar los tres secretos del almacén privado y verificar pull/train/push cifrado.
 
 ## Evidencia externa
 

@@ -3721,3 +3721,10 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Errores permanentes (por ejemplo 404), URL fuera de los hosts permitidos, hashes incorrectos, metadatos/licencias no coincidentes y archivos fuera del límite siguen fallando inmediatamente; los reintentos no relajan la política de autorización.
 - Se agregaron pruebas para recuperación ante 503, rechazo inmediato de 404 y agotamiento de tres intentos por fallo de red.
 - Commits: `eaaa7458d3f81dc83fe833c5d0b2c19408b1b578` (descargador) y `f3927a6ddef8754734d7e9dde56c91e52a52d9fa` (pruebas). Aún falta confirmación CI.
+
+### Cobertura de variantes y diagnóstico de adquisición — 2026-12-07
+
+- Se añadió una regresión que recorre los 30 idiomas base y sus 67 variantes catalogadas (97 etiquetas en total), solicitando las nueve capas especialistas y exigiendo abstención explícita cuando no existe recurso lingüístico revisado para la etiqueta concreta. Esta prueba valida el comportamiento seguro del runtime, no comprensión lingüística de las 97 variantes.
+- La ejecución de entrenamiento `#47723672297`, con checkout `95ea8db`, adquirió y validó fuentes en nueve idiomas antes de terminar con `fetch failed`. No completó los 30 idiomas y no generó métricas de entrenamiento final.
+- La corrección de reintentos está en `eaaa745`; sus pruebas están en `f3927a6`. El nuevo entrenamiento `#47723769826` usa el checkout `f3927a6` y ya superó instalación; la compilación/validación del entrenador está en curso y la adquisición todavía no ha comenzado en ese ciclo.
+- La regresión sintética asociada a `f3927a6` fue cancelada por una ejecución posterior; la nueva prueba de 97 etiquetas se añadió en `6e09911` y queda pendiente de confirmación CI.

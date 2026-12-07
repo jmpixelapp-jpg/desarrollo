@@ -190,17 +190,26 @@ export function buildNarrativeExternalExamplesFromArea2TextGrid(records, manifes
     const workReview = {
       status: "approved", reviewerReference: tg.workRightsReview.reviewerReference,
       reviewedAt: tg.workRightsReview.reviewedAt, method: tg.workRightsReview.method,
-      jurisdiction: manifest.jurisdiction, evidenceUrl: tg.workRightsReview.evidenceUrl
+      jurisdiction: manifest.jurisdiction, evidenceUrl: tg.workRightsReview.evidenceUrl,
+      permissions: tg.workRightsReview.permissions
+    };
+    const textReview = {
+      status: "approved", reviewerReference: tg.textRightsReview.reviewerReference,
+      reviewedAt: tg.textRightsReview.reviewedAt, method: tg.textRightsReview.method,
+      jurisdiction: manifest.jurisdiction, evidenceUrl: tg.textRightsReview.evidenceUrl,
+      permissions: tg.textRightsReview.permissions
     };
     const teiReview = {
       status: "approved", reviewerReference: tg.teiRightsReview.reviewerReference,
       reviewedAt: tg.teiRightsReview.reviewedAt, method: tg.teiRightsReview.method,
-      jurisdiction: manifest.jurisdiction, evidenceUrl: tg.teiRightsReview.evidenceUrl
+      jurisdiction: manifest.jurisdiction, evidenceUrl: tg.teiRightsReview.evidenceUrl,
+      permissions: tg.teiRightsReview.permissions
     };
     const metadataReview = {
       status: "approved", reviewerReference: tg.metadataRightsReview.reviewerReference,
       reviewedAt: tg.metadataRightsReview.reviewedAt, method: tg.metadataRightsReview.method,
-      jurisdiction: manifest.jurisdiction, evidenceUrl: tg.metadataRightsReview.evidenceUrl
+      jurisdiction: manifest.jurisdiction, evidenceUrl: tg.metadataRightsReview.evidenceUrl,
+      permissions: tg.metadataRightsReview.permissions
     };
     const textGridPin = {
       status: "exact-match", method: "textgrid-repository-object-metadata",

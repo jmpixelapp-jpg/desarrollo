@@ -47,8 +47,8 @@ function validateState(state:NarrativeNeuralSequenceMemoryState,key:NarrativeNeu
 
 /**
  * Adapta la sesión COMPRENSIÓN-30 al ProjectStore de Motor Literario.
- * El backend IndexedDB realiza CAS transaccional por generación y persiste el vector
- * oculto por proyecto/obra/modelo/idioma/variante; no almacena texto de capítulos.
+ * El backend anfitrión debe implementar CAS transaccional por generación y persistir
+ * solo el vector oculto por proyecto/obra/modelo/idioma/variante; no almacenar texto.
  */
 export class ProjectStoreNarrativeNeuralSequenceMemoryRepository implements NarrativeNeuralSequenceMemoryRepository{
   constructor(

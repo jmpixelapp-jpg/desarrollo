@@ -1,3 +1,12 @@
+## 2026-12-07 — armonización de política externa y propiedad del motor neuronal
+
+- Auditoría documental de `2/README.md`: se detectó que el apartado fechado 2026-12-05 presentaba la cuarentena histórica de LitBank/Tatoeba/Common Voice como prohibición global vigente, en contradicción con la autorización de desarrollo/entrenamiento reafirmada el 2026-12-06 en `PROJECT_PERMISSIONS.md` y DATA-159.
+- Se sustituyó ese texto por una nota explícitamente histórica/supersedida. Se conservaron los bloqueos source-specific: Common Voice v27.0 solo texto CC0 con manifiesto exacto por locale; Wikisource con revisión por obra/jurisdicción y pin exacto; PleIAs full-text bloqueado por el límite de row-group; artefactos históricos Tatoeba no reutilizables.
+- Se aclaró la separación de responsabilidades: el motor neuronal propio se implementa/entrena en RUNTIME-30 (`1/`); DATA-30 (`2/`) adquiere, prepara y entrega datos licenciados trazables. Esto evita duplicar motores en Área 2 y mantiene el desarrollo paralelo de las tres áreas.
+- Archivo modificado: `2/README.md`. Commit: `fcd4ac2a481b58c5870bbebfb10c0a4e2327dbaa`.
+- **Validación:** cambio documental únicamente. No se ejecutó build ni suite; no se declara CI PASS. La rama de trabajo está separada de `main` para no interferir con colaboradores.
+- **Próximos pasos:** (1) revisar la coherencia de la nota con DATA-159, PROJECT_PERMISSIONS y el registro source-specific; (2) continuar la adquisición externa mediante manifiestos/recibos válidos, sin reactivar entrypoints bloqueados; (3) medir cobertura real por idioma/tag y preparar contratos de entrega al motor propietario de RUNTIME-30; (4) continuar los extractores DATA-30 independientes y documentar pruebas reales.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

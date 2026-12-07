@@ -3815,3 +3815,8 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - En este subconjunto faltan `da`, `id` y `ro`; las variantes se cuentan por locale exacto, sin inferencia.
 - Los textos estuvieron solo en staging privado temporal y fueron eliminados. DATA-242 prepara datos; no entrena pesos neuronales ni genera checkpoint. Entrenamiento real debe acreditarse en el workflow canónico de Área 1.
 - Ficha: [DATA-242](docs/DATA_242_RUNTIME30_APPROVED_MCM_PRIVATE_INGESTION.md).
+### Entrenamiento RUNTIME-30 cruzado con DATA-242 (2026-12-07)
+- Workflow canónico [#47754018866](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47754018866) terminó en success. En el commit de entrenamiento, la allowlist de Área 1 tenía 141 fuentes en 30 idiomas, incluidos los 102 registros MCM de DATA-242.
+- Entrenamiento neuronal real: 30/30 idiomas base, 1.432.486 puntos de código muestreados, 1.430.846 ejemplos, 1 época; holdout interno 3.057.068 ejemplos, NLL 3,40818; vocabulario 6.295.
+- Checkpoint temporal 2.213.216 bytes, SHA-256 `74456e342b5c20565117cb1f55efda200fe5442257bc87efe2e95be496bc74f9`; no hubo retención persistente acreditada.
+- Las 97 variantes no se entrenaron por separado ni hubo gold independiente. La CI de DATA-242 es preparación de datos, no ejecución de entrenamiento.

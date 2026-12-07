@@ -109,7 +109,7 @@ function assertTrainingClassWorkDiversity(examples) {
     const labels = new Set(taskRows.map(example => example.label));
     for (const label of labels) {
       const works = new Set(taskRows.filter(example => example.label === label)
-        .map(example => example.provenance.workId));
+        .map(example => example.provenance.canonicalWorkId));
       if (works.size < 2) {
         throw new RangeError("La clase " + label + " de " + task +
           " requiere ejemplos de al menos dos obras distintas en train.");

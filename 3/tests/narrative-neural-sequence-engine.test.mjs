@@ -16,11 +16,10 @@ function externalRightsFixture(){
       method:"fixture layer review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+name}
   });
   return {
-    provider:"approved-pd-fixture",textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",
+    provider:"approved-pd-fixture",textLicenseId:"CC0-1.0",annotationLicenseId:"CC0-1.0",
     jurisdiction:"Brazil",permissions:{training:true,evaluation:true,commercialUse:true},
     privacyReview:{status:"approved"},
-    rightsLayers:[{...layer("text"),licenseId:"public-domain"},{...layer("underlying-work"),licenseId:"public-domain"},
-      layer("transcription"),layer("annotation")]
+    rightsLayers:[layer("text"),layer("underlying-work"),layer("transcription"),layer("annotation")]
   };
 }
 function externalAnnotationFixture(){
@@ -185,8 +184,9 @@ test("refuses incomplete task coverage and external data without rights evidence
 });
 
 test("admits verified CC0 and blocks CC-BY, non-commercial licenses and Common Voice",()=>{
-  const cc0={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",licenseId:"CC0-1.0",
-    rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"}};
+  const cc0={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-pd-fixture",licenseId:"CC0-1.0",
+    rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"},
+    rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()};
   assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([cc0,...train.slice(1)],{allowSyntheticTestData:true}));
   const ccBy={...cc0,provenance:{...cc0.provenance,licenseId:"CC-BY-4.0"}};
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}),

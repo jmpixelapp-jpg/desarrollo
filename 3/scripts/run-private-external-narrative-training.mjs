@@ -87,7 +87,7 @@ export async function runPrivateExternalNarrativeTraining({
     runId: id,
     sourceFragments: weak.sourceFragments,
     examples: weak.examples,
-    sourceCount: trained.examples ? trained.sourceCount : 0,
+    sourceCount: trained.sourceCount,
     languages: trained.languages ?? [],
     variants: trained.variants ?? [],
     labelQuality: weak.labelQuality,

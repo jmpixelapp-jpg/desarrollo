@@ -34,7 +34,7 @@ export function trainNarrativeSequenceEngineAcrossAllTasks(
   const testLabels = new Map<NarrativeNeuralTask, Set<string>>();
   const ids = new Set<string>();
 
-  for (const [split, examples] of [["train", training], ["test", holdout]] as const) {
+  const inspect = (examples: readonly NarrativeNeuralExample[], split: "train" | "test"): void => {
     for (const example of examples) {
       if (!example || !NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(example.task)) {
         throw new TypeError("El lote contiene una tarea secuencial no admitida.");
@@ -52,7 +52,9 @@ export function trainNarrativeSequenceEngineAcrossAllTasks(
         }
       }
     }
-  }
+  };
+  inspect(training, "train");
+  inspect(holdout, "test");
 
   const incomplete = NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task =>
     (trainLabels.get(task)?.size ?? 0) < 2 || (testLabels.get(task)?.size ?? 0) < 2

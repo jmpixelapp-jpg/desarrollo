@@ -143,8 +143,9 @@ test("evaluates all active objectives on held-out data without updating model pa
     for (const tag of tags) {
       const target = task === "language-recognition" ? (tag.startsWith("es") ? "es" : "en")
         : task === "regional-variant" ? tag : "target phrase";
-      trainRows.push({ task, languageTag: tag, inputText: "training sample " + tag, targetText: target });
-      heldOutRows.push({ task, languageTag: tag, inputText: "held out sample " + tag, targetText: target });
+      const targetTag = task === "translation" ? (tag === "es" ? "en" : "es") : tag;
+      trainRows.push({ task, languageTag: tag, sourceLanguageTag: tag, targetLanguageTag: targetTag, inputText: "training sample " + tag, targetText: target });
+      heldOutRows.push({ task, languageTag: tag, sourceLanguageTag: tag, targetLanguageTag: targetTag, inputText: "held out sample " + tag, targetText: target });
     }
   }
   const checkpoint = trainData30MultiTask(trainRows, evalCatalog, { epochs: 2, embeddingSize: 8, seed: "DATA30-held-out-eval" });
@@ -153,6 +154,13 @@ test("evaluates all active objectives on held-out data without updating model pa
   assert.equal(report.status, "HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE");
   assert.equal(report.split, "test");
   assert.deepEqual(report.activeTasks, TASKS);
+  assert.deepEqual(Object.keys(report.perLanguageDirection).sort(), ["en->es","es->en"]);
+  for (const direction of Object.values(report.perLanguageDirection)) {
+    assert.equal(direction.examples,1);
+    assert.equal(Number.isFinite(direction.meanLoss),true);
+    assert.equal(Number.isFinite(direction.tokenAccuracy),true);
+    assert.equal(direction.exactMatchRate,0);
+  }
   for (const task of TASKS) {
     assert.equal(report.perTask[task].examples, 2);
     assert.equal(Number.isFinite(report.perTask[task].meanLoss), true);

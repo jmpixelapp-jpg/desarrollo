@@ -92,7 +92,11 @@ test("prepares weak annotations from CC0 and separately reviewed commercial lice
     splitFragments(ccBy),"2026-12-07"
   );
   assert.equal(attributed.examples.length,48);
-  assert.ok(attributed.examples.every(example=>example.rightsManifest.textLicenseId==="CC-BY-4.0"));
+  const attributedExamples=attributed.examples.filter(example=>example.id.startsWith("fragment-train-0:"));
+  assert.equal(attributedExamples.length,8);
+  assert.ok(attributedExamples.every(example=>example.rightsManifest.textLicenseId==="CC-BY-4.0"));
+  assert.ok(attributed.examples.filter(example=>!example.id.startsWith("fragment-train-0:"))
+    .every(example=>example.rightsManifest.textLicenseId==="CC0-1.0"));
 
   for (const [licenseId,permission] of [
     ["CC-BY-NC-4.0","commercialUse"],

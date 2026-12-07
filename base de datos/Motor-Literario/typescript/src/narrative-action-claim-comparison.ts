@@ -60,7 +60,10 @@ function evidenceMatchesObservation(value: TextEvidence, item: NarrativeObservat
     value.documentId === item.evidence.documentId &&
     value.revision === item.evidence.revision &&
     value.start >= item.evidence.start &&
-    value.end <= item.evidence.end;
+    value.end <= item.evidence.end &&
+    value.excerpt === item.evidence.excerpt.slice(
+      value.start - item.evidence.start, value.end - item.evidence.start
+    );
 }
 
 function claimKey(item: NarrativeObservationCandidate): string | undefined {
@@ -109,9 +112,9 @@ export function compareNarrativeActionClaims(
         item.evidence.documentId !== item.actionEvidence.documentId ||
         item.evidence.revision !== item.actionEvidence.revision ||
         (item.grammaticalSubjectCandidate !== undefined &&
-          !validEvidence(item.grammaticalSubjectCandidate.evidence)) ||
+          !evidenceMatchesObservation(item.grammaticalSubjectCandidate.evidence, item)) ||
         (item.grammaticalObjectCandidate !== undefined &&
-          !validEvidence(item.grammaticalObjectCandidate.evidence)) ||
+          !evidenceMatchesObservation(item.grammaticalObjectCandidate.evidence, item)) ||
         (item.epistemicFrameEvidence !== undefined &&
           !evidenceMatchesObservation(item.epistemicFrameEvidence, item)) ||
         (item.epistemicSourceCandidate !== undefined &&

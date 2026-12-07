@@ -489,3 +489,28 @@ test("uses reproducible seeded epoch shuffling without changing sequence boundar
   assert.equal(first.training.examples,otherSeed.training.examples);
   assert.ok(first.training.lossByEpoch.every(Number.isFinite));
 });
+
+test("allocates more vocabulary slots to high-cardinality scripts while preserving every language baseline",()=>{
+  const cjk=Array.from({length:200},(_,i)=>String.fromCodePoint(0x4e00+i)).join("");
+  const latin=Array.from({length:20},(_,i)=>String.fromCodePoint(0x41+i)).join("");
+  const arabic=Array.from({length:20},(_,i)=>String.fromCodePoint(0x0620+i)).join("");
+  const multilingual=[
+    {sourceId:"adaptive-en",languageTag:"en",text:latin.repeat(8)},
+    {sourceId:"adaptive-zh",languageTag:"zh-Hans",text:cjk.repeat(4)},
+    {sourceId:"adaptive-ar",languageTag:"ar",text:arabic.repeat(8)},
+  ];
+  const checkpoint=trainRuntime30NeuralModel(multilingual,{
+    ...options,
+    authorizedSourceIds:new Set(multilingual.map(document=>document.sourceId)),
+    maxVocabulary:128,
+    epochs:1,
+  });
+  const selected=new Set(checkpoint.vocabulary);
+  const cjkSelected=Array.from(cjk).filter(point=>selected.has(point)).length;
+  const latinSelected=Array.from(latin).filter(point=>selected.has(point)).length;
+  const arabicSelected=Array.from(arabic).filter(point=>selected.has(point)).length;
+  assert.ok(cjkSelected>latinSelected, `CJK quota ${cjkSelected} should exceed Latin quota ${latinSelected}`);
+  assert.ok(cjkSelected>=48, `expected adaptive CJK allocation, got ${cjkSelected}`);
+  assert.ok(latinSelected>=20);
+  assert.ok(arabicSelected>=20);
+});

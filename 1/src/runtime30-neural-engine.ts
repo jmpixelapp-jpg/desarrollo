@@ -119,9 +119,33 @@ export function trainRuntime30NeuralModel(
     ? [...previous.vocabulary]
     : (() => {
       if(usableVocabularySize<languageTags.length)throw new Error("maxVocabulary must reserve at least one code point for every training language plus <unk>.");
-      // Reserve a per-language quota before global frequency ranking. A global
-      // top-N alone is dominated by whitespace/Latin and can erase entire scripts.
-      const perLanguageQuota=Math.max(1,Math.floor(usableVocabularySize/languageTags.length));
+      // Give every language a baseline, then allocate remaining slots by
+      // square-root distinct-character diversity. This protects high-cardinality
+      // scripts without letting one large corpus consume the shared vocabulary.
+      const minimumQuota=Math.min(32,Math.max(1,Math.floor(usableVocabularySize/languageTags.length)));
+      const quotas=new Map(languageTags.map(tag=>[tag,Math.min(minimumQuota,countsByLanguage.get(tag)?.size??0)]));
+      let remaining=usableVocabularySize-[...quotas.values()].reduce((sum,value)=>sum+value,0);
+      while(remaining>0){
+        const active=languageTags.filter(tag=>(quotas.get(tag)??0)<(countsByLanguage.get(tag)?.size??0));
+        if(active.length===0)break;
+        const weights=new Map(active.map(tag=>[tag,Math.sqrt(countsByLanguage.get(tag)?.size??0)]));
+        const totalWeight=[...weights.values()].reduce((sum,value)=>sum+value,0);
+        let distributed=0;
+        for(const tag of active){
+          const current=quotas.get(tag)??0;
+          const capacity=(countsByLanguage.get(tag)?.size??0)-current;
+          const share=Math.floor(remaining*(weights.get(tag)??0)/totalWeight);
+          const grant=Math.min(capacity,share);
+          if(grant>0){quotas.set(tag,current+grant);distributed+=grant;}
+        }
+        if(distributed===0){
+          const tag=[...active].sort((a,b)=>(weights.get(b)??0)-(weights.get(a)??0)||compareOrdinal(a,b))[0];
+          if(!tag)break;
+          quotas.set(tag,(quotas.get(tag)??0)+1);
+          distributed=1;
+        }
+        remaining-=distributed;
+      }
       const selected=new Set<string>();
       for(const languageTag of languageTags){
         const languageCounts=countsByLanguage.get(languageTag);
@@ -131,7 +155,7 @@ export function trainRuntime30NeuralModel(
         for(const [point] of ranked){
           if(selected.has(point))continue;
           selected.add(point);
-          if(++added>=perLanguageQuota)break;
+          if(++added>=(quotas.get(languageTag)??0))break;
         }
       }
       const globalRanked=[...counts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0]));

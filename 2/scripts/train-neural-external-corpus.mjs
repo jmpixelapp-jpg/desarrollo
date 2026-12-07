@@ -248,7 +248,7 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
     }));
     const rnnModel = trainNeuralRecurrentLanguageModel({
       corpusId: datasetId + "-" + datasetVersion + "-" + plan.languageTag + "-rnn",
-      corpusVersion: DATASET_VERSION,
+      corpusVersion: datasetVersion,
       vocabulary: rnnVocabulary,
       trainingSequences: encodeDocuments(plan.trainingDocuments),
       evaluationSequences: encodeDocuments(plan.evaluationDocuments),
@@ -277,11 +277,13 @@ export async function main(argv = process.argv.slice(2)) {
   if (args.help) {
     process.stdout.write([
       "DATA-189/194 — private neural training from Common Voice v27.0 or fresh Tatoeba CC0 text",
+      "Tatoeba acquisition: npm run download:tatoeba-cc0-training:area2 -- --dataset-version YYYY-MM-DD",
+      "Tatoeba training: npm run train:neural-tatoeba-cc0 -- --input ./.private-training-corpus/tatoeba-cc0/YYYY-MM-DD/prepared-training.jsonl --run-id tatoeba-cc0-neural-01",
       "First prepare the official release using the approved source-specific intake:",
       "Desde 2/: npm run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./.private-downloads/cv27 --license-manifest ./data/external-training-sources/common-voice-v27-cc0-manifest.json",
       "Then train:",
       "Desde 2/: npm run train:neural-common-voice -- --input ./.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl --run-id cv27-neural-01",
-      "Only exact target tags with validated per-locale CC0 attestations are trained."
+      "Common Voice requires exact per-locale attestations; Tatoeba requires a fresh CC0-only export and exact base-language tags."
     ].join("\n") + "\n");
     return 0;
   }

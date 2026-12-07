@@ -2,7 +2,7 @@ name: COMPRENSIÓN-30 neural multitask training
 
 on:
   push:
-    branches: [main, area2/data184-common-voice-exact-tag-training-guard-20261207]
+    branches: [main, area2/data184-common-voice-exact-tag-training-guard-20261207, "work/**"]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"

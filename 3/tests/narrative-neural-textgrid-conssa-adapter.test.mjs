@@ -1,10 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import {
-  buildNarrativeExternalExamplesFromArea2TextGrid,
-  validateNarrativeNeuralRightsReviewedExternalPackage
-} from "../dist/index.js";
+import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
+import { buildNarrativeExternalExamplesFromArea2TextGrid } from "../scripts/prepare-narrative-neural-textgrid-package.mjs";
 
 const date = "2026-12-07";
 const evidence = "https://textgridrep.org/browse/40wrh.0";

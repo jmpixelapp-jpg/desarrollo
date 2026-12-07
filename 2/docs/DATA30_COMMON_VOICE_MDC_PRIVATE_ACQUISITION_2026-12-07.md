@@ -1,0 +1,37 @@
+# Adquisición privada de Common Voice v27 mediante API oficial MDC
+
+**Fecha:** 2026-12-07  
+**Estado:** implementado y probado con mocks; descarga real pendiente de credenciales y aceptación humana de términos.
+
+## Requisitos de acceso
+
+Mozilla Data Collective documenta que el endpoint de descarga exige una API key y que el usuario debe completar su perfil, aceptar los términos y satisfacer cualquier requisito de acceso en la interfaz web. La API entrega una URL presignada, tamaño, nombre y checksum. No se debe intentar eludir esos controles ni automatizar el acuerdo de términos.
+
+- API base: https://mozilladatacollective.com/api
+- Documentación: https://mozilladatacollective.com/api-reference/docs
+- Obtener la API key desde el perfil MDC y guardarla como variable de entorno `MDC_API_KEY` o secreto del runner. Nunca incluirla en argumentos, archivos, logs ni commits.
+
+## Flujo implementado
+
+1. `download-common-voice-mdc.mjs --tag=<tag>` consulta el registro DATA-30 y solo admite un locale con atestación exacta CC0-1.0 / v27.0.
+2. Solicita la descarga por el endpoint oficial `POST /datasets/{datasetId}/download`.
+3. Valida HTTPS, tamaño, nombre y SHA-256 devueltos por MDC.
+4. Descarga el archivo a un área temporal privada.
+5. Inspecciona el tar y extrae por stdout únicamente el archivo regular único `validated_sentences.tsv`; no extrae clips de audio.
+6. Valida columnas requeridas, calcula hash del TSV y escribe recibo privado y manifiesto CC0 por locale.
+7. Elimina el archivo comprimido que contiene audio; no guarda API key, token, URL firmada, audio, IDs de hablante ni metadatos demográficos.
+
+## Uso local o en runner privado
+
+Tras completar manualmente el acuerdo y tener la API key:
+
+```bash
+MDC_API_KEY="$MDC_API_KEY" node 2/scripts/download-common-voice-mdc.mjs --tag=nl
+npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir 2/.private-training-corpus/mozilla-common-voice/v27.0/source --license-manifest 2/.private-training-corpus/mozilla-common-voice/v27.0/cv-v27-licenses.json
+```
+
+El registro de fuentes conserva `imported=false` hasta que el recibo y el reporte de preparación se revisen; la descarga no se confunde con importación ni entrenamiento.
+
+## Validación
+
+Las pruebas unitarias cubren atestación exacta, respuesta MDC, tamaño/checksum, rutas de archivo tar, rechazo de enlaces, cabecera TSV y manifiesto por locale. No se ha realizado descarga real porque requiere credenciales y aceptación de términos del titular de la cuenta.

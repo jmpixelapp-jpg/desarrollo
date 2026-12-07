@@ -78,19 +78,23 @@ export async function getBytes(url,label,max=12*1024*1024,deps={}){
  const fetchImpl=deps.fetchImpl??fetch;
  const sleep=deps.sleepImpl??(milliseconds=>new Promise(resolve=>setTimeout(resolve,milliseconds)));
  let lastNetworkError=null;
- for(let attempt=0;attempt<3;attempt++){
+ // A complete 30-language acquisition is expensive; tolerate brief upstream
+ // outages without weakening source, licence, redirect or hash validation.
+ // Five bounded attempts use 250/500/1000/2000 ms backoff (3.75 s total).
+ const maxAttempts=5;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
   let response;
   try{
    response=await fetchImpl(url,{redirect:"follow",signal:AbortSignal.timeout(90000),headers:{accept:"*/*","user-agent":"MotorLiterario-RUNTIME30-test-validation/1.0"}});
   }catch(error){
    lastNetworkError=error;
-   if(attempt===2)break;
+   if(attempt===maxAttempts-1)break;
    await sleep(250*(2**attempt));
    continue;
   }
   if(!response.ok){
    const retryable=response.status===408||response.status===425||response.status===429||response.status>=500;
-   if(retryable&&attempt<2){
+   if(retryable&&attempt<maxAttempts-1){
     await sleep(250*(2**attempt));
     continue;
    }
@@ -101,14 +105,14 @@ export async function getBytes(url,label,max=12*1024*1024,deps={}){
   try{bytes=new Uint8Array(await response.arrayBuffer());}
   catch(error){
    lastNetworkError=error;
-   if(attempt===2)break;
+   if(attempt===maxAttempts-1)break;
    await sleep(250*(2**attempt));
    continue;
   }
   if(!bytes.length||bytes.length>max)fail(label+" size invalid.","SOURCE_SIZE_INVALID");
   return bytes;
  }
- fail(label+" network acquisition failed after three bounded attempts: "+String(lastNetworkError?.name??"network error"),"SOURCE_NETWORK_RETRIES_EXHAUSTED");
+ fail(label+" network acquisition failed after five bounded attempts: "+String(lastNetworkError?.name??"network error"),"SOURCE_NETWORK_RETRIES_EXHAUSTED");
 }
 async function getText(url,label,max=12*1024*1024,deps={}){
  const bytes=await getBytes(url,label,max,deps);let text;

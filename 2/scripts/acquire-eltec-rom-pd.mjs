@@ -181,6 +181,8 @@ async function main() {
     for (const row of result.rows) reservoirPush(state,seen,random,row,result.split);
   }
   if (!report.documentsAccepted) throw new Error("No ELTeC-rom documents passed the PD/TEI gate.");
+  for (const split of SPLITS) report.selectedExamplesBySplit[split]=state[split].length;
+  if (SPLITS.some(split=>state[split].length===0)) throw new Error("At least one document-level train/dev/test split is empty; refusing to train without held-out evidence. Counts: "+JSON.stringify(report.selectedExamplesBySplit));
   await mkdir(outputDir,{recursive:true,mode:0o700});
   for (const split of SPLITS) {
     const content=state[split].map(row=>JSON.stringify(row)).join("\n")+(state[split].length?"\n":"");

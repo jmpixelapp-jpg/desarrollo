@@ -643,3 +643,78 @@ test("no declara scriptTag válido sin letras ni para tags sin regla implementad
   assert.equal(unsupported.documents[0].scriptTagFit.status, "unsupported-tag");
   assert.equal(unsupported.variantCoverage.find(item => item.languageTag === "es-ES").readyForGoldAnnotation, false);
 });
+
+
+test("incluye evidencia de variante zh-Hans por documento y por cobertura", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("zh", "zh-Hans", "doc-zh-hans-consistent", "汉语", {
+      evidence: { scriptTag: "Hans" }
+    })
+  ]));
+  const receipt = result.documents[0];
+  const variant = result.variantCoverage.find(item => item.languageTag === "zh-Hans");
+  assert.equal(receipt.languageVariantAssessment.status, "consistent");
+  assert.equal(receipt.languageVariantAssessment.distinctContrastPairCount, 2);
+  assert.equal(variant.variantAssessmentStatusCounts.consistent, 1);
+  assert.equal(variant.variantAssessmentStatusCounts["not-profiled"], 0);
+});
+
+test("no valida zh-Hans a partir de caracteres tradicionales", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("zh", "zh-Hans", "doc-zh-hans-mismatch", "漢語", {
+      evidence: { scriptTag: "Hans" }
+    })
+  ]));
+  const receipt = result.documents[0];
+  const variant = result.variantCoverage.find(item => item.languageTag === "zh-Hans");
+  assert.equal(receipt.languageVariantAssessment.status, "mismatch");
+  assert.equal(variant.variantAssessmentStatusCounts.mismatch, 1);
+  assert.ok(variant.missingRequirements.some(item => item.includes("evidencia de variante zh-Hans mismatch")));
+  assert.equal(result.status, "partial");
+});
+
+test("repetir un solo carácter no sustituye dos pares ortográficos distintos", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("zh", "zh-Hans", "doc-zh-hans-one-pair", "汉".repeat(40), {
+      evidence: { scriptTag: "Hans" }
+    })
+  ]));
+  const assessment = result.documents[0].languageVariantAssessment;
+  const variant = result.variantCoverage.find(item => item.languageTag === "zh-Hans");
+  assert.equal(assessment.status, "unverifiable");
+  assert.equal(assessment.observedMarkerCount, 40);
+  assert.equal(assessment.distinctContrastPairCount, 1);
+  assert.equal(variant.variantAssessmentStatusCounts.unverifiable, 1);
+  assert.ok(variant.missingRequirements.some(item => item.includes("evidencia de variante zh-Hans unverifiable")));
+});
+
+test("mantiene diagnóstico mixto cuando aparecen pares simplificados y tradicionales", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("zh", "zh-Hans", "doc-zh-hans-mixed", "汉語", {
+      evidence: { scriptTag: "Hans" }
+    })
+  ]));
+  assert.equal(result.documents[0].languageVariantAssessment.status, "mixed");
+  assert.equal(result.documents[0].languageVariantAssessment.mixedEvidence, true);
+  assert.equal(result.variantCoverage.find(item => item.languageTag === "zh-Hans")
+    .variantAssessmentStatusCounts.mixed, 1);
+});
+
+test("registra tags regionales sin perfil propio sin fingir validación ni bloquearlos por ese motivo", () => {
+  const regional = observeSourceAcquisitionBatch(batch([
+    makeDocument("es", "es-MX", "doc-es-mx-not-profiled", "¡Qué padre!")
+  ]));
+  const base = observeSourceAcquisitionBatch(batch([
+    makeDocument("zh", "zh", "doc-zh-base-not-applicable", "汉语", {
+      evidence: { scriptTag: "Hans" }
+    })
+  ]));
+  assert.equal(regional.documents[0].languageVariantAssessment.status, "not-profiled");
+  assert.equal(regional.variantCoverage.find(item => item.languageTag === "es-MX")
+    .variantAssessmentStatusCounts["not-profiled"], 1);
+  assert.ok(!regional.variantCoverage.find(item => item.languageTag === "es-MX")
+    .missingRequirements.some(item => item.includes("evidencia de variante")));
+  assert.equal(base.documents[0].languageVariantAssessment.status, "not-applicable");
+  assert.equal(base.variantCoverage.find(item => item.languageTag === "zh")
+    .variantAssessmentStatusCounts["not-applicable"], 1);
+});

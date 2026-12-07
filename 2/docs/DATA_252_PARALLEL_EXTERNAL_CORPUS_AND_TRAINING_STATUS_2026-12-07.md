@@ -120,3 +120,12 @@ DATA-256 añade pooling posicional normalizado al encoder compartido y actualiza
 ## Estado UD 2.19
 
 Run [47795585983](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47795585983) completó syntax-check e instalación y terminó la suite general de DATA-30 antes de iniciar descarga e inventario de UD 2.19. La adquisición, auditoría y entrenamiento morfología/sintaxis siguen pendientes; no se atribuyen resultados hasta que se publique el artefacto.
+
+## Resultado de auditoría UD 2.19 — sin entrenamiento por falta de cobertura elegible
+
+Run [47795585983](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47795585983) terminó SUCCESS como inventario/auditoría:
+- 402 treebanks inspeccionados: 398 excluidos por derechos/licencia, 3 en revisión, 1 marcado PD/CC0.
+- El único PD/CC0, Old Turkish, no coincide con ningún idioma base del catálogo DATA-30 y no contiene splits importables.
+- 0 ejemplos de morfología/sintaxis en train/dev/test; `TRAINING-RESULT.json` registra `NOT_COMPLETED`, sin checkpoint ni métricas.
+
+No se relajan derechos ni se asigna Old Turkish a turco moderno. DATA-255 registra el detalle. La búsqueda de anotaciones fuente compatibles para los 30 idiomas sigue abierta.

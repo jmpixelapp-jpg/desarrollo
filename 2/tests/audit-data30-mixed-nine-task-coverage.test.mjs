@@ -16,7 +16,7 @@ const regional=catalog.targets.filter(x=>x.languageTag!==x.baseLanguage).map(x=>
 const tasks=["language-recognition","morphology","syntax","semantics","context","comprehension","generation","translation","regional-variant"];
 const supervisionKinds={"language-recognition":"language-label",morphology:"morphological-analysis",syntax:"syntactic-analysis",semantics:"semantic-relation",context:"discourse-context",comprehension:"evidence-grounded-qa",generation:"continuation",translation:"parallel-translation","regional-variant":"regional-attestation"};
 
-function rows({partial=false,badRights=false}={}) {
+function rows({partial=false,badRights=false,badSupervision=false}={}) {
   const output=[];
   for(const task of tasks) {
     const tags=task==="regional-variant"?[...bases,...regional]:bases;
@@ -28,7 +28,7 @@ function rows({partial=false,badRights=false}={}) {
         inputText:"fixture input",
         targetText:task==="language-recognition"?base:task==="regional-variant"?tag:"fixture target",
         provenance:{rightsBasis:badRights?"CC-BY-4.0":"CC0-1.0",sourceUrl:"https://example.org/"+task+"/"+tag,rightsEvidence:"Explicit fixture CC0 declaration for test-only data",sourceId:"fixture-"+task,documentId:task+"-"+tag,sha256:String(i+1).padStart(64,"0"),split:"train"},
-        supervision:{kind:supervisionKinds[task],reviewStatus:"verified",definition:"Fixture task definition",annotationSource:"Fixture annotation provenance"}
+        supervision:{kind:badSupervision&&task==="semantics"?"wrong-kind":supervisionKinds[task],reviewStatus:"verified",definition:"Fixture task definition",annotationSource:"Fixture annotation provenance"}
       });
     }
   }
@@ -63,4 +63,15 @@ test("rejects material outside the PD/CC0 project gate",async()=>{
   const result=await run({badRights:true});
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/Procedencia\/derechos\/hash\/partición inválidos/);
+});
+
+test("rejects task labels without the required supervision kind",async()=>{
+  const result=await run({badSupervision:true});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/Supervisión específica inválida/);
+});
+test("rejects the same source document crossing train and dev",async()=>{
+  const result=await run({leakDocument:true});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/Fuga de documento entre particiones/);
 });

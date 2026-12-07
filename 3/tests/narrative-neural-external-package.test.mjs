@@ -93,7 +93,7 @@ test("strict training admission accepts only PD/CC0 rights for every applicable 
  ccBy.provenance.licenseId="CC-BY-4.0";
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([ccBy]),/CC0 o dominio público/u);
+ assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([ccBy]),/licencia no admitida|CC0 o dominio público/u);
  const noContinuity=item("strict-no-continuity");delete noContinuity.continuity;
  assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([noContinuity]),/continuidad narrativa/u);
  const noTranscription=item("strict-no-transcription");

@@ -1,0 +1,61 @@
+# DATA-241 — adquisición externa ELTeC-ROM (rumano)
+
+**Fecha:** 7 de diciembre de 2026  
+**Área:** 2 — DATA-30  
+**Rama de implementación:** \`area2/data241-eltec-rom-intake-20261207\`  
+**Estado:** importador y manifiesto incorporados; validación automatizada pendiente de CI y adquisición completa pendiente de ejecución.
+
+## 1. Fuente fijada
+
+- Repositorio: https://github.com/COST-ELTeC/ELTeC-rom
+- Release: \`v0.9.0\` (abril de 2021)
+- Commit fijado: \`d88f336cbe1606d804621f8c7a5d5eb7b1e3176d\`
+- Git tree fijado: \`2b9689ecc258982f43a954222e5f05f27253c738\`
+- DOI de la colección: https://doi.org/10.5281/zenodo.4662599
+- Inventario del release: 95 XML TEI en \`level1/\`, 37.967.143 bytes en total.
+- Idioma declarado: rumano (\`ro\`).
+
+El README del release declara los textos subyacentes de dominio público y el marcado textual bajo CC BY 4.0. Los registros TEI también expresan la licencia de marcado por documento. El permiso del propietario para usar material externo no reemplaza los derechos de terceros: el importador conserva la atribución y la licencia CC BY 4.0, y no emite una opinión legal independiente sobre dominio público en todas las jurisdicciones.
+
+## 2. Implementación
+
+- \`data/external-training-sources/eltec-rom-v0.9.0.manifest.json\`: manifiesto inmutable con los 95 paths, tamaño y Git blob SHA-1 por archivo; fija commit, árbol y README.
+- \`scripts/prepare-eltec-rom-training-corpus.mjs\`: verifica commit/tree, README de derechos, tamaño y blob Git de cada XML, UTF-8, idioma TEI y licencia declarada.
+- El extractor toma párrafos del cuerpo TEI, aplica NFC, normaliza espacios y omite notas, elementos de paginación, figuras y tablas.
+- Rechaza DTD, declaraciones de entidades, entidades XML desconocidas, estructura XML no balanceada, idioma no rumano y licencia de marcado distinta de la esperada.
+- Cada registro conserva URL, release, commit, tree, SHA-1 del blob original, SHA-256 del archivo, SHA-256 del texto extraído, título, creador, año cuando existe, licencia y atribución.
+- \`npm run prepare:eltec-rom\` ejecuta la adquisición. Admite \`--limit N\` para una prueba parcial; sin límite intenta los 95 documentos.
+
+## 3. Privacidad y separación de inventarios
+
+La salida predeterminada se guarda en \`2/.private-training-corpus/eltec-rom/v0.9.0/\`, cubierta por \`.gitignore\`. El JSONL privado contiene el texto extraído; el informe agregado conserva solo contadores, hashes y metadatos. El importador se niega a sobrescribir una carpeta de salida ya existente.
+
+Este material permanece como **corpus externo**. No aumenta el inventario de originales propios DATA-30, no se presenta como escrito humano del proyecto y no se incorpora al intake de autoría propia. El tag de cobertura es exclusivamente \`ro\`; ninguna variante regional rumana se infiere desde el idioma base.
+
+Los párrafos extraídos pueden servir como texto débilmente supervisado para tareas de escritura/continuación y preparación. No constituyen etiquetas semánticas gold ni prueban comprensión narrativa.
+
+## 4. Pruebas incorporadas
+
+\`tests/prepare-eltec-rom-training-corpus.test.mjs\` cubre:
+
+1. Entidades XML estándar y numéricas y rechazo de entidades desconocidas.
+2. Extracción del cuerpo TEI, exclusión de notas y normalización Unicode NFC.
+3. Rechazo de DTD, XML mal formado e idioma incorrecto.
+4. Validación de pins, rutas y hashes del manifiesto.
+5. Adquisición simulada con verificación de hashes, metadatos, atribución y salida privada.
+6. Rechazo de contenido fuente que no coincide con el pin.
+7. Protección contra sobrescritura de un workspace ya existente.
+
+Los fixtures de prueba son sintéticos y se usan exclusivamente para pruebas técnicas. No se contabilizan como corpus real ni como evaluación gold. La ejecución real de los 95 archivos aún no se declara hasta obtener un resultado comprobado.
+
+## 5. Límites y siguientes pasos
+
+- [ ] Ejecutar la suite de Área 2 y corregir cualquier regresión.
+- [ ] Ejecutar primero una adquisición parcial pequeña y auditar el informe de errores sin imprimir texto fuente.
+- [ ] Ejecutar los 95 XML cuando la prueba parcial sea satisfactoria; registrar documentos, bytes, párrafos, puntos de código, hashes y fallos por código de error.
+- [ ] Auditar duplicados contra fuentes externas ya adquiridas mediante fingerprints privados, sin publicar texto ni n-gramas literales.
+- [ ] Comprobar atribución y obligaciones CC BY 4.0 para el uso downstream previsto.
+- [ ] Entregar los registros admitidos al formato de entrenamiento/consumo acordado con RUNTIME-30, mediante contrato versionado; no importar código ni modelos de terceros.
+- [ ] Mantener separada la cobertura de rumano base de la cobertura de variantes regionales.
+
+**No declarar:** adquisición total, entrenamiento, mejora neuronal, comprensión rumana ni cobertura de variantes hasta que existan ejecuciones y evidencias específicas que lo demuestren.

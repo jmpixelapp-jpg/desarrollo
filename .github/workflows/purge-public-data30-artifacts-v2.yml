@@ -23,31 +23,34 @@ jobs:
       actions: write
       contents: read
     steps:
-      - name: Stop active DATA-30 jobs that could republish public corpus artifacts
+      - name: Stop active and queued DATA-30 jobs that could republish public corpus artifacts
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          active_ids="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" | jq -r '[.[] | .workflow_runs[] | select(.name | startswith("DATA-30")) | .id] | unique | .[]')"
-          if [[ -n "$active_ids" ]]; then
+          list_ids() {
+            for state in in_progress queued pending requested waiting; do
+              gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/actions/runs?status=${state}&per_page=100" |
+                jq -r '[.[] | .workflow_runs[] | select(.name | startswith("DATA-30")) | .id] | .[]'
+            done | sort -u
+          }
+          for attempt in $(seq 1 120); do
+            active_ids="$(list_ids)"
+            if [[ -z "$active_ids" ]]; then
+              echo "No active or queued DATA-30 jobs can republish public artifacts."
+              break
+            fi
             while IFS= read -r run_id; do
               [[ -n "$run_id" ]] || continue
               gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/cancel" >/dev/null || true
-              echo "Requested cancellation of active DATA-30 run ${run_id}"
+              echo "Requested cancellation of DATA-30 run ${run_id}"
             done <<< "$active_ids"
-          fi
-          for attempt in $(seq 1 120); do
-            active_ids="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" | jq -r '[.[] | .workflow_runs[] | select(.name | startswith("DATA-30")) | .id] | unique | .[]')"
-            if [[ -z "$active_ids" ]]; then
-              echo "No active DATA-30 jobs can republish public artifacts."
-              break
-            fi
             if [[ "$attempt" -eq 120 ]]; then
-              echo "::error::Timed out waiting for active DATA-30 jobs to stop."
+              echo "::error::Timed out waiting for active/queued DATA-30 jobs to stop."
               exit 1
             fi
-            sleep 15
+            sleep 10
           done
 
       - name: Enumerate and delete all public DATA-30 artifacts

@@ -43,6 +43,76 @@ export function hasNarrativeWeakSignal(task: NarrativeNeuralTask, text: string, 
   }
   return hasSignal(task, text);
 }
+
+export interface Area2SplitDocument {
+  readonly documentId: string;
+  readonly sourceId: string;
+  readonly baseLanguage: string;
+  readonly variantTag: string;
+  readonly partition: string;
+}
+function stableSplitRank(value: string): number {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+/**
+ * Rebalances only the original development/validation material by exact
+ * language+variant. The existing test partition is immutable and never enters
+ * training or calibration. Every source work remains in exactly one split.
+ */
+export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument>(
+  documents: readonly T[]
+): readonly (T & { readonly partition: "development" | "validation" | "test" })[] {
+  if (!Array.isArray(documents) || documents.length === 0 || documents.length > 100000) {
+    throw new RangeError("Se requiere una lista acotada de documentos originales.");
+  }
+  const documentIds = new Set<string>();
+  const sourceIds = new Set<string>();
+  const groups = new Map<string, T[]>();
+  for (const document of documents) {
+    if (!document || typeof document.documentId !== "string" || !document.documentId.trim() ||
+        typeof document.sourceId !== "string" || !document.sourceId.trim() ||
+        typeof document.baseLanguage !== "string" || !document.baseLanguage.trim() ||
+        typeof document.variantTag !== "string" || !document.variantTag.trim() ||
+        !["development", "validation", "test"].includes(document.partition)) {
+      throw new TypeError("Documento original o partición inválidos.");
+    }
+    if (documentIds.has(document.documentId) || sourceIds.has(document.sourceId)) {
+      throw new RangeError("Los IDs de documento y source deben ser únicos.");
+    }
+    documentIds.add(document.documentId);
+    sourceIds.add(document.sourceId);
+    const key = document.baseLanguage + "/" + document.variantTag;
+    const group = groups.get(key) ?? [];
+    group.push(document);
+    groups.set(key, group);
+  }
+  const assigned = new Map<string, "development" | "validation" | "test">();
+  for (const [key, group] of groups) {
+    const development = group.filter(document => document.partition === "development")
+      .sort((a, b) => stableSplitRank(key + ":" + a.sourceId) - stableSplitRank(key + ":" + b.sourceId));
+    const validation = group.filter(document => document.partition === "validation")
+      .sort((a, b) => stableSplitRank(key + ":validation:" + a.sourceId) - stableSplitRank(key + ":validation:" + b.sourceId));
+    const evaluation = group.filter(document => document.partition === "test");
+    const calibrationCount = development.length >= 5 ? Math.max(1, Math.floor(development.length * 0.2)) : 0;
+    development.forEach((document, index) => {
+      assigned.set(document.documentId, index < development.length - calibrationCount ? "development" : "validation");
+    });
+    validation.forEach((document, index) => {
+      assigned.set(document.documentId, index % 2 === 0 ? "development" : "validation");
+    });
+    evaluation.forEach(document => assigned.set(document.documentId, "test"));
+  }
+  return Object.freeze(documents.map(document => Object.freeze({
+    ...document,
+    partition: assigned.get(document.documentId)!
+  })));
+}
+
 /** Explainable weak labels from project-owned original writing; never human/gold annotations. */
 export function annotateArea2OriginalWriting(document: Area2OriginalWriting): readonly NarrativeNeuralExample[] {
   if (!document || typeof document.text !== "string" || !document.text.trim() ||

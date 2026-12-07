@@ -15,6 +15,10 @@ on:
       - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
 
+concurrency:
+  group: comprension30-neural-training-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

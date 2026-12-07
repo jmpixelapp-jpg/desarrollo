@@ -1,3 +1,57 @@
+## 2026-12-07 — RNN v0.7.0: entrenamiento y evaluación completados
+
+- Workflow #47814743781: suite completa aprobada y entrenamiento completado; artefacto agregado privado #16058105704.
+- DATA-77: 1.940 documentos; 3.656 train, 1.496 calibration, 10.368 test; 30 idiomas y 97 tags en los datos originales; 0 ejemplos externos.
+- RNN v0.7.0 / reporte schema 2.4.0: test weak-label accuracy 79,880%, macro balanced accuracy 51,601%, macro-F1 46,305%.
+- Recall positiva por cabeza: character 10,53%, memory 0%, event 9,70%, dialogue 89,16%, reference 0%, temporal 2,82%, causal 0%, coherence 0%.
+- La calibración seleccionó macroTaskBalancedF1 52,265% (balanced accuracy 52,850%, macro-F1 51,693%); el test independiente no confirma aún una mejora suficiente de cobertura positiva.
+- Conclusión: la calibración armónica y los pesos 0,85 / cap 12:1 evitan parte de la sobrecorrección de v0.6, pero el RNN sigue sin recall positivo en cuatro cabezas. No es comprensión general ni gold humano; productionEligible=false.
+- Prioridad siguiente: dejar de ajustar pesos sobre weak labels y conectar un paquete externo narrativo CC0/dominio público con recibos por obra, derechos y anotaciones weak explícitas. No marcar externalExamples>0 hasta que el loader valide un paquete real.
+
+## 2026-12-07 — objetivo combinado de calibración RNN
+
+- La ejecución v0.6.0 mostró que priorizar solo balanced accuracy puede premiar una sobrepredicción positiva que hunde macro-F1 (36,373%).
+- El selector incorpora macroTaskBalancedF1, media armónica de macro balanced accuracy y macro-F1, como objetivo primario. Balanced accuracy y macro-F1 siguen como desempates; luego macro-task accuracy y micro accuracy.
+- Pruebas de regresión aseguran que una pequeña mejora de recall no oculte una pérdida grande de precisión/F1.
+- Próximo entrenamiento v0.7.0 usará este criterio combinado y ponderación de clase 0,85 con límite 12:1. El reporte deberá compararse contra v0.4, v0.5 y v0.6; no se acepta solo por accuracy.
+
+## 2026-12-07 — resultados RNN v0.6.0 y ajuste v0.7.0
+
+- Workflow #47813573614 completado correctamente; suite completa aprobada y entrenamiento RNN v0.6.0 finalizado.
+- DATA-77: 1.940 documentos, 3.656 ejemplos train, 1.496 calibration y 10.368 test; 0 ejemplos externos.
+- Evaluación weak-label v0.6.0: accuracy 58,401%, macro balanced accuracy 51,542%, macro-F1 36,373%. Recall positivo: character 10,53%, memory 17,54%, event 100%, dialogue 5,42%, reference 0%, temporal 100%, causal 0%, coherence 97,35%.
+- La ponderación completa con límite 32:1 sobrecorrigió varias cabezas: event y temporal predijeron demasiados positivos; F1 cayó. No es una mejora aceptable aunque la balanced accuracy subió ligeramente.
+- Nueva iteración v0.7.0: exponente 0,85 y límite 12:1, para equilibrar recall y precisión. Reporte schema 2.4.0. Se mantiene selección por macro balanced accuracy y macro-F1 sobre calibration.
+- Próximo paso: CI y nuevo entrenamiento. Comparar las ocho matrices de confusión, recall positivo y F1; no desplegar si la ganancia de recall viene acompañada de colapso de precisión.
+- Persisten 0 ejemplos externos en COMPRENSIÓN-30; el run externo de RUNTIME-30 es una línea separada. No se afirma gold humano ni producción.
+
+## 2026-12-07 — RNN v0.6.0: ponderación inversa de clase limitada
+
+- El entrenamiento RNN v0.5.0 (#47813039535) terminó y pasó todas las pruebas. Sobre DATA-77: 1.940 documentos, 3.656 ejemplos train, 1.496 calibration y 10.368 test; 0 ejemplos externos.
+- Test weak-label: accuracy 79,986%, macro balanced accuracy 51,261%, macro-F1 45,860%. La recall positiva subió en character (10,5%), dialogue (87,4%), temporal (2,8%) y causal (3,6%), pero sigue en 0 en memory, event, reference y coherence.
+- El exponente 0,75 fue insuficiente. Nueva iteración: ponderación inversa completa (exponente 1,0) con relación máxima 32:1 para evitar pesos extremos cuando una clase tiene muy pocos ejemplos; normalización de media 1 por tarea.
+- Checkpoint versionado a 0.6.0 y reporte a schema 2.3.0; el informe expone exponente, límite y pesos efectivos.
+- Se añade prueba de límite 32:1 y de media ponderada 1.
+- Próximo paso: ejecutar suite/entrenamiento y comparar recall positivo por cabeza. El test se usa solo para evaluación final; selección continúa con calibration. Ningún checkpoint pasa a producción sin evaluación gold humana.
+
+## 2026-12-07 — refuerzo de ponderación de clases minoritarias RNN v0.5.0
+
+- El RNN v0.4.0 ya usaba pesos de clase basados en raíz cuadrada de frecuencia inversa, pero la evaluación mostró recall positivo nulo en siete de ocho cabezas.
+- Aumentada la ponderación de clase de exponente 0,5 a 0,75, manteniendo normalización de media 1 por tarea. El peso por tarea conserva su raíz cuadrada independiente.
+- Versión de checkpoint incrementada a 0.5.0; el reporte de entrenamiento pasa a schema 2.2.0 e incluye exponente y pesos de clase para auditoría.
+- Añadida regresión que comprueba la relación exacta de pesos de clases minoritaria/mayoritaria y que es más fuerte que la raíz cuadrada.
+- Próximo paso: ejecutar suite y entrenamiento completos; aceptar el cambio solo si mejoran macro balanced accuracy y recall positivo sin degradación severa de las otras cabezas. No usar el test para seleccionar hiperparámetros.
+
+## 2026-12-07 — calibración balanceada del RNN v0.4.0
+
+- Ejecución anterior en rama de desarrollo v0.3.0: workflow #47812395393, éxito técnico; 2.947 pruebas aprobadas y nuevo entrenamiento completado.
+- Informe privado #16057100142: 1.940 documentos DATA-77, 3.656 ejemplos train, 1.496 calibration y 10.368 test; cobertura de datos 30/30 idiomas y 97/97 tags.
+- El informe declara 0 ejemplos/fuentes/obras externas; no se atribuye aprendizaje de corpus externos.
+- Accuracy test 87,741%; macro balanced accuracy 50,681%; macro-F1 47,808%. Siete cabezas no detectan positivos. El cambio de selección por sí solo no corrige el colapso de clase.
+- La rama principal contiene RNN v0.4.0 con ponderación por tarea y clase; se crea una corrección independiente sobre main para que el selector use balanced accuracy y macro-F1 en calibration, sin tocar el test durante selección.
+- La nueva ejecución debe revisar el efecto de ponderación por clase del v0.4.0 y comparar recall positivo por cabeza. El informe debe seguir marcando weak labels, no gold, y productionEligible=false.
+- Corpus externos narrativos y Common Voice siguen separados: Common Voice aporta texto auxiliar de superficie lingüística; no se usa para afirmar comprensión narrativa.
+
 ## 2026-12-07 — corrección de cronología de memoria entre capítulos
 
 - En `narrative-character-knowledge-evolution.ts`, la validación de `sourceEventId` ahora compara primero el orden editorial explícito de los documentos y, solo dentro del mismo documento, compara `chronologyOrder`. Antes comparaba los números de cronología entre capítulos, lo que podía rechazar erróneamente una fuente del capítulo anterior.

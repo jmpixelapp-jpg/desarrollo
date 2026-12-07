@@ -81,14 +81,28 @@ function extractNarrativeSpans(text) {
 function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   if (!record || record.datasetId !== "wikimedia-wikisource" ||
       record.datasetVersion !== sequenceManifest.datasetVersion ||
-      record.textType !== "document" || typeof record.text !== "string" ||
-      !record.text.trim() || !isSafeId(record.sourceRecordId) ||
-      !isSafeId(record.documentId) || !isHttps(record.sourceUrl) ||
+      record.textType !== "document" || record.languageTagWasExplicit !== true ||
+      record.speakerMetadataIncluded !== false || record.audioIncluded !== false ||
+      typeof record.baseLanguage !== "string" || !record.baseLanguage.trim() ||
+      typeof record.languageTag !== "string" || !record.languageTag.trim() ||
+      typeof record.title !== "string" || !record.title.trim() ||
+      typeof record.creator !== "string" || !record.creator.trim() ||
+      typeof record.text !== "string" || !record.text.trim() ||
+      !isSafeId(record.sourceRecordId) || !isSafeId(record.documentId) ||
+      !isHttps(record.sourceUrl) ||
       !/^[a-f0-9]{64}$/u.test(record.textSha256) || sha256(record.text) !== record.textSha256) {
     fail("registro Area2 no íntegro, no Wikisource o sin SHA-256 verificable.");
   }
   const source = record.wikisource;
-  if (!source || source.reviewedSourcePin?.status !== "exact-match" ||
+  const sourceHost = typeof source?.sourceEdition === "string"
+    ? source.sourceEdition + ".wikisource.org" : "";
+  let sourceHostMatches = false;
+  try { sourceHostMatches = new URL(record.sourceUrl).hostname.toLowerCase() === sourceHost.toLowerCase(); }
+  catch { sourceHostMatches = false; }
+  if (!source || !sourceHostMatches ||
+      !Number.isSafeInteger(source.pageId) || source.pageId < 1 ||
+      !Number.isSafeInteger(source.revisionId) || source.revisionId < 1 ||
+      source.reviewedSourcePin?.status !== "exact-match" ||
       source.pageId !== source.reviewedSourcePin.expectedPageId ||
       source.revisionId !== source.reviewedSourcePin.expectedRevisionId ||
       source.transcriptionLicense !== record.license ||
@@ -110,8 +124,9 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   }
   const attributionRequired = ATTRIBUTION_LICENSES.has(normalizeLicenseId(record.license));
   if (record.attributionRequired !== attributionRequired ||
-      (attributionRequired && (!record.attribution || !record.attribution.creator ||
-        !record.attribution.title || !isHttps(record.attribution.sourceUrl)))) {
+      (attributionRequired && (!record.attribution || record.attribution.creator !== record.creator ||
+        record.attribution.title !== record.title || record.attribution.sourceUrl !== record.sourceUrl ||
+        record.attribution.license !== record.license || !isHttps(record.attribution.sourceUrl)))) {
     fail("la atribución de la licencia de transcripción está incompleta.");
   }
   if (record.languageTag !== record.baseLanguage) {

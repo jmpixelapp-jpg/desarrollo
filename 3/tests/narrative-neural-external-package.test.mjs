@@ -19,11 +19,23 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
-test("blocks attribution licenses and excluded Common Voice/Mozilla sources",()=>{
+test("accepts CC-BY texts and separately licensed MIT/CC-BY annotations",()=>{
  const attributed=item("cc-by");
  attributed.provenance.licenseId="CC-BY-4.0";
  attributed.rightsManifest.textLicenseId="CC-BY-4.0";
- assert.throws(()=>validateNarrativeNeuralExternalPackage([attributed]),/solo admite dominio público o CC0-1.0/u);
+ attributed.rightsManifest.annotationLicenseId="MIT";
+ attributed.annotationProvenance.licenseId="MIT";
+ assert.equal(validateNarrativeNeuralExternalPackage([attributed]).length,1);
+ const masc=item("masc-because");
+ masc.provenance.licenseId="CC-BY-3.0-US";
+ masc.rightsManifest.textLicenseId="CC-BY-3.0-US";
+ masc.rightsManifest.annotationLicenseId="MIT";
+ masc.annotationProvenance.licenseId="MIT";
+ assert.equal(validateNarrativeNeuralExternalPackage([masc]).length,1);
+ const nonCommercial=item("cc-by-nc");
+ nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
+ nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([nonCommercial]),/licencia no admitida/u);
  const mozilla=item("mozilla");
  mozilla.provenance.sourceId="mozilla-common-voice";
  mozilla.rightsManifest.provider="Mozilla Common Voice";

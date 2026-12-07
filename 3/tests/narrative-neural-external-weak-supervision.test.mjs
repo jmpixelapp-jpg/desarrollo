@@ -97,7 +97,8 @@ test("does not relabel weak heuristics as human-gold or accept source-supplied a
   const invalid=fragment(0);
   invalid.rightsManifest.rightsLayers.push(layer("annotation"));
   assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
-    [invalid,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
+    [invalid,fragment(1,"train"),fragment(2,"calibration"),fragment(3,"calibration"),
+      fragment(4,"test"),fragment(5,"test")],"2026-12-07"
   ),/Fragmento externo/u);
 });
 

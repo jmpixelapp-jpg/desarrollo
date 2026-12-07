@@ -17,12 +17,14 @@ test("builds pinned, rights-verified LitBank training examples with exact span a
   assert.ok(built.report.taskCounts.reference > 0);
   assert.ok(built.report.taskCounts.memory > 0);
   assert.ok(built.report.taskCounts.event > 93);
+  assert.ok(built.report.annotationStatusCounts["source-annotation"] > 0);
+  assert.ok(built.report.annotationStatusCounts.weak > 0);
   assert.deepEqual(
     built.examples.every(item => item.provenance.origin === "external-corpus" &&
       item.provenance.split === "train" && item.provenance.purpose === "training" &&
       item.provenance.licenseId === "public-domain" &&
       item.rightsManifest.annotationLicenseId === "CC-BY-4.0" &&
-      item.annotationProvenance.status === "source-annotation" &&
+      ["source-annotation", "weak"].includes(item.annotationProvenance.status) &&
       item.rightsManifest.permissions.commercialUse === true &&
       item.rightsManifest.permissions.redistribution === true),
     true

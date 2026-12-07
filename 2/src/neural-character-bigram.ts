@@ -27,6 +27,7 @@ export interface NeuralTrainingRequest {
   readonly trainingDocuments: readonly NeuralTrainingDocument[];
   readonly evaluationDocuments: readonly NeuralTrainingDocument[];
   readonly embeddingSize?: number;
+  readonly maxVocabularySize?: number;
   readonly epochs?: number;
   readonly learningRate?: number;
   readonly seed?: number;

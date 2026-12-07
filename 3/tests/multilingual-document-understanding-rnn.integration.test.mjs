@@ -58,6 +58,12 @@ test("connects all eight RNN heads to full-document analysis and returns persist
   const seen=new Set(report.neuralEvidence.results.map(x=>x.task));
   for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS)assert.ok(seen.has(task),task);
   assert.ok(report.neuralEvidence.results.every(x=>x.status==="candidate"||x.status==="insufficient-evidence"));
+  for (const result of report.neuralEvidence.results) {
+    const prefixState=engine.advanceMemory(text.slice(0,result.evidence.end),"es","es-ES");
+    const expected=engine.predictFromMemoryState(result.task,prefixState,0.55);
+    assert.equal(result.prediction.label,expected.label,"prediction must use only the narrative prefix through its evidence");
+    assert.equal(result.prediction.confidence,expected.confidence);
+  }
   assert.ok(report.neuralMemoryState && report.neuralMemoryState.chaptersSeen===1);
   const next=understandMultilingualDocument(snapshot("es","Mara volvió al pueblo al amanecer."),{
     neuralEngine:engine,neuralMemoryState:report.neuralMemoryState

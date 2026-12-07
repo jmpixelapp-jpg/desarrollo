@@ -55,6 +55,9 @@ test("requires exact training language and variant before inference",()=>{
   assert.equal(model.supportsLanguage("es"),true);
   assert.equal(model.supportsVariant("es-ES"),true);
   assert.equal(model.supportsVariant("es-MX"),false);
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("es","pt-BR"),false);
+  assert.equal(model.supportsLanguageVariant("pt","pt-BR"),false);
   assert.equal(model.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
   assert.equal(model.predictForDocument("event","The queen opened the door.","en","en-US",0).abstained,true);
 });

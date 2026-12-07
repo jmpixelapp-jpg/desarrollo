@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "part": 10,
+  "offset": 72,
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "files": [
+    {
+      "sourceId": "mcm-add-pt-a6c0c17e",
+      "path": "books/pt-PT/Eça de Queirós/O Mandarim.md",
+      "languageBase": "pt",
+      "locale": "pt-PT",
+      "gitBlobSha1": "5a5912e2ef42eb0537b3f6dc5b676e5bb45d188a",
+      "sizeBytes": 125004
+    },
+    {
+      "sourceId": "mcm-add-ru-0cbb1497",
+      "path": "books/ru/Александр Сергеевич Пушкин/Пиковая дама.md",
+      "languageBase": "ru",
+      "locale": "ru",
+      "gitBlobSha1": "e5d017d49edbb64fe82caf799b1a1fa098ad0451",
+      "sizeBytes": 75772
+    },
+    {
+      "sourceId": "mcm-ru--",
+      "path": "books/ru/Лев Николаевич Толстой/Смерть Ивана Ильича.md",
+      "languageBase": "ru",
+      "locale": "ru",
+      "gitBlobSha1": "94b9d2d72ef3e22a7e872f20028b11bc0675d54c",
+      "sizeBytes": 197429
+    },
+    {
+      "sourceId": "mcm-add-ru-92de744b",
+      "path": "books/ru/Николай Васильевич Гоголь/Шинель.md",
+      "languageBase": "ru",
+      "locale": "ru",
+      "gitBlobSha1": "4e12e5a8faa206adaf99ab451b4908bebffbde4d",
+      "sizeBytes": 118485
+    },
+    {
+      "sourceId": "mcm-sv-r-da-rummet",
+      "path": "books/sv/August Strindberg/Röda rummet.md",
+      "languageBase": "sv",
+      "locale": "sv",
+      "gitBlobSha1": "4813b30097e2a2aa465937c9541709a045ed7c61",
+      "sizeBytes": 559996
+    },
+    {
+      "sourceId": "mcm-add-sv-398ff12c",
+      "path": "books/sv/Selma Lagerlöf/Bannlyst.md",
+      "languageBase": "sv",
+      "locale": "sv",
+      "gitBlobSha1": "dedeb2d3a55392dd63af79c70a86afcd1e475aa5",
+      "sizeBytes": 443256
+    },
+    {
+      "sourceId": "mcm-add-ta-78cc4220",
+      "path": "books/ta/சுப்பிரமணிய பாரதி/தேசிய கீதங்கள்.md",
+      "languageBase": "ta",
+      "locale": "ta",
+      "gitBlobSha1": "42ace759959e91dcb1ac4f4e41085319ccf5e1d1",
+      "sizeBytes": 216067
+    },
+    {
+      "sourceId": "mcm-ta--",
+      "path": "books/ta/திருவள்ளுவர்/திருக்குறள்.md",
+      "languageBase": "ta",
+      "locale": "ta",
+      "gitBlobSha1": "c5cf8454a6c7da5f1778970bdcfd0114974e6369",
+      "sizeBytes": 243286
+    }
+  ]
+}

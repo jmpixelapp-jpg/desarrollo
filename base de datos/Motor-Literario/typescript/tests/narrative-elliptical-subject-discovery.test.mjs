@@ -14,6 +14,7 @@ function observation(id, start, end, subjectId, mentioned = []) {
     id, projectId: "book-1", documentId: "chapter-1", revision: 2,
     kind: "action", action: "caminar", surface: "salió",
     grammaticalTense: "past-preterite",
+    epistemicFrame: "narrator-asserted",
     ...(subjectId ? { grammaticalSubjectCandidate: {
       entityId: subjectId, voice: "active",
       evidence: { documentId: "chapter-1", revision: 2, start, end: start + 3, excerpt: "Ana" }

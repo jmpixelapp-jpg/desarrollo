@@ -104,7 +104,7 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.equal(new Set(result.specialistTokenizationByLanguage.map(item=>item.languageTag)).size,30);
  assert.ok(result.specialistTokenizationByLanguage.every(item=>item.tokenCount>0&&item.sentenceCount>0));
  assert.ok(result.specialistTokenizationByLanguage.some(item=>item.languageTag==="vi"&&
-   item.tokenizationStrategy===(typeof Intl.Segmenter==="function"?"icu-word-segmentation":"unicode-letter-number-runs")));
+   item.tokenizationStrategy==="project-deterministic-letter-number-runs"));
  assert.equal(result.specialistLayersTrained.length,9);
  assert.ok(result.specialistCheckpointBytes>0);
  assert.match(result.specialistCheckpointSha256,/^[a-f0-9]{64}$/u);

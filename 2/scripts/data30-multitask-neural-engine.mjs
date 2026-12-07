@@ -73,6 +73,18 @@ function initialize(vocabSize, options, seed, examples) {
     taskDecoderWeights: Array.from({ length: TASKS.length }, () => matrix(vocabSize, d)),
     taskDecoderBias: Array.from({ length: TASKS.length }, () => new Float64Array(vocabSize)),
     classifierLabels: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, [...new Set(examples.filter(x => x.task === task).map(x => x.targetText.trim()))].sort()])),
+    classifierLabelCounts: Object.fromEntries(["language-recognition","regional-variant"].map(task => {
+      const counts = new Map();
+      for (const example of examples.filter(x => x.task === task)) counts.set(example.targetText.trim(), (counts.get(example.targetText.trim()) ?? 0) + 1);
+      return [task, Object.fromEntries(counts)];
+    })),
+    classifierClassWeights: Object.fromEntries(["language-recognition","regional-variant"].map(task => {
+      const labels = [...new Set(examples.filter(x => x.task === task).map(x => x.targetText.trim()))].sort();
+      const counts = new Map();
+      for (const example of examples.filter(x => x.task === task)) counts.set(example.targetText.trim(), (counts.get(example.targetText.trim()) ?? 0) + 1);
+      const total = labels.reduce((sum, label) => sum + (counts.get(label) ?? 0), 0);
+      return [task, Object.fromEntries(labels.map(label => [label, total / Math.max(1, labels.length * (counts.get(label) ?? 0))]))];
+    })),
     classifierWeights: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, matrix(new Set(examples.filter(x => x.task === task).map(x => x.targetText.trim())).size, d)])),
     classifierBias: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, new Float64Array(new Set(examples.filter(x => x.task === task).map(x => x.targetText.trim())).size)])),
     embeddingSize: d,
@@ -108,12 +120,13 @@ function trainClassificationOne(model, vocab, example, options, taskIndex) {
     logits[k] = score;
   }
   const probabilities = softmax(logits);
-  const loss = -Math.log(Math.max(probabilities[expected], 1e-12));
+  const classWeight = model.classifierClassWeights?.[task]?.[label] ?? 1;
+  const loss = -classWeight * Math.log(Math.max(probabilities[expected], 1e-12));
   const hiddenGradient = new Float64Array(model.embeddingSize);
   const encoderWeightsBeforeUpdate = model.encoderWeights.map(row => Float64Array.from(row));
   const rate = options.learningRate;
   for (let k=0;k<labels.length;k++) {
-    const gradient = probabilities[k] - (k === expected ? 1 : 0);
+    const gradient = classWeight * (probabilities[k] - (k === expected ? 1 : 0));
     bias[k] -= rate * gradient;
     for (let j=0;j<model.embeddingSize;j++) {
       hiddenGradient[j] += gradient * weights[k][j];
@@ -314,7 +327,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
     metrics.push({epoch, taskLosses, activeTasks:[...plan.activeTasks], updatesByTask:Object.fromEntries(plan.activeTasks.map(task=>[task,losses[task].length])), meanLoss:Number((activeLosses.reduce((a,b)=>a+b,0)/activeLosses.length).toFixed(6))});
   }
   return {
-    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,observedBaseLanguages:validation.baseLanguageCount,observedRegionalTags:validation.regionalTagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.3",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,trainingDataIncludesMachineDerivedProxies:options.trainingDataIncludesMachineDerivedProxies === true,supervisionProfile:options.supervisionProfile ?? "not-specified-by-caller",classifierLabelCounts:Object.fromEntries(Object.entries(model.classifierLabels).map(([task,labels])=>[task,labels.length])),classifierDiscriminability:Object.fromEntries(Object.entries(model.classifierLabels).map(([task,labels])=>[task,labels.length>=2?"multiple-observed-classes":labels.length===1?"single-class-not-discriminative":"no-observed-class"])),taskHeads:{classification:["language-recognition","regional-variant"],genericAutoregressiveSequence:["morphology","syntax","semantics","context","comprehension","generation","translation"],blocked:[]},objectiveLimitations:["Only language-recognition and regional-variant currently use categorical cross-entropy classification heads.","The other seven tasks currently share the same autoregressive token objective; separate output matrices do not make their loss functions task-expert.","Morphology, syntax, semantics, context, comprehension and translation require further objective-specific formulations and held-out evaluations."],limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
+    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,observedBaseLanguages:validation.baseLanguageCount,observedRegionalTags:validation.regionalTagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.3",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,trainingDataIncludesMachineDerivedProxies:options.trainingDataIncludesMachineDerivedProxies === true,supervisionProfile:options.supervisionProfile ?? "not-specified-by-caller",classifierLabelCounts:Object.fromEntries(Object.entries(model.classifierLabels).map(([task,labels])=>[task,model.classifierLabelCounts[task]])),classifierClassWeights:model.classifierClassWeights,classifierDiscriminability:Object.fromEntries(Object.entries(model.classifierLabels).map(([task,labels])=>[task,labels.length>=2?"multiple-observed-classes":labels.length===1?"single-class-not-discriminative":"no-observed-class"])),taskHeads:{classification:["language-recognition","regional-variant"],genericAutoregressiveSequence:["morphology","syntax","semantics","context","comprehension","generation","translation"],blocked:[]},objectiveLimitations:["Only language-recognition and regional-variant currently use categorical cross-entropy classification heads.","The other seven tasks currently share the same autoregressive token objective; separate output matrices do not make their loss functions task-expert.","Morphology, syntax, semantics, context, comprehension and translation require further objective-specific formulations and held-out evaluations."],limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
     vocabulary:vocab.tokens,
     model,
     metrics,

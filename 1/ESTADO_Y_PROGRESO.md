@@ -3766,3 +3766,11 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Se añadieron regresiones para árabe, hindi, bengalí, urdu, tamil y ruso, además de la comprobación de estrategia en los 30 idiomas.
 - Commits: `dcd8edfeba549b30d5821ccd8ec61f60cfcd5b34` (motor) y `7edab1131829960f1f759466367d76992c7f599c` (pruebas).
 - Esta mejora es de segmentación de palabras, no de comprensión semántica ni de interpretación gramatical validada. Requiere build y CI exitosos antes de declararse verificada.
+
+
+## 2026-12-07 — CI de segmentación ICU y estado de adquisición
+
+- La validación CI del commit `6ede13a8e6cdcd6f12896a05e61b9e2ed3dfe363` terminó correctamente en el run `47725139908`: typecheck/build, parseo de entrypoints, política de fuentes licenciadas y regresiones sintéticas RUNTIME-30 completados con éxito.
+- La mejora de segmentación ICU está validada por esa ejecución; no demuestra comprensión semántica ni entrenamiento con corpus reales.
+- El entrenamiento/adquisición más reciente visible sigue en cola (`47725121966`). La ejecución activa `47723769826` usa el commit anterior `f3927a6ddef8754734d7e9dde56c91e52a52d9fa`, por lo que no acredita las correcciones de tokenización posteriores. Su paso de adquisición y entrenamiento continúa activo; los logs del job no están disponibles para verificar métricas en este momento.
+- El registro contiene 136 fuentes candidatas en los 30 idiomas y los validadores aceptan múltiples obras por idioma. El número de candidatas no equivale a obras adquiridas: solo se contabilizarán como entrenadas las que superen la adquisición y validación individual.

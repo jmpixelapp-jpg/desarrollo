@@ -66,7 +66,10 @@ test("stores only encrypted checkpoint blobs in a separate private GitHub reposi
   let putBody;
   const pushed=await pushRuntime30Checkpoint({
     url,token:"github-fine-grained-token-with-sufficient-length",key,inputPath,
-    fetchImpl:async(_url,init)=>{
+    fetchImpl:async(url,init)=>{
+      if(init.method==="GET"&&url==="https://api.github.com/repos/owner/runtime30-private-checkpoints"){
+        return new Response(JSON.stringify({private:true}),{status:200});
+      }
       if(init.method==="GET")return new Response(JSON.stringify({sha:"existing-blob-sha"}),{status:200});
       assert.equal(init.method,"PUT");
       assert.equal(init.headers.accept,"application/vnd.github+json");
@@ -81,8 +84,11 @@ test("stores only encrypted checkpoint blobs in a separate private GitHub reposi
   assert.equal(storedEnvelope.includes("private-test"),false);
   const restored=await pullRuntime30Checkpoint({
     url,token:"github-fine-grained-token-with-sufficient-length",key,outputPath,
-    fetchImpl:async(_url,init)=>{
+    fetchImpl:async(url,init)=>{
       assert.equal(init.method,"GET");
+      if(url==="https://api.github.com/repos/owner/runtime30-private-checkpoints"){
+        return new Response(JSON.stringify({private:true}),{status:200});
+      }
       assert.equal(init.headers.accept,"application/vnd.github.raw+json");
       return new Response(storedEnvelope,{status:200});
     }
@@ -90,6 +96,24 @@ test("stores only encrypted checkpoint blobs in a separate private GitHub reposi
   assert.equal(restored.found,true);
   assert.deepEqual(JSON.parse(await readFile(outputPath,"utf8")),JSON.parse(payload));
 });
+test("refuses GitHub checkpoint transfers unless repository metadata confirms private visibility",async()=>{
+  let contentRequests=0;
+  await assert.rejects(()=>pullRuntime30Checkpoint({
+    url:"https://api.github.com/repos/owner/public-checkpoints/contents/runtime30/checkpoint.json",
+    token:"github-fine-grained-token-with-sufficient-length",key,
+    outputPath:path.join(temp,"must-not-exist.json"),
+    fetchImpl:async(url,init)=>{
+      assert.equal(init.method,"GET");
+      if(url==="https://api.github.com/repos/owner/public-checkpoints"){
+        return new Response(JSON.stringify({private:false}),{status:200});
+      }
+      contentRequests++;
+      return new Response("should not be fetched",{status:200});
+    }
+  }),/must be verified private/u);
+  assert.equal(contentRequests,0);
+});
+
 test("rejects non-HTTPS endpoints, malformed keys and repository-local plaintext paths",async()=>{
   assert.throws(()=>encryptRuntime30Checkpoint(payload,Buffer.alloc(16).toString("base64")),/exactly 32 random bytes/u);
   await assert.rejects(()=>pullRuntime30Checkpoint({

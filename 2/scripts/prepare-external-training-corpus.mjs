@@ -75,7 +75,7 @@ export function classifyExternalLicense(value, { allowAttribution = false } = {}
     return { status: allowAttribution ? "approved" : "blocked", licenseId: "odc-by-1.0", attributionRequired: true,
       reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
   }
-  if (/apache[\\s-]*2(?:\\.0)?|apache\\.org\\/licenses\\/license-2\\.0/.test(text)) {
+  if (/apache[\s-]*2(?:\.0)?|apache\.org\/licenses\/license-2\.0/.test(text)) {
     return { status: allowAttribution ? "approved" : "blocked", licenseId: "apache-2.0", attributionRequired: true,
       reason: allowAttribution ? "apache-notice-preservation-required" : "explicit-attribution-approval-required" };
   }
@@ -360,6 +360,12 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     const row = rows[index];
     if (!row || typeof row !== "object" || Array.isArray(row)) { rejected.push({ index, reason: "invalid-record" }); continue; }
     const text = typeof row.text === "string" ? row.text.trim() : "";
+    if (datasetId === "aya-dataset" &&
+        (typeof row.prompt !== "string" || !row.prompt.trim() ||
+         typeof row.completion !== "string" || !row.completion.trim() ||
+         !["original-annotations", "re-annotations"].includes(row.annotationType))) {
+      rejected.push({ index, reason: "invalid-aya-instruction-pair" }); continue;
+    }
     if (Array.from(text).length < 4) { rejected.push({ index, reason: "text-empty-or-too-short" }); continue; }
     if (Buffer.byteLength(text, "utf8") > 1000000) { rejected.push({ index, reason: "document-over-1mb" }); continue; }
     if (hasLikelyDirectPersonalData(text)) { rejected.push({ index, reason: "possible-email-or-phone-in-text" }); continue; }

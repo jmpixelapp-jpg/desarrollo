@@ -77,7 +77,7 @@ function screenPrivacy(text) {
     reviewedAt: null, method: "automated-fictional-source-screen-v1; no email, URL, SSN or phone indicators; public-domain literary text; no human adjudication"
   });
 }
-function makeExample({ id, task, text, label, now, checksum, privacyReview }) {
+function makeExample({ id, task, text, label, now, checksum, privacyReview, annotationStatus = "source-annotation", annotationMethod }) {
   if (!text.trim() || !label.trim()) throw new Error("External training example is empty: " + id);
   const today = dateStamp(now);
   const attributionText = "LitBank annotations by David Bamman, Sejal Popat, Sheng Shen, Matthew Sims, Jong Ho Park, Olivia Lewke and Anya Mansoor (CC BY 4.0); source text: Lewis Carroll, Alice's Adventures in Wonderland (1865), public domain in Brazil and the United States; changes: spans converted into COMPRENSIÓN-30 task examples.";
@@ -104,8 +104,8 @@ function makeExample({ id, task, text, label, now, checksum, privacyReview }) {
       attributionRequired: true, attributionText
     },
     annotationProvenance: {
-      status: "source-annotation",
-      method: "pinned-LitBank-CC-BY-4.0-source-annotations; exact BRAT spans verified against pinned source text; not independently adjudicated by the project",
+      status: annotationStatus,
+      method: annotationMethod ?? "pinned-LitBank-CC-BY-4.0-source-annotations; exact BRAT spans verified against pinned source text; not independently adjudicated by the project",
       licenseId: "CC-BY-4.0", rightsVerified: true,
       rightsEvidenceUrl: "https://creativecommons.org/licenses/by/4.0/",
       reviewerReference: "AUTO:COMPRENSION30-LITBANK-RELEASE-VERIFY-v1", reviewedAt: today
@@ -175,7 +175,8 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
     examples.push(make({
       id: "litbank:event-negative:" + annotation.id, task: "event",
       text: "Candidate mention: " + annotation.surface + "\nContext: " + contextAround(text, annotation.start, annotation.end),
-      label: "NON_EVENT"
+      label: "NON_EVENT", annotationStatus: "weak",
+      annotationMethod: "deterministic-negative-controls-from-non-overlapping-entity-spans; not source gold"
     }));
   }
 
@@ -207,7 +208,8 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
         id: "litbank:memory:positive:" + memoryIndex++, task: "memory",
         text: "Prior mention: " + previous.surface + "\nCurrent mention: " + current.surface +
           "\nCurrent context: " + contextAround(text, current.start, current.end),
-        label: "SAME_ENTITY"
+        label: "SAME_ENTITY", annotationStatus: "weak",
+        annotationMethod: "pairwise-memory-label-derived-from-pinned-LitBank-coreference-clusters; not human-adjudicated"
       }));
       const other = orderedClusters.find(([name, candidates]) => name !== clusterName && candidates.length);
       if (other) {
@@ -216,7 +218,8 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
           id: "litbank:memory:negative:" + memoryIndex++, task: "memory",
           text: "Prior mention: " + previous.surface + "\nCurrent mention: " + negative.surface +
             "\nCurrent context: " + contextAround(text, negative.start, negative.end),
-          label: "DIFFERENT_ENTITY"
+          label: "DIFFERENT_ENTITY", annotationStatus: "weak",
+          annotationMethod: "different-cluster-negative-pair-derived-from-pinned-LitBank-coreference-clusters; not human-adjudicated"
         }));
       }
     }
@@ -243,6 +246,10 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
       sourceCounts: { coreferenceMentions: coreference.length, entityMentions: entities.length,
         eventMentions: events.length, quotationTurns: quotations.length },
       trainingExamples: validated.length, taskCounts: Object.freeze(taskCounts),
+      annotationStatusCounts: Object.freeze(validated.reduce((counts, example) => {
+        counts[example.annotationProvenance.status] = (counts[example.annotationProvenance.status] ?? 0) + 1;
+        return counts;
+      }, {})),
       split: "train-only; one work; no external calibration or test examples",
       excludedSources: ["StorySparkQA is held until per-section Project Gutenberg text verification and its privacy/adjudication metadata are complete."],
       limitations: [

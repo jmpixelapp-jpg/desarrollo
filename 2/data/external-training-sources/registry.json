@@ -416,7 +416,46 @@
         "neuralTrainingPerformedByAdapter": false,
         "independentGoldValidation": false,
         "sourceTextsOrArtifactsPublished": false
-      }
+      },
+      "additionalAllowlistedSourcesForMcmMissingLanguages": [
+        {
+          "baseLanguage": "id",
+          "sourceIds": [
+            "common-voice-sentence-collector-id",
+            "commons-id-si-djamin-dan-si-djohan-1918"
+          ],
+          "status": "allowlisted-in-area1-not-acquired-by-data242",
+          "licenses": [
+            "CC0-1.0",
+            "public-domain-in-indonesia"
+          ]
+        },
+        {
+          "baseLanguage": "ro",
+          "sourceIds": [
+            "common-voice-sentence-collector-ro",
+            "project-gutenberg-ro-nuvele-64597"
+          ],
+          "status": "allowlisted-in-area1-not-acquired-by-data242",
+          "licenses": [
+            "CC0-1.0",
+            "public-domain-in-the-USA"
+          ]
+        },
+        {
+          "baseLanguage": "da",
+          "sourceIds": [
+            "common-voice-sentence-collector-da",
+            "project-gutenberg-da-hans-raaskov-41956"
+          ],
+          "status": "allowlisted-in-area1-not-acquired-by-data242",
+          "licenses": [
+            "CC0-1.0",
+            "public-domain-in-the-USA"
+          ]
+        }
+      ],
+      "nextAcquisitionPriority": "Run and verify the six already allowlisted Area 1 resources for id/ro/da via the canonical Area 1 acquisition workflow; do not count them as acquired until receipts pass."
     }
   ],
   "storage": {

@@ -266,9 +266,11 @@ export function discoverNarrativeCommitments(
       }
       const addressee = participant(addresseeCandidates, input, span.start, base);
 
-      const recipientEnd = addresseeCandidates.length
-        ? Math.max(...addresseeCandidates.map(item => item.end))
-        : markerEnd;
+      const recipientEnd = addresseeCandidates.some(item => item.start < markerStart)
+        ? markerEnd
+        : addresseeCandidates.length
+          ? Math.max(...addresseeCandidates.map(item => item.end))
+          : markerEnd;
       const connector = /^(?:\s|[,;:—–-])*(?:que|that|to|a|con|with|de)\s+/iu.exec(sentence.slice(recipientEnd));
       const contentStart = recipientEnd + (connector?.[0].length ?? 0);
       const contentRaw = sentence.slice(contentStart);

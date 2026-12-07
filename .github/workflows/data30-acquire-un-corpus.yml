@@ -9,6 +9,7 @@ on:
       - "2/scripts/import-un-parallel-translation.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
       - "2/tests/import-un-parallel-translation.test.mjs"
+      - "2/tests/data30-multitask-neural-engine.test.mjs"
       - ".github/workflows/data30-acquire-un-corpus.yml"
   workflow_dispatch:
 permissions:

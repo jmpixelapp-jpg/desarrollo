@@ -12,12 +12,12 @@ Eso permitía que un registro manipulado después del preflight conservara un ta
 
 ## Cambio implementado
 
-- El guard de entrenamiento ahora exige una allowlist explícita de tags extraída del catálogo DATA-30.
-- Cada registro debe pertenecer exactamente a esa allowlist (catálogo de 30 idiomas/97 tags).
+- El guard de entrenamiento ahora exige la allowlist completa de exactamente 97 tags únicos extraída del catálogo DATA-30 (30 idiomas base).
+- Cada registro debe pertenecer exactamente a esa allowlist completa; no se acepta una allowlist parcial o fabricada por el llamador.
 - Se exige `languageTagWasExplicit=true` y coincidencia literal entre `sourceLanguageCode` y `languageTag`.
 - Se comprueba la correspondencia entre el tag y el idioma base, incluyendo `nb`/`nn` → `no`.
 - El pipeline entrega la lista real de tags del catálogo al validador antes de entrenar el perfil privado.
-- Se añadieron regresiones para tag válido, tag inventado, fallback no explícito y ausencia de allowlist.
+- Se añadieron regresiones para tag válido, tag inventado, fallback no explícito, ausencia de allowlist y allowlist parcial.
 
 ## Alcance y privacidad
 
@@ -25,7 +25,7 @@ El cambio afecta únicamente a la frontera de validación de Common Voice v27.0 
 
 ## Validación pendiente
 
-1. Ejecutar la suite completa de Área 2 y el typecheck/build.
+1. Ejecutar la suite completa de Área 2 y el typecheck/build; comprobar el guard con el catálogo real de 97 tags.
 2. Ejecutar el preflight de Common Voice con un manifiesto privado real y confirmar rechazo de tags fuera de catálogo.
 3. Verificar la ruta de entrenamiento sobre registros privados ya preparados, sin publicar textos ni perfiles.
 4. Registrar los resultados reales de CI antes de integrar en `main`.

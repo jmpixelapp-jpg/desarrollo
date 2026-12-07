@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
-  classifyNarrativeEvidenceWithSequenceContext
+  classifyNarrativeEvidenceWithSequenceContext,
+  classifyNarrativeProjectWithSequenceContext
 } from "../dist/index.js";
 
 function example(id, task, label, workId=id) {
@@ -84,4 +85,48 @@ test("prevents recurrent memory from crossing into a different story",()=>{
     snapshot:{projectId:"p",documentId:"chapter-2",revision:1,language:"es",sourceFormat:"txt",text},
     engine,initialState:state,continuityId:"story-beta",units:[]
   }),/otra historia/u);
+});
+
+
+test("runs ordered complete-story inference across chapters and carries one recurrent state",()=>{
+  const engine=NarrativeNeuralSequenceEngine.train(training,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301209
+  });
+  const firstText="Mara encontró una carta en la estación.";
+  const secondText="Al amanecer, ella recordó la advertencia.";
+  const makeUnit=(documentId,text,needle,task)=>{
+    const start=text.indexOf(needle);
+    return {unitId:documentId+"-"+task,task,evidence:{
+      projectId:"project-story",documentId,revision:1,start,end:text.length,excerpt:text.slice(start)
+    }};
+  };
+  const report=classifyNarrativeProjectWithSequenceContext({
+    engine,continuityId:"story-full",
+    documents:[
+      {sequenceIndex:0,snapshot:{projectId:"project-story",documentId:"chapter-1",revision:1,language:"es",sourceFormat:"txt",text:firstText},
+       units:[makeUnit("chapter-1",firstText,"Mara","character"),makeUnit("chapter-1",firstText,"carta","event")]},
+      {sequenceIndex:1,snapshot:{projectId:"project-story",documentId:"chapter-2",revision:1,language:"es",sourceFormat:"txt",text:secondText},
+       units:[makeUnit("chapter-2",secondText,"recordó","memory")]}
+    ]
+  });
+  assert.equal(report.documentCount,2);
+  assert.equal(report.candidateCount+report.abstainedCount,3);
+  assert.equal(report.documents[0].state.chunksProcessed,2);
+  assert.equal(report.state.chunksProcessed,3);
+  assert.equal(report.state.continuityId,"story-full");
+  assert.equal(report.productionEligible,false);
+});
+
+test("rejects non-monotonic chapter order in complete-story inference",()=>{
+  const engine=NarrativeNeuralSequenceEngine.train(training,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301210
+  });
+  const snapshot={projectId:"p",documentId:"chapter",revision:1,language:"es",sourceFormat:"txt",text:"Texto."};
+  assert.throws(()=>classifyNarrativeProjectWithSequenceContext({
+    engine,continuityId:"story",
+    documents:[
+      {sequenceIndex:1,snapshot:{...snapshot,documentId:"chapter-2"},units:[]},
+      {sequenceIndex:0,snapshot:{...snapshot,documentId:"chapter-1"},units:[]}
+    ]
+  }),/estrictamente ascendentes/u);
 });

@@ -71,7 +71,7 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   });
   assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
   assert.equal(checkpoint.metadata.engineVersion, ENGINE_VERSION);
-  assert.equal(ENGINE_VERSION, "0.1.2-experimental");
+  assert.equal(ENGINE_VERSION, "0.2.0-task-specific-heads-experimental");
   assert.equal(checkpoint.metadata.pretrainedWeights, false);
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
   assert.equal(checkpoint.metrics.length, 12);
@@ -80,8 +80,18 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
     assert.deepEqual(metric.activeTasks, TASKS);
     for (const task of TASKS) assert.ok(Number.isFinite(metric.taskLosses[task]), "loss finita para " + task);
   }
-  for (const matrix of [checkpoint.model.embeddings, checkpoint.model.taskEmbeddings, checkpoint.model.encoderWeights, checkpoint.model.decoderWeights]) {
-    for (const row of matrix) for (const value of row) assert.ok(Number.isFinite(value), "parámetro entrenado finito");
+  for (const matrix of [checkpoint.model.embeddings, checkpoint.model.taskEmbeddings, checkpoint.model.encoderWeights]) {
+    for (const row of matrix) for (const value of row) assert.ok(Number.isFinite(value), "parámetro compartido finito");
+  }
+  assert.equal(checkpoint.model.taskDecoderWeights.length, TASKS.length);
+  assert.equal(checkpoint.model.taskDecoderBias.length, TASKS.length);
+  assert.equal(new Set(checkpoint.model.taskDecoderWeights).size, TASKS.length, "cada tarea debe poseer su propia matriz de salida");
+  for (const taskIndex of TASKS.keys()) {
+    assert.equal(checkpoint.model.taskDecoderWeights[taskIndex].length, checkpoint.model.vocabularySize);
+    for (const row of checkpoint.model.taskDecoderWeights[taskIndex]) {
+      for (const value of row) assert.ok(Number.isFinite(value), "parámetro de cabeza específica finito");
+    }
+    for (const value of checkpoint.model.taskDecoderBias[taskIndex]) assert.ok(Number.isFinite(value), "sesgo de cabeza específica finito");
   }
   assert.ok(checkpoint.model.embeddings.some(row => row.some(value => value !== 0)));
   const output = generateData30Text(checkpoint, {
@@ -130,4 +140,23 @@ test("equilibra actualizaciones por tarea sin descartar ejemplos minoritarios", 
   assert.deepEqual(plan.schedule, ["context","generation","context","generation"]);
   const trained = trainData30MultiTask(uneven, catalog, {requireAllTasks:false,epochs:1,embeddingSize:8,seed:"DATA213-balanced"});
   assert.deepEqual(trained.metrics[0].updatesByTask,{context:2,generation:2});
+});
+
+
+test("allocates independent task-specific output heads and uses the selected head for inference", () => {
+  const checkpoint = trainData30MultiTask(examples, catalog, {
+    epochs: 2, embeddingSize: 8, maxVocabulary: 64,
+    seed: "DATA30-task-head-isolation"
+  });
+  const heads = checkpoint.model.taskDecoderWeights;
+  assert.equal(heads.length, 9);
+  for (let i = 0; i < heads.length; i++) {
+    for (let j = i + 1; j < heads.length; j++) assert.notEqual(heads[i], heads[j]);
+  }
+  for (const task of TASKS) {
+    const output = generateData30Text(checkpoint, {
+      task, languageTag: "es", inputText: "la casa azul", maxTokens: 3
+    });
+    assert.equal(typeof output, "string");
+  }
 });

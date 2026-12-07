@@ -1,7 +1,7 @@
 ## 2026-12-07 — DATA-186: OASST1 agregado para medir los cuatro idiomas faltantes
 
 - Fuente fijada Apache-2.0, train Parquet únicamente (84.437 filas declaradas), parser de conversaciones, filtro de review/deleted/synthetic, PII labels transitorios, email/teléfono y exclusión de user_id/IDs persistentes.
-- Adquisición real pendiente del job privado; no se afirma que OASST1 cubra cs/he/no/ro hasta medir los pares aceptados por idioma.
+- **Adquisición real completada:** CI #47949116584 SUCCESS; 49.176 pares en 19/30 idiomas base. Aporta cs (7 pares), no he/no/ro. Unión de pares auxiliares Aya+OASST1: 27/30; faltan he/no/ro. pt-BR 708 y uk-UA 314 explícitos; no acredita 97 variantes. Privacidad y limpieza completadas. No hubo entrenamiento neuronal.
 - OASST1 no se integra en RUNTIME-30 por la política Apache-2.0 ni modifica cobertura 30/97.
 - Especificación: [DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
 

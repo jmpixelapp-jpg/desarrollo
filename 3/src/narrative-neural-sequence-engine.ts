@@ -238,6 +238,44 @@ function freeze<T>(value: T): T {
 }
 function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
 
+function validateContinuityChunkOrdering(examples: readonly NarrativeNeuralExample[]): void {
+  const chapters = new Map<string, Map<number, Map<string, { readonly offset?: number; readonly text: string }>>>();
+  for (const example of examples) {
+    const continuity = example.continuity;
+    if (!continuity) continue;
+    let byIndex = chapters.get(continuity.continuityId);
+    if (!byIndex) { byIndex = new Map(); chapters.set(continuity.continuityId, byIndex); }
+    let chunks = byIndex.get(continuity.sequenceIndex);
+    if (!chunks) { chunks = new Map(); byIndex.set(continuity.sequenceIndex, chunks); }
+    const key = continuity.sequenceOffset === undefined
+      ? "text:" + example.text
+      : "offset:" + continuity.sequenceOffset;
+    const existing = chunks.get(key);
+    if (existing && (existing.text !== example.text || existing.offset !== continuity.sequenceOffset)) {
+      throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
+    }
+    if (!existing) chunks.set(key, {
+      text: example.text,
+      ...(continuity.sequenceOffset === undefined ? {} : { offset: continuity.sequenceOffset })
+    });
+  }
+  for (const [continuityId, byIndex] of chapters) {
+    for (const [sequenceIndex, chunks] of byIndex) {
+      const values = [...chunks.values()];
+      if (values.length > 1 && values.some(chunk => chunk.offset === undefined)) {
+        throw new TypeError(
+          "Los fragmentos múltiples de un mismo capítulo requieren sequenceOffset explícito: " +
+          continuityId + "/" + sequenceIndex + "."
+        );
+      }
+      const offsets = values.map(chunk => chunk.offset).filter((value): value is number => value !== undefined);
+      if (new Set(offsets).size !== offsets.length) {
+        throw new TypeError("sequenceOffset debe ser único dentro de cada capítulo narrativo.");
+      }
+    }
+  }
+}
+
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
   readonly priorTextsById: ReadonlyMap<string, string>;
@@ -355,6 +393,7 @@ export class NarrativeNeuralSequenceEngine {
         throw new TypeError("Datos sintéticos solo permitidos con allowSyntheticTestData=true.");
       }
     }
+    validateContinuityChunkOrdering(examples);
     const missing=NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>!labels.has(task) || labels.get(task)!.size<2);
     invariant(missing.length===0,"Faltan tareas o clases para: "+missing.join(", "));
     const totalTaskExamples=Object.values(taskCounts).reduce((sum,count)=>sum+count,0);

@@ -150,3 +150,24 @@ Esta sección **sustituye los estados iniciales históricos** de los apartados a
 - **Persistencia:** el transporte cifrado de checkpoints existe, pero el almacenamiento remoto no estaba configurado en ese ciclo. Los artefactos se mantuvieron en temporales privados y se eliminaron al terminar; por tanto, no hay todavía checkpoint persistente recuperable ni entrenamiento incremental acreditado.
 
 Los siguientes desarrollos se ejecutan en paralelo: (A) ampliar entrenamiento estadístico/neuronal con controles por idioma y cobertura de escritura; (B) mejorar el objetivo neuronal más allá del siguiente carácter, sin exagerar capacidades; (C) convertir perfiles especialistas en evidencia runtime respaldada por recursos revisados; (D) ejecutar la evaluación IA y las regresiones por tag exacto. Toda promoción requiere evidencia reproducible, no solo pérdida de entrenamiento o compilación.
+
+
+## Auditoría de ejecución verificable — 2026-12-07, workflow #47754018866
+
+Esta sección registra lo que el workflow ejecutó realmente, separando preentrenamiento de capacidad lingüística disponible en el runtime:
+
+- **Adquisición:** 141/141 entradas de la allowlist adquiridas y validadas durante la ejecución; 30/30 idiomas base alcanzados. El muestreo acumulado fue de 12.229.783 puntos de código y 10.044 registros estadísticos. Los textos fuente, OCR y perfiles temporales se eliminaron al finalizar; rawTextPersisted=false y rawTextUploaded=false.
+- **Motor estadístico:** perfil privado generado para 30/30 idiomas, 10.044 registros, 54.042.120 bytes, SHA-256 eb638e17a4eee6fa021ff93aeebd8fb41c718d2451f80885376dcc7ed8bf7c75. El holdout informó Top-1 1,0 y Top-3 1,0 en la tarea acotada de siguiente carácter; estas métricas no representan precisión lingüística general.
+- **Motor neuronal:** entrenamiento propio completado para 30/30 idiomas base, 1.430.846 ejemplos, una época, vocabulario 6.295/8.192 y ventana de ocho puntos de código; holdout de 3.057.068 ejemplos, NLL medio 3,408183. La cobertura de puntos de código fue 99,9406 %, pero la cobertura de tipos distintos fue 89,7955 %; japonés, coreano y chino concentran parte importante de los tipos fuera de vocabulario. No se entrenaron parámetros por separado para las 97 variantes: el informe declara not-trained-separately. La prueba automatizada de routing ejercita las 97 etiquetas y sus fallbacks a idioma base; eso no equivale a entrenamiento ni evaluación lingüística de cada variante.
+- **Preentrenamiento del especialista:** se procesaron 1.692 secuencias para nueve capas en 30 idiomas (morfología, sintaxis, relaciones gramaticales, semántica, relaciones semánticas, pragmática, pragmática cultural, modismos y ambigüedad). Es preentrenamiento autosupervisado distribucional, no etiquetas lingüísticas ni un parser. En la verificación del runtime, las nueve capas devolvieron estado unavailable en las 30 lenguas: no hay recursos especialistas productivos conectados que respalden esas capacidades. No contar esas capas como comprensión implementada/ejecutada.
+- **Integración:** los tres adaptadores se ejecutaron sin fallo técnico en los 30 idiomas base, pero el motor especialista no aportó evidencia disponible para las nueve capas anteriores. La integración técnica no significa que las tres ramas aporten análisis útil en cada solicitud.
+- **Checkpoints:** la ejecución terminó correctamente, pero los tres secretos RUNTIME30_CHECKPOINT_STORE_URL, RUNTIME30_CHECKPOINT_STORE_TOKEN y RUNTIME30_CHECKPOINT_ENCRYPTION_KEY estaban vacíos. Se entrenó desde cero y se borraron los checkpoints temporales. No existe evidencia de retención privada persistente ni de reanudación incremental completada.
+
+### Próximas tareas técnicas derivadas de esta auditoría
+
+1. Conectar almacenamiento privado cifrado y demostrar un ciclo pull → reanudación incremental → push → pull de verificación, sin exponer pesos en el repositorio público.
+2. Desarrollar recursos especialistas utilizables por idioma y variante; comenzar por morfología y sintaxis con evidencia explícita, abstención y pruebas adversariales. El preentrenamiento estadístico no debe activar automáticamente esos recursos.
+3. Extender el informe de evaluación IA a una matriz de 97 variantes × capas, con resultados reales por variante y estado explícito de fallback; no reutilizar métricas del idioma base como aprobación de la variante.
+4. Aumentar cobertura de vocabulario por tipos para escrituras logográficas y silábicas, especialmente ja, ko y zh, antes de ampliar la afirmación de cobertura neuronal.
+
+El resultado de este workflow es evidencia de adquisición y entrenamiento real; no acredita comprensión profunda, aceptación lingüística AI-evaluated por variante ni retención privada permanente.

@@ -197,7 +197,7 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
       datasetUrl: item.datasetUrl,
       archivePath: finalPath
     });
-    await writeFile(resolve(canonicalDirectory, "receipt.json"), JSON.stringify(receipt, null, 2) + "\\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await writeFile(resolve(canonicalDirectory, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
     return receipt;
   } catch (error) {
     await rm(partPath, { force: true }).catch(() => {});
@@ -241,7 +241,11 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   if (!within(canonicalBase, canonicalDownloadRoot)) throw new Error("La raíz de descargas resuelve fuera del repositorio.");
   const apiRoot = resolve(downloadRoot, "cv27", "archives", args.runId);
   if (!within(canonicalDownloadRoot, apiRoot)) throw new Error("Ruta de descargas privada inválida.");
-  await mkdir(apiRoot, { recursive: true, mode: 0o700 });
+  for (const directory of [resolve(downloadRoot, "cv27"), resolve(downloadRoot, "cv27", "archives"), apiRoot]) {
+    const info = await lstat(directory).catch(() => null);
+    if (info && (info.isSymbolicLink() || !info.isDirectory())) throw new Error("Componente de ruta privada inseguro.");
+    if (!info) await mkdir(directory, { mode: 0o700 });
+  }
   const canonicalApiRoot = await realpath(apiRoot);
   if (!within(canonicalBase, canonicalDownloadRoot) || !within(canonicalDownloadRoot, canonicalApiRoot)) {
     throw new Error("La ruta de descarga resuelve fuera del workspace privado.");

@@ -74,8 +74,10 @@ const ATTRIBUTION_LICENSES = new Set([
 const SHARE_ALIKE_LICENSES = new Set(["CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const permittedTrainingLicense = (licenseId: string): boolean =>
   NARRATIVE_TEXT_LICENSES.has(normalizeLicenseId(licenseId));
-const permittedAnnotationLicense = (licenseId: string): boolean =>
-  permittedTrainingLicense(licenseId) || normalizeLicenseId(licenseId) === "PROJECT-OWNED-INTERNAL";
+const permittedAnnotationLicense = (licenseId: string): boolean => {
+  const normalized = normalizeLicenseId(licenseId);
+  return normalized === "CC0-1.0" || normalized === "PROJECT-OWNED-INTERNAL";
+};
 const excludedProvider = (value: string): boolean => {
   const normalized = value.toLowerCase().replace(/[^a-z0-9]/gu, "");
   return normalized.includes("commonvoice") || normalized.includes("mozilla") ||

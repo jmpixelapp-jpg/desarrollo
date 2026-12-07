@@ -32,7 +32,7 @@ Estas métricas permiten detectar confusiones entre idiomas base y variantes reg
 
 - Cambio de motor: commit `e5ca1cb62898c40712a6af73c48c4085512e55a2`.
 - Pruebas nuevas: commit `e5e734af6a5a920ffda4856addea6765c702933d`.
-- La validación estricta previa había pasado con 1.342 tests y cero fallos; **esa evidencia es anterior a este cambio**. Se debe esperar y revisar el nuevo workflow de validación antes de declarar el cambio validado.
+- Validación estricta ejecutada sobre el commit `e5e734af6a5a920ffda4856addea6765c702933d`: SUCCESS, TypeScript build correcto, syntax-check correcto, **1.342 tests PASS, 0 FAIL**. Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760524842.
 - El entrenamiento conjunto seguía pendiente sin trabajos asignados en la última consulta. No se declara entrenamiento ni checkpoint resultante.
 
 ## Próximos pasos

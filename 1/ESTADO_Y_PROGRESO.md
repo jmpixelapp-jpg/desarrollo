@@ -3742,3 +3742,10 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - El workflow de QA de 30 idiomas y preflight también terminó correctamente; los jobs Node.js 26 de Ubuntu, macOS y Windows finalizaron correctamente.
 - Los checks de QA usan muestras originales del proyecto y benchmarks sintéticos donde se indica expresamente; no son entrenamiento con corpus externo.
 - El workflow dedicado de corpus/entrenamiento sigue en adquisición y entrenamiento privado. Su paso de adquisición aún no ha finalizado y no hay nuevas métricas publicables; los logs del job no están disponibles en la API en esta consulta.
+
+### Integridad del preentrenamiento especialista — 2026-12-07
+
+- Se corrigió la identidad de documento del preentrenador de nueve capas: ahora cada documento se identifica por el par exacto `sourceId + languageTag`.
+- Antes se añadía un contador incremental a esa identidad, por lo que la comprobación de duplicados no podía detectar dos documentos repetidos de la misma fuente e idioma. La nueva validación rechaza esa duplicación en lugar de ponderarla silenciosamente dos veces.
+- Se añadió una regresión específica para la duplicación de fuente/idioma. La corrección está en los commits `b51a02a` y `b3a0964`; pendiente la ejecución de CI para confirmar compilación y suite completa.
+- Esta corrección protege la integridad de las señales de preentrenamiento; no equivale a una mejora demostrada de comprensión lingüística.

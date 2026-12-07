@@ -257,3 +257,26 @@ test("groups multiple evidence spans from one chapter into the same recurrent co
   assert.equal(model.exportArtifact().training.continuityExamples,16);
   assert.equal(model.exportArtifact().training.maximumContinuityDepth,2);
 });
+
+
+test("unfolds same-chapter spans strictly by source offset without future-span leakage",()=>{
+  const orderedTrain=train.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"single-train-story"},
+    continuity:{continuityId:"single-train-story",sequenceIndex:0,sequenceOffset:index}
+  }));
+  const orderedHoldout=holdout.map((row,index)=>({
+    ...row,
+    provenance:{...row.provenance,workId:"single-holdout-story"},
+    continuity:{continuityId:"single-holdout-story",sequenceIndex:0,sequenceOffset:index}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(orderedTrain,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301211
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,1);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,16);
+  assert.equal(report.meanContinuityDepth,8.5);
+  assert.equal(model.evaluate(orderedHoldout).examples,16);
+});

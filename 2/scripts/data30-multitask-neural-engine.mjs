@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const ENGINE_ID = "DATA30-SHARED-MULTITASK-NEURAL-ENGINE";
-export const ENGINE_VERSION = "0.1.2-experimental";
+export const ENGINE_VERSION = "0.2.0-task-specific-heads-experimental";
 export const TASKS = Object.freeze([
   "language-recognition", "morphology", "syntax", "semantics", "context",
   "comprehension", "generation", "translation", "regional-variant"
@@ -70,8 +70,8 @@ function initialize(vocabSize, options, seed) {
     taskEmbeddings: matrix(TASKS.length, d),
     encoderWeights: matrix(d, d),
     encoderBias: new Float64Array(d),
-    decoderWeights: matrix(vocabSize, d),
-    decoderBias: new Float64Array(vocabSize),
+    taskDecoderWeights: Array.from({ length: TASKS.length }, () => matrix(vocabSize, d)),
+    taskDecoderBias: Array.from({ length: TASKS.length }, () => new Float64Array(vocabSize)),
     embeddingSize: d,
     vocabularySize: vocabSize
   };
@@ -103,8 +103,8 @@ function trainOne(model, vocab, example, options) {
   // These arrays are read-only during forward/backward. The optimizer step is
   // applied only after every gradient has been accumulated, so full matrix
   // copies per example are unnecessary and made CPU training prohibitively slow.
-  const decoderWeightsBeforeUpdate = model.decoderWeights;
-  const decoderBiasBeforeUpdate = model.decoderBias;
+  const decoderWeightsBeforeUpdate = model.taskDecoderWeights[taskIndex];
+  const decoderBiasBeforeUpdate = model.taskDecoderBias[taskIndex];
   const encoderWeightsBeforeUpdate = model.encoderWeights;
   const embeddingsBeforeUpdate = model.embeddings;
   const decoderWeightGradient = zeros(v, d);
@@ -156,8 +156,8 @@ function trainOne(model, vocab, example, options) {
   // calculation above is mutated until all gradients for this example exist.
   const rate = options.learningRate;
   for (let k=0;k<v;k++) {
-    model.decoderBias[k] -= rate * decoderBiasGradient[k];
-    for (let j=0;j<d;j++) model.decoderWeights[k][j] -= rate * decoderWeightGradient[k][j];
+    model.taskDecoderBias[taskIndex][k] -= rate * decoderBiasGradient[k];
+    for (let j=0;j<d;j++) model.taskDecoderWeights[taskIndex][k][j] -= rate * decoderWeightGradient[k][j];
   }
   for (let i=0;i<d;i++) {
     model.encoderBias[i] -= rate * encoderBiasGradient[i];
@@ -281,7 +281,7 @@ export function generateData30Text(checkpoint, { task, languageTag, sourceLangua
   const output=[]; let previous=2;
   for(let step=0;step<Math.min(maxTokens,options.maxTargetTokens);step++){
     const logits=new Float64Array(v);
-    for(let k=0;k<v;k++){let score=model.decoderBias[k];for(let j=0;j<d;j++)score+=model.decoderWeights[k][j]*(hidden[j]+model.embeddings[previous][j]);logits[k]=score;}
+    for(let k=0;k<v;k++){let score=model.taskDecoderBias[taskIndex][k];for(let j=0;j<d;j++)score+=model.taskDecoderWeights[taskIndex][k][j]*(hidden[j]+model.embeddings[previous][j]);logits[k]=score;}
     const probabilities=softmax(logits);let best=0;for(let i=1;i<v;i++)if(probabilities[i]>probabilities[best])best=i;
     if(best===3)break;
     output.push(checkpoint.vocabulary[best]);previous=best;

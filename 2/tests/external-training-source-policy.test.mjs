@@ -44,6 +44,68 @@ test("Common Voice requires an exact official per-locale CC0 v27.0 attestation",
 });
 
 
+test("DATA-30 records the official Common Voice v27 Greek CC0 page without claiming an import", () => {
+  const registry = JSON.parse(readFileSync(new URL("../data/external-training-sources/registry.json", import.meta.url), "utf8"));
+  const source = registry.sources.find(item => item.datasetId === "mozilla-common-voice");
+  const greek = source.releaseDiscovery.verifiedPublishedLocales.find(item => item.languageTag === "el");
+  assert.ok(greek, "Greek must have a per-locale source record");
+  assert.equal(greek.baseLanguage, "el");
+  assert.equal(greek.datasetId, "cmu62fru800nko107kvyi4hrc");
+  assert.equal(greek.datasetUrl, "https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc");
+  assert.equal(greek.license, "CC0-1.0");
+  assert.equal(greek.release, "v27.0");
+  assert.equal(greek.validatedSentenceCount, 8950);
+  assert.equal(greek.imported, false, "catalog evidence is not an acquisition receipt");
+  assert.equal(assertArea2CommonVoiceLocaleAttestation({
+    languageTag: "el",
+    datasetUrl: greek.datasetUrl,
+    license: greek.license,
+    release: greek.release
+  }), true);
+});
+
+test("DATA-30 records the official Common Voice v27 Arabic CC0 page without claiming an import", () => {
+  const registry = JSON.parse(readFileSync(new URL("../data/external-training-sources/registry.json", import.meta.url), "utf8"));
+  const source = registry.sources.find(item => item.datasetId === "mozilla-common-voice");
+  const arabic = source.releaseDiscovery.verifiedPublishedLocales.find(item => item.languageTag === "ar");
+  assert.ok(arabic, "Arabic must have a per-locale source record");
+  assert.equal(arabic.baseLanguage, "ar");
+  assert.equal(arabic.datasetId, "cmu5wom3z00ceo107guxtg4xa");
+  assert.equal(arabic.datasetUrl, "https://mozilladatacollective.com/datasets/cmu5wom3z00ceo107guxtg4xa");
+  assert.equal(arabic.license, "CC0-1.0");
+  assert.equal(arabic.release, "v27.0");
+  assert.equal(arabic.validatedSentenceCount, 59439);
+  assert.equal(arabic.totalSentenceCount, 1801562);
+  assert.equal(arabic.imported, false, "catalog evidence is not an acquisition receipt");
+  assert.equal(assertArea2CommonVoiceLocaleAttestation({
+    languageTag: "ar",
+    datasetUrl: arabic.datasetUrl,
+    license: arabic.license,
+    release: arabic.release
+  }), true);
+});
+
+test("DATA-30 records the official Common Voice v27 Dutch CC0 page without claiming an import", () => {
+  const registry = JSON.parse(readFileSync(new URL("../data/external-training-sources/registry.json", import.meta.url), "utf8"));
+  const source = registry.sources.find(item => item.datasetId === "mozilla-common-voice");
+  const dutch = source.releaseDiscovery.verifiedPublishedLocales.find(item => item.languageTag === "nl");
+  assert.ok(dutch, "Dutch must have a per-locale source record");
+  assert.equal(dutch.baseLanguage, "nl");
+  assert.equal(dutch.datasetId, "cmu62gjbl00nso107n7ct8dyl");
+  assert.equal(dutch.datasetUrl, "https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl");
+  assert.equal(dutch.license, "CC0-1.0");
+  assert.equal(dutch.release, "v27.0");
+  assert.equal(dutch.validatedSentenceCount, 260921);
+  assert.equal(dutch.totalSentenceCount, 271439);
+  assert.equal(dutch.imported, false, "catalog evidence is not an acquisition receipt");
+  assert.equal(assertArea2CommonVoiceLocaleAttestation({
+    languageTag: "nl",
+    datasetUrl: dutch.datasetUrl,
+    license: dutch.license,
+    release: dutch.release
+  }), true);
+});
+
 test("Common Voice training rechecks release, exact source page, text-only fields and SHA-256 at the trainer boundary", () => {
   const text = "A short verified sentence.";
   const targetRegistry = JSON.parse(readFileSync(new URL("../data/source-corpus-intake/target-registry.json", import.meta.url), "utf8"));

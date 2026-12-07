@@ -1,3 +1,61 @@
+## Evidencia transversal — RUNTIME-30 adquisición y entrenamiento externo real (2026-12-07)
+
+- Workflow #47808268438 completado: 134/141 fuentes adquiridas y validadas, 7 errores HTTP 504, 1.608 documentos y 1.157.268 ejemplos neuronales; 30/30 idiomas base entrenados.
+- No se entrenaron las 97 variantes por separado (18 tags de variante observados, asignados a perfiles base); no hubo evaluación gold independiente.
+- Almacén privado cifrado de checkpoints sin configurar; los modelos temporales se eliminaron tras la ejecución. No hay persistencia incremental demostrada.
+- Informe completo y siguientes acciones: [RUNTIME-30 external training run](docs/RUNTIME30_EXTERNAL_CORPUS_TRAINING_RUN_2026-12-07.md).
+
+---
+
+## DATA-30 — robustez de adquisición MDC y reintentos seguros (2026-12-07)
+
+- El descargador aplica hasta tres intentos únicamente a errores transitorios de red y HTTP 500/502/503/504, respeta `Retry-After` con espera limitada y no reintenta 401/402/403/429.
+- Se añadieron regresiones para secuencia 503→502→200, límite de espera y no reintentar cuota HTTP 429.
+- La documentación MDC incluye el presupuesto de siete descargas diarias por organización y el plan secuencial. No se afirma adquisición real hasta que exista recibo privado y reporte de preparación.
+- El cambio está en la rama de la PR #489. Las suites que habían pasado en una ejecución anterior fueron canceladas por una actualización posterior; el nuevo código aún requiere CI verde en su HEAD exacto antes de considerarlo validado.
+
+---
+
+## DATA-30 — descarga privada Common Voice v27 mediante API MDC (2026-12-07)
+
+- Implementado `scripts/download-common-voice-mdc.mjs`: usa solo API oficial autenticada, exige locale exacto CC0-1.0, verifica tamaño/SHA-256, extrae solo `validated_sentences.tsv` y elimina el tar con audio.
+- Credencial únicamente por `MDC_API_KEY`; nunca se registra ni se almacena. El usuario debe aceptar los términos y requisitos de acceso en la web MDC; no se eluden.
+- El script crea manifiesto CC0 y recibo privado; no cambia `imported=false` sin revisar el resultado de preparación.
+- Pruebas unitarias con mocks cubren validación de API, checksum, tar, TSV y manifiesto. Descarga real pendiente de API key y autorización de acceso.
+- Procedimiento: [DATA-30 Common Voice MDC private acquisition](docs/DATA30_COMMON_VOICE_MDC_PRIVATE_ACQUISITION_2026-12-07.md).
+
+---
+
+## DATA-30 — Common Voice v27 Dutch locale evidence (2026-12-07)
+
+- Se registra la ficha oficial CC0-1.0 de Common Voice Scripted Speech 27.0 para neerlandés (`nl`), con ID y URL exactos.
+- La ficha publica 260.921 frases validadas de 271.439; el número importable queda pendiente de aplicar `is_used=true`, `clips_count>=1` y texto no vacío.
+- La ficha menciona acentos regionales, pero no certifica tags regionales del catálogo DATA-30; no se infieren `nl-BE` ni `nl-NL` como datasets independientes.
+- El registro mantiene `imported=false`; no hay descarga, importación ni entrenamiento atribuibles a este cambio.
+- Evidencia: [Common Voice v27 — Dutch](docs/COMMON_VOICE_DUTCH_V27_LOCALE_EVIDENCE_2026-12-07.md).
+
+---
+
+## DATA-30 — Common Voice v27 Arabic locale evidence (2026-12-07)
+
+- Se incorpora la ficha oficial CC0-1.0 del dataset Common Voice v27.0 Arabic (`ar`), con ID y URL exactos.
+- La ficha publica 59.439 frases validadas de 1.801.562; el número importable queda pendiente de aplicar los filtros reales `is_used=true`, `clips_count>=1` y texto no vacío.
+- Solo se certifica el tag `ar`; no se infieren variantes regionales árabes.
+- El registro mantiene `imported=false`; no hay descarga, importación, hashes documentales ni entrenamiento atribuibles a este cambio.
+- Evidencia: [Common Voice v27 — Arabic](docs/COMMON_VOICE_ARABIC_V27_LOCALE_EVIDENCE_2026-12-07.md).
+
+---
+
+## DATA-30 — Common Voice v27 Greek locale evidence (2026-12-07)
+
+- Se registra la ficha oficial CC0-1.0 de Common Voice Scripted Speech 27.0 para griego (`el`), con ID y URL exactos.
+- La ficha describe 8.950 frases validadas de 11.746; el número importable queda pendiente de aplicar los filtros reales `is_used=true`, `clips_count>=1` y texto no vacío.
+- El registro mantiene `imported=false`; no hay descarga, texto importado, hash documental ni entrenamiento atribuible a este cambio.
+- No se recogen audio, identidades ni datos demográficos; no se infieren tags regionales.
+- Evidencia y límites: [Common Voice v27 — Greek](docs/COMMON_VOICE_GREEK_V27_LOCALE_EVIDENCE_2026-12-07.md).
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.
@@ -454,3 +512,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Las suites anteriores detectaron estos dos contratos rotos; la CI del nuevo head debe confirmar que las correcciones los resuelven.
 - Ficha: [DATA-188](docs/DATA_188_CI_CONTRACT_FIXES_2026-12-07.md).
 - No se descargó ni entrenó corpus externo en esta corrección.
+
+
+## Common Voice v27 — nuevo locale CC0 verificado (2026-12-07)
+
+- Polish (`pl`): ficha oficial MDC `cmu5wsxwp00e0nq07m8v0274j`, CC0-1.0, 230.314 frases validadas de 253.879 publicadas.
+- Se añadió evidencia de catálogo y una prueba de admisión exacta por tag/ID; `imported=false` se mantiene hasta descarga y preparación verificadas.
+- No se infiere `pl-PL` ni ninguna otra variante a partir del locale base. Informe: [Common Voice Polish v27](docs/COMMON_VOICE_POLISH_V27_LOCALE_EVIDENCE_2026-12-07.md).

@@ -61,7 +61,7 @@ function buildVocabulary(examples, options) {
   const tokens = [...SPECIAL_TOKENS, ...ordered];
   return { tokens, ids: new Map(tokens.map((token, i) => [token, i])) };
 }
-function initialize(vocabSize, options, seed, catalog) {
+function initialize(vocabSize, options, seed, examples) {
   const random = seeded(seed), d = options.embeddingSize;
   const scale = 0.18;
   const matrix = (rows, cols) => Array.from({length:rows}, () => Float64Array.from({length:cols}, () => (random() * 2 - 1) * scale));
@@ -72,12 +72,9 @@ function initialize(vocabSize, options, seed, catalog) {
     encoderBias: new Float64Array(d),
     taskDecoderWeights: Array.from({ length: TASKS.length }, () => matrix(vocabSize, d)),
     taskDecoderBias: Array.from({ length: TASKS.length }, () => new Float64Array(vocabSize)),
-    classifierLabels: {
-      "language-recognition": [...new Set(catalog.targets.map(x => x.baseLanguage))].sort(),
-      "regional-variant": [...new Set(catalog.targets.map(x => x.languageTag))].sort()
-    },
-    classifierWeights: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, matrix([...new Set(catalog.targets.map(x => task === "language-recognition" ? x.baseLanguage : x.languageTag))].length, d)])),
-    classifierBias: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, new Float64Array([...new Set(catalog.targets.map(x => task === "language-recognition" ? x.baseLanguage : x.languageTag))].length)])),
+    classifierLabels: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, [...new Set(examples.filter(x => x.task === task).map(x => x.targetText.trim()))].sort()])),
+    classifierWeights: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, matrix(new Set(examples.filter(x => x.task === task).map(x => x.targetText.trim())).size, d)])),
+    classifierBias: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, new Float64Array(new Set(examples.filter(x => x.task === task).map(x => x.targetText.trim())).size)])),
     embeddingSize: d,
     vocabularySize: vocabSize
   };
@@ -251,10 +248,9 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
     const sourceBase = baseByTag.get(sourceLanguageTag), targetBase = baseByTag.get(targetLanguageTag);
     foundTasks.add(item.task); foundTags.add(sourceLanguageTag); foundTags.add(targetLanguageTag);
     foundSourceBaseByTask.get(item.task).add(sourceBase); foundTargetBaseByTask.get(item.task).add(targetBase);
-    if (item.task === "regional-variant") {
-      if (sourceLanguageTag !== sourceBase) foundRegionalTags.add(sourceLanguageTag);
-      if (targetLanguageTag !== targetBase) foundRegionalTags.add(targetLanguageTag);
-    }
+    if (item.task === "language-recognition" && item.targetText.trim() !== sourceBase) throw new Error("La etiqueta language-recognition debe coincidir con el idioma base de origen en ejemplo " + index + ".");
+    if (item.task === "regional-variant" && item.targetText.trim() !== sourceLanguageTag) throw new Error("La etiqueta regional-variant debe coincidir con el tag BCP-47 exacto de origen en ejemplo " + index + ".");
+    if (item.task === "regional-variant" && sourceLanguageTag !== sourceBase) foundRegionalTags.add(sourceLanguageTag);
     return Object.freeze({ task:item.task, languageTag:sourceLanguageTag, sourceLanguageTag, targetLanguageTag, inputText:item.inputText.normalize("NFC"), targetText:item.targetText.normalize("NFC") });
   });
   if (requireAllTasks) {
@@ -299,7 +295,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
   const config = normalizeOptions(options);
   const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: options.requireAllTasks !== false, requireAllTags: options.requireAllTags === true, requireAllBaseLanguages: options.requireAllBaseLanguages === true });
   const vocab = buildVocabulary(validation.examples, config);
-  const model = initialize(vocab.tokens.length, config, options.seed ?? "DATA30-v0.3", catalog);
+  const model = initialize(vocab.tokens.length, config, options.seed ?? "DATA30-v0.3", validation.examples);
   const plan = createTrainingPlan(validation.examples, config);
   const metrics = [];
   for (let epoch=1;epoch<=config.epochs;epoch++) {
@@ -327,6 +323,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
 }
 export function generateData30Text(checkpoint, { task, languageTag, sourceLanguageTag = languageTag, targetLanguageTag = languageTag, inputText, maxTokens = 48 } = {}) {
   if (!checkpoint?.model || !Array.isArray(checkpoint.vocabulary) || !TASKS.includes(task)) throw new Error("Checkpoint o tarea inválidos.");
+  if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("La tarea no fue entrenada en este checkpoint: " + task);
   const options = normalizeOptions({embeddingSize:checkpoint.model.embeddingSize,maxVocabulary:checkpoint.vocabulary.length,epochs:1,maxTargetTokens:maxTokens,learningRate:0.01});
   const ids = new Map(checkpoint.vocabulary.map((token,i)=>[token,i]));
   const source = tokenize(inputText, sourceLanguageTag).map(t=>ids.get(t)??1);

@@ -2794,3 +2794,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Se agregaron pruebas que impiden reintroducir falsos negativos por ausencia de palabras clave.
 - Commits de esta ampliación: `56a1da3ea5854cc4c7b2f94d9e6e66904084194e` y `1f0db01b0b88f07135a83a037c34917294229f39`.
 - Impacto esperado: reducir supervisión negativa espuria; no se afirma mejora de precisión hasta medirla en un conjunto independiente con etiquetas revisadas.
+
+
+### Ampliación — metadatos de género no sustituyen evidencia textual (2026-12-07)
+
+- Se eliminó una regla que etiquetaba automáticamente como presente un personaje o diálogo solo porque el campo `genre` decía `dialogue` o `conversation`. El género describe el documento, no demuestra qué contiene cada unidad de entrenamiento.
+- Ahora las ocho tareas requieren una señal presente en el texto para emitir `weak-signal-present`; de lo contrario se abstienen con `unresolved`.
+- Se añadió una prueba de regresión que usa un texto descriptivo sin diálogo, pero con género `dialogue`, y exige abstención tanto en diálogo como en personaje.
+- Commits: `152d6b8ae351065ee412478d9fd3cf92d1786a03` y `91b158d1edb51db93b18189189e6f2cc7f1fedf6`.
+- Pendiente: CI y evaluación sobre un conjunto independiente anotado por personas competentes en cada idioma; no se atribuye precisión semántica a estas heurísticas.

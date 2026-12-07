@@ -503,3 +503,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Las suites anteriores detectaron estos dos contratos rotos; la CI del nuevo head debe confirmar que las correcciones los resuelven.
 - Ficha: [DATA-188](docs/DATA_188_CI_CONTRACT_FIXES_2026-12-07.md).
 - No se descargó ni entrenó corpus externo en esta corrección.
+
+
+## Common Voice v27 — nuevo locale CC0 verificado (2026-12-07)
+
+- Polish (`pl`): ficha oficial MDC `cmu5wsxwp00e0nq07m8v0274j`, CC0-1.0, 230.314 frases validadas de 253.879 publicadas.
+- Se añadió evidencia de catálogo y una prueba de admisión exacta por tag/ID; `imported=false` se mantiene hasta descarga y preparación verificadas.
+- No se infiere `pl-PL` ni ninguna otra variante a partir del locale base. Informe: [Common Voice Polish v27](docs/COMMON_VOICE_POLISH_V27_LOCALE_EVIDENCE_2026-12-07.md).

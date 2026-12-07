@@ -24,8 +24,10 @@ Las orientaciones de uso incluidas en los PDF de la Brasiliana Digital dicen que
 
 Evidencia institucional: https://digital.bbm.usp.br/bitstream/bbm/5807/1/019615-12_COMPLETO.pdf#page=17
 
-El Senado informa que su biblioteca digital contiene obras en dominio público o con derechos cedidos y ofrece descarga gratuita, pero esto no equivale automáticamente a licencia comercial para entrenamiento. El registro específico de *Dom Casmurro* indica que existe una licencia Creative Commons sin especificar en la ficha consultada la variante exacta. Se requiere confirmación del titular antes de usarlo.
+El portal Domínio Público/MEC ofrece entradas separadas de *A Moreninha* y *O Cortiço* atribuidas a la Fundação Biblioteca Nacional (FBN). Esto es una ruta concreta de adquisición para revisar, no una autorización comercial automática: faltan condiciones de reutilización, identificación de edición y examen de los archivos. El Senado informa que su biblioteca digital contiene obras en dominio público o con derechos cedidos y ofrece descarga gratuita, pero esto no equivale automáticamente a licencia comercial para entrenamiento. El registro específico de *Dom Casmurro* indica que existe una licencia Creative Commons sin especificar en la ficha consultada la variante exacta. Se requiere confirmación del titular antes de usarlo.
 
+- https://dominiopublico.mec.gov.br/pesquisa/DetalheObraForm.do?co_obra=2023&select_action=
+- https://dominiopublico.mec.gov.br/pesquisa/DetalheObraForm.do?co_obra=2018&select_action=
 - https://www12.senado.leg.br/institucional/biblioteca/faq-biblioteca
 - https://www2.senado.leg.br/jspui/handle/id/242816
 - https://www12.senado.leg.br/institucional/biblioteca/pdf/termo-geral-de-autorizacao-para-publicacao-digital-na-bdsf

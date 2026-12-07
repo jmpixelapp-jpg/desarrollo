@@ -61,19 +61,31 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
 }
 
 /** Validate private prepared records again at the training boundary. */
-export function assertArea2CommonVoicePreparedRecords(records) {
+export function assertArea2CommonVoicePreparedRecords(records, { allowedTags } = {}) {
   assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
   if (!Array.isArray(records) || records.length === 0) {
     throw new Error("Common Voice training requires a non-empty private prepared-record set.");
   }
+  if (!Array.isArray(allowedTags) || allowedTags.length === 0 ||
+      allowedTags.some(tag => typeof tag !== "string" || !tag.trim()) ||
+      new Set(allowedTags).size !== allowedTags.length) {
+    throw new Error("Common Voice training requires the exact, unique 30/97 target-tag allowlist.");
+  }
+  const allowedTagSet = new Set(allowedTags);
   for (const record of records) {
+    const primaryLanguage = typeof record?.languageTag === "string"
+      ? record.languageTag.split("-")[0].toLowerCase() : "";
+    const expectedBaseLanguage = primaryLanguage === "nb" || primaryLanguage === "nn"
+      ? "no" : primaryLanguage;
     if (!record || record.datasetId !== "mozilla-common-voice" ||
         record.datasetVersion !== "v27.0" || record.license !== "cc0-1.0" ||
         record.textType !== "sentence" || record.audioIncluded !== false ||
         record.speakerMetadataIncluded !== false ||
-        typeof record.languageTag !== "string" || !record.languageTag.trim() ||
+        typeof record.languageTag !== "string" || !allowedTagSet.has(record.languageTag) ||
+        record.languageTagWasExplicit !== true || record.sourceLanguageCode !== record.languageTag ||
+        record.baseLanguage !== expectedBaseLanguage ||
         typeof record.text !== "string" || record.text.length === 0) {
-      throw new Error("Prepared record is outside the approved Common Voice v27.0 CC0 sentence-only schema.");
+      throw new Error("Prepared record is outside the approved Common Voice v27.0 CC0 exact-tag sentence-only schema.");
     }
     let url;
     try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Common Voice record has no valid source URL."); }

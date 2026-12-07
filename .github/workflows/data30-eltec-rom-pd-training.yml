@@ -4,9 +4,11 @@ on:
   pull_request:
     paths:
       - "2/scripts/acquire-eltec-rom-pd.mjs"
+      - "2/scripts/acquire-project-madurai-pd.mjs"
       - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
       - "2/tests/acquire-eltec-rom-pd.test.mjs"
+      - "2/tests/acquire-project-madurai-pd.test.mjs"
       - "2/tests/build-data30-mixed-nine-task-eltec.integration.test.mjs"
       - "2/package.json"
       - ".github/workflows/data30-eltec-rom-pd-training.yml"
@@ -42,16 +44,26 @@ jobs:
       - name: Acquire pinned ELTeC-rom PD documents
         run: npm run acquire:eltec-rom-pd --prefix 2 -- .private-training-corpus/external/eltec-rom
 
-      - name: Train and evaluate Romanian continuation pilot
+      - name: Acquire curated Project Madurai Tamil PD texts
+        run: npm run acquire:project-madurai-pd --prefix 2 -- .private-training-corpus/external/project-madurai
+
+      - name: Combine Romanian and Tamil continuation examples
         run: |
-          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/external/eltec-rom/train.jsonl \
+          mkdir -p 2/.private-training-corpus/external/data30-generation-pilot
+          for split in train dev test; do
+            cat "2/.private-training-corpus/external/eltec-rom/$split.jsonl" "2/.private-training-corpus/external/project-madurai/$split.jsonl" > "2/.private-training-corpus/external/data30-generation-pilot/$split.jsonl"
+          done
+
+      - name: Train and evaluate Romanian + Tamil continuation pilot
+        run: |
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/external/data30-generation-pilot/train.jsonl \
             --allow-task-subset \
             --epochs=8 \
-            --dev-file=2/.private-training-corpus/external/eltec-rom/dev.jsonl \
-            --test-file=2/.private-training-corpus/external/eltec-rom/test.jsonl \
-            --seed=DATA30-ELTEC-ROM-20261207 \
-            --provenance=ELTeC-rom-commit-418e9a9e-public-domain-novels \
-            --supervision-profile=machine-derived-weak-continuation > "$RUNNER_TEMP/data30-eltec-rom-training.json"
+            --dev-file=2/.private-training-corpus/external/data30-generation-pilot/dev.jsonl \
+            --test-file=2/.private-training-corpus/external/data30-generation-pilot/test.jsonl \
+            --seed=DATA30-ELTEC-ROM-PROJECT-MADURAI-20261207 \
+            --provenance=ELTeC-rom-commit-418e9a9e-plus-Project-Madurai-classical-Tamil-PD \
+            --supervision-profile=machine-derived-weak-continuation-romanian-and-tamil > "$RUNNER_TEMP/data30-romanian-tamil-training.json"
 
       - name: Write privacy-safe acquisition and training summary
         if: always()
@@ -60,8 +72,10 @@ jobs:
           import { readFileSync, existsSync, writeFileSync } from "node:fs";
           const path = "2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json";
           const manifest = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {status:"acquisition-not-completed"};
-          const trainingPath = process.env.RUNNER_TEMP + "/data30-eltec-rom-training.json";
+          const trainingPath = process.env.RUNNER_TEMP + "/data30-romanian-tamil-training.json";
           const training = existsSync(trainingPath) ? JSON.parse(readFileSync(trainingPath,"utf8")) : null;
+          const tamilPath = "2/.private-training-corpus/external/project-madurai/PROJECT-MADURAI-INTAKE-MANIFEST.json";
+          const tamil = existsSync(tamilPath) ? JSON.parse(readFileSync(tamilPath,"utf8")) : {status:"acquisition-not-completed"};
           const report = {
             source: manifest.source ?? "ELTeC-rom",
             pinnedCommit: manifest.pinnedCommit ?? null,
@@ -70,6 +84,7 @@ jobs:
             documentsQuarantined: manifest.documentsQuarantined ?? 0,
             examplesBySplit: manifest.examplesBySplit ?? null,
             selectedExamplesBySplit: manifest.selectedExamplesBySplit ?? null,
+            tamilSource: {documentsAccepted:tamil.documentsAccepted??0,documentsQuarantined:tamil.documentsQuarantined??0,examplesBySplit:tamil.examplesBySplit??null,selectedExamplesBySplit:tamil.selectedExamplesBySplit??null,quarantineReasons:tamil.quarantinedReasons??{}},
             quarantineReasons: manifest.quarantinedReasons ?? {},
             trainingStatus: training ? "CHECKPOINT_CREATED" : "NOT_COMPLETED",
             trainingTask: "generation",
@@ -81,7 +96,7 @@ jobs:
             checkpointPath: training?.checkpointPath ?? null,
             supervision: "machine-derived weak continuation",
             rawTextIncluded: false,
-            note: "A Romanian single-task pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
+            note: "A Romanian+Tamil generation-only pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
           };
           writeFileSync(process.env.RUNNER_TEMP + "/data30-eltec-rom-summary.json", JSON.stringify(report,null,2) + "\n");
           console.log(JSON.stringify(report,null,2));
@@ -95,7 +110,8 @@ jobs:
           path: |
             2/.private-training-corpus/neural-engine/data30-multitask-*.json
             2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json
+            2/.private-training-corpus/external/project-madurai/PROJECT-MADURAI-INTAKE-MANIFEST.json
             ${{ runner.temp }}/data30-eltec-rom-summary.json
-            ${{ runner.temp }}/data30-eltec-rom-training.json
+            ${{ runner.temp }}/data30-romanian-tamil-training.json
           if-no-files-found: warn
           retention-days: 30

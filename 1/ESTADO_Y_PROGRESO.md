@@ -3687,3 +3687,11 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Estado observado del ciclo de adquisición anterior: compilación y verificación de allowlist completadas; etapa de adquisición/entrenamiento todavía en ejecución en la última consulta. Aún no hay resultado final ni métricas nuevas verificadas.
 - La prueba de 30 idiomas valida que el entrenador admite y evalúa un registro por idioma; no prueba competencia lingüística, comprensión semántica ni cobertura regional de las 67 variantes.
 - Se mantienen los límites: solo fuentes de la allowlist con licencia y procedencia verificadas; no ampliar fuentes automáticamente; textos y checkpoints privados fuera del repositorio; no se atribuye revisión humana a resultados automáticos.
+
+### Evaluación independiente y seguridad del especialista en 30 idiomas — 2026-12-07
+
+- Endurecida la regresión neuronal multilingüe: ahora separa 30 documentos de entrenamiento de 30 documentos de evaluación con IDs distintos y exige `authorizedEvaluationSourceIds` + `requireDisjointSources: true`. El test comprueba que ninguna fuente de holdout figure en el checkpoint de entrenamiento (commit `995adb69e2d08d705b40cffcf4bc8fce4c41c872`).
+- Añadida regresión del motor lingüístico especializado que recorre los 30 idiomas base y exige abstención explícita cuando no existen recursos lingüísticos revisados; no se fabrican análisis por idioma (commit `3d467700ee16cd6393746882c750cc0ee94df16f`).
+- Estos dos tests usan fixtures sintéticos de CI. No constituyen corpus de entrenamiento, anotación lingüística humana ni evidencia de comprensión lingüística.
+- El workflow de RUNTIME-30 incluye ya las rutas de estas pruebas; el resultado de CI de estos commits está pendiente de observar.
+- La ejecución privada de adquisición iniciada en el ciclo anterior sigue sin finalizar en la última lectura disponible. No hay aún nuevos contadores de obras aceptadas, muestras procesadas ni métricas de entrenamiento que permitan certificar un ciclo completo.

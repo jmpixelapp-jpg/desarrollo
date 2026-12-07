@@ -133,12 +133,18 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     });
     if (result.status === "rejected" || result.status === "unavailable") {
       const failure = result as LanguageDocumentRuntimeFailure;
+      // A missing reviewed parser/resource must not suppress the independent
+      // self-supervised checkpoint signal. Keep it explicitly provisional and
+      // never run it for a rejected input.
+      const distributional = result.status === "unavailable" && this.#corpusPretraining
+        ? this.#buildDistributionalEvidence(request, requestSequence, failure.engineVersion)
+        : [];
       return {
         engine: "linguistic-specialist",
         engineVersion: failure.engineVersion,
-        evidence: [],
+        evidence: distributional,
         // Runtime error messages may echo source fragments; expose only the stable error code.
-        diagnostics: [failure.error.code + ": analysis rejected; details withheld to protect source text."],
+        diagnostics: [failure.error.code + ": analysis unavailable; details withheld to protect source text."],
       };
     }
     const complete = result as LanguageDocumentRuntimeComplete;

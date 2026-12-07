@@ -20,7 +20,7 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
       readonly commercialUse: boolean;
       readonly redistribution: boolean;
     };
-    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string };
+    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string; readonly method: string };
     readonly retention: string;
     readonly accessControl: string;
     readonly attributionRequired: boolean;
@@ -37,6 +37,10 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
     readonly reviewedAt: string;
   };
 }
+const permittedTrainingLicense = (licenseId: string): boolean =>
+  ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0-US", "MIT"].includes(licenseId) || licenseId.toLowerCase() === "public-domain";
+const excludedProvider = (value: string): boolean => /common[\s_-]?voice|mozilla/iu.test(value);
+
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
 export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]): readonly NarrativeNeuralExternalExample[] {
   if (!Array.isArray(input) || input.length === 0 || input.length > 100000) throw new RangeError("El paquete externo debe contener entre 1 y 100.000 ejemplos.");
@@ -50,6 +54,12 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       throw new TypeError("Derechos/procedencia del texto externo no verificados en línea " + (i + 1) + ".");
     }
     const manifest = item.rightsManifest;
+    if (excludedProvider(item.provenance.sourceId) || excludedProvider(manifest?.provider ?? "") ||
+        !permittedTrainingLicense(item.provenance.licenseId) ||
+        !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
+        !permittedTrainingLicense(manifest?.annotationLicenseId ?? "")) {
+      throw new TypeError("Corpus externo bloqueado: licencia no admitida para entrenamiento o Common Voice/Mozilla excluidos.");
+    }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
     if (!manifest || !manifest.provider?.trim() || !manifest.title?.trim() || !manifest.authorOrRightsholder?.trim() ||
@@ -62,6 +72,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         typeof manifest.permissions.redistribution !== "boolean" ||
         manifest.privacyReview?.status !== "approved" || !manifest.privacyReview.reviewerReference?.trim() ||
         !datePattern.test(manifest.privacyReview.reviewedAt) || !https(manifest.privacyReview.evidenceUrl) ||
+        !manifest.privacyReview.method?.trim() ||
         !manifest.retention?.trim() || !manifest.accessControl?.trim() ||
         typeof manifest.attributionRequired !== "boolean" ||
         (manifest.attributionRequired && !manifest.attributionText?.trim())) {

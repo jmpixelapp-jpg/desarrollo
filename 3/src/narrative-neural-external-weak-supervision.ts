@@ -115,6 +115,10 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     const purpose = fragment.provenance.split === "train" ? "training" :
       fragment.provenance.split === "calibration" ? "calibration" :
       fragment.provenance.split === "test" ? "evaluation" : undefined;
+    const approvedVariants = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[fragment.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
+    if (!approvedVariants || !approvedVariants.includes(fragment.variant)) {
+      throw new TypeError("Idioma/variante fuera del catálogo objetivo 30/97 en fragmento " + fragment.id + ".");
+    }
     if (!purpose) throw new TypeError("Partición train/calibration/test requerida por fragmento.");
     const annotationLayer: NarrativeNeuralExternalRightsLayer = Object.freeze({
       layer: "annotation",

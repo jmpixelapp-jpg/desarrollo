@@ -4454,7 +4454,6 @@ export class IndexedDbProjectStore implements ProjectStore {
         key.projectId, key.narrativeId, key.modelVersion, key.language, key.variant
       ]);
       let conflict = false;
-      let deleted = false;
       request.onsuccess = () => {
         const current = request.result as StoredNarrativeNeuralSequenceMemory | undefined;
         if (!current && expectedGeneration === undefined) return;
@@ -4466,7 +4465,6 @@ export class IndexedDbProjectStore implements ProjectStore {
         store.delete([
           key.projectId, key.narrativeId, key.modelVersion, key.language, key.variant
         ]);
-        deleted = true;
       };
       request.onerror = () => transaction.abort();
       transaction.onabort = () => reject(new Error(conflict

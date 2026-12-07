@@ -238,13 +238,19 @@ function freeze<T>(value: T): T {
 }
 function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
 
+function continuityGroupKey(continuityId: string, language: string, variant: string): string {
+  // Una obra puede tener ediciones/traducciones paralelas: nunca mezclar sus contextos lingüísticos.
+  return JSON.stringify([continuityId, language, variant]);
+}
+
 function validateContinuityChunkOrdering(examples: readonly NarrativeNeuralExample[]): void {
   const chapters = new Map<string, Map<number, Map<string, { readonly offset?: number; readonly text: string }>>>();
   for (const example of examples) {
     const continuity = example.continuity;
     if (!continuity) continue;
-    let byIndex = chapters.get(continuity.continuityId);
-    if (!byIndex) { byIndex = new Map(); chapters.set(continuity.continuityId, byIndex); }
+    const groupKey = continuityGroupKey(continuity.continuityId, example.language, example.variant);
+    let byIndex = chapters.get(groupKey);
+    if (!byIndex) { byIndex = new Map(); chapters.set(groupKey, byIndex); }
     let chunks = byIndex.get(continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); byIndex.set(continuity.sequenceIndex, chunks); }
     const key = continuity.sequenceOffset === undefined
@@ -288,8 +294,9 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   const groups = new Map<string, Map<number, Map<string, Chunk>>>();
   for (const example of examples) {
     if (!example.continuity) continue;
-    let chapters = groups.get(example.continuity.continuityId);
-    if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
+    const groupKey = continuityGroupKey(example.continuity.continuityId, example.language, example.variant);
+    let chapters = groups.get(groupKey);
+    if (!chapters) { chapters = new Map(); groups.set(groupKey, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
     const chunkKey = example.continuity.sequenceOffset === undefined

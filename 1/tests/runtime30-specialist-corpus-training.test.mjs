@@ -1,11 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import {
   RUNTIME30_SPECIALIST_TRAINING_LAYERS,
   trainRuntime30SpecialistCorpusProfiles
 } from "../dist/index.js";
 
 const languages=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+
+test("retains cross-document specialist evidence ahead of highly repetitive single-document patterns",()=>{
+  const repeated=Array.from({length:420},(_,index)=>"token"+index).join(" ");
+  const documents=[
+    {sourceId:"long-repetitive-source",languageTag:"en",text:repeated+" repeated repeated repeated repeated repeated"},
+    {sourceId:"independent-source-a",languageTag:"en",text:"cross context appears here."},
+    {sourceId:"independent-source-b",languageTag:"en",text:"cross context appears there."},
+  ];
+  const result=trainRuntime30SpecialistCorpusProfiles(documents);
+  const syntax=result.languages.find(language=>language.languageTag==="en")?.layers.syntax;
+  assert.ok(syntax);
+  assert.ok(syntax.distinctFeatureCount>256,"fixture must exceed the retained feature budget");
+  const crossContextHash=createHash("sha256").update("adjacent:cross>context").digest("hex");
+  assert.ok(syntax.features.some(feature=>feature.keyHash===crossContextHash),
+    "a pattern supported by two independent documents must survive the compact profile");
+  assert.ok(syntax.features.every((feature,index,array)=>
+    index===0 || array[index-1].documentSupport>=feature.documentSupport),
+  "retained evidence must be ordered by independent document support first");
+});
 
 test("all nine specialist objectives receive language-specific corpus signals in one pass",()=>{
   const documents=languages.map((languageTag,index)=>({

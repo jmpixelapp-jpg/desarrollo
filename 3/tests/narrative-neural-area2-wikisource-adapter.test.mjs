@@ -58,7 +58,7 @@ function manifestFor(records) {
 test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifestFor(records));
-  assert.equal(prepared.examples.length,records.length*2*8);
+  assert.equal(prepared.examples.length,records.length*3*8);
   assert.equal(new Set(prepared.examples.map(item=>item.task)).size,8);
   assert.ok(prepared.examples.every(item=>item.provenance.origin==="external-corpus"));
   assert.ok(prepared.examples.every(item=>item.provenance.sourceId==="wikimedia-wikisource"));
@@ -67,7 +67,7 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.status==="automated-screened"));
   assert.ok(prepared.examples.every(item=>item.continuity.continuityId==="the-old-bridge"));
   assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
-  assert.equal(prepared.report.sourceRecords,undefined);
+  assert.equal(prepared.report.sourceRecords,records.length);\n  assert.doesNotMatch(JSON.stringify(prepared.report),/Mara remembered/u);
 });
 test("rejects unreviewed work rights, a changed revision pin and a bad content hash",()=>{
   const valid=makeRecord("page-1",100,200,narrative);

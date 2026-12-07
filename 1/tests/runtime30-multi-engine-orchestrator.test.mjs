@@ -226,3 +226,24 @@ test("snapshots mutable direct requests so engine execution uses a frozen dedupl
   assert.equal(Object.isFrozen(received),true);
   assert.equal(Object.isFrozen(received.requestedLayers),true);
 });
+
+
+test("rejects evidence ID collisions across different engines to protect the shared reconciliation ledger",async()=>{
+  const sharedId="cross-engine-collision";
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[
+      evidence("statistical","candidate","semantics",sharedId)
+    ])},
+    neural:{kind:"neural",modelId:"own-model",modelVersion:"0.1",analyze:async()=>response("neural",[
+      evidence("neural","candidate","semantics",sharedId)
+    ])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>response("linguistic-specialist",[])},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,request);
+  assert.equal(result.status,"partial");
+  assert.deepEqual(result.executedEngines,["statistical","linguistic-specialist"]);
+  assert.deepEqual(result.unavailableEngines,["neural"]);
+  assert.equal(result.evidence.length,1);
+  assert.equal(result.evidence[0]?.evidenceId,sharedId);
+  assert.equal(result.reconciliation.evidence.length,1);
+});

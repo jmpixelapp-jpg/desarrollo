@@ -339,7 +339,7 @@ export class NarrativeNeuralEngine {
     invariant(examples.length * inputSize * hiddenSize * epochs <= 1_500_000_000,
       "Se superó el presupuesto computacional del entrenamiento; reduzca ejemplos, dimensiones o épocas.");
     const ids = new Set<string>();
-    const trainingWorkHashes = [...new Set(examples.map(example => stableHash(example.provenance.workId).toString(16).padStart(8, "0")))].sort();
+    const trainingWorkHashes = [...new Set(examples.map(example => stableHash(example.provenance.canonicalWorkId ?? example.provenance.workId).toString(16).padStart(8, "0")))].sort();
     for (const example of examples) {
       validateExample(example);
       invariant(example.provenance.split === "train" && example.provenance.purpose === "training",
@@ -492,9 +492,9 @@ export class NarrativeNeuralEngine {
     for (const example of examples) {
       validateExample(example);
       invariant(example.provenance.split !== "train", "La evaluación no admite ejemplos de entrenamiento.");
-      const workHash = stableHash(example.provenance.workId).toString(16).padStart(8, "0");
+      const workHash = stableHash(example.provenance.canonicalWorkId ?? example.provenance.workId).toString(16).padStart(8, "0");
       invariant(!trainingWorkHashes.has(workHash),
-        "Fuga entre entrenamiento y evaluación: la obra " + example.provenance.workId + " ya aparece en entrenamiento.");
+        "Fuga entre entrenamiento y evaluación: la obra canónica " + (example.provenance.canonicalWorkId ?? example.provenance.workId) + " ya aparece en entrenamiento.");
       invariant(!ids.has(example.id), "ID de evaluación duplicado: " + example.id);
       ids.add(example.id);
 

@@ -38,7 +38,12 @@ async function run(options) {
   const root=await mkdtemp(resolve(tmpdir(),"data30-coverage-"));
   try {
     await mkdir(root,{recursive:true});
-    await writeFile(resolve(root,"train.jsonl"),rows(options).map(x=>JSON.stringify(x)).join("\n")+"\n");
+    const trainRows=rows(options);
+    await writeFile(resolve(root,"train.jsonl"),trainRows.map(x=>JSON.stringify(x)).join("\n")+"\n");
+    if(options.leakDocument){
+      const leaked={...trainRows[0],provenance:{...trainRows[0].provenance,split:"dev"}};
+      await writeFile(resolve(root,"dev.jsonl"),JSON.stringify(leaked)+"\n");
+    }
     const result=spawnSync(process.execPath,[SCRIPT,root],{encoding:"utf8"});
     return result;
   } finally { await rm(root,{recursive:true,force:true}); }

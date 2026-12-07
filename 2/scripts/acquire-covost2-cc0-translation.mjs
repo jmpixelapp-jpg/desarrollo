@@ -65,7 +65,7 @@ export function makeTranslationRow({sourceTag,targetTag,sourceText,targetText,sp
    rightsEvidence:"CoVoST 2 dataset CC0-1.0 at pinned upstream revision "+COVOST_PIN+" ("+COVOST_LICENSE_URL+"); source transcript from Mozilla Common Voice "+COMMON_VOICE_RELEASE+" CC0-1.0 ("+COMMON_VOICE_TERMS_URL+"). Only the CoVoST translation TSV and validated transcript text are used; no audio or contributor metadata.",
    sourceUrl:"https://dl.fbaipublicfiles.com/covost/covost_v2."+sourceTag+"_"+targetTag+".tsv.tar.gz",
    sourceId:"CoVoST-2-CC0+Common-Voice-4-CC0",
-   documentId,sha256:hash(content),split
+   documentId,sha256:hash(content),sourceArchiveSha256,translationArchiveSha256,split
   },
   supervision:{
    kind:"parallel-translation",reviewStatus:"source-annotated",
@@ -170,7 +170,7 @@ async function main(){
     }));
     accepted++;
    }
-   const total=accepted+missingTranscript+emptyTranslation+duplicate;
+   const total=rows.length;
    if(total>0&&missingTranscript/total>0.05)fail("More than 5% of CoVoST rows lack matching validated transcript for "+sourceTag+"-"+targetTag);
    directionStats[sourceTag+"-"+targetTag]={sourceLanguage:sourceTag,targetLanguage:targetTag,accepted,missingTranscript,emptyTranslation,duplicate,rowsRead:rows.length,splitCounts:Object.fromEntries(["train","dev","test"].map(split=>[split,outputs[split].filter(x=>x.sourceLanguageTag===sourceTag&&x.targetLanguageTag===targetTag).length]))};
    await rm(archive,{force:true});

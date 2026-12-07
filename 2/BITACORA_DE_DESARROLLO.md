@@ -1,3 +1,11 @@
+## 2026-12-07 — DATA-260: experimento de capacidad para traducción UN
+
+- Tras verificar el entrenamiento de 1.200 filas (32.610 updates, dev 55,54%, test 56,36%, exact match 0%), se prepara una comparación controlada con la misma muestra determinista, particiones, semilla y objetivo.
+- Nueva configuración experimental: 4 épocas, embedding 16 y vocabulario 512; antes: 1 época, embedding 8 y vocabulario 256. Se mantiene límite de 48 tokens destino.
+- El cambio solo afecta el workflow de experimentación; no cambia el contrato de datos, las licencias ni el muestreo. La nueva ejecución debe producir un artefacto independiente.
+- Hipótesis a comprobar: si mayor capacidad/actualizaciones reducen loss y mejoran token accuracy sin degradar el test. No se presume que mejore.
+- Próximo paso: comparar métricas dev/test y exact match por dirección; revertir la configuración si sobreajusta o excede presupuesto de ejecución.
+
 ## 2026-12-07 — DATA-259: resultado verificado del entrenamiento UN ampliado
 
 - Workflow #47799617310 terminó con éxito; artefacto ID `16050918067`, ZIP SHA-256 `357ba858a06ca447b822fb61133e28c5bf26ee44dc8fca144460bfe67b2f0f9d`.

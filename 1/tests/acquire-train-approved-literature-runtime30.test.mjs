@@ -137,7 +137,7 @@ test("registry has the exact 30 base languages and only allowlisted source famil
  assert.equal(new Set(registry.sources.map(source=>source.sourceId)).size,registry.sources.length);
  assert.equal(registry.sources.filter(source=>source.languageBase==="en").length>1,true);
  const types=registry.sources.reduce((counts,source)=>(counts[source.sourceType]=(counts[source.sourceType]??0)+1,counts),{});
- assert.deepEqual(types,{"cc0-repository-file":102,"common-voice-sentence-collector":31,"project-gutenberg":7,"commons-public-domain-scan":1});
+ assert.deepEqual(types,{"cc0-repository-file":102,"common-voice-sentence-collector":31,"project-gutenberg":8,"commons-public-domain-scan":1});
  for(const source of registry.sources)assert.equal(assertApprovedTestValidationSource(source),true,source.languageBase);
 });
 test("unlisted, CC-BY, unpinned and generic external-training operations are rejected",()=>{
@@ -155,6 +155,7 @@ test("Project Gutenberg author evidence accepts bibliography order but rejects f
  assert.equal(authorIdentityMatches("Assis, Machado de, 1839-1908","Machado de Assis"),true);
  assert.equal(authorIdentityMatches("Dante Alighieri, 1265-1321","Dante Alighieri"),true);
  assert.equal(authorIdentityMatches("Multatuli, 1820-1887","Multatuli"),true);
+ assert.equal(authorIdentityMatches("Guimarães, Bernardo, 1825-1884","Bernardo Guimarães"),true);
  assert.equal(authorIdentityMatches("Montgomery, Lucy Maud, 1874-1942","L. M. Montgomery"),true);
  assert.equal(authorIdentityMatches("Knud Hansen, 1869-1931","Knud Hjortø"),false);
  assert.equal(authorIdentityMatches("Adam","A. A."),false);

@@ -2788,3 +2788,11 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Los siete fueron devueltos como no expirados en los listados consultados; vencimientos registrados: seis el 2027-01-06 y uno el 2027-01-05. La caducidad automática no sustituye la eliminación inmediata.
 - **Validación pendiente:** build, prueba focal, suite completa, nuevo entrenamiento y control interáreas deben pasar en el HEAD final de esta rama. No se declara remediación completamente verificada hasta que CI demuestre que el workflow no vuelve a crear artefactos con pesos y la limpieza local se ejecuta incluso tras fallos.
 - No se alteró ningún corpus, no se publicó un checkpoint nuevo desde esta rama todavía, no se modificaron pesos ya entrenados y no se adquirieron datos externos en esta tarea.
+
+
+### Validación parcial de la remediación de artefactos
+
+- Run `47754230085` sobre el commit `e2743bdf`: build COMPRENSIÓN-30 success. El job falló en el test preexistente `narrative-neural-external-weak-package-script.test.mjs`: no hay dos clases train para las tareas `reference`, `causal`, `coherence` (61/62 en el bloque focal). La causa es la construcción/distribución de weak labels, no el guard de privacidad.
+- Aunque el job falló, el paso `Keep neural checkpoint and detailed report runner-local` terminó success y eliminó los dos JSON. Es evidencia de que `if: always()` limpia archivos aun tras fallo de pruebas.
+- Se separó la prueba `neural-training-workflow-privacy.test.mjs` en un paso dedicado inmediatamente después del build para que su resultado no quede oculto por el fallo ajeno.
+- Commit del paso aislado: `75d669f9`. Pendiente de comprobar el test independiente y el último run de entrenamiento de esta rama.

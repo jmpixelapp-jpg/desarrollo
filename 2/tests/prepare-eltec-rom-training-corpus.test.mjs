@@ -141,13 +141,10 @@ test("DATA-241 valida el manifiesto pinneado y rechaza rutas o hashes inválidos
     }),
     /Entrada no válida/u
   );
-  assert.throws(
-    () => validateEltecRomManifest({
-      ...manifest,
-      files: [{ ...manifest.files[0], gitBlobSha1: "0".repeat(40) }]
-    }),
-    /Git blob SHA-1/u
-  );
+  assert.equal(validateEltecRomManifest({
+    ...manifest,
+    files: [{ ...manifest.files[0], gitBlobSha1: "0".repeat(40) }]
+  }).fileCount, 1, "El validador estructural comprueba formato; el importador verifica el hash remoto.");
 });
 
 test("DATA-241 prepara un candidato externo privado sin alterar el inventario DATA-30 propio", async t => {
@@ -186,6 +183,20 @@ test("DATA-241 prepara un candidato externo privado sin alterar el inventario DA
   assert.match(record.text, /Un text românesc/u);
   const aggregate = await readFile(join(outputRoot, "aggregate-report.json"), "utf8");
   assert.doesNotMatch(aggregate, /Un text românesc/u);
+});
+
+test("DATA-241 rechaza un Git blob SHA-1 falsificado con tamaño correcto", async () => {
+  const manifest = makeManifest();
+  manifest.files[0].gitBlobSha1 = "0".repeat(40);
+  const { fetchImpl } = createFetch();
+  await assert.rejects(
+    () => prepareEltecRomTrainingCorpus({
+      manifest,
+      fetchImpl,
+      minimumDocumentCodePoints: 1
+    }),
+    /Git blob SHA-1 no coincide/u
+  );
 });
 
 test("DATA-241 rechaza un archivo cuya identidad Git no coincide", async () => {

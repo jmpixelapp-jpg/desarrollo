@@ -165,7 +165,9 @@ jobs:
         run: |
           node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/train.jsonl \
             --allow-task-subset \
-            --epochs=8 \
+            --epochs=4 \
+            --embedding-size=16 \
+            --max-vocabulary=1024 \
             --dev-file=2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/dev.jsonl \
             --test-file=2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/test.jsonl \
             --seed=DATA30-TATOEBA-CC0-ORIGINAL-SENTENCES-20261207 \
@@ -178,9 +180,15 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync, existsSync, writeFileSync } from "node:fs";
           const manifestPath = "2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/ACQUISITION-MANIFEST.json";
-          const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : {status:"acquisition-not-completed"};
+          const readJson = path => {
+            if (!existsSync(path)) return null;
+            const raw = readFileSync(path, "utf8");
+            if (!raw.trim()) return null;
+            try { return JSON.parse(raw); } catch { return null; }
+          };
+          const manifest = readJson(manifestPath) ?? {status:"acquisition-not-completed"};
           const trainingPath = process.env.RUNNER_TEMP + "/data30-tatoeba-training.json";
-          const training = existsSync(trainingPath) ? JSON.parse(readFileSync(trainingPath, "utf8")) : null;
+          const training = readJson(trainingPath);
           const report = {
             source: "Official Tatoeba CC0-only original-sentence export",
             acquisitionStatus: manifest.status ?? "not-completed",

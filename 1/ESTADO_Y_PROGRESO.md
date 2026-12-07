@@ -1,3 +1,28 @@
+## 2026-12-07 — ejecución simultánea RUNTIME-30 y ajuste de inferencia neuronal
+
+### Evidencia de entrenamiento real consultada
+- Workflow de entrenamiento privado [#47634270675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47634270675): job único finalizado en `success`; los nueve pasos del job, incluida la limpieza, finalizaron en `success`.
+- Se procesaron **30/30 idiomas**, **360 secuencias/documentos de entrenamiento**, **180.000 puntos Unicode muestreados** y **134.640 ejemplos neuronales**. El holdout neuronal separado registró **44.880 ejemplos**, pérdida final de entrenamiento **2,5475789649** y NLL de holdout **2,9098971826**. Una época; arquitectura `runtime30-position-aware-char-context-v4`, ventana de contexto de ocho puntos de código.
+- Se generó un checkpoint neuronal temporal de **51.283 bytes**, SHA-256 `3ed9ebe92db859a7628ced1bb20be70262db5979b1cd4bc64dfe6a3332857e1a`. El informe declara `neuralModelTrained=true`, `rawTextPersisted=false`, `rawTextUploaded=false` e `independentGoldValidation=false`.
+- El preentrenamiento especialista procesó **30 idiomas**, **360 documentos** y las nueve capas: morfología, sintaxis, relaciones gramaticales, semántica, relaciones semánticas, pragmática, pragmática cultural, modismos y ambigüedad. Checkpoint temporal: **11.045.314 bytes**, SHA-256 `9abc066b303c9c84061e48825cb8cb79f54b0dbf7e6425ca029370efdd1f9401`.
+- El perfil estadístico registró **30 idiomas**, **360 registros**, **180.000 puntos Unicode** y **30/30 idiomas verificados por el runtime**. Perfil temporal: **6.945.024 bytes**, SHA-256 `3ff3d68321a6c712034ed80bfc48e41a4f84fac90092e4d1d53ad2d0752d119d`.
+- El log confirma `runtimeEngineBundleLanguagesVerified=30` y `allThreeEnginesExecutedPerLanguage=true`. Esto acredita ejecución de los tres motores en la prueba de runtime, no aceptación lingüística ni comprensión profunda.
+- El runner eliminó el directorio temporal al terminar. Esta ejecución no demuestra retención persistente del checkpoint privado; esa capacidad sigue pendiente de comprobar con almacenamiento cifrado configurado y una recuperación verificable.
+
+### Cambios de código de esta tanda
+- Commit `f9bd81fca173736bb18a0b2061e2038a091f5f4c`: el constructor de `Runtime30NeuralEngine` valida `topK` inmediatamente (entero entre 1 y 32), en lugar de aplazar el error hasta la primera inferencia.
+- Commit `fd9845916f46c7fc6be60c46445784731877ddb7`: regresión que cubre valores 0, negativos, fraccionarios, superiores al máximo, NaN e infinito, además de los límites válidos 1 y 32.
+- CI disparada por el commit de pruebas: [run #47753145831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753145831). En la última consulta, la suite principal estaba instalando dependencias y la matriz Node.js 26 para Ubuntu, Windows y macOS estaba en curso. **No se declara PASS** hasta que finalice.
+
+### Control de fuentes y cobertura
+- Se inspeccionó el registro canónico existente: **141 entradas**, distribuidas en **30 idiomas**, SHA-256 del blob `366176e384198fdfff40497987427ea3f8d90409`. Esta tanda no añadió, quitó ni modificó entradas de la allowlist.
+- Se mantiene la obligación de verificar individualmente licencia CC0 1.0/dominio público, procedencia, idioma/variante, integridad y hashes. No se deben adquirir fuentes fuera del registro vigente ni ampliar el registro durante esta tanda.
+- La ejecución de entrenamiento cubre 30 idiomas base; no demuestra entrenamiento independiente de las 97 variantes. Los recursos regionales, las capas lingüísticas productivas y la evaluación IA por tag exacto deben contabilizarse separadamente.
+- El entrenamiento especialista sigue siendo autosupervisado y distribucional: sus hashes/observaciones no son anotaciones morfológicas, árboles sintácticos, sentidos, modismos ni notas culturales validadas. La evaluación IA debe medir las capas productivas en runtime y conservar abstenciones y contradicciones.
+- Persisten como límites: el predictor neuronal actual es de siguiente punto de código, no un modelo generativo de lenguaje ni un parser semántico; el NLL de holdout no mide comprensión; una sola época no demuestra convergencia; el checkpoint generado en runner fue eliminado.
+
+---
+
 ## 2026-12-06 — validación de etiquetas en preentrenamiento especialista
 
 - Se corrigió un hueco real en el motor lingüístico: el preentrenamiento de corpus aceptaba cualquier etiqueta no vacía, aunque no perteneciera al catálogo o fuera una variante no aprobada. Ahora exige una etiqueta canónica exacta del catálogo RUNTIME-30 antes de incorporar documentos.

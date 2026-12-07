@@ -321,26 +321,3 @@ jobs:
           path: ${{ runner.temp }}/data30-multilingual-classics-summary.json
           if-no-files-found: warn
           retention-days: 30
-
-  cleanup-public-data30-checkpoints:
-    name: Remove previously published DATA-30 corpus/checkpoint artifacts
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: read
-    steps:
-      - name: Delete historical DATA-30 artifacts containing private corpus outputs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          for artifact_id in \
-            16040606315 16038773383 16038652132 16038576959 16038182037 \
-            16038012721 16037621179 16037359075 16037253595 16037223051 \
-            16037183013 16036969746 16036968585 16036925990 16036882110 \
-            16036844207 16036448359; do
-            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}" >/dev/null
-            echo "Deleted public DATA-30 artifact ${artifact_id}"
-          done

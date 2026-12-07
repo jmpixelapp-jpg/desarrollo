@@ -8,18 +8,21 @@ import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "../dist/index.js";
 
 function externalExample(id, task, label, split) {
   const isTrain = split === "train";
+  const chapterIndex = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(task);
+  const workId = split + "-story-" + label.slice(-1);
   return {
     id, task, text: "Fixture externo no publicable: " + task + " " + label,
     label, language: "es", variant: "es-ES",
     provenance: {
       origin: "external-corpus", sourceId: "test-source-cc0",
-      workId: id, release: "fixture-release-1",
+      workId, release: "fixture-release-1",
       licenseId: "CC0-1.0", rightsVerified: true,
       rightsEvidenceUrl: "https://example.org/rights",
       jurisdiction: "test-jurisdiction",
       purpose: isTrain ? "training" : "evaluation",
       split
     },
+    continuity: { continuityId: workId, sequenceIndex: chapterIndex },
     rightsManifest: {
       provider: "fixture-provider", title: "fixture-title", authorOrRightsholder: "fixture-rightsholder",
       sourceUrl: "https://example.org/source", release: "fixture-release-1",
@@ -86,6 +89,7 @@ test("rejects an external package with missing annotation rights", () => {
 test("rejects train/test contamination by narrative work", () => {
   const contaminated = packageRows.map(row => ({ ...row }));
   contaminated[2].provenance.workId = contaminated[0].provenance.workId;
+  contaminated[2].continuity.continuityId = contaminated[0].continuity.continuityId;
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(contaminated, {
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301208
   }), /Fuga train\/test por obra/u);

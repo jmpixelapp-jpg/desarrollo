@@ -1,5 +1,7 @@
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
-export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
+export interface NarrativeNeuralExternalExample extends Omit<NarrativeNeuralExample, "provenance"> {
+  /** Canonical identity is mandatory for every admitted external example. */
+  readonly provenance: NarrativeNeuralExample["provenance"] & { readonly canonicalWorkId: string };
   readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
   readonly rightsManifest: {
     readonly rightsLayers?: readonly NarrativeNeuralExternalRightsLayer[];

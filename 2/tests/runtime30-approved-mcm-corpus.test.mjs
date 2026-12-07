@@ -108,7 +108,7 @@ function createFetch(source, document, options = {}) {
     sha: gitBlobSha1(bytes),
     size: bytes.length
   };
-  const tree = { sha: MCM_TREE_SHA, truncated: false, tree: [treeEntry] };
+  const tree = { sha: MCM_COMMIT, truncated: false, tree: [treeEntry] };
   const commit = { sha: MCM_COMMIT, tree: { sha: MCM_TREE_SHA } };
   const rawBase = "https://raw.githubusercontent.com/" + MCM_REPOSITORY + "/" + MCM_COMMIT + "/";
   const apiCommit = "https://api.github.com/repos/" + MCM_REPOSITORY + "/git/commits/" + MCM_COMMIT;

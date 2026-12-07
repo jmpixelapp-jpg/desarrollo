@@ -36,6 +36,12 @@ const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("cal-"+task+"-a",task,"class-a","calibration","calibration-work-a"),
   example("cal-"+task+"-b",task,"class-b","calibration","calibration-work-b")
 ].map(item=>({...item,provenance:{...item.provenance,origin:"project-original",licenseId:"project-created-internal",rightsVerified:true}})));
+test("refuses to score holdout variants absent from the training checkpoint",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:47});
+  const unsupported=holdout.map(item=>({...item,language:"en",variant:"en-US"}));
+  assert.throws(()=>model.evaluate(unsupported),/variante no entrenada/u);
+});
+
 test("keeps validation calibration separate from training and final test",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:48});
   assert.equal(model.evaluate(calibration,"calibration").examples,16);

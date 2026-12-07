@@ -148,12 +148,16 @@ test("Common Voice training requires the complete 97-tag catalog and rejects non
     /exact-tag sentence-only schema/u
   );
   assert.throws(
-    () => assertArea2CommonVoicePreparedRecords([{ ...valid, languageTagWasExplicit: false }], { allowedTags: ["en-US"] }),
+    () => assertArea2CommonVoicePreparedRecords([{ ...valid, languageTagWasExplicit: false }], { allowedTags }),
     /exact-tag sentence-only schema/u
   );
   assert.throws(
     () => assertArea2CommonVoicePreparedRecords([valid]),
-    /exact, unique 30\/97 target-tag allowlist/u
+    /complete, exact, unique 97-tag DATA-30 allowlist/u
+  );
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([valid], { allowedTags: ["en-US"] }),
+    /complete, exact, unique 97-tag DATA-30 allowlist/u
   );
 });
 

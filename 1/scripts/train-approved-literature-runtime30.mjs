@@ -123,6 +123,12 @@ function sourceMetadata(source,acquired){
   ocr:acquired.ocr??null
  };
 }
+export function classifyRuntime30WorkSplit(source){
+ if(source?.sourceType!=="eltec-rom-xml")return "within-work";
+ const match=/^eltec-rom-rom(\\d{3})$/u.exec(String(source.sourceId??""));
+ if(!match)fail("ELTeC Romanian work source ID is not canonical.","SOURCE_MANIFEST_MISMATCH");
+ return Number(match[1])%5===0?"whole-work-holdout":"whole-work-training";
+}
 export function capRuntime30NeuralTrainingDocuments(documents,maxCodePointBudget){
  if(!Array.isArray(documents)||documents.length===0||!Number.isSafeInteger(maxCodePointBudget)||maxCodePointBudget<1){
   fail("Neural sampling requires documents and a positive integer code-point budget.","NEURAL_SAMPLING_INVALID");
@@ -228,6 +234,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const holdoutSamples=new Map();
  const languageSeen=new Set();
  const languageSampleCodePoints=new Map();
+ const eltecRomTrainingWorkIds=[];
+ const eltecRomHoldoutWorkIds=[];
  const runtimeProbe=dependencies.runtimeProfileProbe??processLanguageDocument;
  const runtimeOptions={
   maxCodePoints,
@@ -243,9 +251,12 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    languageSampleCodePoints.set(source.languageBase,(languageSampleCodePoints.get(source.languageBase)??0)+sampleCodePoints);
    const sampleHash=sha256(new TextEncoder().encode(sample));
    const codePoints=Array.from(sample);
-   const split=splitRuntime30TrainingHoldout(codePoints);
-   const trainingCodePoints=split.training;
-   const holdoutCodePoints=split.holdout;
+   const partition=classifyRuntime30WorkSplit(source);
+   const wholeWorkHoldout=partition==="whole-work-holdout";
+   const wholeWorkTraining=partition==="whole-work-training";
+   const split=partition==="within-work"?splitRuntime30TrainingHoldout(codePoints):null;
+   const trainingCodePoints=split?split.training:(wholeWorkHoldout?[]:codePoints);
+   const holdoutCodePoints=split?split.holdout:(wholeWorkHoldout?codePoints:[]);
    sourceRows.push(sourceMetadata(source,{
     ...acquired,
     sampleSha256:sampleHash,
@@ -253,22 +264,40 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
     holdoutCodePoints:holdoutCodePoints.length
    }));
    const sourceVersionId=source.sourceId+"@"+sampleHash+"@"+sha256(license).slice(0,16);
-   for(const segment of split.trainingSegments){
+   const trainingSegments=split?split.trainingSegments:(wholeWorkTraining?[codePoints]:[]);
+   for(const segment of trainingSegments){
     const segmentText=segment.join("");
     const trainingDocument={sourceId:sourceVersionId,languageTag:source.languageBase,text:segmentText};
     neuralTrainingDocuments.push(trainingDocument);
     specialistTrainingDocuments.push(trainingDocument);
    }
-   const heldOutSegments=split.holdoutSegments.map(segment=>segment.join(""));
-   for(const segmentText of heldOutSegments){
-    neuralHoldoutDocuments.push({sourceId:sourceVersionId,languageTag:source.languageBase,text:segmentText});
+   let heldOutSegments=split?split.holdoutSegments.map(segment=>segment.join("")):[];
+   if(wholeWorkHoldout){
+    heldOutSegments=[sample];
+    neuralHoldoutDocuments.push({sourceId:sourceVersionId+"@whole-work-holdout",languageTag:source.languageBase,text:sample});
+    eltecRomHoldoutWorkIds.push(source.sourceId);
+   }else if(wholeWorkTraining){
+    eltecRomTrainingWorkIds.push(source.sourceId);
+   }else{
+    for(const segmentText of heldOutSegments){
+     neuralHoldoutDocuments.push({sourceId:sourceVersionId,languageTag:source.languageBase,text:segmentText});
+    }
    }
-   const probe=split.trainingSegments[0]?.slice(0,2000).join("")??"";
-   if(probe.length===0||heldOutSegments.length===0||heldOutSegments.some(segment=>segment.length===0))fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
-   const existingProbe=probeSamples.get(source.languageBase)??"";
-   probeSamples.set(source.languageBase,(existingProbe+"\n"+probe).slice(0,12000));
-   const existingHoldout=holdoutSamples.get(source.languageBase)??[];
-   holdoutSamples.set(source.languageBase,[...existingHoldout,...heldOutSegments]);
+   const probe=trainingSegments[0]?.slice(0,2000).join("")??"";
+   if((partition==="within-work"&&(probe.length===0||heldOutSegments.length===0))||
+      (wholeWorkHoldout&&heldOutSegments.length===0)||
+      (wholeWorkTraining&&probe.length===0)||
+      heldOutSegments.some(segment=>segment.length===0)){
+    fail("Training/holdout split is empty for "+source.languageBase,"RUNTIME_HOLDOUT_SPLIT_INVALID");
+   }
+   if(probe.length>0){
+    const existingProbe=probeSamples.get(source.languageBase)??"";
+    probeSamples.set(source.languageBase,(existingProbe+"\n"+probe).slice(0,12000));
+   }
+   if(heldOutSegments.length>0){
+    const existingHoldout=holdoutSamples.get(source.languageBase)??[];
+    holdoutSamples.set(source.languageBase,[...existingHoldout,...heldOutSegments]);
+   }
    languageSeen.add(source.languageBase);
    dependencies.onProgress?.(Object.freeze({
     event:"source-acquired-and-validated",
@@ -291,6 +320,10 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  });
  if(validation.languagesRuntimeValidated!==30||validation.trainingPerformed!==false)fail("Source ingestion did not complete the 30-language validation pass.","RUNTIME30_ACQUISITION_INCOMPLETE");
  if(languageSeen.size!==30||sourceRows.length!==validation.worksAcquired||sourceRows.some(row=>!allowedSources.has(row.sourceId)))fail("Training input coverage does not match the successfully acquired authorized source set.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
+ const eltecRomTrainSet=new Set(eltecRomTrainingWorkIds);
+ if(eltecRomHoldoutWorkIds.some(sourceId=>eltecRomTrainSet.has(sourceId)))fail("ELTeC Romanian train/holdout work identities overlap.","RUNTIME_HOLDOUT_SOURCE_LEAKAGE");
+ if(eltecRomTrainingWorkIds.length+eltecRomHoldoutWorkIds.length!==sourceRows.filter(row=>row.sourceType==="eltec-rom-xml").length)fail("ELTeC Romanian work partition omitted an acquired work.","RUNTIME_HOLDOUT_SPLIT_INVALID");
+ if(eltecRomTrainingWorkIds.length>0&&eltecRomHoldoutWorkIds.length===0)fail("ELTeC Romanian source set has no whole-work holdout.","RUNTIME_HOLDOUT_SPLIT_INVALID");
  if(!Array.isArray(validation.sourceFailures)||validation.sourceFailures.some(item=>!allowedSources.has(item.sourceId)||!/^SOURCE_HTTP_5\d\d$/u.test(item.errorCode)))fail("Acquisition quarantine contains an unapproved source or failure class.","RUNTIME30_SOURCE_FAILURE_REPORT_INVALID");
  const currentSourceVersionIds=new Set(sourceRows.map(row=>{
   const source=allowedSources.get(row.sourceId);
@@ -648,11 +681,20 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   variantTrainingStatus:"not-trained-separately; all corpus documents are assigned to their 30 base-language profiles",
   allThreeEnginesExecutedPerLanguage:runtimeEngineBundleLanguagesVerified===30,
   withinWorkHoldoutEvaluation,
+  eltecRomDocumentHoldout:{
+   strategy:"deterministic whole-work holdout: every fifth ROMnnn work ID is reserved entirely for evaluation",
+   acquiredWorks:eltecRomTrainingWorkIds.length+eltecRomHoldoutWorkIds.length,
+   trainingWorks:eltecRomTrainingWorkIds.length,
+   holdoutWorks:eltecRomHoldoutWorkIds.length,
+   disjointWorkIds:eltecRomHoldoutWorkIds.every(sourceId=>!eltecRomTrainSet.has(sourceId)),
+   holdoutSourceIds:eltecRomHoldoutWorkIds
+  },
   holdoutSplit:{
-   strategy:"interleaved-contiguous-blocks-with-separate-sequences",
+   strategy:"source-specific split: ELTeC-rom uses whole-work holdout; other approved works retain interleaved contiguous-block holdout",
    blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,
-   scope:"within-each-allowlisted-work",disjoint:true,
-   sequenceBoundaryPolicy:"each-contiguous-block-is-a-separate-training-record-and-neural-sequence"
+   scope:"ELTeC-rom: entire works; other sources: within-work blocks",
+   disjoint:true,
+   sequenceBoundaryPolicy:"each contiguous block is a separate training record; held-out ELTeC novels are never supplied to gradient updates"
   },
   neuralModelTrained:true,
   neuralModel:{

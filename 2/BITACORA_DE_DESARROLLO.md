@@ -1,3 +1,12 @@
+## 2026-12-07 — DATA-259: ampliar muestra del entrenamiento UN 10x
+
+- El importador de UN Parallel Corpus aumenta de 120 a 1.200 filas alineadas deterministas por reservoir sampling, configurable de 120 a 10.000 mediante `DATA30_UN_MAX_ALIGNED_SENTENCES`.
+- El workflow admite `workflow_dispatch.sample_size`; mantiene split por ID alineado antes de expandir las 30 direcciones y mantiene el test/dev oficial fuera de train.
+- Se añadió prueba del límite predeterminado y documentación en [DATA-259](docs/DATA_259_UN_PARALLEL_SAMPLE_SCALE_2026-12-07.md).
+- PR #481, rama `experiment/data30-un-corpus-scale-20261207`. Workflow #47799617310 ejecuta adquisición, importación y entrenamiento ampliado; al escribir esta entrada sigue en curso. No declarar 1.200 filas ni métricas como verificadas hasta leer el manifiesto y TRAINING-RESULT del artefacto.
+- Límites: solo seis idiomas base; cero variantes regionales probadas por esta fuente; objetivo de traducción solamente; no es entrenamiento completo sobre los 11,36 millones de filas observadas.
+- Próximo paso: verificar CI y artefacto, comparar contra la muestra de 120 con la misma configuración y actualizar el informe con resultados reales.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

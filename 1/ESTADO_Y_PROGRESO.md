@@ -3701,3 +3701,10 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Se detectó que la ejecución reactivada anteriormente permanece en el paso de adquisición/entrenamiento sin completar; la API de GitHub no entregó logs de ese job (BlobNotFound), por lo que no se atribuye una causa interna no demostrada.
 - Para impedir que ese grupo de concurrencia antiguo bloquee futuros ciclos, el workflow canónico pasó del grupo `runtime30-approved-literature-training-v5` al grupo aislado `...-v6`, conservando `cancel-in-progress: false` y elevando el límite del job a 120 minutos (commit `384aee31c7ca60b831c5dd2fe5657eb8e7ab5368`).
 - Este cambio debe iniciar un ciclo nuevo con el código actual y las pruebas reforzadas. No se cuenta como adquisición ni entrenamiento hasta que el job complete y emita sus métricas.
+
+### Rendimiento de adquisición y verificación — 2026-12-07
+
+- La adquisición de obras autorizadas ahora utiliza por defecto cuatro trabajadores concurrentes (antes tres), dentro del límite validado de 1–4. No cambia la allowlist ni relaja comprobaciones de licencia, procedencia, host HTTPS, integridad o tamaño.
+- La prueba de adquisición se actualizó para medir el límite predeterminado real y exigir cuatro descargas simultáneas en el escenario controlado.
+- El objetivo es reducir el tiempo de adquisición de las 136 entradas candidatas sin paralelismo ilimitado ni exposición del texto bruto.
+- El cambio de código y su regresión están guardados en los commits `4438ee5bed9e96cd7ec4b32eba2ca19a27e8ef6a` y `3fb4079e86cdd3b52f29f23612d4612c19d967ef`. La validación CI de estos commits aún debe completarse.

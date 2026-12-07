@@ -8,10 +8,10 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
-export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 1.0 as const;
-export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 32 as const;
+export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
+export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 12 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -47,7 +47,7 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly taskCounts: Readonly<Record<string, number>>;
   /** Per-task square-root inverse-frequency weights, normalized to mean 1. */
   readonly taskLossWeights: Readonly<Record<string, number>>;
-  /** Per-class inverse-frequency weights, capped at 32:1 and normalized to mean 1 within each task. */
+  /** Per-class inverse-frequency^0.85 weights, capped at 12:1 and normalized to mean 1 within each task. */
   readonly classLossWeights: Readonly<Record<string, number>>;
   readonly classLossWeightExponent: typeof NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;

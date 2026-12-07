@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const ENGINE_ID = "DATA30-SHARED-MULTITASK-NEURAL-ENGINE";
-export const ENGINE_VERSION = "0.3.0-dual-classification-heads-experimental";
+export const ENGINE_VERSION = "0.3.1-classifier-source-tag-consistency";
 export const TASKS = Object.freeze([
   "language-recognition", "morphology", "syntax", "semantics", "context",
   "comprehension", "generation", "translation", "regional-variant"
@@ -246,6 +246,9 @@ export function validateTrainingExamples(examples, catalog, { requireAllTasks = 
     if (typeof sourceLanguageTag !== "string" || !allowedTags.has(sourceLanguageTag) || typeof targetLanguageTag !== "string" || !allowedTags.has(targetLanguageTag)) throw new Error("El ejemplo " + index + " debe usar tags de origen y destino exactos del catálogo DATA-30.");
     if (typeof item.inputText !== "string" || !item.inputText.trim() || typeof item.targetText !== "string" || !item.targetText.trim()) throw new Error("El ejemplo " + index + " requiere inputText y targetText.");
     const sourceBase = baseByTag.get(sourceLanguageTag), targetBase = baseByTag.get(targetLanguageTag);
+    if ((item.task === "language-recognition" || item.task === "regional-variant") && targetLanguageTag !== sourceLanguageTag) {
+      throw new Error("Las tareas clasificadoras deben conservar el tag de origen como tag de destino en ejemplo " + index + ".");
+    }
     foundTasks.add(item.task); foundTags.add(sourceLanguageTag); foundTags.add(targetLanguageTag);
     foundSourceBaseByTask.get(item.task).add(sourceBase); foundTargetBaseByTask.get(item.task).add(targetBase);
     if (item.task === "language-recognition" && item.targetText.trim() !== sourceBase) throw new Error("La etiqueta language-recognition debe coincidir con el idioma base de origen en ejemplo " + index + ".");

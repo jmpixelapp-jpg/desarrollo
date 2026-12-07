@@ -38,3 +38,11 @@ test("rejects text that is too short or has insufficient Tamil-script content",(
  assert.equal(buildTamilRows({...row,text:"This is English text only and not Tamil at all. ".repeat(5)},"x","b".repeat(64)),null);
  assert.equal(buildTamilRows({...row,text:"தமிழ்."},"x","b".repeat(64)),null);
 });
+
+test("derives stable document identity when the pinned Parquet schema has no id column",()=>{
+ const withoutId={...row};delete withoutId.id;
+ const result=buildTamilRows(withoutId,"2026-05-01.parquet","b".repeat(64));
+ assert.ok(result);
+ assert.equal(result.rows[0].provenance.documentId,result.rows[0].provenance.sha256);
+ assert.equal(result.rows[0].provenance.documentId.length,64);
+});

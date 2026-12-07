@@ -92,7 +92,7 @@ async function main(){
     report.shardsFound++;
     const shardHash=sha(await readFile(path));
     const file=await asyncBufferFromFile(path);
-    const rows=await parquetReadObjects({file,columns:["id","text","source","url","license","title","word_count"]});
+    const rows=await parquetReadObjects({file,columns:["text","source","url","license","date_collected","language_score","quality_score","domain","register"]});
     report.rowsRead+=rows.length;
     let eligible=0;
     for(const row of rows){

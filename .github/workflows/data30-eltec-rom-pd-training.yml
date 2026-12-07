@@ -6,16 +6,23 @@ on:
       - "2/scripts/acquire-eltec-rom-pd.mjs"
       - "2/scripts/acquire-mot-pd-multilingual.mjs"
       - "2/scripts/acquire-mozhi-tamil-cc0.mjs"
+      - "2/scripts/acquire-tatoeba-cc0-original-sentences.mjs"
+      - "2/scripts/acquire-multilingual-classics-cc0.mjs"
       - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
       - "2/tests/acquire-eltec-rom-pd.test.mjs"
       - "2/tests/acquire-mot-pd-multilingual.test.mjs"
       - "2/tests/acquire-mozhi-tamil-cc0.test.mjs"
+      - "2/tests/acquire-tatoeba-cc0-original-sentences.test.mjs"
+      - "2/tests/acquire-multilingual-classics-cc0.test.mjs"
+      - "2/tests/acquire-tatoeba-cc0-archive-security.test.mjs"
       - "2/tests/build-data30-mixed-nine-task-eltec.integration.test.mjs"
       - "2/package.json"
       - "2/docs/DATA_241_ELTEC_ROM_PD_ACQUISITION_ADAPTER_2026-12-07.md"
       - "2/docs/DATA_243_MOT_EIGHT_LANGUAGE_PD_ACQUISITION_2026-12-07.md"
       - "2/docs/DATA_244_MOZHI_TAMIL_CC0_ACQUISITION_2026-12-07.md"
+      - "2/docs/DATA_246_TATOEBA_CC0_MULTILINGUAL_PILOT_2026-12-07.md"
+      - "2/docs/DATA_247_MULTILINGUAL_CLASSICS_CC0_SEVEN_TASK_PILOT_2026-12-07.md"
       - ".github/workflows/data30-eltec-rom-pd-training.yml"
   workflow_dispatch:
 
@@ -24,7 +31,8 @@ permissions:
 
 concurrency:
   group: data30-eltec-rom-pd-${{ github.ref }}
-  cancel-in-progress: true
+  # Do not cancel expensive acquisition/training jobs when documentation or follow-up commits arrive.
+  cancel-in-progress: false
 
 jobs:
   acquire-and-train:
@@ -129,5 +137,185 @@ jobs:
             2/.private-training-corpus/external/mozhi-tamil/MOZHI-TAMIL-CC0-INTAKE-MANIFEST.json
             ${{ runner.temp }}/data30-romanian-mot-summary.json
             ${{ runner.temp }}/data30-romanian-mot-eight-plus-tamil-training.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  tatoeba-cc0-pilot:
+    name: Acquire Tatoeba CC0 original sentences and train five-task multilingual pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Folder 2 dependencies
+        run: npm install --prefix 2 --no-audit --no-fund
+
+      - name: Run Folder 2 unit suite before Tatoeba acquisition
+        run: npm test --prefix 2
+
+      - name: Acquire official Tatoeba CC0-only original sentences
+        run: node 2/scripts/acquire-tatoeba-cc0-original-sentences.mjs
+
+      - name: Train and evaluate Tatoeba five-task multilingual pilot
+        run: |
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/train.jsonl \
+            --allow-task-subset \
+            --epochs=2 \
+            --embedding-size=8 \
+            --max-vocabulary=256 \
+            --dev-file=2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/dev.jsonl \
+            --test-file=2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/test.jsonl \
+            --seed=DATA30-TATOEBA-CC0-ORIGINAL-SENTENCES-20261207 \
+            --provenance=Tatoeba-official-sentences_CC0.tar.bz2-original-sentences-only \
+            --supervision-profile=source-language-label-plus-machine-derived-syntax-cloze-continuation-and-intra-sentence-context > "$RUNNER_TEMP/data30-tatoeba-training.json"
+
+      - name: Write privacy-safe Tatoeba and training summary
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, existsSync, writeFileSync } from "node:fs";
+          const manifestPath = "2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/ACQUISITION-MANIFEST.json";
+          const readJson = path => {
+            if (!existsSync(path)) return null;
+            const raw = readFileSync(path, "utf8");
+            if (!raw.trim()) return null;
+            try { return JSON.parse(raw); } catch { return null; }
+          };
+          const manifest = readJson(manifestPath) ?? {status:"acquisition-not-completed"};
+          const trainingPath = process.env.RUNNER_TEMP + "/data30-tatoeba-training.json";
+          const training = readJson(trainingPath);
+          const report = {
+            source: "Official Tatoeba CC0-only original-sentence export",
+            acquisitionStatus: manifest.status ?? "not-completed",
+            acceptedOriginalSentences: manifest.acceptedOriginalSentences ?? 0,
+            baseLanguageCount: manifest.baseLanguageCount ?? 0,
+            baseLanguagesRepresented: manifest.baseLanguagesRepresented ?? [],
+            missingBaseLanguages: manifest.missingBaseLanguages ?? [],
+            taskCounts: manifest.taskCounts ?? {},
+            rightsBasis: "CC0-1.0",
+            translationsIncluded: false, audioIncluded: false, regionalTagsInferred: false,
+            trainingStatus: training ? "CHECKPOINT_CREATED" : "NOT_COMPLETED",
+            activeTasks: training?.metadata?.activeTasks ?? [],
+            trainingExampleCount: training?.metadata?.trainingExampleCount ?? 0,
+            epochs: training?.metadata?.epochs ?? 0,
+            metrics: training?.metrics ?? [],
+            heldOutEvaluation: training?.evaluation ?? {},
+            checkpointPath: training?.checkpointPath ?? null,
+            rawTextIncluded: false,
+            limitations: [
+              "Tatoeba supplies original CC0 sentences, not parallel translation pairs.",
+              "Coverage is measured from this acquisition; no 30/30 or 97-variant claim is made.",
+              "Syntax, cloze, continuation and intra-sentence context are weak machine-derived objectives, not expert gold annotations.",
+              "This five-task pilot does not establish full nine-task completion."
+            ]
+          };
+          writeFileSync(process.env.RUNNER_TEMP + "/data30-tatoeba-summary.json", JSON.stringify(report, null, 2) + "\n");
+          console.log(JSON.stringify(report, null, 2));
+          NODE
+
+      - name: Upload Tatoeba checkpoint and privacy-safe report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-tatoeba-cc0-multilingual-five-task-pilot
+          path: |
+            2/.private-training-corpus/neural-engine/data30-multitask-*.json
+            2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/ACQUISITION-MANIFEST.json
+            ${{ runner.temp }}/data30-tatoeba-summary.json
+            ${{ runner.temp }}/data30-tatoeba-training.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  multilingual-classics-cc0-pilot:
+    name: Acquire source-verified CC0 multilingual literary books and train seven-task pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Folder 2 dependencies
+        run: npm install --prefix 2 --no-audit --no-fund
+
+      - name: Test source selection and rights gates
+        run: node --test 2/tests/acquire-multilingual-classics-cc0.test.mjs
+
+      - name: Acquire pinned CC0 repository and per-book public-domain texts
+        run: node 2/scripts/acquire-multilingual-classics-cc0.mjs
+
+      - name: Train and evaluate seven-task exact-variant literary pilot
+        run: |
+          TRAIN="2/.private-training-corpus/sources/multilingual-classics-cc0/train.jsonl"
+          DEV="2/.private-training-corpus/sources/multilingual-classics-cc0/dev.jsonl"
+          TEST="2/.private-training-corpus/sources/multilingual-classics-cc0/test.jsonl"
+          ARGS=("$TRAIN" --allow-task-subset --epochs=2 --embedding-size=8 --max-vocabulary=256 --seed=DATA30-MULTILINGUAL-CLASSICS-CC0-20261207 --provenance=tideswellgroup-multilingual-classics-markdown-pinned-CC0-plus-per-book-US-public-domain --supervision-profile=metadata-labels-and-machine-derived-seven-task-proxies)
+          if [ -s "$DEV" ]; then ARGS+=("--dev-file=$DEV"); fi
+          if [ -s "$TEST" ]; then ARGS+=("--test-file=$TEST"); fi
+          node 2/scripts/data30-multitask-neural-engine.mjs "${ARGS[@]}" > "$RUNNER_TEMP/data30-multilingual-classics-training.json"
+
+      - name: Write privacy-safe source coverage and training summary
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFileSync,existsSync,writeFileSync} from "node:fs";
+          const p="2/.private-training-corpus/sources/multilingual-classics-cc0/ACQUISITION-MANIFEST.json";
+          const readJson=path=>{
+            if(!existsSync(path))return null;
+            const raw=readFileSync(path,"utf8");
+            if(!raw.trim())return null;
+            try{return JSON.parse(raw);}catch{return null;}
+          };
+          const m=readJson(p);
+          const tp=process.env.RUNNER_TEMP+"/data30-multilingual-classics-training.json";
+          const t=readJson(tp);
+          const report={
+            source:m?.sourceRepository??"tideswellgroup/multilingual-classics-markdown",
+            pinnedRevision:m?.sourceRevision??"9b46e42725b2a7409d057eed93498682a3801099",
+            repositoryLicense:m?.sourceLicense??"CC0-1.0",
+            selectedEligibleBooks:m?.selectedEligibleBooks??0,
+            acceptedDocuments:m?.acceptedDocuments??0,
+            acceptedLocales:m?.acceptedLocales??[],
+            missingExactTargetLocales:m?.missingExactTargetLocales??[],
+            rejectedDocuments:m?.rejectedDocuments??0,
+            taskCounts:m?.taskCounts??{},
+            blockedObjectives:m?.blockedObjectives??["semantics","translation"],
+            trainingStatus:t?"CHECKPOINT_CREATED":"NOT_COMPLETED",
+            activeTasks:t?.metadata?.activeTasks??[],
+            trainingExampleCount:t?.metadata?.trainingExampleCount??0,
+            metrics:t?.metrics??[],
+            heldOutEvaluation:t?.evaluation??{},
+            checkpointPath:t?.checkpointPath??null,
+            rawTextIncluded:false,
+            limitations:[
+              "The source requires both repository CC0 verification and per-book US public-domain declarations.",
+              "Weak proxy objectives and metadata labels are not expert gold annotations.",
+              "This pilot does not establish full 30-language, 97-variant or nine-task completion."
+            ]
+          };
+          writeFileSync(process.env.RUNNER_TEMP+"/data30-multilingual-classics-summary.json",JSON.stringify(report,null,2)+"\n");
+          console.log(JSON.stringify(report,null,2));
+          NODE
+
+      - name: Upload private checkpoint and privacy-safe multilingual report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-multilingual-classics-cc0-seven-task-pilot
+          path: |
+            2/.private-training-corpus/neural-engine/data30-multitask-*.json
+            2/.private-training-corpus/sources/multilingual-classics-cc0/ACQUISITION-MANIFEST.json
+            ${{ runner.temp }}/data30-multilingual-classics-summary.json
+            ${{ runner.temp }}/data30-multilingual-classics-training.json
           if-no-files-found: warn
           retention-days: 30

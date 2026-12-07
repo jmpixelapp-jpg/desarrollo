@@ -2774,3 +2774,39 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Área 3 CI `47652786960`: 2.899/2.899 pruebas aprobadas.
 - El contrato externo ahora exige checksum, release, licencias separadas, permisos de uso, privacidad aprobada, retención, acceso, atribución y revisión específica de variante.
 - No se usó corpus externo: `externalExamples=0`; la adquisición primaria sigue en Área 2.
+
+
+## 2026-12-07 — integridad de particiones y procedencia en supervisión neuronal
+
+- Se corrigió un riesgo de fuga de datos en `narrative-neural-corpus-supervision.ts`: antes, cualquier partición distinta de `test` se convertía silenciosamente en `train`. Ahora solo se aceptan exactamente `train`, `calibration` y `test`; cada una conserva su finalidad correcta (`training`, `calibration`, `evaluation`).
+- La supervisión ahora valida el par idioma/variante contra el catálogo versionado de 30 idiomas y 97 etiquetas antes de emitir ejemplos. Un tag regional de otro idioma o fuera del catálogo se rechaza.
+- Se conserva el `sourceId` real del documento en la procedencia de los ocho ejemplos, en vez de sustituirlo por un identificador genérico que ocultaba la fuente concreta.
+- Se ampliaron pruebas para particiones desconocidas, calibración separada, combinaciones de idioma/variante incorrectas y conservación de procedencia.
+- Rama: `work/comprehension30-split-integrity-20261207`. Commits: `1a6c0207d3beb67bcba890e080097545db9a53dd` (implementación) y `802a735438df9da4f8fa393f07f5bc7b82ae5c12` (pruebas).
+- Estado: pendiente de CI en PR; no se afirma todavía que el cambio esté integrado ni que mejore comprensión semántica. Es una mejora de integridad del entrenamiento, no una nueva capacidad cognitiva.
+- Próximos pasos: ejecutar CI completa; revisar el pipeline que reúne ejemplos para asegurar que ningún documento de calibración/evaluación entre en entrenamiento; después ampliar las etiquetas débiles multilingües mediante evidencia contextual, sin convertirlas en gold.
+
+
+### Ampliación del 2026-12-07 — abstención ante ausencia de señal léxica
+
+- La supervisión heurística ya no etiqueta automáticamente como `signal-absent` los ejemplos donde una expresión regular no encuentra palabras clave. La ausencia de una coincidencia léxica no prueba que un personaje, recuerdo, acontecimiento, referencia temporal o relación causal esté ausente.
+- Las etiquetas pasan a ser `weak-signal-present` cuando hay un indicio léxico/estructural y `unresolved` cuando no lo hay. Ambas siguen siendo etiquetas débiles, nunca hechos narrativos confirmados ni gold.
+- Se agregaron pruebas que impiden reintroducir falsos negativos por ausencia de palabras clave.
+- Commits de esta ampliación: `56a1da3ea5854cc4c7b2f94d9e6e66904084194e` y `1f0db01b0b88f07135a83a037c34917294229f39`.
+- Impacto esperado: reducir supervisión negativa espuria; no se afirma mejora de precisión hasta medirla en un conjunto independiente con etiquetas revisadas.
+
+
+### Ampliación — metadatos de género no sustituyen evidencia textual (2026-12-07)
+
+- Se eliminó una regla que etiquetaba automáticamente como presente un personaje o diálogo solo porque el campo `genre` decía `dialogue` o `conversation`. El género describe el documento, no demuestra qué contiene cada unidad de entrenamiento.
+- Ahora las ocho tareas requieren una señal presente en el texto para emitir `weak-signal-present`; de lo contrario se abstienen con `unresolved`.
+- Se añadió una prueba de regresión que usa un texto descriptivo sin diálogo, pero con género `dialogue`, y exige abstención tanto en diálogo como en personaje.
+- Commits: `152d6b8ae351065ee412478d9fd3cf92d1786a03` y `91b158d1edb51db93b18189189e6f2cc7f1fedf6`.
+- Pendiente: CI y evaluación sobre un conjunto independiente anotado por personas competentes en cada idioma; no se atribuye precisión semántica a estas heurísticas.
+
+
+### Verificación CI — 2026-12-07
+
+- PR #423: las tres comprobaciones de CI terminaron en `success`: compilación/pruebas de Área 3, integración de productores DATA-30 con consumidores COMPRENSIÓN-30 y contratos transversales de Áreas 1–2–3.
+- La validación cubre la integridad de particiones, idioma/variante y procedencia, además de las pruebas de abstención heurística añadidas.
+- GitHub informa actualmente `mergeable=false`; el cambio permanece aislado y sin integrar. Antes de integrarlo hay que reconciliar la rama con el estado actual de `main` y repetir CI.

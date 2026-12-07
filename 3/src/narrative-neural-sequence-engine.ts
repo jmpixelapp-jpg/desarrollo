@@ -151,6 +151,28 @@ function tokenize(text: string, maxTokens: number): string[] {
   }
   return sampled;
 }
+
+/**
+ * Builds a bounded training window without allowing old chapters to crowd out
+ * the span whose label is being learned. Keep the complete current span when it
+ * fits; fill remaining capacity with the most recent preceding narrative tokens.
+ * If the current span alone is too long, retain the existing document-wide
+ * uniform sampler so its beginning, middle and ending remain represented.
+ */
+export function sampleNarrativeContextTokens(
+  priorContext: string,
+  currentText: string,
+  maxTokens: number
+): readonly string[] {
+  invariant(typeof priorContext === "string" && typeof currentText === "string" &&
+    currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
+    maxTokens >= 8 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
+  const current = tokenizeComplete(currentText);
+  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens));
+  const prior = tokenizeComplete(priorContext);
+  const availablePrior = maxTokens - current.length;
+  return Object.freeze([...prior.slice(-availablePrior), ...current]);
+}
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
 }
@@ -189,6 +211,7 @@ function workHash(workId: string): string { return hash(workId).toString(16).pad
 
 function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly textsById: ReadonlyMap<string, string>;
+  readonly priorTextsById: ReadonlyMap<string, string>;
   readonly groups: number;
   readonly examples: number;
   readonly maximumDepth: number;
@@ -219,11 +242,16 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();
+  const priorTextsById = new Map<string, string>();
   let maximumDepth = 0;
   let depthSum = 0;
   let depthCount = 0;
   for (const example of examples) {
-    if (!example.continuity) { textsById.set(example.id, example.text); continue; }
+    if (!example.continuity) {
+      textsById.set(example.id, example.text);
+      priorTextsById.set(example.id, "");
+      continue;
+    }
     const chapters = groups.get(example.continuity.continuityId)!;
     const priorChapters = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
@@ -233,6 +261,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
         chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
+    priorTextsById.set(example.id, context.join(" "));
     const depth = context.length + 1;
     maximumDepth = Math.max(maximumDepth, depth);
     depthSum += depth;
@@ -241,6 +270,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   }
   return Object.freeze({
     textsById,
+    priorTextsById,
     groups: groups.size,
     examples: examples.filter(example => example.continuity !== undefined).length,
     maximumDepth,
@@ -314,7 +344,7 @@ export class NarrativeNeuralSequenceEngine {
     const continuityContext=buildContinuityContexts(examples);
     const vectors=examples.map(ex=>[
       ...languageConditionTokens(ex.language,ex.variant),
-      ...tokenize(continuityContext.textsById.get(ex.id) ?? ex.text,maxTokens-2)
+      ...sampleNarrativeContextTokens(continuityContext.priorTextsById.get(ex.id) ?? "",ex.text,maxTokens-2)
     ].map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
@@ -395,7 +425,7 @@ export class NarrativeNeuralSequenceEngine {
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La muestra uniforme conserva el orden y cubre principio, medio y final; los tokens omitidos aún pueden contener hechos relevantes.",
+        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",

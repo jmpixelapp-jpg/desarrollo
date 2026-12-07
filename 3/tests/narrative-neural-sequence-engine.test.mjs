@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, sampleNarrativeSequenceTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -405,4 +405,26 @@ test("conditions the shared recurrent state on exact language and variant tags",
   const esEs=model.advanceMemory(text,"es","es-ES");
   const esMx=model.advanceMemory(text,"es","es-MX");
   assert.notDeepEqual(esEs.hiddenState,esMx.hiddenState);
+});
+
+
+test("keeps the current narrative span intact and fills the remaining window with recent context",()=>{
+  const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
+  const current="current-one current-two current-three";
+  const sampled=sampleNarrativeContextTokens(prior,current,8);
+  assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","current","one","current","two","current","three"].slice(-8));
+});
+
+test("uses document-wide sampling only when the current narrative span exceeds the window",()=>{
+  const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
+  const sampled=sampleNarrativeContextTokens("old context",current,8);
+  assert.equal(sampled.length,8);
+  assert.equal(sampled[0],"target0");
+  assert.equal(sampled.at(-1),"target199");
+  assert.ok(sampled.every(token=>token.startsWith("target")));
+});
+
+test("rejects empty current spans and invalid context windows",()=>{
+  assert.throws(()=>sampleNarrativeContextTokens("prior text","   ",8),/Contexto o límite/u);
+  assert.throws(()=>sampleNarrativeContextTokens("prior text","current text",7),/Contexto o límite/u);
 });

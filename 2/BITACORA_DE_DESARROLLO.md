@@ -3826,3 +3826,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - PR #424: las dos comprobaciones de CI terminaron en `success`: integración de Áreas 1–2–3 y contrato de productores de Área 2 con consumidores de Área 3.
 - El registro ampliado de locales Common Voice v27 pasó las pruebas del auditor y la compilación/contratos transversales.
 - GitHub informa actualmente `mergeable=false`; la rama permanece sin integrar. Reconciliar con `main` y repetir CI antes de cualquier integración.
+
+
+## DATA-30 — protocolo oficial de descarga Common Voice v27 (2026-12-07)
+
+- Se verificó la API REST actual de Mozilla Data Collective: catálogo y fichas públicas sin autenticación; la descarga requiere API key, aceptación previa de términos en la interfaz y `POST /api/datasets/{id}/download`, que devuelve una URL firmada temporal, tamaño y checksum.
+- Se documentó el procedimiento en `2/docs/DATA30_COMMONVOICE_MDC_API_ADQUISICION.md`: no scraping ni mirrors; secret privado `MDC_API_KEY`; checksum obligatorio; procesar solo `validated_sentences.tsv`; importar solo `sentence` de filas usadas, con al menos un clip y texto no vacío; excluir audio, speaker IDs, demografía y demás campos.
+- Se registra que la API no puede aceptar términos por el usuario. La descarga no se declara ejecutada: aún no hay evidencia de credencial/aceptación ni recibos de paquetes. Las locales del registro siguen siendo evidencia de catálogo, no datos importados.
+- Evidencias oficiales: documentación Common Voice `https://common-voice.github.io/common-voice-docs/en/datasets/`; API `https://mozilladatacollective.com/api-reference/docs`; cambios de endpoint `https://community.mozilladatacollective.com/updates-to-mdc-rest-api-and-python-library/`.
+- Próximo paso técnico: implementar cliente con reanudación, checksum, límites de tamaño y recibos privados; probar primero una locale pequeña tras disponer de acceso permitido.

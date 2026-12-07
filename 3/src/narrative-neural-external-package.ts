@@ -267,7 +267,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       const review = layer.rightsReview;
       const humanReviewValid = review?.status === "approved" &&
         typeof review.reviewerReference === "string" && review.reviewerReference.trim().length > 0 &&
-        /^\\d{4}-\\d{2}-\\d{2}$/u.test(review.reviewedAt) &&
+        /^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt) &&
         typeof review.method === "string" && review.method.trim().length > 0 &&
         review.jurisdiction === manifest.jurisdiction && https(review.evidenceUrl);
       const platform = layer.platformVerification;

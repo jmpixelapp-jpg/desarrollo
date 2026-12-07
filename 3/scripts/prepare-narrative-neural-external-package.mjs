@@ -18,7 +18,7 @@ const PERMISSIONS = Object.freeze({
 
 function fail(message) { throw new TypeError("COMPRENSIÓN-30 Area2 adapter: " + message); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
-function normalizeLicenseId(value) { return String(value ?? "").trim().toUpperCase().replace(/[\\s_]+/gu, "-"); }
+function normalizeLicenseId(value) { return String(value ?? "").trim().toUpperCase().replace(/[\s_]+/gu, "-"); }
 function isHttps(value) {
   try { const url = new URL(value); return url.protocol === "https:"; } catch { return false; }
 }

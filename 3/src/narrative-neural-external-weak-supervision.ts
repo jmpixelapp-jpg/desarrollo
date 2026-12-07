@@ -133,7 +133,6 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     });
     const localeKey = fragment.language + "/" + fragment.variant;
     let localeCoverage = coverageByLanguageVariant.get(localeKey);
-    if (!localeCoverage) {
     const emptyTaskCounts = () => Object.fromEntries((Object.keys(counts) as NarrativeNeuralTask[]).map(task => [
       task, { signalPresent: 0, signalAbsent: 0 }
     ])) as Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }>;

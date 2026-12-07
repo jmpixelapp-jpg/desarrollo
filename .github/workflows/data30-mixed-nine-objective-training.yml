@@ -65,6 +65,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/data30"
           chmod 700 "$RUNNER_TEMP/data30"
           echo "DATASET_ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "DATASET=$ROOT/train.jsonl" >> "$GITHUB_ENV"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"
       - name: Record per-task coverage without blocking experimental pretraining

@@ -12,6 +12,7 @@ export interface NarrativeNeuralCalibrationMetrics {
 }
 export interface NarrativeNeuralCalibrationScore {
   readonly macroTaskBalancedAccuracy: number;
+  readonly macroTaskBalancedF1: number;
   readonly macroTaskF1: number;
   readonly macroTaskAccuracy: number;
   readonly microAccuracy: number;
@@ -57,6 +58,9 @@ export function scoreNarrativeNeuralCalibration(
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,
+    macroTaskBalancedF1: (balancedAccuracySum + macroF1Sum) === 0 ? 0 :
+      (2 * (balancedAccuracySum / taskCount) * (macroF1Sum / taskCount)) /
+      ((balancedAccuracySum / taskCount) + (macroF1Sum / taskCount)),
     macroTaskF1: macroF1Sum / taskCount,
     macroTaskAccuracy: accuracySum / taskCount,
     microAccuracy: metrics.accuracy,
@@ -71,7 +75,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

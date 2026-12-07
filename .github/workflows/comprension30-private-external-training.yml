@@ -40,10 +40,11 @@ jobs:
         env:
           AREA2_JSONL: ${{ inputs.area2_jsonl_path }}
           SEQUENCE_MANIFEST: ${{ inputs.sequence_manifest_path }}
-          PRIVATE_DIR: ${{ inputs.private_training_directory }}
+          PRIVATE_DIR: ${{ inputs.private_training_directory }}/comprension30-run-${{ github.run_id }}
         run: |
           set -euo pipefail
           mkdir -p "$PRIVATE_DIR"
+          chmod 700 "$PRIVATE_DIR"
           node 3/scripts/prepare-narrative-neural-external-package.mjs \
             "$AREA2_JSONL" "$SEQUENCE_MANIFEST" \
             "$PRIVATE_DIR/comprension30-external-package.jsonl" \

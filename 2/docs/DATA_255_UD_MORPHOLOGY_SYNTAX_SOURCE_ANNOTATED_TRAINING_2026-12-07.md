@@ -42,3 +42,15 @@ El workflow se acaba de ampliar para ejecutar entrenamiento y evaluación. Los c
 - Las anotaciones son fuente-anotadas y dependen de cada treebank.
 - Este flujo supervisa morfología y sintaxis, no semántica, traducción ni razonamiento.
 - El checkpoint experimental no acredita competencia lingüística.
+
+## Resultado real del primer inventario — run #47795585983
+
+La descarga e inventario de UD 2.19 finalizaron correctamente:
+- 402 treebanks inspeccionados.
+- 398 excluidos por licencia no PD/CC0 o restrictiva.
+- 3 requieren revisión adicional de derechos.
+- 1 fue marcado automáticamente admisible PD/CC0: `UD_Old_Turkish-Clausal`.
+- Ese único treebank no declara etiqueta de idioma que pueda mapearse a los 30 idiomas DATA-30 y no contiene splits importables; por tanto, morphology/syntax disponibles y seleccionados fueron 0 en train/dev/test.
+- El paso de entrenamiento emitió `NOT_COMPLETED_MISSING_TRAIN_OR_DEV_OR_TEST_SOURCE_ROWS`; no se creó checkpoint UD ni se atribuyen métricas.
+
+Este resultado es una auditoría útil de cobertura/licencias, pero no un entrenamiento morfológico/sintáctico exitoso. Se conserva el filtro estricto; no se relajan licencias ni se etiqueta Old Turkish como turco moderno.

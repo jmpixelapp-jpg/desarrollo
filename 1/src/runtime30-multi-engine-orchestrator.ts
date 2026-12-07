@@ -48,6 +48,15 @@ const RUNTIME30_SOURCE_KINDS = new Set([
   "project-owned", "authorized-statistical-profile", "ai-reference", "runtime-observation",
 ]);
 
+/** Evidence offsets are UTF-16 indices; never accept a boundary inside a surrogate pair. */
+function isUtf16CodePointBoundary(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return true;
+  const previous = text.charCodeAt(offset - 1);
+  const next = text.charCodeAt(offset);
+  return !(previous >= 0xD800 && previous <= 0xDBFF &&
+    next >= 0xDC00 && next <= 0xDFFF);
+}
+
 function validEngineResponse(
   response: Runtime30EngineResponse,
   engine: Runtime30EngineFailure["engine"],
@@ -73,7 +82,9 @@ function validEngineResponse(
     if (item.span !== undefined && (
       !Number.isInteger(item.span.start) || !Number.isInteger(item.span.end) ||
       item.span.start < 0 || item.span.end <= item.span.start ||
-      item.span.end > request.text.length
+      item.span.end > request.text.length ||
+      !isUtf16CodePointBoundary(request.text, item.span.start) ||
+      !isUtf16CodePointBoundary(request.text, item.span.end)
     )) return false;
     evidenceIds.add(item.evidenceId);
   }

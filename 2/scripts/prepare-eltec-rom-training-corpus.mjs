@@ -233,6 +233,7 @@ function getAttribute(attributeText, name) {
 }
 
 function getFirstElementText(scope, localName) {
+  const escapedName = localName.replace(/[.*+?^${}()|[\]\\\\]/gu, "\\\\function getFirstElementText(scope, localName) {
   const elements = /<([A-Za-z_][\w:.-]*)\b[^>]*>([\s\S]*?)<\/\1\s*>/giu;
   for (const match of scope.matchAll(elements)) {
     const name = match[1];
@@ -242,6 +243,16 @@ function getFirstElementText(scope, localName) {
     }
   }
   return "";
+}");
+  const element = new RegExp(
+    "<(?:[A-Za-z_][\\\\w.-]*:)?" + escapedName +
+    "\\b[^>]*>([\\\\s\\\\S]*?)</(?:[A-Za-z_][\\\\w.-]*:)?" + escapedName + "\\s*>",
+    "iu"
+  );
+  const match = scope.match(element);
+  return match
+    ? normalizeWhitespace(decodeXmlEntities(match[1].replace(/<[^>]*>/gu, " ")))
+    : "";
 }
 
 function extractTeiMetadata(xml) {

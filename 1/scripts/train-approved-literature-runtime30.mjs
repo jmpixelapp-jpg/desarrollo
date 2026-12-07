@@ -237,7 +237,6 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const languageSampleCodePoints=new Map();
  const eltecRomTrainingWorkIds=[];
  const eltecRomHoldoutWorkIds=[];
- const eltecRomHoldoutVersionIds=[];
  const runtimeProbe=dependencies.runtimeProfileProbe??processLanguageDocument;
  const runtimeOptions={
   maxCodePoints,
@@ -278,7 +277,6 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
     heldOutSegments=[sample];
     eltecRomHoldoutDocuments.push({sourceId:sourceVersionId+"@whole-work-holdout",languageTag:source.languageBase,text:sample});
     eltecRomHoldoutWorkIds.push(source.sourceId);
-    eltecRomHoldoutVersionIds.push(sourceVersionId);
    }else if(wholeWorkTraining){
     eltecRomTrainingWorkIds.push(source.sourceId);
    }else{
@@ -328,7 +326,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  if(eltecRomTrainingWorkIds.length+eltecRomHoldoutWorkIds.length!==sourceRows.filter(row=>row.sourceType==="eltec-rom-xml").length)fail("ELTeC Romanian work partition omitted an acquired work.","RUNTIME_HOLDOUT_SPLIT_INVALID");
  if(eltecRomTrainingWorkIds.length>0&&eltecRomHoldoutWorkIds.length===0)fail("ELTeC Romanian source set has no whole-work holdout.","RUNTIME_HOLDOUT_SPLIT_INVALID");
  if(!Array.isArray(validation.sourceFailures)||validation.sourceFailures.some(item=>!allowedSources.has(item.sourceId)||!/^SOURCE_HTTP_5\d\d$/u.test(item.errorCode)))fail("Acquisition quarantine contains an unapproved source or failure class.","RUNTIME30_SOURCE_FAILURE_REPORT_INVALID");
- const currentSourceVersionIds=new Set(sourceRows.map(row=>{
+ const currentSourceVersionIds=new Set(sourceRows.filter(row=>row.trainingCodePoints>0).map(row=>{
   const source=allowedSources.get(row.sourceId);
   const license=source?.collectionLicense??source?.workLicense??"";
   return row.sourceId+"@"+row.sampleSha256+"@"+sha256(license).slice(0,16);
@@ -338,14 +336,6 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   ...(previousNeuralCheckpoint?.sourceIds??[]),
   ...(previousStatisticalProfile?.languages??[]).flatMap(language=>language?.sources??[])
  ]);
- const previouslyTrainedHoldoutWorks=[...previousVersionIds].filter(sourceVersionId=>eltecRomHoldoutVersionIds.includes(sourceVersionId));
- if(previouslyTrainedHoldoutWorks.length>0){
-  previousNeuralCheckpoint=null;
-  previousStatisticalProfile=null;
-  previousCheckpointBundle=null;
-  previousVersionIds.clear();
-  dependencies.onProgress?.(Object.freeze({event:"checkpoint-reset-document-holdout-policy-changed",staleSourceVersions:previouslyTrainedHoldoutWorks.length,reason:"ELTeC works reserved for independent whole-document holdout were present in the prior training ledger"}));
- }
  const staleCheckpointSources=[...previousVersionIds].filter(sourceVersionId=>!currentSourceVersionIds.has(sourceVersionId));
  if(staleCheckpointSources.length>0){
   previousNeuralCheckpoint=null;
@@ -469,7 +459,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  if([neuralCheckpointPath,checkpointBundlePath,specialistCheckpointPath].some(target=>target===outputPath||target===reportPath)||new Set([outputPath,reportPath,neuralCheckpointPath,specialistCheckpointPath,checkpointBundlePath]).size!==5)fail("Private checkpoint paths collide with another output.","OUTPUT_PATH_COLLISION");
  const checkpointBundle={
   schema:"runtime30-private-checkpoint-bundle/1",
-  sourceLedger:sourceRows.map(row=>{
+  sourceLedger:sourceRows.filter(row=>row.trainingCodePoints>0).map(row=>{
    const source=allowedSources.get(row.sourceId);
    const license=source?.collectionLicense??source?.workLicense??"";
    return {sourceVersionId:row.sourceId+"@"+row.sampleSha256+"@"+sha256(license).slice(0,16),sourceId:row.sourceId,languageBase:row.languageBase,sampleSha256:row.sampleSha256,license};

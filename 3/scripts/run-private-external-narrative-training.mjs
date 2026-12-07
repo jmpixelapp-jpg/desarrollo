@@ -69,6 +69,9 @@ export async function runPrivateExternalNarrativeTraining({
   if (!inputStat.isFile() || inputStat.size < 2 || inputStat.size > MAX_PRIVATE_FRAGMENT_BYTES) {
     throw new RangeError("fragments.jsonl debe ser un archivo privado de hasta 512 MiB.");
   }
+  if ((inputStat.mode & 0o077) !== 0) {
+    throw new TypeError("fragments.jsonl debe tener permisos privados (sin acceso para grupo u otros).");
+  }
 
   const id = runId ?? ("run-" + new Date().toISOString().replace(/[:.]/gu, "-"));
   if (typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/u.test(id)) {

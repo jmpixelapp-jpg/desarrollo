@@ -48,16 +48,18 @@ export async function runPrivateExternalNarrativeTraining({
   if (![corpusDir, outputDir].every(value => typeof value === "string" && value.trim())) {
     throw new TypeError("Se requieren los montajes privados COMPRENSION30_PRIVATE_CORPUS_DIR y COMPRENSION30_PRIVATE_OUTPUT_DIR.");
   }
-  const privateCorpusDir = await assertOutsideRepository(corpusDir, "El montaje de corpus");
-  const privateOutputDir = await assertOutsideRepository(outputDir, "El montaje de resultados");
+  const corpusMount = await assertOutsideRepository(corpusDir, "El montaje de corpus");
+  const outputMount = await assertOutsideRepository(outputDir, "El montaje de resultados");
+  await mkdir(outputMount, { recursive: true, mode: 0o700 });
+  await chmod(outputMount, 0o700);
+  const privateCorpusDir = await assertOutsideRepository(await realpath(corpusMount), "El montaje real de corpus");
+  const privateOutputDir = await assertOutsideRepository(await realpath(outputMount), "El montaje real de resultados");
   if (overlaps(privateCorpusDir, privateOutputDir)) {
     throw new TypeError("Los montajes privados de entrada y salida no pueden coincidir ni contenerse entre sí.");
   }
-  await mkdir(privateOutputDir, { recursive: true, mode: 0o700 });
-  await chmod(privateOutputDir, 0o700);
 
   const inputPath = await assertOutsideRepository(
-    path.join(privateCorpusDir, "fragments.jsonl"), "El paquete de fragmentos"
+    await realpath(path.join(privateCorpusDir, "fragments.jsonl")), "El paquete real de fragmentos"
   );
   const inputStat = await stat(inputPath);
   if (!inputStat.isFile() || inputStat.size < 2 || inputStat.size > MAX_PRIVATE_FRAGMENT_BYTES) {

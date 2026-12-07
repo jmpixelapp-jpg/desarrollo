@@ -364,7 +364,22 @@
       "privateOutput": ".private-training-corpus/eltec-rom/v0.9.0/",
       "data30InventoryEffect": "none-external-source-only",
       "productRuntimeIntake": false,
-      "status": "release-pinned-source-adapter-and-tests-in-progress"
+      "status": "full-source-acquisition-and-validation-verified-in-ephemeral-ci",
+      "lastAcquisitionEvidence": {
+        "date": "2026-12-07",
+        "workflowRunId": 47915414613,
+        "commit": "1debf19388102d4559bbbfa8abf2471ad169f0b8",
+        "documentsPrepared": 95,
+        "manifestDocuments": 95,
+        "bytesAcquired": 37967143,
+        "paragraphs": 175786,
+        "codePoints": 30486354,
+        "targetLanguageTag": "ro",
+        "privateStaging": "ephemeral-runner-storage-deleted-after-job",
+        "persistentRetention": false,
+        "neuronalTraining": false,
+        "independentGoldValidation": false
+      }
     }
   ],
   "storage": {

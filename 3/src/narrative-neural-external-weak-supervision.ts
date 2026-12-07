@@ -154,12 +154,8 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     for (const task of Object.keys(counts) as NarrativeNeuralTask[]) {
       const signalPresent = hasNarrativeWeakSignal(task, fragment.text, fragment.genre);
       const label = signalPresent ? "signal-present" : "signal-absent";
-      const localeDistribution = signalPresent
-        ? { signalPresent: 1, signalAbsent: 0 }
-        : { signalPresent: 0, signalAbsent: 1 };
       localeCoverage.byTask[task][signalPresent ? "signalPresent" : "signalAbsent"] += 1;
-      localeCoverage.bySplit[fragment.provenance.split][signalPresent ? "signalPresent" : "signalAbsent"] =
-        (localeCoverage.bySplit[fragment.provenance.split].byTask[task][signalPresent ? "signalPresent" : "signalAbsent"] + 1);
+      localeCoverage.bySplit[fragment.provenance.split].byTask[task][signalPresent ? "signalPresent" : "signalAbsent"] += 1;
       if (signalPresent) labelDistribution[task].signalPresent += 1;
       else labelDistribution[task].signalAbsent += 1;
       const example: NarrativeNeuralExternalExample = Object.freeze({

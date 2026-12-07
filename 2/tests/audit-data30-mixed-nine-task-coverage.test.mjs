@@ -67,7 +67,7 @@ test("reports exact per-task language gaps instead of claiming complete coverage
 test("rejects material outside the PD/CC0 project gate",async()=>{
   const result=await run({badRights:true});
   assert.notEqual(result.status,0);
-  assert.match(result.stderr,/Procedencia\\/derechos\\/evidencia\\/hash\\/partición inválidos/);
+  assert.ok(result.stderr.includes("Procedencia/derechos/evidencia/hash/partición inválidos"));
 });
 
 test("rejects task labels without the required supervision kind",async()=>{

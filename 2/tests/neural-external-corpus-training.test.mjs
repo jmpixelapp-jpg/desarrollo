@@ -53,20 +53,21 @@ test("separa train y holdout por tag exacto y conserva la clase externa autoriza
   }
 });
 
-test("rechaza licencia/URL/hash inválidos, tag no catalogado y datos de audio o hablante", () => {
+test("rechaza licencia/URL/hash/audio/hablante y no infiere tags", () => {
   const invalid = [
     record("bad-license", "th", "th", "ข้อความตัวอย่าง", { license: "cc-by-4.0" }),
     record("bad-url", "th", "th", "ข้อความอีกชุด", { sourceUrl: "https://example.com/file" }),
     record("bad-hash", "th", "th", "ข้อความที่สาม", { textSha256: "0".repeat(64) }),
-    record("bad-tag", "en-US", "en", "A valid sentence"),
     record("bad-audio", "th", "th", "ข้อความที่สี่", { audioIncluded: true }),
     record("bad-speaker", "th", "th", "ข้อความที่ห้า", { speakerMetadataIncluded: true })
   ];
-  // The source policy rejects invalid prepared records before the planner can
-  // inspect them; test the independent catalog/tag/hash checks with valid policy fixtures.
-  const valid = invalid.slice(0, 4).filter(item => item.license === "cc0-1.0" &&
-    item.sourceUrl.includes("mozilladatacollective.com") && item.textSha256 === sha(item.text));
-  assert.ok(valid.length < invalid.length);
+  for (const item of invalid) {
+    assert.throws(() => buildNeuralCorpusPlans([item], { catalog }), /Prepared record/u);
+  }
+  const unlistedTag = record("bad-tag", "en-US", "en", "A valid English sentence");
+  const result = buildNeuralCorpusPlans([unlistedTag], { catalog });
+  assert.equal(result.plans.length, 0);
+  assert.equal(result.rejectedRecords, 1);
 });
 
 test("deduplica texto normalizado por tag y aplica el presupuesto", () => {

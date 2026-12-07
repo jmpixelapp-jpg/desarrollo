@@ -163,6 +163,83 @@ function validateVariantReview(review, languageTag, index) {
   };
 }
 
+function validateNarrativeTrainingSpec(value, index, page, sourceEdition) {
+  if (value === undefined || value === null) return null;
+  if (!isPlainRecord(value)) fail("narrativeTraining de la entrada " + index + " debe ser un objeto plano.");
+  const { workId, split, sequenceIndex, sequenceOffset, genre, rightsManifest } = value;
+  if (typeof workId !== "string" || !workId.trim() || workId.length > 256 ||
+      !["train", "calibration", "test"].includes(split) ||
+      !Number.isSafeInteger(sequenceIndex) || sequenceIndex < 0 ||
+      (sequenceOffset !== undefined && (!Number.isSafeInteger(sequenceOffset) || sequenceOffset < 0)) ||
+      typeof genre !== "string" || !genre.trim() || genre.length > 128 ||
+      !isPlainRecord(rightsManifest) || !Array.isArray(rightsManifest.rightsLayers)) {
+    fail("narrativeTraining de la entrada " + index + " requiere workId, split, secuencia, género y derechos por capa.");
+  }
+  const manifest = rightsManifest;
+  const requiredPermissions = ["download", "storage", "processing", "training", "evaluation", "commercialUse"];
+  const validPermissions = permissions => isPlainRecord(permissions) &&
+    requiredPermissions.every(key => permissions[key] === true) &&
+    typeof permissions.redistribution === "boolean";
+  const layers = manifest.rightsLayers;
+  if (layers.some(layer => !isPlainRecord(layer) || layer.layer === "annotation" ||
+      typeof layer.licenseId !== "string" || !layer.licenseId.trim() ||
+      ["NC", "ND", "NONCOMMERCIAL", "NODERIVATIVES"].some(token =>
+        layer.licenseId.toUpperCase().split(/[-_\s]+/u).includes(token)) ||
+      !isHttps(layer.evidenceUrl) || !isPlainRecord(layer.rightsReview) ||
+      layer.rightsReview.status !== "approved" ||
+      typeof layer.rightsReview.reviewerReference !== "string" || !layer.rightsReview.reviewerReference.trim() ||
+      typeof layer.rightsReview.reviewedAt !== "string" || !layer.rightsReview.reviewedAt.trim() ||
+      typeof layer.rightsReview.method !== "string" || !layer.rightsReview.method.trim() ||
+      layer.rightsReview.jurisdiction !== manifest.jurisdiction ||
+      !isHttps(layer.rightsReview.evidenceUrl) || !validPermissions(layer.permissions) ||
+      typeof layer.attributionRequired !== "boolean" ||
+      (layer.attributionRequired && (typeof layer.attributionText !== "string" || !layer.attributionText.trim())))) {
+    fail("Cada capa de derechos de narrativeTraining debe tener revisión humana y permisos comerciales completos.");
+  }
+  const one = name => layers.filter(layer => layer.layer === name);
+  const textLayers = one("text"), workLayers = one("underlying-work"), transcriptionLayers = one("transcription");
+  if (textLayers.length !== 1 || workLayers.length !== 1 || transcriptionLayers.length !== 1 ||
+      textLayers[0].licenseId !== page.workLicense ||
+      workLayers[0].licenseId !== page.workLicense ||
+      transcriptionLayers[0].licenseId !== page.expectedTranscriptionLicenseId ||
+      workLayers[0].rightsReview.reviewerReference !== page.rightsReview.reviewerReference ||
+      workLayers[0].rightsReview.reviewedAt !== page.rightsReview.reviewedAt ||
+      workLayers[0].rightsReview.jurisdiction !== page.rightsReview.jurisdiction ||
+      workLayers[0].rightsReview.evidenceUrl !== page.rightsReview.evidenceUrl) {
+    fail("Las capas text/underlying-work/transcription deben coincidir con las licencias y la revisión de esta obra Wikisource.");
+  }
+  const expectedUrl = sourcePageUrl(sourceEdition, page.pageTitle);
+  if (manifest.provider !== "Wikimedia Wikisource" ||
+      manifest.title !== page.title || manifest.authorOrRightsholder !== page.creator ||
+      manifest.sourceUrl !== expectedUrl || manifest.textLicenseId !== page.workLicense ||
+      manifest.jurisdiction !== page.rightsReview.jurisdiction ||
+      !validPermissions(manifest.permissions) ||
+      !isPlainRecord(manifest.privacyReview) || manifest.privacyReview.status !== "approved" ||
+      typeof manifest.privacyReview.reviewerReference !== "string" || !manifest.privacyReview.reviewerReference.trim() ||
+      typeof manifest.privacyReview.reviewedAt !== "string" || !manifest.privacyReview.reviewedAt.trim() ||
+      !isHttps(manifest.privacyReview.evidenceUrl) ||
+      typeof manifest.privacyReview.method !== "string" || !manifest.privacyReview.method.trim() ||
+      typeof manifest.retention !== "string" || !manifest.retention.trim() ||
+      typeof manifest.accessControl !== "string" || !manifest.accessControl.trim() ||
+      typeof manifest.attributionRequired !== "boolean") {
+    fail("rightsManifest de narrativeTraining no coincide con la obra Wikisource o carece de revisión de privacidad/permisos.");
+  }
+  const requiresAttribution = layers.some(layer => layer.attributionRequired);
+  if (requiresAttribution && (!manifest.attributionRequired ||
+      typeof manifest.attributionText !== "string" || !manifest.attributionText.trim())) {
+    fail("Las licencias con atribución obligatoria requieren attributionText completo en el manifiesto.");
+  }
+  if (page.workLicense === "public-domain" && !/\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction)) {
+    fail("El dominio público de la obra debe estar verificado para la jurisdicción brasileña antes del entrenamiento.");
+  }
+  return Object.freeze({
+    workId: workId.trim(), split, sequenceIndex,
+    ...(sequenceOffset === undefined ? {} : { sequenceOffset }),
+    genre: genre.trim(),
+    rightsManifest: Object.freeze({ ...manifest, rightsLayers: Object.freeze([...layers]) })
+  });
+}
+
 function validatePageSpec(page, index, catalog) {
   if (!isPlainRecord(page)) fail("la entrada " + index + " no es un objeto plano.");
   const { baseLanguage, languageTag, pageTitle, title, creator, workLicense,
@@ -201,6 +278,7 @@ function validatePageSpec(page, index, catalog) {
     fail("la entrada " + index + " debe declarar una licencia admitida y evidencia HTTPS específica de la obra.");
   }
   validateRightsReview(rightsReview, index);
+  const narrativeTraining = validateNarrativeTrainingSpec(page.narrativeTraining, index, page, sourceEdition);
   if (!Number.isSafeInteger(expectedPageId) || expectedPageId < 1) {
     fail("la entrada " + index + " debe fijar el expectedPageId exacto revisado.");
   }
@@ -213,7 +291,7 @@ function validatePageSpec(page, index, catalog) {
   return {
     baseLanguage, languageTag, sourceEdition, variantReview, pageTitle,
     title: title.trim(), creator: creator.trim(), workLicense, workLicenseEvidenceUrl,
-    expectedPageId, expectedRevisionId, expectedTranscriptionLicenseId,
+    expectedPageId, expectedRevisionId, expectedTranscriptionLicenseId, narrativeTraining,
     rightsReview: {
       status: "approved",
       jurisdiction: rightsReview.jurisdiction.trim(),
@@ -417,6 +495,7 @@ export async function prepareWikisourceTrainingCorpus({
     if (codePoints < minCodePoints) fail("la página " + (index + 1) + " no alcanza el mínimo de texto útil.");
 
     const textSha256 = sha256(text);
+    const retrievedAt = new Date().toISOString();
     const languageTextKey = spec.baseLanguage + ":" + textSha256;
     if (hashesByLanguage.has(languageTextKey)) fail("hay texto duplicado dentro del mismo idioma/tag.");
     hashesByLanguage.add(languageTextKey);
@@ -464,6 +543,8 @@ export async function prepareWikisourceTrainingCorpus({
         transcriptionLicense,
         transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
         rightsReview: spec.rightsReview,
+        retrievedAt,
+        narrativeTraining: spec.narrativeTraining,
         reviewedSourcePin: {
           expectedPageId: spec.expectedPageId,
           expectedRevisionId: spec.expectedRevisionId,

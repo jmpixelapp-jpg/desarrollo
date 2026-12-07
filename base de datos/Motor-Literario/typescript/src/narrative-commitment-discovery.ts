@@ -69,15 +69,15 @@ interface Pattern {
   readonly expression: RegExp;
 }
 
-const SPEECH_ATTRIBUTION = /\\b(?:dijo|dice|decía|afirmó|afirma|aseguró|asegura|respondió|responde|declaró|declaraba|anunció|anuncia|confesó|confiesa|said|says|told|replied|answered|disse|diz|afirmou|respondeu|falou)\\b/giu;
+const SPEECH_ATTRIBUTION = /(?<![\p{L}\p{M}\p{N}_])(?:dijo|dice|decía|afirmó|afirma|aseguró|asegura|respondió|responde|declaró|declaraba|anunció|anuncia|confesó|confiesa|said|says|told|replied|answered|disse|diz|afirmou|respondeu|falou)(?![\p{L}\p{M}\p{N}_])/giu;
 
 const PATTERNS: readonly Pattern[] = [
-  { kind: "promise", expression: /\b(?:prometi[oó]|promet(?:e|o|ía|er[aá]|er[ií]a|eremos|erán)|promised|promise[sd]?|prometeu|prometo|prometia|prometer[aá]|prometeria)\b/iu },
-  { kind: "vow", expression: /\b(?:jur[oó]|jur(?:a|e|o|aba|ar[aá]|ar[ií]a)|swore|swear|vow(?:ed|s)?|jurou|juro|jurava|jurar[aá]|juraria)\b/iu },
-  { kind: "threat", expression: /\b(?:amenaz[oó]|amenaz(?:a|e|o|aba|ar[aá]|ar[ií]a)|threatened|threaten(?:s)?|ameaçou|amea[cç]a|amea[cç]ava|amea[cç]ar[aá]|amea[cç]aria)\b/iu },
-  { kind: "warning", expression: /\b(?:advirti[oó]|advert(?:ir|ía|ir[aá]|ir[ií]a)|avis[oó]|avis(?:a|e|o|aba)|warned|warn(?:s|ed)?|alerted|alert(?:s|ed)?|avisou|avisa|avisava|alertou|alerta)\b/iu },
-  { kind: "offer", expression: /\b(?:ofreci[oó]|ofrec(?:e|ió|ía|er|er[aá]|er[ií]a)|ofert[oó]|offer(?:ed|s)?|offered|offer|ofereceu|oferece|oferecia|oferecer[aá])\b/iu },
-  { kind: "commitment", expression: /\b(?:se\s+comprometi[oó]|me\s+comprometo|se\s+compromete|se\s+compromet[ií]a|committed\s+to|commit(?:s)?\s+to|comprometeu-se|comprometo-me|compromete-se|comprometia-se)\b/iu }
+  { kind: "promise", expression: /(?<![\p{L}\p{M}\p{N}_])(?:prometi[oó]|promet(?:e|o|ía|er[aá]|er[ií]a|eremos|erán)|promised|promise[sd]?|prometeu|prometo|prometia|prometer[aá]|prometeria)(?![\p{L}\p{M}\p{N}_])/iu },
+  { kind: "vow", expression: /(?<![\p{L}\p{M}\p{N}_])(?:jur[oó]|jur(?:a|e|o|aba|ar[aá]|ar[ií]a)|swore|swear|vow(?:ed|s)?|jurou|juro|jurava|jurar[aá]|juraria)(?![\p{L}\p{M}\p{N}_])/iu },
+  { kind: "threat", expression: /(?<![\p{L}\p{M}\p{N}_])(?:amenaz[oó]|amenaz(?:a|e|o|aba|ar[aá]|ar[ií]a)|threatened|threaten(?:s)?|ameaçou|amea[cç]a|amea[cç]ava|amea[cç]ar[aá]|amea[cç]aria)(?![\p{L}\p{M}\p{N}_])/iu },
+  { kind: "warning", expression: /(?<![\p{L}\p{M}\p{N}_])(?:advirti[oó]|advert(?:ir|ía|ir[aá]|ir[ií]a)|avis[oó]|avis(?:a|e|o|aba)|warned|warn(?:s|ed)?|alerted|alert(?:s|ed)?|avisou|avisa|avisava|alertou|alerta)(?![\p{L}\p{M}\p{N}_])/iu },
+  { kind: "offer", expression: /(?<![\p{L}\p{M}\p{N}_])(?:ofreci[oó]|ofrec(?:e|ió|ía|er|er[aá]|er[ií]a)|ofert[oó]|offer(?:ed|s)?|offered|offer|ofereceu|oferece|oferecia|oferecer[aá])(?![\p{L}\p{M}\p{N}_])/iu },
+  { kind: "commitment", expression: /(?<![\p{L}\p{M}\p{N}_])(?:se\s+comprometi[oó]|me\s+comprometo|se\s+compromete|se\s+compromet[ií]a|committed\s+to|commit(?:s)?\s+to|comprometeu-se|comprometo-me|compromete-se|comprometia-se)(?![\p{L}\p{M}\p{N}_])/iu }
 ];
 
 interface Span { readonly start: number; readonly end: number; }
@@ -257,7 +257,7 @@ export function discoverNarrativeCommitments(
         const attributionEnd = attribution.index! + attribution[0].length;
         const reportedRecipients = mentions.filter(item =>
           item.start > attributionEnd && item.end <= markerStart &&
-          /\\ba\\s+(?:el\\s+)?$/iu.test(sentence.slice(attributionEnd, item.start))
+          /\ba\s+(?:el\s+)?$/iu.test(sentence.slice(attributionEnd, item.start))
         );
         if (reportedRecipients.length) {
           const firstRecipientStart = Math.min(...reportedRecipients.map(item => item.start));
@@ -279,7 +279,7 @@ export function discoverNarrativeCommitments(
             span.start + contentStart + contentLeading + content.length, content, base)
         : undefined;
 
-      const conditionExpression = /\b(?:siempre\s+que|a\s+menos\s+que|con\s+tal\s+de\s+que|si|unless|provided\s+that|if|a\s+menos\s+que|desde\s+que)\b/iu;
+      const conditionExpression = /(?<![\p{L}\p{M}\p{N}_])(?:siempre\s+que|a\s+menos\s+que|con\s+tal\s+de\s+que|si|unless|provided\s+that|if|a\s+menos\s+que|desde\s+que)(?![\p{L}\p{M}\p{N}_])/iu;
       const conditionMatch = contentEvidence
         ? conditionExpression.exec(content) : null;
       const conditionEvidence = conditionMatch

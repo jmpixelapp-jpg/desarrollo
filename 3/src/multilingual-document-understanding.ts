@@ -24,6 +24,16 @@ import type { MultilingualPropositionFrameIntegrationReport } from "./multilingu
 import type { MultilingualEventParticipantBridgeReport } from "./multilingual-event-participant-bridge.js";
 import type { MultilingualEventFrameConcordanceReport } from "./multilingual-event-frame-concordance.js";
 import { buildMultilingualDocumentReadingContext, type MultilingualDocumentReadingContextReport } from "./multilingual-document-reading-context.js";
+import {
+  selectNarrativeNeuralSequenceEngineForDocument,
+  type NarrativeNeuralSequenceEngine,
+  type NarrativeNeuralSequenceMemoryState
+} from "./narrative-neural-sequence-engine.js";
+import {
+  classifyNarrativeEvidenceWithSequenceEngine,
+  type NarrativeNeuralSequenceEvidenceReport,
+  type NarrativeNeuralSequenceEvidenceUnit
+} from "./narrative-neural-sequence-evidence-adapter.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -58,6 +68,11 @@ export interface MultilingualDocumentUnderstandingOptions {
   readonly entityMentions?: readonly NarrativeEventEntityMention[];
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
   readonly semanticAnnotations?: MultilingualDocumentSemanticAnnotations;
+  readonly neuralEngine?: NarrativeNeuralSequenceEngine;
+  /** Pool of project models/specialists; exact language+variant is required. */
+  readonly neuralEngines?: readonly NarrativeNeuralSequenceEngine[];
+  /** Recurrent state from the previous chapter of this narrative. */
+  readonly neuralMemoryState?: NarrativeNeuralSequenceMemoryState;
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -66,6 +81,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly documentId: string;
   readonly revision: number;
   readonly language: SupportedLanguage;
+  readonly variantTag?: string;
   readonly sourceFormat: DocumentSnapshot["sourceFormat"];
   readonly sourceTextSha256: string;
   readonly integrity: ReturnType<typeof analyzeMultilingualTextIntegrity>["data"];
@@ -87,6 +103,8 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly eventEntityLinks: NarrativeEventEntityLinkReport;
   readonly eventContextGraph: NarrativeEventContextGraphReport;
   readonly readingContext: MultilingualDocumentReadingContextReport;
+  readonly neuralEvidence?: NarrativeNeuralSequenceEvidenceReport;
+  readonly neuralMemoryState?: NarrativeNeuralSequenceMemoryState;
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
@@ -132,6 +150,8 @@ export interface MultilingualDocumentUnderstandingReport {
     ambiguousTemporalRelations: number;
     eventLikeSentences: number;
     integrityFindings: number;
+    neuralEvidenceCandidates: number;
+    neuralEvidenceAbstentions: number;
   }>;
   readonly interpretationStatus: "surface-evidence-collected-semantic-resolution-pending" | "audited-annotation-ledger-composed-review-pending";
   readonly limitations: readonly string[];
@@ -357,12 +377,57 @@ export function understandMultilingualDocument(
   const countCue = (kind: "causal" | "temporal" | "conditional" | "concessive" | "purpose" | "coordination") =>
     connectives.candidates.filter(candidate => candidate.kind === kind).length;
 
+  const neuralEngine = options.neuralEngine ??
+    selectNarrativeNeuralSequenceEngineForDocument(options.neuralEngines ?? [], snapshot.language, snapshot.variantTag) ??
+    options.neuralEngines?.[0];
+  let neuralEvidence: NarrativeNeuralSequenceEvidenceReport | undefined;
+  if (neuralEngine) {
+    const units: NarrativeNeuralSequenceEvidenceUnit[] = [];
+    const pushUnit = (task: NarrativeNeuralSequenceEvidenceUnit["task"], unitId: string, item: TextEvidence) => {
+      if (item && item.start >= 0 && item.end > item.start && item.end <= snapshot.text.length &&
+          snapshot.text.slice(item.start, item.end) === item.excerpt) {
+        units.push(Object.freeze({ task, unitId, evidence: Object.freeze({ ...item }) }));
+      }
+    };
+    for (let i = 0; i < entityMentions.length; i += 1) {
+      pushUnit("character", "character:" + i, entityMentions[i]!.evidence);
+    }
+    for (let i = 0; i < pronounReferences.candidates.length; i += 1) {
+      const candidate = pronounReferences.candidates[i]!;
+      pushUnit("reference", "reference:" + i, candidate.evidence);
+      pushUnit("memory", "memory:" + i, candidate.contextEvidence);
+    }
+    for (let i = 0; i < eventLikeSentences.length; i += 1) {
+      pushUnit("event", "event:" + i, eventLikeSentences[i]!.sentenceEvidence);
+    }
+    for (let i = 0; i < dialogues.candidates.length; i += 1) {
+      pushUnit("dialogue", "dialogue:" + i, dialogues.candidates[i]!.contentEvidence);
+    }
+    for (let i = 0; i < temporalRelations.relations.length; i += 1) {
+      const relation = temporalRelations.relations[i]!;
+      const start = Math.min(relation.referenceEventEvidence.start, relation.currentEventEvidence.start);
+      const end = Math.max(relation.referenceEventEvidence.end, relation.currentEventEvidence.end);
+      pushUnit("temporal", "temporal:" + i, evidence(snapshot, start, end));
+    }
+    for (let i = 0; i < causalFragments.candidates.length; i += 1) {
+      pushUnit("causal", "causal:" + i, causalFragments.candidates[i]!.connectiveEvidence);
+    }
+    if (snapshot.text.length > 0) {
+      pushUnit("coherence", "coherence:document", evidence(snapshot, 0, snapshot.text.length));
+    }
+    neuralEvidence = classifyNarrativeEvidenceWithSequenceEngine({
+      snapshot, engine: neuralEngine, units,
+      ...(options.neuralMemoryState ? { memoryState: options.neuralMemoryState } : {})
+    });
+  }
+
   return Object.freeze({
     version: MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,
     revision: snapshot.revision,
     language: snapshot.language,
+    ...(snapshot.variantTag ? { variantTag: snapshot.variantTag } : {}),
     sourceFormat: snapshot.sourceFormat,
     sourceTextSha256: createHash("sha256").update(snapshot.text, "utf8").digest("hex"),
     integrity: integrityResult.data,
@@ -380,6 +445,8 @@ export function understandMultilingualDocument(
     eventEntityLinks,
     eventContextGraph,
     readingContext,
+    ...(neuralEvidence ? { neuralEvidence } : {}),
+    ...(neuralEvidence?.nextMemoryState ? { neuralMemoryState: neuralEvidence.nextMemoryState } : {}),
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
@@ -423,7 +490,9 @@ export function understandMultilingualDocument(
       unresolvedTemporalCues: temporalRelations.unresolvedCueCount,
       ambiguousTemporalRelations: temporalRelations.ambiguousRelationCount,
       eventLikeSentences: eventLikeSentences.length,
-      integrityFindings: integrityResult.data.findings.length
+      integrityFindings: integrityResult.data.findings.length,
+      neuralEvidenceCandidates: neuralEvidence?.candidateCount ?? 0,
+      neuralEvidenceAbstentions: neuralEvidence?.abstainedCount ?? 0
     }),
     interpretationStatus: interpretationLedger
       ? "audited-annotation-ledger-composed-review-pending"
@@ -449,6 +518,8 @@ export function understandMultilingualDocument(
       "Las relaciones temporales se proponen a partir de marcadores explícitos y eventos candidatos previos; no constituyen una cronología absoluta y conservan referentes ambiguos.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       ...readingContext.limitations,
+      ...(neuralEvidence ? ["Las predicciones del RNN son candidatas sobre spans existentes; no confirman personajes, recuerdos, acontecimientos, hablantes, referencias, cronología, causalidad ni coherencia. El estado recurrente devuelto puede persistirse y reenviarse al capítulo siguiente."] : []),
+      ...(neuralEvidence && (!neuralEvidence.languageSupported || !neuralEvidence.variantSupported) ? ["El checkpoint no contiene ejemplos de entrenamiento para el idioma base y el tag exacto de variante; el adaptador se abstiene."] : []),
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])
   });

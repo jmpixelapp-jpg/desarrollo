@@ -184,7 +184,9 @@ export function discoverNarrativeIdeaCandidates(
 
   for (const segment of splitIntoEvidenceSegments(input.text)) {
     const excerpt = input.text.slice(segment.start, segment.end);
+    const seenKinds = new Set<NarrativeIdeaCandidateKind>();
     for (const pattern of DISCOVERY_PATTERNS) {
+      if (seenKinds.has(pattern.kind)) continue;
       pattern.expression.lastIndex = 0;
       const match = pattern.expression.exec(excerpt);
       const captured = match?.[1];
@@ -202,6 +204,7 @@ export function discoverNarrativeIdeaCandidates(
       const evidenceStart = baseOffset + segment.start;
       const evidenceEnd = baseOffset + segment.end;
       const id = `idea-candidate:${input.documentId}:${mentionStart}:${pattern.kind}`;
+      seenKinds.add(pattern.kind);
       candidates.set(id, {
         id,
         projectId: input.projectId,

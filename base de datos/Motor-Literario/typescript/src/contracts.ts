@@ -217,6 +217,21 @@ export interface NarrativeReferenceRepairPendingEntry {
   readonly appliedAt: number;
 }
 
+export interface StoredNarrativeNeuralSequenceMemory {
+  readonly projectId: string;
+  readonly narrativeId: string;
+  readonly modelVersion: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly generation: number;
+  readonly hiddenState: readonly number[];
+  readonly processedChunks: number;
+  readonly chaptersSeen: number;
+  readonly updatedAt: number;
+}
+export type NarrativeNeuralSequenceMemoryKey = Pick<StoredNarrativeNeuralSequenceMemory,
+  "projectId" | "narrativeId" | "modelVersion" | "language" | "variant">;
+
 export interface ProjectStore {
   /** Auditoría append-only e idempotente de reparaciones narrativas. */
   appendNarrativeReferenceRepairAudit?(entry: NarrativeReferenceRepairAuditEntry): Promise<void>;
@@ -225,6 +240,10 @@ export interface ProjectStore {
   saveNarrativeReferenceRepairPending?(entry: NarrativeReferenceRepairPendingEntry): Promise<void>;
   loadNarrativeReferenceRepairPending?(projectId: string): Promise<readonly NarrativeReferenceRepairPendingEntry[]>;
   deleteNarrativeReferenceRepairPending?(projectId: string, operationId: string): Promise<void>;
+  /** Estado recurrente por proyecto/obra/modelo/idioma/variante; nunca almacena texto del manuscrito. */
+  loadNarrativeNeuralSequenceMemory?(key: NarrativeNeuralSequenceMemoryKey): Promise<StoredNarrativeNeuralSequenceMemory | undefined>;
+  saveNarrativeNeuralSequenceMemoryIfUnchanged?(record: StoredNarrativeNeuralSequenceMemory, expectedGeneration?: number): Promise<void>;
+  deleteNarrativeNeuralSequenceMemoryIfUnchanged?(key: NarrativeNeuralSequenceMemoryKey, expectedGeneration?: number): Promise<void>;
   /** Escucha avisos locales de cambios narrativos confirmados en otras instancias. */
   subscribeNarrativeChanges?(listener: (projectId: string) => void): () => void;
   /** Relaciones genéricas enlazadas a fichas del mismo libro. */

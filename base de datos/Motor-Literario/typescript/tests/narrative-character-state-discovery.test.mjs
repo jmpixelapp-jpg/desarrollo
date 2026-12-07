@@ -196,5 +196,5 @@ test("rechaza búsquedas combinadas que superan el presupuesto sin devolver resu
   ...ana,id:"character:"+i,canonicalName:"Personaje"+i,normalizedName:"personaje"+i
  }));
  const text="x".repeat(10000);
- assert.throws(()=>discover({entities,text}),/presupuesto de análisis/);
+ assert.throws(()=>discoverNarrativeCharacterStateCandidates({...context,entities,text}),/presupuesto de análisis/);
 });

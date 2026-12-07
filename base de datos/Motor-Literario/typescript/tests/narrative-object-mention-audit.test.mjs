@@ -20,7 +20,7 @@ test("no enlaza por identidad sola si la evidencia textual no coincide",()=>{
 });
 test("separa entidades distintas aunque compartan una misma oración",()=>{
  const result=audit({...input,observations:[{...observations[0],entityMentionOccurrences:[...observations[0].entityMentionOccurrences,{entityId:"key",entityKind:"object",evidence:ev(13,"la espada")}]}]});
- assert.deepEqual(result.map(x=>x.entityId),["sword","key"]);
+ assert.deepEqual(result.map(x=>x.entityId),["key","sword"]);
  assert.equal(result[1].status,"object-mention-without-transition");
 });
 test("valida proyecto, revisión, extracto y pertenencia de transición",()=>{

@@ -58,6 +58,35 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("trains on every token of long documents with full-sequence BPTT",()=>{
+  const longTraining=train.map((item,index)=>({...item,text:Array.from({length:96},(_,token)=>
+    token===95?item.label:"contexto-"+index+"-"+token).join(" ")}));
+  const model=NarrativeNeuralSequenceEngine.train(longTraining,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:4401
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.examplesSeen,16);
+  assert.equal(report.sampledExamples,0);
+  assert.equal(report.averageTokenCoverage,1);
+  assert.equal(report.fullBpttExamples,16);
+  assert.ok(report.trainingTokensPerEpoch>16*8);
+  assert.ok(Number.isFinite(report.finalTrainingLoss));
+});
+
+test("direct prediction processes complete narratives independently of inference chunk size",()=>{
+  const shortChunks=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:4402
+  });
+  const largeChunks=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:32,epochs:1,seed:4402
+  });
+  const longText=Array.from({length:120},(_,index)=>"Mara recordó el acontecimiento y siguió la pista número "+index+".").join(" ");
+  assert.deepEqual(
+    shortChunks.predict("event",longText,0).alternatives,
+    largeChunks.predict("event",longText,0).alternatives
+  );
+});
+
 test("evaluates holdout by task, language and variant without reusing training works",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:45});
   const metrics=model.evaluate(holdout);
@@ -220,7 +249,7 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Derechos\/procedencia|Corpus externo bloqueado/u);
 });
 
-test("admits PD/CC0 external sources and blocks other licenses or excluded providers in this cycle",()=>{
+test("admits individually reviewed commercial licenses and blocks NC/ND or excluded providers",()=>{
   const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
     id:"external-"+licenseId,
@@ -238,7 +267,11 @@ test("admits PD/CC0 external sources and blocks other licenses or excluded provi
   const publicDomain=makeExternal("public-domain");
   publicDomain.rightsManifest=externalRightsFixture("public-domain");
   assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([publicDomain,...train.slice(1)],{allowSyntheticTestData:true}));
-  for(const licenseId of ["CC-BY-4.0","CC-BY-SA-4.0","CC-BY-NC-4.0","CC-BY-ND-4.0"]){
+  for(const licenseId of ["CC-BY-4.0","CC-BY-SA-4.0"]){
+    const reviewed=makeExternal(licenseId);
+    assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([reviewed,...train.slice(1)],{allowSyntheticTestData:true}));
+  }
+  for(const licenseId of ["CC-BY-NC-4.0","CC-BY-SA-NC-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
     const restricted=makeExternal(licenseId);
     assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
       /Corpus externo bloqueado/u);
@@ -246,9 +279,12 @@ test("admits PD/CC0 external sources and blocks other licenses or excluded provi
   const mit=makeExternal();
   mit.rightsManifest.annotationLicenseId="MIT";
   mit.rightsManifest.rightsLayers[3].licenseId="MIT";
+  mit.rightsManifest.attributionRequired=true;
+  mit.rightsManifest.attributionText="Copyright holder and MIT permission notice";
+  mit.rightsManifest.rightsLayers[3].attributionRequired=true;
+  mit.rightsManifest.rightsLayers[3].attributionText="Copyright holder and MIT permission notice";
   mit.annotationProvenance={...externalAnnotationFixture(),licenseId:"MIT"};
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado|etiquetas externas/u);
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}));
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);

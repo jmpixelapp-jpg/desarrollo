@@ -144,6 +144,111 @@ function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense =
   return { fetchImpl, calls };
 }
 
+test("DATA-148 preserves reviewed narrative continuity and all independent source rights layers", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-narrative-training-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const pageRightsReview = {
+    status: "approved", jurisdiction: "Brazil", reviewerReference: "work-reviewer-01",
+    reviewedAt: "2026-12-05", evidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+    evidenceReference: "work-review-01"
+  };
+  const permissions = { download: true, storage: true, processing: true, training: true,
+    evaluation: true, commercialUse: true, redistribution: false };
+  const rightsReview = (reviewerReference, evidenceUrl) => ({
+    status: "approved", reviewerReference, reviewedAt: "2026-12-05",
+    method: "independent-human-rights-review", jurisdiction: "Brazil", evidenceUrl
+  });
+  const layer = (name, licenseId, reviewerReference, evidenceUrl, attributionRequired = false) => ({
+    layer: name, licenseId, evidenceUrl, rightsReview: rightsReview(reviewerReference, evidenceUrl),
+    permissions, attributionRequired,
+    ...(attributionRequired ? { attributionText: "Example Author, A Sample Work, source URL, CC BY-SA 4.0" } : {})
+  });
+  const rightsManifest = {
+    provider: "Wikimedia Wikisource", title: "A Sample Work", authorOrRightsholder: "Example Author",
+    sourceUrl: "https://en.wikisource.org/wiki/A_sample_work", release: "2026-12-07",
+    retrievedAt: "2026-12-07T00:00:00.000Z", checksumSha256: "0".repeat(64),
+    textLicenseId: "public-domain", annotationLicenseId: "project-owned-internal",
+    jurisdiction: "Brazil", permissions,
+    privacyReview: { status: "approved", reviewerReference: "privacy-review-01",
+      reviewedAt: "2026-12-05", evidenceUrl: "https://example.org/privacy-review",
+      method: "human-privacy-review" },
+    retention: "Retain private training copy for 90 days, then delete.",
+    accessControl: "Encrypted private runner; restricted project operators only.",
+    attributionRequired: true,
+    attributionText: "Example Author, A Sample Work, source URL, CC BY-SA 4.0",
+    rightsLayers: [
+      layer("text", "public-domain", "work-reviewer-01", pageRightsReview.evidenceUrl),
+      layer("underlying-work", "public-domain", "work-reviewer-01", pageRightsReview.evidenceUrl),
+      layer("transcription", "cc-by-sa-4.0", "transcription-review-01",
+        "https://creativecommons.org/licenses/by-sa/4.0/", true)
+    ]
+  };
+  const page = pageSpec({
+    rightsReview: pageRightsReview,
+    narrativeTraining: {
+      workId: "br-classic-01", split: "train", sequenceIndex: 0,
+      sequenceOffset: 0, genre: "literary-fiction", rightsManifest
+    }
+  });
+  const manifestPath = await manifestFile(root, [page]);
+  const { fetchImpl } = createFetch();
+  const outputRoot = join(root, "private-output");
+  const report = await prepareWikisourceTrainingCorpus({
+    manifestPath, datasetVersion: "2026-12-07", outputRoot, catalog, fetchImpl, minCodePoints: 40, delayMs: 0
+  });
+  assert.equal(report.pagesPrepared, 1);
+  const outputPath = join(outputRoot, "wikimedia-wikisource", "2026-12-07", "prepared-training.jsonl");
+  const [record] = (await readFile(outputPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  assert.deepEqual(record.wikisource.narrativeTraining, {
+    workId: "br-classic-01", split: "train", sequenceIndex: 0, sequenceOffset: 0,
+    genre: "literary-fiction", rightsManifest
+  });
+  assert.equal(typeof record.wikisource.retrievedAt, "string");
+  assert.equal(record.wikisource.retrievedAt.length > 0, true);
+});
+
+test("DATA-148 bloquea capas NC/ND aunque el manifiesto declare permisos afirmativos", async () => {
+  const root = await mkdtemp(join(tmpdir(), "data148-restricted-layer-"));
+  try {
+    const permissions = { download: true, storage: true, processing: true, training: true,
+      evaluation: true, commercialUse: true, redistribution: false };
+    const page = pageSpec({
+      rightsReview: { status: "approved", jurisdiction: "Brazil", reviewerReference: "reviewer",
+        reviewedAt: "2026-12-05", evidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+        evidenceReference: "work-review" },
+      narrativeTraining: {
+        workId: "restricted-work", split: "train", sequenceIndex: 0, genre: "fiction",
+        rightsManifest: {
+          provider: "Wikimedia Wikisource", title: "A Sample Work", authorOrRightsholder: "Example Author",
+          sourceUrl: "https://en.wikisource.org/wiki/A_sample_work", release: "2026-12-07",
+          retrievedAt: "2026-12-07T00:00:00.000Z", checksumSha256: "0".repeat(64),
+          textLicenseId: "public-domain", annotationLicenseId: "project-owned-internal",
+          jurisdiction: "Brazil", permissions, privacyReview: { status: "approved",
+            reviewerReference: "privacy", reviewedAt: "2026-12-05",
+            evidenceUrl: "https://example.org/privacy", method: "human-review" },
+          retention: "90 days", accessControl: "private runner", attributionRequired: false,
+          rightsLayers: ["text","underlying-work","transcription"].map(name => ({
+            layer: name, licenseId: name === "transcription" ? "CC-BY-NC-SA-4.0" : "public-domain",
+            evidenceUrl: "https://example.org/rights",
+            rightsReview: { status: "approved", reviewerReference: "reviewer",
+              reviewedAt: "2026-12-05", method: "human-review", jurisdiction: "Brazil",
+              evidenceUrl: "https://example.org/rights" },
+            permissions, attributionRequired: false
+          }))
+        }
+      }
+    });
+    const manifestPath = await manifestFile(root, [page]);
+    const { fetchImpl } = createFetch();
+    await assert.rejects(prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-07", outputRoot: join(root, "out"),
+      catalog, fetchImpl, minCodePoints: 40, delayMs: 0
+    }), /NC y ND|narrativeTraining/u);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SHA-256", async t => {
   const root = await mkdtemp(join(tmpdir(), "data148-wikisource-"));
   t.after(() => rm(root, { recursive: true, force: true }));

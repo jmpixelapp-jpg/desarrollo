@@ -135,7 +135,7 @@ export function discoverNarrativeCharacterKnowledgeCandidates(input:NarrativeCha
     const pLocal=m.index!+m[0].indexOf(raw)+(raw.length-raw.trimStart().length);
     const pStart=span.start+pLocal;
     const prefix=sentence.slice(0,triggerLocal);
-    const negated=/(?:\\bno\\s+|\\bnunca\\s+|\\bjam[aá]s\\s+)/iu.test(prefix);
+    const negated=/(?:\bno\s+|\bnunca\s+|\bjam[aá]s\s+)/iu.test(prefix);
     add({id:"character-knowledge:"+input.documentId+":"+input.revision+":"+triggerStart+":"+signal.kind,
      projectId:input.projectId,documentId:input.documentId,revision:input.revision,kind:signal.kind,mode:signal.mode,
      holderEntityId:holder.entityId,propositionEvidence:ev(input,pStart,pStart+proposition.length),

@@ -62,9 +62,14 @@ export interface NarrativeNeuralExternalRightsLayer {
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
-  // The first DATA-30 narrative-training cycle is explicitly restricted to
-  // CC0 1.0 or public domain verified per work and Brazilian jurisdiction.
-  return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN";
+  const tokens = normalized.split(/[-_\s]+/u);
+  // A per-layer reviewer cannot override explicit non-commercial or no-derivatives terms.
+  // Other licenses proceed only when every applicable layer independently grants
+  // download, storage, processing, training, evaluation and commercial-use rights.
+  const explicitlyRestricted = !normalized || ["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized) ||
+    tokens.includes("NC") || tokens.includes("ND") ||
+    tokens.includes("NONCOMMERCIAL") || tokens.includes("NODERIVATIVES");
+  return !explicitlyRestricted;
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
@@ -229,9 +234,9 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     const representationLayers = layers.filter(layer =>
       layer.layer === "edition" || layer.layer === "translation" || layer.layer === "transcription");
     const attributionRequired = layers.some(layer => layer.attributionRequired);
-    const brazilPublicDomain = manifest.textLicenseId.toLowerCase() !== "public-domain" ||
-      /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction) &&
-      underlyingWorkLayers.length === 1 && underlyingWorkLayers[0]!.licenseId.toLowerCase() === "public-domain";
+    const brazilPublicDomain = underlyingWorkLayers.length === 1 &&
+      (underlyingWorkLayers[0]!.licenseId.toLowerCase() !== "public-domain" ||
+        /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction));
     const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
       layers.some(layer => layer.layer === "underlying-work") &&
       layers.some(layer => layer.layer === "transcription");

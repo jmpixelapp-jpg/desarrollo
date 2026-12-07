@@ -1,5 +1,8 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import {
+  NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_VERSION,
+  type NarrativeNeuralSequenceMemoryState
+} from "./narrative-neural-sequence-engine.js";
 import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
 export interface NarrativeNeuralSequenceEvidenceUnit {
@@ -8,11 +11,16 @@ export interface NarrativeNeuralSequenceEvidenceUnit {
   readonly evidence: TextEvidence;
 }
 export interface NarrativeNeuralSequenceEvidenceReport {
-  readonly version: "0.1.0";
+  readonly version: "0.2.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
   readonly modelVersion: string;
+  readonly languageSupported: boolean;
+  readonly variantSupported: boolean;
+  readonly modelTrainingExamples: number;
+  readonly modelProvenanceCounts: Readonly<Record<string, number>>;
+  readonly nextMemoryState?: NarrativeNeuralSequenceMemoryState;
   readonly candidateCount: number;
   readonly abstainedCount: number;
   readonly productionEligible: false;
@@ -31,39 +39,57 @@ function exactEvidence(evidence: TextEvidence, snapshot: DocumentSnapshot): bool
     evidence.start>=0&&evidence.end>evidence.start&&evidence.end<=snapshot.text.length&&
     snapshot.text.slice(evidence.start,evidence.end)===evidence.excerpt;
 }
-/** Clasifica spans propuestos por analizadores; no extrae hechos ni confirma canon. */
+/** Clasifica spans propuestos; conserva la evidencia exacta y permite continuidad recurrente entre capítulos. */
 export function classifyNarrativeEvidenceWithSequenceEngine(input:{
   readonly snapshot:DocumentSnapshot;
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly units:readonly NarrativeNeuralSequenceEvidenceUnit[];
   readonly threshold?:number;
+  readonly memoryState?:NarrativeNeuralSequenceMemoryState;
 }):NarrativeNeuralSequenceEvidenceReport{
   if(!input||!input.snapshot||!(input.engine instanceof NarrativeNeuralSequenceEngine)||!Array.isArray(input.units)||input.units.length>20000)
     throw new TypeError("Se requieren snapshot, motor secuencial propio y unidades acotadas.");
   const s=input.snapshot;
-  if(typeof s.text!=="string"||s.text.length>2000000||!s.projectId.trim()||!s.documentId.trim()||
-    !Number.isSafeInteger(s.revision)||s.revision<0||s.language==="und") throw new RangeError("Snapshot inválido.");
+  if(typeof s.text!=="string"||s.text.length>262144||!s.projectId.trim()||!s.documentId.trim()||
+    !Number.isSafeInteger(s.revision)||s.revision<0||s.language==="und")throw new RangeError("Snapshot inválido.");
   const threshold=input.threshold??0.55;
   if(!Number.isFinite(threshold)||threshold<0||threshold>1)throw new RangeError("Umbral fuera de rango.");
+  const languageSupported=input.engine.supportsLanguage(s.language);
+  const variantSupported=!!s.variantTag&&input.engine.supportsLanguageVariant(s.language,s.variantTag);
+  const exactModelCoverage=languageSupported&&variantSupported;
+  const nextMemoryState=exactModelCoverage
+    ? input.engine.advanceMemory(s.text,s.language,s.variantTag!,input.memoryState) : undefined;
   const ids=new Set<string>();
   const results=input.units.map(unit=>{
     if(!unit||!unit.unitId||unit.unitId!==unit.unitId.trim()||ids.has(unit.unitId))throw new TypeError("unitId vacío o duplicado.");
     ids.add(unit.unitId);
     if(!exactEvidence(unit.evidence,s))throw new RangeError("Evidencia fuera del snapshot exacto.");
     const evidence=Object.freeze({...unit.evidence});
-    const prediction=input.engine.predict(unit.task,evidence.excerpt,threshold);
-    return Object.freeze({unitId:unit.unitId,task:unit.task,evidence,prediction,status:prediction.abstained?"insufficient-evidence" as const:"candidate" as const});
+    // Classify each evidence span with the narrative prefix up to that span.
+    // This prevents later text from leaking into an earlier character/reference/event decision.
+    const evidenceMemoryState=exactModelCoverage
+      ? input.engine.advanceMemory(s.text.slice(0,evidence.end),s.language,s.variantTag!,input.memoryState)
+      : undefined;
+    const prediction=exactModelCoverage&&evidenceMemoryState
+      ? input.engine.predictFromMemoryState(unit.task,evidenceMemoryState,threshold)
+      : Object.freeze({task:unit.task,label:"",confidence:0,alternatives:Object.freeze([]),
+          modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
+    return Object.freeze({unitId:unit.unitId,task:unit.task,evidence,prediction,
+      status:prediction.abstained?"insufficient-evidence" as const:"candidate" as const});
   });
+  const artifact=input.engine.exportArtifact();
   return Object.freeze({
-    version:"0.1.0",projectId:s.projectId,documentId:s.documentId,revision:s.revision,
-    modelVersion:"sequence-"+input.engine.exportArtifact().version,candidateCount:results.length,
+    version:"0.2.0",projectId:s.projectId,documentId:s.documentId,revision:s.revision,
+    modelVersion:input.engine.memoryModelVersion,languageSupported,variantSupported,
+    modelTrainingExamples:artifact.training.examplesSeen,modelProvenanceCounts:artifact.training.provenanceCounts,
+    ...(nextMemoryState?{nextMemoryState}:{}),candidateCount:results.length,
     abstainedCount:results.filter(x=>x.prediction.abstained).length,productionEligible:false as const,
     results:Object.freeze(results),
     limitations:Object.freeze([
       "El RNN clasifica evidencia ya propuesta; no extrae spans ni entidades desde el documento.",
-      "La memoria recurrente se limita a la ventana maxTokens del checkpoint.",
+      "El estado recurrente devuelto debe persistirse y pasarse al capítulo siguiente; el motor no dispone de almacenamiento persistente propio.",
       "Las salidas son candidatas y no modifican texto, canon, identidad o cronología.",
-      "El modelo solo está validado en las distribuciones e idiomas presentes en su entrenamiento."
+      "El modelo solo se aplica cuando el idioma base y el tag exacto de variante aparecen en su entrenamiento; de lo contrario se abstiene."
     ])
   });
 }

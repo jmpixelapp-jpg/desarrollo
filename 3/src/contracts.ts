@@ -12,6 +12,10 @@ export interface DocumentSnapshot {
   readonly documentId: string;
   readonly revision: number;
   readonly language: EngineLanguage;
+  /** Exact regional/script variant used for neural routing; absent tags force abstention. */
+  readonly variantTag?: string;
+  /** Stable identifier shared by chapters belonging to the same narrative work. */
+  readonly narrativeId?: string;
   readonly title?: string;
   readonly text: string;
   readonly sourceFormat: "txt" | "md" | "epub" | "pdf" | "docx" | "html" | "unknown";

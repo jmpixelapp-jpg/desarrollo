@@ -313,3 +313,8 @@ export * from "./narrative-neural-external-package.js";
 export * from "./narrative-neural-sequence-multitask-training.js";
 
 export * from "./narrative-neural-calibration-scoring.js";
+
+export * from "./narrative-neural-external-weak-supervision.js";
+
+export * from "./narrative-neural-memory-session.js";
+export * from "./narrative-neural-memory-project-store-adapter.js";

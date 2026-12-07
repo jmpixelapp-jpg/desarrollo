@@ -60,7 +60,10 @@ function evidenceMatchesObservation(value: TextEvidence, item: NarrativeObservat
     value.documentId === item.evidence.documentId &&
     value.revision === item.evidence.revision &&
     value.start >= item.evidence.start &&
-    value.end <= item.evidence.end;
+    value.end <= item.evidence.end &&
+    value.excerpt === item.evidence.excerpt.slice(
+      value.start - item.evidence.start, value.end - item.evidence.start
+    );
 }
 
 function claimKey(item: NarrativeObservationCandidate): string | undefined {
@@ -105,13 +108,12 @@ export function compareNarrativeActionClaims(
         typeof item.id !== "string" || !item.id.trim() || ids.has(item.id) ||
         item.kind !== "action" || typeof item.action !== "string" || !item.action.trim() ||
         !["affirmed", "negated"].includes(item.polarity) ||
-        !validEvidence(item.evidence) || !validEvidence(item.actionEvidence) ||
-        item.evidence.documentId !== item.actionEvidence.documentId ||
-        item.evidence.revision !== item.actionEvidence.revision ||
+        !validEvidence(item.evidence) ||
+        !evidenceMatchesObservation(item.actionEvidence, item) ||
         (item.grammaticalSubjectCandidate !== undefined &&
-          !validEvidence(item.grammaticalSubjectCandidate.evidence)) ||
+          !evidenceMatchesObservation(item.grammaticalSubjectCandidate.evidence, item)) ||
         (item.grammaticalObjectCandidate !== undefined &&
-          !validEvidence(item.grammaticalObjectCandidate.evidence)) ||
+          !evidenceMatchesObservation(item.grammaticalObjectCandidate.evidence, item)) ||
         (item.epistemicFrameEvidence !== undefined &&
           !evidenceMatchesObservation(item.epistemicFrameEvidence, item)) ||
         (item.epistemicSourceCandidate !== undefined &&

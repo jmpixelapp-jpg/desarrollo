@@ -1,4 +1,4 @@
-import type { ProjectStore, StoredChange, StoredDocument, StoredDiagnostics, StoredProjectFinalizationReceipt, StoredLiveAuthorMonitorCheckpoint, StoredLiveAuthorMonitorLease, Diagnostic, NarrativeDocumentProjectionManifest, NarrativeReferenceRepairAuditEntry, NarrativeReferenceRepairPendingEntry } from "../contracts";
+import type { ProjectStore, StoredChange, StoredDocument, StoredDiagnostics, StoredProjectFinalizationReceipt, StoredLiveAuthorMonitorCheckpoint, StoredLiveAuthorMonitorLease, Diagnostic, NarrativeDocumentProjectionManifest, NarrativeReferenceRepairAuditEntry, NarrativeReferenceRepairPendingEntry, StoredNarrativeNeuralSequenceMemory, NarrativeNeuralSequenceMemoryKey } from "../contracts";
 import { normalizeEntityName, MAX_NARRATIVE_IDEA_REFERENCES } from "../narrative-knowledge";
 import type { NarrativeEntity, NarrativeRelation, NarrativeEvent, NarrativeIdea, PersonalIdeaLibraryEntry, PersonalIdeaLibraryContext, TextEvidence } from "../narrative-knowledge";
 import type { NarrativeAssertion } from "../narrative-history";
@@ -30,7 +30,7 @@ import { cloneProjectSetting, validateProjectSetting, type LanguageProfile, type
 } from "../project-data";
 
 const DATABASE_NAME = "motor-literario-local";
-const DATABASE_VERSION = 27;
+const DATABASE_VERSION = 28;
 const DOCUMENTS = "documents";
 const CHANGES = "changes";
 const CHANGE_INDEX = "by-document-sequence";
@@ -71,6 +71,7 @@ const PROJECT_EVIDENCES = "project-evidences";
 const TIMELINE_OCCURRENCES = "timeline-occurrences";
 const NARRATIVE_REFERENCE_REPAIR_AUDITS = "narrative-reference-repair-audits";
 const NARRATIVE_REFERENCE_REPAIR_PENDING = "narrative-reference-repair-pending";
+const NARRATIVE_NEURAL_SEQUENCE_MEMORIES = "narrative-neural-sequence-memories";
 
 /** FNV-1a de 64 bits: checksum de integridad de la lista ordenada de IDs, no una firma criptográfica. */
 function checksumArchivedIdeaIds(ids: readonly string[]): string {
@@ -81,6 +82,42 @@ function checksumArchivedIdeaIds(ids: readonly string[]): string {
     hash = BigInt.asUintN(64, hash * 0x100000001b3n);
   }
   return `fnv1a64:${hash.toString(16).padStart(16, "0")}`;
+}
+
+function validateNarrativeNeuralMemoryKey(key: NarrativeNeuralSequenceMemoryKey): void {
+  for (const [name, value] of Object.entries({
+    projectId: key?.projectId, narrativeId: key?.narrativeId, modelVersion: key?.modelVersion,
+    language: key?.language, variant: key?.variant
+  })) {
+    if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+      throw new TypeError("Clave de memoria neuronal inválida: " + name + ".");
+    }
+  }
+}
+
+function validateStoredNarrativeNeuralSequenceMemory(
+  record: StoredNarrativeNeuralSequenceMemory,
+  key?: NarrativeNeuralSequenceMemoryKey
+): void {
+  const allowedFields = new Set(["projectId", "narrativeId", "modelVersion", "language", "variant",
+    "generation", "hiddenState", "processedChunks", "chaptersSeen", "updatedAt"]);
+  if (!record || typeof record !== "object" || Object.keys(record).some(field => !allowedFields.has(field))) {
+    throw new RangeError("La memoria neuronal solo puede almacenar identidad, vector oculto y contadores; no texto ni campos adicionales.");
+  }
+  validateNarrativeNeuralMemoryKey(record);
+  if ((key && (record.projectId !== key.projectId || record.narrativeId !== key.narrativeId ||
+      record.modelVersion !== key.modelVersion || record.language !== key.language || record.variant !== key.variant)) ||
+      !Number.isSafeInteger(record.generation) || record.generation < 1 ||
+      record.generation >= Number.MAX_SAFE_INTEGER ||
+      !Array.isArray(record.hiddenState) || record.hiddenState.length < 1 || record.hiddenState.length > 4096 ||
+      !record.hiddenState.every(value => Number.isFinite(value) && value >= -1 && value <= 1) ||
+      !Number.isSafeInteger(record.processedChunks) || record.processedChunks < 1 ||
+      record.processedChunks >= Number.MAX_SAFE_INTEGER ||
+      !Number.isSafeInteger(record.chaptersSeen) || record.chaptersSeen < 1 ||
+      record.chaptersSeen >= Number.MAX_SAFE_INTEGER || record.processedChunks < record.chaptersSeen ||
+      !Number.isFinite(record.updatedAt) || record.updatedAt < 0) {
+    throw new RangeError("Registro de memoria neuronal narrativa inválido o incompatible.");
+  }
 }
 
 function validateNarrativeDocumentProjectionManifest(
@@ -1791,6 +1828,11 @@ export class IndexedDbProjectStore implements ProjectStore {
           return;
         }
         const db = request.result;
+        if (!db.objectStoreNames.contains(NARRATIVE_NEURAL_SEQUENCE_MEMORIES)) {
+          db.createObjectStore(NARRATIVE_NEURAL_SEQUENCE_MEMORIES, {
+            keyPath: ["projectId", "narrativeId", "modelVersion", "language", "variant"]
+          });
+        }
         if (!db.objectStoreNames.contains(NARRATIVE_REFERENCE_REPAIR_AUDITS)) {
           db.createObjectStore(NARRATIVE_REFERENCE_REPAIR_AUDITS, {
             keyPath: ["projectId", "operationId"]
@@ -4342,6 +4384,98 @@ export class IndexedDbProjectStore implements ProjectStore {
       identities.add(identity);
     }
     return entries;
+  }
+
+  async loadNarrativeNeuralSequenceMemory(
+    key: NarrativeNeuralSequenceMemoryKey
+  ): Promise<StoredNarrativeNeuralSequenceMemory | undefined> {
+    validateNarrativeNeuralMemoryKey(key);
+    const db = await this.open();
+    const transaction = db.transaction(NARRATIVE_NEURAL_SEQUENCE_MEMORIES, "readonly");
+    const request = transaction.objectStore(NARRATIVE_NEURAL_SEQUENCE_MEMORIES).get([
+      key.projectId, key.narrativeId, key.modelVersion, key.language, key.variant
+    ]);
+    const record = await readAfterTransaction(
+      transaction, request, "No se pudo leer la memoria neuronal narrativa."
+    ) as StoredNarrativeNeuralSequenceMemory | undefined;
+    if (!record) return undefined;
+    validateStoredNarrativeNeuralSequenceMemory(record, key);
+    return Object.freeze({ ...record, hiddenState: Object.freeze([...record.hiddenState]) });
+  }
+
+  async saveNarrativeNeuralSequenceMemoryIfUnchanged(
+    record: StoredNarrativeNeuralSequenceMemory,
+    expectedGeneration?: number
+  ): Promise<void> {
+    validateStoredNarrativeNeuralSequenceMemory(record);
+    if (expectedGeneration !== undefined &&
+        (!Number.isSafeInteger(expectedGeneration) || expectedGeneration < 1 ||
+         expectedGeneration >= Number.MAX_SAFE_INTEGER)) {
+      throw new RangeError("La generación esperada de memoria neuronal es inválida.");
+    }
+    if (record.generation !== (expectedGeneration ?? 0) + 1) {
+      throw new RangeError("La nueva generación de memoria neuronal debe avanzar exactamente una unidad.");
+    }
+    const db = await this.open();
+    const transaction = db.transaction(NARRATIVE_NEURAL_SEQUENCE_MEMORIES, "readwrite");
+    const store = transaction.objectStore(NARRATIVE_NEURAL_SEQUENCE_MEMORIES);
+    const request = store.get([
+      record.projectId, record.narrativeId, record.modelVersion, record.language, record.variant
+    ]);
+    await new Promise<void>((resolve, reject) => {
+      let conflict: Error | undefined;
+      request.onsuccess = () => {
+        const current = request.result as StoredNarrativeNeuralSequenceMemory | undefined;
+        if (current?.generation !== expectedGeneration) {
+          conflict = new Error("Conflicto CAS: la memoria neuronal cambió en otra sesión.");
+          try { transaction.abort(); } catch { reject(conflict); }
+          return;
+        }
+        store.put({ ...record, hiddenState: [...record.hiddenState] });
+      };
+      request.onerror = () => {
+        try { transaction.abort(); } catch { reject(request.error ?? new Error("No se pudo leer memoria neuronal para CAS.")); }
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(conflict ?? transaction.error ?? new Error("No se pudo guardar memoria neuronal."));
+      transaction.onabort = () => reject(conflict ?? transaction.error ?? new Error("Se abortó el CAS de memoria neuronal."));
+    });
+  }
+
+  async deleteNarrativeNeuralSequenceMemoryIfUnchanged(
+    key: NarrativeNeuralSequenceMemoryKey,
+    expectedGeneration?: number
+  ): Promise<void> {
+    validateNarrativeNeuralMemoryKey(key);
+    if (expectedGeneration !== undefined &&
+        (!Number.isSafeInteger(expectedGeneration) || expectedGeneration < 1 ||
+         expectedGeneration >= Number.MAX_SAFE_INTEGER)) {
+      throw new RangeError("La generación esperada de memoria neuronal es inválida.");
+    }
+    const db = await this.open();
+    const transaction = db.transaction(NARRATIVE_NEURAL_SEQUENCE_MEMORIES, "readwrite");
+    const store = transaction.objectStore(NARRATIVE_NEURAL_SEQUENCE_MEMORIES);
+    const primaryKey = [key.projectId, key.narrativeId, key.modelVersion, key.language, key.variant];
+    const request = store.get(primaryKey);
+    await new Promise<void>((resolve, reject) => {
+      let conflict: Error | undefined;
+      request.onsuccess = () => {
+        const current = request.result as StoredNarrativeNeuralSequenceMemory | undefined;
+        if (current?.generation !== expectedGeneration) {
+          if (current === undefined && expectedGeneration === undefined) return;
+          conflict = new Error("Conflicto CAS: la memoria neuronal cambió antes de reiniciarse.");
+          try { transaction.abort(); } catch { reject(conflict); }
+          return;
+        }
+        if (current) store.delete(primaryKey);
+      };
+      request.onerror = () => {
+        try { transaction.abort(); } catch { reject(request.error ?? new Error("No se pudo leer memoria neuronal para borrar.")); }
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(conflict ?? transaction.error ?? new Error("No se pudo borrar memoria neuronal."));
+      transaction.onabort = () => reject(conflict ?? transaction.error ?? new Error("Se abortó el borrado CAS de memoria neuronal."));
+    });
   }
 
   async loadNarrativeDocumentProjectionManifest(

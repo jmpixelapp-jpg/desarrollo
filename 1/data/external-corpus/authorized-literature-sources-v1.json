@@ -2798,6 +2798,30 @@
       "workLicense": "Public domain in the USA",
       "rightsJurisdiction": "United States",
       "expectedLanguage": "Dutch"
+    },
+    {
+      "languageBase": "pt",
+      "languageName": "Portuguese",
+      "iso6393": "por",
+      "sourceId": "project-gutenberg-pt-a-escrava-isaura-74475",
+      "sourceType": "project-gutenberg",
+      "title": "A escrava Isaura : romance",
+      "author": "Bernardo Guimarães",
+      "authorDeathYear": 1884,
+      "ebookId": 74475,
+      "sourceUrl": "https://www.gutenberg.org/cache/epub/74475/pg74475.txt",
+      "rightsProofUrl": "https://www.gutenberg.org/ebooks/74475",
+      "workLicense": "Public domain in the USA",
+      "rightsJurisdiction": "United States",
+      "expectedLanguage": "Portuguese",
+      "originalPublication": "Rio de Janeiro: B. L. Garnier, 1875",
+      "rightsEvidence": {
+        "officialBookPage": "https://www.gutenberg.org/ebooks/74475",
+        "plainText": "https://www.gutenberg.org/cache/epub/74475/pg74475.txt",
+        "originalPublicationEvidence": "Project Gutenberg book metadata identifies the 1875 Rio de Janeiro edition",
+        "authorLifeDates": "1825-1884"
+      },
+      "acquisitionNotes": "Original 1875 Portuguese edition, not a modern translation; source is used only after the runtime acquisition adapter verifies the official rights page, author, title, language and Gutenberg text markers."
     }
   ],
   "trainingAllowed": true,

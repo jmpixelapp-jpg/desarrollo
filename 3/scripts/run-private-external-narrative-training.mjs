@@ -194,6 +194,7 @@ export async function runPrivateExternalNarrativeTraining({
       weakPackagePersisted: false,
       files: Object.freeze({
         weakPackage: "not-generated",
+        labelReport: path.basename(reviewedReportPath),
         weakReport: path.basename(reviewedReportPath),
         checkpoint: path.basename(checkpointPath),
         trainingReport: path.basename(trainingReportPath)
@@ -230,6 +231,7 @@ export async function runPrivateExternalNarrativeTraining({
       weakPackagePersisted: false,
       files: Object.freeze({
         weakPackage: "deleted-after-training",
+        labelReport: path.basename(weakReportPath),
         weakReport: path.basename(weakReportPath),
         checkpoint: path.basename(checkpointPath),
         trainingReport: path.basename(trainingReportPath)

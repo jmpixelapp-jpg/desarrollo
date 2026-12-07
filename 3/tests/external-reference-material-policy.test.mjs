@@ -86,7 +86,7 @@ test("Area 3 consumes the admitted LitBank package while StorySparkQA remains he
 test("Area 3 scripts enable only the specifically admitted LitBank source", async () => {
   const pkg = JSON.parse(await read("package.json"));
   for (const scriptName of ["corpus:public-domain-audit", "corpus:public-domain-analyze"]) {
-    assert.match(pkg.scripts[scriptName], /external-corpus-policy-block\\.mjs/u, scriptName);
+    assert.match(pkg.scripts[scriptName], /external-corpus-policy-block\.mjs/u, scriptName);
   }
   assert.equal(pkg.scripts["eval:litbank"], "node scripts/evaluate-litbank-sample.mjs");
   assert.equal(pkg.scripts["eval:storysparkqa"], "node scripts/evaluate-storysparkqa-sample.mjs");

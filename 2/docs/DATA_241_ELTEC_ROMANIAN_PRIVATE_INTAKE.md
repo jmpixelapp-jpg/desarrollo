@@ -3,7 +3,7 @@
 **Fecha:** 7 de diciembre de 2026  
 **Área:** 2 — DATA-30  
 **Rama de implementación:** \`area2/data241-eltec-rom-intake-20261207\`  
-**Estado:** importador y manifiesto incorporados; validación automatizada pendiente de CI y adquisición completa pendiente de ejecución.
+**Estado:** adquisición completa ejecutada y validada en CI; retención privada persistente y entrenamiento downstream aún pendientes.
 
 ## 1. Fuente fijada
 
@@ -48,7 +48,23 @@ Los párrafos extraídos pueden servir como texto débilmente supervisado para t
 
 Los fixtures de prueba son sintéticos y se usan exclusivamente para pruebas técnicas. No se contabilizan como corpus real ni como evaluación gold. La ejecución real de los 95 archivos aún no se declara hasta obtener un resultado comprobado.
 
-## 5. Límites y siguientes pasos
+## 5. Resultado de la ejecución real (2026-12-07)
+
+**GitHub Actions:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613  
+**Commit ejecutado:** `1debf19388102d4559bbbfa8abf2471ad169f0b8`  
+**Resultado:** éxito; las siete pruebas específicas y la adquisición completa concluyeron correctamente.
+
+- Documentos descargados, verificados y preparados: **95/95**.
+- Bytes fuente adquiridos: **37.967.143**.
+- Párrafos TEI extraídos: **175.786**.
+- Puntos de código extraídos: **30.486.354**.
+- Idioma/tag observado: `ro` (95 documentos).
+- Efecto sobre el inventario de originales propios DATA-30: **ninguno**.
+- Validación gold independiente: **no ejecutada**.
+
+La adquisición se realizó en almacenamiento temporal del runner y el workflow eliminó el directorio al terminar. Por tanto, esta ejecución demuestra la adquisición y preparación técnica de la fuente, pero **no deja una copia privada persistente** disponible para futuras épocas de entrenamiento. Tampoco demuestra entrenamiento neuronal ni mejora del motor.
+
+## 6. Límites y siguientes pasos
 
 - [ ] Ejecutar la suite de Área 2 y corregir cualquier regresión.
 - [ ] Ejecutar primero una adquisición parcial pequeña y auditar el informe de errores sin imprimir texto fuente.

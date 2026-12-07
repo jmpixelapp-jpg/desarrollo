@@ -45,7 +45,7 @@ jobs:
         run: node 2/scripts/import-un-parallel-translation.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/six-way-source
       - name: Train translation objective on authorized parallel sentences and evaluate held-out splits
         run: |
-          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/train.jsonl --allow-task-subset --epochs=1 --embedding-size=8 --max-vocabulary=256 --max-target-tokens=48 --dev-file=2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/dev.jsonl --test-file=2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/test.jsonl --provenance=UN-Parallel-Corpus-v1.0-six-way-PD --supervision-profile=source-annotated-parallel-translation > 2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/TRAINING-RESULT.json
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/train.jsonl --allow-task-subset --epochs=4 --embedding-size=16 --max-vocabulary=512 --max-target-tokens=48 --dev-file=2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/dev.jsonl --test-file=2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/test.jsonl --provenance=UN-Parallel-Corpus-v1.0-six-way-PD --supervision-profile=source-annotated-parallel-translation > 2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated/TRAINING-RESULT.json
       - name: Publish compact translation examples and provenance manifest
         uses: actions/upload-artifact@v4
         with:

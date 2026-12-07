@@ -2,7 +2,7 @@
 
 - Fuente Apache-2.0, revisión y SHA-256 exactos registrados; parser, importador Parquet y pruebas añadidos.
 - Solo campos de prompt/completion/idioma/tipo de anotación; user_id y datos demográficos excluidos.
-- La adquisición real y la integración/entrenamiento en RUNTIME-30 siguen pendientes de ejecución verificable.
+- Adquisición real DATA-184: workflow #47947731748 SUCCESS; 79.918 pares preparados en 26/30 idiomas base. Faltan cs/he/no/ro y no se verificaron variantes regionales. No se entrenó RUNTIME-30; Aya Apache-2.0 sigue excluido de su política.
 - Especificación: [DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md).
 
 ---

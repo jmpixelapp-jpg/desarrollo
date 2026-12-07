@@ -120,8 +120,18 @@ export function createRuntime30AIEvaluationReport(
     }
   }
 
+  // Index cases once. The catalogue has 97 tags and the ledger accepts up to
+  // 100,000 cases; filtering the full input once per tag needlessly multiplies
+  // work by the locale count on every CI/evaluation report.
+  const casesByTag = new Map<string, Runtime30AIEvaluationCase[]>();
+  for (const item of cases) {
+    const bucket = casesByTag.get(item.languageTag);
+    if (bucket) bucket.push(item);
+    else casesByTag.set(item.languageTag, [item]);
+  }
+
   const units = TAGS.map(tag => {
-    const selected = cases.filter(item => item.languageTag === tag.languageTag);
+    const selected = casesByTag.get(tag.languageTag) ?? [];
     const passedCases = selected.filter(item => item.outcome === "pass").length;
     const failedCases = selected.filter(item => item.outcome === "fail").length;
     const inconclusiveCases = selected.filter(item => item.outcome === "inconclusive").length;

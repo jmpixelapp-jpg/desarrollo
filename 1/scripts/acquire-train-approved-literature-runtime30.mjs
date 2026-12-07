@@ -84,6 +84,7 @@ function safeUrl(value){
 }
 export async function getBytes(url,label,max=12*1024*1024,deps={}){
  safeUrl(url);
+ const sourceUrl=new URL(url);
  const fetchImpl=deps.fetchImpl??fetch;
  const sleep=deps.sleepImpl??(milliseconds=>new Promise(resolve=>setTimeout(resolve,milliseconds)));
  let lastNetworkError=null;
@@ -131,7 +132,7 @@ export async function getBytes(url,label,max=12*1024*1024,deps={}){
   try{
    let bytes,finalUrl;
    if(typeof deps.wikimediaCurlImpl==="function"){
-    const result=await deps.wikimediaCurlImpl(url.href,max);
+    const result=await deps.wikimediaCurlImpl(sourceUrl.href,max);
     bytes=result?.bytes;
     finalUrl=result?.finalUrl;
    }else{
@@ -141,7 +142,7 @@ export async function getBytes(url,label,max=12*1024*1024,deps={}){
     const response=await execFile("curl",[
      "--fail","--location","--max-redirs","5","--max-time","90",
      "--max-filesize",String(max),"--proto","=https","--proto-redir","=https",
-     "--silent","--show-error","--output",outputPath,"--write-out","%{url_effective}",url.href
+     "--silent","--show-error","--output",outputPath,"--write-out","%{url_effective}",sourceUrl.href
     ],{encoding:"utf8",maxBuffer:100000});
     finalUrl=String(response.stdout??"").trim();
     bytes=await readFile(outputPath);

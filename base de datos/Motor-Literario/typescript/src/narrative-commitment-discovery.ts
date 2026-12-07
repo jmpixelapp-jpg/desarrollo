@@ -69,7 +69,7 @@ interface Pattern {
   readonly expression: RegExp;
 }
 
-const SPEECH_ATTRIBUTION = /\\b(?:dijo|dice|decía|afirmó|afirma|aseguró|asegura|respondió|responde|declaró|declaraba|anunció|anuncia|confesó|confiesa|said|says|told|replied|answered|disse|diz|afirmou|respondeu|falou)\\b/giu;
+const SPEECH_ATTRIBUTION = /\b(?:dijo|dice|decía|afirmó|afirma|aseguró|asegura|respondió|responde|declaró|declaraba|anunció|anuncia|confesó|confiesa|said|says|told|replied|answered|disse|diz|afirmou|respondeu|falou)\b/giu;
 
 const PATTERNS: readonly Pattern[] = [
   { kind: "promise", expression: /\b(?:prometi[oó]|promet(?:e|o|ía|er[aá]|er[ií]a|eremos|erán)|promised|promise[sd]?|prometeu|prometo|prometia|prometer[aá]|prometeria)\b/iu },
@@ -257,7 +257,7 @@ export function discoverNarrativeCommitments(
         const attributionEnd = attribution.index! + attribution[0].length;
         const reportedRecipients = mentions.filter(item =>
           item.start > attributionEnd && item.end <= markerStart &&
-          /\\ba\\s+(?:el\\s+)?$/iu.test(sentence.slice(attributionEnd, item.start))
+          /\ba\s+(?:el\s+)?$/iu.test(sentence.slice(attributionEnd, item.start))
         );
         if (reportedRecipients.length) {
           const firstRecipientStart = Math.min(...reportedRecipients.map(item => item.start));

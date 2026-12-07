@@ -242,10 +242,10 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     }
     const requiresShareAlike = (licenseId: string): boolean =>
       /^CC-BY-SA(?:-|$)/u.test(licenseId.trim().toUpperCase().replace(/[\\s_]+/gu, "-"));
-    const validLayers = layers.every(layer => {
-      if (!layer || !(layer.layer === "annotation" ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId)) ||
-          !https(layer.evidenceUrl) ||
-          (requiresShareAlike(layer.licenseId) && layer.shareAlikeRequired !== true)) return false;
+    const layerDiagnostics = layers.map(layer => {
+      if (!layer) return { layer: "missing", valid: false, reason: "missing-layer" };
+      const licenseValid = layer.layer === "annotation"
+        ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId);
       const review = layer.rightsReview;
       const humanReviewValid = review?.status === "approved" &&
         typeof review.reviewerReference === "string" && review.reviewerReference.trim().length > 0 &&
@@ -269,16 +269,24 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       const evidenceValid = layer.layer === "underlying-work" ? humanReviewValid :
         projectOwnedAnnotation ? ownershipValid || humanReviewValid :
           humanReviewValid || platformVerificationValid;
-      return evidenceValid &&
-        layer.permissions?.download === true && layer.permissions?.storage === true &&
+      const permissionsValid = layer.permissions?.download === true && layer.permissions?.storage === true &&
         layer.permissions?.processing === true && layer.permissions?.training === true &&
         layer.permissions?.evaluation === true && layer.permissions?.commercialUse === true &&
-        typeof layer.permissions.redistribution === "boolean" &&
-        typeof layer.attributionRequired === "boolean" &&
+        typeof layer.permissions.redistribution === "boolean";
+      const attributionValid = typeof layer.attributionRequired === "boolean" &&
         (!ATTRIBUTION_LICENSES.has(normalizeLicenseId(layer.licenseId)) ||
           layer.attributionRequired === true && typeof layer.attributionText === "string" && layer.attributionText.trim()) &&
         (!layer.attributionRequired || typeof layer.attributionText === "string" && layer.attributionText.trim());
+      const shareAlikeValid = !requiresShareAlike(layer.licenseId) || layer.shareAlikeRequired === true;
+      return {
+        layer: layer.layer, license: layer.licenseId,
+        valid: licenseValid && https(layer.evidenceUrl) && evidenceValid &&
+          permissionsValid && attributionValid && shareAlikeValid,
+        licenseValid, evidenceValid, humanReviewValid, platformVerificationValid,
+        ownershipValid, permissionsValid, attributionValid, shareAlikeValid
+      };
     });
+    const validLayers = layerDiagnostics.every(layer => layer.valid);
     const textLayers = layers.filter(layer => layer.layer === "text");
     const annotationLayers = layers.filter(layer => layer.layer === "annotation");
     const underlyingWorkLayers = layers.filter(layer => layer.layer === "underlying-work");
@@ -301,7 +309,11 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
         annotationLayers.length !== 1 || annotationLayers[0]!.licenseId !== manifest.annotationLicenseId ||
         underlyingWorkLayers.length !== 1 || representationLayers.length === 0 ||
         !brazilPublicDomain || !wikisourceComplete || attributionRequired !== manifest.attributionRequired) {
-      throw new TypeError("Derechos por capa incompletos o incompatibles en línea " + (index + 1) + ".");
+      throw new TypeError("Derechos por capa incompletos o incompatibles en línea " + (index + 1) +
+        ": " + JSON.stringify({ layerDiagnostics, textLayerCount: textLayers.length,
+          annotationLayerCount: annotationLayers.length, underlyingWorkLayerCount: underlyingWorkLayers.length,
+          representationLayerCount: representationLayers.length, brazilPublicDomain, wikisourceComplete,
+          attributionRequired, manifestAttributionRequired: manifest.attributionRequired }) + ".");
     }
   }
   for (const [chapterKey, spans] of chapterSpans) {

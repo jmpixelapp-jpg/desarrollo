@@ -665,3 +665,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - CI Área 3: 2.899/2.899 pruebas aprobadas. Entrenamiento y checkpoint privados disponibles en run `47652658755`, artefacto `15988724139`.
 - MLP ordenado v0.2.0 mantiene 92,13% de concordancia débil; la RNN no lo supera todavía.
 - Contrato externo reforzado con revisión por obra, release, checksum, licencias separadas, permisos comerciales, privacidad y revisión de variante. No se adquirió ni entrenó corpus externo en esta ejecución.
+
+
+## 2026-12-07 — validación estructural de acontecimientos para relaciones temporales
+
+- `identifyNarrativeTemporalRelationCandidates` ahora rechaza candidatos de acontecimiento cuyo tipo/estado no pertenece al contrato o cuyas seis colecciones de señales no son arrays válidos, antes de consultar negación/modalidad o construir relaciones.
+- Esto evita que informes parciales o manipulados provoquen excepciones no controladas o que un estado desconocido se trate implícitamente como candidato afirmativo.
+- Añadidas regresiones para `negationSignals` ausente y estado no admitido. El cambio es validación de contrato, no una mejora medida de precisión narrativa.
+- La ejecución CI de esta tanda queda pendiente; no se declara suite aprobada hasta observar el workflow correspondiente.
+- No se usó corpus externo: el paquete DATA-148 revisado de Área 2 sigue sin estar disponible y no se ha ejecutado entrenamiento externo real.

@@ -1,3 +1,14 @@
+## Actualización de CI — matriz completa de plataformas
+
+- La ejecución [#47760082078](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082078) terminó **SUCCESS**, con los cuatro jobs en success: Windows, Ubuntu, macOS y QA de 30 idiomas.
+- En el job de QA finalizaron correctamente build/typecheck, normalización Unicode, suite completa de Área 1 y benchmark, auditoría de los 30 paquetes lingüísticos propios y muestras originales.
+- Importante: los pasos de adquisición Tatoeba/UD/Common Voice y preparación/entrenamiento externo de esa ejecución quedaron **SKIPPED**. Por ello esta CI valida código y QA, pero no representa una nueva adquisición ni entrenamiento con corpus.
+- La validación sintética y de política [#47760082240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082240) también terminó **SUCCESS**.
+- El workflow de entrenamiento de corpus [#47760082097](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082097) continúa pendiente sin jobs; no se contabiliza nueva adquisición/entrenamiento.
+- La integración transversal [#47760082129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082129) quedó **CANCELLED**, así que no se registra como integración completa aprobada.
+
+---
+
 ## 2026-12-07 — endurecimiento del límite de orquestación y CI en curso
 
 - Commit `7f76246844c68e92bcf1ef03968cdc56b3879948`: el orquestador de los motores estadístico, neuronal y lingüístico especializado vuelve a validar las solicitudes recibidas directamente, incluso si el llamador evita el constructor público. Comprueba locale canónico, capas permitidas, tamaño de texto/contexto y crea una copia congelada/deduplicada antes de entregar el manuscrito a los motores.

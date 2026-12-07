@@ -41,6 +41,7 @@ test("executes the integrated three-engine runtime for all 97 catalogued base an
  });
  const tags=LANGUAGE_CATALOG.flatMap(language=>[language.tag,...language.variants]);
  assert.equal(tags.length,97);
+ const baseTags=new Set(LANGUAGE_CATALOG.map(language=>language.tag));
  let exactNeuralLocales=0,baseFallbackLocales=0;
  for(const languageTag of tags){
   const result=await analyzeWithRuntime30Engines(bundle,{
@@ -52,7 +53,7 @@ test("executes the integrated three-engine runtime for all 97 catalogued base an
   assert.deepEqual(result.executedEngines,["statistical","neural","linguistic-specialist"],languageTag);
   const neural=result.evidence.find(item=>item.engine==="neural");
   assert.ok(neural,languageTag);
-  if(languageTag===languageTag.split("-")[0]) exactNeuralLocales++;
+  if(baseTags.has(languageTag)) exactNeuralLocales++;
   else {
    baseFallbackLocales++;
    assert.ok(result.responses.find(item=>item.engine==="neural")?.diagnostics.some(item=>item.includes("base-language fallback")),languageTag);

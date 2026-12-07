@@ -234,9 +234,9 @@ function getAttribute(attributeText, name) {
 
 function getFirstElementText(scope, localName) {
   const expression = localName === "title"
-    ? /<(?:[A-Za-z_][\\w.-]*:)?title\\b[^>]*>([\\s\\S]*?)<\\/(?:[A-Za-z_][\\w.-]*:)?title\\s*>/iu
+    ? /<(?:[A-Za-z_][\w.-]*:)?title\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z_][\w.-]*:)?title\s*>/iu
     : localName === "author"
-      ? /<(?:[A-Za-z_][\\w.-]*:)?author\\b[^>]*>([\\s\\S]*?)<\\/(?:[A-Za-z_][\\w.-]*:)?author\\s*>/iu
+      ? /<(?:[A-Za-z_][\w.-]*:)?author\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z_][\w.-]*:)?author\s*>/iu
       : null;
   if (!expression) throw new Error("Campo TEI no admitido: " + localName + ".");
   const match = scope.match(expression);

@@ -1,3 +1,9 @@
+## 2026-12-07 — COMPRENSIÓN-30: alinear expectativa de cantidad de spans del adaptador
+
+- Tras corregir los dos bloqueos sintácticos, la suite pasó a 2.949 pruebas correctas y una fallida: el fixture Wikisource esperaba 48 ejemplos, pero el texto de prueba produce dos spans por documento y ocho tareas, es decir, 32 ejemplos para dos documentos.
+- Se ajustó la expectativa del fixture a `records.length * 2 * 8`, coherente con los dos párrafos del texto de prueba y las ocho tareas. No se cambió la extracción ni se alteró el etiquetado.
+- Próximo paso: volver a ejecutar la suite completa y confirmar los resultados de entrenamiento narrativo con paquetes externos revisados.
+
 ## 2026-12-07 — COMPRENSIÓN-30: reparar dos bloqueos sintácticos de CI
 
 - El validador de fecha de revisión por capa contenía doble escape en su regex, por lo que no aceptaba fechas ISO reales. Se corrige para validar `YYYY-MM-DD`, sin alterar el estándar de derechos.

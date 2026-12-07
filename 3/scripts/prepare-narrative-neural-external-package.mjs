@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, writeFile, mkdir, realpath, chmod } from "node:fs/promises";
+import { readFile, writeFile, mkdir, realpath, chmod, lstat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
@@ -338,6 +338,57 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
   return Object.freeze({ examples: Object.freeze(examples), report });
 }
 
+async function assertArea2PrivateInputOrExternalPath(filename, label) {
+  const absolute = path.resolve(filename);
+  const repositoryRealPath = await realpath(REPO_ROOT);
+  let canonicalTarget;
+  try { canonicalTarget = await realpath(absolute); }
+  catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+    let ancestor = path.dirname(absolute);
+    while (true) {
+      try {
+        const realAncestor = await realpath(ancestor);
+        canonicalTarget = path.resolve(realAncestor, path.relative(ancestor, absolute));
+        break;
+      } catch (ancestorError) {
+        if (ancestorError?.code !== "ENOENT") throw ancestorError;
+        const parent = path.dirname(ancestor);
+        if (parent === ancestor) throw ancestorError;
+        ancestor = parent;
+      }
+    }
+  }
+  const privateRoot = path.resolve(REPO_ROOT, "2/.private-training-corpus");
+  const absoluteInsideRepository = within(repositoryRealPath, absolute);
+  const canonicalInsideRepository = within(repositoryRealPath, canonicalTarget);
+  const absoluteInsideArea2PrivateRoot = within(privateRoot, absolute);
+  let canonicalInsideArea2PrivateRoot = false;
+  if (absoluteInsideArea2PrivateRoot || canonicalInsideRepository) {
+    let rootInfo;
+    try { rootInfo = await lstat(privateRoot); } catch { rootInfo = null; }
+    if (!rootInfo || !rootInfo.isDirectory() || rootInfo.isSymbolicLink()) {
+      throw new TypeError("El workspace DATA-148 privado no existe como directorio regular.");
+    }
+    const privateRootRealPath = await realpath(privateRoot);
+    if (!within(repositoryRealPath, privateRootRealPath)) {
+      throw new TypeError("El workspace DATA-148 privado resuelve fuera del repositorio.");
+    }
+    canonicalInsideArea2PrivateRoot = within(privateRootRealPath, canonicalTarget);
+  }
+  if (absoluteInsideRepository) {
+    if (!absoluteInsideArea2PrivateRoot || !canonicalInsideArea2PrivateRoot) {
+      throw new TypeError(label + " solo puede estar dentro de 2/.private-training-corpus o fuera del repositorio.");
+    }
+  } else if (canonicalInsideRepository && !canonicalInsideArea2PrivateRoot) {
+    throw new TypeError(label + " resuelve dentro de una ruta no privada del repositorio.");
+  }
+  const info = await lstat(absolute);
+  if (!info.isFile() || info.isSymbolicLink()) {
+    throw new TypeError(label + " debe ser un archivo regular no simbólico.");
+  }
+  return absolute;
+}
 async function assertOutsideRepository(filename, label) {
   const absolute = path.resolve(filename);
   const repositoryRealPath = await realpath(REPO_ROOT);
@@ -381,8 +432,8 @@ export async function runArea2WikisourceNarrativePackagePreparation({
     throw new TypeError("Se requieren rutas privadas de JSONL Area2, manifiesto de secuencia, paquete de salida e informe.");
   }
   const [input, manifestFile, output, reportFile] = await Promise.all([
-    assertOutsideRepository(inputPath, "El corpus Area2"),
-    assertOutsideRepository(sequenceManifestPath, "El manifiesto de secuencia"),
+    assertArea2PrivateInputOrExternalPath(inputPath, "El corpus Area2"),
+    assertArea2PrivateInputOrExternalPath(sequenceManifestPath, "El manifiesto de secuencia"),
     assertOutsideRepository(outputPath, "El paquete COMPRENSIÓN-30"),
     assertOutsideRepository(reportPath, "El informe")
   ]);

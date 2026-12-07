@@ -58,7 +58,7 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
-test("trains on every token of long documents while bounding BPTT to the configured final window",()=>{
+test("trains on every token of long documents with full-sequence BPTT",()=>{
   const longTraining=train.map((item,index)=>({...item,text:Array.from({length:96},(_,token)=>
     token===95?item.label:"contexto-"+index+"-"+token).join(" ")}));
   const model=NarrativeNeuralSequenceEngine.train(longTraining,{
@@ -68,7 +68,7 @@ test("trains on every token of long documents while bounding BPTT to the configu
   assert.equal(report.examplesSeen,16);
   assert.equal(report.sampledExamples,0);
   assert.equal(report.averageTokenCoverage,1);
-  assert.equal(report.truncatedBpttExamples,16);
+  assert.equal(report.fullBpttExamples,16);
   assert.ok(report.trainingTokensPerEpoch>16*8);
   assert.ok(Number.isFinite(report.finalTrainingLoss));
 });

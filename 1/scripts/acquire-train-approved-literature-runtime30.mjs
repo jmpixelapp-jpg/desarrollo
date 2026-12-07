@@ -123,6 +123,43 @@ export async function getBytes(url,label,max=12*1024*1024,deps={}){
   if(!bytes.length||bytes.length>max)fail(label+" size invalid.","SOURCE_SIZE_INVALID");
   return bytes;
  }
+ // Wikimedia's pinned upload host has intermittent Node fetch/TLS failures in hosted runners.
+ // Fall back only for this exact host; enforce HTTPS-only redirects, a byte cap,
+ // final-host identity and private temporary-file cleanup.
+ if(new URL(url).hostname==="upload.wikimedia.org"){
+  let temporaryDirectory=null;
+  try{
+   let bytes,finalUrl;
+   if(typeof deps.wikimediaCurlImpl==="function"){
+    const result=await deps.wikimediaCurlImpl(url.href,max);
+    bytes=result?.bytes;
+    finalUrl=result?.finalUrl;
+   }else{
+    temporaryDirectory=await mkdtemp(path.join(tmpdir(),"runtime30-wikimedia-"));
+    await chmod(temporaryDirectory,0o700);
+    const outputPath=path.join(temporaryDirectory,"source.bin");
+    const response=await execFile("curl",[
+     "--fail","--location","--max-redirs","5","--max-time","90",
+     "--max-filesize",String(max),"--proto","=https","--proto-redir","=https",
+     "--silent","--show-error","--output",outputPath,"--write-out","%{url_effective}",url.href
+    ],{encoding:"utf8",maxBuffer:100000});
+    finalUrl=String(response.stdout??"").trim();
+    bytes=await readFile(outputPath);
+   }
+   if(typeof finalUrl!=="string"||finalUrl.length===0)fail(label+" Wikimedia fallback did not report its final URL.","SOURCE_REDIRECT_INVALID");
+   safeUrl(finalUrl);
+   if(new URL(finalUrl).hostname!==new URL(url).hostname)fail(label+" Wikimedia fallback redirected to an unexpected host.","SOURCE_REDIRECT_INVALID");
+   if(!(bytes instanceof Uint8Array))fail(label+" Wikimedia fallback did not return bytes.","SOURCE_BYTES_INVALID");
+   const fallbackBytes=new Uint8Array(bytes);
+   if(fallbackBytes.length===0||fallbackBytes.length>max)fail(label+" Wikimedia fallback size invalid.","SOURCE_SIZE_INVALID");
+   return fallbackBytes;
+  }catch(error){
+   if(error?.code&&String(error.code).startsWith("SOURCE_"))throw error;
+   lastNetworkError=error;
+  }finally{
+   if(temporaryDirectory)await rm(temporaryDirectory,{recursive:true,force:true});
+  }
+ }
  fail(label+" network acquisition failed after eight bounded attempts: "+String(lastNetworkError?.name??"network error"),"SOURCE_NETWORK_RETRIES_EXHAUSTED");
 }
 async function getText(url,label,max=12*1024*1024,deps={}){

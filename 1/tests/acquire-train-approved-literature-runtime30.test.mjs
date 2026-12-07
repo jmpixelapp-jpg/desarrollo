@@ -24,6 +24,26 @@ test("approved corpus downloads do not retry permanent HTTP failures",async()=>{
  assert.equal(calls,1);
 });
 
+test("Wikimedia upload uses bounded HTTPS-only fallback after Node fetch network errors",async()=>{
+ let calls=0,curlCalls=0;
+ const bytes=await getBytes("https://upload.wikimedia.org/wikipedia/commons/3/33/Si_Djamin_dan_si_Djohan.pdf","Indonesian scan",100,{
+  fetchImpl:async()=>{calls++;throw new TypeError("fetch failed");},
+  sleepImpl:async()=>{},
+  wikimediaCurlImpl:async(url,max)=>{curlCalls++;assert.equal(max,100);return {bytes:new TextEncoder().encode("%PDF-1.4"),finalUrl:url};}
+ });
+ assert.equal(calls,8);
+ assert.equal(curlCalls,1);
+ assert.equal(new TextDecoder().decode(bytes),"%PDF-1.4");
+});
+
+test("Wikimedia fallback rejects redirects outside the pinned upload host",async()=>{
+ await assert.rejects(()=>getBytes("https://upload.wikimedia.org/wikipedia/commons/3/33/Si_Djamin_dan_si_Djohan.pdf","Indonesian scan",100,{
+  fetchImpl:async()=>{throw new TypeError("fetch failed");},
+  sleepImpl:async()=>{},
+  wikimediaCurlImpl:async()=>({bytes:new TextEncoder().encode("%PDF-1.4"),finalUrl:"https://example.org/scan.pdf"})
+ }),{code:"SOURCE_HOST_NOT_ALLOWLISTED"});
+});
+
 test("approved corpus downloads stop after eight bounded network failures",async()=>{
  let calls=0;const delays=[];
  const error=await getBytes("https://raw.githubusercontent.com/owner/repo/file.txt","fixture",100,{

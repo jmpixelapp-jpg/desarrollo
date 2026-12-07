@@ -301,6 +301,149 @@ export function predictRuntime30NextCodePoint(
     .sort((a,b)=>b.score-a.score||compareOrdinal(a.codePoint,b.codePoint)).slice(0,topK);
 }
 
+
+export interface Runtime30NeuralGenerationOptions {
+  /** Must be an exact canonical language tag present in the checkpoint. */
+  readonly languageTag: string;
+  /** Maximum number of generated Unicode code points. Defaults to 64. */
+  readonly maxCodePoints?: number;
+  /** Number of highest-ranked known code points eligible for sampling. Defaults to 5. */
+  readonly topK?: number;
+  /** 0 selects greedy decoding; 0.05–2 uses seeded temperature sampling. */
+  readonly temperature?: number;
+  /** Deterministic sampling seed. Defaults to the checkpoint seed. */
+  readonly seed?: number;
+}
+
+export interface Runtime30NeuralGenerationResult {
+  readonly text: string;
+  readonly generatedCodePoints: number;
+  readonly contextWindowSize: number;
+  readonly stopReason: "max-code-points" | "no-known-candidate";
+  readonly languageTag: string;
+  readonly modelId: string;
+  readonly modelVersion: string;
+  readonly decoding: "greedy" | "seeded-top-k";
+  readonly topK: number;
+  readonly temperature: number;
+  readonly seed: number;
+  readonly limitations: string;
+}
+
+/**
+ * Generate a bounded character-level continuation from the learned next-codepoint
+ * distribution. This is an orthographic baseline, not semantic text generation.
+ * Exact trained language tags are required; base-language fallback is prohibited.
+ */
+export function generateRuntime30NeuralContinuation(
+  checkpoint: Runtime30NeuralCheckpoint,
+  prompt: string,
+  options: Runtime30NeuralGenerationOptions,
+): Runtime30NeuralGenerationResult {
+  validateCheckpoint(checkpoint);
+  if (typeof options !== "object" || options === null) {
+    throw new Error("Neural generation options are required.");
+  }
+  const resolution = resolveLanguageTag(options.languageTag);
+  if (resolution.status !== "catalogued" || resolution.canonicalTag !== options.languageTag) {
+    throw new Error("Neural generation requires an exact canonical RUNTIME-30 language tag.");
+  }
+  if (!checkpoint.languageTags.includes(options.languageTag)) {
+    throw new Error("Neural generation requires an exact trained language embedding; base-language fallback is not allowed.");
+  }
+  if (typeof prompt !== "string") {
+    throw new Error("Neural generation prompt must be a string.");
+  }
+  const normalizedPrompt = normalizeUnicodeCanonical(prompt);
+  const promptPoints = Array.from(normalizedPrompt);
+  if (promptPoints.length === 0) {
+    throw new Error("Neural generation requires a non-empty prompt.");
+  }
+
+  const maxCodePoints = options.maxCodePoints ?? 64;
+  const topK = options.topK ?? 5;
+  const temperature = options.temperature ?? 1;
+  const seed = options.seed ?? checkpoint.seed;
+  if (!Number.isInteger(maxCodePoints) || maxCodePoints < 1 || maxCodePoints > 512) {
+    throw new Error("maxCodePoints must be an integer between 1 and 512.");
+  }
+  if (!Number.isInteger(topK) || topK < 1 || topK > 32) {
+    throw new Error("topK must be an integer between 1 and 32.");
+  }
+  if (!Number.isFinite(temperature) || temperature < 0 || temperature > 2 ||
+      (temperature > 0 && temperature < 0.05)) {
+    throw new Error("temperature must be 0 or between 0.05 and 2.");
+  }
+  if (!Number.isSafeInteger(seed)) {
+    throw new Error("seed must be a safe integer.");
+  }
+
+  // Only the final model window is relevant; the full prompt is not retained.
+  let context = promptPoints.slice(-checkpoint.contextWindowSize).join("");
+  let randomState = seed >>> 0;
+  if (randomState === 0) randomState = 0x6d2b79f5;
+  const random = (): number => {
+    randomState ^= randomState << 13;
+    randomState ^= randomState >>> 17;
+    randomState ^= randomState << 5;
+    return (randomState >>> 0) / 0x1_0000_0000;
+  };
+
+  const generated: string[] = [];
+  let stopReason: Runtime30NeuralGenerationResult["stopReason"] = "max-code-points";
+  for (let index = 0; index < maxCodePoints; index++) {
+    // Ask for a wider candidate pool so the single <unk> token can be excluded.
+    const ranked = predictRuntime30NextCodePoint(checkpoint, context, 32, options.languageTag)
+      .filter(candidate => candidate.codePoint !== "�")
+      .slice(0, topK);
+    if (ranked.length === 0) {
+      stopReason = "no-known-candidate";
+      break;
+    }
+
+    let selected = ranked[0];
+    if (temperature > 0 && ranked.length > 1) {
+      const logWeights = ranked.map(candidate =>
+        Math.log(Math.max(candidate.score, Number.MIN_VALUE)) / temperature
+      );
+      const maximum = Math.max(...logWeights);
+      const weights = logWeights.map(value => Math.exp(value - maximum));
+      const totalWeight = weights.reduce((sum, value) => sum + value, 0);
+      const target = random() * totalWeight;
+      let cumulative = 0;
+      for (let candidateIndex = 0; candidateIndex < ranked.length; candidateIndex++) {
+        cumulative += weights[candidateIndex] ?? 0;
+        if (target < cumulative) {
+          selected = ranked[candidateIndex] ?? ranked[0];
+          break;
+        }
+      }
+    }
+
+    if (!selected) {
+      stopReason = "no-known-candidate";
+      break;
+    }
+    generated.push(selected.codePoint);
+    context += selected.codePoint;
+  }
+
+  return Object.freeze({
+    text: generated.join(""),
+    generatedCodePoints: generated.length,
+    contextWindowSize: checkpoint.contextWindowSize,
+    stopReason,
+    languageTag: options.languageTag,
+    modelId: checkpoint.modelId,
+    modelVersion: checkpoint.modelVersion,
+    decoding: temperature === 0 || topK === 1 ? "greedy" : "seeded-top-k",
+    topK,
+    temperature,
+    seed,
+    limitations: "Character-level next-codepoint continuation only; it does not establish semantic understanding, grammar, factuality, instruction following or fluent language generation.",
+  });
+}
+
 export function serializeRuntime30NeuralCheckpoint(checkpoint: Runtime30NeuralCheckpoint): string {
   validateCheckpoint(checkpoint);
   return JSON.stringify(checkpoint);
@@ -326,6 +469,10 @@ export class Runtime30NeuralEngine implements Runtime30NeuralEngineContract {
     this.modelId = options.checkpoint.modelId;
     this.modelVersion = options.checkpoint.modelVersion;
     this.#topK = options.topK ?? 5;
+  }
+
+  generateContinuation(prompt: string, options: Runtime30NeuralGenerationOptions): Runtime30NeuralGenerationResult {
+    return generateRuntime30NeuralContinuation(this.#checkpoint, prompt, options);
   }
 
   async analyze(request: Runtime30EngineRequest): Promise<Runtime30EngineResponse> {

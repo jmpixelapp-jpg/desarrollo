@@ -280,3 +280,18 @@ test("unfolds same-chapter spans strictly by source offset without future-span l
   assert.equal(report.meanContinuityDepth,8.5);
   assert.equal(model.evaluate(orderedHoldout).examples,16);
 });
+
+
+test("retains repeated identical quotations at distinct offsets in narrative order",()=>{
+  const repeated=train.map((row,index)=>({
+    ...row,text:"Mara recordó la misma promesa.",
+    provenance:{...row.provenance,workId:"repeated-quote-story"},
+    continuity:{continuityId:"repeated-quote-story",sequenceIndex:0,sequenceOffset:index}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(repeated,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301212
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.maximumContinuityDepth,16);
+  assert.equal(report.meanContinuityDepth,8.5);
+});

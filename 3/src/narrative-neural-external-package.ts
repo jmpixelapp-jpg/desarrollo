@@ -67,7 +67,6 @@ const permittedTrainingLicense = (licenseId: string): boolean => {
   // COMPRENSIÓN-30 accepts source-specific licenses only when every rights
   // layer independently confirms training, evaluation and commercial use.
   // Explicitly incompatible or unresolved terms remain blocked.
-  return !terms.some(term => ["UNKNOWN", "UNVERIFIED", "PROBLEM", "NC", "ND"].includes(term)) &&
   const compact = normalized.replace(/[^A-Z0-9]/gu, "");
   return !terms.some(term => ["UNKNOWN", "UNVERIFIED", "PROBLEM", "NC", "ND"].includes(term)) &&
     !compact.includes("NONCOMMERCIAL") && !compact.includes("NODERIVATIVES");

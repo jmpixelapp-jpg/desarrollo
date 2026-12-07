@@ -71,6 +71,7 @@ const MAX_VOCABULARY = 16_384;
 const MAX_EPOCHS = 100;
 const MAX_EMBEDDING_SIZE = 128;
 const SPECIAL = ["<bos>", "<eos>", "<unk>"] as const;
+const compareText = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
 
 function assertRecord(value: unknown, label: string): asserts value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -132,7 +133,7 @@ function makeVocabulary(documents: readonly NeuralTrainingDocument[], maximum: n
     }
   }
   const selected = [...frequencies.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || compareText(a[0], b[0]))
     .slice(0, maximum - SPECIAL.length)
     .map(([character]) => character)
     .sort();

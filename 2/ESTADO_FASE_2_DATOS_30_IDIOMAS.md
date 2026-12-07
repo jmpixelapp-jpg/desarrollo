@@ -1,3 +1,5 @@
+> **ACTUALIZACIÓN DE MOTOR — 2026-12-07:** la evaluación held-out ahora informa métricas por etiqueta BCP-47 exacta de origen (`metricsBySourceLanguageTag`) además de los agregados por tarea. Se añadieron pruebas para `es`, `en`, `es-MX` y `en-GB`. Implementación: commit `8fb3ef3`; pruebas: `57149dd`; documentación: [DATA-252](docs/DATA_252_HELD_OUT_METRICS_BY_EXACT_LANGUAGE_TAG_2026-12-07.md). **Estado de CI posterior: pendiente de confirmar.** Este cambio mejora diagnóstico por variante; no implica cobertura ni competencia en 97 variantes.
+>
 # ACTUALIZACIÓN OPERATIVA — 2026-12-07 (DATA-251 / piloto Tatoeba CC0)
 
 **Trabajo en paralelo:** continúan DATA-30, el motor neuronal y las integraciones Área 2–3 / Áreas 1–2–3. Los resultados siguientes son evidencias de un piloto, no finalización del proyecto.

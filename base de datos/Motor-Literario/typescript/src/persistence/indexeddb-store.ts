@@ -111,7 +111,10 @@ function validateNarrativeDocumentProjectionManifest(
 
 function validateNarrativeNeuralSequenceMemoryKey(key: NarrativeNeuralSequenceMemoryKey): void {
   if (!key || typeof key !== "object") throw new Error("Clave de memoria neuronal narrativa inválida.");
-  for (const [name, value] of Object.entries(key)) {
+  for (const [name, value] of Object.entries({
+    projectId: key.projectId, narrativeId: key.narrativeId, modelVersion: key.modelVersion,
+    language: key.language, variant: key.variant
+  })) {
     if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
       throw new Error("Clave de memoria neuronal narrativa inválida: " + name + ".");
     }
@@ -4466,7 +4469,6 @@ export class IndexedDbProjectStore implements ProjectStore {
         deleted = true;
       };
       request.onerror = () => transaction.abort();
-      transaction.oncomplete = () => resolve();
       transaction.onabort = () => reject(new Error(conflict
         ? "Conflicto CAS: la memoria neuronal cambió antes de reiniciarse."
         : "No se pudo eliminar la memoria neuronal narrativa."));

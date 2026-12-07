@@ -8,8 +8,9 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.4.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
+export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.75 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
@@ -45,8 +46,9 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly taskCounts: Readonly<Record<string, number>>;
   /** Per-task square-root inverse-frequency weights, normalized to mean 1. */
   readonly taskLossWeights: Readonly<Record<string, number>>;
-  /** Per-class square-root inverse-frequency weights, normalized to mean 1 within each task. */
+  /** Per-class inverse-frequency^0.75 weights, normalized to mean 1 within each task. */
   readonly classLossWeights: Readonly<Record<string, number>>;
+  readonly classLossWeightExponent: typeof NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -361,7 +363,7 @@ export class NarrativeNeuralSequenceEngine {
     for(const [task,taskLabels] of labels){
       const raw=Object.fromEntries([...taskLabels].map(label=>{
         const key=task+":"+label;
-        return [key,Math.sqrt(taskCounts[task]!/(taskLabels.size*labelCounts[key]!))];
+        return [key,Math.pow(taskCounts[task]!/(taskLabels.size*labelCounts[key]!),NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT)];
       }));
       const mean=[...taskLabels].reduce((sum,label)=>{
         const key=task+":"+label;
@@ -459,7 +461,7 @@ export class NarrativeNeuralSequenceEngine {
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
-      trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
+      trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,classLossWeightExponent:NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
@@ -469,7 +471,7 @@ export class NarrativeNeuralSequenceEngine {
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
-        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "La pérdida usa ponderación por tarea con raíz cuadrada y ponderación por clase con exponente 0.75 sobre la frecuencia inversa; ambas se normalizan a media 1 para reducir el dominio de clases mayoritarias.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

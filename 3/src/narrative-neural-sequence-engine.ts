@@ -547,8 +547,10 @@ export class NarrativeNeuralSequenceEngine {
     invariant(typeof text==="string"&&text.trim().length>0&&text.length<=16384,"Texto de inferencia vacío o demasiado largo.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task]; invariant(head,"No existe cabeza entrenada para "+task+".");
-    const vectors=tokenize(text,this.#artifact.maxTokens).map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
-    const state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,this.#artifact.hiddenSize);
+    const tokens=tokenizeComplete(text);
+    const state=forwardTokenStrings(tokens,this.#artifact.tokenSize,this.#artifact.seed,
+      this.#artifact.inputWeights,this.#artifact.recurrentWeights,this.#artifact.recurrentBias,
+      this.#artifact.hiddenSize,this.#artifact.maxTokens);
     const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)));
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;

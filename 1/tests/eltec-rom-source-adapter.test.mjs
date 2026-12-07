@@ -52,6 +52,7 @@ test("the ELTeC policy rejects changed pins, unverified text rights and unsuppor
   assert.ok(source);
   assert.throws(() => assertApprovedTestValidationSource({ ...source, blobSha: "0".repeat(40) }), /not pinned|allowlisted/);
   assert.throws(() => assertApprovedTestValidationSource({ ...source, publicDomainVerified: false }), /not pinned|allowlisted/);
+  assert.throws(() => assertApprovedTestValidationSource({ ...source, rightsJurisdiction: "Romania" }), /not pinned|allowlisted/);
   assert.throws(() => assertApprovedTestValidationSource({ ...source, languageTag: "ro-MD" }), /not pinned|allowlisted/);
 });
 

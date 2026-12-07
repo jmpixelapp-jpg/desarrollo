@@ -356,8 +356,8 @@ export function generateRuntime30NeuralContinuation(
   }
   const normalizedPrompt = normalizeUnicodeCanonical(prompt);
   const promptPoints = Array.from(normalizedPrompt);
-  if (promptPoints.length === 0) {
-    throw new Error("Neural generation requires a non-empty prompt.");
+  if (promptPoints.length === 0 || normalizedPrompt.trim().length === 0) {
+    throw new Error("Neural generation requires a non-empty prompt with at least one non-whitespace code point.");
   }
 
   const maxCodePoints = options.maxCodePoints ?? 64;

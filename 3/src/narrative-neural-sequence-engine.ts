@@ -668,13 +668,15 @@ export class NarrativeNeuralSequenceEngine {
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;byLanguage:Readonly<Record<string,Metrics>>;
     byVariant:Readonly<Record<string,Metrics>>;byLanguageVariant:Readonly<Record<string,Metrics>>;
+    /** Per-task metrics for each exact language/variant pair; key: task|language|variant. */
+    byTaskLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
     validateExternalExamples(examples);
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
-    const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={};
+    const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
     let correct=0;
     const add=(target:Record<string,Metrics>,key:string,matched:boolean)=>{
@@ -692,6 +694,7 @@ export class NarrativeNeuralSequenceEngine {
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
+      add(byTaskLanguageVariant,ex.task+"|"+ex.language+"|"+ex.variant,matched);
       const taskMatrix=taskConfusions.get(ex.task)??new Map<string,Map<string,number>>();
       const goldRow=taskMatrix.get(ex.label)??new Map<string,number>();
       goldRow.set(predicted,(goldRow.get(predicted)??0)+1);
@@ -718,7 +721,7 @@ export class NarrativeNeuralSequenceEngine {
       detailedByTask[task]=Object.freeze({...base,macroF1,balancedAccuracy,byLabel:Object.freeze(byLabel)});
     }
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
-      byTask:detailedByTask,byLanguage,byVariant,byLanguageVariant});
+      byTask:detailedByTask,byLanguage,byVariant,byLanguageVariant,byTaskLanguageVariant});
   }
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}

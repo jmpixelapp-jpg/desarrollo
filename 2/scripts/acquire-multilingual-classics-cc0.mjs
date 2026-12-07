@@ -63,6 +63,9 @@ export function validateBrazilPublicDomainReview(review, expectedPath) {
     if (!layer || !["approved", "not-applicable"].includes(layer.status) ||
         typeof layer.licenseId !== "string" || !layer.licenseId.trim() ||
         typeof layer.evidenceUrl !== "string") return false;
+    if (layer.status === "approved" &&
+        !["CC0-1.0", "public-domain", "project-owned-internal"].includes(layer.licenseId)) return false;
+    if (layer.status === "not-applicable" && layer.licenseId !== "not-applicable") return false;
     try {
       if (new URL(layer.evidenceUrl).protocol !== "https:") return false;
     } catch { return false; }

@@ -408,11 +408,15 @@
       ],
       "provenance": "official Tatoeba weekly CC0-only sentence export",
       "restrictions": [
-        "CC0-only file; do not substitute the general CC-BY export",
-        "no audio, usernames, or demographic metadata",
-        "language coverage measured from imported rows; no tag/region inference"
+        "only freshly downloaded official sentences_CC0.csv export; never use the general CC-BY sentences.csv export",
+        "revalidate current export SHA-256 and dataset-version date for every acquisition run",
+        "accept CC0-1.0 sentences only; reject every other license",
+        "map ISO-639-3 only to the exact base language tag in the 30-language catalog; never infer regional variants",
+        "exclude audio, usernames, contributor profiles and demographic metadata",
+        "preserve sentence ID, official per-sentence URL and text SHA-256 in private JSONL",
+        "private staging only; no DATA-30 owned-inventory, original-writing, product-runtime or gold-corpus admission"
       ],
-      "status": "imported-and-trained-provisional-2026-12-03",
+      "status": "approved-cc0-only-current-export",
       "lastImport": {
         "datasetVersion": "2026-12-03",
         "acceptedDocuments": 86952,
@@ -487,7 +491,37 @@
         "trainingOnly": true,
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
-      }
+      },
+      "currentIntakeApproval": {
+        "sourceUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+        "license": "CC0-1.0",
+        "verifiedAt": "2026-12-07",
+        "scope": "freshly-downloaded-current-export-only",
+        "allowedOperations": [
+          "metadata-review",
+          "text-import",
+          "training",
+          "evaluation"
+        ],
+        "languageMapping": "ISO-639-3-to-exact-base-tag-only",
+        "excluded": [
+          "general-CC-BY-export",
+          "audio",
+          "usernames",
+          "speaker-metadata",
+          "demographics"
+        ],
+        "requiredEvidence": [
+          "downloaded-export-sha256",
+          "dataset-version-date",
+          "per-record-sentence-id",
+          "per-record-source-url",
+          "per-record-text-sha256",
+          "private-prepared-jsonl"
+        ]
+      },
+      "blockers": [],
+      "statusNote": "Fresh current-export acquisition and neural training are approved under the source-specific CC0-only controls; historical import receipts remain historical evidence and are not reused as current training input."
     }
   ],
   "storage": {

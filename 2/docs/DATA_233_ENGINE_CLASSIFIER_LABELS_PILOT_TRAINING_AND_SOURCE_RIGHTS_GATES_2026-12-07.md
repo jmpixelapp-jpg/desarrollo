@@ -81,3 +81,26 @@ Pruebas añadidas/actualizadas:
 5. Ampliar fuentes para los idiomas base que faltan, sin violar las exclusiones de derechos.
 6. Añadir supervisión paralela de traducción solo desde corpus completos y autorizados que no dependan de fuentes bloqueadas.
 7. Mantener la puerta 30/30 por objetivo y la verificación de tags regionales exactos para cualquier afirmación de cobertura completa.
+
+
+## 6. Evaluación retenida por tarea
+
+Se incorporó `evaluateData30MultiTask(checkpoint, examples, catalog, {split})` y su integración en `trainFromJsonlFile`:
+- `--dev-file=...` evalúa el conjunto de desarrollo.
+- `--test-file=...` evalúa el conjunto de prueba.
+- Para las dos cabezas clasificadoras informa pérdida, exactitud y cantidad de etiquetas no vistas.
+- Para las siete tareas autoregresivas informa pérdida token-level teacher-forced, precisión de token y exactitud de secuencia.
+- La evaluación no actualiza parámetros y no publica ejemplos ni textos fuente.
+- El workflow conjunto exige que el log contenga la marca `HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE`.
+
+Las métricas de teacher forcing no equivalen a calidad de generación libre. Las etiquetas de evaluación no vistas se contabilizan sin fingir que el clasificador puede predecir clases que no observó durante el entrenamiento.
+
+## 7. Adquisición Tatoeba más reciente
+
+Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759491457  
+Artifact ID: `16033388448`  
+Resultado: SUCCESS, 86.963 oraciones originales CC0, 20/30 idiomas base. Se registraron los conteos por objetivo y split en `2/data/source-manifests/DATA30_SELECTED_PD_CC0_TRAINING_SOURCES_2026-12-06.json`. Diez idiomas base siguen ausentes: `el, fa, id, ko, ro, ta, th, tr, ur, vi`.
+
+## 8. Estado de CI de esta revisión
+
+La ejecución anterior `47759491494` detectó un fixture de prueba que pedía inferencia de una tarea que sí estaba activa. Se corrigió el fixture para comprobar el rechazo de una tarea realmente ausente en un checkpoint de subconjunto. La ejecución estricta posterior `47759645784` está en curso al momento de esta actualización; no se anticipa su resultado.

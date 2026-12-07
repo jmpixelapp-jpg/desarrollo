@@ -69,7 +69,7 @@ test("creates eight project-owned weak labels from each licensed external fragme
   assert.ok(result.examples.every(example=>example.continuity.continuityId===example.provenance.workId));
 });
 
-test("prepares weak annotations from CC0 and attribution licenses but rejects NC/ND",()=>{
+test("prepares weak annotations from PD/CC0 sources and rejects CC-BY or restricted text",()=>{
   const cc0=fragment(0,"train");
   const splitFragments=(first)=>[
     first,fragment(1,"train"),fragment(2,"calibration"),fragment(3,"calibration"),
@@ -78,30 +78,22 @@ test("prepares weak annotations from CC0 and attribution licenses but rejects NC
   const prepared=prepareNarrativeNeuralWeakExternalPackage(splitFragments(cc0),"2026-12-07");
   assert.equal(prepared.examples.length,48);
   assert.ok(prepared.examples.every(example=>example.rightsManifest.textLicenseId==="CC0-1.0"));
-  const ccBy=fragment(0,"train");
-  ccBy.provenance.licenseId="CC-BY-4.0";
-  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
-  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
-  ccBy.rightsManifest.attributionRequired=true;
-  ccBy.rightsManifest.attributionText="Author, title, source URL, CC BY 4.0";
-  ccBy.rightsManifest.rightsLayers[0].attributionRequired=true;
-  ccBy.rightsManifest.rightsLayers[0].attributionText="Author, title, source URL, CC BY 4.0";
-  const attributed=prepareNarrativeNeuralWeakExternalPackage(
-    splitFragments(ccBy),"2026-12-07"
-  );
-  assert.equal(attributed.examples.length,48);
-  assert.equal(attributed.examples.filter(example=>example.rightsManifest.textLicenseId==="CC-BY-4.0").length,8);
-  for (const licenseId of ["CC-BY-NC-4.0","CC-BY-ND-4.0"]) {
+  for (const licenseId of ["CC-BY-4.0","CC-BY-NC-4.0","CC-BY-ND-4.0"]) {
     const restricted=fragment(0,"train");
     restricted.provenance.licenseId=licenseId;
     restricted.rightsManifest.textLicenseId=licenseId;
     restricted.rightsManifest.rightsLayers[0].licenseId=licenseId;
+    if (licenseId==="CC-BY-4.0") {
+      restricted.rightsManifest.attributionRequired=true;
+      restricted.rightsManifest.attributionText="Author, title, source URL, CC BY 4.0";
+      restricted.rightsManifest.rightsLayers[0].attributionRequired=true;
+      restricted.rightsManifest.rightsLayers[0].attributionText="Author, title, source URL, CC BY 4.0";
+    }
     assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
       splitFragments(restricted),"2026-12-07"
     ),/Corpus externo bloqueado/u);
   }
-});
-test("does not relabel weak heuristics as human-gold or accept source-supplied annotation layers",()=>{
+});test("does not relabel weak heuristics as human-gold or accept source-supplied annotation layers",()=>{
   const invalid=fragment(0);
   invalid.rightsManifest.rightsLayers.push(layer("annotation"));
   assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(

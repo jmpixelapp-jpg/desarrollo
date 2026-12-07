@@ -3,7 +3,7 @@
 **Fecha:** 7 de diciembre de 2026  
 **Área:** 2 — DATA-30  
 **Rama de implementación:** \`area2/data241-eltec-rom-intake-20261207\`  
-**Estado:** adquisición completa ejecutada y validada en CI; retención privada persistente y entrenamiento downstream aún pendientes.
+**Estado:** adquisición completa ejecutada y validada en CI; retención persistente pendiente; RUNTIME-30 training gate cerrado por política CC BY 4.0.
 
 ## 1. Fuente fijada
 
@@ -32,7 +32,9 @@ La salida predeterminada se guarda en \`2/.private-training-corpus/eltec-rom/v0.
 
 Este material permanece como **corpus externo**. No aumenta el inventario de originales propios DATA-30, no se presenta como escrito humano del proyecto y no se incorpora al intake de autoría propia. El tag de cobertura es exclusivamente \`ro\`; ninguna variante regional rumana se infiere desde el idioma base.
 
-Los párrafos extraídos pueden servir como texto débilmente supervisado para tareas de escritura/continuación y preparación. No constituyen etiquetas semánticas gold ni prueban comprensión narrativa.
+Los párrafos extraídos sirven actualmente para preparación y controles de calidad de la fuente. No constituyen etiquetas semánticas gold ni prueban comprensión narrativa.
+
+**Restricción de entrenamiento:** el registro vigente de RUNTIME-30 en `1/data/external-corpus/authorized-literature-sources-v1.json` incluye `CC-BY-4.0` en su lista de licencias denegadas. Por eso DATA-241 declara este conjunto como candidato de datos externos preparado, no como entrada aprobada para entrenamiento neuronal. La transferencia al motor permanece bloqueada hasta que se revise por obra el dominio público subyacente y Área 1 admita expresamente la base jurídica, sin contradecir su política vigente.
 
 ## 4. Pruebas incorporadas
 
@@ -74,4 +76,4 @@ La adquisición se realizó en almacenamiento temporal del runner y el workflow 
 - [ ] Entregar los registros admitidos al formato de entrenamiento/consumo acordado con RUNTIME-30, mediante contrato versionado; no importar código ni modelos de terceros.
 - [ ] Mantener separada la cobertura de rumano base de la cobertura de variantes regionales.
 
-**No declarar:** adquisición total, entrenamiento, mejora neuronal, comprensión rumana ni cobertura de variantes hasta que existan ejecuciones y evidencias específicas que lo demuestren.
+**No declarar:** entrenamiento, mejora neuronal, comprensión rumana ni cobertura de variantes. Los 95 documentos son una fuente externa rumana preparada; no se admiten en RUNTIME-30 mientras CC-BY-4.0 permanezca denegada y falte la revisión jurídica por obra.

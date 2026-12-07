@@ -31,9 +31,22 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Acquire source-pinned CC0 literary documents with per-book rights and exact locale gates
+      - name: Check private Brazil per-layer rights review register
+        id: brazil_rights
+        shell: bash
+        run: |
+          REGISTER="2/.private-training-corpus/sources/multilingual-classics-cc0/BRAZIL-PD-REVIEWS.json"
+          if [ -s "$REGISTER" ]; then
+            echo "approved=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "BLOCKED: Brazil per-layer review register is absent; literary acquisition and training are skipped."
+          fi
+      - name: Acquire source-pinned literary documents after Brazil rights approval
+        if: steps.brazil_rights.outputs.approved == 'true'
         run: node 2/scripts/acquire-multilingual-classics-cc0.mjs | tee "$RUNNER_TEMP/data30-classics-acquisition.json"
       - name: Verify acquisition evidence and seven explicitly limited objectives
+        if: steps.brazil_rights.outputs.approved == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -51,24 +64,22 @@ jobs:
           console.log(JSON.stringify({acceptedDocuments:m.acceptedDocuments,acceptedLocales:m.acceptedLocales.length,missingExactTargetLocales:m.missingExactTargetLocales,taskCounts:m.taskCounts,splits:m.splits,supervision:m.supervision},null,2));
           NODE
       - name: Train the shared engine on acquired original literary texts (seven weakly supervised objectives)
+        if: steps.brazil_rights.outputs.approved == 'true'
         run: |
           set -euo pipefail
           node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/multilingual-classics-cc0/train.jsonl --allow-task-subset --epochs=3 --embedding-size=16 --max-vocabulary=2048 --max-target-tokens=64 --learning-rate=0.01 --seed=DATA30-MULTILINGUAL-CLASSICS-CC0-v1 --provenance=CC0-multilingual-classics-source-pinned-weak-proxy-supervision --includes-machine-derived-proxies --supervision-profile=metadata-labels-and-machine-derived-weak-proxies 2>&1 | tee "$RUNNER_TEMP/data30-classics-training.log"
           CHECKPOINT="$(find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | sort | tail -n 1)"
           test -n "$CHECKPOINT"
           grep -q '"trainingMode": "shared-parameter-task-subset"' "$RUNNER_TEMP/data30-classics-training.log"
-          cp "$CHECKPOINT" "$RUNNER_TEMP/"
-          cp 2/.private-training-corpus/sources/multilingual-classics-cc0/ACQUISITION-MANIFEST.json "$RUNNER_TEMP/"
-      - name: Publish checkpoint and non-text provenance evidence
+      - name: Publish privacy-safe aggregate report only
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-multilingual-classics-cc0-training-${{ github.run_id }}
+          name: data30-multilingual-classics-cc0-aggregate-report-${{ github.run_id }}
           path: |
-            ${{ runner.temp }}/data30-multitask-*.json
-            ${{ runner.temp }}/ACQUISITION-MANIFEST.json
             ${{ runner.temp }}/data30-classics-acquisition.json
             ${{ runner.temp }}/data30-classics-training.log
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
       - name: Remove private source text, splits and local checkpoints
         if: always()

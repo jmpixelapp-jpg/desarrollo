@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * DATA-30 source-pinned CC0 literary corpus intake.
- * Imports only exact target locales, per-book US public-domain declarations,
- * repository CC0 content declaration, and books without quality/sacred flags.
+ * Imports only exact target locales with independent Brazil rights approval
+ * for every relevant layer, plus the pinned source checks.
  * Machine-derived task proxies are explicitly weak supervision, never gold.
  */
 import { createHash } from "node:crypto";
@@ -42,16 +42,65 @@ function parseFrontmatter(text) {
   };
   return { language: get("language"), title: get("title"), author: get("author"), license: get("license"), source: get("source"), source_url: get("source_url") };
 }
-export function selectEligibleBooks(manifest, targetTags) {
+const REQUIRED_BRAZIL_RIGHTS_LAYERS = Object.freeze([
+  "underlying-work", "edition", "translation", "transcription",
+  "dataset-compilation", "annotations"
+]);
+const REQUIRED_PERMISSIONS = Object.freeze([
+  "download", "storage", "processing", "training", "evaluation", "commercialUse"
+]);
+
+export function validateBrazilPublicDomainReview(review, expectedPath) {
+  if (!review || review.path !== expectedPath || review.status !== "approved" ||
+      review.jurisdiction !== "Brazil" || typeof review.reviewId !== "string" ||
+      !review.reviewId.trim() || typeof review.reviewerReference !== "string" ||
+      !review.reviewerReference.trim() || typeof review.reviewedAt !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt) ||
+      typeof review.method !== "string" || !review.method.trim()) return false;
+  if (!review.layers || typeof review.layers !== "object" || Array.isArray(review.layers)) return false;
+  return REQUIRED_BRAZIL_RIGHTS_LAYERS.every(layerName => {
+    const layer = review.layers[layerName];
+    if (!layer || !["approved", "not-applicable"].includes(layer.status) ||
+        typeof layer.licenseId !== "string" || !layer.licenseId.trim() ||
+        typeof layer.evidenceUrl !== "string") return false;
+    if (layer.status === "approved" &&
+        !["CC0-1.0", "public-domain", "project-owned-internal"].includes(layer.licenseId)) return false;
+    if (layer.status === "not-applicable" && layer.licenseId !== "not-applicable") return false;
+    try {
+      if (new URL(layer.evidenceUrl).protocol !== "https:") return false;
+    } catch { return false; }
+    if (layer.status === "not-applicable") return typeof layer.reason === "string" && layer.reason.trim().length > 0;
+    if (!layer.rightsReview || layer.rightsReview.status !== "approved" ||
+        layer.rightsReview.jurisdiction !== "Brazil" ||
+        layer.rightsReview.reviewerReference !== review.reviewerReference ||
+        layer.rightsReview.reviewedAt !== review.reviewedAt ||
+        typeof layer.rightsReview.method !== "string" || !layer.rightsReview.method.trim()) return false;
+    try {
+      if (new URL(layer.rightsReview.evidenceUrl).protocol !== "https:") return false;
+    } catch { return false; }
+    if (!layer.permissions || REQUIRED_PERMISSIONS.some(permission => layer.permissions[permission] !== true)) return false;
+    return typeof layer.attributionRequired === "boolean";
+  });
+}
+
+export function selectEligibleBooks(manifest, targetTags, brazilRightsReviews = []) {
   assert(manifest && manifest.corpus === "multilingual-classics-markdown" && Array.isArray(manifest.books), "unexpected source manifest");
+  assert(Array.isArray(brazilRightsReviews), "Brazil rights review register must be an array");
+  const seenReviewPaths = new Set();
+  for (const review of brazilRightsReviews) {
+    if (typeof review?.path !== "string" || !review.path.trim()) continue;
+    assert(!seenReviewPaths.has(review.path), "duplicate Brazil rights review path: " + review.path);
+    seenReviewPaths.add(review.path);
+  }
   const targets = targetTags instanceof Set ? targetTags : new Set(targetTags);
+  const approvedPaths = new Set(brazilRightsReviews
+    .filter(review => validateBrazilPublicDomainReview(review, review?.path))
+    .map(review => review.path));
   return manifest.books.filter(book =>
     book && typeof book.path === "string" && targets.has(book.locale) &&
     book.language === book.locale && book.license === "Public domain in the United States" &&
+    approvedPaths.has(book.path) &&
     !Object.hasOwn(book, "text_quality") && !Object.hasOwn(book, "sacred_text") &&
-    // A repository-wide CC0 declaration must not silently erase an explicitly
-    // disclosed third-party scholarly/editorial layer. Exclude records whose
-    // own provenance says such a layer may subsist until that layer is cleared.
     !/CC\s*BY|CC-BY|Creative Commons Attribution|Old Tibetan Documents Online|editorial layer may subsist|twentieth-century scholarly edition/iu.test(String(book.source_note ?? "") + " " + String(book.source ?? ""))
   ).map(book => ({ ...book, path: safePath(book.path) }));
 }
@@ -90,6 +139,15 @@ async function writePrivate(path, value) {
 export async function acquireMultilingualClassics({ fetchImpl = globalThis.fetch, outputRoot = PRIVATE_ROOT } = {}) {
   assert(typeof fetchImpl === "function", "fetch implementation required");
   const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const rightsRegisterPath = resolve(outputRoot, "BRAZIL-PD-REVIEWS.json");
+  let rightsRegisterBytes;
+  try { rightsRegisterBytes = await readFile(rightsRegisterPath); }
+  catch { throw new Error("Brazil rights review register is missing; no literary document may be admitted without independent per-layer approval in Brazil."); }
+  const rightsRegisterText = new TextDecoder("utf-8", { fatal: true }).decode(rightsRegisterBytes);
+  const rightsRegister = JSON.parse(rightsRegisterText);
+  assert(rightsRegister.schemaVersion === "data30-brazil-public-domain-reviews-v1" &&
+    rightsRegister.jurisdiction === "Brazil" && Array.isArray(rightsRegister.reviews),
+    "Brazil rights review register schema or jurisdiction is invalid");
   const [manifestBytes, licenseBytes, readmeBytes, corpusBytes] = await Promise.all([
     fetchText("manifest.json", fetchImpl), fetchText("LICENSE", fetchImpl),
     fetchText("README.md", fetchImpl), fetchText("CORPUS.md", fetchImpl)
@@ -102,7 +160,7 @@ export async function acquireMultilingualClassics({ fetchImpl = globalThis.fetch
   assert(corpusText.includes("Each `.md` file") && corpusText.includes("US public-domain license declaration"), "corpus inventory does not declare per-book public-domain status");
   const manifestText = new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes);
   const manifest = JSON.parse(manifestText);
-  const selected = selectEligibleBooks(manifest, new Set(catalog.targets.map(x => x.languageTag)));
+  const selected = selectEligibleBooks(manifest, new Set(catalog.targets.map(x => x.languageTag)), rightsRegister.reviews);
   const partitioned = partitionBooks(selected);
   const docs = [], rejected = Object.create(null), records = [];
   for (const item of partitioned) {
@@ -125,7 +183,9 @@ export async function acquireMultilingualClassics({ fetchImpl = globalThis.fetch
         textSha256: sha256(body), byteLength: bytes.byteLength });
       records.push({ documentId, path: item.path, locale: item.locale, baseLanguage: target.baseLanguage,
         title: item.title, author: item.author, source: item.source, sourceUrl: item.source_url,
-        sourceLicenseDeclaration: item.license, repositoryLicense: SOURCE_LICENSE, split: item.split,
+        sourceLicenseDeclaration: item.license, repositoryLicense: SOURCE_LICENSE,
+        brazilRightsReviewId: rightsRegister.reviews.find(review => review.path === item.path).reviewId,
+        split: item.split,
         byteLength: bytes.byteLength, textCodePoints: codePoints, textSha256: sha256(body) });
     } catch (error) { rejected[item.path] = String(error.message ?? error).slice(0, 300); }
   }
@@ -156,6 +216,8 @@ export async function acquireMultilingualClassics({ fetchImpl = globalThis.fetch
     sourceRepository: SOURCE_REPOSITORY, sourceRevision: SOURCE_REVISION,
     sourceLicense: SOURCE_LICENSE, sourceManifestSha256: sha256(manifestBytes), sourceLicenseSha256: sha256(licenseBytes),
     sourceReadmeSha256: sha256(readmeBytes), sourceCorpusInventorySha256: sha256(corpusBytes),
+    brazilRightsReviewRegisterSha256: sha256(rightsRegisterBytes), brazilRightsReviewRegisterId: rightsRegister.registerId ?? null,
+    rightsJurisdiction: "Brazil", rightsReviewPolicy: "independent approval required for all six layers per book",
     targetRegistryId: catalog.catalogSource, targetBaseLanguageCount: 30, targetVariantCount: 97,
     manifestBooks: manifest.bookCount, manifestLocales: manifest.localeCount,
     selectedEligibleBooks: selected.length, acceptedDocuments: docs.length,

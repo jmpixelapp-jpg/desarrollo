@@ -35,7 +35,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 concurrency:
   group: data30-mixed-nine-objective-joint-training-v2
   cancel-in-progress: false
@@ -54,117 +53,19 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Wait for five core PD/CC0 source artifacts (UN, Wikidata, Lexemes, exact Wikidata tags and Tatoeba CC0 original sentences). Scripture corpora and PleIAs remain optional supplements.
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Require a privately mounted nine-objective DATA-30 package
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated" "$RUNNER_TEMP/data30/sources/un" "$RUNNER_TEMP/data30/sources/wikidata" "$RUNNER_TEMP/data30/sources/wikidata-lexemes" "$RUNNER_TEMP/data30/sources/pleias" "$RUNNER_TEMP/data30/sources/wikidata-tags" "$RUNNER_TEMP/data30/sources/tatoeba"
-          : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/train.jsonl"
-          : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/dev.jsonl"
-          : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/test.jsonl"
-          chmod 700 "$RUNNER_TEMP/data30"
-          declare -A RUN_IDS
-          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-wikidata-language-tags.yml" "data30-acquire-tatoeba-cc0.yml")
-          for attempt in $(seq 1 120); do
-            all_ready=true
-            for workflow in "${WORKFLOWS[@]}"; do
-              response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=$GITHUB_REF_NAME&per_page=20")"
-              latest_success="$(jq -c '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_branch == env.GITHUB_REF_NAME and .status == "completed" and .conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$response")"
-              latest_active="$(jq -c '[.workflow_runs[] | select((.event == "push" or .event == "workflow_dispatch") and .head_branch == env.GITHUB_REF_NAME and .status != "completed")] | sort_by(.created_at) | last // empty' <<< "$response")"
-              if [[ -n "$latest_active" ]]; then
-                active_created="$(jq -r '.created_at' <<< "$latest_active")"
-                success_created=""
-                if [[ -n "$latest_success" ]]; then success_created="$(jq -r '.created_at' <<< "$latest_success")"; fi
-                if [[ -z "$latest_success" || "$active_created" > "$success_created" ]]; then
-                  all_ready=false
-                  continue
-                fi
-              fi
-              if [[ -z "$latest_success" ]]; then
-                echo "::error::No successful or active source acquisition found for $workflow."
-                exit 1
-              fi
-              run_id="$(jq -r '.id' <<< "$latest_success")"
-              RUN_IDS["$workflow"]="$run_id"
-            done
-            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 5 ]]; then break; fi
-            if [[ "$attempt" -eq 120 ]]; then
-              echo "::error::Timed out waiting for the five required PD/CC0 source acquisition workflows."
-              exit 1
-            fi
-            sleep 30
-          done
-          download_artifact() {
-            local workflow="$1" run_id="$2" destination="$3"
-            local artifacts name
-            artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts")"
-            name="$(jq -r '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .name // empty' <<< "$artifacts")"
-            if [[ -z "$name" ]]; then echo "::error::No unexpired artifact for $workflow run $run_id"; exit 1; fi
-            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$destination"
-            echo "Downloaded $workflow run $run_id artifact $name"
-          }
-          download_artifact "data30-acquire-un-corpus.yml" "${RUN_IDS[data30-acquire-un-corpus.yml]}" "$RUNNER_TEMP/data30/sources/un"
-          download_artifact "data30-acquire-wikidata.yml" "${RUN_IDS[data30-acquire-wikidata.yml]}" "$RUNNER_TEMP/data30/sources/wikidata"
-          download_artifact "data30-acquire-wikidata-lexemes.yml" "${RUN_IDS[data30-acquire-wikidata-lexemes.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"
-          download_artifact "data30-acquire-wikidata-language-tags.yml" "${RUN_IDS[data30-acquire-wikidata-language-tags.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-tags"
-          download_artifact "data30-acquire-tatoeba-cc0.yml" "${RUN_IDS[data30-acquire-tatoeba-cc0.yml]}" "$RUNNER_TEMP/data30/sources/tatoeba"
-      - name: Resolve source task datasets and build one balanced nine-task dataset
-        shell: bash
-        run: |
-          set -euo pipefail
-          find_one() {
-            local root="$1" pattern="$2"
-            local matches
-            matches="$(find "$root" -type f -path "$pattern" -print)"
-            local count
-            count="$(printf '%s\n' "$matches" | sed '/^$/d' | wc -l)"
-            if [[ "$count" -ne 1 ]]; then echo "::error::Expected one file matching $pattern under $root, found $count"; exit 1; fi
-            printf '%s\n' "$matches"
-          }
-          UD_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/ud" '*/source-annotated/train.jsonl')"
-          UN_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/un" '*/translation-source-annotated/train.jsonl')"
-          WIKI_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata" '*/semantic-relations/train.jsonl')"
-          UD_DIR="$(dirname "$UD_TRAIN")"
-          UN_DIR="$(dirname "$UN_TRAIN")"
-          WIKI_DIR="$(dirname "$WIKI_TRAIN")"
-          LEXEME_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-lexemes" '*/train.jsonl')"
-          LEXEME_DIR="$(dirname "$LEXEME_TRAIN")"
-          WIKIDATA_TAG_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/wikidata-tags" "*/train.jsonl")"
-          WIKIDATA_TAG_DIR="$(dirname "$WIKIDATA_TAG_TRAIN")"
-          TATOEBA_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/tatoeba" "*/train.jsonl")"
-          TATOEBA_DIR="$(dirname "$TATOEBA_TRAIN")"
-          PLEIAS_DIR="-"
-          PLEIAS_RUN_ID=""
-          for pleias_attempt in $(seq 1 20); do
-            PLEIAS_RESPONSE="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/data30-acquire-pleias-cc0-parquet.yml/runs?branch=$GITHUB_REF_NAME&per_page=20")"
-            PLEIAS_SUCCESS="$(jq -c '[.workflow_runs[] | select(.head_branch == env.GITHUB_REF_NAME and .status == "completed" and .conclusion == "success")] | sort_by(.created_at) | last // empty' <<< "$PLEIAS_RESPONSE")"
-            PLEIAS_ACTIVE="$(jq -c '[.workflow_runs[] | select(.head_branch == env.GITHUB_REF_NAME and .status != "completed")] | sort_by(.created_at) | last // empty' <<< "$PLEIAS_RESPONSE")"
-            if [[ -n "$PLEIAS_ACTIVE" ]]; then
-              active_created="$(jq -r '.created_at' <<< "$PLEIAS_ACTIVE")"
-              success_created=""
-              if [[ -n "$PLEIAS_SUCCESS" ]]; then success_created="$(jq -r '.created_at' <<< "$PLEIAS_SUCCESS")"; fi
-              if [[ -z "$PLEIAS_SUCCESS" || "$active_created" > "$success_created" ]]; then
-                sleep 30
-                continue
-              fi
-            fi
-            if [[ -n "$PLEIAS_SUCCESS" ]]; then
-              PLEIAS_RUN_ID="$(jq -r '.id' <<< "$PLEIAS_SUCCESS")"
-            fi
-            break
-          done
-          if [[ -n "$PLEIAS_RUN_ID" ]] && gh run download "$PLEIAS_RUN_ID" --dir "$RUNNER_TEMP/data30/sources/pleias"; then
-            if PLEIAS_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/pleias" "*/task-examples/train.jsonl" 2>/dev/null)"; then
-              PLEIAS_DIR="$(dirname "$PLEIAS_TRAIN")"
-              echo "Optional verified PleIAs Public Domain/CC0 shard artifact included from run $PLEIAS_RUN_ID."
-            fi
-          else
-            echo "::notice::No successful, individually Public Domain/CC0-verified PleIAs shard is available; Tatoeba supplies the weak intra-sentence context objective."
+          ROOT="2/.private-training-corpus/neural-engine/nine-objective-mixed"
+          if [[ ! -s "$ROOT/train.jsonl" || ! -s "$ROOT/dev.jsonl" || ! -s "$ROOT/test.jsonl" ]]; then
+            echo "::error::Joint nine-objective training is blocked: the private train/dev/test package is not mounted. Public GitHub Actions artifacts are no longer used to transport corpus text or examples. Mount the independently rights-reviewed package through an authorized private runner/storage integration."
+            exit 1
           fi
-          BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$WIKIDATA_TAG_DIR" "$LEXEME_DIR" "$PLEIAS_DIR" "$TATOEBA_DIR" "-" "-")
-          node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
+          mkdir -p "$RUNNER_TEMP/data30"
+          chmod 700 "$RUNNER_TEMP/data30"
+          echo "DATASET_ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "DATASET=$ROOT/train.jsonl" >> "$GITHUB_ENV"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"
       - name: Record per-task coverage without blocking experimental pretraining
@@ -185,17 +86,15 @@ jobs:
           for task in language-recognition morphology syntax semantics context comprehension generation translation regional-variant; do
             grep -q "\"$task\"" "$RUNNER_TEMP/data30/mixed-training.log"
           done
-          cp "$CHECKPOINT" "$RUNNER_TEMP/data30/"
-          cp 2/.private-training-corpus/neural-engine/nine-objective-mixed/MIXED-NINE-TASK-MANIFEST.json "$RUNNER_TEMP/data30/"
-      - name: Publish checkpoint, mixed dataset manifest, audit and training evidence
+          echo "Checkpoint remains on the ephemeral runner and will not be published."
+      - name: Publish aggregate evaluation evidence only
         uses: actions/upload-artifact@v4
         with:
-          name: data30-shared-nine-objective-initial-experimental-pretraining-${{ github.run_id }}
+          name: data30-shared-nine-objective-aggregate-report-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/data30/mixed-audit.json
+            ${{ runner.temp }}/data30/pilot-coverage.json
             ${{ runner.temp }}/data30/mixed-training.log
-            ${{ runner.temp }}/data30/MIXED-NINE-TASK-MANIFEST.json
-            ${{ runner.temp }}/data30/data30-multitask-*.json
           if-no-files-found: error
           retention-days: 30
       - name: Remove local private sources, datasets and checkpoints

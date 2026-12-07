@@ -1,0 +1,38 @@
+name: Purge public DATA-30 corpus and checkpoint artifacts
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/purge-public-data30-artifacts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    name: Delete previously published private DATA-30 outputs
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Delete all previously published DATA-30 artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact_ids="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" | jq -r '[.[] | .artifacts[] | select(.name | startswith("data30-")) | .id] | unique | .[]')"
+          if [[ -z "$artifact_ids" ]]; then
+            echo "No public DATA-30 artifacts remain."
+            exit 0
+          fi
+          count=0
+          while IFS= read -r artifact_id; do
+            [[ -n "$artifact_id" ]] || continue
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}" >/dev/null
+            count=$((count + 1))
+          done <<< "$artifact_ids"
+          echo "Deleted $count public DATA-30 artifacts, including source packages, task datasets, manifests and checkpoints."

@@ -116,7 +116,7 @@ jobs:
             epochs: training?.metadata?.epochs ?? 0,
             metrics: training?.metrics ?? [],
             heldOutEvaluation: training?.evaluation ?? {},
-            checkpointPath: training?.checkpointPath ?? null,
+            checkpointCreated: Boolean(training?.checkpointPath),
             supervision: "machine-derived weak continuation",
             rawTextIncluded: false,
             note: "A Romanian+eight-MOT+Tamil generation-only pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
@@ -125,18 +125,12 @@ jobs:
           console.log(JSON.stringify(report,null,2));
           NODE
 
-      - name: Upload checkpoint and privacy-safe report
+      - name: Upload aggregate report only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-romanian-mot-eight-plus-tamil-cc0-generation-pilot
-          path: |
-            2/.private-training-corpus/neural-engine/data30-multitask-*.json
-            2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json
-            2/.private-training-corpus/external/mot-v1.11/MOT-V1.11-INTAKE-MANIFEST.json
-            2/.private-training-corpus/external/mozhi-tamil/MOZHI-TAMIL-CC0-INTAKE-MANIFEST.json
-            ${{ runner.temp }}/data30-romanian-mot-summary.json
-            ${{ runner.temp }}/data30-romanian-mot-eight-plus-tamil-training.json
+          name: data30-romanian-mot-aggregate-report
+          path: ${{ runner.temp }}/data30-romanian-mot-summary.json
           if-no-files-found: warn
           retention-days: 30
 
@@ -206,7 +200,7 @@ jobs:
             epochs: training?.metadata?.epochs ?? 0,
             metrics: training?.metrics ?? [],
             heldOutEvaluation: training?.evaluation ?? {},
-            checkpointPath: training?.checkpointPath ?? null,
+            checkpointCreated: Boolean(training?.checkpointPath),
             rawTextIncluded: false,
             limitations: [
               "Tatoeba supplies original CC0 sentences, not parallel translation pairs.",
@@ -219,16 +213,12 @@ jobs:
           console.log(JSON.stringify(report, null, 2));
           NODE
 
-      - name: Upload Tatoeba checkpoint and privacy-safe report
+      - name: Upload Tatoeba aggregate report only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-tatoeba-cc0-multilingual-five-task-pilot
-          path: |
-            2/.private-training-corpus/neural-engine/data30-multitask-*.json
-            2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/ACQUISITION-MANIFEST.json
-            ${{ runner.temp }}/data30-tatoeba-summary.json
-            ${{ runner.temp }}/data30-tatoeba-training.json
+          name: data30-tatoeba-aggregate-report
+          path: ${{ runner.temp }}/data30-tatoeba-summary.json
           if-no-files-found: warn
           retention-days: 30
 
@@ -248,18 +238,33 @@ jobs:
       - name: Install Folder 2 dependencies
         run: npm install --prefix 2 --no-audit --no-fund
 
-      - name: Test source selection and rights gates
+      - name: Test source selection and Brazil rights gates
         run: node --test 2/tests/acquire-multilingual-classics-cc0.test.mjs
 
-      - name: Acquire pinned CC0 repository and per-book public-domain texts
+      - name: Check private Brazil rights review register
+        id: brazil_rights
+        shell: bash
+        run: |
+          REGISTER="2/.private-training-corpus/sources/multilingual-classics-cc0/BRAZIL-PD-REVIEWS.json"
+          if [ -s "$REGISTER" ]; then
+            echo "approved=true" >> "$GITHUB_OUTPUT"
+            echo "A private review register is present; the acquisition script will validate all six layers and permissions."
+          else
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "BLOCKED: no independently reviewed Brazil per-layer rights register is mounted. Literary acquisition and training are skipped."
+          fi
+
+      - name: Acquire Brazil-reviewed literary texts
+        if: steps.brazil_rights.outputs.approved == 'true'
         run: node 2/scripts/acquire-multilingual-classics-cc0.mjs
 
       - name: Train and evaluate seven-task exact-variant literary pilot
+        if: steps.brazil_rights.outputs.approved == 'true'
         run: |
           TRAIN="2/.private-training-corpus/sources/multilingual-classics-cc0/train.jsonl"
           DEV="2/.private-training-corpus/sources/multilingual-classics-cc0/dev.jsonl"
           TEST="2/.private-training-corpus/sources/multilingual-classics-cc0/test.jsonl"
-          ARGS=("$TRAIN" --allow-task-subset --epochs=2 --embedding-size=8 --max-vocabulary=256 --seed=DATA30-MULTILINGUAL-CLASSICS-CC0-20261207 --provenance=tideswellgroup-multilingual-classics-markdown-pinned-CC0-plus-per-book-US-public-domain --supervision-profile=metadata-labels-and-machine-derived-seven-task-proxies)
+          ARGS=("$TRAIN" --allow-task-subset --epochs=2 --embedding-size=8 --max-vocabulary=256 --seed=DATA30-MULTILINGUAL-CLASSICS-CC0-20261207 --provenance=tideswellgroup-multilingual-classics-markdown-pinned-CC0-plus-Brazil-reviewed-per-layer-rights --supervision-profile=metadata-labels-and-machine-derived-seven-task-proxies)
           if [ -s "$DEV" ]; then ARGS+=("--dev-file=$DEV"); fi
           if [ -s "$TEST" ]; then ARGS+=("--test-file=$TEST"); fi
           node 2/scripts/data30-multitask-neural-engine.mjs "${ARGS[@]}" > "$RUNNER_TEMP/data30-multilingual-classics-training.json"
@@ -281,6 +286,7 @@ jobs:
           const t=readJson(tp);
           const report={
             source:m?.sourceRepository??"tideswellgroup/multilingual-classics-markdown",
+            rightsReviewStatus:m?.rightsJurisdiction === "Brazil" ? "BRAZIL_PER_LAYER_REVIEW_REGISTER_ACCEPTED" : "BLOCKED_BRAZIL_RIGHTS_REVIEW_REGISTER_MISSING_OR_UNVERIFIED",
             pinnedRevision:m?.sourceRevision??"9b46e42725b2a7409d057eed93498682a3801099",
             repositoryLicense:m?.sourceLicense??"CC0-1.0",
             selectedEligibleBooks:m?.selectedEligibleBooks??0,
@@ -295,10 +301,10 @@ jobs:
             trainingExampleCount:t?.metadata?.trainingExampleCount??0,
             metrics:t?.metrics??[],
             heldOutEvaluation:t?.evaluation??{},
-            checkpointPath:t?.checkpointPath??null,
+            checkpointCreated:Boolean(t?.checkpointPath),
             rawTextIncluded:false,
             limitations:[
-              "The source requires both repository CC0 verification and per-book US public-domain declarations.",
+              "The source requires a private, independently approved Brazil rights review for every applicable layer; missing evidence blocks acquisition and training.",
               "Weak proxy objectives and metadata labels are not expert gold annotations.",
               "This pilot does not establish full 30-language, 97-variant or nine-task completion."
             ]
@@ -307,15 +313,11 @@ jobs:
           console.log(JSON.stringify(report,null,2));
           NODE
 
-      - name: Upload private checkpoint and privacy-safe multilingual report
+      - name: Upload multilingual aggregate report only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-multilingual-classics-cc0-seven-task-pilot
-          path: |
-            2/.private-training-corpus/neural-engine/data30-multitask-*.json
-            2/.private-training-corpus/sources/multilingual-classics-cc0/ACQUISITION-MANIFEST.json
-            ${{ runner.temp }}/data30-multilingual-classics-summary.json
-            ${{ runner.temp }}/data30-multilingual-classics-training.json
+          name: data30-multilingual-classics-aggregate-report
+          path: ${{ runner.temp }}/data30-multilingual-classics-summary.json
           if-no-files-found: warn
           retention-days: 30

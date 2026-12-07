@@ -97,13 +97,6 @@ jobs:
           console.log(JSON.stringify({status:m.status,editionCount:m.acceptedVersions.length,baseLanguages:[...new Set(m.acceptedVersions.map(x=>x.languageTag))],taskCounts:m.taskCounts,pairCount:m.pairStats.length}));
           NODE
 
-      - name: Publish source-verified PD Bible task examples
-        uses: actions/upload-artifact@v4
-        with:
-          name: data30-midvash-pd-bible-task-examples-${{ github.run_id }}
-          path: ${{ runner.temp }}/data30/midvash-bible/*
-          if-no-files-found: error
-          retention-days: 14
 
       - name: Remove private source checkout and staged files
         if: always()

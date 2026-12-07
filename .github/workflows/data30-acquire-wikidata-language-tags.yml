@@ -48,14 +48,7 @@ jobs:
             taskCounts:m.taskCounts,missingTags:m.missingExactTags
           },null,2));
           NODE
-      - uses: actions/upload-artifact@v4
-        with:
-          name: data30-wikidata-exact-language-tags-${{ github.run_id }}
-          path: |
-            2/.private-training-corpus/sources/wikidata-language-tags/ACQUISITION-MANIFEST.json
-            2/.private-training-corpus/sources/wikidata-language-tags/*.jsonl
-          if-no-files-found: error
-          retention-days: 30
+
       - name: Remove local private data
         if: always()
         run: rm -rf 2/.private-training-corpus

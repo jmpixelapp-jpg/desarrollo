@@ -20,3 +20,9 @@ No se modifica la validación de producción ni se rebajan los requisitos epist�
 - Corrección de fixture implementada.
 - CI pendiente.
 - Esta corrección solo resuelve el helper de este archivo; no se atribuye que solucione las demás fallas de Motor Literario.
+
+## Segunda corrección de fixture detectada en CI
+
+La misma suite identificó además que `narrative-open-thread-audit.test.mjs` contenía cuatro cadenas de prueba con saltos de párrafo literales dentro de comillas dobles, lo que provocaba `SyntaxError: Invalid or unexpected token` antes de ejecutar las pruebas del archivo. Se sustituyeron por escapes explícitos `\\n\\n`, conservando exactamente el texto y offsets esperados. La validación de producción no se modifica.
+
+Ambas correcciones son de fixtures de prueba; el CI de la rama sigue pendiente. No se afirma que resuelvan las demás fallas del Motor Literario.

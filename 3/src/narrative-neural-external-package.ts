@@ -234,9 +234,9 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     const representationLayers = layers.filter(layer =>
       layer.layer === "edition" || layer.layer === "translation" || layer.layer === "transcription");
     const attributionRequired = layers.some(layer => layer.attributionRequired);
-    const brazilPublicDomain = manifest.textLicenseId.toLowerCase() !== "public-domain" ||
-      /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction) &&
-      underlyingWorkLayers.length === 1 && underlyingWorkLayers[0]!.licenseId.toLowerCase() === "public-domain";
+    const brazilPublicDomain = underlyingWorkLayers.length === 1 &&
+      (underlyingWorkLayers[0]!.licenseId.toLowerCase() !== "public-domain" ||
+        /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction));
     const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
       layers.some(layer => layer.layer === "underlying-work") &&
       layers.some(layer => layer.layer === "transcription");

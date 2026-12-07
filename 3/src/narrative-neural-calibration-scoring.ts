@@ -1,4 +1,5 @@
-import { NARRATIVE_NEURAL_SEQUENCE_TASKS, type NarrativeNeuralTask } from "./narrative-neural-sequence-engine.js";
+import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "./narrative-neural-sequence-engine.js";
+import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
 export interface NarrativeNeuralCalibrationMetrics {
   readonly accuracy: number;

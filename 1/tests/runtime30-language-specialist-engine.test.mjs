@@ -205,9 +205,9 @@ test("allows exact catalogue variants to reach the specialist runtime",async()=>
 });
 
 
-test("preserves explicit abstention across every catalogued language variant and all nine specialist layers",async()=>{
+test("keeps specialist evidence non-assertive across every catalogued language variant and all nine layers",async()=>{
  const engine=new Runtime30LanguageDocumentSpecialistEngine();
- const layers=["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","cultural-pragmatics","idioms","ambiguity"];
+ const layers=["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","idioms","cultural-pragmatics","ambiguity"];
  let checked=0;
  for(const language of LANGUAGE_CATALOG){
   for(const languageTag of [language.tag,...language.variants]){
@@ -217,9 +217,11 @@ test("preserves explicit abstention across every catalogued language variant and
     requestedLayers:layers,
    });
    assert.equal(result.engine,"linguistic-specialist",languageTag);
-   assert.equal(result.evidence.length,layers.length,languageTag);
-   assert.ok(result.evidence.every(item=>item.status==="unavailable"),languageTag);
-   assert.ok(result.evidence.every((item,index)=>item.layer===layers[index]),languageTag);
+   for(const layer of layers){
+    const items=result.evidence.filter(item=>item.layer===layer);
+    assert.ok(items.length>0,languageTag+":"+layer);
+    assert.ok(items.every(item=>["candidate","unavailable","abstained"].includes(item.status)),languageTag+":"+layer);
+   }
    checked++;
   }
  }

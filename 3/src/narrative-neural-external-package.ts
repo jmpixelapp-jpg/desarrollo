@@ -69,10 +69,9 @@ const permittedTrainingLicense = (licenseId: string): boolean => {
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
 const excludedProvider = (value: string): boolean => {
-  const normalized = value.toLowerCase().replace(/[^a-z0-9]+/gu, " ");
-  return normalized.includes("common voice") || normalized.includes("commonvoice") ||
-    normalized.includes("mozilla") || normalized.includes("litbank") ||
-    normalized.includes("story spark qa") || normalized.includes("storysparkqa");
+  const normalized = value.toLowerCase().replace(/[^a-z0-9]/gu, "");
+  return normalized.includes("commonvoice") || normalized.includes("mozilla") ||
+    normalized.includes("litbank") || normalized.includes("storysparkqa");
 };
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */

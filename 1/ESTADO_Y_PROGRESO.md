@@ -12,7 +12,10 @@
 ### Cambios de código de esta tanda
 - Commit `f9bd81fca173736bb18a0b2061e2038a091f5f4c`: el constructor de `Runtime30NeuralEngine` valida `topK` inmediatamente (entero entre 1 y 32), en lugar de aplazar el error hasta la primera inferencia.
 - Commit `fd9845916f46c7fc6be60c46445784731877ddb7`: regresión que cubre valores 0, negativos, fraccionarios, superiores al máximo, NaN e infinito, además de los límites válidos 1 y 32.
-- CI disparada por el commit de pruebas: [run #47753145831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753145831). En la última consulta, la suite principal estaba instalando dependencias y la matriz Node.js 26 para Ubuntu, Windows y macOS estaba en curso. **No se declara PASS** hasta que finalice.
+- CI del commit de pruebas: [run #47753145831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753145831) terminó con **success**. Build/type-check y suite completa de Área 1 + benchmark: success; auditoría de 30 paquetes y muestras originales: success; operaciones históricas de Tatoeba, UD y otros corpus no incluidos en la allowlist: **skipped**. Matriz Node.js 26: Ubuntu, Windows y macOS **3/3 success**.
+- Regresión/política: [run #47753145889](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753145889) terminó **success**: **2.431/2.431 pruebas PASS**, 0 fallos; guardas de autorización/política **9/9 PASS** y verificación explícita de que ese workflow no ejecutó adquisición ni entrenamiento de corpus.
+- Integración transversal [run #47753145830](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753145830): build/type-check de Áreas 1, 2 y 3 y análisis de borradores sintéticos en 30 idiomas ya completados; las suites unitarias e integración transversal seguían en curso al último control.
+- Nuevo entrenamiento dedicado [run #47753145890](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753145890): creado por el cambio de código y pendiente de iniciar job en el último control; no se atribuye un nuevo entrenamiento hasta que el workflow termine en success.
 
 ### Control de fuentes y cobertura
 - Se inspeccionó el registro canónico existente: **141 entradas**, distribuidas en **30 idiomas**, SHA-256 del blob `366176e384198fdfff40497987427ea3f8d90409`. Esta tanda no añadió, quitó ni modificó entradas de la allowlist.

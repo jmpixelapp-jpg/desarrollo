@@ -209,20 +209,30 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
         !Array.isArray(layers) || layers.length === 0) {
       throw new TypeError("El paquete estricto requiere licencia autorizada y derechos independientes por capa en línea " + (index + 1) + ".");
     }
-    const validLayers = layers.every(layer => layer &&
-      (layer.layer === "annotation" ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId)) && https(layer.evidenceUrl) &&
-      layer.rightsReview?.status === "approved" &&
-      typeof layer.rightsReview.reviewerReference === "string" && layer.rightsReview.reviewerReference.trim().length > 0 &&
-      /^\d{4}-\d{2}-\d{2}$/u.test(layer.rightsReview.reviewedAt) &&
-      typeof layer.rightsReview.method === "string" && layer.rightsReview.method.trim().length > 0 &&
-      typeof layer.rightsReview.jurisdiction === "string" && layer.rightsReview.jurisdiction === manifest.jurisdiction &&
-      https(layer.rightsReview.evidenceUrl) &&
-      layer.permissions?.download === true && layer.permissions?.storage === true &&
-      layer.permissions?.processing === true && layer.permissions?.training === true &&
-      layer.permissions?.evaluation === true && layer.permissions?.commercialUse === true &&
-      typeof layer.permissions.redistribution === "boolean" &&
-      typeof layer.attributionRequired === "boolean" &&
-      (!layer.attributionRequired || typeof layer.attributionText === "string" && layer.attributionText.trim()));
+    const recognizedLayerNames = new Set([
+      "text", "underlying-work", "edition", "translation", "transcription",
+      "dataset", "compilation", "metadata", "annotation"
+    ]);
+    const seenLayerNames = new Set<string>();
+    const validLayers = layers.every(layer => {
+      if (!layer || typeof layer.layer !== "string" ||
+          !recognizedLayerNames.has(layer.layer) || seenLayerNames.has(layer.layer)) return false;
+      seenLayerNames.add(layer.layer);
+      return (layer.layer === "annotation" ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId)) &&
+        https(layer.evidenceUrl) &&
+        layer.rightsReview?.status === "approved" &&
+        typeof layer.rightsReview.reviewerReference === "string" && layer.rightsReview.reviewerReference.trim().length > 0 &&
+        /^\\d{4}-\\d{2}-\\d{2}$/u.test(layer.rightsReview.reviewedAt) &&
+        typeof layer.rightsReview.method === "string" && layer.rightsReview.method.trim().length > 0 &&
+        typeof layer.rightsReview.jurisdiction === "string" && layer.rightsReview.jurisdiction === manifest.jurisdiction &&
+        https(layer.rightsReview.evidenceUrl) &&
+        layer.permissions?.download === true && layer.permissions?.storage === true &&
+        layer.permissions?.processing === true && layer.permissions?.training === true &&
+        layer.permissions?.evaluation === true && layer.permissions?.commercialUse === true &&
+        typeof layer.permissions.redistribution === "boolean" &&
+        typeof layer.attributionRequired === "boolean" &&
+        (!layer.attributionRequired || typeof layer.attributionText === "string" && layer.attributionText.trim());
+    });
     const textLayers = layers.filter(layer => layer.layer === "text");
     const annotationLayers = layers.filter(layer => layer.layer === "annotation");
     const underlyingWorkLayers = layers.filter(layer => layer.layer === "underlying-work");

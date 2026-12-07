@@ -40,7 +40,7 @@ jobs:
         env:
           AREA2_JSONL: ${{ inputs.area2_jsonl_path }}
           SEQUENCE_MANIFEST: ${{ inputs.sequence_manifest_path }}
-          PRIVATE_DIR: ${{ inputs.private_training_directory }}/comprension30-run-${{ github.run_id }}
+          PRIVATE_DIR: ${{ inputs.private_training_directory }}/comprension30-run-${{ github.run_id }}/comprension30-run-${{ github.run_id }}
         run: |
           set -euo pipefail
           mkdir -p "$PRIVATE_DIR"
@@ -51,7 +51,7 @@ jobs:
             "$PRIVATE_DIR/comprension30-adapter-report.json"
       - name: Train, calibrate and evaluate all eight narrative heads
         env:
-          PRIVATE_DIR: ${{ inputs.private_training_directory }}
+          PRIVATE_DIR: ${{ inputs.private_training_directory }}/comprension30-run-${{ github.run_id }}
         run: |
           set -euo pipefail
           node 3/scripts/train-narrative-neural-sequence-from-external-package.mjs \
@@ -60,7 +60,7 @@ jobs:
             "$PRIVATE_DIR/comprension30-external-training-report.json"
       - name: Verify private outputs without printing source data
         env:
-          PRIVATE_DIR: ${{ inputs.private_training_directory }}
+          PRIVATE_DIR: ${{ inputs.private_training_directory }}/comprension30-run-${{ github.run_id }}
         run: |
           set -euo pipefail
           test -s "$PRIVATE_DIR/comprension30-external-package.jsonl"

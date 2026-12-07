@@ -1,3 +1,15 @@
+## 2026-12-06 — inferencia generativa acotada del motor neuronal (rama de trabajo)
+
+- Se añadió una API real de continuación de texto que reutiliza el predictor neuronal de siguiente punto de código: `generateRuntime30NeuralContinuation` y `Runtime30NeuralEngine.generateContinuation`.
+- Controles: límite entre 1 y 512 puntos de código, top-k entre 1 y 32, temperatura greedy o top-k, semilla reproducible y exclusión del token desconocido durante la salida.
+- La generación exige un tag canónico exacto con embedding en el checkpoint. Una variante regional sin embedding exacto no puede utilizar fallback base para generación.
+- Se añadieron pruebas de repetibilidad, longitud acotada, modo greedy, límites de configuración y rechazo de idioma/variante no entrenados.
+- **Validación:** pendiente de la CI de esta rama. No se declara compilación ni pruebas aprobadas hasta recibir los resultados.
+- **Alcance:** continuación carácter a carácter; no equivale a generación semántica, fluidez, gramática o comprensión. No cambia pesos ni arquitectura.
+- **Próximo paso:** ejecutar la CI completa y el entrenamiento privado autorizado sobre el mismo commit; comprobar métricas por idioma, cobertura de vocabulario del holdout y persistencia del checkpoint privado.
+
+---
+
 ## 2026-12-06 — validación de etiquetas en preentrenamiento especialista
 
 - Se corrigió un hueco real en el motor lingüístico: el preentrenamiento de corpus aceptaba cualquier etiqueta no vacía, aunque no perteneciera al catálogo o fuera una variante no aprobada. Ahora exige una etiqueta canónica exacta del catálogo RUNTIME-30 antes de incorporar documentos.

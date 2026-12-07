@@ -40,6 +40,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install dependencies and run Area 2 source-rights tests
+        working-directory: 2
+        run: |
+          npm install --no-audit --no-fund
+          npm test
       - name: Install dependencies and run all COMPRENSIÓN-30 tests
         working-directory: 3
         run: |

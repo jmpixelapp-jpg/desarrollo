@@ -99,3 +99,15 @@ Las claves de características se serializan con SHA-256 y el texto original no 
 ## Estado honesto
 
 Hay adquisición CC0 real, perfiles auxiliares entrenados, integración entre áreas validada y un ciclo privado de entrenamiento neuronal/estadístico/especializado en ejecución. La cobertura de Tatoeba es 20/30 idiomas y muy desigual; el entrenamiento principal de este ciclo aún no ha terminado. La comprensión general, el razonamiento y la generación narrativa de calidad en 30 idiomas/97 variantes todavía requieren desarrollo y validación específicos.
+
+## Inventario autorizado del entrenamiento principal (snapshot revisado)
+
+El manifiesto `1/data/external-corpus/authorized-literature-sources-v1.json` declara **136 obras/recursos individualmente registrados**, con cobertura de **30/30 idiomas base**:
+- 31 colecciones/archivos de frases de Common Voice con CC0-1.0;
+- 102 archivos de obras con dominio público en Estados Unidos y colección CC0-1.0;
+- 1 escaneo de dominio público en Indonesia;
+- 2 obras de Project Gutenberg con dominio público en Estados Unidos.
+
+Distribución por idioma (número de entradas del manifiesto, no volumen de tokens): en 15; zh 9; es 7; fr 6; de 7; ru 4; ja 6; pt 7; it 4; ar 4; ko 5; nl 3; hi 4; bn 4; ur 4; tr 2; pl 4; sv 3; fa 4; id 2; vi 4; el 2; he 4; uk 4; ro 2; cs 3; th 4; da 2; no 3; ta 4.
+
+Esta cobertura documental del manifiesto no prueba equilibrio de tamaño, calidad o cobertura de 97 variantes. El pipeline debe validar texto útil, volumen y distribución real por idioma antes de declarar el objetivo completo.

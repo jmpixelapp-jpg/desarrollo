@@ -68,8 +68,24 @@ test("writes only private weak-package artifacts and excludes source text from i
     assert.equal(outputStat.mode&0o777,0o600);
     assert.equal(reportStat.mode&0o777,0o600);
     const reportText=await readFile(report,"utf8");
+    const outputText=await readFile(output,"utf8");
+    assert.ok(reportText.endsWith("\n"));
+    assert.ok(outputText.endsWith("\n"));
     assert.doesNotMatch(reportText,/Mara remembered|At dawn/u);
-    assert.equal((await readFile(output,"utf8")).trim().split("\n").length,48);
+    assert.equal(outputText.trim().split("\n").length,48);
+  }finally{
+    await rm(directory,{recursive:true,force:true});
+  }
+});
+
+test("refuses to read source fragments from the public repository",async()=>{
+  const directory=await mkdtemp(join(tmpdir(),"comprension30-weak-input-"));
+  try{
+    const inside=resolve(process.cwd(),"3/data/unsafe-fragments.jsonl");
+    await assert.rejects(
+      preparePrivateWeakPackage(inside,join(directory,"examples.jsonl"),join(directory,"report.json"),"2026-12-07"),
+      /fuera del repositorio/u
+    );
   }finally{
     await rm(directory,{recursive:true,force:true});
   }

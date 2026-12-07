@@ -104,7 +104,7 @@ test("respeta la distancia máxima y los offsets UTF-16 absolutos", () => {
 
 test("rechaza observaciones de otra revisión o fuera del documento", () => {
   const invalid = { ...observation("o1", 0, 10, ana.id, [ana.id]), revision: 3 };
-  assert.throws(() => discover("Ana salió.", [invalid]), /evidencia de sujeto gramatical/);
+  assert.throws(() => discover("Ana salió.", [invalid]), /mismo documento/);
 });
 
 test("no interpreta menciones parciales dentro de palabras como personajes intermedios", () => {
@@ -124,7 +124,7 @@ test("rechaza evidencia de sujeto antecedente de otro documento", () => {
   };
   const second = observation("o2", 21, 35, undefined, []);
   assert.throws(() => discover("Ana abrió la puerta. Después salió.", [first, second]),
-    /mismo documento/);
+    /evidencia de sujeto gramatical/);
 });
 
 test("trata metacaracteres del nombre como texto literal al buscar menciones intermedias", () => {

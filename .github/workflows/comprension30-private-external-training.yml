@@ -1,0 +1,54 @@
+name: COMPRENSIÓN-30 private external narrative training
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  train-private-external-package:
+    name: Train eight narrative heads on private rights-reviewed corpus
+    runs-on: [self-hosted, private-corpus]
+    timeout-minutes: 120
+    env:
+      COMPRENSION30_PRIVATE_CORPUS_DIR: ${{ secrets.COMPRENSION30_PRIVATE_CORPUS_DIR }}
+      COMPRENSION30_PRIVATE_OUTPUT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_OUTPUT_DIR }}
+      COMPRENSION30_PRIVATE_RUN_ID: github-${{ github.run_id }}-${{ github.run_attempt }}
+      COMPRENSION30_NEURAL_CONFIG: '{"tokenSize":24,"hiddenSize":16,"maxTokens":64,"epochs":4,"learningRate":0.025}'
+    steps:
+      - name: Checkout project code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install and build COMPRENSIÓN-30
+        working-directory: 3
+        run: |
+          npm install --no-audit --no-fund --package-lock=false
+          npm run build
+      - name: Validate private mounts and train
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${COMPRENSION30_PRIVATE_CORPUS_DIR:?Configure the private corpus mount as a repository secret}"
+          : "${COMPRENSION30_PRIVATE_OUTPUT_DIR:?Configure the private output mount as a repository secret}"
+          repo_real="$(realpath "$GITHUB_WORKSPACE")"
+          corpus_real="$(realpath "$COMPRENSION30_PRIVATE_CORPUS_DIR")"
+          mkdir -m 700 -p "$COMPRENSION30_PRIVATE_OUTPUT_DIR"
+          output_real="$(realpath "$COMPRENSION30_PRIVATE_OUTPUT_DIR")"
+          case "$corpus_real" in
+            "$repo_real"|"$repo_real"/*) echo "Private corpus must be outside the public checkout." >&2; exit 1 ;;
+          esac
+          case "$output_real" in
+            "$repo_real"|"$repo_real"/*) echo "Private outputs must be outside the public checkout." >&2; exit 1 ;;
+          esac
+          case "$output_real" in
+            "$corpus_real"|"$corpus_real"/*) echo "Private outputs must not be written inside the source corpus mount." >&2; exit 1 ;;
+          esac
+          test -s "$corpus_real/fragments.jsonl"
+          npm run neural:train-private-external
+          echo "Private checkpoint and aggregate report remain in the configured private output mount."
+          echo "No corpus, checkpoint, or model weights are uploaded as public CI artifacts."

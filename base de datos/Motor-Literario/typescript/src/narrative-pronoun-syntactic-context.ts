@@ -164,8 +164,8 @@ function validate(input: NarrativePronounSyntacticContextInput): void {
     item.pronounEvidence.start + ":" + item.pronounEvidence.end
   ));
   const validAntecedentKeys = new Set(input.antecedentAssessments.flatMap(item =>
-    item.candidates.map(candidate => candidate.entityId + ":" +
-      candidate.mentionEvidence.start + ":" + candidate.mentionEvidence.end)
+    item.candidates.map((candidate: NarrativePronounAntecedentAssessment["candidates"][number]) =>
+      candidate.entityId + ":" + candidate.mentionEvidence.start + ":" + candidate.mentionEvidence.end)
   ));
 
   const pronounKeys = new Set<string>();

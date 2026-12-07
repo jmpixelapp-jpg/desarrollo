@@ -7,7 +7,7 @@ import {
   MCM_COMMIT,
   MCM_REPOSITORY,
   MCM_TREE_SHA,
-  DEFAULT_TARGET_REGISTRY_PATH,
+  TARGETS_PATH,
   gitBlobSha1,
   parseMcmFrontmatter,
   prepareMcmMarkdown,

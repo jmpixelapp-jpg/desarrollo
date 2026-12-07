@@ -100,3 +100,14 @@ test("strict training admission accepts only PD/CC0 rights for every applicable 
  noTranscription.rightsManifest.rightsLayers=noTranscription.rightsManifest.rightsLayers.filter(layer=>layer.layer!=="transcription");
  assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([noTranscription]),/Derechos por capa/u);
 });
+
+
+test("requires stable source offsets when distinct evidence spans share a chapter index",()=>{
+ const first=item("ordered-first");
+ const second=item("ordered-second");
+ second.text="The traveller remembered the key before entering the city.";
+ assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([first,second]),/offsets de origen únicos/u);
+ first.continuity.sequenceOffset=12;
+ second.continuity.sequenceOffset=58;
+ assert.equal(validateNarrativeNeuralPdCc0ExternalPackage([first,second]).length,2);
+});

@@ -97,6 +97,7 @@ test("runs the private Area-2-fragments to eight-task RNN pipeline without expos
     assert.equal(result.sourceFragments, 24);
     assert.equal(result.examples, 192);
     assert.equal(result.sourceCount, 1);
+    assert.equal(result.workCount, 12);
     assert.deepEqual(result.languages, ["es"]);
     assert.deepEqual(result.variants, ["es"]);
     assert.equal(result.productionEligible, false);

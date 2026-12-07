@@ -1,7 +1,7 @@
 ## 2026-12-07 — DATA-184: Aya preparado como nueva fuente de entrenamiento
 
 - Importador y parser Aya añadidos con revisión inmutable, hash SHA-256, licencia Apache-2.0, campos permitidos/excluidos y pruebas específicas.
-- **Adquisición real pendiente de cierre:** se añadió un job de CI que descarga y verifica la revisión fijada en runner privado y elimina el staging al finalizar. Hasta que ese job termine no se cuentan filas descargadas ni paquete preparado; RUNTIME-30 no recibe Aya por su restricción Apache-2.0. No se incrementan métricas ni cobertura 30/97.
+- **Adquisición real completada:** CI #47947731748 SUCCESS; 202.362 filas verificadas, 79.918 pares preparados, 26/30 idiomas base, 3.724 duplicados, 118.720 rechazos, 0 variantes regionales explícitas. Faltan cs/he/no/ro. Se excluyeron user_id/demográficos y se eliminó el staging privado. No hubo entrenamiento neuronal ni se modifica la cobertura 30/97. Aya Apache-2.0 sigue fuera de RUNTIME-30.
 - La política del motor RUNTIME-30 debe admitir la fuente de forma independiente antes de cualquier entrenamiento neuronal.
 - Especificación: [DATA-184](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md).
 

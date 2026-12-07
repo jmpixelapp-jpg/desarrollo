@@ -46,30 +46,22 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
-test("admits rights-reviewed commercial CC-BY/MIT layers and blocks NC/ND and excluded sources",()=>{
+test("keeps this cycle CC0/PD-only despite source-specific review and blocks NC/ND and excluded sources",()=>{
  const ccBy=item("cc-by");
  ccBy.provenance.licenseId="CC-BY-4.0";
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- ccBy.rightsManifest.rightsLayers[0].attributionRequired=true;
- ccBy.rightsManifest.rightsLayers[0].attributionText="Author, title, source";
- ccBy.rightsManifest.attributionRequired=true;
- ccBy.rightsManifest.attributionText="Author, title, source";
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]).length,1);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/licencia no admitida/u);
  const masc=item("masc-because");
  masc.provenance.licenseId="CC-BY-3.0-US";
  masc.rightsManifest.textLicenseId="CC-BY-3.0-US";
  masc.rightsManifest.rightsLayers[0].licenseId="CC-BY-3.0-US";
- masc.rightsManifest.rightsLayers[0].attributionRequired=true;
- masc.rightsManifest.rightsLayers[0].attributionText="MASC attribution";
- masc.rightsManifest.attributionRequired=true;
- masc.rightsManifest.attributionText="MASC attribution";
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([masc]).length,1);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([masc]),/licencia no admitida/u);
  const mit=item("mit-annotations");
  mit.rightsManifest.annotationLicenseId="MIT";
  mit.annotationProvenance.licenseId="MIT";
  mit.rightsManifest.rightsLayers[3].licenseId="MIT";
- assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([mit]).length,1);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([mit]),/licencia no admitida/u);
  const nonCommercial=item("cc-by-nc");
  nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";

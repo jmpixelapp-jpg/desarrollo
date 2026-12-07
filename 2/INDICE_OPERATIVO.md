@@ -1,3 +1,13 @@
+## DATA-30 — Common Voice v27 Greek locale evidence (2026-12-07)
+
+- Se registra la ficha oficial CC0-1.0 de Common Voice Scripted Speech 27.0 para griego (`el`), con ID y URL exactos.
+- La ficha describe 8.950 frases validadas de 11.746; el número importable queda pendiente de aplicar los filtros reales `is_used=true`, `clips_count>=1` y texto no vacío.
+- El registro mantiene `imported=false`; no hay descarga, texto importado, hash documental ni entrenamiento atribuible a este cambio.
+- No se recogen audio, identidades ni datos demográficos; no se infieren tags regionales.
+- Evidencia y límites: [Common Voice v27 — Greek](docs/COMMON_VOICE_GREEK_V27_LOCALE_EVIDENCE_2026-12-07.md).
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

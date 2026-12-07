@@ -185,7 +185,7 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
       layer.layer === "edition" || layer.layer === "translation" || layer.layer === "transcription");
     const attributionRequired = layers.some(layer => layer.attributionRequired);
     const brazilPublicDomain = manifest.textLicenseId !== "public-domain" ||
-      /\\bBrazil\\b|\\bBR\\b/iu.test(manifest.jurisdiction) &&
+      /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction) &&
       underlyingWorkLayers.length === 1 && underlyingWorkLayers[0]!.licenseId === "public-domain";
     const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
       layers.some(layer => layer.layer === "underlying-work") &&

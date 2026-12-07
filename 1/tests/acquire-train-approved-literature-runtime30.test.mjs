@@ -197,7 +197,7 @@ test("real-text validation exercises every allowlisted language without training
  const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
  const sourceTextByLanguage=new Map();
  let activeAcquisitions=0,maxObservedAcquisitions=0;
- const report=await validateApprovedLiteratureRuntime30({maxCodePoints:16000,maxConcurrentSources:3},{
+ const report=await validateApprovedLiteratureRuntime30({maxCodePoints:16000},{
   registry,cc0Proof:{manifest:{books:[]}},
   acquireImpl:async source=>{
    activeAcquisitions++;
@@ -210,8 +210,8 @@ test("real-text validation exercises every allowlisted language without training
   },
   runtimeImpl:(languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
  });
- assert.equal(maxObservedAcquisitions,3,"source acquisition must use the configured bounded concurrency");
- assert.equal(report.maxConcurrentSources,3);
+ assert.equal(maxObservedAcquisitions,4,"source acquisition must use the bounded four-worker default");
+ assert.equal(report.maxConcurrentSources,4);
  assert.equal(report.languagesWithTemporaryText,30);
  assert.equal(report.languagesRuntimeValidated,30);
  assert.equal(report.trainingPerformed,false);

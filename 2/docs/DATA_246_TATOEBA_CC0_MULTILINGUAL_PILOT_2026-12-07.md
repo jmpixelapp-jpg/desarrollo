@@ -67,3 +67,13 @@ El entrenamiento falló en el control de entrada del motor (`El archivo de ejemp
 - El piloto Tatoeba se reduce a cuatro épocas, embedding 16 y vocabulario máximo 1.024 para acelerar el entrenamiento CPU.
 - El resumen CI ya no falla al intentar analizar un archivo JSON vacío cuando el entrenamiento se interrumpe.
 - Se añadieron pruebas para el límite por idioma, determinismo y validación del archivo TAR.
+
+## Ajuste adicional de velocidad (revisión 2)
+
+La primera corrección de 1.000 frases por idioma seguía dejando un piloto innecesariamente costoso para el motor CPU actual. Se reduce el piloto de validación a:
+- máximo 200 frases deterministas por idioma base representado;
+- dos épocas;
+- embedding de dimensión 8;
+- vocabulario máximo de 256 tokens.
+
+Este ajuste reduce el coste de la primera demostración real de aprendizaje, conserva muestreo por idioma y particiones independientes, y deja explícito que no es el entrenamiento final a escala. Las pruebas comprueban el nuevo límite. Después de medir rendimiento y calidad, se aumentará progresivamente el volumen y tamaño del modelo.

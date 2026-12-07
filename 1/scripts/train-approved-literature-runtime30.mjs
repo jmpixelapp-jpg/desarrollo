@@ -32,6 +32,8 @@ const MIN_CODE_POINTS=4000;
 const MIN_SOURCE_CODE_POINTS=16;
 const NEURAL_MAX_CUMULATIVE_EXAMPLES=2_000_000;
 const NEURAL_INITIAL_EXAMPLE_BUDGET=1_500_000;
+// Reserve substantially more code points per language/script than the original 128-slot pilot.
+const NEURAL_MAX_VOCABULARY=4096;
 const sha256=value=>createHash("sha256").update(value).digest("hex");
 const fail=(message,code="RUNTIME30_TRAINING_FAILED")=>{throw Object.assign(new Error(message),{code});};
 function isWithin(parent,candidate){
@@ -366,7 +368,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    epochs:1,
    learningRate:0.02,
    embeddingSize:8,
-   maxVocabulary:128,
+   maxVocabulary:NEURAL_MAX_VOCABULARY,
    ...(previousNeuralCheckpoint?{initialCheckpoint:previousNeuralCheckpoint}:{})
   });
  neuralTrainingDocuments.length=0;
@@ -705,6 +707,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   neuralCheckpointSha256,
   neuralCheckpointBytes,
   neuralTrainingExamples:neuralCheckpoint.training.examples,
+   neuralVocabularyLimit:NEURAL_MAX_VOCABULARY,
+   neuralVocabularySize:neuralCheckpoint.vocabulary.length,
   neuralTrainingCodePointsUsed:report.neuralTrainingCodePointsUsed,
   neuralTrainingSamplingPolicy:report.neuralTrainingSamplingPolicy,
   neuralModelSchema:neuralCheckpoint.schema,

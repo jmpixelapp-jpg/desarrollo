@@ -159,6 +159,12 @@ test("Common Voice training requires the complete 97-tag catalog and rejects non
     () => assertArea2CommonVoicePreparedRecords([valid], { allowedTags: ["en-US"] }),
     /complete, exact, unique 97-tag DATA-30 allowlist/u
   );
+  const forgedAllowlist = [...allowedTags];
+  forgedAllowlist[0] = "xx-ZZ";
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([valid], { allowedTags: forgedAllowlist }),
+    /does not exactly match the canonical DATA-30 97-tag registry/u
+  );
 });
 
 test("DATA-30 permits only the source-specific Common Voice and Wikisource intake paths", async () => {

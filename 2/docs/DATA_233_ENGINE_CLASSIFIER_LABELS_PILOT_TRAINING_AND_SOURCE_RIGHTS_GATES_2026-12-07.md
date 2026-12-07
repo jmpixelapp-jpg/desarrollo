@@ -97,10 +97,21 @@ Las métricas de teacher forcing no equivalen a calidad de generación libre. La
 
 ## 7. Adquisición Tatoeba más reciente
 
-Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759491457  
-Artifact ID: `16033388448`  
+Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759645884  
+Artifact ID: `16032928173`  
 Resultado: SUCCESS, 86.963 oraciones originales CC0, 20/30 idiomas base. Se registraron los conteos por objetivo y split en `2/data/source-manifests/DATA30_SELECTED_PD_CC0_TRAINING_SOURCES_2026-12-06.json`. Diez idiomas base siguen ausentes: `el, fa, id, ko, ro, ta, th, tr, ur, vi`.
 
 ## 8. Estado de CI de esta revisión
 
-La ejecución anterior `47759491494` detectó un fixture de prueba que pedía inferencia de una tarea que sí estaba activa. Se corrigió el fixture para comprobar el rechazo de una tarea realmente ausente en un checkpoint de subconjunto. La ejecución estricta posterior `47759645784` está en curso al momento de esta actualización; no se anticipa su resultado.
+La ejecución anterior `47759491494` detectó un fixture de prueba que pedía inferencia de una tarea que sí estaba activa. Se corrigió el fixture para comprobar el rechazo de una tarea realmente ausente en un checkpoint de subconjunto. La ejecución estricta posterior [47759645784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759645784) terminó SUCCESS: syntax-check correcto, **1.342 tests PASS, 0 FAIL**. El fallo anterior de fixture quedó corregido y no se relajó la validación.
+
+
+### PleIAs — artefacto más reciente
+
+Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759645852  
+Artifact ID: `16034060331`  
+El shard fijado volvió a verificarse por revisión y SHA-256: 46.374 filas escaneadas; 18 documentos con derechos individuales aceptados, todos Public Domain y ninguno CC0; idioma alemán. No se generaliza esta muestra a todo PleIAs.
+
+### Estado del entrenamiento conjunto
+
+La validación estricta ya pasó. El workflow de preentrenamiento conjunto se mantiene sujeto a la disponibilidad de los siete artefactos requeridos y a la auditoría de las nueve tareas. Hasta que el workflow finalice y se inspeccionen checkpoint y métricas, no se afirma que el entrenamiento conjunto haya terminado.

@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const ENGINE_ID = "DATA30-SHARED-MULTITASK-NEURAL-ENGINE";
-export const ENGINE_VERSION = "0.5.0-script-aware-character-ngram-classification-diagnostics";
+export const ENGINE_VERSION = "0.6.0-position-aware-pooled-encoder";
 export const TASKS = Object.freeze([
   "language-recognition", "morphology", "syntax", "semantics", "context",
   "comprehension", "generation", "translation", "regional-variant"
@@ -113,9 +113,20 @@ function initialize(vocabSize, options, seed, examples) {
     vocabularySize: vocabSize
   };
 }
+export function sourcePositionWeights(tokenCount) {
+  if (!Number.isSafeInteger(tokenCount) || tokenCount < 1) throw new Error("tokenCount debe ser un entero positivo.");
+  if (tokenCount === 1) return [1];
+  const raw = Array.from({length:tokenCount},(_,index)=>1 + index/(tokenCount-1));
+  const total = raw.reduce((sum,value)=>sum+value,0);
+  return raw.map(value=>value/total);
+}
 function forwardEncoder(model, sourceIds, taskIndex) {
   const d = model.embeddingSize, mean = new Float64Array(d);
-  for (const id of sourceIds) for (let j=0;j<d;j++) mean[j] += model.embeddings[id][j] / sourceIds.length;
+  const sourceWeights = sourcePositionWeights(sourceIds.length);
+  for (let position=0;position<sourceIds.length;position++) {
+    const id=sourceIds[position],weight=sourceWeights[position];
+    for (let j=0;j<d;j++) mean[j] += model.embeddings[id][j] * weight;
+  }
   const combined = Float64Array.from(mean, (v,j) => v + model.taskEmbeddings[taskIndex][j]);
   const hidden = new Float64Array(d);
   for (let i=0;i<d;i++) {
@@ -123,7 +134,7 @@ function forwardEncoder(model, sourceIds, taskIndex) {
     for (let j=0;j<d;j++) sum += model.encoderWeights[i][j] * combined[j];
     hidden[i] = Math.tanh(sum);
   }
-  return { mean, combined, hidden };
+  return { mean, combined, hidden, sourceWeights };
 }
 function trainClassificationOne(model, vocab, example, options, taskIndex) {
   const task = example.task, labels = model.classifierLabels[task];
@@ -133,7 +144,7 @@ function trainClassificationOne(model, vocab, example, options, taskIndex) {
   const sourceLanguageTag = example.sourceLanguageTag ?? example.languageTag;
   const source = tokenizeClassification(example.inputText, sourceLanguageTag).map(t => vocab.ids.get(t) ?? 1);
   if (!source.length) throw new Error("Ejemplo de clasificación sin tokens de entrada.");
-  const { combined, hidden } = forwardEncoder(model, source, taskIndex);
+  const { combined, hidden, sourceWeights } = forwardEncoder(model, source, taskIndex);
   const weights = model.classifierWeights[task], bias = model.classifierBias[task];
   const logits = new Float64Array(labels.length);
   for (let k=0;k<labels.length;k++) {
@@ -164,7 +175,7 @@ function trainClassificationOne(model, vocab, example, options, taskIndex) {
       model.encoderWeights[i][j] -= rate * preActivationGradient[i] * combined[j];
       const contribution = encoderWeightsBeforeUpdate[i][j] * preActivationGradient[i];
       taskGradient[j] += contribution;
-      for (const id of source) embeddingGradient[id][j] += contribution / source.length;
+      for (let position=0;position<source.length;position++) embeddingGradient[source[position]][j] += contribution * sourceWeights[position];
     }
   }
   for (let j=0;j<model.embeddingSize;j++) model.taskEmbeddings[taskIndex][j] -= rate * taskGradient[j];
@@ -181,7 +192,7 @@ function trainOne(model, vocab, example, options) {
   const source = tokenize(example.inputText, sourceLanguageTag).map(t => vocab.ids.get(t) ?? 1);
   const target = [...tokenize(example.targetText, targetLanguageTag), 3].map(t => vocab.ids.get(t) ?? 1).slice(0, options.maxTargetTokens + 1);
   if (!source.length || !target.length) throw new Error("Ejemplo sin tokens después de tokenización.");
-  const { combined, hidden } = forwardEncoder(model, source, taskIndex);
+  const { combined, hidden, sourceWeights } = forwardEncoder(model, source, taskIndex);
   const d = model.embeddingSize, v = model.vocabularySize;
   const hiddenGradient = new Float64Array(d);
   // Freeze every parameter read by this example's forward pass. Accumulate all
@@ -235,7 +246,7 @@ function trainOne(model, vocab, example, options) {
       encoderWeightGradient[i][j] = preActivationGradient[i] * combined[j];
       const contribution = encoderWeightsBeforeUpdate[i][j] * preActivationGradient[i];
       taskEmbeddingGradient[j] += contribution;
-      for (const sourceId of source) embeddingGradient[sourceId][j] += contribution / source.length;
+      for (let position=0;position<source.length;position++) embeddingGradient[source[position]][j] += contribution * sourceWeights[position];
     }
   }
   // Single optimizer application: no parameter used in the forward/backward
@@ -348,7 +359,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
     metrics.push({epoch, taskLosses, activeTasks:[...plan.activeTasks], updatesByTask:Object.fromEntries(plan.activeTasks.map(task=>[task,losses[task].length])), meanLoss:Number((activeLosses.reduce((a,b)=>a+b,0)/activeLosses.length).toFixed(6))});
   }
   return {
-    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,observedBaseLanguages:validation.baseLanguageCount,observedRegionalTags:validation.regionalTagCount,trainingExampleCount:validation.exampleCount,classifierFeatureRepresentation:"NFC grapheme character n-grams of lengths 2-4 plus Unicode script indicators",embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.3",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,trainingDataIncludesMachineDerivedProxies:options.trainingDataIncludesMachineDerivedProxies === true,supervisionProfile:options.supervisionProfile ?? "not-specified-by-caller",classifierLabelCounts:Object.fromEntries(Object.entries(model.classifierLabels).map(([task,labels])=>[task,labels.length])),classifierDiscriminability:Object.fromEntries(Object.entries(model.classifierLabels).map(([task,labels])=>[task,labels.length>=2?"multiple-observed-classes":labels.length===1?"single-class-not-discriminative":"no-observed-class"])),taskHeads:{classification:["language-recognition","regional-variant"],genericAutoregressiveSequence:["morphology","syntax","semantics","context","comprehension","generation","translation"],blocked:[]},objectiveLimitations:["Only language-recognition and regional-variant currently use categorical cross-entropy classification heads.","The other seven tasks currently share the same autoregressive token objective; separate output matrices do not make their loss functions task-expert.","Morphology, syntax, semantics, context, comprehension and translation require further objective-specific formulations and held-out evaluations."],limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
+    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,observedBaseLanguages:validation.baseLanguageCount,observedRegionalTags:validation.regionalTagCount,trainingExampleCount:validation.exampleCount,classifierFeatureRepresentation:"NFC grapheme character n-grams of lengths 2-4 plus Unicode script indicators",encoderRepresentation:"position-weighted token-embedding pooling with trainable shared tanh projection",embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.3",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,trainingDataIncludesMachineDerivedProxies:options.trainingDataIncludesMachineDerivedProxies === true,supervisionProfile:options.supervisionProfile ?? "not-specified-by-caller",classifierLabelCounts:Object.fromEntries(Object.entries(model.classifierLabels).map(([task,labels])=>[task,labels.length])),classifierDiscriminability:Object.fromEntries(Object.entries(model.classifierLabels).map(([task,labels])=>[task,labels.length>=2?"multiple-observed-classes":labels.length===1?"single-class-not-discriminative":"no-observed-class"])),taskHeads:{classification:["language-recognition","regional-variant"],genericAutoregressiveSequence:["morphology","syntax","semantics","context","comprehension","generation","translation"],blocked:[]},objectiveLimitations:["Only language-recognition and regional-variant currently use categorical cross-entropy classification heads.","The other seven tasks currently share the same autoregressive token objective; separate output matrices do not make their loss functions task-expert.","Morphology, syntax, semantics, context, comprehension and translation require further objective-specific formulations and held-out evaluations."],limitations:["Experimental compact CPU reference network with position-weighted pooled encoding; not a production-scale language model or attention-based transformer.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
     vocabulary:vocab.tokens,
     model,
     metrics,

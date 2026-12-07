@@ -383,8 +383,9 @@ function runPrefix(
   const vocabularySize = model.vocabulary.length;
   let hidden = new Array<number>(model.hiddenSize).fill(0);
   const inputs = [0, ...prefixTokenIds];
-  for (const tokenId of inputs) {
-    if (!Number.isSafeInteger(tokenId) || tokenId < 2 || tokenId >= vocabularySize) {
+  for (let step = 0; step < inputs.length; step += 1) {
+    const tokenId = inputs[step]!;
+    if (!Number.isSafeInteger(tokenId) || (step === 0 ? tokenId !== 0 : tokenId < 2) || tokenId >= vocabularySize) {
       throw new RangeError("Prompt contiene un token ID inválido o reservado.");
     }
     const embeddingOffset = tokenId * model.embeddingSize;

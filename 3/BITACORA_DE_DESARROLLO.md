@@ -2774,3 +2774,14 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Área 3 CI `47652786960`: 2.899/2.899 pruebas aprobadas.
 - El contrato externo ahora exige checksum, release, licencias separadas, permisos de uso, privacidad aprobada, retención, acceso, atribución y revisión específica de variante.
 - No se usó corpus externo: `externalExamples=0`; la adquisición primaria sigue en Área 2.
+
+
+## 2026-12-07 — integridad de particiones y procedencia en supervisión neuronal
+
+- Se corrigió un riesgo de fuga de datos en `narrative-neural-corpus-supervision.ts`: antes, cualquier partición distinta de `test` se convertía silenciosamente en `train`. Ahora solo se aceptan exactamente `train`, `calibration` y `test`; cada una conserva su finalidad correcta (`training`, `calibration`, `evaluation`).
+- La supervisión ahora valida el par idioma/variante contra el catálogo versionado de 30 idiomas y 97 etiquetas antes de emitir ejemplos. Un tag regional de otro idioma o fuera del catálogo se rechaza.
+- Se conserva el `sourceId` real del documento en la procedencia de los ocho ejemplos, en vez de sustituirlo por un identificador genérico que ocultaba la fuente concreta.
+- Se ampliaron pruebas para particiones desconocidas, calibración separada, combinaciones de idioma/variante incorrectas y conservación de procedencia.
+- Rama: `work/comprehension30-split-integrity-20261207`. Commits: `1a6c0207d3beb67bcba890e080097545db9a53dd` (implementación) y `802a735438df9da4f8fa393f07f5bc7b82ae5c12` (pruebas).
+- Estado: pendiente de CI en PR; no se afirma todavía que el cambio esté integrado ni que mejore comprensión semántica. Es una mejora de integridad del entrenamiento, no una nueva capacidad cognitiva.
+- Próximos pasos: ejecutar CI completa; revisar el pipeline que reúne ejemplos para asegurar que ningún documento de calibración/evaluación entre en entrenamiento; después ampliar las etiquetas débiles multilingües mediante evidencia contextual, sin convertirlas en gold.

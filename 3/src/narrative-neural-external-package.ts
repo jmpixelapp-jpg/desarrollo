@@ -62,7 +62,7 @@ export interface NarrativeNeuralExternalRightsLayer {
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
-  const tokens = normalized.split(/[-_\\s]+/u);
+  const tokens = normalized.split(/[-_\s]+/u);
   // A per-layer reviewer cannot override explicit non-commercial or no-derivatives terms.
   // Other licenses proceed only when every applicable layer independently grants
   // download, storage, processing, training, evaluation and commercial-use rights.

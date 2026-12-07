@@ -163,3 +163,17 @@ test("samples tokens across the beginning, middle and end of long narrative docu
   assert.equal(sampled.at(-1),"token199");
   assert.ok(sampled.some(token=>{const n=Number(token.slice(5));return n>=70&&n<=130;}));
 });
+
+test("balances shared recurrent gradients across unevenly represented narrative tasks",()=>{
+  const imbalanced=[...train,...Array.from({length:6},(_,index)=>
+    example("extra-character-"+index,"character",index%2===0?"class-a":"class-b"))];
+  const model=NarrativeNeuralSequenceEngine.train(imbalanced,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:5512
+  });
+  const weights=model.exportArtifact().training.taskLossWeights;
+  assert.equal(Object.keys(weights).length,8);
+  assert.ok(weights.character<weights.event);
+  const weightedMean=Object.entries(weights).reduce((sum,[task,weight])=>
+    sum+model.exportArtifact().training.taskCounts[task]*weight,0)/imbalanced.length;
+  assert.ok(Math.abs(weightedMean-1)<1e-12);
+});

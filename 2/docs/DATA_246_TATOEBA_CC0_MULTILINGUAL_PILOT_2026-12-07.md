@@ -77,3 +77,9 @@ La primera corrección de 1.000 frases por idioma seguía dejando un piloto inne
 - vocabulario máximo de 256 tokens.
 
 Este ajuste reduce el coste de la primera demostración real de aprendizaje, conserva muestreo por idioma y particiones independientes, y deja explícito que no es el entrenamiento final a escala. Las pruebas comprueban el nuevo límite. Después de medir rendimiento y calidad, se aumentará progresivamente el volumen y tamaño del modelo.
+
+## Auditoría de ejecución previa y cancelación controlada
+
+La ejecución #47768210240 completó la adquisición CC0 y generó los splits, pero el entrenamiento quedó cancelado por una actualización posterior de la rama antes de producir checkpoint. El resumen de esa ejecución registra 20 idiomas base y los siguientes ejemplos: train 4.460 language-recognition, 3.706 syntax, 3.706 cloze, 3.706 generation y 783 context; dev 249/211/211/211/54; test 250/212/212/212/47. No se considera entrenamiento exitoso.
+
+La rama ahora usa 200 frases por idioma, dos épocas, embedding 8 y vocabulario 256. El workflow vuelve a ejecutarse sobre el nuevo commit. La muestra de 200 frases es el piloto de velocidad; la expansión posterior debe aumentar el volumen por idioma después de medir memoria, tiempo y métricas.

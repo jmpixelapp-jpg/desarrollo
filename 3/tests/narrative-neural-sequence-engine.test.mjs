@@ -90,3 +90,36 @@ test("stateless prediction remains equivalent to a fresh recurrent state",()=>{
   const text="La reina abrió la puerta y salió.";
   assert.deepEqual(model.predict("event",text,0),model.predictWithState("event",text,model.createInitialState("story-1"),0).prediction);
 });
+
+
+test("backpropagates through ordered prior chapters for each story without mixing works",()=>{
+  const orderedTrain=train.map((row,index)=>{
+    const continuityId=index%2===0?"story-train-a":"story-train-b";
+    return {...row,provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)}};
+  });
+  const model=NarrativeNeuralSequenceEngine.train(orderedTrain,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301207
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,2);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,8);
+  const orderedHoldout=holdout.map((row,index)=>{
+    const continuityId=index%2===0?"story-test-a":"story-test-b";
+    return {...row,provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)}};
+  });
+  const metrics=model.evaluate(orderedHoldout);
+  assert.equal(metrics.examples,16);
+  assert.equal(metrics.byTask.coherence.examples,2);
+});
+
+test("rejects continuity identifiers that do not match the source work",()=>{
+  const malformed=train.map((row,index)=>index===0?{
+    ...row,continuity:{continuityId:"different-story",sequenceIndex:0}
+  }:row);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(malformed,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301208
+  }),/continuidad narrativa/u);
+});

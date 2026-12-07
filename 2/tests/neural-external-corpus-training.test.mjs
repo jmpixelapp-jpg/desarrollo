@@ -83,3 +83,44 @@ test("deduplica texto normalizado por tag y aplica el presupuesto", () => {
   assert.equal(result.duplicateTexts, 1);
   assert.ok(result.plans[0].selectedDocuments <= 2);
 });
+
+
+test("Tatoeba CC0 creates source-separated train/holdout plans on exact base tags only", () => {
+  const records = [];
+  for (let i = 0; i < 30; i += 1) {
+    const text = "ประโยคภาษาไทยสำหรับการฝึก " + i;
+    records.push({
+      schemaVersion: "1.0.0",
+      documentId: "tatoeba-cc0-2026-12-07-" + (900000 + i),
+      datasetId: "tatoeba-cc0",
+      datasetVersion: "2026-12-07",
+      baseLanguage: "th",
+      languageTag: "th",
+      languageTagWasExplicit: false,
+      sourceLanguageCode: "tha",
+      textType: "sentence",
+      sourceRecordId: String(900000 + i),
+      sourceUrl: "https://tatoeba.org/en/sentences/show/" + (900000 + i),
+      license: "cc0-1.0",
+      creator: "Tatoeba CC0 contributors",
+      title: "Tatoeba CC0 sentence " + (900000 + i),
+      text,
+      textSha256: sha(text),
+      audioIncluded: false,
+      speakerMetadataIncluded: false
+    });
+  }
+  const result = buildNeuralCorpusPlans(records, {
+    catalog, datasetId: "tatoeba-cc0", datasetVersion: "2026-12-07"
+  });
+  assert.deepEqual(result.representedLanguageTags, ["th"]);
+  assert.equal(result.plans.length, 1);
+  assert.ok(result.plans[0].trainingDocuments.length > 0);
+  assert.ok(result.plans[0].evaluationDocuments.length > 0);
+  assert.ok([...result.plans[0].trainingDocuments, ...result.plans[0].evaluationDocuments]
+    .every(item => item.rightsOrAuthorshipReference.includes("tatoeba-cc0 2026-12-07")));
+  const regional = { ...records[0], documentId: "tatoeba-regional", languageTag: "nb-NO", baseLanguage: "no" };
+  assert.throws(() => buildNeuralCorpusPlans([regional], {
+    catalog, datasetId: "tatoeba-cc0", datasetVersion: "2026-12-07"
+  }), /exact base-language/u);
+});

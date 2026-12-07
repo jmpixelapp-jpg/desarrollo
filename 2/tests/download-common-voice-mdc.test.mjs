@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  validateCommonVoiceLocaleRecord,
+  parseMdcDownloadMetadata,
+  selectValidatedSentencesMember,
+  validateCommonVoiceTsvHeader,
+  mergeCommonVoiceLicenseManifest,
+  MAX_ARCHIVE_BYTES
+} from "../scripts/download-common-voice-mdc.mjs";
+
+const locale = {
+  languageTag: "nl", baseLanguage: "nl", datasetId: "cmu62gjbl00nso107n7ct8dyl",
+  datasetUrl: "https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl",
+  license: "CC0-1.0", release: "v27.0", verifiedAt: "2026-12-07"
+};
+
+test("accepts only exact CC0 locale attestations from the DATA-30 source registry", () => {
+  const source = {
+    datasetId: "mozilla-common-voice",
+    status: "approved-text-only-bulk-directory-import",
+    verifiedRelease: "v27.0",
+    license: "CC0-1.0",
+    requiresPerLocaleDatasetManifest: true,
+    importFields: ["sentence"],
+    excludedFields: ["audio", "client_id", "age", "gender"],
+    releaseDiscovery: { verifiedPublishedLocales: [locale] }
+  };
+  assert.deepEqual(validateCommonVoiceLocaleRecord(source, "nl"), locale);
+  assert.throws(() => validateCommonVoiceLocaleRecord(source, "nl-BE"), /No existe una atestación CC0 exacta/u);
+  assert.throws(() => validateCommonVoiceLocaleRecord({...source, license:"CC-BY-4.0"}, "nl"), /no está autorizado/u);
+});
+
+test("validates the official MDC presigned download response without retaining credentials", () => {
+  const result = parseMdcDownloadMetadata({
+    accessRecordId: "access-123",
+    downloadUrl: "https://storage.example.net/common-voice.tar.gz?signature=secret",
+    sizeBytes: "123456",
+    checksum: "a".repeat(64),
+    filename: "common-voice.tar.gz"
+  });
+  assert.equal(result.sizeBytes, 123456);
+  assert.equal(result.checksum, "a".repeat(64));
+  assert.equal(result.filename, "common-voice.tar.gz");
+  assert.equal("downloadToken" in result, false);
+  assert.throws(() => parseMdcDownloadMetadata({
+    accessRecordId: "x", downloadUrl: "http://localhost/file.tar.gz",
+    sizeBytes: "1", checksum: "a".repeat(64), filename: "file.tar.gz"
+  }), /HTTPS/u);
+  assert.throws(() => parseMdcDownloadMetadata({
+    accessRecordId: "x", downloadUrl: "https://storage.example.net/file",
+    sizeBytes: String(MAX_ARCHIVE_BYTES+1), checksum: "a".repeat(64), filename: "file.tar.gz"
+  }), /Tamaño/u);
+  assert.throws(() => parseMdcDownloadMetadata({
+    accessRecordId: "x", downloadUrl: "https://storage.example.net/file",
+    sizeBytes: "1", checksum: "bad", filename: "file.tar.gz"
+  }), /SHA-256/u);
+  assert.throws(() => parseMdcDownloadMetadata({
+    accessRecordId: "x", downloadUrl: "https://storage.example.net/file",
+    sizeBytes: "1", checksum: "a".repeat(64), filename: "../escape.tar.gz"
+  }), /Nombre/u);
+});
+
+test("extracts exactly one regular validated_sentences.tsv member and rejects symlinks or traversal", () => {
+  const listing = "cv-corpus-27.0/nl/validated_sentences.tsv\ncv-corpus-27.0/nl/clips/a.mp3\n";
+  const verbose = "-rw-r--r-- user/group 123 2026-09-11 12:00 cv-corpus-27.0/nl/validated_sentences.tsv\n";
+  assert.equal(selectValidatedSentencesMember(listing, verbose), "cv-corpus-27.0/nl/validated_sentences.tsv");
+  assert.throws(() => selectValidatedSentencesMember(listing, "lrwxrwxrwx user/group 0 2026-09-11 12:00 cv-corpus-27.0/nl/validated_sentences.tsv -> target\n"), /archivo regular/u);
+  assert.throws(() => selectValidatedSentencesMember("../validated_sentences.tsv\n", "-rw-r--r-- user/group 1 date ../validated_sentences.tsv\n"), /Ruta de miembro/u);
+  assert.throws(() => selectValidatedSentencesMember(listing+ "other/validated_sentences.tsv\n", verbose), /exactamente un/u);
+});
+
+test("validates required text-only TSV columns before private import", () => {
+  const header = Buffer.from("sentence_id\tsentence\tis_used\tclips_count\tvariant\tsource\n1\tHola\ttrue\t1\n");
+  assert.ok(validateCommonVoiceTsvHeader(header).includes("sentence"));
+  assert.throws(() => validateCommonVoiceTsvHeader(Buffer.from("sentence_id\tsentence\tvariant\n")), /columna obligatoria/u);
+});
+
+test("creates a private manifest from verified exact locale attestations only", () => {
+  const first = mergeCommonVoiceLicenseManifest(null, locale);
+  assert.deepEqual(first, {
+    schemaVersion:"1.0.0", provider:"Mozilla Data Collective", release:"v27.0",
+    datasets:[{languageTag:"nl",datasetUrl:locale.datasetUrl,license:"CC0-1.0",verifiedAt:"2026-12-07"}]
+  });
+  const second = mergeCommonVoiceLicenseManifest(first, {...locale,languageTag:"el",datasetUrl:"https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc"});
+  assert.deepEqual(second.datasets.map(x=>x.languageTag),["el","nl"]);
+  assert.equal(second.datasets.find(x=>x.languageTag==="nl").datasetUrl,locale.datasetUrl);
+});

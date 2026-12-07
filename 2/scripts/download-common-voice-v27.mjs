@@ -41,7 +41,7 @@ function parseArgs(argv) {
   }
   if (args.help) return args;
   if (!args.tags.length || !safeId(args.runId) ||
-      !Number.isSafeInteger(args.maxTotalBytes) || args.maxTotalBytes < 1) {
+      !Number.isSafeInteger(args.maxTotalBytes) || args.maxTotalBytes < 1 || args.maxTotalBytes > 100_000_000_000) {
     throw new Error("--tags, --run-id seguro y --max-total-bytes positivo son obligatorios.");
   }
   if (args.tags.length > 14 || new Set(args.tags).size !== args.tags.length) {
@@ -52,6 +52,9 @@ function parseArgs(argv) {
 
 export function buildDownloadPlan(tags, manifest, registry, catalog) {
   assertArea2ExternalDatasetAllowed("mozilla-common-voice", "text-import");
+  if (!Array.isArray(tags) || tags.length < 1 || tags.length > 14 || new Set(tags).size !== tags.length) {
+    throw new Error("La lista de tags debe ser no vacía, única y contener como máximo 14 elementos.");
+  }
   if (!registry || registry.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES" ||
       !Array.isArray(registry.sources)) throw new Error("Registro DATA-30 de fuentes externas inválido.");
   const source = registry.sources.find(item => item.datasetId === "mozilla-common-voice");
@@ -148,7 +151,8 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
 
   await mkdir(destinationDirectory, { recursive: true, mode: 0o700 });
   const canonicalDirectory = await realpath(destinationDirectory);
-  if (!within(await realpath(PRIVATE_ROOT), canonicalDirectory)) throw new Error("Directorio de descarga fuera del staging privado.");
+  const downloadRoot = resolve(PRIVATE_ROOT, "..", ".private-downloads");
+  if (!within(await realpath(downloadRoot), canonicalDirectory)) throw new Error("Directorio de descarga fuera del staging privado.");
   const finalPath = resolve(canonicalDirectory, filename);
   const partPath = finalPath + ".part";
   const finalInfo = await lstat(finalPath).catch(() => null);
@@ -235,7 +239,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     reportId: "DATA-192-COMMON-VOICE-V27-CC0-DOWNLOAD",
     provider: "Mozilla Data Collective",
     release: RELEASE,
-    verifiedAt: "2026-12-07",
+    verifiedAt: new Date().toISOString().slice(0, 10),
     selectedTags: args.tags,
     downloadedTags: results.map(item => item.languageTag),
     totalBytes,

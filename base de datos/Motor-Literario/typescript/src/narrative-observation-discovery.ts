@@ -657,8 +657,8 @@ export function discoverNarrativeObservationCandidates(
         const isNegated = hasNegationBeforeAction(sentence, match.index);
         const negationPrefix = sentence.slice(0, match.index);
         const negationMatch =
-          /(?:^|[^\\p{L}\\p{M}\\p{N}_])(?<cue>no|nunca|jamás)\\s+(?:(?:ha|han|había|habían|habrá|habrán|habría|habrían|está|están|estaba|estaban|estuvo|estuvieron|fue|fueron|era|eran|es|son|será|serán|puede|pueden|podía|podían|pudo|pudieron|quiere|quieren|quería|querían)\\s+){1,3}$/iu.exec(negationPrefix) ??
-          /(?:^|[^\\p{L}\\p{M}\\p{N}_])(?<cue>no|nunca|jamás)\\s*$/iu.exec(negationPrefix);
+          /(?:^|[^\p{L}\p{M}\p{N}_])(?<cue>no|nunca|jamás)\s+(?:(?:ha|han|había|habían|habrá|habrán|habría|habrían|está|están|estaba|estaban|estuvo|estuvieron|fue|fueron|era|eran|es|son|será|serán|puede|pueden|podía|podían|pudo|pudieron|quiere|quieren|quería|querían)\s+){1,3}$/iu.exec(negationPrefix) ??
+          /(?:^|[^\p{L}\p{M}\p{N}_])(?<cue>no|nunca|jamás)\s*$/iu.exec(negationPrefix);
         const negationCue = negationMatch?.groups?.cue;
         const negationCueIndex = negationMatch && negationCue
           ? negationMatch.index + negationMatch[0].lastIndexOf(negationCue)

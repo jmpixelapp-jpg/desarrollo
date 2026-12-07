@@ -31,7 +31,7 @@ async function writeSplitFiles(directory,rowsBySplit) {
 test("mixed dataset builder ingests optional ELTeC Romanian PD continuation rows",async()=>{
   const root=await mkdtemp(resolve(tmpdir(),"data30-eltec-builder-"));
   try {
-    const ud=join(root,"ud"),un=join(root,"un"),wiki=join(root,"wiki"),lexeme=join(root,"lexeme"),eltec=join(root,"eltec"),out=join(root,"out");
+    const ud=join(root,"ud"),un=join(root,"un"),wiki=join(root,"wiki"),lexeme=join(root,"lexeme"),eltec=join(root,"eltec"),madurai=join(root,"madurai"),out=join(root,"out");
     await writeSplitFiles(ud,{train:[
       row("language-recognition","train","fixture-lang"),
       row("syntax","train","fixture-syntax"),
@@ -44,13 +44,16 @@ test("mixed dataset builder ingests optional ELTeC Romanian PD continuation rows
     await writeSplitFiles(wiki,{train:[row("semantics","train","fixture-semantics")]});
     await writeSplitFiles(lexeme,{train:[row("morphology","train","fixture-morphology")]});
     await writeSplitFiles(eltec,{train:[row("generation","train","eltec-rom-commit-418e9a9e")]});
-    const result=spawnSync(process.execPath,[BUILDER,ud,un,wiki,out,"-",lexeme,"-","-","-","-",eltec],{encoding:"utf8"});
+    await writeSplitFiles(madurai,{train:[row("generation","train","Project-Madurai-curated-classical-tamil")]});
+    const result=spawnSync(process.execPath,[BUILDER,ud,un,wiki,out,"-",lexeme,"-","-","-","-",eltec,madurai],{encoding:"utf8"});
     assert.equal(result.status,0,result.stderr);
     const manifest=JSON.parse(await readFile(join(out,"MIXED-NINE-TASK-MANIFEST.json"),"utf8"));
     assert.equal(manifest.sourceTotals["eltec-rom-commit-418e9a9e-public-domain-novels"].available,1);
-    assert.equal(manifest.selected.train.generation.selected,1);
+    assert.equal(manifest.sourceTotals["project-madurai-curated-classical-tamil-public-domain"].available,1);
+    assert.equal(manifest.selected.train.generation.selected,2);
     const train=(await readFile(join(out,"train.jsonl"),"utf8")).trim().split("\n").map(JSON.parse);
     assert.ok(train.some(x=>x.task==="generation"&&x.provenance.sourceId==="eltec-rom-commit-418e9a9e"));
+    assert.ok(train.some(x=>x.task==="generation"&&x.provenance.sourceId==="Project-Madurai-curated-classical-tamil"));
   } finally {
     await rm(root,{recursive:true,force:true});
   }

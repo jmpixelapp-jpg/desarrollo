@@ -89,6 +89,7 @@ test("does not infer cross-language coverage from independent language and varia
   assert.equal(model.supportsLanguageVariant("pt","es-ES"),false);
   assert.equal(model.predictForDocument("event","Texto en español.","es","pt-BR",0).abstained,true);
   assert.throws(()=>model.createInitialMemoryState("es","pt-BR"),/par idioma\/variante/u);
+  assert.throws(()=>model.advanceMemory("Texto de prueba.","es","pt-BR"),/par idioma\/variante/u);
   const corrupted=JSON.parse(JSON.stringify(model.exportArtifact()));
   corrupted.training.languageVariants.push("es/pt-BR");
   corrupted.training.languageVariants.sort();

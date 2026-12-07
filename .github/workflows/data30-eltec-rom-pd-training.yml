@@ -1,4 +1,4 @@
-name: DATA-30 Romanian + eight-language MOT public-domain acquisition and generation pilot # Run on every source-adapter and fixture revision
+name: DATA-30 Romanian + MOT eight languages + Tamil CC0 acquisition and generation pilot # Run on every source-adapter and fixture revision
 
 on:
   pull_request:
@@ -84,10 +84,9 @@ jobs:
           import { readFileSync, existsSync, writeFileSync } from "node:fs";
           const path = "2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json";
           const manifest = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {status:"acquisition-not-completed"};
-          const trainingPath = process.env.RUNNER_TEMP + "/data30-romanian-mot-eight-language-training.json";
+          const trainingPath = process.env.RUNNER_TEMP + "/data30-romanian-mot-eight-plus-tamil-training.json";
           const training = existsSync(trainingPath) ? JSON.parse(readFileSync(trainingPath,"utf8")) : null;
-          const motPath = "2/.private-training-corpus/external/mot-v1.11/MOT-V1.11-INTAKE-MANIFEST.json
-            2/.private-training-corpus/external/mozhi-tamil/MOZHI-TAMIL-CC0-INTAKE-MANIFEST.json";
+          const motPath = "2/.private-training-corpus/external/mot-v1.11/MOT-V1.11-INTAKE-MANIFEST.json";
           const mot = existsSync(motPath) ? JSON.parse(readFileSync(motPath,"utf8")) : {status:"acquisition-not-completed"};
           const tamilPath = "2/.private-training-corpus/external/mozhi-tamil/MOZHI-TAMIL-CC0-INTAKE-MANIFEST.json";
           const tamil = existsSync(tamilPath) ? JSON.parse(readFileSync(tamilPath,"utf8")) : {status:"acquisition-not-completed"};
@@ -127,7 +126,8 @@ jobs:
             2/.private-training-corpus/neural-engine/data30-multitask-*.json
             2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json
             2/.private-training-corpus/external/mot-v1.11/MOT-V1.11-INTAKE-MANIFEST.json
+            2/.private-training-corpus/external/mozhi-tamil/MOZHI-TAMIL-CC0-INTAKE-MANIFEST.json
             ${{ runner.temp }}/data30-romanian-mot-summary.json
-            ${{ runner.temp }}/data30-romanian-mot-eight-language-training.json
+            ${{ runner.temp }}/data30-romanian-mot-eight-plus-tamil-training.json
           if-no-files-found: warn
           retention-days: 30

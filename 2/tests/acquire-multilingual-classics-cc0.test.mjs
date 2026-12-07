@@ -74,6 +74,10 @@ test("requires independent Brazil approval for all six rights layers and all tra
   assert.equal(validateBrazilPublicDomainReview(valid, valid.path), true);
   assert.deepEqual(selectEligibleBooks({ corpus:"multilingual-classics-markdown", books:[books[0]] },
     new Set(["es-ES"]), [valid]).map(book => book.path), [books[0].path]);
+  assert.throws(() => selectEligibleBooks(
+    { corpus:"multilingual-classics-markdown", books:[books[0]] },
+    new Set(["es-ES"]), [valid, structuredClone(valid)]
+  ), /duplicate Brazil rights review path/u);
 
   const wrongJurisdiction = structuredClone(valid);
   wrongJurisdiction.jurisdiction = "United States";

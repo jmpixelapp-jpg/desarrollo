@@ -46,9 +46,6 @@ jobs:
       - name: Acquire pinned ELTeC-rom PD documents
         run: npm run acquire:eltec-rom-pd --prefix 2 -- .private-training-corpus/external/eltec-rom
 
-      - name: Acquire curated Project Madurai Tamil PD texts
-        run: npm run acquire:project-madurai-pd --prefix 2 -- .private-training-corpus/external/project-madurai
-
       - name: Combine Romanian + eight MOT language continuation examples
         run: |
           mkdir -p 2/.private-training-corpus/external/data30-generation-pilot
@@ -79,8 +76,8 @@ jobs:
           const manifest = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {status:"acquisition-not-completed"};
           const trainingPath = process.env.RUNNER_TEMP + "/data30-romanian-mot-eight-language-training.json";
           const training = existsSync(trainingPath) ? JSON.parse(readFileSync(trainingPath,"utf8")) : null;
-          const tamilPath = "2/.private-training-corpus/external/mot-v1.11/MOT-V1.11-INTAKE-MANIFEST.json";
-          const tamil = existsSync(tamilPath) ? JSON.parse(readFileSync(tamilPath,"utf8")) : {status:"acquisition-not-completed"};
+          const motPath = "2/.private-training-corpus/external/mot-v1.11/MOT-V1.11-INTAKE-MANIFEST.json";
+          const mot = existsSync(motPath) ? JSON.parse(readFileSync(motPath,"utf8")) : {status:"acquisition-not-completed"};
           const report = {
             source: manifest.source ?? "ELTeC-rom",
             pinnedCommit: manifest.pinnedCommit ?? null,
@@ -115,7 +112,7 @@ jobs:
           path: |
             2/.private-training-corpus/neural-engine/data30-multitask-*.json
             2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json
-            2/.private-training-corpus/external/project-madurai/PROJECT-MADURAI-INTAKE-MANIFEST.json
+            2/.private-training-corpus/external/mot-v1.11/MOT-V1.11-INTAKE-MANIFEST.json
             ${{ runner.temp }}/data30-romanian-mot-summary.json
             ${{ runner.temp }}/data30-romanian-mot-eight-language-training.json
           if-no-files-found: warn

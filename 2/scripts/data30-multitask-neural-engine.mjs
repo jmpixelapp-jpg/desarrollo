@@ -380,7 +380,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
   const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: false });
   const model = checkpoint.model, vocabulary = checkpoint.vocabulary;
   const ids = new Map(vocabulary.map((token, index) => [token, index]));
-  const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, loss: 0, units: 0, correct: 0, exact: 0, unseenLabels: 0, confusionMatrix: null }]));
+  const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, scoredExamples: 0, loss: 0, units: 0, correct: 0, exact: 0, unseenLabels: 0, confusionMatrix: null }]));
   for (const example of validation.examples) {
     const task = example.task;
     if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("No se puede evaluar una tarea ausente del checkpoint: " + task);
@@ -406,11 +406,13 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
         counts: labels.map(() => labels.map(() => 0))
       };
       stats.confusionMatrix.counts[expected][best]++;
+      stats.scoredExamples++;
       stats.loss += -Math.log(Math.max(probabilities[expected], 1e-12));
       stats.units++;
       if (best === expected) { stats.correct++; stats.exact++; }
       continue;
     }
+    stats.scoredExamples++;
     const targetTag = example.targetLanguageTag;
     const target = [...tokenize(example.targetText, targetTag), SPECIAL_TOKENS[3]].map(token => ids.get(token) ?? 1);
     let previous = 2, exact = true;
@@ -449,12 +451,14 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     }
     perTask[task] = {
       examples: s.examples,
+      scoredExamples: s.scoredExamples,
+      labelCoverage: Number((s.scoredExamples / s.examples).toFixed(6)),
       scoredUnits: s.units,
       meanLoss: s.units ? Number((s.loss / s.units).toFixed(6)) : null,
       accuracy: s.units ? Number((s.correct / s.units).toFixed(6)) : null,
       exactMatchRate: s.units ? Number((s.exact / s.examples).toFixed(6)) : null,
       unseenLabels: s.unseenLabels,
-      ...(classification ? { macroF1, confusionMatrix: classification } : {})
+      ...(classification ? { unseenLabelRate: Number((s.unseenLabels / s.examples).toFixed(6)), macroF1, confusionMatrix: classification } : {})
     };
   }
   return {

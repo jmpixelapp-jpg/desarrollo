@@ -89,6 +89,14 @@ export interface NarrativeNeuralSequencePrediction {
   readonly abstained: boolean;
 }
 type Metrics = { examples: number; correct: number; accuracy: number };
+type NarrativeNeuralSequenceTaskMetrics = Metrics & {
+  macroF1: number;
+  balancedAccuracy: number;
+  byLabel: Readonly<Record<string, {
+    support: number; predicted: number; truePositive: number;
+    precision: number; recall: number; f1: number;
+  }>>;
+};
 function invariant(condition: unknown, message: string): asserts condition {
   if (!condition) throw new TypeError(message);
 }
@@ -580,7 +588,7 @@ export class NarrativeNeuralSequenceEngine {
 
   evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{
     examples:number;correct:number;accuracy:number;
-    byTask:Readonly<Record<string,Metrics>>;byLanguage:Readonly<Record<string,Metrics>>;
+    byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;byLanguage:Readonly<Record<string,Metrics>>;
     byVariant:Readonly<Record<string,Metrics>>;byLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
@@ -588,7 +596,8 @@ export class NarrativeNeuralSequenceEngine {
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
-    const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={};
+    const byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={};
+    const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
     let correct=0;
     const add=(target:Record<string,Metrics>,key:string,matched:boolean)=>{
       const item=target[key]??{examples:0,correct:0,accuracy:0};item.examples+=1;if(matched)item.correct+=1;item.accuracy=item.correct/item.examples;target[key]=item;
@@ -601,11 +610,41 @@ export class NarrativeNeuralSequenceEngine {
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
       const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
-      const matched=this.predictFromMemoryState(ex.task,memoryState,0).label===ex.label;if(matched)correct+=1;
-      add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
+      const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
+      const matched=predicted===ex.label;if(matched)correct+=1;
+      add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
+      const taskMatrix=taskConfusions.get(ex.task)??new Map<string,Map<string,number>>();
+      const goldRow=taskMatrix.get(ex.label)??new Map<string,number>();
+      goldRow.set(predicted,(goldRow.get(predicted)??0)+1);
+      taskMatrix.set(ex.label,goldRow);taskConfusions.set(ex.task,taskMatrix);
     }
-    return freeze({examples:examples.length,correct,accuracy:correct/examples.length,byTask,byLanguage,byVariant,byLanguageVariant});
+    const byTask:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [task,matrix] of taskConfusions){
+      const goldLabels=[...matrix.keys()].sort();
+      const labels=[...new Set([...goldLabels,...[...matrix.values()].flatMap(row=>[...row.keys()])])].sort();
+      const byLabel:Record<string,{support:number;predicted:number;truePositive:number;precision:number;recall:number;f1:number}>={};
+      for(const label of labels){
+        const support=[...(matrix.get(label)?.values()??[])].reduce((sum,count)=>sum+count,0);
+        let predicted=0;
+        for(const row of matrix.values())predicted+=row.get(label)??0;
+        const truePositive=matrix.get(label)?.get(label)??0;
+        const precision=predicted===0?0:truePositive/predicted;
+        const recall=support===0?0:truePositive/support;
+        const f1=precision+recall===0?0:2*precision*recall/(precision+recall);
+        byLabel[label]=Object.freeze({support,predicted,truePositive,precision,recall,f1});
+      }
+      const macroF1=labels.length?labels.reduce((sum,label)=>sum+byLabel[label]!.f1,0)/labels.length:0;
+      const balancedAccuracy=goldLabels.length?goldLabels.reduce((sum,label)=>sum+byLabel[label]!.recall,0)/goldLabels.length:0;
+      const taskExamples=[...matrix.values()].reduce((sum,row)=>sum+[...row.values()].reduce((a,b)=>a+b,0),0);
+      const taskCorrect=goldLabels.reduce((sum,label)=>sum+(matrix.get(label)?.get(label)??0),0);
+      byTask[task]=Object.freeze({
+        examples:taskExamples,correct:taskCorrect,accuracy:taskExamples?taskCorrect/taskExamples:0,
+        macroF1,balancedAccuracy,byLabel:Object.freeze(byLabel)
+      });
+    }
+    return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
+      byTask,byLanguage,byVariant,byLanguageVariant});
   }
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}

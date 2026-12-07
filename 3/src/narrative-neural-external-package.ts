@@ -68,8 +68,11 @@ const permittedTrainingLicense = (licenseId: string): boolean => {
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
-const excludedProvider = (value: string): boolean =>
-  /common[\\s_-]?voice|mozilla|litbank|story[\\s_-]?spark\\s?qa/iu.test(value);
+const excludedProvider = (value: string): boolean => {
+  const normalized = value.toLowerCase().replace(/[^a-z0-9]+/gu, " ");
+  return normalized.includes("common voice") || normalized.includes("mozilla") ||
+    normalized.includes("litbank") || normalized.includes("story spark qa");
+};
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
 export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]): readonly NarrativeNeuralExternalExample[] {

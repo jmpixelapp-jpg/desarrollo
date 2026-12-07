@@ -266,6 +266,22 @@ test("regional variants use an exact base-language profile, never a sibling regi
  assert.equal(signal?.status,"candidate");
 });
 
+test("resolves Norwegian Bokmål and Nynorsk aliases to the catalogued Norwegian base profile",async()=>{
+ const corpusPretraining=trainRuntime30SpecialistCorpusProfiles([
+  {sourceId:"authorized-fixture-no-base",languageTag:"no",text:"Jeg leser en bok hver dag."},
+ ]);
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({corpusPretraining});
+ for(const languageTag of ["nb","nb-NO","nn","nn-NO"]){
+  const result=await engine.analyze({
+   text:"Jeg leser en bok hver dag.",languageTag,requestedLayers:["morphology","syntax"],
+  });
+  const signals=result.evidence.filter(item=>item.sourceKind==="authorized-statistical-profile");
+  assert.equal(signals.length,2,languageTag);
+  assert.ok(signals.every(item=>item.payload.profileLanguageTag==="no"),languageTag);
+  assert.ok(signals.every(item=>item.payload.profileResolution==="base-language-fallback"),languageTag);
+ }
+});
+
 test("abstains when only a sibling regional profile exists for a requested variant",async()=>{
  const corpusPretraining=trainRuntime30SpecialistCorpusProfiles([
   {sourceId:"authorized-fixture-pt-pt-only",languageTag:"pt-PT",text:"A rapariga chegou cedo."},

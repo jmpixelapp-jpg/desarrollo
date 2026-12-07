@@ -50,6 +50,25 @@ for(const task of tasks){
     throw new Error("Cobertura train/calibration/test insuficiente en variantes entrenadas para "+task+"; no se emite checkpoint.");
   }
 }
+const trainingPairCounts=training.reduce((counts,example)=>{
+  const key=example.language+"/"+example.variant;
+  counts[key]=(counts[key]??0)+1;
+  return counts;
+},{});
+const trainingPairCountValues=Object.values(trainingPairCounts).sort((a,b)=>a-b);
+const trainingPairMedian=trainingPairCountValues.length
+  ? (trainingPairCountValues.length%2
+    ? trainingPairCountValues[(trainingPairCountValues.length-1)/2]
+    : (trainingPairCountValues[trainingPairCountValues.length/2-1]+trainingPairCountValues[trainingPairCountValues.length/2])/2)
+  : 0;
+const trainingPairCoverage={
+  exactLanguageVariantPairs:Object.keys(trainingPairCounts).length,
+  minimumExamplesPerPair:trainingPairCountValues[0]??0,
+  medianExamplesPerPair:trainingPairMedian,
+  maximumExamplesPerPair:trainingPairCountValues.at(-1)??0,
+  pairsBelowTenExamples:trainingPairCountValues.filter(count=>count<10).length,
+  examplesByPair:trainingPairCounts
+};
 const trainingLanguages=new Set(training.map(x=>x.language));
 const trainingVariants=new Set(training.map(x=>x.variant));
 const calibrationLanguages=new Set(calibration.map(x=>x.language));
@@ -137,6 +156,7 @@ const report={
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
   trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
+  trainingPairCoverage,
   calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
   evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
   modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},
@@ -156,6 +176,7 @@ const report={
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
+    "La cobertura de tags indica presencia, no suficiencia estadística: revisar trainingPairCoverage para detectar pares idioma/variante con pocas muestras.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
     ...(externalExamples.length?["Los ejemplos externos de LitBank son train-only; no se informan métricas de test externo para esa única obra."]:[]),
@@ -177,5 +198,5 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
-  trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage
+  trainingCoverage:report.trainingCoverage,trainingPairCoverage:report.trainingPairCoverage,evaluationCoverage:report.evaluationCoverage
 },null,2));

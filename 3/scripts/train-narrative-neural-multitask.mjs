@@ -71,7 +71,8 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-const candidateEpochs=[2,4,6];
+// Reallocate the same total BPTT budget from a 6-epoch candidate to a longer 96-token context.
+const candidateEpochs=[2,4];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);

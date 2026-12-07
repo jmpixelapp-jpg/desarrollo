@@ -400,6 +400,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
   const model = checkpoint.model, vocabulary = checkpoint.vocabulary;
   const ids = new Map(vocabulary.map((token, index) => [token, index]));
   const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, loss: 0, units: 0, correct: 0, exact: 0, unseenLabels: 0, confusionMatrix: null }]));
+  const directionAccumulators = new Map();
   for (const example of validation.examples) {
     const task = example.task;
     if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("No se puede evaluar una tarea ausente del checkpoint: " + task);
@@ -409,6 +410,13 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     const { hidden } = forwardEncoder(model, source, taskIndex);
     const stats = accumulators[task];
     stats.examples++;
+    let directionStats = null;
+    if (task === "translation") {
+      const direction = (example.sourceLanguageTag ?? example.languageTag) + "->" + (example.targetLanguageTag ?? example.languageTag);
+      if (!directionAccumulators.has(direction)) directionAccumulators.set(direction, {examples:0,loss:0,units:0,correct:0,exact:0});
+      directionStats = directionAccumulators.get(direction);
+      directionStats.examples++;
+    }
     if (task === "language-recognition" || task === "regional-variant") {
       const labels = model.classifierLabels[task], expected = labels.indexOf(example.targetText.trim());
       if (expected < 0) { stats.unseenLabels++; continue; }
@@ -444,12 +452,20 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
       const probabilities = softmax(logits);
       let best = 0;
       for (let k = 1; k < probabilities.length; k++) if (probabilities[k] > probabilities[best]) best = k;
-      stats.loss += -Math.log(Math.max(probabilities[expected], 1e-12));
+      const tokenLoss = -Math.log(Math.max(probabilities[expected], 1e-12));
+      stats.loss += tokenLoss;
       stats.units++;
-      if (best === expected) stats.correct++; else exact = false;
+      if (directionStats) { directionStats.loss += tokenLoss; directionStats.units++; }
+      if (best === expected) {
+        stats.correct++;
+        if (directionStats) directionStats.correct++;
+      } else exact = false;
       previous = expected;
     }
-    if (exact) stats.exact++;
+    if (exact) {
+      stats.exact++;
+      if (directionStats) directionStats.exact++;
+    }
   }
   const perTask = {};
   for (const task of TASKS) {
@@ -490,12 +506,19 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
       ...(classification ? { macroF1, balancedAccuracy, perClassMetrics, confusionMatrix: classification } : {})
     };
   }
+  const perLanguageDirection = Object.fromEntries([...directionAccumulators.entries()].sort(([a],[b])=>a.localeCompare(b,"und")).map(([direction,s])=>[direction,{
+    examples:s.examples,scoredUnits:s.units,
+    meanLoss:s.units?Number((s.loss/s.units).toFixed(6)):null,
+    tokenAccuracy:s.units?Number((s.correct/s.units).toFixed(6)):null,
+    exactMatchRate:s.examples?Number((s.exact/s.examples).toFixed(6)):null
+  }]));
   return {
     status: "HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE",
     split,
     exampleCount: validation.exampleCount,
     activeTasks: Object.keys(perTask),
     perTask,
+    ...(Object.keys(perLanguageDirection).length ? {perLanguageDirection} : {}),
     limitations: [
       "Sequence metrics are teacher-forced token loss/accuracy, not free-generation quality.",
       "Classification metrics cover only labels already observed in training; unseen labels are counted and not scored.",

@@ -1394,3 +1394,11 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 - Solo descarga tags explícitos del manifiesto CC0 de 14 locales; valida locale, ID, release, licencia, tamaño y SHA-256, y deja recibos privados. Respeta el máximo de 7 descargas por organización/día.
 - Lote inicial recomendado: `he,nb-NO,nn-NO` (235.13 MB). Sin API key y aceptación de términos no puede ejecutarse desde esta sesión; no se afirma adquisición.
 - [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md). CI pendiente.
+
+## DATA-193 — RNN recurrente con BPTT (2026-12-07)
+
+- Se añadió `src/neural-recurrent-language-model.ts`: embeddings, RNN tanh, softmax, BPTT, clipping de gradiente, holdout, predicción y generación autoregresiva greedy.
+- El pipeline DATA-189 integra ahora el RNN: tokenizer BPE entrenado solo con train, secuencias tokenizadas y pesos recurrentes privados por tag exacto.
+- El baseline de bigramas se conserva para comparación; el RNN es el modelo contextual inicial. No es Transformer ni prueba razonamiento/comprensión.
+- Pruebas: curva de pérdida en secuencias repetidas, separación train/holdout, predicción/generación y validación de IDs. CI pendiente.
+- Ficha: [DATA-193](docs/DATA_193_RECURRENT_NEURAL_LANGUAGE_MODEL.md).

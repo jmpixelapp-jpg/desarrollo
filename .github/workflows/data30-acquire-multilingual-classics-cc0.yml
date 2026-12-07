@@ -1,0 +1,75 @@
+name: DATA-30 acquire and train pinned multilingual CC0 literary classics
+on:
+  push:
+    branches:
+      - work/data30-neural-engine-main-20261206
+    paths:
+      - ".github/workflows/data30-acquire-multilingual-classics-cc0.yml"
+      - "2/scripts/acquire-multilingual-classics-cc0.mjs"
+      - "2/scripts/prepare-owned-multitask-proxies.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/scripts/data30-multitask-neural-engine.mjs"
+      - "2/tests/acquire-multilingual-classics-cc0.test.mjs"
+      - "2/tests/data30-multitask-neural-engine.test.mjs"
+      - "2/data/source-corpus-intake/target-registry.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: data30-multilingual-classics-cc0
+  cancel-in-progress: false
+jobs:
+  acquire-and-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies and run the full project test suite
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm test --prefix 2
+      - name: Acquire source-pinned CC0 literary documents with per-book rights and exact locale gates
+        run: node 2/scripts/acquire-multilingual-classics-cc0.mjs | tee "$RUNNER_TEMP/data30-classics-acquisition.json"
+      - name: Verify acquisition evidence and seven explicitly limited objectives
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="2/.private-training-corpus/sources/multilingual-classics-cc0"
+          node --input-type=module <<'NODE'
+          import {readFile,stat} from 'node:fs/promises';
+          const root='2/.private-training-corpus/sources/multilingual-classics-cc0';
+          const m=JSON.parse(await readFile(root+'/ACQUISITION-MANIFEST.json','utf8'));
+          if(m.status!=='ACQUIRED_SOURCE_PINNED_CC0_PD_LITERARY_DOCUMENTS') throw new Error('Acquisition status mismatch');
+          if(m.sourceRevision!=='9b46e42725b2a7409d057eed93498682a3801099'||m.sourceLicense!=='CC0-1.0') throw new Error('Source pin/license mismatch');
+          if(m.acceptedDocuments<1||m.acceptedDocuments>m.selectedEligibleBooks) throw new Error('Document count invalid');
+          for(const task of ['language-recognition','morphology','syntax','context','comprehension','generation','regional-variant']) if((m.taskCounts[task]??0)<1) throw new Error('Missing derived objective '+task);
+          for(const task of ['semantics','translation']) if(m.taskCounts[task]) throw new Error('Unsupported gold objective must not be fabricated: '+task);
+          for(const split of ['train','dev','test']) await stat(root+'/'+split+'.jsonl');
+          console.log(JSON.stringify({acceptedDocuments:m.acceptedDocuments,acceptedLocales:m.acceptedLocales.length,missingExactTargetLocales:m.missingExactTargetLocales,taskCounts:m.taskCounts,splits:m.splits,supervision:m.supervision},null,2));
+          NODE
+      - name: Train the shared engine on acquired original literary texts (seven weakly supervised objectives)
+        run: |
+          set -euo pipefail
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/multilingual-classics-cc0/train.jsonl --allow-task-subset --epochs=3 --embedding-size=16 --max-vocabulary=2048 --max-target-tokens=64 --learning-rate=0.01 --seed=DATA30-MULTILINGUAL-CLASSICS-CC0-v1 --provenance=CC0-multilingual-classics-source-pinned-weak-proxy-supervision --includes-machine-derived-proxies --supervision-profile=metadata-labels-and-machine-derived-weak-proxies 2>&1 | tee "$RUNNER_TEMP/data30-classics-training.log"
+          CHECKPOINT="$(find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | sort | tail -n 1)"
+          test -n "$CHECKPOINT"
+          grep -q '"trainingMode": "shared-parameter-task-subset"' "$RUNNER_TEMP/data30-classics-training.log"
+          cp "$CHECKPOINT" "$RUNNER_TEMP/"
+          cp 2/.private-training-corpus/sources/multilingual-classics-cc0/ACQUISITION-MANIFEST.json "$RUNNER_TEMP/"
+      - name: Publish checkpoint and non-text provenance evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-multilingual-classics-cc0-training-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/data30-multitask-*.json
+            ${{ runner.temp }}/ACQUISITION-MANIFEST.json
+            ${{ runner.temp }}/data30-classics-acquisition.json
+            ${{ runner.temp }}/data30-classics-training.log
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private source text, splits and local checkpoints
+        if: always()
+        run: rm -rf 2/.private-training-corpus

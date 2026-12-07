@@ -1,7 +1,8 @@
 import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
-  type NarrativeNeuralSequenceConfig
+  type NarrativeNeuralSequenceConfig,
+  type NarrativeNeuralSequenceTaskMetrics
 } from "./narrative-neural-sequence-engine.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
@@ -10,7 +11,7 @@ export interface CompleteNarrativeSequenceTrainingResult {
   readonly trainingExamples: number;
   readonly holdoutExamples: number;
   readonly taskCounts: Readonly<Record<NarrativeNeuralTask, number>>;
-  readonly holdoutByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
+  readonly holdoutByTask: Readonly<Record<string, NarrativeNeuralSequenceTaskMetrics>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
   readonly productionEligible: false;

@@ -352,7 +352,9 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
   const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: false });
   const model = checkpoint.model, vocabulary = checkpoint.vocabulary;
   const ids = new Map(vocabulary.map((token, index) => [token, index]));
-  const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, loss: 0, units: 0, correct: 0, exact: 0, freeGenerationExamples: 0, freeGenerationExact: 0, unseenLabels: 0, confusionMatrix: null }]));
+  const createStats = () => ({ examples: 0, loss: 0, units: 0, correct: 0, exact: 0, freeGenerationExamples: 0, freeGenerationExact: 0, unseenLabels: 0, confusionMatrix: null });
+  const accumulators = Object.fromEntries(TASKS.map(task => [task, createStats()]));
+  const localeAccumulators = new Map();
   for (const example of validation.examples) {
     const task = example.task;
     if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("No se puede evaluar una tarea ausente del checkpoint: " + task);
@@ -361,9 +363,13 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     const { hidden } = forwardEncoder(model, source, taskIndex);
     const stats = accumulators[task];
     stats.examples++;
+    const locale = example.sourceLanguageTag;
+    if (!localeAccumulators.has(locale)) localeAccumulators.set(locale, Object.fromEntries(TASKS.map(name => [name, createStats()])));
+    const localeStats = localeAccumulators.get(locale)[task];
+    localeStats.examples++;
     if (task === "language-recognition" || task === "regional-variant") {
       const labels = model.classifierLabels[task], expected = labels.indexOf(example.targetText.trim());
-      if (expected < 0) { stats.unseenLabels++; continue; }
+      if (expected < 0) { stats.unseenLabels++; localeStats.unseenLabels++; continue; }
       const weights = model.classifierWeights[task], bias = model.classifierBias[task], logits = new Float64Array(labels.length);
       for (let k = 0; k < labels.length; k++) {
         let score = bias[k];
@@ -378,9 +384,12 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
         counts: labels.map(() => labels.map(() => 0))
       };
       stats.confusionMatrix.counts[expected][best]++;
-      stats.loss += -Math.log(Math.max(probabilities[expected], 1e-12));
+      const classificationLoss = -Math.log(Math.max(probabilities[expected], 1e-12));
+      stats.loss += classificationLoss;
       stats.units++;
-      if (best === expected) { stats.correct++; stats.exact++; }
+      localeStats.loss += classificationLoss;
+      localeStats.units++;
+      if (best === expected) { stats.correct++; stats.exact++; localeStats.correct++; localeStats.exact++; }
       continue;
     }
     const targetTag = example.targetLanguageTag;
@@ -396,12 +405,15 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
       const probabilities = softmax(logits);
       let best = 0;
       for (let k = 1; k < probabilities.length; k++) if (probabilities[k] > probabilities[best]) best = k;
-      stats.loss += -Math.log(Math.max(probabilities[expected], 1e-12));
+      const tokenLoss = -Math.log(Math.max(probabilities[expected], 1e-12));
+      stats.loss += tokenLoss;
       stats.units++;
-      if (best === expected) stats.correct++; else exact = false;
+      localeStats.loss += tokenLoss;
+      localeStats.units++;
+      if (best === expected) { stats.correct++; localeStats.correct++; } else exact = false;
       previous = expected;
     }
-    if (exact) stats.exact++;
+    if (exact) { stats.exact++; localeStats.exact++; }
     // Evaluate a separate free-running decode: the reference target is never
     // fed back to the model. This strict exact-match metric complements the
     // teacher-forced token metrics above; it is not a semantic-quality score.
@@ -412,9 +424,11 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     const generatedTokens = tokenize(generated, targetTag);
     const referenceTokens = tokenize(example.targetText, targetTag);
     stats.freeGenerationExamples++;
+    localeStats.freeGenerationExamples++;
     if (generatedTokens.length === referenceTokens.length &&
         generatedTokens.every((token, index) => token === referenceTokens[index])) {
       stats.freeGenerationExact++;
+      localeStats.freeGenerationExact++;
     }
   }
   const perTask = {};
@@ -444,6 +458,23 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
       ...(classification ? { macroF1, confusionMatrix: classification } : {})
     };
   }
+  const perLanguageTag = {};
+  for (const [tag, taskStats] of localeAccumulators) {
+    const tasks = {};
+    for (const [task, s] of Object.entries(taskStats)) {
+      if (!s.examples) continue;
+      tasks[task] = {
+        examples: s.examples,
+        scoredUnits: s.units,
+        meanLoss: s.units ? Number((s.loss / s.units).toFixed(6)) : null,
+        accuracy: s.units ? Number((s.correct / s.units).toFixed(6)) : null,
+        exactMatchRate: s.units ? Number((s.exact / s.examples).toFixed(6)) : null,
+        ...(s.freeGenerationExamples ? { freeGenerationEvaluatedExamples: s.freeGenerationExamples, freeGenerationExactMatches: s.freeGenerationExact, freeGenerationExactMatchRate: Number((s.freeGenerationExact / s.freeGenerationExamples).toFixed(6)) } : {}),
+        unseenLabels: s.unseenLabels
+      };
+    }
+    perLanguageTag[tag] = { sourceExamples: Object.values(tasks).reduce((sum, value) => sum + value.examples, 0), tasks };
+  }
   return {
     status: "HELD_OUT_TEACHER_FORCED_AND_FREE_RUNNING_EVALUATION_NOT_PROOF_OF_COMPETENCE",
     evaluationModes: ["teacher-forced", "free-running"],
@@ -451,6 +482,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     exampleCount: validation.exampleCount,
     activeTasks: Object.keys(perTask),
     perTask,
+    metricsBySourceLanguageTag: perLanguageTag,
     limitations: [
       "Teacher-forced token loss/accuracy and free-running exact sequence match are separate metrics; exact match is strict and does not measure semantic equivalence.",
       "Classification metrics cover only labels already observed in training; unseen labels are counted and not scored.",

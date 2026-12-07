@@ -42,7 +42,7 @@ export function parseMetadataTsv(tsv) {
     const cells = line.split("\t");
     const row = Object.fromEntries(headers.map((header,index)=>[header,cells[index]??""]));
     if (row.language !== "ro") continue;
-    const yearText = row["first-edition"] || row["reference-year"] || "";
+    const yearText = row["first-edition"] || "";
     const match = yearText.match(/\b(1[0-9]{3}|20[0-9]{2})\b/u);
     const firstEditionYear = match ? Number(match[1]) : null;
     rows.push({...row,firstEditionYear});

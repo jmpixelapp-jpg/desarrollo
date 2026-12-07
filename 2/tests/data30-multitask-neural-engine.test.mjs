@@ -89,7 +89,7 @@ test("uses dedicated softmax classification heads for base language and exact lo
     epochs: 2, embeddingSize: 8, learningRate: 0.02, seed: "DATA30-classifier-heads-test"
   });
   assert.deepEqual(checkpoint.model.classifierLabels["language-recognition"], ["en", "es"]);
-  assert.deepEqual(checkpoint.model.classifierLabels["regional-variant"], ["en", "es", "es-MX"]);
+  assert.deepEqual(checkpoint.model.classifierLabels["regional-variant"], ["en", "es-MX"]);
   assert.equal(checkpoint.model.classifierWeights["language-recognition"].length, 2);
   assert.equal(checkpoint.model.classifierWeights["regional-variant"].length, 3);
   assert.equal(generateData30Text(checkpoint, {
@@ -100,7 +100,8 @@ test("uses dedicated softmax classification heads for base language and exact lo
   }).length > 0, true);
   assert.throws(() => trainData30MultiTask(rows.map(x => x.task === "language-recognition" ? {...x,targetText:"zz"} : x), multiCatalog, {
     epochs: 1, embeddingSize: 8
-  }), /Etiqueta de clasificación fuera del catálogo/);
+  }), /language-recognition debe coincidir/);
+  assert.throws(() => generateData30Text(checkpoint, { task:"semantics", languageTag:"es", inputText:"hola" }), /no fue entrenada/);
 });
 
 test("updates shared neural parameters and emits a checkpoint with per-task losses", () => {

@@ -80,8 +80,10 @@ export async function getBytes(url,label,max=12*1024*1024,deps={}){
  let lastNetworkError=null;
  // A complete 30-language acquisition is expensive; tolerate brief upstream
  // outages without weakening source, licence, redirect or hash validation.
- // Five bounded attempts use 250/500/1000/2000 ms backoff (3.75 s total).
- const maxAttempts=5;
+ // Eight bounded attempts with capped exponential backoff tolerate longer
+ // upstream/TLS interruptions without weakening host, rights, redirect or hash checks.
+ // Delays: 1/2/4/8/10/10/10 seconds (45 seconds total).
+ const maxAttempts=8;
  for(let attempt=0;attempt<maxAttempts;attempt++){
   let response;
   try{
@@ -89,7 +91,7 @@ export async function getBytes(url,label,max=12*1024*1024,deps={}){
   }catch(error){
    lastNetworkError=error;
    if(attempt===maxAttempts-1)break;
-   await sleep(250*(2**attempt));
+   await sleep(Math.min(1000*(2**attempt),10000));
    continue;
   }
   if(!response.ok){

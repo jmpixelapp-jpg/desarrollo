@@ -1,7 +1,7 @@
 import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NarrativeNeuralSequenceEngine } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS } from "../dist/narrative-neural-sequence-engine.js";
 import { annotateArea2OriginalWriting } from "../dist/narrative-neural-corpus-supervision.js";
 import { validateNarrativeNeuralExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
@@ -72,10 +72,13 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
+const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*6));
+const safeMaxTokens=Math.min(96,maxTokensByBudget);
+if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
 const configs=[
-  {tokenSize:24,hiddenSize:16,maxTokens:96,epochs:2,learningRate:0.025,seed:3012026},
-  {tokenSize:24,hiddenSize:16,maxTokens:96,epochs:4,learningRate:0.025,seed:3012026},
-  {tokenSize:24,hiddenSize:16,maxTokens:96,epochs:6,learningRate:0.025,seed:3012026}
+  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:2,learningRate:0.025,seed:3012026},
+  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:4,learningRate:0.025,seed:3012026},
+  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:6,learningRate:0.025,seed:3012026}
 ];
 const candidates=[];let selected;
 for(const config of configs){
@@ -113,6 +116,7 @@ const report={
   }])).values()],
   externalAdmissionReport,
   documentsRead:docs.length,trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,estimatedOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,maxTokens:selected.config.maxTokens},
   taskCounts:model.training.taskCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,

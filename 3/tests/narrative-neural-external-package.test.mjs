@@ -7,7 +7,7 @@ function item(id,status="weak"){
   continuity:{continuityId:"work-001",sequenceIndex:0},
   rightsManifest:{provider:"Wikisource",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
-   checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"US",
+   checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"Brazil and US",
    rightsLayers:[
     {layer:"text",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
     {layer:"underlying-work",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
@@ -96,6 +96,8 @@ test("strict training admission accepts only PD/CC0 rights for every applicable 
  assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([ccBy]),/licencia no admitida|CC0 o dominio público/u);
  const noContinuity=item("strict-no-continuity");delete noContinuity.continuity;
  assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([noContinuity]),/continuidad narrativa/u);
+ const outsideBrazil=item("strict-outside-brazil");outsideBrazil.rightsManifest.jurisdiction="US";
+ assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([outsideBrazil]),/Derechos por capa/u);
  const noTranscription=item("strict-no-transcription");
  noTranscription.rightsManifest.rightsLayers=noTranscription.rightsManifest.rightsLayers.filter(layer=>layer.layer!=="transcription");
  assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([noTranscription]),/Derechos por capa/u);

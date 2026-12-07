@@ -3757,3 +3757,12 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Se ajustó la identidad del documento a `sourceId + languageTag + SHA-256(texto normalizado)`. Así se aceptan segmentos diferentes de una misma obra y se rechaza la repetición exacta del mismo segmento.
 - Se actualizó la prueba para comprobar duplicación exacta. Código `9b35d77`; prueba `db6f160`.
 - La corrección está pendiente de CI. No se ha declarado todavía exitoso el entrenamiento de corpus con este cambio.
+
+
+## 2026-12-07 — segmentación léxica ICU para los 30 idiomas
+
+- Motor lingüístico especialista: se eliminó la restricción que solo permitía usar `Intl.Segmenter` para chino, japonés, tailandés y vietnamita. Ahora intenta segmentación de palabras ICU con la etiqueta locale de cada uno de los 30 idiomas; si el runtime no ofrece segmentador, conserva fallback Unicode explícito y registra qué estrategia se usó.
+- La estrategia de tokenización informada por idioma ahora refleja la disponibilidad real del runtime, en vez de declarar regex para idiomas que sí pueden usar ICU.
+- Se añadieron regresiones para árabe, hindi, bengalí, urdu, tamil y ruso, además de la comprobación de estrategia en los 30 idiomas.
+- Commits: `dcd8edfeba549b30d5821ccd8ec61f60cfcd5b34` (motor) y `7edab1131829960f1f759466367d76992c7f599c` (pruebas).
+- Esta mejora es de segmentación de palabras, no de comprensión semántica ni de interpretación gramatical validada. Requiere build y CI exitosos antes de declararse verificada.

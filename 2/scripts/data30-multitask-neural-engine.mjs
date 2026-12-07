@@ -352,7 +352,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
   const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: false });
   const model = checkpoint.model, vocabulary = checkpoint.vocabulary;
   const ids = new Map(vocabulary.map((token, index) => [token, index]));
-  const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, loss: 0, units: 0, correct: 0, exact: 0, unseenLabels: 0, confusionMatrix: null }]));
+  const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, loss: 0, units: 0, correct: 0, exact: 0, freeGenerationExamples: 0, freeGenerationExact: 0, unseenLabels: 0, confusionMatrix: null }]));
   for (const example of validation.examples) {
     const task = example.task;
     if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("No se puede evaluar una tarea ausente del checkpoint: " + task);
@@ -402,6 +402,20 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
       previous = expected;
     }
     if (exact) stats.exact++;
+    // Evaluate a separate free-running decode: the reference target is never
+    // fed back to the model. This strict exact-match metric complements the
+    // teacher-forced token metrics above; it is not a semantic-quality score.
+    const generated = generateData30Text(checkpoint, {
+      task, sourceLanguageTag, targetLanguageTag, inputText: example.inputText,
+      maxTokens: Math.min(64, Math.max(8, target.length + 2))
+    });
+    const generatedTokens = tokenize(generated, targetLanguageTag);
+    const referenceTokens = tokenize(example.targetText, targetLanguageTag);
+    stats.freeGenerationExamples++;
+    if (generatedTokens.length === referenceTokens.length &&
+        generatedTokens.every((token, index) => token === referenceTokens[index])) {
+      stats.freeGenerationExact++;
+    }
   }
   const perTask = {};
   for (const task of TASKS) {
@@ -425,6 +439,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
       meanLoss: s.units ? Number((s.loss / s.units).toFixed(6)) : null,
       accuracy: s.units ? Number((s.correct / s.units).toFixed(6)) : null,
       exactMatchRate: s.units ? Number((s.exact / s.examples).toFixed(6)) : null,
+      ...(s.freeGenerationExamples ? { freeGenerationEvaluatedExamples: s.freeGenerationExamples, freeGenerationExactMatches: s.freeGenerationExact, freeGenerationExactMatchRate: Number((s.freeGenerationExact / s.freeGenerationExamples).toFixed(6)) } : {}),
       unseenLabels: s.unseenLabels,
       ...(classification ? { macroF1, confusionMatrix: classification } : {})
     };
@@ -436,7 +451,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     activeTasks: Object.keys(perTask),
     perTask,
     limitations: [
-      "Sequence metrics are teacher-forced token loss/accuracy, not free-generation quality.",
+      "Teacher-forced token loss/accuracy and free-running exact sequence match are separate metrics; exact match is strict and does not measure semantic equivalence.",
       "Classification metrics cover only labels already observed in training; unseen labels are counted and not scored.",
       "Small or imbalanced held-out sets do not establish language competence, reasoning or general comprehension.",
       "Evaluation does not update model parameters."

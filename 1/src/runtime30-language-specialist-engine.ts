@@ -293,10 +293,11 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     const checkpoint = this.#corpusPretraining;
     if (!checkpoint) return [];
     const requested = new Set(request.requestedLayers);
+    const baseLanguageTag = request.languageTag.split("-")[0] ?? request.languageTag;
+    // Never borrow a sibling regional profile (for example pt-PT for pt-BR).
+    // A regional request may use only its exact locale or the exact base tag.
     const profile = checkpoint.languages.find(item => item.languageTag === request.languageTag)
-      ?? checkpoint.languages.find(item =>
-        item.languageTag.split("-")[0] === request.languageTag.split("-")[0]
-      );
+      ?? checkpoint.languages.find(item => item.languageTag === baseLanguageTag);
     if (!profile) return [];
     const profileResolution = profile.languageTag === request.languageTag
       ? "exact-locale"

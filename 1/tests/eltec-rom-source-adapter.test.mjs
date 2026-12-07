@@ -23,7 +23,7 @@ test("extracts only Romanian TEI body paragraphs and preserves Unicode metadata"
   assert.equal(result.author, "Autor Test");
   assert.equal(result.firstEditionYear, 1894);
   assert.equal(result.paragraphs, 2);
-  assert.match(result.text, /ă â î ș ț & semne/u);
+  assert.match(result.text, /ă â î ș ț și entități & semne/u);
   assert.doesNotMatch(result.text, /Capitol/u);
 });
 
@@ -51,7 +51,7 @@ test("the ELTeC policy rejects changed pins, unverified text rights and unsuppor
   const registry = JSON.parse(readFileSync(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
   const source = registry.sources.find(item => item.sourceId === "eltec-rom-rom001");
   assert.ok(source);
-  assert.throws(() => assertApprovedTestValidationSource({ ...source, blobSha: "0".repeat(40) }), /not pinned|allowlisted/);
+  assert.throws(() => assertApprovedTestValidationSource({ ...source, blobSha: "not-a-git-blob-sha" }), /not pinned|allowlisted/);
   assert.throws(() => assertApprovedTestValidationSource({ ...source, publicDomainVerified: false }), /not pinned|allowlisted/);
   assert.throws(() => assertApprovedTestValidationSource({ ...source, rightsJurisdiction: "Romania" }), /not pinned|allowlisted/);
   assert.throws(() => assertApprovedTestValidationSource({ ...source, languageTag: "ro-MD" }), /not pinned|allowlisted/);

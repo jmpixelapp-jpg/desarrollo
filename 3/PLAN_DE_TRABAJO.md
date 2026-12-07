@@ -10,6 +10,13 @@
 
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** COMPRENSIÓN-30 se desarrolla continuamente y en paralelo con RUNTIME-30 y DATA-30. Este plan conserva registros históricos; las antiguas órdenes de esperar a puertas previas, no ampliar interpretación o mantener Fase B bloqueada están sustituidas. Las dependencias reales limitan solo la integración que las necesita. Usar contratos locales y pruebas originales mientras se publican DTOs/snapshots reales. No confundir desarrollo con aceptación ni datos sintéticos con evidencia humana/gold. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
+## 2026-12-07 — orden interdocumental al validar el origen de recuerdos
+
+- Corregir toda comparación de eventos de conocimiento/memoria entre documentos para usar primero `documentOrder` y después `chronologyOrder` solo cuando ambos eventos pertenecen al mismo documento.
+- Mantener las pruebas de fuente previa con orden interno mayor y fuente posterior con orden interno menor; los empates y las observaciones ambiguas no se deben convertir en precedencias concluyentes.
+- La integración de esta lógica ocurre en `narrative-character-knowledge-evolution.ts` y se propaga al compositor de proyecto `narrative-project-character-knowledge-context.ts`.
+- Validación CI pendiente para los commits de esta corrección.
+
 ## 2026-12-04 — precisión cronológica en trayectorias epistemológicas
 
 - Se detectó pérdida de precisión en los puntos de comparación: cada checkpoint conservaba el orden editorial del documento, pero omitía el orden cronológico dentro de ese documento.

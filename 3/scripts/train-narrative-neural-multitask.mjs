@@ -20,9 +20,16 @@ if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new 
 const projectExamples=docs.flatMap(annotateArea2OriginalWriting);
 const externalPath=process.env.COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL;
 let externalExamples=[];
+let externalAdmissionReport=null;
 if(externalPath){
   const raw=await readFile(resolve(externalPath),"utf8");
   externalExamples=validateNarrativeNeuralExternalPackage(raw.split(/\r?\n/u).filter(x=>x.trim()).map(x=>JSON.parse(x)));
+  const admissionReportPath=process.env.COMPRENSION30_EXTERNAL_ADMISSION_REPORT_JSON??join(dirname(resolve(externalPath)),"admission-report.json");
+  externalAdmissionReport=JSON.parse(await readFile(admissionReportPath,"utf8"));
+  if(!externalAdmissionReport||!Array.isArray(externalAdmissionReport.limitations)||
+    externalAdmissionReport.trainingExamples!==externalExamples.length){
+    throw new Error("El informe de admisión externo no coincide con los ejemplos normalizados.");
+  }
   if(externalExamples.some(x=>x.rightsManifest.permissions.commercialUse!==true||
     x.rightsManifest.permissions.redistribution!==true)){
     throw new Error("El entrenamiento integrado exige permiso comercial y de redistribución explícitos.");
@@ -92,6 +99,19 @@ const report={
   externalSourceCount:new Set(externalExamples.map(x=>x.provenance.sourceId)).size,
   externalWorkCount:new Set(externalExamples.map(x=>x.provenance.workId)).size,
   externalAnnotationCounts:externalExamples.reduce((counts,x)=>{const status=x.annotationProvenance.status;counts[status]=(counts[status]??0)+1;return counts;},{}),
+  externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
+  externalExamplesBySplit:externalExamples.reduce((counts,x)=>{counts[x.provenance.split]=(counts[x.provenance.split]??0)+1;return counts;},{}),
+  externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
+  externalSourceManifests:[...new Map(externalExamples.map(x=>[x.provenance.sourceId,{
+    sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
+    title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,
+    sourceUrl:x.rightsManifest.sourceUrl,release:x.rightsManifest.release,
+    textLicenseId:x.rightsManifest.textLicenseId,annotationLicenseId:x.rightsManifest.annotationLicenseId,
+    checksumSha256:x.rightsManifest.checksumSha256,attributionRequired:x.rightsManifest.attributionRequired,
+    attributionText:x.rightsManifest.attributionText,privacyReviewMethod:x.rightsManifest.privacyReview.method,
+    annotationMethod:x.annotationProvenance.method
+  }])).values()],
+  externalAdmissionReport,
   documentsRead:docs.length,trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   taskCounts:model.training.taskCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
@@ -118,6 +138,8 @@ const report={
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
+    ...(externalAdmissionReport?.limitations??[]),
+    ...(externalExamples.length?["Los ejemplos externos de LitBank son train-only; no se informan métricas de test externo para esa única obra."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",
     "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
   ]

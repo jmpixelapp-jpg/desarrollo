@@ -89,14 +89,14 @@ function assertNarrativeSequences(examples, split) {
 }
 
 function assertTrainingWorkDiversity(examples) {
-  const works = new Set(examples.map(example => example.provenance.workId));
+  const works = new Set(examples.map(example => example.provenance.canonicalWorkId));
   if (works.size < 8) {
     throw new RangeError("El entrenamiento externo requiere al menos ocho obras narrativas distintas.");
   }
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
     const taskWorks = new Set(examples
       .filter(example => example.task === task)
-      .map(example => example.provenance.workId));
+      .map(example => example.provenance.canonicalWorkId));
     if (taskWorks.size < 2) {
       throw new RangeError("La tarea " + task + " requiere ejemplos de al menos dos obras distintas en train.");
     }
@@ -133,10 +133,10 @@ function assertEvaluationClassCoverage(examples, training, split) {
 }
 
 function assertNoWorkOverlap(left, right, label) {
-  const leftWorks = new Set(left.map(example => example.provenance.workId));
-  const overlap = [...new Set(right.map(example => example.provenance.workId))]
-    .filter(workId => leftWorks.has(workId));
-  if (overlap.length) throw new RangeError("Fuga " + label + " por obra: " + overlap.join(", ") + ".");
+  const leftWorks = new Set(left.map(example => example.provenance.canonicalWorkId));
+  const overlap = [...new Set(right.map(example => example.provenance.canonicalWorkId))]
+    .filter(canonicalWorkId => leftWorks.has(canonicalWorkId));
+  if (overlap.length) throw new RangeError("Fuga " + label + " por obra canónica (incluidas ediciones/traducciones): " + overlap.join(", ") + ".");
 }
 
 export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {

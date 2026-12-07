@@ -220,7 +220,7 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Derechos\/procedencia|Corpus externo bloqueado/u);
 });
 
-test("admits PD/CC0 external sources and blocks other licenses or excluded providers in this cycle",()=>{
+test("admits individually reviewed commercial licenses and blocks NC/ND or excluded providers",()=>{
   const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
     id:"external-"+licenseId,
@@ -238,7 +238,11 @@ test("admits PD/CC0 external sources and blocks other licenses or excluded provi
   const publicDomain=makeExternal("public-domain");
   publicDomain.rightsManifest=externalRightsFixture("public-domain");
   assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([publicDomain,...train.slice(1)],{allowSyntheticTestData:true}));
-  for(const licenseId of ["CC-BY-4.0","CC-BY-SA-4.0","CC-BY-NC-4.0","CC-BY-ND-4.0"]){
+  for(const licenseId of ["CC-BY-4.0","CC-BY-SA-4.0"]){
+    const reviewed=makeExternal(licenseId);
+    assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([reviewed,...train.slice(1)],{allowSyntheticTestData:true}));
+  }
+  for(const licenseId of ["CC-BY-NC-4.0","CC-BY-SA-NC-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
     const restricted=makeExternal(licenseId);
     assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
       /Corpus externo bloqueado/u);
@@ -246,9 +250,12 @@ test("admits PD/CC0 external sources and blocks other licenses or excluded provi
   const mit=makeExternal();
   mit.rightsManifest.annotationLicenseId="MIT";
   mit.rightsManifest.rightsLayers[3].licenseId="MIT";
+  mit.rightsManifest.attributionRequired=true;
+  mit.rightsManifest.attributionText="Copyright holder and MIT permission notice";
+  mit.rightsManifest.rightsLayers[3].attributionRequired=true;
+  mit.rightsManifest.rightsLayers[3].attributionText="Copyright holder and MIT permission notice";
   mit.annotationProvenance={...externalAnnotationFixture(),licenseId:"MIT"};
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado|etiquetas externas/u);
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}));
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);

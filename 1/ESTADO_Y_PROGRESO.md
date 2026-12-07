@@ -3749,3 +3749,11 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Antes se añadía un contador incremental a esa identidad, por lo que la comprobación de duplicados no podía detectar dos documentos repetidos de la misma fuente e idioma. La nueva validación rechaza esa duplicación en lugar de ponderarla silenciosamente dos veces.
 - Se añadió una regresión específica para la duplicación de fuente/idioma. La corrección está en los commits `b51a02a` y `b3a0964`; pendiente la ejecución de CI para confirmar compilación y suite completa.
 - Esta corrección protege la integridad de las señales de preentrenamiento; no equivale a una mejora demostrada de comprensión lingüística.
+
+### Ajuste de identidad de segmentos del corpus — 2026-12-07
+
+- La primera corrección de duplicados resultó demasiado estricta: una misma obra autorizada se divide legítimamente en varios segmentos de entrenamiento, todos con el mismo `sourceId` y etiqueta de idioma.
+- Los logs de CI identificaron dos regresiones derivadas de ello en la prueba de entrenamiento multiobra y en la protección contra sobrescritura de perfiles.
+- Se ajustó la identidad del documento a `sourceId + languageTag + SHA-256(texto normalizado)`. Así se aceptan segmentos diferentes de una misma obra y se rechaza la repetición exacta del mismo segmento.
+- Se actualizó la prueba para comprobar duplicación exacta. Código `9b35d77`; prueba `db6f160`.
+- La corrección está pendiente de CI. No se ha declarado todavía exitoso el entrenamiento de corpus con este cambio.

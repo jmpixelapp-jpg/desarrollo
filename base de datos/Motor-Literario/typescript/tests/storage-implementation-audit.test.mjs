@@ -6,7 +6,7 @@ import test from "node:test";
 import { auditStorageImplementation } from "../scripts/audit-storage-implementation.mjs";
 
 const TEST_DIR = dirname(fileURLToPath(import.meta.url));
-const MAPPING_PATH = resolve(TEST_DIR, "../../MLDB/storage_mapping_v0.4.2.json");
+const MAPPING_PATH = resolve(TEST_DIR, "../../MLDB/storage_mapping_v0.4.3.json");
 const RUNTIME_PATH = resolve(TEST_DIR, "../src/persistence/indexeddb-store.ts");
 const HOST_API_PATH = resolve(TEST_DIR, "../src/host-api.ts");
 const LITERARY_ANALYSIS_PATH = resolve(TEST_DIR, "../src/literary-analysis.ts");

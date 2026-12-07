@@ -16,7 +16,7 @@ const RELEASE="v1.11";
 const RELEASE_API="https://api.github.com/repos/bltlab/mot/releases/tags/"+RELEASE;
 const README_URL="https://github.com/bltlab/mot/blob/main/README.md";
 const PAPER_URL="https://aclanthology.org/2022.lrec-1.224/";
-const SOURCES=[
+export const MOT_MOT_SOURCES=[
  {tag:"el",iso3:"ell",asset:"ell_gr_voanews.tgz",size:43205160},
  {tag:"fa",iso3:"fas",asset:"fas_ir_voanews.tgz",size:384135156},
  {tag:"id",iso3:"ind",asset:"ind_voaindonesia.tgz",size:287744924},
@@ -26,12 +26,12 @@ const SOURCES=[
  {tag:"ur",iso3:"urd",asset:"urd_urduvoa.tgz",size:267439194},
  {tag:"vi",iso3:"vie",asset:"vie_voatiengviet.tgz",size:356287673}
 ];
-const SPLITS=["train","dev","test"],CAPS={train:2000,dev:500,test:500};
+export const MOT_MOT_SPLITS=["train","dev","test"],MOT_MOT_CAPS={train:2000,dev:500,test:500};
 const MAX_ARCHIVE=450*1024*1024,MAX_JSON=16*1024*1024,MAX_FILES=250000;
 const sha=b=>createHash("sha256").update(b).digest("hex");
 function rng(seed){let n=Number.parseInt(sha(seed).slice(0,8),16)>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/0x100000000;};}
-function splitFor(id){const n=Number.parseInt(sha(id).slice(0,8),16)%10;return n===0?"dev":n===1?"test":"train";}
-function pushReservoir(state,seen,random,split,row){seen[split]++;const cap=CAPS[split],bucket=state[split];if(bucket.length<cap)bucket.push(row);else{const j=Math.floor(random[split]()*seen[split]);if(j<cap)bucket[j]=row;}}
+export function splitFor(id){const n=Number.parseInt(sha(id).slice(0,8),16)%10;return n===0?"dev":n===1?"test":"train";}
+function pushReservoir(state,seen,random,split,row){seen[split]++;const cap=MOT_CAPS[split],bucket=state[split];if(bucket.length<cap)bucket.push(row);else{const j=Math.floor(random[split]()*seen[split]);if(j<cap)bucket[j]=row;}}
 async function download(url,path,expectedSize){
  const response=await fetch(url,{signal:AbortSignal.timeout(30*60*1000),headers:{"user-agent":"DATA-30-MOT-v1.11-authorized-corpus-intake/1.0"}});
  if(!response.ok)throw new Error("HTTP "+response.status+" downloading "+url);
@@ -56,7 +56,7 @@ async function walk(dir){
  while(stack.length){const current=stack.pop();for(const entry of await readdir(current,{withFileTypes:true})){const path=join(current,entry.name);if(entry.isSymbolicLink())continue;if(entry.isDirectory())stack.push(path);else if(entry.isFile()&&entry.name.endsWith(".json"))out.push(path);}}
  return out.sort();
 }
-function buildRows(doc,source,documentId,rawHash){
+export function buildRows(doc,source,documentId,rawHash){
  if(doc.content_type!=="article"||doc.site_language!==source.iso3||!Array.isArray(doc.paragraphs)||doc.paragraphs.length<2)return [];
  const paragraphs=doc.paragraphs.map(x=>typeof x==="string"?x.replace(/\s+/gu," ").trim():"").filter(x=>x.length>=80&&x.length<=12000);
  if(paragraphs.length<2)return [];
@@ -81,7 +81,7 @@ async function main(){
  const out=resolve(outputArg),archiveDir=join(out,"archives"),extractDir=join(out,"extracted");
  await mkdir(archiveDir,{recursive:true,mode:0o700});await mkdir(extractDir,{recursive:true,mode:0o700});
  const report={schemaVersion:"1.0.0",release:RELEASE,source:"Multilingual Open Text (MOT)",rightsBasis:"public-domain",collectionLicense:"CC BY 4.0",languages:{},rawTextIncluded:false,documentsRead:0,documentsUsed:0,examplesByLanguage:{}};
- for(const source of SOURCES){
+ for(const source of MOT_SOURCES){
   const archive=join(archiveDir,source.asset),dest=join(extractDir,source.tag);
   try{
    const url="https://github.com/bltlab/mot/releases/download/"+RELEASE+"/"+source.asset;
@@ -92,7 +92,7 @@ async function main(){
    const extracted=spawnSync("tar",["-xzf",archive,"-C",dest,"--no-same-owner","--no-same-permissions"],{encoding:"utf8",maxBuffer:16*1024*1024});
    if(extracted.status!==0)throw new Error("Extraction failed: "+(extracted.stderr||extracted.error?.message||extracted.status));
    const files=await walk(dest);
-   const state=Object.fromEntries(SPLITS.map(s=>[s,[]])),seen=Object.fromEntries(SPLITS.map(s=>[s,0])),random=Object.fromEntries(SPLITS.map(s=>[s,rng("MOT-v1.11:"+source.tag+":"+s)]));
+   const state=Object.fromEntries(MOT_SPLITS.map(s=>[s,[]])),seen=Object.fromEntries(MOT_SPLITS.map(s=>[s,0])),random=Object.fromEntries(MOT_SPLITS.map(s=>[s,rng("MOT-v1.11:"+source.tag+":"+s)]));
    let documentsRead=0,documentsUsed=0,examples=0;
    for(const file of files){
     const info=await stat(file);if(info.size>MAX_JSON)continue;
@@ -105,8 +105,8 @@ async function main(){
     documentsUsed++;examples+=built.rows.length;
     for(const row of built.rows)pushReservoir(state,seen,random,built.split,{...row,provenance:{...row.provenance,sourceArchiveSha256:archiveHash}});
    }
-   for(const split of SPLITS)await writeFile(join(out,source.tag+"-"+split+".jsonl"),state[split].map(x=>JSON.stringify(x)).join("\n")+(state[split].length?"\n":""),{mode:0o600});
-   const selected=Object.fromEntries(SPLITS.map(s=>[s,state[s].length]));
+   for(const split of MOT_SPLITS)await writeFile(join(out,source.tag+"-"+split+".jsonl"),state[split].map(x=>JSON.stringify(x)).join("\n")+(state[split].length?"\n":""),{mode:0o600});
+   const selected=Object.fromEntries(MOT_SPLITS.map(s=>[s,state[s].length]));
    if(!selected.train||!selected.dev||!selected.test)throw new Error("Insufficient documents for article-level train/dev/test split: "+JSON.stringify(selected));
    report.languages[source.tag]={iso6393:source.iso3,asset:source.asset,assetBytes:source.size,archiveSha256:archiveHash,archiveEntries:entries.length,documentsRead,documentsUsed,examples,selectedBySplit:selected};
    report.documentsRead+=documentsRead;report.documentsUsed+=documentsUsed;report.examplesByLanguage[source.tag]={available:examples,selectedBySplit:selected};

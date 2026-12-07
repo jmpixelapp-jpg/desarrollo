@@ -46,10 +46,11 @@ Para retirarlos inmediatamente, una persona con permiso de escritura debe abrir 
 
 ## Validación
 
-Pendiente de CI en esta rama:
-- build de COMPRENSIÓN-30;
-- test estático de privacidad del workflow;
-- suite completa del área;
-- workflow de entrenamiento y controles interáreas.
+Validación observada en la primera revisión de esta rama:
+- build de COMPRENSIÓN-30: success;
+- limpieza local del checkpoint/informe: success incluso tras fallar una prueba anterior;
+- el job global falló en una regresión preexistente de preparación débil: las etiquetas `reference`, `causal` y `coherence` no alcanzaron dos clases en train (61/62 pruebas focales pasaron). No es un fallo de privacidad, pero bloqueó la ejecución del resto de ese job.
+
+Se separó el test estático de privacidad en un paso CI independiente, inmediatamente después del build, para obtener un resultado verificable aunque otra prueba del entrenador falle. **Pendiente:** CI de la revisión con ese paso independiente, suite completa y controles interáreas.
 
 La prueba/ejecución anterior #47752490093 registró 2.932 tests aprobados y un entrenamiento real del RNN multitarea sobre 3.600 ejemplos, con `externalExamples=0`. El empaquetado PD/CC0 no se ejecutó por ausencia del paquete. El artefacto subido es una consecuencia de esa ejecución; la corrección aquí no reescribe su entrenamiento ni altera los resultados ya registrados.

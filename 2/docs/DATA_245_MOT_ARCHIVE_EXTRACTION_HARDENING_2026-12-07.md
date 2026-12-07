@@ -26,4 +26,4 @@ La validación anterior comprobaba rutas absolutas y segmentos `..` en los nombr
 
 ## Alcance y estado
 
-Este cambio endurece la seguridad de la ingesta; no añade corpus ni altera los textos adquiridos. La validación automatizada debe ejecutarse en CI antes de considerar el cambio verificado. No se afirma que la adquisición MOT haya finalizado por este cambio.
+Este cambio endurece la seguridad de la ingesta; no añade corpus ni altera los textos adquiridos. La primera ejecución real completó griego y persa, pero se detuvo al encontrar 273.968 entradas en el archivo indonesio, por encima del límite inicial de 250.000. Se amplió el límite a 500.000, manteniendo el tamaño máximo del archivo, la comprobación de rutas y el rechazo de enlaces/archivos especiales. La validación automatizada debe ejecutarse en CI antes de considerar el cambio verificado. No se afirma que la adquisición MOT haya finalizado por este cambio.

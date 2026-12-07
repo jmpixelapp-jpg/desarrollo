@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildRows,splitFor,MOT_SOURCES,MOT_SPLITS} from "../scripts/acquire-mot-pd-multilingual.mjs";
+import {buildRows,splitFor,MOT_SOURCES,MOT_SPLITS,validateTarListing} from "../scripts/acquire-mot-pd-multilingual.mjs";
 
 const source=MOT_SOURCES.find(x=>x.tag==="el");
 const doc={
@@ -46,4 +46,16 @@ test("rejects non-article, wrong-language, and short documents",()=>{
  assert.ok(!buildRows({...doc,content_type:"photo"},source,"x","a".repeat(64))?.length);
  assert.ok(!buildRows({...doc,site_language:"eng"},source,"x","a".repeat(64))?.length);
  assert.ok(!buildRows({...doc,paragraphs:["short","also short"]},source,"x","a".repeat(64))?.length);
+});
+
+test("archive preflight permits only regular files and directories",()=>{
+ assert.equal(validateTarListing(["-rw-r--r-- user/group 12 2026-12-07 00:00 article.json","drwxr-xr-x user/group 0 2026-12-07 00:00 folder/"],2),true);
+});
+test("archive preflight rejects symbolic links, hard links and special files before extraction",()=>{
+ for(const line of [
+  "lrwxrwxrwx user/group 0 2026-12-07 00:00 escape -> ../../outside",
+  "hrw-r--r-- user/group 0 2026-12-07 00:00 alias link to ../../outside",
+  "crw-r--r-- user/group 0 2026-12-07 00:00 device"
+ ]) assert.throws(()=>validateTarListing([line],1),/links\/special files are forbidden/);
+ assert.throws(()=>validateTarListing(["-rw-r--r-- file"],2),/listing count mismatch/);
 });

@@ -56,3 +56,17 @@ No se infieren variantes a partir del idioma base. Aunque una ficha describa var
 - 0 modelos entrenados con estos nuevos paquetes por este cambio.
 - DATA-30 propio, inventario humano y gold no se incrementan.
 - La siguiente ejecución local de adquisición/importación y la ejecución neuronal deben generar informes privados medibles antes de declarar aprendizaje de esos locales.
+
+
+## Orden de adquisición para empezar rápido
+
+Los tres paquetes de menor tamaño entre los locales exactos verificados permiten una primera ejecución controlada:
+
+| Tag | Paquete |
+|---|---:|
+| he | 143.78 MB |
+| nb-NO | 52.40 MB |
+| nn-NO | 38.95 MB |
+| **Total** | **235.13 MB** |
+
+Se recomienda descargar primero estos tres paquetes oficiales, extraerlos dentro de `2/.private-downloads/cv27/` conservando las carpetas `he`, `nb-NO` y `nn-NO`, y ejecutar la preparación/entrenamiento. El importador solo lee `validated_sentences.tsv`; no usa audio ni metadatos de hablantes. El resultado inicial será una prueba real de tres tags, no cobertura de 30 idiomas/97 variantes. Después se amplía por lotes a los otros once locales del manifiesto.

@@ -16,7 +16,10 @@ import {
   evaluateCharacterNgramHoldout,
   main as prepareExternalTrainingMain
 } from "../scripts/prepare-external-training-corpus.mjs";
-import { assertArea2ExternalDatasetAllowed } from "../scripts/external-training-source-policy.mjs";
+import {
+  assertArea2ExternalDatasetAllowed,
+  assertArea2CommonVoicePreparedRecords
+} from "../scripts/external-training-source-policy.mjs";
 import {
   auditCommonVoiceLocaleIntake,
   runCommonVoiceLocaleIntakeCli
@@ -117,6 +120,37 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
   for (const retiredFile of RETIRED_EXTERNAL_CORPUS_TEST_FILES) {
     assert.equal(names.has(retiredFile), false, retiredFile + " no debe ejecutarse en la suite global");
   }
+});
+
+test("Common Voice training rejects records without an exact DATA-30 target tag", () => {
+  const valid = {
+    datasetId: "mozilla-common-voice",
+    datasetVersion: "v27.0",
+    license: "cc0-1.0",
+    textType: "sentence",
+    audioIncluded: false,
+    speakerMetadataIncluded: false,
+    languageTag: "en-US",
+    languageTagWasExplicit: true,
+    sourceLanguageCode: "en-US",
+    baseLanguage: "en",
+    text: "sample text",
+    sourceUrl: "https://mozilladatacollective.com/datasets/example",
+    textSha256: "bc658c641ef71739fb9995bded59b21150bbff4367f6e4e4c7934b489b9d2c00"
+  };
+  assert.equal(assertArea2CommonVoicePreparedRecords([valid], { allowedTags: ["en-US"] }), true);
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([{ ...valid, languageTag: "en-XX", sourceLanguageCode: "en-XX" }], { allowedTags: ["en-US"] }),
+    /exact-tag sentence-only schema/u
+  );
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([{ ...valid, languageTagWasExplicit: false }], { allowedTags: ["en-US"] }),
+    /exact-tag sentence-only schema/u
+  );
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([valid]),
+    /exact, unique 30\/97 target-tag allowlist/u
+  );
 });
 
 test("DATA-30 permits only the source-specific Common Voice and Wikisource intake paths", async () => {

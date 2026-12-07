@@ -43,7 +43,7 @@ test("requires every base language in source and target for each objective, with
     if (task === "regional-variant") {
       complete.push({ task, sourceLanguageTag: "es-MX", targetLanguageTag: "es-MX", inputText: "nombre regional", targetText: "es-MX" });
     } else {
-      for (const tag of ["es", "en"]) complete.push({ task, sourceLanguageTag: tag, targetLanguageTag: tag, inputText: "source " + tag, targetText: "target " + tag });
+      for (const tag of ["es", "en"]) complete.push({ task, sourceLanguageTag: tag, targetLanguageTag: tag, inputText: "source " + tag, targetText: task === "language-recognition" ? tag : "target " + tag });
     }
   }
   const valid = validateTrainingExamples(complete, baseCatalog, { requireAllBaseLanguages: true });

@@ -222,6 +222,12 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
     architecture: model.exportArtifact().architecture,
     modelVersion: model.exportArtifact().version,
     examples: { total: accepted.length, train: training.length, calibration: calibration.length, test: holdout.length },
+    canonicalWorks: {
+      total: new Set(accepted.map(example => example.provenance.canonicalWorkId)).size,
+      train: new Set(training.map(example => example.provenance.canonicalWorkId)).size,
+      calibration: new Set(calibration.map(example => example.provenance.canonicalWorkId)).size,
+      test: new Set(holdout.map(example => example.provenance.canonicalWorkId)).size
+    },
     tasks: {
       train: countTasks(training, "train"),
       calibration: countTasks(calibration, "calibration"),

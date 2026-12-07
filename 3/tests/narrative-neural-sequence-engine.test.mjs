@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_GRADIENT_CLIP_NORM, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -48,6 +48,24 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-a",task,"class-a","test","holdout-work-a"),
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
+test("reports and bounds recurrent BPTT gradient updates",()=>{
+  const longTrain=train.map((item,index)=>({...item,
+    text:Array.from({length:120},(_,token)=>"Mara recuerda el acontecimiento "+item.task+" "+item.label+" "+token).join(" ")}));
+  const model=NarrativeNeuralSequenceEngine.train(longTrain,{
+    allowSyntheticTestData:true,tokenSize:48,hiddenSize:48,maxTokens:128,epochs:2,learningRate:0.5,seed:771207
+  });
+  const artifact=model.exportArtifact();
+  assert.equal(artifact.version,"0.5.0");
+  assert.equal(artifact.training.gradientClipNorm,NARRATIVE_NEURAL_GRADIENT_CLIP_NORM);
+  assert.ok(Number.isFinite(artifact.training.maximumObservedGradientNorm));
+  assert.ok(artifact.training.maximumObservedGradientNorm>0);
+  assert.ok(Number.isSafeInteger(artifact.training.clippedGradientSteps));
+  assert.ok(artifact.training.clippedGradientSteps>=0);
+  for(const row of artifact.inputWeights)for(const value of row)assert.ok(Number.isFinite(value));
+  for(const row of artifact.recurrentWeights)for(const value of row)assert.ok(Number.isFinite(value));
+  for(const head of Object.values(artifact.heads))for(const row of head.weights)for(const value of row)assert.ok(Number.isFinite(value));
+});
+
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();
@@ -201,6 +219,21 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   artifact.recurrentWeights=[[NaN]];
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact),/Pesos recurrentes inválidos/u);
 });
+test("rejects corrupted BPTT stability diagnostics in persisted checkpoints",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:771208
+  });
+  const wrongClip=JSON.parse(JSON.stringify(model.exportArtifact()));
+  wrongClip.training.gradientClipNorm=4;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(wrongClip),/Diagnósticos de estabilidad BPTT inválidos/u);
+  const negativeCount=JSON.parse(JSON.stringify(model.exportArtifact()));
+  negativeCount.training.clippedGradientSteps=-1;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(negativeCount),/Diagnósticos de estabilidad BPTT inválidos/u);
+  const infiniteNorm=JSON.parse(JSON.stringify(model.exportArtifact()));
+  infiniteNorm.training.maximumObservedGradientNorm=Infinity;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(infiniteNorm),/Diagnósticos de estabilidad BPTT inválidos/u);
+});
+
 test("rejects checkpoints that omit a narrative head or contain non-canonical labels",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:4811

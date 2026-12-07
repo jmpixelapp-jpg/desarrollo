@@ -527,3 +527,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - CI Área 3: 2.899/2.899 pruebas aprobadas. Entrenamiento y checkpoint privados disponibles en run `47652658755`, artefacto `15988724139`.
 - MLP ordenado v0.2.0 mantiene 92,13% de concordancia débil; la RNN no lo supera todavía.
 - Contrato externo reforzado con revisión por obra, release, checksum, licencias separadas, permisos comerciales, privacidad y revisión de variante. No se adquirió ni entrenó corpus externo en esta ejecución.
+
+
+## Entrenamiento paralelo de COMPRENSIÓN-30 — 2026-12-07
+
+- Se habilitó el workflow propio de entrenamiento narrativo también en la rama aislada de desarrollo y se ajustó el checkout para usar el ref que origina el evento; `main` permanece intacta.
+- El workflow ejecuta la suite completa y entrena la RNN multitarea de ocho capacidades usando los 1.940 documentos de DATA-77. Este corpus es el original asistido por IA del proyecto, no un corpus externo ni gold humano.
+- El script actual declara `externalExamples=[]`; por tanto, esta ejecución no debe contabilizarse como entrenamiento con fuentes externas. Su función es avanzar el motor narrativo y la evaluación mientras RUNTIME-30 procesa la allowlist externa.
+- El entrenamiento debe mantener separación por obra entre train/calibration/test y reportar resultados débiles por tarea, idioma y variante; no es evidencia de comprensión general ni elegibilidad de producción.
+- La ejecución se activó por el cambio del workflow en la rama; el resultado final y el artefacto agregado se documentarán cuando CI termine.

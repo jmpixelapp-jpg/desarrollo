@@ -428,3 +428,22 @@ test("rejects empty current spans and invalid context windows",()=>{
   assert.throws(()=>sampleNarrativeContextTokens("prior text","   ",8),/Contexto o límite/u);
   assert.throws(()=>sampleNarrativeContextTokens("prior text","current text",1),/Contexto o límite/u);
 });
+
+
+test("reports per-task macro-F1, balanced accuracy and per-label confusion counts",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7307
+  });
+  const metrics=model.evaluate(holdout);
+  const event=metrics.byTask.event;
+  assert.ok(Number.isFinite(event.macroF1)&&event.macroF1>=0&&event.macroF1<=1);
+  assert.ok(Number.isFinite(event.balancedAccuracy)&&event.balancedAccuracy>=0&&event.balancedAccuracy<=1);
+  assert.deepEqual(Object.keys(event.byLabel).sort(),["class-a","class-b"]);
+  assert.equal(event.byLabel["class-a"].support+event.byLabel["class-b"].support,2);
+  assert.equal(event.byLabel["class-a"].predicted+event.byLabel["class-b"].predicted,2);
+  for(const value of Object.values(event.byLabel)){
+    assert.ok(Number.isFinite(value.precision)&&value.precision>=0&&value.precision<=1);
+    assert.ok(Number.isFinite(value.recall)&&value.recall>=0&&value.recall<=1);
+    assert.ok(Number.isFinite(value.f1)&&value.f1>=0&&value.f1<=1);
+  }
+});

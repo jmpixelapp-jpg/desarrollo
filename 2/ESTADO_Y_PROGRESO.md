@@ -1,3 +1,10 @@
+## 2026-12-07 — DATA-184: Aya preparado como nueva fuente de entrenamiento
+
+- Importador y parser Aya añadidos con revisión inmutable, hash SHA-256, licencia Apache-2.0, campos permitidos/excluidos y pruebas específicas.
+- **Adquisición real pendiente:** todavía no hay filas descargadas, paquete preparado, integración RUNTIME-30 ni recibo de entrenamiento. No se incrementan métricas ni cobertura 30/97.
+- La política del motor RUNTIME-30 debe admitir la fuente de forma independiente antes de cualquier entrenamiento neuronal.
+- Especificación: [DATA-184](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md).
+
 ## 2026-12-07 — coherencia de permisos y responsabilidad neuronal
 
 - Se corrigió `2/README.md` para marcar como histórico/supersedido el snapshot 2026-12-05 que generalizaba una cuarentena de corpus externos.

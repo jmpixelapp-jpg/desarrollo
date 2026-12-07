@@ -269,9 +269,15 @@ jobs:
           node --input-type=module <<'NODE'
           import {readFileSync,existsSync,writeFileSync} from "node:fs";
           const p="2/.private-training-corpus/sources/multilingual-classics-cc0/ACQUISITION-MANIFEST.json";
-          const m=existsSync(p)?JSON.parse(readFileSync(p,"utf8")):null;
+          const readJson=path=>{
+            if(!existsSync(path))return null;
+            const raw=readFileSync(path,"utf8");
+            if(!raw.trim())return null;
+            try{return JSON.parse(raw);}catch{return null;}
+          };
+          const m=readJson(p);
           const tp=process.env.RUNNER_TEMP+"/data30-multilingual-classics-training.json";
-          const t=existsSync(tp)?JSON.parse(readFileSync(tp,"utf8")):null;
+          const t=readJson(tp);
           const report={
             source:m?.sourceRepository??"tideswellgroup/multilingual-classics-markdown",
             pinnedRevision:m?.sourceRevision??"9b46e42725b2a7409d057eed93498682a3801099",

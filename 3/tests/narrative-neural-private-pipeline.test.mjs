@@ -1,0 +1,122 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile, readFile, stat, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { runPrivateExternalNarrativeTraining } from "../scripts/run-private-external-narrative-training.mjs";
+
+const permissions = {
+  download: true, storage: true, processing: true, training: true,
+  evaluation: true, commercialUse: true, redistribution: false
+};
+
+function rightsLayer(layer, licenseId) {
+  const evidenceUrl = "https://example.org/rights/" + layer;
+  return {
+    layer, licenseId, evidenceUrl,
+    rightsReview: {
+      status: "approved", reviewerReference: "fixture-rights-review-" + layer,
+      reviewedAt: "2026-12-07", method: "fixture-only independent layer review",
+      jurisdiction: "Brazil", evidenceUrl
+    },
+    permissions: { ...permissions },
+    attributionRequired: false
+  };
+}
+
+function fragment(id, split, sequenceIndex, text) {
+  const workId = split + "-story";
+  return {
+    id, text, genre: "fiction", language: "es", variant: "es",
+    provenance: {
+      origin: "external-corpus", sourceId: "fixture-public-domain-source",
+      workId, release: "fixture-release-1", licenseId: "public-domain",
+      rightsVerified: true, rightsEvidenceUrl: "https://example.org/rights/work",
+      jurisdiction: "Brazil",
+      purpose: split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation",
+      split
+    },
+    continuity: { continuityId: workId, sequenceIndex },
+    rightsManifest: {
+      provider: "Fixture Public Domain Source", title: "Fixture Narrative",
+      authorOrRightsholder: "Public-domain author",
+      sourceUrl: "https://example.org/narrative", release: "fixture-release-1",
+      retrievedAt: "2026-12-07T00:00:00.000Z", checksumSha256: "a".repeat(64),
+      textLicenseId: "public-domain", jurisdiction: "Brazil",
+      permissions: { ...permissions },
+      privacyReview: {
+        status: "approved", reviewerReference: "fixture-privacy-review",
+        reviewedAt: "2026-12-07", evidenceUrl: "https://example.org/privacy",
+        method: "fixture-only privacy review"
+      },
+      retention: "private-test-only", accessControl: "restricted-test-mount",
+      attributionRequired: false,
+      rightsLayers: [
+        rightsLayer("text", "public-domain"),
+        rightsLayer("underlying-work", "public-domain"),
+        rightsLayer("transcription", "CC0-1.0")
+      ]
+    }
+  };
+}
+
+function fragments() {
+  const positive = "Mr. Vega said yesterday that he remembered the key because the door opened; however, she returned.";
+  const negative = "The blue vessel rests beside a silent mountain.";
+  return ["train", "calibration", "test"].flatMap(split => [
+    fragment(split + "-opening", split, 0, positive),
+    fragment(split + "-quiet", split, 1, negative)
+  ]);
+}
+
+test("runs the private Area-2-fragments to eight-task RNN pipeline without exposing source text", async () => {
+  const root = await mkdtemp(join(tmpdir(), "comprension30-private-pipeline-"));
+  const corpusDir = join(root, "corpus");
+  const outputDir = join(root, "private-output");
+  await mkdir(corpusDir, { recursive: true, mode: 0o700 });
+  const rows = fragments();
+  const sourceText = rows[0].text;
+  await writeFile(join(corpusDir, "fragments.jsonl"),
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
+  try {
+    const result = await runPrivateExternalNarrativeTraining({
+      corpusDir, outputDir, runId: "fixture-run-01", generatedAt: "2026-12-07",
+      config: { tokenSize: 16, hiddenSize: 8, maxTokens: 16, epochs: 1, seed: 7401 }
+    });
+    assert.equal(result.status, "private-external-narrative-training-completed");
+    assert.equal(result.sourceFragments, 6);
+    assert.equal(result.examples, 48);
+    assert.equal(result.sourceCount, 1);
+    assert.deepEqual(result.languages, ["es"]);
+    assert.deepEqual(result.variants, ["es"]);
+    assert.equal(result.productionEligible, false);
+
+    const reportPath = join(outputDir, result.files.trainingReport);
+    const checkpointPath = join(outputDir, result.files.checkpoint);
+    const weakPackagePath = join(outputDir, result.files.weakPackage);
+    const report = await readFile(reportPath, "utf8");
+    const checkpoint = await readFile(checkpointPath, "utf8");
+    const weakPackage = await readFile(weakPackagePath, "utf8");
+    assert.deepEqual(JSON.parse(report).examples, { total: 48, train: 16, calibration: 16, test: 16 });
+    assert.doesNotMatch(report, new RegExp(sourceText.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
+    assert.doesNotMatch(checkpoint, /Mr\. Vega said yesterday/u);
+    assert.match(weakPackage, /Mr\. Vega said yesterday/u);
+    assert.equal((await stat(weakPackagePath)).mode & 0o777, 0o600);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("rejects overlapping corpus and private-output mounts before reading source data", async () => {
+  const root = await mkdtemp(join(tmpdir(), "comprension30-private-overlap-"));
+  try {
+    await assert.rejects(
+      runPrivateExternalNarrativeTraining({
+        corpusDir: root, outputDir: join(root, "nested-output"), runId: "invalid-overlap"
+      }),
+      /no pueden coincidir ni contenerse/u
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

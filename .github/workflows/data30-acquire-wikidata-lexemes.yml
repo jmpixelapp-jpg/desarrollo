@@ -49,14 +49,7 @@ jobs:
           }
           console.log(JSON.stringify({status:'CC0_LEXEME_PROVENANCE_AND_SPLITS_VALID',totals:manifest.totals,completedLanguages:manifest.completedLanguages.length,errors:manifest.errors},null,2));
           NODE
-      - uses: actions/upload-artifact@v4
-        with:
-          name: data30-wikidata-lexemes-cc0-${{ github.run_id }}
-          path: |
-            2/.private-training-corpus/sources/wikidata-lexemes/WIKIDATA-LEXEMES-CC0-MANIFEST.json
-            2/.private-training-corpus/sources/wikidata-lexemes/*.jsonl
-          if-no-files-found: error
-          retention-days: 30
+
       - name: Remove local private source files
         if: always()
         run: rm -rf 2/.private-training-corpus

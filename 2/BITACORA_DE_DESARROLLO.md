@@ -3807,3 +3807,47 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+
+
+## DATA-233 — auditoría de solapamiento autorizada y desacoplada de RUNTIME-30 (2026-12-07)
+
+- Se detectó que `2/scripts/audit-cross-source-owned-overlap.mjs` importaba y ejecutaba `assertExternalCorpusOperationDisabled` desde `1/scripts/external-corpus-policy.mjs`. Ese hard-stop corresponde a los adaptadores genéricos de RUNTIME-30, no al registro source-specific de DATA-30, y bloqueaba también una auditoría local de integridad permitida.
+- Se eliminó únicamente ese acoplamiento cruzado. El auditor de DATA-30 conserva sus verificaciones del registro propio: estado por fuente, licencia autorizada para esa fuente, atribución cuando aplica, hash exacto, Unicode válido, idioma/tag exacto, privacidad y requisitos adicionales de Wikisource.
+- El comando `audit:cross-source-owned-overlap` ahora llama al script DATA-30 directamente; ya no se redirige al bloqueador genérico de Área 1.
+- El workflow Área 2–3 habilita la auditoría después de un build correcto de Área 2. Solo presenta conteos agregados; el texto fuente, IDs, hashes individuales, excerpts, rutas privadas e identificadores de revisores no se publican. La salida `needs-manual-review` se convierte en advertencia, no en aprobación ni bloqueo automático por supuesta contaminación. Un error de integridad/ejecución sigue fallando el paso. La ausencia de corpus privado se registra como `not-run-no-private-training-corpus`, nunca como «cero solapamientos».
+- Se mantienen deshabilitadas las adquisiciones por lote no pertinentes a la integración habitual. DATA-233 no habilita Tatoeba histórico ni la extracción full-text de PleIAs; sus bloqueos source-specific siguen vigentes. Tampoco activa importaciones Wikisource/Common Voice ni modifica inventario propio, G-DATA-30, G-EXTRACT-30 o entrenamiento.
+- Pruebas ya existentes para el auditor cubren coincidencias exactas/incrustadas, estado sin corpus privado, licencia con atribución completa cuando la fuente la permite, rechazo de licencia no admitida, hash alterado y dataset ausente/no aprobado. Se deben ejecutar en CI en el HEAD final antes de declarar el cambio validado.
+- Commits: desacoplamiento `11359ecb`; script package `8ca2c153`; integración agregada `a1af413a`; ficha `70817acb`; índice README `b2bc63db`.
+- Rama: `area2/data233-authorized-overlap-audit-20261207`, creada desde HEAD de DATA-231 (#435). **Validación pendiente** hasta completar build, prueba focal, suite de Área 2 e integración en CI. No se descargaron corpus, no se adquirieron nuevas obras y no se entrenó ningún modelo en esta entrega.
+- Próximo paso: revisar los logs de CI de esta rama dependiente; corregir fallos sin tocar el trabajo de DATA-231 y, tras integrar #435, validar el auditor sobre el HEAD integrado. Después continuar la ampliación real de fuentes por idioma/tag exacto con manifiestos por fuente y separación de datos externos/propios.
+
+
+### DATA-233 — corrección de contrato CLI/CI (2026-12-07)
+
+- La primera ejecución del workflow tras habilitar el auditor construyó correctamente Áreas 2 y 3, preparó/auditó el intake y ejecutó el audit de calidad de originales. El paso DATA-134 falló porque el workflow trató el JSON plano que emite `runCrossSourceOwnedOverlapCli` como si fuera el informe interno anidado (`inventory/overlap/privacy/policy`); fue una expectativa equivocada en el workflow, no una detección de contaminación.
+- Se amplió el resumen CLI con los campos agregados reales y sus banderas de privacidad/efecto de gate. El newline del resumen se mantiene como salida de línea real.
+- Se añadió una regresión que invoca el CLI con un fixture propio aislado y workspace externo vacío; comprueba el esquema exacto, `not-run-no-private-training-corpus`, conteos cero y ausencia de texto, IDs, hashes, excerpts y rutas, además de `gateEffect=none`.
+- El workflow ahora consume ese esquema plano, valida exactamente sus claves y exige todos los flags de privacidad en `false` y `gateEffect=none`. No publica el informe interno ni rutas/texto.
+- Commits de esta corrección: CLI/resumen `ef2f5b55`; newline CLI `6a32388d`; prueba del contrato `006f98c8`; consumo/validación del esquema en workflow `c9eb740a`; newline Markdown real `b8250da1`.
+- **Validación pendiente:** runs #47753348615 y #47753348595 corresponden al HEAD anterior y fueron cancelados/sustituidos durante commits secuenciales. La validación que cuenta debe ser la ejecución del HEAD final `b8250da1` o posterior. No se contabilizan estos fixtures como corpus ni como entrenamiento.
+
+
+- Ajuste adicional del workflow tras el segundo intento: para asegurar que el archivo capturado sea JSON puro, el paso invoca directamente `node 2/scripts/audit-cross-source-owned-overlap.mjs --no-report`, evitando cualquier encabezado informativo que `npm run` pudiera anteponer a stdout. El próximo CI debe confirmar esta versión exacta.
+- Commit: `44851c8e`. La documentación DATA-233 incorpora esta condición.
+
+
+### DATA-233 — validación CI completa del HEAD 1bde1837 (2026-12-07)
+
+- Build/type-check independiente Área 2: PASS.
+- Build/type-check independiente Área 3: PASS.
+- Preparación y preflight del workspace 30 idiomas / 97 tags / 194 slots: PASS.
+- Auditoría del corpus original propio y near-duplicates: PASS.
+- Auditoría DATA-134 agregada: PASS. Resultado exacto: `status=not-run-no-private-training-corpus`, `ownedDocuments=3076`, `externalPreparedFiles=0`, `externalRecords=0`, `exactMatchPairs=0`, `embeddedSentenceCandidatePairs=0`; banderas de texto, IDs, hashes, excerpts y rutas privadas en `false`; `gateEffect=none`.
+- Suite completa Área 2: PASS.
+- Auditoría de corpus QA asistido por IA (30 idiomas / 97 variantes declaradas): PASS.
+- Suite completa Área 3: PASS.
+- Integración real DATA-30 → COMPRENSIÓN-30: PASS.
+- Integración de contratos interáreas: PASS.
+- Runs: `47753649836` (Área 2–3) y `47753649780` (contratos interáreas).
+- Interpretación estricta: la auditoría de solapamiento no tenía corpus externo privado preparado en ese runner; por eso es un resultado `not-run`, no cero coincidencias reales ni certificación de ausencia de contaminación.
+- PR #440 continúa abierta, limpia y sin merge, dependiente de PR #435. El HEAD de DATA-233 validado no integra por sí solo la implementación en `main`.

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import {
   auditCrossSourceOwnedOverlap,
+  runCrossSourceOwnedOverlapCli,
   normalizeCrossSourceComparisonText,
   DEFAULT_EXTERNAL_REGISTRY
 } from "../scripts/audit-cross-source-owned-overlap.mjs";
@@ -317,6 +318,49 @@ test("rechaza prepared files de datasets que no están en el registro aprobado",
       }),
       /no supera la validación de dataset, tag, licencia, atribución, hash o privacidad/
     );
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+
+
+test("CLI emits only a flat privacy-safe summary and preserves the no-private-corpus state", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "data134-overlap-cli-"));
+  try {
+    const dataRoot = join(folder, "data");
+    const ownedDir = join(dataRoot, "original-written-fixture");
+    const privateRoot = join(folder, "private");
+    await mkdir(ownedDir, { recursive: true });
+    await mkdir(privateRoot, { recursive: true });
+    await writeJsonl(join(ownedDir, "fixture.jsonl"), [
+      ownedRecord("owned-cli-en", "en", "en", "A distinct authored document for the CLI privacy contract.")
+    ]);
+    let stdout = "";
+    const exitCode = await runCrossSourceOwnedOverlapCli([
+      "--data-root", dataRoot,
+      "--private-training-root", privateRoot,
+      "--registry", DEFAULT_EXTERNAL_REGISTRY,
+      "--no-report"
+    ], { stdout: { write: value => { stdout += value; } } });
+    assert.equal(exitCode, 0);
+    const summary = JSON.parse(stdout);
+    assert.equal(summary.status, "not-run-no-private-training-corpus");
+    assert.equal(summary.ownedDocuments, 1);
+    assert.equal(summary.externalPreparedFiles, 0);
+    assert.equal(summary.externalRecords, 0);
+    assert.equal(summary.sourceTextsIncluded, false);
+    assert.equal(summary.identifiersIncluded, false);
+    assert.equal(summary.individualHashesIncluded, false);
+    assert.equal(summary.excerptsIncluded, false);
+    assert.equal(summary.privatePathsIncluded, false);
+    assert.equal(summary.gateEffect, "none");
+    assert.equal(summary.output, null);
+    assert.deepEqual(Object.keys(summary).sort(), [
+      "reportId", "status", "ownedDocuments", "externalPreparedFiles",
+      "externalRecords", "exactMatchPairs", "embeddedSentenceCandidatePairs",
+      "sourceTextsIncluded", "identifiersIncluded", "individualHashesIncluded",
+      "excerptsIncluded", "privatePathsIncluded", "gateEffect", "output"
+    ].sort());
   } finally {
     await rm(folder, { recursive: true, force: true });
   }

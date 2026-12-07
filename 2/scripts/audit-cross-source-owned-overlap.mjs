@@ -13,7 +13,6 @@ import {
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_OWNED_DATA_ROOT = resolve(HERE, "../data");
@@ -333,7 +332,6 @@ export async function auditCrossSourceOwnedOverlap({
   requireCompleteCatalog = true,
   minimumEmbeddedCodePoints = 24
 } = {}) {
-  assertExternalCorpusOperationDisabled("audit-cross-source-owned-overlap.mjs");
   if (!Number.isSafeInteger(minimumEmbeddedCodePoints) ||
       minimumEmbeddedCodePoints < 12 || minimumEmbeddedCodePoints > 500) {
     throw new RangeError("minimumEmbeddedCodePoints debe estar entre 12 y 500.");
@@ -613,9 +611,17 @@ export async function runCrossSourceOwnedOverlapCli(argv = process.argv.slice(2)
     reportId: report.reportId,
     status: report.status,
     ownedDocuments: report.inventory.ownedDocumentCount,
+    externalPreparedFiles: report.inventory.externalPreparedFileCount,
     externalRecords: report.inventory.externalRecordCount,
     exactMatchPairs: report.overlap.exactMatchPairs,
     embeddedSentenceCandidatePairs: report.overlap.embeddedSentenceCandidatePairs,
+    sourceTextsIncluded: report.privacy.sourceTextsIncluded,
+    identifiersIncluded: report.privacy.ownedDocumentIdsIncluded ||
+      report.privacy.externalDocumentIdsIncluded || report.privacy.sourceRecordIdsIncluded,
+    individualHashesIncluded: report.privacy.individualTextHashesIncluded,
+    excerptsIncluded: report.privacy.excerptsIncluded,
+    privatePathsIncluded: report.privacy.privatePathsIncluded,
+    gateEffect: report.policy.gateEffect,
     output: options.writeReport ? options.reportPath : null
   }) + "\n");
   return report.status === "needs-manual-review" ? 3 : 0;

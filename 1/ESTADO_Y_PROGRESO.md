@@ -3728,3 +3728,9 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La ejecución de entrenamiento `#47723672297`, con checkout `95ea8db`, adquirió y validó fuentes en nueve idiomas antes de terminar con `fetch failed`. No completó los 30 idiomas y no generó métricas de entrenamiento final.
 - La corrección de reintentos está en `eaaa745`; sus pruebas están en `f3927a6`. El nuevo entrenamiento `#47723769826` usa el checkout `f3927a6` y ya superó instalación; la compilación/validación del entrenador está en curso y la adquisición todavía no ha comenzado en ese ciclo.
 - La regresión sintética asociada a `f3927a6` fue cancelada por una ejecución posterior; la nueva prueba de 97 etiquetas se añadió en `6e09911` y queda pendiente de confirmación CI.
+
+### Corrección de regresión de variantes lingüísticas — 2026-12-07
+
+- La primera ejecución de la nueva prueba para 97 etiquetas falló correctamente al detectar una expectativa excesiva: el motor devuelve evidencia provisional `candidate` en algunas capas por reglas genéricas existentes, aunque no exista evidencia suficiente para declararla `supported`.
+- Se corrigió la prueba para exigir evidencia explícita en las nueve capas y prohibir que se convierta en `supported` sin recursos validados; se permiten estados provisionales `candidate`, `unavailable` o `abstained`. Esto evita etiquetar incorrectamente toda evidencia del motor como ausencia total de análisis.
+- La corrección está en el commit `85d86b4`; la ejecución de regresiones del commit está en curso. La ejecución de entrenamiento `#47723769826` continúa en su paso privado de adquisición/entrenamiento, sin logs descargables ni resultado final disponible al momento de esta actualización.

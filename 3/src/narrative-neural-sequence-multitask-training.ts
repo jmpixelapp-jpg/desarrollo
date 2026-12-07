@@ -36,17 +36,19 @@ export function trainNarrativeSequenceEngineAcrossAllTasks(
 
   const inspect = (examples: readonly NarrativeNeuralExample[], split: "train" | "test"): void => {
     for (const example of examples) {
-      if (!example || !NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(example.task)) {
+      if (!example || typeof example.task !== "string" ||
+          !NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(example.task as NarrativeNeuralTask)) {
         throw new TypeError("El lote contiene una tarea secuencial no admitida.");
       }
+      const task = example.task as NarrativeNeuralTask;
       if (ids.has(example.id)) throw new TypeError("ID duplicado entre entrenamiento y holdout: " + example.id);
       ids.add(example.id);
       const labels = split === "train" ? trainLabels : testLabels;
-      const set = labels.get(example.task) ?? new Set<string>();
+      const set = labels.get(task) ?? new Set<string>();
       set.add(example.label);
-      labels.set(example.task, set);
+      labels.set(task, set);
       if (split === "train") {
-        taskCounts[example.task] += 1;
+        taskCounts[task] += 1;
         if (example.provenance?.origin === "synthetic-test" && config.allowSyntheticTestData !== true) {
           throw new TypeError("Datos synthetic-test solo permitidos con allowSyntheticTestData=true en pruebas.");
         }

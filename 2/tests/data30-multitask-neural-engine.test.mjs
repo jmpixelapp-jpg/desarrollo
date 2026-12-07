@@ -151,6 +151,13 @@ test("evaluates all active objectives on held-out data without updating model pa
   for (const task of ["language-recognition", "regional-variant"]) {
     const diagnostics = report.perTask[task];
     assert.equal(Number.isFinite(diagnostics.macroF1), true);
+    assert.equal(Number.isFinite(diagnostics.balancedAccuracy), true);
+    assert.equal(diagnostics.perClassMetrics.length, diagnostics.confusionMatrix.labels.length);
+    assert.ok(diagnostics.perClassMetrics.every(item =>
+      typeof item.label === "string" && Number.isSafeInteger(item.support) &&
+      Number.isFinite(item.precision) && Number.isFinite(item.recall) && Number.isFinite(item.f1)
+    ));
+    assert.equal(diagnostics.perClassMetrics.reduce((sum,item)=>sum+item.support,0),diagnostics.scoredUnits);
     assert.deepEqual(diagnostics.confusionMatrix.labels, checkpoint.model.classifierLabels[task]);
     assert.equal(diagnostics.confusionMatrix.counts.length, diagnostics.confusionMatrix.labels.length);
     assert.ok(diagnostics.confusionMatrix.counts.every(row => row.length === diagnostics.confusionMatrix.labels.length));
@@ -166,7 +173,7 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   });
   assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
   assert.equal(checkpoint.metadata.engineVersion, ENGINE_VERSION);
-  assert.equal(ENGINE_VERSION, "0.4.0-script-aware-character-ngram-classification-experimental");
+  assert.equal(ENGINE_VERSION, "0.5.0-script-aware-character-ngram-classification-diagnostics");
   assert.equal(checkpoint.metadata.pretrainedWeights, false);
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
   assert.equal(checkpoint.metadata.classifierDiscriminability["regional-variant"], "single-class-not-discriminative");

@@ -42,6 +42,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly epochs: number;
   readonly finalTrainingLoss: number;
   readonly gradientClipNorm: typeof NARRATIVE_NEURAL_GRADIENT_CLIP_NORM;
+  readonly maximumObservedGradientNorm: number;
+  readonly clippedGradientSteps: number;
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
@@ -476,7 +478,8 @@ export class NarrativeNeuralSequenceEngine {
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,
-      gradientClipNorm:NARRATIVE_NEURAL_GRADIENT_CLIP_NORM,trainingAccuracy:correct/examples.length,
+      gradientClipNorm:NARRATIVE_NEURAL_GRADIENT_CLIP_NORM,maximumObservedGradientNorm:maximumGradientNorm,
+      clippedGradientSteps,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),

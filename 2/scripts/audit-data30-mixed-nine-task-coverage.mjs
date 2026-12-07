@@ -10,9 +10,20 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 
 const TASKS = Object.freeze(["language-recognition","morphology","syntax","semantics","context","comprehension","generation","translation","regional-variant"]);
 const SPLITS = Object.freeze(["train","dev","test"]);
+const SUPERVISION = Object.freeze({
+  "language-recognition":"language-label",
+  morphology:"morphological-analysis",
+  syntax:"syntactic-analysis",
+  semantics:"semantic-relation",
+  context:"discourse-context",
+  comprehension:"evidence-grounded-qa",
+  generation:"continuation",
+  translation:"parallel-translation",
+  "regional-variant":"regional-attestation"
+});
 const fail = message => { throw new Error(message); };
 
-async function readRows(path, split, allowedTags) {
+async function readRows(path, split, allowedTags, baseByTag, documentSplits) {
   let info;
   try { info = await lstat(path); } catch { return []; }
   if (info.isSymbolicLink() || !info.isFile() || info.size > 512 * 1024 * 1024) fail("Dataset file inválido: " + path);
@@ -24,8 +35,33 @@ async function readRows(path, split, allowedTags) {
     if (!allowedTags.has(row.sourceLanguageTag) || !allowedTags.has(row.targetLanguageTag)) fail("Tag fuera del registro DATA-30 en " + path + ":" + (index + 1));
     if (typeof row.inputText !== "string" || !row.inputText.trim() || typeof row.targetText !== "string" || !row.targetText.trim()) fail("Texto de entrada/salida vacío en " + path + ":" + (index + 1));
     const p = row.provenance;
-    if (!p || !["public-domain","CC0-1.0"].includes(p.rightsBasis) || !p.sourceId || !p.documentId || !/^[a-f0-9]{64}$/u.test(p.sha256) || p.split !== split) fail("Procedencia/derechos/hash/partición inválidos en " + path + ":" + (index + 1));
-    if (!row.supervision || !["source-annotated","machine-derived","verified"].includes(row.supervision.reviewStatus)) fail("Estado de supervisión inválido en " + path + ":" + (index + 1));
+    if (!p || typeof p !== "object" || !["public-domain","CC0-1.0"].includes(p.rightsBasis) ||
+        typeof p.sourceUrl !== "string" || !p.sourceUrl.startsWith("https://") ||
+        typeof p.rightsEvidence !== "string" || !p.rightsEvidence.trim() ||
+        typeof p.sourceId !== "string" || !p.sourceId.trim() ||
+        typeof p.documentId !== "string" || !p.documentId.trim() ||
+        typeof p.sha256 !== "string" || !/^[a-f0-9]{64}$/u.test(p.sha256) || p.split !== split) {
+      fail("Procedencia/derechos/evidencia/hash/partición inválidos en " + path + ":" + (index + 1));
+    }
+    const supervision = row.supervision;
+    const allowedStatuses = ["language-recognition","morphology","translation","regional-variant"].includes(row.task)
+      ? ["verified","source-annotated"] : ["verified","source-annotated","machine-derived"];
+    if (!supervision || supervision.kind !== SUPERVISION[row.task] ||
+        !allowedStatuses.includes(supervision.reviewStatus) ||
+        typeof supervision.definition !== "string" || !supervision.definition.trim() ||
+        typeof supervision.annotationSource !== "string" || !supervision.annotationSource.trim()) {
+      fail("Supervisión específica inválida en " + path + ":" + (index + 1));
+    }
+    const documentKey = p.sourceId + "::" + p.documentId;
+    const previousSplit = documentSplits.get(documentKey);
+    if (previousSplit && previousSplit !== split) fail("Fuga de documento entre particiones: " + documentKey);
+    documentSplits.set(documentKey, split);
+    if (row.task === "language-recognition" && row.targetText.trim() !== baseByTag.get(row.sourceLanguageTag)) {
+      fail("Etiqueta de reconocimiento no coincide con el idioma base en " + path + ":" + (index + 1));
+    }
+    if (row.task === "regional-variant" && row.targetText.trim() !== row.sourceLanguageTag) {
+      fail("Etiqueta regional no coincide con el tag exacto en " + path + ":" + (index + 1));
+    }
     rows.push(row);
   }
   return rows;
@@ -41,12 +77,13 @@ async function main() {
   const root = resolve(directory), catalog = await loadArea2SourceCorpusTargetCatalog();
   const allTags = new Set(catalog.targets.map(item => item.languageTag));
   const baseByTag = new Map(catalog.targets.map(item => [item.languageTag,item.baseLanguage]));
+  const documentSplits = new Map();
   const bases = [...catalog.packages.keys()].sort();
   const requiredRegionalTags = catalog.targets.filter(item => item.languageTag !== item.baseLanguage).map(item => item.languageTag).sort();
   const report = { schemaVersion:"1.0.0", status:"PARTIAL_COVERAGE", baseLanguageTarget:catalog.baseLanguageCount, regionalVariantTarget:catalog.targetVariantCount, splits:{}, rawTextIncluded:false };
   let allBaseTasksComplete = true, regionalComplete = true;
   for (const split of SPLITS) {
-    const rows = await readRows(join(root,split+".jsonl"),split,allTags);
+    const rows = await readRows(join(root,split+".jsonl"),split,allTags,baseByTag,documentSplits);
     const byTask = {};
     for (const task of TASKS) {
       const taskRows = rows.filter(row => row.task === task);

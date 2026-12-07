@@ -26,9 +26,9 @@ function reservoir(state,row,task,split){
  else{const j=Math.floor(state.rng[split][task]()*state.counts[split][task]);if(j<cap)bucket[j]=row;}
 }
 async function main(){
- const [udDir,unDir,wikidataDir,outDir,wikidataTagsArg,lexemeDir,pleiasArg,tatoebaArg,bibleArg,midvashArg,eltecArg,maduraiArg]=process.argv.slice(2);
- const wikidataTagsDir=wikidataTagsArg&&wikidataTagsArg!=="-"?wikidataTagsArg:null,pleiasDir=pleiasArg&&pleiasArg!=="-"?pleiasArg:null,tatoebaDir=tatoebaArg&&tatoebaArg!=="-"?tatoebaArg:null,bibleDir=bibleArg&&bibleArg!=="-"?bibleArg:null,midvashDir=midvashArg&&midvashArg!=="-"?midvashArg:null,eltecDir=eltecArg&&eltecArg!=="-"?eltecArg:null,maduraiDir=maduraiArg&&maduraiArg!=="-"?maduraiArg:null;
- const [udRoot,unRoot,wikiRoot,outRoot,wikidataTagsRoot,lexemeRoot,pleiasRoot,tatoebaRoot,bibleRoot,midvashRoot,eltecRoot,maduraiRoot]=[udDir,unDir,wikidataDir,outDir,wikidataTagsDir,lexemeDir,pleiasDir,tatoebaDir,bibleDir,midvashDir,eltecDir,maduraiDir].map(x=>x?resolve(x):null);
+ const [udDir,unDir,wikidataDir,outDir,wikidataTagsArg,lexemeDir,pleiasArg,tatoebaArg,bibleArg,midvashArg,eltecArg,maduraiArg,motArg]=process.argv.slice(2);
+ const wikidataTagsDir=wikidataTagsArg&&wikidataTagsArg!=="-"?wikidataTagsArg:null,pleiasDir=pleiasArg&&pleiasArg!=="-"?pleiasArg:null,tatoebaDir=tatoebaArg&&tatoebaArg!=="-"?tatoebaArg:null,bibleDir=bibleArg&&bibleArg!=="-"?bibleArg:null,midvashDir=midvashArg&&midvashArg!=="-"?midvashArg:null,eltecDir=eltecArg&&eltecArg!=="-"?eltecArg:null,maduraiDir=maduraiArg&&maduraiArg!=="-"?maduraiArg:null,motDir=motArg&&motArg!=="-"?motArg:null;
+ const [udRoot,unRoot,wikiRoot,outRoot,wikidataTagsRoot,lexemeRoot,pleiasRoot,tatoebaRoot,bibleRoot,midvashRoot,eltecRoot,maduraiRoot,motRoot]=[udDir,unDir,wikidataDir,outDir,wikidataTagsDir,lexemeDir,pleiasDir,tatoebaDir,bibleDir,midvashDir,eltecDir,maduraiDir,motDir].map(x=>x?resolve(x):null);
  if([udRoot,unRoot,wikiRoot,outRoot,lexemeRoot].some(x=>!x))throw new Error("Usage: <ud-inventory-dir> <un-translation-dir> <wikidata-semantic-dir> <output-dir> <wikidata-exact-tags-dir-or-dash> <wikidata-lexeme-dir> <pleias-pd-cc0-dir-or-dash> <tatoeba-dir-or-dash> <pd-bible-dir-or-dash> <midvash-pd-dir-or-dash> <eltec-rom-pd-dir-or-dash> <project-madurai-pd-dir-or-dash>");
  const catalog=await loadArea2SourceCorpusTargetCatalog(),allowed=new Set(catalog.targets.map(x=>x.languageTag));
  const state={};for(const split of Object.keys(CAPS))state[split]=Object.fromEntries(TASKS.map(t=>[t,[]]));
@@ -60,6 +60,7 @@ async function main(){
  if(midvashRoot)for(const split of ["train","dev","test"])await ingest(join(midvashRoot,split+".jsonl"),split,"midvash-bible-data-source-verified-pd");
  if(eltecRoot)for(const split of ["train","dev","test"])await ingest(join(eltecRoot,split+".jsonl"),split,"eltec-rom-commit-418e9a9e-public-domain-novels");
  if(maduraiRoot)for(const split of ["train","dev","test"])await ingest(join(maduraiRoot,split+".jsonl"),split,"project-madurai-curated-classical-tamil-public-domain");
+  if(motRoot)for(const tag of ["el","fa","id","ko","th","tr","ur","vi"])for(const split of ["train","dev","test"])await ingest(join(motRoot,tag+"-"+split+".jsonl"),split,"mot-v1.11-cc-by-4.0-"+tag);
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Joint training blocked: missing PD/CC0-only train data for tasks: "+missing.join(", "));
  const selected={},tagCoverage={},supervisionProfile={};

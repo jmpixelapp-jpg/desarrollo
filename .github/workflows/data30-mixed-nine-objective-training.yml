@@ -54,7 +54,7 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Wait for seven required PD/CC0 source artifacts (UN, Wikidata, Lexemes, exact Wikidata tags and Tatoeba CC0 original sentences; PleIAs is optional until a shard with eligible CC0 rows is found)
+      - name: Wait for five core PD/CC0 source artifacts (UN, Wikidata, Lexemes, exact Wikidata tags and Tatoeba CC0 original sentences). Scripture corpora and PleIAs remain optional supplements.
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -66,7 +66,7 @@ jobs:
           : > "$RUNNER_TEMP/data30/sources/ud/ud-excluded/source-annotated/test.jsonl"
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
-          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-wikidata-language-tags.yml" "data30-acquire-tatoeba-cc0.yml" "data30-acquire-pd-bible-corpus.yml" "data30-acquire-midvash-pd-bible.yml")
+          WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-wikidata-language-tags.yml" "data30-acquire-tatoeba-cc0.yml")
           for attempt in $(seq 1 120); do
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do
@@ -89,9 +89,9 @@ jobs:
               run_id="$(jq -r '.id' <<< "$latest_success")"
               RUN_IDS["$workflow"]="$run_id"
             done
-            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 7 ]]; then break; fi
+            if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 5 ]]; then break; fi
             if [[ "$attempt" -eq 120 ]]; then
-              echo "::error::Timed out waiting for the seven required PD/CC0 source acquisition workflows."
+              echo "::error::Timed out waiting for the five required PD/CC0 source acquisition workflows."
               exit 1
             fi
             sleep 30
@@ -110,8 +110,6 @@ jobs:
           download_artifact "data30-acquire-wikidata-lexemes.yml" "${RUN_IDS[data30-acquire-wikidata-lexemes.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-lexemes"
           download_artifact "data30-acquire-wikidata-language-tags.yml" "${RUN_IDS[data30-acquire-wikidata-language-tags.yml]}" "$RUNNER_TEMP/data30/sources/wikidata-tags"
           download_artifact "data30-acquire-tatoeba-cc0.yml" "${RUN_IDS[data30-acquire-tatoeba-cc0.yml]}" "$RUNNER_TEMP/data30/sources/tatoeba"
-          download_artifact "data30-acquire-pd-bible-corpus.yml" "${RUN_IDS[data30-acquire-pd-bible-corpus.yml]}" "$RUNNER_TEMP/data30/sources/bible"
-          download_artifact "data30-acquire-midvash-pd-bible.yml" "${RUN_IDS[data30-acquire-midvash-pd-bible.yml]}" "$RUNNER_TEMP/data30/sources/midvash"
       - name: Resolve source task datasets and build one balanced nine-task dataset
         shell: bash
         run: |
@@ -137,10 +135,6 @@ jobs:
           WIKIDATA_TAG_DIR="$(dirname "$WIKIDATA_TAG_TRAIN")"
           TATOEBA_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/tatoeba" "*/train.jsonl")"
           TATOEBA_DIR="$(dirname "$TATOEBA_TRAIN")"
-          BIBLE_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/bible" "*/train.jsonl")"
-          BIBLE_DIR="$(dirname "$BIBLE_TRAIN")"
-          MIDVASH_TRAIN="$(find_one "$RUNNER_TEMP/data30/sources/midvash" "*/train.jsonl")"
-          MIDVASH_DIR="$(dirname "$MIDVASH_TRAIN")"
           PLEIAS_DIR="-"
           PLEIAS_RUN_ID=""
           for pleias_attempt in $(seq 1 20); do
@@ -169,7 +163,7 @@ jobs:
           else
             echo "::notice::No successful, individually Public Domain/CC0-verified PleIAs shard is available; Tatoeba supplies the weak intra-sentence context objective."
           fi
-          BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$WIKIDATA_TAG_DIR" "$LEXEME_DIR" "$PLEIAS_DIR" "$TATOEBA_DIR" "$BIBLE_DIR" "$MIDVASH_DIR")
+          BUILD_ARGS=("$UD_DIR" "$UN_DIR" "$WIKI_DIR" 2/.private-training-corpus/neural-engine/nine-objective-mixed "$WIKIDATA_TAG_DIR" "$LEXEME_DIR" "$PLEIAS_DIR" "$TATOEBA_DIR" "-" "-")
           node 2/scripts/build-data30-mixed-nine-task-dataset.mjs "${BUILD_ARGS[@]}"
       - name: Audit all nine objectives, source rights, supervision status and split integrity
         run: node 2/scripts/audit-data30-mixed-nine-task-dataset.mjs 2/.private-training-corpus/neural-engine/nine-objective-mixed | tee "$RUNNER_TEMP/data30/mixed-audit.json"

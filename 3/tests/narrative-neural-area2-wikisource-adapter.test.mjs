@@ -1,0 +1,116 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import {
+  buildNarrativeExternalExamplesFromArea2Wikisource,
+  runArea2WikisourceNarrativePackagePreparation
+} from "../scripts/prepare-narrative-neural-external-package.mjs";
+import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
+
+const rightsUrl = "https://en.wikisource.org/wiki/Help:Public_domain";
+function makeRecord(sourceRecordId, pageId, revisionId, text) {
+  return {
+    schemaVersion: "1.0.0", documentId: "wikimedia-wikisource-test-" + sourceRecordId,
+    datasetId: "wikimedia-wikisource", datasetVersion: "test-release-1",
+    baseLanguage: "en", languageTag: "en", languageTagWasExplicit: true,
+    sourceLanguageCode: "en", sourceDateModified: "2026-12-06T00:00:00Z",
+    textType: "document", collection: "wikisource-page-html-extract",
+    title: "The Old Bridge", creator: "Example Author",
+    sourceRecordId, sourceUrl: "https://en.wikisource.org/wiki/The_Old_Bridge",
+    license: "cc0-1.0", attributionRequired: false, attribution: null,
+    textSha256: createHash("sha256").update(text,"utf8").digest("hex"),
+    speakerMetadataIncluded: false, audioIncluded: false, text,
+    wikisource: {
+      pageId, revisionId, revisionTimestamp: "2026-12-06T00:00:00Z",
+      canonicalTitle: "The Old Bridge", contentModel: "wikitext",
+      platformLicenseTitle: "CC0 1.0", platformLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
+      workLicense: "public-domain",
+      workLicenseEvidenceUrl: rightsUrl, transcriptionLicense: "cc0-1.0",
+      transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
+      rightsReview: {
+        status: "approved", jurisdiction: "Brazil", reviewerReference: "fixture-rights-reviewer",
+        reviewedAt: "2026-12-06", evidenceUrl: rightsUrl, evidenceReference: "fixture-work-review"
+      },
+      reviewedSourcePin: {
+        expectedPageId: pageId, expectedRevisionId: revisionId,
+        expectedTranscriptionLicenseId: "cc0-1.0", status: "exact-match"
+      },
+      sourceEdition: "en", variantReview: null,
+      variantReviewAssurance: "not-applicable-base-tag",
+      extractionMethod: "mediawiki-rest-html-to-plain-text",
+      extractorVersion: "0.3.0", codePointCount: Array.from(text).length
+    }
+  };
+}
+const narrative = [
+  "Mara remembered the promise and told the captain that the bridge was closed because the river had risen.",
+  "At dawn, the travellers crossed the empty square. The old gate stood open, and the rain had stopped."
+].join("\n\n");
+function manifestFor(records) {
+  return {
+    schemaVersion: "1.0.0", datasetId: "wikimedia-wikisource",
+    datasetVersion: "test-release-1", retrievedAt: "2026-12-07T00:00:00.000Z",
+    records: records.map((record,index)=>({
+      sourceRecordId: record.sourceRecordId, workId: "the-old-bridge",
+      sequenceIndex: index, sequenceBaseOffset: index * 100000,
+      split: "train"
+    })),
+    privacyReviews: [{
+      workId: "the-old-bridge", status: "approved",
+      reviewerReference: "fixture-privacy-reviewer", reviewedAt: "2026-12-06",
+      evidenceUrl: rightsUrl, method: "fixture-human-privacy-review"
+    }]
+  };
+}
+test("rejects corpus inputs from ordinary repository paths while keeping private outputs outside",async()=>{
+  const repositoryFile=fileURLToPath(import.meta.url);
+  const outputRoot=path.join(tmpdir(),"comprension30-path-guard-"+process.pid);
+  await assert.rejects(
+    runArea2WikisourceNarrativePackagePreparation({
+      inputPath:repositoryFile, sequenceManifestPath:repositoryFile,
+      outputPath:path.join(outputRoot,"package.jsonl"),
+      reportPath:path.join(outputRoot,"report.json")
+    }),
+    /solo puede estar dentro de 2\x2f\.private-training-corpus o fuera del repositorio/u
+  );
+});
+test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{
+  const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
+  const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifestFor(records));
+  assert.equal(prepared.examples.length,records.length*2*8);
+  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage(prepared.examples).length,prepared.examples.length);
+  assert.equal(new Set(prepared.examples.map(item=>item.task)).size,8);
+  assert.ok(prepared.examples.every(item=>item.provenance.origin==="external-corpus"));
+  assert.ok(prepared.examples.every(item=>item.provenance.sourceId==="wikimedia-wikisource"));
+  assert.ok(prepared.examples.every(item=>item.annotationProvenance.status==="weak"));
+  assert.ok(prepared.examples.every(item=>item.annotationProvenance.licenseId==="project-owned-internal"));
+  assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.status==="approved"));
+  assert.ok(prepared.examples.every(item=>item.continuity.continuityId==="the-old-bridge"));
+  assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
+  assert.equal(prepared.report.sourceRecords,records.length);
+  assert.doesNotMatch(JSON.stringify(prepared.report),/Mara remembered/u);
+});
+test("rejects unreviewed work rights, a changed revision pin and a bad content hash",()=>{
+  const valid=makeRecord("page-1",100,200,narrative);
+  const noRights=makeRecord("page-2",101,201,narrative);
+  noRights.wikisource.rightsReview.status="pending";
+  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([valid,noRights],manifestFor([valid,noRights])),/revisión humana de derechos/u);
+  const wrongPin=makeRecord("page-3",102,202,narrative);
+  wrongPin.wikisource.reviewedSourcePin.expectedRevisionId=999;
+  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([wrongPin],manifestFor([wrongPin])),/pin de página/u);
+  const badHash=makeRecord("page-4",103,203,narrative);
+  badHash.textSha256="0".repeat(64);
+  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([badHash],manifestFor([badHash])),/SHA-256/u);
+});
+test("rejects cross-partition work leakage and direct contact details",()=>{
+  const first=makeRecord("page-1",100,200,narrative);
+  const second=makeRecord("page-2",101,201,narrative);
+  const manifest=manifestFor([first,second]);
+  manifest.records[1].split="test";
+  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([first,second],manifest),/más de una partición/u);
+  const privateText=makeRecord("page-3",102,202,narrative+" Contact author@example.com");
+  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([privateText],manifestFor([privateText])),/posible correo o teléfono/u);
+});

@@ -236,8 +236,10 @@ test("real-text validation exercises every allowlisted language without training
  const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
  const sourceTextByLanguage=new Map();
  let activeAcquisitions=0,maxObservedAcquisitions=0;
+ const progressEvents=[];
  const report=await validateApprovedLiteratureRuntime30({maxCodePoints:16000},{
   registry,cc0Proof:{manifest:{books:[]}},
+  onProgress:event=>progressEvents.push(event),
   acquireImpl:async source=>{
    activeAcquisitions++;
    maxObservedAcquisitions=Math.max(maxObservedAcquisitions,activeAcquisitions);
@@ -265,6 +267,10 @@ test("real-text validation exercises every allowlisted language without training
  assert.equal(report.sources.length,registry.sources.length);
  assert.equal(report.authorizedSourceCount,registry.sources.length);
  assert.equal(report.worksAcquired,registry.sources.length);
+ assert.equal(progressEvents.filter(event=>event.event==="source-acquisition-started").length,registry.sources.length);
+ assert.equal(progressEvents.filter(event=>event.event==="source-acquisition-completed").length,registry.sources.length);
+ assert.equal(progressEvents.filter(event=>event.event==="source-runtime-validation-completed").length,registry.sources.length);
+ assert.equal(progressEvents.every(event=>!Object.hasOwn(event,"text")&&!Object.hasOwn(event,"sample")),true);
  assert.equal(report.runtime.length,30);
  assert.ok(report.totalRuntimeSegmentsTested>=30);
  assert.equal(report.schemaVersion,"runtime30-real-text-validation-report/1.2.0");

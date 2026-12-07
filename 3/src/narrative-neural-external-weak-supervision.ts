@@ -1,7 +1,7 @@
 import {
   NarrativeNeuralExternalExample,
   NarrativeNeuralExternalRightsLayer,
-  validateNarrativeNeuralPdCc0ExternalPackage
+  validateNarrativeNeuralRightsReviewedExternalPackage
 } from "./narrative-neural-external-package.js";
 import { hasNarrativeWeakSignal } from "./narrative-neural-corpus-supervision.js";
 import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
@@ -141,7 +141,7 @@ export function prepareNarrativeNeuralWeakExternalPackage(
       counts[task] += 1;
     }
   }
-  const accepted = validateNarrativeNeuralPdCc0ExternalPackage(examples);
+  const accepted = validateNarrativeNeuralRightsReviewedExternalPackage(examples);
   const splitWorks = new Map<string, Set<string>>();
   const chaptersBySplitAndWork = new Map<string, Map<string, Set<number>>>();
   for (const example of accepted) {

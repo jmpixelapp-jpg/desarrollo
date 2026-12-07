@@ -99,3 +99,10 @@ Esto mejora la seguridad de atribución para las 97 etiquetas objetivo, pero no 
 ### Validación posterior de la corrección regional
 
 El workflow de regresiones [#47748811190](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47748811190) terminó con éxito: compilación/type-check, guardas de licencias y suite de regresiones ejecutadas, **355 pruebas aprobadas y 0 fallidas**. Esto incluye los casos nuevos de fallback regional exacto y abstención ante variantes hermanas. El workflow de entrenamiento privado [#47748818200](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47748818200) permanece en cola; todavía no hay una nueva medición real del vocabulario 8.192 ni un nuevo checkpoint de entrenamiento que pueda atribuirse a estos cambios.
+
+
+## Mejora adicional del motor especialista — retención por evidencia independiente
+
+Se cambió la selección de las 256 características retenidas por capa/idioma: ahora prioriza primero el número de documentos independientes que respaldan una característica y luego su frecuencia total. Antes, un patrón repetido muchas veces dentro de una única obra podía desplazar señales presentes en varias obras. Se agregó una regresión con más de 256 patrones, una secuencia larga y repetitiva de una sola fuente y un patrón repetido en dos fuentes distintas. La prueba exige que el patrón multi-documento sobreviva y que la lista quede ordenada por soporte documental.
+
+Este cambio mejora la diversidad de evidencia retenida en el preentrenamiento especialista; no convierte coocurrencias en análisis gramatical gold. El build y las regresiones activadas por el commit están pendientes de CI.

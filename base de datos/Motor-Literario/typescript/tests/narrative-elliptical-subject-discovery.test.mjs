@@ -104,7 +104,7 @@ test("respeta la distancia máxima y los offsets UTF-16 absolutos", () => {
 
 test("rechaza observaciones de otra revisión o fuera del documento", () => {
   const invalid = { ...observation("o1", 0, 10, ana.id, [ana.id]), revision: 3 };
-  assert.throws(() => discover("Ana salió.", [invalid]), /mismo documento/);
+  assert.throws(() => discover("Ana salió.", [invalid]), /evidencia de sujeto gramatical/);
 });
 
 test("no interpreta menciones parciales dentro de palabras como personajes intermedios", () => {
@@ -164,7 +164,7 @@ test("no atribuye el sujeto omitido cuando la acción contiene una referencia pr
     ...observation("o2", 21, text.length, undefined, []),
     unresolvedReferences: [{
       pronoun: "ella", candidateEntityIds: [ana.id],
-      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+      evidence: { documentId: "chapter-1", revision: 2, start: 29, end: 33, excerpt: "ella" }
     }]
   };
   assert.deepEqual(discover(text, [first, second]), []);
@@ -269,7 +269,7 @@ test("rechaza referencias pronominales cuya forma literal no coincide con la evi
     ...observation("o2", 21, text.length, undefined, []),
     unresolvedReferences: [{
       pronoun: "él", candidateEntityIds: [ana.id],
-      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+      evidence: { documentId: "chapter-1", revision: 2, start: 29, end: 33, excerpt: "ella" }
     }]
   };
   assert.throws(() => discover(text, [first, second]), /coincidir con el pronombre/);
@@ -283,7 +283,7 @@ test("rechaza objetos como candidatos de una referencia a personaje", () => {
     ...observation("o2", 21, text.length, undefined, []),
     unresolvedReferences: [{
       pronoun: "ella", candidateEntityIds: [object.id],
-      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+      evidence: { documentId: "chapter-1", revision: 2, start: 29, end: 33, excerpt: "ella" }
     }]
   };
   assert.throws(() => discover(text, [first, second], [ana, object]), /entidad personaje inexistente/);

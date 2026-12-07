@@ -410,3 +410,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+
+## DATA-184 — guardia de tags exactos en entrenamiento Common Voice (2026-12-07)
+
+- El límite de entrenamiento exige la allowlist de tags exactos del catálogo DATA-30 (30 idiomas/97 variantes).
+- Rechaza tags fuera del catálogo, fallback no explícito y discrepancia entre `sourceLanguageCode` y `languageTag`.
+- Regresiones: tag válido, tag inventado, fallback y ausencia de allowlist.
+- Implementación y límites: [DATA-184](docs/DATA_184_COMMON_VOICE_EXACT_TAG_TRAINING_GUARD.md).
+- CI pendiente; no contar como integrado ni como adquisición/entrenamiento ejecutado.

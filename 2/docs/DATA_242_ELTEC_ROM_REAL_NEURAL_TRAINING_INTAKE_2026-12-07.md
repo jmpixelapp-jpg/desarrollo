@@ -81,9 +81,22 @@ El trainer `1/scripts/train-approved-literature-runtime30.mjs` asigna a evaluaci
 
 Project Madurai permanece como candidato y no se admite aún al entrenamiento. La fuente declara que la colección mezcla obras de dominio público y obras incluidas con consentimiento; además, su política de distribución exige conservar el encabezado y pide contactar a los coordinadores antes de distribución en línea. Se requiere revisión individual de obra y confirmación de los términos aplicables a extracción/entrenamiento privado. No contar esta fuente como adquisición tamil.
 
-## 5. Ejecución y aceptación pendientes
+## 5. Preflight real de adquisición (2026-12-07)
 
-La implementación está comprometida en la rama, pero todavía no se ha ejecutado aquí la adquisición completa de los 95 XML ni el entrenamiento RUNTIME-30 posterior. El siguiente PR/CI debe verificar:
+Se consultaron directamente los 95 XML del commit fijado en GitHub, por lotes, en memoria temporal y sin escribir textos al repositorio:
+
+- 95/95 respuestas descargadas.
+- 37.967.143 bytes transferidos en total.
+- 95/95 tamaños coincidentes con el manifiesto.
+- 95/95 Git blob SHA-1 coincidentes con los pins del registro.
+- 95/95 con `xml:lang=ro`, `xml:id` coincidente, título, primera edición dentro del rango de admisión y `text/body` con más de 1.000 code points extraíbles.
+- 0 fallos en este preflight.
+
+**Alcance exacto:** esta comprobación externa confirma disponibilidad e integridad de la fuente y su estructura básica. No ejecutó todavía el script de adquisición del repositorio, no creó un staging persistente, no alimentó el entrenador y no produjo un checkpoint. La validación completa del parser del proyecto y el entrenamiento quedan sujetos al workflow privado.
+
+## 6. Ejecución y aceptación pendientes
+
+La implementación está comprometida en la rama y el preflight externo de los 95 XML pasó; todavía no se ha ejecutado el pipeline del repositorio con su parser, particiones, entrenamiento RUNTIME-30 y checkpoint privado. El siguiente PR/CI debe verificar:
 1. Typecheck/build y suite de pruebas del Área 1.
 2. Que las 95 obras pasan el hash y el parser; reportar fallos por ID sin imprimir texto.
 3. Que el pipeline procesa los 95 source IDs y mantiene 30/30 idiomas de la allowlist.
@@ -93,7 +106,7 @@ La implementación está comprometida en la rama, pero todavía no se ha ejecuta
 
 No se declara que los 95 documentos estén ya descargados ni que se haya ejecutado entrenamiento nuevo en este commit. El cambio habilita la adquisición y el entrenamiento reproducible al ejecutarse en el runner autorizado.
 
-## 6. Próximo bloque paralelo
+## 7. Próximo bloque paralelo
 
 - Aumentar adquisición CC0/Common Voice por locale solo con manifiestos exactos y verificar qué tags de los 97 cuentan con evidencia independiente.
 - Mantener el desarrollo de tokenización y objetivos neuronales multitarea sin etiquetar texto débil como gold.

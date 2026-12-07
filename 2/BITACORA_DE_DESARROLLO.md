@@ -3819,3 +3819,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Evidencias oficiales: Arabic `https://mozilladatacollective.com/datasets/cmu5wom3z00ceo107guxtg4xa`; Persian `https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3`; Italian `https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m`; Japanese `https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70`; Portuguese `https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6`; Russian `https://mozilladatacollective.com/datasets/cmu5x45pn00dao107j4o9w2yv`; Tamil `https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf`.
 - Commits: `39f4cb6e8c68c7196752fbbae77dc3d02bef8789` (registro), `b0e344eee5756d0d82a704e37c3364df46e43947` (auditor), `12d4cb35293f704cd16d841897a562f16a4484ce` (pruebas).
 - Próximos pasos: ejecutar CI; obtener los paquetes v27.0 por locale mediante el acceso oficial; verificar hash/manifest y conteo real; importar solo los campos autorizados; ampliar evidencia para los demás idiomas objetivo.
+
+
+### Verificación CI — 2026-12-07
+
+- PR #424: las dos comprobaciones de CI terminaron en `success`: integración de Áreas 1–2–3 y contrato de productores de Área 2 con consumidores de Área 3.
+- El registro ampliado de locales Common Voice v27 pasó las pruebas del auditor y la compilación/contratos transversales.
+- GitHub informa actualmente `mergeable=false`; la rama permanece sin integrar. Reconciliar con `main` y repetir CI antes de cualquier integración.

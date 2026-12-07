@@ -58,7 +58,7 @@ async function main(){
  if(tatoebaRoot)for(const split of ["train","dev","test"])await ingest(join(tatoebaRoot,split+".jsonl"),split,"tatoeba-cc0-original-sentences");
  if(bibleRoot)for(const split of ["train","dev","test"])await ingest(join(bibleRoot,split+".jsonl"),split,"pd-text-corpus-bible-per-edition-pd-cc0");
  if(midvashRoot)for(const split of ["train","dev","test"])await ingest(join(midvashRoot,split+".jsonl"),split,"midvash-bible-data-source-verified-pd");
- if(eltecRoot)for(const split of ["train","dev","test"])await ingest(join(eltecRoot,split+".jsonl"),split,"eltec-rom-v0.9.0-public-domain-novels");
+ if(eltecRoot)for(const split of ["train","dev","test"])await ingest(join(eltecRoot,split+".jsonl"),split,"eltec-rom-commit-418e9a9e-public-domain-novels");
  const missing=TASKS.filter(task=>!state.train[task].length);
  if(missing.length)throw new Error("Joint training blocked: missing PD/CC0-only train data for tasks: "+missing.join(", "));
  const selected={},tagCoverage={},supervisionProfile={};

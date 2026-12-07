@@ -14,7 +14,7 @@ La implementación sí rechazaba la licencia no admitida, pero emitía un mensaj
 
 El mensaje ahora dice explícitamente:
 
-> Corpus externo bloqueado: solo se permiten licencias CC0 o dominio público verificable para entrenamiento; Common Voice/Mozilla quedan excluidos.
+> Corpus externo bloqueado: licencia no admitida; para entrenamiento solo se permiten CC0 o dominio público verificable. Common Voice/Mozilla quedan excluidos.
 
 No cambian:
 - allowlist: solo `CC0-1.0` o `public-domain` verificado;
@@ -23,10 +23,10 @@ No cambian:
 - requisitos de procedencia, checksum, privacidad, variante y continuidad narrativa;
 - política del propietario ni los manifiestos de derechos.
 
-La prueba ya existente verifica el rechazo CC-BY y la frase informativa. No se añadieron fixtures ni se incorporó texto a ningún corpus.
+Las pruebas existentes conservan dos contratos: el rechazo genérico debe contener «licencia no admitida» y la admisión estricta debe explicar «CC0 o dominio público». El nuevo mensaje satisface ambos sin cambiar el comportamiento. No se añadieron fixtures ni se incorporó texto a ningún corpus.
 
 ## Alcance y validación
 
 Este commit cambia una cadena de diagnóstico en `3/src/narrative-neural-external-package.ts`. No adquiere datos, no modifica pesos, no inicia ni declara entrenamiento y no altera la cobertura lingüística aceptada.
 
-La validación del commit de origen registró un único fallo relacionado con el texto del mensaje. El resultado de esta corrección queda **pendiente de CI** en la PR dependiente; solo se marcará PASS al completar la prueba focal y los workflows aplicables en el HEAD exacto de esta rama.
+La primera ejecución de la PR dependiente detectó que el mensaje inicial había perdido el literal «licencia no admitida» requerido por otras pruebas. Se preservó ese literal junto con la explicación CC0/PD. La validación de la revisión corregida queda **pendiente de CI**; solo se marcará PASS al completar la prueba focal y los workflows aplicables en el HEAD exacto.

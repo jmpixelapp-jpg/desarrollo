@@ -674,3 +674,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadidas regresiones para `negationSignals` ausente y estado no admitido. El cambio es validación de contrato, no una mejora medida de precisión narrativa.
 - La ejecución CI de esta tanda queda pendiente; no se declara suite aprobada hasta observar el workflow correspondiente.
 - No se usó corpus externo: el paquete DATA-148 revisado de Área 2 sigue sin estar disponible y no se ha ejecutado entrenamiento externo real.
+
+
+## 2026-12-07 — vínculo de señales internas con el acontecimiento fuente
+
+- `identifyNarrativeTemporalRelationCandidates` ahora comprueba que las seis colecciones de señales de cada acontecimiento coincidan exactamente, por ID y orden, con las señales de su oración fuente y con la clasificación esperada (predicados, temporales, negación, modalidad, pronombres y diálogo).
+- Esto impide que un informe alterado traslade un predicado o una señal de otra oración a un acontecimiento y contamine la relación temporal.
+- Se añadió una regresión que inyecta en el primer acontecimiento un predicado de la segunda oración.
+- Validación CI de estos commits pendiente; no se declara aprobado hasta finalizar el workflow.
+- Sin corpus externo ni entrenamiento externo en esta tanda: DATA-148 revisado sigue siendo el insumo requerido de Área 2.

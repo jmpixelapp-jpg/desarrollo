@@ -3807,3 +3807,15 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+
+
+## 2026-12-07 — ampliación de evidencia oficial Common Voice 27.0 CC0
+
+- Se incorporaron al registro de descubrimiento ocho páginas individuales de Mozilla Data Collective: árabe (`ar`), persa (`fa`), italiano (`it`), japonés (`ja`), portugués (`pt`), ruso (`ru`), tamil (`ta`) y tailandés (`th`). Las primeras siete se verificaron ahora; tailandés ya estaba documentado. Se conservaron Bokmål y Nynorsk como evidencia de listado, no como páginas individuales.
+- Las siete nuevas páginas confirman el nombre de release Scripted Speech 27.0, licencia CC0-1.0, ID de dataset y tamaño del paquete. Los recuentos de frases validadas se registran como metadatos publicados por cada página, no como volumen ya adquirido.
+- El inventario de evidencia de catálogo pasa de 3 a 10 etiquetas publicadas, con 8 páginas individuales verificadas y 2 entradas de listado. Esto representa 9 idiomas base en el snapshot, no cobertura completa de 30 idiomas ni de 97 variantes.
+- La ingesta sigue pendiente de descargar cada paquete autorizado, verificar manifiesto de locale y ejecutar DATA-136 sobre `validated_sentences.tsv`. No se incluyen audio, identificadores de hablantes, edad, género ni otros datos demográficos; no se redistribuyen los paquetes.
+- Se ajustó el auditor para aceptar fechas ISO de verificación por entrada, conservando las fechas originales de las evidencias anteriores. Se agregaron pruebas de expansión y fecha.
+- Evidencias oficiales: Arabic `https://mozilladatacollective.com/datasets/cmu5wom3z00ceo107guxtg4xa`; Persian `https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3`; Italian `https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m`; Japanese `https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70`; Portuguese `https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6`; Russian `https://mozilladatacollective.com/datasets/cmu5x45pn00dao107j4o9w2yv`; Tamil `https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf`.
+- Commits: `39f4cb6e8c68c7196752fbbae77dc3d02bef8789` (registro), `b0e344eee5756d0d82a704e37c3364df46e43947` (auditor), `12d4cb35293f704cd16d841897a562f16a4484ce` (pruebas).
+- Próximos pasos: ejecutar CI; obtener los paquetes v27.0 por locale mediante el acceso oficial; verificar hash/manifest y conteo real; importar solo los campos autorizados; ampliar evidencia para los demás idiomas objetivo.

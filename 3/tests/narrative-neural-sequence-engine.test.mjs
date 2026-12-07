@@ -63,7 +63,7 @@ test("samples tokens across the beginning, middle and end of long narrative docu
 
 test("carries recurrent state across narrative fragments without retaining source text",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:91});
-  const initial=model.createInitialState();
+  const initial=model.createInitialState("story-1");
   assert.equal(initial.processedTokens,0);
   assert.equal(initial.chunksProcessed,0);
   const first=model.advanceState("Capítulo uno: Mara descubre la carta.",initial);
@@ -79,14 +79,14 @@ test("carries recurrent state across narrative fragments without retaining sourc
 test("rejects recurrent states from another checkpoint and malformed hidden vectors",()=>{
   const first=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:92});
   const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:93});
-  const foreign=first.createInitialState();
+  const foreign=first.createInitialState("story-1");
   assert.throws(()=>second.advanceState("Siguiente capítulo.",foreign),/no pertenece a este checkpoint/u);
-  const malformed={...first.createInitialState(),hiddenState:[NaN]};
+  const malformed={...first.createInitialState("story-1"),hiddenState:[NaN]};
   assert.throws(()=>first.advanceState("Siguiente capítulo.",malformed),/mal formado/u);
 });
 
 test("stateless prediction remains equivalent to a fresh recurrent state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:94});
   const text="La reina abrió la puerta y salió.";
-  assert.deepEqual(model.predict("event",text,0),model.predictWithState("event",text,model.createInitialState(),0).prediction);
+  assert.deepEqual(model.predict("event",text,0),model.predictWithState("event",text,model.createInitialState("story-1"),0).prediction);
 });

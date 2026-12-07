@@ -119,7 +119,7 @@ test("strict training admission accepts only PD/CC0 rights for every applicable 
  ccBy.provenance.licenseId="CC-BY-4.0";
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/paquete estricto requiere licencia autorizada|CC0 o dominio público/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/Corpus externo bloqueado|paquete estricto requiere licencia autorizada|CC0 o dominio público/u);
  const noContinuity=item("strict-no-continuity");delete noContinuity.continuity;
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noContinuity]),/continuidad narrativa/u);
  const outsideBrazil=item("strict-outside-brazil");outsideBrazil.rightsManifest.jurisdiction="US";

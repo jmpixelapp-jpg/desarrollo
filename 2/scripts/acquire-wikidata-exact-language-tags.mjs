@@ -17,6 +17,11 @@ const OUT=resolve("2/.private-training-corpus/sources/wikidata-language-tags");
 const USER_AGENT="DATA-30-Wikidata-CC0-Language-Tags/1.0 (multilingual corpus research)";
 const RIGHTS_URL="https://www.wikidata.org/wiki/Wikidata:Licensing";
 const TASKS=["language-recognition","regional-variant"];
+
+export function classificationTargets(target) {
+ if (!target || typeof target.baseLanguage !== "string" || typeof target.languageTag !== "string") fail("target DATA-30 incompleto para clasificación.");
+ return { languageRecognition: target.baseLanguage, regionalVariant: target.languageTag };
+}
 const hash=value=>createHash("sha256").update(value,"utf8").digest("hex");
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const fail=message=>{throw new Error("DATA-30 Wikidata language tags: "+message);};
@@ -81,9 +86,10 @@ async function main(){
     const inputText=(label+(typeof description==="string"&&description.trim()?" — "+description:"")).slice(0,1200);
     const split=splitForEntity(item),documentId=item.split("/").at(-1);
     const digest=hash(target.languageTag+"\u0000"+inputText);
-    const common={
+    const labels=classificationTargets(target);
+   const common={
      sourceLanguageTag:target.languageTag,targetLanguageTag:target.languageTag,
-     inputText,targetText:target.languageTag,
+     inputText,targetText:labels.languageRecognition,
      provenance:{
       rightsBasis:"CC0-1.0",
       rightsEvidence:"Wikidata structured data and labels are dedicated to the public domain under CC0-1.0; exact RDF literal language tag matched "+target.languageTag+"; "+RIGHTS_URL,
@@ -100,7 +106,7 @@ async function main(){
     taskCounts["language-recognition"][split]++;
     tagCounts[target.languageTag]++;
     if(target.languageTag!==target.baseLanguage){
-     output[split].push({...common,task:"regional-variant",supervision:{...common.supervision,kind:"regional-attestation",definition:"Exact regional BCP-47 language-tag classification; source RDF language tag is the label, no regional inference."}});
+     output[split].push({...common,targetText:labels.regionalVariant,task:"regional-variant",supervision:{...common.supervision,kind:"regional-attestation",definition:"Exact regional BCP-47 language-tag classification; source RDF language tag is the label, no regional inference."}});
      taskCounts["regional-variant"][split]++;
     }
    }

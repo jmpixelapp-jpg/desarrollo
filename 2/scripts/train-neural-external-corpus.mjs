@@ -198,6 +198,36 @@ async function readPreparedRecords(path) {
   return records;
 }
 
+export async function verifyTatoebaAcquisitionReceipt(inputPath, datasetVersion) {
+  const input = resolve(inputPath);
+  const root = await realpath(PRIVATE_ROOT);
+  if (!within(root, input)) throw new Error("Tatoeba training input must remain in private Area 2 staging.");
+  const directory = dirname(input);
+  const receiptPath = resolve(directory, "preparation-report.json");
+  const rawPath = resolve(directory, "sentences_CC0.tsv");
+  for (const path of [receiptPath, rawPath]) {
+    const info = await lstat(path);
+    if (info.isSymbolicLink() || !info.isFile()) throw new Error("Tatoeba acquisition receipt/raw export must be regular private files.");
+    if (!within(root, await realpath(path))) throw new Error("Tatoeba acquisition evidence escapes private staging.");
+  }
+  const receipt = JSON.parse(await readFile(receiptPath, "utf8"));
+  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== datasetVersion ||
+      receipt.license !== "CC0-1.0" ||
+      receipt.downloadUrl !== "https://downloads.tatoeba.org/exports/sentences_CC0.csv" ||
+      receipt.finalDownloadHost !== "downloads.tatoeba.org" ||
+      !Number.isSafeInteger(receipt.sourceBytes) || receipt.sourceBytes < 1 ||
+      typeof receipt.sourceSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(receipt.sourceSha256) ||
+      !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments < 1 ||
+      resolve(receipt.preparedPath) !== input) {
+    throw new Error("Tatoeba fresh CC0 acquisition receipt is incomplete or does not match this training input.");
+  }
+  const raw = new TextDecoder("utf-8", { fatal: true }).decode(await readFile(rawPath));
+  if (Buffer.byteLength(raw, "utf8") !== receipt.sourceBytes || sha256(raw) !== receipt.sourceSha256) {
+    throw new Error("Tatoeba raw CC0 export size/SHA-256 does not match its private acquisition receipt.");
+  }
+  return Object.freeze({ datasetId: receipt.datasetId, datasetVersion, sourceSha256: receipt.sourceSha256, acceptedDocuments: receipt.acceptedDocuments });
+}
+
 async function writePrivate(path, content) {
   const absolute = resolve(path);
   const root = await realpath(PRIVATE_ROOT);
@@ -296,8 +326,11 @@ export async function main(argv = process.argv.slice(2)) {
   const datasetId = datasets[0];
   const datasetVersion = versions[0];
   if (datasetId === "mozilla-common-voice") assertArea2CommonVoicePreparedRecords(records);
-  else if (datasetId === "tatoeba-cc0") assertArea2TatoebaCc0PreparedRecords(records);
-  else throw new Error("Only Common Voice v27.0 and freshly prepared Tatoeba CC0 records are admitted.");
+  else if (datasetId === "tatoeba-cc0") {
+    assertArea2TatoebaCc0PreparedRecords(records);
+    const receipt = await verifyTatoebaAcquisitionReceipt(input, datasetVersion);
+    if (receipt.acceptedDocuments !== records.length) throw new Error("Tatoeba receipt accepted-document count does not match the prepared JSONL.");
+  } else throw new Error("Only Common Voice v27.0 and freshly prepared Tatoeba CC0 records are admitted.");
   const result = await trainNeuralModelsFromPreparedRecords(records, {
     catalog, datasetId, datasetVersion,
     maxDocumentsPerLanguage: args.maxDocumentsPerLanguage,

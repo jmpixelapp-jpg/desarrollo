@@ -6,7 +6,9 @@ on:
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-sequence-engine.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
@@ -16,7 +18,7 @@ permissions:
 
 jobs:
   train-and-evaluate:
-    name: Train eight neural capabilities together
+    name: Test and train eight neural capabilities together
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,10 +30,10 @@ jobs:
       - name: Install TypeScript
         working-directory: 3
         run: npm install --no-audit --no-fund
-      - name: Build COMPRENSIÓN-30
+      - name: Build and run the complete COMPRENSIÓN-30 test suite
         working-directory: 3
-        run: npm run build
-      - name: Train and evaluate on DATA-77 project-original writing
+        run: npm test
+      - name: Train and evaluate the original recurrent model on DATA-77
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Upload model checkpoint and aggregate report
         uses: actions/upload-artifact@v4

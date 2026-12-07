@@ -183,14 +183,14 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Corpus externo bloqueado/u);
 });
 
-test("admits commercially permitted CC-BY with layer reviews and blocks NC/ND or excluded sources",()=>{
+test("admits CC0 with layer reviews and blocks CC-BY, NC/ND or excluded sources",()=>{
   const makeLayer=(layer,licenseId)=>({
     layer,licenseId,evidenceUrl:"https://example.org/rights/"+layer,
     rightsReview:{status:"approved",reviewerReference:"fixture-reviewer",reviewedAt:"2026-12-07",
       method:"fixture legal review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+layer},
     permissions:{training:true,evaluation:true,commercialUse:true}
   });
-  const makeExternal=(licenseId="CC-BY-4.0")=>({
+  const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
     provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-source",
       licenseId,rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/text"},
@@ -209,8 +209,11 @@ test("admits commercially permitted CC-BY with layer reviews and blocks NC/ND or
       rightsEvidenceUrl:"https://example.org/rights/annotations",method:"project weak supervision",
       reviewerReference:"automated-weak-supervision-v1",reviewedAt:"2026-12-07"}
   });
-  const ccBy=makeExternal();
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}));
+  const cc0=makeExternal();
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([cc0,...train.slice(1)],{allowSyntheticTestData:true}));
+  const ccBy=makeExternal("CC-BY-4.0");
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}),
+    /licencia no admitida/u);
   const nonCommercial=makeExternal("CC-BY-NC-4.0");
   nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([nonCommercial,...train.slice(1)],{allowSyntheticTestData:true}),

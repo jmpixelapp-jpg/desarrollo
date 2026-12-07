@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DATA-30 shared multi-task neural engine (experimental v0.3).
+ * DATA-30 shared multi-task neural engine (experimental v0.4).
  * Pure JavaScript CPU reference implementation; no pretrained weights or external
  * model are bundled. All nine objectives share embeddings and encoder weights.
  */

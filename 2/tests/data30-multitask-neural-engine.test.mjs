@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  TASKS, ENGINE_ID, ENGINE_VERSION, validateTrainingExamples, createTrainingPlan,
+  TASKS, ENGINE_ID, ENGINE_VERSION, validateTrainingExamples, createTrainingPlan, sourcePositionWeights,
   trainData30MultiTask, generateData30Text, evaluateData30MultiTask, tokenize, tokenizeClassification
 } from "../scripts/data30-multitask-neural-engine.mjs";
 import { createExamplesForDocument } from "../scripts/prepare-owned-multitask-proxies.mjs";
@@ -17,6 +17,16 @@ const examples = TASKS.map((task, index) => ({
   inputText: "la casa azul " + index,
   targetText: task === "language-recognition" || task === "regional-variant" ? "es" : "casa azul"
 }));
+
+
+test("uses normalized position weights so source token order contributes to the encoder",()=>{
+ assert.deepEqual(sourcePositionWeights(1),[1]);
+ const weights=sourcePositionWeights(4);
+ assert.equal(weights.length,4);
+ assert.ok(Math.abs(weights.reduce((sum,value)=>sum+value,0)-1)<1e-12);
+ assert.ok(weights.every((value,index)=>index===0||value>weights[index-1]));
+ assert.throws(()=>sourcePositionWeights(0),/tokenCount/);
+});
 
 test("tokenizes source and target using their explicit locale tags", () => {
   assert.deepEqual(tokenize("I", "tr"), ["ı"]);
@@ -173,7 +183,7 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   });
   assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
   assert.equal(checkpoint.metadata.engineVersion, ENGINE_VERSION);
-  assert.equal(ENGINE_VERSION, "0.5.0-script-aware-character-ngram-classification-diagnostics");
+  assert.equal(ENGINE_VERSION, "0.6.0-position-aware-pooled-encoder");
   assert.equal(checkpoint.metadata.pretrainedWeights, false);
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
   assert.equal(checkpoint.metadata.classifierDiscriminability["regional-variant"], "single-class-not-discriminative");

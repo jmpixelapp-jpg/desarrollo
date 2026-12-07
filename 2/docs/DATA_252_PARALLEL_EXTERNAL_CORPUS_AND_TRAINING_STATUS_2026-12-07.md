@@ -73,3 +73,11 @@ Adquisición y entrenamiento están configurados en frentes paralelos. Tatoeba c
 ## Ajuste de equilibrio para el objetivo de reconocimiento
 
 La distribución por idioma de Tatoeba mostró clases extremadamente escasas (ar 2, ja 2, zh 1, cs 4, no 5) junto a clases con 500 frases. DATA-251 ahora mantiene la adquisición completa para los objetivos secuenciales, pero limita el entrenamiento de reconocimiento a clases con un mínimo de 100 frases y máximo de 200 por clase. Con la distribución anterior, las clases elegibles son bn, en, fr, ru, sv y uk. Esta política queda registrada en `languageRecognitionSampling` del manifiesto y no reduce la cobertura del corpus original ni inventa ejemplos.
+
+## Integración verificada tras DATA-251
+
+Ejecución Área 2–3 #47793693410 completada con éxito:
+- Folder 3 suite: 2.874 aprobadas, 0 fallidas.
+- Contratos reales Área 2→3: 19 aprobados, 0 fallidos.
+
+Esta validación confirma la compatibilidad de los productores/consumidores en esa revisión de rama; no mide la calidad de comprensión ni sustituye las evaluaciones lingüísticas reservadas. La ejecución de adquisición/entrenamiento posterior al muestreo equilibrado seguía pendiente al actualizar este registro.

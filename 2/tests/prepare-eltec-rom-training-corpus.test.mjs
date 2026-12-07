@@ -26,7 +26,7 @@ const XML = [
   "  <teiHeader><fileDesc>",
   "    <titleStmt><title>Știre de test</title><author>Autor de probă</author></titleStmt>",
   '    <publicationStmt><availability><licence target="' + LICENSE + '"/></availability></publicationStmt>',
-  '    <sourceDesc><bibl type="firstEdition"><date when="1894"/></bibl></sourceDesc>',
+  '    <sourceDesc><bibl type="firstEdition"><date>1894</date></bibl></sourceDesc>',
   "  </fileDesc></teiHeader>",
   "  <text><body><div type=\"chapter\">",
   "    <head>Capitolul I</head>",

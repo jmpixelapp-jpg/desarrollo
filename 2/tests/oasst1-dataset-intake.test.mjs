@@ -46,9 +46,9 @@ test("OASST1 parser reconstructs only reviewed prompter-to-assistant pairs and d
     { message_id: "answer-deleted", parent_id: "prompt-1", text: "This message was deleted.", role: "assistant", lang: "en", review_result: true, deleted: true, synthetic: false },
     { message_id: "answer-synthetic", parent_id: "prompt-1", text: "This message is synthetic.", role: "assistant", lang: "en", review_result: true, deleted: false, synthetic: true },
     { message_id: "answer-wrong-lang", parent_id: "prompt-1", text: "This has a different language tag.", role: "assistant", lang: "fr", review_result: true, deleted: false, synthetic: false },
-    { message_id: "prompt-pii", parent_id: null, text: "A prompt marked as PII.", role: "prompter", lang: "en", deleted: false, synthetic: false, labels: { name: ["pii"], value: [1] } },
+    { message_id: "prompt-pii", parent_id: null, text: "A prompt marked as PII.", role: "prompter", lang: "en", review_result: true, deleted: false, synthetic: false, labels: { name: ["pii"], value: [1] } },
     { message_id: "answer-pii-parent", parent_id: "prompt-pii", text: "A response to a PII prompt.", role: "assistant", lang: "en", review_result: true, deleted: false, synthetic: false },
-    { message_id: "prompt-clean", parent_id: null, text: "A clean prompt.", role: "prompter", lang: "en", deleted: false, synthetic: false },
+    { message_id: "prompt-clean", parent_id: null, text: "A clean prompt.", role: "prompter", lang: "en", review_result: true, deleted: false, synthetic: false },
     { message_id: "answer-pii", parent_id: "prompt-clean", text: "A response marked as PII.", role: "assistant", lang: "en", review_result: true, deleted: false, synthetic: false, labels: { name: ["pii"], value: [0.75] } }
   ];
   const pairs = parseOasst1DatasetRows(rows, {
@@ -72,7 +72,7 @@ test("OASST1 prepared records map only exact source codes and retain pair proven
   const rows = parseOasst1DatasetRows([
     { message_id: "p-en", text: "How do I start?", role: "prompter", lang: "en", deleted: false, synthetic: false },
     { message_id: "a-en", parent_id: "p-en", text: "Start with a small, testable step.", role: "assistant", lang: "en", review_result: true, deleted: false, synthetic: false, review_count: 3, rank: 0 },
-    { message_id: "p-nb", text: "Hvordan går jeg videre?", role: "prompter", lang: "nb", deleted: false, synthetic: false },
+    { message_id: "p-nb", text: "Hvordan går jeg videre?", role: "prompter", lang: "nb", review_result: true, deleted: false, synthetic: false },
     { message_id: "a-nb", parent_id: "p-nb", text: "Ta ett trinn om gangen.", role: "assistant", lang: "nb", review_result: true, deleted: false, synthetic: false, review_count: 1 }
   ], { datasetVersion: REVISION, sourceRevision: REVISION, sourceUrl: SOURCE_URL });
   const prepared = prepareExternalTrainingRecords(rows, {

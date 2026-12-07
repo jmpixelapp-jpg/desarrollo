@@ -167,6 +167,32 @@ test("rejects impossible calendar dates in independent rights, privacy and local
   }
 });
 
+test("rejects edition or translation aliases of one canonical work across splits", async () => {
+  const root = await mkdtemp(join(tmpdir(), "comprension30-canonical-work-leakage-"));
+  const corpusDir = join(root, "corpus");
+  const outputDir = join(root, "private-output");
+  await mkdir(corpusDir, { recursive: true, mode: 0o700 });
+  const rows = fragments();
+  const calibrationAlias = rows.find(row => row.provenance.split === "calibration");
+  assert.ok(calibrationAlias);
+  calibrationAlias.provenance.workId = "calibration-edition-alias";
+  calibrationAlias.continuity.continuityId = "calibration-edition-alias";
+  calibrationAlias.provenance.canonicalWorkId = "train-story-0";
+  await writeFile(join(corpusDir, "fragments.jsonl"),
+    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n", { mode: 0o600 });
+  try {
+    await assert.rejects(
+      runPrivateExternalNarrativeTraining({
+        corpusDir, outputDir, runId: "canonical-work-leakage", generatedAt: "2026-12-07",
+        config: { tokenSize: 16, hiddenSize: 8, maxTokens: 16, epochs: 1, seed: 7401 }
+      }),
+      /Fuga train\\/calibration por obra canónica/u
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("rejects overlapping corpus and private-output mounts before reading source data", async () => {
   const root = await mkdtemp(join(tmpdir(), "comprension30-private-overlap-"));
   try {

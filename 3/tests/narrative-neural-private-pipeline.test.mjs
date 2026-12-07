@@ -153,6 +153,7 @@ test("rejects overlapping corpus and private-output mounts before reading source
   }
 });
 
+
 test("rejects language and regional variant tags outside the authoritative 30/97 catalog", async () => {
   const root = await mkdtemp(join(tmpdir(), "comprension30-private-locale-rejection-"));
   const corpusDir = join(root, "corpus");
@@ -161,14 +162,14 @@ test("rejects language and regional variant tags outside the authoritative 30/97
   const rows = fragments();
   rows[0].variant = "es-MX-UNREVIEWED";
   await writeFile(join(corpusDir, "fragments.jsonl"),
-    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n", { mode: 0o600 });
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
   try {
     await assert.rejects(
       runPrivateExternalNarrativeTraining({
         corpusDir, outputDir, runId: "invalid-locale", generatedAt: "2026-12-07",
         config: { tokenSize: 16, hiddenSize: 8, maxTokens: 16, epochs: 1, seed: 7401 }
       }),
-      /fuera del catálogo objetivo 30\\/97/u
+      /fuera del catálogo objetivo 30\/97/u
     );
   } finally {
     await rm(root, { recursive: true, force: true });

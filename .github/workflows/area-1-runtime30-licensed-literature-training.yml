@@ -68,6 +68,7 @@ concurrency:
 
 jobs:
   train-real-text-runtime-30:
+    if: github.event_name != 'pull_request'
     name: Acquire all allowlisted works, train private statistical/neural/specialist engines and verify 30 languages
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -130,6 +131,90 @@ jobs:
             echo "The updated multi-engine checkpoint bundle was encrypted and stored remotely."
           fi
       - name: Remove source text, OCR and derived private profile from the public runner
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -n "${TEMP_TRAINING_DIR:-}" ] && [ -d "$TEMP_TRAINING_DIR" ]; then
+            rm -rf "$TEMP_TRAINING_DIR"
+          fi
+
+  train-real-text-runtime-30-pr:
+    if: github.event_name == 'pull_request'
+    name: Acquire and train privately from the CC0/public-domain allowlist (no storage secrets)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install OCR tooling for the original Indonesian scan
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ind
+      - name: Install Area 1 dependencies
+        run: npm install --prefix 1 --no-audit --no-fund
+      - name: Compile and verify the owner allowlist and trainer
+        run: |
+          npm run build --prefix 1
+          npm run verify:approved-literature-runtime30 --prefix 1
+      - name: Create private temporary training directory
+        run: |
+          set -euo pipefail
+          TEMP_TRAINING_DIR="$(mktemp -d)"
+          chmod 700 "$TEMP_TRAINING_DIR"
+          echo "TEMP_TRAINING_DIR=$TEMP_TRAINING_DIR" >> "$GITHUB_ENV"
+      - name: Acquire allowlisted works and train statistical, neural and specialist engines
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          npm run train:approved-literature-runtime30 --prefix 1 -- \
+            --max-code-points=120000 \
+            --output="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.json"
+      - name: Verify genuine 30-language training and report measured coverage
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const path = process.env.TEMP_TRAINING_DIR + "/runtime30-character-ngram-profile.report.json";
+          const report = JSON.parse(await readFile(path, "utf8"));
+          const required = [
+            ["status", report.status === "trained-and-runtime-verified"],
+            ["languagesTrained", report.languagesTrained === 30],
+            ["neuralModelTrained", report.neuralModelTrained === true],
+            ["neuralLanguagesTrained", report.neuralLanguagesTrained === 30],
+            ["neuralTrainingExamples", Number.isSafeInteger(report.neuralTrainingExamples) && report.neuralTrainingExamples > 0],
+            ["neuralVocabularyLimit", report.neuralVocabularyLimit === 8192],
+            ["independentGoldValidation", report.independentGoldValidation === false],
+            ["rawTextPersisted", report.rawTextPersisted === false],
+            ["rawTextUploaded", report.rawTextUploaded === false]
+          ];
+          const failed = required.filter(([, ok]) => !ok).map(([key]) => key);
+          if (failed.length) throw new Error("Real training verification failed: " + failed.join(", "));
+          console.log(JSON.stringify({
+            status: report.status,
+            authorizedSourceCount: report.authorizedSourceCount,
+            worksAcquired: report.worksAcquired,
+            languagesTrained: report.languagesTrained,
+            neuralTrainingExamples: report.neuralTrainingExamples,
+            neuralVocabularyLimit: report.neuralVocabularyLimit,
+            neuralVocabularySize: report.neuralVocabularySize,
+            neuralHoldoutMeanNegativeLogLikelihood: report.neuralHoldoutMeanNegativeLogLikelihood,
+            neuralHoldoutVocabularyCoverage: report.neuralHoldoutVocabularyCoverage,
+            neuralCheckpointSha256: report.neuralCheckpointSha256,
+            neuralCheckpointBytes: report.neuralCheckpointBytes,
+            neuralModelTrained: report.neuralModelTrained,
+            rawTextPersisted: report.rawTextPersisted,
+            independentGoldValidation: report.independentGoldValidation,
+            checkpointPersistence: "not-configured-for-pull-request; temporary files will be deleted"
+          }, null, 2));
+          NODE
+      - name: Remove raw text, OCR and private checkpoint bundle
         if: always()
         run: |
           set -euo pipefail

@@ -47,6 +47,7 @@ export interface NeuralCharacterBigramModel {
   readonly corpusVersion: string;
   readonly vocabulary: readonly string[];
   readonly embeddingSize: number;
+  readonly maxVocabularySize: number;
   readonly embeddings: readonly number[];
   readonly outputWeights: readonly number[];
   readonly outputBias: readonly number[];
@@ -122,16 +123,19 @@ function tokenize(text: string): string[] {
   return Array.from(text);
 }
 
-function makeVocabulary(documents: readonly NeuralTrainingDocument[]): string[] {
-  const characters = new Set<string>();
+function makeVocabulary(documents: readonly NeuralTrainingDocument[], maximum: number): string[] {
+  const frequencies = new Map<string, number>();
   for (const document of documents) {
-    for (const character of tokenize(document.text)) characters.add(character);
+    for (const character of tokenize(document.text)) {
+      frequencies.set(character, (frequencies.get(character) ?? 0) + 1);
+    }
   }
-  const vocabulary = [...SPECIAL, ...[...characters].filter(x => !SPECIAL.includes(x as never)).sort()];
-  if (vocabulary.length > MAX_VOCABULARY) {
-    throw new RangeError("El vocabulario supera el límite de " + MAX_VOCABULARY + ".");
-  }
-  return vocabulary;
+  const selected = [...frequencies.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, maximum - SPECIAL.length)
+    .map(([character]) => character)
+    .sort();
+  return [...SPECIAL, ...selected];
 }
 
 function randomGenerator(seed: number): () => number {
@@ -206,6 +210,7 @@ export function trainNeuralCharacterBigramModel(
   const epochs = input.epochs ?? 8;
   const learningRate = input.learningRate ?? 0.08;
   const seed = input.seed ?? 20261207;
+  const maxVocabularySize = input.maxVocabularySize ?? 1024;
   if (!Number.isSafeInteger(dimension) || dimension < 2 || dimension > MAX_EMBEDDING_SIZE) {
     throw new RangeError("embeddingSize debe estar entre 2 y " + MAX_EMBEDDING_SIZE + ".");
   }
@@ -216,11 +221,14 @@ export function trainNeuralCharacterBigramModel(
       learningRate <= 0 || learningRate > 1) {
     throw new RangeError("learningRate debe estar en (0, 1].");
   }
+  if (!Number.isSafeInteger(maxVocabularySize) || maxVocabularySize < 16 || maxVocabularySize > MAX_VOCABULARY) {
+    throw new RangeError("maxVocabularySize debe estar entre 16 y " + MAX_VOCABULARY + ".");
+  }
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffff_ffff) {
     throw new RangeError("seed debe ser un entero uint32.");
   }
 
-  const vocabulary = makeVocabulary(trainingDocuments);
+  const vocabulary = makeVocabulary(trainingDocuments, maxVocabularySize);
   const vocabularyIndex = new Map(vocabulary.map((token, index) => [token, index]));
   const vocabularySize = vocabulary.length;
   const random = randomGenerator(seed);
@@ -297,6 +305,7 @@ export function trainNeuralCharacterBigramModel(
     corpusVersion,
     vocabulary: Object.freeze(vocabulary),
     embeddingSize: dimension,
+    maxVocabularySize,
     embeddings: Object.freeze(embeddings),
     outputWeights: Object.freeze(outputWeights),
     outputBias: Object.freeze(outputBias),

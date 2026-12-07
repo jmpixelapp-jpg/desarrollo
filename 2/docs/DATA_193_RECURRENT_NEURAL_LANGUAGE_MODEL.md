@@ -19,7 +19,7 @@ Subir el motor por encima del baseline de bigramas, añadiendo una red neuronal 
 
 ## Integración prevista en DATA-189
 
-Cada locale produce un tokenizer BPE a partir de train. Sus tokens se convierten a IDs; se añaden `<bos>` y `<eos>`; el RNN se entrena con las secuencias de train y evalúa con holdout. Los pesos se guardan solo en `2/.private-training-corpus/models/`.
+Cada locale produce un tokenizer BPE a partir de train. Sus tokens se convierten a IDs; se añaden `<bos>` y `<eos>`; el RNN se entrena con las secuencias de train y evalúa con holdout. Los pesos se guardan solo en `2/.private-training-corpus/models/`. El pipeline Common Voice de DATA-189 ya convierte texto train-only con BPE y alimenta este RNN por tag exacto.
 
 ## Límites
 

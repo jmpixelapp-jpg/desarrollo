@@ -47,3 +47,7 @@ Esto es una rama experimental de clasificación neuronal de bajo coste, no un mo
 - Ejecución CI de la rama pendiente.
 - Métricas de comparación pendientes.
 - Sin declaración de competencia lingüística.
+
+## Registro de CI y corrección
+
+La primera ejecución sobre la rama de experimento (#47792432200) detectó un error de sintaxis en el archivo de pruebas: se había insertado el texto literal `\\n` antes de una declaración `test()`. Resultado: 1.362 pruebas aprobadas y 1 fallida; el job de adquisición MOT/rumano/tamil no llegó a entrenar y publicó `NOT_COMPLETED`. Se corrigió el separador en el commit `acca40fa0fda6cd03437dcae8961ef653a53a7c8`. La nueva ejecución tras la corrección queda pendiente; no se reutiliza la salida fallida como resultado de entrenamiento.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, readFile, stat, chmod, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile, stat, chmod, rm, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runPrivateExternalNarrativeTraining } from "../scripts/run-private-external-narrative-training.mjs";
@@ -104,15 +104,18 @@ test("runs the private Area-2-fragments to eight-task RNN pipeline without expos
 
     const reportPath = join(outputDir, result.files.trainingReport);
     const checkpointPath = join(outputDir, result.files.checkpoint);
-    const weakPackagePath = join(outputDir, result.files.weakPackage);
     const report = await readFile(reportPath, "utf8");
     const checkpoint = await readFile(checkpointPath, "utf8");
-    const weakPackage = await readFile(weakPackagePath, "utf8");
+    const weakReport = await readFile(join(outputDir, result.files.weakReport), "utf8");
+    const outputFiles = await readdir(outputDir);
     assert.deepEqual(JSON.parse(report).examples, { total: 192, train: 128, calibration: 32, test: 32 });
-    assert.doesNotMatch(report, new RegExp(sourceText.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
-    assert.doesNotMatch(checkpoint, /Mr\. Vega said yesterday/u);
-    assert.match(weakPackage, /Mr\. Vega said yesterday/u);
-    assert.equal((await stat(weakPackagePath)).mode & 0o777, 0o600);
+    assert.equal(report.includes(sourceText), false);
+    assert.equal(checkpoint.includes("Mr. Vega said yesterday"), false);
+    assert.equal(weakReport.includes("Mr. Vega said yesterday"), false);
+    assert.equal(result.weakPackagePersisted, false);
+    assert.equal(result.files.weakPackage, "deleted-after-training");
+    assert.equal(outputFiles.some(name => name.endsWith("-weak-examples.jsonl")), false);
+    assert.equal((await stat(reportPath)).mode & 0o777, 0o600);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

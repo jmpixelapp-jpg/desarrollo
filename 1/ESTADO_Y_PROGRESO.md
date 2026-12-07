@@ -3695,3 +3695,9 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Estos dos tests usan fixtures sintéticos de CI. No constituyen corpus de entrenamiento, anotación lingüística humana ni evidencia de comprensión lingüística.
 - El workflow de RUNTIME-30 incluye ya las rutas de estas pruebas; el resultado de CI de estos commits está pendiente de observar.
 - La ejecución privada de adquisición iniciada en el ciclo anterior sigue sin finalizar en la última lectura disponible. No hay aún nuevos contadores de obras aceptadas, muestras procesadas ni métricas de entrenamiento que permitan certificar un ciclo completo.
+
+### Recuperación del ciclo privado bloqueado — 2026-12-07
+
+- Se detectó que la ejecución reactivada anteriormente permanece en el paso de adquisición/entrenamiento sin completar; la API de GitHub no entregó logs de ese job (BlobNotFound), por lo que no se atribuye una causa interna no demostrada.
+- Para impedir que ese grupo de concurrencia antiguo bloquee futuros ciclos, el workflow canónico pasó del grupo `runtime30-approved-literature-training-v5` al grupo aislado `...-v6`, conservando `cancel-in-progress: false` y elevando el límite del job a 120 minutos (commit `384aee31c7ca60b831c5dd2fe5657eb8e7ab5368`).
+- Este cambio debe iniciar un ciclo nuevo con el código actual y las pruebas reforzadas. No se cuenta como adquisición ni entrenamiento hasta que el job complete y emita sus métricas.

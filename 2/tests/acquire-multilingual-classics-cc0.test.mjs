@@ -90,4 +90,8 @@ test("requires independent Brazil approval for all six rights layers and all tra
   const wrongEvidenceProtocol = structuredClone(valid);
   wrongEvidenceProtocol.layers.transcription.evidenceUrl = "http://example.org/evidence";
   assert.equal(validateBrazilPublicDomainReview(wrongEvidenceProtocol, wrongEvidenceProtocol.path), false);
+
+  const disallowedLicense = structuredClone(valid);
+  disallowedLicense.layers["underlying-work"].licenseId = "CC-BY-4.0";
+  assert.equal(validateBrazilPublicDomainReview(disallowedLicense, disallowedLicense.path), false);
 });

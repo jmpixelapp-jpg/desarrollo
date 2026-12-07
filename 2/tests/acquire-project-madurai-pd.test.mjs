@@ -36,6 +36,11 @@ test("creates PD continuation rows with header-preservation provenance",()=>{
   assert.ok(rows.every(row=>row.supervision.reviewStatus==="machine-derived"));
 });
 
+test("accepts legacy header encoding without a Unicode copyright glyph when redistribution terms and author are present",()=>{
+  const legacyHeader=html.replace("© Project Madurai 1998-2000","C: Project Madurai 1998-2000");
+  assert.ok(buildTamilContinuationRows({html:legacyHeader,source}).length>=1);
+});
+
 test("rejects pages without free-distribution header or expected author marker",()=>{
   assert.deepEqual(buildTamilContinuationRows({html:html.replace("header page is kept intact","header removed"),source}),[]);
   assert.deepEqual(buildTamilContinuationRows({html:html.replace("tiruvaLLuvar","unknown author"),source}),[]);

@@ -173,6 +173,9 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.ok(report.sourceLocaleCoverage.da>0);
  assert.ok(report.sourceLocaleCoverage.nl>0);
  assert.deepEqual(result.sourceLocaleDeclaredLabels,report.sourceLocaleDeclaredLabels);
+ assert.ok(report.sourceLocaleUnmappedLabels.Danish>0);
+ assert.ok(report.sourceLocaleUnmappedLabels.Dutch>0);
+ assert.deepEqual(result.sourceLocaleUnmappedLabels,report.sourceLocaleUnmappedLabels);
  assert.ok(report.sourceLocaleCoverage["en-AU"]>0);
  assert.ok(report.sourceLocaleCoverage["en-US"]>0);
  assert.ok(report.sourceLocaleTags.includes("zh-Hant"));

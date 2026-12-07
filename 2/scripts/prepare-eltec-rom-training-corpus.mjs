@@ -461,7 +461,8 @@ export async function prepareEltecRomTrainingCorpus(options = {}) {
         attributionRequired: true,
         attribution: manifest.attribution,
         licenseEvidenceUrl: readmeUrl,
-        rightsReviewStatus: "source-claim-and-document-license-verified-not-independent-legal-opinion"
+        rightsReviewStatus: "source-claim-and-document-license-verified-not-independent-legal-opinion",
+        runtime30TrainingEligibility: "blocked-by-area1-cc-by-4.0-denylist-and-pending-per-work-public-domain-review"
       }),
       content: Object.freeze({
         paragraphCount: extracted.paragraphs.length,
@@ -478,8 +479,8 @@ export async function prepareEltecRomTrainingCorpus(options = {}) {
     schemaVersion: "1.0.0",
     datasetId: manifest.datasetId,
     status: files.length === validated.fileCount
-      ? "prepared-external-training-candidate"
-      : "partial-external-training-candidate",
+      ? "prepared-external-literary-data-candidate"
+      : "partial-external-literary-data-candidate",
     source: {
       repository: manifest.repository,
       release: manifest.release,
@@ -507,10 +508,12 @@ export async function prepareEltecRomTrainingCorpus(options = {}) {
     data30OwnedCorpusEffect: "none-external-source-only",
     regionalVariantCoverage: "not-inferred-from-base-language-ro",
     independentGoldValidation: false,
+    runtime30TrainingEligibility: "blocked-by-area1-cc-by-4.0-denylist-and-pending-per-work-public-domain-review",
     limitations: [
       "The collection README declares the underlying texts public domain; this importer does not independently adjudicate public-domain status in every jurisdiction.",
       "The per-document TEI CC BY 4.0 license is verified and attribution is retained.",
       "No Romanian regional variant is inferred or counted from the base-language tag ro.",
+      "The Area 1 RUNTIME-30 training allowlist denies CC-BY-4.0; this acquisition is not an approved neuronal-training input.",
       "Extracted paragraphs are weakly supervised source text, not semantic gold labels or proof of comprehension."
     ]
   };

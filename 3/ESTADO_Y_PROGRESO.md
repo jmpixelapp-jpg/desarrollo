@@ -734,3 +734,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se añadió regresión que intenta admitir `es-MX-UNREVIEWED` y exige rechazo antes del entrenamiento.
 - Commits: `2eb51ee` (gate del catálogo), `57e1c56` (prueba inicial), `abf6860` (corrección de fixture).
 - La prueba se añadió al pipeline; no se declara ejecutada hasta que exista resultado de CI. No hay paquete narrativo privado admitido disponible en esta rama y no se ha ejecutado entrenamiento externo real.
+
+
+## 2026-12-07 — auditoría explícita de cabezas ausentes por locale
+
+- La evaluación del motor secuencial ahora publica `taskCoverageByLanguageVariant`: ejemplos por par exacto, cabezas presentes, cabezas ausentes y conteos por cabeza.
+- Una evaluación parcial ya no puede parecer completa porque una cabeza sin ejemplos desaparezca silenciosamente de `byTaskLanguageVariant`. La cobertura se informa explícitamente sin convertir ausencia de datos en cero aciertos ni en validación.
+- Añadidas regresiones para un holdout completo de ocho cabezas y otro parcial que solo contiene `event`; este último debe enumerar las otras siete como ausentes.
+- Cambio de código y prueba registrados en la rama de trabajo. Pendiente ejecución de typecheck/suite CI; no se afirma que las pruebas hayan pasado.
+- El entrenamiento narrativo externo real continúa bloqueado hasta la entrega y admisión del paquete privado revisado de Área 2. Esta mejora es de auditoría del motor, no incorpora corpus ni cambia `externalExamples`.

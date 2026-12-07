@@ -33,7 +33,7 @@ const MIN_SOURCE_CODE_POINTS=16;
 const NEURAL_MAX_CUMULATIVE_EXAMPLES=2_000_000;
 const NEURAL_INITIAL_EXAMPLE_BUDGET=1_500_000;
 // Reserve substantially more code points per language/script than the original 128-slot pilot.
-const NEURAL_MAX_VOCABULARY=4096;
+const NEURAL_MAX_VOCABULARY=8192;
 const sha256=value=>createHash("sha256").update(value).digest("hex");
 const fail=(message,code="RUNTIME30_TRAINING_FAILED")=>{throw Object.assign(new Error(message),{code});};
 function isWithin(parent,candidate){

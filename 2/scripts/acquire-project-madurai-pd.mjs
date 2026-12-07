@@ -37,7 +37,7 @@ export function buildTamilContinuationRows({html,source}){
   const blocks=extractTamilBlocks(html);
   if(blocks.length<2)return [];
   const htmlHash=sha256(Buffer.from(html,"utf8"));
-  const rightsEvidence="Underlying work attributed to the ancient/classical author "+source.author+" and treated as public domain by age; Project Madurai source page explicitly permits free redistribution of this file only when its original header page is kept intact. This adapter preserves that complete header and credits: "+source.url;
+  const rightsEvidence="Project Madurai source page permits free redistribution of this exact file only when its original header page is kept intact. This does not expressly grant derivative-use or machine-learning rights for the electronic edition; candidate is held out pending confirmation: "+source.url;
   const rows=[];
   for(let i=1;i<blocks.length;i++){
     const inputText=blocks.slice(Math.max(0,i-2),i).join("\n"),targetText=blocks[i];
@@ -45,7 +45,7 @@ export function buildTamilContinuationRows({html,source}){
     rows.push({
       task:"generation",sourceLanguageTag:"ta",targetLanguageTag:"ta",inputText,targetText,
       provenance:{
-        rightsBasis:"public-domain",sourceUrl:source.url,sourceId:"Project-Madurai-curated-classical-tamil",
+        rightsBasis:"permission-to-redistribute-candidate",sourceUrl:source.url,sourceId:"Project-Madurai-curated-classical-tamil",
         documentId:source.id,sha256:htmlHash,rightsEvidence,split:source.split,
         collectionLicense:"Project Madurai free-distribution terms; original header and credits preserved",
         attribution:source.title+" by "+source.author+"; Project Madurai; original HTML header retained in source archive."
@@ -72,7 +72,7 @@ async function main(){
   if(!outputArg||process.argv.includes("--help")){process.stdout.write("Uso: node scripts/acquire-project-madurai-pd.mjs <directorio-salida-privado>\n");if(!outputArg)process.exitCode=2;return;}
   const outputDir=resolve(outputArg),rawDir=join(outputDir,"raw");
   const state=Object.fromEntries(SPLITS.map(s=>[s,[]])),seen=Object.fromEntries(SPLITS.map(s=>[s,0])),random=Object.fromEntries(SPLITS.map(s=>[s,seeded("Project-Madurai:"+s)]));
-  const report={schemaVersion:"1.0.0",source:"Project-Madurai-curated-classical-tamil",rightsBasis:"public-domain",documentsAttempted:SOURCES.length,documentsAccepted:0,documentsQuarantined:0,examplesBySplit:{train:0,dev:0,test:0},selectedExamplesBySplit:{train:0,dev:0,test:0},caps:CAPS,quarantinedReasons:{},rawHeadersPreserved:true,rawTextIncluded:false};
+  const report={schemaVersion:"1.0.0",source:"Project-Madurai-curated-classical-tamil",rightsBasis:"permission-to-redistribute-candidate",documentsAttempted:SOURCES.length,documentsAccepted:0,documentsQuarantined:0,examplesBySplit:{train:0,dev:0,test:0},selectedExamplesBySplit:{train:0,dev:0,test:0},caps:CAPS,quarantinedReasons:{},rawHeadersPreserved:true,rawTextIncluded:false};
   await mkdir(rawDir,{recursive:true,mode:0o700});
   for(const source of SOURCES){
     try{

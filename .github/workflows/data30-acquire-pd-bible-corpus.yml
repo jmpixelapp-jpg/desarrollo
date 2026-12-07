@@ -74,7 +74,9 @@ jobs:
           const m = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/data30/bible/ACQUISITION-MANIFEST.json", "utf8"));
           if (m.status !== "PD_BIBLE_CORPUS_PER_EDITION_PD_CC0_ACQUIRED") throw new Error("Unexpected acquisition status");
           const expected = ["en","en-bsb","zh-Hant","zh-Hans","de","fr","es"];
-          if (JSON.stringify(m.acceptedEditionCodes) !== JSON.stringify(expected)) throw new Error("Edition allowlist mismatch");
+          const actual = [...m.acceptedEditionCodes].sort();
+          const expectedSorted = [...expected].sort();
+          if (JSON.stringify(actual) !== JSON.stringify(expectedSorted)) throw new Error("Edition allowlist mismatch: " + JSON.stringify({expected:expectedSorted,actual}));
           if (m.sourceTextIncludedInManifest !== false) throw new Error("Manifest must not contain source text");
           for (const task of ["language-recognition","syntax","context","comprehension","generation","translation","semantics","regional-variant"]) {
             if (!m.taskCounts[task] || m.taskCounts[task].train < 1) throw new Error("Missing train examples for " + task);

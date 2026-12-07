@@ -58,6 +58,23 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("reports per-task macro-F1 and balanced accuracy from the holdout confusion matrix", () => {
+  const model = NarrativeNeuralSequenceEngine.train(train, {
+    allowSyntheticTestData: true, tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 2, seed: 4501
+  });
+  const metrics = model.evaluate(holdout);
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    const result = metrics.byTask[task];
+    assert.ok(Number.isFinite(result.macroF1));
+    assert.ok(Number.isFinite(result.balancedAccuracy));
+    const labels = Object.values(result.byLabel);
+    const expectedMacroF1 = labels.reduce((sum, item) => sum + item.f1, 0) / labels.length;
+    const expectedBalancedAccuracy = labels.reduce((sum, item) => sum + item.recall, 0) / labels.length;
+    assert.equal(result.macroF1, expectedMacroF1);
+    assert.equal(result.balancedAccuracy, expectedBalancedAccuracy);
+  }
+});
+
 test("evaluates holdout by task, language and variant without reusing training works",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:45});
   const metrics=model.evaluate(holdout);

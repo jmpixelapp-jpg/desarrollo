@@ -101,34 +101,10 @@ jobs:
         run: npm test
       - name: Train DATA-77 with project-original examples only
         run: node 3/scripts/train-narrative-neural-multitask.mjs
-      - name: Prepare weak annotations and train on a private rights-reviewed external narrative package
-        shell: bash
-        run: |
-          set -euo pipefail
-          examples="$GITHUB_WORKSPACE/2/data/external-narrative-admission/examples.jsonl"
-          fragments="$GITHUB_WORKSPACE/2/data/external-narrative-admission/fragments.jsonl"
-          private_dir="$RUNNER_TEMP/comprension30-external-rights-reviewed"
-          if [ -f "$examples" ] || [ -f "$fragments" ]; then
-            mkdir -m 700 -p "$private_dir"
-            trap 'rm -rf "$private_dir"' EXIT
-            if [ -f "$examples" ]; then
-              training_input="$examples"
-            else
-              node 3/scripts/prepare-narrative-neural-weak-external-package.mjs \
-                "$fragments" "$private_dir/examples.jsonl" "$private_dir/weak-report.json"
-              training_input="$private_dir/examples.jsonl"
-            fi
-            node 3/scripts/train-narrative-neural-sequence-from-external-package.mjs \
-              "$training_input" "$private_dir/checkpoint.json" "$private_dir/report.json"
-          else
-            echo "rights-reviewed external narrative fragments/package not delivered; external training skipped without substituting synthetic data."
-          fi
-      - name: Upload project-original multilingual model checkpoint and aggregate report
+      - name: Publish aggregate training report only
         uses: actions/upload-artifact@v4
         with:
-          name: comprension30-neural-multitask
-          path: |
-            3/artifacts/comprension30-neural-model.json
-            3/artifacts/comprension30-neural-training-report.json
+          name: comprension30-neural-training-report
+          path: 3/artifacts/comprension30-neural-training-report.json
           if-no-files-found: error
           retention-days: 30

@@ -3708,3 +3708,9 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La prueba de adquisición se actualizó para medir el límite predeterminado real y exigir cuatro descargas simultáneas en el escenario controlado.
 - El objetivo es reducir el tiempo de adquisición de las 136 entradas candidatas sin paralelismo ilimitado ni exposición del texto bruto.
 - El cambio de código y su regresión están guardados en los commits `4438ee5bed9e96cd7ec4b32eba2ca19a27e8ef6a` y `3fb4079e86cdd3b52f29f23612d4612c19d967ef`. La validación CI de estos commits aún debe completarse.
+
+### Aislamiento de un runner de entrenamiento sin progreso — 2026-12-07
+
+- La ejecución `#47723337057` seguía en `in_progress` sin avanzar desde la adquisición; el siguiente ciclo estaba `pending` por el grupo de concurrencia compartido.
+- Para no cancelar ni alterar la ejecución anterior, el workflow pasó del grupo `v6` al grupo `v7`. Esto permite que un nuevo ciclo, con la adquisición limitada a cuatro trabajadores y las pruebas de holdout reforzadas, pueda iniciar de forma independiente.
+- El cambio no acredita adquisición ni entrenamiento; se esperará el estado y los pasos del nuevo job antes de reportar métricas.

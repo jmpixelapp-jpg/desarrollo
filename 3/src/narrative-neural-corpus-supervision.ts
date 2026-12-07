@@ -30,7 +30,7 @@ export function hasNarrativeWeakSignal(task: NarrativeNeuralTask, text: string, 
   if (!TASKS.includes(task) || typeof text !== "string" || typeof genre !== "string") {
     throw new TypeError("La señal narrativa débil requiere tarea y texto válidos.");
   }
-  return hasSignal(task, text, genre);
+  return hasSignal(task, text);
 }
 /** Explainable weak labels from project-owned original writing; never human/gold annotations. */
 export function annotateArea2OriginalWriting(document: Area2OriginalWriting): readonly NarrativeNeuralExample[] {
@@ -45,7 +45,7 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
   const split = document.partition === "test" ? "test" : document.partition === "validation" ? "calibration" : "train";
   return Object.freeze(TASKS.map(task => Object.freeze({
     id: document.documentId + ":" + task, task, text: document.text,
-    label: hasSignal(task, document.text, document.genre) ? "signal-present" : "signal-absent",
+    label: hasSignal(task, document.text) ? "signal-present" : "signal-absent",
     language: document.baseLanguage, variant: document.variantTag,
     provenance: Object.freeze({
       origin: "project-original" as const, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",

@@ -204,10 +204,13 @@ export async function runNarrativeExternalSequenceTraining({
   if (!inputPath || !checkpointPath || !reportPath) {
     throw new TypeError("Se requieren rutas de entrada JSONL, checkpoint privado e informe privado.");
   }
+  const input = await assertOutsideRepository(inputPath, "El paquete externo");
   const checkpoint = await assertOutsideRepository(checkpointPath, "El checkpoint");
   const reportFile = await assertOutsideRepository(reportPath, "El informe");
-  if (checkpoint === reportFile) throw new TypeError("Checkpoint e informe deben usar rutas distintas.");
-  const bytes = await readFile(path.resolve(inputPath));
+  if (new Set([input, checkpoint, reportFile]).size !== 3) {
+    throw new TypeError("El paquete, checkpoint e informe deben usar rutas distintas.");
+  }
+  const bytes = await readFile(input);
   const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   const rows = parseNarrativeExternalPackageJsonl(source);
   const trained = trainNarrativeSequenceFromExternalPackage(rows, config);

@@ -5,7 +5,7 @@
 
 ## Requisitos de acceso
 
-Mozilla Data Collective documenta que el endpoint de descarga exige una API key y que el usuario debe completar su perfil, aceptar los términos y satisfacer cualquier requisito de acceso en la interfaz web. La API entrega una URL presignada, tamaño, nombre y checksum. No se debe intentar eludir esos controles ni automatizar el acuerdo de términos.
+Mozilla Data Collective documenta que el endpoint de descarga exige una API key y que el usuario debe completar su perfil, aceptar los términos y satisfacer cualquier requisito de acceso en la interfaz web. La API entrega una URL presignada, tamaño, nombre y checksum. La documentación vigente indica un límite predeterminado de siete descargas de datasets por organización y día (reinicio a medianoche UTC); el plan de adquisición debe ser secuencial y respetar HTTP 429/Retry-After. No se debe intentar eludir esos controles ni automatizar el acuerdo de términos.
 
 - API base: https://mozilladatacollective.com/api
 - Documentación: https://mozilladatacollective.com/api-reference/docs
@@ -21,7 +21,7 @@ Mozilla Data Collective documenta que el endpoint de descarga exige una API key 
 6. Valida columnas requeridas, calcula hash del TSV y escribe recibo privado y manifiesto CC0 por locale.
 7. Elimina el archivo comprimido que contiene audio; no guarda API key, token, URL firmada, audio, IDs de hablante ni metadatos demográficos.\n8. Actualiza el manifiesto privado de forma incremental para que cada locale posterior se agregue al manifiesto ya existente, sin perder los locales adquiridos anteriormente. Rechaza destinos simbólicos.
 
-## Uso local o en runner privado
+## Presupuesto de descargas y planificación\n\n- El catálogo público y las fichas de datasets se pueden consultar sin autenticación; la creación de la descarga requiere API key y acceso previamente habilitado en la web MDC.\n- El límite predeterminado documentado es de siete descargas por organización por día UTC. No lanzar 17 descargas en paralelo ni reintentar en bucle cuando se alcance HTTP 429.\n- Plan recomendado: priorizar hasta siete locales con mayor valor para las brechas de DATA-30, ejecutar de forma secuencial, registrar cada recibo y continuar en la siguiente ventana UTC.\n- Common Voice es un corpus auxiliar de texto/voz; no sustituye un corpus narrativo con anotaciones de personajes, eventos, causalidad y continuidad.\n\n## Uso local o en runner privado
 
 Tras completar manualmente el acuerdo y tener la API key:
 
@@ -35,4 +35,4 @@ El registro de fuentes conserva `imported=false` hasta que el recibo y el report
 ## Validación
 
 Las pruebas unitarias cubren atestación exacta, respuesta MDC, tamaño/checksum, rutas de archivo tar, rechazo de enlaces, cabecera TSV y manifiesto por locale. No se ha realizado descarga real porque requiere credenciales y aceptación de términos del titular de la cuenta.
-\n\n## Corrección de persistencia incremental — 2026-12-07\n\nLa revisión detectó que la adquisición del segundo locale validaba correctamente que el manifiesto ya existía, pero luego intentaba crearlo con modo exclusivo. Eso bloqueaba campañas de varios idiomas después del primer paquete. Se corrigió el escritor privado para permitir la actualización controlada del manifiesto existente y se añadieron pruebas de regresión para (a) conservar `nl` al agregar `el` y (b) rechazar un destino que sea enlace simbólico. La descarga de datos sigue requiriendo acceso MDC real; esta corrección no simula una importación.\n
+\n\n## Corrección de persistencia incremental — 2026-12-07\n\nLa revisión detectó que la adquisición del segundo locale validaba correctamente que el manifiesto ya existía, pero luego intentaba crearlo con modo exclusivo. Eso bloqueaba campañas de varios idiomas después del primer paquete. Se corrigió el escritor privado para permitir la actualización controlada del manifiesto existente y se añadieron pruebas de regresión para (a) conservar `nl` al agregar `el` y (b) rechazar un destino que sea enlace simbólico. La descarga de datos sigue requiriendo acceso MDC real; esta corrección no simula una importación.\n\n\n## Verificación documental adicional — 2026-12-07\n\nLa documentación pública MDC consultada confirma: catálogo y metadatos sin autenticación; endpoint de descarga con Bearer API key; requisitos de perfil, aceptación de términos, aprobación de acceso y pago cuando aplique completados en la interfaz; límite predeterminado de siete descargas diarias por organización; y uso de `Retry-After` al superar la cuota. Common Voice v23+ solo se distribuye mediante MDC. Esta información no cambia el estado `imported=false` de los locales aún no adquiridos.\n

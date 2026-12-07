@@ -146,7 +146,7 @@ test("admits verified CC-BY training and still blocks unapproved licenses and Co
   const mozilla={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"mozilla-common-voice",
     licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"}};
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Common Voice\/Mozilla están excluidos/u);
+    /Common Voice\/Mozilla excluidos/u);
 });
 
 test("samples tokens across the beginning, middle and end of long narrative documents",()=>{

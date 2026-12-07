@@ -84,3 +84,32 @@ test("rebalances development and validation per exact variant while preserving t
   assert.equal(new Set(first.map(x=>x.sourceId)).size,first.length);
   assert.throws(()=>rebalanceArea2OriginalWritingSplits([...docs,{...docs[0],documentId:"duplicate-doc",sourceId:docs[0].sourceId}]),/IDs de documento y source deben ser únicos/u);
 });
+
+test("recognizes Bengali narrative signals across all eight tasks",()=>{
+  const examples={
+    character:"মীরা বলল, আমি ফিরে আসব।",
+    memory:"সে পুরোনো চিঠিটি মনে রেখেছিল, পরে ভুলে গেল।",
+    event:"সে দরজা খুলল, ঘরে ঢুকল এবং ফিরে এল।",
+    dialogue:"—তুমি কি এসেছ? —হ্যাঁ, আমি এসেছি।",
+    reference:"সে তাকে চিঠিটি দিল, তারপর তারা চলে গেল।",
+    temporal:"গতকাল সে ফিরেছিল; আগামীকাল আবার আসবে।",
+    causal:"বৃষ্টি হচ্ছিল, তাই সে বাড়িতে রইল।",
+    coherence:"প্রথমে সে এল, তারপর চলে গেল; কিন্তু ফিরে এল।"
+  };
+  for(const [task,text] of Object.entries(examples)){
+    assert.equal(hasNarrativeWeakSignal(task,text),true,task);
+  }
+});
+
+test("recognizes Unicode-bounded reference cues across additional language families",()=>{
+ const samples=[
+  "Ele entregou a carta a ela.", "Hij gaf het boek aan haar.",
+  "Han gav brevet till henne.", "Ona oddała list jemu.",
+  "El i-a dat scrisoarea ei.", "Αυτός της έδωσε το γράμμα.",
+  "Onlar mektubu ona verdi.", "Dia memberikan surat itu kepada mereka.",
+  "Anh ấy đưa lá thư cho cô ấy.", "เขามอบจดหมายให้เธอ",
+  "وہ اسے خط دے کر واپس آیا۔", "అతను ఆమెకు లేఖ ఇచ్చాడు.",
+  "ಅವಳು ಅದನ್ನು ಅವರಿಗೆ ಕೊಟ್ಟಳು.", "वह उसे पत्र देकर लौट आया।"
+ ];
+ for(const sample of samples) assert.equal(hasNarrativeWeakSignal("reference",sample),true,sample);
+});

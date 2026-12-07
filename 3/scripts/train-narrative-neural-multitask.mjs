@@ -5,6 +5,7 @@ import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS
 import { scoreNarrativeNeuralCalibration } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
+import { summarizeNarrativeNeuralTrainingCoverage, summarizeNarrativeNeuralTrainingPairSufficiency } from "../dist/narrative-neural-training-coverage.js";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
@@ -35,6 +36,8 @@ if(training.length===0||calibration.length===0||evaluation.length===0)throw new 
 for(const work of calibrationWorks)if(trainingWorks.has(work))throw new Error("Fuga train/calibration por obra: "+work);
 for(const work of evaluationWorks)if(trainingWorks.has(work)||calibrationWorks.has(work))throw new Error("Fuga train/test o calibration/test por obra: "+work);
 
+const trainingCoverageBreakdown=summarizeNarrativeNeuralTrainingCoverage(training);
+const trainingPairSufficiency=summarizeNarrativeNeuralTrainingPairSufficiency(trainingCoverageBreakdown.byLanguageVariant);
 const trainingPairs=new Set(training.map(x=>x.language+"/"+x.variant));
 const calibrationSupported=calibration.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
 const evaluationSupported=evaluation.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
@@ -68,7 +71,8 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-const candidateEpochs=[2,4,6];
+// Reallocate the same total BPTT budget from a 6-epoch candidate to a longer 96-token context.
+const candidateEpochs=[2,4];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
@@ -129,6 +133,20 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
+  trainingInputCoverage:{
+    sampledExamples:model.training.sampledExamples,
+    averageTokenCoverage:model.training.averageTokenCoverage,
+    maxTokens:selected.config.maxTokens
+  },
+  weakLabelReadiness:{
+    evaluationIsGold:false,
+    humanAnnotated:false,
+    reference:{
+      evaluationAccuracy:metrics.byTask.reference.accuracy,
+      status:metrics.byTask.reference.accuracy<0.7?"needs-human-supervision":"weak-label-only"
+    },
+    note:"La concordancia con etiquetas débiles no acredita comprensión; ninguna cabeza se considera validada por humanos."
+  },
   hyperparameterSelectionObjective:"equal-weight-macro-accuracy-across-eight-narrative-heads; micro-accuracy-breaks-ties",
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask})),
@@ -136,7 +154,16 @@ const report={
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
-  trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
+  trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort(),byLanguage:trainingCoverageBreakdown.byLanguage,byVariant:trainingCoverageBreakdown.byVariant,byLanguageVariant:trainingCoverageBreakdown.byLanguageVariant},
+  trainingPairSufficiency,
+  robustTrainingCoverage:{
+    independentWorkThreshold:8,
+    supportedLanguageVariantPairs:trainingPairSufficiency.pairsWithAtLeastEightIndependentWorks,
+    targetLanguageVariantPairs:targetVariantTags.length,
+    coveragePercent:trainingPairSufficiency.pairsWithAtLeastEightIndependentWorks/targetVariantTags.length*100,
+    insufficientlySupportedPairs:trainingPairSufficiency.pairsBelowEightIndependentWorks
+  },
+  trainingTaskClassDistribution:trainingCoverageBreakdown.taskLabelCounts,
   calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
   evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
   modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},
@@ -153,6 +180,7 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
+    "La cobertura nominal por tag no demuestra suficiencia estadística: consultar trainingPairSufficiency; una variante requiere al menos ocho obras independientes para considerarse con diversidad mínima, y los pares inferiores no deben presentarse como cobertura robusta.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
@@ -177,5 +205,5 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
-  trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage
+  trainingCoverage:report.trainingCoverage,trainingPairSufficiency:report.trainingPairSufficiency,trainingInputCoverage:report.trainingInputCoverage,weakLabelReadiness:report.weakLabelReadiness,robustTrainingCoverage:report.robustTrainingCoverage,evaluationCoverage:report.evaluationCoverage
 },null,2));

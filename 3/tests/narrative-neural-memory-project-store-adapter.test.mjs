@@ -4,12 +4,13 @@ import {
   ProjectStoreNarrativeNeuralSequenceMemoryRepository,
   NarrativeNeuralSequenceEngine,
   NarrativeNeuralSequenceMemorySession,
-  NARRATIVE_NEURAL_SEQUENCE_TASKS
+  NARRATIVE_NEURAL_SEQUENCE_TASKS,
+  NARRATIVE_NEURAL_SEQUENCE_VERSION
 } from "../dist/index.js";
 
 const key = {
   projectId: "durable-project", narrativeId: "novel-1",
-  modelVersion: "narrative-neural-sequence-v1", language: "es", variant: "es-ES"
+  modelVersion: NARRATIVE_NEURAL_SEQUENCE_VERSION, language: "es", variant: "es-ES"
 };
 function makeStore() {
   const records = new Map();

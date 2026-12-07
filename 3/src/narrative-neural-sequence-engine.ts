@@ -8,10 +8,10 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.4.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "unicode-token-elman-rnn-full-document-truncated-bptt-multitask-v2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "unicode-token-elman-rnn-full-document-bptt-multitask-v3" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -53,9 +53,9 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly provenanceCounts: Readonly<Record<string, number>>;
   /** Legacy compatibility: training no longer samples examples or tokens. */
   readonly sampledExamples: number;
-  /** Number of examples whose full forward sequence exceeds the truncated-BPTT window. */
-  readonly truncatedBpttExamples: number;
-  /** Full tokens forwarded per epoch, including language/variant condition tokens and continuity context. */
+  /** Every example receives full-sequence BPTT. */
+  readonly fullBpttExamples: number;
+  /** Full tokens forwarded and backpropagated per epoch, including conditions and continuity context. */
   readonly trainingTokensPerEpoch: number;
   readonly averageTokenCoverage: number;
   readonly limitations: readonly string[];
@@ -315,11 +315,10 @@ export class NarrativeNeuralSequenceEngine {
     const sequenceTexts=examples.map(ex=>continuityContext.textsById.get(ex.id) ?? ex.text);
     const sequenceTokenCounts=sequenceTexts.map(text=>tokenizeComplete(text).length+2);
     const trainingTokensPerEpoch=sequenceTokenCounts.reduce((sum,count)=>sum+count,0);
-    const truncatedBpttExamples=sequenceTokenCounts.filter(count=>count>maxTokens).length;
-    const gradientWindowTokens=sequenceTokenCounts.reduce((sum,count)=>sum+Math.min(count,maxTokens),0);
-    const estimatedOperations=(trainingTokensPerEpoch+gradientWindowTokens)*hiddenSize*(tokenSize+hiddenSize)*epochs;
+    const fullBpttExamples=examples.length;
+    const estimatedOperations=trainingTokensPerEpoch*2*hiddenSize*(tokenSize+hiddenSize)*epochs;
     invariant(Number.isSafeInteger(estimatedOperations)&&estimatedOperations<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,
-      "Presupuesto computacional excedido al procesar secuencias narrativas completas con BPTT truncada.");
+      "Presupuesto computacional excedido al procesar secuencias narrativas completas con BPTT.");
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
@@ -328,12 +327,9 @@ export class NarrativeNeuralSequenceEngine {
       for(const sampleIndex of order){
         const ex=examples[sampleIndex]!, head=heads[ex.task]!;
         const tokens=[...languageConditionTokens(ex.language,ex.variant),...tokenizeComplete(sequenceTexts[sampleIndex]!)];
-        const bpttStart=Math.max(0,tokens.length-maxTokens);
-        const windowInitialState=forwardTokenStrings(tokens.slice(0,bpttStart),tokenSize,seed,
-          inputWeights,recurrentWeights,recurrentBias,hiddenSize,maxTokens);
-        const sequence=tokens.slice(bpttStart).map(token=>tokenVector(token,tokenSize,seed));
-        const states:number[][]=[]; let previous=windowInitialState;
-        for(const x of sequence){
+        const states:number[][]=[]; let previous=new Array<number>(hiddenSize).fill(0);
+        for(const token of tokens){
+          const x=tokenVector(token,tokenSize,seed);
           const state=new Array<number>(hiddenSize);
           for(let h=0;h<hiddenSize;h+=1){
             let z=recurrentBias[h]!;
@@ -361,7 +357,8 @@ export class NarrativeNeuralSequenceEngine {
         const gradRecurrent=Array.from({length:hiddenSize},()=>new Array<number>(hiddenSize).fill(0));
         const gradBias=new Array<number>(hiddenSize).fill(0);
         for(let t=states.length-1;t>=0;t-=1){
-          const state=states[t]!, prior=t===0?windowInitialState:states[t-1]!, x=sequence[t]!;
+          const state=states[t]!, prior=t===0?new Array<number>(hiddenSize).fill(0):states[t-1]!,
+            x=tokenVector(tokens[t]!,tokenSize,seed);
           const delta=hiddenDelta.map((value,h)=>value*(1-state[h]!*state[h]!));
           for(let h=0;h<hiddenSize;h+=1){
             gradBias[h]=gradBias[h]!+delta[h]!;
@@ -402,12 +399,12 @@ export class NarrativeNeuralSequenceEngine {
       trainingAccuracyByTask,taskCounts,taskLossWeights,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
-      provenanceCounts,sampledExamples:0,truncatedBpttExamples,trainingTokensPerEpoch,
+      provenanceCounts,sampledExamples:0,fullBpttExamples,trainingTokensPerEpoch,
       averageTokenCoverage:1,
       limitations:[
         "Codificador recurrente Elman: cada token del documento y del contexto de continuidad participa en el avance durante el entrenamiento.",
-        "BPTT truncada: el gradiente se propaga por la ventana final de maxTokens; el prefijo completo condiciona el estado recurrente, pero no recibe gradiente directo.",
-        "El presupuesto computacional se calcula sobre todos los tokens procesados y la ventana de gradiente de cada ejemplo.",
+        "BPTT completa: el gradiente recorre todos los tokens de cada secuencia, incluidos los fragmentos de continuidad disponibles.",
+        "maxTokens controla el tamaño de los bloques de avance, no trunca el gradiente; el presupuesto se calcula sobre el coste completo de ida y vuelta.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea (raíz cuadrada, normalizada a media 1) para reducir el dominio de las tareas sobrerrepresentadas.",

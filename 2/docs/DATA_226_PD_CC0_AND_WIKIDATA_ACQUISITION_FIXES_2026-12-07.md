@@ -52,3 +52,11 @@ No se declara todavía que Wikidata haya adquirido etiquetas válidas, que las 1
 6. Solo después de superar los gates, ejecutar el entrenamiento conjunto en runner privado y conservar checkpoint, hashes y métricas por tarea/tag.
 
 **Estado honesto al cierre:** tres correcciones de código/configuración incorporadas; validación CI posterior parcial; entrenamiento integral y cobertura completa aún no demostrados.
+
+
+## Actualización CI — 2026-12-07
+
+- Validación estricta del commit `3dc8c1f877667b05285997da458e58379ee268bb`: [run 47755753579](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755753579) **SUCCESS**.
+- Suite completa del proyecto DATA-30: **1.335 tests PASS, 0 FAIL**. Incluye las dos pruebas nuevas del importador Wikidata: consulta con tag BCP-47 string y rechazo de objeto antes de acceder a red.
+- En la última consulta, los workflows de adquisición de Midvash, corpus bíblico PD/CC0, Wikidata exact-language-tags y escaneo metadata-only PleIAs seguían en ejecución; Tatoeba CC0 había terminado SUCCESS. No se atribuye éxito a los procesos todavía activos.
+- El entrenamiento mixto conjunto permanece pendiente/en cola y no se informa como iniciado ni completado.

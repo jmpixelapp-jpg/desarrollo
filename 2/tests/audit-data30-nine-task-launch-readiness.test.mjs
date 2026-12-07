@@ -19,6 +19,7 @@ const TASKS = [
 const catalog = await loadArea2SourceCorpusTargetCatalog();
 const baseLanguages = [...catalog.packages.keys()];
 const regionalTags = catalog.targets.filter(x => x.languageTag !== x.baseLanguage).map(x => x.languageTag);
+const baseByTag = new Map(catalog.targets.map(x => [x.languageTag,x.baseLanguage]));
 
 function fixture({collapseTargets=false,omitRegionalTag=null}={}) {
   const rows=[];
@@ -30,7 +31,7 @@ function fixture({collapseTargets=false,omitRegionalTag=null}={}) {
       task, sourceLanguageTag:tag,
       targetLanguageTag:collapseTargets ? baseLanguages[0] : tag,
       inputText:"source example "+task+" "+tag,
-      targetText:"target example "+task+" "+tag,
+      targetText:task==="language-recognition"?baseByTag.get(tag):task==="regional-variant"?tag:"target example "+task+" "+tag,
       provenance:{
         rightsBasis:"CC0-1.0",sourceUrl:"https://example.org/dataset",
         sourceId:"fixture-"+task+"-"+tag,documentId:"doc-"+task+"-"+tag,

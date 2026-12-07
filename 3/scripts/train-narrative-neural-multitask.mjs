@@ -136,7 +136,21 @@ const report={
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
-  trainingCoverage:{languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort()},
+  trainingCoverage:{
+    // This is catalogue-tag presence in project-original weakly supervised examples,
+    // not external-corpus coverage and not a language-proficiency accreditation.
+    evidenceBasis:externalExamples.length?"mixed-project-original-and-rights-reviewed-external":"project-original-ai-assisted-weak-supervision",
+    languages:trainingLanguages.size,targetLanguages:targetLanguages.length,variants:trainingVariants.size,targetVariants:targetVariantTags.length,
+    coveragePercent:trainingVariants.size/targetVariantTags.length*100,missingVariantTags:missingTrainingVariants,variantTags:[...trainingVariants].sort(),
+    externalExamples:externalExamples.length,
+    externalLanguages:new Set(externalExamples.map(x=>x.language)).size,
+    externalVariants:new Set(externalExamples.map(x=>x.variant)).size,
+    externalCoveragePercent:externalExamples.length?new Set(externalExamples.map(x=>x.variant)).size/targetVariantTags.length*100:0,
+    languageCompetenceValidated:false,
+    interpretation:"catalogue-tag presence only; not independent external-corpus coverage, human gold evaluation, or validated language proficiency"
+  },
+  externalTrainingStatus:externalExamples.length?"mixed-training-with-rights-reviewed-external-examples":"blocked-no-admitted-external-examples",
+  languageCompetenceValidated:false,
   calibrationCoverage:{languages:calibrationLanguages.size,variants:calibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:calibrationVariants.size/targetVariantTags.length*100},
   evaluationCoverage:{languages:evaluationLanguages.size,variants:evaluationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:evaluationVariants.size/targetVariantTags.length*100},
   modelCalibrationCoverage:{languages:modelCalibrationLanguages.size,variants:modelCalibrationVariants.size,targetVariants:targetVariantTags.length,coveragePercent:modelCalibrationVariants.size/targetVariantTags.length*100},
@@ -153,6 +167,7 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
+    "La presencia de tags del catálogo en DATA-77 no acredita competencia lingüística; externalExamples=0 significa que esta ejecución no entrenó con corpus externos.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",

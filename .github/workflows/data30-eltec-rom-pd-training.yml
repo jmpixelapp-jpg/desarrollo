@@ -22,6 +22,7 @@ on:
       - "2/docs/DATA_243_MOT_EIGHT_LANGUAGE_PD_ACQUISITION_2026-12-07.md"
       - "2/docs/DATA_244_MOZHI_TAMIL_CC0_ACQUISITION_2026-12-07.md"
       - "2/docs/DATA_246_TATOEBA_CC0_MULTILINGUAL_PILOT_2026-12-07.md"
+      - "2/docs/DATA_247_MULTILINGUAL_CLASSICS_CC0_SEVEN_TASK_PILOT_2026-12-07.md"
       - ".github/workflows/data30-eltec-rom-pd-training.yml"
   workflow_dispatch:
 

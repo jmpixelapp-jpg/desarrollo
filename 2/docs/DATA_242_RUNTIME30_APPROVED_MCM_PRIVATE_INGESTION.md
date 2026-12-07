@@ -114,7 +114,32 @@ Workflow: \`.github/workflows/area2-data242-runtime30-approved-mcm.yml\`.
 
 El recibo se obtuvo sin publicar texto, JSONL, hashes individuales ni artefactos privados. El workflow verificó el manifiesto de 102 paths, los tres documentos de licencia, los Git blob SHA-1 y tamaños por archivo, UTF-8 y frontmatter contra la allowlist exacta de Área 1.
 
-## 9. Próximos pasos
+## 9. Evidencia de entrenamiento neuronal real en el workflow canónico de Área 1
+
+**Ejecución:** [RUNTIME-30 #47754018866](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47754018866)  
+**Commit entrenado:** `3c19f3cd89b81a1d8811cbf53f0cc58a9ee9b6b0`  
+**Resultado:** éxito. La allowlist que existía en ese commit contiene **141 recursos de 30 idiomas**, incluidos los mismos **102 registros MCM** fijados por DATA-242.
+
+Indicadores registrados por el workflow:
+
+- `neuralModelTrained=true`; idiomas base entrenados: **30/30**.
+- Recursos adquiridos/procesados por el modo neuronal: **141**.
+- Puntos de código de entrenamiento muestreados: **1.432.486**.
+- Ejemplos de entrenamiento neuronal: **1.430.846**, una época.
+- Holdout interno: **3.057.068** ejemplos; NLL reportada: **3,40818**.
+- Vocabulario neuronal: **6.295** (límite 8.192).
+- Checkpoint temporal: **2.213.216 bytes**, SHA-256 `74456e342b5c20565117cb1f55efda200fe5442257bc87efe2e95be496bc74f9`.
+- `rawTextPersisted=false`; el checkpoint se produjo en `/tmp` y el job limpió el directorio al terminar.
+
+La allowlist de ese mismo commit se contrastó por separado: contenía 102 entradas MCM con el commit exacto usado por DATA-242. Por tanto, el entrenamiento acreditado del motor se realizó bajo una allowlist que incluía este subconjunto, junto con los otros recursos autorizados. **No** se atribuye el entrenamiento a la CI de DATA-242: esa CI solo prepara y audita datos.
+
+Límites del entrenamiento:
+- `variantTrainingStatus=not-trained-separately`: las 97 variantes no se entrenaron independientemente.
+- `independentGoldValidation=false`: el holdout interno no es gold ni evaluación humana independiente.
+- El motor neuronal es un predictor contextual local de caracteres; esta ejecución no demuestra comprensión semántica profunda ni razonamiento general.
+- La retención persistente de pesos/checkpoints y la restauración incremental no quedaron acreditadas.
+
+## 10. Próximos pasos
 
 - [x] Completar CI y corregir discrepancias de source/hash/frontmatter.
 - [x] Registrar bytes, documentos, puntos de código, párrafos, idiomas base y tags exactos de la adquisición real.

@@ -65,7 +65,7 @@ export function makeTranslationRow({sourceTag,targetTag,sourceText,targetText,sp
    rightsEvidence:"CoVoST 2 dataset CC0-1.0 at pinned upstream revision "+COVOST_PIN+" ("+COVOST_LICENSE_URL+"); source transcript from Mozilla Common Voice "+COMMON_VOICE_RELEASE+" CC0-1.0 ("+COMMON_VOICE_TERMS_URL+"). Only the CoVoST translation TSV and validated transcript text are used; no audio or contributor metadata.",
    sourceUrl:"https://dl.fbaipublicfiles.com/covost/covost_v2."+sourceTag+"_"+targetTag+".tsv.tar.gz",
    sourceId:"CoVoST-2-CC0+Common-Voice-4-CC0",
-   documentId,sha256:hash(content),sourceArchiveSha256,translationArchiveSha256,split
+   documentId,sha256:hash(content),sourceArchiveSha256:sourceArchiveSha,translationArchiveSha256:translationArchiveSha,split
   },
   supervision:{
    kind:"parallel-translation",reviewStatus:"source-annotated",

@@ -1,3 +1,10 @@
+## 2026-12-07 — DATA-186: OASST1 agregado para medir los cuatro idiomas faltantes
+
+- Fuente fijada Apache-2.0, train Parquet únicamente (84.437 filas declaradas), parser de conversaciones, filtro de review/deleted/synthetic, PII labels transitorios, email/teléfono y exclusión de user_id/IDs persistentes.
+- Adquisición real pendiente del job privado; no se afirma que OASST1 cubra cs/he/no/ro hasta medir los pares aceptados por idioma.
+- OASST1 no se integra en RUNTIME-30 por la política Apache-2.0 ni modifica cobertura 30/97.
+- Especificación: [DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
+
 ## 2026-12-07 — DATA-184: Aya preparado como nueva fuente de entrenamiento
 
 - Importador y parser Aya añadidos con revisión inmutable, hash SHA-256, licencia Apache-2.0, campos permitidos/excluidos y pruebas específicas.

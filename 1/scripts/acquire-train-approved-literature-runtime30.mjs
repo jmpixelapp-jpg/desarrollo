@@ -512,7 +512,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  const hasCommonVoice=registry.sources.some(source=>source.sourceType==="common-voice-sentence-collector");
  const commonVoice=hasCommonVoice?(deps.commonVoiceProof??(deps.acquireImpl?null:await commonVoiceProof(deps))):null;
  const proof={...baseProof,commonVoice};
- const maxConcurrentSources=options.maxConcurrentSources??3;
+ const maxConcurrentSources=options.maxConcurrentSources??4;
  const sources=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
  const runtimeByLanguage=new Map();

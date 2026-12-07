@@ -49,27 +49,31 @@ test("historic corpus reports cannot be reused as current evaluation", async () 
   }
 });
 
-test("LitBank is admitted while StorySparkQA remains gated on exact source verification", async () => {
-  const litbank = await read("scripts/evaluate-litbank-sample.mjs");
-  const builder = await read("scripts/build-comprension30-external-examples.mjs");
-  const storySpark = await read("scripts/evaluate-storysparkqa-sample.mjs");
-  assert.match(litbank, /buildLitBankExternalExamples/u);
-  assert.match(builder, /2\/data\/external-litbank/u);
-  assert.match(builder, /train-only/u);
-  assert.doesNotMatch(storySpark, /assertExternalCorpusOperationDisabled/u);
-  assert.match(storySpark, /evidence.status === "verified-per-section"/u);
-  assert.match(storySpark, /evidence.sectionsVerified === sections/u);
-  assert.match(storySpark, /evidence.mismatches === 0/u);
-  const gate = storySpark.indexOf("assertStorySparkQaSourceVerified(manifest)");
-  const readCsv = storySpark.indexOf('const csv = await readFile(', gate);
-  assert.ok(gate >= 0 && readCsv > gate);
+test("quarantined LitBank and StorySparkQA have no acquisition, evaluation or training entry points", async () => {
+  const pkg = JSON.parse(await read("package.json"));
+  const workflow = await read("../.github/workflows/comprension30-neural-training.yml");
+  for (const relative of [
+    "scripts/build-comprension30-external-examples.mjs",
+    "scripts/evaluate-litbank-sample.mjs",
+    "scripts/evaluate-storysparkqa-sample.mjs",
+    "scripts/train-narrative-external-specialist.mjs"
+  ]) {
+    await assert.rejects(read(relative));
+  }
+  assert.equal(pkg.scripts["eval:litbank"], undefined);
+  assert.equal(pkg.scripts["eval:storysparkqa"], undefined);
+  assert.doesNotMatch(workflow, /external-litbank|evaluate-litbank|evaluate-storysparkqa|train-narrative-external-specialist/u);
 });
 
-test("Area 3 enables only the specifically admitted LitBank operation", async () => {
+test("Area 3 admits only the private CC0/public-domain multi-chapter runner", async () => {
   const pkg = JSON.parse(await read("package.json"));
   for (const scriptName of ["corpus:public-domain-audit", "corpus:public-domain-analyze"]) {
     assert.match(pkg.scripts[scriptName], /external-corpus-policy-block\.mjs/u);
   }
-  assert.equal(pkg.scripts["eval:litbank"], "node scripts/evaluate-litbank-sample.mjs");
-  assert.equal(pkg.scripts["eval:storysparkqa"], "npm run build && node scripts/evaluate-storysparkqa-sample.mjs");
+  assert.equal(pkg.scripts["neural:train-external-sequence"],
+    "npm run build && node scripts/train-narrative-neural-sequence-from-external-package.mjs");
+  const validator = await read("src/narrative-neural-external-package.ts");
+  assert.match(validator, /validateNarrativeNeuralPdCc0ExternalPackage/u);
+  assert.match(validator, /CC0-1\.0/u);
+  assert.doesNotMatch(validator, /CC-BY-4\.0/u);
 });

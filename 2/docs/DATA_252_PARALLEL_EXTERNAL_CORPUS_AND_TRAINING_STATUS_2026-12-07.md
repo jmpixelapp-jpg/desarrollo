@@ -129,3 +129,7 @@ Run [47795585983](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4779
 - 0 ejemplos de morfología/sintaxis en train/dev/test; `TRAINING-RESULT.json` registra `NOT_COMPLETED`, sin checkpoint ni métricas.
 
 No se relajan derechos ni se asigna Old Turkish a turco moderno. DATA-255 registra el detalle. La búsqueda de anotaciones fuente compatibles para los 30 idiomas sigue abierta.
+
+## Métricas de traducción por dirección
+
+El motor incorpora un informe `perLanguageDirection` con ejemplos, loss, token accuracy y exact match para cada par fuente→destino. Esto permite aislar las 30 direcciones de la muestra UN en lugar de ocultarlas en un promedio. Pruebas y CI de esta ampliación pendientes; ver DATA-257.

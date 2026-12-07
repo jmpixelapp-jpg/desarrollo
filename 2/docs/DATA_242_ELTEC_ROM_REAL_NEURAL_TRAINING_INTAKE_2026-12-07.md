@@ -111,7 +111,7 @@ No se declara que los 95 documentos estén ya descargados ni que se haya ejecuta
 Durante la primera ejecución CI se detectaron y corrigieron estos defectos:
 
 1. El validador TEI clasificaba incorrectamente etiquetas auto-cerradas como `<licence .../>`; se cambió la detección del slash de cierre y se añadió regresión.
-2. El test de derechos intentaba invalidar un SHA-1 con 40 ceros, que sigue siendo un hash sintácticamente válido; se corrigió para usar un valor de formato inválido. El SHA-1 real se comprueba contra el archivo descargado y el pin del commit.
+2. El test de derechos intentaba invalidar un SHA-1 con 40 ceros, que sigue siendo un hash sintácticamente válido; se corrigió para usar un valor de formato inválido. El SHA-1 real se recalcula sobre el archivo descargado y se compara con el hash por obra del registro; esos 95 hashes se verificaron previamente contra el árbol Git del commit fijado.
 3. El trainer esperaba bloques holdout internos para rumano aunque el corpus nuevo reserva novelas completas; cada novela reservada ahora aporta cuatro segmentos de evaluación, sin entrar en entrenamiento.
 4. El ledger del checkpoint se restringió a fuentes realmente entrenadas. Las novelas holdout no se registran como fuentes de entrenamiento y una fuente previamente entrenada que pasa a holdout provoca invalidación del checkpoint por cambio del conjunto de fuentes.
 5. El motor especialista ocultaba evidencia distribucional provisional cuando el parser lingüístico no completaba el análisis; ahora puede devolver esa evidencia separada, con estado candidate/abstained, solo para texto acotado y tag catalogado. No la eleva a evidencia gold ni a comprensión validada.

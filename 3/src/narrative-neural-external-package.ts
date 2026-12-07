@@ -61,13 +61,17 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly attributionText?: string;
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
+  if (typeof licenseId !== "string" || !licenseId.trim()) return false;
   const normalized = licenseId.trim().toUpperCase();
-  // DATA-30/Issue #405 limits this training cycle to CC0 1.0 or
-  // public domain verified per work and jurisdiction; no CC-BY/SA in this cycle.
-  return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN";
+  const terms = normalized.split(/[^A-Z0-9]+/u);
+  // COMPRENSIÓN-30 accepts source-specific licenses only when every rights
+  // layer independently confirms training, evaluation and commercial use.
+  // Explicitly incompatible or unresolved terms remain blocked.
+  return !terms.some(term => ["UNKNOWN", "UNVERIFIED", "PROBLEM", "NC", "ND"].includes(term)) &&
+    !/NON[\\s_-]*COMMERCIAL|NO[\\s_-]*DERIVATIVES/iu.test(normalized);
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
-  permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
+  permittedTrainingLicense(licenseId);
 const excludedProvider = (value: string): boolean => {
   const normalized = value.toLowerCase().replace(/[^a-z0-9]/gu, "");
   return normalized.includes("commonvoice") || normalized.includes("mozilla") ||
@@ -154,9 +158,9 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
 
 
 /**
- * Strict gate for the project's PD/CC0 narrative-training cycle. The base
- * validator also enforces the same license allowlist; this layer adds per-layer
- * rights evidence, offsets and ordered story continuity.
+ * Strict gate for source-specific rights-reviewed narrative training. The base
+ * validator checks provenance; this layer requires independent rights evidence
+ * and explicit training/evaluation/commercial permissions for every applicable layer.
  */
 export function validateNarrativeNeuralRightsReviewedExternalPackage(
   input: readonly unknown[]

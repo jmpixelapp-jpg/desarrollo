@@ -3834,3 +3834,20 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 - Ajuste adicional del workflow tras el segundo intento: para asegurar que el archivo capturado sea JSON puro, el paso invoca directamente `node 2/scripts/audit-cross-source-owned-overlap.mjs --no-report`, evitando cualquier encabezado informativo que `npm run` pudiera anteponer a stdout. El próximo CI debe confirmar esta versión exacta.
 - Commit: `44851c8e`. La documentación DATA-233 incorpora esta condición.
+
+
+### DATA-233 — validación CI completa del HEAD 1bde1837 (2026-12-07)
+
+- Build/type-check independiente Área 2: PASS.
+- Build/type-check independiente Área 3: PASS.
+- Preparación y preflight del workspace 30 idiomas / 97 tags / 194 slots: PASS.
+- Auditoría del corpus original propio y near-duplicates: PASS.
+- Auditoría DATA-134 agregada: PASS. Resultado exacto: `status=not-run-no-private-training-corpus`, `ownedDocuments=3076`, `externalPreparedFiles=0`, `externalRecords=0`, `exactMatchPairs=0`, `embeddedSentenceCandidatePairs=0`; banderas de texto, IDs, hashes, excerpts y rutas privadas en `false`; `gateEffect=none`.
+- Suite completa Área 2: PASS.
+- Auditoría de corpus QA asistido por IA (30 idiomas / 97 variantes declaradas): PASS.
+- Suite completa Área 3: PASS.
+- Integración real DATA-30 → COMPRENSIÓN-30: PASS.
+- Integración de contratos interáreas: PASS.
+- Runs: `47753649836` (Área 2–3) y `47753649780` (contratos interáreas).
+- Interpretación estricta: la auditoría de solapamiento no tenía corpus externo privado preparado en ese runner; por eso es un resultado `not-run`, no cero coincidencias reales ni certificación de ausencia de contaminación.
+- PR #440 continúa abierta, limpia y sin merge, dependiente de PR #435. El HEAD de DATA-233 validado no integra por sí solo la implementación en `main`.

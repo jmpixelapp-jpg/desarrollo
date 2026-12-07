@@ -3664,3 +3664,9 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Se solicitó a GitHub Actions reintentar el job cancelado del workflow `#47652248635` (job original `146311608828`); la API confirmó `success: true`.
 - La consulta posterior muestra el workflow `#47652248635` en estado `pending`, sin jobs todavía visibles. Es un reinicio sobre el commit original `ddbd42b1b7c7b4e018de0bea5fd46056aada5936`, no una ejecución sobre el último commit de `main`; por eso se considerará evidencia de ejecución del código de ese commit, no de cambios posteriores.
 - No se declara que la adquisición haya empezado, que las 136 entradas hayan sido aceptadas ni que haya entrenamiento nuevo hasta observar steps/logs y un resultado final. Se evitarán nuevos commits que disparen ese workflow mientras el reintento esté pendiente.
+
+### Actualización de ejecución — 2026-12-06
+
+- El reintento `#47652248635` ya pasó la preparación del runner, checkout, Node.js, instalación de herramientas OCR e instalación de dependencias.
+- El job `146313661379` se encuentra ejecutando el paso **“Compile and verify the owner allowlist and trainer”**. La adquisición/entrenamiento todavía está pendiente; no hay aún resultados de build/test de ese paso.
+- Esta ejecución corresponde al commit `ddbd42b1b7c7b4e018de0bea5fd46056aada5936`. No atribuir sus resultados a los commits posteriores.

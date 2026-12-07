@@ -188,5 +188,10 @@ test("rejects work-level leakage between training and holdout evaluation", () =>
   const leaked = example("leaked-holdout", "character", "Mara cambió después de aquella noche.", "character-centered", "test");
   leaked.provenance.workId = training[0].provenance.workId;
   assert.throws(() => engine.evaluate([leaked]), /Fuga entre entrenamiento y evaluación/u);
+  const editionAlias = example("leaked-edition-alias", "character", "Mara cambió tras otra edición.", "character-centered", "test");
+  editionAlias.provenance.workId = "translated-edition-of-training-work";
+  editionAlias.provenance.canonicalWorkId = training[0].provenance.canonicalWorkId ?? training[0].provenance.workId;
+  assert.throws(() => engine.evaluate([editionAlias]), /obra canónica/u,
+    "una edición o traducción de la obra de entrenamiento debe rechazarse aunque workId sea distinto");
   assert.ok(engine.exportArtifact().trainingWorkHashes.length > 0);
 });

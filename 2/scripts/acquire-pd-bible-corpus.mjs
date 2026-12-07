@@ -1,5 +1,5 @@
-// Artifact consumers must use the workflow's runner.temp/data30/bible output path; keep staged texts private.
 #!/usr/bin/env node
+// Artifact consumers must use the workflow's runner.temp/data30/bible output path; keep staged texts private.
 /**
  * Import only explicitly Public Domain / CC0 Bible editions from a pinned,
  * per-edition-rights repository. The corpus is domain-specific supplemental

@@ -100,7 +100,7 @@ export function buildNeuralCorpusPlans(records, {
         sourcePath.length === 3 && sourcePath[1] === "datasets" && /^[A-Za-z0-9_-]+$/u.test(sourcePath[2]) && !url.search && !url.hash)
       : Boolean(url && url.protocol === "https:" && url.hostname === "tatoeba.org" &&
         sourcePath.length === 5 && sourcePath[1] === "en" && sourcePath[2] === "sentences" &&
-        sourcePath[3] === "show" && /^\\d+$/u.test(sourcePath[4]) && !url.search && !url.hash &&
+        sourcePath[3] === "show" && /^[0-9]+$/u.test(sourcePath[4]) && !url.search && !url.hash &&
         sourcePath[4] === String(record?.sourceRecordId));
     if (!record || record.schemaVersion !== "1.0.0" ||
         record.datasetId !== datasetId || record.datasetVersion !== datasetVersion ||
@@ -254,7 +254,7 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
       evaluationSequences: encodeDocuments(plan.evaluationDocuments),
       embeddingSize: 16,
       hiddenSize: 16,
-      epochs: 1,
+      epochs,
       learningRate: 0.04,
       seed: (seed + 1) >>> 0
     });

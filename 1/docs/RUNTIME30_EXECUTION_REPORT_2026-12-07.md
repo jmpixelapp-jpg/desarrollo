@@ -65,3 +65,19 @@ La CI técnica focal que verificó el nuevo schema y las regresiones del preentr
 ## Criterio de comunicación
 
 Este informe separa adquisición/entrenamiento ejecutados, verificación técnica, integración observada y capacidades aún no demostradas. No declara las 97 variantes terminadas, no atribuye validación humana y no afirma que exista un checkpoint persistente.
+
+
+## Verificación posterior del commit — CI #47763075665 / #47763075720
+
+La ejecución posterior a este informe terminó correctamente:
+
+- Runtime Node.js 26 en Windows, Ubuntu y macOS: **3/3 jobs success**.
+- QA de Área 1: **2.435/2.435 pruebas aprobadas**, 0 fallidas; type-check/build, auditoría de normalización Unicode, tablas Unicode generadas y benchmark ejecutados.
+- Guardas de política de corpus: **9/9 pruebas aprobadas**, incluidos rechazo de CC-BY, fuentes no verificadas y fuentes fuera de allowlist.
+- Verificación de muestras originales: **90 muestras propias en 30 idiomas (3 por idioma)**; las revisiones nativas permanecen pendientes y el contador de corpus empírico de ese paquete de muestras propias es 0.
+- Las etapas de adquisición Tatoeba, Universal Dependencies y Common Voice del workflow general quedaron **skipped**. No las cuento como adquisición ni entrenamiento en esta ejecución.
+- El informe de cobertura de paquetes sigue mostrando estados parciales, con pares variante/familia faltantes, no verificados o sin aprobación. Por tanto, CI verde no equivale a cobertura lingüística completa.
+
+Ejecuciones: [matriz y QA #47763075665](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47763075665) · [guardas #47763075720](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47763075720).
+
+**Conclusión actualizada:** la base TypeScript compila y supera las regresiones técnicas en tres sistemas operativos; el pipeline de entrenamiento privado anterior está acreditado por #47754018866. La cobertura de 97 variantes, los recursos lingüísticos aprobados por variante, la evaluación IA completa y la retención remota de checkpoints todavía no están acreditados. El entrenamiento neuronal sigue siendo predicción local de siguiente carácter, no comprensión profunda.

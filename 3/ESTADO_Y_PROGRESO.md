@@ -1,3 +1,14 @@
+## 2026-12-07 — calibración del motor neuronal con métricas resistentes al desequilibrio
+
+- Entrenamiento real CI #47811512134: éxito; RNN Elman multitarea v0.4.0 entrenada con 1.940 documentos DATA-77 (457 train, 187 calibration, 1.296 test), 3.656 ejemplos train y 10.368 test.
+- Cobertura de los datos de prueba: 30/30 idiomas y 97/97 tags; cobertura de datos no significa que haya corpus externos ni que se hayan medido capacidades humanas.
+- Procedencia del entrenamiento: 0 ejemplos externos, 0 fuentes externas y 0 obras externas. El conjunto fue escritura original asistida por IA con weak labels; no es gold humano.
+- El informe muestra 85,995% de accuracy en test, pero macro balanced accuracy por tarea = 51,27% y macro-F1 por tarea = 48,47%. Seis de ocho cabezas obtuvieron recall 0 para `signal-present`; `memory`, `event`, `reference`, `temporal`, `causal` y `coherence` predijeron solo la clase mayoritaria.
+- Corrección implementada en rama de trabajo: selección de hiperparámetros por macro balanced accuracy (primario), macro-F1 (segundo), macro task accuracy y micro accuracy (últimos desempates). Se añaden regresiones contra modelos con accuracy inflada por colapso de clase.
+- Próximo paso: ejecutar CI y nuevo entrenamiento; comparar las ocho matrices de confusión. Si la recuperación de positivos sigue insuficiente, ajustar la ponderación de clases y volver a entrenar sin tocar el test hasta cerrar selección/calibración.
+- Ningún resultado nuevo de esta corrección se declara hasta que CI vuelva a entrenar y publique su reporte. El checkpoint sigue sin elegibilidad de producción y requiere evaluación humana independiente.
+- Artefacto fuente de las métricas: workflow #47811512134, artifact #16055851405 (reporte agregado privado).
+
 ## 2026-12-05 — integridad de identidad en referencias indirectas y continuidad global
 
 - La síntesis de continuidad ahora contrasta el `scopedCharacterId` del extremo relacionado con el índice de evolución de personajes: `reviewed-continuity` exige pertenencia y grupo exactos; `unlinked` no puede coexistir con una pertenencia indexada; `identity-conflict` sigue siendo una señal de revisión, no una resolución.

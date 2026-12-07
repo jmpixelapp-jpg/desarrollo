@@ -1,6 +1,6 @@
 ## DATA-242 — adquisición y entrenamiento neuronal con ELTeC-rom (2026-12-07)
 
-- Registradas 95 obras rumanas PD del release ELTeC-rom v0.9.0 con commit, tamaño y Git blob SHA-1 fijados por obra.
+- Registradas 95 obras rumanas PD del release ELTeC-rom v0.9.0 con commit, tamaño y Git blob SHA-1 fijados por obra. Preflight externo en memoria: 95/95 descargas, tamaños y Git blob SHA-1 verificados (37.967.143 bytes); aún no equivale a entrenamiento.
 - Nuevo parser TEI y adaptador de adquisición RUNTIME-30; el texto de origen no se guarda en Git ni se imprime.
 - Se mantiene separado el marcado CC BY 4.0; solo se extrae el cuerpo textual declarado PD.
 - CI/adquisición/entrenamiento nuevos todavía pendientes; no contar como corpus ya descargado ni como entrenamiento completado.

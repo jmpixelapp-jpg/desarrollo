@@ -101,3 +101,58 @@ test("rejects missing chapter snapshots, stale evidence and duplicate event IDs"
     event("same", "chapter-2", "Nora descubre el mapa.")
   ]), /eventId duplicado/u);
 });
+
+test("does not infer post-forgetting reliance across an ambiguous chronology interval", () => {
+  const docs = [
+    snapshots[0],
+    { ...snapshots[1], text: "El mensajero pregunta la clave. El mensajero duda de la clave. El mensajero usa la clave." }
+  ];
+  const localEvidence = (excerpt, start = 0) => {
+    const offset = docs[1].text.indexOf(excerpt, start);
+    assert.notEqual(offset, -1);
+    return { projectId: "work", documentId: "chapter-2", revision: 2,
+      start: offset, end: offset + excerpt.length, excerpt };
+  };
+  const base = event("forget", "chapter-1", "El mensajero olvida la clave.", {
+    characterId: "messenger", knowledgeId: "key", eventKind: "forgotten", chronologyOrder: 1
+  });
+  const ambiguousA = { ...event("question", "chapter-2", "El mensajero pregunta la clave.", {
+    characterId: "messenger", knowledgeId: "key", eventKind: "questioned", chronologyOrder: 2
+  }), evidence: localEvidence("El mensajero pregunta la clave.") };
+  const ambiguousB = { ...event("doubt", "chapter-2", "El mensajero duda de la clave.", {
+    characterId: "messenger", knowledgeId: "key", eventKind: "questioned", chronologyOrder: 2
+  }), evidence: localEvidence("El mensajero duda de la clave.") };
+  const use = { ...event("use", "chapter-2", "El mensajero usa la clave.", {
+    characterId: "messenger", knowledgeId: "key", eventKind: "used",
+    useMode: "relied-on", chronologyOrder: 3
+  }), evidence: localEvidence("El mensajero usa la clave.") };
+  const result = audit([base, ambiguousA, ambiguousB, use], docs);
+  assert.ok(!result.crossDocumentReviewItems.some(item => item.reason === "relied-on-after-forgetting"));
+});
+
+test("does not infer that a recipient learned before a source when the source has an earlier tied acquisition", () => {
+  const docs = [
+    snapshots[0],
+    { ...snapshots[1], text: "El mensajero descubre el mapa. El mensajero confirma el mapa. Nora descubre el mapa." }
+  ];
+  const localEvidence = excerpt => {
+    const offset = docs[1].text.indexOf(excerpt);
+    assert.notEqual(offset, -1);
+    return { projectId: "work", documentId: "chapter-2", revision: 2,
+      start: offset, end: offset + excerpt.length, excerpt };
+  };
+  const recipient = event("recipient", "chapter-1", "Nora usa el mapa secreto.", {
+    eventKind: "acquired", sourceId: "messenger", chronologyOrder: 2
+  });
+  const sourceA = { ...event("source-a", "chapter-2", "El mensajero descubre el mapa.", {
+    characterId: "messenger", chronologyOrder: 1
+  }), evidence: localEvidence("El mensajero descubre el mapa.") };
+  const sourceB = { ...event("source-b", "chapter-2", "El mensajero confirma el mapa.", {
+    characterId: "messenger", chronologyOrder: 1
+  }), evidence: localEvidence("El mensajero confirma el mapa.") };
+  const sourceLater = { ...event("source-later", "chapter-2", "Nora descubre el mapa.", {
+    characterId: "messenger", chronologyOrder: 3
+  }), evidence: localEvidence("Nora descubre el mapa.") };
+  const result = audit([recipient, sourceA, sourceB, sourceLater], docs);
+  assert.ok(!result.crossDocumentReviewItems.some(item => item.reason === "acquired-before-source-knew"));
+});

@@ -324,6 +324,13 @@ export function parseAyaDatasetRows(rows, { datasetVersion, sourceRevision, sour
   });
 }
 
+function hasOasst1PositivePiiLabel(row) {
+  const names = Array.isArray(row?.labels?.name) ? row.labels.name : [];
+  const values = Array.isArray(row?.labels?.value) ? row.labels.value : [];
+  const index = names.indexOf("pii");
+  return index >= 0 && Number(values[index]) > 0;
+}
+
 export function parseOasst1DatasetRows(rows, { datasetVersion, sourceRevision, sourceUrl = null } = {}) {
   if (!Array.isArray(rows)) throw new TypeError("OASST1 requiere filas de entrenamiento.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion) ||
@@ -349,11 +356,13 @@ export function parseOasst1DatasetRows(rows, { datasetVersion, sourceRevision, s
     if (!assistant || typeof assistant !== "object" || Array.isArray(assistant) ||
         assistant.role !== "assistant" || typeof assistant.parent_id !== "string" ||
         assistant.deleted !== false || assistant.synthetic !== false ||
-        assistant.review_result !== true || typeof assistant.lang !== "string" || !assistant.lang.trim() ||
+        assistant.review_result !== true || hasOasst1PositivePiiLabel(assistant) ||
+        typeof assistant.lang !== "string" || !assistant.lang.trim() ||
         typeof assistant.text !== "string" || !assistant.text.trim()) continue;
     const prompt = byMessageId.get(assistant.parent_id);
     if (!prompt || prompt.role !== "prompter" || prompt.deleted !== false ||
-        prompt.synthetic !== false || prompt.lang !== assistant.lang ||
+        prompt.synthetic !== false || hasOasst1PositivePiiLabel(prompt) ||
+        prompt.lang !== assistant.lang ||
         typeof prompt.text !== "string" || !prompt.text.trim()) continue;
     const promptText = prompt.text.trim();
     const completion = assistant.text.trim();

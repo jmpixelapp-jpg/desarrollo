@@ -52,25 +52,27 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
-test("keeps the first training cycle PD/CC0-only and blocks NC/ND and excluded sources",()=>{
- const ccBy=item("cc-by");
- ccBy.provenance.licenseId="CC-BY-4.0";
- ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
- ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- requireAttribution(ccBy,0,"Author, title, source URL, CC BY 4.0");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/Corpus externo bloqueado/u);
- const masc=item("masc-because");
- masc.provenance.licenseId="CC-BY-3.0-US";
- masc.rightsManifest.textLicenseId="CC-BY-3.0-US";
- masc.rightsManifest.rightsLayers[0].licenseId="CC-BY-3.0-US";
- requireAttribution(masc,0,"Author, title, source URL, CC BY 3.0 US");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([masc]),/Corpus externo bloqueado/u);
+test("admits independently reviewed commercial text layers and blocks NC/ND and excluded sources",()=>{
+ const ccBy=item("cc-by-sa-transcription");
+ ccBy.rightsManifest.rightsLayers[2].licenseId="CC-BY-SA-4.0";
+ requireAttribution(ccBy,2,"Author, title, source URL, CC BY-SA 4.0");
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]).length,1);
+ for (const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]) {
+  const restricted=item("restricted-"+licenseId);
+  restricted.provenance.licenseId=licenseId;
+  restricted.rightsManifest.textLicenseId=licenseId;
+  restricted.rightsManifest.rightsLayers[0].licenseId=licenseId;
+  restricted.rightsManifest.rightsLayers[0].permissions.commercialUse=true;
+  restricted.rightsManifest.rightsLayers[0].permissions.training=true;
+  requireAttribution(restricted,0,"Attribution metadata for "+licenseId);
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([restricted]),/Corpus externo bloqueado/u);
+ }
  const mit=item("mit-annotations");
  mit.rightsManifest.annotationLicenseId="MIT";
  mit.annotationProvenance.licenseId="MIT";
  mit.rightsManifest.rightsLayers[3].licenseId="MIT";
  requireAttribution(mit,3,"Copyright holder and MIT permission notice");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([mit]),/Corpus externo bloqueado/u);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([mit]).length,1);
  const nonCommercial=item("cc-by-nc");
  nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";

@@ -917,7 +917,7 @@ export async function main(argv = process.argv.slice(2)) {
       prepared.some(item => item.license !== "cc0-1.0")) {
     throw new Error("Only source-approved Common Voice v27.0 CC0 text can enter this Area 2 trainer.");
   }
-  assertArea2CommonVoicePreparedRecords(prepared);
+  assertArea2CommonVoicePreparedRecords(prepared, { allowedTags: catalog.targets.map(target => target.languageTag) });
   const model = trainCharacterNgramProfiles(prepared);
   model.datasets = [...new Set(prepared.map(item => item.datasetId + "@" + item.datasetVersion))].sort();
   model.licenses = [...new Set(prepared.map(item => item.license))].sort();

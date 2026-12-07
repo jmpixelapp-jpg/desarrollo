@@ -1,3 +1,13 @@
+## 2026-12-07 — calibración balanceada del RNN v0.4.0
+
+- Ejecución anterior en rama de desarrollo v0.3.0: workflow #47812395393, éxito técnico; 2.947 pruebas aprobadas y nuevo entrenamiento completado.
+- Informe privado #16057100142: 1.940 documentos DATA-77, 3.656 ejemplos train, 1.496 calibration y 10.368 test; cobertura de datos 30/30 idiomas y 97/97 tags.
+- El informe declara 0 ejemplos/fuentes/obras externas; no se atribuye aprendizaje de corpus externos.
+- Accuracy test 87,741%; macro balanced accuracy 50,681%; macro-F1 47,808%. Siete cabezas no detectan positivos. El cambio de selección por sí solo no corrige el colapso de clase.
+- La rama principal contiene RNN v0.4.0 con ponderación por tarea y clase; se crea una corrección independiente sobre main para que el selector use balanced accuracy y macro-F1 en calibration, sin tocar el test durante selección.
+- La nueva ejecución debe revisar el efecto de ponderación por clase del v0.4.0 y comparar recall positivo por cabeza. El informe debe seguir marcando weak labels, no gold, y productionEligible=false.
+- Corpus externos narrativos y Common Voice siguen separados: Common Voice aporta texto auxiliar de superficie lingüística; no se usa para afirmar comprensión narrativa.
+
 ## 2026-12-07 — resultado de ponderación por clase y suite ampliada
 
 - La ponderación por clase está integrada y pasó CI: run `47811512056` (TypeScript y suite completa success); run de entrenamiento `47811512134` success. La nueva prueba de propagación del locale por memoria también pasó en `47811641671`: **2.950/2.950**, 0 fallos.

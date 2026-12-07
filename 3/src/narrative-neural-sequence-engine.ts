@@ -206,8 +206,10 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
       .flatMap(([, chunks]) => [...chunks.values()]);
-    maximumDepth = Math.max(maximumDepth, prior.length + 1);
-    textsById.set(example.id, [...prior, example.text].join(" "));
+    const currentChapter = [...(chapters.get(example.continuity.sequenceIndex)?.values() ?? [])];
+    const chapterDepth = [...chapters.keys()].filter(index => index <= example.continuity!.sequenceIndex).length;
+    maximumDepth = Math.max(maximumDepth, chapterDepth);
+    textsById.set(example.id, [...prior, ...currentChapter].join(" "));
   }
   return Object.freeze({
     textsById,

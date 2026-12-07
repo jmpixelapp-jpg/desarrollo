@@ -100,3 +100,23 @@ Se añadió DATA-253: [entrenamiento y evaluación UN Parallel Corpus](DATA_253_
 ## Supervisión fuente-anotada para morfología y sintaxis
 
 Se amplió el workflow UD 2.19 para que, tras la auditoría de licencias y splits, entrene los objetivos `morphology` y `syntax` con anotaciones CoNLL-U reales en un checkpoint subset y mida dev/test. El piloto limita el muestreo a 500 train, 100 dev y 100 test por tarea para acelerar CPU. La documentación detallada está en DATA-255. Run [47795585983](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47795585983): tests generales ejecutándose tras completar syntax-check e instalación; la adquisición todavía no se atribuye como completada.
+
+## Resultado completado del UN Parallel Corpus
+
+Run [47794917015](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47794917015) SUCCESS:
+- 11.365.709 filas alineadas examinadas del corpus oficial.
+- 120 filas muestreadas; 107/5/8 filas train/dev/test, agrupadas por ID alineado.
+- 3.210 pares de entrenamiento, 150 dev y 240 test en 30 direcciones entre seis idiomas.
+- Una época real de entrenamiento de `translation`; loss 2,620476.
+- Dev token accuracy 52,973 %, test 57,322 %, exact match 0 % en ambos splits.
+- El checkpoint y el manifiesto se publicaron en artefacto; el texto de origen no se publicó.
+
+El resultado confirma entrenamiento real de un objetivo con pares paralelos; la coincidencia exacta de frases igual a cero impide afirmar traducción fiable. Ver DATA-253.
+
+## Encoder sensible al orden
+
+DATA-256 añade pooling posicional normalizado al encoder compartido y actualiza el motor experimental a 0.6.0. Es una mejora de representación, no un Transformer: el encoder sigue comprimiendo la entrada en un vector y no tiene self-attention. Las nuevas métricas y reentrenamientos con esta versión quedan pendientes de CI.
+
+## Estado UD 2.19
+
+Run [47795585983](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47795585983) completó syntax-check e instalación y terminó la suite general de DATA-30 antes de iniciar descarga e inventario de UD 2.19. La adquisición, auditoría y entrenamiento morfología/sintaxis siguen pendientes; no se atribuyen resultados hasta que se publique el artefacto.

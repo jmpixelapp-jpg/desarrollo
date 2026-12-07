@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp,rm,writeFile} from "node:fs/promises";
+import {mkdtemp,rm,symlink,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -60,6 +60,16 @@ test("rejects an external package stored inside the repository",async()=>{
  await assert.rejects(()=>loadRightsReviewedNarrativePackage(
   path.join(REPOSITORY_ROOT,"3","private-external-examples.jsonl"),{repositoryRoot:REPOSITORY_ROOT}
  ),/fuera del repositorio/u);
+});
+test("rejects a package reached through a parent symlink into the repository",async()=>{
+ const directory=await mkdtemp(path.join(tmpdir(),"comprension30-parent-symlink-"));
+ try{
+  const linkedDirectory=path.join(directory,"linked-repository");
+  await symlink(REPOSITORY_ROOT,linkedDirectory,"dir");
+  await assert.rejects(()=>loadRightsReviewedNarrativePackage(
+   path.join(linkedDirectory,"3","package.json"),{repositoryRoot:REPOSITORY_ROOT}
+  ),/fuera del repositorio/u);
+ }finally{await rm(directory,{recursive:true,force:true});}
 });
 test("rejects an unreviewed or non-canonical external example",async()=>{
  const directory=await mkdtemp(path.join(tmpdir(),"comprension30-invalid-"));

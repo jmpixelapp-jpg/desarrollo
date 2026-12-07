@@ -107,7 +107,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: licencia no admitida para entrenamiento o Common Voice/Mozilla excluidos.");
+      throw new TypeError("Corpus externo bloqueado: licencia sin permiso comercial o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
@@ -188,7 +188,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     if (!allowed(manifest.textLicenseId) || !allowedAnnotation(manifest.annotationLicenseId) ||
         !allowedAnnotation(item.annotationProvenance.licenseId) || manifest.permissions.commercialUse !== true ||
         !Array.isArray(layers) || layers.length === 0) {
-      throw new TypeError("El paquete estricto requiere CC0 o dominio público y derechos por capa en línea " + (index + 1) + ".");
+      throw new TypeError("El paquete estricto requiere licencia autorizada y derechos independientes por capa en línea " + (index + 1) + ".");
     }
     const validLayers = layers.every(layer => layer &&
       (layer.layer === "annotation" ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId)) && https(layer.evidenceUrl) &&

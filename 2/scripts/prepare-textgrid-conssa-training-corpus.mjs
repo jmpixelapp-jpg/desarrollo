@@ -37,10 +37,15 @@ export function extractTextGridTeiText(xml) {
   return text;
 }
 function validateReview(review, jurisdiction, label) {
+  const permissions = review?.permissions;
+  const permissionsValid = permissions?.download === true && permissions?.storage === true &&
+    permissions?.processing === true && permissions?.training === true &&
+    permissions?.evaluation === true && permissions?.commercialUse === true &&
+    typeof permissions?.redistribution === "boolean";
   if (!review || review.status !== "approved" || !safeId(review.reviewerReference) ||
       !validDate(review.reviewedAt) || typeof review.method !== "string" || !review.method.trim() ||
-      review.jurisdiction !== jurisdiction || !https(review.evidenceUrl)) {
-    fail("revisión humana independiente ausente o inválida: " + label + ".");
+      review.jurisdiction !== jurisdiction || !https(review.evidenceUrl) || !permissionsValid) {
+    fail("revisión humana independiente o permisos por capa ausentes/inválidos: " + label + ".");
   }
 }
 function validateManifest(manifest, datasetVersion) {
@@ -73,6 +78,7 @@ function validateManifest(manifest, datasetVersion) {
       fail("registro DATA-148 sin pin PID/revisión/hash/rights/lenguaje/secuencia exactos.");
     }
     validateReview(entry.workRightsReview, manifest.jurisdiction, "obra subyacente");
+    validateReview(entry.textRightsReview, manifest.jurisdiction, "texto/transcripción PDM");
     validateReview(entry.teiRightsReview, manifest.jurisdiction, "marcado TEI");
     validateReview(entry.metadataRightsReview, manifest.jurisdiction, "metadatos");
     if (entry.languageTag !== entry.baseLanguage) {
@@ -148,8 +154,8 @@ async function fetchPinnedObject(entry, fetchImpl, datasetVersion) {
       textLicenseId: entry.textLicenseId, teiLicenseId: entry.teiLicenseId,
       metadataLicenseId: entry.metadataLicenseId, workLicenseId: entry.workLicenseId,
       workRightsEvidenceUrl: entry.workRightsEvidenceUrl,
-      workRightsReview: entry.workRightsReview, teiRightsReview: entry.teiRightsReview,
-      metadataRightsReview: entry.metadataRightsReview,
+      workRightsReview: entry.workRightsReview, textRightsReview: entry.textRightsReview,
+      teiRightsReview: entry.teiRightsReview, metadataRightsReview: entry.metadataRightsReview,
       ...(entry.variantReview ? { variantReview: entry.variantReview } : {})
     }
   };

@@ -74,8 +74,8 @@
       "workflow": "data30-acquire-tatoeba-cc0.yml",
       "rightsBasis": "CC0-1.0",
       "source": "Official Tatoeba sentences_CC0.tar.bz2; original sentences only",
-      "artifactRun": 47758523111,
-      "artifactName": "data30-tatoeba-cc0-original-sentences-47758523111",
+      "artifactRun": 47759491457,
+      "artifactName": "data30-tatoeba-cc0-original-sentences-47759491457",
       "status": "acquired-success-2026-12-07",
       "taskScopes": [
         "language-recognition",
@@ -132,7 +132,7 @@
           "test": 995
         }
       },
-      "artifactId": 16033521741
+      "artifactId": 16033388448
     },
     {
       "id": "pd-text-corpus-bible-per-edition-pd-cc0",
@@ -358,5 +358,5 @@
     }
   ],
   "lastEvidenceRefresh": "2026-12-07",
-  "lastEvidenceNote": "Latest successful Tatoeba and PleIAs artifact IDs/run IDs cross-checked against GitHub Actions. No expansion of source rights or language coverage inferred."
+  "lastEvidenceNote": "Tatoeba CC0 manifest and artifact ID refreshed from successful run 47759491457; accepted 86,963 original sentences, 20/30 base languages; no regional variants inferred."
 }

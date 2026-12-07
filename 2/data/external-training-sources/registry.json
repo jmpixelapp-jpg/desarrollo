@@ -14,12 +14,6 @@
         "public-domain",
         "cc0-1.0"
       ],
-      "optionalAttributionLicenses": [
-        "cc-by-3.0",
-        "cc-by-4.0",
-        "cc-by-sa-3.0",
-        "cc-by-sa-4.0"
-      ],
       "requires": [
         "exact Wikisource edition declared per page and mapped to the target base language",
         "per-work license evidence URL",
@@ -37,7 +31,7 @@
         "site-wide contribution terms do not substitute for underlying work rights",
         "the importer preserves only local private training candidates",
         "review attestations are operator-declared and are not independently authenticated",
-        "the license of the underlying work is recorded separately from the license of the Wikisource transcription",
+        "the underlying work must be public domain or CC0 and the Wikisource transcription itself must be CC0 1.0",
         "a page imported for a regional tag must declare its exact sourceEdition and a matching variantReview; a missing attestation blocks import",
         "the coverage auditor counts each target tag only from an exact-tag prepared record with a valid rights review and, for regional tags, a valid variant review"
       ],

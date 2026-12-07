@@ -153,8 +153,13 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         item.provenance.purpose !== expectedPurpose) {
       throw new TypeError("Ejemplo externo, tarea o partición/purpose inválidos en línea " + (i + 1) + ".");
     }
-    if (item.provenance.sourceId !== "wikimedia-wikisource" ||
-        !/wikisource/iu.test(manifest?.provider ?? "") ||
+    const isWikisource = item.provenance.sourceId === "wikimedia-wikisource";
+    const isTextGridConssa = item.provenance.sourceId === "textgrid-conssa";
+    const providerMatches = isWikisource
+      ? /wikisource/iu.test(manifest?.provider ?? "")
+      : isTextGridConssa && /conssa/iu.test(manifest?.provider ?? "") &&
+        /textgrid/iu.test(manifest?.provider ?? "");
+    if ((!isWikisource && !isTextGridConssa) || !providerMatches ||
         excludedProvider(item.provenance.sourceId) || excludedProvider(manifest?.provider ?? "") ||
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||

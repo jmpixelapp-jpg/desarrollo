@@ -3820,3 +3820,8 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se verificaron los pins Git, tamaños/blob hashes, UTF-8, idioma `ro`, licencia CC BY 4.0 declarada en TEI y SHA-256 de archivos/textos.
 - El runner eliminó el staging al terminar. No declarar corpus persistente, entrenamiento ni integración neuronal por este resultado.
 - PR: https://github.com/jmpixelapp-jpg/desarrollo/pull/496.
+### DATA-241 — gate de entrenamiento RUNTIME-30 (2026-12-07)
+- La verificación cruzada de políticas detectó que `1/data/external-corpus/authorized-literature-sources-v1.json` incluye explícitamente `CC-BY-4.0` en `deniedLicenses`.
+- DATA-241 se reclasifica como **corpus externo adquirido y preparado para control de calidad**, no como entrada de entrenamiento aprobada del motor.
+- Se añadió `runtime30TrainingEligibility=blocked-by-area1-cc-by-4.0-denylist-and-pending-per-work-public-domain-review` a los registros y al informe.
+- No modificaré la allowlist de Área 1 ni saltaré la política. La admisión requeriría prueba de dominio público obra por obra y autorización explícita coherente con la política vigente.

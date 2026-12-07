@@ -48,3 +48,22 @@ El workflow entrena un checkpoint piloto de cinco tareas con los splits de docum
 - Rechaza symlinks, hardlinks, FIFO, dispositivos, directorios, entradas adicionales y cualquier otro tipo especial.
 - Pruebas unitarias específicas cubren archivo regular, symlink, hardlink, FIFO y entradas adicionales.
 - El workflow de adquisición se activa también cuando cambia esta batería de seguridad.
+
+## Resultado real de la primera adquisición (CI)
+
+Run #47767761974 completó la descarga y el procesamiento del archivo oficial:
+- Archivo: 7,964,404 bytes; SHA-256 `483274b89de5ffde1c82cfbb97ffed41cbd9372effaf2cb12ca57334e41e0537`.
+- Filas originales elegibles: 86.963.
+- Idiomas base con frases: 20/30.
+- Ejemplos derivados generados antes del límite de muestra: 295.329 train, 16.912 dev y 16.409 test.
+- Los datos de idiomas ausentes quedaron explícitos; no se infirieron tags regionales.
+
+El entrenamiento falló en el control de entrada del motor (`El archivo de ejemplos debe ser regular, no vacío y menor de 256 MiB`). El artefacto de esa ejecución confirmó la adquisición, pero no contiene checkpoint entrenado. La ejecución se canceló al actualizar la rama; no se declara entrenamiento completado.
+
+## Corrección de rendimiento y reintento
+
+- Se limita la muestra a un máximo determinista de 1.000 frases por idioma base, conservando los idiomas representados y una selección reproducible.
+- El manifiesto separa frases elegibles totales de frases seleccionadas para entrenamiento.
+- El piloto Tatoeba se reduce a cuatro épocas, embedding 16 y vocabulario máximo 1.024 para acelerar el entrenamiento CPU.
+- El resumen CI ya no falla al intentar analizar un archivo JSON vacío cuando el entrenamiento se interrumpe.
+- Se añadieron pruebas para el límite por idioma, determinismo y validación del archivo TAR.

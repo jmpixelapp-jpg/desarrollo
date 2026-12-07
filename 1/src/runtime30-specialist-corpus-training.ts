@@ -10,7 +10,7 @@ import { Sha256 } from "./sha256.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 import { resolveLanguageTag } from "./language-catalog.js";
 
-export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.2.0" as const;
+export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.3.0" as const;
 
 export const RUNTIME30_SPECIALIST_TRAINING_LAYERS = [
   "morphology",
@@ -51,7 +51,7 @@ export interface Runtime30SpecialistLanguageTrainingSummary {
   readonly documentCount: number;
   readonly codePointCount: number;
   readonly tokenCount: number;
-  readonly tokenizationStrategy: "icu-word-segmentation" | "unicode-codepoint-fallback" | "unicode-letter-number-runs";
+  readonly tokenizationStrategy: "project-deterministic-codepoint-fallback" | "project-deterministic-letter-number-runs";
   readonly sentenceCount: number;
   readonly layers: Readonly<Record<Runtime30SpecialistTrainingLayer, Runtime30SpecialistLayerTrainingSummary>>;
 }
@@ -93,7 +93,7 @@ interface MutableLanguage {
 
 const MAX_FEATURES_PER_LAYER_LANGUAGE = 20_000;
 const RETAINED_FEATURES_PER_LAYER_LANGUAGE = 256;
-// Prefer locale-aware ICU word boundaries for every supported language when available.
+// Training must be reproducible across host ICU/CLDR versions; never use Intl.Segmenter here.
 
 const FEATURE_ENCODER = new TextEncoder();
 
@@ -108,38 +108,11 @@ function createLayer(): MutableLayer {
   return { observations: 0, features: new Map() };
 }
 
-type Runtime30WordSegmenter = {
-  segment(input: string): Iterable<{ readonly segment: string; readonly isWordLike?: boolean }>;
-};
-
-const WORD_SEGMENTERS = new Map<string, Runtime30WordSegmenter | null>();
-
-function wordSegmenterFor(languageTag: string): Runtime30WordSegmenter | null {
-  const locale = languageTag.split("-")[0] ?? languageTag;
-  if (WORD_SEGMENTERS.has(locale)) return WORD_SEGMENTERS.get(locale) ?? null;
-  const intlWithSegmenter = Intl as typeof Intl & {
-    Segmenter?: new (locale: string, options: { granularity: "word" }) => Runtime30WordSegmenter;
-  };
-  if (typeof intlWithSegmenter.Segmenter !== "function") {
-    WORD_SEGMENTERS.set(locale, null);
-    return null;
-  }
-  try {
-    const segmenter = new intlWithSegmenter.Segmenter(languageTag, { granularity: "word" });
-    WORD_SEGMENTERS.set(locale, segmenter);
-    return segmenter;
-  } catch {
-    WORD_SEGMENTERS.set(locale, null);
-    return null;
-  }
-}
-
 function tokenizationStrategy(languageTag: string): Runtime30SpecialistLanguageTrainingSummary["tokenizationStrategy"] {
   const base = languageTag.split("-")[0] ?? "";
-  if (wordSegmenterFor(languageTag)) return "icu-word-segmentation";
-  return base === "zh" || base === "ja" || base === "th"
-    ? "unicode-codepoint-fallback"
-    : "unicode-letter-number-runs";
+  return ["zh", "ja", "th"].includes(base)
+    ? "project-deterministic-codepoint-fallback"
+    : "project-deterministic-letter-number-runs";
 }
 
 function createLanguage(languageTag: string): MutableLanguage {
@@ -183,51 +156,18 @@ function observe(language: MutableLanguage, layerName: Runtime30SpecialistTraini
 
 function tokenize(text: string, languageTag: string): string[] {
   const base = languageTag.split("-")[0] ?? "";
-  const segmenter = wordSegmenterFor(languageTag);
-  if (segmenter) {
-    return Array.from(segmenter.segment(text))
-      .filter(item => item.isWordLike !== false && /[\p{L}\p{M}\p{N}]/u.test(item.segment))
-      .map(item => item.segment);
-  }
-  if (base === "zh" || base === "ja" || base === "th") {
+  if (["zh", "ja", "th"].includes(base)) {
+    // These are explicitly code-point units, not claimed lexical words.
     return Array.from(text).filter(character => /[\p{L}\p{M}\p{N}]/u.test(character));
   }
+  // Deterministic Unicode letter/mark/number runs. This is a training unit
+  // heuristic, not a reviewed word tokenizer or morphological analyzer.
   return Array.from(text.matchAll(/[\p{L}\p{M}\p{N}]+/gu), match => match[0] ?? "");
 }
 
-type Runtime30SentenceSegmenter = {
-  segment(input: string): Iterable<{ readonly segment: string }>;
-};
-
-const SENTENCE_SEGMENTERS = new Map<string, Runtime30SentenceSegmenter | null>();
-
-function sentenceSegmenterFor(languageTag: string): Runtime30SentenceSegmenter | null {
-  const locale = languageTag.split("-")[0] ?? languageTag;
-  if (SENTENCE_SEGMENTERS.has(locale)) return SENTENCE_SEGMENTERS.get(locale) ?? null;
-  const intlWithSegmenter = Intl as typeof Intl & {
-    Segmenter?: new (locale: string, options: { granularity: "sentence" }) => Runtime30SentenceSegmenter;
-  };
-  if (typeof intlWithSegmenter.Segmenter !== "function") {
-    SENTENCE_SEGMENTERS.set(locale, null);
-    return null;
-  }
-  try {
-    const segmenter = new intlWithSegmenter.Segmenter(languageTag, { granularity: "sentence" });
-    SENTENCE_SEGMENTERS.set(locale, segmenter);
-    return segmenter;
-  } catch {
-    SENTENCE_SEGMENTERS.set(locale, null);
-    return null;
-  }
-}
-
-function splitSentences(text: string, languageTag: string): string[] {
-  const segmenter = sentenceSegmenterFor(languageTag);
-  if (segmenter) {
-    return Array.from(segmenter.segment(text), item => item.segment.trim()).filter(Boolean);
-  }
-  // Conservative Unicode fallback covers common Latin, Arabic, CJK and Indic
-  // sentence terminators. It remains a boundary heuristic, not a parser.
+function splitSentences(text: string, _languageTag: string): string[] {
+  // Stable project-owned boundary heuristic. Host ICU/CLDR versions must not
+  // change sentence boundaries or the resulting private training checkpoint.
   return text.split(/(?<=[.!?。！？؟।॥])(?:\s+|(?=[\p{L}\p{M}\p{N}]))/u)
     .map(value => value.trim()).filter(Boolean);
 }

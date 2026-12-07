@@ -67,6 +67,32 @@ jobs:
             2/.private-training-corpus/sources/pleias-cc0-parquet/task-examples/*.jsonl
           if-no-files-found: error
           retention-days: 30
+      - name: Train the shared neural engine on acquired real PD text and evaluate held-out splits
+        run: |
+          set -euo pipefail
+          root=2/.private-training-corpus/sources/pleias-cc0-parquet/task-examples
+          mkdir -p 2/.private-training-corpus/neural-engine
+          node 2/scripts/data30-multitask-neural-engine.mjs "$root/train.jsonl" --allow-task-subset --epochs=2 --embedding-size=12 --max-vocabulary=512 --max-target-tokens=24 --learning-rate=0.025 --dev-file="$root/dev.jsonl" --test-file="$root/test.jsonl" --seed=DATA30-PLEIAS-PD-PILOT-20261207 --provenance=PleIAs-common_corpus-pinned-shard-307910e4-PD-per-document --includes-machine-derived-proxies --supervision-profile=source-annotated-language-labels-plus-machine-derived-text-proxies > 2/.private-training-corpus/neural-engine/PLEIAS-PD-TRAINING-REPORT.json
+      - name: Verify real-source checkpoint and held-out evaluation
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,stat} from 'node:fs/promises';
+          const dir='2/.private-training-corpus/neural-engine';
+          const report=JSON.parse(await readFile(dir+'/PLEIAS-PD-TRAINING-REPORT.json','utf8'));
+          if(!report.checkpointPath||report.metadata.trainingExampleCount!==270||report.metadata.epochs!==2) throw new Error('Checkpoint or training count mismatch');
+          if(!report.evaluation?.dev||!report.evaluation?.test) throw new Error('Held-out evaluation missing');
+          const checkpoint=await stat(report.checkpointPath);
+          if(!checkpoint.isFile()||checkpoint.size===0) throw new Error('Checkpoint is empty');
+          console.log(JSON.stringify({checkpoint:report.checkpointPath,checkpointBytes:checkpoint.size,engineVersion:report.metadata.engineVersion,activeTasks:report.metadata.activeTasks,trainingExamples:report.metadata.trainingExampleCount,epochs:report.metadata.epochs,dev:report.evaluation.dev.perTask,test:report.evaluation.test.perTask,limitations:report.metadata.objectiveLimitations},null,2));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data30-pleias-pd-neural-checkpoint-\${{ github.run_id }}
+          path: |
+            2/.private-training-corpus/neural-engine/PLEIAS-PD-TRAINING-REPORT.json
+            2/.private-training-corpus/neural-engine/data30-multitask-*.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Remove local private training data
         if: always()
         run: rm -rf 2/.private-training-corpus

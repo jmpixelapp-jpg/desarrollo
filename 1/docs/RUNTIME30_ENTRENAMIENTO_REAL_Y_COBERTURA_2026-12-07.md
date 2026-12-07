@@ -106,3 +106,16 @@ El workflow de regresiones [#47748811190](https://github.com/jmpixelapp-jpg/desa
 Se cambió la selección de las 256 características retenidas por capa/idioma: ahora prioriza primero el número de documentos independientes que respaldan una característica y luego su frecuencia total. Antes, un patrón repetido muchas veces dentro de una única obra podía desplazar señales presentes en varias obras. Se agregó una regresión con más de 256 patrones, una secuencia larga y repetitiva de una sola fuente y un patrón repetido en dos fuentes distintas. La prueba exige que el patrón multi-documento sobreviva y que la lista quede ordenada por soporte documental.
 
 Este cambio mejora la diversidad de evidencia retenida en el preentrenamiento especialista; no convierte coocurrencias en análisis gramatical gold. El build y las regresiones activadas por el commit están pendientes de CI.
+
+
+## Determinismo del preentrenamiento especialista — 2026-12-07
+
+Se eliminó la dependencia de Intl.Segmenter (ICU/CLDR del host) en el preentrenamiento especialista. Aunque ICU ofrece segmentación útil, sus versiones pueden variar entre runners/sistemas y alterar los tokens, las fronteras de oración y, por tanto, los hashes y pesos derivados del mismo corpus.
+
+El preentrenamiento usa ahora heurísticas Unicode propias y explícitas:
+- `project-deterministic-letter-number-runs` para secuencias de letras/marcas/números en idiomas con separadores.
+- `project-deterministic-codepoint-fallback` para chino, japonés y tailandés; esas unidades se declaran puntos de código de entrenamiento, no palabras léxicas.
+
+Las fronteras de oración usan una heurística de puntuación Unicode del proyecto, no segmentación ICU. Se elevó el esquema de preentrenamiento especialista a `1.3.0` y se sustituyó la prueba que exigía ICU por una regresión de estrategias deterministas en árabe, hindi, bengalí, urdu, tamil, ruso, chino, japonés y tailandés.
+
+Esta corrección mejora la reproducibilidad entre plataformas; no afirma que la heurística sea un segmentador léxico revisado ni que mejore por sí sola la comprensión lingüística. El build y CI de los nuevos commits están pendientes.

@@ -113,3 +113,18 @@ Ejecuciones: [matriz y QA #47763075665](https://github.com/jmpixelapp-jpg/desarr
 - DATA-30 #47763872457: **1.351/1.351 pruebas del Área 2 aprobadas**. La adquisición ELTeC-rom terminó con 88 documentos aceptados, 0 en cuarentena y 2.000/500/500 ejemplos seleccionados para train/dev/test. El paso tamil falló: las cuatro obras configuradas no produjeron un conjunto válido de train/dev/test y el resumen indicó 0 train, 0 dev y 500 test. El pipeline se detuvo antes de combinar y entrenar el piloto. Por tanto, los 88 documentos rumanos se cuentan como adquiridos en la etapa privada, no como entrenamiento completado.
 - El informe de fallo se conserva en la ejecución [DATA-30 #47763872457](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47763872457). No se relajó el control de derechos ni se forzó la división de un mismo documento entre entrenamiento y evaluación.
 - La integración narrativa Área 2→3 #47763872528 seguía en ejecución; no se declara aprobada hasta que finalice.
+
+
+### Actualización de entrenamiento y calidad — 2026-12-07 06:31 UTC
+
+- COMPRENSIÓN-30 #47764132465 terminó correctamente. La suite reportó **2.961/2.961 pruebas aprobadas**; el entrenamiento de ocho tareas se completó con 3.656 ejemplos de entrenamiento y 10.368 de evaluación.
+- Exactitud agregada de evaluación frente a etiquetas débiles: **87,74%**. Por tarea, los resultados más débiles son **referencia 62,73%** (813/1.296) y **diálogo 87,73%** (1.137/1.296). El resto: personaje 95,60%, memoria 95,60%, evento 89,66%, temporalidad 83,56%, causalidad 95,76% y coherencia 91,28%.
+- La calibración frente a etiquetas débiles también identifica diálogo como área débil (**50,27%**) y referencia en **73,26%**. Próxima mejora prioritaria: más ejemplos difíciles y negativos controlados para resolución de correferencia/referencia y atribución de diálogo; mantener evaluación separada por documento y evitar aumentar artificialmente la puntuación con etiquetas generadas por las mismas reglas.
+- El reporte de entrenamiento muestra 30/30 idiomas y 97/97 etiquetas regionales presentes en su cobertura de datos de entrenamiento. Esto significa cobertura de etiquetas en el conjunto evaluado; **no demuestra 97 corpus regionales independientes, revisión nativa por variante ni entrenamiento lingüístico separado por locale**.
+- Área 3 Literary Analysis Quality #47764132436 terminó con éxito y su suite también reportó **2.961/2.961 pruebas**.
+- La integración narrativa Área 2→3 #47764221096 y el contrato cruzado #47764199955 continuaban en ejecución en la última consulta.
+- DATA-30 #47764221014 fue cancelada antes de la adquisición. No se cuenta como entrenamiento completado.
+- RUNTIME-30 #47763891282 continúa activo en la etapa de adquisición/entrenamiento privado; los logs de esa etapa aún no están disponibles. No se afirma todavía un nuevo total de obras o ejemplos.
+- El ciclo de adquisición y entrenamiento de Area 1 #47764200020 está en cola. El preflight inicial ya tiene TypeScript/build y QA pendientes; los pasos de adquisición no han comenzado.
+
+**Prioridad técnica derivada de los resultados:** reforzar referencia/correferencia y atribución de diálogo en COMPRENSIÓN-30, cerrar la adquisición tamil sin romper la separación train/dev/test por obra, completar el entrenamiento RUNTIME-30 y exigir evidencia por variante antes de considerar las 97 variantes listas.

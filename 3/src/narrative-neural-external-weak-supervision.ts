@@ -140,6 +140,17 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     }
   }
   const accepted = validateNarrativeNeuralPdCc0ExternalPackage(examples);
+  const trainingLabels = new Map<NarrativeNeuralTask, Set<string>>();
+  for (const example of accepted) {
+    if (example.provenance.split !== "train") continue;
+    const labels = trainingLabels.get(example.task) ?? new Set<string>();
+    labels.add(example.label);
+    trainingLabels.set(example.task, labels);
+  }
+  const underdetermined = TASKS.filter(task => (trainingLabels.get(task)?.size ?? 0) < 2);
+  if (underdetermined.length) {
+    throw new RangeError("La supervisión débil no produce dos clases en train para: " + underdetermined.join(", ") + ".");
+  }
   return Object.freeze({
     examples: accepted,
     report: Object.freeze({

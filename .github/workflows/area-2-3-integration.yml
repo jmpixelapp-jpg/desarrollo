@@ -140,31 +140,37 @@ jobs:
           fi
           node --input-type=module - "$RUNNER_TEMP/area2-cross-source-overlap.json" <<'NODE'
           import { appendFileSync, readFileSync } from "node:fs";
-          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          const summary = {
-            status: report.status,
-            ownedDocuments: report.inventory.ownedDocumentCount,
-            externalPreparedFiles: report.inventory.externalPreparedFileCount,
-            externalRecords: report.inventory.externalRecordCount,
-            exactMatchPairs: report.overlap.exactMatchPairs,
-            embeddedSentenceCandidatePairs: report.overlap.embeddedSentenceCandidatePairs,
-            sourceTextsIncluded: report.privacy.sourceTextsIncluded,
-            identifiersIncluded: report.privacy.ownedDocumentIdsIncluded ||
-              report.privacy.externalDocumentIdsIncluded || report.privacy.sourceRecordIdsIncluded,
-            individualHashesIncluded: report.privacy.individualTextHashesIncluded,
-            gateEffect: report.policy.gateEffect
-          };
+          const summary = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const expectedKeys = [
+            "reportId", "status", "ownedDocuments", "externalPreparedFiles",
+            "externalRecords", "exactMatchPairs", "embeddedSentenceCandidatePairs",
+            "sourceTextsIncluded", "identifiersIncluded", "individualHashesIncluded",
+            "excerptsIncluded", "privatePathsIncluded", "gateEffect", "output"
+          ];
+          const actualKeys = Object.keys(summary).sort();
+          if (JSON.stringify(actualKeys) !== JSON.stringify([...expectedKeys].sort())) {
+            throw new Error("DATA-134 CLI summary schema changed unexpectedly.");
+          }
+          if (summary.sourceTextsIncluded !== false ||
+              summary.identifiersIncluded !== false ||
+              summary.individualHashesIncluded !== false ||
+              summary.excerptsIncluded !== false ||
+              summary.privatePathsIncluded !== false ||
+              summary.gateEffect !== "none") {
+            throw new Error("DATA-134 CLI privacy or gate-effect contract failed.");
+          }
           console.log(JSON.stringify(summary, null, 2));
           appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-            "## DATA-134 — auditoría agregada de solapamiento\n\n" +
-            "- Estado: **" + report.status + "**\n" +
-            "- Escritos propios: " + report.inventory.ownedDocumentCount + "\n" +
-            "- Registros externos preparados: " + report.inventory.externalRecordCount + "\n" +
-            "- Coincidencias exactas candidatas: " + report.overlap.exactMatchPairs + "\n" +
-            "- Frases incrustadas candidatas: " + report.overlap.embeddedSentenceCandidatePairs + "\n" +
-            "- Texto/IDs/hashes individuales expuestos: **no**\n" +
-            "- Efecto sobre gates e inventario DATA-30: ninguno\n" +
-            "- Sin corpus privado: **no evaluado**, no equivale a ausencia de solapamiento.\n\n");
+            "## DATA-134 — auditoría agregada de solapamiento\\n\\n" +
+            "- Estado: **" + summary.status + "**\\n" +
+            "- Escritos propios: " + summary.ownedDocuments + "\\n" +
+            "- Archivos externos preparados: " + summary.externalPreparedFiles + "\\n" +
+            "- Registros externos: " + summary.externalRecords + "\\n" +
+            "- Coincidencias exactas candidatas: " + summary.exactMatchPairs + "\\n" +
+            "- Frases incrustadas candidatas: " + summary.embeddedSentenceCandidatePairs + "\\n" +
+            "- Texto/IDs/hashes individuales/rutas privadas expuestos: **no**\\n" +
+            "- Efecto sobre gates e inventario DATA-30: ninguno\\n" +
+            "- Sin corpus privado: **no evaluado**, no equivale a ausencia de solapamiento.\\n\\n");
           NODE
           if [ "$audit_code" -eq 3 ]; then
             echo "::warning::DATA-134 encontró coincidencias candidatas que requieren revisión manual; no las clasifica automáticamente como contaminación."

@@ -338,6 +338,10 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
   return Object.freeze({ examples: Object.freeze(examples), report });
 }
 
+function within(root, candidate) {
+  const relative = path.relative(root, candidate);
+  return relative === "" || (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+}
 async function assertArea2PrivateInputOrExternalPath(filename, label) {
   const absolute = path.resolve(filename);
   const repositoryRealPath = await realpath(REPO_ROOT);

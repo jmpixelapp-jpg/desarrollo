@@ -14,10 +14,10 @@ test("creates all eight weakly supervised tasks from verified project-original w
   assert.deepEqual(examples.map(x => x.task), ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"]);
   assert.ok(examples.every(x => x.provenance.origin === "project-original" && x.provenance.split === "train" && x.provenance.purpose === "training"));
   assert.ok(examples.every(x => x.provenance.sourceId === valid.sourceId));
-  assert.equal(examples.find(x => x.task === "memory").label, "signal-present");
-  assert.equal(examples.find(x => x.task === "temporal").label, "signal-present");
-  assert.equal(examples.find(x => x.task === "causal").label, "signal-present");
-  assert.equal(examples.find(x => x.task === "reference").label, "signal-present");
+  assert.equal(examples.find(x => x.task === "memory").label, "weak-signal-present");
+  assert.equal(examples.find(x => x.task === "temporal").label, "weak-signal-present");
+  assert.equal(examples.find(x => x.task === "causal").label, "weak-signal-present");
+  assert.equal(examples.find(x => x.task === "reference").label, "weak-signal-present");
 });
 test("keeps source test partition out of training", () => {
   const examples = annotateArea2OriginalWriting({ ...valid, partition: "test" });
@@ -36,4 +36,18 @@ test("rejects non-project, human-mislabeled, or third-party source material", ()
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, thirdPartyContentUsed: true }), /Solo se admite/u);
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, humanAuthored: true }), /Solo se admite/u);
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, origin: "external-corpus" }), /Solo se admite/u);
+});
+
+test("does not convert missing keyword evidence into a false negative label", () => {
+  const examples = annotateArea2OriginalWriting({
+    ...valid,
+    text: "The room was quiet and the window was open.",
+    genre: "plain-description"
+  });
+  assert.ok(examples.every(x => x.label === "unresolved"));
+});
+test("uses weak labels rather than asserting confirmed narrative facts", () => {
+  const examples = annotateArea2OriginalWriting(valid);
+  assert.ok(examples.every(x => x.label === "weak-signal-present" || x.label === "unresolved"));
+  assert.ok(examples.every(x => !["true", "false", "signal-absent", "signal-present"].includes(x.label)));
 });

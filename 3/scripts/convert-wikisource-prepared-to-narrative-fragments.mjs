@@ -215,8 +215,10 @@ export async function convertWikisourcePreparedFile(inputPath, outputPath) {
   const parentReal = await realpath(outputParent);
   outsideRepository(parentReal);
   const inputDirectory = dirname(inputReal);
-  if (parentReal === inputDirectory || parentReal.startsWith(inputDirectory + "/")) {
-    fail("la salida no puede estar dentro del archivo de entrada.");
+  const outputInsideInput = parentReal === inputDirectory || parentReal.startsWith(inputDirectory + "/");
+  const inputInsideOutput = inputDirectory === parentReal || inputDirectory.startsWith(parentReal + "/");
+  if (outputInsideInput || inputInsideOutput) {
+    fail("los directorios privados de entrada y salida deben estar separados.");
   }
   const outputReal = resolve(parentReal, basename(output));
   outsideRepository(outputReal);

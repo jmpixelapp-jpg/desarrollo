@@ -271,6 +271,23 @@ test("binds persistent narrative memory to the exact trained checkpoint, not onl
 });
 
 
+test("rejects forged or numerically impossible persistent recurrent memory states",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6103
+  });
+  const state=model.advanceMemory("Mara recordó la promesa.","es","es-ES");
+  const outOfRange={...state,hiddenState:state.hiddenState.map((value,index)=>index===0?1.001:value)};
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",outOfRange),
+    /no corresponde a este modelo/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",outOfRange),
+    /incompatible con el checkpoint/u);
+  const inconsistentCounters={...state,processedChunks:0,chaptersSeen:2};
+  assert.throws(()=>model.advanceMemory("Mara volvió a casa.","es","es-ES",inconsistentCounters),
+    /no corresponde a este modelo/u);
+  assert.throws(()=>model.predictFromMemoryState("unknown-task",state),
+    /incompatible con el checkpoint/u);
+});
+
 test("trains BPTT with ordered prior narrative fragments and isolates each work",()=>{
   const orderedTrain=train.map((row,index)=>{
     const continuityId=index%2===0?"story-train-a":"story-train-b";

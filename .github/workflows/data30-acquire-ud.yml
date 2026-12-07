@@ -3,9 +3,11 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - experiment/data30-char-ngram-language-head-20261207
     paths:
       - "2/scripts/acquire-ud-2.19.mjs"
       - "2/scripts/audit-ud-source-annotated-import.mjs"
+      - "2/scripts/data30-multitask-neural-engine.mjs"
       - "2/scripts/data30-rights-policy.mjs"
       - "2/tests/data30-rights-policy.test.mjs"
   workflow_dispatch:
@@ -33,6 +35,15 @@ jobs:
         run: node 2/scripts/acquire-ud-2.19.mjs
       - name: Audit source-annotated PD/CC0-only examples and preserved splits
         run: node 2/scripts/audit-ud-source-annotated-import.mjs 2/.private-training-corpus/sources/ud-v2.19/source-annotated
+      - name: Train source-annotated morphology and syntax objectives with held-out evaluation
+        shell: bash
+        run: |
+          SOURCE_DIR="2/.private-training-corpus/sources/ud-v2.19/source-annotated"
+          if [ -s "$SOURCE_DIR/train.jsonl" ] && [ -s "$SOURCE_DIR/dev.jsonl" ] && [ -s "$SOURCE_DIR/test.jsonl" ]; then
+            node 2/scripts/data30-multitask-neural-engine.mjs "$SOURCE_DIR/train.jsonl" --allow-task-subset --epochs=1 --embedding-size=8 --max-vocabulary=512 --max-target-tokens=48 --dev-file="$SOURCE_DIR/dev.jsonl" --test-file="$SOURCE_DIR/test.jsonl" --provenance=UD-2.19-PD-CC0-source-annotations --supervision-profile=source-annotated-morphology-syntax > "$SOURCE_DIR/TRAINING-RESULT.json"
+          else
+            printf '{"status":"NOT_COMPLETED_MISSING_TRAIN_DEV_OR_TEST_SOURCE_ROWS","training":"not-run"}\n' > "$SOURCE_DIR/TRAINING-RESULT.json"
+          fi
       - name: Publish compact inventory, source annotations, checkpoint and evidence
         uses: actions/upload-artifact@v4
         with:
@@ -40,6 +51,8 @@ jobs:
           path: |
             2/.private-training-corpus/sources/ud-v2.19/UD-2.19-INVENTORY.json
             2/.private-training-corpus/sources/ud-v2.19/source-annotated/*.jsonl
+            2/.private-training-corpus/sources/ud-v2.19/source-annotated/TRAINING-RESULT.json
+            2/.private-training-corpus/neural-engine/*.json
           if-no-files-found: error
           retention-days: 30
       - name: Remove private downloaded source files

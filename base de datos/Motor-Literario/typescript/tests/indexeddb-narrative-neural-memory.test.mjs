@@ -134,6 +134,10 @@ test("rechaza estados neuronales corruptos antes de escribirlos", async () => {
       /Registro de memoria neuronal/u
     );
     await assert.rejects(
+      store.saveNarrativeNeuralSequenceMemoryIfUnchanged({ ...record(), text: "No persistir manuscrito" }),
+      /no texto ni campos adicionales/u
+    );
+    await assert.rejects(
       store.saveNarrativeNeuralSequenceMemoryIfUnchanged(record({ modelVersion: " " })),
       /Clave de memoria neuronal inválida/u
     );

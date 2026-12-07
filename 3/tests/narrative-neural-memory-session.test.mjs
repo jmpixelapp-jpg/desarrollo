@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   NarrativeNeuralSequenceEngine,NARRATIVE_NEURAL_SEQUENCE_TASKS,
   InMemoryNarrativeNeuralSequenceMemoryRepository,NarrativeNeuralSequenceMemorySession,
-  NARRATIVE_NEURAL_SEQUENCE_VERSION
 } from "../dist/index.js";
 
 const tasks=NARRATIVE_NEURAL_SEQUENCE_TASKS;
@@ -46,7 +45,7 @@ test("memory repository rejects a state saved under another model or variant key
   const repository=new InMemoryNarrativeNeuralSequenceMemoryRepository();
   const model=engine();
   const state=model.advanceMemory("Mara volvió a casa.","es","es-ES");
-  const key={projectId:"p",narrativeId:"n",modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language:"es",variant:"es-ES"};
+  const key={projectId:"p",narrativeId:"n",modelVersion:model.memoryModelVersion,language:"es",variant:"es-ES"};
   await repository.save(key,state);
   await assert.rejects(()=>repository.save({...key,variant:"es-MX"},state),/no coincide/u);
 });

@@ -141,6 +141,9 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.ok(result.neuralTrainingExamples<=1_500_000);
  const neural=JSON.parse(await readFile(neuralPath,"utf8"));
  assert.equal(neural.schema,"runtime30-position-aware-char-context-v4");
+ assert.equal(result.neuralVocabularyLimit,4096);
+ assert.equal(result.neuralVocabularySize,neural.vocabulary.length);
+ assert.ok(neural.vocabulary.length<=result.neuralVocabularyLimit);
  assert.equal(neural.contextWindowSize,8);
  assert.equal(neural.languageEmbeddings.length,neural.languageTags.length*neural.embeddingSize);
  assert.equal(neural.positionEmbeddings.length,neural.contextWindowSize*neural.embeddingSize);

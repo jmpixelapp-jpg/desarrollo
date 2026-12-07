@@ -8,6 +8,7 @@
 import {createHash} from "node:crypto";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 import {loadArea2SourceCorpusTargetCatalog} from "./source-corpus-target-catalog.mjs";
 import {assertArea2ExternalDatasetAllowed} from "./external-training-source-policy.mjs";
 
@@ -20,7 +21,8 @@ const hash=value=>createHash("sha256").update(value,"utf8").digest("hex");
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const fail=message=>{throw new Error("DATA-30 Wikidata language tags: "+message);};
 
-async function queryTag(tag){
+export async function queryTag(tag){
+ if(typeof tag!=="string"||!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u.test(tag)) fail("tag BCP-47 inválido: "+String(tag));
  const query='SELECT ?item ?label ?description WHERE { ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE("'+tag+'")) OPTIONAL { ?item schema:description ?description . FILTER(LCASE(LANG(?description)) = LCASE("'+tag+'")) } } LIMIT 30';
  const url=ENDPOINT+"?query="+encodeURIComponent(query)+"&format=json";
  for(let attempt=0;attempt<3;attempt++){
@@ -28,12 +30,12 @@ async function queryTag(tag){
   try{
    response=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":USER_AGENT},signal:AbortSignal.timeout(20_000)});
   }catch(error){
-   if(attempt===3)throw error;
+   if(attempt===2)throw error;
    await sleep(1500*(attempt+1));continue;
   }
   if(response.ok)return await response.json();
   const detail=(await response.text()).slice(0,300);
-  if(![429,500,502,503,504,509].includes(response.status)||attempt===3){
+  if(![429,500,502,503,504,509].includes(response.status)||attempt===2){
    fail("SPARQL HTTP "+response.status+" para "+tag+": "+detail);
   }
   const retry=Number(response.headers.get("retry-after"));
@@ -66,7 +68,7 @@ async function main(){
   const batch=targets.slice(offset,offset+CONCURRENCY);
   await Promise.all(batch.map(async target=>{
    let data;
-   try{data=await queryTag(target);}
+   try{data=await queryTag(target.languageTag);}
    catch(error){errors[target.languageTag]=String(error?.message??error);return;}
    queriesCompleted++;
    const bindings=data?.results?.bindings??[];
@@ -131,4 +133,6 @@ async function main(){
  await writeFile(join(OUT,"ACQUISITION-MANIFEST.json"),JSON.stringify(manifest,null,2)+"\n",{mode:0o600});
  process.stdout.write(JSON.stringify({...manifest,outputDirectory:"private"},null,2)+"\n");
 }
-main().catch(error=>{process.stderr.write("DATA-30 WIKIDATA TAG ACQUISITION FAILED: "+(error?.stack??String(error))+"\n");process.exitCode=1;});
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ main().catch(error=>{process.stderr.write("DATA-30 WIKIDATA TAG ACQUISITION FAILED: "+(error?.stack??String(error))+"\\n");process.exitCode=1;});
+}

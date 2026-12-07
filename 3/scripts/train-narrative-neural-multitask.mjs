@@ -98,7 +98,7 @@ const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.lang
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const model=engine.exportArtifact();
 const report={
-  schemaVersion:"2.3.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.4.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,

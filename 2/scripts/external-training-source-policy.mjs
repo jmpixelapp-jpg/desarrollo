@@ -69,6 +69,26 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "Apache-2.0", operation });
   }
+  if (datasetId === "oasst1-dataset") {
+    if (source.status !== "approved-pinned-training-only" ||
+        source.license !== "Apache-2.0" ||
+        source.pinnedRevision !== "fdf72ae0827c1cda404aff25b6603abec9e3399b" ||
+        source.pinnedTrainFileSha256 !== "bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e" ||
+        source.expectedTrainRows !== 84437 ||
+        source.importSplit !== "train" ||
+        !Array.isArray(source.importFields) ||
+        !["message_id", "parent_id", "text", "role", "lang", "review_result", "deleted", "synthetic"].every(field => source.importFields.includes(field)) ||
+        !Array.isArray(source.transientJoinFields) ||
+        !["message_id", "parent_id"].every(field => source.transientJoinFields.includes(field)) ||
+        !Array.isArray(source.excludedFields) ||
+        !["user_id", "created_date", "message_tree_id", "validation"].every(field => source.excludedFields.includes(field))) {
+      throw new Error("OASST1 source-specific pin, license, split, schema, or privacy exclusions are incomplete.");
+    }
+    if (!["metadata-review", "text-import", "training", "evaluation"].includes(operation)) {
+      throw new Error("OASST1 operation is outside its approved train-only pair scope.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "Apache-2.0", operation });
+  }
   // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
   // old provisional import is historical and is not reusable under this policy.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);

@@ -3678,3 +3678,12 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Commit: `044897c2c67267ac08c42ec5ad77604b0177e444`.
 - La prueba está implementada, pero queda pendiente de ejecución CI; no se declara PASS hasta ver el resultado.
 - El workflow de adquisición/entrenamiento iniciado sobre el commit anterior sigue separado de esta prueba y no incorpora el test nuevo en su checkout. Esta mejora cubre exhaustividad del catálogo, no demuestra que los motores comprendan las 97 variantes.
+
+### Regresiones de cobertura multilingüe y disparo de entrenamiento — 2026-12-07
+
+- La prueba del catálogo ahora recorre las 97 etiquetas base/variantes y valida resolución canónica y unicidad (commit `044897c2c67267ac08c42ec5ad77604b0177e444`).
+- Se añadió una prueba de integración del motor neuronal que entrena un checkpoint de prueba con un documento por cada uno de los 30 idiomas base y exige evaluación con métricas para los 30. Son fixtures de CI, no se contabilizan como corpus externo ni como entrenamiento de producción (commit `8af00cb2f15adc956a8d297c29b3a55c388aeef7`).
+- Se amplió el filtro de rutas del workflow de literatura autorizada para que cambios en estas pruebas, el especialista lingüístico y el orquestador vuelvan a ejecutar compilación, validación de allowlist y entrenamiento privado (commit `bf5cc5e0948530bd019ab0ae79fe7945bc7287ca`).
+- Estado observado del ciclo de adquisición anterior: compilación y verificación de allowlist completadas; etapa de adquisición/entrenamiento todavía en ejecución en la última consulta. Aún no hay resultado final ni métricas nuevas verificadas.
+- La prueba de 30 idiomas valida que el entrenador admite y evalúa un registro por idioma; no prueba competencia lingüística, comprensión semántica ni cobertura regional de las 67 variantes.
+- Se mantienen los límites: solo fuentes de la allowlist con licencia y procedencia verificadas; no ampliar fuentes automáticamente; textos y checkpoints privados fuera del repositorio; no se atribuye revisión humana a resultados automáticos.

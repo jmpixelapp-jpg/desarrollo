@@ -77,9 +77,11 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
         source.expectedTrainRows !== 84437 ||
         source.importSplit !== "train" ||
         !Array.isArray(source.importFields) ||
-        !["message_id", "parent_id", "text", "role", "lang", "review_result", "deleted", "synthetic"].every(field => source.importFields.includes(field)) ||
+        !["message_id", "parent_id", "text", "role", "lang", "review_count", "review_result", "deleted", "synthetic", "rank", "labels"].every(field => source.importFields.includes(field)) ||
         !Array.isArray(source.transientJoinFields) ||
         !["message_id", "parent_id"].every(field => source.transientJoinFields.includes(field)) ||
+        !Array.isArray(source.transientReviewFields) ||
+        !source.transientReviewFields.includes("labels") ||
         !Array.isArray(source.excludedFields) ||
         !["user_id", "created_date", "message_tree_id", "validation"].every(field => source.excludedFields.includes(field))) {
       throw new Error("OASST1 source-specific pin, license, split, schema, or privacy exclusions are incomplete.");

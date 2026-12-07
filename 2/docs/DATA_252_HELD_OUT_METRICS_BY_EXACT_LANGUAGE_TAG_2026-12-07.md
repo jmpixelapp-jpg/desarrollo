@@ -30,3 +30,7 @@ Este cambio evita que un agregado multilingüe oculte fallos en una etiqueta reg
 ## Validación
 
 Cambio y pruebas registrados. La ejecución de CI disparada por estos commits debe completar antes de declarar el nuevo test aprobado.
+
+## Incidencia de CI y corrección
+
+La primera ejecución transversal detectó que el agregado por etiqueta leía `sourceLanguageTag`, mientras que el contrato real de los ejemplos de entrenamiento usa `languageTag`. La prueba held-out reprodujo el problema (acceso a una etiqueta inexistente). Se corrigió el lector para usar `example.languageTag` en el commit `3b5e2ed`. La ejecución nueva de CI está en curso; la corrección no se considera aprobada hasta que termine.

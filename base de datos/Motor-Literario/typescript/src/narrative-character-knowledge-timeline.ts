@@ -92,19 +92,11 @@ function validate(input: NarrativeCharacterKnowledgeTimelineInput): void {
     }
     candidateIds.add(item.id);
   }
-  const candidateRevisions = new Map<string, Set<number>>();
-  for (const item of input.candidates) {
-    const revisions = candidateRevisions.get(item.documentId) ?? new Set<number>();
-    revisions.add(item.revision);
-    candidateRevisions.set(item.documentId, revisions);
-  }
   const temporalIds = new Set<string>();
   for (const item of input.temporalReferences) {
     if (!item || item.projectId !== input.projectId || typeof item.id !== "string" ||
         !item.id.trim() || temporalIds.has(item.id) ||
-        !validEvidence(item.evidence, item.documentId, item.revision) ||
-        (candidateRevisions.has(item.documentId) &&
-          !candidateRevisions.get(item.documentId)!.has(item.revision))) {
+        !validEvidence(item.evidence, item.documentId, item.revision)) {
       throw new Error("Referencia temporal inválida o ajena al proyecto.");
     }
     temporalIds.add(item.id);

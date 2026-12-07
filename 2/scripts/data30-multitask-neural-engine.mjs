@@ -439,7 +439,7 @@ export async function trainFromJsonlFile(inputPath, options = {}) {
     const validationAbsolute = resolve(validationPath), validationInfo = await lstat(validationAbsolute);
     if (validationInfo.isSymbolicLink() || !validationInfo.isFile() || validationInfo.size <= 0 || validationInfo.size > 256*1024*1024) throw new Error("El archivo "+split+" debe ser regular, no vacío y menor de 256 MiB.");
     const validationRaw = await readFile(validationAbsolute,"utf8");
-    const validationExamples = validationRaw.split(/\\r?\\n/u).filter(Boolean).map((line,index)=>{try{return JSON.parse(line);}catch{throw new Error("JSONL inválido en "+split+":"+ (index+1));}});
+    const validationExamples = validationRaw.split(/\r?\n/u).filter(Boolean).map((line,index)=>{try{return JSON.parse(line);}catch{throw new Error("JSONL inválido en "+split+":"+ (index+1));}});
     evaluation[split] = evaluateData30MultiTask(checkpoint, validationExamples, catalog, {split});
   }
   const root=resolve(options.outputDirectory??ROOT);

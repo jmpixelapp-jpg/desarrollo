@@ -80,7 +80,7 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly shareAlikeRequired?: boolean;
 }
 const normalizeLicenseId = (licenseId: string): string =>
-  licenseId.trim().toUpperCase().replace(/[\\s_]+/gu, "-");
+  licenseId.trim().toUpperCase().replace(/[\s_]+/gu, "-");
 const ATTRIBUTION_LICENSES = new Set([
   "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"
 ]);
@@ -249,7 +249,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       const review = layer.rightsReview;
       const humanReviewValid = review?.status === "approved" &&
         typeof review.reviewerReference === "string" && review.reviewerReference.trim().length > 0 &&
-        /^\\d{4}-\\d{2}-\\d{2}$/u.test(review.reviewedAt) &&
+        /^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt) &&
         typeof review.method === "string" && review.method.trim().length > 0 &&
         review.jurisdiction === manifest.jurisdiction && https(review.evidenceUrl);
       const platform = layer.platformVerification;

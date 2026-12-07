@@ -10,6 +10,8 @@ function item(id,status="weak"){
    rightsLayers:[
     {layer:"text",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",
      permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
+    {layer:"underlying-work",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",
+     permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
     {layer:"transcription",licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/transcription-001",
      permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false}
    ],jurisdiction:"US",
@@ -50,4 +52,18 @@ test("requires rights evidence for every applicable text and transcription layer
  assert.throws(()=>validateNarrativeNeuralExternalPackage([missing]),/capas/u);
  const blocked=item("blocked-layer");blocked.rightsManifest.rightsLayers[1].permissions.training=false;
  assert.throws(()=>validateNarrativeNeuralExternalPackage([blocked]),/capas/u);
+});
+
+
+test("requires both underlying-work and transcription evidence for Wikisource",()=>{
+ const incomplete=item("missing-work-layer");
+ incomplete.rightsManifest.rightsLayers=incomplete.rightsManifest.rightsLayers.filter(layer=>layer.layer!=="underlying-work");
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([incomplete]),/capas/u);
+});
+
+test("rejects rights layers that do not authorize commercial use",()=>{
+ const nonCommercial=item("non-commercial");
+ nonCommercial.rightsManifest.permissions.commercialUse=false;
+ nonCommercial.rightsManifest.rightsLayers[0].permissions.commercialUse=false;
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([nonCommercial]),/capas|Manifiesto de derechos/u);
 });

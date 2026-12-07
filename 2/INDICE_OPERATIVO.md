@@ -1,3 +1,13 @@
+## DATA-30 — descarga privada Common Voice v27 mediante API MDC (2026-12-07)
+
+- Implementado `scripts/download-common-voice-mdc.mjs`: usa solo API oficial autenticada, exige locale exacto CC0-1.0, verifica tamaño/SHA-256, extrae solo `validated_sentences.tsv` y elimina el tar con audio.
+- Credencial únicamente por `MDC_API_KEY`; nunca se registra ni se almacena. El usuario debe aceptar los términos y requisitos de acceso en la web MDC; no se eluden.
+- El script crea manifiesto CC0 y recibo privado; no cambia `imported=false` sin revisar el resultado de preparación.
+- Pruebas unitarias con mocks cubren validación de API, checksum, tar, TSV y manifiesto. Descarga real pendiente de API key y autorización de acceso.
+- Procedimiento: [DATA-30 Common Voice MDC private acquisition](docs/DATA30_COMMON_VOICE_MDC_PRIVATE_ACQUISITION_2026-12-07.md).
+
+---
+
 ## DATA-30 — Common Voice v27 Dutch locale evidence (2026-12-07)
 
 - Se registra la ficha oficial CC0-1.0 de Common Voice Scripted Speech 27.0 para neerlandés (`nl`), con ID y URL exactos.

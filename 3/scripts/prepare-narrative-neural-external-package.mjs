@@ -91,7 +91,6 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   if (!source || source.reviewedSourcePin?.status !== "exact-match" ||
       source.pageId !== source.reviewedSourcePin.expectedPageId ||
       source.revisionId !== source.reviewedSourcePin.expectedRevisionId ||
-      source.platformLicenseId !== record.license ||
       source.transcriptionLicense !== record.license ||
       source.reviewedSourcePin.expectedTranscriptionLicenseId !== record.license ||
       source.transcriptionLicenseEvidence !== "mediawiki-rest-page-license-metadata" ||

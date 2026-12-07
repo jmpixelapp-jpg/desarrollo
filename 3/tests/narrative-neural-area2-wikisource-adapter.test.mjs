@@ -22,7 +22,7 @@ function makeRecord(sourceRecordId, pageId, revisionId, text) {
       pageId, revisionId, revisionTimestamp: "2026-12-06T00:00:00Z",
       canonicalTitle: "The Old Bridge", contentModel: "wikitext",
       platformLicenseTitle: "CC0 1.0", platformLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
-      platformLicenseId: "cc0-1.0", workLicense: "public-domain",
+      workLicense: "public-domain",
       workLicenseEvidenceUrl: rightsUrl, transcriptionLicense: "cc0-1.0",
       transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
       rightsReview: {

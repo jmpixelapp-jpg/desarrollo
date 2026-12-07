@@ -12,7 +12,7 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
  <teiHeader><fileDesc><titleStmt><title>Roman de probă</title><author>Autor Test</author></titleStmt>
  <sourceDesc><bibl type="firstEdition"><date>1894</date></bibl></sourceDesc></fileDesc></teiHeader>
  <text><body><div><head>Capitol</head><p>${paragraphA}</p>
- <p>${paragraphB.replace("&", "&amp;")}</p></div></body></text>
+ <p>${paragraphB.replace(/&/gu, "&amp;")}</p></div></body></text>
 </TEI>`;
 
 test("extracts only Romanian TEI body paragraphs and preserves Unicode metadata", () => {

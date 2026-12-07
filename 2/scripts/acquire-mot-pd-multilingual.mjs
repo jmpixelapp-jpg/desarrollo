@@ -42,8 +42,9 @@ async function download(url,path,expectedSize){
 }
 export function parseAndHashDocumentBytes(rawBytes) {
  const bytes = Buffer.from(rawBytes);
- const text = bytes.toString("utf8");
- if (text.includes("\uFFFD")) throw new Error("MOT JSON document contains invalid UTF-8 replacement characters.");
+ let text;
+ try { text = new TextDecoder("utf-8", {fatal:true}).decode(bytes); }
+ catch { throw new Error("MOT JSON document contains invalid UTF-8 bytes."); }
  return {document:JSON.parse(text),sha256:sha(bytes)};
 }
 export function validateTarListing(verboseLines, entryCount = verboseLines.length) {

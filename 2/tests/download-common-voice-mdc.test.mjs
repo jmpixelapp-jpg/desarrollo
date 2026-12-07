@@ -29,6 +29,12 @@ test("accepts only exact CC0 locale attestations from the DATA-30 source registr
   assert.deepEqual(validateCommonVoiceLocaleRecord(source, "nl"), locale);
   assert.throws(() => validateCommonVoiceLocaleRecord(source, "nl-BE"), /No existe una atestación CC0 exacta/u);
   assert.throws(() => validateCommonVoiceLocaleRecord({...source, license:"CC-BY-4.0"}, "nl"), /no está autorizado/u);
+  const norwegianVariant = {...locale, languageTag:"nb-NO", baseLanguage:"no",
+    datasetId:"cmu62gjbl00nso107n7ct8dyl",
+    datasetUrl:"https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl"};
+  assert.equal(validateCommonVoiceLocaleRecord({
+    ...source, releaseDiscovery:{verifiedPublishedLocales:[norwegianVariant]}
+  }, "nb-NO").baseLanguage, "no");
 });
 
 test("validates the official MDC presigned download response without retaining credentials", () => {

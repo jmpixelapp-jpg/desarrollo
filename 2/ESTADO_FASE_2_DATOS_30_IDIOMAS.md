@@ -595,3 +595,8 @@ G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
 - Registrado como fuente externa; no aumenta el inventario de originales propios ni acredita variantes regionales.
 - La ejecución real de descarga/ingesta y la CI están pendientes; no contar aún como adquisición validada.
 - Documento: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).
+## DATA-241 — actualización tras CI completa (2026-12-07)
+- 95/95 documentos ELTeC-ROM adquiridos y verificados; 37.967.143 bytes.
+- 175.786 párrafos y 30.486.354 puntos de código preparados en runner temporal.
+- Pruebas específicas: 7/7 aprobadas. CI: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613.
+- El corpus temporal se eliminó al finalizar el workflow. Sin retención persistente, entrenamiento o inferencia de variantes.

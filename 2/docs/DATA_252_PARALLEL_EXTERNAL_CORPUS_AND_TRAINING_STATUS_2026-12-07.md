@@ -81,3 +81,14 @@ Ejecución Área 2–3 #47793693410 completada con éxito:
 - Contratos reales Área 2→3: 19 aprobados, 0 fallidos.
 
 Esta validación confirma la compatibilidad de los productores/consumidores en esa revisión de rama; no mide la calidad de comprensión ni sustituye las evaluaciones lingüísticas reservadas. La ejecución de adquisición/entrenamiento posterior al muestreo equilibrado seguía pendiente al actualizar este registro.
+
+## Avance de adquisiciones externas en ejecución (comprobación de pasos CI)
+
+En el run #47790934363, las etapas de adquisición finalizaron correctamente antes de que los entrenamientos entraran en curso:
+- ELTeC-Romanian: descarga y adquisición de documentos de dominio público completada.
+- MOT v1.11: adquisición de los ocho idiomas completada.
+- Mozhi / IndicCorpV2: adquisición de filas CC0 de tamil completada.
+- La combinación de ejemplos de continuación rumano + MOT + tamil terminó correctamente; el entrenamiento de generación seguía en curso.
+- Literatura multilingüe: el repositorio CC0 fijado y los textos de dominio público verificados por obra se adquirieron correctamente; el piloto exact-tag de siete objetivos seguía entrenando.
+
+Los contadores, hashes de manifiestos y métricas finales se publicarán únicamente cuando terminen las etapas de resumen/subida. La existencia de una etapa de adquisición completada no se convierte todavía en una cifra de documentos o idiomas hasta leer esos manifiestos.

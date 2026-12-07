@@ -175,7 +175,7 @@ export function discoverNarrativeInformationReceptionCandidates(
         if(output.length>=MAX_NARRATIVE_INFORMATION_RECEPTION_CANDIDATES)
           throw new Error("La extracción supera el límite de candidatos; divide el manuscrito por capítulos.");
         const precedingText=sentence.slice(0,localTrigger);
-        const negated=pattern.polarity==="affirmed"&&/(?:^|\\s)(?:no|nunca|jam[aá]s)\\s*$/iu.test(precedingText);
+        const negated=pattern.polarity==="affirmed"&&/(?:^|\s)(?:no|nunca|jam[aá]s)\s*$/iu.test(precedingText);
         output.push({
           id:"information-reception:"+input.documentId+":"+input.revision+":"+triggerStart+":"+pattern.signal,
           projectId:input.projectId,documentId:input.documentId,revision:input.revision,

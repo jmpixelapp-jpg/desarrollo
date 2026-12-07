@@ -9,6 +9,7 @@ import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPredic
 
 export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.3.0" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
+export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "unicode-token-elman-rnn-bptt-multitask-v1" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
@@ -182,7 +183,7 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
     invariant(Number.isSafeInteger(epochs) && epochs>=1 && epochs<=100, "epochs fuera de rango.");
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
-    invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=1_500_000_000, "Presupuesto computacional excedido.");
+    invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
     const provenanceCounts:Record<string,number>={"external-corpus":0,"project-original":0,"synthetic-test":0};

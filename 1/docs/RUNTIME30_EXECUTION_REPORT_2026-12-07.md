@@ -128,3 +128,18 @@ Ejecuciones: [matriz y QA #47763075665](https://github.com/jmpixelapp-jpg/desarr
 - El ciclo de adquisición y entrenamiento de Area 1 #47764200020 está en cola. El preflight inicial ya tiene TypeScript/build y QA pendientes; los pasos de adquisición no han comenzado.
 
 **Prioridad técnica derivada de los resultados:** reforzar referencia/correferencia y atribución de diálogo en COMPRENSIÓN-30, cerrar la adquisición tamil sin romper la separación train/dev/test por obra, completar el entrenamiento RUNTIME-30 y exigir evidencia por variante antes de considerar las 97 variantes listas.
+
+### Actualización de COMPRENSIÓN-30 — 2026-12-07 06:38 UTC
+
+- Se restauró en main la separación estratificada por idioma/tag exacto: development se distribuye entre entrenamiento y calibración, validation se integra de forma determinista en esos dos grupos y test permanece intacto. Se bloquea la fuga de una misma obra entre particiones.
+- Se añadió selección de hiperparámetros mediante la partición de calibración (2, 4 y 6 épocas), con macro-exactitud de las ocho tareas como objetivo y micro-exactitud para desempate.
+- La ejecución [COMPRENSIÓN-30 #47765140479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47765140479) terminó en success: build, suite completa, entrenamiento, calibración, evaluación y publicación del checkpoint/reporte agregado.
+- Modelo propio: unicode-token-elman-rnn-bptt-multitask-v1, versión 0.3.0.
+- Particiones por documento: 457 train, 187 calibration, 1.296 test (1.940 en total). Por ejemplos/tareas: 3.656 train, 1.496 calibration, 10.368 test.
+- Hiperparámetros seleccionados por calibración: tokenSize 24, hiddenSize 16, ventana 53 tokens, 6 épocas, learning rate 0,025, seed 3012026.
+- Exactitud frente a etiquetas débiles: calibración 84,63%; test 87,74%. Por tarea en test: personaje 95,60%, memoria 95,60%, evento 89,66%, diálogo 87,73%, referencia 62,73%, temporalidad 83,56%, causalidad 95,76%, coherencia 91,28%.
+- Este ciclo no incorporó corpus externos (externalExamples=0); usó los 1.940 documentos originales asistidos por IA de DATA-77. No presentarlo como entrenamiento externo ni como validación gold. El informe declara goldEvaluation=false y productionEligible=false.
+- La cobertura reportada es 30/30 idiomas y 97/97 tags exactos en las particiones del corpus original. Es cobertura de datos propios por etiqueta, no certificación humana de cada variante ni evidencia de corpus externos regionales.
+- El workflow Área 3 #47765140493 terminó correctamente. La integración Área 2→3 #47765140430 seguía activa en la última consulta.
+- El ciclo externo RUNTIME-30 #47763891282 sigue sin resultado final visible; no se suman nuevos documentos ni pesos a las métricas hasta que termine.
+

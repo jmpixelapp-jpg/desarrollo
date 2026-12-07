@@ -3966,3 +3966,13 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La integración transversal #47759418803 seguía ejecutándose: las áreas 1 y 2, auditoría de paquetes de 30 idiomas, muestras originales e ingestión de recursos ya habían pasado; el build y las pruebas restantes de Área 3 e integración seguían pendientes.
 - El ciclo de adquisición y entrenamiento #47759372765 permanecía en estado pending sin job asignado al último chequeo. Por ello **no** se afirma que el entrenamiento de dos épocas haya ocurrido. El último entrenamiento real demostrado continúa siendo el ciclo de una época #47754018866.
 - El evaluador neuronal ya genera métricas de holdout por idioma en el reporte; la próxima lectura del ciclo nuevo debe revisar esas métricas, no solo el promedio global.
+
+
+### Entrenamiento real paralelo — activación desde la rama de trabajo (2026-12-07)
+
+- Se activó el workflow canónico de adquisición y entrenamiento privado RUNTIME-30 también para la rama de trabajo `area2/data184-common-voice-exact-tag-training-guard-20261207`, sin modificar ni escribir sobre `main`.
+- El workflow ahora hace checkout del ref que originó el evento. Conserva la allowlist versionada de 141 fuentes individuales, sus verificaciones por obra y el pipeline de entrenamiento de los tres motores propios.
+- La ejecución disparada por el commit `892d07be5d487820a3a5bcbab98b79abd80cb971` es [run 47805365436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805365436). En la primera consulta estaba `in_progress`; no se declara adquisición ni entrenamiento completado hasta revisar el reporte final.
+- El proceso usa almacenamiento temporal privado del runner y elimina textos/OCR/perfiles temporales al finalizar. La persistencia incremental depende de los tres secretos de almacenamiento cifrado; la última auditoría disponible mostró que estaban vacíos, por lo que no se afirma persistencia remota.
+- El ciclo entrenará los datos autorizados que pasen los guards por obra; el registro de 141 entradas no equivale a 141 adquisiciones exitosas en esta ejecución. El resultado debe confirmar fuentes adquiridas, idiomas, registros, métricas por idioma, cobertura neuronal y limitaciones del motor especialista.
+- Esta activación es independiente de la nueva CI de contratos de DATA-30/RUNTIME-30 y no altera el PR draft ni fusiona cambios a `main`.

@@ -65,8 +65,13 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
     ids.add(unit.unitId);
     if(!exactEvidence(unit.evidence,s))throw new RangeError("Evidencia fuera del snapshot exacto.");
     const evidence=Object.freeze({...unit.evidence});
-    const prediction=languageSupported&&variantSupported
-      ? input.engine.predictForDocument(unit.task,evidence.excerpt,s.language,s.variantTag,threshold,input.memoryState)
+    // Classify each evidence span with the narrative prefix up to that span.
+    // This prevents later text from leaking into an earlier character/reference/event decision.
+    const evidenceMemoryState=languageSupported&&variantSupported
+      ? input.engine.advanceMemory(s.text.slice(0,evidence.end),s.language,s.variantTag!,input.memoryState)
+      : undefined;
+    const prediction=languageSupported&&variantSupported&&evidenceMemoryState
+      ? input.engine.predictFromMemoryState(unit.task,evidenceMemoryState,threshold)
       : Object.freeze({task:unit.task,label:"",confidence:0,alternatives:Object.freeze([]),
           modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
     return Object.freeze({unitId:unit.unitId,task:unit.task,evidence,prediction,

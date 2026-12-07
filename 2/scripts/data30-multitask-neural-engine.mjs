@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DATA-30 shared multi-task neural engine (experimental v0.1).
+ * DATA-30 shared multi-task neural engine (experimental v0.3).
  * Pure JavaScript CPU reference implementation; no pretrained weights or external
  * model are bundled. All nine objectives share embeddings and encoder weights.
  */
@@ -61,7 +61,7 @@ function buildVocabulary(examples, options) {
   const tokens = [...SPECIAL_TOKENS, ...ordered];
   return { tokens, ids: new Map(tokens.map((token, i) => [token, i])) };
 }
-function initialize(vocabSize, options, seed) {
+function initialize(vocabSize, options, seed, catalog) {
   const random = seeded(seed), d = options.embeddingSize;
   const scale = 0.18;
   const matrix = (rows, cols) => Array.from({length:rows}, () => Float64Array.from({length:cols}, () => (random() * 2 - 1) * scale));
@@ -72,6 +72,12 @@ function initialize(vocabSize, options, seed) {
     encoderBias: new Float64Array(d),
     taskDecoderWeights: Array.from({ length: TASKS.length }, () => matrix(vocabSize, d)),
     taskDecoderBias: Array.from({ length: TASKS.length }, () => new Float64Array(vocabSize)),
+    classifierLabels: {
+      "language-recognition": [...new Set(catalog.targets.map(x => x.baseLanguage))].sort(),
+      "regional-variant": [...new Set(catalog.targets.map(x => x.languageTag))].sort()
+    },
+    classifierWeights: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, matrix([...new Set(catalog.targets.map(x => task === "language-recognition" ? x.baseLanguage : x.languageTag))].length, d)])),
+    classifierBias: Object.fromEntries(["language-recognition","regional-variant"].map(task => [task, new Float64Array([...new Set(catalog.targets.map(x => task === "language-recognition" ? x.baseLanguage : x.languageTag))].length)])),
     embeddingSize: d,
     vocabularySize: vocabSize
   };
@@ -88,8 +94,56 @@ function forwardEncoder(model, sourceIds, taskIndex) {
   }
   return { mean, combined, hidden };
 }
+function trainClassificationOne(model, vocab, example, options, taskIndex) {
+  const task = example.task, labels = model.classifierLabels[task];
+  const label = example.targetText.trim();
+  const expected = labels.indexOf(label);
+  if (expected < 0) throw new Error("Etiqueta de clasificación fuera del catálogo para " + task + ": " + label);
+  const sourceLanguageTag = example.sourceLanguageTag ?? example.languageTag;
+  const source = tokenize(example.inputText, sourceLanguageTag).map(t => vocab.ids.get(t) ?? 1);
+  if (!source.length) throw new Error("Ejemplo de clasificación sin tokens de entrada.");
+  const { combined, hidden } = forwardEncoder(model, source, taskIndex);
+  const weights = model.classifierWeights[task], bias = model.classifierBias[task];
+  const logits = new Float64Array(labels.length);
+  for (let k=0;k<labels.length;k++) {
+    let score = bias[k];
+    for (let j=0;j<model.embeddingSize;j++) score += weights[k][j] * hidden[j];
+    logits[k] = score;
+  }
+  const probabilities = softmax(logits);
+  const loss = -Math.log(Math.max(probabilities[expected], 1e-12));
+  const hiddenGradient = new Float64Array(model.embeddingSize);
+  const rate = options.learningRate;
+  for (let k=0;k<labels.length;k++) {
+    const gradient = probabilities[k] - (k === expected ? 1 : 0);
+    bias[k] -= rate * gradient;
+    for (let j=0;j<model.embeddingSize;j++) {
+      hiddenGradient[j] += gradient * weights[k][j];
+      weights[k][j] -= rate * gradient * hidden[j];
+    }
+  }
+  const preActivationGradient = new Float64Array(model.embeddingSize);
+  for (let j=0;j<model.embeddingSize;j++) preActivationGradient[j] = hiddenGradient[j] * (1 - hidden[j] * hidden[j]);
+  const taskGradient = new Float64Array(model.embeddingSize);
+  const embeddingGradient = zeros(model.vocabularySize, model.embeddingSize);
+  for (let i=0;i<model.embeddingSize;i++) {
+    model.encoderBias[i] -= rate * preActivationGradient[i];
+    for (let j=0;j<model.embeddingSize;j++) {
+      model.encoderWeights[i][j] -= rate * preActivationGradient[i] * combined[j];
+      const contribution = model.encoderWeights[i][j] * preActivationGradient[i];
+      taskGradient[j] += contribution;
+      for (const id of source) embeddingGradient[id][j] += contribution / source.length;
+    }
+  }
+  for (let j=0;j<model.embeddingSize;j++) model.taskEmbeddings[taskIndex][j] -= rate * taskGradient[j];
+  for (let id=0;id<model.vocabularySize;id++) for (let j=0;j<model.embeddingSize;j++) {
+    if (embeddingGradient[id][j] !== 0) model.embeddings[id][j] -= rate * embeddingGradient[id][j];
+  }
+  return loss;
+}
 function trainOne(model, vocab, example, options) {
   const taskIndex = TASKS.indexOf(example.task);
+  if (example.task === "language-recognition" || example.task === "regional-variant") return trainClassificationOne(model, vocab, example, options, taskIndex);
   const sourceLanguageTag = example.sourceLanguageTag ?? example.languageTag;
   const targetLanguageTag = example.targetLanguageTag ?? example.languageTag;
   const source = tokenize(example.inputText, sourceLanguageTag).map(t => vocab.ids.get(t) ?? 1);
@@ -244,7 +298,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
   const config = normalizeOptions(options);
   const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: options.requireAllTasks !== false, requireAllTags: options.requireAllTags === true, requireAllBaseLanguages: options.requireAllBaseLanguages === true });
   const vocab = buildVocabulary(validation.examples, config);
-  const model = initialize(vocab.tokens.length, config, options.seed ?? "DATA30-v0.1");
+  const model = initialize(vocab.tokens.length, config, options.seed ?? "DATA30-v0.3", catalog);
   const plan = createTrainingPlan(validation.examples, config);
   const metrics = [];
   for (let epoch=1;epoch<=config.epochs;epoch++) {
@@ -263,7 +317,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
     metrics.push({epoch, taskLosses, activeTasks:[...plan.activeTasks], updatesByTask:Object.fromEntries(plan.activeTasks.map(task=>[task,losses[task].length])), meanLoss:Number((activeLosses.reduce((a,b)=>a+b,0)/activeLosses.length).toFixed(6))});
   }
   return {
-    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,observedBaseLanguages:validation.baseLanguageCount,observedRegionalTags:validation.regionalTagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.1",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,trainingDataIncludesMachineDerivedProxies:options.trainingDataIncludesMachineDerivedProxies === true,supervisionProfile:options.supervisionProfile ?? "not-specified-by-caller",limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
+    metadata:{engineId:ENGINE_ID,engineVersion:ENGINE_VERSION,trainedAt:new Date().toISOString(),trainingMode:plan.mode,activeTasks:[...plan.activeTasks],taskOrder:[...plan.activeTasks],baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,observedTrainingTags:validation.tagCount,observedBaseLanguages:validation.baseLanguageCount,observedRegionalTags:validation.regionalTagCount,trainingExampleCount:validation.exampleCount,embeddingSize:config.embeddingSize,vocabularySize:vocab.tokens.length,epochs:config.epochs,learningRate:config.learningRate,seed:options.seed ?? "DATA30-v0.3",corpusProvenance:options.corpusProvenance ?? "not-specified-by-caller",pretrainedWeights:false,trainingDataIsSynthetic:options.trainingDataIsSynthetic === true,trainingDataIncludesMachineDerivedProxies:options.trainingDataIncludesMachineDerivedProxies === true,supervisionProfile:options.supervisionProfile ?? "not-specified-by-caller",taskHeads:{classification:["language-recognition","regional-variant"],tokenReconstruction:["morphology","syntax","context","comprehension","generation"],blocked:["semantics","translation"]},limitations:["Experimental compact CPU reference network; not a production-scale language model.","Quality depends on task-labelled examples; raw sentences alone do not supervise all nine objectives.","No claim of competence for any language or variant is made by training completion.","No external pretrained weights are loaded."]},
     vocabulary:vocab.tokens,
     model,
     metrics,
@@ -278,6 +332,12 @@ export function generateData30Text(checkpoint, { task, languageTag, sourceLangua
   if (!source.length) throw new Error("Entrada vacía.");
   const taskIndex=TASKS.indexOf(task), model=checkpoint.model, d=model.embeddingSize, v=model.vocabularySize;
   const {hidden}=forwardEncoder(model,source,taskIndex);
+  if (task === "language-recognition" || task === "regional-variant") {
+    const labels=model.classifierLabels[task], weights=model.classifierWeights[task], bias=model.classifierBias[task];
+    const logits=Float64Array.from(labels,(_,k)=>{let score=bias[k];for(let j=0;j<d;j++)score+=weights[k][j]*hidden[j];return score;});
+    const probabilities=softmax(logits);let best=0;for(let i=1;i<probabilities.length;i++)if(probabilities[i]>probabilities[best])best=i;
+    return labels[best];
+  }
   const output=[]; let previous=2;
   for(let step=0;step<Math.min(maxTokens,options.maxTargetTokens);step++){
     const logits=new Float64Array(v);

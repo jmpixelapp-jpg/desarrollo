@@ -31,7 +31,7 @@ async function writeSplitFiles(directory,rowsBySplit) {
 test("mixed dataset builder ingests ELTeC Romanian and MOT multilingual PD continuation rows",async()=>{
   const root=await mkdtemp(resolve(tmpdir(),"data30-eltec-builder-"));
   try {
-    const ud=join(root,"ud"),un=join(root,"un"),wiki=join(root,"wiki"),lexeme=join(root,"lexeme"),eltec=join(root,"eltec"),mot=join(root,"mot"),out=join(root,"out");
+    const ud=join(root,"ud"),un=join(root,"un"),wiki=join(root,"wiki"),lexeme=join(root,"lexeme"),eltec=join(root,"eltec"),mot=join(root,"mot"),tamil=join(root,"tamil"),out=join(root,"out");
     await writeSplitFiles(ud,{train:[
       row("language-recognition","train","fixture-lang"),
       row("syntax","train","fixture-syntax"),
@@ -50,15 +50,18 @@ test("mixed dataset builder ingests ELTeC Romanian and MOT multilingual PD conti
       for(const split of ["dev","test"])await writeFile(join(mot,tag+"-"+split+".jsonl"),"");
       await writeFile(join(mot,tag+"-train.jsonl"),rows.map(x=>JSON.stringify(x)).join("\n")+(rows.length?"\n":""));
     }
-    const result=spawnSync(process.execPath,[BUILDER,ud,un,wiki,out,"-",lexeme,"-","-","-","-",eltec,"-",mot],{encoding:"utf8"});
+    await writeSplitFiles(tamil,{train:[row("generation","train","mozhi-ai-tamil-corpus-CC0-IndicCorpV2-only","ta")]});
+    const result=spawnSync(process.execPath,[BUILDER,ud,un,wiki,out,"-",lexeme,"-","-","-","-",eltec,"-",mot,tamil],{encoding:"utf8"});
     assert.equal(result.status,0,result.stderr);
     const manifest=JSON.parse(await readFile(join(out,"MIXED-NINE-TASK-MANIFEST.json"),"utf8"));
     assert.equal(manifest.sourceTotals["eltec-rom-commit-418e9a9e-public-domain-novels"].available,1);
     assert.equal(manifest.sourceTotals["mot-v1.11-cc-by-4.0-el"].available,1);
-    assert.equal(manifest.selected.train.generation.selected,2);
+    assert.equal(manifest.sourceTotals["mozhi-ai-tamil-corpus-CC0-IndicCorpV2-only"].available,1);
+    assert.equal(manifest.selected.train.generation.selected,3);
     const train=(await readFile(join(out,"train.jsonl"),"utf8")).trim().split("\n").map(JSON.parse);
     assert.ok(train.some(x=>x.task==="generation"&&x.provenance.sourceId==="eltec-rom-commit-418e9a9e"));
     assert.ok(train.some(x=>x.task==="generation"&&x.provenance.sourceId==="mot-v1.11-ell"&&x.sourceLanguageTag==="el"));
+    assert.ok(train.some(x=>x.task==="generation"&&x.provenance.sourceId==="mozhi-ai-tamil-corpus-CC0-IndicCorpV2-only"&&x.sourceLanguageTag==="ta"));
   } finally {
     await rm(root,{recursive:true,force:true});
   }

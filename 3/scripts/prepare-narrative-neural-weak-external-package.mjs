@@ -35,13 +35,17 @@ export async function preparePrivateWeakPackage(inputPath, outputPath, reportPat
   if (resolve(outputPath) === resolve(reportPath) || resolve(inputPath) === resolve(outputPath)) {
     throw new TypeError("Las rutas de corpus y artefactos deben ser distintas.");
   }
+  const input = await assertOutsideRepository(inputPath, "El paquete fuente");
   const output = await assertOutsideRepository(outputPath, "El paquete débil");
   const reportFile = await assertOutsideRepository(reportPath, "El informe débil");
-  const inputStat = await stat(inputPath);
+  if (new Set([input, output, reportFile]).size !== 3) {
+    throw new TypeError("La entrada, el paquete débil y el informe deben usar rutas distintas.");
+  }
+  const inputStat = await stat(input);
   if (!inputStat.isFile() || inputStat.size < 2 || inputStat.size > 512 * 1024 * 1024) {
     throw new RangeError("El paquete de fragmentos privados debe ser un archivo de hasta 512 MiB.");
   }
-  const raw = await readFile(inputPath, "utf8");
+  const raw = await readFile(input, "utf8");
   const fragments = raw.split(/\r?\n/u).filter(line => line.trim()).map((line, index) => {
     try { return JSON.parse(line); }
     catch { throw new SyntaxError("JSONL inválido en la línea " + (index + 1) + "."); }

@@ -171,7 +171,7 @@ async function assertRegularFileOrAbsent(path, allowExisting = false) {
   }
 }
 
-async function writePrivate(path, content, allowExisting = false) {
+export async function writePrivate(path, content, allowExisting = false) {
   await assertRegularFileOrAbsent(path, allowExisting);
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
   await writeFile(path, content, { encoding: "utf8", mode: 0o600, flag: allowExisting ? "w" : "wx" });
@@ -277,7 +277,7 @@ export async function acquireCommonVoiceLocale({ languageTag, datasetVersion = "
       throw error;
     });
     const manifest = mergeCommonVoiceLicenseManifest(existingManifest, attestation);
-    await writePrivate(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+    // A single private manifest is incrementally extended as each locale is acquired.\n    await writePrivate(manifestPath, JSON.stringify(manifest, null, 2) + "\n", true);
     const receipt = {
       schemaVersion: "1.0.0", provider: "Mozilla Data Collective",
       datasetId: attestation.datasetId, datasetUrl: attestation.datasetUrl,

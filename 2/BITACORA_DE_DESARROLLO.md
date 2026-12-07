@@ -4,7 +4,7 @@
 - Se agregó registro source-specific, admisión Apache-2.0 con atribución explícita, parser de pares prompt/completion, importador Parquet con verificación de tamaño/hash/esquema/filas y exclusión de user_id/demográficos, comando `acquire:aya-dataset-training` y pruebas dedicadas.
 - Se agregó un job de CI para ejecutar la adquisición fijada real en runner privado en PR que cambien importador/política/registro/pruebas; elimina el staging privado al finalizar y no publica artefactos.
 - Se conserva el split train solamente y los pares se almacenan en staging privado; no se modifica el inventario de originales ni el runtime del producto.
-- **Adquisición real de Aya pendiente de finalizar en CI.** El job privado de descarga/verificación ya está configurado y se ejecuta con la PR; hasta que termine no se cuentan filas adquiridas. RUNTIME-30 no admite Apache-2.0 bajo su política actual.
+- **Adquisición real completada:** workflow #47947731748 terminó SUCCESS. Se descargó el Parquet de 137.195.800 bytes y se verificó SHA-256/revisión; se leyeron 202.362 filas y se prepararon 79.918 pares, 26/30 idiomas base. Se rechazaron 118.720 filas y detectaron 3.724 duplicados; idiomas ausentes: cs, he, no y ro; variantes regionales explícitas: 0. `user_id` y demográficos no se leyeron; staging privado eliminado. Esto es preparación real de datos, no entrenamiento neuronal. Aya Apache-2.0 no está admitido en RUNTIME-30.
 - Documentación: [DATA-184](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md). CI y ejecución real pendientes.
 
 ## 2026-12-07 — armonización de política externa y propiedad del motor neuronal

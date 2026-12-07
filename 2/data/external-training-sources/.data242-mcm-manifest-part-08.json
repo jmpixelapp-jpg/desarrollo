@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "part": 8,
+  "offset": 56,
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "files": [
+    {
+      "sourceId": "mcm-add-ja-rashomon-1915",
+      "path": "books/ja/芥川龍之介/羅生門.md",
+      "languageBase": "ja",
+      "locale": "ja",
+      "gitBlobSha1": "22029abf917726c8a48e505fe4863cb693143909",
+      "sizeBytes": 17409
+    },
+    {
+      "sourceId": "mcm-add-ko-jindallaekkot-1925",
+      "path": "books/ko/김소월/진달래꽃.md",
+      "languageBase": "ko",
+      "locale": "ko",
+      "gitBlobSha1": "7ca94ae1df2b1a329feddc08e29a82b921a476f2",
+      "sizeBytes": 14344
+    },
+    {
+      "sourceId": "mcm-add-ko-0734b2bc",
+      "path": "books/ko/유길준/서유견문.md",
+      "languageBase": "ko",
+      "locale": "ko",
+      "gitBlobSha1": "00c02ccd10c310be5827d06825299566ffb52ed2",
+      "sizeBytes": 51838
+    },
+    {
+      "sourceId": "mcm-ko--",
+      "path": "books/ko/허균/홍길동전.md",
+      "languageBase": "ko",
+      "locale": "ko",
+      "gitBlobSha1": "016fc12c972312102d07dc98b932d4b87199c6b5",
+      "sizeBytes": 80177
+    },
+    {
+      "sourceId": "mcm-add-ko-8cd86b61",
+      "path": "books/ko/헌경왕후/한중록.md",
+      "languageBase": "ko",
+      "locale": "ko",
+      "gitBlobSha1": "577034b9539c27c5cf6f6413c30bdbbd9cc204de",
+      "sizeBytes": 76951
+    },
+    {
+      "sourceId": "mcm-add-nl-b6c9449e",
+      "path": "books/nl/Frederik van Eeden/De kleine Johannes.md",
+      "languageBase": "nl",
+      "locale": "nl",
+      "gitBlobSha1": "8661244f68f440d2f920135b527f1de5b5967669",
+      "sizeBytes": 222727
+    },
+    {
+      "sourceId": "mcm-nl-max-havelaar",
+      "path": "books/nl/Multatuli/Max Havelaar.md",
+      "languageBase": "nl",
+      "locale": "nl",
+      "gitBlobSha1": "9f9d97e0bc35effff70e135d80570a06914f270a",
+      "sizeBytes": 752350
+    },
+    {
+      "sourceId": "mcm-no-markens-gr-de",
+      "path": "books/no/Knut Hamsun/Markens grøde.md",
+      "languageBase": "no",
+      "locale": "no",
+      "gitBlobSha1": "eaa63769ae6991afcbf25ce99678786537d82092",
+      "sizeBytes": 654681
+    }
+  ]
+}

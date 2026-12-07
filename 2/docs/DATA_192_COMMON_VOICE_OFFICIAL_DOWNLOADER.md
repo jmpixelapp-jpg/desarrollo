@@ -20,12 +20,12 @@ La descarga se hace exclusivamente mediante la API REST oficial de Mozilla Data 
 
 ## Controles
 
-- Tags limitados al manifiesto de 14 páginas exactas verificadas.
+- Tags limitados al manifiesto de 14 páginas exactas verificadas; máximo 7 descargas por organización/día según cuota MDC.
 - Se contrasta dataset ID, locale, nombre/release, CC0, tarea ASR, URL oficial y estado de pago.
 - Solo se descargan los tags que se pasan expresamente; no hay descarga masiva implícita.
 - Presupuesto máximo total por defecto: 1 GB; la ejecución piloto propuesta suma 235.13 MB según las páginas oficiales.
 - El proveedor entrega una URL firmada temporal; el código no registra ni imprime esa URL.
-- Descarga secuencial; valida el tamaño exacto y checksum SHA-256 antes de renombrar el archivo final.
+- Descarga secuencial; respeta la cuota máxima de 7 descargas por organización/día; valida el tamaño exacto y checksum SHA-256 antes de renombrar el archivo final.
 - Staging privado ignorado por Git. No subir ni redistribuir archivos, audio, metadatos ni paquetes.
 
 ## Pruebas

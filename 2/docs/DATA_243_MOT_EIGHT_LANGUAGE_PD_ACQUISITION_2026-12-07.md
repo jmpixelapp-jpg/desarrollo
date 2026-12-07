@@ -40,7 +40,7 @@ Cada fila conserva tag DATA-30, URL de origen cuando está disponible, identific
 
 El constructor de nueve objetivos admite un argumento opcional adicional `<mot-v1.11-dir-or-dash>`, e ingiere los ocho tags para la tarea `generation`. El workflow de este PR combina el corpus rumano ELTeC-rom con los ocho idiomas MOT y ejecuta un piloto de generación compartido, con dev/test separados.
 
-El piloto no es entrenamiento completo de las nueve tareas, no prueba comprensión, no completa 30/30 y no acredita las 67 variantes regionales. MOT no contiene rumano ni tamil; rumano procede de ELTeC-rom. El candidato tamil Project Madurai se mantiene fuera del entrenamiento hasta aclarar los derechos de adaptación/uso derivado de la edición electrónica.
+El piloto no es entrenamiento completo de las nueve tareas, no prueba comprensión, no completa 30/30 y no acredita las 97 variantes regionales. MOT no contiene rumano ni tamil; rumano procede de ELTeC-rom. El candidato tamil Project Madurai se mantiene fuera del entrenamiento hasta aclarar los derechos de adaptación/uso derivado de la edición electrónica.
 
 ## Pruebas y límites
 

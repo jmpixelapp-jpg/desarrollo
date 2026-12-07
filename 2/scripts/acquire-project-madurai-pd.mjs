@@ -37,7 +37,7 @@ export function buildTamilContinuationRows({html,source}){
   const blocks=extractTamilBlocks(html);
   if(blocks.length<2)return [];
   const htmlHash=sha256(Buffer.from(html,"utf8"));
-  const rightsEvidence="Project Madurai FAQ states archived works are public-domain or permission-cleared; curated classical author "+source.author+"; source page explicitly permits free distribution with the original header intact: "+source.url;
+  const rightsEvidence="Project Madurai FAQ states public-domain status applies after about 75 years from the author’s lifespan; curated ancient author "+source.author+"; source page explicitly permits free distribution with the original header intact: "+source.url;
   const rows=[];
   for(let i=1;i<blocks.length;i++){
     const inputText=blocks.slice(Math.max(0,i-2),i).join("\n"),targetText=blocks[i];

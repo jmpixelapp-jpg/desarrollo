@@ -73,7 +73,12 @@ test("Area 3 admits only the private CC0/public-domain multi-chapter runner", as
   assert.equal(pkg.scripts["neural:train-external-sequence"],
     "npm run build && node scripts/train-narrative-neural-sequence-from-external-package.mjs");
   const validator = await read("src/narrative-neural-external-package.ts");
+  const engine = await read("src/narrative-neural-sequence-engine.ts");
+  const runner = await read("scripts/train-narrative-neural-sequence-from-external-package.mjs");
   assert.match(validator, /validateNarrativeNeuralPdCc0ExternalPackage/u);
+  assert.match(validator, /rightsLayers/u);
   assert.match(validator, /CC0-1\.0/u);
-  assert.doesNotMatch(validator, /CC-BY-4\.0/u);
+  assert.match(runner, /validateNarrativeNeuralPdCc0ExternalPackage/u);
+  assert.match(engine, /licenseId === "CC0-1\.0"/u);
+  assert.doesNotMatch(engine, /CC-BY/u);
 });

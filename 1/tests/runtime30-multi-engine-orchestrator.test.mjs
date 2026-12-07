@@ -282,3 +282,25 @@ test("accepts evidence spans covering a complete supplementary Unicode code poin
   assert.equal(result.evidence.length,1);
   assert.deepEqual(result.evidence[0].span,{start:1,end:3});
 });
+
+
+test("redacts exact manuscript and adjacent-context echoes from engine diagnostics",async()=>{
+  const secret="PRIVATE-NARRATIVE-FRAGMENT-DO-NOT-EXPOSE";
+  const context="PRIVATE-ADJACENT-CONTEXT-DO-NOT-EXPOSE";
+  const safeRequest=createRuntime30EngineRequest({
+    text:secret,contextBefore:context,languageTag:"en",requestedLayers:["syntax"],
+  });
+  const bundle={
+    statistical:{kind:"statistical",analyze:async()=>response("statistical",[])},
+    linguisticSpecialist:{kind:"linguistic-specialist",analyze:async()=>({
+      ...response("linguistic-specialist",[]),
+      diagnostics:["Unable to parse: "+secret,"Context unavailable: "+context],
+    })},
+  };
+  const result=await analyzeWithRuntime30Engines(bundle,safeRequest);
+  const serialized=JSON.stringify(result);
+  assert.doesNotMatch(serialized,new RegExp(secret));
+  assert.doesNotMatch(serialized,new RegExp(context));
+  assert.equal(result.responses[0]?.diagnostics.length,2);
+  assert.ok(result.responses[0]?.diagnostics.every(item=>item==="Engine diagnostic withheld because it echoed private source text."));
+});

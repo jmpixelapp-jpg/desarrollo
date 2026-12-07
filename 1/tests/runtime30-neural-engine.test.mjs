@@ -88,6 +88,8 @@ test("trains on approved documents and evaluates a disjoint holdout across all 3
     requireDisjointSources: true,
   });
   assert.equal(report.languagesEvaluated, 30);
+  assert.deepEqual(report.missingLanguages, []);
+  assert.equal(report.completeLanguageCoverage, true);
   assert.equal(report.perLanguage.length, 30);
   assert.ok(report.perLanguage.every(row => row.examples > 0));
   assert.equal(holdoutDocuments.some(document => checkpoint.sourceIds.includes(document.sourceId)), false);
@@ -221,6 +223,8 @@ test("evaluates disjoint holdout data with per-language metrics and provenance g
     {sourceId:"source-es",languageTag:"es",text:"el gato duerme junto a la puerta"},
   ]);
   assert.equal(report.languagesEvaluated,2);
+  assert.deepEqual(report.missingLanguages, LANGUAGE_CATALOG.map(language => language.tag).filter(tag => !["en","es"].includes(tag)).sort());
+  assert.equal(report.completeLanguageCoverage, false);
   assert.ok(report.examples>0);
   assert.ok(Number.isFinite(report.meanNegativeLogLikelihood));
   assert.ok(report.nextCodePointTop1Accuracy>=0&&report.nextCodePointTop1Accuracy<=1);

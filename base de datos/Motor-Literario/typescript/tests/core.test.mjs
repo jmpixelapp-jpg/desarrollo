@@ -2428,12 +2428,13 @@ test("IndexedDB repara índices ausentes en object stores de una base anterior",
     indexNames: { contains: () => false },
     createIndex(indexName, keyPath, options) { createdIndexes.push([name, indexName, keyPath, options]); },
     index() {
+      const currentTransaction = transaction;
       return { getAll() {
         const request = {};
         queueMicrotask(() => {
           request.result = [];
           request.onsuccess?.();
-          queueMicrotask(() => transaction.oncomplete?.());
+          queueMicrotask(() => currentTransaction.oncomplete?.());
         });
         return request;
       } };
@@ -2594,12 +2595,13 @@ test("IndexedDB reemplaza índices existentes con definición incompatible", asy
         if (name === "changes" && indexName === "by-document-sequence") {
           return { keyPath: ["projectId", "documentId", "sequence"], unique: false };
         }
+        const currentTransaction = transaction;
         return { getAll() {
           const request = {};
           queueMicrotask(() => {
             request.result = [];
             request.onsuccess?.();
-            queueMicrotask(() => transaction.oncomplete?.());
+            queueMicrotask(() => currentTransaction.oncomplete?.());
           });
           return request;
         } };

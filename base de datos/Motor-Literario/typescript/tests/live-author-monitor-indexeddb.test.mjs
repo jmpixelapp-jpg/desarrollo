@@ -462,7 +462,7 @@ test("IndexedDB reabre tras el evento close externo e intacta el checkpoint dura
   }
 });
 
-test("migra IndexedDB v22 a v27 creando stores narrativos y checkpoints sin perder documentos", async () => {
+test("migra IndexedDB v22 a v28 creando stores narrativos, checkpoints y memoria neuronal sin perder documentos", async () => {
   globalThis.indexedDB = new IDBFactory();
   const databaseName = "motor-literario-local";
   const projectId = "monitor-migration-" + randomUUID();
@@ -529,7 +529,7 @@ test("migra IndexedDB v22 a v27 creando stores narrativos y checkpoints sin perd
       request.onerror = () => reject(request.error);
     });
     try {
-      assert.equal(migratedDatabase.version, 27);
+      assert.equal(migratedDatabase.version, 28);
       assert.equal(migratedDatabase.objectStoreNames.contains("live-author-monitor-checkpoints"), true);
       assert.equal(migratedDatabase.objectStoreNames.contains("live-author-monitor-leases"), true);
       for (const storeName of [

@@ -1,3 +1,13 @@
+## DATA-30 — Common Voice v27 Arabic locale evidence (2026-12-07)
+
+- Se incorpora la ficha oficial CC0-1.0 del dataset Common Voice v27.0 Arabic (`ar`), con ID y URL exactos.
+- La ficha publica 59.439 frases validadas de 1.801.562; el número importable queda pendiente de aplicar los filtros reales `is_used=true`, `clips_count>=1` y texto no vacío.
+- Solo se certifica el tag `ar`; no se infieren variantes regionales árabes.
+- El registro mantiene `imported=false`; no hay descarga, importación, hashes documentales ni entrenamiento atribuibles a este cambio.
+- Evidencia: [Common Voice v27 — Arabic](docs/COMMON_VOICE_ARABIC_V27_LOCALE_EVIDENCE_2026-12-07.md).
+
+---
+
 ## DATA-30 — Common Voice v27 Greek locale evidence (2026-12-07)
 
 - Se registra la ficha oficial CC0-1.0 de Common Voice Scripted Speech 27.0 para griego (`el`), con ID y URL exactos.

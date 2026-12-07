@@ -1,9 +1,12 @@
-## 2026-12-07 — revisión de arquitectura longitudinal
+## 2026-12-07 — corrección de cronología de memoria entre capítulos
 
-- Se comprobó que la evolución de conocimiento/memoria entre capítulos ya está cubierta por `narrative-character-knowledge-evolution.ts`, `narrative-knowledge-transmission.ts` y el compositor `narrative-project-character-knowledge-context.ts`, con continuidad de identidad revisada y orden editorial explícito.
-- Se descartó y retiró una implementación paralela redundante para no duplicar ni debilitar esos contratos. No queda módulo adicional de auditoría por capítulo.
-- Próximo trabajo: ampliar pruebas y corregir huecos en el compositor existente, especialmente manejo de órdenes empatados, fuentes ambiguas y trazabilidad de eventos entre documentos.
-- La validación y el entrenamiento con corpus externo real siguen dependiendo del paquete privado DATA-148 de Área 2.
+- En `narrative-character-knowledge-evolution.ts`, la validación de `sourceEventId` ahora compara primero el orden editorial explícito de los documentos y, solo dentro del mismo documento, compara `chronologyOrder`. Antes comparaba los números de cronología entre capítulos, lo que podía rechazar erróneamente una fuente del capítulo anterior.
+- Añadidas regresiones: fuente en capítulo anterior con número de orden interno mayor (aceptada) y fuente en capítulo posterior con número interno menor (rechazada). Se conserva el control previo de eventos del mismo capítulo.
+- El compositor de proyecto `narrative-project-character-knowledge-context.ts` hereda esta validación porque usa el constructor de evolución existente.
+- Commits: `d7b8f45` implementación y `3d236be` pruebas.
+- CI de estos commits aún no disponible; no declarar la corrección validada hasta repetir build y suite de Área 3.
+- Se descartó una implementación paralela redundante y se mantuvieron los contratos longitudinales existentes.
+- Entrenamiento externo real pendiente: falta el paquete privado DATA-148 revisado de Área 2; no se ha consumido ni entrenado ningún corpus externo en esta sesión.
 
 
 ## 2026-12-07 — integración funcional Área 2→3 verificada

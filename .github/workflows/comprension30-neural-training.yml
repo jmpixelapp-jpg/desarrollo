@@ -35,6 +35,7 @@ on:
       - "3/tests/narrative-neural-memory-session.test.mjs"
       - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
+      - ".github/workflows/comprension30-private-external-training.yml"
   push:
     branches: ["**"]
     paths:
@@ -71,6 +72,7 @@ on:
       - "3/tests/narrative-neural-memory-session.test.mjs"
       - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
+      - ".github/workflows/comprension30-private-external-training.yml"
   workflow_dispatch:
 
 permissions:

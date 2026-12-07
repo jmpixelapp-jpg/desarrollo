@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { mkdir, realpath, stat, chmod } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, stat, chmod, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { preparePrivateWeakPackage } from "./prepare-narrative-neural-weak-external-package.mjs";
@@ -79,35 +80,46 @@ export async function runPrivateExternalNarrativeTraining({
   }
   const date = generatedAt ?? new Date().toISOString().slice(0, 10);
   const prefix = "comprension30-" + id;
-  const weakPackagePath = path.join(privateOutputDir, prefix + "-weak-examples.jsonl");
-  const weakReportPath = path.join(privateOutputDir, prefix + "-weak-report.json");
-  const checkpointPath = path.join(privateOutputDir, prefix + "-sequence-model.json");
-  const trainingReportPath = path.join(privateOutputDir, prefix + "-sequence-training-report.json");
-
-  const weak = await preparePrivateWeakPackage(inputPath, weakPackagePath, weakReportPath, date);
-  const trained = await runNarrativeExternalSequenceTraining({
-    inputPath: weakPackagePath,
-    checkpointPath,
-    reportPath: trainingReportPath,
-    config
-  });
-  return Object.freeze({
-    status: "private-external-narrative-training-completed",
-    runId: id,
-    sourceFragments: weak.sourceFragments,
-    examples: weak.examples,
-    sourceCount: trained.sourceCount,
-    languages: trained.languages ?? [],
-    variants: trained.variants ?? [],
-    labelQuality: weak.labelQuality,
-    productionEligible: false,
-    files: Object.freeze({
-      weakPackage: path.basename(weakPackagePath),
-      weakReport: path.basename(weakReportPath),
-      checkpoint: path.basename(checkpointPath),
-      trainingReport: path.basename(trainingReportPath)
-    })
-  });
+  const temporaryWeakDir = await mkdtemp(path.join(tmpdir(), "comprension30-weak-" + id + "-"));
+  await chmod(temporaryWeakDir, 0o700);
+  try {
+    const privateWeakDir = await assertOutsideRepository(await realpath(temporaryWeakDir), "El paquete débil temporal");
+    if (overlaps(privateCorpusDir, privateWeakDir) || overlaps(privateOutputDir, privateWeakDir)) {
+      throw new TypeError("El paquete débil temporal debe permanecer separado de corpus y resultados.");
+    }
+    const weakPackagePath = path.join(privateWeakDir, prefix + "-weak-examples.jsonl");
+    const weakReportPath = path.join(privateOutputDir, prefix + "-weak-report.json");
+    const checkpointPath = path.join(privateOutputDir, prefix + "-sequence-model.json");
+    const trainingReportPath = path.join(privateOutputDir, prefix + "-sequence-training-report.json");
+    const weak = await preparePrivateWeakPackage(inputPath, weakPackagePath, weakReportPath, date);
+    const trained = await runNarrativeExternalSequenceTraining({
+      inputPath: weakPackagePath,
+      checkpointPath,
+      reportPath: trainingReportPath,
+      config
+    });
+    return Object.freeze({
+      status: "private-external-narrative-training-completed",
+      runId: id,
+      sourceFragments: weak.sourceFragments,
+      examples: weak.examples,
+      sourceCount: trained.sourceCount,
+      workCount: trained.workCount,
+      languages: trained.languages ?? [],
+      variants: trained.variants ?? [],
+      labelQuality: weak.labelQuality,
+      productionEligible: false,
+      weakPackagePersisted: false,
+      files: Object.freeze({
+        weakPackage: "deleted-after-training",
+        weakReport: path.basename(weakReportPath),
+        checkpoint: path.basename(checkpointPath),
+        trainingReport: path.basename(trainingReportPath)
+      })
+    });
+  } finally {
+    await rm(temporaryWeakDir, { recursive: true, force: true });
+  }
 }
 
 const invoked = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";

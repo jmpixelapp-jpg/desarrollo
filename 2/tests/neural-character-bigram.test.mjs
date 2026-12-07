@@ -77,3 +77,16 @@ test("la predicción respeta el límite solicitado", () => {
   assert.equal(predictions.length, 2);
   assert.ok(predictions.every(item => item.probability >= 0 && item.probability <= 1));
 });
+
+test("limita el vocabulario por frecuencia y conserva desconocidos como <unk>", () => {
+  const model = trainNeuralCharacterBigramModel({
+    corpusId: "fixture-vocab", corpusVersion: "1",
+    trainingDocuments: [doc("train-vocab", "aaaaaaaaabbbbbbbbccccccdddddd")],
+    evaluationDocuments: [doc("holdout-vocab", "zzzz")],
+    embeddingSize: 4, maxVocabularySize: 16, epochs: 1
+  });
+  assert.ok(model.vocabulary.length <= 16);
+  assert.equal(model.maxVocabularySize, 16);
+  assert.ok(model.vocabulary.includes("<unk>"));
+  assert.ok(predictNextCharacters(model, "z", 3).length > 0);
+});

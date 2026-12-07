@@ -64,10 +64,12 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     const manifest = item.rightsManifest;
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
+    const allowedTrainingLicense = (value: unknown): value is string =>
+      value === "CC0-1.0" || value === "public-domain";
     const validRightsLayers = Array.isArray(manifest?.rightsLayers) && manifest.rightsLayers.length > 0 &&
       manifest.rightsLayers.every(layer => layer && typeof layer === "object" &&
         ["text", "underlying-work", "edition", "translation", "transcription", "dataset", "compilation", "metadata"].includes(layer.layer) &&
-        typeof layer.licenseId === "string" && layer.licenseId.trim() && layer.licenseId !== "unknown" &&
+        allowedTrainingLicense(layer.licenseId) &&
         https(layer.evidenceUrl) && layer.permissions?.download === true && layer.permissions?.storage === true &&
         layer.permissions?.processing === true && layer.permissions?.training === true && layer.permissions?.evaluation === true &&
         layer.permissions?.commercialUse === true && typeof layer.permissions?.redistribution === "boolean" &&
@@ -81,7 +83,8 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     if (!manifest || !manifest.provider?.trim() || !manifest.title?.trim() || !manifest.authorOrRightsholder?.trim() ||
         !https(manifest.sourceUrl) || manifest.release !== item.provenance.release ||
         !Number.isFinite(Date.parse(manifest.retrievedAt)) || !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256) ||
-        manifest.textLicenseId !== item.provenance.licenseId || !manifest.jurisdiction?.trim() ||
+        manifest.textLicenseId !== item.provenance.licenseId || !allowedTrainingLicense(manifest.textLicenseId) ||
+        !allowedTrainingLicense(manifest.annotationLicenseId) || !manifest.jurisdiction?.trim() ||
         !validRightsLayers || !wikisourceLayersComplete || textLayers.length !== 1 || textLayers[0].licenseId !== manifest.textLicenseId ||
         !manifest.permissions || manifest.permissions.download !== true || manifest.permissions.storage !== true ||
         manifest.permissions.processing !== true || manifest.permissions.training !== true ||
@@ -105,7 +108,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     const annotation = item.annotationProvenance;
     if (!annotation || (annotation.status !== "weak" && annotation.status !== "source-annotation") ||
       typeof annotation.method !== "string" || !annotation.method.trim() ||
-      !annotation.licenseId || annotation.licenseId === "unknown" || annotation.rightsVerified !== true ||
+      !allowedTrainingLicense(annotation.licenseId) || annotation.rightsVerified !== true ||
       typeof annotation.rightsEvidenceUrl !== "string" || !/^https:\/\//u.test(annotation.rightsEvidenceUrl) ||
       !annotation.reviewerReference?.trim() || !datePattern.test(annotation.reviewedAt) ||
       manifest.annotationLicenseId !== annotation.licenseId) {

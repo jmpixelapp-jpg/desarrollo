@@ -161,16 +161,16 @@ jobs:
           }
           console.log(JSON.stringify(summary, null, 2));
           appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-            "## DATA-134 — auditoría agregada de solapamiento\\n\\n" +
-            "- Estado: **" + summary.status + "**\\n" +
-            "- Escritos propios: " + summary.ownedDocuments + "\\n" +
-            "- Archivos externos preparados: " + summary.externalPreparedFiles + "\\n" +
-            "- Registros externos: " + summary.externalRecords + "\\n" +
-            "- Coincidencias exactas candidatas: " + summary.exactMatchPairs + "\\n" +
-            "- Frases incrustadas candidatas: " + summary.embeddedSentenceCandidatePairs + "\\n" +
-            "- Texto/IDs/hashes individuales/rutas privadas expuestos: **no**\\n" +
-            "- Efecto sobre gates e inventario DATA-30: ninguno\\n" +
-            "- Sin corpus privado: **no evaluado**, no equivale a ausencia de solapamiento.\\n\\n");
+            "## DATA-134 — auditoría agregada de solapamiento\n\n" +
+            "- Estado: **" + summary.status + "**\n" +
+            "- Escritos propios: " + summary.ownedDocuments + "\n" +
+            "- Archivos externos preparados: " + summary.externalPreparedFiles + "\n" +
+            "- Registros externos: " + summary.externalRecords + "\n" +
+            "- Coincidencias exactas candidatas: " + summary.exactMatchPairs + "\n" +
+            "- Frases incrustadas candidatas: " + summary.embeddedSentenceCandidatePairs + "\n" +
+            "- Texto/IDs/hashes individuales/rutas privadas expuestos: **no**\n" +
+            "- Efecto sobre gates e inventario DATA-30: ninguno\n" +
+            "- Sin corpus privado: **no evaluado**, no equivale a ausencia de solapamiento.\n\n");
           NODE
           if [ "$audit_code" -eq 3 ]; then
             echo "::warning::DATA-134 encontró coincidencias candidatas que requieren revisión manual; no las clasifica automáticamente como contaminación."

@@ -353,7 +353,7 @@ export function predictNextCharacters(
   return Object.freeze(probabilities
     .map((probability, token) => ({ character: model.vocabulary[token]!, probability }))
     .filter(item => item.character !== "<bos>" && item.character !== "<unk>")
-    .sort((a, b) => b.probability - a.probability || a.character.localeCompare(b.character))
+    .sort((a, b) => b.probability - a.probability || compareText(a.character, b.character))
     .slice(0, limit)
     .map(item => Object.freeze(item)));
 }

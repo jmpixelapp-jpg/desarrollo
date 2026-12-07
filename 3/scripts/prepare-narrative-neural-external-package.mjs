@@ -367,6 +367,9 @@ async function assertArea2PrivateInputOrExternalPath(filename, label) {
   const absoluteInsideRepository = within(repositoryRealPath, absolute);
   const canonicalInsideRepository = within(repositoryRealPath, canonicalTarget);
   const absoluteInsideArea2PrivateRoot = within(privateRoot, absolute);
+  if (absoluteInsideRepository && !absoluteInsideArea2PrivateRoot) {
+    throw new TypeError(label + " solo puede estar dentro de 2/.private-training-corpus o fuera del repositorio.");
+  }
   let canonicalInsideArea2PrivateRoot = false;
   if (absoluteInsideArea2PrivateRoot || canonicalInsideRepository) {
     let rootInfo;

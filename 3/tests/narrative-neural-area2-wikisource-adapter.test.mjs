@@ -1,8 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import path from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import {
-  buildNarrativeExternalExamplesFromArea2Wikisource
+  buildNarrativeExternalExamplesFromArea2Wikisource,
+  runArea2WikisourceNarrativePackagePreparation
 } from "../scripts/prepare-narrative-neural-external-package.mjs";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
 
@@ -61,6 +65,18 @@ function manifestFor(records) {
     }]
   };
 }
+test("rejects corpus inputs from ordinary repository paths while keeping private outputs outside",async()=>{
+  const repositoryFile=fileURLToPath(import.meta.url);
+  const outputRoot=path.join(tmpdir(),"comprension30-path-guard-"+process.pid);
+  await assert.rejects(
+    runArea2WikisourceNarrativePackagePreparation({
+      inputPath:repositoryFile, sequenceManifestPath:repositoryFile,
+      outputPath:path.join(outputRoot,"package.jsonl"),
+      reportPath:path.join(outputRoot,"report.json")
+    }),
+    /solo puede estar dentro de 2\\/.private-training-corpus o fuera del repositorio/u
+  );
+});
 test("converts private Area2 Wikisource pages into eight weakly labelled narrative tasks",()=>{
   const records=[makeRecord("page-1",100,200,narrative),makeRecord("page-2",101,201,narrative)];
   const prepared=buildNarrativeExternalExamplesFromArea2Wikisource(records,manifestFor(records));

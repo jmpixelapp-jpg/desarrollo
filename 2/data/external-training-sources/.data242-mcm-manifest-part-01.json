@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "part": 1,
+  "offset": 0,
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "files": [
+    {
+      "sourceId": "mcm-add-ar-7242da4a",
+      "path": "books/ar/أبو محمد القاسم بن علي الحريري/مقامات الحريري.md",
+      "languageBase": "ar",
+      "locale": "ar",
+      "gitBlobSha1": "234c7226b29154be8b22e23017d9a759ffa04fd7",
+      "sizeBytes": 82812
+    },
+    {
+      "sourceId": "mcm-add-ar-fc3ab7b7",
+      "path": "books/ar/ابن طفيل/حي بن يقظان.md",
+      "languageBase": "ar",
+      "locale": "ar",
+      "gitBlobSha1": "5b57dcba94b7d38cb781cb0b4362bec58102ed28",
+      "sizeBytes": 175899
+    },
+    {
+      "sourceId": "mcm-ar--",
+      "path": "books/ar/مجهول/ألف ليلة وليلة - الجزء الأول.md",
+      "languageBase": "ar",
+      "locale": "ar",
+      "gitBlobSha1": "1f9e592809d19125bd601b5ef1468cba159ec55b",
+      "sizeBytes": 247541
+    },
+    {
+      "sourceId": "mcm-bn--",
+      "path": "books/bn/বঙ্কিমচন্দ্র চট্টোপাধ্যায়/কপালকুণ্ডলা.md",
+      "languageBase": "bn",
+      "locale": "bn",
+      "gitBlobSha1": "579f36bc65b6fc36e22d21cae170212e89cdeb01",
+      "sizeBytes": 404090
+    },
+    {
+      "sourceId": "mcm-add-bn-e9ae6259",
+      "path": "books/bn/রবীন্দ্রনাথ ঠাকুর/গীতাঞ্জলি.md",
+      "languageBase": "bn",
+      "locale": "bn",
+      "gitBlobSha1": "20be05948cd6663bf0d95d7019a0a936dde9ad77",
+      "sizeBytes": 172009
+    },
+    {
+      "sourceId": "mcm-add-bn-5c15bd5e",
+      "path": "books/bn/শরৎচন্দ্র চট্টোপাধ্যায়/দেবদাস.md",
+      "languageBase": "bn",
+      "locale": "bn",
+      "gitBlobSha1": "1063d2139374d529d11ede135e30d4418c81a31c",
+      "sizeBytes": 401353
+    },
+    {
+      "sourceId": "mcm-cs-babi-ka",
+      "path": "books/cs/Božena Němcová/Babička.md",
+      "languageBase": "cs",
+      "locale": "cs",
+      "gitBlobSha1": "d56b34f8644b8da172291ac4467f49d9c422e423",
+      "sizeBytes": 477569
+    },
+    {
+      "sourceId": "mcm-add-cs-a4bf5634",
+      "path": "books/cs/Karel Čapek/R.U.R.md",
+      "languageBase": "cs",
+      "locale": "cs",
+      "gitBlobSha1": "4228c6a0f91c45992207540417edd532531952de",
+      "sizeBytes": 124225
+    }
+  ]
+}

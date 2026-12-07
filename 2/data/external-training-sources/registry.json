@@ -165,6 +165,20 @@
         "coverageSemantics": "catalog-evidence-only-not-import-receipt",
         "verifiedPublishedLocales": [
           {
+            "languageTag": "ar",
+            "baseLanguage": "ar",
+            "title": "Common Voice Scripted Speech 27.0 - Arabic",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5wom3z00ceo107guxtg4xa",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wom3z00ceo107guxtg4xa",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "validatedSentenceCount": 59439,
+            "totalSentenceCount": 1801562,
+            "imported": false
+          },
+          {
             "languageTag": "cs",
             "baseLanguage": "cs",
             "title": "Common Voice Scripted Speech 27.0 - Czech",

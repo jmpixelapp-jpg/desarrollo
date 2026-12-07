@@ -102,11 +102,12 @@ function rng(seed: number): () => number {
 }
 function permittedNarrativeCorpusLicense(licenseId: string): boolean {
   const normalized = licenseId.trim().toLowerCase();
-  return Boolean(normalized) &&
-    !/unknown|unverified|proprietary|non[-_ ]?commercial|no[-_ ]?derivatives|cc[-_ ]?by[-_ ]?(nc|nd)/u.test(normalized);
+  return normalized === "cc0-1.0" || normalized === "public-domain";
 }
 function excludedNarrativeCorpusSource(sourceId: string): boolean {
-  return /common[\s_-]?voice|mozilla|litbank|story[\s_-]?spark\s?qa/iu.test(sourceId);
+  const normalized = sourceId.toLowerCase().replace(/[^a-z0-9]/gu, "");
+  return normalized.includes("commonvoice") || normalized.includes("mozilla") ||
+    normalized.includes("litbank") || normalized.includes("storysparkqa");
 }
 function hasRightsReviewedExternalManifest(example: NarrativeNeuralExample): boolean {
   const external = example as NarrativeNeuralExample & {

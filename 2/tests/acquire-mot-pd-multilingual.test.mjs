@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildRows,splitFor,MOT_SOURCES,MOT_SPLITS} from "../scripts/acquire-mot-pd-multilingual.mjs";
+
+const source=MOT_SOURCES.find(x=>x.tag==="el");
+const doc={
+ content_type:"article",site_language:"ell",
+ url:"https://www.voanews.com/a/example/123.html",
+ paragraphs:[
+  "Αυτή είναι μια αρκετά μεγάλη πρώτη παράγραφος ειδήσεων που περιέχει πραγματικό ελληνικό κείμενο για τη δοκιμή της συνέχειας.",
+  "Η δεύτερη παράγραφος συνεχίζει το άρθρο και παρέχει πρόσθετες πληροφορίες για το γεγονός και το ιστορικό του.",
+  "Η τρίτη παράγραφος περιλαμβάνει περισσότερες λεπτομέρειες και ολοκληρώνει το μικρό δείγμα κειμένου που χρησιμοποιείται στη δοκιμή."
+ ]
+};
+
+test("MOT registry covers the eight missing base languages and uses pinned release assets",()=>{
+ assert.deepEqual(MOT_SOURCES.map(x=>x.tag),["el","fa","id","ko","th","tr","ur","vi"]);
+ assert.equal(new Set(MOT_SOURCES.map(x=>x.asset)).size,8);
+ assert.deepEqual(MOT_SPLITS,["train","dev","test"]);
+});
+
+test("MOT document is mapped to a single deterministic held-out split",()=>{
+ const a=splitFor("el:article-123"),b=splitFor("el:article-123");
+ assert.equal(a,b);
+ assert.ok(MOT_SPLITS.includes(a));
+});
+
+test("creates Greek article-continuation examples with public-domain and CC BY 4.0 provenance",()=>{
+ const result=buildRows(doc,source,"article-123","a".repeat(64));
+ assert.ok(result);
+ assert.equal(result.rows.length,2);
+ assert.equal(result.split,splitFor("el:article-123"));
+ for(const row of result.rows){
+  assert.equal(row.task,"generation");
+  assert.equal(row.sourceLanguageTag,"el");
+  assert.equal(row.targetLanguageTag,"el");
+  assert.equal(row.provenance.rightsBasis,"public-domain");
+  assert.equal(row.provenance.collectionLicense,"CC BY 4.0");
+  assert.equal(row.provenance.sha256,"a".repeat(64));
+  assert.equal(row.provenance.sourceUrl,doc.url);
+  assert.equal(row.supervision.reviewStatus,"machine-derived");
+ }
+});
+
+test("rejects non-article, wrong-language, and short documents",()=>{
+ assert.ok(!buildRows({...doc,content_type:"photo"},source,"x","a".repeat(64))?.length);
+ assert.ok(!buildRows({...doc,site_language:"eng"},source,"x","a".repeat(64))?.length);
+ assert.ok(!buildRows({...doc,paragraphs:["short","also short"]},source,"x","a".repeat(64))?.length);
+});

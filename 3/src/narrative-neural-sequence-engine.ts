@@ -430,6 +430,8 @@ export class NarrativeNeuralSequenceEngine {
     };
     for(const ex of examples){
       validate(ex,split==="calibration"?"calibration":"evaluation");
+      invariant(this.supportsLanguageVariant(ex.language,ex.variant),
+        "Holdout incluye una variante no entrenada: "+ex.language+"/"+ex.variant);
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/"+split+" por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const matched=this.predict(ex.task,ex.text,0).label===ex.label;if(matched)correct+=1;

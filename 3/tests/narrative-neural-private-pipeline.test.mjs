@@ -99,6 +99,12 @@ test("runs the private external narrative pipeline through weak labels, eight-he
     const report = await readFile(reportPath, "utf8");
     const checkpoint = await readFile(checkpointPath, "utf8");
     const weakPackage = await readFile(weakPackagePath, "utf8");
+    const weakReport = JSON.parse(weakPackage);
+    assert.equal(weakReport.coverageByLanguageVariant["es/es-ES"].sourceFragments, 20);
+    for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
+      const counts = weakReport.coverageByLanguageVariant["es/es-ES"].byTask[task];
+      assert.equal(counts.signalPresent + counts.signalAbsent, 20);
+    }
     assert.deepEqual(JSON.parse(report).examples, { total: 160, train: 128, calibration: 16, test: 16 });
     assert.doesNotMatch(report, /Captain Vega said yesterday/u);
     assert.doesNotMatch(checkpoint, /Captain Vega said yesterday/u);

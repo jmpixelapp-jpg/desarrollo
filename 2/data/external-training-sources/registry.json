@@ -319,6 +319,52 @@
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
       }
+    },
+    {
+      "datasetId": "eltec-rom",
+      "datasetUrl": "https://github.com/COST-ELTeC/ELTeC-rom/tree/v0.9.0",
+      "verifiedRelease": "v0.9.0",
+      "pinnedRevision": "d88f336cbe1606d804621f8c7a5d5eb7b1e3176d",
+      "pinnedTree": "2b9689ecc258982f43a954222e5f05f27253c738",
+      "use": "Romanian long-form literature acquisition and private external-text preparation; attribution retained",
+      "languageCoverage": [
+        "ro"
+      ],
+      "licenseEvidence": {
+        "collectionReadme": "https://github.com/COST-ELTeC/ELTeC-rom/blob/v0.9.0/README.md",
+        "underlyingTextRights": "public-domain-claim-by-source",
+        "markupLicense": "CC-BY-4.0",
+        "markupLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "reviewStatus": "source-claim-and-document-license-verified; jurisdictional public-domain status requires local legal review"
+      },
+      "allowedUses": [
+        "private acquisition",
+        "text extraction",
+        "Unicode preparation",
+        "deduplication",
+        "quality audit",
+        "private development and training when license obligations are met"
+      ],
+      "requires": [
+        "exact pinned release v0.9.0, commit and tree SHA",
+        "per-file Git blob SHA-1 and byte-size verification",
+        "README hash and license-claim verification",
+        "per-file TEI xml:lang=ro and CC-BY-4.0 availability licence",
+        "source attribution retained in every record and aggregate report",
+        "SHA-256 of original file and extracted text"
+      ],
+      "restrictions": [
+        "Never count these external works as project-owned DATA-30 originals or human-authored project content",
+        "Never infer Romanian regional variant coverage from base language ro",
+        "Never treat extracted paragraphs as semantic gold labels or proof of comprehension",
+        "Never commit raw source texts, OCR or private training JSONL",
+        "The source README public-domain declaration is not an independent legal opinion for every jurisdiction",
+        "Respect CC-BY-4.0 attribution for the TEI textual markup and derived uses"
+      ],
+      "privateOutput": ".private-training-corpus/eltec-rom/v0.9.0/",
+      "data30InventoryEffect": "none-external-source-only",
+      "productRuntimeIntake": false,
+      "status": "release-pinned-source-adapter-and-tests-in-progress"
     }
   ],
   "storage": {

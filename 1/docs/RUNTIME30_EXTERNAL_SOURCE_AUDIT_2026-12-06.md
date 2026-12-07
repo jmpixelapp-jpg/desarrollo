@@ -324,3 +324,14 @@ La misma ejecución produjo perfiles estadísticos y checkpoints neuronales/espe
 La métrica de cobertura de vocabulario del checkpoint neuronal anterior reveló huecos importantes en escrituras de gran inventario de caracteres (especialmente chino, japonés y coreano). En main se elevó el límite del vocabulario del pipeline de 128 a 4.096 entradas; la nueva configuración está pendiente de CI y de un ciclo real antes de validar la mejora.
 
 La evaluación del entrenamiento es autosupervisada y de predicción de siguiente grafema. No constituye validación lingüística humana, comprensión semántica gold ni aceptación de variantes regionales.
+
+
+## Addendum de evidencia — 2026-12-07
+
+La ejecución posterior [#47738179735](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47738179735) terminó con éxito en el commit `be934aaf1a11ed97fdb0842f36e9336e8e35d97a`. Confirmó 136 entradas adquiridas/validadas del registro, entrenamiento estadístico y neuronal en 30/30 idiomas base, y preentrenamiento especialista en 30/30. El job eliminó los datos y artefactos temporales al finalizar.
+
+La misma ejecución midió el vocabulario neuronal de 4.096: cobertura por ocurrencia 99,80 %, cobertura de caracteres distintos 77,54 %, con brechas destacadas en coreano (64,2 %), griego (71,9 %), chino (72,1 %) y japonés (75,6 %). El detalle por idioma está en [RUNTIME30_NEURAL_VOCABULARY_COVERAGE.md](RUNTIME30_NEURAL_VOCABULARY_COVERAGE.md).
+
+Después de esa medición, el límite de vocabulario y el presupuesto de entrenamiento se elevaron a 8.192 en `main`, con pruebas de límite. La validación y reejecución de entrenamiento de esa configuración quedan pendientes; no atribuirle todavía mejoras.
+
+El workflow confirma que no había almacén privado cifrado configurado: el checkpoint neuronal y el bundle multi-motor fueron temporales y se eliminaron. La persistencia recuperable entre ejecuciones continúa pendiente. La ejecución no acredita entrenamiento independiente ni aceptación de las 97 variantes.

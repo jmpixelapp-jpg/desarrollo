@@ -95,7 +95,7 @@ jobs:
           set -euo pipefail
           CHECKPOINT_SCRIPT="1/scripts/runtime30-private-checkpoint-store.mjs"
           PREVIOUS_BUNDLE="$TEMP_TRAINING_DIR/previous-checkpoint-bundle.json"
-          TRAIN_ARGS=(--max-code-points=120000 --output="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.json")
+          TRAIN_ARGS=(--max-code-points=12000 --output="$TEMP_TRAINING_DIR/runtime30-character-ngram-profile.json")
           CONFIGURED=0
           for value in "$RUNTIME30_CHECKPOINT_STORE_URL" "$RUNTIME30_CHECKPOINT_STORE_TOKEN" "$RUNTIME30_CHECKPOINT_ENCRYPTION_KEY"; do
             if [ -n "$value" ]; then CONFIGURED=$((CONFIGURED+1)); fi

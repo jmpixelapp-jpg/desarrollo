@@ -2,7 +2,7 @@ name: Motor Literario TypeScript
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "base de datos/Motor-Literario/**"
       - ".github/workflows/motor-literario-typescript.yml"

@@ -1,4 +1,5 @@
 ## 2026-12-07 — ejecución simultánea RUNTIME-30 y ajuste de inferencia neuronal
+- Commit `a974ebb36b8e9b460ab8b1b04774dc49dbebd645` / `a91d25cff79b07d4d60bada537d712df469239c3`: el reporte privado del entrenador ahora contabiliza etiquetas regionales exactas observadas en la allowlist (p. ej. `en-AU`, `en-US`, `zh-Hant`) sin atribuirles entrenamiento independiente. El estado de variantes queda explícito como `not-trained-separately`: actualmente todos los documentos se asignan a los 30 perfiles base. El esquema del reporte sube a 1.7.0 y las pruebas comprueban esa frontera para evitar declarar cobertura de las 97 variantes por simple presencia de locale.
 - README actualizado en commit `b1dffe66ac61db9d87155daac67eceaaa440010b`: corregidas las referencias vigentes que confundían 30 idiomas con 30 fuentes, documentadas las 141 entradas del registro actual y acreditado el entrenamiento v0.4.0 con el workflow real. Se conserva la nota de que esta tanda no añadió ni modificó fuentes.
 
 ### Evidencia de entrenamiento real consultada

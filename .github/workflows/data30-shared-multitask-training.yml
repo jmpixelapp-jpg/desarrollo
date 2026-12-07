@@ -69,7 +69,6 @@ jobs:
           done
           echo "Checkpoint exists on the ephemeral runner and will not be published."
           echo "Checkpoint SHA256: $(sha256sum "$CHECKPOINT" | cut -d' ' -f1)"
-          cp "$RUNNER_TEMP/data30/training.log" "$RUNNER_TEMP/data30/training-summary.log"
 
       - name: Publish aggregate training evidence only
         uses: actions/upload-artifact@v4

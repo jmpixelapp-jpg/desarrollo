@@ -220,7 +220,7 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Derechos\/procedencia|Corpus externo bloqueado/u);
 });
 
-test("admits PD/CC0 external sources and blocks other licenses or excluded providers in this cycle",()=>{
+test("admits independently reviewed commercial licenses and blocks NC/ND or excluded sources",()=>{
   const makeExternal=(licenseId="CC0-1.0")=>({
     ...train[0],
     id:"external-"+licenseId,
@@ -233,12 +233,11 @@ test("admits PD/CC0 external sources and blocks other licenses or excluded provi
       method:"fixture exact-variant review",evidenceUrl:"https://example.org/variant"},
     annotationProvenance:externalAnnotationFixture()
   });
-  const cc0=makeExternal();
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([cc0,...train.slice(1)],{allowSyntheticTestData:true}));
-  const publicDomain=makeExternal("public-domain");
-  publicDomain.rightsManifest=externalRightsFixture("public-domain");
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([publicDomain,...train.slice(1)],{allowSyntheticTestData:true}));
-  for(const licenseId of ["CC-BY-4.0","CC-BY-SA-4.0","CC-BY-NC-4.0","CC-BY-ND-4.0"]){
+  for(const licenseId of ["CC0-1.0","public-domain","CC-BY-4.0","CC-BY-SA-4.0"]){
+    const admitted=makeExternal(licenseId);
+    assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([admitted,...train.slice(1)],{allowSyntheticTestData:true}));
+  }
+  for(const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]){
     const restricted=makeExternal(licenseId);
     assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
       /Corpus externo bloqueado/u);
@@ -246,9 +245,12 @@ test("admits PD/CC0 external sources and blocks other licenses or excluded provi
   const mit=makeExternal();
   mit.rightsManifest.annotationLicenseId="MIT";
   mit.rightsManifest.rightsLayers[3].licenseId="MIT";
+  mit.rightsManifest.attributionRequired=true;
+  mit.rightsManifest.attributionText="Copyright holder and MIT permission notice";
+  mit.rightsManifest.rightsLayers[3].attributionRequired=true;
+  mit.rightsManifest.rightsLayers[3].attributionText="Copyright holder and MIT permission notice";
   mit.annotationProvenance={...externalAnnotationFixture(),licenseId:"MIT"};
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Corpus externo bloqueado|etiquetas externas/u);
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([mit,...train.slice(1)],{allowSyntheticTestData:true}));
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
@@ -258,7 +260,8 @@ test("admits PD/CC0 external sources and blocks other licenses or excluded provi
   const unreviewed=makeExternal();delete unreviewed.rightsManifest;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
     /Manifiesto de derechos|revisión independiente|Corpus externo bloqueado/u);
-});test("samples tokens across the beginning, middle and end of long narrative documents",()=>{
+});
+test("samples tokens across the beginning, middle and end of long narrative documents",()=>{
   const text=Array.from({length:200},(_,i)=>"token"+i).join(" ");
   const sampled=sampleNarrativeSequenceTokens(text,8);
   assert.equal(sampled.length,8);

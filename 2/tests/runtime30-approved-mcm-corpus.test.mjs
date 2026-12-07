@@ -159,7 +159,7 @@ test("DATA-242 selects only MCM books already present in Area 1 allowlist", () =
   const selected = selectArea1McmAllowlist(makeArea1Registry(source), TARGET_REGISTRY, { strictCounts: false });
   assert.equal(selected.sources.length, 1);
   assert.equal(selected.sources[0].sourceId, source.sourceId);
-  assert.equal(selected.target.languageCount, 30);
+  assert.equal(selected.target.bases.size, 30);
   assert.equal(selected.target.tags.size, 97);
 });
 
@@ -170,10 +170,11 @@ test("DATA-242 blocks a source that is not in Area 1 CC0/public-domain scope", (
     /fuera de la allowlist\/pin\/licencia/u
   );
   assert.throws(
-    () => selectArea1McmAllowlist(makeArea1Registry(makeSource()), TARGET_REGISTRY, {
-      strictCounts: false,
-      neuralTrainingAllowed: false
-    }),
+    () => selectArea1McmAllowlist(
+      makeArea1Registry(makeSource(), { neuralTrainingAllowed: false }),
+      TARGET_REGISTRY,
+      { strictCounts: false }
+    ),
     /allowlist vigente/u
   );
 });

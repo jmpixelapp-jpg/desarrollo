@@ -73,6 +73,20 @@ test("trains on every token of long documents with full-sequence BPTT",()=>{
   assert.ok(Number.isFinite(report.finalTrainingLoss));
 });
 
+test("direct prediction processes complete narratives independently of inference chunk size",()=>{
+  const shortChunks=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:4402
+  });
+  const largeChunks=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:32,epochs:1,seed:4402
+  });
+  const longText=Array.from({length:120},(_,index)=>"Mara recordó el acontecimiento y siguió la pista número "+index+".").join(" ");
+  assert.deepEqual(
+    shortChunks.predict("event",longText,0).alternatives,
+    largeChunks.predict("event",longText,0).alternatives
+  );
+});
+
 test("evaluates holdout by task, language and variant without reusing training works",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:45});
   const metrics=model.evaluate(holdout);

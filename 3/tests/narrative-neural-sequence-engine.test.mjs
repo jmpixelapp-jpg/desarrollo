@@ -192,6 +192,18 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   artifact.recurrentWeights=[[NaN]];
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact),/Pesos recurrentes inválidos/u);
 });
+test("rejects checkpoints that omit a narrative head or contain non-canonical labels",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:4811
+  });
+  const missingHead=JSON.parse(JSON.stringify(model.exportArtifact()));
+  delete missingHead.heads.causal;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(missingHead),/exactamente las ocho cabezas/u);
+  const unsortedLabels=JSON.parse(JSON.stringify(model.exportArtifact()));
+  unsortedLabels.heads.event.labels.reverse();
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(unsortedLabels),/cabeza neuronal secuencial inválida/u);
+});
+
 test("refuses incomplete task coverage and external data without rights evidence",()=>{
   const incomplete=Array.from({length:16},(_,index)=>example("incomplete-"+index,"character",index%2===0?"class-a":"class-b"));
   assert.throws(()=>NarrativeNeuralSequenceEngine.train(incomplete,{allowSyntheticTestData:true}),/Faltan tareas o clases/u);

@@ -8,7 +8,7 @@ import {
 
 const date = "2026-12-07";
 const teiXml = '<?xml version="1.0"?><TEI><teiHeader><fileDesc><titleStmt><title>Header title</title></titleStmt></fileDesc></teiHeader><text><body><p>Fortunata entered the crowded room and remembered the promise made the previous evening.</p><p>Jacinta watched carefully from the doorway.</p></body></text></TEI>';
-const metadataXml = '<object><generic><generated><textgridUri>textgrid:40wrh.0</textgridUri><revision>0</revision></generated></generic></object>';
+const metadataXml = '<object><generic><generated><textgridUri>textgrid:abcde.0</textgridUri><revision>0</revision></generated></generic></object>';
 const hash = value => createHash("sha256").update(value, "utf8").digest("hex");
 function review(id) {
   return { status: "approved", reviewerReference: "DATA148-" + id, reviewedAt: date,
@@ -23,15 +23,15 @@ function manifest() {
     provider: "CoNSSA / TextGrid Repository", jurisdiction: "Brazil",
     retrievedAt: "2026-12-07T12:00:00Z", projectEvidenceUrl: "https://example.org/project",
     records: [{
-      sourceRecordId: "conssa-record-1", documentId: "textgrid-40wrh",
+      sourceRecordId: "conssa-record-1", documentId: "textgrid-abcde",
       canonicalWorkId: "galdos-fortunata-jacinta",
-      pid: "hdl:21.11113/0000-000F-793C-7", textgridUri: "textgrid:40wrh.0", revision: 0,
+      pid: "hdl:21.11113/0000-0000-0000-0000-0000-0000", textgridUri: "textgrid:abcde.0", revision: 0,
       expectedTeiSha256: hash(teiXml), expectedMetadataSha256: hash(metadataXml),
       title: "Fortunata y Jacinta", creator: "Benito Pérez Galdós",
       baseLanguage: "es", languageTag: "es",
-      sourceUrl: "https://textgridrep.org/browse/40wrh.0",
-      objectUrl: "https://textgridlab.org/1.0/tgcrud/rest/textgrid:40wrh.0/data",
-      metadataEvidenceUrl: "https://textgridlab.org/1.0/tgcrud/rest/textgrid:40wrh.0/metadata",
+      sourceUrl: "https://example.org/conssa-fixture",
+      objectUrl: "https://textgridlab.org/1.0/tgcrud/rest/textgrid:abcde.0/data",
+      metadataEvidenceUrl: "https://textgridlab.org/1.0/tgcrud/rest/textgrid:abcde.0/metadata",
       textLicenseId: "PDM-1.0", teiLicenseId: "CC-BY-4.0",
       metadataLicenseId: "CC-BY-4.0", workLicenseId: "PUBLIC-DOMAIN",
       workRightsEvidenceUrl: "https://example.org/work-rights",
@@ -70,7 +70,7 @@ test("acquires only exact pinned, separately reviewed CoNSSA revisions", async (
   const mock = mockFetch();
   const result = await acquireCoNSSATextGridRecords(manifest(), { fetchImpl: mock.fetchImpl });
   assert.equal(mock.calls.length, 2);
-  assert.ok(mock.calls.every(url => url.startsWith("https://textgridlab.org/1.0/tgcrud/rest/textgrid:40wrh.0/")));
+  assert.ok(mock.calls.every(url => url.startsWith("https://textgridlab.org/1.0/tgcrud/rest/textgrid:abcde.0/")));
   assert.equal(result.records.length, 1);
   assert.equal(result.records[0].datasetId, "textgrid-conssa");
   assert.equal(result.records[0].datasetVersion, "conssa-v2-pinned");
@@ -105,7 +105,7 @@ test("rejects metadata that does not identify the exact TextGrid revision", asyn
 test("rejects canonical-work leakage across train and test partitions", async () => {
   const data = manifest();
   const second = { ...data.records[0], sourceRecordId: "conssa-record-2",
-    documentId: "textgrid-40wrh-copy", sequenceIndex: 1, split: "test" };
+    documentId: "textgrid-abcde-copy", sequenceIndex: 1, split: "test" };
   data.records.push(second);
   const mock = mockFetch();
   await assert.rejects(() => acquireCoNSSATextGridRecords(data, { fetchImpl: mock.fetchImpl }),

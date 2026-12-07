@@ -46,6 +46,8 @@ OASST1 es Apache-2.0 y queda aprobado solo como material auxiliar de entrenamien
 
 ## Validación real — workflow #47949116584
 
+Informe agregado y cobertura conjunta: [DATA-184 + DATA-186](../reports/data184-data186-auxiliary-training-coverage-2026-12-07.json).
+
 **Estado:** SUCCESS — 7 de diciembre de 2026. Descarga, lectura, preparación y limpieza privada completadas.
 
 - Archivo train: 39.516.251 bytes; SHA-256 `bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e` verificado.

@@ -205,6 +205,27 @@ test("allows exact catalogue variants to reach the specialist runtime",async()=>
 });
 
 
+test("preserves explicit abstention across every catalogued language variant and all nine specialist layers",async()=>{
+ const engine=new Runtime30LanguageDocumentSpecialistEngine();
+ const layers=["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","cultural-pragmatics","idioms","ambiguity"];
+ let checked=0;
+ for(const language of LANGUAGE_CATALOG){
+  for(const languageTag of [language.tag,...language.variants]){
+   const result=await engine.analyze({
+    text:"A neutral sentence used only to verify safe runtime coverage.",
+    languageTag,
+    requestedLayers:layers,
+   });
+   assert.equal(result.engine,"linguistic-specialist",languageTag);
+   assert.equal(result.evidence.length,layers.length,languageTag);
+   assert.ok(result.evidence.every(item=>item.status==="unavailable"),languageTag);
+   assert.ok(result.evidence.every((item,index)=>item.layer===layers[index]),languageTag);
+   checked++;
+  }
+ }
+ assert.equal(checked,97);
+});
+
 test("consumes private corpus pretraining as provisional distributional evidence only",async()=>{
  const text="The quiet cat follows the old road.";
  const corpusPretraining=trainRuntime30SpecialistCorpusProfiles([

@@ -30,14 +30,14 @@ function sourceModel(origin,variants){
       for(let i=0;i<2;i+=1){
         const provenance={origin,sourceId:origin==="external-corpus"?"approved-pd-fixture":"project-fixture",
           workId:origin+"-"+language+"-"+task+"-"+i,release:"1.0.0",
-          licenseId:origin==="external-corpus"?"public-domain":"project-created-internal",rightsVerified:true,
+          licenseId:origin==="external-corpus"?"CC0-1.0":"project-created-internal",rightsVerified:true,
           ...(origin==="external-corpus"?{rightsEvidenceUrl:"https://example.org/rights/public-domain"}:{}),
           purpose:"training",split:"train"};
         examples.push({id:origin+":"+language+":"+task+":"+i,task,
           text:"Narrative sequence training example "+task+" "+i,label:i===0?"label-a":"label-b",
           language,variant,provenance,
           ...(origin==="external-corpus"?{annotationProvenance:{status:"source-annotation",method:"fixture annotation",
-            licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/public-domain"}}:{})});
+            licenseId:"CC0-1.0",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/public-domain"}}:{})});
       }
     }
   }

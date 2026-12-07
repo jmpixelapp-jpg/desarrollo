@@ -384,9 +384,37 @@ export function validateExamplesV2(examples, catalog, options = {}) {
       if (missingSource.length || missingTarget.length) throw new Error("Cobertura 97 tags incompleta en " + task + ".");
     }
   }
+  const coverageByTask = {};
+  const representedBaseLanguages = new Set();
+  const representedExactTags = new Set();
+  for (const task of TASKS_V2) {
+    const sourceTags = [...sourceByTask.get(task)].sort();
+    const targetTags = [...targetByTask.get(task)].sort();
+    const sourceBases = [...new Set(sourceTags.map(tag => tagMap.get(tag).baseLanguage))].sort();
+    const targetBases = [...new Set(targetTags.map(tag => tagMap.get(tag).baseLanguage))].sort();
+    for (const tag of [...sourceTags, ...targetTags]) representedExactTags.add(tag);
+    for (const base of [...sourceBases, ...targetBases]) representedBaseLanguages.add(base);
+    coverageByTask[task] = Object.freeze({
+      exampleCount: normalized.filter(example => example.task === task).length,
+      sourceExactTags: sourceTags.length,
+      targetExactTags: targetTags.length,
+      sourceBaseLanguages: sourceBases.length,
+      targetBaseLanguages: targetBases.length,
+      sourceTags: Object.freeze(sourceTags),
+      targetTags: Object.freeze(targetTags),
+      sourceBaseLanguageCodes: Object.freeze(sourceBases),
+      targetBaseLanguageCodes: Object.freeze(targetBases)
+    });
+  }
   return Object.freeze({
     examples: normalized, taskCount: foundTasks.size, exampleCount: normalized.length,
-    baseLanguageCount: baseLanguages.length, tagCount: tagMap.size
+    catalogBaseLanguageCount: baseLanguages.length,
+    catalogExactTagCount: tagMap.size,
+    representedBaseLanguageCount: representedBaseLanguages.size,
+    representedExactTagCount: representedExactTags.size,
+    representedBaseLanguages: Object.freeze([...representedBaseLanguages].sort()),
+    representedExactTags: Object.freeze([...representedExactTags].sort()),
+    coverageByTask: Object.freeze(coverageByTask)
   });
 }
 export function createTrainingPlanV2(examples, options = {}) {
@@ -447,8 +475,13 @@ export function trainData30MultiTaskV2(examples, catalog, options = {}) {
       trainedAt: new Date().toISOString(),
       trainingMode: plan.mode,
       activeTasks: [...plan.activeTasks],
-      baseLanguageCount: validation.baseLanguageCount,
-      targetTagCount: validation.tagCount,
+      baseLanguageCount: validation.representedBaseLanguageCount,
+      catalogBaseLanguageCount: validation.catalogBaseLanguageCount,
+      targetTagCount: validation.representedExactTagCount,
+      catalogExactTagCount: validation.catalogExactTagCount,
+      representedBaseLanguages: validation.representedBaseLanguages,
+      representedExactTags: validation.representedExactTags,
+      coverageByTask: validation.coverageByTask,
       trainingExampleCount: validation.exampleCount,
       embeddingSize: config.embeddingSize,
       vocabularySize: vocabulary.tokens.length,
@@ -544,7 +577,7 @@ export async function trainFromJsonlFileV2(inputPath, options = {}) {
 }
 async function main(argv = process.argv.slice(2)) {
   if (argv.includes("--help")) {
-    process.stdout.write("DATA-30 engine v0.2 experimental\nUso: node scripts/data30-multitask-neural-engine-v2.mjs <training.jsonl> [--epochs=N] [--embedding-size=N] [--learning-rate=N] [--require-all-tags] [--require-all-base-languages]\n");
+    process.stdout.write("DATA-30 engine v0.2 experimental\nUso: node scripts/data30-multitask-neural-engine-v2.mjs <training.jsonl> [--epochs=N] [--embedding-size=N] [--max-vocabulary=N] [--max-source-tokens=N] [--max-target-tokens=N] [--learning-rate=N] [--require-all-tags] [--require-all-base-languages]\n");
     return;
   }
   const input = argv.find(value => !value.startsWith("--"));
@@ -556,6 +589,9 @@ async function main(argv = process.argv.slice(2)) {
   const result = await trainFromJsonlFileV2(input, {
     epochs: numeric("--epochs", DEFAULTS.epochs),
     embeddingSize: numeric("--embedding-size", DEFAULTS.embeddingSize),
+    maxVocabulary: numeric("--max-vocabulary", DEFAULTS.maxVocabulary),
+    maxSourceTokens: numeric("--max-source-tokens", DEFAULTS.maxSourceTokens),
+    maxTargetTokens: numeric("--max-target-tokens", DEFAULTS.maxTargetTokens),
     learningRate: numeric("--learning-rate", DEFAULTS.learningRate),
     requireAllTasks: !argv.includes("--allow-task-subset"),
     requireAllTags: argv.includes("--require-all-tags"),

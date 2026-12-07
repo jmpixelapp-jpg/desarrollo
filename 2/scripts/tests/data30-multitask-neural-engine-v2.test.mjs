@@ -65,6 +65,14 @@ test("trains a sequence-aware shared encoder with task-specific heads and finite
   assert.equal(checkpoint.metadata.architecture, "shared-sequence-aware-tanh-rnn-with-task-specific-output-heads");
   assert.equal(checkpoint.metadata.trainingDataIsSynthetic, true);
   assert.equal(checkpoint.metadata.trainingMode, "shared-parameter-multitask-v2");
+  assert.equal(checkpoint.metadata.catalogBaseLanguageCount, 2);
+  assert.equal(checkpoint.metadata.baseLanguageCount, 2);
+  assert.equal(checkpoint.metadata.catalogExactTagCount, 3);
+  assert.equal(checkpoint.metadata.targetTagCount, 3);
+  assert.equal(checkpoint.metadata.coverageByTask["regional-variant"].sourceExactTags, 1);
+  assert.equal(checkpoint.metadata.coverageByTask["regional-variant"].sourceTags[0], "es-MX");
+  assert.equal(checkpoint.metadata.coverageByTask["translation"].exampleCount, 1);
+  assert.equal(checkpoint.metadata.coverageByTask["translation"].sourceBaseLanguages, 1);
   assert.equal(checkpoint.metrics.length, 2);
   for (const row of checkpoint.metrics) {
     assert.deepEqual(row.activeTasks, TASKS_V2);

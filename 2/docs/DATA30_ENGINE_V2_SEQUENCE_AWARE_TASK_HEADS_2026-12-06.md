@@ -50,3 +50,8 @@ El run inicial [47724647770](https://github.com/jmpixelapp-jpg/desarrollo/action
 ## Revalidación CI — motor v0.2
 
 El commit `72d529f78a275702ef48e26165457ddb9ec8db93` pasó [DATA-30 strict validation run 47724975791](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724975791): sintaxis aprobada y suite estándar **1.344 pruebas aprobadas, 0 fallidas**. Esto valida ejecución de la suite y el ciclo de entrenamiento sobre fixtures unitarios; los fixtures se marcan explícitamente `trainingDataIsSynthetic=true` y no se integran en ningún corpus. No demuestra aprendizaje multilingüe, razonamiento ni comprensión. La integración Área 2→3 del mismo commit seguía en ejecución al último control; el workflow transversal estaba en cola/ejecución.
+
+
+## Actual coverage metadata correction
+
+A later regression review found v0.2 initially reported the catalog's 30 languages and 97 tags as if they were represented in the examples. Checkpoint metadata now separates `catalogBaseLanguageCount/catalogExactTagCount` from `baseLanguageCount/targetTagCount` actually observed across input/target rows, and records `coverageByTask` with source/target exact tags and base languages. CLI controls now expose max vocabulary, source-token and target-token limits. A passing test verifies that a small fixture reports only the two observed bases and three observed exact tags, never the full catalog.

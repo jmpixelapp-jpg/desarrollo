@@ -183,22 +183,52 @@ test("refuses incomplete task coverage and external data without rights evidence
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([invalid,...train.slice(1)],{allowSyntheticTestData:true}),/Corpus externo bloqueado/u);
 });
 
-test("admits verified CC0 and blocks CC-BY, non-commercial licenses and Common Voice",()=>{
-  const cc0={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-pd-fixture",licenseId:"CC0-1.0",
-    rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"},
-    rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()};
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([cc0,...train.slice(1)],{allowSyntheticTestData:true}));
-  const ccBy={...cc0,provenance:{...cc0.provenance,licenseId:"CC-BY-4.0"}};
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}),
-    /licencia no admitida/u);
-  const nonCommercial={...cc0,provenance:{...cc0.provenance,licenseId:"CC-BY-NC-4.0"}};
+test("admits commercially permitted CC-BY with layer reviews and blocks NC/ND or excluded sources",()=>{
+  const makeLayer=(layer,licenseId)=>({
+    layer,licenseId,evidenceUrl:"https://example.org/rights/"+layer,
+    rightsReview:{status:"approved",reviewerReference:"fixture-reviewer",reviewedAt:"2026-12-07",
+      method:"fixture legal review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+layer},
+    permissions:{training:true,evaluation:true,commercialUse:true}
+  });
+  const makeExternal=(licenseId="CC-BY-4.0")=>({
+    ...train[0],
+    provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"approved-source",
+      licenseId,rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/text"},
+    rightsManifest:{
+      provider:"approved-source",textLicenseId:licenseId,annotationLicenseId:"project-owned-internal",
+      jurisdiction:"Brazil",permissions:{training:true,evaluation:true,commercialUse:true},
+      privacyReview:{status:"approved"},
+      rightsLayers:[
+        {...makeLayer("text",licenseId),attributionRequired:true,attributionText:"Author and source"},
+        makeLayer("underlying-work","public-domain"),
+        makeLayer("transcription","CC0-1.0"),
+        makeLayer("annotation","project-owned-internal")
+      ]
+    },
+    annotationProvenance:{licenseId:"project-owned-internal",rightsVerified:true,
+      rightsEvidenceUrl:"https://example.org/rights/annotations",method:"project weak supervision",
+      reviewerReference:"automated-weak-supervision-v1",reviewedAt:"2026-12-07"}
+  });
+  const ccBy=makeExternal();
+  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}));
+  const nonCommercial=makeExternal("CC-BY-NC-4.0");
+  nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([nonCommercial,...train.slice(1)],{allowSyntheticTestData:true}),
     /licencia no admitida/u);
-  const mozilla={...cc0,provenance:{...cc0.provenance,sourceId:"mozilla-common-voice"}};
+  const noDerivatives=makeExternal("CC-BY-ND-4.0");
+  noDerivatives.rightsManifest.rightsLayers[0].licenseId="CC-BY-ND-4.0";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([noDerivatives,...train.slice(1)],{allowSyntheticTestData:true}),
+    /licencia no admitida/u);
+  const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Common Voice\/Mozilla excluidos/u);
+    /revisión independiente|excluida/u);
+  const litbank=makeExternal();litbank.provenance.sourceId="litbank";
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
+    /revisión independiente|excluida/u);
+  const unreviewed=makeExternal();delete unreviewed.rightsManifest;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
+    /revisión independiente/u);
 });
-
 test("samples tokens across the beginning, middle and end of long narrative documents",()=>{
   const text=Array.from({length:200},(_,i)=>"token"+i).join(" ");
   const sampled=sampleNarrativeSequenceTokens(text,8);

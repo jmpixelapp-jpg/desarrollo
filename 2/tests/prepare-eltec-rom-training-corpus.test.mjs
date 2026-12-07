@@ -160,7 +160,7 @@ test("DATA-241 prepara un candidato externo privado sin alterar el inventario DA
     minimumDocumentCodePoints: 1
   });
 
-  assert.equal(report.status, "prepared-external-training-candidate");
+  assert.equal(report.status, "prepared-external-literary-data-candidate");
   assert.equal(report.documentsPrepared, 1);
   assert.equal(report.manifestDocuments, 1);
   assert.equal(report.byBaseLanguage.ro, 1);
@@ -178,6 +178,8 @@ test("DATA-241 prepara un candidato externo privado sin alterar el inventario DA
   assert.equal(record.document.firstEditionYear, 1894);
   assert.equal(record.rights.collectionMarkupLicense, "CC-BY-4.0");
   assert.equal(record.rights.attributionRequired, true);
+  assert.match(record.rights.runtime30TrainingEligibility, /blocked-by-area1/u);
+  assert.match(report.runtime30TrainingEligibility, /blocked-by-area1/u);
   assert.match(record.rights.attribution, /ELTeC-rom/u);
   assert.match(record.content.sha256, /^[a-f0-9]{64}$/u);
   assert.match(record.text, /Un text românesc/u);

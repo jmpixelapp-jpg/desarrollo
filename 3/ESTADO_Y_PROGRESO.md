@@ -701,3 +701,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadida regresión para candidatos huérfanos en continuidad y diálogo. Se conserva la condición de no confirmar correferencia automáticamente.
 - Cambio de integridad estructural; no implica mejora medida de precisión lingüística.
 - Entrenamiento externo real sigue pendiente del paquete DATA-148 revisado de Área 2.
+
+
+## 2026-12-07 — validación profunda de coherencia global de referencias
+
+- El integrador global ahora valida IDs canónicos y únicos en parejas de entidades, claims, documentos, ciclos y patrones recíprocos; también comprueba que las señales requeridas no estén vacías.
+- Los contextos de cadenas indirectas validan finding/entity IDs, estado, claims enlazados y coherencia entre el estado sin claims y su lista vacía.
+- Añadidas pruebas de regresión para IDs vacíos, duplicados, ciclos incompletos y estados de cadena contradictorios.
+- La integración sigue tratando estas estructuras como señales pendientes; no las transforma en contradicciones ni confirma correferencias.
+- Este cambio es de integridad de datos/procedencia, no una mejora de precisión lingüística medida. DATA-148 y el entrenamiento externo siguen pendientes de entrega/revisión de Área 2.

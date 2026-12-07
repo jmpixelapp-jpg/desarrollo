@@ -39,9 +39,9 @@ test("accepts CC-BY texts and separately licensed MIT/CC-BY annotations",()=>{
  const mozilla=item("mozilla");
  mozilla.provenance.sourceId="mozilla-common-voice";
  mozilla.rightsManifest.provider="Mozilla Common Voice";
- assert.throws(()=>validateNarrativeNeuralExternalPackage([mozilla]),/Common Voice\/Mozilla están excluidos/u);
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([mozilla]),/Common Voice\/Mozilla excluidos/u);
  const commonVoice=item("common-voice");commonVoice.provenance.sourceId="fixture";commonVoice.rightsManifest.provider="Common Voice";
- assert.throws(()=>validateNarrativeNeuralExternalPackage([commonVoice]),/Common Voice\/Mozilla están excluidos/u);
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([commonVoice]),/Common Voice\/Mozilla excluidos/u);
 });
 
 test("rejects text without verified rights and evidence",()=>{

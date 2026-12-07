@@ -123,12 +123,9 @@ jobs:
           else
             echo "PD/CC0 narrative fragments/package not delivered; external training skipped without substituting synthetic data."
           fi
-      - name: Upload project-original multilingual model checkpoint and aggregate report
-        uses: actions/upload-artifact@v4
-        with:
-          name: comprension30-neural-multitask
-          path: |
-            3/artifacts/comprension30-neural-model.json
+      - name: Keep neural checkpoint and detailed report runner-local
+        if: always()
+        run: |
+          rm -f 3/artifacts/comprension30-neural-model.json \
             3/artifacts/comprension30-neural-training-report.json
-          if-no-files-found: error
-          retention-days: 30
+          echo "Runner-local checkpoint/report removed; public CI artifacts contain no model weights.";

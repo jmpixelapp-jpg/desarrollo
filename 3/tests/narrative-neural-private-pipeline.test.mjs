@@ -132,6 +132,7 @@ test("runs the private external narrative pipeline through weak labels, eight-he
     assert.equal(typeof localeCoverage.trainReadyForAllTasks, "boolean");
     assert.ok(Array.isArray(localeCoverage.trainTasksMissingClassCoverage));
     assert.deepEqual(JSON.parse(report).examples, { total: 160, train: 128, calibration: 16, test: 16 });
+    assert.deepEqual(JSON.parse(report).canonicalWorks, { total: 10, train: 8, calibration: 1, test: 1 });
     assert.doesNotMatch(report, /Captain Vega said yesterday/u);
     assert.doesNotMatch(checkpoint, /Captain Vega said yesterday/u);
     assert.match(weakPackage, /Captain Vega said yesterday/u);

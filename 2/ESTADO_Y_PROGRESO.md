@@ -2365,4 +2365,12 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Workflow canónico [#47754018866](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47754018866) terminó en success. En el commit de entrenamiento, la allowlist de Área 1 tenía 141 fuentes en 30 idiomas, incluidos los 102 registros MCM de DATA-242.
 - Entrenamiento neuronal real: 30/30 idiomas base, 1.432.486 puntos de código muestreados, 1.430.846 ejemplos, 1 época; holdout interno 3.057.068 ejemplos, NLL 3,40818; vocabulario 6.295.
 - Checkpoint temporal 2.213.216 bytes, SHA-256 `74456e342b5c20565117cb1f55efda200fe5442257bc87efe2e95be496bc74f9`; no hubo retención persistente acreditada.
-- Las 97 variantes no se entrenaron por separado ni hubo gold independiente. La CI de DATA-242 es preparación de datos, no ejecución de entrenamiento.
+- Las 97 variantes no se entrenaron por separado ni hubo gold independiente. La CI de DATA-242 es preparación de datos, no ejecución de entrenamiento. 
+## DATA-243 — cobertura de locales exactos en la allowlist RUNTIME-30 (2026-12-07)
+- Auditor: `scripts/audit-runtime30-allowlist-exact-locales.mjs`; comando `npm --prefix 2 run audit:runtime30-allowlist-locales`.
+- CI combinada: [#47923749509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47923749509) — **success**; pruebas DATA-242 8/8 y DATA-243 5/5, auditoría y adquisición privada completas.
+- Datos medidos de allowlist: 141 fuentes, 30/30 idiomas base; 126 registros con locale exacto del catálogo; 47/97 tags con al menos una fuente exacta y 50 sin evidencia exacta.
+- En el mismo workflow, DATA-242 verificó 102/102 obras MCM: 20.709.490 bytes, 16.781.355 puntos de código, 75.407 párrafos; staging eliminado.
+- El auditor es metadata-only y no prueba entrenamiento independiente ni aceptación de variantes. El entrenamiento canónico #47754018866 sí acredita el motor neuronal en 30/30 bases, pero declara explícitamente que no entrenó 97 variantes por separado ni tuvo gold independiente.
+- Check de integración general: los runs iniciados durante sucesivos commits fueron cancelados; no se contabilizan como aprobados. Se requiere una ejecución final sobre el commit estable de la PR.
+- Documento: [DATA-243](docs/DATA_243_RUNTIME30_ALLOWLIST_EXACT_LOCALE_COVERAGE_30_97.md).

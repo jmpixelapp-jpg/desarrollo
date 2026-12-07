@@ -27,6 +27,7 @@
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-184 — adquisición fijada de pares de instrucción Aya](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md)
 - [DATA-186 — adquisición OASST1 train-only para pares humanos](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md)
+- [Informe agregado de cobertura auxiliar DATA-184/DATA-186](reports/data184-data186-auxiliary-training-coverage-2026-12-07.json)
 
 **Adquisiciones reales DATA-184 + DATA-186:** Aya 79.918 pares (26/30); OASST1 49.176 pares (19/30). Unión auxiliar 27/30, faltan he/no/ro. OASST1 incluye 1.022 tags regionales explícitos (pt-BR/uk-UA). Ningún entrenamiento neuronal ejecutado.
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)

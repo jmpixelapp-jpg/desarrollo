@@ -414,8 +414,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 ## DATA-184 — guardia de tags exactos en entrenamiento Common Voice (2026-12-07)
 
-- El límite de entrenamiento exige la allowlist de tags exactos del catálogo DATA-30 (30 idiomas/97 variantes).
-- Rechaza tags fuera del catálogo, fallback no explícito y discrepancia entre `sourceLanguageCode` y `languageTag`.
-- Regresiones: tag válido, tag inventado, fallback y ausencia de allowlist.
+- El límite de entrenamiento exige la allowlist completa de exactamente 97 tags únicos del catálogo DATA-30 (30 idiomas base).
+- Rechaza tags fuera del catálogo, fallback no explícito, discrepancia entre `sourceLanguageCode` y `languageTag`, y allowlists ausentes o parciales.
+- Regresiones: tag válido, tag inventado, fallback, ausencia de allowlist y allowlist parcial.
 - Implementación y límites: [DATA-184](docs/DATA_184_COMMON_VOICE_EXACT_TAG_TRAINING_GUARD.md).
 - CI pendiente; no contar como integrado ni como adquisición/entrenamiento ejecutado.

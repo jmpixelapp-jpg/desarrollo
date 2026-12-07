@@ -2366,3 +2366,5 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - 7/7 pruebas específicas aprobadas; workflow 47915414613.
 - Estado de datos: externo, rumano base `ro`, staging temporal eliminado al finalizar. No persiste una copia privada, no se suma a inventario original y no se declara entrenamiento.
 - Siguiente brecha: almacenamiento privado persistente compatible con la política y contrato de consumo/entrenamiento de RUNTIME-30.
+### DATA-241 — gate RUNTIME-30
+La adquisición de ELTeC-ROM 95/95 está probada, pero no se entrena el motor con ella: la política actual de Área 1 deniega CC-BY-4.0 y no se ha completado la revisión jurídica del dominio público por obra. El source candidate remains external, not owned or gold.

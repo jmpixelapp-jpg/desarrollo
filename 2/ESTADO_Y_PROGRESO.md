@@ -2403,3 +2403,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - El resultado transversal global queda en fallo por tres pruebas del Área 1 (`runtime30-language-specialist-engine.test.mjs`): pretraining provisional esperado 9/obtenido 0; falta metadato `base-language-fallback`; alias noruegos `nb` esperado 2/obtenido 0. Área 1 no se tocó para no interferir con otros colaboradores.
 - Common Voice v27.0: 14 tags exactos con metadata CC0 (13 idiomas base), pero 0 paquetes descargados/importados y 0 modelos entrenados con esta ampliación. El downloader requiere API key MDC y aceptación de términos del titular.
 - Próximo paso operativo: ejecutar lote `he,nb-NO,nn-NO` con `MDC_API_KEY` configurada localmente; extraer solo `validated_sentences.tsv`; importar y entrenar BPE + RNN; guardar métricas privadas.
+
+## DATA-194 — nueva fuente CC0 y entrenamiento neuronal (2026-12-07)
+
+- Registro Tatoeba actualizado para autorizar solo la exportación CC0 actual, no el export general CC BY ni receipts históricos.
+- Se habilitó la importación fresca, trazabilidad por frase, mapeo base-only y entrenamiento BPE/RNN por fuente y versión.
+- Pruebas de política y planner agregadas; CI pendiente.
+- Descarga fresca: 0 ejecutada en esta sesión. No declarar modelos Tatoeba entrenados hasta disponer del reporte privado.
+- Ficha: [DATA-194](docs/DATA_194_TATOEBA_CC0_NEURAL_TRAINING.md).

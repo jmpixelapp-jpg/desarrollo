@@ -21,8 +21,8 @@ function fragment(index,split="train"){
   return {
     id:"fragment-"+split+"-"+index,
     text:index%2===0
-      ?"Mara remembered the promise because the storm had begun. She said, \"I will return tomorrow.\""
-      :"At dawn, Mara entered the station. Therefore, she changed her plan.",
+      ?"Yesterday, Mara remembered the promise because the storm began. She said, \"I will return tomorrow.\" However, she left."
+      :"The quiet room contained a chair, a window, and a table.",
     genre:"literary narrative",language:"en",variant:"en",
     provenance:{
       origin:"external-corpus",sourceId:"approved-pd-cc0-corpus",workId,
@@ -82,4 +82,14 @@ test("does not relabel weak heuristics as human-gold or accept source-supplied a
   assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
     [invalid,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
   ),/Fragmento externo/u);
+});
+
+test("rejects weak packages without two training classes for every task",()=>{
+  const positive=fragment(0).text;
+  const allPositiveSecondTrain={...fragment(1),text:positive};
+  assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage([
+    fragment(0,"train"),allPositiveSecondTrain,
+    fragment(2,"calibration"),fragment(3,"calibration"),
+    fragment(4,"test"),fragment(5,"test")
+  ],"2026-12-07"),/dos clases en train/u);
 });

@@ -60,30 +60,23 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
   const nextMemoryState=languageSupported&&variantSupported
     ? input.engine.advanceMemory(s.text,s.language,s.variantTag!,input.memoryState) : undefined;
   const ids=new Set<string>();
-  const ordered=input.units.map(unit=>{
+  const results=input.units.map(unit=>{
     if(!unit||!unit.unitId||unit.unitId!==unit.unitId.trim()||ids.has(unit.unitId))throw new TypeError("unitId vacío o duplicado.");
     ids.add(unit.unitId);
     if(!exactEvidence(unit.evidence,s))throw new RangeError("Evidencia fuera del snapshot exacto.");
-    return unit;
-  }).sort((a,b)=>a.evidence.end-b.evidence.end||a.evidence.start-b.evidence.start||a.unitId.localeCompare(b.unitId));
-  let prefixState=input.memoryState;
-  let processedEnd=0;
-  const resultsById=new Map<string,NarrativeNeuralSequenceEvidenceReport["results"][number]>();
-  for(const unit of ordered){
     const evidence=Object.freeze({...unit.evidence});
-    if(languageSupported&&variantSupported){
-      const segment=s.text.slice(processedEnd,evidence.end);
-      prefixState=input.engine.advanceMemorySegment(segment,s.language,s.variantTag!,prefixState);
-      processedEnd=evidence.end;
-    }
-    const prediction=languageSupported&&variantSupported&&prefixState
-      ? input.engine.predictFromMemoryState(unit.task,prefixState,threshold)
+    // Classify each evidence span with the narrative prefix up to that span.
+    // This prevents later text from leaking into an earlier character/reference/event decision.
+    const evidenceMemoryState=languageSupported&&variantSupported
+      ? input.engine.advanceMemory(s.text.slice(0,evidence.end),s.language,s.variantTag!,input.memoryState)
+      : undefined;
+    const prediction=languageSupported&&variantSupported&&evidenceMemoryState
+      ? input.engine.predictFromMemoryState(unit.task,evidenceMemoryState,threshold)
       : Object.freeze({task:unit.task,label:"",confidence:0,alternatives:Object.freeze([]),
           modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
-    resultsById.set(unit.unitId,Object.freeze({unitId:unit.unitId,task:unit.task,evidence,prediction,
-      status:prediction.abstained?"insufficient-evidence" as const:"candidate" as const}));
-  }
-  const results=input.units.map(unit=>resultsById.get(unit.unitId)!);
+    return Object.freeze({unitId:unit.unitId,task:unit.task,evidence,prediction,
+      status:prediction.abstained?"insufficient-evidence" as const:"candidate" as const});
+  });
   const artifact=input.engine.exportArtifact();
   return Object.freeze({
     version:"0.2.0",projectId:s.projectId,documentId:s.documentId,revision:s.revision,

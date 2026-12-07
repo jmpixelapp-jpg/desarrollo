@@ -28,3 +28,21 @@ test("orders global reference signals by locale-independent ordinal order",()=>{
   "global-reference:relation:ä::other"
  ]);
 });
+
+test("rejects malformed entity and provenance identifiers in nested relation signals",()=>{
+ assert.throws(()=>run({relationComparison:{...relations,comparisons:[{...relations.comparisons[0],entityPair:["a"," "]}]}}),/identificador canónico/u);
+ assert.throws(()=>run({relationComparison:{...relations,comparisons:[{...relations.comparisons[0],claimIds:["c1","c1"]}]}}),/duplicados/u);
+ assert.throws(()=>run({relationComparison:{...relations,comparisons:[{...relations.comparisons[0],signals:[]}]}}),/lista de textos/u);
+});
+test("rejects malformed cycle and reciprocal provenance arrays",()=>{
+ assert.throws(()=>run({cycleAudit:{...cycles,cycles:[{...cycles.cycles[0],entityIds:["a"]}]}}),/lista acotada/u);
+ assert.throws(()=>run({cycleAudit:{...cycles,reciprocalPatterns:[{...cycles.reciprocalPatterns[0],forwardClaimIds:[]}]}}),/lista acotada/u);
+});
+test("rejects malformed or inconsistent indirect chain context",()=>{
+ const malformed={version:"0.1.0",projectId:"p",items:[{findingId:"f1",candidateEntityId:" ",relatedDocumentIds:["d1"],linkedIndirectClaims:[{claimId:"c1"}],chainContextStatus:"identity-conflict-context"}]};
+ assert.throws(()=>run({chainContext:malformed}),/identificador canónico/u);
+ const empty={version:"0.1.0",projectId:"p",items:[{findingId:"f1",candidateEntityId:"e1",relatedDocumentIds:["d1"],linkedIndirectClaims:[],chainContextStatus:"identity-conflict-context"}]};
+ assert.throws(()=>run({chainContext:empty}),/al menos una afirmación/u);
+ const contradictory={version:"0.1.0",projectId:"p",items:[{findingId:"f1",candidateEntityId:"e1",relatedDocumentIds:["d1"],linkedIndirectClaims:[{claimId:"c1"}],chainContextStatus:"no-linked-indirect-claims"}]};
+ assert.throws(()=>run({chainContext:contradictory}),/no puede contener/u);
+});

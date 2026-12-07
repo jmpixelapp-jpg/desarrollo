@@ -84,6 +84,22 @@ test("project memory refuses implicit chapter order and duplicate order within o
   );
 });
 
+test("rejects cross-project snapshots before writing recurrent memory", async () => {
+  const repository = new InMemoryNarrativeNeuralSequenceMemoryRepository();
+  const session = new NarrativeNeuralSequenceMemorySession(repository, [trainedEngine()]);
+  const foreign = { ...snapshot("foreign-chapter", "Mara llegó."), projectId: "project-b" };
+  await assert.rejects(
+    understandMultilingualProjectWithNeuralMemory({
+      projectId: "project-a", documents: [{ snapshot: foreign, chapterOrder: 1 }]
+    }, session),
+    /proyecto correcto/u
+  );
+  assert.equal(await repository.load({
+    projectId: "project-b", narrativeId: "story-a",
+    modelVersion: session.engines[0].memoryModelVersion, language: "es", variant: "es-ES"
+  }), undefined);
+});
+
 test("rejects incomplete precomputed neural reports instead of silently reanalyzing chapters", () => {
   const chapter = snapshot("chapter-1", "Mara llegó.");
   assert.throws(() => understandMultilingualProject({

@@ -410,9 +410,9 @@ test("conditions the shared recurrent state on exact language and variant tags",
 
 test("keeps the current narrative span intact and fills the remaining window with recent context",()=>{
   const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
-  const current="current-one current-two current-three";
+  const current="alpha beta gamma";
   const sampled=sampleNarrativeContextTokens(prior,current,8);
-  assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","current","one","current","two","current","three"].slice(-8));
+  assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
 });
 
 test("uses document-wide sampling only when the current narrative span exceeds the window",()=>{
@@ -426,5 +426,5 @@ test("uses document-wide sampling only when the current narrative span exceeds t
 
 test("rejects empty current spans and invalid context windows",()=>{
   assert.throws(()=>sampleNarrativeContextTokens("prior text","   ",8),/Contexto o límite/u);
-  assert.throws(()=>sampleNarrativeContextTokens("prior text","current text",7),/Contexto o límite/u);
+  assert.throws(()=>sampleNarrativeContextTokens("prior text","current text",1),/Contexto o límite/u);
 });

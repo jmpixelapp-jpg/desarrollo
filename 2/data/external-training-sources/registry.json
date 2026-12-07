@@ -319,6 +319,104 @@
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
       }
+    },
+    {
+      "datasetId": "runtime30-approved-mcm",
+      "datasetUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/tree/9b46e42725b2a7409d057eed93498682a3801099",
+      "verifiedRelease": "pinned-commit-9b46e42725b2a7409d057eed93498682a3801099",
+      "pinnedRevision": "9b46e42725b2a7409d057eed93498682a3801099",
+      "pinnedTree": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+      "use": "private acquisition, Unicode preparation, quality audit and owner-authorized RUNTIME-30 private training only for the exact works already present in the Area 1 neural allowlist",
+      "languageCoverage": [
+        "en",
+        "zh",
+        "es",
+        "fr",
+        "de",
+        "ru",
+        "ja",
+        "pt",
+        "it",
+        "ar",
+        "ko",
+        "nl",
+        "hi",
+        "bn",
+        "ur",
+        "tr",
+        "pl",
+        "sv",
+        "fa",
+        "vi",
+        "el",
+        "he",
+        "uk",
+        "cs",
+        "th",
+        "no",
+        "ta"
+      ],
+      "sourceAllowlist": {
+        "repository": "jmpixelapp-jpg/desarrollo",
+        "path": "1/data/external-corpus/authorized-literature-sources-v1.json",
+        "registryId": "RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
+        "policyId": "OWNER-CC0-PD-TRAINING-2026-12-05",
+        "neuralTrainingPolicyId": "OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06",
+        "selectionRule": "only exact MCM cc0-repository-file records already individually approved in Area 1"
+      },
+      "licenseEvidence": {
+        "workRights": "public-domain-in-the-United-States",
+        "collectionLicense": "CC0-1.0",
+        "collectionLicenseEvidence": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+        "repositoryReadme": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/README.md",
+        "codeLicense": "MIT",
+        "rightsStatus": "individually-admitted-by-current-area1-owner-allowlist; US-jurisdiction-only-no-worldwide-public-domain-claim"
+      },
+      "allowedUses": [
+        "private acquisition",
+        "text extraction",
+        "Unicode normalization",
+        "deduplication",
+        "quality audit",
+        "private development",
+        "private RUNTIME-30 training under the canonical Area 1 trainer and allowlist"
+      ],
+      "restrictions": [
+        "Acquire only the 102 exact per-work paths in the current Area 1 owner allowlist; do not broaden to all 144 repository books.",
+        "Do not infer worldwide public-domain status; retain United States jurisdiction unless the owner allowlist records another jurisdiction.",
+        "Do not count external works as original project-authored DATA-30 content, human-authored project writing or gold.",
+        "Do not infer regional variant coverage from a base-language or source-locale value; count only exact locale/tag matches.",
+        "Do not publish raw text, excerpts, prepared JSONL, private staging or model checkpoints.",
+        "The DATA-242 adapter prepares source data only; the canonical Area 1 RUNTIME-30 workflow owns neural/statistical/specialist training."
+      ],
+      "privateOutput": ".private-training-corpus/runtime30-approved-mcm/v1/",
+      "data30InventoryEffect": "none-external-source-only",
+      "productRuntimeIntake": false,
+      "status": "full-source-acquisition-and-validation-verified-in-ephemeral-ci",
+      "lastAcquisitionEvidence": {
+        "date": "2026-12-07",
+        "workflowRunId": 47921941870,
+        "commit": "e17496fa4aa1ea38e2697307fe32af0f43dcf843",
+        "documentsPrepared": 102,
+        "approvedDocuments": 102,
+        "bytesAcquired": 20709490,
+        "extractedCodePoints": 16781355,
+        "paragraphs": 75407,
+        "baseLanguagesInSubset": 27,
+        "exactProjectTargetTagsInSubset": 35,
+        "missingBaseLanguagesInThisSubset": [
+          "da",
+          "id",
+          "ro"
+        ],
+        "targetBaseLanguages": 30,
+        "targetVariants": 97,
+        "privateStaging": "ephemeral-runner-storage-deleted-after-job",
+        "persistentRetention": false,
+        "neuralTrainingPerformedByAdapter": false,
+        "independentGoldValidation": false,
+        "sourceTextsOrArtifactsPublished": false
+      }
     }
   ],
   "storage": {

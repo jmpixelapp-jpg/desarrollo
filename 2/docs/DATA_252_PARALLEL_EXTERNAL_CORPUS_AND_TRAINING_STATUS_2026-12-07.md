@@ -92,3 +92,7 @@ En el run #47790934363, las etapas de adquisición finalizaron correctamente ant
 - Literatura multilingüe: el repositorio CC0 fijado y los textos de dominio público verificados por obra se adquirieron correctamente; el piloto exact-tag de siete objetivos seguía entrenando.
 
 Los contadores, hashes de manifiestos y métricas finales se publicarán únicamente cuando terminen las etapas de resumen/subida. La existencia de una etapa de adquisición completada no se convierte todavía en una cifra de documentos o idiomas hasta leer esos manifiestos.
+
+## Nuevo frente de traducción supervisada con corpus paralelo
+
+Se añadió DATA-253: [entrenamiento y evaluación UN Parallel Corpus](DATA_253_UN_PARALLEL_TRANSLATION_TRAINING_AND_HELDOUT_EVALUATION_2026-12-07.md). El importador prepara 30 direcciones de traducción de los seis idiomas oficiales, separa por ID de oración alineada antes de generar pares y el workflow entrena solo la tarea `translation` con dev/test internos reservados. El run #47794917015 fue disparado y la adquisición seguía en curso al momento del registro; métricas y checkpoint quedan pendientes hasta terminar CI. No se cuenta este flujo como cobertura 30/97 ni como evidencia de comprensión general.

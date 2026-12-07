@@ -131,6 +131,11 @@ test("evaluates all active objectives on held-out data without updating model pa
   assert.deepEqual(report.evaluationModes, ["teacher-forced", "free-running"]);
   assert.equal(report.split, "test");
   assert.deepEqual(report.activeTasks, TASKS);
+  assert.equal(report.metricsBySourceLanguageTag.es.syntax.examples, 1);
+  assert.equal(report.metricsBySourceLanguageTag.en.generation.examples, 1);
+  assert.equal(report.metricsBySourceLanguageTag["es-MX"].tasks["regional-variant"].examples, 1);
+  assert.equal(report.metricsBySourceLanguageTag["en-GB"].tasks["regional-variant"].examples, 1);
+  assert.equal(report.metricsBySourceLanguageTag["es-MX"].tasks["regional-variant"].freeGenerationExactMatchRate, undefined);
   for (const task of TASKS) {
     assert.equal(report.perTask[task].examples, 2);
     assert.equal(Number.isFinite(report.perTask[task].meanLoss), true);

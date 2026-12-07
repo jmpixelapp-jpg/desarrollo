@@ -19,6 +19,7 @@ const EXPORT_NAME="sentences_CC0.csv";
 const OUT=resolve("2/.private-training-corpus/sources/tatoeba-cc0-original-sentences");
 const USER_AGENT="DATA-30-Tatoeba-CC0-Original-Sentences/1.0";
 const MAX_ARCHIVE_BYTES=50*1024*1024,MAX_EXPORT_BYTES=200*1024*1024;
+export const MAX_SENTENCES_PER_BASE_LANGUAGE=1000;
 const ISO6393_TO_BASE=Object.freeze({
  eng:"en",zho:"zh",cmn:"zh",spa:"es",fra:"fr",fre:"fr",deu:"de",ger:"de",
  rus:"ru",jpn:"ja",por:"pt",ita:"it",ara:"ar",kor:"ko",nld:"nl",dut:"nl",
@@ -46,6 +47,14 @@ function shuffle(items,seedText){
  const values=[...items];let state=seed(seedText)||1;
  for(let i=values.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=state%(i+1);[values[i],values[j]]=[values[j],values[i]];}
  return values;
+}
+
+export function selectBalancedSentences(groups,limit=MAX_SENTENCES_PER_BASE_LANGUAGE){
+ if(!(groups instanceof Map)||!Number.isSafeInteger(limit)||limit<1)throw new Error("Se requiere mapa de idiomas y límite positivo.");
+ return new Map([...groups].sort(([a],[b])=>a.localeCompare(b,"und")).map(([base,rows])=>{
+  const ordered=[...rows].sort((a,b)=>hash(a.id).localeCompare(hash(b.id)));
+  return [base,ordered.slice(0,limit)];
+ }));
 }
 function provenance(id,text,split,archiveSha,lastModified){
  return {
@@ -156,15 +165,13 @@ async function main(){
    if(!groups.has(base))groups.set(base,[]);
    groups.get(base).push(parsed);
   }
-  const selected=[];
-  for(const [base,rows] of groups){
-   rows.sort((a,b)=>hash(a.id).localeCompare(hash(b.id)));
-   selected.push(...rows);
-  }
+  const eligibleSentenceCountsByBaseLanguage=Object.fromEntries([...groups].map(([base,rows])=>[base,rows.length]));
+  const selectedGroups=selectBalancedSentences(groups);
+  const selected=[...selectedGroups.values()].flat();
   const output={train:[],dev:[],test:[]};
   const taskCounts=Object.fromEntries(["language-recognition","syntax","comprehension","generation","context"].map(task=>[task,{train:0,dev:0,test:0}]));
-  const languageCounts=Object.fromEntries([...groups.keys()].sort().map(tag=>[tag,groups.get(tag).length]));
-  for(const [base,rows] of groups){
+  const languageCounts=Object.fromEntries([...selectedGroups.keys()].sort().map(tag=>[tag,selectedGroups.get(tag).length]));
+  for(const [base,rows] of selectedGroups){
    for(const sentence of rows){
     const split=splitForId(sentence.id);
     for(const row of makeExamples(sentence.id,base,sentence.text,split,archiveSha,sentence.lastModified)){
@@ -186,7 +193,7 @@ async function main(){
    rightsBasis:"CC0-1.0",
    rightsEvidence:["https://tatoeba.org/en/downloads","https://en.wiki.tatoeba.org/articles/show/cc0-contributions"],
    cc0Scope:"Original sentences only; translations are not used; no audio or contributor metadata is used.",
-   sourceRows,headerRows,acceptedOriginalSentences:selected.length,rejectedRows,duplicateRows,
+   sourceRows,headerRows,sourceEligibleOriginalSentences:[...groups.values()].reduce((sum,rows)=>sum+rows.length,0),acceptedOriginalSentences:selected.length,maxSentencesPerBaseLanguage:MAX_SENTENCES_PER_BASE_LANGUAGE,eligibleSentenceCountsByBaseLanguage,selectedSentenceCountsByBaseLanguage:languageCounts,rejectedRows,duplicateRows,
    baseLanguagesRepresented:[...groups.keys()].sort(),baseLanguageCount:groups.size,
    missingBaseLanguages:[...allowed].filter(tag=>!groups.has(tag)).sort(),
    sentenceCountsByBaseLanguage:languageCounts,unmappedIso6393Codes:unmappedCodes,

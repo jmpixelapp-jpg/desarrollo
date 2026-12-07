@@ -2,8 +2,9 @@
 
 - Se añadió Project Gutenberg #74475, *A escrava Isaura : romance*, de Bernardo Guimarães (1825–1884), publicación original de 1875, portugués, con ficha oficial que declara dominio público en EE. UU.
 - La allowlist versionada pasa de 141 a 142 entradas: 8 obras Gutenberg, 31 Common Voice CC0, 102 archivos CC0/PD del repositorio fijado y 1 escaneo indonesio.
-- El adaptador source-specific y las pruebas ahora reconocen identidad exacta, autor, idioma y eBook ID. No se modificó el motor ni se incorporaron datos al checkpoint todavía.
-- **Adquisición y entrenamiento de la nueva obra pendientes** de una ejecución posterior del workflow RUNTIME-30. La última evidencia #47754018866 corresponde a 141 fuentes y no se atribuye a esta ampliación.
+- El adaptador source-specific, las pruebas y un job de adquisición de una obra reconocen identidad exacta, autor, idioma y eBook ID.
+- **Adquisición real completada:** workflow #47948157443 SUCCESS; derechos y marcadores Gutenberg verificados; 348.122 bytes, 321.938 puntos de código; SHA-256 bruto `b6d2b54ed8fed44044d6c0a4c4f4306f38b7b0cb579e927aedfc3a12b1c444fc` y texto `f1b9067affd85a6270eff75ddb011067d4c405414cb92ab5ba4e422a5d9c8567`. No se persistió ni imprimió texto.
+- **Entrenamiento pendiente:** la ejecución #47754018866 corresponde a 141 fuentes; la nueva obra aún no ha sido consumida por RUNTIME-30. Documento: [DATA-185](docs/DATA_185_PORTUGUESE_GUTENBERG_74475_INTAKE.md).
 - La CI detectó y se corrigieron aserciones obsoletas de origen de evidencia (`runtime-observation`) y del recuento de Gutenberg (7→8); las nuevas ejecuciones deben confirmar PASS.
 - Documento: [DATA-185](docs/DATA_185_PORTUGUESE_GUTENBERG_74475_INTAKE.md).
 

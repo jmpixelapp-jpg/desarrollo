@@ -2411,3 +2411,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Pruebas de política y planner agregadas; CI pendiente.
 - Descarga fresca: 0 ejecutada en esta sesión. No declarar modelos Tatoeba entrenados hasta disponer del reporte privado.
 - Ficha: [DATA-194](docs/DATA_194_TATOEBA_CC0_NEURAL_TRAINING.md).
+
+
+## Revalidación CI — 2026-12-07
+
+- Run `47930986371` (head `1af8b0b5696d95b953107ac912c98d6b274296dd`): workflow Area 2–3 narrative integration completado con éxito; compilación y validación de productores de Área 2, consumidores de Área 3 y contrato de integración aprobados.
+- Run `47930986795`: integración transversal de áreas 1–2–3 continúa ejecutando la suite del Área 1; todavía no hay resultado final. No atribuir un fallo del Área 1 a los cambios de Área 2.
+- El éxito de CI verifica el código y las pruebas, no equivale a descarga/entrenamiento de corpus externo. Tatoeba CC0 y Common Voice siguen pendientes de adquisición local verificable y de reportes privados de entrenamiento.

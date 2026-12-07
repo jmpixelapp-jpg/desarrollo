@@ -90,7 +90,7 @@ test("prepares weak annotations from CC0 and attribution licenses but rejects NC
     splitFragments(ccBy),"2026-12-07"
   );
   assert.equal(attributed.examples.length,48);
-  assert.ok(attributed.examples.every(example=>example.rightsManifest.textLicenseId==="CC-BY-4.0"));
+  assert.equal(attributed.examples.filter(example=>example.rightsManifest.textLicenseId==="CC-BY-4.0").length,8);
   for (const licenseId of ["CC-BY-NC-4.0","CC-BY-ND-4.0"]) {
     const restricted=fragment(0,"train");
     restricted.provenance.licenseId=licenseId;

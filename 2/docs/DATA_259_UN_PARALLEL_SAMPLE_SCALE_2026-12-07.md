@@ -55,3 +55,8 @@ En el momento de registrar este cambio, el workflow #47799617310 está ejecutand
 3. Revisar por dirección las métricas teacher-forced y, si el motor lo permite, generación libre; no equiparar precisión de token con traducción correcta.
 4. Mantener el test sellado y ampliar el tamaño de muestra solo tras comprobar límites de memoria, tiempo y calidad.
 5. Continuar adquiriendo fuentes independientes para los 24 idiomas base restantes y evidencia por variante.
+
+
+## Experimento posterior de capacidad (pendiente)
+
+Después de registrar el resultado de una época, se inició una segunda corrida con la misma muestra determinista de 1.200 filas y el mismo split/semilla, pero 4 épocas, embedding 16 y vocabulario 512 (antes: 1 época, embedding 8 y vocabulario 256). Workflow: [#47801295659](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47801295659). En la última inspección, la adquisición e importación habían terminado y el entrenamiento estaba en curso. No se anticipa ni se declara mejora hasta leer el nuevo artefacto y comparar dev/test.

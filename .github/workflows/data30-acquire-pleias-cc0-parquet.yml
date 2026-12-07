@@ -87,7 +87,7 @@ jobs:
           NODE
       - uses: actions/upload-artifact@v4
         with:
-          name: data30-pleias-pd-neural-checkpoint-\${{ github.run_id }}
+          name: data30-pleias-pd-neural-checkpoint-${{ github.run_id }}
           path: |
             2/.private-training-corpus/neural-engine/PLEIAS-PD-TRAINING-REPORT.json
             2/.private-training-corpus/neural-engine/data30-multitask-*.json

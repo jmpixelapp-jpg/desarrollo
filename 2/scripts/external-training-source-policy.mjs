@@ -55,6 +55,20 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, operation });
   }
+  if (datasetId === "aya-dataset") {
+    if (source.status !== "approved-pinned-training-only" ||
+        source.license !== "Apache-2.0" ||
+        source.pinnedRevision !== "476abc28e9c61b77c600bd5239a3d007c583887d" ||
+        source.pinnedTrainFileSha256 !== "51baa85043b569ba117f41516b32d1b0e4e2647fb203a08933f98a556fb1fb06" ||
+        !Array.isArray(source.excludedFields) ||
+        !["user_id", "demographics", "age_range", "gender", "country", "languages", "dialects"].every(field => source.excludedFields.includes(field))) {
+      throw new Error("Aya source-specific pin, license, or privacy exclusions are incomplete.");
+    }
+    if (!["metadata-review", "text-import", "training", "evaluation"].includes(operation)) {
+      throw new Error("Aya operation is outside its approved annotation-only scope.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, revision: source.pinnedRevision, license: "Apache-2.0", operation });
+  }
   // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
   // old provisional import is historical and is not reusable under this policy.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);

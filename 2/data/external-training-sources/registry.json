@@ -352,8 +352,10 @@
       "notes": [
         "The ELTeC-rom README explicitly states all included texts are public domain and separately licenses textual markup under CC BY 4.0.",
         "Only extracted body text is sent to training; CC-BY TEI markup is not used as model text.",
-        "No Romanian regional tag is inferred from this base-language collection."
-      ]
+        "No Romanian regional tag is inferred from this base-language collection.",
+        "The release README does not name a jurisdiction for its public-domain declaration; the registry preserves that uncertainty rather than inferring Romanian or US law."
+      ],
+      "rightsJurisdiction": "not-specified-by-release"
     },
     {
       "datasetId": "project-madurai-tamil",

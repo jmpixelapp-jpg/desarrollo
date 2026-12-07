@@ -90,7 +90,8 @@ export function summarizeNarrativeNeuralTrainingCoverage(
     const pairGroup = byLanguageVariant.get(pair) ?? createGroup();
     addExample(pairGroup, example);
     byLanguageVariant.set(pair, pairGroup);
-    const labels = taskLabelCounts[example.task];
+    const task = example.task as NarrativeNeuralTask;
+    const labels = taskLabelCounts[task];
     labels[example.label] = (labels[example.label] ?? 0) + 1;
   }
   return Object.freeze({

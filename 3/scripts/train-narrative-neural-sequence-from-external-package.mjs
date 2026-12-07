@@ -81,6 +81,21 @@ function assertNarrativeSequences(examples, split) {
   }
 }
 
+function assertTrainingWorkDiversity(examples) {
+  const works = new Set(examples.map(example => example.provenance.workId));
+  if (works.size < 8) {
+    throw new RangeError("El entrenamiento externo requiere al menos ocho obras narrativas distintas.");
+  }
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    const taskWorks = new Set(examples
+      .filter(example => example.task === task)
+      .map(example => example.provenance.workId));
+    if (taskWorks.size < 2) {
+      throw new RangeError("La tarea " + task + " requiere ejemplos de al menos dos obras distintas en train.");
+    }
+  }
+}
+
 function assertNoWorkOverlap(left, right, label) {
   const leftWorks = new Set(left.map(example => example.provenance.workId));
   const overlap = [...new Set(right.map(example => example.provenance.workId))]
@@ -109,6 +124,7 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertNoWorkOverlap(training, holdout, "train/test");
   assertNoWorkOverlap(calibration, holdout, "calibration/test");
   assertNarrativeSequences(training, "train");
+  assertTrainingWorkDiversity(training);
   assertNarrativeSequences(calibration, "calibration");
   assertNarrativeSequences(holdout, "test");
 

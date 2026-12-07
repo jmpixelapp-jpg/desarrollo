@@ -14,7 +14,7 @@ Mozilla Data Collective documenta que el endpoint de descarga exige una API key 
 ## Flujo implementado
 
 1. `download-common-voice-mdc.mjs --tag=<tag>` consulta el registro DATA-30 y solo admite un locale con atestación exacta CC0-1.0 / v27.0.
-2. Solicita la descarga por el endpoint oficial `POST /datasets/{datasetId}/download`.
+2. Consulta primero `GET /datasets/{datasetId}` y exige coincidencia exacta de ID, URL, locale, release v27.0, licencia CC0-1.0 y dataset gratuito; rechaza datasets de pago o privados. Luego solicita `POST /datasets/{datasetId}/download`.
 3. Valida HTTPS, tamaño, nombre y SHA-256 devueltos por MDC.
 4. Descarga el archivo a un área temporal privada.
 5. Inspecciona el tar y extrae por stdout únicamente el archivo regular único `validated_sentences.tsv`; no extrae clips de audio.

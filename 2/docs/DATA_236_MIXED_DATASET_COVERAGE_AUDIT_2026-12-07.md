@@ -47,7 +47,7 @@ node scripts/audit-data30-mixed-nine-task-coverage.mjs <directorio-dataset>
 
 - [x] Implementar auditoría por tarea, split, idioma base y tag regional.
 - [x] Mantener intacta la barrera estricta de lanzamiento existente.
-- [ ] Añadir pruebas automatizadas de casos completos, parciales y procedencia inválida.
+- [x] Añadir pruebas automatizadas de cobertura completa, cobertura parcial y rechazo de derechos no admitidos.
 - [ ] Ejecutar sobre el dataset real generado por DATA-235.
 - [ ] Usar el informe para dirigir adquisiciones verificadas a los huecos por idioma.
 - [ ] No promover el estado a completo hasta que la evidencia del dataset real satisfaga todos los criterios.

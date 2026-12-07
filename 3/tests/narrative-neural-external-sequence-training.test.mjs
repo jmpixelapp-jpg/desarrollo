@@ -33,7 +33,7 @@ function externalExample(id, task, label, split) {
         rightsReview: {
           status: "approved", reviewerReference: "fixture-rights-reviewer-text",
           reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
-          jurisdiction: "Brazil and US", evidenceUrl: "https://example.org/rights/text"
+          jurisdiction: "test-jurisdiction", evidenceUrl: "https://example.org/rights/text"
         },
         permissions: {
           download: true, storage: true, processing: true, training: true,
@@ -46,7 +46,7 @@ function externalExample(id, task, label, split) {
         rightsReview: {
           status: "approved", reviewerReference: "fixture-rights-reviewer-underlying-work",
           reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
-          jurisdiction: "Brazil and US", evidenceUrl: "https://example.org/rights/work"
+          jurisdiction: "test-jurisdiction", evidenceUrl: "https://example.org/rights/work"
         },
         permissions: {
           download: true, storage: true, processing: true, training: true,
@@ -59,7 +59,7 @@ function externalExample(id, task, label, split) {
         rightsReview: {
           status: "approved", reviewerReference: "fixture-rights-reviewer-transcription",
           reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
-          jurisdiction: "Brazil and US", evidenceUrl: "https://example.org/rights/transcription"
+          jurisdiction: "test-jurisdiction", evidenceUrl: "https://example.org/rights/transcription"
         },
         permissions: {
           download: true, storage: true, processing: true, training: true,
@@ -72,7 +72,7 @@ function externalExample(id, task, label, split) {
         rightsReview: {
           status: "approved", reviewerReference: "fixture-rights-reviewer-annotation",
           reviewedAt: "2026-12-06", method: "fixture-only independent layer review",
-          jurisdiction: "Brazil and US", evidenceUrl: "https://example.org/rights/annotations"
+          jurisdiction: "test-jurisdiction", evidenceUrl: "https://example.org/rights/annotations"
         },
         permissions: {
           download: true, storage: true, processing: true, training: true,

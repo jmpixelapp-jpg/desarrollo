@@ -3901,4 +3901,4 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Se optimizó \`createRuntime30AIEvaluationReport\`: los casos ahora se indexan una vez por tag exacto en lugar de filtrar la lista completa para cada uno de los 97 tags.
 - Se añadió una prueba de carga con 20.000 casos que comprueba que los duplicados de una misma celda no inflan cobertura ni aceptación.
 - Commits: \`aee2ab0c620be8db0f2ce0fd6074e25b59b1ba87\` (optimización) y \`e598c1be6fe4794d6c196fd22902515b5c3f8cd7\` (prueba).
-- La validación CI de esos commits está en ejecución; no se declara aprobada hasta recibir su resultado final.
+- La suite completa de Área 1, typecheck/build y regresiones (incluida la prueba de carga de 20.000 casos) terminó `success` en [run 47758975583](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47758975583). La matriz Node.js 26 de Ubuntu, macOS y Windows y la suite completa de Área 1 también terminó `success` en [run 47758975585](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47758975585). La integración transversal entre áreas seguía en ejecución al último chequeo.

@@ -417,4 +417,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Métricas verificadas: 20.709.490 bytes; 16.781.355 puntos de código; 75.407 párrafos; 27 idiomas base; 35 tags exactos.
 - En este subconjunto faltan `da`, `id` y `ro`; las variantes se cuentan por locale exacto, sin inferencia.
 - Los textos estuvieron solo en staging privado temporal y fueron eliminados. DATA-242 prepara datos; no entrena pesos neuronales ni genera checkpoint. Entrenamiento real debe acreditarse en el workflow canónico de Área 1.
-- Ficha: [DATA-242](docs/DATA_242_RUNTIME30_APPROVED_MCM_PRIVATE_INGESTION.md).
+- Ficha: [DATA-242](docs/DATA_242_RUNTIME30_APPROVED_MCM_PRIVATE_INGESTION.md). 
+## DATA-243 — cobertura de locales exactos en la allowlist RUNTIME-30 (2026-12-07)
+- Auditor: `scripts/audit-runtime30-allowlist-exact-locales.mjs`; comando `npm --prefix 2 run audit:runtime30-allowlist-locales`.
+- CI combinada: [#47923749509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47923749509) — **success**; pruebas DATA-242 8/8 y DATA-243 5/5, auditoría y adquisición privada completas.
+- Datos medidos de allowlist: 141 fuentes, 30/30 idiomas base; 126 registros con locale exacto del catálogo; 47/97 tags con al menos una fuente exacta y 50 sin evidencia exacta.
+- En el mismo workflow, DATA-242 verificó 102/102 obras MCM: 20.709.490 bytes, 16.781.355 puntos de código, 75.407 párrafos; staging eliminado.
+- El auditor es metadata-only y no prueba entrenamiento independiente ni aceptación de variantes. El entrenamiento canónico #47754018866 sí acredita el motor neuronal en 30/30 bases, pero declara explícitamente que no entrenó 97 variantes por separado ni tuvo gold independiente.
+- Check de integración general: los runs iniciados durante sucesivos commits fueron cancelados; no se contabilizan como aprobados. Se requiere una ejecución final sobre el commit estable de la PR.
+- Documento: [DATA-243](docs/DATA_243_RUNTIME30_ALLOWLIST_EXACT_LOCALE_COVERAGE_30_97.md).

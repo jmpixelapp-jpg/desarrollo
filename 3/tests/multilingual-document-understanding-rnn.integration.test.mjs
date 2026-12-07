@@ -23,6 +23,20 @@ function snapshot(language,text){
   return {projectId:"rnn-integration",documentId:"story-1",revision:1,language,
     variantTag:language==="es"?"es-ES":"en",text,sourceFormat:"txt"};
 }
+function externalRightsFixture(){
+  const layer=(name)=>({
+    layer:name,licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/"+name,
+    permissions:{training:true,evaluation:true,commercialUse:true},
+    rightsReview:{status:"approved",reviewerReference:"fixture-reviewer",reviewedAt:"2026-12-07",
+      method:"fixture layer review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+name}
+  });
+  return {
+    provider:"approved-pd-fixture",textLicenseId:"CC0-1.0",annotationLicenseId:"CC0-1.0",
+    jurisdiction:"Brazil",permissions:{training:true,evaluation:true,commercialUse:true},
+    privacyReview:{status:"approved"},
+    rightsLayers:[layer("text"),layer("underlying-work"),layer("transcription"),layer("annotation")]
+  };
+}
 function sourceModel(origin,variants){
   const examples=[];
   for(const [language,variant] of variants){
@@ -36,8 +50,12 @@ function sourceModel(origin,variants){
         examples.push({id:origin+":"+language+":"+task+":"+i,task,
           text:"Narrative sequence training example "+task+" "+i,label:i===0?"label-a":"label-b",
           language,variant,provenance,
-          ...(origin==="external-corpus"?{annotationProvenance:{status:"source-annotation",method:"fixture annotation",
-            licenseId:"CC0-1.0",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/public-domain"}}:{})});
+          ...(origin==="external-corpus"?{
+            rightsManifest:externalRightsFixture(),
+            annotationProvenance:{status:"source-annotation",method:"fixture annotation",reviewerReference:"fixture-annotator",
+              reviewedAt:"2026-12-07",licenseId:"CC0-1.0",rightsVerified:true,
+              rightsEvidenceUrl:"https://example.org/rights/public-domain"}
+          }:{})});
       }
     }
   }

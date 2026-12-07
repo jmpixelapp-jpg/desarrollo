@@ -13,9 +13,12 @@ test("builds pinned, rights-verified LitBank training examples with exact span a
   assert.equal(built.report.sourceCounts.eventMentions, 93);
   assert.equal(built.report.sourceCounts.quotationTurns, 19);
   assert.equal(built.report.taskCounts.character, 75);
-  assert.equal(built.report.taskCounts.dialogue, 19);
+  assert.equal(built.report.taskCounts.dialogue, 38);
   assert.ok(built.report.taskCounts.reference > 0);
   assert.ok(built.report.taskCounts.memory > 0);
+  assert.ok(built.examples.every(item => ["signal-present", "signal-absent"].includes(item.label)));
+  assert.deepEqual(new Set(built.examples.filter(item => item.task === "reference").map(item => item.label)), new Set(["signal-present", "signal-absent"]));
+  assert.deepEqual(new Set(built.examples.filter(item => item.task === "dialogue").map(item => item.label)), new Set(["signal-present", "signal-absent"]));
   assert.ok(built.report.taskCounts.event > 93);
   assert.ok(built.report.annotationStatusCounts["source-annotation"] > 0);
   assert.ok(built.report.annotationStatusCounts.weak > 0);

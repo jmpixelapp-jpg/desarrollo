@@ -135,9 +135,9 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
 
 
 /**
- * Strict gate for the project's PD/CC0 narrative-training cycle. The legacy
- * validator remains available for already-admitted historical source records;
- * this function additionally requires per-layer rights and ordered story data.
+ * Strict gate for the project's PD/CC0 narrative-training cycle. The base
+ * validator also enforces the same license allowlist; this layer adds per-layer
+ * rights evidence, offsets and ordered story continuity.
  */
 export function validateNarrativeNeuralPdCc0ExternalPackage(
   input: readonly unknown[]

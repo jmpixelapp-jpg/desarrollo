@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { assertApprovedTestValidationSource } from "../scripts/external-corpus-policy.mjs";
+import { classifyRuntime30WorkSplit } from "../scripts/train-approved-literature-runtime30.mjs";
 import { parseEltecRomTei } from "../scripts/eltec-rom-source-adapter.mjs";
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -50,4 +51,20 @@ test("the ELTeC policy rejects changed pins, unverified text rights and unsuppor
   assert.throws(() => assertApprovedTestValidationSource({ ...source, blobSha: "0".repeat(40) }), /not pinned|allowlisted/);
   assert.throws(() => assertApprovedTestValidationSource({ ...source, publicDomainVerified: false }), /not pinned|allowlisted/);
   assert.throws(() => assertApprovedTestValidationSource({ ...source, languageTag: "ro-MD" }), /not pinned|allowlisted/);
+});
+
+test("reserves complete Romanian novels for an independent document-level holdout", () => {
+  const registry = JSON.parse(readFileSync(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
+  const entries = registry.sources.filter(source => source.sourceType === "eltec-rom-xml");
+  const training = entries.filter(source => classifyRuntime30WorkSplit(source) === "whole-work-training");
+  const holdout = entries.filter(source => classifyRuntime30WorkSplit(source) === "whole-work-holdout");
+  assert.equal(entries.length, 95);
+  assert.equal(training.length, 76);
+  assert.equal(holdout.length, 19);
+  assert.equal(new Set(training.map(source => source.sourceId)).size, training.length);
+  assert.equal(new Set(holdout.map(source => source.sourceId)).size, holdout.length);
+  assert.equal(training.some(source => holdout.some(item => item.sourceId === source.sourceId)), false);
+  assert.throws(() => classifyRuntime30WorkSplit({
+    sourceType: "eltec-rom-xml", sourceId: "eltec-rom-invalid"
+  }), /canonical/);
 });

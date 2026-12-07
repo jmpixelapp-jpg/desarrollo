@@ -17,7 +17,7 @@ import {classifyData30Rights} from "./data30-rights-policy.mjs";
 const exec=promisify(execFile);
 const HANDLE="https://hdl.handle.net/11234/1-6316";
 const REGISTRY=resolve("2/data/source-corpus-intake/target-registry.json");
-const MAX_ROWS_PER_TASK_SPLIT={train:2500,dev:500,test:500};
+const MAX_ROWS_PER_TASK_SPLIT={train:500,dev:100,test:100};
 const LANGUAGE_ALIASES={english:"en",chinese:"zh",mandarin:"zh",spanish:"es",french:"fr",german:"de",russian:"ru",japanese:"ja",portuguese:"pt",italian:"it",arabic:"ar",korean:"ko",dutch:"nl",hindi:"hi",bengali:"bn",urdu:"ur",turkish:"tr",polish:"pl",swedish:"sv",persian:"fa",indonesian:"id",vietnamese:"vi",greek:"el",hebrew:"he",ukrainian:"uk",romanian:"ro",czech:"cs",thai:"th",danish:"da",norwegian:"no",tamil:"ta"};
 const LANDING="https://universaldependencies.org/download.html";
 const ARCHIVE="ud-treebanks-v2.19.tgz";

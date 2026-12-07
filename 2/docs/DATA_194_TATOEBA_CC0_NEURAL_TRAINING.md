@@ -1,6 +1,6 @@
 # DATA-194 — Tatoeba CC0-only acquisition and neural training
 
-**Date:** 2026-12-07  
+**Date:** 2026-12-05  
 **Status:** implementation added; live export download and neural training have not yet been executed in this session.
 
 ## Authorized source
@@ -13,18 +13,18 @@
 
 ## Acquisition
 
-From 2/, use a date that identifies the fresh weekly export:
+From 2/, use the date reported by the official export Last-Modified header (the current index reports 05-Dec-2026):
 
 ```powershell
-npm run download:tatoeba-cc0-training:area2 -- --dataset-version 2026-12-07
+npm run download:tatoeba-cc0-training:area2 -- --dataset-version 2026-12-05
 ```
 
-The existing Area 2 importer downloads only the official CC0 export, checks HTTPS and the final host, enforces the 512 MiB cap and UTF-8 validity, parses sentence IDs/language/text/modified date, filters to the 30-language base catalog, rejects likely personal data, deduplicates, hashes source text and writes raw/prepared files and an aggregate report to private staging.
+The existing Area 2 importer downloads only the official CC0 export, checks HTTPS, the final host and the Last-Modified snapshot date, enforces the 512 MiB cap and UTF-8 validity, parses sentence IDs/language/text/modified date, filters to the 30-language base catalog, rejects likely personal data, deduplicates, hashes source text and writes raw/prepared files and an aggregate report to private staging.
 
 ## Neural training
 
 ```powershell
-npm run train:neural-tatoeba-cc0 -- --input ./.private-training-corpus/tatoeba-cc0/2026-12-07/prepared-training.jsonl --run-id tatoeba-cc0-neural-2026-12-07
+npm run train:neural-tatoeba-cc0 -- --input ./.private-training-corpus/tatoeba-cc0/2026-12-05/prepared-training.jsonl --run-id tatoeba-cc0-neural-2026-12-05
 ```
 
 The shared trainer revalidates source approval, exact source IDs/URLs, CC0 license, one export version, text SHA-256, base-language-only tags and exclusion of audio/speaker metadata. It creates per-language BPE tokenizers, character-bigram baselines and vanilla RNN/BPTT checkpoints in private staging with deterministic train/holdout separation.

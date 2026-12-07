@@ -25,14 +25,38 @@
       "verifiedAt": "2026-12-07"
     },
     {
-      "languageTag": "ur",
-      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq",
+      "languageTag": "he",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5pryjm010xmi07rcfd1gs1",
       "license": "CC0-1.0",
       "verifiedAt": "2026-12-07"
     },
     {
-      "languageTag": "ta",
-      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf",
+      "languageTag": "it",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m",
+      "license": "CC0-1.0",
+      "verifiedAt": "2026-12-07"
+    },
+    {
+      "languageTag": "ja",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70",
+      "license": "CC0-1.0",
+      "verifiedAt": "2026-12-07"
+    },
+    {
+      "languageTag": "nb-NO",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5p575y00zkmi07xsde3jep",
+      "license": "CC0-1.0",
+      "verifiedAt": "2026-12-07"
+    },
+    {
+      "languageTag": "nl",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl",
+      "license": "CC0-1.0",
+      "verifiedAt": "2026-12-07"
+    },
+    {
+      "languageTag": "nn-NO",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij",
       "license": "CC0-1.0",
       "verifiedAt": "2026-12-07"
     },
@@ -49,26 +73,20 @@
       "verifiedAt": "2026-12-07"
     },
     {
-      "languageTag": "it",
-      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m",
-      "license": "CC0-1.0",
-      "verifiedAt": "2026-12-07"
-    },
-    {
-      "languageTag": "nl",
-      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl",
-      "license": "CC0-1.0",
-      "verifiedAt": "2026-12-07"
-    },
-    {
-      "languageTag": "ja",
-      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70",
+      "languageTag": "ta",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf",
       "license": "CC0-1.0",
       "verifiedAt": "2026-12-07"
     },
     {
       "languageTag": "th",
       "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+      "license": "CC0-1.0",
+      "verifiedAt": "2026-12-07"
+    },
+    {
+      "languageTag": "ur",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq",
       "license": "CC0-1.0",
       "verifiedAt": "2026-12-07"
     }

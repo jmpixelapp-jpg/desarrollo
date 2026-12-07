@@ -226,6 +226,8 @@ export async function runNarrativeExternalSequenceTraining({
     reportPath: reportFile,
     examples: trained.report.examples,
     sourceCount: trained.report.sourceCount,
+    languages: trained.report.languages,
+    variants: trained.report.variants,
     productionEligible: false
   });
 }

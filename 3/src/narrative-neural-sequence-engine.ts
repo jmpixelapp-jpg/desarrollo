@@ -457,8 +457,10 @@ export class NarrativeNeuralSequenceEngine {
     const chaptersSeen=(previousState?.chaptersSeen??0)+1;
     if(previousState){
       invariant(previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
-        previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(Number.isFinite)&&
-        Number.isSafeInteger(processedChunks)&&processedChunks>=0&&Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0,
+        previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
+        Number.isSafeInteger(processedChunks)&&processedChunks>=0&&processedChunks<Number.MAX_SAFE_INTEGER&&
+        Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0&&
+        previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
         "El estado de memoria no corresponde a este modelo/idioma/variante.");
     }
     const tokens=[...languageConditionTokens(language,variant),...tokenize(text,16_382)];
@@ -475,9 +477,12 @@ export class NarrativeNeuralSequenceEngine {
 
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
     invariant(state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
-      state.hiddenState.length===this.#artifact.hiddenSize&&state.hiddenState.every(Number.isFinite)&&
-      Number.isSafeInteger(state.processedChunks)&&state.processedChunks>=0&&
-      Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0,
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&
+      Array.isArray(state.hiddenState)&&state.hiddenState.length===this.#artifact.hiddenSize&&
+      state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
+      Number.isSafeInteger(state.processedChunks)&&state.processedChunks>=0&&state.processedChunks<Number.MAX_SAFE_INTEGER&&
+      Number.isSafeInteger(state.chaptersSeen)&&state.chaptersSeen>=0&&
+      state.chaptersSeen<Number.MAX_SAFE_INTEGER&&state.processedChunks>=state.chaptersSeen,
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");

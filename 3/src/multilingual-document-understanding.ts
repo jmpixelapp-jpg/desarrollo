@@ -81,6 +81,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly documentId: string;
   readonly revision: number;
   readonly language: SupportedLanguage;
+  readonly variantTag?: string;
   readonly sourceFormat: DocumentSnapshot["sourceFormat"];
   readonly sourceTextSha256: string;
   readonly integrity: ReturnType<typeof analyzeMultilingualTextIntegrity>["data"];
@@ -426,6 +427,7 @@ export function understandMultilingualDocument(
     documentId: snapshot.documentId,
     revision: snapshot.revision,
     language: snapshot.language,
+    variantTag: snapshot.variantTag,
     sourceFormat: snapshot.sourceFormat,
     sourceTextSha256: createHash("sha256").update(snapshot.text, "utf8").digest("hex"),
     integrity: integrityResult.data,

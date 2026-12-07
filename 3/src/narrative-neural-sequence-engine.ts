@@ -490,6 +490,33 @@ export class NarrativeNeuralSequenceEngine {
       hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
   }
 
+  /** Advances recurrent state within the current chapter without incrementing chaptersSeen. */
+  advanceMemorySegment(text:string,language:string,variant:string,previousState?:NarrativeNeuralSequenceMemoryState):NarrativeNeuralSequenceMemoryState{
+    invariant(this.supportsLanguageVariant(language,variant),"El modelo no cubre el par idioma/variante solicitado.");
+    invariant(typeof text==="string"&&text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Segmento de memoria demasiado largo.");
+    let state=previousState?Array.from(previousState.hiddenState):new Array<number>(this.#artifact.hiddenSize).fill(0);
+    let processedChunks=previousState?.processedChunks??0;
+    const chaptersSeen=previousState?.chaptersSeen??0;
+    if(previousState){
+      invariant(previousState.modelVersion===this.#memoryModelVersion&&previousState.language===language&&
+        previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&
+        state.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
+        Number.isSafeInteger(processedChunks)&&processedChunks>=0&&processedChunks<Number.MAX_SAFE_INTEGER&&
+        Number.isSafeInteger(chaptersSeen)&&chaptersSeen>=0&&chaptersSeen<Number.MAX_SAFE_INTEGER&&
+        processedChunks>=chaptersSeen,"El estado parcial no corresponde a este modelo/idioma/variante.");
+    }
+    const tokens=[...(processedChunks===0?languageConditionTokens(language,variant):[]),...tokenize(text,16_382)];
+    for(let offset=0;offset<tokens.length;offset+=this.#artifact.maxTokens){
+      const vectors=tokens.slice(offset,offset+this.#artifact.maxTokens)
+        .map(token=>tokenVector(token,this.#artifact.tokenSize,this.#artifact.seed));
+      state=thisForward(vectors,this.#artifact.inputWeights,this.#artifact.recurrentWeights,
+        this.#artifact.recurrentBias,this.#artifact.hiddenSize,state);
+      processedChunks+=1;
+    }
+    return Object.freeze({modelVersion:this.#memoryModelVersion,language,variant,
+      hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
+  }
+
   predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
     invariant(state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&

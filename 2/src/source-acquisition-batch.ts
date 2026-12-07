@@ -7,6 +7,7 @@ import {
 } from "./source-surface-observations.js";
 import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluation.js";
 import { assessDeclaredSourceScriptTagFit, type SourceLanguageFitResult, type SourceScriptTagFitResult, type SourceScriptTagFitStatus } from "./source-language-acquisition-profiles.js";
+import { assessSourceLanguageVariant, type SourceLanguageVariantAssessment } from "./source-language-variant-acquisition.js";
 import { DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS, MAX_SOURCE_PUNCTUATION_MARKS }
   from "./source-punctuation-observations.js";
 import { sha256Utf8, utf8ByteLength, utf8Encode } from "./sha256-utf8.js";
@@ -83,6 +84,7 @@ export interface SourceAcquisitionBatchVariantCoverage {
   readonly familyMetrics: readonly SourceAcquisitionBatchFamilyMetrics[];
   readonly profileFitStatusCounts: Readonly<Record<SourceLanguageFitResult["status"], number>>;
   readonly scriptTagFitStatusCounts: Readonly<Record<SourceScriptTagFitStatus, number>>;
+  readonly variantAssessmentStatusCounts: Readonly<Record<SourceLanguageVariantAssessment["status"], number>>;
 }
 
 export interface SourceAcquisitionBatchLanguageCoverage {
@@ -110,6 +112,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
   readonly direction: "ltr" | "rtl";
   readonly languageFit: SourceLanguageFitResult;
   readonly scriptTagFit: SourceScriptTagFitResult;
+  readonly languageVariantAssessment: SourceLanguageVariantAssessment;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly familyCounts: Readonly<Record<SourceAcquisitionFamily, number>>;
@@ -120,7 +123,7 @@ export interface SourceAcquisitionBatchDocumentReceipt {
 
 export interface SourceAcquisitionBatchResult {
   readonly intake: "narrative-intelligence/source-acquisition-batch";
-  readonly version: "0.5.0";
+  readonly version: "0.6.0";
   readonly sourceSurfaceVersion: typeof SOURCE_SURFACE_OBSERVATIONS_VERSION;
   readonly projectId: string;
   readonly status: "empty" | "complete" | "partial";
@@ -148,6 +151,7 @@ interface ObservedBatchDocument {
   readonly partialFamilies: readonly SourceAcquisitionFamily[];
   readonly languageFit: SourceLanguageFitResult;
   readonly scriptTagFit: SourceScriptTagFitResult;
+  readonly languageVariantAssessment: SourceLanguageVariantAssessment;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly warningCount: number;
@@ -172,7 +176,7 @@ export const SOURCE_ACQUISITION_BATCH_FAMILIES: readonly SourceAcquisitionFamily
   "text-unit", "eojeol-candidate", "quote-span", "quote-open", "quote-delimiter", "numeric-sequence", "punctuation-mark"
 ]);
 
-export const SOURCE_ACQUISITION_BATCH_VERSION = "0.5.0" as const;
+export const SOURCE_ACQUISITION_BATCH_VERSION = "0.6.0" as const;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 1_000;
 export const MAX_SOURCE_ACQUISITION_BATCH_DOCUMENTS = 5_000;
 export const DEFAULT_SOURCE_ACQUISITION_BATCH_TEXT_UNITS = 25_000_000;
@@ -547,7 +551,8 @@ function buildNotReceivedVariantCoverage(
     missingRequirements: Object.freeze(missing),
     familyMetrics: buildFamilyMetrics([]),
     profileFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0 }),
-    scriptTagFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, "unsupported-tag": 0, partial: 0 })
+    scriptTagFitStatusCounts: Object.freeze({ consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, "unsupported-tag": 0, partial: 0 }),
+    variantAssessmentStatusCounts: Object.freeze({ consistent: 0, mismatch: 0, mixed: 0, unverifiable: 0, "not-applicable": 0, "not-profiled": 0 })
   });
 }
 
@@ -635,14 +640,22 @@ function buildVariantCoverage(
   const scriptTagFitStatusCounts: Record<SourceScriptTagFitStatus, number> = {
     consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, "unsupported-tag": 0, partial: 0
   };
+  const variantAssessmentStatusCounts: Record<SourceLanguageVariantAssessment["status"], number> = {
+    consistent: 0, mismatch: 0, mixed: 0, unverifiable: 0, "not-applicable": 0, "not-profiled": 0
+  };
   for (const document of documents) {
     profileFitStatusCounts[document.languageFit.status] += 1;
     scriptTagFitStatusCounts[document.scriptTagFit.status] += 1;
+    variantAssessmentStatusCounts[document.languageVariantAssessment.status] += 1;
     if (document.scriptTagFit.status !== "consistent") {
       missing.push("Revisión requerida para " + document.input.snapshot.documentId + ": scriptTag " + document.scriptTagFit.declaredScriptTag + " no coincide (" + document.scriptTagFit.status + ").");
     }
     if (document.languageFit.status !== "consistent") {
       missing.push("Revisión requerida para " + document.input.snapshot.documentId + ": ajuste de perfil " + document.languageFit.status + ".");
+    }
+    const variantAssessment = document.languageVariantAssessment;
+    if (variantAssessment.profile.expectedChineseOrthography !== null && variantAssessment.status !== "consistent") {
+      missing.push("Revisión requerida para " + document.input.snapshot.documentId + ": evidencia de variante " + languageTag + " " + variantAssessment.status + " (pares de contraste distintos: " + variantAssessment.distinctContrastPairCount + ").");
     }
   }
   if (documents.length < MIN_SOURCE_ACQUISITION_DOCUMENTS_PER_VARIANT) {
@@ -680,7 +693,8 @@ function buildVariantCoverage(
     missingRequirements: Object.freeze(missing),
     familyMetrics: buildFamilyMetrics(documents),
     profileFitStatusCounts: Object.freeze({ ...profileFitStatusCounts }),
-    scriptTagFitStatusCounts: Object.freeze({ ...scriptTagFitStatusCounts })
+    scriptTagFitStatusCounts: Object.freeze({ ...scriptTagFitStatusCounts }),
+    variantAssessmentStatusCounts: Object.freeze({ ...variantAssessmentStatusCounts })
   });
 }
 
@@ -754,6 +768,7 @@ export function observeSourceAcquisitionBatch(
       partialFamilies,
       languageFit: extraction.languageFit,
       scriptTagFit: assessDeclaredSourceScriptTagFit(document.evidence.scriptTag, extraction.observations, extraction.status === "complete"),
+      languageVariantAssessment: assessSourceLanguageVariant(document.snapshot.language, document.languageTag, document.snapshot.text),
       extractionStatus: extraction.status,
       processedTextUnits: extraction.processedTextUnits,
       warningCount: extraction.warnings.length,
@@ -821,6 +836,7 @@ export function observeSourceAcquisitionBatch(
       direction: document.input.evidence.direction,
       languageFit: document.languageFit,
       scriptTagFit: document.scriptTagFit,
+      languageVariantAssessment: document.languageVariantAssessment,
       extractionStatus: document.extractionStatus,
       processedTextUnits: document.processedTextUnits,
       familyCounts: document.familyCounts,
@@ -832,13 +848,17 @@ export function observeSourceAcquisitionBatch(
 
   const anyPartial = observed.some(item => item.extractionStatus === "partial");
   const anyProfileFitNeedsReview = observed.some(item => item.languageFit.status !== "consistent" || item.scriptTagFit.status !== "consistent");
+  const anyVariantAssessmentNeedsReview = observed.some(item =>
+    item.languageVariantAssessment.profile.expectedChineseOrthography !== null &&
+    item.languageVariantAssessment.status !== "consistent"
+  );
   return Object.freeze({
     intake: "narrative-intelligence/source-acquisition-batch",
     version: SOURCE_ACQUISITION_BATCH_VERSION,
     sourceSurfaceVersion: SOURCE_SURFACE_OBSERVATIONS_VERSION,
     projectId,
     status: observed.length === 0 ? "empty" :
-      anyPartial || anyProfileFitNeedsReview || !variantCoverage.every(item => item.meetsMinimumCorpusStructure) ? "partial" : "complete",
+      anyPartial || anyProfileFitNeedsReview || anyVariantAssessmentNeedsReview || !variantCoverage.every(item => item.meetsMinimumCorpusStructure) ? "partial" : "complete",
     documentCount: observed.length,
     expectedVariantCount: targetVariants.size,
     totalTextUnits,
@@ -853,9 +873,12 @@ export function observeSourceAcquisitionBatch(
       "observed significa que el extractor produjo observaciones para los documentos recibidos; no significa precisión lingüística, corpus representativo ni validación gold.",
       "readyForGoldAnnotation solo indica que una variante alcanza mínimos estructurales, extracción completa y perfil de escritura consistente; no equivale a anotación gold ni abre G-EXTRACT-30.",
       "languageFit compara la escritura y dirección observadas con el perfil del idioma base. scriptTagFit compara el tag ISO 15924 declarado con las letras observadas. mixed, mismatch, unverifiable, unsupported-tag o partial exigen revisión y bloquean readyForGoldAnnotation; no se corrige ni descarta el texto automáticamente.",
+      "languageVariantAssessment es una señal diagnóstica limitada, no una validación dialectal completa. En esta versión solo hay contraste ortográfico acotado para zh-Hans/zh-Hant; exige al menos dos pares distintos. Los tags regionales sin reglas siguen not-profiled y no se certifican por heredar el perfil base.",
       ...observed.filter(item => item.scriptTagFit.status !== "consistent").map(item => item.input.snapshot.documentId + ": scriptTag " + item.scriptTagFit.declaredScriptTag + " " + item.scriptTagFit.status + "."),
       ...observed.filter(item => item.languageFit.status !== "consistent")
-        .map(item => item.input.snapshot.documentId + ": ajuste de perfil " + item.languageFit.status + " (" + item.languageFit.profileId + ").")
+        .map(item => item.input.snapshot.documentId + ": ajuste de perfil " + item.languageFit.status + " (" + item.languageFit.profileId + ")."),
+      ...observed.filter(item => item.languageVariantAssessment.profile.expectedChineseOrthography !== null && item.languageVariantAssessment.status !== "consistent")
+        .map(item => item.input.snapshot.documentId + ": variante " + item.input.languageTag + " " + item.languageVariantAssessment.status + " (" + item.languageVariantAssessment.distinctContrastPairCount + " pares distintos).")
     ]),
     omissions: Object.freeze(observed.length === 0
       ? ["No se recibieron documentos; las 30 filas de languageCoverage y todas las variantes objetivo permanecen not-received."]

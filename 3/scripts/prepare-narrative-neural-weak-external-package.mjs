@@ -42,14 +42,14 @@ export async function preparePrivateWeakPackage(inputPath, outputPath, reportPat
     throw new RangeError("El paquete de fragmentos privados debe ser un archivo de hasta 512 MiB.");
   }
   const raw = await readFile(inputPath, "utf8");
-  const fragments = raw.split(/\\r?\\n/u).filter(line => line.trim()).map((line, index) => {
+  const fragments = raw.split(/\r?\n/u).filter(line => line.trim()).map((line, index) => {
     try { return JSON.parse(line); }
     catch { throw new SyntaxError("JSONL inválido en la línea " + (index + 1) + "."); }
   });
   const prepared = prepareNarrativeNeuralWeakExternalPackage(fragments, generatedAt);
   await mkdir(dirname(output), { recursive: true, mode: 0o700 });
   await mkdir(dirname(reportFile), { recursive: true, mode: 0o700 });
-  const jsonl = prepared.examples.map(example => JSON.stringify(example)).join("\\n") + "\\n";
+  const jsonl = prepared.examples.map(example => JSON.stringify(example)).join("\n") + "\n";
   await writeFile(output, jsonl, { encoding: "utf8", mode: 0o600, flag: "wx" });
   await writeFile(reportFile, JSON.stringify(prepared.report, null, 2) + "\\n", {
     encoding: "utf8", mode: 0o600, flag: "wx"

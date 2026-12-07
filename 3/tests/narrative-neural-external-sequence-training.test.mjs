@@ -22,7 +22,7 @@ function externalExample(id, task, label, split) {
       purpose: isTrain ? "training" : "evaluation",
       split
     },
-    continuity: { continuityId: workId, sequenceIndex: chapterIndex },
+    continuity: { continuityId: workId, sequenceIndex: chapterIndex, sequenceOffset: chapterIndex },
     rightsManifest: {
       provider: "fixture-provider", title: "fixture-title", authorOrRightsholder: "fixture-rightsholder",
       sourceUrl: "https://example.org/source", release: "fixture-release-1",

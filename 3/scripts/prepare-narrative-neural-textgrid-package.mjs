@@ -49,10 +49,15 @@ function spansFromText(text) {
   return result;
 }
 function validateRightsReview(review, jurisdiction, label) {
+  const permissions = review?.permissions;
+  const permissionsValid = permissions?.download === true && permissions?.storage === true &&
+    permissions?.processing === true && permissions?.training === true &&
+    permissions?.evaluation === true && permissions?.commercialUse === true &&
+    typeof permissions?.redistribution === "boolean";
   if (!review || review.status !== "approved" || !safeId(review.reviewerReference) ||
       !validDate(review.reviewedAt) || typeof review.method !== "string" || !review.method.trim() ||
-      review.jurisdiction !== jurisdiction || !https(review.evidenceUrl)) {
-    fail("falta revisión humana independiente por capa (" + label + ").");
+      review.jurisdiction !== jurisdiction || !https(review.evidenceUrl) || !permissionsValid) {
+    fail("falta revisión humana independiente y permisos por capa (" + label + ").");
   }
 }
 function containsDirectContactDetails(text) {
@@ -103,6 +108,7 @@ function validateRecord(record, manifest) {
   }
   if (!https(tg.workRightsEvidenceUrl)) fail("falta evidencia de derechos de la obra subyacente.");
   validateRightsReview(tg.workRightsReview, manifest.jurisdiction, "obra subyacente");
+  validateRightsReview(tg.textRightsReview, manifest.jurisdiction, "texto/transcripción PDM");
   validateRightsReview(tg.teiRightsReview, manifest.jurisdiction, "marcado TEI");
   validateRightsReview(tg.metadataRightsReview, manifest.jurisdiction, "metadatos");
   if (!/\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction)) fail("el dominio público de la obra debe estar verificado en Brasil.");
@@ -203,17 +209,19 @@ export function buildNarrativeExternalExamplesFromArea2TextGrid(records, manifes
     };
     const rightsLayers = [
       { layer: "text", licenseId: "PDM-1.0", evidenceUrl: tg.objectUrl,
-        platformVerification: textGridPin, permissions: PERMISSIONS, attributionRequired: false },
+        platformVerification: textGridPin, rightsReview: textReview,
+        permissions: tg.textRightsReview.permissions, attributionRequired: false },
       { layer: "underlying-work", licenseId: "PUBLIC-DOMAIN", evidenceUrl: tg.workRightsEvidenceUrl,
-        rightsReview: workReview, permissions: PERMISSIONS, attributionRequired: false },
+        rightsReview: workReview, permissions: tg.workRightsReview.permissions, attributionRequired: false },
       { layer: "transcription", licenseId: "PDM-1.0", evidenceUrl: tg.objectUrl,
-        platformVerification: textGridPin, permissions: PERMISSIONS, attributionRequired: false },
+        platformVerification: textGridPin, rightsReview: textReview,
+        permissions: tg.textRightsReview.permissions, attributionRequired: false },
       { layer: "edition", licenseId: ATTRIBUTION, evidenceUrl: tg.metadataEvidenceUrl,
         platformVerification: { ...textGridPin, licenseId: ATTRIBUTION },
-        rightsReview: teiReview, permissions: PERMISSIONS, attributionRequired: true,
+        rightsReview: teiReview, permissions: tg.teiRightsReview.permissions, attributionRequired: true,
         attributionText, },
       { layer: "metadata", licenseId: ATTRIBUTION, evidenceUrl: tg.metadataEvidenceUrl,
-        rightsReview: metadataReview, permissions: PERMISSIONS, attributionRequired: true,
+        rightsReview: metadataReview, permissions: tg.metadataRightsReview.permissions, attributionRequired: true,
         attributionText },
       { layer: "annotation", licenseId: "project-owned-internal", evidenceUrl: PROJECT_EVIDENCE,
         ownershipAttestation: { status: "project-owned", project: "COMPRENSION-30",

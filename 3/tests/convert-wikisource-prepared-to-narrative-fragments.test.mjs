@@ -107,7 +107,7 @@ test("convierte DATA-148 en 24 fragmentos con derechos por capa y partición 8/2
   assert.equal(fragment.provenance.sourceId, "wikimedia-wikisource");
   assert.equal(fragment.provenance.purpose, "training");
   assert.equal(fragment.continuity.sequenceIndex, 0);
-  assert.equal(fragment.rightsManifest.checksumSha256, fragment.provenance.rightsEvidenceUrl ? fragment.rightsManifest.checksumSha256 : "");
+  assert.equal(fragment.rightsManifest.checksumSha256, createHash("sha256").update(fragment.text, "utf8").digest("hex"));
   assert.equal(fragment.rightsManifest.rightsLayers.some(layer => layer.layer === "annotation"), false);
 });
 

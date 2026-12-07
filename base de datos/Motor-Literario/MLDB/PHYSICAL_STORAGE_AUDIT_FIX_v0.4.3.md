@@ -28,3 +28,13 @@ Además, la prueba que modifica la versión base para comprobar el detector fall
 ## Alcance
 
 Este cambio sincroniza la prueba con el manifiesto físico vigente. No demuestra por sí solo el rendimiento ni la calidad de las capacidades neuronales; solo elimina una auditoría ejecutada contra una versión obsoleta del esquema.
+
+## Resultado CI posterior a la corrección
+
+Ejecución Motor Literario TypeScript #47790716222:
+- La prueba `todas las tablas del motor tienen almacenes IndexedDB declarados y creados` pasó.
+- La prueba `detecta una versión IndexedDB distinta entre manifiesto y adaptador` pasó.
+- La suite completa terminó con 1.641 pruebas aprobadas y 72 fallidas en otros módulos del Motor Literario. Por tanto, esta corrección elimina el falso fallo de manifiesto, pero no deja verde el paquete completo.
+- En varias pruebas fallidas se observó un rechazo temprano por ausencia de `epistemicFrame` obligatorio en observaciones de fixture; otras presentan diferencias de contrato/expectativa. Requieren una migración de fixtures y revisión por módulo, sin relajar la validación epistémica para ocultar errores.
+
+El estado global de CI sigue siendo fallido hasta resolver esos 72 casos. No se declara el Motor Literario terminado.

@@ -49,3 +49,16 @@ Los splits se asignan por documento dentro de cada locale antes de derivar ejemp
 3. Medir pérdidas por tarea, estabilidad y generación en validación/test por documento, no solo por fila.
 4. Incorporar únicamente los ejemplos elegibles al constructor mixto cuando sus contratos de fuente/splits sean compatibles, sin relajar los requisitos de las otras fuentes.
 5. Seguir desarrollando objetivos expertos para semántica y traducción con anotaciones o corpus paralelos verificables; mantenerlas bloqueadas hasta entonces.
+
+
+## Registro de implementación y CI — actualización
+
+- Implementación inicial de adquisición: `8fefe7f49a15797a34edeef05352fd1a6b0a67e6`.
+- Tests de filtros de derechos y rutas: `f2e976df411ef6c84e135ef4e73cbce4716099e8`, ajustados en `097ed8c7a262c3321df1d31a2350ccb896d54990`.
+- Verificación adicional de README/CORPUS CC0 y hashes de los cuatro artefactos de fuente: `231751ffd7fefc5c5cc44906af6f017cc61f581c`.
+- Trazabilidad de objetivos derivados por documento: `d6778039b05812f6c3a12456b17d555c9cb7692c`.
+- Comando npm añadido: `npm run acquire:multilingual-classics-cc0 --prefix 2`.
+- Workflow: [47757371852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47757371852), registrado en estado pending al iniciar esta actualización.
+- Validación estricta general: [47757322607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47757322607), syntax-check completado con éxito; la suite completa todavía estaba ejecutándose al consultar.
+
+No se atribuye éxito de adquisición o entrenamiento hasta que el workflow nuevo termine y publique su artefacto. Los conteos de 95 candidatos proceden solo de cruzar el manifiesto público con los tags DATA-30 antes de descargar y validar cada archivo.

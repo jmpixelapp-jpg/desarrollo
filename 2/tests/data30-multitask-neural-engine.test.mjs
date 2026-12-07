@@ -78,6 +78,8 @@ test("uses dedicated softmax classification heads for base language and exact lo
   };
   const rows = [
     { task: "language-recognition", languageTag: "es-MX", inputText: "buenos días mundo", targetText: "es" },
+    { task: "language-recognition", languageTag: "es", inputText: "la casa es grande", targetText: "es" },
+    { task: "language-recognition", languageTag: "es", inputText: "el libro está aquí", targetText: "es" },
     { task: "language-recognition", languageTag: "en", inputText: "good morning world", targetText: "en" },
     { task: "regional-variant", languageTag: "es-MX", inputText: "buenos días mundo", targetText: "es-MX" },
     { task: "regional-variant", languageTag: "en", inputText: "good morning world", targetText: "en" },
@@ -92,6 +94,10 @@ test("uses dedicated softmax classification heads for base language and exact lo
   assert.deepEqual(checkpoint.model.classifierLabels["regional-variant"], ["en", "es-MX"]);
   assert.equal(checkpoint.model.classifierWeights["language-recognition"].length, 2);
   assert.equal(checkpoint.model.classifierWeights["regional-variant"].length, 2);
+  assert.deepEqual(checkpoint.model.classifierLabelCounts["language-recognition"], { en: 1, es: 3 });
+  assert.ok(checkpoint.model.classifierClassWeights["language-recognition"].es < checkpoint.model.classifierClassWeights["language-recognition"].en);
+  assert.ok(Math.abs(checkpoint.model.classifierClassWeights["language-recognition"].es - (4 / 6)) < 1e-12);
+  assert.ok(Math.abs(checkpoint.model.classifierClassWeights["language-recognition"].en - 2) < 1e-12);
   assert.equal(generateData30Text(checkpoint, {
     task: "language-recognition", languageTag: "es", inputText: "good morning world"
   }).length > 0, true);
@@ -127,13 +133,27 @@ test("evaluates all active objectives on held-out data without updating model pa
   const checkpoint = trainData30MultiTask(trainRows, evalCatalog, { epochs: 2, embeddingSize: 8, seed: "DATA30-held-out-eval" });
   const before = JSON.stringify(checkpoint.model);
   const report = evaluateData30MultiTask(checkpoint, heldOutRows, evalCatalog, { split: "test" });
-  assert.equal(report.status, "HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE");
+  assert.equal(report.status, "HELD_OUT_TEACHER_FORCED_AND_FREE_RUNNING_EVALUATION_NOT_PROOF_OF_COMPETENCE");
+  assert.deepEqual(report.evaluationModes, ["teacher-forced", "free-running"]);
   assert.equal(report.split, "test");
   assert.deepEqual(report.activeTasks, TASKS);
+  assert.equal(report.metricsBySourceLanguageTag.es.tasks.syntax.examples, 1);
+  assert.equal(report.metricsBySourceLanguageTag.en.tasks.generation.examples, 1);
+  assert.equal(report.metricsBySourceLanguageTag["es-MX"].tasks["regional-variant"].examples, 1);
+  assert.equal(report.metricsBySourceLanguageTag["en-GB"].tasks["regional-variant"].examples, 1);
+  assert.equal(report.metricsBySourceLanguageTag["es-MX"].tasks["regional-variant"].freeGenerationExactMatchRate, undefined);
   for (const task of TASKS) {
     assert.equal(report.perTask[task].examples, 2);
     assert.equal(Number.isFinite(report.perTask[task].meanLoss), true);
     assert.equal(Number.isFinite(report.perTask[task].accuracy), true);
+    if (task !== "language-recognition" && task !== "regional-variant") {
+      assert.equal(report.perTask[task].freeGenerationEvaluatedExamples, 2);
+      assert.equal(Number.isFinite(report.perTask[task].freeGenerationExactMatchRate), true);
+      assert.ok(report.perTask[task].freeGenerationExactMatches >= 0);
+      assert.ok(report.perTask[task].freeGenerationExactMatches <= 2);
+    } else {
+      assert.equal(Object.hasOwn(report.perTask[task], "freeGenerationExactMatchRate"), false);
+    }
   }
   for (const task of ["language-recognition", "regional-variant"]) {
     const diagnostics = report.perTask[task];
@@ -144,6 +164,19 @@ test("evaluates all active objectives on held-out data without updating model pa
     assert.equal(diagnostics.confusionMatrix.counts.flat().reduce((sum, count) => sum + count, 0), diagnostics.scoredUnits);
   }
   assert.equal(JSON.stringify(checkpoint.model), before, "evaluation must not update parameters");
+});
+
+test("shuffles examples deterministically per epoch and task for reproducible training", () => {
+  const rows = [
+    ...examples,
+    ...examples.map((row, index) => ({ ...row, inputText: row.inputText + " extra-" + index }))
+  ];
+  const options = { epochs: 3, embeddingSize: 8, seed: "DATA30-shuffle-reproducibility" };
+  const first = trainData30MultiTask(rows, catalog, options);
+  const second = trainData30MultiTask(rows, catalog, options);
+  assert.equal(first.metadata.samplingStrategy, "deterministic-per-epoch-per-task-shuffle-with-cyclic-balancing");
+  assert.deepEqual(first.model, second.model);
+  assert.deepEqual(first.metrics, second.metrics);
 });
 
 test("updates shared neural parameters and emits a checkpoint with per-task losses", () => {

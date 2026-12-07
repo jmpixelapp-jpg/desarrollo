@@ -219,6 +219,21 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   artifact.recurrentWeights=[[NaN]];
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact),/Pesos recurrentes inválidos/u);
 });
+test("rejects corrupted BPTT stability diagnostics in persisted checkpoints",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:771208
+  });
+  const wrongClip=JSON.parse(JSON.stringify(model.exportArtifact()));
+  wrongClip.training.gradientClipNorm=4;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(wrongClip),/Diagnósticos de estabilidad BPTT inválidos/u);
+  const negativeCount=JSON.parse(JSON.stringify(model.exportArtifact()));
+  negativeCount.training.clippedGradientSteps=-1;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(negativeCount),/Diagnósticos de estabilidad BPTT inválidos/u);
+  const infiniteNorm=JSON.parse(JSON.stringify(model.exportArtifact()));
+  infiniteNorm.training.maximumObservedGradientNorm=Infinity;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(infiniteNorm),/Diagnósticos de estabilidad BPTT inválidos/u);
+});
+
 test("rejects checkpoints that omit a narrative head or contain non-canonical labels",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:4811

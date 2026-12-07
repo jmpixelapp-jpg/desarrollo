@@ -4103,3 +4103,27 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - El workflow de Naciones Unidas `47776127345` pasó de `queued` a `in_progress`; actualmente ejecuta la descarga, hash y extracción segura del corpus. La importación de pares y la publicación del manifiesto todavía están pendientes.
 - PleIAs metadata `47776122394`, PleIAs PD/CC0 `47776116708`, Midvash `47776155161`, PD Bible `47776150616` y los tres workflows Wikidata siguen en cola en el último control.
 - No contar todavía el corpus UN como adquirido hasta que terminen descarga, importación y publicación del manifiesto. La ejecución se limitará a los seis idiomas oficiales que el importer soporta; no extrapolar a los 30.
+
+
+## 2026-12-07 — DATA-30: primera adquisición PleIAs validada y entrenamiento real conectado
+
+### Evidencia del corpus
+- Run de adquisición: `47776116708` — completado con éxito. Artifact: `data30-pleias-pd-cc0-task-examples-47776116708`.
+- Dataset `PleIAs/common_corpus`, revisión fijada `307910e4c5d040d6f318e6edf2a2b97849155771`; shard `common_corpus_8/subset_72_10.parquet`; tamaño 388,062,153 bytes; SHA-256 completo `ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055`; el LFS OID y la revisión antes/después coinciden.
+- El manifiesto confirma 46,374 filas examinadas y 18 documentos individuales aceptados, todos PD; CC0=0. Un solo idioma base: `de`. Ningún tag regional exacto.
+- Ejemplos exportados: train=270, dev=15, test=6. Por tarea: train language-recognition=16, syntax=58, context=80, comprehension=58, generation=58; regional-variant=0. Dev: 1/3/5/3/3 respectivamente; test: language-recognition=1 y context=5.
+- Se inspeccionaron filas de los tres JSONL: cada una incluye provenance (sourceId, documentId, URL original, SHA-256, split, rightsEvidence y rightsBasis) y supervision.reviewStatus. El conjunto separa los 18 documentos por split, y los datos derivados heredan la partición del documento.
+- Supervisión: etiquetas de idioma tomadas del metadato original; sintaxis = reconstrucción de orden de palabras; comprensión = cloze de span; generación = continuación de texto; contexto = selección de contexto/segmentos. Los cuatro últimos son objetivos machine-derived débiles, no anotación experta ni gold.
+
+### Entrenamiento real conectado
+- Se añadió al workflow PleIAs un paso de entrenamiento sobre los JSONL recién adquiridos, usando el motor compartido `data30-multitask-neural-engine.mjs`, dos épocas, embedding 12, vocabulario máximo 512 y longitud objetivo 24; evalúa dev y test por separado y publica checkpoint + reporte como artifact.
+- El paso exige 270 ejemplos, checkpoint no vacío, dos épocas y ambas evaluaciones antes de publicar artifact. Esto aún no cuenta como entrenamiento completado hasta que el nuevo run finalice y se inspeccione su artifact.
+- Run de entrenamiento separado `47776532285` también quedó en cola para consumir el artifact validado `47776116708`; es un camino redundante de respaldo, no se debe sumar como un segundo corpus.
+- Workflow de adquisición+entrenamiento actualizado: `47776615707` quedó en cola al último control. Se debe revisar cuál de los dos jobs finaliza primero y evitar duplicar conteos.
+
+### Límites y siguientes acciones
+1. No extrapolar el resultado PleIAs alemán a los 30 idiomas/97 variantes. No hay datos regionales de esta fuente.
+2. Revisar el entrenamiento y sus métricas held-out; comprobar que la clasificación de idioma es de una sola clase (no discriminativa) y que no se presenta como precisión multilingüe.
+3. Esperar los manifests de UN, Wikidata, Lexemes, PleIAs scan y corpus bíblicos; distinguir texto narrativo de datos léxicos/estructurados y de metadatos.
+4. Ejecutar la auditoría del dataset mixto de nueve tareas solo cuando existan los directorios y manifests de todas las fuentes; conservar split por documento y rightsEvidence.
+5. Seguir con el piloto corregido Tatoeba/ELTeC/MOT/Tamil después de que la cola libere los runners. No entrenar sobre material no PD/CC0 ni sustituir fuentes originales con texto sintético.

@@ -82,7 +82,17 @@ test("admits separately reviewed commercial licenses and blocks incompatible per
  noDerivatives.rightsManifest.textLicenseId="CC-BY-ND-4.0";
  noDerivatives.rightsManifest.rightsLayers[0].licenseId="CC-BY-ND-4.0";
  noDerivatives.rightsManifest.rightsLayers[0].permissions.training=false;
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noDerivatives]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noDerivatives]),/Corpus externo bloqueado|Derechos por capa/u);
+ for (const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]) {
+  const restricted=item("explicitly-restricted-"+licenseId);
+  restricted.provenance.licenseId=licenseId;
+  restricted.rightsManifest.textLicenseId=licenseId;
+  restricted.rightsManifest.rightsLayers[0].licenseId=licenseId;
+  restricted.rightsManifest.rightsLayers[0].permissions.commercialUse=true;
+  restricted.rightsManifest.rightsLayers[0].permissions.training=true;
+  requireAttribution(restricted,0,"Attribution metadata for "+licenseId);
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([restricted]),/Corpus externo bloqueado/u);
+ }
  for (const [id,provider] of [["mozilla","Mozilla Common Voice"],["litbank","LitBank"],["storyspark","StorySparkQA"]]) {
   const excluded=item(id);excluded.provenance.sourceId=id;excluded.rightsManifest.provider=provider;
   assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);

@@ -86,6 +86,12 @@ export function validateBrazilPublicDomainReview(review, expectedPath) {
 export function selectEligibleBooks(manifest, targetTags, brazilRightsReviews = []) {
   assert(manifest && manifest.corpus === "multilingual-classics-markdown" && Array.isArray(manifest.books), "unexpected source manifest");
   assert(Array.isArray(brazilRightsReviews), "Brazil rights review register must be an array");
+  const seenReviewPaths = new Set();
+  for (const review of brazilRightsReviews) {
+    if (typeof review?.path !== "string" || !review.path.trim()) continue;
+    assert(!seenReviewPaths.has(review.path), "duplicate Brazil rights review path: " + review.path);
+    seenReviewPaths.add(review.path);
+  }
   const targets = targetTags instanceof Set ? targetTags : new Set(targetTags);
   const approvedPaths = new Set(brazilRightsReviews
     .filter(review => validateBrazilPublicDomainReview(review, review?.path))

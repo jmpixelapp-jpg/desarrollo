@@ -45,7 +45,11 @@ test("OASST1 parser reconstructs only reviewed prompter-to-assistant pairs and d
     { message_id: "answer-negative", parent_id: "prompt-1", text: "This review is negative.", role: "assistant", lang: "en", review_result: false, deleted: false, synthetic: false },
     { message_id: "answer-deleted", parent_id: "prompt-1", text: "This message was deleted.", role: "assistant", lang: "en", review_result: true, deleted: true, synthetic: false },
     { message_id: "answer-synthetic", parent_id: "prompt-1", text: "This message is synthetic.", role: "assistant", lang: "en", review_result: true, deleted: false, synthetic: true },
-    { message_id: "answer-wrong-lang", parent_id: "prompt-1", text: "This has a different language tag.", role: "assistant", lang: "fr", review_result: true, deleted: false, synthetic: false }
+    { message_id: "answer-wrong-lang", parent_id: "prompt-1", text: "This has a different language tag.", role: "assistant", lang: "fr", review_result: true, deleted: false, synthetic: false },
+    { message_id: "prompt-pii", parent_id: null, text: "A prompt marked as PII.", role: "prompter", lang: "en", deleted: false, synthetic: false, labels: { name: ["pii"], value: [1] } },
+    { message_id: "answer-pii-parent", parent_id: "prompt-pii", text: "A response to a PII prompt.", role: "assistant", lang: "en", review_result: true, deleted: false, synthetic: false },
+    { message_id: "prompt-clean", parent_id: null, text: "A clean prompt.", role: "prompter", lang: "en", deleted: false, synthetic: false },
+    { message_id: "answer-pii", parent_id: "prompt-clean", text: "A response marked as PII.", role: "assistant", lang: "en", review_result: true, deleted: false, synthetic: false, labels: { name: ["pii"], value: [0.75] } }
   ];
   const pairs = parseOasst1DatasetRows(rows, {
     datasetVersion: REVISION, sourceRevision: REVISION, sourceUrl: SOURCE_URL
@@ -60,6 +64,7 @@ test("OASST1 parser reconstructs only reviewed prompter-to-assistant pairs and d
   assert.equal(Object.hasOwn(pairs[0], "user_id"), false);
   assert.equal(Object.hasOwn(pairs[0], "message_id"), false);
   assert.equal(Object.hasOwn(pairs[0], "parent_id"), false);
+  assert.equal(Object.hasOwn(pairs[0], "labels"), false);
   assert.equal(pairs[0].sourceUrl, SOURCE_URL);
 });
 

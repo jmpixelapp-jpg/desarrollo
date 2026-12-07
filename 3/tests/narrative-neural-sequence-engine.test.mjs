@@ -59,3 +59,34 @@ test("samples tokens across the beginning, middle and end of long narrative docu
   assert.equal(sampled.at(-1),"token199");
   assert.ok(sampled.some(token=>{const n=Number(token.slice(5));return n>=70&&n<=130;}));
 });
+
+
+test("carries recurrent state across narrative fragments without retaining source text",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:91});
+  const initial=model.createInitialState();
+  assert.equal(initial.processedTokens,0);
+  assert.equal(initial.chunksProcessed,0);
+  const first=model.advanceState("Capítulo uno: Mara descubre la carta.",initial);
+  const second=model.predictWithState("memory","Capítulo dos: recuerda la promesa.",first,0);
+  assert.equal(first.chunksProcessed,1);
+  assert.equal(second.state.chunksProcessed,2);
+  assert.ok(second.state.processedTokens>first.processedTokens);
+  assert.equal(second.prediction.task,"memory");
+  assert.ok(Object.isFrozen(second.state));
+  assert.equal(Object.hasOwn(second.state,"text"),false);
+});
+
+test("rejects recurrent states from another checkpoint and malformed hidden vectors",()=>{
+  const first=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:92});
+  const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:93});
+  const foreign=first.createInitialState();
+  assert.throws(()=>second.advanceState("Siguiente capítulo.",foreign),/no pertenece a este checkpoint/u);
+  const malformed={...first.createInitialState(),hiddenState:[NaN]};
+  assert.throws(()=>first.advanceState("Siguiente capítulo.",malformed),/mal formado/u);
+});
+
+test("stateless prediction remains equivalent to a fresh recurrent state",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:94});
+  const text="La reina abrió la puerta y salió.";
+  assert.deepEqual(model.predict("event",text,0),model.predictWithState("event",text,model.createInitialState(),0).prediction);
+});

@@ -32,6 +32,19 @@ test("evaluates holdout by task, language and variant without reusing training w
   assert.equal(metrics.byTask.event.examples,2);
   assert.equal(metrics.byLanguageVariant["es/es-ES"].examples,16);
 });
+
+test("evaluates long holdout documents through the same recurrent memory path used at inference",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:451});
+  const longHoldout=holdout.map((item,index)=>({...item,text:Array.from({length:120},(_,token)=>
+    token===119?item.label:"contexto-narrativo-"+index+"-"+token).join(" ")}));
+  const expectedCorrect=longHoldout.filter(item=>{
+    const state=model.advanceMemory(item.text,item.language,item.variant);
+    return model.predictFromMemoryState(item.task,state,0).label===item.label;
+  }).length;
+  const metrics=model.evaluate(longHoldout);
+  assert.equal(metrics.examples,longHoldout.length);
+  assert.equal(metrics.correct,expectedCorrect);
+});
 const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("cal-"+task+"-a",task,"class-a","calibration","calibration-work-a"),
   example("cal-"+task+"-b",task,"class-b","calibration","calibration-work-b")

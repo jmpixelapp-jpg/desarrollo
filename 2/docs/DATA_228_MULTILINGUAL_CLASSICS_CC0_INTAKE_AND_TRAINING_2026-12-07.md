@@ -62,3 +62,31 @@ Los splits se asignan por documento dentro de cada locale antes de derivar ejemp
 - Validación estricta general: [47757322607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47757322607), syntax-check completado con éxito; la suite completa todavía estaba ejecutándose al consultar.
 
 No se atribuye éxito de adquisición o entrenamiento hasta que el workflow nuevo termine y publique su artefacto. Los conteos de 95 candidatos proceden solo de cruzar el manifiesto público con los tags DATA-30 antes de descargar y validar cada archivo.
+
+
+## Validación y corrección operativa posterior — 2026-12-07
+
+### Suite del proyecto
+
+La validación estricta [47757546560](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47757546560) terminó SUCCESS en el commit `31085d849fd647a9e3262a4723084c13b58f6b0f`: syntax-check de módulos completado, **1.339 tests PASS, 0 FAIL**. Incluye las nuevas pruebas de selección del corpus CC0.
+
+### Fallo de publicación de corpus bíblico/Midvash y reparación
+
+Se inspeccionó el log de Midvash [47755576279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755576279). La importación de 18 ediciones aprobadas, la verificación de derechos PD y el manifiesto terminaron correctamente; el job falló únicamente en `actions/upload-artifact` porque el workflow contenía una barra invertida literal antes de la expresión `${{ runner.temp }}`, convirtiendo la ruta en una cadena inválida.
+
+Se corrigieron ambos workflows:
+- `.github/workflows/data30-acquire-midvash-pd-bible.yml`: ahora usa `${{ runner.temp }}/data30/midvash-bible/*`.
+- `.github/workflows/data30-acquire-pd-bible-corpus.yml`: ahora usa `${{ runner.temp }}/data30/bible/*`.
+
+También se preservó el shebang como primera línea de los dos importadores. Commits de reparación: `6baff1dcbb11f32d0b52b9fab1059827c9a89e7b`, `dfbf39e7008d4014ce7d9eb70f283ecdeb1b65c9`, `660f730ef419af1623934c737cdee54179eaefc8` y `31085d849fd647a9e3262a4723084c13b58f6b0f`.
+
+La ejecución bíblica anterior [47755634001](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755634001) seguía activa en la fase de importación al momento de esta consulta; no se anticipa su resultado final. Los nuevos intentos con el workflow corregido quedaron en cola: Midvash [47757546653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47757546653) y Biblia [47757541336](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47757541336). No se cuentan como éxito hasta publicación de artefactos.
+
+### Estado de ejecución en paralelo
+
+- Nueva adquisición y entrenamiento de obras literarias CC0: [47757371852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47757371852), pendiente de runner al consultar.
+- Wikidata exact BCP-47: [47755703246](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755703246), continúa en ejecución.
+- Biblia anterior: [47755634001](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755634001), continúa en ejecución.
+- Preentrenamiento mixto 9 objetivos: el intento anterior [47756338180](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47756338180) fue cancelado por reemplazo/cola de ejecuciones; el nuevo intento [47757546492](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47757546492) quedó pendiente y no se considera entrenamiento realizado.
+
+**Siguiente acción:** dejar que finalicen las importaciones activas, descargar y auditar sus artefactos, comprobar los nuevos intentos de publicación, y solo entonces dejar que el constructor mixto ejecute sus puertas de derechos/cobertura antes de entrenar.

@@ -2360,3 +2360,9 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - **Cobertura:** candidato externo rumano base `ro` únicamente. Sin impacto en inventario original DATA-30 y sin inferencia de tags regionales.
 - **Validación:** pruebas añadidas; pendientes de ejecución CI. Adquisición real completa todavía no ejecutada; no contabilizar documentos adquiridos o entrenados.
 - **Próximo paso:** revisar CI, corregir fallos, ejecutar adquisición acotada y luego lote completo.
+## DATA-241 — resultado de ejecución verificada (2026-12-07)
+- Adquisición técnica: **95/95** XML rumanos validados en CI.
+- Volumen: 37.967.143 bytes de fuente, 175.786 párrafos y 30.486.354 puntos de código extraídos.
+- 7/7 pruebas específicas aprobadas; workflow 47915414613.
+- Estado de datos: externo, rumano base `ro`, staging temporal eliminado al finalizar. No persiste una copia privada, no se suma a inventario original y no se declara entrenamiento.
+- Siguiente brecha: almacenamiento privado persistente compatible con la política y contrato de consumo/entrenamiento de RUNTIME-30.

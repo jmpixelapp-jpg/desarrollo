@@ -241,7 +241,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       throw new TypeError("El paquete estricto requiere licencia autorizada y derechos independientes por capa en línea " + (index + 1) + ".");
     }
     const requiresShareAlike = (licenseId: string): boolean =>
-      /^CC-BY-SA(?:-|$)/u.test(licenseId.trim().toUpperCase().replace(/[\\s_]+/gu, "-"));
+      /^CC-BY-SA(?:-|$)/u.test(licenseId.trim().toUpperCase().replace(/[\s_]+/gu, "-"));
     const layerDiagnostics = layers.map(layer => {
       if (!layer) return { layer: "missing", valid: false, reason: "missing-layer" };
       const licenseValid = layer.layer === "annotation"

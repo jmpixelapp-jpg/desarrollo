@@ -1,0 +1,70 @@
+name: COMPRENSIÓN-30 private external narrative training
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  train-private-external-package:
+    name: Train eight narrative heads on private rights-reviewed corpus
+    runs-on: [self-hosted, private-corpus]
+    timeout-minutes: 120
+    env:
+      COMPRENSION30_PRIVATE_CORPUS_DIR: ${{ vars.COMPRENSION30_PRIVATE_CORPUS_DIR }}
+      COMPRENSION30_PRIVATE_OUTPUT_DIR: ${{ vars.COMPRENSION30_PRIVATE_OUTPUT_DIR }}
+    steps:
+      - name: Checkout project code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build COMPRENSIÓN-30
+        working-directory: 3
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Validate private mounts and train
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${COMPRENSION30_PRIVATE_CORPUS_DIR:?Configure the private corpus mount as a repository variable}"
+          : "${COMPRENSION30_PRIVATE_OUTPUT_DIR:?Configure the private output mount as a repository variable}"
+          repo_real="$(realpath "$GITHUB_WORKSPACE")"
+          corpus_real="$(realpath "$COMPRENSION30_PRIVATE_CORPUS_DIR")"
+          mkdir -m 700 -p "$COMPRENSION30_PRIVATE_OUTPUT_DIR"
+          output_real="$(realpath "$COMPRENSION30_PRIVATE_OUTPUT_DIR")"
+          case "$corpus_real" in
+            "$repo_real"|"$repo_real"/*) echo "Private corpus must be outside the public checkout." >&2; exit 1 ;;
+          esac
+          case "$output_real" in
+            "$repo_real"|"$repo_real"/*) echo "Private outputs must be outside the public checkout." >&2; exit 1 ;;
+          esac
+          run_dir="$output_real/run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 "$run_dir"
+          temp_dir="$(mktemp -d "$RUNNER_TEMP/comprension30-weak.XXXXXX")"
+          chmod 700 "$temp_dir"
+          trap 'rm -rf "$temp_dir"' EXIT
+          examples="$corpus_real/examples.jsonl"
+          fragments="$corpus_real/fragments.jsonl"
+          if [ -f "$examples" ] && [ -f "$fragments" ]; then
+            echo "Provide either examples.jsonl or fragments.jsonl, not both." >&2
+            exit 1
+          elif [ -f "$examples" ]; then
+            training_input="$examples"
+          elif [ -f "$fragments" ]; then
+            node 3/scripts/prepare-narrative-neural-weak-external-package.mjs \
+              "$fragments" "$temp_dir/examples.jsonl" "$temp_dir/weak-report.json"
+            training_input="$temp_dir/examples.jsonl"
+          else
+            echo "No admitted examples.jsonl or fragments.jsonl found in the private mount." >&2
+            exit 1
+          fi
+          node 3/scripts/train-narrative-neural-sequence-from-external-package.mjs \
+            "$training_input" "$run_dir/checkpoint.json" "$run_dir/report.json"
+          chmod 600 "$run_dir/checkpoint.json" "$run_dir/report.json"
+          echo "Private checkpoint and aggregate report written to the configured private output mount."
+          echo "No corpus, checkpoint, or model weights are uploaded as public CI artifacts."

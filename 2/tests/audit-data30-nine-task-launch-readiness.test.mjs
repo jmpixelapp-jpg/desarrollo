@@ -20,11 +20,12 @@ const catalog = await loadArea2SourceCorpusTargetCatalog();
 const baseLanguages = [...catalog.packages.keys()];
 const regionalTags = catalog.targets.filter(x => x.languageTag !== x.baseLanguage).map(x => x.languageTag);
 
-function fixture({collapseTargets=false}={}) {
+function fixture({collapseTargets=false,omitRegionalTag=null}={}) {
   const rows=[];
   for (const [task,kind] of TASKS) {
     const taskTags = task === "regional-variant" ? regionalTags : baseLanguages;
     for (const [i,tag] of taskTags.entries()) {
+      if (task === "regional-variant" && tag === omitRegionalTag) continue;
       rows.push({
       task, sourceLanguageTag:tag,
       targetLanguageTag:collapseTargets ? baseLanguages[0] : tag,
@@ -59,7 +60,8 @@ test("launch gate accepts nine tasks when source and target cover all 30 base la
   assert.equal(report.baseLanguagesRequiredPerTask,30);
   assert.equal(report.taskBaseLanguageCoverage["language-recognition"].source,30);
   assert.equal(report.taskBaseLanguageCoverage["language-recognition"].target,30);
-  assert.ok(report.regionalVariantExactTagCount>0);
+  assert.equal(report.regionalVariantExactTagTarget,67);
+  assert.deepEqual(report.regionalVariantExactTagCount,{source:67,target:67});
   assert.equal(Object.keys(report.taskCounts).length,9);
 });
 
@@ -67,4 +69,10 @@ test("launch gate rejects a false 30-language claim when targets collapse to one
   const result=await run(fixture({collapseTargets:true}));
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/Cobertura 30\/30 de idiomas base no alcanzada/);
+});
+
+test("launch gate rejects a missing regional tag even when all nine tasks and base languages are present", async()=>{
+  const result=await run(fixture({omitRegionalTag:regionalTags[0]}));
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/Cobertura regional 67\/67 no alcanzada/);
 });

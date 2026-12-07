@@ -101,11 +101,21 @@ test("runs the private external narrative pipeline through weak labels, eight-he
     const checkpoint = await readFile(checkpointPath, "utf8");
     const weakPackage = await readFile(weakPackagePath, "utf8");
     const weakReport = JSON.parse(await readFile(weakReportPath, "utf8"));
-    assert.equal(weakReport.coverageByLanguageVariant["es/es-ES"].sourceFragments, 20);
+    const localeCoverage = weakReport.coverageByLanguageVariant["es/es-ES"];
+    assert.equal(localeCoverage.sourceFragments, 20);
+    assert.equal(localeCoverage.bySplit.train.sourceFragments, 16);
+    assert.equal(localeCoverage.bySplit.calibration.sourceFragments, 2);
+    assert.equal(localeCoverage.bySplit.test.sourceFragments, 2);
     for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
-      const counts = weakReport.coverageByLanguageVariant["es/es-ES"].byTask[task];
+      const counts = localeCoverage.byTask[task];
       assert.equal(counts.signalPresent + counts.signalAbsent, 20);
+      for (const split of ["train","calibration","test"]) {
+        const splitCounts = localeCoverage.bySplit[split].byTask[task];
+        assert.equal(splitCounts.signalPresent + splitCounts.signalAbsent, localeCoverage.bySplit[split].sourceFragments);
+      }
     }
+    assert.equal(typeof localeCoverage.trainReadyForAllTasks, "boolean");
+    assert.ok(Array.isArray(localeCoverage.trainTasksMissingClassCoverage));
     assert.deepEqual(JSON.parse(report).examples, { total: 160, train: 128, calibration: 16, test: 16 });
     assert.doesNotMatch(report, /Captain Vega said yesterday/u);
     assert.doesNotMatch(checkpoint, /Captain Vega said yesterday/u);

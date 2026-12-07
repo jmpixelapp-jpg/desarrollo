@@ -110,3 +110,13 @@ test("rejects prepared segmentation with inconsistent unit order or boundary cou
  const badCounts={...units,counts:{...units.counts,terminalPunctuationBoundaries:units.counts.terminalPunctuationBoundaries+1}};
  assert.throws(()=>scanMultilingualPronounReferenceCandidates(snapshot,badCounts),/contadores de límites/u);
 });
+
+
+test("matches canonically decomposed accented pronouns without changing source evidence",()=>{
+ const text="🙂 E\\u0301l volvió. Despue\\u0301s, e\\u0301l salió.";
+ const report=scanMultilingualPronounReferenceCandidates(snap("es",text));
+ const matches=report.candidates.filter(item=>item.lexeme==="E\\u0301l"||item.lexeme==="e\\u0301l");
+ assert.equal(matches.length,2);
+ assert.ok(matches.every(item=>text.slice(item.evidence.start,item.evidence.end)===item.lexeme));
+ assert.ok(matches.every(item=>item.contextEvidence.excerpt===text.slice(item.contextEvidence.start,item.contextEvidence.end)));
+});

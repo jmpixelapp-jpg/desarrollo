@@ -1,3 +1,11 @@
+## 2026-12-07 — COMPRENSIÓN-30: corrección del validador de fechas de revisión por capa
+
+- CI de la rama de entrenamiento externo detectó que el regex de fecha de `rightsReview.reviewedAt` contenía una doble barra invertida en el literal RegExp y buscaba el texto literal `\\d` en lugar de cuatro dígitos.
+- Consecuencia observada: 10 pruebas fallaban con el mensaje genérico `Derechos por capa incompletos o incompatibles`, bloqueando también pruebas de offsets, separación train/test y entrenamiento externo. El resto de la suite registró 2.937/2.947 pruebas correctas.
+- Corrección aislada: el patrón ahora valida el formato ISO `YYYY-MM-DD` real. No se relajó ningún permiso, allowlist, requisito de revisión humana ni evidencia de derechos.
+- Rama: `fix/comprension30-layer-review-date-regex-20261207`; commit: `599c71698e776422e651ec1c831287db2024c1a7`. Se solicita CI incremental mediante PR dependiente de la rama de entrenamiento externo.
+- Próximo paso: confirmar que desaparecen los 10 fallos; revisar cualquier fallo residual de licencia/fixture de forma individual y no admitir nuevas fuentes por coincidencia parcial.
+
 ## 2026-12-05 — mandato funcional explícito COMPRENSIÓN-30 y alineación documental transversal
 
 - Se estableció como objetivo obligatorio que COMPRENSIÓN-30 interprete y razone sobre escritos completos y capítulos, no solo que ejecute detectores aislados o validadores.

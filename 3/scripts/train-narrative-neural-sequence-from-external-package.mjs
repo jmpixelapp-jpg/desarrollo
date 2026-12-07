@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   NarrativeNeuralSequenceEngine,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
-  validateNarrativeNeuralPdCc0ExternalPackage
+  validateNarrativeNeuralRightsReviewedExternalPackage
 } from "../dist/index.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -89,7 +89,7 @@ function assertNoWorkOverlap(left, right, label) {
 }
 
 export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
-  const accepted = validateNarrativeNeuralPdCc0ExternalPackage(rows);
+  const accepted = validateNarrativeNeuralRightsReviewedExternalPackage(rows);
   const training = accepted.filter(example => example.provenance.split === "train");
   const calibration = accepted.filter(example => example.provenance.split === "calibration");
   const holdout = accepted.filter(example => example.provenance.split === "test");

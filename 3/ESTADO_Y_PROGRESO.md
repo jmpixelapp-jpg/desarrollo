@@ -1,3 +1,13 @@
+## 2026-12-07 — RNN v0.7.0: entrenamiento y evaluación completados
+
+- Workflow #47814743781: suite completa aprobada y entrenamiento completado; artefacto agregado privado #16058105704.
+- DATA-77: 1.940 documentos; 3.656 train, 1.496 calibration, 10.368 test; 30 idiomas y 97 tags en los datos originales; 0 ejemplos externos.
+- RNN v0.7.0 / reporte schema 2.4.0: test weak-label accuracy 79,880%, macro balanced accuracy 51,601%, macro-F1 46,305%.
+- Recall positiva por cabeza: character 10,53%, memory 0%, event 9,70%, dialogue 89,16%, reference 0%, temporal 2,82%, causal 0%, coherence 0%.
+- La calibración seleccionó macroTaskBalancedF1 52,265% (balanced accuracy 52,850%, macro-F1 51,693%); el test independiente no confirma aún una mejora suficiente de cobertura positiva.
+- Conclusión: la calibración armónica y los pesos 0,85 / cap 12:1 evitan parte de la sobrecorrección de v0.6, pero el RNN sigue sin recall positivo en cuatro cabezas. No es comprensión general ni gold humano; productionEligible=false.
+- Prioridad siguiente: dejar de ajustar pesos sobre weak labels y conectar un paquete externo narrativo CC0/dominio público con recibos por obra, derechos y anotaciones weak explícitas. No marcar externalExamples>0 hasta que el loader valide un paquete real.
+
 ## 2026-12-07 — objetivo combinado de calibración RNN
 
 - La ejecución v0.6.0 mostró que priorizar solo balanced accuracy puede premiar una sobrepredicción positiva que hunde macro-F1 (36,373%).

@@ -83,6 +83,7 @@ export function classifyNarrativeEvidenceWithSequenceContext(input:{
   readonly engine:NarrativeNeuralSequenceEngine;
   readonly units:readonly NarrativeNeuralSequenceEvidenceUnit[];
   readonly initialState?:NarrativeNeuralSequenceState;
+  readonly continuityId:string;
   readonly threshold?:number;
 }):NarrativeNeuralSequenceContextReport{
   if(!input||!input.snapshot||!(input.engine instanceof NarrativeNeuralSequenceEngine)||
@@ -95,7 +96,10 @@ export function classifyNarrativeEvidenceWithSequenceContext(input:{
     throw new RangeError("Snapshot inválido.");
   const threshold=input.threshold??0.55;
   if(!Number.isFinite(threshold)||threshold<0||threshold>1)throw new RangeError("Umbral fuera de rango.");
-  let state=input.initialState??input.engine.createInitialState();
+  if(typeof input.continuityId!=="string"||!input.continuityId.trim()||input.continuityId!==input.continuityId.trim()||input.continuityId.length>256)
+    throw new TypeError("continuityId debe identificar una historia de forma canónica.");
+  let state=input.initialState??input.engine.createInitialState(input.continuityId);
+  if(state.continuityId!==input.continuityId)throw new RangeError("El estado recurrente pertenece a otra historia.");
   const ids=new Set<string>();
   let previousStart=-1;
   const results=input.units.map(unit=>{

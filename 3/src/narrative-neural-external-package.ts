@@ -116,7 +116,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
+      throw new TypeError("Corpus externo bloqueado: Derechos por capa incompatibles (restricción NC/ND) o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);

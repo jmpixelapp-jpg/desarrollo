@@ -100,16 +100,29 @@ function authHeaders(token,extra={}){
   if(typeof token!=="string"||token.length<16)throw new Error("RUNTIME30_CHECKPOINT_STORE_TOKEN is required.");
   return {authorization:"Bearer "+token,...extra};
 }
-function isGitHubContentsApi(endpoint){
+function githubContentsRepository(endpoint){
   const url=new URL(endpoint);
-  return url.hostname==="api.github.com"&&/^\/repos\/[^/]+\/[^/]+\/contents\/.+/u.test(url.pathname);
+  const match=/^\/repos\/([^/]+)\/([^/]+)\/contents\/.+/u.exec(url.pathname);
+  if(url.hostname!=="api.github.com"||!match)return null;
+  return {owner:decodeURIComponent(match[1]),repository:decodeURIComponent(match[2])};
+}
+async function assertPrivateGitHubRepository(endpoint,token,fetchImpl){
+  const target=githubContentsRepository(endpoint);
+  if(!target)return;
+  const url="https://api.github.com/repos/"+encodeURIComponent(target.owner)+"/"+encodeURIComponent(target.repository);
+  const response=await fetchImpl(url,{method:"GET",headers:githubHeaders(token)});
+  if(!response.ok)throw new Error("Private checkpoint repository verification failed with HTTP "+response.status+".");
+  let repository;
+  try{repository=await response.json();}catch{throw new Error("Private checkpoint repository metadata is invalid.");}
+  if(repository?.private!==true)throw new Error("RUNTIME-30 checkpoint repository must be verified private; refusing transfer.");
 }
 function githubHeaders(token,extra={}){
   return authHeaders(token,{"accept":"application/vnd.github+json","x-github-api-version":"2022-11-28",...extra});
 }
 export async function pullRuntime30Checkpoint({url,token,key,outputPath,fetchImpl=fetch}){
   const endpoint=validateEndpoint(url);
-  const githubContents=isGitHubContentsApi(endpoint);
+  const githubContents=githubContentsRepository(endpoint)!==null;
+  await assertPrivateGitHubRepository(endpoint,token,fetchImpl);
   const pullHeaders=githubContents
     ?authHeaders(token,{"accept":"application/vnd.github.raw+json","x-github-api-version":"2022-11-28"})
     :authHeaders(token,{accept:"application/json"});
@@ -125,7 +138,8 @@ export async function pushRuntime30Checkpoint({url,token,key,inputPath,fetchImpl
   const endpoint=validateEndpoint(url);
   const plaintext=await readFile(inputPath,"utf8");
   const encrypted=encryptRuntime30Checkpoint(plaintext,key);
-  if(isGitHubContentsApi(endpoint)){
+  if(githubContentsRepository(endpoint)!==null){
+    await assertPrivateGitHubRepository(endpoint,token,fetchImpl);
     const current=await fetchImpl(endpoint,{method:"GET",headers:githubHeaders(token)});
     let existingSha;
     if(current.ok){

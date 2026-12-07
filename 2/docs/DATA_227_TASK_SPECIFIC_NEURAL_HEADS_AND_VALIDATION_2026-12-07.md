@@ -1,0 +1,64 @@
+# DATA-227 — cabezas neuronales específicas por objetivo y validación
+
+**Fecha:** 2026-12-07  
+**Área:** DATA-30 (carpeta 2/)  
+**Rama:** work/data30-neural-engine-main-20261206  
+**PR:** https://github.com/jmpixelapp-jpg/desarrollo/pull/395
+
+## Implementación incorporada
+
+Se actualizó el motor de 0.1.2-experimental a 0.2.0-task-specific-heads-experimental.
+
+- El codificador y las representaciones/embeddings siguen compartidos entre objetivos.
+- Se asignó a cada uno de los nueve objetivos su propia matriz de proyección de salida y vector de sesgo.
+- Durante el entrenamiento, cada ejemplo actualiza la cabeza correspondiente y las capas compartidas mediante retropropagación.
+- Durante inferencia, se selecciona la cabeza de la tarea solicitada.
+- Se conserva el plan round-robin para intercalar tareas activas y se mantienen métricas separadas por objetivo.
+- Se añadieron pruebas de aislamiento estructural de las nueve matrices y de inferencia usando la cabeza seleccionada.
+
+## Validación ejecutada
+
+GitHub Actions run 47756338244 — SUCCESS.
+
+- Suite completa del proyecto: 1.336 tests PASS, 0 FAIL.
+- Syntax-check de los módulos de adquisición, construcción, auditoría y motor: SUCCESS.
+- Prueba nueva de cabezas de salida independientes e inferencia con cabeza seleccionada: PASS.
+
+La ejecución anterior sobre el commit de motor sin la actualización de pruebas falló por una aserción de versión obsoleta (el código ya era 0.2.0, la prueba todavía esperaba 0.1.2). Se actualizó la aserción y la validación del commit siguiente pasó completa; no se ocultó ni se contó como éxito la ejecución fallida anterior.
+
+## Adquisición externa confirmada
+
+- Tatoeba CC0 original sentences: run 47756338198 — SUCCESS.
+- PleIAs per-document PD/CC0 Parquet: run 47756338255 — SUCCESS.
+- PleIAs conserva el filtro por licencia exacta de cada documento, hash completo del shard, URL de origen, calidad y etiqueta lingüística exacta. No se incorpora material con licencia desconocida o incompatible.
+- Tatoeba se limita al export CC0 de frases originales: no se interpreta como corpus paralelo, ni se usan traducciones, audio o identificadores de colaboradores.
+
+## Adquisiciones todavía abiertas
+
+A la última consulta:
+- Wikidata exact-language-tags: una ejecución anterior seguía en curso y la nueva estaba pendiente.
+- Midvash source-verified PD y corpus bíblico PD/CC0: ejecuciones activas.
+- Escaneo metadata-only de otros shards PleIAs: activo.
+- Entrenamiento mixto conjunto: pendiente, esperando artefactos de fuentes.
+
+No se declaran resultados para esas ejecuciones hasta recibir su conclusión y artefactos.
+
+## Límites técnicos explícitos
+
+- Las nueve cabezas de salida son una separación arquitectónica real, pero las nueve tareas aún utilizan una formulación de predicción autoregresiva de tokens. Esto no equivale a nueve pérdidas expertas distintas ni demuestra comprensión semántica o razonamiento general.
+- El codificador actual usa una representación compacta de promedio de embeddings y una capa densa; no es Transformer, no dispone de atención contextual y no es un modelo de producción.
+- Los ejemplos machine-derived (continuación, cloze, sintaxis débil y contexto intra-frase) no son gold ni anotaciones humanas.
+- Tatoeba reporta 20/30 idiomas base representados; no acredita los diez ausentes ni variantes regionales.
+- El primer shard PleIAs previamente verificado aportó 18 documentos utilizables en alemán solamente; los escaneos de otros shards son metadata-only hasta una adquisición con derechos verificados.
+- No hay evidencia aún de entrenamiento completo 9/9 con artefactos externos nuevos, de cobertura 30/30 por objetivo ni de cobertura 97/97 de variantes.
+
+## Próximos pasos simultáneos
+
+1. Seguir los workflows de corpus bíblico, Midvash, Wikidata y PleIAs; inspeccionar logs/artifacts y reparar errores sin relajar derechos.
+2. Conseguir ejemplos reales para los diez idiomas ausentes de Tatoeba y ampliar fuentes de dominio público/CC0 con trazabilidad por documento.
+3. Separar las funciones objetivo por tarea (clasificación de idioma, predicción morfológica, relaciones semánticas, orden sintáctico, etc.) y definir métricas específicas en lugar de tratar todos los objetivos como texto genérico.
+4. Añadir gradient checking numérico, evaluación retenida y comparación contra baselines por tarea e idioma.
+5. Lanzar entrenamiento conjunto únicamente cuando el builder, la auditoría de derechos/splits y la puerta de cobertura hayan pasado.
+6. Mantener los artefactos de entrenamiento privados y publicar únicamente métricas, manifiestos agregados y evidencia no sensible.
+
+**Estado honesto:** cabezas específicas implementadas; 1.336 pruebas aprobadas; dos adquisiciones externas nuevas confirmadas; entrenamiento conjunto y cobertura multilingüe completa aún no demostrados.

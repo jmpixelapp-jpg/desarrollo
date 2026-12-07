@@ -17,7 +17,8 @@ export const MAX_RECORDS = 1000000;
 const DATASET_URLS = Object.freeze({
   "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",
   "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/",
-  "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv"
+  "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+  "aya-dataset": "https://huggingface.co/datasets/CohereLabs/aya_dataset"
 });
 const ALIASES = Object.freeze({
   en:"en",eng:"en",english:"en",zh:"zh",zho:"zh",chi:"zh",chinese:"zh",
@@ -35,7 +36,8 @@ const ALIASES = Object.freeze({
   ro:"ro",ron:"ro",rum:"ro",romanian:"ro",cs:"cs",ces:"cs",cze:"cs",czech:"cs",
   th:"th",tha:"th",thai:"th",da:"da",dan:"da",danish:"da",
   no:"no",nor:"no",nb:"no",nob:"no",nn:"no",nno:"no",cmn:"zh",
-  ta:"ta",tam:"ta",tamil:"ta"
+  ta:"ta",tam:"ta",tamil:"ta",
+  arb:"ar",ary:"ar",ars:"ar",acq:"ar",arz:"ar",apc:"ar",pes:"fa"
 });
 const sha256 = text => createHash("sha256").update(text).digest("hex");
 const safeId = value => /^[a-z0-9][a-z0-9._-]{0,100}$/i.test(value);
@@ -72,6 +74,10 @@ export function classifyExternalLicense(value, { allowAttribution = false } = {}
   if (/odc[\s-]*by[\s-]*1\.0|open data commons attribution license 1\.0|opendatacommons\.org\/licenses\/by\/1-0/.test(text)) {
     return { status: allowAttribution ? "approved" : "blocked", licenseId: "odc-by-1.0", attributionRequired: true,
       reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
+  }
+  if (/apache[\\s-]*2(?:\\.0)?|apache\\.org\\/licenses\\/license-2\\.0/.test(text)) {
+    return { status: allowAttribution ? "approved" : "blocked", licenseId: "apache-2.0", attributionRequired: true,
+      reason: allowAttribution ? "apache-notice-preservation-required" : "explicit-attribution-approval-required" };
   }
   return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-initial-allowlist" };
 }
@@ -284,6 +290,36 @@ async function loadCommonVoiceLicenseManifest(manifestPath, { catalog, datasetVe
   return validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion, requiredTags });
 }
 
+/** Aya human-annotation pairs; only the default annotations split is accepted. */
+export function parseAyaDatasetRows(rows, { datasetVersion, sourceRevision, sourceUrl = DATASET_URLS["aya-dataset"] } = {}) {
+  if (!Array.isArray(rows)) throw new TypeError("Aya requiere una lista de anotaciones.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("Aya datasetVersion no válida.");
+  if (typeof sourceRevision !== "string" || !/^[a-f0-9]{40}$/u.test(sourceRevision)) {
+    throw new Error("Aya requiere el SHA completo e inmutable de la revisión del repositorio.");
+  }
+  if (!isHttps(sourceUrl) || new URL(sourceUrl).hostname !== "huggingface.co") {
+    throw new Error("Aya requiere una URL HTTPS oficial de Hugging Face.");
+  }
+  return rows.map((row, index) => {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return row;
+    const prompt = typeof row.inputs === "string" ? row.inputs.trim() : "";
+    const completion = typeof row.targets === "string" ? row.targets.trim() : "";
+    const languageCode = typeof row.language_code === "string" ? row.language_code.trim() : "";
+    const language = typeof row.language === "string" ? row.language.trim() : "";
+    const annotationType = typeof row.annotation_type === "string" ? row.annotation_type.trim() : "";
+    return {
+      sourceRecordId: "aya-train-" + String(index).padStart(8, "0"),
+      sourceUrl, sourceRevision, language: languageCode || language,
+      sourceLanguageName: language, license: "Apache-2.0",
+      creator: "Cohere Labs and Aya Dataset contributors",
+      title: "Aya human-annotated instruction pair " + String(index + 1),
+      text: prompt && completion ? prompt + "\n\n" + completion : "",
+      prompt, completion, annotationType,
+      collection: "human-annotated-instruction-pairs", datasetVersion
+    };
+  });
+}
+
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
@@ -353,9 +389,14 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
       baseLanguage: lang.baseLanguage, languageTag: lang.languageTag, languageTagWasExplicit: lang.exactTag,
       sourceLanguageCode: row.language,
       sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
-      textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" : "document",
+      textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" :
+        (datasetId === "aya-dataset" ? "instruction-pair" : "document"),
       collection: typeof row.collection === "string" ? row.collection : "",
       title, creator, sourceRecordId, sourceUrl, license: license.licenseId,
+      prompt: typeof row.prompt === "string" ? row.prompt : null,
+      completion: typeof row.completion === "string" ? row.completion : null,
+      annotationType: typeof row.annotationType === "string" ? row.annotationType : null,
+      sourceRevision: typeof row.sourceRevision === "string" ? row.sourceRevision : null,
       attributionRequired: license.attributionRequired,
       attribution: license.attributionRequired ? { creator, title, sourceUrl, license: license.licenseId } : null,
       textSha256, speakerMetadataIncluded: false, audioIncluded: false, text
@@ -401,7 +442,8 @@ const TRAINING_LICENSE_PRIORITY = Object.freeze({
   "public-domain": 0,
   "cc0-1.0": 1,
   "cc-by-4.0": 2,
-  "odc-by-1.0": 3
+  "odc-by-1.0": 3,
+  "apache-2.0": 4
 });
 
 function compareTrainingSourcePreference(left, right) {

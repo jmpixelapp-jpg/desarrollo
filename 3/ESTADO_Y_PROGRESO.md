@@ -1,3 +1,12 @@
+## 2026-12-07 — RNN v0.6.0: ponderación inversa de clase limitada
+
+- El entrenamiento RNN v0.5.0 (#47813039535) terminó y pasó todas las pruebas. Sobre DATA-77: 1.940 documentos, 3.656 ejemplos train, 1.496 calibration y 10.368 test; 0 ejemplos externos.
+- Test weak-label: accuracy 79,986%, macro balanced accuracy 51,261%, macro-F1 45,860%. La recall positiva subió en character (10,5%), dialogue (87,4%), temporal (2,8%) y causal (3,6%), pero sigue en 0 en memory, event, reference y coherence.
+- El exponente 0,75 fue insuficiente. Nueva iteración: ponderación inversa completa (exponente 1,0) con relación máxima 32:1 para evitar pesos extremos cuando una clase tiene muy pocos ejemplos; normalización de media 1 por tarea.
+- Checkpoint versionado a 0.6.0 y reporte a schema 2.3.0; el informe expone exponente, límite y pesos efectivos.
+- Se añade prueba de límite 32:1 y de media ponderada 1.
+- Próximo paso: ejecutar suite/entrenamiento y comparar recall positivo por cabeza. El test se usa solo para evaluación final; selección continúa con calibration. Ningún checkpoint pasa a producción sin evaluación gold humana.
+
 ## 2026-12-07 — refuerzo de ponderación de clases minoritarias RNN v0.5.0
 
 - El RNN v0.4.0 ya usaba pesos de clase basados en raíz cuadrada de frecuencia inversa, pero la evaluación mostró recall positivo nulo en siete de ocho cabezas.

@@ -17,7 +17,8 @@
     "corpus:public-domain-audit": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-audit",
     "corpus:public-domain-analyze": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-analyze",
     "train:neural-rnn": "npm run build && node scripts/train-narrative-neural-multitask.mjs",
-    "neural:train-external-sequence": "npm run build && node scripts/train-narrative-neural-sequence-from-external-package.mjs"
+    "neural:train-external-sequence": "npm run build && node scripts/train-narrative-neural-sequence-from-external-package.mjs",
+    "neural:prepare-external-weak-package": "npm run build && node scripts/prepare-narrative-neural-weak-external-package.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

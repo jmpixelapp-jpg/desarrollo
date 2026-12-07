@@ -66,7 +66,7 @@ function stableSplitRank(value: string): number {
  */
 export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument>(
   documents: readonly T[]
-): readonly (T & { readonly partition: "development" | "validation" | "test" })[] {
+): readonly (Omit<T, "partition"> & { readonly partition: "development" | "validation" | "test" })[] {
   if (!Array.isArray(documents) || documents.length === 0 || documents.length > 100000) {
     throw new RangeError("Se requiere una lista acotada de documentos originales.");
   }

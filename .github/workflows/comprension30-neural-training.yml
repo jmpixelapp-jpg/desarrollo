@@ -1,6 +1,13 @@
 name: COMPRENSIÓN-30 neural multitask training
 
 on:
+  pull_request:
+    paths:
+      - "3/src/narrative-neural-*.ts"
+      - "3/scripts/*narrative*external*.mjs"
+      - "3/tests/narrative-neural-*.test.mjs"
+      - "3/package.json"
+      - ".github/workflows/comprension30-neural-training.yml"
   push:
     branches: [main, "work/**"]
     paths:

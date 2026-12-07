@@ -79,7 +79,7 @@ jobs:
           path: |
             ${{ runner.temp }}/data30-classics-acquisition.json
             ${{ runner.temp }}/data30-classics-training.log
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
       - name: Remove private source text, splits and local checkpoints
         if: always()

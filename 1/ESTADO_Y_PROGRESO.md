@@ -3612,3 +3612,14 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Cambio de workflow: commit `d0df99b5a68166b65122b8bafe9afba6f0810e9f`.
 - Esto evita nuevas ejecuciones automáticas duplicadas; no demuestra por sí mismo adquisición ni entrenamiento. Los ciclos cancelados anteriores no se cuentan como completados y el ciclo activo anterior sigue necesitando cierre, métricas y verificación de limpieza.
 - No se amplió la allowlist en este cambio ni se alteró la política de derechos. La documentación de la allowlist (136 fuentes/30 idiomas) sigue siendo un inventario autorizado, no un recuento de obras efectivamente entrenadas.
+
+---
+
+## 2026-12-06 — continuidad del entrenamiento privado en main
+
+- Auditoría de ejecución: las ejecuciones recientes del workflow de adquisición/entrenamiento RUNTIME-30 quedaron canceladas durante su paso principal. La causa operativa era `concurrency.cancel-in-progress: true`: cada nuevo commit coincidente con los filtros podía cancelar una adquisición/entrenamiento todavía activo.
+- Corrección aplicada directamente en `main`: commit `747635f40ed8e9d72e788c3ba191495c1b98adb8`. El workflow `.github/workflows/area-1-runtime30-licensed-literature-training.yml` ahora usa `cancel-in-progress: false`; el límite de ejecución de 45 minutos sigue acotando cada ciclo. Así, los cambios posteriores no interrumpen el ciclo activo; el siguiente queda en cola.
+- Verificación del cambio: el commit existe en GitHub y la versión de `main` contiene `cancel-in-progress: false`. La consulta inmediata de ejecuciones para ese commit todavía no devolvió un run; no se declara que la nueva adquisición/entrenamiento haya comenzado ni que haya pasado.
+- No se añadieron ni ampliaron fuentes en esta tanda. La allowlist vigente se conserva sin cambios; el entrenamiento continúa limitado a cada obra que haya superado su verificación individual CC0 1.0/dominio público.
+- Persistencia: el workflow solo restaura/guarda checkpoints si están configurados los tres secretos del almacén privado. Si no están configurados, entrena desde cero y elimina los artefactos temporales al final; no se debe describir ese modo como entrenamiento continuo persistente.
+- Siguiente verificación: confirmar que el workflow nuevo se inicia, observar adquisición por obra, entrenamiento estadístico/neural/especialista, ejecución de los tres motores en 30 idiomas y limpieza; registrar el resultado y los hashes sin publicar corpus ni pesos.

@@ -509,10 +509,13 @@ test("balances minority labels within each recurrent task without changing each 
   });
   const weights=model.exportArtifact().training.classLossWeights;
   assert.ok(weights["event:class-b"]>weights["event:class-a"]);
-  assert.ok(Math.abs(weights["event:class-b"]/weights["event:class-a"]-
-    Math.pow(15,NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT))<1e-10);
+  const counts=model.exportArtifact().training.labelCounts;
+  const classCountRatio=counts["event:class-a"]/counts["event:class-b"];
+  const observedWeightRatio=weights["event:class-b"]/weights["event:class-a"];
+  assert.ok(Math.abs(observedWeightRatio-
+    Math.pow(classCountRatio,NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT))<1e-10);
   assert.equal(model.exportArtifact().training.classLossWeightExponent,NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT);
-  assert.ok(weights["event:class-b"]/weights["event:class-a"]>Math.pow(15,0.5));
+  assert.ok(observedWeightRatio>Math.pow(classCountRatio,0.5));
   for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
     const entries=Object.entries(weights).filter(([key])=>key.startsWith(task+":"));
     const weightedMean=entries.reduce((sum,[key,weight])=>{

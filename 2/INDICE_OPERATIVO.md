@@ -1,3 +1,13 @@
+## Actualización operativa — 2026-12-07
+
+- Política externa armonizada: el corte 2026-12-05 que decía cuarentena global queda marcado como histórico/supersedido; rigen PROJECT_PERMISSIONS.md y DATA-159, con revisión y bloqueos por fuente.
+- Responsabilidad neuronal: motor propio en RUNTIME-30 (carpeta 1); DATA-30 (carpeta 2) provee corpus y paquetes de entrenamiento con licencia/procedencia verificadas, sin duplicar el motor.
+- Cambio documental en rama aislada `work/data30-policy-coherence-2026-12-07`; no modificar main ni ramas de otros colaboradores.
+- Registro: [bitácora 2026-12-07](BITACORA_DE_DESARROLLO.md). README: [nota de política externa y propiedad del motor](README.md#nota-histórica-sobre-datos-externos--2026-12-05-política-supersedida-el-2026-12-06).
+- Validación pendiente de CI; la modificación no añade corpus ni cambia métricas/gates.
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

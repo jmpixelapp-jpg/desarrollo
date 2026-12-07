@@ -88,6 +88,12 @@ export async function runPrivateExternalNarrativeTraining({
     reportPath: trainingReportPath,
     config
   });
+  const localeTrainingReadiness = Object.freeze(Object.fromEntries(
+    Object.entries(weak.coverageByLanguageVariant ?? {}).map(([locale, coverage]) => [locale, Object.freeze({
+      trainReadyForAllTasks: coverage.trainReadyForAllTasks,
+      trainTasksMissingClassCoverage: Object.freeze([...(coverage.trainTasksMissingClassCoverage ?? [])])
+    })])
+  ));
   return Object.freeze({
     status: "private-external-narrative-training-completed",
     runId: id,
@@ -96,6 +102,8 @@ export async function runPrivateExternalNarrativeTraining({
     sourceCount: trained.sourceCount,
     languages: trained.languages ?? [],
     variants: trained.variants ?? [],
+    targetLocaleCoverage: weak.targetLocaleCoverage,
+    localeTrainingReadiness,
     labelQuality: weak.labelQuality,
     productionEligible: false,
     files: Object.freeze({

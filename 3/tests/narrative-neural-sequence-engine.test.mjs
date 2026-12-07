@@ -48,6 +48,21 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example("test-"+task+"-a",task,"class-a","test","holdout-work-a"),
   example("test-"+task+"-b",task,"class-b","test","holdout-work-b")
 ]);
+test("keeps parallel translations of the same work in separate continuity streams",()=>{
+  const bilingual=train.map((row,index)=>{
+    const language=index%2===0?"es":"en";
+    const variant=language==="es"?"es-ES":"en-US";
+    return {...row,text:(language==="es"?"Capítulo español ":"English chapter ")+row.text,
+      language,variant,provenance:{...row.provenance,workId:"same-bilingual-work"},
+      continuity:{continuityId:"same-bilingual-work",sequenceIndex:0,sequenceOffset:Math.floor(index/2)}};
+  });
+  const model=NarrativeNeuralSequenceEngine.train(bilingual,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:441
+  });
+  assert.equal(model.exportArtifact().training.continuityGroups,2);
+  assert.equal(model.exportArtifact().training.continuityExamples,16);
+});
+
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:3,seed:44});
   const artifact=model.exportArtifact();

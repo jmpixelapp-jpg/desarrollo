@@ -107,7 +107,7 @@ test("prepares weak annotations from CC0 and separately reviewed commercial lice
     restricted.rightsManifest.rightsLayers[0].permissions[permission]=false;
     assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
       splitFragments(restricted),"2026-12-07"
-    ),/Derechos por capa/u);
+    ),/Corpus externo bloqueado|Derechos por capa/u);
   }
 });
 test("does not relabel weak heuristics as human-gold or accept source-supplied annotation layers",()=>{

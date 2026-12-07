@@ -53,6 +53,8 @@ La salida es un paquete privado de instrucción supervisada, no un checkpoint ne
 
 ## Validación real — workflow #47947731748
 
+Informe agregado y cobertura conjunta: [DATA-184 + DATA-186](../reports/data184-data186-auxiliary-training-coverage-2026-12-07.json).
+
 **Estado:** SUCCESS — 7 de diciembre de 2026. Ejecución sobre el merge ref de PR #504; job privado completado y limpieza ejecutada.
 
 - Archivo descargado: 137.195.800 bytes.

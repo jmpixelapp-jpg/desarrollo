@@ -99,6 +99,11 @@ function validateStoredNarrativeNeuralSequenceMemory(
   record: StoredNarrativeNeuralSequenceMemory,
   key?: NarrativeNeuralSequenceMemoryKey
 ): void {
+  const allowedFields = new Set(["projectId", "narrativeId", "modelVersion", "language", "variant",
+    "generation", "hiddenState", "processedChunks", "chaptersSeen", "updatedAt"]);
+  if (!record || typeof record !== "object" || Object.keys(record).some(field => !allowedFields.has(field))) {
+    throw new RangeError("La memoria neuronal solo puede almacenar identidad, vector oculto y contadores; no texto ni campos adicionales.");
+  }
   validateNarrativeNeuralMemoryKey(record);
   if ((key && (record.projectId !== key.projectId || record.narrativeId !== key.narrativeId ||
       record.modelVersion !== key.modelVersion || record.language !== key.language || record.variant !== key.variant)) ||

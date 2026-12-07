@@ -642,3 +642,9 @@ La evidencia de conector incluye IDs de tokens y estado de alineación exacta, m
 ## RUNTIME-30 — incremento de integridad y rendimiento (2026-12-05)
 
 - `language-semantic-context.ts` reemplaza la búsqueda lineal de solapamientos entre ocurrencias ya aceptadas por una máscara de unidades UTF-16 ocupadas. Se conserva la prioridad de superficies más largas y se evita volver a recorrer todas las coincidencias previas por cada candidato. Regresión: superficie `bank account` prevalece sobre `bank` sin duplicar spans. Commits: `fd8fe4e7`, `4a26b274`. CI del HEAD final pendiente.
+
+
+## Evidencia operativa actualizada — 2026-12-07
+
+- [Informe de entrenamiento real y avance paralelo](docs/RUNTIME30_ENTRENAMIENTO_REAL_Y_COBERTURA_2026-12-07.md): ejecución privada #47738179735, métricas de los tres motores, límites de persistencia y pendientes.
+- [Cobertura del vocabulario neuronal por idioma](docs/RUNTIME30_NEURAL_VOCABULARY_COVERAGE.md): medición detallada del vocabulario 4.096 y seguimiento de la ampliación a 8.192.

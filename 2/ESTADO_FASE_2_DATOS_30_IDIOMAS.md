@@ -589,3 +589,20 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+## DATA-241 — candidato externo rumano ELTeC-ROM (2026-12-07)
+- Fuente fijada: COST-ELTeC/ELTeC-rom v0.9.0, 95 XML TEI, commit/tree y hashes declarados en el manifiesto.
+- Importador privado con pin de fuente, validación de cada blob, idioma/licencia TEI, extracción de párrafos, normalización NFC, atribución y SHA-256.
+- Registrado como fuente externa; no aumenta el inventario de originales propios ni acredita variantes regionales.
+- La ejecución real de descarga/ingesta y la CI están pendientes; no contar aún como adquisición validada.
+- Documento: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).
+## DATA-241 — actualización tras CI completa (2026-12-07)
+- 95/95 documentos ELTeC-ROM adquiridos y verificados; 37.967.143 bytes.
+- 175.786 párrafos y 30.486.354 puntos de código preparados en runner temporal.
+- Pruebas específicas: 7/7 aprobadas. CI: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613.
+- El corpus temporal se eliminó al finalizar el workflow. Sin retención persistente, entrenamiento o inferencia de variantes.
+### Gate de entrenamiento neuronal (DATA-241)
+No enviar ELTeC-ROM a RUNTIME-30 bajo la política actual: CC-BY-4.0 está en la lista de licencias denegadas de Área 1 y falta revisión de dominio público por obra. La adquisición/normalización 95/95 continúa siendo una evidencia de preparación de datos, no de entrenamiento.
+### DATA-241 — validación de integración
+- [Área 2–3 #47916189448](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189448): éxito, incluidos builds, suites completas A2/A3 y prueba real de integración.
+- [Cross-area #47916189548](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189548): build de las 3 carpetas, suites A2/A3, auditoría QA 30/97 e integración real completadas; fallo global por suite Área 1, causa no visible en el log descargable.
+- El cierre global queda pendiente; no usar este resultado para declarar 30/97 terminado.

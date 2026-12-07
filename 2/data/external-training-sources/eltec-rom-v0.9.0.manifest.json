@@ -1,0 +1,496 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "eltec-rom",
+  "repository": "COST-ELTeC/ELTeC-rom",
+  "release": "v0.9.0",
+  "commitSha": "d88f336cbe1606d804621f8c7a5d5eb7b1e3176d",
+  "treeSha": "2b9689ecc258982f43a954222e5f05f27253c738",
+  "datasetDoi": "10.5281/zenodo.4662599",
+  "baseLanguage": "ro",
+  "languageTag": "ro",
+  "markupLicense": "CC-BY-4.0",
+  "markupLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Romanian Novel Collection (ELTeC-rom), edited by Roxana Patras; European Literary Text Collection (ELTeC), COST Action Distant Reading for European Literary History, v0.9.0 (April 2021), DOI 10.5281/zenodo.4662599.",
+  "readme": {
+    "path": "README.md",
+    "gitBlobSha1": "42f2047bf38de5f729762a7f9a1173f1d7816da7",
+    "sizeBytes": 2347
+  },
+  "files": [
+    {
+      "path": "level1/ROM001.xml",
+      "gitBlobSha1": "c1e797efbc2a1264e63c4b7dc0d709663912993b",
+      "sizeBytes": 76869
+    },
+    {
+      "path": "level1/ROM002.xml",
+      "gitBlobSha1": "4c2a95fe5e422e2e0f8c1664627fae497f9427c2",
+      "sizeBytes": 242787
+    },
+    {
+      "path": "level1/ROM003.xml",
+      "gitBlobSha1": "254db99e56e4a51f67e12656af80564f8e890b6e",
+      "sizeBytes": 224182
+    },
+    {
+      "path": "level1/ROM004.xml",
+      "gitBlobSha1": "bbb5a7a42f642feaa8a55b0bea540418c16dd9dc",
+      "sizeBytes": 828522
+    },
+    {
+      "path": "level1/ROM005.xml",
+      "gitBlobSha1": "7b926fbc433f98081a01ae7fdffcf0bb8d563364",
+      "sizeBytes": 185557
+    },
+    {
+      "path": "level1/ROM006.xml",
+      "gitBlobSha1": "777adf9f86bfbff1277a0945d12af427c94f8315",
+      "sizeBytes": 753144
+    },
+    {
+      "path": "level1/ROM007.xml",
+      "gitBlobSha1": "a869191362eae12ae974eacaa82cf3304714beff",
+      "sizeBytes": 209864
+    },
+    {
+      "path": "level1/ROM008.xml",
+      "gitBlobSha1": "fea7194ce00f1331a124757d12d524888d606951",
+      "sizeBytes": 215224
+    },
+    {
+      "path": "level1/ROM009.xml",
+      "gitBlobSha1": "b47bf3a24d6302aeedaca452b76f80ce00662e0d",
+      "sizeBytes": 189680
+    },
+    {
+      "path": "level1/ROM010.xml",
+      "gitBlobSha1": "a9ae86d6dcc69f604bdd4ce451e0bc926a2802d0",
+      "sizeBytes": 408677
+    },
+    {
+      "path": "level1/ROM011.xml",
+      "gitBlobSha1": "8d604e9e6cf5f86a9a21004992e824e1ce34b6b2",
+      "sizeBytes": 196805
+    },
+    {
+      "path": "level1/ROM012.xml",
+      "gitBlobSha1": "357a68fa93b65f2c0a2615726fe3a439ae37712a",
+      "sizeBytes": 348987
+    },
+    {
+      "path": "level1/ROM013.xml",
+      "gitBlobSha1": "02f7599f20a9b0a56db9f2bc867acba2ee85808a",
+      "sizeBytes": 381194
+    },
+    {
+      "path": "level1/ROM014.xml",
+      "gitBlobSha1": "8dc1a98cc71556b42cdda1d5d6d3894b0922bae4",
+      "sizeBytes": 173583
+    },
+    {
+      "path": "level1/ROM015.xml",
+      "gitBlobSha1": "bce9d3f6f4bdbc22a928c80ea5fb07e6c2dc0be6",
+      "sizeBytes": 152487
+    },
+    {
+      "path": "level1/ROM016.xml",
+      "gitBlobSha1": "3db6f6bf4af9330e7e470c1176fd698bd73eaf94",
+      "sizeBytes": 289551
+    },
+    {
+      "path": "level1/ROM017.xml",
+      "gitBlobSha1": "aa21300b7294ae6c7db7dddeb70e86d7ca0d14df",
+      "sizeBytes": 456154
+    },
+    {
+      "path": "level1/ROM018.xml",
+      "gitBlobSha1": "195210b945da6fc9b987354811a91b05caefa968",
+      "sizeBytes": 406946
+    },
+    {
+      "path": "level1/ROM019.xml",
+      "gitBlobSha1": "14a74da9b2459ce5de75ff2e645c834763b34971",
+      "sizeBytes": 258151
+    },
+    {
+      "path": "level1/ROM020.xml",
+      "gitBlobSha1": "f9b4fff3215b869af1d75a6b6cf7a2465b8150e7",
+      "sizeBytes": 293586
+    },
+    {
+      "path": "level1/ROM021.xml",
+      "gitBlobSha1": "8315353e653dd07ce24023eb4255ebb82c450cb7",
+      "sizeBytes": 160377
+    },
+    {
+      "path": "level1/ROM022.xml",
+      "gitBlobSha1": "372d1f15411c2342c4ca7d3b9342e98d5468ef04",
+      "sizeBytes": 205920
+    },
+    {
+      "path": "level1/ROM023.xml",
+      "gitBlobSha1": "a2f186c990bf3ec14002aee3424299a86c08c0ec",
+      "sizeBytes": 153448
+    },
+    {
+      "path": "level1/ROM024.xml",
+      "gitBlobSha1": "eff27715059ee42a21a5451cd5292ba213ab31a8",
+      "sizeBytes": 888544
+    },
+    {
+      "path": "level1/ROM025.xml",
+      "gitBlobSha1": "82005a73d7da07ede333cbaa43d4be1da6cd45a1",
+      "sizeBytes": 1158847
+    },
+    {
+      "path": "level1/ROM026.xml",
+      "gitBlobSha1": "51de50a0371542964484bcd88cd4b6d185a012b3",
+      "sizeBytes": 221416
+    },
+    {
+      "path": "level1/ROM027.xml",
+      "gitBlobSha1": "ed806d8d9381ede250be5a9e467df3ddf3f37bb3",
+      "sizeBytes": 259355
+    },
+    {
+      "path": "level1/ROM028.xml",
+      "gitBlobSha1": "e5efa061d50cec5b2842f83a25a65efd9974f5fd",
+      "sizeBytes": 402768
+    },
+    {
+      "path": "level1/ROM029.xml",
+      "gitBlobSha1": "9fd8f80f303b88f852a20492dadc91e20aeaef95",
+      "sizeBytes": 389470
+    },
+    {
+      "path": "level1/ROM030.xml",
+      "gitBlobSha1": "655a9c9c13dad64706d5acc3d6032a8053cc52e0",
+      "sizeBytes": 287994
+    },
+    {
+      "path": "level1/ROM031.xml",
+      "gitBlobSha1": "a229340effb3449ab0de1e7d5af6d6a8717b2971",
+      "sizeBytes": 945547
+    },
+    {
+      "path": "level1/ROM032.xml",
+      "gitBlobSha1": "0b7406f1696a0d3313aad7b08ecf5942e97b155f",
+      "sizeBytes": 154346
+    },
+    {
+      "path": "level1/ROM033.xml",
+      "gitBlobSha1": "4fbfa5f1405061d360f9e09872b22ce8cebb3ea9",
+      "sizeBytes": 105376
+    },
+    {
+      "path": "level1/ROM034.xml",
+      "gitBlobSha1": "4252e596be6bbfed3ed595bd045e618f352b0c8a",
+      "sizeBytes": 292243
+    },
+    {
+      "path": "level1/ROM035.xml",
+      "gitBlobSha1": "8384ee6fc0e2fa532ecda5aaa5ef63c0a240e58e",
+      "sizeBytes": 230004
+    },
+    {
+      "path": "level1/ROM036.xml",
+      "gitBlobSha1": "c1f35d63f6cf6f4eda070a7e181ba9043e6656be",
+      "sizeBytes": 300750
+    },
+    {
+      "path": "level1/ROM037.xml",
+      "gitBlobSha1": "a5ec4b3e9b805e3717ed05c4d3fd323c39c135f0",
+      "sizeBytes": 351495
+    },
+    {
+      "path": "level1/ROM038.xml",
+      "gitBlobSha1": "68fcfacd1242b2e42d82d5585391acab5349e797",
+      "sizeBytes": 362090
+    },
+    {
+      "path": "level1/ROM039.xml",
+      "gitBlobSha1": "ae1b6a637d490456e605c3b3fafbc17d87fddf75",
+      "sizeBytes": 178207
+    },
+    {
+      "path": "level1/ROM040.xml",
+      "gitBlobSha1": "458e146421efae2f41ad1bb71b25b7969220895d",
+      "sizeBytes": 392423
+    },
+    {
+      "path": "level1/ROM041.xml",
+      "gitBlobSha1": "927a77428f84742764f89b6784839daf2735ab7f",
+      "sizeBytes": 373919
+    },
+    {
+      "path": "level1/ROM042.xml",
+      "gitBlobSha1": "de5fdeb1ed34845d1831d7623c081f8f613aad74",
+      "sizeBytes": 312884
+    },
+    {
+      "path": "level1/ROM043.xml",
+      "gitBlobSha1": "f27fff3539bd9f83efdb36449ad252bdcd9a24f8",
+      "sizeBytes": 218531
+    },
+    {
+      "path": "level1/ROM044.xml",
+      "gitBlobSha1": "3842b89b5a9b2c29c2d840cd8ec861dde80cecbd",
+      "sizeBytes": 389723
+    },
+    {
+      "path": "level1/ROM045.xml",
+      "gitBlobSha1": "140fdbd48fcbb2661c8aae26e9ce8759eb5c3f33",
+      "sizeBytes": 886009
+    },
+    {
+      "path": "level1/ROM046.xml",
+      "gitBlobSha1": "2f85fa40e16f3807160b32152120524905fc9527",
+      "sizeBytes": 120652
+    },
+    {
+      "path": "level1/ROM047.xml",
+      "gitBlobSha1": "c20f4dce4957fc32fcd45c9989a75304cc807596",
+      "sizeBytes": 968036
+    },
+    {
+      "path": "level1/ROM048.xml",
+      "gitBlobSha1": "076f9effde924a1a2555dc6493c0e815afa7cf08",
+      "sizeBytes": 391011
+    },
+    {
+      "path": "level1/ROM049.xml",
+      "gitBlobSha1": "7aba426a5e262ace0ae74342a9dd0ab9bbf06f14",
+      "sizeBytes": 114310
+    },
+    {
+      "path": "level1/ROM050.xml",
+      "gitBlobSha1": "7b8c6a61aaa3596d732360c5ff3b19c38296c5bf",
+      "sizeBytes": 195362
+    },
+    {
+      "path": "level1/ROM051.xml",
+      "gitBlobSha1": "9c1c6ac0032c99a10f9ec3f516eb533d24ab7761",
+      "sizeBytes": 256861
+    },
+    {
+      "path": "level1/ROM052.xml",
+      "gitBlobSha1": "ca06b42a0b610952285ae9713c3f595e7bb4f54a",
+      "sizeBytes": 194796
+    },
+    {
+      "path": "level1/ROM053.xml",
+      "gitBlobSha1": "9693e24051dc5e628db1a0949452ece549bdfd52",
+      "sizeBytes": 277100
+    },
+    {
+      "path": "level1/ROM054.xml",
+      "gitBlobSha1": "57a9775b7a64068de2d3e0e4b96aa54fd3c76dbb",
+      "sizeBytes": 615919
+    },
+    {
+      "path": "level1/ROM055.xml",
+      "gitBlobSha1": "fbc667d9c5ae29b16b16fe613f007fea13d815cf",
+      "sizeBytes": 390058
+    },
+    {
+      "path": "level1/ROM056.xml",
+      "gitBlobSha1": "2cc5a3e574702bb5bd5fd3fb33e653c5e0383322",
+      "sizeBytes": 1289385
+    },
+    {
+      "path": "level1/ROM057.xml",
+      "gitBlobSha1": "18d2117ef50a40a11fd81861a8cc3c5d22073408",
+      "sizeBytes": 435142
+    },
+    {
+      "path": "level1/ROM058.xml",
+      "gitBlobSha1": "4fe2fd43a8429fe1f04069d2a30dc5388a2c14e4",
+      "sizeBytes": 242021
+    },
+    {
+      "path": "level1/ROM059.xml",
+      "gitBlobSha1": "e77796b8b102f2e11c7e88945a05824721f696c6",
+      "sizeBytes": 636983
+    },
+    {
+      "path": "level1/ROM060.xml",
+      "gitBlobSha1": "ff02fe6befcdf405644107a314cc9b3152de39c9",
+      "sizeBytes": 827312
+    },
+    {
+      "path": "level1/ROM061.xml",
+      "gitBlobSha1": "6c1c5177cedd2861a7952ac0f92c0fe02b21ea3a",
+      "sizeBytes": 696601
+    },
+    {
+      "path": "level1/ROM062.xml",
+      "gitBlobSha1": "cb2ad0c17940d2e0df471b303dc6bb26a894209a",
+      "sizeBytes": 331267
+    },
+    {
+      "path": "level1/ROM063.xml",
+      "gitBlobSha1": "e0ee60835ce6efa6dd1bd19b133c9afa6831acd2",
+      "sizeBytes": 471535
+    },
+    {
+      "path": "level1/ROM064.xml",
+      "gitBlobSha1": "a90a64a8226da9f45267f9cfb25ed8e03abb2933",
+      "sizeBytes": 90306
+    },
+    {
+      "path": "level1/ROM065.xml",
+      "gitBlobSha1": "a8cec306777fa9ddc590e5e81ee4f1e0d2904784",
+      "sizeBytes": 185152
+    },
+    {
+      "path": "level1/ROM066.xml",
+      "gitBlobSha1": "8ecf821a22a7cff3fec29f3fc36acda3418fa694",
+      "sizeBytes": 150383
+    },
+    {
+      "path": "level1/ROM067.xml",
+      "gitBlobSha1": "0965bce8fd761eb3fc0c6d442a3b9a614951a088",
+      "sizeBytes": 159960
+    },
+    {
+      "path": "level1/ROM068.xml",
+      "gitBlobSha1": "ccd2616217d2a75f00a8b6661950109060ce65cf",
+      "sizeBytes": 769096
+    },
+    {
+      "path": "level1/ROM069.xml",
+      "gitBlobSha1": "439cb0da691c857569a66f93664724bfc00d6e00",
+      "sizeBytes": 559750
+    },
+    {
+      "path": "level1/ROM070.xml",
+      "gitBlobSha1": "95e62c160c30fb133dfe4e4aeb5e25179ee07cc9",
+      "sizeBytes": 361835
+    },
+    {
+      "path": "level1/ROM071.xml",
+      "gitBlobSha1": "024cf2d0430b544464d1e859e7b1e7d93627c25f",
+      "sizeBytes": 597377
+    },
+    {
+      "path": "level1/ROM072.xml",
+      "gitBlobSha1": "6183c15579cdc909ab4c947e5d4f1592c932fc20",
+      "sizeBytes": 519815
+    },
+    {
+      "path": "level1/ROM073.xml",
+      "gitBlobSha1": "95bcddb9fd5db6f2590490594b08648b5e4ccb2b",
+      "sizeBytes": 441257
+    },
+    {
+      "path": "level1/ROM074.xml",
+      "gitBlobSha1": "bd2eace622c8d0051ff7ffad2b65fb5043b11a2f",
+      "sizeBytes": 769583
+    },
+    {
+      "path": "level1/ROM075.xml",
+      "gitBlobSha1": "7e0b84451aba8f04240243f432471871cd63eba2",
+      "sizeBytes": 512323
+    },
+    {
+      "path": "level1/ROM076.xml",
+      "gitBlobSha1": "c4c5d570f3d729bf0158d1c1d39f45c5e13d762c",
+      "sizeBytes": 1023844
+    },
+    {
+      "path": "level1/ROM077.xml",
+      "gitBlobSha1": "480f1338f44d6c3a28204d75c3e1de0420b8dddd",
+      "sizeBytes": 1137745
+    },
+    {
+      "path": "level1/ROM078.xml",
+      "gitBlobSha1": "459252346ce07072270d4cd5a577075e375a3fd7",
+      "sizeBytes": 889900
+    },
+    {
+      "path": "level1/ROM079.xml",
+      "gitBlobSha1": "db8f6d285c0869c08a8f89eb819837c29eeb680e",
+      "sizeBytes": 408337
+    },
+    {
+      "path": "level1/ROM080.xml",
+      "gitBlobSha1": "df2879cc752c8a8fe54988850a86e354d48d9dc2",
+      "sizeBytes": 557684
+    },
+    {
+      "path": "level1/ROM081.xml",
+      "gitBlobSha1": "afc1a7208136a47e005f735ab00883b4131744a1",
+      "sizeBytes": 122944
+    },
+    {
+      "path": "level1/ROM082.xml",
+      "gitBlobSha1": "4fc6ceab93ef3b64f48c174dbdeb8ed906336623",
+      "sizeBytes": 495927
+    },
+    {
+      "path": "level1/ROM083.xml",
+      "gitBlobSha1": "0915ad06006aac790dcdb8084325458b80d0b82c",
+      "sizeBytes": 255258
+    },
+    {
+      "path": "level1/ROM084.xml",
+      "gitBlobSha1": "f850e7bc9775f25974f37de9d9c1e1e7e2760097",
+      "sizeBytes": 140647
+    },
+    {
+      "path": "level1/ROM085.xml",
+      "gitBlobSha1": "eb706b2e7cae44bda3cf33eef1ca403e52d1c97f",
+      "sizeBytes": 670122
+    },
+    {
+      "path": "level1/ROM086.xml",
+      "gitBlobSha1": "d442b8f596786470962b11af8cbb64aa3c57733d",
+      "sizeBytes": 275007
+    },
+    {
+      "path": "level1/ROM087.xml",
+      "gitBlobSha1": "8d68530b2628ecbf19676cf59742c98718f4457e",
+      "sizeBytes": 182665
+    },
+    {
+      "path": "level1/ROM088.xml",
+      "gitBlobSha1": "97505689bf2948ce26bbf34ab1105ba52341924b",
+      "sizeBytes": 173930
+    },
+    {
+      "path": "level1/ROM089.xml",
+      "gitBlobSha1": "303379292d73f1292a3da23df8a775d2c33a81a7",
+      "sizeBytes": 198474
+    },
+    {
+      "path": "level1/ROM090.xml",
+      "gitBlobSha1": "f353e6cdf1981449d087d3c67cf42ef65670f731",
+      "sizeBytes": 258754
+    },
+    {
+      "path": "level1/ROM091.xml",
+      "gitBlobSha1": "336a7131cd2d667431b4f740d89e84f36b497a4b",
+      "sizeBytes": 312859
+    },
+    {
+      "path": "level1/ROM092.xml",
+      "gitBlobSha1": "83103277b77231d3b2992eeff8ab58effc6f41ea",
+      "sizeBytes": 284687
+    },
+    {
+      "path": "level1/ROM093.xml",
+      "gitBlobSha1": "298049588b5a012620d5abb2d58523d22101405f",
+      "sizeBytes": 197983
+    },
+    {
+      "path": "level1/ROM094.xml",
+      "gitBlobSha1": "790c4dc8eef17bb3dad5f30aa5cd60735ceb3ed2",
+      "sizeBytes": 100402
+    },
+    {
+      "path": "level1/ROM095.xml",
+      "gitBlobSha1": "89c34e90b57abfc5c01794ee36da7f2085dadb51",
+      "sizeBytes": 795150
+    }
+  ]
+}

@@ -3807,3 +3807,27 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+## DATA-241 — implementación de adquisición externa rumana (2026-12-07)
+- Rama aislada: `area2/data241-eltec-rom-intake-20261207`; no se modificó `main`.
+- Fijado ELTeC-rom v0.9.0 al commit `d88f336cbe1606d804621f8c7a5d5eb7b1e3176d` y árbol `2b9689ecc258982f43a954222e5f05f27253c738`. El árbol contiene 95 XML TEI de `level1/`, 37.967.143 bytes.
+- Añadidos manifiesto de hashes por archivo, script de adquisición privada, registro de fuente y pruebas adversariales.
+- El README de la fuente declara las obras subyacentes de dominio público y el marcado TEI CC BY 4.0; el importador conserva atribución y licencia. No implica opinión legal independiente por jurisdicción.
+- No se ha ejecutado aún la adquisición real de los 95 archivos ni se declara entrenamiento o mejora neuronal. El test/CI debe pasar antes de promover la rama.
+- Referencia: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).
+### DATA-241 — evidencia de adquisición completa (2026-12-07)
+- Workflow 47915414613: éxito; 7/7 pruebas y adquisición completa.
+- ELTeC-ROM v0.9.0: 95/95 documentos; 37.967.143 bytes; 175.786 párrafos; 30.486.354 puntos de código.
+- Se verificaron los pins Git, tamaños/blob hashes, UTF-8, idioma `ro`, licencia CC BY 4.0 declarada en TEI y SHA-256 de archivos/textos.
+- El runner eliminó el staging al terminar. No declarar corpus persistente, entrenamiento ni integración neuronal por este resultado.
+- PR: https://github.com/jmpixelapp-jpg/desarrollo/pull/496.
+### DATA-241 — gate de entrenamiento RUNTIME-30 (2026-12-07)
+- La verificación cruzada de políticas detectó que `1/data/external-corpus/authorized-literature-sources-v1.json` incluye explícitamente `CC-BY-4.0` en `deniedLicenses`.
+- DATA-241 se reclasifica como **corpus externo adquirido y preparado para control de calidad**, no como entrada de entrenamiento aprobada del motor.
+- Se añadió `runtime30TrainingEligibility=blocked-by-area1-cc-by-4.0-denylist-and-pending-per-work-public-domain-review` a los registros y al informe.
+- No modificaré la allowlist de Área 1 ni saltaré la política. La admisión requeriría prueba de dominio público obra por obra y autorización explícita coherente con la política vigente.
+### DATA-241 — integración de Áreas 2–3 y validación cruzada (2026-12-07)
+- Commit evaluado: `de905487d69a94895aa4f65f71e74f8a41887b5c`.
+- Área 2–3: [#47916189448](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189448) **success**; builds, suite completa de Área 2 y Área 3 e integración real A2→A3 aprobadas.
+- Integración 1–2–3: [#47916189548](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189548) **failure global**: build de las tres áreas, suites A2/A3, QA 30/97 e integración cruzada completadas; la suite A1 aparece fallida y el log no contiene resumen/error recuperable tras 434 pruebas marcadas `ok`. Causa exacta no determinada; la PR no modificó Área 1.
+- CI específica de adquisición completa anterior: [#47915414613](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613), 95/95; los nuevos estados y el gate de entrenamiento pasan en la suite completa de A2.
+- La ejecución PR dedicada más reciente quedó `pending` sin jobs; no se contabiliza como validación aprobada.

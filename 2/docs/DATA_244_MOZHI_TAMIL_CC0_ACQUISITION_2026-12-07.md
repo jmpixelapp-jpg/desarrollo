@@ -52,3 +52,9 @@ Los 20 idiomas ya presentes en el snapshot Tatoeba CC0 más estos diez candidato
 - [ ] Confirmar que train/dev/test Tamil tienen ejemplos.
 - [ ] Confirmar métricas held-out del piloto rumano + MOT + Tamil.
 - [ ] Ejecutar el entrenamiento conjunto de nueve tareas y verificar cobertura 30/30 y 97/97.
+
+## Corrección tras la primera ejecución real (2026-12-07)
+
+La primera ejecución del workflow detectó que los shards Parquet publicados no exponen la columna `id` en el esquema físico, aunque la tarjeta del dataset la enumera. La proyección de columnas se ha ajustado para no exigir `id`; el adaptador deriva un identificador documental determinista mediante SHA-256 del texto cuando falta ese campo. Se añadió una prueba específica para filas sin `id`. No se relaja el filtro de origen ni de licencia.
+
+La evidencia del Data Studio muestra las columnas físicas de texto, origen, URL, licencia y fecha, sin exponer `id` en el esquema consultado: https://huggingface.co/datasets/mozhi-ai/tamil-corpus/viewer/default/train. La tarjeta describe el campo `id`, por lo que el lector tolera ambos esquemas.

@@ -86,9 +86,7 @@ for(const config of configs){
   const metrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,calibrationScore});
-  if(!selected||calibrationScore.macroTaskAccuracy>selected.calibrationScore.macroTaskAccuracy||
-    (calibrationScore.macroTaskAccuracy===selected.calibrationScore.macroTaskAccuracy&&
-     calibrationScore.microAccuracy>selected.calibrationScore.microAccuracy)){
+  if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:candidate,metrics,calibrationScore,config};
   }
 }
@@ -133,7 +131,9 @@ const report={
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro-balanced-accuracy-across-eight-heads; macro-F1, macro-task-accuracy, then micro-accuracy break ties",
   selectedCalibrationScore:selected.calibrationScore,
-  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskBalancedAccuracyWeakLabels:x.calibrationScore.macroTaskBalancedAccuracy,\n    calibrationMacroTaskF1WeakLabels:x.calibrationScore.macroTaskF1,\n    calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask})),
+  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskBalancedAccuracyWeakLabels:x.calibrationScore.macroTaskBalancedAccuracy,
+    calibrationMacroTaskF1WeakLabels:x.calibrationScore.macroTaskF1,
+    calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask})),
   calibrationAccuracyWeakLabels:calibrationMetrics.accuracy,calibrationByTaskWeakLabels:calibrationMetrics.byTask,
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,

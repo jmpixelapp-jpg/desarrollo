@@ -26,19 +26,19 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
-test("accepts CC-BY texts and separately licensed MIT/CC-BY annotations",()=>{
- const attributed=item("cc-by");
- attributed.provenance.licenseId="CC-BY-4.0";
- attributed.rightsManifest.textLicenseId="CC-BY-4.0";
- attributed.rightsManifest.annotationLicenseId="MIT";
- attributed.annotationProvenance.licenseId="MIT";
- assert.equal(validateNarrativeNeuralExternalPackage([attributed]).length,1);
+test("rejects CC-BY, MIT, non-commercial licenses and Common Voice for neural training",()=>{
+ const ccBy=item("cc-by");
+ ccBy.provenance.licenseId="CC-BY-4.0";
+ ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([ccBy]),/licencia no admitida/u);
  const masc=item("masc-because");
  masc.provenance.licenseId="CC-BY-3.0-US";
  masc.rightsManifest.textLicenseId="CC-BY-3.0-US";
- masc.rightsManifest.annotationLicenseId="MIT";
- masc.annotationProvenance.licenseId="MIT";
- assert.equal(validateNarrativeNeuralExternalPackage([masc]).length,1);
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([masc]),/licencia no admitida/u);
+ const mit=item("mit-annotations");
+ mit.rightsManifest.annotationLicenseId="MIT";
+ mit.annotationProvenance.licenseId="MIT";
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([mit]),/licencia no admitida/u);
  const nonCommercial=item("cc-by-nc");
  nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
@@ -46,9 +46,9 @@ test("accepts CC-BY texts and separately licensed MIT/CC-BY annotations",()=>{
  const mozilla=item("mozilla");
  mozilla.provenance.sourceId="mozilla-common-voice";
  mozilla.rightsManifest.provider="Mozilla Common Voice";
- assert.throws(()=>validateNarrativeNeuralExternalPackage([mozilla]),/Common Voice\/Mozilla excluidos/u);
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([mozilla]),/Common Voice\\/Mozilla excluidos/u);
  const commonVoice=item("common-voice");commonVoice.provenance.sourceId="fixture";commonVoice.rightsManifest.provider="Common Voice";
- assert.throws(()=>validateNarrativeNeuralExternalPackage([commonVoice]),/Common Voice\/Mozilla excluidos/u);
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([commonVoice]),/Common Voice\\/Mozilla excluidos/u);
 });
 
 test("rejects text without verified rights and evidence",()=>{

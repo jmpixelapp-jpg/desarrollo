@@ -96,10 +96,11 @@ test("runs the private external narrative pipeline through weak labels, eight-he
     const reportPath = join(outputDir, result.files.trainingReport);
     const checkpointPath = join(outputDir, result.files.checkpoint);
     const weakPackagePath = join(outputDir, result.files.weakPackage);
+    const weakReportPath = join(outputDir, result.files.weakReport);
     const report = await readFile(reportPath, "utf8");
     const checkpoint = await readFile(checkpointPath, "utf8");
     const weakPackage = await readFile(weakPackagePath, "utf8");
-    const weakReport = JSON.parse(weakPackage);
+    const weakReport = JSON.parse(await readFile(weakReportPath, "utf8"));
     assert.equal(weakReport.coverageByLanguageVariant["es/es-ES"].sourceFragments, 20);
     for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
       const counts = weakReport.coverageByLanguageVariant["es/es-ES"].byTask[task];

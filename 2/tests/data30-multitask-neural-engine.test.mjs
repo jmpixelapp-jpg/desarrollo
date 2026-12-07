@@ -34,7 +34,7 @@ test("creates script-aware character n-gram features for language classification
   assert.ok(japanese.some(x => x.startsWith("char3:")));
   assert.ok(tokenizeClassification("I", "tr").some(x => x.includes("ı")));
 });
-\ntest("requires all nine objectives and exact DATA-30 language tags", () => {
+test("requires all nine objectives and exact DATA-30 language tags", () => {
   assert.equal(validateTrainingExamples(examples, catalog).taskCount, 9);
   assert.throws(() => validateTrainingExamples(examples.slice(1), catalog), /faltan tareas/);
   assert.throws(() => validateTrainingExamples(examples.map(x => ({ ...x, languageTag: "es-XX" })), catalog), /tags de origen y destino exactos/);

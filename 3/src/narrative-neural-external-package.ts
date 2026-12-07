@@ -188,7 +188,7 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
       typeof layer.rightsReview.reviewerReference === "string" && layer.rightsReview.reviewerReference.trim().length > 0 &&
       /^\d{4}-\d{2}-\d{2}$/u.test(layer.rightsReview.reviewedAt) &&
       typeof layer.rightsReview.method === "string" && layer.rightsReview.method.trim().length > 0 &&
-      typeof layer.rightsReview.jurisdiction === "string" && layer.rightsReview.jurisdiction.trim().length > 0 &&
+      typeof layer.rightsReview.jurisdiction === "string" && layer.rightsReview.jurisdiction === manifest.jurisdiction &&
       https(layer.rightsReview.evidenceUrl) &&
       layer.permissions?.download === true && layer.permissions?.storage === true &&
       layer.permissions?.processing === true && layer.permissions?.training === true &&

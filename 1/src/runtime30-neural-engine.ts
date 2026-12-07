@@ -92,6 +92,7 @@ export function trainRuntime30NeuralModel(
     throw new Error("Training documents require non-empty source IDs/text and exact canonical RUNTIME-30 language tags.");
   }
   const seed=options.seed??30_120_626, epochs=options.epochs??3, learningRate=options.learningRate??0.025;
+  if (!Number.isSafeInteger(seed)) throw new Error("seed must be a safe integer for reproducible neural training.");
   const embeddingSize=options.embeddingSize??24, maxVocabulary=options.maxVocabulary??DEFAULT_MAX_VOCABULARY;
   if(!Number.isInteger(epochs)||epochs<1||epochs>MAX_EPOCHS)throw new Error("epochs must be between 1 and 20.");
   if(!Number.isFinite(learningRate)||learningRate<=0||learningRate>1)throw new Error("learningRate must be in (0, 1].");

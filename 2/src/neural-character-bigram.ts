@@ -83,9 +83,9 @@ function requiredString(value: unknown, label: string, maximum: number): string 
   return value;
 }
 
-function readDocuments(value: unknown, label: string): readonly NeuralTrainingDocument[] {
-  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_DOCUMENTS) {
-    throw new RangeError(label + " debe contener entre 1 y " + MAX_DOCUMENTS + " documentos.");
+function readDocuments(value: unknown, label: string, allowEmpty = false): readonly NeuralTrainingDocument[] {
+  if (!Array.isArray(value) || (!allowEmpty && value.length < 1) || value.length > MAX_DOCUMENTS) {
+    throw new RangeError(label + " debe contener entre " + (allowEmpty ? 0 : 1) + " y " + MAX_DOCUMENTS + " documentos.");
   }
   const ids = new Set<string>();
   const documents: NeuralTrainingDocument[] = [];
@@ -197,7 +197,7 @@ export function trainNeuralCharacterBigramModel(
   const corpusVersion = requiredString(input.corpusVersion, "corpusVersion", 64);
   const trainingDocuments = readDocuments(input.trainingDocuments, "trainingDocuments");
   const evaluationDocuments = input.evaluationDocuments === undefined
-    ? Object.freeze([]) : readDocuments(input.evaluationDocuments, "evaluationDocuments");
+    ? Object.freeze([]) : readDocuments(input.evaluationDocuments, "evaluationDocuments", true);
   const trainingIds = new Set(trainingDocuments.map(document => document.documentId));
   if (evaluationDocuments.some(document => trainingIds.has(document.documentId))) {
     throw new Error("Un documento no puede aparecer en entrenamiento y evaluación.");

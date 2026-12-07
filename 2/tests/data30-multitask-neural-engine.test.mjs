@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TASKS, ENGINE_ID, ENGINE_VERSION, validateTrainingExamples, createTrainingPlan,
-  trainData30MultiTask, generateData30Text, evaluateData30MultiTask, tokenize
+  trainData30MultiTask, generateData30Text, evaluateData30MultiTask, tokenize, tokenizeClassification
 } from "../scripts/data30-multitask-neural-engine.mjs";
 import { createExamplesForDocument } from "../scripts/prepare-owned-multitask-proxies.mjs";
 
@@ -23,7 +23,18 @@ test("tokenizes source and target using their explicit locale tags", () => {
   assert.deepEqual(tokenize("I", "en"), ["i"]);
 });
 
-test("requires all nine objectives and exact DATA-30 language tags", () => {
+
+test("creates script-aware character n-gram features for language classification", () => {
+  const chinese = tokenizeClassification("你好世界", "zh");
+  const thai = tokenizeClassification("ภาษาไทย", "th");
+  const japanese = tokenizeClassification("こんにちは", "ja");
+  assert.ok(chinese.some(x => x.startsWith("char2:")));
+  assert.ok(chinese.includes("script:Han"));
+  assert.ok(thai.includes("script:Thai"));
+  assert.ok(japanese.some(x => x.startsWith("char3:")));
+  assert.ok(tokenizeClassification("I", "tr").some(x => x.includes("ı")));
+});
+\ntest("requires all nine objectives and exact DATA-30 language tags", () => {
   assert.equal(validateTrainingExamples(examples, catalog).taskCount, 9);
   assert.throws(() => validateTrainingExamples(examples.slice(1), catalog), /faltan tareas/);
   assert.throws(() => validateTrainingExamples(examples.map(x => ({ ...x, languageTag: "es-XX" })), catalog), /tags de origen y destino exactos/);
@@ -153,7 +164,7 @@ test("updates shared neural parameters and emits a checkpoint with per-task loss
   });
   assert.equal(checkpoint.metadata.engineId, ENGINE_ID);
   assert.equal(checkpoint.metadata.engineVersion, ENGINE_VERSION);
-  assert.equal(ENGINE_VERSION, "0.3.0-dual-classification-heads-experimental");
+  assert.equal(ENGINE_VERSION, "0.4.0-script-aware-character-ngram-classification-experimental");
   assert.equal(checkpoint.metadata.pretrainedWeights, false);
   assert.equal(checkpoint.metadata.observedTrainingTags, 1);
   assert.equal(checkpoint.metadata.classifierDiscriminability["regional-variant"], "single-class-not-discriminative");

@@ -5,13 +5,9 @@ import {
   NarrativeNeuralSequenceEngine,
   NarrativeNeuralSequenceMemorySession,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
-  NARRATIVE_NEURAL_SEQUENCE_VERSION
 } from "../dist/index.js";
 
-const key = {
-  projectId: "durable-project", narrativeId: "novel-1",
-  modelVersion: NARRATIVE_NEURAL_SEQUENCE_VERSION, language: "es", variant: "es-ES"
-};
+const keyBase = { projectId: "durable-project", narrativeId: "novel-1", language: "es", variant: "es-ES" };
 function makeStore() {
   const records = new Map();
   const id = value => JSON.stringify([value.projectId,value.narrativeId,value.modelVersion,value.language,value.variant]);
@@ -52,8 +48,10 @@ function snapshot(documentId,text) {
 
 test("ProjectStore adapter persists chapter memory across new session instances without storing manuscript text", async () => {
   const store = makeStore();
+  const firstModel = model();
+  const key = { ...keyBase, modelVersion: firstModel.memoryModelVersion };
   const firstRepository = new ProjectStoreNarrativeNeuralSequenceMemoryRepository(store, () => 100);
-  const firstSession = new NarrativeNeuralSequenceMemorySession(firstRepository,[model()]);
+  const firstSession = new NarrativeNeuralSequenceMemorySession(firstRepository,[firstModel]);
   const first = await firstSession.analyzeChapter(snapshot("chapter-1","Mara recordó la promesa."));
   assert.equal(first.neuralMemoryState.chaptersSeen,1);
   assert.equal((await firstRepository.load(key)).generation,1);
@@ -69,6 +67,8 @@ test("ProjectStore adapter persists chapter memory across new session instances 
 
 test("ProjectStore adapter rejects stale generations and requires read-before-reset", async () => {
   const store = makeStore();
+  const trainedModel = model();
+  const key = { ...keyBase, modelVersion: trainedModel.memoryModelVersion };
   const repository = new ProjectStoreNarrativeNeuralSequenceMemoryRepository(store, () => 300);
   const initial = {
     modelVersion:key.modelVersion,language:key.language,variant:key.variant,

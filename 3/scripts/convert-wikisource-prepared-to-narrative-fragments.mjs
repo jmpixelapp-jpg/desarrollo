@@ -104,6 +104,7 @@ export function convertWikisourcePreparedRecords(records) {
   const ids = new Set();
   const workSplits = new Map();
   const workSequences = new Map();
+  const workSequenceOffsets = new Map();
   const fragments = [];
   for (let index = 0; index < records.length; index += 1) {
     const record = records[index];
@@ -159,6 +160,11 @@ export function convertWikisourcePreparedRecords(records) {
     const sequenceSet = workSequences.get(training.workId) ?? new Set();
     sequenceSet.add(training.sequenceIndex);
     workSequences.set(training.workId, sequenceSet);
+    const offsetsByIndex = workSequenceOffsets.get(training.workId) ?? new Map();
+    const offsets = offsetsByIndex.get(training.sequenceIndex) ?? [];
+    offsets.push(training.sequenceOffset);
+    offsetsByIndex.set(training.sequenceIndex, offsets);
+    workSequenceOffsets.set(training.workId, offsetsByIndex);
     const rightsManifest = validateRightsManifest(record, training);
     const fragment = {
       id: record.documentId,
@@ -191,6 +197,13 @@ export function convertWikisourcePreparedRecords(records) {
   }
   for (const [workId, sequences] of workSequences) {
     if (sequences.size < 2) fail("cada obra requiere al menos dos capítulos/fragmentos ordenados: " + workId + ".");
+    const offsetsByIndex = workSequenceOffsets.get(workId);
+    for (const [sequenceIndex, offsets] of offsetsByIndex) {
+      if (offsets.length > 1 && (offsets.some(offset => !Number.isSafeInteger(offset)) ||
+          new Set(offsets).size !== offsets.length)) {
+        fail("los fragmentos del mismo capítulo requieren sequenceOffset explícito y único: " + workId + "/" + sequenceIndex + ".");
+      }
+    }
   }
   const worksBySplit = { train: 0, calibration: 0, test: 0 };
   for (const split of workSplits.values()) worksBySplit[split] += 1;

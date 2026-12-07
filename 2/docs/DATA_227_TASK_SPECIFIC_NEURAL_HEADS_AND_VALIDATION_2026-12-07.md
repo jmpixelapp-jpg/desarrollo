@@ -75,3 +75,26 @@ No se declaran resultados para esas ejecuciones hasta recibir su conclusión y a
 - Este resultado amplía la lista de candidatos, no el corpus entrenable ni la cobertura validada.
 
 La validación estricta del motor sigue en SUCCESS: 1.336 PASS, 0 FAIL. Los workflows de Wikidata exact-tags, Midvash y Biblia PD/CC0 todavía deben terminar y entregar artefactos antes de ejecutar la etapa mixta.
+
+
+## Seguimiento operativo de adquisiciones — 2026-12-07 (consulta posterior)
+
+Se consultaron directamente los estados de GitHub Actions y los pasos de cada job; esta actualización distingue las etapas realmente terminadas de las que siguen ejecutándose.
+
+| Flujo | Estado observado | Último paso / situación |
+|---|---|---|
+| Wikidata CC0 exact BCP-47 — [47755703246](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755703246) | in_progress | Tests previos completados; adquisición de etiquetas exactas y variantes en ejecución; validación, artefacto y limpieza pendientes. |
+| Biblia PD source-verified — [47755634001](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755634001) | in_progress | Checkout selectivo de las 18 ediciones aprobadas completado; importación source-verified en ejecución; verificación de derechos, publicación de ejemplos y limpieza pendientes. |
+| Midvash PD/CC0 — [47755576279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755576279) | in_progress | Checkout selectivo de siete ediciones aprobado completado; importación/sintaxis en ejecución; verificación de derechos, manifiesto, ejemplos y limpieza pendientes. |
+| Preentrenamiento mixto de nueve objetivos — [47756338180](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47756338180) | pending | No ha comenzado; espera artefactos de adquisición. No se contabiliza como entrenamiento realizado. |
+| Tatoeba CC0 original — [47756338198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47756338198) | SUCCESS | Adquisición terminada según workflow; 86.963 frases originales y 20/30 idiomas base según logs documentados arriba. |
+| PleIAs por documento PD/CC0 — [47756338255](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47756338255) | SUCCESS | Adquisición terminada; un shard procesado, 18 documentos PD utilizables en alemán en ese resultado concreto. |
+
+Los tres jobs activos habían superado setup, checkout y configuración de Node; en Wikidata también había terminado el paso de tests. No se ha visto todavía el resultado final de los pasos de adquisición ni sus artefactos, por lo que no se afirma que esos tres corpus estén listos. El preentrenamiento mixto continúa bloqueado por la ausencia de artefactos publicados de esos flujos.
+
+### Continuación técnica
+
+- Mantener la importación de cada fuente aislada hasta que sus pasos de validación y publicación finalicen.
+- Al completar cada flujo, comprobar artefactos, manifiestos, licencia por documento, hash, idioma/tag exacto, deduplicación y separación train/dev/test antes de conectarlo al entrenador.
+- En paralelo, continuar el trabajo del motor con objetivos y evaluaciones específicas por tarea; la arquitectura de nueve cabezas no debe presentarse como nueve pérdidas expertas hasta que estén implementadas y probadas.
+- No relajar la puerta de cobertura: la cobertura parcial de frases o un shard no acredita 30 idiomas ni 97 variantes.

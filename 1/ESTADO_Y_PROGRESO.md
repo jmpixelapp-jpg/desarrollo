@@ -3995,3 +3995,11 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La función de adquisición procesa texto transitorio, valida SHA/host/licencia y ejecuta los tres motores. El reporte funcional separado no equivale por sí solo a entrenamiento; el ciclo de entrenamiento es el paso posterior del workflow.
 - Limitación de alcance: las 102 obras del repositorio y las 7 de Gutenberg declaran dominio público de EE. UU., no universal; el escaneo indonesio se limita a su jurisdicción indicada. No se deben describir como dominio público mundial ni redistribuir. Common Voice se limita al archivo CC0 sentence-collector exacto; no se adquiere audio ni datos de hablantes.
 - Próximo paso: obtener el resultado final del workflow y revisar `worksAcquired`, `languagesRuntimeValidated`, `statisticalNewSourceCount`, `neuralNewSourceCount`, métricas holdout y estados de capas; si falla o no concluye, informar el bloqueo sin atribuir entrenamiento completado.
+
+
+### Corrección de regresión del contrato de evidencia — 2026-12-07
+
+- La integración transversal [47807499209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807499209) detectó tres aserciones obsoletas en `runtime30-language-specialist-engine.test.mjs`: los tests filtraban `sourceKind=authorized-statistical-profile`, pero el contrato vigente etiqueta observaciones calculadas en inferencia como `runtime-observation` y conserva la procedencia de preentrenamiento en `provenance`.
+- Se actualizaron las cuatro comprobaciones del test para exigir simultáneamente `runtime-observation` y la marca de procedencia `authorized-CC0-or-public-domain-corpus-pretraining`; no se cambió ni se debilitó el contrato de producción.
+- La nueva revisión de tests está en el commit `3a36d9904ec97dc8a75d62820d0b24b7f8b76998`; CI del nuevo HEAD pendiente.
+- La integración anterior pasó builds de las tres áreas, 1.316 pruebas de Área 2, 2.945 de Área 3 e integración real entre áreas; falló únicamente la suite de Área 1 con 3 asserts obsoletos (2.442 pass). No declarar integración completa hasta revalidar Área 1.

@@ -2,11 +2,12 @@ name: COMPRENSIÓN-30 neural multitask training
 
 on:
   push:
-    branches: [main]
+    branches: [main, "work/**"]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
       - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"

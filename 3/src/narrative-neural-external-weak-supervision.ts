@@ -196,7 +196,7 @@ export function prepareNarrativeNeuralWeakExternalPackage(
       sourceTextPersistedByThisFunction: false,
       limitations: Object.freeze([
         "Las etiquetas se generan mediante señales léxicas/estructurales débiles y no son anotaciones humanas gold.",
-        "El validador exige CC0 1.0 o dominio público verificable para el texto externo y revisión jurídica independiente por capa.",
+        "El validador exige una licencia que permita explícitamente entrenamiento, evaluación y uso comercial, con revisión jurídica independiente por capa.",
         "Los fragmentos deben proceder de un corpus privado autorizado y llevar particiones por obra completas.",
         "Las métricas obtenidas con estas etiquetas miden concordancia weak-label, no comprensión narrativa humana."
       ])

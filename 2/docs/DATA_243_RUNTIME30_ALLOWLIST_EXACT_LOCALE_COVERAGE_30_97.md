@@ -99,3 +99,31 @@ El workflow [#47923749509](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 3. Para tags regionales nuevos, exigir procedencia exacta, derechos, revisión lingüística humana cuando corresponda, particiones sin fuga y evaluación específica.
 4. Entrenar y evaluar variantes por separado solo mediante el pipeline canónico de Área 1 y con conjuntos suficientes; mantener los resultados base y regionales separados.
 5. Configurar retención privada y restauración comprobable de checkpoints antes de declarar aprendizaje continuo entre ejecuciones.
+
+## Verificación de integración cruzada 1–2–3 y bloqueo ajeno al Área 2 (2026-12-07)
+
+**Workflow:** [#47924074081](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47924074081)  
+**Commit probado:** `e2776d7b8caa0a1c04e0c4e04229002381f83a75`  
+**Resultado global:** `failure`, con el resto de la integración completada correctamente.
+
+- Builds/type-check independientes de Áreas 1, 2 y 3: **success**.
+- Auditoría de paquetes lingüísticos y muestras originales de 30 idiomas: **success**.
+- Ingesta de recursos originales de Área 1 hacia Área 2: **success**.
+- Interpretación de borradores originales: **success**.
+- Suite de Área 1: **2.442/2.445**; **3 fallos**, todos en `1/tests/runtime30-language-specialist-engine.test.mjs`.
+- Suite de Área 2: **1.328/1.328**, 0 fallos.
+- Auditoría QA 30 idiomas/97 tags: **success**.
+- Suite de Área 3: **success**.
+- Integración real cruzada 1→2→3: **success**.
+
+### Causa precisa de los tres fallos de Área 1
+
+Las pruebas de la suite A1 filtran las evidencias por `sourceKind === "authorized-statistical-profile"`:
+- `consumes private corpus pretraining as provisional distributional evidence only` (línea 246; espera 9 evidencias, obtiene 0).
+- `regional variants use an exact base-language profile, never a sibling regional profile` (línea 264; no encuentra la evidencia esperada).
+- `resolves Norwegian Bokmål and Nynorsk aliases to the catalogued Norwegian base profile` (línea 279; no encuentra las dos evidencias esperadas).
+
+La implementación vigente de `1/src/runtime30-language-specialist-engine.ts` emite esas observaciones con `sourceKind: "runtime-observation"` (en `#buildDistributionalEvidence`). Por tanto, los filtros de pruebas siguen usando un identificador distinto del que emite el motor. Los tres fallos se agrupan en ese desajuste de contrato; no provienen de los importadores de Área 2 ni de la preparación de corpus DATA-242.
+
+**Tratamiento:** Área 2 no modifica los archivos de Área 1 ni cambia el código de motor/pruebas de otro colaborador. Debe reconciliarse el identificador contractual entre el emisor de A1 y las pruebas especialistas de A1; después ejecutar de nuevo la suite de Área 1 y la integración cruzada. Hasta entonces no se declara verde la validación 1–2–3.
+

@@ -112,18 +112,20 @@ test("rejects weak packages without two training classes for every task",()=>{
   ],"2026-12-07"),/dos clases en train/u);
 });
 
-test("trains and evaluates all eight heads from a real-package-shaped PD/CC0 weak-label intake",()=>{
-  const prepared=prepareNarrativeNeuralWeakExternalPackage(
-    [0,1,2,3,4,5].map(index=>fragment(index,index<2?"train":index<4?"calibration":"test")),
-    "2026-12-07"
-  );
+test("trains and evaluates all eight heads from a diverse PD/CC0 weak-label intake",()=>{
+  const fragments=[
+    ...Array.from({length:16},(_,index)=>fragment(index,"train")),
+    ...Array.from({length:16},(_,index)=>fragment(index,"calibration")),
+    ...Array.from({length:16},(_,index)=>fragment(index,"test"))
+  ];
+  const prepared=prepareNarrativeNeuralWeakExternalPackage(fragments,"2026-12-07");
   const trained=trainNarrativeSequenceFromExternalPackage(prepared.examples,{
     tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7302
   });
-  assert.deepEqual(trained.report.examples,{total:48,train:16,calibration:16,test:16});
+  assert.deepEqual(trained.report.examples,{total:384,train:128,calibration:128,test:128});
   assert.equal(trained.report.labelQuality,"external-weak-or-source-annotation-not-project-gold");
   assert.equal(trained.report.productionEligible,false);
-  assert.equal(trained.model.exportArtifact().training.provenanceCounts["external-corpus"],16);
-  assert.equal(trained.report.calibration.examples,16);
-  assert.equal(trained.report.evaluation.examples,16);
+  assert.equal(trained.model.exportArtifact().training.provenanceCounts["external-corpus"],128);
+  assert.equal(trained.report.calibration.examples,128);
+  assert.equal(trained.report.evaluation.examples,128);
 });

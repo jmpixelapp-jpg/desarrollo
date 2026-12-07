@@ -24,7 +24,7 @@ La primera orden solo extrae el campo `sentence` de `validated_sentences.tsv` cu
 - Deduplicación por superficie NFC/minúsculas dentro del tag.
 - Holdout determinista aproximado 80/20, sin IDs compartidos con train.
 - Hasta 300 documentos y 3.000 puntos de código por tag.
-- Embedding 8, vocabulario máximo 256, una época inicial.
+- Embedding 8, vocabulario de caracteres máximo 256, una época inicial; tokenizer BPE independiente con hasta 512 subwords entrenadas solo sobre train.
 - SGD y entropía cruzada sobre embeddings y softmax.
 - Pesos y métricas almacenados solo en `2/.private-training-corpus/models/`.
 

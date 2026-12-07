@@ -81,7 +81,8 @@ export interface NarrativeNeuralTrainingPairSufficiency {
 function median(values: readonly number[]): number {
   if (!values.length) return 0;
   const middle = Math.floor(values.length / 2);
-  return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+  const right = values[middle] ?? 0;
+  return values.length % 2 ? right : ((values[middle - 1] ?? 0) + right) / 2;
 }
 /** Reports whether each exact locale has enough independent source works, not merely task rows. */
 export function summarizeNarrativeNeuralTrainingPairSufficiency(

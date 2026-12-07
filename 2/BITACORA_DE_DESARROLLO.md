@@ -4096,3 +4096,10 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - Estos flujos se ejecutan en paralelo con los pilotos CC0/ELTeC/MOT/Tamil/Tatoeba y la integración de DATA-30. La cola de Actions/runner puede retrasar el inicio; el estado `queued` no equivale a adquisición.
 - Reglas de conteo: PleIAs solo por documento con licencia PD/CC0 individual y hash de shard validado; UN solo tras verificar licencia, origen y pares de traducción; Wikidata Lexeme/relaciones como datos estructurados de sus objetivos limitados; Biblia solo por edición PD/CC0 aprobada; metadata de Wikidata solo como registro de tags. Ninguna de estas fuentes, por sí sola, acredita 30 idiomas narrativos ni 97 variantes.
 - Próximo control: inspeccionar cada job y artifact, validar manifiestos, revisión fijada, hash, licencias, conteos por idioma/tag, particiones sin fuga y límites de supervisión; conectar los ejemplos aprobados al dataset conjunto solo después de esa auditoría.
+
+
+### Control adicional de cola — 2026-12-07
+
+- El workflow de Naciones Unidas `47776127345` pasó de `queued` a `in_progress`; actualmente ejecuta la descarga, hash y extracción segura del corpus. La importación de pares y la publicación del manifiesto todavía están pendientes.
+- PleIAs metadata `47776122394`, PleIAs PD/CC0 `47776116708`, Midvash `47776155161`, PD Bible `47776150616` y los tres workflows Wikidata siguen en cola en el último control.
+- No contar todavía el corpus UN como adquirido hasta que terminen descarga, importación y publicación del manifiesto. La ejecución se limitará a los seis idiomas oficiales que el importer soporta; no extrapolar a los 30.

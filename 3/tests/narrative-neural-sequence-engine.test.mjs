@@ -221,10 +221,10 @@ test("admits commercially permitted CC-BY with layer reviews and blocks NC/ND or
     /licencia no admitida/u);
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
-    /revisión independiente|excluida/u);
+    /Corpus externo bloqueado/u);
   const litbank=makeExternal();litbank.provenance.sourceId="litbank";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
-    /revisión independiente|excluida/u);
+    /Corpus externo bloqueado/u);
   const unreviewed=makeExternal();delete unreviewed.rightsManifest;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
     /revisión independiente/u);

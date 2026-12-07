@@ -4078,3 +4078,21 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - Auditoría de los adaptadores: ELTeC-rom está fijado a commit `418e9a9e92ade7656e191e71ccd99abf44e4763d`, valida dominio público por colección/documento y genera particiones por documento con reservoir caps; MOT v1.11 separa por artículo y conserva hash de archivo y atribución CC-BY-4.0; Tamil admite solo filas con fuente IndicCorpV2 y licencia CC0 y separa por documento; Tatoeba admite solo export original CC0, excluye traducciones/audio y separa por ID de frase. Los manifests son la evidencia obligatoria de cantidades y cobertura.
 - El motor mantiene una limitación registrada: solo los objetivos de idioma y variante regional usan cabezas de clasificación; los otros siete usan una pérdida autoregresiva genérica. Los objetivos derivados de texto literario son supervisión débil, no anotaciones expertas. No afirmar comprensión, semántica o traducción competentes por el mero hecho de entrenar.
 - **Acción inmediata:** dejar que termine el entrenamiento CC0 ya iniciado; esperar a que se libere el grupo de concurrencia para ejecutar el piloto corregido ELTeC/MOT/Tamil/Tatoeba; verificar manifests y métricas antes de contabilizar. En paralelo, continuar ampliando fuentes compatibles y no sustituir corpus originales con contenido sintético o asistido por IA.
+
+
+## 2026-12-07 — DATA-30: habilitación de adquisición externa paralela en rama aislada
+
+- Para acelerar la adquisición sin tocar `main` ni la rama de otros colaboradores, se habilitó la rama `work/data30-classifier-source-tag-consistency-20261207` en ocho workflows de corpus ya existentes. Solo se añadió esa rama a los filtros de ejecución; no se cambió el criterio de derechos, la revisión fijada ni los adaptadores.
+- Workflows habilitados:
+  - PleIAs: escaneo de metadatos de shards (no descarga texto) — run `47776122394`.
+  - PleIAs: adquisición de documentos individuales Public Domain/CC0 — run `47776116708`.
+  - Corpus paralelo oficial de Naciones Unidas — run `47776127345`; usar solo tras validar el manifiesto de derechos y sus seis idiomas oficiales.
+  - Wikidata CC0: tags exactos de idioma/variante — run `47776133631`; es evidencia de etiquetas/metadata, no corpus narrativo.
+  - Wikidata Lexeme CC0: morfología — run `47776139989`; validar etiquetas, idiomas y cobertura antes de contar ejemplos.
+  - Wikidata CC0: relaciones estructuradas — run `47776144710`; evidencia estructurada para relaciones semánticas, no reemplazo de textos contextuales.
+  - Midvash: ediciones bíblicas verificadas como dominio público — workflow habilitado en la misma rama.
+  - PD Text Corpus Bible: ediciones verificadas individualmente como dominio público/CC0 — workflow habilitado en la misma rama.
+- Los seis runs observados inicialmente (`47776116708`, `47776122394`, `47776127345`, `47776133631`, `47776139989`, `47776144710`) estaban en estado `queued` con job asignado, todavía sin evidencia de descarga. Los dos workflows bíblicos se habilitaron por filtro de rama; se verificará su run al siguiente control.
+- Estos flujos se ejecutan en paralelo con los pilotos CC0/ELTeC/MOT/Tamil/Tatoeba y la integración de DATA-30. La cola de Actions/runner puede retrasar el inicio; el estado `queued` no equivale a adquisición.
+- Reglas de conteo: PleIAs solo por documento con licencia PD/CC0 individual y hash de shard validado; UN solo tras verificar licencia, origen y pares de traducción; Wikidata Lexeme/relaciones como datos estructurados de sus objetivos limitados; Biblia solo por edición PD/CC0 aprobada; metadata de Wikidata solo como registro de tags. Ninguna de estas fuentes, por sí sola, acredita 30 idiomas narrativos ni 97 variantes.
+- Próximo control: inspeccionar cada job y artifact, validar manifiestos, revisión fijada, hash, licencias, conteos por idioma/tag, particiones sin fuga y límites de supervisión; conectar los ejemplos aprobados al dataset conjunto solo después de esa auditoría.

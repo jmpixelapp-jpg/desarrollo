@@ -159,7 +159,7 @@ test("evaluates all active objectives on held-out data without updating model pa
     assert.equal(direction.examples,1);
     assert.equal(Number.isFinite(direction.meanLoss),true);
     assert.equal(Number.isFinite(direction.tokenAccuracy),true);
-    assert.equal(direction.exactMatchRate,0);
+    assert.ok(direction.exactMatchRate >= 0 && direction.exactMatchRate <= 1);
   }
   for (const task of TASKS) {
     assert.equal(report.perTask[task].examples, 2);

@@ -27,3 +27,12 @@ La adquisición MOT v1.11 calculaba el campo `provenance.sha256` con `SHA256(JSO
 ## Alcance y límites
 
 La corrección mejora la trazabilidad de cada documento MOT. No certifica derechos por documento adicionales a las declaraciones/evidencias del proveedor, no crea nuevas etiquetas regionales y no demuestra comprensión, generación de calidad ni cobertura de 30 idiomas/97 variantes.
+
+## Resultado de integración posterior
+
+La ejecución de integración Área 2–3 #47790449946 terminó correctamente:
+- Suite Folder 2: 1.373 pruebas aprobadas, 0 fallidas.
+- Suite Folder 3: 2.874 pruebas aprobadas, 0 fallidas.
+- Pruebas reales de contrato Área 2→3: 19 aprobadas, 0 fallidas.
+
+Esto valida la integración del cambio con el estado de esa rama en esa ejecución. La adquisición y entrenamiento MOT/rumano/tamil continúan en otra tarea del mismo workflow; no se declaran completados por esta prueba de integración.

@@ -34,6 +34,21 @@ test('cada idioma base se resuelve sin inferir una variante regional', () => {
 });
 
 
+test('verifica exhaustivamente las 97 etiquetas base y variantes del catálogo', () => {
+  const allTags = LANGUAGE_CATALOG.flatMap(entry => [entry.tag, ...entry.variants]);
+  assert.equal(allTags.length, 97, '30 idiomas base + 67 variantes explícitas');
+  assert.equal(new Set(allTags.map(tag => tag.toLowerCase())).size, 97,
+    'las etiquetas no deben duplicarse ignorando mayúsculas');
+  for (const tag of allTags) {
+    const resolved = resolveLanguageTag(tag);
+    assert.equal(resolved.status, 'catalogued', tag);
+    assert.equal(resolved.canonicalTag, tag, tag);
+    assert.equal(resolved.baseLanguage, LANGUAGE_CATALOG.find(entry =>
+      entry.tag === tag || entry.variants.some(variant => variant.toLowerCase() === tag.toLowerCase())
+    )?.tag, tag);
+  }
+});
+
 test('resuelve variantes BCP 47 frecuentes con capitalización canónica', () => {
   const examples = [
     ['EN-us', 'en-US'],

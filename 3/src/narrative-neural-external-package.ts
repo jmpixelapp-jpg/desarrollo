@@ -88,7 +88,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedTrainingLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: licencia no admitida para entrenamiento o Common Voice/Mozilla excluidos.");
+      throw new TypeError("Corpus externo bloqueado: solo se permiten licencias CC0 o dominio público verificable para entrenamiento; Common Voice/Mozilla quedan excluidos.");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);

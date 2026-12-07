@@ -1,0 +1,87 @@
+name: DATA-30 train real PleIAs PD pilot on shared neural engine
+on:
+  push:
+    branches:
+      - work/data30-classifier-source-tag-consistency-20261207
+    paths:
+      - ".github/workflows/data30-train-pleias-pd-pilot.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: data30-pleias-pd-neural-pilot
+  cancel-in-progress: false
+jobs:
+  train-real-source-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Download verified PleIAs PD/CC0 task artifact
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/data30-pleias
+          gh run download 47776116708 --repo "$GITHUB_REPOSITORY" --name data30-pleias-pd-cc0-task-examples-47776116708 --dir /tmp/data30-pleias
+          test -s /tmp/data30-pleias/ACQUISITION-MANIFEST.json
+          test -s /tmp/data30-pleias/task-examples/train.jsonl
+          test -s /tmp/data30-pleias/task-examples/dev.jsonl
+          test -s /tmp/data30-pleias/task-examples/test.jsonl
+      - name: Verify source manifest and honest supervision boundaries
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,stat} from 'node:fs/promises';
+          const root='/tmp/data30-pleias';
+          const m=JSON.parse(await readFile(root+'/ACQUISITION-MANIFEST.json','utf8'));
+          if(m.status!=='PLEIAS_PINNED_SHARD_PD_CC0_TASK_EXAMPLES_ACQUIRED'||!m.shardLfsOidMatched||!m.datasetRevisionVerifiedBeforeAndAfter) throw new Error('Source manifest or integrity verification failed');
+          if(m.individualPublicDomainOrCc0DocumentsAccepted!==18||m.baseLanguagesRepresented.length!==1||m.baseLanguagesRepresented[0]!=='de') throw new Error('Unexpected pilot scope');
+          for(const split of ['train','dev','test']) if((await stat(root+'/task-examples/'+split+'.jsonl')).size===0) throw new Error('Empty '+split);
+          console.log(JSON.stringify({status:m.status,documents:m.individualPublicDomainOrCc0DocumentsAccepted,languages:m.baseLanguagesRepresented,taskCounts:m.taskCounts,supervision:m.supervision},null,2));
+          NODE
+      - name: Train shared neural engine on real PD source and evaluate untouched dev/test splits
+        run: |
+          set -euo pipefail
+          mkdir -p 2/.private-training-corpus/neural-engine
+          node 2/scripts/data30-multitask-neural-engine.mjs /tmp/data30-pleias/task-examples/train.jsonl \
+            --allow-task-subset \
+            --epochs=2 \
+            --embedding-size=12 \
+            --max-vocabulary=512 \
+            --max-target-tokens=24 \
+            --learning-rate=0.025 \
+            --dev-file=/tmp/data30-pleias/task-examples/dev.jsonl \
+            --test-file=/tmp/data30-pleias/task-examples/test.jsonl \
+            --seed=DATA30-PLEIAS-PD-PILOT-20261207 \
+            --provenance=PleIAs-common_corpus-pinned-shard-307910e4-PD-per-document \
+            --includes-machine-derived-proxies \
+            --supervision-profile=source-annotated-language-labels-plus-machine-derived-text-proxies             > 2/.private-training-corpus/neural-engine/PLEIAS-PD-TRAINING-REPORT.json
+      - name: Verify checkpoint and evaluation report
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,stat,readdir} from 'node:fs/promises';
+          const dir='2/.private-training-corpus/neural-engine';
+          const report=JSON.parse(await readFile(dir+'/PLEIAS-PD-TRAINING-REPORT.json','utf8'));
+          if(!report.checkpointPath||!report.metadata?.activeTasks?.includes('language-recognition')) throw new Error('Training checkpoint missing');
+          if(report.metadata.trainingExampleCount!==270||report.metadata.epochs!==2) throw new Error('Unexpected training configuration');
+          if(!report.evaluation?.dev||!report.evaluation?.test) throw new Error('Held-out evaluation missing');
+          const checkpoint=await stat(report.checkpointPath);
+          if(!checkpoint.isFile()||checkpoint.size===0) throw new Error('Checkpoint empty');
+          console.log(JSON.stringify({checkpoint:report.checkpointPath,checkpointBytes:checkpoint.size,engineVersion:report.metadata.engineVersion,activeTasks:report.metadata.activeTasks,trainingExamples:report.metadata.trainingExampleCount,epochs:report.metadata.epochs,dev:report.evaluation.dev.perTask,test:report.evaluation.test.perTask,limitations:report.metadata.objectiveLimitations},null,2));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data30-pleias-pd-neural-checkpoint-and-evaluation-${{ github.run_id }}
+          path: |
+            2/.private-training-corpus/neural-engine/PLEIAS-PD-TRAINING-REPORT.json
+            2/.private-training-corpus/neural-engine/data30-multitask-*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private source staging
+        if: always()
+        run: rm -rf /tmp/data30-pleias 2/.private-training-corpus

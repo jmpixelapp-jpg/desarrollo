@@ -1,3 +1,22 @@
+## 2026-12-07 — DATA-30: corrección de regresión de versión y reactivación de CI
+
+- **Fallo observado en CI:** la suite de DATA-30 falló en el test `updates shared neural parameters and emits a checkpoint with per-task losses`. El código había actualizado `ENGINE_VERSION` a `0.3.1-classifier-source-tag-consistency`, pero la aserción del test seguía exigiendo la versión anterior `0.3.0-dual-classification-heads-experimental`.
+- **Impacto:** los trabajos Tatoeba y rumano/MOT/tamil detuvieron la adquisición y el entrenamiento antes de descargar corpus; sus informes registraron cero documentos/ejemplos y estado `NOT_COMPLETED`. No se contabilizan como entrenamiento.
+- **Corrección:** se alineó la aserción de versión del test con la versión actual del motor. No se relajó la validación ni se alteró el código de entrenamiento.
+- **Integración:** el build independiente de Áreas 1, 2 y 3 y las pruebas de integración entre áreas finalizaron correctamente; la suite de Área 2 falló por esta aserción. La suite de Área 3 y la integración real 2→3 finalizaron correctamente.
+- **Estado:** corrección subida a la rama aislada de PR #464; CI debe repetirse automáticamente. Adquisición y entrenamiento externos siguen pendientes de una nueva ejecución exitosa.
+- **Próximo paso inmediato:** confirmar que CI pase, luego ejecutar de nuevo las adquisiciones CC0/PD y revisar métricas, cobertura, hashes y checkpoints antes de declarar resultados.
+
+## 2026-12-07 — DATA-30: coherencia de tags para clasificación de idioma y variante
+
+- **Problema:** la validación aceptaba `targetLanguageTag` distinto de `sourceLanguageTag` para `language-recognition` y `regional-variant`, aunque ambas etiquetas objetivo clasifican el texto de origen. Esto podía introducir metadatos contradictorios y tokenizar la etiqueta bajo un locale incorrecto.
+- **Corrección:** ambas tareas exigen ahora igualdad exacta de tags de origen y destino; las siete tareas restantes conservan el contrato actual.
+- **Pruebas añadidas:** rechazo de tags distintos para las dos tareas clasificadoras y aceptación de tags exactos, incluido `es-MX`.
+- **Archivos:** `scripts/data30-multitask-neural-engine.mjs`, `tests/data30-classifier-source-tag-consistency.test.mjs`, `docs/DATA30_CLASSIFIER_SOURCE_TAG_CONSISTENCY_2026-12-07.md`.
+- **Alcance:** no se modifican corpus, licencias, particiones, pesos ni checkpoints. No es entrenamiento nuevo ni evidencia de mejora de exactitud.
+- **Estado:** implementación y regresiones añadidas; CI pendiente. Rama aislada apilada sobre el piloto Tatoeba; no modifica `main` ni ramas ajenas.
+- **Próximo paso:** ejecutar build y suite completa; corregir fallos y revisar el diff antes de solicitar integración.
+  
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.
@@ -4020,3 +4039,105 @@ Se corrigió el planificador: en cada época, cada tarea activa recibe el mismo 
 - **Entrenamiento integral no lanzado:** esta corrección mejora la consistencia matemática del paso de optimización, pero el motor aún aplica una pérdida autoregresiva común y no las nueve funciones objetivo específicas. Semántica y traducción siguen careciendo de supervisión admisible suficiente; la cobertura 9 tareas × 97 tags y el runner privado siguen siendo requisitos bloqueantes.
 - Próximos pasos: (1) separar forward/loss/backward y añadir gradient checking por diferencias finitas; (2) implementar objetivos y cabezas específicos para las nueve habilidades; (3) completar corpus supervisados trazables y cobertura 9 × 97; (4) ejecutar la puerta de lanzamiento; (5) configurar runner privado y lanzar una corrida conjunta solo tras superar los gates; (6) guardar checkpoint y métricas de validación por tarea/tag.
 - Alcance respetado: solo DATA-30 / Área 2; sin cambios en `1/` ni `3/`.
+
+
+## 2026-12-07 — DATA-30: verificación de CI y estado real de adquisición externa
+
+- Alcance de esta intervención: exclusivamente DATA-30 / carpeta `2/`. No se modificaron las carpetas `1/` ni `3/`.
+- La ejecución de integración `47774517427` terminó correctamente: compilaciones independientes de `2/` y `3/`, preparación del intake privado, auditoría de corpus original escrito, auditoría del corpus de QA asistido por IA (30 idiomas / 97 tags), suite de pruebas de `2/`, suite de `3/` e integración real `2 → 3`.
+- La preparación de intake informa disponibilidad e integridad de la estructura privada `30 idiomas / 97 tags / 194 slots`; esto es una cola/estructura de adquisición, no documentos adquiridos ni ejemplos lingüísticos aceptados.
+- La auditoría de corpus original escrito y la auditoría de QA asistido por IA finalizaron correctamente como controles de calidad. El segundo corpus sigue siendo IA-asistido y no se cuenta como corpus externo original.
+- La ejecución de integración amplia `47774517337` sigue en curso al registrar esta nota. Sus compilaciones de carpetas `1/`, `2/`, `3/`, auditoría de los paquetes de idioma, verificación de muestras base e ingestión local de recursos originales ya terminaron correctamente; las suites posteriores aún estaban ejecutándose/pendientes.
+- La ejecución de adquisición externa `47774517435` (ELTeC-rom + ocho idiomas MOT + Tamil CC0, además de pilotos Tatoeba y clásicos multilingües) se encontraba en estado `pending` y aún no exponía jobs. No se afirma que haya descargado corpus ni entrenado el motor.
+- No se encontraron artifacts publicados en `47774517427`; por tanto no hay manifiestos de descarga, conteos de documentos ni checkpoints que puedan validarse desde esa ejecución.
+- El catálogo `2/data/source-corpus-intake/target-registry.json` declara explícitamente `target-configuration-only-no-corpus`, `thirdPartyContentUsed=false` y `contentGenerated=false`. Sus 30 idiomas y 97 tags representan objetivos de cobertura, no cobertura de datos adquirida.
+- La rama de trabajo mantiene la corrección de consistencia de tags de origen para los clasificadores de idioma y variante regional; PR #464 continúa como borrador, sin merge.
+- **Estado honesto:** hay infraestructura y controles DATA-30 validados por CI; no hay evidencia en estos runs de adquisición externa terminada ni de entrenamiento con esos corpus. No se contabiliza ninguno como progreso de corpus o entrenamiento.
+- Próximos pasos DATA-30: (1) esperar/consultar los jobs de adquisición externa y sus artifacts; (2) validar manifests, licencia, fuente, revisión/commit fijado, idioma, split y SHA-256; (3) medir documentos y ejemplos aceptados por cada idioma, sin inferir variantes regionales; (4) comprobar que train/dev/test no comparten documentos ni duplicados; (5) solo entonces contabilizar ejemplos procesados, épocas, checkpoints y métricas por tarea e idioma; (6) ampliar adquisición hasta cubrir los 30 idiomas y evidenciar por separado las 97 variantes.
+
+
+## 2026-12-07 — DATA-30: resultado real de pilotos externos y bloqueo de concurrencia
+
+- Se inspeccionó la ejecución `47773507495` del workflow `DATA-30 Romanian + MOT eight languages + Tamil CC0 acquisition and generation pilot`.
+- Resultado Tatoeba: la suite Folder 2 falló antes del paso de descarga. El artifact `data30-tatoeba-cc0-multilingual-five-task-pilot` confirma `acquisition-not-completed`, 0 frases originales aceptadas, 0 idiomas, 0 ejemplos, 0 épocas y ningún checkpoint. No se cuenta como corpus ni entrenamiento.
+- Resultado ELTeC-rom + MOT + Tamil: la suite Folder 2 también falló antes de los pasos de adquisición. El artifact confirma 0 documentos ELTeC, 0 documentos MOT, 0 documentos elegibles Tamil, 0 ejemplos, 0 épocas y ningún checkpoint. No se cuenta como corpus ni entrenamiento.
+- Resultado del piloto de clásicos multilingües CC0: pasaron las pruebas de selección y derechos; el paso de adquisición fijada terminó con éxito. Se inició el entrenamiento del piloto de siete tareas exactas. Al registrar esta nota el entrenamiento seguía en curso; todavía no se contabiliza checkpoint ni métricas hasta que finalice y publique su informe.
+- La nueva ejecución del mismo workflow para el head corregido `73036e8475fe8e1bd28d989255e2dde1129f4b64` (`47774900683`, run #94) quedó en estado `pending`, sin jobs asignados. La ejecución previa sigue abierta mientras el entrenamiento de clásicos termina; el grupo de concurrencia del workflow impide confirmar que el nuevo intento haya comenzado.
+- La integración DATA-30 / Folder 2 del nuevo head ya terminó correctamente en `47774900842`; la suite Folder 2 pasó en ese control. Por tanto, la causa inmediata de los dos pilotos fallidos corresponde al head anterior, con una suite que falló antes de la descarga. Se requiere que el nuevo run #94 atraviese de nuevo las pruebas y llegue a los pasos de adquisición.
+- **Evidencia positiva acotada:** se descargó con éxito el conjunto de libros CC0 seleccionado en el piloto de clásicos multilingües, bajo comprobaciones de licencia del repositorio y de dominio público por libro. El número final de libros, idiomas y ejemplos queda pendiente del manifiesto de adquisición y del informe final.
+- Próximos pasos inmediatos: (1) permitir que el job de entrenamiento del piloto CC0 concluya y leer su artifact; (2) desbloquear/verificar el run #94 y confirmar que Tatoeba, ELTeC-rom, MOT y Tamil avanzan más allá de la suite; (3) si los pasos pasan, revisar manifests, documentos aceptados, cobertura por idioma, splits y SHA-256; (4) si falla, corregir la causa en rama aislada y reintentar; (5) no declarar cobertura 30/30 ni 97 variantes hasta tener conteos y evidencia por tag.
+
+
+## 2026-12-07 — DATA-30: seguimiento paralelo de adquisición, entrenamiento y calidad
+
+- Seguimiento actualizado de la rama `work/data30-classifier-source-tag-consistency-20261207`, head `233da069b5611e3e9fe00f45f00dfdc8bf0cb49c`.
+- El workflow `47775716075` mantiene correctas las compilaciones independientes de DATA-30 y Folder 3, la preparación/verificación de los 194 slots de intake, la auditoría de corpus original escrito, la suite de Folder 2 y la auditoría del corpus de QA asistido por IA. Al revisar, la suite de Folder 3 estaba en ejecución y la integración 2→3 pendiente.
+- El workflow `47775716049` mantiene correctas las compilaciones de carpetas 1/2/3, auditoría de paquetes lingüísticos, muestras base de los 30 idiomas e ingestión de recursos originales locales. La suite de Folder 1 estaba en ejecución y las siguientes suites/integración pendientes.
+- El workflow de adquisición `47775716052` permanece en cola, sin job asignado. El intento anterior `47773507495` fue iniciado desde el head previo `fdf2b19`: Tatoeba y ELTeC/MOT/Tamil fallaron en la suite previa a descarga; los pasos de adquisición fueron omitidos. No atribuir esos fallos al head corregido ni contar corpus descargados.
+- En el mismo run anterior, el job independiente de clásicos CC0 completó selección y derechos, descargó el repositorio fijado y los textos individuales elegibles, y continúa en el paso de entrenamiento de siete objetivos débiles. No hay aún artifact final de checkpoint ni métricas. Se mantiene como entrenamiento en curso, no completado.
+- Auditoría de los adaptadores: ELTeC-rom está fijado a commit `418e9a9e92ade7656e191e71ccd99abf44e4763d`, valida dominio público por colección/documento y genera particiones por documento con reservoir caps; MOT v1.11 separa por artículo y conserva hash de archivo y atribución CC-BY-4.0; Tamil admite solo filas con fuente IndicCorpV2 y licencia CC0 y separa por documento; Tatoeba admite solo export original CC0, excluye traducciones/audio y separa por ID de frase. Los manifests son la evidencia obligatoria de cantidades y cobertura.
+- El motor mantiene una limitación registrada: solo los objetivos de idioma y variante regional usan cabezas de clasificación; los otros siete usan una pérdida autoregresiva genérica. Los objetivos derivados de texto literario son supervisión débil, no anotaciones expertas. No afirmar comprensión, semántica o traducción competentes por el mero hecho de entrenar.
+- **Acción inmediata:** dejar que termine el entrenamiento CC0 ya iniciado; esperar a que se libere el grupo de concurrencia para ejecutar el piloto corregido ELTeC/MOT/Tamil/Tatoeba; verificar manifests y métricas antes de contabilizar. En paralelo, continuar ampliando fuentes compatibles y no sustituir corpus originales con contenido sintético o asistido por IA.
+
+
+## 2026-12-07 — DATA-30: habilitación de adquisición externa paralela en rama aislada
+
+- Para acelerar la adquisición sin tocar `main` ni la rama de otros colaboradores, se habilitó la rama `work/data30-classifier-source-tag-consistency-20261207` en ocho workflows de corpus ya existentes. Solo se añadió esa rama a los filtros de ejecución; no se cambió el criterio de derechos, la revisión fijada ni los adaptadores.
+- Workflows habilitados:
+  - PleIAs: escaneo de metadatos de shards (no descarga texto) — run `47776122394`.
+  - PleIAs: adquisición de documentos individuales Public Domain/CC0 — run `47776116708`.
+  - Corpus paralelo oficial de Naciones Unidas — run `47776127345`; usar solo tras validar el manifiesto de derechos y sus seis idiomas oficiales.
+  - Wikidata CC0: tags exactos de idioma/variante — run `47776133631`; es evidencia de etiquetas/metadata, no corpus narrativo.
+  - Wikidata Lexeme CC0: morfología — run `47776139989`; validar etiquetas, idiomas y cobertura antes de contar ejemplos.
+  - Wikidata CC0: relaciones estructuradas — run `47776144710`; evidencia estructurada para relaciones semánticas, no reemplazo de textos contextuales.
+  - Midvash: ediciones bíblicas verificadas como dominio público — workflow habilitado en la misma rama.
+  - PD Text Corpus Bible: ediciones verificadas individualmente como dominio público/CC0 — workflow habilitado en la misma rama.
+- Los seis runs observados inicialmente (`47776116708`, `47776122394`, `47776127345`, `47776133631`, `47776139989`, `47776144710`) estaban en estado `queued` con job asignado, todavía sin evidencia de descarga. Los dos workflows bíblicos se habilitaron por filtro de rama; se verificará su run al siguiente control.
+- Estos flujos se ejecutan en paralelo con los pilotos CC0/ELTeC/MOT/Tamil/Tatoeba y la integración de DATA-30. La cola de Actions/runner puede retrasar el inicio; el estado `queued` no equivale a adquisición.
+- Reglas de conteo: PleIAs solo por documento con licencia PD/CC0 individual y hash de shard validado; UN solo tras verificar licencia, origen y pares de traducción; Wikidata Lexeme/relaciones como datos estructurados de sus objetivos limitados; Biblia solo por edición PD/CC0 aprobada; metadata de Wikidata solo como registro de tags. Ninguna de estas fuentes, por sí sola, acredita 30 idiomas narrativos ni 97 variantes.
+- Próximo control: inspeccionar cada job y artifact, validar manifiestos, revisión fijada, hash, licencias, conteos por idioma/tag, particiones sin fuga y límites de supervisión; conectar los ejemplos aprobados al dataset conjunto solo después de esa auditoría.
+
+
+### Control adicional de cola — 2026-12-07
+
+- El workflow de Naciones Unidas `47776127345` pasó de `queued` a `in_progress`; actualmente ejecuta la descarga, hash y extracción segura del corpus. La importación de pares y la publicación del manifiesto todavía están pendientes.
+- PleIAs metadata `47776122394`, PleIAs PD/CC0 `47776116708`, Midvash `47776155161`, PD Bible `47776150616` y los tres workflows Wikidata siguen en cola en el último control.
+- No contar todavía el corpus UN como adquirido hasta que terminen descarga, importación y publicación del manifiesto. La ejecución se limitará a los seis idiomas oficiales que el importer soporta; no extrapolar a los 30.
+
+
+## 2026-12-07 — DATA-30: primera adquisición PleIAs validada y entrenamiento real conectado
+
+### Evidencia del corpus
+- Run de adquisición: `47776116708` — completado con éxito. Artifact: `data30-pleias-pd-cc0-task-examples-47776116708`.
+- Dataset `PleIAs/common_corpus`, revisión fijada `307910e4c5d040d6f318e6edf2a2b97849155771`; shard `common_corpus_8/subset_72_10.parquet`; tamaño 388,062,153 bytes; SHA-256 completo `ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055`; el LFS OID y la revisión antes/después coinciden.
+- El manifiesto confirma 46,374 filas examinadas y 18 documentos individuales aceptados, todos PD; CC0=0. Un solo idioma base: `de`. Ningún tag regional exacto.
+- Ejemplos exportados: train=270, dev=15, test=6. Por tarea: train language-recognition=16, syntax=58, context=80, comprehension=58, generation=58; regional-variant=0. Dev: 1/3/5/3/3 respectivamente; test: language-recognition=1 y context=5.
+- Se inspeccionaron filas de los tres JSONL: cada una incluye provenance (sourceId, documentId, URL original, SHA-256, split, rightsEvidence y rightsBasis) y supervision.reviewStatus. El conjunto separa los 18 documentos por split, y los datos derivados heredan la partición del documento.
+- Supervisión: etiquetas de idioma tomadas del metadato original; sintaxis = reconstrucción de orden de palabras; comprensión = cloze de span; generación = continuación de texto; contexto = selección de contexto/segmentos. Los cuatro últimos son objetivos machine-derived débiles, no anotación experta ni gold.
+
+### Entrenamiento real conectado
+- Se añadió al workflow PleIAs un paso de entrenamiento sobre los JSONL recién adquiridos, usando el motor compartido `data30-multitask-neural-engine.mjs`, dos épocas, embedding 12, vocabulario máximo 512 y longitud objetivo 24; evalúa dev y test por separado y publica checkpoint + reporte como artifact.
+- El paso exige 270 ejemplos, checkpoint no vacío, dos épocas y ambas evaluaciones antes de publicar artifact. Esto aún no cuenta como entrenamiento completado hasta que el nuevo run finalice y se inspeccione su artifact.
+- Run de entrenamiento separado `47776532285` también quedó en cola para consumir el artifact validado `47776116708`; es un camino redundante de respaldo, no se debe sumar como un segundo corpus.
+- Workflow de adquisición+entrenamiento actualizado: `47776615707` quedó en cola al último control. Se debe revisar cuál de los dos jobs finaliza primero y evitar duplicar conteos.
+
+### Límites y siguientes acciones
+1. No extrapolar el resultado PleIAs alemán a los 30 idiomas/97 variantes. No hay datos regionales de esta fuente.
+2. Revisar el entrenamiento y sus métricas held-out; comprobar que la clasificación de idioma es de una sola clase (no discriminativa) y que no se presenta como precisión multilingüe.
+3. Esperar los manifests de UN, Wikidata, Lexemes, PleIAs scan y corpus bíblicos; distinguir texto narrativo de datos léxicos/estructurados y de metadatos.
+4. Ejecutar la auditoría del dataset mixto de nueve tareas solo cuando existan los directorios y manifests de todas las fuentes; conservar split por documento y rightsEvidence.
+5. Seguir con el piloto corregido Tatoeba/ELTeC/MOT/Tamil después de que la cola libere los runners. No entrenar sobre material no PD/CC0 ni sustituir fuentes originales con texto sintético.
+
+
+### Resultado verificado del primer entrenamiento PleIAs — 2026-12-07
+
+- Run de entrenamiento: `47776532285` — **completed / success**. Artifact: `data30-pleias-pd-neural-checkpoint-and-evaluation-47776532285` (707,025 bytes), inspeccionado después de descargarlo.
+- Checkpoint no vacío: 2,497,617 bytes. Motor `0.3.1-classifier-source-tag-consistency`, 270 ejemplos reales de origen PD, dos épocas, embedding=12, vocabulario=512, 80 updates por tarea activa y época.
+- Tareas activas en el checkpoint: `language-recognition`, `syntax`, `context`, `comprehension`, `generation`. No se entrenaron morphology, semantics, translation ni regional-variant; no había ejemplos para esas tareas en este shard.
+- Loss media de entrenamiento: 4.884346 (época 1) → 4.509245 (época 2). Las losses de sintaxis, contexto, cloze y generación bajaron entre épocas. Language-recognition loss=0 porque el corpus contiene una sola clase (`de`); el propio checkpoint la marca `single-class-not-discriminative`. No interpretar ese 0 como precisión multilingüe.
+- Evaluación dev (15 ejemplos): sintaxis token accuracy 0.50 / exact match 0; contexto 0.512048 / exact match 0; comprensión 0.454545 / exact match 0; generación 0.45 / exact match 0. Reconocimiento de idioma 1/1 pero trivial, una sola clase.
+- Evaluación test (6 ejemplos): contexto token accuracy 0.490196 / exact match 0; reconocimiento de idioma 1/1 trivial. Test pequeño y parcial; métricas teacher-forced, no miden generación libre ni competencia.
+- El checkpoint confirma `pretrainedWeights=false`, `trainingDataIsSynthetic=false`, `trainingDataIncludesMachineDerivedProxies=true`; no es un modelo multilingüe terminado, ni una prueba de razonamiento o comprensión general.
+- Este resultado prueba que el pipeline descargó datos reales PD, preparó splits y entrenó el motor compartido con esos datos. Es el primer ciclo end-to-end real, limitado a alemán y cinco tareas.
+- La exploración de metadatos PleIAs terminó con artifact `16040548159`: 10,031 entradas de árbol, 10,000 shards, 40 candidatos inspeccionados, 40 candidatos elegibles en el filtro de metadatos, 1,853,540 filas de metadatos escaneadas. Los candidatos muestran registros largos PD/CC0 en alemán, francés, japonés, árabe, inglés, sueco, español e italiano (aproximadamente 8 idiomas), pero solo 10/40 candidatos tienen metadata scan complete; los shards aún no tienen hash completo verificado ni textos descargados. No contar candidatos como corpus adquirido.
+- **Siguiente avance prioritario:** extender la adquisición PleIAs de un shard fijo a varios shards elegidos por cobertura de idioma, verificando SHA-256/LFS OID y derechos por documento en cada shard; después combinar splits sin fuga por documento y reentrenar. Paralelamente, cerrar UN/Wikidata/Lexemes/Bible y los pilotos ELTeC/MOT/Tamil.

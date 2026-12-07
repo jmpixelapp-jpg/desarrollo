@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - work/data30-classifier-source-tag-consistency-20261207
     paths:
       - "2/scripts/acquire-wikidata-lexemes-cc0.mjs"
       - ".github/workflows/data30-acquire-wikidata-lexemes.yml"
@@ -55,6 +56,65 @@ jobs:
           path: |
             2/.private-training-corpus/sources/wikidata-lexemes/WIKIDATA-LEXEMES-CC0-MANIFEST.json
             2/.private-training-corpus/sources/wikidata-lexemes/*.jsonl
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Build balanced deterministic morphology pilot by language
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,writeFile,mkdir} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          const root='2/.private-training-corpus/sources/wikidata-lexemes';
+          const manifest=JSON.parse(await readFile(root+'/WIKIDATA-LEXEMES-CC0-MANIFEST.json','utf8'));
+          if(manifest.rightsBasis!=='CC0-1.0'||manifest.totals.train<1) throw new Error('Wikidata Lexeme manifest mismatch');
+          const selected={train:[],dev:[],test:[]};
+          for(const split of ['train','dev','test']){
+            const rows=(await readFile(root+'/'+split+'.jsonl','utf8')).split(/\r?\n/u).filter(Boolean).map(JSON.parse);
+            const byLanguage=new Map();
+            for(const row of rows){
+              if(row.task!=='morphology'||row.provenance?.rightsBasis!=='CC0-1.0'||row.provenance?.split!==split) throw new Error('Non-CC0 or non-morphology row');
+              const tag=row.sourceLanguageTag;
+              if(!byLanguage.has(tag)) byLanguage.set(tag,[]);
+              byLanguage.get(tag).push(row);
+            }
+            for(const [tag,items] of byLanguage){
+              const cap=split==='train'?30:10;
+              items.sort((a,b)=>createHash('sha256').update(a.provenance.documentId).digest('hex').localeCompare(createHash('sha256').update(b.provenance.documentId).digest('hex')));
+              selected[split].push(...items.slice(0,cap));
+            }
+          }
+          if(!selected.train.length||!selected.dev.length||!selected.test.length) throw new Error('Morphology pilot needs non-empty train/dev/test');
+          const out='2/.private-training-corpus/sources/wikidata-lexemes/neural-pilot';
+          await mkdir(out,{recursive:true,mode:0o700});
+          for(const split of ['train','dev','test']){
+            await writeFile(out+'/'+split+'.jsonl',selected[split].map(x=>JSON.stringify(x)).join('\n')+'\n',{mode:0o600});
+            console.log(split+': '+selected[split].length+' examples');
+          }
+          NODE
+      - name: Train morphology on original CC0 Lexeme annotations and evaluate held-out splits
+        run: |
+          set -euo pipefail
+          mkdir -p 2/.private-training-corpus/neural-engine
+          root=2/.private-training-corpus/sources/wikidata-lexemes/neural-pilot
+          node 2/scripts/data30-multitask-neural-engine.mjs "$root/train.jsonl" --allow-task-subset --epochs=2 --embedding-size=12 --max-vocabulary=512 --max-target-tokens=24 --learning-rate=0.025 --dev-file="$root/dev.jsonl" --test-file="$root/test.jsonl" --seed=DATA30-WIKIDATA-LEXEME-MORPHOLOGY-PILOT-20261207 --provenance=Wikidata-Lexeme-namespace-CC0 --supervision-profile=source-annotated-lemma-form-and-grammatical-feature > 2/.private-training-corpus/neural-engine/WIKIDATA-LEXEME-TRAINING-REPORT.json
+      - name: Verify morphology checkpoint and held-out evaluation
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,stat} from 'node:fs/promises';
+          const dir='2/.private-training-corpus/neural-engine';
+          const report=JSON.parse(await readFile(dir+'/WIKIDATA-LEXEME-TRAINING-REPORT.json','utf8'));
+          if(report.metadata.activeTasks.join(',')!=='morphology'||report.metadata.trainingExampleCount<500||report.metadata.epochs!==2) throw new Error('Morphology pilot configuration mismatch');
+          if(!report.evaluation.dev||!report.evaluation.test) throw new Error('Morphology held-out evaluation missing');
+          const checkpoint=await stat(report.checkpointPath);
+          if(checkpoint.size===0) throw new Error('Morphology checkpoint empty');
+          console.log(JSON.stringify({checkpointBytes:checkpoint.size,activeTasks:report.metadata.activeTasks,trainingExamples:report.metadata.trainingExampleCount,observedBaseLanguages:report.metadata.observedBaseLanguages,epochs:report.metadata.epochs,dev:report.evaluation.dev.perTask,test:report.evaluation.test.perTask},null,2));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data30-wikidata-lexeme-morphology-checkpoint-${{ github.run_id }}
+          path: |
+            2/.private-training-corpus/neural-engine/WIKIDATA-LEXEME-TRAINING-REPORT.json
+            2/.private-training-corpus/neural-engine/data30-multitask-*.json
           if-no-files-found: error
           retention-days: 30
       - name: Remove local private source files

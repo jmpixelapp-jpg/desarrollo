@@ -1,0 +1,97 @@
+name: DATA-30 train UN public-domain translation pilot on shared neural engine
+on:
+  push:
+    branches:
+      - work/data30-classifier-source-tag-consistency-20261207
+    paths:
+      - ".github/workflows/data30-train-un-translation-pilot.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: data30-un-translation-neural-pilot
+  cancel-in-progress: false
+jobs:
+  train-un-translation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Download source-verified UN parallel corpus artifact
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/data30-un
+          gh run download 47776127345 --repo "$GITHUB_REPOSITORY" --name data30-un-parallel-corpus-v1-47776127345 --dir /tmp/data30-un
+          test -s /tmp/data30-un/ACQUISITION-MANIFEST.json
+          test -s /tmp/data30-un/translation-source-annotated/train.jsonl
+      - name: Build deterministic aligned-record train/dev/test sample across all 30 translation directions
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,writeFile,mkdir} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          const root='/tmp/data30-un/translation-source-annotated';
+          const manifest=JSON.parse(await readFile('/tmp/data30-un/ACQUISITION-MANIFEST.json','utf8'));
+          if(manifest.rightsBasis!=='public-domain'||manifest.parts.length!==4) throw new Error('UN source rights/parts manifest mismatch');
+          const imported=JSON.parse(await readFile(root+'/MANIFEST.json','utf8'));
+          if(imported.examples!==60000||imported.translationDirections!==30||imported.alignedRowsSampled!==2000) throw new Error('UN import manifest mismatch');
+          const lines=(await readFile(root+'/train.jsonl','utf8')).split(/\r?\n/u).filter(Boolean);
+          if(lines.length!==60000) throw new Error('Expected 60,000 aligned translation examples');
+          const groups=new Map();
+          for(const line of lines){
+            const row=JSON.parse(line);
+            if(row.task!=='translation'||row.provenance?.rightsBasis!=='public-domain'||row.provenance?.split!=='train') throw new Error('Unexpected task, rights or source split');
+            const group=row.provenance.documentId.replace(/:[a-z]{2}-[a-z]{2}$/u,'');
+            if(!groups.has(group)) groups.set(group,[]);
+            groups.get(group).push(row);
+          }
+          if(groups.size!==2000) throw new Error('Expected 2,000 unique aligned source records, got '+groups.size);
+          for(const [id,rows] of groups){
+            const directions=new Set(rows.map(x=>x.sourceLanguageTag+'-'+x.targetLanguageTag));
+            if(rows.length!==30||directions.size!==30) throw new Error('Aligned record is missing one or more translation directions: '+id);
+          }
+          const ordered=[...groups.entries()].sort((a,b)=>createHash('sha256').update(a[0]).digest('hex').localeCompare(createHash('sha256').update(b[0]).digest('hex')));
+          const selected={train:ordered.slice(0,40),dev:ordered.slice(40,50),test:ordered.slice(50,60)};
+          await mkdir('/tmp/data30-un/pilot',{recursive:true});
+          for(const split of ['train','dev','test']){
+            const rows=[];
+            for(const [id,items] of selected[split]) for(const row of items) rows.push({...row,evaluationPartition:split,alignedRecordGroup:id});
+            await writeFile('/tmp/data30-un/pilot/'+split+'.jsonl',rows.map(x=>JSON.stringify(x)).join('\n')+'\n');
+            console.log(split+': '+rows.length+' examples / '+selected[split].length+' aligned records');
+          }
+          NODE
+      - name: Train real UN source-annotated translation pairs and evaluate held-out aligned records
+        run: |
+          set -euo pipefail
+          mkdir -p 2/.private-training-corpus/neural-engine
+          node 2/scripts/data30-multitask-neural-engine.mjs /tmp/data30-un/pilot/train.jsonl --allow-task-subset --epochs=2 --embedding-size=12 --max-vocabulary=512 --max-target-tokens=24 --learning-rate=0.025 --dev-file=/tmp/data30-un/pilot/dev.jsonl --test-file=/tmp/data30-un/pilot/test.jsonl --seed=DATA30-UN-PD-TRANSLATION-PILOT-20261207 --provenance=United-Nations-Parallel-Corpus-v1.0-six-way-PD --supervision-profile=source-annotated-manual-translations > 2/.private-training-corpus/neural-engine/UN-TRANSLATION-TRAINING-REPORT.json
+      - name: Verify checkpoint and held-out translation metrics
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,stat} from 'node:fs/promises';
+          const dir='2/.private-training-corpus/neural-engine';
+          const report=JSON.parse(await readFile(dir+'/UN-TRANSLATION-TRAINING-REPORT.json','utf8'));
+          if(report.metadata.trainingExampleCount!==1200||report.metadata.epochs!==2||report.metadata.activeTasks.join(',')!=='translation') throw new Error('UN training configuration mismatch');
+          if(report.evaluation.dev.exampleCount!==300||report.evaluation.test.exampleCount!==300) throw new Error('Held-out aligned-record sample mismatch');
+          if(report.metadata.trainingDataIsSynthetic||report.metadata.trainingDataIncludesMachineDerivedProxies) throw new Error('Training must use original UN translations only');
+          const checkpoint=await stat(report.checkpointPath);
+          if(checkpoint.size===0) throw new Error('UN checkpoint is empty');
+          console.log(JSON.stringify({checkpointBytes:checkpoint.size,activeTasks:report.metadata.activeTasks,trainingExamples:report.metadata.trainingExampleCount,epochs:report.metadata.epochs,observedLanguages:report.metadata.observedBaseLanguages,dev:report.evaluation.dev.perTask,test:report.evaluation.test.perTask,limitations:report.metadata.limitations},null,2));
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data30-un-pd-translation-checkpoint-${{ github.run_id }}
+          path: |
+            2/.private-training-corpus/neural-engine/UN-TRANSLATION-TRAINING-REPORT.json
+            2/.private-training-corpus/neural-engine/data30-multitask-*.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private source staging
+        if: always()
+        run: rm -rf /tmp/data30-un 2/.private-training-corpus

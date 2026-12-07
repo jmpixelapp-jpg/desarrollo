@@ -11,6 +11,7 @@ const HERE=dirname(fileURLToPath(import.meta.url));
 const SCRIPT=resolve(HERE,"../scripts/audit-data30-mixed-nine-task-coverage.mjs");
 const catalog=await loadArea2SourceCorpusTargetCatalog();
 const bases=[...catalog.packages.keys()];
+const baseByTag=new Map(catalog.targets.map(item=>[item.languageTag,item.baseLanguage]));
 const regional=catalog.targets.filter(x=>x.languageTag!==x.baseLanguage).map(x=>x.languageTag);
 const tasks=["language-recognition","morphology","syntax","semantics","context","comprehension","generation","translation","regional-variant"];
 const supervisionKinds={"language-recognition":"language-label",morphology:"morphological-analysis",syntax:"syntactic-analysis",semantics:"semantic-relation",context:"discourse-context",comprehension:"evidence-grounded-qa",generation:"continuation",translation:"parallel-translation","regional-variant":"regional-attestation"};

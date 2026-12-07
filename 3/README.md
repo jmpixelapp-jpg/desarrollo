@@ -6,6 +6,7 @@
 
 1. **Objetivo funcional:** [OBJETIVO_FUNCIONAL_COMPRENSION_30.md](OBJETIVO_FUNCIONAL_COMPRENSION_30.md).
 2. **Política de corpus externos para Área 3:** [POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md](docs/POLITICA_USO_CORPUS_EXTERNOS_COMPRENSION_30.md), junto con la sección específica de Área 3 en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md).
+3. **Privacidad de checkpoints de CI:** [remediación de artefactos públicos de entrenamiento](docs/COMPRENSION30_PUBLIC_CI_CHECKPOINT_ARTIFACT_REMEDIATION_2026-12-07.md).
 3. **Desarrollo simultáneo de las tres áreas:** [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 4. **Índice de evidencia, decisiones y estado:** [INDICE_OPERATIVO.md](INDICE_OPERATIVO.md) y [ESTADO_Y_PROGRESO.md](ESTADO_Y_PROGRESO.md).
 

@@ -63,6 +63,7 @@ jobs:
           assert.equal(report.byExactLanguageTag.ro, 95);
           assert.equal(report.data30OwnedCorpusEffect, "none-external-source-only");
           assert.equal(report.regionalVariantCoverage, "not-inferred-from-base-language-ro");
+          assert.ok(report.runtime30TrainingEligibility.startsWith("blocked-by-area1"));
           console.log(JSON.stringify({
             datasetId: report.datasetId,
             status: report.status,

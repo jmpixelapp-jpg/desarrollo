@@ -98,11 +98,11 @@ test("does not infer cross-language coverage from independent language and varia
 test("routes external English specialist and project multilingual model by exact variant",()=>{
   const externalExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("ext-"+task+"-a",task,"class-a"),language:"en",variant:"en",
-      provenance:{origin:"external-corpus",sourceId:"litbank",workId:"ext-"+task+"-a",release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
-        rightsEvidenceUrl:"https://creativecommons.org/licenses/by/4.0/",purpose:"training",split:"train"}},
+      provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task+"-a",release:"1.0.0",licenseId:"public-domain",rightsVerified:true,
+        rightsEvidenceUrl:"https://example.org/rights/public-domain",purpose:"training",split:"train"}},
     {...example("ext-"+task+"-b",task,"class-b"),language:"en",variant:"en",
-      provenance:{origin:"external-corpus",sourceId:"litbank",workId:"ext-"+task+"-b",release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
-        rightsEvidenceUrl:"https://creativecommons.org/licenses/by/4.0/",purpose:"training",split:"train"}}
+      provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task+"-b",release:"1.0.0",licenseId:"public-domain",rightsVerified:true,
+        rightsEvidenceUrl:"https://example.org/rights/public-domain",purpose:"training",split:"train"}}
   ]);
   const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES"},
@@ -141,7 +141,7 @@ test("blocks non-PD licenses and Common Voice at the neural trainer boundary",()
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}),
     /solo admite dominio público o CC0-1.0/u);
   const mozilla={...train[0],provenance:{...train[0].provenance,origin:"external-corpus",sourceId:"mozilla-common-voice",
-    licenseId:"CC0-1.0",rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"}};
+    licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/license"}};
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /Common Voice\/Mozilla están excluidos/u);
 });

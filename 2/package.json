@@ -77,7 +77,8 @@
     "audit:multitask-launch-readiness": "node scripts/audit-data30-nine-task-launch-readiness.mjs",
     "acquire:pleias-cc0-parquet-shard": "node scripts/acquire-pleias-cc0-parquet-shard.mjs",
     "acquire:wikidata-exact-language-tags": "node scripts/acquire-wikidata-exact-language-tags.mjs",
-    "acquire:tatoeba-cc0-original-sentences": "node scripts/acquire-tatoeba-cc0-original-sentences.mjs"
+    "acquire:tatoeba-cc0-original-sentences": "node scripts/acquire-tatoeba-cc0-original-sentences.mjs",
+    "train:multitask-neural:v2": "node scripts/data30-multitask-neural-engine-v2.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

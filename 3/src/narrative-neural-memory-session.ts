@@ -20,8 +20,8 @@ export interface NarrativeNeuralMemoryKey {
 }
 export interface NarrativeNeuralSequenceMemoryRepository {
   load(key:NarrativeNeuralMemoryKey):Promise<NarrativeNeuralSequenceMemoryState|undefined>;
-  save(key:NarrativeNeuralMemoryKey,state:NarrativeNeuralSequenceMemoryState):Promise<void>;
-  delete(key:NarrativeNeuralMemoryKey):Promise<void>;
+  save(key:NarrativeNeuralMemoryKey,state:NarrativeNeuralSequenceMemoryState,expectedState?:NarrativeNeuralSequenceMemoryState):Promise<void>;
+  delete(key:NarrativeNeuralMemoryKey,expectedState?:NarrativeNeuralSequenceMemoryState):Promise<void>;
 }
 function keyOf(key:NarrativeNeuralMemoryKey):string{
   for(const [name,value] of Object.entries(key)){
@@ -40,18 +40,33 @@ export class InMemoryNarrativeNeuralSequenceMemoryRepository implements Narrativ
     const state=this.#states.get(keyOf(key));
     return state?freezeState(state):undefined;
   }
-  async save(key:NarrativeNeuralMemoryKey,state:NarrativeNeuralSequenceMemoryState):Promise<void>{
+  async save(key:NarrativeNeuralMemoryKey,state:NarrativeNeuralSequenceMemoryState,expectedState?:NarrativeNeuralSequenceMemoryState):Promise<void>{
     const id=keyOf(key);
     if(state.modelVersion!==key.modelVersion||state.language!==key.language||state.variant!==key.variant||
       state.modelVersion!==NARRATIVE_NEURAL_SEQUENCE_VERSION||!Array.isArray(state.hiddenState)||
       state.hiddenState.length===0||!state.hiddenState.every(Number.isFinite)||
       !Number.isSafeInteger(state.processedChunks)||state.processedChunks<0||
-      !Number.isSafeInteger(state.chaptersSeen)||state.chaptersSeen<1){
+      !Number.isSafeInteger(state.chaptersSeen)||state.chaptersSeen<1||
+      (state.generation!==undefined&&(!Number.isSafeInteger(state.generation)||state.generation<1))){
       throw new RangeError("El estado no coincide con la clave persistente de memoria narrativa.");
     }
-    this.#states.set(id,freezeState(state));
+    const current=this.#states.get(id);
+    if(expectedState){
+      if(!current||current.generation!==expectedState.generation||
+        JSON.stringify({...current,generation:undefined})!==JSON.stringify({...expectedState,generation:undefined}))
+        throw new RangeError("Conflicto CAS: la memoria narrativa cambió en otra sesión.");
+    }else if(current){
+      throw new RangeError("Conflicto CAS: la memoria narrativa ya existe; vuelve a leerla.");
+    }
+    this.#states.set(id,freezeState({...state,generation:(current?.generation??0)+1}));
   }
-  async delete(key:NarrativeNeuralMemoryKey):Promise<void>{this.#states.delete(keyOf(key));}
+  async delete(key:NarrativeNeuralMemoryKey,expectedState?:NarrativeNeuralSequenceMemoryState):Promise<void>{
+    const id=keyOf(key),current=this.#states.get(id);
+    if(!current&&!expectedState)return;
+    if(!current||!expectedState||current.generation!==expectedState.generation)
+      throw new RangeError("Conflicto CAS: la memoria narrativa cambió antes de reiniciarse.");
+    this.#states.delete(id);
+  }
 }
 
 /**
@@ -84,15 +99,17 @@ export class NarrativeNeuralSequenceMemorySession{
     const report=understandMultilingualDocument(snapshot,{
       ...options,neuralEngine:engine,...(previousState?{neuralMemoryState:previousState}:{})
     });
-    if(report.neuralMemoryState)await this.repository.save(key,report.neuralMemoryState);
+    if(report.neuralMemoryState)await this.repository.save(key,report.neuralMemoryState,previousState);
     return report;
   }
 
   async reset(snapshot:Pick<DocumentSnapshot,"projectId"|"documentId"|"narrativeId"|"language"|"variantTag">):Promise<void>{
     if(!snapshot.variantTag)return;
-    await this.repository.delete({
+    const key={
       projectId:snapshot.projectId,narrativeId:snapshot.narrativeId??snapshot.documentId,
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,language:snapshot.language,variant:snapshot.variantTag
-    });
+    };
+    const previousState=await this.repository.load(key);
+    if(previousState)await this.repository.delete(key,previousState);
   }
 }

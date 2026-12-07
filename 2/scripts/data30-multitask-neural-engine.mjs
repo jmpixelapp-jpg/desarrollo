@@ -359,11 +359,9 @@ export function generateData30Text(checkpoint, { task, languageTag, sourceLangua
   if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("La tarea no fue entrenada en este checkpoint: " + task);
   const options = normalizeOptions({embeddingSize:checkpoint.model.embeddingSize,maxVocabulary:checkpoint.vocabulary.length,epochs:1,maxTargetTokens:maxTokens,learningRate:0.01});
   const ids = new Map(checkpoint.vocabulary.map((token,i)=>[token,i]));
-  const source = tokenize(inputText, sourceLanguageTag).map(t=>ids.get(t)??1);
-  if (!source.length) throw new Error("Entrada vacía.");
   const taskIndex=TASKS.indexOf(task), model=checkpoint.model, d=model.embeddingSize, v=model.vocabularySize;
   const classification = task === "language-recognition" || task === "regional-variant";
-  const source = (classification ? tokenizeClassification(inputText, languageTag) : tokenize(inputText, languageTag)).map(token=>ids.get(token)??1);
+  const source = (classification ? tokenizeClassification(inputText, sourceLanguageTag) : tokenize(inputText, sourceLanguageTag)).map(token=>ids.get(token)??1);
   if (!source.length) throw new Error("Entrada vacía.");
   const {hidden}=forwardEncoder(model,source,taskIndex);
   if (task === "language-recognition" || task === "regional-variant") {

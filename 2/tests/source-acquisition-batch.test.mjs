@@ -142,6 +142,40 @@ test("solo marca listo para anotación gold cuando se cumplen mínimos por varia
   assert.equal(result.gateEffect, "none");
 });
 
+test("propaga la evaluación ortográfica de variante al recibo y bloquea evidencia china contraria o insuficiente", () => {
+  const cases = [
+    { text: "汉", expected: "unverifiable", pairs: 1 },
+    { text: "汉".repeat(40), expected: "unverifiable", pairs: 1 },
+    { text: "汉语", expected: "consistent", pairs: 2 },
+    { text: "漢語", expected: "mismatch", pairs: 2 },
+    { text: "汉語", expected: "mixed", pairs: 2 }
+  ];
+  for (const [index, item] of cases.entries()) {
+    const result = observeSourceAcquisitionBatch(batch([
+      makeDocument("zh", "zh-Hans", "doc-variant-evidence-" + index, item.text, { evidence: { scriptTag: "Hans" } })
+    ]));
+    const receipt = result.documents[0];
+    assert.equal(receipt.variantAssessment.status, item.expected, item.text.slice(0, 8));
+    assert.equal(receipt.variantAssessment.distinctContrastPairCount, item.pairs);
+    const coverage = result.variantCoverage.find(value => value.languageTag === "zh-Hans");
+    assert.equal(coverage.variantAssessmentStatusCounts[item.expected], 1);
+    if (["mismatch", "mixed", "unverifiable"].includes(item.expected)) {
+      assert.equal(coverage.readyForGoldAnnotation, false);
+      assert.ok(coverage.missingRequirements.some(value => /variante|Evidencia ortográfica insuficiente/u.test(value)));
+    }
+  }
+});
+
+test("expone explícitamente las variantes no perfiladas sin inventar validación regional", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("es", "es-MX", "doc-unprofiled-variant", "La historia comenzó ayer.")
+  ]));
+  const receipt = result.documents[0];
+  assert.equal(receipt.variantAssessment.status, "not-profiled");
+  const coverage = result.variantCoverage.find(value => value.languageTag === "es-MX");
+  assert.equal(coverage.variantAssessmentStatusCounts["not-profiled"], 1);
+  assert.equal(coverage.variantAssessmentStatusCounts.consistent, 0);
+});
 test("no permite que una misma fuente cruce particiones", () => {
   const docs = [
     makeDocument("es", "es-ES", "doc-split-a", "Texto A.", {

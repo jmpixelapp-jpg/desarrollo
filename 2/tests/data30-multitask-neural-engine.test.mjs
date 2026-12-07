@@ -127,7 +127,8 @@ test("evaluates all active objectives on held-out data without updating model pa
   const checkpoint = trainData30MultiTask(trainRows, evalCatalog, { epochs: 2, embeddingSize: 8, seed: "DATA30-held-out-eval" });
   const before = JSON.stringify(checkpoint.model);
   const report = evaluateData30MultiTask(checkpoint, heldOutRows, evalCatalog, { split: "test" });
-  assert.equal(report.status, "HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE");
+  assert.equal(report.status, "HELD_OUT_TEACHER_FORCED_AND_FREE_RUNNING_EVALUATION_NOT_PROOF_OF_COMPETENCE");
+  assert.deepEqual(report.evaluationModes, ["teacher-forced", "free-running"]);
   assert.equal(report.split, "test");
   assert.deepEqual(report.activeTasks, TASKS);
   for (const task of TASKS) {

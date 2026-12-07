@@ -64,6 +64,13 @@ El catálogo MCM aprobado en Área 1 tiene 102 obras distribuidas en **27 idioma
 
 Los otros recursos de la allowlist RUNTIME-30 son los que deben cubrir esos idiomas; DATA-242 no los inventa ni los completa con traducciones.
 
+Los otros recursos de la allowlist RUNTIME-30 ya incluyen candidatos específicos para estos tres idiomas (no adquiridos por esta ejecución DATA-242):
+- `id`: `common-voice-sentence-collector-id` (CC0-1.0) y `commons-id-si-djamin-dan-si-djohan-1918` (dominio público en Indonesia; escaneo).
+- `ro`: `common-voice-sentence-collector-ro` (CC0-1.0) y `project-gutenberg-ro-nuvele-64597` (`Nuvele`, dominio público EE. UU.).
+- `da`: `common-voice-sentence-collector-da` (CC0-1.0) y `project-gutenberg-da-hans-raaskov-41956` (`Hans Råskov`, dominio público EE. UU.).
+
+Estos son candidatos aprobados en el registro RUNTIME-30, no recibos de adquisición de esta tanda. La siguiente tarea es verificar/ejecutar su flujo canónico de Área 1 y contrastar sus recibos, sin hacer que el subconjunto MCM parezca cubrirlos.
+
 El subconjunto tiene 40 locales de origen; **95 de los 102 documentos** se asignan a **35 tags exactos** del catálogo 30/97. Los otros siete conservan su locale de origen, pero no cuentan como variantes objetivo. Esta cifra es cobertura de procedencia/catalogación, no entrenamiento separado de 35 variantes ni aceptación lingüística.
 
 ## 5. Relación con el motor neuronal
@@ -113,4 +120,5 @@ El recibo se obtuvo sin publicar texto, JSONL, hashes individuales ni artefactos
 - [x] Registrar bytes, documentos, puntos de código, párrafos, idiomas base y tags exactos de la adquisición real.
 - [ ] Comparar la distribución MCM por idioma con el registro completo de 141 fuentes sin duplicar ni mezclar el inventario externo con los originales propios.
 - [ ] Mantener el entrenamiento canónico de RUNTIME-30 como vía única de actualización de pesos; acreditar su run por separado.
-- [ ] Incorporar otras fuentes CC0/PD verificadas para los tres idiomas ausentes y las variantes aún sin evidencia exacta.
+- [ ] Ejecutar/verificar los seis recursos complementarios ya allowlisted para `id`, `ro`, `da` mediante el flujo canónico de Área 1 y reconciliar recibos por fuente/tag.
+- [ ] Completar fuentes CC0/PD verificadas para las variantes aún sin evidencia exacta.

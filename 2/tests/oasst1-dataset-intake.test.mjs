@@ -75,8 +75,8 @@ test("OASST1 prepared records map only exact source codes and retain pair proven
   });
   assert.equal(prepared.accepted.length, 2);
   assert.equal(prepared.accepted[0].textType, "instruction-pair");
-  assert.equal(prepared.accepted[0].prompt, rows[0].prompt);
-  assert.equal(prepared.accepted[0].completion, rows[0].completion);
+  assert.equal(prepared.accepted[0].prompt, "How do I start?");
+  assert.equal(prepared.accepted[0].completion, "Start with a small, testable step.");
   assert.equal(prepared.accepted[0].annotationType, "human-reviewed-conversation-pair");
   assert.equal(prepared.accepted[0].preferenceRank, 0);
   assert.equal(prepared.accepted[0].reviewCount, 3);

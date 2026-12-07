@@ -208,8 +208,16 @@ export function identifyNarrativeTemporalRelationCandidates(
     if (!event || typeof event.id !== "string" || !event.id.trim() ||
         eventIds.has(event.id) || !Number.isSafeInteger(event.sentenceIndex) ||
         event.sentenceIndex < 0 || !event.evidence ||
-        !matchesText(event.evidence)) {
-      throw new TypeError("Un acontecimiento candidato tiene ID, evidencia o índice inválido o no coincide con su oración.");
+        !matchesText(event.evidence) ||
+        !["action", "speech", "mixed"].includes(event.kind) ||
+        !["candidate", "ambiguous", "hypothetical", "modal", "question"].includes(event.status) ||
+        !Array.isArray(event.predicateSignals) ||
+        !Array.isArray(event.temporalSignals) ||
+        !Array.isArray(event.negationSignals) ||
+        !Array.isArray(event.modalitySignals) ||
+        !Array.isArray(event.participantReferenceSignals) ||
+        !Array.isArray(event.dialogueSignals)) {
+      throw new TypeError("Un acontecimiento candidato tiene ID, evidencia, estado, tipo, señales o índice inválido o no coincide con su oración.");
     }
     const sentence = sentences.get(event.sentenceIndex);
     if (!sentence || !sameSnapshot(event.evidence, sentence.evidence) ||

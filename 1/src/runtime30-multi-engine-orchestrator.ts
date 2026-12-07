@@ -91,6 +91,23 @@ function validEngineResponse(
   return response.diagnostics.every((value: unknown) => typeof value === "string");
 }
 
+/** Remove exact source/context echoes from engine-authored diagnostics before exposing them. */
+function sanitizeDiagnostics(
+  diagnostics: readonly string[],
+  request: Runtime30EngineRequest,
+): readonly string[] {
+  const privateFragments = [
+    request.text,
+    request.contextBefore ?? "",
+    request.contextAfter ?? "",
+  ].filter(fragment => fragment.length >= 8);
+  return diagnostics.map(diagnostic =>
+    privateFragments.some(fragment => diagnostic.includes(fragment))
+      ? "Engine diagnostic withheld because it echoed private source text."
+      : diagnostic
+  );
+}
+
 function failureOf(engine: Runtime30EngineFailure["engine"], error: unknown): Runtime30EngineFailure {
   const value = error instanceof Error ? error : new Error(String(error));
   return Object.freeze({
@@ -156,7 +173,10 @@ export async function analyzeWithRuntime30Engines(
         continue;
       }
       for (const item of response.evidence) globallySeenEvidenceIds.add(item.evidenceId);
-      responses.push(response);
+      responses.push(Object.freeze({
+        ...response,
+        diagnostics: Object.freeze([...sanitizeDiagnostics(response.diagnostics, safeRequest)]),
+      }));
       executedEngines.push(job.name);
     } else {
       failures.push(failureOf(job.name, result.reason));

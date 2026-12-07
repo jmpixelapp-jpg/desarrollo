@@ -1,15 +1,70 @@
 name: COMPRENSIÓN-30 neural multitask training
 
 on:
-  push:
-    branches: [main]
+  pull_request:
     paths:
       - "2/data/original-written-corpus-30/**"
-      - "3/src/narrative-neural-engine.ts"
+      - "2/data/external-litbank/**"
+      - "2/data/external-narrative-admission/**"
       - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/multilingual-corpus-target-variants.ts"
+      - "3/src/narrative-neural-sequence-evidence-adapter.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/contracts.ts"
+      - "3/src/index.ts"
+      - "3/package.json"
+      - "3/src/multilingual-document-understanding.ts"
+      - "3/src/multilingual-project-understanding.ts"
+      - "3/src/narrative-neural-memory-session.ts"
+      - "3/src/narrative-neural-memory-project-store-adapter.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
-      - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/build-comprension30-external-examples.mjs"
+      - "3/scripts/evaluate-litbank-sample.mjs"
+      - "3/tests/external-reference-material-policy.test.mjs"
+      - "3/tests/litbank-external-evaluation.test.mjs"
+      - "3/scripts/train-narrative-external-specialist.mjs"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-external-package.test.mjs"
+      - "3/tests/narrative-neural-corpus-supervision.test.mjs"
+      - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
+      - "3/tests/narrative-neural-project-memory.integration.test.mjs"
+      - "3/tests/build-comprension30-external-examples.test.mjs"
+      - "3/tests/narrative-neural-memory-session.test.mjs"
+      - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
+      - ".github/workflows/comprension30-neural-training.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "2/data/original-written-corpus-30/**"
+      - "2/data/external-litbank/**"
+      - "2/data/external-narrative-admission/**"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/multilingual-corpus-target-variants.ts"
+      - "3/src/narrative-neural-sequence-evidence-adapter.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/contracts.ts"
+      - "3/src/index.ts"
+      - "3/package.json"
+      - "3/src/multilingual-document-understanding.ts"
+      - "3/src/multilingual-project-understanding.ts"
+      - "3/src/narrative-neural-memory-session.ts"
+      - "3/src/narrative-neural-memory-project-store-adapter.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/build-comprension30-external-examples.mjs"
+      - "3/scripts/evaluate-litbank-sample.mjs"
+      - "3/tests/external-reference-material-policy.test.mjs"
+      - "3/tests/litbank-external-evaluation.test.mjs"
+      - "3/scripts/train-narrative-external-specialist.mjs"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-external-package.test.mjs"
+      - "3/tests/narrative-neural-corpus-supervision.test.mjs"
+      - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
+      - "3/tests/narrative-neural-project-memory.integration.test.mjs"
+      - "3/tests/build-comprension30-external-examples.test.mjs"
+      - "3/tests/narrative-neural-memory-session.test.mjs"
+      - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
 
@@ -18,7 +73,7 @@ permissions:
 
 jobs:
   train-and-evaluate:
-    name: Test and train eight neural capabilities together
+    name: Train eight neural capabilities together
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,17 +85,40 @@ jobs:
       - name: Install TypeScript
         working-directory: 3
         run: npm install --no-audit --no-fund
-      - name: Build and run the complete COMPRENSIÓN-30 test suite
+      - name: Build COMPRENSIÓN-30
+        working-directory: 3
+        run: npm run build
+      - name: Test RNN architecture, calibration isolation and narrative integration
+        working-directory: 3
+        run: node --check scripts/train-narrative-external-specialist.mjs && node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs tests/narrative-neural-memory-session.test.mjs tests/narrative-neural-memory-project-store-adapter.test.mjs tests/narrative-neural-project-memory.integration.test.mjs tests/build-comprension30-external-examples.test.mjs
+      - name: Run the complete COMPRENSIÓN-30 project test suite
         working-directory: 3
         run: npm test
-      - name: Train and evaluate the original recurrent model on DATA-77
-        run: node 3/scripts/train-narrative-neural-multitask.mjs
-      - name: Upload model checkpoint and aggregate report
+      - name: Train DATA-77 together with approved external LitBank annotations
+        run: |
+          set -euo pipefail
+          private_dir="3/artifacts/private-training"
+          trap "rm -rf $private_dir" EXIT
+          node 3/scripts/build-comprension30-external-examples.mjs
+          COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL="$private_dir/examples.jsonl" \
+          COMPRENSION30_EXTERNAL_ADMISSION_REPORT_JSON="$private_dir/admission-report.json" \
+            node 3/scripts/train-narrative-neural-multitask.mjs
+      - name: Train external specialist only when Area 2 has admitted a complete rights-reviewed package
+        shell: bash
+        run: |
+          if [ -f 2/data/external-narrative-admission/examples.jsonl ]; then
+            COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL="$GITHUB_WORKSPACE/2/data/external-narrative-admission/examples.jsonl" node 3/scripts/train-narrative-external-specialist.mjs
+          else
+            echo "Full eight-work external specialist skipped; admitted LitBank examples were already included in DATA-77 multitask training."
+          fi
+      - name: Upload multilingual and approved external model checkpoints
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-neural-multitask
           path: |
             3/artifacts/comprension30-neural-model.json
             3/artifacts/comprension30-neural-training-report.json
-          if-no-files-found: error
+            3/artifacts/comprension30-external-neural-model.json
+            3/artifacts/comprension30-external-neural-training-report.json
+          if-no-files-found: ignore
           retention-days: 30

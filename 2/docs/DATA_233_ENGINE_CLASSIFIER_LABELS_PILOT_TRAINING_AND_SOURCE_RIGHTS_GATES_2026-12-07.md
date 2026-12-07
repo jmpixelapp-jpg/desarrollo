@@ -103,7 +103,7 @@ Resultado: SUCCESS, 86.963 oraciones originales CC0, 20/30 idiomas base. Se regi
 
 ## 8. Estado de CI de esta revisión
 
-La ejecución anterior `47759491494` detectó un fixture de prueba que pedía inferencia de una tarea que sí estaba activa. Se corrigió el fixture para comprobar el rechazo de una tarea realmente ausente en un checkpoint de subconjunto. La ejecución estricta posterior [47759645784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759645784) terminó SUCCESS: syntax-check correcto, **1.342 tests PASS, 0 FAIL**. El fallo anterior de fixture quedó corregido y no se relajó la validación.
+La ejecución anterior `47759491494` detectó un fixture de prueba que pedía inferencia de una tarea que sí estaba activa. Se corrigió el fixture para comprobar el rechazo de una tarea realmente ausente en un checkpoint de subconjunto. La ejecución estricta [47759809720](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759809720) terminó SUCCESS: syntax-check correcto, **1.342 tests PASS, 0 FAIL**. El fallo anterior de fixture quedó corregido y no se relajó la validación. La ejecución previa [47759645784](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759645784) también había pasado con el mismo recuento.
 
 
 ### PleIAs — artefacto más reciente
@@ -115,3 +115,6 @@ El shard fijado volvió a verificarse por revisión y SHA-256: 46.374 filas esca
 ### Estado del entrenamiento conjunto
 
 La validación estricta ya pasó. El workflow de preentrenamiento conjunto se mantiene sujeto a la disponibilidad de los siete artefactos requeridos y a la auditoría de las nueve tareas. Hasta que el workflow finalice y se inspeccionen checkpoint y métricas, no se afirma que el entrenamiento conjunto haya terminado.
+
+
+Última validación confirmada en commit de actualización de procedencia: `47759809720`, 1.342/1.342 pruebas aprobadas. El preentrenamiento conjunto de nueve objetivos sigue pendiente en [47759809664](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47759809664); no se declara entrenamiento real terminado hasta inspeccionar su checkpoint y métricas de dev/test.

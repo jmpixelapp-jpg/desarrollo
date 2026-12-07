@@ -63,6 +63,11 @@ export interface NarrativeNeuralExternalRightsLayer {
     readonly method: string;
     readonly jurisdiction: string;
     readonly evidenceUrl: string;
+    readonly permissions: {
+      readonly download: boolean; readonly storage: boolean; readonly processing: boolean;
+      readonly training: boolean; readonly evaluation: boolean;
+      readonly commercialUse: boolean; readonly redistribution: boolean;
+    };
   };
   /** Exact platform metadata pin for a source-issued transcription license. */
   readonly platformVerification?:

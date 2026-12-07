@@ -16,6 +16,7 @@
 
 ## Punto de entrada
 
+- [DATA-241 — auditoría de integración DATA-30 ↔ RUNTIME-30 neuronal](docs/DATA_241_CROSS_AREA_DATA30_RUNTIME30_NEURAL_INTEGRATION_AUDIT_2026-12-07.md)
 - [Índice operativo](INDICE_OPERATIVO.md)
 - [Mandato de trabajo](INSTRUCCIONES_IA.md)
 - [Plan y criterios de aceptación](PLAN_DE_TRABAJO.md)

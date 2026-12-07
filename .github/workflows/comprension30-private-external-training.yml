@@ -53,16 +53,21 @@ jobs:
             if [[ -n "$temporary_corpus" && -d "$temporary_corpus" ]]; then rm -rf -- "$temporary_corpus"; fi
           }
           trap cleanup EXIT
-          if [[ -s "$corpus_real/fragments.jsonl" ]]; then
+          if [[ -s "$corpus_real/examples.jsonl" ]]; then
             export COMPRENSION30_PRIVATE_CORPUS_DIR="$corpus_real"
+            export COMPRENSION30_PRIVATE_INPUT_KIND="reviewed-examples"
+          elif [[ -s "$corpus_real/fragments.jsonl" ]]; then
+            export COMPRENSION30_PRIVATE_CORPUS_DIR="$corpus_real"
+            export COMPRENSION30_PRIVATE_INPUT_KIND="weak-fragments"
           elif [[ -s "$corpus_real/prepared-training.jsonl" ]]; then
             temporary_corpus="$(mktemp -d "$RUNNER_TEMP/comprension30-fragments.XXXXXX")"
             chmod 700 "$temporary_corpus"
             npm --prefix 3 run neural:convert-wikisource-prepared -- \
               "$corpus_real/prepared-training.jsonl" "$temporary_corpus/fragments.jsonl"
             export COMPRENSION30_PRIVATE_CORPUS_DIR="$temporary_corpus"
+            export COMPRENSION30_PRIVATE_INPUT_KIND="weak-fragments"
           else
-            echo "The private mount must contain fragments.jsonl or DATA-148 prepared-training.jsonl." >&2
+            echo "The private mount must contain examples.jsonl, fragments.jsonl, or DATA-148 prepared-training.jsonl." >&2
             exit 1
           fi
           npm --prefix 3 run neural:train-private-external

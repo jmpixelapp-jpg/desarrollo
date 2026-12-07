@@ -692,3 +692,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadida regresión en español con Él descompuesto y emoji previo para comprobar offsets y extractos.
 - Es una mejora de robustez Unicode, no una afirmación de resolución de correferencia ni de precisión gold.
 - CI de esta modificación pendiente. No se usó corpus externo ni se ejecutó entrenamiento externo: sigue faltando el paquete privado DATA-148 aprobado de Área 2.
+
+
+## 2026-12-07 — integridad de candidatos en fusión pronominal
+
+- El compositor de contexto pronominal ahora exige que los candidatos declarados por continuidad y diálogo sean subconjuntos de los candidatos de la referencia fuente.
+- Antes, IDs adicionales en esas entradas podían quedar ignorados o contaminar la procedencia del contexto sin que el adaptador rechazara el informe.
+- Añadida regresión para candidatos huérfanos en continuidad y diálogo. Se conserva la condición de no confirmar correferencia automáticamente.
+- Cambio de integridad estructural; no implica mejora medida de precisión lingüística.
+- Entrenamiento externo real sigue pendiente del paquete DATA-148 revisado de Área 2.

@@ -81,5 +81,6 @@ test("rebalances development and validation per exact variant while preserving t
   assert.equal(count("es-MX","test"),18);
   assert.equal(first.length,docs.length);
   assert.equal(new Set(first.map(x=>x.documentId)).size,first.length);
-  assert.equal(new Set(first.map(x=>x.sourceId)).size,first.length);\n  assert.throws(()=>rebalanceArea2OriginalWritingSplits([...docs,{...docs[0],documentId:"duplicate-doc",sourceId:docs[0].sourceId}]),/IDs de documento y source deben ser únicos/u);
+  assert.equal(new Set(first.map(x=>x.sourceId)).size,first.length);
+  assert.throws(()=>rebalanceArea2OriginalWritingSplits([...docs,{...docs[0],documentId:"duplicate-doc",sourceId:docs[0].sourceId}]),/IDs de documento y source deben ser únicos/u);
 });

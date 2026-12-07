@@ -46,3 +46,14 @@ test("rejects a character that is not linked to the annotated event",()=>{
   ? {...event,cooccurringEntityIds:["guard"]} : event)};
  assert.throws(()=>synthesizeNarrativeCharacterArcs({work:unrelatedWork,snapshots:[snapshot],annotations:[annotations[0]]}),/no está vinculado/u);
 });
+
+
+test("rejects self-referential character-arc links instead of treating them as continuity",()=>{
+ const invalid=[{...annotations[0],relatedAnnotationIds:["decision"]}];
+ assert.throws(()=>synthesizeNarrativeCharacterArcs({work,snapshots:[snapshot],annotations:invalid}),/no puede relacionarse consigo misma/u);
+});
+
+test("rejects duplicate character-arc links instead of silently deduplicating them",()=>{
+ const invalid=[{...annotations[0],relatedAnnotationIds:["change","change"]}];
+ assert.throws(()=>synthesizeNarrativeCharacterArcs({work,snapshots:[snapshot],annotations:invalid}),/IDs duplicados/u);
+});

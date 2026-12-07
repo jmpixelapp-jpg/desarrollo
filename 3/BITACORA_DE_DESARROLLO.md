@@ -2803,3 +2803,10 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Se añadió una prueba de regresión que usa un texto descriptivo sin diálogo, pero con género `dialogue`, y exige abstención tanto en diálogo como en personaje.
 - Commits: `152d6b8ae351065ee412478d9fd3cf92d1786a03` y `91b158d1edb51db93b18189189e6f2cc7f1fedf6`.
 - Pendiente: CI y evaluación sobre un conjunto independiente anotado por personas competentes en cada idioma; no se atribuye precisión semántica a estas heurísticas.
+
+
+### Verificación CI — 2026-12-07
+
+- PR #423: las tres comprobaciones de CI terminaron en `success`: compilación/pruebas de Área 3, integración de productores DATA-30 con consumidores COMPRENSIÓN-30 y contratos transversales de Áreas 1–2–3.
+- La validación cubre la integridad de particiones, idioma/variante y procedencia, además de las pruebas de abstención heurística añadidas.
+- GitHub informa actualmente `mergeable=false`; el cambio permanece aislado y sin integrar. Antes de integrarlo hay que reconciliar la rama con el estado actual de `main` y repetir CI.

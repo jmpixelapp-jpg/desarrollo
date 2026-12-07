@@ -683,3 +683,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se añadió una regresión que inyecta en el primer acontecimiento un predicado de la segunda oración.
 - Validación CI de estos commits pendiente; no se declara aprobado hasta finalizar el workflow.
 - Sin corpus externo ni entrenamiento externo en esta tanda: DATA-148 revisado sigue siendo el insumo requerido de Área 2.
+
+
+## 2026-12-07 — normalización canónica de referencias pronominales
+
+- El detector de formas pronominales ahora compara en NFD para reconocer equivalentes Unicode compuestos y descompuestos, manteniendo un mapa de offsets UTF-16 hacia el texto original.
+- La evidencia, el lexema y el contexto continúan extrayéndose literalmente del snapshot; no se normaliza ni altera el manuscrito.
+- Añadida regresión en español con Él descompuesto y emoji previo para comprobar offsets y extractos.
+- Es una mejora de robustez Unicode, no una afirmación de resolución de correferencia ni de precisión gold.
+- CI de esta modificación pendiente. No se usó corpus externo ni se ejecutó entrenamiento externo: sigue faltando el paquete privado DATA-148 aprobado de Área 2.

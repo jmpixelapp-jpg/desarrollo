@@ -42,6 +42,15 @@ on:
       - "1/src/unicode-canonical-normalization.ts"
       - "1/tests/language-document-runtime.test.mjs"
       - "1/tests/character-ngram-profile-evidence.test.mjs"
+  pull_request:
+    paths:
+      - ".github/workflows/area-1-runtime30-licensed-literature-training.yml"
+      - "1/src/runtime30-neural-generation.ts"
+      - "1/src/runtime30-neural-engine.ts"
+      - "1/scripts/train-approved-literature-runtime30.mjs"
+      - "1/scripts/acquire-train-approved-literature-runtime30.mjs"
+      - "1/data/external-corpus/authorized-literature-sources-v1.json"
+
   # Reentrenamiento recurrente; no mantiene un runner abierto indefinidamente.
   schedule:
     - cron: '17 3 * * *'

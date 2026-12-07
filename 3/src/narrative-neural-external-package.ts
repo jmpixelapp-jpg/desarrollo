@@ -38,7 +38,7 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
   };
 }
 const permittedTrainingLicense = (licenseId: string): boolean =>
-  licenseId === "CC0-1.0" || licenseId.toLowerCase() === "public-domain";
+  ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0-US", "MIT"].includes(licenseId) || licenseId.toLowerCase() === "public-domain";
 const excludedProvider = (value: string): boolean => /common[\s_-]?voice|mozilla/iu.test(value);
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
@@ -58,7 +58,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedTrainingLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: COMPRENSIÓN-30 solo admite dominio público o CC0-1.0; Common Voice/Mozilla están excluidos.");
+      throw new TypeError("Corpus externo bloqueado: licencia no admitida para entrenamiento o Common Voice/Mozilla excluidos.");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);

@@ -11,9 +11,9 @@ const BUILDER=resolve(HERE,"../scripts/build-data30-mixed-nine-task-dataset.mjs"
 const SPLITS=["train","dev","test"];
 const taskKinds={"language-recognition":"language-label",morphology:"morphological-analysis",syntax:"syntactic-analysis",semantics:"semantic-relation",context:"discourse-context",comprehension:"evidence-grounded-qa",generation:"continuation",translation:"parallel-translation","regional-variant":"regional-attestation"};
 
-function row(task,split,sourceId) {
+function row(task,split,sourceId,language="ro") {
   return {
-    task,sourceLanguageTag:"ro",targetLanguageTag:"ro",
+    task,sourceLanguageTag:language,targetLanguageTag:language,
     inputText:"Exemplu de text românesc suficient de lung pentru testul integrării.",
     targetText:"Continuarea textului românesc pentru verificarea integrării DATA-30.",
     provenance:{rightsBasis:"public-domain",sourceUrl:"https://example.org/"+sourceId,sourceId,documentId:sourceId+"-doc",sha256:"a".repeat(64),rightsEvidence:"Verified public-domain test fixture",split},
@@ -44,7 +44,7 @@ test("mixed dataset builder ingests optional ELTeC Romanian PD continuation rows
     await writeSplitFiles(wiki,{train:[row("semantics","train","fixture-semantics")]});
     await writeSplitFiles(lexeme,{train:[row("morphology","train","fixture-morphology")]});
     await writeSplitFiles(eltec,{train:[row("generation","train","eltec-rom-commit-418e9a9e")]});
-    await writeSplitFiles(madurai,{train:[row("generation","train","Project-Madurai-curated-classical-tamil")]});
+    await writeSplitFiles(madurai,{train:[row("generation","train","Project-Madurai-curated-classical-tamil","ta")]});
     const result=spawnSync(process.execPath,[BUILDER,ud,un,wiki,out,"-",lexeme,"-","-","-","-",eltec,madurai],{encoding:"utf8"});
     assert.equal(result.status,0,result.stderr);
     const manifest=JSON.parse(await readFile(join(out,"MIXED-NINE-TASK-MANIFEST.json"),"utf8"));
@@ -53,7 +53,7 @@ test("mixed dataset builder ingests optional ELTeC Romanian PD continuation rows
     assert.equal(manifest.selected.train.generation.selected,2);
     const train=(await readFile(join(out,"train.jsonl"),"utf8")).trim().split("\n").map(JSON.parse);
     assert.ok(train.some(x=>x.task==="generation"&&x.provenance.sourceId==="eltec-rom-commit-418e9a9e"));
-    assert.ok(train.some(x=>x.task==="generation"&&x.provenance.sourceId==="Project-Madurai-curated-classical-tamil"));
+    assert.ok(train.some(x=>x.task==="generation"&&x.provenance.sourceId==="Project-Madurai-curated-classical-tamil"&&x.sourceLanguageTag==="ta"));
   } finally {
     await rm(root,{recursive:true,force:true});
   }

@@ -43,10 +43,12 @@ export class InMemoryNarrativeNeuralSequenceMemoryRepository implements Narrativ
     const id=keyOf(key);
     if(state.modelVersion!==key.modelVersion||state.language!==key.language||state.variant!==key.variant||
       !Array.isArray(state.hiddenState)||
-      state.hiddenState.length===0||!state.hiddenState.every(Number.isFinite)||
-      !Number.isSafeInteger(state.processedChunks)||state.processedChunks<0||
+      state.hiddenState.length===0||!state.hiddenState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)||
+      !Number.isSafeInteger(state.processedChunks)||state.processedChunks<1||
+      state.processedChunks>=Number.MAX_SAFE_INTEGER||
       !Number.isSafeInteger(state.chaptersSeen)||state.chaptersSeen<1||
-      (state.generation!==undefined&&(!Number.isSafeInteger(state.generation)||state.generation<1))){
+      state.chaptersSeen>=Number.MAX_SAFE_INTEGER||state.processedChunks<state.chaptersSeen||
+      (state.generation!==undefined&&(!Number.isSafeInteger(state.generation)||state.generation<1||state.generation>=Number.MAX_SAFE_INTEGER))){
       throw new RangeError("El estado no coincide con la clave persistente de memoria narrativa.");
     }
     const current=this.#states.get(id);

@@ -34,3 +34,9 @@ El workflow entrena un checkpoint piloto de cinco tareas con los splits de docum
 2. Añadir fuentes PD/CC0 de textos largos para los idiomas ausentes.
 3. Obtener supervisión nativa revisada para morfología, sintaxis, semántica, comprensión y variantes.
 4. Integrar los pilotos solo después de comprobar licencias, particiones por documento y métricas independientes.
+
+## Registro de ejecución CI
+
+- Primera ejecución del job paralelo: falló antes de la descarga porque el workflow apuntaba a un archivo de test inexistente (`acquire-tatoeba-cc0-original-sentences.test.mjs`). No se descargó ni entrenó ningún dato en ese intento.
+- Corrección: el job ahora ejecuta la suite completa existente de Área 2 (`npm test --prefix 2`), que también valida el importador Tatoeba.
+- Nueva ejecución del workflow #47767413620: pruebas de Área 2 en curso; la adquisición y el entrenamiento Tatoeba aún no se consideran completados.

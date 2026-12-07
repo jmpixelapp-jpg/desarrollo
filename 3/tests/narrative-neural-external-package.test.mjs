@@ -203,3 +203,18 @@ test("keeps LitBank and StorySparkQA quarantined under compact and spaced provid
     assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/no está admitido|bloqueado|cuarentena/u);
   }
 });
+
+
+test("requires explicit share-alike tracking for CC BY-SA text layers",()=>{
+ const admitted=item("strict-cc-by-sa");
+ admitted.provenance.licenseId="CC-BY-SA-4.0";
+ admitted.rightsManifest.textLicenseId="CC-BY-SA-4.0";
+ admitted.rightsManifest.rightsLayers[0].licenseId="CC-BY-SA-4.0";
+ admitted.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
+ requireAttribution(admitted,0,"Author, title, source URL, CC BY-SA 4.0");
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([admitted]).length,1);
+ const missing={...admitted,id:"strict-cc-by-sa-missing"};
+ missing.rightsManifest={...admitted.rightsManifest,rightsLayers:admitted.rightsManifest.rightsLayers.map(layer=>({...layer}))};
+ delete missing.rightsManifest.rightsLayers[0].shareAlikeRequired;
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missing]),/Derechos por capa incompletos/u);
+});

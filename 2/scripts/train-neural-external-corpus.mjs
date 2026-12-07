@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 /**
- * DATA-189 — real CC0 external-corpus acquisition -> private neural training.
- * Tatoeba is auxiliary training data, never DATA-30-owned writing or gold.
+ * DATA-189 — train private neural language specialists from approved Common Voice text.
+ * The importer reads only validated_sentences.tsv sentence fields; no audio,
+ * speaker identifiers or demographic metadata are used.
  */
 import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PRIVATE_ROOT, main as prepareExternalCorpus } from "./prepare-external-training-corpus.mjs";
+import { PRIVATE_ROOT } from "./prepare-external-training-corpus.mjs";
+import { assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { trainNeuralCharacterBigramModel } from "../dist/neural-character-bigram.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SOURCE_ID = "tatoeba-cc0";
-const SOURCE_URL = "https://downloads.tatoeba.org/exports/sentences_CC0.csv";
+const SOURCE_ID = "mozilla-common-voice";
+const DATASET_VERSION = "v27.0";
 const MAX_PREPARED_BYTES = 512 * 1024 * 1024;
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const within = (root, candidate) => {
@@ -25,7 +27,8 @@ const codePointLength = value => Array.from(value).length;
 
 function parseArgs(argv) {
   const args = {
-    datasetVersion: null,
+    input: null,
+    runId: "cv27-neural-01",
     maxDocumentsPerLanguage: 300,
     maxCodePointsPerLanguage: 3000,
     embeddingSize: 8,
@@ -37,7 +40,8 @@ function parseArgs(argv) {
     if (key === "--help" || key === "-h") { args.help = true; continue; }
     const value = argv[i + 1];
     if (!value || value.startsWith("--")) throw new Error("Falta valor para " + key + ".");
-    if (key === "--dataset-version") args.datasetVersion = value;
+    if (key === "--input") args.input = value;
+    else if (key === "--run-id") args.runId = value;
     else if (key === "--max-documents-per-language") args.maxDocumentsPerLanguage = Number(value);
     else if (key === "--max-code-points-per-language") args.maxCodePointsPerLanguage = Number(value);
     else if (key === "--embedding-size") args.embeddingSize = Number(value);
@@ -47,7 +51,7 @@ function parseArgs(argv) {
     i += 1;
   }
   if (args.help) return args;
-  if (!safeId(args.datasetVersion)) throw new Error("--dataset-version es obligatorio y debe ser seguro.");
+  if (!args.input || !safeId(args.runId)) throw new Error("--input privado y --run-id seguro son obligatorios.");
   for (const key of ["maxDocumentsPerLanguage", "maxCodePointsPerLanguage", "embeddingSize", "maxVocabularySize", "epochs"]) {
     if (!Number.isSafeInteger(args[key]) || args[key] < 1) throw new RangeError(key + " debe ser un entero positivo.");
   }
@@ -59,36 +63,41 @@ function parseArgs(argv) {
 }
 
 /**
- * Validate prepared Tatoeba records, deduplicate normalized text, and produce
- * deterministic train/holdout partitions per base language. Tatoeba has no
- * exact regional-tag evidence; it is never promoted to a regional variant.
+ * Revalidates the source-specific CC0 prepared-record contract, deduplicates
+ * normalized text, and splits train/holdout per exact catalog languageTag.
  */
 export function buildNeuralCorpusPlans(records, {
-  datasetVersion,
   catalog,
   maxDocumentsPerLanguage = 300,
   maxCodePointsPerLanguage = 3000
 } = {}) {
   if (!Array.isArray(records)) throw new TypeError("records debe ser una lista.");
-  if (!safeId(datasetVersion)) throw new TypeError("datasetVersion inválida.");
-  if (!catalog || !(catalog.packages instanceof Map)) throw new TypeError("El catálogo 30/97 es obligatorio.");
+  if (!catalog || !(catalog.packages instanceof Map) || !Array.isArray(catalog.targets)) {
+    throw new TypeError("El catálogo 30/97 es obligatorio.");
+  }
   if (!Number.isSafeInteger(maxDocumentsPerLanguage) || maxDocumentsPerLanguage < 2 ||
       !Number.isSafeInteger(maxCodePointsPerLanguage) || maxCodePointsPerLanguage < 32) {
     throw new RangeError("Presupuesto de documentos/puntos de código inválido.");
   }
-
-  const candidatesByLanguage = new Map();
+  assertArea2CommonVoicePreparedRecords(records);
+  const targetByTag = new Map(catalog.targets.map(item => [item.languageTag, item]));
+  const candidatesByTag = new Map();
   const seenIds = new Set();
   let rejectedRecords = 0;
   let duplicateTexts = 0;
+
   for (const record of records) {
+    const url = (() => { try { return new URL(record.sourceUrl); } catch { return null; } })();
     if (!record || record.schemaVersion !== "1.0.0" ||
-        record.datasetId !== SOURCE_ID || record.datasetVersion !== datasetVersion ||
-        record.license !== "cc0-1.0" || record.sourceUrl !== SOURCE_URL ||
+        record.datasetId !== SOURCE_ID || record.datasetVersion !== DATASET_VERSION ||
+        record.license !== "cc0-1.0" || record.textType !== "sentence" ||
         typeof record.documentId !== "string" || !record.documentId ||
         typeof record.sourceRecordId !== "string" || !record.sourceRecordId ||
+        typeof record.languageTag !== "string" || !targetByTag.has(record.languageTag) ||
         typeof record.baseLanguage !== "string" || !catalog.packages.has(record.baseLanguage) ||
-        record.languageTag !== record.baseLanguage ||
+        targetByTag.get(record.languageTag).baseLanguage !== record.baseLanguage ||
+        !url || url.protocol !== "https:" || url.hostname !== "mozilladatacollective.com" ||
+        !/^\/datasets\/[A-Za-z0-9_-]+\/?$/u.test(url.pathname) || url.search || url.hash ||
         typeof record.text !== "string" || !record.text.trim() ||
         typeof record.textSha256 !== "string" || sha256(record.text) !== record.textSha256 ||
         record.audioIncluded !== false || record.speakerMetadataIncluded !== false) {
@@ -99,15 +108,16 @@ export function buildNeuralCorpusPlans(records, {
     seenIds.add(record.documentId);
     const normalized = record.text.normalize("NFC").trim().toLocaleLowerCase("und");
     const normalizedHash = sha256(normalized);
-    const language = record.baseLanguage;
-    const bucket = candidatesByLanguage.get(language) ?? new Map();
+    const tag = record.languageTag;
+    const bucket = candidatesByTag.get(tag) ?? new Map();
     if (bucket.has(normalizedHash)) { duplicateTexts += 1; continue; }
     bucket.set(normalizedHash, { record, normalizedHash, normalized });
-    candidatesByLanguage.set(language, bucket);
+    candidatesByTag.set(tag, bucket);
   }
 
   const plans = [];
-  for (const [language, bucket] of [...candidatesByLanguage.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [languageTag, bucket] of [...candidatesByTag.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const baseLanguage = targetByTag.get(languageTag).baseLanguage;
     const ordered = [...bucket.values()].sort((a, b) => a.normalizedHash.localeCompare(b.normalizedHash));
     const trainingDocuments = [];
     const evaluationDocuments = [];
@@ -119,9 +129,9 @@ export function buildNeuralCorpusPlans(records, {
       selectedCodePoints += length;
       const document = Object.freeze({
         documentId: item.record.documentId,
-        languageTag: language,
+        languageTag,
         corpusClass: "external-authorized",
-        rightsOrAuthorshipReference: SOURCE_URL + " | CC0-1.0 | Tatoeba " + datasetVersion,
+        rightsOrAuthorshipReference: item.record.sourceUrl + " | CC0-1.0 | Common Voice " + DATASET_VERSION,
         text: item.normalized
       });
       const holdout = parseInt(item.normalizedHash.slice(0, 2), 16) % 5 === 0;
@@ -135,7 +145,8 @@ export function buildNeuralCorpusPlans(records, {
     }
     if (trainingDocuments.length > 0) {
       plans.push(Object.freeze({
-        language,
+        languageTag,
+        baseLanguage,
         trainingDocuments: Object.freeze(trainingDocuments),
         evaluationDocuments: Object.freeze(evaluationDocuments),
         selectedDocuments: trainingDocuments.length + evaluationDocuments.length,
@@ -149,7 +160,8 @@ export function buildNeuralCorpusPlans(records, {
     rejectedRecords,
     duplicateTexts,
     acceptedInputRecords: records.length - rejectedRecords,
-    representedLanguages: Object.freeze(plans.map(plan => plan.language))
+    representedLanguageTags: Object.freeze(plans.map(plan => plan.languageTag)),
+    representedBaseLanguages: Object.freeze([...new Set(plans.map(plan => plan.baseLanguage))].sort())
   });
 }
 
@@ -183,7 +195,6 @@ async function writePrivate(path, content) {
 }
 
 export async function trainNeuralModelsFromPreparedRecords(records, {
-  datasetVersion,
   catalog,
   maxDocumentsPerLanguage = 300,
   maxCodePointsPerLanguage = 3000,
@@ -191,15 +202,13 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
   maxVocabularySize = 256,
   epochs = 1
 } = {}) {
-  const prepared = buildNeuralCorpusPlans(records, {
-    datasetVersion, catalog, maxDocumentsPerLanguage, maxCodePointsPerLanguage
-  });
+  const prepared = buildNeuralCorpusPlans(records, { catalog, maxDocumentsPerLanguage, maxCodePointsPerLanguage });
   const models = [];
   for (const plan of prepared.plans) {
-    const seed = Number.parseInt(sha256(plan.language + ":" + datasetVersion).slice(0, 8), 16) >>> 0;
+    const seed = Number.parseInt(sha256(plan.languageTag + ":" + DATASET_VERSION).slice(0, 8), 16) >>> 0;
     const model = trainNeuralCharacterBigramModel({
-      corpusId: SOURCE_ID + "-" + datasetVersion + "-" + plan.language,
-      corpusVersion: datasetVersion,
+      corpusId: SOURCE_ID + "-" + DATASET_VERSION + "-" + plan.languageTag,
+      corpusVersion: DATASET_VERSION,
       trainingDocuments: plan.trainingDocuments,
       evaluationDocuments: plan.evaluationDocuments,
       embeddingSize,
@@ -209,7 +218,8 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
       seed
     });
     models.push(Object.freeze({
-      language: plan.language,
+      languageTag: plan.languageTag,
+      baseLanguage: plan.baseLanguage,
       model,
       selectedDocuments: plan.selectedDocuments,
       trainingCodePoints: plan.trainingCodePoints,
@@ -223,24 +233,19 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArgs(argv);
   if (args.help) {
     process.stdout.write([
-      "DATA-189 — acquire and train private neural specialists from Tatoeba CC0",
-      "node scripts/train-neural-external-corpus.mjs --dataset-version 2026-12-07",
-      "Downloads only Tatoeba's CC0-only sentence export, verifies source/license/provenance,",
-      "then trains a bounded per-base-language character neural baseline in private storage.",
-      "No raw corpus, text, model weights or per-document identifiers are written to Git."
+      "DATA-189 — private neural training from Common Voice Scripted Speech v27.0 CC0 text",
+      "First prepare the official release using the approved source-specific intake:",
+      "npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir PATH --license-manifest PATH",
+      "Then train:",
+      "npm --prefix 2 run train:neural-common-voice -- --input 2/.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl --run-id cv27-neural-01",
+      "Only exact target tags with validated per-locale CC0 attestations are trained."
     ].join("\n") + "\n");
     return 0;
   }
-
-  await prepareExternalCorpus([
-    "--mode", "download-tatoeba-cc0",
-    "--dataset-version", args.datasetVersion
-  ]);
-  const preparedPath = resolve(PRIVATE_ROOT, SOURCE_ID, args.datasetVersion, "prepared-training.jsonl");
-  const records = await readPreparedRecords(preparedPath);
+  const input = resolve(args.input);
+  const records = await readPreparedRecords(input);
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const result = await trainNeuralModelsFromPreparedRecords(records, {
-    datasetVersion: args.datasetVersion,
     catalog,
     maxDocumentsPerLanguage: args.maxDocumentsPerLanguage,
     maxCodePointsPerLanguage: args.maxCodePointsPerLanguage,
@@ -249,15 +254,16 @@ export async function main(argv = process.argv.slice(2)) {
     epochs: args.epochs
   });
 
-  const target = resolve(PRIVATE_ROOT, "models", "neural-" + SOURCE_ID, args.datasetVersion);
+  const target = resolve(PRIVATE_ROOT, "models", "neural-" + SOURCE_ID, args.runId);
   await mkdir(target, { recursive: true, mode: 0o700 });
   const languageReports = [];
   for (const item of result.models) {
-    const modelPath = resolve(target, item.language + ".model.json");
+    const modelPath = resolve(target, item.languageTag.replace(/[^A-Za-z0-9_-]/gu, "_") + ".model.json");
     await writePrivate(modelPath, JSON.stringify(item.model) + "\n");
     const last = item.model.metrics.at(-1);
     languageReports.push({
-      language: item.language,
+      languageTag: item.languageTag,
+      baseLanguage: item.baseLanguage,
       status: item.model.trainingDocumentIds.length >= 20 && item.trainingCodePoints >= 1000
         ? "trained-provisional" : "trained-low-volume",
       selectedDocuments: item.selectedDocuments,
@@ -273,15 +279,17 @@ export async function main(argv = process.argv.slice(2)) {
     });
   }
   const summary = {
-    reportId: "DATA-189-TATOEBA-CC0-NEURAL-TRAINING",
+    reportId: "DATA-189-COMMON-VOICE-CC0-NEURAL-TRAINING",
     datasetId: SOURCE_ID,
-    datasetVersion: args.datasetVersion,
-    sourceUrl: SOURCE_URL,
+    datasetVersion: DATASET_VERSION,
     sourceLicense: "CC0-1.0",
     trainingOnly: true,
     data30OwnedInventoryEffect: "none",
     productRuntimeEffect: "none",
     rawTextIncluded: false,
+    audioIncluded: false,
+    speakerIdentifiersIncluded: false,
+    demographicMetadataIncluded: false,
     modelWeightsStoredPrivately: true,
     modelType: "character-embedding-softmax-bigram",
     architectureVersion: "0.1.0",
@@ -295,13 +303,14 @@ export async function main(argv = process.argv.slice(2)) {
     inputRecordCount: records.length,
     rejectedRecords: result.prepared.rejectedRecords,
     duplicateTextsExcluded: result.prepared.duplicateTexts,
-    trainedLanguageCount: result.models.length,
-    trainedLanguages: result.prepared.representedLanguages,
+    trainedLanguageTagCount: result.models.length,
+    trainedLanguageTags: result.prepared.representedLanguageTags,
+    representedBaseLanguages: result.prepared.representedBaseLanguages,
     languageReports,
     nextLimitations: [
-      "Tatoeba contributes base-language sentence material only; it does not certify regional variants.",
+      "Only exact target tags with source-specific CC0 attestations are accepted; no regional variants are inferred.",
       "This model predicts the next character from the previous character; it does not demonstrate semantic comprehension or reasoning.",
-      "Evaluation is a deterministic held-out subset of the same external source, not an independent human gold set.",
+      "Evaluation is a deterministic holdout from the same source release, not an independent human gold set.",
       "The next architecture step is a context-aware multilingual Transformer and source-separated specialist evaluation."
     ]
   };

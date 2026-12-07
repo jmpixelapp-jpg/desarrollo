@@ -129,6 +129,8 @@ export function auditCharacterKnowledgeAcrossDocuments(
   for (const events of groups.values()) {
     const counts = new Map<number, number>();
     for (const event of events) counts.set(event.chronologyOrder, (counts.get(event.chronologyOrder) ?? 0) + 1);
+    const ambiguousOrders = new Set(events.filter(event => counts.get(event.chronologyOrder) !== 1)
+      .map(event => event.chronologyOrder));
     const ordered = events.filter(event => counts.get(event.chronologyOrder) === 1)
       .sort((a, b) => a.chronologyOrder - b.chronologyOrder || a.eventId.localeCompare(b.eventId));
     excludedUnorderedEvents += events.length - ordered.length;
@@ -154,11 +156,13 @@ export function auditCharacterKnowledgeAcrossDocuments(
       else if (event.eventKind === "corrected") rejected = undefined;
       if (event.eventKind !== "used" || event.useMode !== "relied-on") continue;
       if (forgotten && forgotten.evidence.documentId !== event.evidence.documentId &&
-          event.chronologyOrder > forgotten.chronologyOrder) {
+          event.chronologyOrder > forgotten.chronologyOrder &&
+          ![...ambiguousOrders].some(order => order > forgotten!.chronologyOrder && order <= event.chronologyOrder)) {
         crossDocumentReviewItems.push(review(event, "relied-on-after-forgetting", forgotten));
       }
       if (rejected && rejected.evidence.documentId !== event.evidence.documentId &&
-          event.chronologyOrder > rejected.chronologyOrder) {
+          event.chronologyOrder > rejected.chronologyOrder &&
+          ![...ambiguousOrders].some(order => order > rejected!.chronologyOrder && order <= event.chronologyOrder)) {
         crossDocumentReviewItems.push(review(event, "relied-on-after-rejection", rejected));
       }
     }
@@ -168,10 +172,18 @@ export function auditCharacterKnowledgeAcrossDocuments(
     for (const recipient of events) {
       if (recipient.eventKind !== "acquired" || !recipient.sourceId) continue;
       const sourceEvents = sourceGroups.get(groupKey(recipient.sourceId, recipient.knowledgeId, recipient.timelineId)) ?? [];
-      const sourceAcquisitions = sourceEvents.filter(event => event.status === "supported")
+      const sourceCounts = new Map<number, number>();
+      for (const sourceEvent of sourceEvents) sourceCounts.set(sourceEvent.chronologyOrder,
+        (sourceCounts.get(sourceEvent.chronologyOrder) ?? 0) + 1);
+      const sourceAcquisitions = sourceEvents.filter(event =>
+        event.status === "supported" && event.eventKind === "acquired" &&
+        sourceCounts.get(event.chronologyOrder) === 1)
         .sort((a, b) => a.chronologyOrder - b.chronologyOrder);
       const sourceFirst = sourceAcquisitions[0];
-      if (sourceFirst && sourceFirst.chronologyOrder > recipient.chronologyOrder &&
+      const sourceHasEarlierTie = sourceEvents.some(event => event.eventKind === "acquired" &&
+        event.chronologyOrder <= recipient.chronologyOrder &&
+        sourceCounts.get(event.chronologyOrder) !== 1);
+      if (sourceFirst && !sourceHasEarlierTie && sourceFirst.chronologyOrder > recipient.chronologyOrder &&
           sourceFirst.evidence.documentId !== recipient.evidence.documentId) {
         crossDocumentReviewItems.push(review(recipient, "acquired-before-source-knew", sourceFirst));
       }

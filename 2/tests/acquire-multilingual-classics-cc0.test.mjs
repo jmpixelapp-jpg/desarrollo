@@ -15,10 +15,12 @@ test("pins the reviewed source and CC0 license identity", () => {
   assert.equal(SOURCE_LICENSE, "CC0-1.0");
 });
 test("selects only exact target locales with per-book public-domain metadata and no quality/rights exception", () => {
-  const selected = selectEligibleBooks({ corpus:"multilingual-classics-markdown", books }, new Set(["es-ES","es-MX","zh-Hant","pt-BR","fr-FR"]));
+  const safeBooks = books.filter(x=>!x.path.includes(".."));
+  const selected = selectEligibleBooks({ corpus:"multilingual-classics-markdown", books:safeBooks }, new Set(["es-ES","es-MX","zh-Hant","pt-BR","fr-FR"]));
   assert.deepEqual(selected.map(x=>x.title), ["A","E"]);
 });
 test("rejects non-target locales and unexpected manifest shapes", () => {
-  assert.deepEqual(selectEligibleBooks({ corpus:"multilingual-classics-markdown", books }, new Set(["en-US"])), []);
+  assert.deepEqual(selectEligibleBooks({ corpus:"multilingual-classics-markdown", books:books.filter(x=>!x.path.includes("..")) }, new Set(["en-US"])), []);
+  assert.throws(()=>selectEligibleBooks({ corpus:"multilingual-classics-markdown", books }, new Set(["fr-FR"])), /manifest book path is unsafe/);
   assert.throws(()=>selectEligibleBooks({ corpus:"other", books }, new Set(["es-ES"])), /unexpected source manifest/);
 });

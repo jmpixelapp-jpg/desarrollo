@@ -1,4 +1,5 @@
 import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-neural-engine.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export interface Area2OriginalWriting {
   readonly documentId: string; readonly sourceId: string; readonly baseLanguage: string;
@@ -33,15 +34,23 @@ export function annotateArea2OriginalWriting(document: Area2OriginalWriting): re
       document.thirdPartyContentUsed !== false || document.goldStatus !== "not-gold") {
     throw new TypeError("Solo se admite escritura original del proyecto con procedencia íntegra y sin contenido de terceros.");
   }
-  const split = document.partition === "test" ? "test" : "train";
+  if (!["train", "calibration", "test"].includes(document.partition)) {
+    throw new TypeError("La partición debe ser exactamente train, calibration o test; no se permite convertir particiones desconocidas en entrenamiento.");
+  }
+  const allowedVariants = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[document.baseLanguage as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
+  if (!allowedVariants || !allowedVariants.includes(document.variantTag)) {
+    throw new TypeError("El idioma y la variante deben coincidir exactamente con el catálogo objetivo de 30 idiomas y 97 etiquetas.");
+  }
+  const split = document.partition as "train" | "calibration" | "test";
+  const purpose = split === "train" ? "training" as const : split === "calibration" ? "calibration" as const : "evaluation" as const;
   return Object.freeze(TASKS.map(task => Object.freeze({
     id: document.documentId + ":" + task, task, text: document.text,
     label: hasSignal(task, document.text, document.genre) ? "signal-present" : "signal-absent",
     language: document.baseLanguage, variant: document.variantTag,
     provenance: Object.freeze({
-      origin: "project-original" as const, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
+      origin: "project-original" as const, sourceId: document.sourceId,
       workId: document.documentId, release: "DATA-77-1940", licenseId: "project-created-internal",
-      rightsVerified: true, purpose: split === "test" ? "evaluation" as const : "training" as const, split
+      rightsVerified: true, purpose, split
     })
   })));
 }

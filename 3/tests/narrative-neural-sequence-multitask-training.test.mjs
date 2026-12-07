@@ -33,7 +33,7 @@ test("runs one sequential model across all eight tasks and evaluates an isolated
   assert.deepEqual(result.languages, ["es"]);
 });
 
-test("rejects a missing task or a single-class holdout before training", () => {
+test("rejects undersized training batches and a single-class holdout before training", () => {
   assert.throws(
     () => trainNarrativeSequenceEngineAcrossAllTasks(training.slice(0, 14), holdout, config),
     /al menos 16 ejemplos/u

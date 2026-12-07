@@ -1,3 +1,13 @@
+## 2026-12-07 — DATA-30: coherencia de tags para clasificación de idioma y variante
+
+- **Problema:** la validación aceptaba `targetLanguageTag` distinto de `sourceLanguageTag` para `language-recognition` y `regional-variant`, aunque ambas etiquetas objetivo clasifican el texto de origen. Esto podía introducir metadatos contradictorios y tokenizar la etiqueta bajo un locale incorrecto.
+- **Corrección:** ambas tareas exigen ahora igualdad exacta de tags de origen y destino; las siete tareas restantes conservan el contrato actual.
+- **Pruebas añadidas:** rechazo de tags distintos para las dos tareas clasificadoras y aceptación de tags exactos, incluido `es-MX`.
+- **Archivos:** `scripts/data30-multitask-neural-engine.mjs`, `tests/data30-classifier-source-tag-consistency.test.mjs`, `docs/DATA30_CLASSIFIER_SOURCE_TAG_CONSISTENCY_2026-12-07.md`.
+- **Alcance:** no se modifican corpus, licencias, particiones, pesos ni checkpoints. No es entrenamiento nuevo ni evidencia de mejora de exactitud.
+- **Estado:** implementación y regresiones añadidas; CI pendiente. Rama aislada apilada sobre el piloto Tatoeba; no modifica `main` ni ramas ajenas.
+- **Próximo paso:** ejecutar build y suite completa; corregir fallos y revisar el diff antes de solicitar integración.
+  
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

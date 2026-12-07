@@ -54,6 +54,22 @@ function containsDirectContactDetails(text) {
   const candidates = text.match(/\+?[0-9][0-9 ().-]{8,}[0-9]/gu) ?? [];
   return candidates.some(value => (value.match(/[0-9]/gu) ?? []).length >= 10);
 }
+function normalizeExtractedText(value) { return value.replace(/\s+/gu, " ").trim(); }
+function extractTextFromTei(xml) {
+  if (/<!DOCTYPE|<!ENTITY/iu.test(xml)) fail("TEI con DTD o entidades externas no admitido.");
+  const withoutHeader = xml.replace(/<(?:[A-Za-z0-9_.-]+:)?teiHeader\b[^>]*>[\s\S]*?<\/(?:[A-Za-z0-9_.-]+:)?teiHeader\s*>/iu, "");
+  const textMatch = withoutHeader.match(/<(?:[A-Za-z0-9_.-]+:)?text\b[^>]*>([\s\S]*?)<\/(?:[A-Za-z0-9_.-]+:)?text\s*>/iu);
+  if (!textMatch) fail("el objeto TEI no contiene un elemento text verificable.");
+  const withBoundaries = textMatch[1]
+    .replace(/<(?:[A-Za-z0-9_.-]+:)?(?:lb|pb)\b[^>]*\/?\s*>/giu, " ")
+    .replace(/<\/(?:[A-Za-z0-9_.-]+:)?(?:p|div|head|l|lg|sp|ab|quote)\s*>/giu, " ");
+  const decoded = withBoundaries.replace(/<[^>]+>/gu, " ")
+    .replace(/&amp;/gu, "&").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">")
+    .replace(/&quot;/gu, '"').replace(/&apos;/gu, "'")
+    .replace(/&#(\d+);/gu, (_, digits) => String.fromCodePoint(Number(digits)))
+    .replace(/&#x([0-9a-f]+);/giu, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)));
+  return normalizeExtractedText(decoded);
+}
 function validateRecord(record, manifest) {
   if (!record || record.datasetId !== "textgrid-conssa" ||
       record.datasetVersion !== manifest.datasetVersion || record.textType !== "document" ||
@@ -63,6 +79,7 @@ function validateRecord(record, manifest) {
       !safeId(record.sourceRecordId) || !safeId(record.documentId) ||
       typeof record.text !== "string" || !record.text.trim() ||
       typeof record.teiXml !== "string" || !record.teiXml.trim() ||
+      normalizeExtractedText(record.text) !== extractTextFromTei(record.teiXml) ||
       !/^[0-9a-f]{64}$/u.test(record.textSha256) || sha256(record.text) !== record.textSha256 ||
       !https(record.sourceUrl) || !record.title?.trim() || !record.creator?.trim()) {
     fail("registro privado Area2 incompleto, sin hash o no correspondiente a CoNSSA.");

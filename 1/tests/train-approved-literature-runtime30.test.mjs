@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout,capRuntime30NeuralTrainingDocuments} from "../scripts/train-approved-literature-runtime30.mjs";
+import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions,splitRuntime30TrainingHoldout,capRuntime30NeuralTrainingDocuments,resolveRuntime30NeuralEpochs} from "../scripts/train-approved-literature-runtime30.mjs";
 import {sampleTextEvenly} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 
 const hash=value=>createHash("sha256").update(value).digest("hex");
@@ -361,4 +361,15 @@ test("large Unicode corpus sampling keeps exact code-point budget and eight sepa
  assert.equal(sample.split("\n").length,8);
  assert.ok(sample.includes("🙂"));
  assert.ok(sample.includes("漢"));
+});
+
+test("neural epoch budget defaults to two and rejects unsafe overrides",()=>{
+ assert.equal(resolveRuntime30NeuralEpochs(undefined),2);
+ assert.equal(resolveRuntime30NeuralEpochs(""),2);
+ assert.equal(resolveRuntime30NeuralEpochs("1"),1);
+ assert.equal(resolveRuntime30NeuralEpochs("4"),4);
+ assert.equal(resolveRuntime30NeuralEpochs("20"),20);
+ for(const invalid of ["0","21","1.5","NaN","-1","many"]){
+  assert.throws(()=>resolveRuntime30NeuralEpochs(invalid),{code:"INVALID_NEURAL_EPOCHS"});
+ }
 });

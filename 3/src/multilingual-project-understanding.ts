@@ -331,6 +331,9 @@ export function understandMultilingualProject(input: {
       pronounSpans.add(key);
     }
     const neuralReport = neuralReportsByDocument.get(snapshot.documentId);
+    if (input.neuralReports !== undefined && !neuralReport) {
+      throw new RangeError("Falta el informe neuronal del documentId: " + snapshot.documentId);
+    }
     let report: MultilingualDocumentUnderstandingReport;
     if (neuralReport) {
       const snapshotHash = createHash("sha256").update(snapshot.text, "utf8").digest("hex");

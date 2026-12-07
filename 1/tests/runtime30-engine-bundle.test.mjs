@@ -5,6 +5,62 @@ import { trainRuntime30NeuralModel } from "../dist/runtime30-neural-engine.js";
 import { trainRuntime30SpecialistCorpusProfiles } from "../dist/runtime30-specialist-corpus-training.js";
 import { addCharacterNgramRecord, createCharacterNgramAccumulator, finalizeCharacterNgramModel } from "../scripts/train-character-ngram-profiles.mjs";
 import { createHash } from "node:crypto";
+import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
+
+test("executes the integrated three-engine runtime for all 97 catalogued base and variant tags",async()=>{
+ const iso6393={
+  en:"eng",zh:"zho",es:"spa",fr:"fra",de:"deu",ru:"rus",ja:"jpn",pt:"por",it:"ita",
+  ar:"ara",ko:"kor",nl:"nld",hi:"hin",bn:"ben",ur:"urd",tr:"tur",pl:"pol",sv:"swe",
+  fa:"fas",id:"ind",vi:"vie",el:"ell",he:"heb",uk:"ukr",ro:"ron",cs:"ces",th:"tha",
+  da:"dan",no:"nor",ta:"tam"
+ };
+ const accumulator=createCharacterNgramAccumulator();
+ const trainingDocuments=LANGUAGE_CATALOG.map(language=>({
+  sourceId:"variant-coverage-"+language.tag,
+  languageTag:language.tag,
+  text:"Unicode language sample "+language.tag+"; multilingual runtime context."
+ }));
+ for(const language of LANGUAGE_CATALOG){
+  addCharacterNgramRecord(accumulator,{
+   languageBase:language.tag,
+   sourceLanguageCode:iso6393[language.tag],
+   text:"Unicode language sample "+language.tag+"; multilingual runtime context.",
+   source:"variant-coverage-"+language.tag,
+   license:"project-owned"
+  });
+ }
+ const profile=finalizeCharacterNgramModel(accumulator,{alpha:0.1,manifestSha256:"f".repeat(64)});
+ const profileJson=JSON.stringify(profile,null,2)+"\n";
+ const checkpoint=trainRuntime30NeuralModel(trainingDocuments,{
+  authorizedSourceIds:new Set(trainingDocuments.map(document=>document.sourceId)),
+  manifestSha256:"a".repeat(64),seed:30120626,epochs:1,embeddingSize:4,maxVocabulary:128
+ });
+ const bundle=createRuntime30EngineBundle({
+  statistical:{profileJson,profileSha256:createHash("sha256").update(profileJson).digest("hex")},
+  neuralCheckpoint:checkpoint
+ });
+ const tags=LANGUAGE_CATALOG.flatMap(language=>[language.tag,...language.variants]);
+ assert.equal(tags.length,97);
+ let exactNeuralLocales=0,baseFallbackLocales=0;
+ for(const languageTag of tags){
+  const result=await analyzeWithRuntime30Engines(bundle,{
+   text:"Unicode sample",
+   languageTag,
+   requestedLayers:["orthography"]
+  });
+  assert.equal(result.status,"complete",languageTag);
+  assert.deepEqual(result.executedEngines,["statistical","neural","linguistic-specialist"],languageTag);
+  const neural=result.evidence.find(item=>item.engine==="neural");
+  assert.ok(neural,languageTag);
+  if(languageTag===languageTag.split("-")[0]) exactNeuralLocales++;
+  else {
+   baseFallbackLocales++;
+   assert.ok(result.responses.find(item=>item.engine==="neural")?.diagnostics.some(item=>item.includes("base-language fallback")),languageTag);
+  }
+ }
+ assert.equal(exactNeuralLocales,30);
+ assert.equal(baseFallbackLocales,67);
+});
 
 test("constructs and runs all three project-owned engines from verified private assets",async()=>{
  const acc=createCharacterNgramAccumulator();

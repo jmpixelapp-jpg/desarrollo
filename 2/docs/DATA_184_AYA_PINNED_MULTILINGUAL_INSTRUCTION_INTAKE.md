@@ -41,6 +41,7 @@ Los pares prompt/completion se conservan como campos separados, además de un ca
 - `scripts/acquire-aya-dataset-training.mjs`: descarga el archivo fijado, verifica host HTTPS, tamaño, SHA-256, esquema y número de filas; usa lectura Parquet proyectada; escribe solo los pares preparados y atribuciones en `2/.private-training-corpus/aya-dataset/{revision}/`.
 - `tests/aya-dataset-intake.test.mjs`: regresiones de licencia, política, preservación prompt/completion, exclusión de user_id, mapeo sin inferencia regional y rechazo de registros inválidos.
 - Comando: `npm --prefix 2 run acquire:aya-dataset-training`.
+- El workflow `.github/workflows/area2-external-corpus-intake.yml` ahora ejecuta este importador en un runner privado para las PR que modifican el importador, la política, el registro o sus pruebas; no publica artefactos y elimina el staging privado al finalizar.
 
 ## Límites de cobertura
 
@@ -52,8 +53,8 @@ La salida es un paquete privado de instrucción supervisada, no un checkpoint ne
 
 ## Validación y próximos pasos
 
-1. Ejecutar `npm --prefix 2 test` en CI y revisar las pruebas DATA-184.
-2. Ejecutar `npm --prefix 2 run acquire:aya-dataset-training` en un runner conectado; confirmar SHA, filas, pares aceptados, distribución real de idiomas y exclusiones de privacidad.
-3. Añadir el contrato/allowlist de RUNTIME-30 para este conjunto de pares y adaptar el consumidor sin mezclar test con train.
-4. Ejecutar entrenamiento real y registrar checkpoint persistido, pasos, ejemplos consumidos, idiomas y métricas de holdout independientes.
+1. Esperar el workflow de adquisición real activado por la PR; confirmar SHA, filas, pares aceptados, distribución real de idiomas y exclusiones de privacidad.
+2. Ejecutar `npm --prefix 2 test` en CI y revisar las pruebas DATA-184.
+3. Si se desea integrar Aya en RUNTIME-30, primero debe cambiarse expresamente la política de licencias del motor; hoy Apache-2.0 está excluida.
+4. Desarrollar y validar un consumidor de pares supervisados en un motor que esté autorizado para Apache-2.0; no confundir preparación con entrenamiento.
 5. Mantener Aya separado de originales propios, corpus gold y runtime del producto.

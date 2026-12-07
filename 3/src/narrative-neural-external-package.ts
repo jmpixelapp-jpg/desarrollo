@@ -54,6 +54,22 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       throw new TypeError("Derechos/procedencia del texto externo no verificados en línea " + (i + 1) + ".");
     }
     const manifest = item.rightsManifest;
+    const taskNames = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
+    const expectedPurpose = item.provenance.split === "train" ? "training" :
+      item.provenance.split === "calibration" ? "calibration" :
+      item.provenance.split === "test" ? "evaluation" : undefined;
+    if (typeof item.id !== "string" || !item.id.trim() || item.id !== item.id.trim() ||
+        typeof item.text !== "string" || !item.text.trim() ||
+        typeof item.label !== "string" || !item.label.trim() ||
+        !taskNames.includes(item.task) ||
+        typeof item.language !== "string" || !item.language.trim() ||
+        typeof item.variant !== "string" || !item.variant.trim() ||
+        !item.provenance.sourceId?.trim() || !item.provenance.workId?.trim() ||
+        !item.provenance.release?.trim() || !item.provenance.licenseId?.trim() ||
+        !["train", "calibration", "test"].includes(item.provenance.split) ||
+        item.provenance.purpose !== expectedPurpose) {
+      throw new TypeError("Ejemplo externo, tarea o partición/purpose inválidos en línea " + (i + 1) + ".");
+    }
     if (excludedProvider(item.provenance.sourceId) || excludedProvider(manifest?.provider ?? "") ||
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
@@ -66,6 +82,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !https(manifest.sourceUrl) || manifest.release !== item.provenance.release ||
         !Number.isFinite(Date.parse(manifest.retrievedAt)) || !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256) ||
         manifest.textLicenseId !== item.provenance.licenseId || !manifest.jurisdiction?.trim() ||
+        (item.provenance.jurisdiction !== undefined && item.provenance.jurisdiction !== manifest.jurisdiction) ||
         !manifest.permissions || manifest.permissions.download !== true || manifest.permissions.storage !== true ||
         manifest.permissions.processing !== true || manifest.permissions.training !== true ||
         manifest.permissions.evaluation !== true || typeof manifest.permissions.commercialUse !== "boolean" ||
@@ -94,7 +111,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       manifest.annotationLicenseId !== annotation.licenseId) {
       throw new TypeError("Procedencia/licencia de las etiquetas externas no verificada en línea " + (i + 1) + ".");
     }
-    if (typeof item.id !== "string" || !item.id.trim() || item.id !== item.id.trim() || ids.has(item.id)) {
+    if (ids.has(item.id)) {
       throw new TypeError("ID externo vacío o duplicado en línea " + (i + 1) + ".");
     }
     ids.add(item.id); accepted.push(item);

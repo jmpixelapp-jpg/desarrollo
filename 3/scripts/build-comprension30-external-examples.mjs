@@ -181,11 +181,11 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
   }
 
   const clusterRows = coreference.map(annotation => {
-    const match = annotation.type.match(/^(.+)-(\\d+)$/u);
+    const match = annotation.type.match(/^(.+)-(\d+)$/u);
     return match ? { ...annotation, cluster: match[1].replace(/_/gu, " ") } : null;
   }).filter(Boolean);
   const clusterBySpan = new Map(clusterRows.map(annotation => [annotation.start + ":" + annotation.end, annotation.cluster]));
-  const coreferenceMentions = coreference.filter(item => !/^.+-\\d+$/u.test(item.type));
+  const coreferenceMentions = coreference.filter(item => !/^.+-\d+$/u.test(item.type));
   let referenceIndex = 0;
   for (const mention of coreferenceMentions.filter(item => item.type.startsWith("PRON_"))) {
     const cluster = clusterBySpan.get(mention.start + ":" + mention.end);

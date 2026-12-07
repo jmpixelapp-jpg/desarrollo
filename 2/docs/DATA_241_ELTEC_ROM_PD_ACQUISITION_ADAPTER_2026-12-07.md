@@ -18,6 +18,7 @@ El adaptador:
 - conserva URL, ID de documento, evidencia PD, atribución y licencia CC BY 4.0 del marcado;
 - asigna train/dev/test por documento completo para impedir fuga;
 - descarga con concurrencia limitada a cuatro y pone los documentos inválidos en cuarentena;
+- aplica muestreo reservoir determinista con límites de 2.000 ejemplos train y 500 por split held-out para mantener el piloto acotado;
 - escribe JSONL y un manifiesto sin imprimir el contenido textual.
 
 El constructor mixto `build-data30-mixed-nine-task-dataset.mjs` acepta ahora un undécimo argumento opcional `<eltec-rom-pd-dir-or-dash>` e incorpora esos ejemplos a la tarea `generation`, respetando la puerta PD/CC0 ya existente.
@@ -55,9 +56,10 @@ Se añaden pruebas unitarias para:
 - [x] Adaptador implementado.
 - [x] Integración opcional en constructor multitarea.
 - [x] Pruebas automatizadas escritas.
-- [ ] CI de la rama.
-- [ ] Ejecutar descarga real y verificar cantidad de documentos aceptados/rechazados.
+- [x] Añadir workflow de CI que descarga el corpus fijado, entrena el piloto rumano de generación durante ocho épocas y evalúa dev/test; publica checkpoint y reporte sin incluir texto bruto.
+- [ ] CI de la rama y artefactos del piloto.
+- [ ] Verificar cantidad real de documentos aceptados/rechazados.
 - [ ] Medir cuántos ejemplos rumanos aporta a train/dev/test.
-- [ ] Ejecutar entrenamiento multitarea con el dataset combinado y registrar métricas.
+- [ ] Ejecutar entrenamiento multitarea de nueve objetivos con el dataset combinado y registrar métricas.
 
 No se afirma que el corpus haya sido descargado o entrenado hasta que el manifiesto y los artefactos de una ejecución real lo demuestren.

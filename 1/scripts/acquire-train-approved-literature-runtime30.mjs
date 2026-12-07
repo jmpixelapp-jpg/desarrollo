@@ -387,7 +387,7 @@ async function acquireEltecRom(source,proof,deps){
  let xml;
  try{xml=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
  catch{fail("ELTeC-rom XML is not valid UTF-8.","SOURCE_ENCODING_INVALID");}
- const id=source.path.match(/ROM\\d{3}/u)?.[0];
+ const id=source.path.match(/ROM\d{3}/u)?.[0];
  if(!id)fail("ELTeC-rom source path has no exact work identifier.","SOURCE_MANIFEST_MISMATCH");
  const parsed=parseEltecRomTei(xml,id);
  return {

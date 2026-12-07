@@ -124,7 +124,7 @@ test("updates the existing private locale manifest when a second locale is acqui
         datasetId:"cmu62fru800nko107kvyi4hrc",
         datasetUrl:"https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc"}
     );
-    await writePrivate(target, JSON.stringify(manifest, null, 2) + "\\n", true);
+    await writePrivate(target, JSON.stringify(manifest, null, 2) + "\n", true);
     const persisted = JSON.parse(await readFile(target, "utf8"));
     assert.deepEqual(persisted.datasets.map(item => item.languageTag), ["el", "nl"]);
   } finally {

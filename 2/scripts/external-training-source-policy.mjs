@@ -55,9 +55,66 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, operation });
   }
-  // PleIAs full-text access is still blocked by the row-group limit; Tatoeba's
-  // old provisional import is historical and is not reusable under this policy.
+  if (datasetId === "tatoeba-cc0") {
+    const expectedUrl = "https://downloads.tatoeba.org/exports/sentences_CC0.csv";
+    const allowed = ["metadata-review", "text-import", "training", "evaluation"];
+    if (source.status !== "approved-cc0-only-current-export" ||
+        source.datasetUrl !== expectedUrl || source.license !== "CC0-1.0" ||
+        !source.currentIntakeApproval ||
+        source.currentIntakeApproval.sourceUrl !== expectedUrl ||
+        source.currentIntakeApproval.license !== "CC0-1.0" ||
+        source.currentIntakeApproval.scope !== "freshly-downloaded-current-export-only" ||
+        !Array.isArray(source.currentIntakeApproval.allowedOperations) ||
+        !allowed.every(item => source.currentIntakeApproval.allowedOperations.includes(item)) ||
+        !Array.isArray(source.currentIntakeApproval.requiredEvidence) ||
+        !["downloaded-export-sha256", "dataset-version-date", "per-record-sentence-id",
+          "per-record-source-url", "per-record-text-sha256", "private-prepared-jsonl"]
+          .every(item => source.currentIntakeApproval.requiredEvidence.includes(item))) {
+      throw new Error("Tatoeba current-export CC0 source-specific approval is incomplete or has changed.");
+    }
+    if (!allowed.includes(operation)) {
+      throw new Error("Tatoeba operation is outside its approved CC0-only scope.");
+    }
+    return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, license: "CC0-1.0", operation });
+  }
+  // PleIAs full-text access remains blocked by the provider's row-group limit.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
+}
+
+/** Validate freshly prepared Tatoeba CC0 records again at the training boundary. */
+export function assertArea2TatoebaCc0PreparedRecords(records) {
+  assertArea2ExternalDatasetAllowed("tatoeba-cc0", "training");
+  if (!Array.isArray(records) || records.length === 0) {
+    throw new Error("Tatoeba CC0 training requires a non-empty freshly prepared private record set.");
+  }
+  const versions = new Set();
+  for (const record of records) {
+    if (!record || record.datasetId !== "tatoeba-cc0" ||
+        typeof record.datasetVersion !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/u.test(record.datasetVersion) ||
+        record.license !== "cc0-1.0" || record.textType !== "sentence" ||
+        record.audioIncluded !== false || record.speakerMetadataIncluded !== false ||
+        record.languageTagWasExplicit !== false ||
+        typeof record.languageTag !== "string" || !record.languageTag ||
+        record.languageTag !== record.baseLanguage ||
+        typeof record.sourceRecordId !== "string" || !/^\\d+$/u.test(record.sourceRecordId) ||
+        typeof record.text !== "string" || !record.text.trim()) {
+      throw new Error("Prepared Tatoeba record is outside the exact base-language CC0-only sentence schema.");
+    }
+    let url;
+    try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Tatoeba record has no valid sentence URL."); }
+    if (url.protocol !== "https:" || url.hostname !== "tatoeba.org" ||
+        !/^\\/en\\/sentences\\/show\\/\\d+$/u.test(url.pathname) || url.search || url.hash ||
+        url.pathname.split("/").at(-1) !== record.sourceRecordId) {
+      throw new Error("Prepared Tatoeba sentence URL does not match its source sentence ID.");
+    }
+    const actualHash = createHash("sha256").update(record.text, "utf8").digest("hex");
+    if (record.textSha256 !== actualHash) {
+      throw new Error("Prepared Tatoeba sentence SHA-256 does not match its private text.");
+    }
+    versions.add(record.datasetVersion);
+  }
+  if (versions.size !== 1) throw new Error("Tatoeba training cannot mix multiple weekly export versions.");
+  return true;
 }
 
 /** Validate private prepared records again at the training boundary. */

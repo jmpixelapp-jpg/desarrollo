@@ -90,3 +90,36 @@ test("rejects incomplete precomputed neural reports instead of silently reanalyz
     projectId: "project-a", documents: [{ snapshot: chapter }], neuralReports: []
   }), /exactamente un informe por snapshot/u);
 });
+
+
+test("isolates recurrent memory for interleaved narratives in one project-wide analysis", async () => {
+  const model = trainedEngine();
+  const repository = new InMemoryNarrativeNeuralSequenceMemoryRepository();
+  const session = new NarrativeNeuralSequenceMemorySession(repository, [model]);
+  const documents = [
+    { snapshot: snapshot("b-chapter-2", "Lucía resolvió el enigma al amanecer.", "story-b"), chapterOrder: 2 },
+    { snapshot: snapshot("a-chapter-2", "Mara regresó con la carta.", "story-a"), chapterOrder: 2 },
+    { snapshot: snapshot("b-chapter-1", "Lucía encontró una llave en el jardín.", "story-b"), chapterOrder: 1 },
+    { snapshot: snapshot("a-chapter-1", "Mara descubrió una carta en la estación.", "story-a"), chapterOrder: 1 }
+  ];
+  const report = await understandMultilingualProjectWithNeuralMemory({
+    projectId: "project-a",
+    documents
+  }, session);
+
+  assert.deepEqual(report.documents.map(item => item.documentId), [
+    "b-chapter-2", "a-chapter-2", "b-chapter-1", "a-chapter-1"
+  ]);
+  for (const [narrativeId, prefix] of [["story-a", "a"], ["story-b", "b"]]) {
+    const first = report.documents.find(item => item.documentId === prefix + "-chapter-1");
+    const second = report.documents.find(item => item.documentId === prefix + "-chapter-2");
+    assert.equal(first.neuralMemoryState.chaptersSeen, 1);
+    assert.equal(second.neuralMemoryState.chaptersSeen, 2);
+    const stored = await repository.load({
+      projectId: "project-a", narrativeId, modelVersion: model.memoryModelVersion,
+      language: "es", variant: "es-ES"
+    });
+    assert.equal(stored.chaptersSeen, 2);
+    assert.equal(stored.processedChunks, second.neuralMemoryState.processedChunks);
+  }
+});

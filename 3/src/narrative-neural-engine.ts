@@ -88,6 +88,36 @@ interface Head {
   readonly outputBias: number[];
 }
 
+export interface NarrativeNeuralEvaluationMetrics {
+  readonly examples: number;
+  /** Raw top-label matches, whether accepted or abstained. */
+  readonly correct: number;
+  readonly accuracy: number;
+  readonly accepted: number;
+  readonly abstained: number;
+  readonly acceptedCorrect: number;
+  /** Accepted / examples. */
+  readonly coverage: number;
+  /** Correct / accepted; zero when no example was accepted. */
+  readonly selectiveAccuracy: number;
+  readonly abstentionRate: number;
+}
+
+export interface NarrativeNeuralEvaluationOptions {
+  /** Uses the same confidence threshold as inference. Defaults to 0 for raw top-label accuracy. */
+  readonly abstentionThreshold?: number;
+}
+
+export interface NarrativeNeuralEvaluationReport extends NarrativeNeuralEvaluationMetrics {
+  readonly abstentionThreshold: number;
+  readonly byTask: Readonly<Record<string, NarrativeNeuralEvaluationMetrics>>;
+  readonly byLanguage: Readonly<Record<string, NarrativeNeuralEvaluationMetrics>>;
+  readonly byVariant: Readonly<Record<string, NarrativeNeuralEvaluationMetrics>>;
+  readonly byLanguageVariant: Readonly<Record<string, NarrativeNeuralEvaluationMetrics>>;
+  /** Keys are JSON.stringify([task, language, exactVariantTag]). */
+  readonly byTaskLanguageVariant: Readonly<Record<string, NarrativeNeuralEvaluationMetrics>>;
+}
+
 export interface NarrativeNeuralModelArtifact {
   readonly format: "comprension30-neural-model";
   readonly version: typeof NARRATIVE_NEURAL_ENGINE_VERSION;
@@ -199,6 +229,51 @@ function deepFreeze<T>(value: T): T {
     for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
   }
   return value;
+}
+
+interface MutableEvaluationMetrics {
+  examples: number;
+  correct: number;
+  accepted: number;
+  abstained: number;
+  acceptedCorrect: number;
+}
+
+function createMutableEvaluationMetrics(): MutableEvaluationMetrics {
+  return { examples: 0, correct: 0, accepted: 0, abstained: 0, acceptedCorrect: 0 };
+}
+
+function updateEvaluationMetrics(metrics: MutableEvaluationMetrics, matched: boolean, abstained: boolean): void {
+  metrics.examples += 1;
+  if (matched) metrics.correct += 1;
+  if (abstained) metrics.abstained += 1;
+  else {
+    metrics.accepted += 1;
+    if (matched) metrics.acceptedCorrect += 1;
+  }
+}
+
+function freezeEvaluationMetrics(metrics: MutableEvaluationMetrics): NarrativeNeuralEvaluationMetrics {
+  return Object.freeze({
+    examples: metrics.examples,
+    correct: metrics.correct,
+    accuracy: metrics.examples > 0 ? metrics.correct / metrics.examples : 0,
+    accepted: metrics.accepted,
+    abstained: metrics.abstained,
+    acceptedCorrect: metrics.acceptedCorrect,
+    coverage: metrics.examples > 0 ? metrics.accepted / metrics.examples : 0,
+    selectiveAccuracy: metrics.accepted > 0 ? metrics.acceptedCorrect / metrics.accepted : 0,
+    abstentionRate: metrics.examples > 0 ? metrics.abstained / metrics.examples : 0
+  });
+}
+
+function freezeEvaluationGroups(
+  groups: Readonly<Record<string, MutableEvaluationMetrics>>
+): Readonly<Record<string, NarrativeNeuralEvaluationMetrics>> {
+  return Object.freeze(Object.fromEntries(
+    Object.entries(groups).sort(([left], [right]) => left.localeCompare(right))
+      .map(([key, metrics]) => [key, freezeEvaluationMetrics(metrics)])
+  ));
 }
 
 export class NarrativeNeuralEngine {
@@ -383,46 +458,62 @@ export class NarrativeNeuralEngine {
       abstained: best.probability < threshold });
   }
 
-  evaluate(examples: readonly NarrativeNeuralExample[]): Readonly<{
-    examples: number; correct: number; accuracy: number;
-    byTask: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
-    byLanguage: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
-    byVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
-    byLanguageVariant: Readonly<Record<string, { examples: number; correct: number; accuracy: number }>>;
-  }> {
+  evaluate(
+    examples: readonly NarrativeNeuralExample[],
+    options: NarrativeNeuralEvaluationOptions = {}
+  ): NarrativeNeuralEvaluationReport {
     invariant(Array.isArray(examples), "La evaluación debe ser una lista.");
+    invariant(options !== null && typeof options === "object" && !Array.isArray(options),
+      "Las opciones de evaluación deben ser un objeto.");
+    const threshold = options.abstentionThreshold ?? 0;
+    invariant(Number.isFinite(threshold) && threshold >= 0 && threshold <= 1,
+      "abstentionThreshold debe estar entre 0 y 1.");
+
     const ids = new Set<string>();
     const trainingWorkHashes = new Set(this.#artifact.trainingWorkHashes);
-    const byTask: Record<string, { examples: number; correct: number; accuracy: number }> = {};
-    const byLanguage: Record<string, { examples: number; correct: number; accuracy: number }> = {};
-    const byVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
-    const byLanguageVariant: Record<string, { examples: number; correct: number; accuracy: number }> = {};
-    let correct = 0;
-    const update = (target: Record<string, { examples: number; correct: number; accuracy: number }>,
-      key: string, matched: boolean) => {
-      const stats = target[key] ?? { examples: 0, correct: 0, accuracy: 0 };
-      stats.examples += 1;
-      if (matched) stats.correct += 1;
-      stats.accuracy = stats.correct / stats.examples;
-      target[key] = stats;
+    const byTask: Record<string, MutableEvaluationMetrics> = {};
+    const byLanguage: Record<string, MutableEvaluationMetrics> = {};
+    const byVariant: Record<string, MutableEvaluationMetrics> = {};
+    const byLanguageVariant: Record<string, MutableEvaluationMetrics> = {};
+    const byTaskLanguageVariant: Record<string, MutableEvaluationMetrics> = {};
+    const overall = createMutableEvaluationMetrics();
+
+    const update = (target: Record<string, MutableEvaluationMetrics>, key: string,
+      matched: boolean, abstained: boolean) => {
+      const metrics = target[key] ?? createMutableEvaluationMetrics();
+      updateEvaluationMetrics(metrics, matched, abstained);
+      target[key] = metrics;
     };
+
     for (const example of examples) {
       validateExample(example);
       invariant(example.provenance.split !== "train", "La evaluación no admite ejemplos de entrenamiento.");
       const workHash = stableHash(example.provenance.workId).toString(16).padStart(8, "0");
       invariant(!trainingWorkHashes.has(workHash),
         "Fuga entre entrenamiento y evaluación: la obra " + example.provenance.workId + " ya aparece en entrenamiento.");
-      invariant(!ids.has(example.id), "ID de evaluación duplicado: " + example.id); ids.add(example.id);
-      const prediction = this.predict(example.task, example.text, 0);
+      invariant(!ids.has(example.id), "ID de evaluación duplicado: " + example.id);
+      ids.add(example.id);
+
+      const prediction = this.predict(example.task, example.text, threshold);
       const matched = prediction.label === example.label;
-      if (matched) correct += 1;
-      update(byTask, example.task, matched);
-      update(byLanguage, example.language, matched);
-      update(byVariant, example.variant, matched);
-      update(byLanguageVariant, example.language + "/" + example.variant, matched);
+      updateEvaluationMetrics(overall, matched, prediction.abstained);
+      update(byTask, example.task, matched, prediction.abstained);
+      update(byLanguage, example.language, matched, prediction.abstained);
+      update(byVariant, example.variant, matched, prediction.abstained);
+      update(byLanguageVariant, example.language + "/" + example.variant, matched, prediction.abstained);
+      update(byTaskLanguageVariant, JSON.stringify([example.task, example.language, example.variant]),
+        matched, prediction.abstained);
     }
-    return deepFreeze({ examples: examples.length, correct, accuracy: examples.length ? correct / examples.length : 0,
-      byTask, byLanguage, byVariant, byLanguageVariant });
+
+    return deepFreeze({
+      ...freezeEvaluationMetrics(overall),
+      abstentionThreshold: threshold,
+      byTask: freezeEvaluationGroups(byTask),
+      byLanguage: freezeEvaluationGroups(byLanguage),
+      byVariant: freezeEvaluationGroups(byVariant),
+      byLanguageVariant: freezeEvaluationGroups(byLanguageVariant),
+      byTaskLanguageVariant: freezeEvaluationGroups(byTaskLanguageVariant)
+    });
   }
 
   /** Exporta solo arquitectura, pesos y metadatos agregados; nunca ejemplos ni textos. */

@@ -30,7 +30,7 @@ test("continues recurrent context from one chapter snapshot into the next", () =
   const firstStart = firstText.indexOf("Mara");
   const first = classifyNarrativeEvidenceWithSequenceContext({
     snapshot: { projectId: "p", documentId: "chapter-1", revision: 1, language: "es", sourceFormat: "txt", text: firstText },
-    engine,
+    engine, continuityId: "story-1",
     units: [{
       unitId: "chapter-1-character", task: "character",
       evidence: { projectId: "p", documentId: "chapter-1", revision: 1,
@@ -41,7 +41,7 @@ test("continues recurrent context from one chapter snapshot into the next", () =
   const secondStart = secondText.indexOf("recordó");
   const second = classifyNarrativeEvidenceWithSequenceContext({
     snapshot: { projectId: "p", documentId: "chapter-2", revision: 1, language: "es", sourceFormat: "txt", text: secondText },
-    engine, initialState: first.state,
+    engine, initialState: first.state, continuityId: "story-1",
     units: [{
       unitId: "chapter-2-memory", task: "memory",
       evidence: { projectId: "p", documentId: "chapter-2", revision: 1,
@@ -65,7 +65,7 @@ test("rejects evidence supplied out of narrative order", () => {
   });
   assert.throws(() => classifyNarrativeEvidenceWithSequenceContext({
     snapshot: { projectId: "p", documentId: "d", revision: 1, language: "es", sourceFormat: "txt", text },
-    engine,
+    engine, continuityId: "story-1",
     units: [
       { unitId: "later", task: "event", evidence: makeEvidence(9, 17) },
       { unitId: "earlier", task: "event", evidence: makeEvidence(0, 7) }

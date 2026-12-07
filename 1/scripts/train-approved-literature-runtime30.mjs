@@ -230,6 +230,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const neuralTrainingDocuments=[];
  const specialistTrainingDocuments=[];
  const neuralHoldoutDocuments=[];
+ const eltecRomHoldoutDocuments=[];
  const probeSamples=new Map();
  const holdoutSamples=new Map();
  const languageSeen=new Set();
@@ -274,7 +275,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    let heldOutSegments=split?split.holdoutSegments.map(segment=>segment.join("")):[];
    if(wholeWorkHoldout){
     heldOutSegments=[sample];
-    neuralHoldoutDocuments.push({sourceId:sourceVersionId+"@whole-work-holdout",languageTag:source.languageBase,text:sample});
+    eltecRomHoldoutDocuments.push({sourceId:sourceVersionId+"@whole-work-holdout",languageTag:source.languageBase,text:sample});
     eltecRomHoldoutWorkIds.push(source.sourceId);
    }else if(wholeWorkTraining){
     eltecRomTrainingWorkIds.push(source.sourceId);
@@ -420,6 +421,13 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  selectedNeuralDocuments.length=0;
  const neuralHoldoutEvaluation=evaluateRuntime30NeuralModel(neuralCheckpoint,neuralHoldoutDocuments);
  const neuralHoldoutVocabularyCoverage=evaluateRuntime30NeuralVocabularyCoverage(neuralCheckpoint,neuralHoldoutDocuments);
+ const eltecRomEvaluationSourceIds=new Set(eltecRomHoldoutDocuments.map(document=>document.sourceId));
+ const eltecRomDocumentHoldoutEvaluation=eltecRomHoldoutDocuments.length>0
+  ?evaluateRuntime30NeuralModel(neuralCheckpoint,eltecRomHoldoutDocuments,{authorizedEvaluationSourceIds:eltecRomEvaluationSourceIds,requireDisjointSources:true})
+  :null;
+ const eltecRomDocumentHoldoutVocabularyCoverage=eltecRomHoldoutDocuments.length>0
+  ?evaluateRuntime30NeuralVocabularyCoverage(neuralCheckpoint,eltecRomHoldoutDocuments,{authorizedEvaluationSourceIds:eltecRomEvaluationSourceIds,requireDisjointSources:true})
+  :null;
  dependencies.onProgress?.(Object.freeze({event:"neural-training-completed",languageCount:neuralCheckpoint.languageTags.length,trainingExamples:neuralCheckpoint.training.examples,epochs:neuralCheckpoint.epochs,finalLoss:neuralCheckpoint.training.finalLoss,holdoutExamples:neuralHoldoutEvaluation.examples,holdoutNll:neuralHoldoutEvaluation.meanNegativeLogLikelihood}));
  neuralHoldoutDocuments.length=0;
  const previousSpecialistLedger=new Set((previousCheckpointBundle?.sourceLedger??[]).map(item=>item.sourceVersionId));
@@ -689,6 +697,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    disjointWorkIds:eltecRomHoldoutWorkIds.every(sourceId=>!eltecRomTrainSet.has(sourceId)),
    holdoutSourceIds:eltecRomHoldoutWorkIds
   },
+  eltecRomIndependentNeuralEvaluation:eltecRomDocumentHoldoutEvaluation,
+  eltecRomIndependentVocabularyCoverage:eltecRomDocumentHoldoutVocabularyCoverage,
   holdoutSplit:{
    strategy:"source-specific split: ELTeC-rom uses whole-work holdout; other approved works retain interleaved contiguous-block holdout",
    blockCount:16,holdoutEvery:4,trainingFraction:0.75,holdoutFraction:0.25,

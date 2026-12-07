@@ -100,11 +100,66 @@ function rng(seed: number): () => number {
   let state = seed >>> 0 || 1;
   return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
 }
-function permittedNarrativeCorpusLicense(licenseId:string):boolean{
-  return licenseId === "CC0-1.0" || licenseId.toLowerCase() === "public-domain";
+function permittedNarrativeCorpusLicense(licenseId: string): boolean {
+  const normalized = licenseId.trim().toLowerCase();
+  return Boolean(normalized) &&
+    !/unknown|unverified|proprietary|non[-_ ]?commercial|no[-_ ]?derivatives|cc[-_ ]?by[-_ ]?(nc|nd)/u.test(normalized);
 }
-function excludedNarrativeCorpusSource(sourceId:string):boolean{
-  return /common[\s_-]?voice|mozilla/iu.test(sourceId);
+function excludedNarrativeCorpusSource(sourceId: string): boolean {
+  return /common[\s_-]?voice|mozilla|litbank|story[\s_-]?spark\s?qa/iu.test(sourceId);
+}
+function hasRightsReviewedExternalManifest(example: NarrativeNeuralExample): boolean {
+  const external = example as NarrativeNeuralExample & {
+    rightsManifest?: {
+      readonly textLicenseId?: string;
+      readonly annotationLicenseId?: string;
+      readonly jurisdiction?: string;
+      readonly provider?: string;
+      readonly permissions?: { readonly training?: boolean; readonly evaluation?: boolean; readonly commercialUse?: boolean };
+      readonly privacyReview?: { readonly status?: string };
+      readonly rightsLayers?: readonly {
+        readonly layer?: string;
+        readonly licenseId?: string;
+        readonly evidenceUrl?: string;
+        readonly permissions?: { readonly training?: boolean; readonly evaluation?: boolean; readonly commercialUse?: boolean };
+        readonly rightsReview?: { readonly status?: string; readonly jurisdiction?: string; readonly evidenceUrl?: string };
+      }[];
+    };
+    annotationProvenance?: {
+      readonly licenseId?: string;
+      readonly rightsVerified?: boolean;
+      readonly rightsEvidenceUrl?: string;
+      readonly method?: string;
+      readonly reviewerReference?: string;
+      readonly reviewedAt?: string;
+    };
+  };
+  const manifest = external.rightsManifest;
+  const annotation = external.annotationProvenance;
+  if (!manifest || manifest.textLicenseId !== example.provenance.licenseId ||
+      !manifest.annotationLicenseId || !annotation || manifest.annotationLicenseId !== annotation.licenseId ||
+      annotation.rightsVerified !== true || !annotation.method?.trim() || !annotation.reviewerReference?.trim() ||
+      !/^https:\/\//u.test(annotation.rightsEvidenceUrl ?? "") ||
+      !manifest.permissions || manifest.permissions.training !== true ||
+      manifest.permissions.evaluation !== true || manifest.permissions.commercialUse !== true ||
+      manifest.privacyReview?.status !== "approved" ||
+      !Array.isArray(manifest.rightsLayers) || manifest.rightsLayers.length < 4 ||
+      excludedNarrativeCorpusSource(manifest.provider ?? "")) return false;
+  const layers = manifest.rightsLayers;
+  const reviewed = layers.every(layer =>
+    typeof layer.licenseId === "string" && permittedNarrativeCorpusLicense(layer.licenseId) ||
+    layer.layer === "annotation" && layer.licenseId === "project-owned-internal"
+  );
+  const approvals = layers.every(layer => layer.permissions?.training === true &&
+    layer.permissions.evaluation === true && layer.permissions.commercialUse === true &&
+    layer.rightsReview?.status === "approved" &&
+    layer.rightsReview.jurisdiction === manifest.jurisdiction &&
+    /^https:\/\//u.test(layer.rightsReview.evidenceUrl ?? ""));
+  return reviewed && approvals &&
+    layers.some(layer => layer.layer === "text" && layer.licenseId === manifest.textLicenseId) &&
+    layers.some(layer => layer.layer === "underlying-work") &&
+    layers.some(layer => ["edition", "translation", "transcription"].includes(layer.layer ?? "")) &&
+    layers.some(layer => layer.layer === "annotation" && layer.licenseId === manifest.annotationLicenseId);
 }
 function validate(example: NarrativeNeuralExample, split: "train" | "calibration" | "evaluation"): void {
   invariant(example && typeof example === "object", "Ejemplo secuencial inválido.");
@@ -132,8 +187,9 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
   }
   if (example.provenance.origin === "external-corpus") {
     invariant(permittedNarrativeCorpusLicense(example.provenance.licenseId) &&
-      !excludedNarrativeCorpusSource(example.provenance.sourceId),
-      "Corpus externo bloqueado: licencia no admitida para entrenamiento o Common Voice/Mozilla excluidos.");
+      !excludedNarrativeCorpusSource(example.provenance.sourceId) &&
+      hasRightsReviewedExternalManifest(example),
+      "Corpus externo bloqueado: falta revisión independiente de derechos por capa o la fuente está excluida.");
     invariant(example.provenance.rightsVerified &&
       typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
       "Corpus externo bloqueado: faltan derechos, licencia o evidencia HTTPS.");

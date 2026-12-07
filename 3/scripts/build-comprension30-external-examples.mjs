@@ -265,7 +265,7 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
 
 export async function writePrivateExternalExamples({ output = join(outputDirectory, "examples.jsonl"), now = () => new Date() } = {}) {
   const built = await buildLitBankExternalExamples({ now });
-  await mkdir(dirname(output), { recursive: true });
+  await mkdir(dirname(output), { recursive: true, mode: 0o700 });
   await writeFile(output, built.examples.map(example => JSON.stringify(example)).join("\n") + "\n", { mode: 0o600 });
   await writeFile(join(dirname(output), "admission-report.json"), JSON.stringify(built.report, null, 2) + "\n", { mode: 0o600 });
   return { path: output, reportPath: join(dirname(output), "admission-report.json"), report: built.report };

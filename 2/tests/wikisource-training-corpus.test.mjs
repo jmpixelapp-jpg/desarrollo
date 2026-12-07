@@ -244,9 +244,9 @@ test("DATA-182 bloquea si cambia la licencia de transcripción desde la revisió
       manifestPath, datasetVersion: "2026-12-04", outputRoot: join(root, "private"),
       catalog, fetchImpl, minCodePoints: 20, delayMs: 0
     }),
-    /licencia de transcripción observada no coincide/u
+    /expectedTranscriptionLicenseId compatible y revisada/u
   );
-  assert.equal(calls.length, 1, "no debe descargar HTML con una licencia distinta");
+  assert.equal(calls.length, 0, "una licencia de transcripción distinta de CC0 debe bloquearse antes de cualquier petición de red");
 });
 
 test("DATA-182 exige los tres pins revisados antes de hacer solicitudes de red", async t => {

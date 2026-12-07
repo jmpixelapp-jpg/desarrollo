@@ -207,3 +207,36 @@ test("binds persistent narrative memory to the exact trained checkpoint, not onl
   assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state),/no corresponde a este modelo/u);
   assert.throws(()=>second.predictFromMemoryState("memory",state),/incompatible con el checkpoint/u);
 });
+
+
+test("trains BPTT with ordered prior narrative fragments and isolates each work",()=>{
+  const orderedTrain=train.map((row,index)=>{
+    const continuityId=index%2===0?"story-train-a":"story-train-b";
+    return {...row,provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)}};
+  });
+  const model=NarrativeNeuralSequenceEngine.train(orderedTrain,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:301207
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.continuityGroups,2);
+  assert.equal(report.continuityExamples,16);
+  assert.equal(report.maximumContinuityDepth,8);
+  const orderedHoldout=holdout.map((row,index)=>{
+    const continuityId=index%2===0?"story-test-a":"story-test-b";
+    return {...row,provenance:{...row.provenance,workId:continuityId},
+      continuity:{continuityId,sequenceIndex:Math.floor(index/2)}};
+  });
+  const metrics=model.evaluate(orderedHoldout);
+  assert.equal(metrics.examples,16);
+  assert.equal(metrics.byTask.coherence.examples,2);
+});
+
+test("rejects continuity metadata that attempts to join a different source work",()=>{
+  const malformed=train.map((row,index)=>index===0?{
+    ...row,continuity:{continuityId:"different-story",sequenceIndex:0}
+  }:row);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(malformed,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301208
+  }),/continuidad narrativa/u);
+});

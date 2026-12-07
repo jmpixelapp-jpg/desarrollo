@@ -2850,3 +2850,13 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Commits en main: 760ae693285ac082aeee36a19e76a74c80dc6469 (adquisición) y 9f8cb7ad29fcac4ba38ac82554f630e4b9434bc3 (regresión).
 - Se solicitó además reintentar el job de adquisición que falló por red; esa nueva tentativa seguía ejecutándose al registrar esta entrada. La nueva política debe pasar CI y un ciclo completo antes de considerarse validada.
 - Alcance: mejora la resiliencia de adquisición; no relaja la allowlist ni permite omitir obras fallidas. El entrenamiento solo se declara completo si todas las fuentes exigidas pasan validación y los motores terminan sus métricas.
+
+
+## 2026-12-07 — validación de semilla y reproducibilidad del motor neuronal
+
+- El motor propio de siguiente grafema inicializa sus parámetros con un PRNG determinista basado en `seed`. La implementación convertía el valor a entero mediante operadores bitwise, pero no comprobaba que la entrada fuese un entero seguro; esto permitía valores inválidos que podían comprometer la reproducibilidad o producir metadatos incompatibles con el validador del checkpoint.
+- Se añadió un rechazo explícito antes de la inicialización si `seed` no satisface `Number.isSafeInteger`. La prueba cubre `NaN`, infinito positivo, decimal y entero mayor que `Number.MAX_SAFE_INTEGER`.
+- Commits: `5bf89f5cebf27081a74d00b2cf5f83e3ef9495b3` (código) y `0dee7d5490493d417dbe882101e883c06bfd2b72` (prueba).
+- El build y la suite `test:runtime30:engines` deben ejecutarse en CI para cerrar la validación; no se declara la corrección verificada hasta entonces.
+- La ejecución privada de adquisición/entrenamiento #47733994670 seguía activa en el último chequeo, con checkout anterior a este cambio. No puede validar este commit ni se publican métricas nuevas mientras no termine.
+- Se mantiene el criterio de separar entrenamiento autosupervisado de evaluación lingüística: la pérdida de siguiente grafema mide la tarea de predicción, no comprensión semántica, sintáctica o pragmática.

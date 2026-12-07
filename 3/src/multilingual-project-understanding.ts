@@ -341,7 +341,7 @@ export function understandMultilingualProject(input: {
     if (neuralReport) {
       const snapshotHash = createHash("sha256").update(snapshot.text, "utf8").digest("hex");
       if (neuralReport.revision !== snapshot.revision || neuralReport.language !== snapshot.language ||
-          neuralReport.sourceTextSha256 !== snapshotHash) {
+          neuralReport.variantTag !== snapshot.variantTag || neuralReport.sourceTextSha256 !== snapshotHash) {
         throw new RangeError("El informe neuronal no corresponde al snapshot exacto del proyecto.");
       }
       report = neuralReport;

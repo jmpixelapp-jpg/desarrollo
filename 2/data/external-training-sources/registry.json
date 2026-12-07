@@ -165,6 +165,33 @@
         "coverageSemantics": "catalog-evidence-only-not-import-receipt",
         "verifiedPublishedLocales": [
           {
+            "languageTag": "cs",
+            "baseLanguage": "cs",
+            "title": "Common Voice Scripted Speech 27.0 - Czech",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5wz04e00eenq07xy4d6rhz",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wz04e00eenq07xy4d6rhz",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "5.57 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "el",
+            "baseLanguage": "el",
+            "title": "Common Voice Scripted Speech 27.0 - Greek",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu62fru800nko107kvyi4hrc",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "772.78 MB",
+            "validatedSentenceCount": 8950,
+            "imported": false
+          },
+          {
             "languageTag": "en",
             "baseLanguage": "en",
             "title": "Common Voice Scripted Speech 27.0 - English",
@@ -177,6 +204,48 @@
             "packageSize": "88.43 GB",
             "validatedSentenceCount": 1682617,
             "imported": false
+          },
+          {
+            "languageTag": "fa",
+            "baseLanguage": "fa",
+            "title": "Common Voice Scripted Speech 27.0 - Persian",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5xazgy00finq074vaqo1b3",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "10.46 GB",
+            "imported": false,
+            "validatedSentenceCount": 354991
+          },
+          {
+            "languageTag": "it",
+            "baseLanguage": "it",
+            "title": "Common Voice Scripted Speech 27.0 - Italian",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5xagm300dyo1075qdhf20m",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "9.82 GB",
+            "imported": false,
+            "validatedSentenceCount": 926048
+          },
+          {
+            "languageTag": "ja",
+            "baseLanguage": "ja",
+            "title": "Common Voice Scripted Speech 27.0 - Japanese",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5xbhnf00fmnq07z9p3aa70",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "14.36 GB",
+            "imported": false,
+            "validatedSentenceCount": 51552
           },
           {
             "languageTag": "nb-NO",
@@ -202,34 +271,6 @@
             "release": "v27.0",
             "verifiedAt": "2026-12-03",
             "packageSize": "38.95 MB",
-            "imported": false
-          },
-          {
-            "languageTag": "th",
-            "baseLanguage": "th",
-            "title": "Common Voice Scripted Speech 27.0 - Thai",
-            "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
-            "license": "CC0-1.0",
-            "release": "v27.0",
-            "verifiedAt": "2026-12-03",
-            "packageSize": "8.38 GB",
-            "validatedSentenceCount": 64491,
-            "imported": false
-          },
-          {
-            "languageTag": "zh-TW",
-            "baseLanguage": "zh",
-            "title": "Common Voice Scripted Speech 27.0 - Chinese (Taiwan)",
-            "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5wkw5i00c6o107jnm3t51u",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wkw5i00c6o107jnm3t51u",
-            "license": "CC0-1.0",
-            "release": "v27.0",
-            "verifiedAt": "2026-12-07",
-            "packageSize": "2.96 GB",
-            "validatedSentenceCount": 20866,
             "imported": false
           },
           {
@@ -261,48 +302,6 @@
             "validatedSentenceCount": 48313
           },
           {
-            "languageTag": "ja",
-            "baseLanguage": "ja",
-            "title": "Common Voice Scripted Speech 27.0 - Japanese",
-            "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5xbhnf00fmnq07z9p3aa70",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70",
-            "license": "CC0-1.0",
-            "release": "v27.0",
-            "verifiedAt": "2026-12-07",
-            "packageSize": "14.36 GB",
-            "imported": false,
-            "validatedSentenceCount": 51552
-          },
-          {
-            "languageTag": "it",
-            "baseLanguage": "it",
-            "title": "Common Voice Scripted Speech 27.0 - Italian",
-            "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5xagm300dyo1075qdhf20m",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m",
-            "license": "CC0-1.0",
-            "release": "v27.0",
-            "verifiedAt": "2026-12-07",
-            "packageSize": "9.82 GB",
-            "imported": false,
-            "validatedSentenceCount": 926048
-          },
-          {
-            "languageTag": "fa",
-            "baseLanguage": "fa",
-            "title": "Common Voice Scripted Speech 27.0 - Persian",
-            "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5xazgy00finq074vaqo1b3",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3",
-            "license": "CC0-1.0",
-            "release": "v27.0",
-            "verifiedAt": "2026-12-07",
-            "packageSize": "10.46 GB",
-            "imported": false,
-            "validatedSentenceCount": 354991
-          },
-          {
             "languageTag": "ta",
             "baseLanguage": "ta",
             "title": "Common Voice Scripted Speech 27.0 - Tamil",
@@ -313,6 +312,20 @@
             "release": "v27.0",
             "verifiedAt": "2026-12-07",
             "packageSize": "8.58 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "th",
+            "baseLanguage": "th",
+            "title": "Common Voice Scripted Speech 27.0 - Thai",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-03",
+            "packageSize": "8.38 GB",
+            "validatedSentenceCount": 64491,
             "imported": false
           },
           {
@@ -329,16 +342,17 @@
             "imported": false
           },
           {
-            "languageTag": "cs",
-            "baseLanguage": "cs",
-            "title": "Common Voice Scripted Speech 27.0 - Czech",
+            "languageTag": "zh-TW",
+            "baseLanguage": "zh",
+            "title": "Common Voice Scripted Speech 27.0 - Chinese (Taiwan)",
             "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5wz04e00eenq07xy4d6rhz",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wz04e00eenq07xy4d6rhz",
+            "datasetId": "cmu5wkw5i00c6o107jnm3t51u",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wkw5i00c6o107jnm3t51u",
             "license": "CC0-1.0",
             "release": "v27.0",
             "verifiedAt": "2026-12-07",
-            "packageSize": "5.57 GB",
+            "packageSize": "2.96 GB",
+            "validatedSentenceCount": 20866,
             "imported": false
           }
         ],

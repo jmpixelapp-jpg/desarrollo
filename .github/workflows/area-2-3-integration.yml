@@ -56,14 +56,14 @@ jobs:
           npm run build --prefix 3
 
       - name: Prepare DATA-101 and mine CJK unresolved sequences with document holdout
-        if: false # Corpus acquisition/mining workflows remain disabled under the reference-only owner policy.
+        if: false # Heavy corpus preparation/mining is excluded from routine PR integration and run as an explicit reviewed batch.
         run: |
           npm run prepare:cjk-residual-supplement --prefix 2
           npm run prepare:cjk-regional-supplement --prefix 2
           npm run mine:cjk-residual-candidates --prefix 2
 
       - name: Acquire DATA-110 community service writings across 30 base languages
-        if: false # DATA-110 external/community writing acquisition is not authorized by the current owner policy.
+        if: false # DATA-110 content preparation is managed as an explicit batch, not generated on every PR.
         run: npm run prepare:original-community-service-stories-30 --prefix 2
 
       - name: Prepare the private original-source intake workspace (30 languages / 97 tags / 194 slots)
@@ -87,7 +87,7 @@ jobs:
 
       - name: Export privacy-safe DATA-149 human acquisition queue
         id: human_acquisition_queue
-        if: false # Human acquisition queue export is not part of reference-only development.
+        if: false # The creator/intake queue is operator-private and is not exported from generic PR CI.
         run: |
           npm run report:human-acquisition-queue --prefix 2 -- --project-id motor-literario --workspace 2/.private-source-intake-v2 --format csv --output "$RUNNER_TEMP/area2-human-acquisition-queue.csv"
 
@@ -125,9 +125,50 @@ jobs:
           }));
           NODE
 
-      - name: External corpus overlap audit (retired by reference-only owner policy)
-        if: false # External third-party corpus audits/imports are not authorized under OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03.
-        run: npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report
+      - name: Audit approved external corpus overlap with owned writings (aggregate only)
+        id: external_overlap
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: |
+          set +e
+          npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report > "$RUNNER_TEMP/area2-cross-source-overlap.json"
+          audit_code=$?
+          set -e
+          if [ "$audit_code" -ne 0 ] && [ "$audit_code" -ne 3 ]; then
+            cat "$RUNNER_TEMP/area2-cross-source-overlap.json" || true
+            echo "DATA-134 overlap audit failed with exit code $audit_code." >&2
+            exit "$audit_code"
+          fi
+          node --input-type=module - "$RUNNER_TEMP/area2-cross-source-overlap.json" <<'NODE'
+          import { appendFileSync, readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const summary = {
+            status: report.status,
+            ownedDocuments: report.inventory.ownedDocumentCount,
+            externalPreparedFiles: report.inventory.externalPreparedFileCount,
+            externalRecords: report.inventory.externalRecordCount,
+            exactMatchPairs: report.overlap.exactMatchPairs,
+            embeddedSentenceCandidatePairs: report.overlap.embeddedSentenceCandidatePairs,
+            sourceTextsIncluded: report.privacy.sourceTextsIncluded,
+            identifiersIncluded: report.privacy.ownedDocumentIdsIncluded ||
+              report.privacy.externalDocumentIdsIncluded || report.privacy.sourceRecordIdsIncluded,
+            individualHashesIncluded: report.privacy.individualTextHashesIncluded,
+            gateEffect: report.policy.gateEffect
+          };
+          console.log(JSON.stringify(summary, null, 2));
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            "## DATA-134 — auditoría agregada de solapamiento\n\n" +
+            "- Estado: **" + report.status + "**\n" +
+            "- Escritos propios: " + report.inventory.ownedDocumentCount + "\n" +
+            "- Registros externos preparados: " + report.inventory.externalRecordCount + "\n" +
+            "- Coincidencias exactas candidatas: " + report.overlap.exactMatchPairs + "\n" +
+            "- Frases incrustadas candidatas: " + report.overlap.embeddedSentenceCandidatePairs + "\n" +
+            "- Texto/IDs/hashes individuales expuestos: **no**\n" +
+            "- Efecto sobre gates e inventario DATA-30: ninguno\n" +
+            "- Sin corpus privado: **no evaluado**, no equivale a ausencia de solapamiento.\n\n");
+          NODE
+          if [ "$audit_code" -eq 3 ]; then
+            echo "::warning::DATA-134 encontró coincidencias candidatas que requieren revisión manual; no las clasifica automáticamente como contaminación."
+          fi
 
       - name: Run Folder 2 unit suite
         if: ${{ always() && steps.build_area2.outcome == 'success' }}

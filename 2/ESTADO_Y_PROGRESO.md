@@ -2353,3 +2353,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Workflow transversal `47617243826`: build independiente de Áreas 1, 2 y 3; suites **2.344 + 9 guardas + 1.314 + 2.874 + 34 integraciones**, todas aprobadas, sin fallos.
 - El intake externo ahora distingue las autorizaciones: Common Voice v27.0 solo texto CC0 por locale; Wikisource con revisión por obra/jurisdicción y pin exacto. PleIAs full-text sigue bloqueado por límite técnico y Tatoeba histórico no se reutiliza.
 - La suite no acredita que se haya descargado Common Voice en esta tanda. El código de adquisición está habilitado bajo sus guards source-specific, pero aún requiere el release local y el manifiesto CC0 exacto por locale. Los corpus externos no cuentan como originales propios ni cobertura de los 194 slots.
+## DATA-241 — estado de implementación (2026-12-07)
+- **Implementación:** importador ELTeC-ROM y manifiesto de 95 archivos fijados en una rama aislada.
+- **Integridad prevista:** pin commit/tree, Git blob por archivo, UTF-8, metadatos TEI, CC BY 4.0, SHA-256 del original y del texto extraído.
+- **Privacidad:** texto JSONL solo en workspace privado ignorado por Git; informes agregados sin texto fuente.
+- **Cobertura:** candidato externo rumano base `ro` únicamente. Sin impacto en inventario original DATA-30 y sin inferencia de tags regionales.
+- **Validación:** pruebas añadidas; pendientes de ejecución CI. Adquisición real completa todavía no ejecutada; no contabilizar documentos adquiridos o entrenados.
+- **Próximo paso:** revisar CI, corregir fallos, ejecutar adquisición acotada y luego lote completo.

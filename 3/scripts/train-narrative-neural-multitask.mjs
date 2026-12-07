@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration } from "../dist/narrative-neural-calibration-scoring.js";
+import { loadRightsReviewedNarrativePackage } from "./narrative-external-package-loader.mjs";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 
@@ -20,8 +21,9 @@ if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new 
 const originalPartitionCounts=docs.reduce((counts,doc)=>{counts[doc.partition]=(counts[doc.partition]??0)+1;return counts;},{});
 const splitDocs=rebalanceArea2OriginalWritingSplits(docs);
 const projectExamples=splitDocs.flatMap(annotateArea2OriginalWriting);
-const externalExamples=[];
-const externalAdmissionReport=null;
+const admittedExternal=await loadRightsReviewedNarrativePackage(process.env.COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL);
+const externalExamples=admittedExternal.examples;
+const externalAdmissionReport=admittedExternal.report;
 const examples=[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");

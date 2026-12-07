@@ -62,6 +62,61 @@ function freezeGroups(groups: Map<string, MutableGroup>): Readonly<Record<string
   return Object.freeze(result);
 }
 
+export interface NarrativeNeuralTrainingPairSufficiency {
+  readonly exactLanguageVariantPairs: number;
+  readonly minimumExamplesPerPair: number;
+  readonly medianExamplesPerPair: number;
+  readonly maximumExamplesPerPair: number;
+  readonly pairsBelowTenExamples: number;
+  readonly minimumIndependentWorksPerPair: number;
+  readonly medianIndependentWorksPerPair: number;
+  readonly maximumIndependentWorksPerPair: number;
+  readonly pairsBelowTwoIndependentWorks: number;
+  readonly pairsBelowEightIndependentWorks: number;
+  readonly pairsWithAtLeastEightIndependentWorks: number;
+  readonly lowestIndependentWorkCoveragePairs: readonly {
+    readonly pair: string; readonly examples: number; readonly works: number;
+  }[];
+}
+function median(values: readonly number[]): number {
+  if (!values.length) return 0;
+  const middle = Math.floor(values.length / 2);
+  return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+}
+/** Reports whether each exact locale has enough independent source works, not merely task rows. */
+export function summarizeNarrativeNeuralTrainingPairSufficiency(
+  byLanguageVariant: Readonly<Record<string, NarrativeNeuralCoverageGroup>>
+): NarrativeNeuralTrainingPairSufficiency {
+  if (!byLanguageVariant || typeof byLanguageVariant !== "object" || Array.isArray(byLanguageVariant)) {
+    throw new TypeError("Se requiere cobertura agregada por pareja idioma/variante.");
+  }
+  const pairs = Object.entries(byLanguageVariant)
+    .map(([pair, group]) => {
+      if (!pair.trim() || !group || !Number.isSafeInteger(group.examples) || group.examples < 0 ||
+          !Number.isSafeInteger(group.works) || group.works < 0) {
+        throw new TypeError("Cobertura por pareja idioma/variante inválida.");
+      }
+      return Object.freeze({ pair, examples: group.examples, works: group.works });
+    })
+    .sort((a, b) => a.works - b.works || a.examples - b.examples || a.pair.localeCompare(b.pair));
+  const exampleCounts = pairs.map(group => group.examples).sort((a, b) => a - b);
+  const workCounts = pairs.map(group => group.works).sort((a, b) => a - b);
+  return Object.freeze({
+    exactLanguageVariantPairs: pairs.length,
+    minimumExamplesPerPair: exampleCounts[0] ?? 0,
+    medianExamplesPerPair: median(exampleCounts),
+    maximumExamplesPerPair: exampleCounts.at(-1) ?? 0,
+    pairsBelowTenExamples: pairs.filter(group => group.examples < 10).length,
+    minimumIndependentWorksPerPair: workCounts[0] ?? 0,
+    medianIndependentWorksPerPair: median(workCounts),
+    maximumIndependentWorksPerPair: workCounts.at(-1) ?? 0,
+    pairsBelowTwoIndependentWorks: pairs.filter(group => group.works < 2).length,
+    pairsBelowEightIndependentWorks: pairs.filter(group => group.works < 8).length,
+    pairsWithAtLeastEightIndependentWorks: pairs.filter(group => group.works >= 8).length,
+    lowestIndependentWorkCoveragePairs: Object.freeze(pairs.slice(0, 20))
+  });
+}
+
 /** Returns privacy-safe per-language/variant counts and weak-label class distributions. */
 export function summarizeNarrativeNeuralTrainingCoverage(
   examples: readonly NarrativeNeuralExample[]

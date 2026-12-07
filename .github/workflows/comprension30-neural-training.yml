@@ -1,16 +1,78 @@
 name: COMPRENSIÓN-30 neural multitask training
 
 on:
-  push:
-    branches: [main]
+  pull_request:
     paths:
       - "2/data/original-written-corpus-30/**"
-      - "3/src/narrative-neural-engine.ts"
+      - "2/data/external-narrative-admission/**"
       - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/multilingual-corpus-target-variants.ts"
+      - "3/src/narrative-neural-sequence-evidence-adapter.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-external-weak-supervision.ts"
+      - "3/src/contracts.ts"
+      - "3/src/index.ts"
+      - "3/package.json"
+      - "3/src/multilingual-document-understanding.ts"
+      - "3/src/multilingual-project-understanding.ts"
+      - "3/src/narrative-neural-memory-session.ts"
+      - "3/src/narrative-neural-memory-project-store-adapter.ts"
       - "3/src/narrative-neural-corpus-supervision.ts"
-      - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/train-narrative-neural-sequence-from-external-package.mjs"
+      - "3/scripts/prepare-narrative-neural-weak-external-package.mjs"
+      - "3/src/narrative-neural-external-weak-supervision.ts"
+      - "3/tests/external-reference-material-policy.test.mjs"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-external-package.test.mjs"
+      - "3/tests/narrative-neural-corpus-supervision.test.mjs"
+      - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
+      - "3/tests/narrative-neural-project-memory.integration.test.mjs"
+      - "3/tests/narrative-neural-external-sequence-training.test.mjs"
+      - "3/tests/narrative-neural-external-weak-supervision.test.mjs"
+      - "3/tests/narrative-neural-external-weak-package-script.test.mjs"
+      - "3/tests/narrative-neural-external-weak-supervision.test.mjs"
+      - "3/tests/narrative-neural-memory-session.test.mjs"
+      - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
+      - ".github/workflows/comprension30-private-external-training.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "2/data/original-written-corpus-30/**"
+      - "2/data/external-narrative-admission/**"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/multilingual-corpus-target-variants.ts"
+      - "3/src/narrative-neural-sequence-evidence-adapter.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-external-weak-supervision.ts"
+      - "3/src/contracts.ts"
+      - "3/src/index.ts"
+      - "3/package.json"
+      - "3/src/multilingual-document-understanding.ts"
+      - "3/src/multilingual-project-understanding.ts"
+      - "3/src/narrative-neural-memory-session.ts"
+      - "3/src/narrative-neural-memory-project-store-adapter.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/train-narrative-neural-sequence-from-external-package.mjs"
+      - "3/scripts/prepare-narrative-neural-weak-external-package.mjs"
+      - "3/src/narrative-neural-external-weak-supervision.ts"
+      - "3/tests/external-reference-material-policy.test.mjs"
+      - "3/tests/narrative-neural-external-sequence-training.test.mjs"
+      - "3/tests/narrative-neural-external-weak-supervision.test.mjs"
+      - "3/tests/narrative-neural-external-weak-package-script.test.mjs"
+      - "3/tests/narrative-neural-external-weak-supervision.test.mjs"
+      - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
+      - "3/tests/narrative-neural-sequence-engine.test.mjs"
+      - "3/tests/narrative-neural-external-package.test.mjs"
+      - "3/tests/narrative-neural-corpus-supervision.test.mjs"
+      - "3/tests/multilingual-document-understanding-rnn.integration.test.mjs"
+      - "3/tests/narrative-neural-project-memory.integration.test.mjs"
+      - "3/tests/narrative-neural-memory-session.test.mjs"
+      - "3/tests/narrative-neural-memory-project-store-adapter.test.mjs"
+      - ".github/workflows/comprension30-neural-training.yml"
+      - ".github/workflows/comprension30-private-external-training.yml"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +80,7 @@ permissions:
 
 jobs:
   train-and-evaluate:
-    name: Test and train eight neural capabilities together
+    name: Train eight neural capabilities together
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,17 +92,21 @@ jobs:
       - name: Install TypeScript
         working-directory: 3
         run: npm install --no-audit --no-fund
-      - name: Build and run the complete COMPRENSIÓN-30 test suite
+      - name: Build COMPRENSIÓN-30
+        working-directory: 3
+        run: npm run build
+      - name: Test RNN architecture, calibration isolation and narrative integration
+        working-directory: 3
+        run: node --check scripts/train-narrative-neural-sequence-from-external-package.mjs && node --check scripts/prepare-narrative-neural-weak-external-package.mjs && node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-external-sequence-training.test.mjs tests/narrative-neural-external-weak-supervision.test.mjs tests/narrative-neural-external-weak-package-script.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs tests/narrative-neural-memory-session.test.mjs tests/narrative-neural-memory-project-store-adapter.test.mjs tests/narrative-neural-project-memory.integration.test.mjs
+      - name: Run the complete COMPRENSIÓN-30 project test suite
         working-directory: 3
         run: npm test
-      - name: Train and evaluate the original recurrent model on DATA-77
+      - name: Train DATA-77 with project-original examples only
         run: node 3/scripts/train-narrative-neural-multitask.mjs
-      - name: Upload model checkpoint and aggregate report
+      - name: Publish aggregate training report only
         uses: actions/upload-artifact@v4
         with:
-          name: comprension30-neural-multitask
-          path: |
-            3/artifacts/comprension30-neural-model.json
-            3/artifacts/comprension30-neural-training-report.json
+          name: comprension30-neural-training-report
+          path: 3/artifacts/comprension30-neural-training-report.json
           if-no-files-found: error
           retention-days: 30

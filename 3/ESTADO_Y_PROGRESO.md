@@ -719,3 +719,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Commits: `7d0bb533e3e5358f4ed495749b661cc030966bbf`, `73e1c47642a5fd39e36625631c350a9ee2b6e41a`, `319997bd3286b8a1f5d232a74667bf2a74455a14`.
 - La cobertura es un diagnóstico de etiquetas automáticas débiles, no anotación humana ni comprensión validada. No se cambia `externalExamples=0` en DATA-77.
 - Aún no se ha entregado `2/data/external-narrative-admission/fragments.jsonl`; por tanto no se ha realizado entrenamiento narrativo externo. Los cambios de esta tanda no tienen ejecución CI asociada al HEAD y no se declaran aprobados hasta ejecutar TypeScript y la suite.
+
+## 2026-12-07 — salida operativa de cobertura por locale en entrenamiento privado
+
+- El runner privado de COMPRENSIÓN-30 ahora expone directamente `targetLocaleCoverage` (objetivo 30 idiomas/97 variantes, observadas y ausentes) y `localeTrainingReadiness` (si el split train tiene ambas clases weak para cada una de las ocho tareas, y qué tareas fallan).
+- El resultado ya no obliga a inspeccionar manualmente el informe auxiliar para detectar cobertura incompleta o locales no entrenables.
+- La regresión del pipeline verifica que el runner devuelva la auditoría 30/97 y el estado de preparación del locale del fixture.
+- Commits: `f3bd4c6` (salida del runner), `a5e4a41` (prueba).
+- Los fixtures siguen siendo sintéticos; no son corpus externo. El paquete narrativo privado y la CI del HEAD actual siguen pendientes; no se declara entrenamiento narrativo real ni pruebas ejecutadas.

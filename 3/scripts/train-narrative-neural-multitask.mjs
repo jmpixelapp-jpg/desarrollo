@@ -5,7 +5,7 @@ import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS
 import { scoreNarrativeNeuralCalibration } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
-import { summarizeNarrativeNeuralTrainingCoverage } from "../dist/narrative-neural-training-coverage.js";
+import { summarizeNarrativeNeuralTrainingCoverage, summarizeNarrativeNeuralTrainingPairSufficiency } from "../dist/narrative-neural-training-coverage.js";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
 const corpusDir=join(root,"2/data/original-written-corpus-30");
@@ -37,28 +37,7 @@ for(const work of calibrationWorks)if(trainingWorks.has(work))throw new Error("F
 for(const work of evaluationWorks)if(trainingWorks.has(work)||calibrationWorks.has(work))throw new Error("Fuga train/test o calibration/test por obra: "+work);
 
 const trainingCoverageBreakdown=summarizeNarrativeNeuralTrainingCoverage(training);
-const trainingPairCounts=Object.entries(trainingCoverageBreakdown.byLanguageVariant)
-  .map(([pair,group])=>({pair,examples:group.examples,works:group.works}))
-  .sort((a,b)=>a.examples-b.examples||a.works-b.works||a.pair.localeCompare(b.pair));
-const trainingPairCountValues=trainingPairCounts.map(group=>group.examples);
-const trainingPairWorkValues=trainingPairCounts.map(group=>group.works).sort((a,b)=>a-b);
-const median=(values)=>values.length
-  ? (values.length%2 ? values[(values.length-1)/2] : (values[values.length/2-1]+values[values.length/2])/2)
-  : 0;
-const trainingPairSufficiency={
-  exactLanguageVariantPairs:trainingPairCounts.length,
-  minimumExamplesPerPair:trainingPairCountValues[0]??0,
-  medianExamplesPerPair:median(trainingPairCountValues),
-  maximumExamplesPerPair:trainingPairCountValues.at(-1)??0,
-  pairsBelowTenExamples:trainingPairCounts.filter(group=>group.examples<10).length,
-  minimumIndependentWorksPerPair:trainingPairWorkValues[0]??0,
-  medianIndependentWorksPerPair:median(trainingPairWorkValues),
-  maximumIndependentWorksPerPair:trainingPairWorkValues.at(-1)??0,
-  pairsBelowTwoIndependentWorks:trainingPairCounts.filter(group=>group.works<2).length,
-  pairsBelowEightIndependentWorks:trainingPairCounts.filter(group=>group.works<8).length,
-  pairsWithAtLeastEightIndependentWorks:trainingPairCounts.filter(group=>group.works>=8).length,
-  lowestIndependentWorkCoveragePairs:trainingPairCounts.slice(0,20)
-};
+const trainingPairSufficiency=summarizeNarrativeNeuralTrainingPairSufficiency(trainingCoverageBreakdown.byLanguageVariant);
 const trainingPairs=new Set(training.map(x=>x.language+"/"+x.variant));
 const calibrationSupported=calibration.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
 const evaluationSupported=evaluation.filter(x=>trainingPairs.has(x.language+"/"+x.variant));

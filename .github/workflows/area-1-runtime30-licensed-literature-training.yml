@@ -54,14 +54,14 @@ permissions:
 # commit lands on main. The 45-minute job timeout bounds stale runs; the latest
 # queued run is allowed to execute after the current run finishes.
 concurrency:
-  group: runtime30-approved-literature-training-v5-${{ github.ref }}
+  group: runtime30-approved-literature-training-v6-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   train-real-text-runtime-30:
     name: Acquire all allowlisted works, train private statistical/neural/specialist engines and verify 30 languages
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4

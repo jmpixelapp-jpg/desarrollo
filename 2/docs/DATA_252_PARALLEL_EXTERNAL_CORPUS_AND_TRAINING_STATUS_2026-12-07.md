@@ -69,3 +69,7 @@ Estos documentos fueron creados por el proyecto y no se cuentan como descargas e
 ## Estado
 
 Adquisición y entrenamiento están configurados en frentes paralelos. Tatoeba cuenta con una primera ejecución real y checkpoint experimental, pero la calidad de reconocimiento es insuficiente. Los demás frentes permanecen pendientes de sus resultados finales. El motor no acredita todavía comprensión o razonamiento multilingüe.
+
+## Ajuste de equilibrio para el objetivo de reconocimiento
+
+La distribución por idioma de Tatoeba mostró clases extremadamente escasas (ar 2, ja 2, zh 1, cs 4, no 5) junto a clases con 500 frases. DATA-251 ahora mantiene la adquisición completa para los objetivos secuenciales, pero limita el entrenamiento de reconocimiento a clases con un mínimo de 100 frases y máximo de 200 por clase. Con la distribución anterior, las clases elegibles son bn, en, fr, ru, sv y uk. Esta política queda registrada en `languageRecognitionSampling` del manifiesto y no reduce la cobertura del corpus original ni inventa ejemplos.

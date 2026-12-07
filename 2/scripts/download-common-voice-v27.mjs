@@ -44,16 +44,16 @@ function parseArgs(argv) {
       !Number.isSafeInteger(args.maxTotalBytes) || args.maxTotalBytes < 1 || args.maxTotalBytes > 100_000_000_000) {
     throw new Error("--tags, --run-id seguro y --max-total-bytes positivo son obligatorios.");
   }
-  if (args.tags.length > 14 || new Set(args.tags).size !== args.tags.length) {
-    throw new Error("Tags duplicados o más de 14 tags en una sola ejecución.");
+  if (args.tags.length > 7 || new Set(args.tags).size !== args.tags.length) {
+    throw new Error("Tags duplicados o más de 7 descargas por ejecución; MDC limita a 7 descargas por organización y día.");
   }
   return args;
 }
 
 export function buildDownloadPlan(tags, manifest, registry, catalog) {
   assertArea2ExternalDatasetAllowed("mozilla-common-voice", "text-import");
-  if (!Array.isArray(tags) || tags.length < 1 || tags.length > 14 || new Set(tags).size !== tags.length) {
-    throw new Error("La lista de tags debe ser no vacía, única y contener como máximo 14 elementos.");
+  if (!Array.isArray(tags) || tags.length < 1 || tags.length > 7 || new Set(tags).size !== tags.length) {
+    throw new Error("La lista de tags debe ser no vacía, única y contener como máximo 7 elementos por la cuota diaria del proveedor.");
   }
   if (!registry || registry.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES" ||
       !Array.isArray(registry.sources)) throw new Error("Registro DATA-30 de fuentes externas inválido.");
@@ -230,12 +230,18 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     loadArea2SourceCorpusTargetCatalog()
   ]);
   const plan = buildDownloadPlan(args.tags, manifest, registry, catalog);
-  const apiRoot = resolve(PRIVATE_ROOT, "..", ".private-downloads", "cv27", "archives", args.runId);
-  const root = await realpath(resolve(PRIVATE_ROOT, ".."));
-  if (!within(root, apiRoot)) throw new Error("Ruta de descargas privada inválida.");
-  await mkdir(apiRoot, { recursive: true, mode: 0o700 });
   const canonicalBase = await realpath(resolve(PRIVATE_ROOT, ".."));
-  const canonicalDownloadRoot = await realpath(resolve(canonicalBase, ".private-downloads"));
+  const downloadRoot = resolve(canonicalBase, ".private-downloads");
+  const downloadRootInfo = await lstat(downloadRoot).catch(() => null);
+  if (downloadRootInfo && (downloadRootInfo.isSymbolicLink() || !downloadRootInfo.isDirectory())) {
+    throw new Error("La raíz .private-downloads existe pero no es un directorio privado seguro.");
+  }
+  if (!downloadRootInfo) await mkdir(downloadRoot, { mode: 0o700 });
+  const canonicalDownloadRoot = await realpath(downloadRoot);
+  if (!within(canonicalBase, canonicalDownloadRoot)) throw new Error("La raíz de descargas resuelve fuera del repositorio.");
+  const apiRoot = resolve(downloadRoot, "cv27", "archives", args.runId);
+  if (!within(canonicalDownloadRoot, apiRoot)) throw new Error("Ruta de descargas privada inválida.");
+  await mkdir(apiRoot, { recursive: true, mode: 0o700 });
   const canonicalApiRoot = await realpath(apiRoot);
   if (!within(canonicalBase, canonicalDownloadRoot) || !within(canonicalDownloadRoot, canonicalApiRoot)) {
     throw new Error("La ruta de descarga resuelve fuera del workspace privado.");

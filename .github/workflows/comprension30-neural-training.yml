@@ -24,7 +24,7 @@ on:
       - "3/tests/narrative-neural-memory-session.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   push:
-    branches: [main]
+    branches: ["**"]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "2/data/external-narrative-admission/**"

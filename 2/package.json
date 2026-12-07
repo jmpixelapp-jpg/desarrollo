@@ -79,7 +79,8 @@
     "acquire:wikidata-exact-language-tags": "node scripts/acquire-wikidata-exact-language-tags.mjs",
     "acquire:tatoeba-cc0-original-sentences": "node scripts/acquire-tatoeba-cc0-original-sentences.mjs",
     "acquire:multilingual-classics-cc0": "node scripts/acquire-multilingual-classics-cc0.mjs",
-    "acquire:eltec-rom-pd": "node scripts/acquire-eltec-rom-pd.mjs"
+    "acquire:eltec-rom-pd": "node scripts/acquire-eltec-rom-pd.mjs",
+    "acquire:project-madurai-pd": "node scripts/acquire-project-madurai-pd.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

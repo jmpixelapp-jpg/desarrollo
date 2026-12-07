@@ -86,6 +86,7 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
       annotationReviewedAt: example.annotationProvenance.reviewedAt,
       jurisdiction: manifest.jurisdiction,
       permissions: manifest.permissions,
+      rightsLayers: manifest.rightsLayers,
       privacyReview: manifest.privacyReview,
       retention: manifest.retention,
       accessControl: manifest.accessControl,

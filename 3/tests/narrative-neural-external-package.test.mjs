@@ -52,35 +52,47 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
-test("keeps the first training cycle PD/CC0-only and blocks NC/ND and excluded sources",()=>{
+test("admits separately reviewed commercial licenses and blocks incompatible permissions and excluded sources",()=>{
  const ccBy=item("cc-by");
  ccBy.provenance.licenseId="CC-BY-4.0";
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
  requireAttribution(ccBy,0,"Author, title, source URL, CC BY 4.0");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/Corpus externo bloqueado/u);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]).length,1);
  const masc=item("masc-because");
  masc.provenance.licenseId="CC-BY-3.0-US";
  masc.rightsManifest.textLicenseId="CC-BY-3.0-US";
  masc.rightsManifest.rightsLayers[0].licenseId="CC-BY-3.0-US";
  requireAttribution(masc,0,"Author, title, source URL, CC BY 3.0 US");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([masc]),/Corpus externo bloqueado/u);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([masc]).length,1);
  const mit=item("mit-annotations");
  mit.rightsManifest.annotationLicenseId="MIT";
  mit.annotationProvenance.licenseId="MIT";
  mit.rightsManifest.rightsLayers[3].licenseId="MIT";
  requireAttribution(mit,3,"Copyright holder and MIT permission notice");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([mit]),/Corpus externo bloqueado/u);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([mit]).length,1);
  const nonCommercial=item("cc-by-nc");
  nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([nonCommercial]),/Corpus externo bloqueado/u);
+ nonCommercial.rightsManifest.rightsLayers[0].permissions.commercialUse=false;
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([nonCommercial]),/Corpus externo bloqueado|Derechos por capa/u);
  const noDerivatives=item("cc-by-nd");
  noDerivatives.provenance.licenseId="CC-BY-ND-4.0";
  noDerivatives.rightsManifest.textLicenseId="CC-BY-ND-4.0";
  noDerivatives.rightsManifest.rightsLayers[0].licenseId="CC-BY-ND-4.0";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noDerivatives]),/Corpus externo bloqueado/u);
+ noDerivatives.rightsManifest.rightsLayers[0].permissions.training=false;
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noDerivatives]),/Corpus externo bloqueado|Derechos por capa/u);
+ for (const licenseId of ["CC-BY-NC-4.0","CC-BY-NC-SA-4.0","CC-BY-ND-4.0","CC-BY-NC-ND-4.0"]) {
+  const restricted=item("explicitly-restricted-"+licenseId);
+  restricted.provenance.licenseId=licenseId;
+  restricted.rightsManifest.textLicenseId=licenseId;
+  restricted.rightsManifest.rightsLayers[0].licenseId=licenseId;
+  restricted.rightsManifest.rightsLayers[0].permissions.commercialUse=true;
+  restricted.rightsManifest.rightsLayers[0].permissions.training=true;
+  requireAttribution(restricted,0,"Attribution metadata for "+licenseId);
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([restricted]),/Corpus externo bloqueado/u);
+ }
  for (const [id,provider] of [["mozilla","Mozilla Common Voice"],["litbank","LitBank"],["storyspark","StorySparkQA"]]) {
   const excluded=item(id);excluded.provenance.sourceId=id;excluded.rightsManifest.provider=provider;
   assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
@@ -119,7 +131,7 @@ test("rejects invalid task names, empty content and mismatched split-purpose met
 });
 
 
-test("strict training admission enforces PD/CC0 rights for every layer and ordered continuity",()=>{
+test("strict training admission enforces independently reviewed rights for every layer and ordered continuity",()=>{
  const valid=item("strict-valid");
  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([valid]).length,1);
  const missingLayers=item("strict-no-layers");delete missingLayers.rightsManifest.rightsLayers;
@@ -129,14 +141,31 @@ test("strict training admission enforces PD/CC0 rights for every layer and order
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
  requireAttribution(ccBy,0,"Author, title, source URL, CC BY 4.0");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/Corpus externo bloqueado/u);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]).length,1);
  const noContinuity=item("strict-no-continuity");delete noContinuity.continuity;
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noContinuity]),/continuidad narrativa/u);
- const outsideBrazil=item("strict-outside-brazil");outsideBrazil.rightsManifest.jurisdiction="US";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([outsideBrazil]),/Derechos por capa/u);
+ const outsideBrazil=item("strict-outside-brazil");
+ outsideBrazil.rightsManifest.jurisdiction="US";
+ outsideBrazil.provenance.jurisdiction="US";
+ for(const layer of outsideBrazil.rightsManifest.rightsLayers) layer.rightsReview.jurisdiction="US";
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([outsideBrazil]),/Corpus externo bloqueado|Derechos por capa/u);
+ const pdUnderlyingOutsideBrazil=item("strict-pd-underlying-outside-brazil");
+ pdUnderlyingOutsideBrazil.provenance.licenseId="CC0-1.0";
+ pdUnderlyingOutsideBrazil.rightsManifest.textLicenseId="CC0-1.0";
+ pdUnderlyingOutsideBrazil.rightsManifest.rightsLayers[0].licenseId="CC0-1.0";
+ pdUnderlyingOutsideBrazil.rightsManifest.jurisdiction="US";
+ pdUnderlyingOutsideBrazil.provenance.jurisdiction="US";
+ for(const layer of pdUnderlyingOutsideBrazil.rightsManifest.rightsLayers) layer.rightsReview.jurisdiction="US";
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([pdUnderlyingOutsideBrazil]),/Corpus externo bloqueado|Derechos por capa/u);
+ const publicDomainMark=item("strict-public-domain-mark");
+ publicDomainMark.provenance.licenseId="CC0-1.0";
+ publicDomainMark.rightsManifest.textLicenseId="CC0-1.0";
+ publicDomainMark.rightsManifest.rightsLayers[0].licenseId="CC0-1.0";
+ publicDomainMark.rightsManifest.rightsLayers[1].licenseId="Public Domain Mark 1.0";
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([publicDomainMark]).length,1);
  const noTranscription=item("strict-no-transcription");
  noTranscription.rightsManifest.rightsLayers=noTranscription.rightsManifest.rightsLayers.filter(layer=>layer.layer!=="transcription");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noTranscription]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noTranscription]),/Corpus externo bloqueado|Derechos por capa/u);
 });
 
 
@@ -160,7 +189,7 @@ test("preserves repeated identical quotations when each occurrence has its own s
  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([first,second]).length,2);
 });
 
-test("rejects a PD/CC0 layer without its own independent rights review", () => {
+test("rejects a rights layer without its own independent review", () => {
   const invalid = item("unreviewed-layer");
   invalid.rightsManifest.rightsLayers[1].rightsReview = undefined;
   assert.throws(() => validateNarrativeNeuralRightsReviewedExternalPackage([invalid]),

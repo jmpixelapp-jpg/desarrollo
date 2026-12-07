@@ -105,3 +105,11 @@ Ejecuciones: [matriz y QA #47763075665](https://github.com/jmpixelapp-jpg/desarr
 - La ejecución de COMPRENSIÓN-30 usa DATA-77 original del proyecto; no es evidencia de que se hayan incorporado corpus externos.
 - La ejecución RUNTIME-30 #47763891282 es la que debe confirmar el siguiente ciclo de adquisición/entrenamiento CC0/PD de sus 141 candidatos; hasta completar el paso de adquisición no hay nuevos conteos.
 - No se ha acreditado entrenamiento independiente de las 97 variantes ni persistencia remota de checkpoints en esta tanda.
+
+
+### Actualización de ejecución — 2026-12-07 06:29 UTC
+
+- RUNTIME-30 #47763891282 superó la compilación y validación de la allowlist y entró en la etapa de adquisición/entrenamiento privado. La etapa seguía activa en la última consulta; aún no se dispone de un resultado final ni de nuevos conteos verificables.
+- DATA-30 #47763872457: **1.351/1.351 pruebas del Área 2 aprobadas**. La adquisición ELTeC-rom terminó con 88 documentos aceptados, 0 en cuarentena y 2.000/500/500 ejemplos seleccionados para train/dev/test. El paso tamil falló: las cuatro obras configuradas no produjeron un conjunto válido de train/dev/test y el resumen indicó 0 train, 0 dev y 500 test. El pipeline se detuvo antes de combinar y entrenar el piloto. Por tanto, los 88 documentos rumanos se cuentan como adquiridos en la etapa privada, no como entrenamiento completado.
+- El informe de fallo se conserva en la ejecución [DATA-30 #47763872457](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47763872457). No se relajó el control de derechos ni se forzó la división de un mismo documento entre entrenamiento y evaluación.
+- La integración narrativa Área 2→3 #47763872528 seguía en ejecución; no se declara aprobada hasta que finalice.

@@ -14,6 +14,7 @@ function observation(id, start, end, subjectId, mentioned = []) {
     id, projectId: "book-1", documentId: "chapter-1", revision: 2,
     kind: "action", action: "caminar", surface: "salió",
     grammaticalTense: "past-preterite",
+    epistemicFrame: "narrator-asserted",
     ...(subjectId ? { grammaticalSubjectCandidate: {
       entityId: subjectId, voice: "active",
       evidence: { documentId: "chapter-1", revision: 2, start, end: start + 3, excerpt: "Ana" }
@@ -123,7 +124,7 @@ test("rechaza evidencia de sujeto antecedente de otro documento", () => {
   };
   const second = observation("o2", 21, 35, undefined, []);
   assert.throws(() => discover("Ana abrió la puerta. Después salió.", [first, second]),
-    /mismo documento/);
+    /evidencia de sujeto gramatical/);
 });
 
 test("trata metacaracteres del nombre como texto literal al buscar menciones intermedias", () => {
@@ -163,7 +164,7 @@ test("no atribuye el sujeto omitido cuando la acción contiene una referencia pr
     ...observation("o2", 21, text.length, undefined, []),
     unresolvedReferences: [{
       pronoun: "ella", candidateEntityIds: [ana.id],
-      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+      evidence: { documentId: "chapter-1", revision: 2, start: 29, end: 33, excerpt: "ella" }
     }]
   };
   assert.deepEqual(discover(text, [first, second]), []);
@@ -268,7 +269,7 @@ test("rechaza referencias pronominales cuya forma literal no coincide con la evi
     ...observation("o2", 21, text.length, undefined, []),
     unresolvedReferences: [{
       pronoun: "él", candidateEntityIds: [ana.id],
-      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+      evidence: { documentId: "chapter-1", revision: 2, start: 29, end: 33, excerpt: "ella" }
     }]
   };
   assert.throws(() => discover(text, [first, second]), /coincidir con el pronombre/);
@@ -282,7 +283,7 @@ test("rechaza objetos como candidatos de una referencia a personaje", () => {
     ...observation("o2", 21, text.length, undefined, []),
     unresolvedReferences: [{
       pronoun: "ella", candidateEntityIds: [object.id],
-      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+      evidence: { documentId: "chapter-1", revision: 2, start: 29, end: 33, excerpt: "ella" }
     }]
   };
   assert.throws(() => discover(text, [first, second], [ana, object]), /entidad personaje inexistente/);

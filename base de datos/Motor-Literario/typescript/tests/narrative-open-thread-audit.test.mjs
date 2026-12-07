@@ -22,9 +22,7 @@ function item(id, role, text, chapterOrder, chapterLabel) {
 let source = "";
 
 test("marca una resolución explícita como posible, no definitiva", () => {
-  source = "¿Quién dejó la carta?
-
-Ana encontró la carta.";
+  source = "¿Quién dejó la carta?\n\nAna encontró la carta.";
   const result = auditNarrativeOpenThreads({
     projectId, documentId, revision, text: source,
     threads: [{
@@ -37,13 +35,11 @@ Ana encontró la carta.";
   });
   assert.equal(result.assessments[0].status, "possible-resolution");
   assert.equal(result.assessments[0].resolutionEvidence.length, 1);
-  assert.ok(result.assessments[0].conclusion.includes("no es una confirmación"));
+  assert.ok(result.assessments[0].conclusion.includes("no una confirmación automática"));
 });
 
 test("distingue resolución parcial de resolución completa", () => {
-  source = "El mapa tenía dos claves.
-
-Ana encontró la primera clave.";
+  source = "El mapa tenía dos claves.\n\nAna encontró la primera clave.";
   const result = auditNarrativeOpenThreads({
     projectId, documentId, revision, text: source,
     threads: [{
@@ -71,9 +67,7 @@ test("no convierte falta de resolución aportada en abandono", () => {
 });
 
 test("prioriza evidencia contradictoria incluso si existe resolución", () => {
-  source = "La deuda quedó saldada.
-
-El acreedor exigió el pago otra vez.";
+  source = "La deuda quedó saldada.\n\nEl acreedor exigió el pago otra vez.";
   const result = auditNarrativeOpenThreads({
     projectId, documentId, revision, text: source,
     threads: [{
@@ -88,9 +82,7 @@ El acreedor exigió el pago otra vez.";
 });
 
 test("registra capítulos intermedios sin evidencia asociada sin inferir ausencia narrativa", () => {
-  source = "El reloj desapareció.
-
-El reloj apareció en la estación.";
+  source = "El reloj desapareció.\n\nEl reloj apareció en la estación.";
   const result = auditNarrativeOpenThreads({
     projectId, documentId, revision, text: source,
     threads: [{

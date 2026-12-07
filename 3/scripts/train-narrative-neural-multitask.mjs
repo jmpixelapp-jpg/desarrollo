@@ -39,20 +39,25 @@ for(const work of evaluationWorks)if(trainingWorks.has(work)||calibrationWorks.h
 const trainingCoverageBreakdown=summarizeNarrativeNeuralTrainingCoverage(training);
 const trainingPairCounts=Object.entries(trainingCoverageBreakdown.byLanguageVariant)
   .map(([pair,group])=>({pair,examples:group.examples,works:group.works}))
-  .sort((a,b)=>a.examples-b.examples||a.pair.localeCompare(b.pair));
+  .sort((a,b)=>a.examples-b.examples||a.works-b.works||a.pair.localeCompare(b.pair));
 const trainingPairCountValues=trainingPairCounts.map(group=>group.examples);
-const trainingPairMedian=trainingPairCountValues.length
-  ? (trainingPairCountValues.length%2
-    ? trainingPairCountValues[(trainingPairCountValues.length-1)/2]
-    : (trainingPairCountValues[trainingPairCountValues.length/2-1]+trainingPairCountValues[trainingPairCountValues.length/2])/2)
+const trainingPairWorkValues=trainingPairCounts.map(group=>group.works).sort((a,b)=>a-b);
+const median=(values)=>values.length
+  ? (values.length%2 ? values[(values.length-1)/2] : (values[values.length/2-1]+values[values.length/2])/2)
   : 0;
 const trainingPairSufficiency={
   exactLanguageVariantPairs:trainingPairCounts.length,
   minimumExamplesPerPair:trainingPairCountValues[0]??0,
-  medianExamplesPerPair:trainingPairMedian,
+  medianExamplesPerPair:median(trainingPairCountValues),
   maximumExamplesPerPair:trainingPairCountValues.at(-1)??0,
   pairsBelowTenExamples:trainingPairCounts.filter(group=>group.examples<10).length,
-  lowestCoveragePairs:trainingPairCounts.slice(0,20)
+  minimumIndependentWorksPerPair:trainingPairWorkValues[0]??0,
+  medianIndependentWorksPerPair:median(trainingPairWorkValues),
+  maximumIndependentWorksPerPair:trainingPairWorkValues.at(-1)??0,
+  pairsBelowTwoIndependentWorks:trainingPairCounts.filter(group=>group.works<2).length,
+  pairsBelowEightIndependentWorks:trainingPairCounts.filter(group=>group.works<8).length,
+  pairsWithAtLeastEightIndependentWorks:trainingPairCounts.filter(group=>group.works>=8).length,
+  lowestIndependentWorkCoveragePairs:trainingPairCounts.slice(0,20)
 };
 const trainingPairs=new Set(training.map(x=>x.language+"/"+x.variant));
 const calibrationSupported=calibration.filter(x=>trainingPairs.has(x.language+"/"+x.variant));
@@ -174,7 +179,7 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
-    "La cobertura nominal por tag no demuestra suficiencia estadística; trainingPairSufficiency resume los pares idioma/variante con menos de diez ejemplos.",
+    "La cobertura nominal por tag no demuestra suficiencia estadística: consultar trainingPairSufficiency; una variante requiere al menos ocho obras independientes para considerarse con diversidad mínima, y los pares inferiores no deben presentarse como cobertura robusta.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",

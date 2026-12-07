@@ -2,7 +2,7 @@
 
 - Se verificó la ficha oficial de Project Gutenberg #74475: título *A escrava Isaura : romance*, autor Bernardo Guimarães (1825–1884), idioma portugués, publicación original de 1875 y estatus declarado de dominio público en EE. UU.; se confirmó el endpoint de texto UTF-8.
 - Se agregó el registro source-specific y la identidad exacta al mapa de política Gutenberg de RUNTIME-30. La suite de adquisición ahora espera ocho entradas Gutenberg y valida el nombre del autor.
-- La allowlist pasa de 141 a 142 entradas. El cambio no altera la ejecución histórica #47754018866 (141 fuentes); la adquisición, entrenamiento y métricas de la nueva obra quedan pendientes del siguiente ciclo.
+- La allowlist pasa de 141 a 142 entradas. El job [#47948157443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47948157443) adquirió y verificó en memoria la nueva obra: 348.122 bytes, 321.938 puntos de código, SHA-256 bruto `b6d2b54ed8fed44044d6c0a4c4f4306f38b7b0cb579e927aedfc3a12b1c444fc`; derechos y marcadores correctos; sin persistir texto. La ejecución #47754018866 sigue siendo evidencia histórica de 141 fuentes; la nueva obra aún no ha sido entrenada.
 - La CI inicial señaló dos expectativas obsoletas: el test de especialista buscaba `authorized-statistical-profile` aunque el código emite `runtime-observation`, y una suite de autorización esperaba 7 obras Gutenberg. Se actualizaron las pruebas al contrato actual y al recuento de 8; se abrió una nueva ejecución CI.
 - Documento y procedencia: [DATA-185](docs/DATA_185_PORTUGUESE_GUTENBERG_74475_INTAKE.md).
 

@@ -4,7 +4,8 @@ import {
   validateNarrativeNeuralPdCc0ExternalPackage
 } from "./narrative-neural-external-package.js";
 import { hasNarrativeWeakSignal } from "./narrative-neural-corpus-supervision.js";
-import { NarrativeNeuralTask } from "./narrative-neural-engine.js";
+import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
+import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "./narrative-neural-sequence-engine.js";
 
 const PROJECT_RIGHTS_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/PROJECT_PERMISSIONS.md";
 const PROJECT_ANNOTATION_LICENSE = "project-owned-internal" as const;
@@ -150,7 +151,7 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     splitWorks.set(split, works);
     const byWork = chaptersBySplitAndWork.get(split) ?? new Map<string, Set<number>>();
     const chapters = byWork.get(workId) ?? new Set<number>();
-    chapters.add(example.continuity.sequenceIndex);
+    chapters.add(example.continuity!.sequenceIndex);
     byWork.set(workId, chapters);
     chaptersBySplitAndWork.set(split, byWork);
   }
@@ -175,7 +176,8 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     labels.add(example.label);
     trainingLabels.set(example.task, labels);
   }
-  const underdetermined = TASKS.filter(task => (trainingLabels.get(task)?.size ?? 0) < 2);
+  const underdetermined = NARRATIVE_NEURAL_SEQUENCE_TASKS.filter((task: NarrativeNeuralTask) =>
+    (trainingLabels.get(task)?.size ?? 0) < 2);
   if (underdetermined.length) {
     throw new RangeError("La supervisión débil no produce dos clases en train para: " + underdetermined.join(", ") + ".");
   }

@@ -25,7 +25,7 @@ function fragment(id, split, workId, sequenceIndex, text) {
     id, text, genre: "fiction", language: "es", variant: "es-ES",
     provenance: {
       origin: "external-corpus", sourceId: "fixture-public-domain-source",
-      workId, release: "fixture-release-1", licenseId: "public-domain",
+      workId, canonicalWorkId: workId, release: "fixture-release-1", licenseId: "public-domain",
       rightsVerified: true, rightsEvidenceUrl: "https://example.org/rights/work",
       jurisdiction: "Brazil",
       purpose: split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation",

@@ -416,3 +416,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Registrado como fuente externa; atribución retenida, no cuenta como original propio DATA-30 ni se infieren variantes regionales.
 - Pruebas adversariales añadidas. Ejecución CI y adquisición completa pendientes; no declarar 95 documentos adquiridos ni entrenamiento.
 - Detalle: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).
+## DATA-241 — resultado verificado (2026-12-07)
+- CI completa: 7/7 pruebas específicas aprobadas; adquisición 95/95 documentos.
+- Resultado medido: 37.967.143 bytes, 175.786 párrafos TEI, 30.486.354 puntos de código.
+- Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613.
+- El corpus se preparó en almacenamiento temporal y fue eliminado al finalizar. No hay aún retención privada persistente ni entrenamiento neuronal asociado.
+- Se mantiene como fuente externa rumana base `ro`; no aumenta DATA-30 propio ni cobertura regional. Detalle: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).

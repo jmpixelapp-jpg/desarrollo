@@ -1,3 +1,16 @@
+## 2026-12-07 — endurecimiento del límite de orquestación y CI en curso
+
+- Commit `7f76246844c68e92bcf1ef03968cdc56b3879948`: el orquestador de los motores estadístico, neuronal y lingüístico especializado vuelve a validar las solicitudes recibidas directamente, incluso si el llamador evita el constructor público. Comprueba locale canónico, capas permitidas, tamaño de texto/contexto y crea una copia congelada/deduplicada antes de entregar el manuscrito a los motores.
+- Commit `ad899909c6f725c447f882171e48af62351560ea`: pruebas para solicitudes directas malformadas, locale no canónico, capa no permitida, contexto excesivo y mutación posterior del objeto original. La prueba verifica que ningún motor se ejecute cuando la solicitud directa es inválida.
+- CI de regresiones y política [#47760082240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082240): **SUCCESS**. La ejecución de build, type-check, regresiones sintéticas y guardas de licencia/política finalizó correctamente.
+- Matriz Node.js 26 [#47760082078](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082078): Windows, Ubuntu y macOS completaron sus pasos iniciales y build/Unicode; los tres jobs de plataforma están en ejecución o cerrando la suite completa/benchmark. No declarar todavía el workflow global como terminado.
+- Entrenamiento/adquisición [#47760082097](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082097) y la integración transversal [#47760082129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082129) siguen pendientes sin jobs iniciados; no atribuirles nuevos datos ni entrenamiento.
+- Trabajo neuronal COMPRENSIÓN-30 en la rama `feature/comprension30-rnn-integration-calibration-final`: builds y pruebas de arquitectura/calibración/integración ya pasaron en dos ejecuciones; las suites completas siguen en curso ([#47760247575](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760247575), [#47760232440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760232440)). Esta rama no es `main` y no se cuenta como integración del producto hasta revisión y merge.
+- Se mantiene el alcance de entrenamiento externo definido en `docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md`: únicamente recursos individualmente verificados CC0 1.0/dominio público, con procedencia y licencia en allowlist; no código ni pesos de modelos de terceros; texto bruto privado y temporal. La CI de regresiones sintéticas no adquiere ni entrena corpus.
+- Frentes simultáneos: estadístico (robustez del perfil/consumo runtime), neuronal (arquitectura propia y entrenamiento sujeto a ejecución verificable), lingüístico (recursos exactos por locale y abstención explícita cuando faltan), integración/evaluación (contratos, contradicciones, fallos parciales y límites). La cobertura de 30 idiomas base no equivale a entrenamiento independiente de 97 variantes.
+
+---
+
 ## 2026-12-07 — integración transversal completada y entrenamiento externo pendiente
 
 - La ejecución [#47755427580](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47755427580), sobre el commit `05ff373d772fd9316830aa372a227e3dec11c071`, terminó en **SUCCESS**.

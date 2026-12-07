@@ -150,7 +150,7 @@ async function main() {
   }
   const metadataTsv=(await fetchText(ELTEC_BASE+"/ELTeC-rom_metadata.tsv")).toString("utf8");
   const metadataRows=parseMetadataTsv(metadataTsv);
-  const selected=metadataRows.filter(row=>Number.isInteger(row.firstEditionYear)&&row.firstEditionYear<=1928);
+  const selected=metadataRows.filter(row=>Number.isInteger(row.firstEditionYear)&&row.firstEditionYear>=1700&&row.firstEditionYear<=1928);
   const state=Object.fromEntries(SPLITS.map(split=>[split,[]]));
   const seen=Object.fromEntries(SPLITS.map(split=>[split,0]));
   const random=Object.fromEntries(SPLITS.map(split=>[split,seeded("ELTeC-rom:"+ELTEC_COMMIT+":"+split)]));

@@ -12,8 +12,11 @@ test("classification queue distributes updates evenly across observed labels", (
     { task:"language-recognition", targetText:"fr", inputText:"bonjour" }
   ];
   const queue = createClassBalancedQueue(examples, 12);
-  const counts = Object.groupBy(queue, item => item.targetText);
-  assert.deepEqual(Object.fromEntries(Object.entries(counts).map(([label, rows]) => [label, rows.length])), { en:4, es:4, fr:4 });
+  const counts = queue.reduce((result, item) => {
+    result[item.targetText] = (result[item.targetText] ?? 0) + 1;
+    return result;
+  }, {});
+  assert.deepEqual(counts, { en:4, es:4, fr:4 });
 });
 
 test("classification queue is deterministic and cycles within each label bucket", () => {

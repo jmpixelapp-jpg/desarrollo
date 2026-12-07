@@ -145,7 +145,7 @@ async function main() {
       const bytes=await fetchText(url);
       if (bytes.byteLength>MAX_XML_BYTES) throw new Error("XML exceeds 12 MiB");
       const xml=bytes.toString("utf8");
-      if (!/<TEI\\b[\\s\\S]*?xml:lang="ro"/iu.test(xml)) throw new Error("TEI language is not Romanian");
+      if (!xml.includes("<TEI") || !xml.includes('xml:lang="ro"')) throw new Error("TEI language is not Romanian");
       const rows=buildContinuationRows({xml,metadata:row});
       if (!rows.length) throw new Error("No usable public-domain paragraphs after extraction");
       return {row,rows,split:rows[0].provenance.split};

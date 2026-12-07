@@ -314,7 +314,7 @@ jobs:
             checkpointPath:t?.checkpointPath??null,
             rawTextIncluded:false,
             limitations:[
-              "The source requires both repository CC0 verification and per-book US public-domain declarations.",
+              "The source requires a private, independently approved Brazil rights review for every applicable layer; missing evidence blocks acquisition and training.",
               "Weak proxy objectives and metadata labels are not expert gold annotations.",
               "This pilot does not establish full 30-language, 97-variant or nine-task completion."
             ]

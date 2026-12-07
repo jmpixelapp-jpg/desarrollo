@@ -6,6 +6,7 @@ import {
   NarrativeNeuralSequenceMemorySession,
   NARRATIVE_NEURAL_SEQUENCE_TASKS,
   NARRATIVE_NEURAL_SEQUENCE_VERSION,
+  understandMultilingualProject,
   understandMultilingualProjectWithNeuralMemory
 } from "../dist/index.js";
 
@@ -79,4 +80,11 @@ test("project memory refuses implicit chapter order and duplicate order within o
     }, session),
     /chapterOrder duplicado/u
   );
+});
+
+test("rejects incomplete precomputed neural reports instead of silently reanalyzing chapters", () => {
+  const chapter = snapshot("chapter-1", "Mara llegó.");
+  assert.throws(() => understandMultilingualProject({
+    projectId: "project-a", documents: [{ snapshot: chapter }], neuralReports: []
+  }), /exactamente un informe por snapshot/u);
 });

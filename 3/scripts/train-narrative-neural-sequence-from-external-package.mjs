@@ -12,7 +12,8 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 function assertOutsideRepository(filename, label) {
   const absolute = path.resolve(filename);
   const relative = path.relative(REPO_ROOT, absolute);
-  if (!relative.startsWith("..") && !path.isAbsolute(relative)) {
+  const insideRepository = relative === "" || (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+  if (insideRepository) {
     throw new TypeError(label + " debe quedar fuera del repositorio para mantener privados los corpus y checkpoints.");
   }
   return absolute;
@@ -69,11 +70,18 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
     const key = [manifest.provider, manifest.title, manifest.release, manifest.textLicenseId,
       manifest.annotationLicenseId, manifest.jurisdiction].join("|");
     const item = sourceSummaries.get(key) ?? {
+      sourceId: example.provenance.sourceId,
       provider: manifest.provider,
       title: manifest.title,
+      authorOrRightsholder: manifest.authorOrRightsholder,
+      sourceUrl: manifest.sourceUrl,
+      rightsEvidenceUrl: example.provenance.rightsEvidenceUrl,
       release: manifest.release,
+      retrievedAt: manifest.retrievedAt,
+      checksumSha256: manifest.checksumSha256,
       textLicenseId: manifest.textLicenseId,
       annotationLicenseId: manifest.annotationLicenseId,
+      annotationMethod: example.annotationProvenance.method,
       jurisdiction: manifest.jurisdiction,
       languages: new Set(),
       variants: new Set(),

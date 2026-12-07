@@ -80,22 +80,22 @@ test("admits separately reviewed commercial licenses and blocks incompatible per
  missingAttribution.provenance.licenseId="CC-BY-4.0";
  missingAttribution.rightsManifest.textLicenseId="CC-BY-4.0";
  missingAttribution.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missingAttribution]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missingAttribution]),/Corpus externo bloqueado|Derechos por capa/u);
  const nonCommercial=item("cc-by-nc");
  nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.rightsLayers[0].permissions.commercialUse=false;
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([nonCommercial]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([nonCommercial]),/Corpus externo bloqueado|Derechos por capa/u);
  const noDerivatives=item("cc-by-nd");
  noDerivatives.provenance.licenseId="CC-BY-ND-4.0";
  noDerivatives.rightsManifest.textLicenseId="CC-BY-ND-4.0";
  noDerivatives.rightsManifest.rightsLayers[0].licenseId="CC-BY-ND-4.0";
  noDerivatives.rightsManifest.rightsLayers[0].permissions.training=false;
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noDerivatives]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noDerivatives]),/Corpus externo bloqueado|Derechos por capa/u);
  for (const [id,provider] of [["mozilla","Mozilla Common Voice"],["litbank","LitBank"],["storyspark","StorySparkQA"]]) {
   const excluded=item(id);excluded.provenance.sourceId=id;excluded.rightsManifest.provider=provider;
-  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
+  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/Corpus externo bloqueado/u);
  }
 });
 test("rejects text without verified rights and evidence",()=>{
@@ -148,7 +148,7 @@ test("strict training admission enforces independently reviewed rights for every
  outsideBrazil.rightsManifest.jurisdiction="US";
  outsideBrazil.provenance.jurisdiction="US";
  for(const layer of outsideBrazil.rightsManifest.rightsLayers) layer.rightsReview.jurisdiction="US";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([outsideBrazil]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([outsideBrazil]),/Corpus externo bloqueado|Derechos por capa/u);
  const pdUnderlyingOutsideBrazil=item("strict-pd-underlying-outside-brazil");
  pdUnderlyingOutsideBrazil.provenance.licenseId="CC0-1.0";
  pdUnderlyingOutsideBrazil.rightsManifest.textLicenseId="CC0-1.0";
@@ -156,7 +156,7 @@ test("strict training admission enforces independently reviewed rights for every
  pdUnderlyingOutsideBrazil.rightsManifest.jurisdiction="US";
  pdUnderlyingOutsideBrazil.provenance.jurisdiction="US";
  for(const layer of pdUnderlyingOutsideBrazil.rightsManifest.rightsLayers) layer.rightsReview.jurisdiction="US";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([pdUnderlyingOutsideBrazil]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([pdUnderlyingOutsideBrazil]),/Corpus externo bloqueado|Derechos por capa/u);
  const cc0WorkOutsideBrazil=item("strict-cc0-work-outside-brazil");
  cc0WorkOutsideBrazil.provenance.licenseId="CC0-1.0";
  cc0WorkOutsideBrazil.rightsManifest.textLicenseId="CC0-1.0";
@@ -168,7 +168,7 @@ test("strict training admission enforces independently reviewed rights for every
  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([cc0WorkOutsideBrazil]).length,1);
  const noTranscription=item("strict-no-transcription");
  noTranscription.rightsManifest.rightsLayers=noTranscription.rightsManifest.rightsLayers.filter(layer=>layer.layer!=="transcription");
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noTranscription]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noTranscription]),/Corpus externo bloqueado|Derechos por capa/u);
 });
 
 

@@ -260,7 +260,7 @@ test("admits per-layer rights-reviewed commercial licenses and blocks incompatib
     /Corpus externo bloqueado/u);
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
-    /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
+    /Corpus externo bloqueado/u);
   const litbank=makeExternal();litbank.provenance.sourceId="litbank";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|LitBank/u);

@@ -1,46 +1,82 @@
 # RUNTIME-30 — cobertura del vocabulario neuronal por idioma
 
-**Estado:** evaluador implementado; medición incorporada al informe privado de entrenamiento. La cobertura numérica del nuevo evaluador queda pendiente de una nueva ejecución completa del entrenamiento con la versión actual del pipeline.
+**Corte de evidencia:** 2026-12-07, workflow [#47738179735](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47738179735), commit evaluado `be934aaf1a11ed97fdb0842f36e9336e8e35d97a`.
 
-## Qué mide
+## Qué mide y qué no mide
 
-El evaluador `evaluateRuntime30NeuralVocabularyCoverage` mide, sobre documentos de evaluación separados del entrenamiento:
+`evaluateRuntime30NeuralVocabularyCoverage` mide, sobre el holdout separado de los gradientes:
+- cobertura por ocurrencia de puntos de código Unicode;
+- cobertura de caracteres distintos por idioma;
+- ocurrencias y caracteres que caen en `<unk>`;
+- desglose por etiqueta base exacta.
 
-- **Cobertura por ocurrencia:** proporción de puntos de código Unicode presentes en el vocabulario aprendido.
-- **Cobertura de caracteres distintos:** proporción de caracteres diferentes representados, por idioma.
-- **Desconocidos:** ocurrencias y caracteres distintos que el modelo representa mediante `<unk>`.
-- **Desglose por etiqueta lingüística exacta** y agregados del conjunto evaluado.
+Se aplica NFC. Esta medición es **ortográfica**, no mide comprensión, morfología, sintaxis, semántica, pragmática ni calidad narrativa. El holdout procede de las mismas obras usadas para entrenamiento, separado por bloques contiguos; no es un conjunto externo independiente ni gold.
 
-Antes de contar, aplica la normalización Unicode NFC del proyecto. La métrica agregada de caracteres distintos cuenta pares idioma-caracter, de modo que un mismo carácter compartido por dos idiomas cuenta una vez en cada idioma. El informe no contiene texto fuente.
+## Ejecución real verificada — vocabulario 4.096
 
-## Guardas de procedencia
+El workflow adquirió y validó 136 entradas autorizadas del registro en 30/30 idiomas base, sin publicar textos fuente. El entrenamiento neuronal propio terminó con:
+- 1.426.353 ejemplos de entrenamiento, 1 época, pérdida final 3,5991867;
+- 2.907.088 ejemplos de holdout, NLL media 3,3919186;
+- vocabulario 4.096 entradas, incluyendo `<unk>`;
+- cobertura por ocurrencia: 2.901.897 / 2.907.632 = **99,80 %**;
+- cobertura de caracteres distintos por pares idioma-caracter: 6.875 / 8.866 = **77,54 %**;
+- 5.735 ocurrencias y 1.991 caracteres distintos no representados.
 
-- Cada documento debe pertenecer a un `sourceId` ya registrado en el checkpoint.
-- La etiqueta lingüística debe existir exactamente en el checkpoint; no se usa fallback regional para ocultar una falta de cobertura.
-- Se rechazan entradas vacías y documentos de fuentes no aprobadas.
-- El evaluador solo informa cobertura ortográfica del vocabulario. No mide comprensión, morfología, sintaxis, semántica, pragmática ni calidad narrativa.
+### Desglose por idioma
 
-## Integración
+| Idioma | Cobertura por ocurrencia | Cobertura de caracteres distintos |
+|---|---:|---:|
+| Árabe (ar) | 99,49 % | 83,1 % |
+| Bengalí (bn) | 99,99 % | 96,9 % |
+| Checo (cs) | 99,92 % | 92,4 % |
+| Danés (da) | 99,96 % | 95,7 % |
+| Alemán (de) | 99,99 % | 97,8 % |
+| Griego (el) | 99,46 % | 71,9 % |
+| Inglés (en) | 99,99 % | 94,9 % |
+| Español (es) | 99,99 % | 93,9 % |
+| Persa (fa) | 99,97 % | 80,2 % |
+| Francés (fr) | 100,00 % | 98,2 % |
+| Hebreo (he) | 99,99 % | 96,9 % |
+| Hindi (hi) | 99,94 % | 93,4 % |
+| Indonesio (id) | 99,99 % | 96,2 % |
+| Italiano (it) | 100,00 % | 98,9 % |
+| Japonés (ja) | 97,77 % | 75,6 % |
+| Coreano (ko) | 96,31 % | 64,2 % |
+| Neerlandés (nl) | 100,00 % | 100,0 % |
+| Noruego (no) | 100,00 % | 98,7 % |
+| Polaco (pl) | 99,99 % | 97,6 % |
+| Portugués (pt) | 99,98 % | 95,5 % |
+| Rumano (ro) | 99,82 % | 95,5 % |
+| Ruso (ru) | 100,00 % | 100,0 % |
+| Sueco (sv) | 100,00 % | 100,0 % |
+| Tamil (ta) | 99,99 % | 95,9 % |
+| Tailandés (th) | 99,97 % | 96,0 % |
+| Turco (tr) | 100,00 % | 100,0 % |
+| Ucraniano (uk) | 99,95 % | 93,6 % |
+| Urdu (ur) | 99,97 % | 85,5 % |
+| Vietnamita (vi) | 99,88 % | 90,0 % |
+| Chino mandarín (zh) | 96,15 % | 72,1 % |
 
-El pipeline `scripts/train-approved-literature-runtime30.mjs` ejecuta esta medición sobre el mismo holdout disjunto utilizado para evaluar el predictor neuronal, antes de liberar los textos temporales. El informe privado pasa a `runtime30-authorized-literature-training-report/1.6.0` e incluye `neuralHoldoutVocabularyCoverage` tanto en el informe como en el resumen del proceso.
+La brecha más importante no es la cobertura por frecuencia —alta en todos los idiomas— sino la diversidad de caracteres: coreano 64,2 %, chino 72,1 %, griego 71,9 % y japonés 75,6 %. Estos resultados justifican ampliar el presupuesto y volver a medir; no justifican declarar comprensión lingüística.
 
-Los resultados por idioma y el checkpoint permanecen privados fuera del repositorio. Los logs públicos no deben publicar texto, vocabulario derivado ni pesos.
+## Cambio implementado después de esa medición
 
-## Evidencia de entrenamiento real previa
+Se elevó el límite máximo del vocabulario del motor y el presupuesto de entrenamiento de 4.096 a **8.192** entradas. El cambio quedó implementado en:
+- `src/runtime30-neural-engine.ts`: validación del límite de arquitectura;
+- `scripts/train-approved-literature-runtime30.mjs`: presupuesto real del entrenador;
+- `tests/runtime30-neural-engine.test.mjs`: aceptación del nuevo límite y rechazo de 8.193;
+- `tests/train-approved-literature-runtime30.test.mjs`: expectativa del presupuesto.
 
-La ejecución [47631607758](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47631607758) completó la adquisición y entrenamiento privado de las 30 fuentes autorizadas:
+**Estado del cambio 8.192:** código enviado a `main`; compilación, pruebas y reentrenamiento real posteriores todavía pendientes de los workflows disparados por estos commits. No atribuirle todavía una mejora de cobertura.
 
-- 30/30 idiomas adquiridos y entrenados; 180.000 puntos de código muestreados.
-- 360 segmentos de entrenamiento estadístico; 134.640 ejemplos neuronales de entrenamiento.
-- 44.880 ejemplos neuronales de holdout, distribuidos en los 30 idiomas.
-- NLL neuronal de holdout: 2,9098971826.
-- Los tres motores se ejecutaron sin fallos de orquestación en 30/30 idiomas.
-- Los nueve objetivos de preentrenamiento especializado recibieron señales en 30/30 idiomas.
+## Checkpoints y privacidad
 
-La evaluación estadística interna de esa ejecución obtuvo top-1 y top-3 de 1,0 en las 30 obras. No debe interpretarse como validación general de identificación lingüística: se evaluó una obra por idioma y los repertorios de caracteres pueden separar fácilmente las escrituras. El holdout neuronal también procede de las mismas obras, no de autores/obras independientes.
+En el workflow #47738179735 se creó un checkpoint neuronal de 1.445.043 bytes (SHA-256 `ba3710229da0c6bc92e66a40a971e7359722c3b9fc411b6d8041a68a475d17ec`) y un bundle multi-motor temporal de 70.789.717 bytes. El log confirma que el almacén privado cifrado no estaba configurado: se entrenó desde cero, se usó el checkpoint durante el job y se eliminaron los temporales. **No existe evidencia de persistencia duradera ni de recuperación entre ejecuciones.** No publicar ni versionar pesos.
 
-## Límites y siguiente paso
+## Límites de aceptación
 
-La ejecución anterior precede al nuevo evaluador de cobertura; por eso no se atribuye un porcentaje de cobertura a esos pesos. La próxima ejecución privada debe registrar el desglose por idioma y servir para decidir si el vocabulario compartido de 128 puntos de código utilizado en esa corrida es suficiente o debe ampliarse/rediseñarse. No aumentar el vocabulario sin medir el coste de entrenamiento y la cobertura resultante.
-
-El preentrenamiento especialista es autosupervisado y distribucional. Sus señales no son anotaciones gold ni recursos lingüísticos revisados. El runtime de producción debe seguir absteniéndose en capas sin paquetes exactos validados.
+- 30/30 idiomas base: entrenamiento real ejecutado.
+- 97 variantes objetivo: no se acredita entrenamiento independiente ni aceptación por variante; cualquier fallback al idioma base debe permanecer explícito.
+- NLL y cobertura de vocabulario: métricas de predicción/ortografía, no pruebas de comprensión.
+- El especialista produce señales autosupervisadas distribucionales, no anotaciones lingüísticas revisadas.
+- El runtime debe abstenerse cuando no haya recursos exactos y evidencia suficiente.

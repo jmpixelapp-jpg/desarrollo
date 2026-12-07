@@ -100,7 +100,7 @@ function rng(seed: number): () => number {
   return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
 }
 function permittedNarrativeCorpusLicense(licenseId:string):boolean{
-  return ["CC0-1.0","CC-BY-4.0","CC-BY-3.0-US"].includes(licenseId)||licenseId.toLowerCase()==="public-domain";
+  return licenseId === "CC0-1.0" || licenseId.toLowerCase() === "public-domain";
 }
 function excludedNarrativeCorpusSource(sourceId:string):boolean{
   return /common[\s_-]?voice|mozilla/iu.test(sourceId);

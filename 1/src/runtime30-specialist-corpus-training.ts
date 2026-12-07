@@ -279,7 +279,10 @@ export function trainRuntime30SpecialistCorpusProfiles(
     if (languageResolution.status !== "catalogued" || languageResolution.canonicalTag !== document.languageTag) {
       throw new TypeError("Specialist pretraining requires an exact canonical RUNTIME-30 language tag.");
     }
-    const documentId = document.sourceId + ":" + document.languageTag + ":" + seenDocuments.size;
+    // A source/language pair identifies one acquired training document.
+    // Do not append a counter here: doing so would make duplicate detection
+    // impossible and silently overweight repeated corpus inputs.
+    const documentId = document.sourceId + ":" + document.languageTag;
     if (seenDocuments.has(documentId)) throw new TypeError("Duplicate specialist training document.");
     seenDocuments.add(documentId);
     let language: MutableLanguage | undefined = languages.get(document.languageTag);

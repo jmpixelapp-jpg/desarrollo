@@ -46,7 +46,7 @@ function overlaps(left, right) {
 
 const REQUIRED_TASKS = ["character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"];
 
-async function validateHumanGoldExternalExamples(inputPath) {
+async function validateHumanReviewedExternalExamples(inputPath) {
   const raw = await readFile(inputPath, "utf8");
   const lines = raw.split(/\r?\n/u).filter(line => line.trim());
   if (lines.length < 1 || lines.length > 100_000) {
@@ -169,7 +169,7 @@ export async function runPrivateExternalNarrativeTraining({
   const checkpointPath = path.join(privateOutputDir, prefix + "-sequence-model.json");
   const trainingReportPath = path.join(privateOutputDir, prefix + "-sequence-training-report.json");
   if (inputKind === "reviewed-examples") {
-    const reviewed = await validateHumanGoldExternalExamples(inputPath);
+    const reviewed = await validateHumanReviewedExternalExamples(inputPath);
     const reviewedReportPath = path.join(privateOutputDir, prefix + "-human-review-report.json");
     await writeFile(reviewedReportPath, JSON.stringify(reviewed.report, null, 2) + "\n", {
       encoding: "utf8", mode: 0o600, flag: "wx"

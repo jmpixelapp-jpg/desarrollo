@@ -42,8 +42,8 @@ function model() {
   return NarrativeNeuralSequenceEngine.train(examples,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:1207});
 }
 function snapshot(documentId,text) {
-  return {projectId:key.projectId,documentId,revision:1,language:"es",variantTag:"es-ES",
-    narrativeId:key.narrativeId,text,sourceFormat:"txt"};
+  return {projectId:keyBase.projectId,documentId,revision:1,language:"es",variantTag:"es-ES",
+    narrativeId:keyBase.narrativeId,text,sourceFormat:"txt"};
 }
 
 test("ProjectStore adapter persists chapter memory across new session instances without storing manuscript text", async () => {

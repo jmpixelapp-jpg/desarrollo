@@ -3,6 +3,8 @@
 > **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
 
 
+**Estado de autorización — 6 de diciembre de 2026:** esta captura de catálogo del 3 de diciembre es evidencia histórica de disponibilidad, no una prohibición vigente ni un recibo de adquisición. DATA-159 y el registro actual de fuentes de DATA-30 permiten Common Voice v27.0 para frases CC0-1.0, solo texto y con verificación por locale. La evidencia de catálogo por sí sola no prueba descarga, importación ni cobertura 30/97.
+
 **Área:** 2 — adquisición de datos auxiliares.  
 **Verificación:** 3 de diciembre de 2026.  
 **Estado:** evidencia parcial del catálogo; ningún archivo nuevo descargado ni importado.  

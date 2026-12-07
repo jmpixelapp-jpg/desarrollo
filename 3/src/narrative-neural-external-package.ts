@@ -116,22 +116,41 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
-    if (!manifest || !manifest.provider?.trim() || !manifest.title?.trim() || !manifest.authorOrRightsholder?.trim() ||
-        !https(manifest.sourceUrl) || manifest.release !== item.provenance.release ||
-        !Number.isFinite(Date.parse(manifest.retrievedAt)) || !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256) ||
-        manifest.textLicenseId !== item.provenance.licenseId || !manifest.jurisdiction?.trim() ||
-        (item.provenance.jurisdiction !== undefined && item.provenance.jurisdiction !== manifest.jurisdiction) ||
-        !manifest.permissions || manifest.permissions.download !== true || manifest.permissions.storage !== true ||
-        manifest.permissions.processing !== true || manifest.permissions.training !== true ||
-        manifest.permissions.evaluation !== true || typeof manifest.permissions.commercialUse !== "boolean" ||
-        typeof manifest.permissions.redistribution !== "boolean" ||
-        manifest.privacyReview?.status !== "approved" || !manifest.privacyReview.reviewerReference?.trim() ||
-        !datePattern.test(manifest.privacyReview.reviewedAt) || !https(manifest.privacyReview.evidenceUrl) ||
-        !manifest.privacyReview.method?.trim() ||
-        !manifest.retention?.trim() || !manifest.accessControl?.trim() ||
-        typeof manifest.attributionRequired !== "boolean" ||
-        (manifest.attributionRequired && !manifest.attributionText?.trim())) {
-      throw new TypeError("Manifiesto de derechos, privacidad o uso incompleto en línea " + (i + 1) + ".");
+    const manifestIssues: string[] = [];
+    if (!manifest) manifestIssues.push("rightsManifest");
+    else {
+      if (!manifest.provider?.trim()) manifestIssues.push("provider");
+      if (!manifest.title?.trim()) manifestIssues.push("title");
+      if (!manifest.authorOrRightsholder?.trim()) manifestIssues.push("authorOrRightsholder");
+      if (!https(manifest.sourceUrl)) manifestIssues.push("sourceUrl");
+      if (manifest.release !== item.provenance.release) manifestIssues.push("release");
+      if (!Number.isFinite(Date.parse(manifest.retrievedAt))) manifestIssues.push("retrievedAt");
+      if (!/^[0-9a-f]{64}$/u.test(manifest.checksumSha256)) manifestIssues.push("checksumSha256");
+      if (manifest.textLicenseId !== item.provenance.licenseId) manifestIssues.push("textLicenseId");
+      if (!manifest.jurisdiction?.trim()) manifestIssues.push("jurisdiction");
+      if (item.provenance.jurisdiction !== undefined && item.provenance.jurisdiction !== manifest.jurisdiction) {
+        manifestIssues.push("provenance.jurisdiction");
+      }
+      if (!manifest.permissions || manifest.permissions.download !== true) manifestIssues.push("permissions.download");
+      if (!manifest.permissions || manifest.permissions.storage !== true) manifestIssues.push("permissions.storage");
+      if (!manifest.permissions || manifest.permissions.processing !== true) manifestIssues.push("permissions.processing");
+      if (!manifest.permissions || manifest.permissions.training !== true) manifestIssues.push("permissions.training");
+      if (!manifest.permissions || manifest.permissions.evaluation !== true) manifestIssues.push("permissions.evaluation");
+      if (!manifest.permissions || typeof manifest.permissions.commercialUse !== "boolean") manifestIssues.push("permissions.commercialUse");
+      if (!manifest.permissions || typeof manifest.permissions.redistribution !== "boolean") manifestIssues.push("permissions.redistribution");
+      if (manifest.privacyReview?.status !== "approved") manifestIssues.push("privacyReview.status");
+      if (!manifest.privacyReview?.reviewerReference?.trim()) manifestIssues.push("privacyReview.reviewerReference");
+      if (!datePattern.test(manifest.privacyReview?.reviewedAt ?? "")) manifestIssues.push("privacyReview.reviewedAt");
+      if (!https(manifest.privacyReview?.evidenceUrl)) manifestIssues.push("privacyReview.evidenceUrl");
+      if (!manifest.privacyReview?.method?.trim()) manifestIssues.push("privacyReview.method");
+      if (!manifest.retention?.trim()) manifestIssues.push("retention");
+      if (!manifest.accessControl?.trim()) manifestIssues.push("accessControl");
+      if (typeof manifest.attributionRequired !== "boolean") manifestIssues.push("attributionRequired");
+      if (manifest.attributionRequired && !manifest.attributionText?.trim()) manifestIssues.push("attributionText");
+    }
+    if (manifestIssues.length > 0) {
+      throw new TypeError("Manifiesto de derechos, privacidad o uso incompleto en línea " +
+        (i + 1) + ": " + manifestIssues.join(", ") + ".");
     }
     if (item.variant !== item.language) {
       const review = item.variantReview;

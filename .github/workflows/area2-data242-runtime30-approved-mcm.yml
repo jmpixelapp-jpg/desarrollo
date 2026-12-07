@@ -6,6 +6,8 @@ on:
       - "area2/data242-runtime30-approved-corpus-bridge-20261207"
     paths:
       - "2/scripts/prepare-runtime30-approved-mcm-corpus.mjs"
+      - "2/scripts/audit-runtime30-allowlist-exact-locales.mjs"
+      - "2/tests/audit-runtime30-allowlist-exact-locales.test.mjs"
       - "2/tests/runtime30-approved-mcm-corpus.test.mjs"
       - "2/data/source-corpus-intake/target-registry.json"
       - "1/data/external-corpus/authorized-literature-sources-v1.json"
@@ -41,6 +43,43 @@ jobs:
 
       - name: Run DATA-242 adversarial tests
         run: node --test 2/tests/runtime30-approved-mcm-corpus.test.mjs
+
+      - name: Run DATA-243 adversarial tests
+        run: node --test 2/tests/audit-runtime30-allowlist-exact-locales.test.mjs
+
+      - name: Audit exact locale availability in the current Area 1 owner allowlist
+        env:
+          AUDIT_REPORT: ${{ runner.temp }}/data243-exact-locale-coverage.json
+        run: |
+          node 2/scripts/audit-runtime30-allowlist-exact-locales.mjs > "$AUDIT_REPORT"
+
+      - name: Assert exact 30/97 allowlist evidence without source identifiers
+        env:
+          AUDIT_REPORT: ${{ runner.temp }}/data243-exact-locale-coverage.json
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.env.AUDIT_REPORT, "utf8"));
+          assert.equal(report.allowlistedSourceCount, 141);
+          assert.equal(report.allowlistedBaseLanguageCount, 30);
+          assert.equal(report.sourceRecordsWithExactTargetLocale, 126);
+          assert.equal(report.exactTargetTagCountWithAtLeastOneSource, 47);
+          assert.equal(report.exactTargetTagCountMissing, 50);
+          assert.equal(report.byTargetTag.length, 97);
+          assert.equal(report.evidenceBoundary.metadataOnly, true);
+          assert.equal(report.evidenceBoundary.noInferenceFromBaseLanguage, true);
+          assert.equal(report.evidenceBoundary.separateVariantTrainingProven, false);
+          console.log(JSON.stringify({
+            allowlistedSourceCount: report.allowlistedSourceCount,
+            allowlistedBaseLanguageCount: report.allowlistedBaseLanguageCount,
+            exactLocaleSourceRecords: report.sourceRecordsWithExactTargetLocale,
+            exactTargetTagsWithEvidence: report.exactTargetTagCountWithAtLeastOneSource,
+            exactTargetTagsMissing: report.exactTargetTagCountMissing,
+            metadataOnly: report.evidenceBoundary.metadataOnly,
+            separateVariantTrainingProven: report.evidenceBoundary.separateVariantTrainingProven
+          }, null, 2));
+          NODE
 
       - name: Acquire only Area 1 allowlisted MCM books into private ephemeral staging
         env:
@@ -84,8 +123,9 @@ jobs:
           }, null, 2));
           NODE
 
-      - name: Delete all private literary text and staging reports
+      - name: Delete all private literary text and temporary audit reports
         if: always()
         env:
           OUTPUT_ROOT: ${{ runner.temp }}/data242-runtime30-approved-mcm
-        run: rm -rf "$OUTPUT_ROOT"
+          AUDIT_REPORT: ${{ runner.temp }}/data243-exact-locale-coverage.json
+        run: rm -rf "$OUTPUT_ROOT" "$AUDIT_REPORT"

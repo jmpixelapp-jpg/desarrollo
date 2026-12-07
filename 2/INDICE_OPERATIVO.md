@@ -451,3 +451,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [DATA-193](docs/DATA_193_RECURRENT_NEURAL_LANGUAGE_MODEL.md): RNN tanh con BPTT, embeddings, softmax, evaluación holdout y generación autoregresiva.
 - Integrado en DATA-189: BPE train-only → secuencias por tag → RNN → pesos y métricas privadas.
 - Estado: código en PR [#499](https://github.com/jmpixelapp-jpg/desarrollo/pull/499); CI pendiente; no entrenado todavía con los nuevos paquetes MDC.
+
+## Validación integral y bloqueo externo — 2026-12-07
+
+- CI Área 2–3, run `47928498135`: build, suite Área 2, auditoría de adquisición, suite Área 3 e integración real Área 2→3 aprobados.
+- CI transversal, run `47928498086`: suite Área 2 aprobada, suite Área 3 aprobada e integración real transversal aprobada.
+- El resultado transversal global queda en fallo por tres pruebas del Área 1 (`runtime30-language-specialist-engine.test.mjs`): pretraining provisional esperado 9/obtenido 0; falta metadato `base-language-fallback`; alias noruegos `nb` esperado 2/obtenido 0. Área 1 no se tocó para no interferir con otros colaboradores.
+- Common Voice v27.0: 14 tags exactos con metadata CC0 (13 idiomas base), pero 0 paquetes descargados/importados y 0 modelos entrenados con esta ampliación. El downloader requiere API key MDC y aceptación de términos del titular.
+- Próximo paso operativo: ejecutar lote `he,nb-NO,nn-NO` con `MDC_API_KEY` configurada localmente; extraer solo `validated_sentences.tsv`; importar y entrenar BPE + RNN; guardar métricas privadas.

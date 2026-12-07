@@ -8,9 +8,9 @@ const workflow = readFileSync(
 );
 
 test("public COMPRENSIÓN-30 CI never uploads neural checkpoints or detailed reports", () => {
-  assert.doesNotMatch(workflow, /uses:\\s*actions\\/upload-artifact@/);
+  assert.doesNotMatch(workflow, /uses:\s*actions\/upload-artifact@/);
   assert.match(workflow, /Keep neural checkpoint and detailed report runner-local/);
-  assert.match(workflow, /if:\\s*always\\(\\)/);
-  assert.match(workflow, /rm -f 3\\/artifacts\\/comprension30-neural-model\\.json/);
-  assert.match(workflow, /comprension30-neural-training-report\\.json/);
+  assert.match(workflow, /if:\s*always\(\)/);
+  assert.match(workflow, /rm -f 3\/artifacts\/comprension30-neural-model\.json/);
+  assert.match(workflow, /comprension30-neural-training-report\.json/);
 });

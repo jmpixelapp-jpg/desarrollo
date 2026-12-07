@@ -75,6 +75,17 @@ test("specialist pretraining rejects duplicate source/language documents",()=>{
   assert.throws(()=>trainRuntime30SpecialistCorpusProfiles(duplicate),/Duplicate specialist training document/u);
 });
 
+test("duplicate detection uses project-owned canonical NFC, independent of host ICU",()=>{
+  const equivalent=[
+    {sourceId:"canonical-source",languageTag:"es",text:"café y acción"},
+    {sourceId:"canonical-source",languageTag:"es",text:"cafe\u0301 y accio\u0301n"}
+  ];
+  assert.throws(
+    ()=>trainRuntime30SpecialistCorpusProfiles(equivalent),
+    /Duplicate specialist training document/u
+  );
+});
+
 test("specialist pretraining rejects empty or malformed input",()=>{
   assert.throws(()=>trainRuntime30SpecialistCorpusProfiles([]),/non-empty approved training documents/u);
   assert.throws(()=>trainRuntime30SpecialistCorpusProfiles([{sourceId:"x",languageTag:"en",text:" "}]),/metadata and text are required/u);

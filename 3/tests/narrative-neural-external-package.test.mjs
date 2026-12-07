@@ -160,6 +160,23 @@ test("preserves repeated identical quotations when each occurrence has its own s
  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([first,second]).length,2);
 });
 
+test("rejects unknown and duplicate rights-layer entries", () => {
+  const unknown = item("unknown-rights-layer");
+  unknown.rightsManifest.rightsLayers.push({
+    ...unknown.rightsManifest.rightsLayers[2],
+    layer: "unregistered-layer"
+  });
+  assert.throws(() => validateNarrativeNeuralRightsReviewedExternalPackage([unknown]),
+    /Derechos por capa incompletos o incompatibles/u);
+
+  const duplicate = item("duplicate-rights-layer");
+  duplicate.rightsManifest.rightsLayers.push({
+    ...duplicate.rightsManifest.rightsLayers[2]
+  });
+  assert.throws(() => validateNarrativeNeuralRightsReviewedExternalPackage([duplicate]),
+    /Derechos por capa incompletos o incompatibles/u);
+});
+
 test("rejects a PD/CC0 layer without its own independent rights review", () => {
   const invalid = item("unreviewed-layer");
   invalid.rightsManifest.rightsLayers[1].rightsReview = undefined;

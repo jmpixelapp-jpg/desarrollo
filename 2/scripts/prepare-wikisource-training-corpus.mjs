@@ -184,7 +184,7 @@ function validateNarrativeTrainingSpec(value, index, page, sourceEdition) {
   if (layers.some(layer => !isPlainRecord(layer) || layer.layer === "annotation" ||
       typeof layer.licenseId !== "string" || !layer.licenseId.trim() ||
       ["NC", "ND", "NONCOMMERCIAL", "NODERIVATIVES"].some(token =>
-        layer.licenseId.toUpperCase().split(/[-_\\s]+/u).includes(token)) ||
+        layer.licenseId.toUpperCase().split(/[-_\s]+/u).includes(token)) ||
       !isHttps(layer.evidenceUrl) || !isPlainRecord(layer.rightsReview) ||
       layer.rightsReview.status !== "approved" ||
       typeof layer.rightsReview.reviewerReference !== "string" || !layer.rightsReview.reviewerReference.trim() ||
@@ -229,7 +229,7 @@ function validateNarrativeTrainingSpec(value, index, page, sourceEdition) {
       typeof manifest.attributionText !== "string" || !manifest.attributionText.trim())) {
     fail("Las licencias con atribución obligatoria requieren attributionText completo en el manifiesto.");
   }
-  if (page.workLicense === "public-domain" && !/\\bBrazil\\b|\\bBR\\b/iu.test(manifest.jurisdiction)) {
+  if (page.workLicense === "public-domain" && !/\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction)) {
     fail("El dominio público de la obra debe estar verificado para la jurisdicción brasileña antes del entrenamiento.");
   }
   return Object.freeze({

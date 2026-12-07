@@ -806,3 +806,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Esto cierra el camino de evaluación directa del motor, que antes seguía comprobando únicamente `workId` aunque el pipeline externo ya aislara particiones por obra canónica.
 - Nueva regresión: una edición/traducción con `workId` distinto y `canonicalWorkId` igual al de train debe rechazarse en `evaluate()`.
 - Commits: `523cbbb` (motor) y `5519f5d` (prueba). La ejecución local de tests/CI no está disponible en esta sesión; no se declara validación aprobada.
+
+
+## 2026-12-07 — fingerprints de identidad de obra reforzados
+
+- Los checkpoints del motor ya no guardan hashes de obra de 32 bits para impedir fugas entre train y holdout: ahora usan una huella compuesta determinista de 64 bits (dos acumuladores independientes de 32 bits).
+- La validación de carga exige el formato hexadecimal de 16 caracteres y los tests comprueban ese contrato. El hash de características lingüísticas del codificador permanece intacto; solo cambia la huella de identidad de obra.
+- Commits: `cf07223` (motor/checkpoint) y `0ff1c56` (regresión).
+- Cambio preventivo de integridad, no constituye entrenamiento ni mejora de métricas. Tests/CI todavía sin ejecución confirmada; paquete narrativo externo admitido sigue pendiente.

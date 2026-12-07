@@ -72,3 +72,16 @@ test("rejects evidence supplied out of narrative order", () => {
     ]
   }), /orden narrativo ascendente/u);
 });
+
+
+test("prevents recurrent memory from crossing into a different story",()=>{
+  const engine=NarrativeNeuralSequenceEngine.train(training,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:103
+  });
+  const state=engine.createInitialState("story-alpha");
+  const text="El capítulo continúa.";
+  assert.throws(()=>classifyNarrativeEvidenceWithSequenceContext({
+    snapshot:{projectId:"p",documentId:"chapter-2",revision:1,language:"es",sourceFormat:"txt",text},
+    engine,initialState:state,continuityId:"story-beta",units:[]
+  }),/otra historia/u);
+});

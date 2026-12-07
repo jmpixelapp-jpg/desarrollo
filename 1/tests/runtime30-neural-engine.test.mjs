@@ -5,6 +5,7 @@ import {
   Runtime30NeuralEngine,
   evaluateRuntime30NeuralModel,
   evaluateRuntime30NeuralVocabularyCoverage,
+  generateRuntime30NeuralContinuation,
   parseRuntime30NeuralCheckpoint,
   predictRuntime30NextCodePoint,
   serializeRuntime30NeuralCheckpoint,
@@ -118,6 +119,62 @@ test("predicts Unicode code points and round-trips a private checkpoint", () => 
   assert.throws(() => predictRuntime30NextCodePoint(checkpoint, "gat", 5, "fr"), /no parameters for language/);
   const restored = parseRuntime30NeuralCheckpoint(serializeRuntime30NeuralCheckpoint(checkpoint));
   assert.deepEqual(restored, checkpoint);
+});
+
+
+test("generates a bounded, reproducible character-level continuation and reports its limits", () => {
+  const checkpoint = trainRuntime30NeuralModel(docs, options);
+  const generationOptions = {
+    languageTag: "en",
+    maxCodePoints: 24,
+    topK: 5,
+    temperature: 0.7,
+    seed: 20261206,
+  };
+  const first = generateRuntime30NeuralContinuation(checkpoint, "the quiet ", generationOptions);
+  const second = generateRuntime30NeuralContinuation(checkpoint, "the quiet ", generationOptions);
+  assert.deepEqual(first, second);
+  assert.equal(first.languageTag, "en");
+  assert.equal(first.modelVersion, checkpoint.modelVersion);
+  assert.equal(first.contextWindowSize, 8);
+  assert.equal(first.generatedCodePoints, Array.from(first.text).length);
+  assert.ok(first.generatedCodePoints <= 24);
+  assert.equal(first.decoding, "seeded-top-k");
+  assert.match(first.limitations, /does not establish semantic understanding/);
+
+  const engine = new Runtime30NeuralEngine({ checkpoint });
+  const greedy = engine.generateContinuation("the quiet ", {
+    languageTag: "en",
+    maxCodePoints: 7,
+    topK: 1,
+    temperature: 1,
+  });
+  assert.ok(greedy.generatedCodePoints <= 7);
+  assert.equal(greedy.decoding, "greedy");
+});
+
+test("refuses neural generation without an exact trained language and bounded decoding options", () => {
+  const checkpoint = trainRuntime30NeuralModel(docs, options);
+  assert.throws(
+    () => generateRuntime30NeuralContinuation(checkpoint, "the ", { languageTag: "en-US" }),
+    /exact trained language embedding; base-language fallback is not allowed/,
+  );
+  assert.throws(
+    () => generateRuntime30NeuralContinuation(checkpoint, "the ", { languageTag: "fr" }),
+    /exact trained language embedding/,
+  );
+  assert.throws(
+    () => generateRuntime30NeuralContinuation(checkpoint, "the ", { languageTag: "en", maxCodePoints: 513 }),
+    /between 1 and 512/,
+  );
+  assert.throws(
+    () => generateRuntime30NeuralContinuation(checkpoint, "the ", { languageTag: "en", temperature: 0.01 }),
+    /temperature must be 0 or between 0.05 and 2/,
+  );
+  assert.throws(
+    () => generateRuntime30NeuralContinuation(checkpoint, "   ", { languageTag: "en" }),
+    /non-empty prompt/,
+  );
 });
 
 test("exposes neural evidence to the common runtime contract without claiming semantic parsing", async () => {

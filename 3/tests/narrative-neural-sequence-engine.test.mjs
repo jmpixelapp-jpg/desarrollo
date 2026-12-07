@@ -80,6 +80,13 @@ test("requires exact training language and variant before inference",()=>{
   assert.equal(model.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
   assert.equal(model.predictForDocument("event","The queen opened the door.","en","en-US",0).abstained,true);
 });
+test("rejects corrupted recurrent memory counters before prediction",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5101});
+  const state=model.createInitialMemoryState("es","es-ES");
+  assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:-1}),/Estado de memoria incompatible/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",{...state,processedChunks:0.5}),/Estado de memoria incompatible/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",{...state,chaptersSeen:-1}),/Estado de memoria incompatible/u);
+});
 test("carries recurrent memory state across chapters and rejects incompatible state",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:2,seed:51});
   const first=model.advanceMemory("Mara encontró la carta y recordó la promesa.","es","es-ES");

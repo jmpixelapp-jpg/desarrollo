@@ -8,6 +8,7 @@ const UNKNOWN = "<unk>";
 const MAX_DOCUMENTS = 10_000;
 const MAX_TOTAL_CODE_POINTS = 2_000_000;
 const MAX_VOCABULARY = 8192;
+const compareText = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
 
 export interface BytePairMerge {
   readonly left: string;
@@ -100,7 +101,7 @@ export function trainBytePairTokenizer(
   }
 
   const selectedCharacters = [...characterFrequency.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || compareText(a[0], b[0]))
     .slice(0, maxVocabularySize - 1)
     .map(([character]) => character)
     .sort();
@@ -126,7 +127,7 @@ export function trainBytePairTokenizer(
     const best = [...pairCounts.values()]
       .filter(pair => pair.count >= minPairFrequency)
       .sort((a, b) => b.count - a.count ||
-        a.left.localeCompare(b.left) || a.right.localeCompare(b.right))[0];
+        compareText(a.left, b.left) || compareText(a.right, b.right))[0];
     if (!best) break;
     const token = best.left + best.right;
     if (vocabulary.has(token)) break;

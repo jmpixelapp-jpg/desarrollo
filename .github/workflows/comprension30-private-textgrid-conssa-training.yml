@@ -1,0 +1,73 @@
+name: COMPRENSIÓN-30 private CoNSSA TextGrid training
+
+on:
+  workflow_dispatch:
+    inputs:
+      textgrid_records_path:
+        description: Absolute path to DATA-148 CoNSSA records JSONL inside 2/.private-training-corpus (includes pinned TEI bytes)
+        required: true
+        type: string
+      sequence_manifest_path:
+        description: Absolute path to per-canonical-work rights, privacy, sequence and split manifest inside 2/.private-training-corpus
+        required: true
+        type: string
+      private_training_directory:
+        description: Absolute directory outside the repository for private package, model and reports
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  train-private-conssa-engine:
+    name: Prepare and train on reviewed CoNSSA/TextGrid narratives
+    runs-on: [self-hosted, linux, comprension30-private]
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies and run Area 2 source-rights tests
+        working-directory: 2
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+      - name: Install dependencies and run all COMPRENSIÓN-30 tests
+        working-directory: 3
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+      - name: Build private CoNSSA/TextGrid package
+        env:
+          TEXTGRID_RECORDS: ${{ inputs.textgrid_records_path }}
+          SEQUENCE_MANIFEST: ${{ inputs.sequence_manifest_path }}
+          PRIVATE_ROOT: ${{ inputs.private_training_directory }}
+        run: |
+          set -euo pipefail
+          PRIVATE_DIR="$PRIVATE_ROOT/comprension30-conssa-run-${{ github.run_id }}"
+          mkdir -p "$PRIVATE_DIR"
+          chmod 700 "$PRIVATE_DIR"
+          node 3/scripts/prepare-narrative-neural-textgrid-package.mjs \
+            "$TEXTGRID_RECORDS" "$SEQUENCE_MANIFEST" \
+            "$PRIVATE_DIR/comprension30-external-package.jsonl" \
+            "$PRIVATE_DIR/comprension30-adapter-report.json"
+          printf 'PRIVATE_DIR=%s\n' "$PRIVATE_DIR" >> "$GITHUB_ENV"
+      - name: Train, calibrate and evaluate all eight narrative heads
+        run: |
+          set -euo pipefail
+          node 3/scripts/train-narrative-neural-sequence-from-external-package.mjs \
+            "$PRIVATE_DIR/comprension30-external-package.jsonl" \
+            "$PRIVATE_DIR/comprension30-external-model.json" \
+            "$PRIVATE_DIR/comprension30-external-training-report.json"
+      - name: Verify private outputs without printing source data
+        run: |
+          set -euo pipefail
+          test -s "$PRIVATE_DIR/comprension30-external-package.jsonl"
+          test -s "$PRIVATE_DIR/comprension30-adapter-report.json"
+          test -s "$PRIVATE_DIR/comprension30-external-model.json"
+          test -s "$PRIVATE_DIR/comprension30-external-training-report.json"
+          git status --short

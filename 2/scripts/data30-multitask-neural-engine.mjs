@@ -363,7 +363,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     const { hidden } = forwardEncoder(model, source, taskIndex);
     const stats = accumulators[task];
     stats.examples++;
-    const locale = example.sourceLanguageTag;
+    const locale = example.languageTag;
     if (!localeAccumulators.has(locale)) localeAccumulators.set(locale, Object.fromEntries(TASKS.map(name => [name, createStats()])));
     const localeStats = localeAccumulators.get(locale)[task];
     localeStats.examples++;

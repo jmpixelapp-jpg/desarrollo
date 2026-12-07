@@ -69,7 +69,6 @@ const permittedTrainingLicense = (licenseId: string): boolean => {
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
 const excludedProvider = (value: string): boolean =>
-  /common[\s_-]?voice|mozilla|litbank|story[\s_-]?spark\s?qa/iu.test(value);
   /common[\\s_-]?voice|mozilla|litbank|story[\\s_-]?spark\\s?qa/iu.test(value);
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */

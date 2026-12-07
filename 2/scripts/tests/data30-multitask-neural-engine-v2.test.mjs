@@ -85,14 +85,22 @@ test("trains a sequence-aware shared encoder with task-specific heads and finite
   assert.ok(checkpoint.model.encoderRecurrentWeights.some(row => row.some(value => value !== 0)));
   assert.equal(Object.keys(checkpoint.model.classifierHeads).length, 2);
   assert.equal(Object.keys(checkpoint.model.decoderHeads).length, 7);
+  assert.deepEqual(checkpoint.model.languageTags, ["en", "es", "es-MX"]);
+  assert.equal(checkpoint.model.languageEmbeddings.length, 3);
+  assert.equal(checkpoint.model.languageEmbeddings[0].length, 8);
   const predicted = generateData30OutputV2(checkpoint, {
     task: "language-recognition", inputText: "the blue house"
   });
   assert.ok(catalog.targets.some(target => target.languageTag === predicted.predictedLanguageTag));
   const generated = generateData30OutputV2(checkpoint, {
-    task: "generation", sourceLanguageTag: "en", inputText: "the blue house", maxTokens: 4
+    task: "generation", sourceLanguageTag: "en", targetLanguageTag: "es-MX",
+    inputText: "the blue house", maxTokens: 4
   });
   assert.equal(typeof generated.text, "string");
+  assert.throws(() => generateData30OutputV2(checkpoint, {
+    task: "translation", sourceLanguageTag: "en", targetLanguageTag: "fr-FR",
+    inputText: "the blue house", maxTokens: 4
+  }), /no existe en el vocabulario/u);
 });
 
 test("keeps classification and sequence targets distinct in validation", () => {

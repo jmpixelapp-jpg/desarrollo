@@ -55,3 +55,8 @@ El commit `72d529f78a275702ef48e26165457ddb9ec8db93` pasó [DATA-30 strict valid
 ## Actual coverage metadata correction
 
 A later regression review found v0.2 initially reported the catalog's 30 languages and 97 tags as if they were represented in the examples. Checkpoint metadata now separates `catalogBaseLanguageCount/catalogExactTagCount` from `baseLanguageCount/targetTagCount` actually observed across input/target rows, and records `coverageByTask` with source/target exact tags and base languages. CLI controls now expose max vocabulary, source-token and target-token limits. A passing test verifies that a small fixture reports only the two observed bases and three observed exact tags, never the full catalog.
+
+
+## Condicionamiento explícito por idioma de salida
+
+Se añaden embeddings compartidos de idioma destino para los siete decodificadores secuenciales. La etiqueta de destino se incorpora a cada paso del decodificador y recibe gradiente de entrenamiento. En inferencia, la generación y traducción exigen un tag objetivo presente en el checkpoint (por defecto se usa el mismo tag de origen cuando no se especifica). Los clasificadores de idioma y variante no reciben el embedding de idioma destino, para impedir que la etiqueta objetivo se convierta en un atajo que sustituya el análisis del texto.

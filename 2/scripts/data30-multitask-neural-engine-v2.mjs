@@ -121,9 +121,12 @@ function initializeModel(vocabularySize, catalog, options, seed) {
       bias: new Float64Array(labels[task].length)
     };
   }
+  const languageTags = catalog.targets.map(target => target.languageTag).sort();
   return {
     embeddings: initializeMatrix(vocabularySize, d, random),
     taskEmbeddings: initializeMatrix(TASKS_V2.length, d, random),
+    languageTags,
+    languageEmbeddings: initializeMatrix(languageTags.length, d, random),
     encoderInputWeights: initializeMatrix(d, d, random),
     encoderRecurrentWeights: initializeMatrix(d, d, random),
     encoderBias: new Float64Array(d),
@@ -190,9 +193,10 @@ function collectGradientRows(gradients) {
   for (const row of gradients.embeddings.values()) rows.push(row);
   if (gradients.headWeights) rows.push(...gradients.headWeights);
   if (gradients.headBias) rows.push(gradients.headBias);
+  if (gradients.targetLanguageEmbedding) rows.push(gradients.targetLanguageEmbedding);
   return rows;
 }
-function clipAndApplyGradients(model, gradients, task, taskIndex, rate, clipNorm) {
+function clipAndApplyGradients(model, gradients, task, taskIndex, targetLanguageIndex, rate, clipNorm) {
   const rows = collectGradientRows(gradients);
   let squaredNorm = 0;
   for (const row of rows) for (const value of row) squaredNorm += value * value;
@@ -202,7 +206,10 @@ function clipAndApplyGradients(model, gradients, task, taskIndex, rate, clipNorm
   for (const [tokenId, gradient] of gradients.embeddings) {
     for (let j = 0; j < model.embeddingSize; j++) model.embeddings[tokenId][j] -= rate * gradient[j];
   }
-  for (let j = 0; j < model.embeddingSize; j++) model.taskEmbeddings[taskIndex][j] -= rate * gradients.taskEmbedding[j];
+  for (let j = 0; j < model.embeddingSize; j++) {
+    model.taskEmbeddings[taskIndex][j] -= rate * gradients.taskEmbedding[j];
+    if (gradients.targetLanguageEmbedding) model.languageEmbeddings[targetLanguageIndex][j] -= rate * gradients.targetLanguageEmbedding[j];
+  }
   for (let i = 0; i < model.embeddingSize; i++) {
     model.encoderBias[i] -= rate * gradients.encoderBias[i];
     for (let j = 0; j < model.embeddingSize; j++) {
@@ -232,6 +239,7 @@ function createGradients(model, task) {
     encoderRecurrentWeights: zeros(model.embeddingSize, model.embeddingSize),
     encoderBias: new Float64Array(model.embeddingSize),
     taskEmbedding: new Float64Array(model.embeddingSize),
+    targetLanguageEmbedding: CLASSIFICATION_TASKS_V2.includes(task) ? null : new Float64Array(model.embeddingSize),
     headWeights: CLASSIFICATION_TASKS_V2.includes(task)
       ? zeros(model.classifierHeads[task].weights.length, model.embeddingSize)
       : zeros(model.vocabularySize, model.embeddingSize),
@@ -240,9 +248,11 @@ function createGradients(model, task) {
       : new Float64Array(model.vocabularySize)
   };
 }
-function trainOneV2(model, vocabulary, example, options, targetLabelIndices) {
+function trainOneV2(model, vocabulary, example, options, targetLabelIndices, languageTagIndices) {
   const task = example.task;
   const taskIndex = TASKS_V2.indexOf(task);
+  const targetLanguageIndex = languageTagIndices.get(example.targetLanguageTag);
+  if (targetLanguageIndex === undefined) throw new Error("Target language tag is not in the model catalog: " + example.targetLanguageTag);
   const sourceTag = CLASSIFICATION_TASKS_V2.includes(task) ? "und" : example.sourceLanguageTag;
   const sourceTokens = tokenizeV2(example.inputText, sourceTag).slice(0, options.maxSourceTokens);
   const sourceIds = sourceTokens.map(token => vocabulary.ids.get(token) ?? 1);
@@ -289,7 +299,9 @@ function trainOneV2(model, vocabulary, example, options, targetLabelIndices) {
     for (let step = 0; step < targetTokens.length; step++) {
       const expected = targetTokens[step];
       const decoderInput = new Float64Array(model.embeddingSize);
-      for (let j = 0; j < model.embeddingSize; j++) decoderInput[j] = encoded.hidden[j] + model.embeddings[previous][j];
+      for (let j = 0; j < model.embeddingSize; j++) {
+        decoderInput[j] = encoded.hidden[j] + model.embeddings[previous][j] + model.languageEmbeddings[targetLanguageIndex][j];
+      }
       const logits = new Float64Array(model.vocabularySize);
       for (let k = 0; k < model.vocabularySize; k++) {
         let score = head.bias[k];
@@ -315,6 +327,7 @@ function trainOneV2(model, vocabulary, example, options, targetLabelIndices) {
       for (let j = 0; j < model.embeddingSize; j++) {
         finalGradient[j] += contextGradient[j];
         previousEmbeddingGradient[j] += contextGradient[j];
+        gradients.targetLanguageEmbedding[j] += contextGradient[j];
       }
       addSparseGradient(gradients.embeddings, previous, previousEmbeddingGradient);
       previous = expected;
@@ -322,7 +335,7 @@ function trainOneV2(model, vocabulary, example, options, targetLabelIndices) {
     loss /= targetTokens.length;
   }
   backpropEncoder(model, encoded.states, taskIndex, finalGradient, gradients);
-  const update = clipAndApplyGradients(model, gradients, task, taskIndex, options.learningRate, options.gradientClipNorm);
+  const update = clipAndApplyGradients(model, gradients, task, taskIndex, targetLanguageIndex, options.learningRate, options.gradientClipNorm);
   gradientNorm = update.gradientNorm;
   clipped = update.clipped;
   return { loss, accuracy: correct / Math.max(units, 1), units, gradientNorm, clipped };
@@ -331,6 +344,9 @@ function makeTaskLabelIndices(model) {
   return Object.fromEntries(CLASSIFICATION_TASKS_V2.map(task => [
     task, new Map(model.classifierHeads[task].labels.map((label, index) => [label, index]))
   ]));
+}
+function makeLanguageTagIndices(model) {
+  return new Map(model.languageTags.map((tag, index) => [tag, index]));
 }
 export function validateExamplesV2(examples, catalog, options = {}) {
   if (!Array.isArray(examples) || examples.length === 0) throw new Error("El conjunto de entrenamiento está vacío.");
@@ -438,6 +454,7 @@ export function trainData30MultiTaskV2(examples, catalog, options = {}) {
   const vocabulary = buildVocabulary(validation.examples, config);
   const model = initializeModel(vocabulary.tokens.length, catalog, config, options.seed ?? "DATA30-v0.2");
   const targetLabelIndices = makeTaskLabelIndices(model);
+  const languageTagIndices = makeLanguageTagIndices(model);
   const plan = createTrainingPlanV2(validation.examples, config);
   const metrics = [];
   for (let epoch = 1; epoch <= config.epochs; epoch++) {
@@ -451,7 +468,7 @@ export function trainData30MultiTaskV2(examples, catalog, options = {}) {
       const rows = taskExamples[task];
       const cursor = cursors[task]++;
       const selected = rows[cursor % rows.length];
-      const result = trainOneV2(model, vocabulary, selected, config, targetLabelIndices);
+      const result = trainOneV2(model, vocabulary, selected, config, targetLabelIndices, languageTagIndices);
       losses[task].push(result.loss);
       accuracies[task].push(result.accuracy);
     }
@@ -471,7 +488,7 @@ export function trainData30MultiTaskV2(examples, catalog, options = {}) {
     metadata: {
       engineId: ENGINE_ID_V2,
       engineVersion: ENGINE_VERSION_V2,
-      architecture: "shared-sequence-aware-tanh-rnn-with-task-specific-output-heads",
+      architecture: "shared-sequence-aware-tanh-rnn-with-target-language-conditioned-task-specific-output-heads",
       trainedAt: new Date().toISOString(),
       trainingMode: plan.mode,
       activeTasks: [...plan.activeTasks],
@@ -532,11 +549,14 @@ export function generateData30OutputV2(checkpoint, options = {}) {
     return { task, predictedLanguageTag: head.labels[best], confidence: probabilities[best] };
   }
   const head = model.decoderHeads[task];
+  const targetTag = targetLanguageTag ?? sourceLanguageTag;
+  const tagIndex = model.languageTags.indexOf(targetTag);
+  if (tagIndex < 0) throw new Error("El idioma destino no existe en el vocabulario del checkpoint: " + targetTag);
   const output = [];
   let previous = 2;
   for (let step = 0; step < Math.min(maxTokens, 256); step++) {
     const decoderInput = new Float64Array(d);
-    for (let j = 0; j < d; j++) decoderInput[j] = encoded.hidden[j] + model.embeddings[previous][j];
+    for (let j = 0; j < d; j++) decoderInput[j] = encoded.hidden[j] + model.embeddings[previous][j] + model.languageEmbeddings[tagIndex][j];
     const logits = new Float64Array(model.vocabularySize);
     for (let k = 0; k < model.vocabularySize; k++) {
       let score = head.bias[k];

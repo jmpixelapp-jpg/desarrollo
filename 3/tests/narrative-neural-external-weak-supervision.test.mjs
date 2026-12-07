@@ -82,14 +82,14 @@ test("prepares weak annotations from CC0 and rejects CC-BY or non-commercial tex
   ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
   assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
     [ccBy,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
-  ),/licencia no admitida/u);
+  ),/Corpus externo bloqueado/u);
   const nonCommercial=fragment(0);
   nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
   nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
   nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
   assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
     [nonCommercial,...[1,2,3,4,5].map(index=>fragment(index))],"2026-12-07"
-  ),/licencia no admitida/u);
+  ),/Corpus externo bloqueado/u);
 });
 test("does not relabel weak heuristics as human-gold or accept source-supplied annotation layers",()=>{
   const invalid=fragment(0);

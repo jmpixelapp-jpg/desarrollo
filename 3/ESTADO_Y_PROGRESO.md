@@ -709,3 +709,13 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - CI Área 3: 2.899/2.899 pruebas aprobadas. Entrenamiento y checkpoint privados disponibles en run `47652658755`, artefacto `15988724139`.
 - MLP ordenado v0.2.0 mantiene 92,13% de concordancia débil; la RNN no lo supera todavía.
 - Contrato externo reforzado con revisión por obra, release, checksum, licencias separadas, permisos comerciales, privacidad y revisión de variante. No se adquirió ni entrenó corpus externo en esta ejecución.
+
+
+## 2026-12-07 — auditoría de cobertura débil por idioma, variante y partición
+
+- El informe del paquete externo débil ahora desglosa, para cada par exacto idioma/variante, los fragmentos y el balance de las ocho tareas por partición `train`, `calibration` y `test`.
+- Se calcula `trainReadyForAllTasks` y se enumeran las tareas cuya partición train no contiene ambas clases weak. Esto impide interpretar una cobertura agregada como evidencia de que cada locale puede entrenarse de forma independiente.
+- Se añadieron regresiones para verificar los conteos por partición y tarea en el fixture sintético del pipeline privado.
+- Commits: `7d0bb533e3e5358f4ed495749b661cc030966bbf`, `73e1c47642a5fd39e36625631c350a9ee2b6e41a`, `319997bd3286b8a1f5d232a74667bf2a74455a14`.
+- La cobertura es un diagnóstico de etiquetas automáticas débiles, no anotación humana ni comprensión validada. No se cambia `externalExamples=0` en DATA-77.
+- Aún no se ha entregado `2/data/external-narrative-admission/fragments.jsonl`; por tanto no se ha realizado entrenamiento narrativo externo. Los cambios de esta tanda no tienen ejecución CI asociada al HEAD y no se declaran aprobados hasta ejecutar TypeScript y la suite.

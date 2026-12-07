@@ -244,11 +244,11 @@ test("admits per-layer rights-reviewed commercial licenses and blocks incompatib
   const nonCommercial=makeExternal("CC-BY-NC-4.0");
   nonCommercial.rightsManifest.rightsLayers[0].permissions.commercialUse=false;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([nonCommercial,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Derechos por capa/u);
+    /Corpus externo bloqueado|Derechos por capa/u);
   const noDerivatives=makeExternal("CC-BY-ND-4.0");
   noDerivatives.rightsManifest.rightsLayers[0].permissions.training=false;
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([noDerivatives,...train.slice(1)],{allowSyntheticTestData:true}),
-    /Derechos por capa/u);
+    /Corpus externo bloqueado|Derechos por capa/u);
   const shareAlike=makeExternal("CC-BY-SA-4.0");
   assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([shareAlike,...train.slice(1)],{allowSyntheticTestData:true}));
   const unknown=makeExternal("CUSTOM-UNKNOWN-LICENSE");

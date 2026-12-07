@@ -166,9 +166,9 @@ jobs:
         run: |
           node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/train.jsonl \
             --allow-task-subset \
-            --epochs=2 \
-            --embedding-size=8 \
-            --max-vocabulary=256 \
+            --epochs=4 \
+            --embedding-size=16 \
+            --max-vocabulary=512 \
             --dev-file=2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/dev.jsonl \
             --test-file=2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/test.jsonl \
             --seed=DATA30-TATOEBA-CC0-ORIGINAL-SENTENCES-20261207 \

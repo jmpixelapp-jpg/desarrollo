@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -527,6 +527,30 @@ test("balances minority labels within each recurrent task without changing each 
   }
 });
 
+
+test("caps extreme class-loss weight ratios while preserving normalized mean task loss",()=>{
+  const imbalanced=[...train,...Array.from({length:40},(_,index)=>({
+    ...train.find(item=>item.task==="causal"&&item.label==="class-a"),
+    id:"extra-causal-majority-"+index,
+    provenance:{...train.find(item=>item.task==="causal"&&item.label==="class-a").provenance,
+      workId:"extra-causal-work-"+index}
+  }))];
+  const model=NarrativeNeuralSequenceEngine.train(imbalanced,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:7404
+  });
+  const artifact=model.exportArtifact();
+  const weights=artifact.training.classLossWeights;
+  const ratio=weights["causal:class-a"]/weights["causal:class-b"];
+  assert.ok(ratio<=NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO+1e-10);
+  assert.equal(artifact.training.classLossWeightMaxRatio,NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO);
+  assert.equal(artifact.training.classLossWeightExponent,NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT);
+  const counts=artifact.training.labelCounts;
+  const weightedMean=Object.entries(weights).filter(([key])=>key.startsWith("causal:")).reduce((sum,[key,weight])=>{
+    const label=key.slice("causal:".length);
+    return sum+counts["causal:"+label]*weight;
+  },0)/artifact.training.taskCounts.causal;
+  assert.ok(Math.abs(weightedMean-1)<1e-12);
+});
 
 test("threads the exact locale through recurrent memory chunking",()=>{
   const cjkTrain=train.map((item,index)=>({

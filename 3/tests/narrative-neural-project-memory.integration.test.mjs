@@ -55,6 +55,8 @@ test("project understanding carries recurrent model state across explicitly orde
   assert.equal(firstReport.neuralMemoryState.chaptersSeen, 1);
   assert.equal(secondReport.neuralMemoryState.chaptersSeen, 2);
   assert.equal(report.documents[0].documentId, "chapter-2");
+  assert.equal(report.counts.neuralDocuments, 2);
+  assert.equal(report.counts.neuralMemoryDocuments, 2);
   const stored = await repository.load({
     projectId: "project-a", narrativeId: "story-a", modelVersion: NARRATIVE_NEURAL_SEQUENCE_VERSION,
     language: "es", variant: "es-ES"

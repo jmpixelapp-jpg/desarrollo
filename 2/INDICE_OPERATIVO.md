@@ -421,12 +421,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - CI pendiente; no contar como integrado ni como adquisición/entrenamiento ejecutado.
 
 
-## DATA-185 — evidencia adicional Common Voice v27.0 (2026-12-07)
+## DATA-185 — evidencia adicional Common Voice v27.0 (2026-12-07; registro histórico supersedido)
 
-- Añadidas páginas individuales CC0-1.0 y tags exactos `en` y `zh-TW` al registro de fuentes.
-- El catálogo de publicación ahora registra 5 tags; solo 3 tienen página individual/ID, y 2 siguen en evidencia de listado.
-- Todos siguen con `imported=false`: no se descargaron paquetes, no hay recibos de adquisición ni entrenamiento derivado de esta actualización.
-- Ficha y próximos pasos: [DATA-185](docs/DATA_185_COMMON_VOICE_V27_ADDITIONAL_LOCALE_EVIDENCE_2026-12-07.md).
+- Esta anotación inicial de 5 tags fue ampliada posteriormente en la misma fecha.
+- Estado vigente: **13 tags con evidencia de publicación**, 11 páginas individuales y 2 entradas de catálogo; ocho fichas individuales nuevas `pt`, `ru`, `ja`, `it`, `fa`, `ta`, `ur`, `cs`.
+- Los 13 registros conservan `imported=false`: esta ampliación no descarga paquetes Common Voice ni declara entrenamiento derivado de ellos.
+- Ficha vigente: [DATA-185](docs/DATA_185_COMMON_VOICE_V27_ADDITIONAL_LOCALE_EVIDENCE_2026-12-07.md).
 
 
 ## DATA-186 — allowlist canónica 30/97 en frontera de entrenamiento (2026-12-07)

@@ -54,7 +54,7 @@ permissions:
 # commit lands on main. The 45-minute job timeout bounds stale runs; the latest
 # queued run is allowed to execute after the current run finishes.
 concurrency:
-  group: runtime30-approved-literature-training-v8-${{ github.ref }}
+  group: runtime30-approved-literature-training-v9-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

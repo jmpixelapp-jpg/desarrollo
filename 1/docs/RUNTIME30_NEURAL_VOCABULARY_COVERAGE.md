@@ -44,3 +44,16 @@ La evaluación estadística interna de esa ejecución obtuvo top-1 y top-3 de 1,
 La ejecución anterior precede al nuevo evaluador de cobertura; por eso no se atribuye un porcentaje de cobertura a esos pesos. La próxima ejecución privada debe registrar el desglose por idioma y servir para decidir si el vocabulario compartido de 128 puntos de código utilizado en esa corrida es suficiente o debe ampliarse/rediseñarse. No aumentar el vocabulario sin medir el coste de entrenamiento y la cobertura resultante.
 
 El preentrenamiento especialista es autosupervisado y distribucional. Sus señales no son anotaciones gold ni recursos lingüísticos revisados. El runtime de producción debe seguir absteniéndose en capas sin paquetes exactos validados.
+
+
+## Mejora propuesta — asignación adaptativa por diversidad de escritura (2026-12-07)
+
+La medición del ciclo `47733994670` mostró que el reparto fijo de cupos por idioma no representa bien inventarios gráficos muy distintos. Se implementó en una rama aislada una asignación determinista con:
+- cuota base para cada idioma;
+- reparto de las plazas restantes ponderado por la raíz cuadrada del número de puntos de código distintos observados por idioma;
+- límite por inventario observado y relleno global por frecuencia;
+- conservación de `<unk>`, del máximo de vocabulario configurado y de la compatibilidad de los checkpoints existentes.
+
+La ponderación sublineal evita que un idioma con un corpus enorme monopolice el vocabulario, a la vez que ofrece más plazas a escrituras de alta cardinalidad. Se añadió una prueba sintética multiescritura que exige más plazas para CJK que para alfabetos pequeños y conserva cobertura para todos los idiomas del fixture.
+
+**Estado:** implementación y prueba añadidas en `work/runtime30-script-balanced-unicode-vocabulary-20261207`; pendiente CI y un nuevo entrenamiento privado para medir el efecto real. No se afirma todavía que la cobertura de chino, japonés o coreano haya mejorado en corpus real.

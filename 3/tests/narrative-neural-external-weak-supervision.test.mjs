@@ -71,13 +71,15 @@ test("creates eight project-owned weak labels from each licensed external fragme
 
 test("prepares weak annotations from CC0 and separately reviewed commercial licenses",()=>{
   const splitFragments=(first)=>[
-    first,fragment(1,"train"),fragment(2,"calibration"),fragment(3,"calibration"),
-    fragment(4,"test"),fragment(5,"test")
+    first,
+    ...Array.from({length:15},(_,index)=>fragment(index+1,"train")),
+    ...Array.from({length:16},(_,index)=>fragment(index,"calibration")),
+    ...Array.from({length:16},(_,index)=>fragment(index,"test"))
   ];
   const cc0=prepareNarrativeNeuralWeakExternalPackage(
     splitFragments(fragment(0,"train")),"2026-12-07"
   );
-  assert.equal(cc0.examples.length,48);
+  assert.equal(cc0.examples.length,384);
   assert.ok(cc0.examples.every(example=>example.rightsManifest.textLicenseId==="CC0-1.0"));
 
   const ccBy=fragment(0,"train");
@@ -91,7 +93,7 @@ test("prepares weak annotations from CC0 and separately reviewed commercial lice
   const attributed=prepareNarrativeNeuralWeakExternalPackage(
     splitFragments(ccBy),"2026-12-07"
   );
-  assert.equal(attributed.examples.length,48);
+  assert.equal(attributed.examples.length,384);
   assert.ok(attributed.examples.slice(0,8).every(example=>example.rightsManifest.textLicenseId==="CC-BY-4.0"));
 
   for (const [licenseId,permission] of [
@@ -107,7 +109,8 @@ test("prepares weak annotations from CC0 and separately reviewed commercial lice
       splitFragments(restricted),"2026-12-07"
     ),/Derechos por capa/u);
   }
-});test("does not relabel weak heuristics as human-gold or accept source-supplied annotation layers",()=>{
+});
+test("does not relabel weak heuristics as human-gold or accept source-supplied annotation layers",()=>{
   const invalid=fragment(0);
   invalid.rightsManifest.rightsLayers.push(layer("annotation"));
   assert.throws(()=>prepareNarrativeNeuralWeakExternalPackage(
@@ -126,18 +129,20 @@ test("rejects weak packages without two training classes for every task",()=>{
   ],"2026-12-07"),/dos clases en train/u);
 });
 
-test("trains and evaluates all eight heads from a real-package-shaped PD/CC0 weak-label intake",()=>{
-  const prepared=prepareNarrativeNeuralWeakExternalPackage(
-    [0,1,2,3,4,5].map(index=>fragment(index,index<2?"train":index<4?"calibration":"test")),
-    "2026-12-07"
-  );
+test("trains and evaluates all eight heads from a diverse PD/CC0 weak-label intake",()=>{
+  const fragments=[
+    ...Array.from({length:16},(_,index)=>fragment(index,"train")),
+    ...Array.from({length:16},(_,index)=>fragment(index,"calibration")),
+    ...Array.from({length:16},(_,index)=>fragment(index,"test"))
+  ];
+  const prepared=prepareNarrativeNeuralWeakExternalPackage(fragments,"2026-12-07");
   const trained=trainNarrativeSequenceFromExternalPackage(prepared.examples,{
     tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7302
   });
-  assert.deepEqual(trained.report.examples,{total:48,train:16,calibration:16,test:16});
+  assert.deepEqual(trained.report.examples,{total:384,train:128,calibration:128,test:128});
   assert.equal(trained.report.labelQuality,"external-weak-or-source-annotation-not-project-gold");
   assert.equal(trained.report.productionEligible,false);
-  assert.equal(trained.model.exportArtifact().training.provenanceCounts["external-corpus"],16);
-  assert.equal(trained.report.calibration.examples,16);
-  assert.equal(trained.report.evaluation.examples,16);
+  assert.equal(trained.model.exportArtifact().training.provenanceCounts["external-corpus"],128);
+  assert.equal(trained.report.calibration.examples,128);
+  assert.equal(trained.report.evaluation.examples,128);
 });

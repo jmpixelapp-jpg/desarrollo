@@ -393,7 +393,8 @@
         "review_result",
         "deleted",
         "synthetic",
-        "rank"
+        "rank",
+        "labels"
       ],
       "transientJoinFields": [
         "message_id",
@@ -409,8 +410,8 @@
         "model_name",
         "validation"
       ],
-      "privacyPolicy": "never read or persist user_id; use message_id and parent_id only transiently to reconstruct parent-child pairs, then discard both; filter likely direct emails and phone numbers from prompt/completion text",
-      "pairPolicy": "only prompter parent -> assistant child, exact same source lang code, both non-deleted and non-synthetic, assistant review_result true; retain optional review_count and rank; never use validation or spam exports",
+      "privacyPolicy": "never read or persist user_id; use message_id and parent_id only transiently to reconstruct parent-child pairs, use labels only transiently to reject explicit pii-positive messages, then discard all identifiers/labels; filter likely direct emails and phone numbers from prompt/completion text",
+      "pairPolicy": "only prompter parent -> assistant child, exact same source lang code, both non-deleted and non-synthetic, assistant review_result true, reject either side with explicit pii-positive label; retain optional review_count and rank; never use validation or spam exports",
       "languagePolicy": "map only exact source lang codes through the 30-language catalog; do not infer regional tags from names or sibling locales; nb may fall back to base no without claiming a separate regional variant",
       "attributionPolicy": "retain OpenAssistant contributor attribution, Apache-2.0 license and source revision/file SHA",
       "sourceEvidence": {
@@ -444,6 +445,9 @@
         "filter likely direct emails and phone numbers; reject incomplete pairs and unsupported language codes",
         "retain Apache-2.0 attribution and source provenance",
         "keep prepared rows in private training storage; no DATA-30 owned-inventory or product-runtime admission"
+      ],
+      "transientReviewFields": [
+        "labels"
       ]
     }
   ],

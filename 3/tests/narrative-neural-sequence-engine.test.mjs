@@ -496,3 +496,26 @@ test("reports actual locale-aware token coverage after reserving language and va
   assert.equal(report.sampledExamples,16);
   assert.ok(Math.abs(report.averageTokenCoverage-(30/64))<1e-12);
 });
+
+test("balances minority labels within each recurrent task without changing each task's mean loss scale",()=>{
+  const imbalanced=[...train,...Array.from({length:14},(_,index)=>({
+    ...train.find(item=>item.task==="event"&&item.label==="class-a"),
+    id:"extra-event-majority-"+index,
+    provenance:{...train.find(item=>item.task==="event"&&item.label==="class-a").provenance,
+      workId:"extra-event-work-"+index}
+  }))];
+  const model=NarrativeNeuralSequenceEngine.train(imbalanced,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:2,seed:7403
+  });
+  const weights=model.exportArtifact().training.classLossWeights;
+  assert.ok(weights["event:class-b"]>weights["event:class-a"]);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    const entries=Object.entries(weights).filter(([key])=>key.startsWith(task+":"));
+    const weightedMean=entries.reduce((sum,[key,weight])=>{
+      const label=key.slice(task.length+1);
+      const count=model.exportArtifact().training.labelCounts[task+":"+label];
+      return sum+count*weight;
+    },0)/model.exportArtifact().training.taskCounts[task];
+    assert.ok(Math.abs(weightedMean-1)<1e-12,task+" class weights must preserve mean task scale");
+  }
+});

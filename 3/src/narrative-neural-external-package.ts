@@ -1,5 +1,6 @@
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
+  readonly continuity: { readonly continuityId: string; readonly sequenceIndex: number };
   readonly rightsManifest: {
     readonly provider: string;
     readonly title: string;
@@ -60,6 +61,10 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
       !item.provenance.licenseId || item.provenance.licenseId === "unknown" ||
       typeof item.provenance.rightsEvidenceUrl !== "string" || !/^https:\/\//u.test(item.provenance.rightsEvidenceUrl)) {
       throw new TypeError("Derechos/procedencia del texto externo no verificados en línea " + (i + 1) + ".");
+    }
+    if (!item.continuity || item.continuity.continuityId !== item.provenance.workId ||
+        !Number.isSafeInteger(item.continuity.sequenceIndex) || item.continuity.sequenceIndex < 0) {
+      throw new TypeError("Falta continuidad narrativa por obra e índice secuencial en línea " + (i + 1) + ".");
     }
     const manifest = item.rightsManifest;
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;

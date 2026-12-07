@@ -119,20 +119,19 @@ export function trainRuntime30NeuralModel(
     ? [...previous.vocabulary]
     : (() => {
       if(usableVocabularySize<languageTags.length)throw new Error("maxVocabulary must reserve at least one code point for every training language plus <unk>.");
-      // Reserve a per-language quota before global frequency ranking. A global
-      // top-N alone is dominated by whitespace/Latin and can erase entire scripts.
-      const perLanguageQuota=Math.max(1,Math.floor(usableVocabularySize/languageTags.length));
+      // Allocate slots by each language's distinct inventory, then saturate
+      // small alphabets and redistribute their unused capacity to larger scripts.
+      const quotas=allocateRuntime30VocabularyQuotas(
+        new Map(languageTags.map(tag=>[tag,countsByLanguage.get(tag)?.size??0])),
+        usableVocabularySize,
+      );
       const selected=new Set<string>();
       for(const languageTag of languageTags){
         const languageCounts=countsByLanguage.get(languageTag);
         if(!languageCounts)continue;
+        const quota=quotas.get(languageTag)??0;
         const ranked=[...languageCounts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0]));
-        let added=0;
-        for(const [point] of ranked){
-          if(selected.has(point))continue;
-          selected.add(point);
-          if(++added>=perLanguageQuota)break;
-        }
+        for(const [point] of ranked.slice(0,quota))selected.add(point);
       }
       const globalRanked=[...counts.entries()].sort((a,b)=>b[1]-a[1]||compareOrdinal(a[0],b[0]));
       for(const [point] of globalRanked){
@@ -456,6 +455,72 @@ function isCheckpoint(value: unknown): value is Runtime30NeuralCheckpoint {
 }
 function compareOrdinal(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/**
+ * Allocate the available character slots in proportion to each language's
+ * remaining distinct-code-point inventory. Small alphabets saturate early;
+ * unused capacity is redistributed instead of being stranded in fixed quotas.
+ */
+export function allocateRuntime30VocabularyQuotas(
+  distinctCodePointsByLanguage: ReadonlyMap<string, number>,
+  codePointBudget: number,
+): ReadonlyMap<string, number> {
+  if (!Number.isSafeInteger(codePointBudget) || codePointBudget < 0) {
+    throw new Error("codePointBudget must be a non-negative safe integer.");
+  }
+  const inventories = [...distinctCodePointsByLanguage.entries()]
+    .map(([languageTag, count]) => {
+      if (typeof languageTag !== "string" || languageTag.trim().length === 0 ||
+          !Number.isSafeInteger(count) || count < 0) {
+        throw new Error("Language inventories require non-empty tags and non-negative integer counts.");
+      }
+      return { languageTag, count };
+    })
+    .filter(item => item.count > 0)
+    .sort((a, b) => compareOrdinal(a.languageTag, b.languageTag));
+  const totalDistinct = inventories.reduce((sum, item) => sum + item.count, 0);
+  const budget = Math.min(codePointBudget, totalDistinct);
+  if (budget < inventories.length) {
+    throw new Error("Vocabulary budget must reserve at least one code point for every non-empty language.");
+  }
+  const quotas = new Map(inventories.map(item => [item.languageTag, 1]));
+  let remaining = budget - inventories.length;
+  while (remaining > 0) {
+    const eligible = inventories
+      .map(item => ({ ...item, capacity: item.count - (quotas.get(item.languageTag) ?? 0) }))
+      .filter(item => item.capacity > 0);
+    const remainingCapacity = eligible.reduce((sum, item) => sum + item.capacity, 0);
+    if (remainingCapacity === 0) break;
+    const allocationBudget = Math.min(remaining, remainingCapacity);
+    const shares = eligible.map(item => {
+      const exact = allocationBudget * item.capacity / remainingCapacity;
+      const whole = Math.min(item.capacity, Math.floor(exact));
+      return { ...item, whole, fraction: exact - Math.floor(exact) };
+    });
+    let assigned = 0;
+    for (const share of shares) {
+      if (share.whole > 0) {
+        quotas.set(share.languageTag, (quotas.get(share.languageTag) ?? 0) + share.whole);
+        assigned += share.whole;
+      }
+    }
+    remaining -= assigned;
+    if (remaining === 0) break;
+    const rankedRemainders = shares
+      .filter(item => item.capacity > item.whole)
+      .sort((a, b) => b.fraction - a.fraction || b.capacity - a.capacity ||
+        compareOrdinal(a.languageTag, b.languageTag));
+    let remainderAssigned = 0;
+    for (const item of rankedRemainders) {
+      if (remaining === 0) break;
+      quotas.set(item.languageTag, (quotas.get(item.languageTag) ?? 0) + 1);
+      remaining--;
+      remainderAssigned++;
+    }
+    if (assigned === 0 && remainderAssigned === 0) break;
+  }
+  return quotas;
 }
 
 export interface Runtime30NeuralEvaluationDocument {

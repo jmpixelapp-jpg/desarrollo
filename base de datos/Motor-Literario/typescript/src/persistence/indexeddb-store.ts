@@ -4437,7 +4437,7 @@ export class IndexedDbProjectStore implements ProjectStore {
         try { transaction.abort(); } catch { reject(request.error ?? new Error("No se pudo leer memoria neuronal para CAS.")); }
       };
       transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error("No se pudo guardar memoria neuronal."));
+      transaction.onerror = () => reject(conflict ?? transaction.error ?? new Error("No se pudo guardar memoria neuronal."));
       transaction.onabort = () => reject(conflict ?? transaction.error ?? new Error("Se abortó el CAS de memoria neuronal."));
     });
   }
@@ -4473,7 +4473,7 @@ export class IndexedDbProjectStore implements ProjectStore {
         try { transaction.abort(); } catch { reject(request.error ?? new Error("No se pudo leer memoria neuronal para borrar.")); }
       };
       transaction.oncomplete = () => resolve();
-      transaction.onerror = () => reject(transaction.error ?? new Error("No se pudo borrar memoria neuronal."));
+      transaction.onerror = () => reject(conflict ?? transaction.error ?? new Error("No se pudo borrar memoria neuronal."));
       transaction.onabort = () => reject(conflict ?? transaction.error ?? new Error("Se abortó el borrado CAS de memoria neuronal."));
     });
   }

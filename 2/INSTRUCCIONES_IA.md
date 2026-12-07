@@ -1410,3 +1410,12 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 - El resultado transversal global queda en fallo por tres pruebas del Área 1 (`runtime30-language-specialist-engine.test.mjs`): pretraining provisional esperado 9/obtenido 0; falta metadato `base-language-fallback`; alias noruegos `nb` esperado 2/obtenido 0. Área 1 no se tocó para no interferir con otros colaboradores.
 - Common Voice v27.0: 14 tags exactos con metadata CC0 (13 idiomas base), pero 0 paquetes descargados/importados y 0 modelos entrenados con esta ampliación. El downloader requiere API key MDC y aceptación de términos del titular.
 - Próximo paso operativo: ejecutar lote `he,nb-NO,nn-NO` con `MDC_API_KEY` configurada localmente; extraer solo `validated_sentences.tsv`; importar y entrenar BPE + RNN; guardar métricas privadas.
+
+## DATA-194 — Tatoeba CC0-only + entrenamiento neuronal (2026-12-07)
+
+- Se habilitó una nueva descarga desde el export oficial separado sentences_CC0.csv, sin usar el export general CC BY.
+- Política de fuente específica: CC0-1.0, fecha de snapshot, hash de exportación, IDs/URLs/hash por frase, staging privado.
+- Se amplió el entrenador BPE + bigrama + RNN/BPTT para aceptar registros Common Voice v27.0 o Tatoeba CC0 recién adquiridos; el entrenamiento se separa por dataset y versión.
+- Tatoeba se asigna únicamente a tags base exactos; nunca inferir nb-NO/nn-NO desde no. No audio, usernames ni demografía.
+- Scripts: download:tatoeba-cc0-training:area2 y train:neural-tatoeba-cc0.
+- Implementación y pruebas en PR #499; la descarga y el entrenamiento en vivo aún no se han ejecutado. Ficha: [DATA-194](docs/DATA_194_TATOEBA_CC0_NEURAL_TRAINING.md).

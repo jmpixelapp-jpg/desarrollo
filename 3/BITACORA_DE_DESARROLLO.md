@@ -2796,3 +2796,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Aunque el job falló, el paso `Keep neural checkpoint and detailed report runner-local` terminó success y eliminó los dos JSON. Es evidencia de que `if: always()` limpia archivos aun tras fallo de pruebas.
 - Se separó la prueba `neural-training-workflow-privacy.test.mjs` en un paso dedicado inmediatamente después del build para que su resultado no quede oculto por el fallo ajeno.
 - Commit del paso aislado: `75d669f9`. Pendiente de comprobar el test independiente y el último run de entrenamiento de esta rama.
+
+
+### COMPRENSIÓN-30 — evidencia CI de no-publicación y nueva regresión de attestations
+
+- Run `47754715056` en HEAD `8c4bb218`: workflow completo success; test focal 62/62, suite total 2.944/2.944, entrenamiento interno ejecutado, limpieza local del checkpoint/informe success y listado de GitHub Actions artifacts vacío. Esto confirma que la configuración sin uploader no publicó un artefacto en esa ejecución.
+- Métricas del run: estado `trained-calibrated-and-evaluated`, 1.940 documentos de proyecto, 3.600 training examples, 1.552 calibration examples, 10.368 evaluation examples, `externalExamples=0`; train coverage 30/97 (30,9278%) y evaluación weak-label 97/97. No afirmar comprensión humana ni adquisición externa por esta cobertura de evaluación.
+- La etapa PD/CC0 se saltó con mensaje explícito porque no había `examples.jsonl` ni `fragments.jsonl`; no se sustituyeron por datos sintéticos.
+- Tras avanzar la rama base, run `47754829834` en HEAD `75d98034`: build success; prueba aislada `neural-training-workflow-privacy.test.mjs` success (1/1); cleanup `if: always()` success; artifacts list vacío. El job global falló antes de suite/entrenamiento en tres tests que intentan entrenar/rutear con paquetes sin revisión de derechos independiente por capa: `multilingual-document-understanding-rnn.integration.test.mjs:83`, `narrative-neural-sequence-engine.test.mjs:125` y `:165`. Los fixtures actuales no satisfacen el nuevo contrato de attestations; no se modificó ese código de otro trabajo dentro de esta PR.
+- La PR #441 está abierta y dependiente de #421. La remediación ya fue ejercitada con un workflow completo success sin artefactos y un test aislado success, pero la rama base en evolución hace que el job integral más reciente no esté verde.

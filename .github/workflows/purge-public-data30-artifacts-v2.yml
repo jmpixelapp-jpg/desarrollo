@@ -1,7 +1,11 @@
 name: Purge all public DATA-30 artifacts (one-time privacy cleanup)
 
-# Branch copy exists so the PR can trigger the base-branch cleanup workflow.
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/purge-public-data30-artifacts-v2.yml"
   pull_request:
     paths:
       - ".github/workflows/purge-public-data30-artifacts-v2.yml"
@@ -12,13 +16,40 @@ permissions:
 
 jobs:
   purge:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     permissions:
       actions: write
       contents: read
     steps:
+      - name: Stop active DATA-30 jobs that could republish public corpus artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          active_ids="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" | jq -r '[.[] | .workflow_runs[] | select(.name | startswith("DATA-30")) | .id] | unique | .[]')"
+          if [[ -n "$active_ids" ]]; then
+            while IFS= read -r run_id; do
+              [[ -n "$run_id" ]] || continue
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/cancel" >/dev/null || true
+              echo "Requested cancellation of active DATA-30 run ${run_id}"
+            done <<< "$active_ids"
+          fi
+          for attempt in $(seq 1 120); do
+            active_ids="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/actions/runs?status=in_progress&per_page=100" | jq -r '[.[] | .workflow_runs[] | select(.name | startswith("DATA-30")) | .id] | unique | .[]')"
+            if [[ -z "$active_ids" ]]; then
+              echo "No active DATA-30 jobs can republish public artifacts."
+              break
+            fi
+            if [[ "$attempt" -eq 120 ]]; then
+              echo "::error::Timed out waiting for active DATA-30 jobs to stop."
+              exit 1
+            fi
+            sleep 15
+          done
+
       - name: Enumerate and delete all public DATA-30 artifacts
         env:
           GH_TOKEN: ${{ github.token }}

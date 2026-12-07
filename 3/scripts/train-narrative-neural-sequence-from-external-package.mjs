@@ -105,12 +105,12 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertAllTasks(countTasks(training, "train"), "train");
   assertAllTasks(countTasks(calibration, "calibration"), "calibration");
   assertAllTasks(countTasks(holdout, "test"), "test");
-  assertNarrativeSequences(training, "train");
-  assertNarrativeSequences(calibration, "calibration");
-  assertNarrativeSequences(holdout, "test");
   assertNoWorkOverlap(training, calibration, "train/calibration");
   assertNoWorkOverlap(training, holdout, "train/test");
   assertNoWorkOverlap(calibration, holdout, "calibration/test");
+  assertNarrativeSequences(training, "train");
+  assertNarrativeSequences(calibration, "calibration");
+  assertNarrativeSequences(holdout, "test");
 
   const model = NarrativeNeuralSequenceEngine.train(training, config);
   const calibrationMetrics = model.evaluate(calibration, "calibration");

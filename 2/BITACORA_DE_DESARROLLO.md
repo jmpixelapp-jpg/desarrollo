@@ -3807,3 +3807,17 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+
+
+## DATA-232 — evidencia de variante en recibos de adquisición (2026-12-07)
+
+- Conectado el diagnóstico de variante exacta de DATA-231 con `source-acquisition-batch.ts`: cada recibo documenta `languageVariantAssessment` y la cobertura del tag agrega los seis estados posibles.
+- Los perfiles chinos de alcance limitado (zh-Hans/zh-Hant) requieren dos pares ortográficos distintos; estados `mismatch`, `mixed` o `unverifiable` generan revisión y no habilitan la cobertura. Repeticiones del mismo carácter no aumentan diversidad.
+- Los tags regionales sin reglas propias conservan `not-profiled`; las filas base conservan `not-applicable`. No se hereda una certificación regional desde el idioma base ni se cambia la contabilidad de cobertura.
+- El contrato de lote cambia de 0.5.0 a 0.6.0. Los recibos mantienen hashes/metadatos y no exponen el texto fuente.
+- Se añadieron cinco regresiones para consistencia, incompatibilidad, evidencia insuficiente por repetición, mezcla de escrituras y no-perfilado regional.
+- Documentación: `docs/DATA_232_VARIANT_EVIDENCE_IN_ACQUISITION_RECEIPTS.md`; enlace añadido al README de Área 2.
+- Commits: implementación `5be86fe3`; pruebas `ca7fd79a`; ficha `63b2a875`; índice `360d9f5a`.
+- Rama de trabajo: `area2/data232-variant-evidence-receipts-20261207`, creada sobre el HEAD de DATA-231; PR dependiente dirigida a la rama de DATA-231, no a `main`.
+- **Validación pendiente:** el código y fixtures ya están versionados, pero build, prueba focal, suite completa e integración solo se considerarán PASS cuando finalicen los workflows de CI. No se ejecutó adquisición nueva, no se añadieron corpus reales y no se entrenó un modelo en esta entrega.
+- Próximo paso inmediato: abrir PR dependiente y revisar logs de CI; corregir cualquier fallo antes de solicitar merge. Después, comprobar la compatibilidad del recibo 0.6.0 con el adaptador de entrada de COMPRENSIÓN-30.

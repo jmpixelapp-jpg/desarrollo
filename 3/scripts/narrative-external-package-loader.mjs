@@ -1,4 +1,5 @@
-import {lstat,readFile} from "node:fs/promises";
+import {constants as fsConstants} from "node:fs";
+import {open,realpath} from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {validateNarrativeNeuralRightsReviewedExternalPackage} from "../dist/narrative-neural-external-package.js";
@@ -16,14 +17,24 @@ function isWithin(parent,candidate){
 /** Load only a private, rights-reviewed JSONL package; never prints or returns raw file bytes. */
 export async function loadRightsReviewedNarrativePackage(filename,options={}){
  if(typeof filename!=="string"||!filename.trim())return Object.freeze({examples:Object.freeze([]),report:null});
- const repositoryRoot=path.resolve(options.repositoryRoot??REPOSITORY_ROOT);
+ const repositoryRoot=await realpath(path.resolve(options.repositoryRoot??REPOSITORY_ROOT));
  const resolved=path.resolve(filename);
- if(isWithin(repositoryRoot,resolved))throw new Error("El paquete narrativo externo debe permanecer fuera del repositorio.");
- const info=await lstat(resolved);
- if(!info.isFile()||info.isSymbolicLink())throw new Error("El paquete narrativo externo debe ser un archivo regular privado, no un enlace simbólico.");
- if(info.size<=0||info.size>MAX_EXTERNAL_NARRATIVE_PACKAGE_BYTES)throw new RangeError("El paquete narrativo externo excede el límite de tamaño.");
- const bytes=await readFile(resolved);
- if(bytes.length!==info.size)throw new Error("El tamaño del paquete cambió durante la lectura.");
+ let canonical;
+ try{canonical=await realpath(resolved);}
+ catch(error){throw error;}
+ // Check the canonical target, not the caller-supplied path: a symlinked parent
+ // directory must not make a repository file appear to be an external package.
+ if(isWithin(repositoryRoot,canonical))throw new Error("El paquete narrativo externo debe permanecer fuera del repositorio.");
+ // O_NOFOLLOW closes the final-component symlink race between realpath and open.
+ const handle=await open(canonical,fsConstants.O_RDONLY|(fsConstants.O_NOFOLLOW??0));
+ let bytes;
+ try{
+  const info=await handle.stat();
+  if(!info.isFile())throw new Error("El paquete narrativo externo debe ser un archivo regular privado, no un enlace simbólico.");
+  if(info.size<=0||info.size>MAX_EXTERNAL_NARRATIVE_PACKAGE_BYTES)throw new RangeError("El paquete narrativo externo excede el límite de tamaño.");
+  bytes=await handle.readFile();
+  if(bytes.length!==info.size)throw new Error("El tamaño del paquete cambió durante la lectura.");
+ }finally{await handle.close();}
  const source=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
  const lines=source.split(/\r?\n/u);
  if(lines.at(-1)==="")lines.pop();
@@ -57,7 +68,7 @@ export async function loadRightsReviewedNarrativePackage(filename,options={}){
    languageCount:languages.size,variantCount:variants.size,
    taskCounts:Object.freeze(tasks),splitCounts:Object.freeze(splits),
    textLicenseCounts:Object.freeze(licenses),
-   rightsPolicy:"per-work, per-rights-layer CC0-1.0/public-domain; separate annotation rights; exact 30/97 catalog tags",
+   rightsPolicy:"per-work, per-rights-layer reviewed permissions; separate annotation rights; exact 30/97 catalog tags",
    rawTextLogged:false,rawBytesPersisted:false
   })
  });

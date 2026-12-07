@@ -251,9 +251,10 @@ test("consumes private corpus pretraining as provisional distributional evidence
  assert.ok(distributional.every(item=>item.score===undefined));
 });
 
-test("marks corpus profile reuse across a regional variant as base-language fallback",async()=>{
+test("regional variants use an exact base-language profile, never a sibling regional profile",async()=>{
  const corpusPretraining=trainRuntime30SpecialistCorpusProfiles([
-  {sourceId:"authorized-fixture-pt",languageTag:"pt-PT",text:"A menina chegou cedo."},
+  {sourceId:"authorized-fixture-pt-base",languageTag:"pt",text:"A menina chegou cedo."},
+  {sourceId:"authorized-fixture-pt-pt",languageTag:"pt-PT",text:"A rapariga chegou cedo."},
  ]);
  const engine=new Runtime30LanguageDocumentSpecialistEngine({corpusPretraining});
  const result=await engine.analyze({
@@ -261,6 +262,18 @@ test("marks corpus profile reuse across a regional variant as base-language fall
  });
  const signal=result.evidence.find(item=>item.sourceKind==="authorized-statistical-profile");
  assert.equal(signal?.payload.profileResolution,"base-language-fallback");
- assert.equal(signal?.payload.profileLanguageTag,"pt-PT");
+ assert.equal(signal?.payload.profileLanguageTag,"pt");
  assert.equal(signal?.status,"candidate");
+});
+
+test("abstains when only a sibling regional profile exists for a requested variant",async()=>{
+ const corpusPretraining=trainRuntime30SpecialistCorpusProfiles([
+  {sourceId:"authorized-fixture-pt-pt-only",languageTag:"pt-PT",text:"A rapariga chegou cedo."},
+ ]);
+ const engine=new Runtime30LanguageDocumentSpecialistEngine({corpusPretraining});
+ const result=await engine.analyze({
+  text:"A menina chegou cedo.",languageTag:"pt-BR",requestedLayers:["morphology"],
+ });
+ assert.equal(result.evidence.some(item=>item.sourceKind==="authorized-statistical-profile"),false);
+ assert.ok(result.evidence.some(item=>item.layer==="morphology"&&item.status==="unavailable"));
 });

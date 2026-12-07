@@ -31,16 +31,13 @@ test("all nine specialist objectives receive language-specific corpus signals in
     if(["zh","ja","th"].includes(language.languageTag)) {
       assert.ok(language.sentenceCount>=2,"CJK/Thai sentence boundaries must not depend on spaces");
     }
-    if(["zh","ja","th","vi"].includes(language.languageTag)) {
-      assert.equal(language.tokenizationStrategy,
-        typeof Intl.Segmenter === "function"
-          ? "icu-word-segmentation"
-          : ["zh","ja","th"].includes(language.languageTag)
-            ? "unicode-codepoint-fallback"
-            : "unicode-letter-number-runs");
-    } else {
-      assert.equal(language.tokenizationStrategy,"unicode-letter-number-runs");
-    }
+    assert.equal(language.tokenizationStrategy,
+      typeof Intl.Segmenter === "function"
+        ? "icu-word-segmentation"
+        : ["zh","ja","th"].includes(language.languageTag)
+          ? "unicode-codepoint-fallback"
+          : "unicode-letter-number-runs",
+      language.languageTag + ": tokenizer strategy must reflect actual locale-aware segmentation availability");
     assert.ok(language.tokenCount>0);
     for(const layer of Object.values(language.layers)){
       assert.ok(layer.observations>0);
@@ -50,6 +47,23 @@ test("all nine specialist objectives receive language-specific corpus signals in
       assert.equal(new Set(layer.features.map(feature=>feature.keyHash)).size,layer.retainedFeatureCount,
         "distinct retained features must keep distinct SHA-256 identifiers");
     }
+  }
+});
+
+test("ICU word segmentation is enabled for every supported locale, not only CJK/Thai",()=>{
+  if(typeof Intl.Segmenter !== "function") return;
+  const samples=[
+    ["ar","هذا اختبار لغوي باللغة العربية."],
+    ["hi","यह हिंदी भाषा का परीक्षण है।"],
+    ["bn","এটি বাংলা ভাষার একটি পরীক্ষা।"],
+    ["ur","یہ اردو زبان کا ایک امتحان ہے۔"],
+    ["ta","இது தமிழ் மொழி சோதனை."],
+    ["ru","Это проверка русского языка."]
+  ];
+  for(const [languageTag,text] of samples){
+    const result=trainRuntime30SpecialistCorpusProfiles([{sourceId:"icu-"+languageTag,languageTag,text}]);
+    assert.equal(result.languages[0].tokenizationStrategy,"icu-word-segmentation",languageTag);
+    assert.ok(result.languages[0].tokenCount>1,languageTag+": ICU should split multi-word text");
   }
 });
 

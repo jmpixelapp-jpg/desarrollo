@@ -3783,3 +3783,12 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - Se añadió una regresión que comprueba que dos textos canónicamente equivalentes (NFC/NFD) del mismo origen e idioma se detectan como duplicados.
 - Commits: `959f03e0e893a906a96b2fd52bf2c496739f434c` (corrección) y `f7e4f0dff738d3d1b8fb8d29636d5098fd38f17f` (prueba).
 - La matriz que reveló el fallo corresponde al commit anterior; la corrección necesita nueva CI multiplataforma. No se declara resuelta hasta que esa auditoría pase.
+
+
+## 2026-12-06 — adquisición/entrenamiento y reintento de red
+
+- El job de adquisición real #47725528385 falló en la etapa de adquisición, no en typecheck/build: sus logs registran 23 idiomas con fuentes adquiridas y validadas antes de agotar los tres intentos de red de una fuente indonesia. Por tanto, no se contabiliza como 30/30 ni como entrenamiento completo.
+- En main se endureció getBytes a cinco intentos transitorios acotados (250/500/1000/2000 ms) y se actualizó la regresión de agotamiento. Commits de implementación/prueba: 760ae693 y 9f8cb7ad.
+- Se reintentó el job fallido; el reintento #47725528385 / job 146349304412 estaba en ejecución en el último chequeo, todavía en la instalación de OCR. La ejecución de reintento no incorpora por sí misma los commits nuevos de reintentos; el workflow disparado por los commits nuevos debe validarlos por separado.
+- La integración transversal anterior #47725548007 terminó SUCCESS. Esto valida contratos/build/tests entre áreas, no el entrenamiento real del nuevo inventario.
+- Próximo gate: CI del commit documental/código actual, después adquisición completa de las fuentes allowlisted, y solo entonces métricas de los tres motores más evaluación holdout. Sin checkpoint privado disponible, el workflow inicia desde cero y no se declara entrenamiento incremental persistente.

@@ -17,7 +17,7 @@ test("caps each base language independently and preserves all represented langua
 });
 
 test("default per-language cap is bounded for the CPU pilot",()=>{
- assert.equal(MAX_SENTENCES_PER_BASE_LANGUAGE,200);
+ assert.equal(MAX_SENTENCES_PER_BASE_LANGUAGE,500);
 });
 
 test("selection order is deterministic across repeated acquisitions",()=>{

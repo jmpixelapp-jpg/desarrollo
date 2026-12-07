@@ -1533,31 +1533,6 @@
           "documentId"
         ]
       ]
-    },
-    {
-      "table": "narrative_neural_sequence_memory",
-      "logicalScope": "project",
-      "storageScopes": [
-        "project"
-      ],
-      "keyPrefixes": [
-        "project/narrative-neural-sequence-memory/"
-      ],
-      "representation": "record",
-      "contract": "Estado recurrente del motor COMPRENSIÓN-30; vector oculto privado, versión del modelo, idioma/variante y generación CAS. No almacena texto de capítulos.",
-      "implementationStatus": "implemented",
-      "objectStores": [
-        "narrative-neural-sequence-memory"
-      ],
-      "keyPath": [
-        [
-          "projectId",
-          "narrativeId",
-          "modelVersion",
-          "language",
-          "variant"
-        ]
-      ]
     }
   ],
   "projectSettings": {

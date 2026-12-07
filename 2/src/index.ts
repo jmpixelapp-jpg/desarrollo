@@ -62,3 +62,9 @@ export * from "./source-regional-lexical-draft-ingestion.js";
 export * from "./source-punctuation-observations.js";
 
 export * from "./source-surface-acquisition-handler.js";
+
+export * from "./neural-character-bigram.js";
+
+export * from "./byte-pair-tokenizer.js";
+
+export * from "./neural-recurrent-language-model.js";

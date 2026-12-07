@@ -161,21 +161,85 @@
       "requiresPerLocaleDatasetManifest": true,
       "releaseDiscovery": {
         "release": "v27.0",
-        "verifiedAt": "2026-12-03",
+        "verifiedAt": "2026-12-07",
         "coverageSemantics": "catalog-evidence-only-not-import-receipt",
         "verifiedPublishedLocales": [
           {
-            "languageTag": "th",
-            "baseLanguage": "th",
-            "title": "Common Voice Scripted Speech 27.0 - Thai",
+            "languageTag": "ar",
+            "baseLanguage": "ar",
+            "title": "Common Voice Scripted Speech 27.0 - Arabic",
             "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+            "datasetId": "cmu5wom3z00ceo107guxtg4xa",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wom3z00ceo107guxtg4xa",
             "license": "CC0-1.0",
             "release": "v27.0",
-            "verifiedAt": "2026-12-03",
-            "packageSize": "8.38 GB",
-            "validatedSentenceCount": 64491,
+            "verifiedAt": "2026-12-07",
+            "packageSize": "3.30 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "cs",
+            "baseLanguage": "cs",
+            "title": "Common Voice Scripted Speech 27.0 - Czech",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5wz04e00eenq07xy4d6rhz",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wz04e00eenq07xy4d6rhz",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "5.57 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "fa",
+            "baseLanguage": "fa",
+            "title": "Common Voice Scripted Speech 27.0 - Persian",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5xazgy00finq074vaqo1b3",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "10.46 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "he",
+            "baseLanguage": "he",
+            "title": "Common Voice Scripted Speech 27.0 - Hebrew",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5pryjm010xmi07rcfd1gs1",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5pryjm010xmi07rcfd1gs1",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "143.78 MB",
+            "imported": false
+          },
+          {
+            "languageTag": "it",
+            "baseLanguage": "it",
+            "title": "Common Voice Scripted Speech 27.0 - Italian",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5xagm300dyo1075qdhf20m",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xagm300dyo1075qdhf20m",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "9.82 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "ja",
+            "baseLanguage": "ja",
+            "title": "Common Voice Scripted Speech 27.0 - Japanese",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5xbhnf00fmnq07z9p3aa70",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5xbhnf00fmnq07z9p3aa70",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "14.36 GB",
             "imported": false
           },
           {
@@ -192,6 +256,32 @@
             "imported": false
           },
           {
+            "languageTag": "nb-NO",
+            "baseLanguage": "no",
+            "title": "Common Voice Scripted Speech 27.0 - Norwegian Bokmål",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5p575y00zkmi07xsde3jep",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5p575y00zkmi07xsde3jep",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "52.40 MB",
+            "imported": false
+          },
+          {
+            "languageTag": "nl",
+            "baseLanguage": "nl",
+            "title": "Common Voice Scripted Speech 27.0 - Dutch",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu62gjbl00nso107n7ct8dyl",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu62gjbl00nso107n7ct8dyl",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "3.17 GB",
+            "imported": false
+          },
+          {
             "languageTag": "nn-NO",
             "baseLanguage": "no",
             "title": "Common Voice Scripted Speech 27.0 - Norwegian Nynorsk",
@@ -202,6 +292,85 @@
             "release": "v27.0",
             "verifiedAt": "2026-12-03",
             "packageSize": "38.95 MB",
+            "imported": false
+          },
+          {
+            "languageTag": "nn-NO",
+            "baseLanguage": "no",
+            "title": "Common Voice Scripted Speech 27.0 - Norwegian Nynorsk",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5ox9rt00ylmh073m7dl7ij",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "38.95 MB",
+            "imported": false
+          },
+          {
+            "languageTag": "pt",
+            "baseLanguage": "pt",
+            "title": "Common Voice Scripted Speech 27.0 - Portuguese",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5wui2w00e8nq07idithpm6",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "4.85 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "ru",
+            "baseLanguage": "ru",
+            "title": "Common Voice Scripted Speech 27.0 - Russian",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5x45pn00dao107j4o9w2yv",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x45pn00dao107j4o9w2yv",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "6.61 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "ta",
+            "baseLanguage": "ta",
+            "title": "Common Voice Scripted Speech 27.0 - Tamil",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5x7cbc00dqo1071wdidlpf",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "8.58 GB",
+            "imported": false
+          },
+          {
+            "languageTag": "th",
+            "baseLanguage": "th",
+            "title": "Common Voice Scripted Speech 27.0 - Thai",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-03",
+            "packageSize": "8.38 GB",
+            "validatedSentenceCount": 64491,
+            "imported": false
+          },
+          {
+            "languageTag": "ur",
+            "baseLanguage": "ur",
+            "title": "Common Voice Scripted Speech 27.0 - Urdu",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5x1w3400cyo107st8cgsoq",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "5.79 GB",
             "imported": false
           }
         ],
@@ -239,11 +408,15 @@
       ],
       "provenance": "official Tatoeba weekly CC0-only sentence export",
       "restrictions": [
-        "CC0-only file; do not substitute the general CC-BY export",
-        "no audio, usernames, or demographic metadata",
-        "language coverage measured from imported rows; no tag/region inference"
+        "only freshly downloaded official sentences_CC0.csv export; never use the general CC-BY sentences.csv export",
+        "revalidate current export SHA-256 and dataset-version date for every acquisition run",
+        "accept CC0-1.0 sentences only; reject every other license",
+        "map ISO-639-3 only to the exact base language tag in the 30-language catalog; never infer regional variants",
+        "exclude audio, usernames, contributor profiles and demographic metadata",
+        "preserve sentence ID, official per-sentence URL and text SHA-256 in private JSONL",
+        "private staging only; no DATA-30 owned-inventory, original-writing, product-runtime or gold-corpus admission"
       ],
-      "status": "imported-and-trained-provisional-2026-12-03",
+      "status": "approved-cc0-only-current-export",
       "lastImport": {
         "datasetVersion": "2026-12-03",
         "acceptedDocuments": 86952,
@@ -318,7 +491,37 @@
         "trainingOnly": true,
         "originalCorpusEffect": "none",
         "productCorpusEffect": "none"
-      }
+      },
+      "currentIntakeApproval": {
+        "sourceUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+        "license": "CC0-1.0",
+        "verifiedAt": "2026-12-07",
+        "scope": "freshly-downloaded-current-export-only",
+        "allowedOperations": [
+          "metadata-review",
+          "text-import",
+          "training",
+          "evaluation"
+        ],
+        "languageMapping": "ISO-639-3-to-exact-base-tag-only",
+        "excluded": [
+          "general-CC-BY-export",
+          "audio",
+          "usernames",
+          "speaker-metadata",
+          "demographics"
+        ],
+        "requiredEvidence": [
+          "downloaded-export-sha256",
+          "dataset-version-date",
+          "per-record-sentence-id",
+          "per-record-source-url",
+          "per-record-text-sha256",
+          "private-prepared-jsonl"
+        ]
+      },
+      "blockers": [],
+      "statusNote": "Fresh current-export acquisition and neural training are approved under the source-specific CC0-only controls; historical import receipts remain historical evidence and are not reused as current training input."
     }
   ],
   "storage": {

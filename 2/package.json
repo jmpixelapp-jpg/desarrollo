@@ -22,7 +22,7 @@
     "prepare:written-corpus-30": "npm run build && node scripts/prepare-written-corpus-30.mjs",
     "prepare:external-training-corpus": "node scripts/prepare-external-training-corpus.mjs",
     "train:external-language-profiles": "node scripts/prepare-external-training-corpus.mjs --mode train",
-    "download:tatoeba-cc0-training": "node ../1/scripts/external-corpus-policy-block.mjs --operation=download:tatoeba-cc0-training",
+    "download:tatoeba-cc0-training": "node scripts/prepare-external-training-corpus.mjs --mode download-tatoeba-cc0",
     "prepare:common-voice-30": "node scripts/prepare-external-training-corpus.mjs --mode prepare-common-voice-directory",
     "prepare:original-diary-supplement-30": "npm run build && node scripts/prepare-original-diary-supplement-30.mjs",
     "prepare:original-dialogue-supplement-30": "npm run build && node scripts/prepare-original-dialogue-supplement-30.mjs",
@@ -68,7 +68,11 @@
     "verify:pleias-common-corpus": "node ../1/scripts/external-corpus-policy-block.mjs --operation=verify:pleias-common-corpus",
     "inspect:pleias-layout": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-layout",
     "inspect:pleias-shard-footer": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-footer",
-    "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata"
+    "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata",
+    "train:neural-common-voice": "npm run build && node scripts/train-neural-external-corpus.mjs",
+    "download:common-voice-27": "node scripts/download-common-voice-v27.mjs",
+    "download:tatoeba-cc0-training:area2": "node scripts/prepare-external-training-corpus.mjs --mode download-tatoeba-cc0",
+    "train:neural-tatoeba-cc0": "npm run build && node scripts/train-neural-external-corpus.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

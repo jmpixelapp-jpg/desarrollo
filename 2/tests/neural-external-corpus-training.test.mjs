@@ -1,0 +1,126 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { buildNeuralCorpusPlans } from "../scripts/train-neural-external-corpus.mjs";
+
+const sha = value => createHash("sha256").update(value).digest("hex");
+const record = (id, languageTag, baseLanguage, text, overrides = {}) => ({
+  schemaVersion: "1.0.0",
+  documentId: "mozilla-common-voice-v27.0-" + id,
+  datasetId: "mozilla-common-voice",
+  datasetVersion: "v27.0",
+  baseLanguage,
+  languageTag,
+  languageTagWasExplicit: true,
+  sourceLanguageCode: languageTag,
+  textType: "sentence",
+  sourceRecordId: id,
+  sourceUrl: "https://mozilladatacollective.com/datasets/cmu-test-" + id,
+  license: "cc0-1.0",
+  creator: "Mozilla Common Voice contributors",
+  title: "Common Voice scripted-speech sentence",
+  text,
+  textSha256: sha(text),
+  audioIncluded: false,
+  speakerMetadataIncluded: false,
+  ...overrides
+});
+const catalog = {
+  packages: new Map([["th", {}], ["no", {}], ["en", {}]]),
+  targets: [
+    { languageTag: "th", baseLanguage: "th" },
+    { languageTag: "nb-NO", baseLanguage: "no" },
+    { languageTag: "nn-NO", baseLanguage: "no" }
+  ]
+};
+
+test("separa train y holdout por tag exacto y conserva la clase externa autorizada", () => {
+  const records = [];
+  for (let i = 0; i < 30; i += 1) {
+    records.push(record("th-" + i, "th", "th", "ภาษาไทยตัวอย่าง " + i));
+    records.push(record("nb-" + i, "nb-NO", "no", "Dette er en norsk setning " + i));
+  }
+  records.push(record("nn-1", "nn-NO", "no", "Dette er ei nynorsk setning"));
+  const result = buildNeuralCorpusPlans(records, { catalog });
+  assert.deepEqual(result.representedLanguageTags, ["nb-NO", "nn-NO", "th"]);
+  for (const plan of result.plans) {
+    assert.ok(plan.trainingDocuments.length > 0);
+    const trainIds = new Set(plan.trainingDocuments.map(item => item.documentId));
+    assert.ok(plan.evaluationDocuments.every(item => !trainIds.has(item.documentId)));
+    assert.ok([...plan.trainingDocuments, ...plan.evaluationDocuments].every(item =>
+      item.corpusClass === "external-authorized" && item.languageTag === plan.languageTag
+    ));
+  }
+});
+
+test("rechaza licencia/URL/hash/audio/hablante y no infiere tags", () => {
+  const invalid = [
+    record("bad-license", "th", "th", "ข้อความตัวอย่าง", { license: "cc-by-4.0" }),
+    record("bad-url", "th", "th", "ข้อความอีกชุด", { sourceUrl: "https://example.com/file" }),
+    record("bad-hash", "th", "th", "ข้อความที่สาม", { textSha256: "0".repeat(64) }),
+    record("bad-audio", "th", "th", "ข้อความที่สี่", { audioIncluded: true }),
+    record("bad-speaker", "th", "th", "ข้อความที่ห้า", { speakerMetadataIncluded: true })
+  ];
+  for (const item of invalid) {
+    assert.throws(() => buildNeuralCorpusPlans([item], { catalog }));
+  }
+  const unlistedTag = record("bad-tag", "en-US", "en", "A valid English sentence");
+  const result = buildNeuralCorpusPlans([unlistedTag], { catalog });
+  assert.equal(result.plans.length, 0);
+  assert.equal(result.rejectedRecords, 1);
+});
+
+test("deduplica texto normalizado por tag y aplica el presupuesto", () => {
+  const records = [
+    record("one", "th", "th", "ข้อความทดสอบ"),
+    record("two", "th", "th", "ข้อความทดสอบ"),
+    record("three", "th", "th", "ข้อความอื่น"),
+    record("four", "th", "th", "ข้อความอีกประโยค")
+  ];
+  const result = buildNeuralCorpusPlans(records, {
+    catalog, maxDocumentsPerLanguage: 2, maxCodePointsPerLanguage: 100
+  });
+  assert.equal(result.duplicateTexts, 1);
+  assert.ok(result.plans[0].selectedDocuments <= 2);
+});
+
+
+test("Tatoeba CC0 creates source-separated train/holdout plans on exact base tags only", () => {
+  const records = [];
+  for (let i = 0; i < 30; i += 1) {
+    const text = "ประโยคภาษาไทยสำหรับการฝึก " + i;
+    records.push({
+      schemaVersion: "1.0.0",
+      documentId: "tatoeba-cc0-2026-12-07-" + (900000 + i),
+      datasetId: "tatoeba-cc0",
+      datasetVersion: "2026-12-07",
+      baseLanguage: "th",
+      languageTag: "th",
+      languageTagWasExplicit: false,
+      sourceLanguageCode: "tha",
+      textType: "sentence",
+      sourceRecordId: String(900000 + i),
+      sourceUrl: "https://tatoeba.org/en/sentences/show/" + (900000 + i),
+      license: "cc0-1.0",
+      creator: "Tatoeba CC0 contributors",
+      title: "Tatoeba CC0 sentence " + (900000 + i),
+      text,
+      textSha256: sha(text),
+      audioIncluded: false,
+      speakerMetadataIncluded: false
+    });
+  }
+  const result = buildNeuralCorpusPlans(records, {
+    catalog, datasetId: "tatoeba-cc0", datasetVersion: "2026-12-07"
+  });
+  assert.deepEqual(result.representedLanguageTags, ["th"]);
+  assert.equal(result.plans.length, 1);
+  assert.ok(result.plans[0].trainingDocuments.length > 0);
+  assert.ok(result.plans[0].evaluationDocuments.length > 0);
+  assert.ok([...result.plans[0].trainingDocuments, ...result.plans[0].evaluationDocuments]
+    .every(item => item.rightsOrAuthorshipReference.includes("tatoeba-cc0 2026-12-07")));
+  const regional = { ...records[0], documentId: "tatoeba-regional", languageTag: "nb-NO", baseLanguage: "no" };
+  assert.throws(() => buildNeuralCorpusPlans([regional], {
+    catalog, datasetId: "tatoeba-cc0", datasetVersion: "2026-12-07"
+  }), /exact base-language/u);
+});

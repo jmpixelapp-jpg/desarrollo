@@ -1,0 +1,287 @@
+#!/usr/bin/env node
+/**
+ * DATA-192 — official Mozilla Data Collective downloader for exact CC0 locales.
+ * Requires the operator's own API key and accepted terms. Never scrapes pages,
+ * bypasses access controls, stores credentials, or publishes downloaded data.
+ */
+import { createHash } from "node:crypto";
+import { createWriteStream } from "node:fs";
+import { mkdir, readFile, lstat, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { dirname, relative, resolve, sep, isAbsolute } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { PRIVATE_ROOT } from "./prepare-external-training-corpus.mjs";
+import { validateCommonVoiceLicenseManifest } from "./prepare-external-training-corpus.mjs";
+import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const API_BASE = "https://mozilladatacollective.com/api";
+const RELEASE = "v27.0";
+const sha256 = value => createHash("sha256").update(value).digest("hex");
+const within = (root, candidate) => {
+  const value = relative(root, candidate);
+  return value === "" || (value !== ".." && !value.startsWith(".." + sep) && !isAbsolute(value));
+};
+const safeId = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$/u.test(value);
+
+function parseArgs(argv) {
+  const args = { tags: [], runId: "cv27-pilot-01", maxTotalBytes: 1_000_000_000 };
+  for (let i = 0; i < argv.length; i += 1) {
+    const key = argv[i];
+    if (key === "--help" || key === "-h") { args.help = true; continue; }
+    const value = argv[i + 1];
+    if (!value || value.startsWith("--")) throw new Error("Falta valor para " + key + ".");
+    if (key === "--tags") args.tags = value.split(",").map(x => x.trim()).filter(Boolean);
+    else if (key === "--run-id") args.runId = value;
+    else if (key === "--max-total-bytes") args.maxTotalBytes = Number(value);
+    else throw new Error("Opción desconocida: " + key);
+    i += 1;
+  }
+  if (args.help) return args;
+  if (!args.tags.length || !safeId(args.runId) ||
+      !Number.isSafeInteger(args.maxTotalBytes) || args.maxTotalBytes < 1 || args.maxTotalBytes > 100_000_000_000) {
+    throw new Error("--tags, --run-id seguro y --max-total-bytes positivo son obligatorios.");
+  }
+  if (args.tags.length > 7 || new Set(args.tags).size !== args.tags.length) {
+    throw new Error("Tags duplicados o más de 7 descargas por ejecución; MDC limita a 7 descargas por organización y día.");
+  }
+  return args;
+}
+
+export function buildDownloadPlan(tags, manifest, registry, catalog) {
+  assertArea2ExternalDatasetAllowed("mozilla-common-voice", "text-import");
+  if (!Array.isArray(tags) || tags.length < 1 || tags.length > 7 || new Set(tags).size !== tags.length) {
+    throw new Error("La lista de tags debe ser no vacía, única y contener como máximo 7 elementos por la cuota diaria del proveedor.");
+  }
+  if (!registry || registry.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES" ||
+      !Array.isArray(registry.sources)) throw new Error("Registro DATA-30 de fuentes externas inválido.");
+  const source = registry.sources.find(item => item.datasetId === "mozilla-common-voice");
+  if (!source || source.status !== "approved-text-only-bulk-directory-import" ||
+      source.verifiedRelease !== RELEASE || source.license !== "CC0-1.0") {
+    throw new Error("La política source-specific Common Voice no admite este release.");
+  }
+  const attestations = validateCommonVoiceLicenseManifest(manifest, {
+    catalog, datasetVersion: RELEASE, requiredTags: tags
+  });
+  const discovered = new Map(source.releaseDiscovery.verifiedPublishedLocales
+    .filter(item => item.datasetId && item.license === "CC0-1.0" && item.release === RELEASE)
+    .map(item => [item.languageTag, item]));
+  return Object.freeze(tags.map(languageTag => {
+    const attestation = attestations.get(languageTag);
+    const discoveredLocale = discovered.get(languageTag);
+    if (!attestation || !discoveredLocale) throw new Error("No hay evidencia exacta registrada para " + languageTag + ".");
+    const datasetId = new URL(attestation.datasetUrl).pathname.split("/").filter(Boolean).at(-1);
+    if (datasetId !== discoveredLocale.datasetId || discoveredLocale.datasetUrl !== attestation.datasetUrl) {
+      throw new Error("El ID del manifiesto no coincide con el registro verificado para " + languageTag + ".");
+    }
+    return Object.freeze({
+      languageTag,
+      datasetId,
+      datasetUrl: attestation.datasetUrl,
+      license: attestation.license,
+      release: RELEASE
+    });
+  }));
+}
+
+export function validateDatasetMetadata(metadata, item) {
+  if (!metadata || metadata.id !== item.datasetId ||
+      metadata.locale !== item.languageTag ||
+      metadata.licenseAbbreviation !== "CC0-1.0" ||
+      typeof metadata.name !== "string" ||
+      !metadata.name.includes("Common Voice Scripted Speech 27.0") ||
+      metadata.datasetUrl !== item.datasetUrl ||
+      metadata.task !== "ASR" ||
+      (metadata.pricing?.isPaid === true) || metadata.isPaid === true) {
+    throw new Error("La metadata API no coincide con la licencia, locale o release autorizado para " + item.languageTag + ".");
+  }
+  return true;
+}
+
+async function requestJson(url, options, label) {
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(60_000) });
+  if (!response.ok) {
+    if (response.status === 401) throw new Error(label + ": API key MDC ausente o inválida.");
+    if (response.status === 402) throw new Error(label + ": el dataset requiere pago; no se continuará.");
+    if (response.status === 403) throw new Error(label + ": completa perfil, aceptación de términos o solicitud de acceso en la interfaz MDC; el script no elude esos requisitos.");
+    if (response.status === 429) throw new Error(label + ": límite de descargas MDC alcanzado; espera el reinicio indicado por el proveedor.");
+    throw new Error(label + ": respuesta HTTP " + response.status + ".");
+  }
+  return response.json();
+}
+
+async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes) {
+  const metadata = await requestJson(
+    API_BASE + "/datasets/" + encodeURIComponent(item.datasetId),
+    { headers: { accept: "application/json" } },
+    "Metadata " + item.languageTag
+  );
+  validateDatasetMetadata(metadata, item);
+
+  const ticket = await requestJson(
+    API_BASE + "/datasets/" + encodeURIComponent(item.datasetId) + "/download",
+    { method: "POST", headers: { authorization: "Bearer " + apiKey, accept: "application/json", "content-type": "application/json" } },
+    "Descarga " + item.languageTag
+  );
+  let signedUrl;
+  try { signedUrl = new URL(ticket.downloadUrl); }
+  catch { throw new Error("La API no devolvió una URL firmada válida para " + item.languageTag + "."); }
+  if (signedUrl.protocol !== "https:" || signedUrl.username || signedUrl.password || signedUrl.hash) {
+    throw new Error("La URL firmada del proveedor no supera la validación HTTPS.");
+  }
+  const filename = ticket.filename;
+  if (typeof filename !== "string" || filename !== filename.split(/[\\/]/u).at(-1) ||
+      !/^[A-Za-z0-9._-]+\.tar\.gz$/u.test(filename)) {
+    throw new Error("Nombre de archivo de descarga no permitido para " + item.languageTag + ".");
+  }
+  const expectedBytes = Number(ticket.sizeBytes);
+  if (!Number.isSafeInteger(expectedBytes) || expectedBytes < 1 || expectedBytes > maxFileBytes) {
+    throw new RangeError("Tamaño de paquete inválido o superior al límite para " + item.languageTag + ".");
+  }
+  if (metadata.sizeBytes !== undefined && Number(metadata.sizeBytes) !== expectedBytes) {
+    throw new Error("El tamaño del ticket no coincide con la metadata pública para " + item.languageTag + ".");
+  }
+  const expectedHash = String(ticket.checksum ?? "").toLowerCase();
+  if (!/^[a-f0-9]{64}$/u.test(expectedHash)) throw new Error("La API no entregó checksum SHA-256 verificable para " + item.languageTag + ".");
+  if (metadata.checksum && String(metadata.checksum).toLowerCase() !== expectedHash) {
+    throw new Error("El checksum del ticket no coincide con la metadata pública para " + item.languageTag + ".");
+  }
+
+  await mkdir(destinationDirectory, { recursive: true, mode: 0o700 });
+  const canonicalDirectory = await realpath(destinationDirectory);
+  const baseRoot = await realpath(resolve(PRIVATE_ROOT, ".."));
+  const downloadRoot = resolve(baseRoot, ".private-downloads");
+  const downloadRootInfo = await lstat(downloadRoot);
+  if (downloadRootInfo.isSymbolicLink() || !downloadRootInfo.isDirectory()) throw new Error("Raíz de descargas privada insegura.");
+  const canonicalDownloadRoot = await realpath(downloadRoot);
+  if (!within(baseRoot, canonicalDownloadRoot) || !within(canonicalDownloadRoot, canonicalDirectory)) {
+    throw new Error("Directorio de descarga fuera del staging privado.");
+  }
+  const finalPath = resolve(canonicalDirectory, filename);
+  const partPath = finalPath + ".part";
+  const finalInfo = await lstat(finalPath).catch(() => null);
+  const partInfo = await lstat(partPath).catch(() => null);
+  if (finalInfo || partInfo) throw new Error("Ya existe el destino de descarga para " + item.languageTag + "; usa otro --run-id.");
+
+  const response = await fetch(signedUrl, { signal: AbortSignal.timeout(30 * 60_000) });
+  if (!response.ok || !response.body) throw new Error("Descarga firmada falló para " + item.languageTag + " (HTTP " + response.status + ").");
+  const hash = createHash("sha256");
+  let receivedBytes = 0;
+  const meter = new Transform({
+    transform(chunk, encoding, callback) {
+      receivedBytes += chunk.length;
+      if (receivedBytes > expectedBytes || receivedBytes > maxFileBytes) {
+        callback(new RangeError("La descarga superó el tamaño autorizado para " + item.languageTag + "."));
+        return;
+      }
+      hash.update(chunk);
+      callback(null, chunk);
+    }
+  });
+  try {
+    await pipeline(Readable.fromWeb(response.body), meter, createWriteStream(partPath, { flags: "wx", mode: 0o600 }));
+    const actualHash = hash.digest("hex");
+    if (receivedBytes !== expectedBytes) throw new Error("Tamaño descargado no coincide para " + item.languageTag + ".");
+    if (actualHash !== expectedHash) throw new Error("SHA-256 de descarga no coincide para " + item.languageTag + ".");
+    await rename(partPath, finalPath);
+    const receipt = Object.freeze({
+      languageTag: item.languageTag,
+      datasetId: item.datasetId,
+      filename,
+      sizeBytes: receivedBytes,
+      sha256: actualHash,
+      license: item.license,
+      release: item.release,
+      datasetUrl: item.datasetUrl,
+      archivePath: finalPath
+    });
+    await writeFile(resolve(canonicalDirectory, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
+    return receipt;
+  } catch (error) {
+    await rm(partPath, { force: true }).catch(() => {});
+    throw error;
+  }
+}
+
+export async function main(argv = process.argv.slice(2), env = process.env) {
+  const args = parseArgs(argv);
+  if (args.help) {
+    process.stdout.write([
+      "DATA-192 — descarga oficial Common Voice v27.0 CC0 mediante API MDC",
+      "Crea tu API key MDC, acepta los términos en la interfaz y define MDC_API_KEY.",
+      "PowerShell: $env:MDC_API_KEY = '...'",
+      "node scripts/download-common-voice-v27.mjs --tags he,nb-NO,nn-NO --max-total-bytes 1000000000",
+      "Solo descarga los tags indicados. Los archivos se guardan en .private-downloads/ y no se versionan."
+    ].join("\n") + "\n");
+    return 0;
+  }
+  const apiKey = env.MDC_API_KEY;
+  if (typeof apiKey !== "string" || apiKey.trim().length < 16) {
+    throw new Error("Define MDC_API_KEY en tu entorno; no pegues ni guardes la clave en el repositorio.");
+  }
+
+  const manifestPath = resolve(HERE, "../data/external-training-sources/common-voice-v27-cc0-manifest.json");
+  const registryPath = resolve(HERE, "../data/external-training-sources/registry.json");
+  const [manifest, registry, catalog] = await Promise.all([
+    readFile(manifestPath, "utf8").then(JSON.parse),
+    readFile(registryPath, "utf8").then(JSON.parse),
+    loadArea2SourceCorpusTargetCatalog()
+  ]);
+  const plan = buildDownloadPlan(args.tags, manifest, registry, catalog);
+  const canonicalBase = await realpath(resolve(PRIVATE_ROOT, ".."));
+  const downloadRoot = resolve(canonicalBase, ".private-downloads");
+  const downloadRootInfo = await lstat(downloadRoot).catch(() => null);
+  if (downloadRootInfo && (downloadRootInfo.isSymbolicLink() || !downloadRootInfo.isDirectory())) {
+    throw new Error("La raíz .private-downloads existe pero no es un directorio privado seguro.");
+  }
+  if (!downloadRootInfo) await mkdir(downloadRoot, { mode: 0o700 });
+  const canonicalDownloadRoot = await realpath(downloadRoot);
+  if (!within(canonicalBase, canonicalDownloadRoot)) throw new Error("La raíz de descargas resuelve fuera del repositorio.");
+  const apiRoot = resolve(downloadRoot, "cv27", "archives", args.runId);
+  if (!within(canonicalDownloadRoot, apiRoot)) throw new Error("Ruta de descargas privada inválida.");
+  for (const directory of [resolve(downloadRoot, "cv27"), resolve(downloadRoot, "cv27", "archives"), apiRoot]) {
+    const info = await lstat(directory).catch(() => null);
+    if (info && (info.isSymbolicLink() || !info.isDirectory())) throw new Error("Componente de ruta privada inseguro.");
+    if (!info) await mkdir(directory, { mode: 0o700 });
+  }
+  const canonicalApiRoot = await realpath(apiRoot);
+  if (!within(canonicalBase, canonicalDownloadRoot) || !within(canonicalDownloadRoot, canonicalApiRoot)) {
+    throw new Error("La ruta de descarga resuelve fuera del workspace privado.");
+  }
+  const maxPerFile = args.maxTotalBytes;
+  const results = [];
+  let totalBytes = 0;
+  for (const item of plan) {
+    const result = await downloadArchive(item, apiKey, resolve(apiRoot, item.languageTag), maxPerFile - totalBytes);
+    totalBytes += result.sizeBytes;
+    if (totalBytes > args.maxTotalBytes) throw new RangeError("Se superó el presupuesto total de descarga.");
+    results.push(result);
+  }
+  const report = {
+    reportId: "DATA-192-COMMON-VOICE-V27-CC0-DOWNLOAD",
+    provider: "Mozilla Data Collective",
+    release: RELEASE,
+    verifiedAt: new Date().toISOString().slice(0, 10),
+    selectedTags: args.tags,
+    downloadedTags: results.map(item => item.languageTag),
+    totalBytes,
+    files: results,
+    rawTextIncluded: false,
+    apiKeyStored: false,
+    accessControlBypass: false,
+    nextStep: "Extrae localmente los paquetes descargados a .private-downloads/cv27/<tag>/ y ejecuta prepare:common-voice-30 con el manifiesto CC0."
+  };
+  const reportPath = resolve(apiRoot, "download-report.json");
+  await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+  return 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => {
+    process.stderr.write((error instanceof Error ? error.message : "Common Voice download failed.") + "\n");
+    process.exitCode = 1;
+  });
+}

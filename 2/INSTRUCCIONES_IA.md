@@ -1357,3 +1357,65 @@ CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actio
 La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
 
 Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
+
+
+## DATA-189 / DATA-190 — entrenamiento neuronal privado con Common Voice CC0 (2026-12-05)
+
+- Se incorpora un baseline neuronal propio entrenable (embeddings de caracteres + softmax + SGD/entropía cruzada) en `src/neural-character-bigram.ts`. No es Transformer/LLM y no demuestra comprensión semántica ni razonamiento.
+- La nueva ruta de entrenamiento consume únicamente JSONL privado preparado desde Mozilla Common Voice Scripted Speech v27.0 CC0, con validación de fuente, licencia, URL oficial, hash, tag exacto y exclusión de audio/metadatos de hablante.
+- Se añadieron 14 páginas oficiales CC0 de locale al registro y el manifiesto `data/external-training-sources/common-voice-v27-cc0-manifest.json`: ar, cs, fa, he, it, ja, nb-NO, nl, nn-NO, pt, ru, ta, th y ur. La lista de metadatos no equivale a paquetes descargados.
+- Desde `2/`: `npm run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./.private-downloads/cv27 --license-manifest ./data/external-training-sources/common-voice-v27-cc0-manifest.json`; después `npm run train:neural-common-voice -- --input ./.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl --run-id cv27-neural-01`.
+- Los paquetes oficiales no se han descargado en esta tanda; por tanto, no se afirma entrenamiento con esos nuevos registros. Los pesos e informes se escriben solo en staging privado.
+- Wikisource sigue requiriendo revisión humana por obra/jurisdicción; PleIAs full-text sigue bloqueado por límite técnico; Tatoeba histórico no se reutiliza. No eludir guards ni inventar attestations.
+- Fichas: [DATA-188](docs/DATA_188_NEURAL_CHARACTER_BIGRAM_FOUNDATION.md), [DATA-189](docs/DATA_189_COMMON_VOICE_CC0_NEURAL_TRAINING_PIPELINE.md), [DATA-190](docs/DATA_190_COMMON_VOICE_V27_CC0_LOCALE_DISCOVERY.md). Código y pruebas pendientes de CI de PR #499.
+
+
+## DATA-191 — tokenizador subword BPE propio (2026-12-05)
+
+- Se añadió `src/byte-pair-tokenizer.ts`: BPE determinista, Unicode NFC por puntos de código, vocabulario por frecuencia, `<unk>`, límites de memoria y funciones encode/decode.
+- El pipeline neuronal Common Voice entrena un tokenizer BPE por tag exacto solo con documentos de train y lo guarda en staging privado junto al modelo de caracteres. No se filtra evaluación al vocabulario.
+- Pruebas: merges deterministas, round-trip multiescritura, emoji, desconocidos y límites. CI pendiente.
+- Ficha: [DATA-191](docs/DATA_191_MULTILINGUAL_BPE_TOKENIZER.md).
+
+
+## DATA-192 — downloader oficial de Common Voice (2026-12-05)
+
+- Se añadió `scripts/download-common-voice-v27.mjs`, que usa la API REST oficial de Mozilla Data Collective, no scraping.
+- Requiere `MDC_API_KEY` en variable de entorno, perfil completo y aceptación de términos en la interfaz del proveedor. No pedir ni guardar la clave en chat o Git.
+- Descarga solo tags explícitos del manifiesto de 14 locales, comprueba metadata CC0/locale/release, tamaño y SHA-256, y guarda recibos privados por locale.
+- Los archivos se guardan en `.private-downloads/`, ahora excluido por `.gitignore`. No se publican ni redistribuyen.
+- Primer lote sugerido: `he,nb-NO,nn-NO` (235.13 MB publicados en las fichas). Comando y límites en [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).
+- Bloqueo operativo: no hay API key ni aceptación de términos disponibles en este entorno; el downloader está listo pero no se ha ejecutado. CI pendiente.
+
+## DATA-192 — downloader oficial MDC (2026-12-05)
+
+- Se añadió `scripts/download-common-voice-v27.mjs` y `npm run download:common-voice-27`.
+- Usa la API REST oficial; requiere `MDC_API_KEY` local, perfil completo y aceptación de términos en la interfaz MDC. La clave nunca se guarda en el repositorio.
+- Solo descarga tags explícitos del manifiesto CC0 de 14 locales; valida locale, ID, release, licencia, tamaño y SHA-256, y deja recibos privados. Respeta el máximo de 7 descargas por organización/día.
+- Lote inicial recomendado: `he,nb-NO,nn-NO` (235.13 MB). Sin API key y aceptación de términos no puede ejecutarse desde esta sesión; no se afirma adquisición.
+- [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md). CI pendiente.
+
+## DATA-193 — RNN recurrente con BPTT (2026-12-05)
+
+- Se añadió `src/neural-recurrent-language-model.ts`: embeddings, RNN tanh, softmax, BPTT, clipping de gradiente, holdout, predicción y generación autoregresiva greedy.
+- El pipeline DATA-189 integra ahora el RNN: tokenizer BPE entrenado solo con train, secuencias tokenizadas y pesos recurrentes privados por tag exacto.
+- El baseline de bigramas se conserva para comparación; el RNN es el modelo contextual inicial. No es Transformer ni prueba razonamiento/comprensión.
+- Pruebas: curva de pérdida en secuencias repetidas, separación train/holdout, predicción/generación y validación de IDs. CI pendiente.
+- Ficha: [DATA-193](docs/DATA_193_RECURRENT_NEURAL_LANGUAGE_MODEL.md).
+
+## Validación integral y bloqueo externo — 2026-12-05
+
+- CI Área 2–3, run `47928498135`: build, suite Área 2, auditoría de adquisición, suite Área 3 e integración real Área 2→3 aprobados.
+- CI transversal, run `47928498086`: suite Área 2 aprobada, suite Área 3 aprobada e integración real transversal aprobada.
+- El resultado transversal global queda en fallo por tres pruebas del Área 1 (`runtime30-language-specialist-engine.test.mjs`): pretraining provisional esperado 9/obtenido 0; falta metadato `base-language-fallback`; alias noruegos `nb` esperado 2/obtenido 0. Área 1 no se tocó para no interferir con otros colaboradores.
+- Common Voice v27.0: 14 tags exactos con metadata CC0 (13 idiomas base), pero 0 paquetes descargados/importados y 0 modelos entrenados con esta ampliación. El downloader requiere API key MDC y aceptación de términos del titular.
+- Próximo paso operativo: ejecutar lote `he,nb-NO,nn-NO` con `MDC_API_KEY` configurada localmente; extraer solo `validated_sentences.tsv`; importar y entrenar BPE + RNN; guardar métricas privadas.
+
+## DATA-194 — Tatoeba CC0-only + entrenamiento neuronal (2026-12-05)
+
+- Se habilitó una nueva descarga desde el export oficial separado sentences_CC0.csv, sin usar el export general CC BY.
+- Política de fuente específica: CC0-1.0, fecha de snapshot, hash de exportación, IDs/URLs/hash por frase, staging privado.
+- Se amplió el entrenador BPE + bigrama + RNN/BPTT para aceptar registros Common Voice v27.0 o Tatoeba CC0 recién adquiridos; el entrenamiento se separa por dataset y versión.
+- Tatoeba se asigna únicamente a tags base exactos; nunca inferir nb-NO/nn-NO desde no. No audio, usernames ni demografía.
+- Scripts: download:tatoeba-cc0-training:area2 y train:neural-tatoeba-cc0.
+- Implementación y pruebas en PR #499; la descarga y el entrenamiento en vivo aún no se han ejecutado. Ficha: [DATA-194](docs/DATA_194_TATOEBA_CC0_NEURAL_TRAINING.md).

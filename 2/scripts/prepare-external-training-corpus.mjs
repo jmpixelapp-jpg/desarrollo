@@ -709,7 +709,7 @@ function parseArguments(argv) {
   if (args.help) return args;
   if (!["prepare", "train", "download-tatoeba-cc0", "prepare-common-voice-directory"].includes(args.mode) || !safeId(args.runId)) throw new Error("Modo o run-id inválido.");
   if (args.mode === "download-tatoeba-cc0") {
-    if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
+    if (args.inputs.length || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u.test(args.datasetVersion ?? "") || Number.isNaN(Date.parse(args.datasetVersion + "T00:00:00.000Z")) || new Date(args.datasetVersion + "T00:00:00.000Z").toISOString().slice(0, 10) !== args.datasetVersion) throw new Error("Tatoeba exige --dataset-version con fecha ISO YYYY-MM-DD válida y no acepta --input.");
     return args;
   }
   if (args.mode === "prepare-common-voice-directory") {
@@ -817,6 +817,11 @@ export async function main(argv = process.argv.slice(2)) {
     if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "downloads.tatoeba.org") {
       throw new Error("La descarga terminó fuera del host oficial de Tatoeba.");
     }
+    const lastModified = response.headers.get("last-modified");
+    const sourceDate = lastModified ? new Date(lastModified) : null;
+    if (!sourceDate || Number.isNaN(sourceDate.getTime()) || sourceDate.toISOString().slice(0, 10) !== args.datasetVersion) {
+      throw new Error("La fecha --dataset-version debe coincidir con Last-Modified de la exportación CC0 oficial.");
+    }
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -841,8 +846,12 @@ export async function main(argv = process.argv.slice(2)) {
     await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
+      datasetId: "tatoeba-cc0",
+      datasetVersion: args.datasetVersion,
+      license: "CC0-1.0",
       downloadUrl: sourceUrl,
       finalDownloadHost: finalUrl.hostname,
+      sourceLastModified: lastModified,
       sourceBytes: bytes.byteLength,
       sourceSha256: sha256(text),
       rawExportPath: rawPath,

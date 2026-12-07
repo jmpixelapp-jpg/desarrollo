@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const ENGINE_ID = "DATA30-SHARED-MULTITASK-NEURAL-ENGINE";
-export const ENGINE_VERSION = "0.4.0-script-aware-character-ngram-classification-experimental";
+export const ENGINE_VERSION = "0.5.0-script-aware-character-ngram-classification-diagnostics";
 export const TASKS = Object.freeze([
   "language-recognition", "morphology", "syntax", "semantics", "context",
   "comprehension", "generation", "translation", "regional-variant"
@@ -444,16 +444,29 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     const s = accumulators[task];
     if (!s.examples) continue;
     const classification = s.confusionMatrix;
-    let macroF1 = null;
+    let macroF1 = null, balancedAccuracy = null, perClassMetrics = null;
     if (classification) {
-      const f1Scores = classification.labels.map((_, index) => {
+      perClassMetrics = classification.labels.map((label, index) => {
         const truePositive = classification.counts[index][index];
         const support = classification.counts[index].reduce((sum, value) => sum + value, 0);
         const predicted = classification.counts.reduce((sum, row) => sum + row[index], 0);
-        const denominator = 2 * truePositive + (predicted - truePositive) + (support - truePositive);
-        return denominator ? (2 * truePositive) / denominator : 0;
+        const precision = predicted ? truePositive / predicted : 0;
+        const recall = support ? truePositive / support : 0;
+        const denominator = precision + recall;
+        const f1 = denominator ? (2 * precision * recall) / denominator : 0;
+        return {
+          label, support, predicted,
+          precision: Number(precision.toFixed(6)),
+          recall: Number(recall.toFixed(6)),
+          f1: Number(f1.toFixed(6))
+        };
       });
+      const f1Scores = perClassMetrics.map(item => item.f1);
+      const supportedClasses = perClassMetrics.filter(item => item.support > 0);
       macroF1 = f1Scores.length ? Number((f1Scores.reduce((sum, value) => sum + value, 0) / f1Scores.length).toFixed(6)) : null;
+      balancedAccuracy = supportedClasses.length
+        ? Number((supportedClasses.reduce((sum, item) => sum + item.recall, 0) / supportedClasses.length).toFixed(6))
+        : null;
     }
     perTask[task] = {
       examples: s.examples,
@@ -462,7 +475,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
       accuracy: s.units ? Number((s.correct / s.units).toFixed(6)) : null,
       exactMatchRate: s.units ? Number((s.exact / s.examples).toFixed(6)) : null,
       unseenLabels: s.unseenLabels,
-      ...(classification ? { macroF1, confusionMatrix: classification } : {})
+      ...(classification ? { macroF1, balancedAccuracy, perClassMetrics, confusionMatrix: classification } : {})
     };
   }
   return {

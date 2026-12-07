@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - work/data30-classifier-source-tag-consistency-20261207
     paths:
       - ".github/workflows/data30-acquire-midvash-pd-bible.yml"
       - "2/scripts/acquire-midvash-bible-data.mjs"

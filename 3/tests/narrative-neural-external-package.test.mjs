@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateNarrativeNeuralExternalPackage, validateNarrativeNeuralPdCc0ExternalPackage } from "../dist/index.js";
+import { validateNarrativeNeuralExternalPackage, validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
 function item(id,status="weak"){
  return {id,task:"event",text:"The traveller opened the gate and entered the city.",label:"event",language:"en",variant:"en-US",
   provenance:{origin:"external-corpus",sourceId:"wikisource-work-001",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
@@ -106,21 +106,21 @@ test("rejects invalid task names, empty content and mismatched split-purpose met
 
 test("strict training admission accepts only PD/CC0 rights for every applicable layer and ordered continuity",()=>{
  const valid=item("strict-valid");
- assert.equal(validateNarrativeNeuralPdCc0ExternalPackage([valid]).length,1);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([valid]).length,1);
  const missingLayers=item("strict-no-layers");delete missingLayers.rightsManifest.rightsLayers;
- assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([missingLayers]),/derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missingLayers]),/derechos por capa/u);
  const ccBy=item("strict-cc-by");
  ccBy.provenance.licenseId="CC-BY-4.0";
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([ccBy]),/licencia no admitida|CC0 o dominio público/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/licencia no admitida|CC0 o dominio público/u);
  const noContinuity=item("strict-no-continuity");delete noContinuity.continuity;
- assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([noContinuity]),/continuidad narrativa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noContinuity]),/continuidad narrativa/u);
  const outsideBrazil=item("strict-outside-brazil");outsideBrazil.rightsManifest.jurisdiction="US";
- assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([outsideBrazil]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([outsideBrazil]),/Derechos por capa/u);
  const noTranscription=item("strict-no-transcription");
  noTranscription.rightsManifest.rightsLayers=noTranscription.rightsManifest.rightsLayers.filter(layer=>layer.layer!=="transcription");
- assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([noTranscription]),/Derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noTranscription]),/Derechos por capa/u);
 });
 
 
@@ -128,10 +128,10 @@ test("requires stable source offsets when distinct evidence spans share a chapte
  const first=item("ordered-first");
  const second=item("ordered-second");
  second.text="The traveller remembered the key before entering the city.";
- assert.throws(()=>validateNarrativeNeuralPdCc0ExternalPackage([first,second]),/offsets de origen únicos/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([first,second]),/offsets de origen únicos/u);
  first.continuity.sequenceOffset=12;
  second.continuity.sequenceOffset=58;
- assert.equal(validateNarrativeNeuralPdCc0ExternalPackage([first,second]).length,2);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([first,second]).length,2);
 });
 
 
@@ -141,12 +141,12 @@ test("preserves repeated identical quotations when each occurrence has its own s
  first.continuity.sequenceOffset=14;
  second.continuity.sequenceOffset=92;
  assert.equal(first.text,second.text);
- assert.equal(validateNarrativeNeuralPdCc0ExternalPackage([first,second]).length,2);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([first,second]).length,2);
 });
 
 test("rejects a PD/CC0 layer without its own independent rights review", () => {
   const invalid = item("unreviewed-layer");
   invalid.rightsManifest.rightsLayers[1].rightsReview = undefined;
-  assert.throws(() => validateNarrativeNeuralPdCc0ExternalPackage([invalid]),
+  assert.throws(() => validateNarrativeNeuralRightsReviewedExternalPackage([invalid]),
     /Derechos por capa incompletos o incompatibles/u);
 });

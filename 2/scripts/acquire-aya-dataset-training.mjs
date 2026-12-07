@@ -71,8 +71,11 @@ export async function downloadPinnedAyaParquet({ fetchImpl = globalThis.fetch } 
   if (finalUrl.protocol !== "https:" || !ALLOWED_DOWNLOAD_HOST(finalUrl.hostname)) {
     fail("la descarga redirigió a un host no permitido.");
   }
-  const declaredLength = Number(response.headers?.get?.("content-length"));
-  if (Number.isSafeInteger(declaredLength) && declaredLength !== AYA_TRAIN_FILE_BYTES) {
+  const declaredLengthHeader = response.headers?.get?.("content-length");
+  const declaredLength = declaredLengthHeader === null || declaredLengthHeader === undefined
+    ? null : Number(declaredLengthHeader);
+  if (declaredLength !== null &&
+      (!Number.isSafeInteger(declaredLength) || declaredLength !== AYA_TRAIN_FILE_BYTES)) {
     fail("Content-Length no coincide con el tamaño del archivo fijado.");
   }
   const bytes = Buffer.from(await response.arrayBuffer());

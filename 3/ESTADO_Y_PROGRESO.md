@@ -564,3 +564,10 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 
 - La primera CI del nuevo loader validó correctamente la admisión positiva y el rechazo de paquetes dentro del repositorio. Un assert negativo falló únicamente por sensibilidad a mayúsculas del mensaje español (`Tag` frente a `tag`), no por admisión de datos.
 - Se ajustó la expresión regular de esa aserción a comparación insensible a mayúsculas. Nueva ejecución [47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312) en curso; todavía no se declara PASS.
+
+
+### Revalidación del loader externo — 2026-12-07
+
+- En la nueva ejecución [47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312), la etapa **Build and run the complete COMPRENSIÓN-30 test suite** terminó con `success`; el entrenamiento de la RNN 0.3.0 ya comenzó.
+- La ejecución independiente de Área 3 [47807286357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807286357) también está ejecutando build y pruebas automatizadas.
+- El paquete externo sigue siendo opcional y no está configurado en el workflow actual; el entrenamiento que se ejecute sin ese archivo seguirá informando `externalExamples=0`. La admisión estricta no se rebaja para fabricar ejemplos.

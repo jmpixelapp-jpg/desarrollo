@@ -123,6 +123,9 @@ async function fetchPinnedObject(entry, fetchImpl, datasetVersion) {
   }
   const metadataBytes = Buffer.from(await metadataResponse.arrayBuffer());
   const teiBytes = Buffer.from(await dataResponse.arrayBuffer());
+  if (metadataBytes.length > 2_000_000 || teiBytes.length > 50_000_000) {
+    fail("metadata o TEI excede el límite seguro de tamaño.");
+  }
   if (sha256(metadataBytes) !== entry.expectedMetadataSha256 ||
       sha256(teiBytes) !== entry.expectedTeiSha256) {
     fail("checksum SHA-256 no coincide con la revisión humana fijada para " + entry.textgridUri + ".");
@@ -210,6 +213,11 @@ export async function runCoNSSATextGridAcquisition({ manifestPath, datasetVersio
   const prepared = await acquireCoNSSATextGridRecords(manifest, { fetchImpl });
   const outputDirectory = path.join(PRIVATE_ROOT, datasetVersion);
   await mkdir(outputDirectory, { recursive: true, mode: 0o700 });
+  const outputInfo = await lstat(outputDirectory);
+  if (!outputInfo.isDirectory() || outputInfo.isSymbolicLink() ||
+      !within(await realpath(PRIVATE_ROOT), await realpath(outputDirectory))) {
+    fail("el directorio de salida no es privado, regular y contenido en el workspace DATA-148.");
+  }
   await chmod(outputDirectory, 0o700);
   const recordsPath = path.join(outputDirectory, "prepared-training.jsonl");
   const manifestOutPath = path.join(outputDirectory, "sequence-manifest.json");

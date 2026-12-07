@@ -1,3 +1,11 @@
+## 2026-12-07 — refuerzo de ponderación de clases minoritarias RNN v0.5.0
+
+- El RNN v0.4.0 ya usaba pesos de clase basados en raíz cuadrada de frecuencia inversa, pero la evaluación mostró recall positivo nulo en siete de ocho cabezas.
+- Aumentada la ponderación de clase de exponente 0,5 a 0,75, manteniendo normalización de media 1 por tarea. El peso por tarea conserva su raíz cuadrada independiente.
+- Versión de checkpoint incrementada a 0.5.0; el reporte de entrenamiento pasa a schema 2.2.0 e incluye exponente y pesos de clase para auditoría.
+- Añadida regresión que comprueba la relación exacta de pesos de clases minoritaria/mayoritaria y que es más fuerte que la raíz cuadrada.
+- Próximo paso: ejecutar suite y entrenamiento completos; aceptar el cambio solo si mejoran macro balanced accuracy y recall positivo sin degradación severa de las otras cabezas. No usar el test para seleccionar hiperparámetros.
+
 ## 2026-12-07 — calibración balanceada del RNN v0.4.0
 
 - Ejecución anterior en rama de desarrollo v0.3.0: workflow #47812395393, éxito técnico; 2.947 pruebas aprobadas y nuevo entrenamiento completado.

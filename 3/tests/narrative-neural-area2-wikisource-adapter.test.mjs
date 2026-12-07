@@ -15,15 +15,15 @@ function makeRecord(sourceRecordId, pageId, revisionId, text) {
     textType: "document", collection: "wikisource-page-html-extract",
     title: "The Old Bridge", creator: "Example Author",
     sourceRecordId, sourceUrl: "https://en.wikisource.org/wiki/The_Old_Bridge",
-    license: "CC0-1.0", attributionRequired: false, attribution: null,
+    license: "cc0-1.0", attributionRequired: false, attribution: null,
     textSha256: createHash("sha256").update(text,"utf8").digest("hex"),
     speakerMetadataIncluded: false, audioIncluded: false, text,
     wikisource: {
       pageId, revisionId, revisionTimestamp: "2026-12-06T00:00:00Z",
       canonicalTitle: "The Old Bridge", contentModel: "wikitext",
       platformLicenseTitle: "CC0 1.0", platformLicenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
-      platformLicenseId: "CC0-1.0", workLicense: "public-domain",
-      workLicenseEvidenceUrl: rightsUrl, transcriptionLicense: "CC0-1.0",
+      platformLicenseId: "cc0-1.0", workLicense: "public-domain",
+      workLicenseEvidenceUrl: rightsUrl, transcriptionLicense: "cc0-1.0",
       transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
       rightsReview: {
         status: "approved", jurisdiction: "Brazil", reviewerReference: "fixture-rights-reviewer",
@@ -31,7 +31,7 @@ function makeRecord(sourceRecordId, pageId, revisionId, text) {
       },
       reviewedSourcePin: {
         expectedPageId: pageId, expectedRevisionId: revisionId,
-        expectedTranscriptionLicenseId: "CC0-1.0", status: "exact-match"
+        expectedTranscriptionLicenseId: "cc0-1.0", status: "exact-match"
       },
       sourceEdition: "en", variantReview: null,
       variantReviewAssurance: "not-applicable-base-tag",

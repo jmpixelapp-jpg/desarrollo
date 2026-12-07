@@ -352,7 +352,7 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
   const validation = validateTrainingExamples(examples, catalog, { requireAllTasks: false });
   const model = checkpoint.model, vocabulary = checkpoint.vocabulary;
   const ids = new Map(vocabulary.map((token, index) => [token, index]));
-  const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, loss: 0, units: 0, correct: 0, exact: 0, unseenLabels: 0 }]));
+  const accumulators = Object.fromEntries(TASKS.map(task => [task, { examples: 0, loss: 0, units: 0, correct: 0, exact: 0, unseenLabels: 0, confusionMatrix: null }]));
   for (const example of validation.examples) {
     const task = example.task;
     if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("No se puede evaluar una tarea ausente del checkpoint: " + task);
@@ -373,6 +373,11 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
       const probabilities = softmax(logits);
       let best = 0;
       for (let k = 1; k < probabilities.length; k++) if (probabilities[k] > probabilities[best]) best = k;
+      if (!stats.confusionMatrix) stats.confusionMatrix = {
+        labels: [...labels],
+        counts: labels.map(() => labels.map(() => 0))
+      };
+      stats.confusionMatrix.counts[expected][best]++;
       stats.loss += -Math.log(Math.max(probabilities[expected], 1e-12));
       stats.units++;
       if (best === expected) { stats.correct++; stats.exact++; }
@@ -402,13 +407,26 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
   for (const task of TASKS) {
     const s = accumulators[task];
     if (!s.examples) continue;
+    const classification = s.confusionMatrix;
+    let macroF1 = null;
+    if (classification) {
+      const f1Scores = classification.labels.map((_, index) => {
+        const truePositive = classification.counts[index][index];
+        const support = classification.counts[index].reduce((sum, value) => sum + value, 0);
+        const predicted = classification.counts.reduce((sum, row) => sum + row[index], 0);
+        const denominator = 2 * truePositive + (predicted - truePositive) + (support - truePositive);
+        return denominator ? (2 * truePositive) / denominator : 0;
+      });
+      macroF1 = f1Scores.length ? Number((f1Scores.reduce((sum, value) => sum + value, 0) / f1Scores.length).toFixed(6)) : null;
+    }
     perTask[task] = {
       examples: s.examples,
       scoredUnits: s.units,
       meanLoss: s.units ? Number((s.loss / s.units).toFixed(6)) : null,
       accuracy: s.units ? Number((s.correct / s.units).toFixed(6)) : null,
       exactMatchRate: s.units ? Number((s.exact / s.examples).toFixed(6)) : null,
-      unseenLabels: s.unseenLabels
+      unseenLabels: s.unseenLabels,
+      ...(classification ? { macroF1, confusionMatrix: classification } : {})
     };
   }
   return {

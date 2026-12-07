@@ -134,6 +134,14 @@ test("evaluates all active objectives on held-out data without updating model pa
     assert.equal(report.perTask[task].examples, 2);
     assert.equal(Number.isFinite(report.perTask[task].meanLoss), true);
     assert.equal(Number.isFinite(report.perTask[task].accuracy), true);
+    if (task !== "language-recognition" && task !== "regional-variant") {
+      assert.equal(report.perTask[task].freeGenerationEvaluatedExamples, 2);
+      assert.equal(Number.isFinite(report.perTask[task].freeGenerationExactMatchRate), true);
+      assert.ok(report.perTask[task].freeGenerationExactMatches >= 0);
+      assert.ok(report.perTask[task].freeGenerationExactMatches <= 2);
+    } else {
+      assert.equal(Object.hasOwn(report.perTask[task], "freeGenerationExactMatchRate"), false);
+    }
   }
   for (const task of ["language-recognition", "regional-variant"]) {
     const diagnostics = report.perTask[task];

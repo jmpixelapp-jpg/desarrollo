@@ -623,7 +623,7 @@ export async function runCrossSourceOwnedOverlapCli(argv = process.argv.slice(2)
     privatePathsIncluded: report.privacy.privatePathsIncluded,
     gateEffect: report.policy.gateEffect,
     output: options.writeReport ? options.reportPath : null
-  }) + "\\n");
+  }) + "\n");
   return report.status === "needs-manual-review" ? 3 : 0;
 }
 

@@ -2774,3 +2774,23 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Área 3 CI `47652786960`: 2.899/2.899 pruebas aprobadas.
 - El contrato externo ahora exige checksum, release, licencias separadas, permisos de uso, privacidad aprobada, retención, acceso, atribución y revisión específica de variante.
 - No se usó corpus externo: `externalExamples=0`; la adquisición primaria sigue en Área 2.
+
+
+## 2026-12-07 — diagnóstico explícito de admisión neuronal CC0/dominio público
+
+- CI del commit anterior de PR #421 reveló una prueba fallida en la admisión estricta: el paquete CC-BY era correctamente rechazado, pero el mensaje no identificaba el requisito CC0/dominio público esperado por el contrato de prueba.
+- Se corrigió únicamente el mensaje de rechazo en `src/narrative-neural-external-package.ts`; la política de licencias y la lógica fail-closed no cambiaron.
+- Se documentó el alcance y se enlazó desde README: `docs/COMPRENSION30_CC0_REJECTION_DIAGNOSTIC_2026-12-07.md`.
+- Commit de la corrección: `2deace73`; documento: `0e95ec3f`; índice README: `af540356`.
+- Rama de trabajo: `area3/cc0-license-diagnostic-20261207`, creada sobre el HEAD observado de PR #421. La rama base se movió después; se debe mantener como PR dependiente y comprobar que el cambio de mensaje sigue vigente en el HEAD base más reciente.
+- **Validación pendiente:** no declarar PASS hasta ejecutar prueba focal, suite neural e integración en CI para el HEAD exacto de esta corrección. No se descargaron corpus, no se modificaron pesos y no se ejecutó entrenamiento en esta entrega.
+
+
+- Seguimiento de validación en PR #439: la primera ejecución reveló una segunda expectativa de compatibilidad, `/licencia no admitida/`, usada por pruebas generales del mismo validador. Se ajustó el único mensaje para preservar ambas expresiones: «licencia no admitida» y «CC0 o dominio público». No se cambió la allowlist ni la lógica.
+- Commit de mensaje compatible: `88310ba1`; documentación actualizada: `bf69c03c`. La siguiente ejecución CI debe confirmar ambas regresiones sobre el merge base actualizado de PR #421.
+
+
+- Segunda y tercera revisión de CI en PR #439: el texto debe preservar exactamente tres contratos de regresión: `licencia no admitida`, `CC0 o dominio público` y `Common Voice/Mozilla excluidos`. Se ajustó el mensaje para satisfacer los tres sin cambiar la decisión de admisión.
+- Commit con las tres expresiones: `5c2353dc`; ficha actualizada: `ba77118a`.
+- La tercera ejecución también evidenció un fallo separado en `narrative-neural-sequence-engine.test.mjs` (la cantidad de fragmentos agrupados no coincide con la expectativa 2); corresponde a la integración de secuencias en PR #421, no a este cambio de diagnóstico. Mantenerlo separado y pedir que se valide/corrija en su rama propietaria.
+- **Estado:** CI de la revisión con las tres expresiones pendiente. No se ha entrenado con corpus externo ni se han cambiado pesos.

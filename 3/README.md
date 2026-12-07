@@ -62,6 +62,7 @@ La muestra LitBank centralizada en 2/data/external-litbank/ y los informes de ev
 - [Contrato DTO de Área 2](docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md)
 - [Auditoría del motor existente](docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md)
 - [Auditoría de reconciliación documental y permisos](docs/AUDITORIA_RECONCILIACION_DOCUMENTAL_PERMISOS_2026-12-06.md)
+- [Diagnóstico de rechazo de licencias CC0/dominio público](docs/COMPRENSION30_CC0_REJECTION_DIAGNOSTIC_2026-12-07.md)
 
 ## Registros históricos
 

@@ -128,7 +128,7 @@ test("wires the private specialist pretraining checkpoint through the public thr
  });
  const specialist=result.responses.find(item=>item.engine==="linguistic-specialist");
  assert.ok(specialist);
- const distributional=specialist.evidence.filter(item=>item.sourceKind==="authorized-statistical-profile");
+ const distributional=specialist.evidence.filter(item=>item.sourceKind==="runtime-observation");
  assert.equal(distributional.length,3);
  assert.ok(distributional.every(item=>item.status==="candidate"||item.status==="abstained"));
  assert.ok(distributional.every(item=>item.provenance.includes("checkpoint-sha256:"+"e".repeat(64))));

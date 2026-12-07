@@ -87,6 +87,7 @@ El manifiesto físico vigente usa mapping version 16 y `database_version: 27`. D
 |---|---|---|---|
 | `narrative-reference-repair-audits` | `[projectId, operationId]` | `by-project` (`projectId`) | Auditoría append-only de referencias reparadas |
 | `narrative-reference-repair-pending` | `[projectId, operationId]` | `by-project` (`projectId`) | Intenciones durables para recuperar interrupciones |
+| `narrative-neural-sequence-memory` | `[projectId, narrativeId, modelVersion, language, variant]` | `by-project`, `by-project-narrative` | Estado recurrente privado del RNN y generación CAS; no guarda texto de capítulos |
 
 Los índices se crean y verifican mediante el mismo helper `ensureIndex` que utiliza la migración para el resto de almacenes. La auditoría física compara nombre, keyPath y unicidad con el manifiesto. La prueba de migración parte de una base v22, deja ausentes estos almacenes y verifica que DB27 los cree, conserve el documento anterior y exponga ambos índices.
 

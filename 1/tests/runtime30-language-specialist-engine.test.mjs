@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Runtime30LanguageDocumentSpecialistEngine } from "../dist/runtime30-language-specialist-engine.js";
 import { trainRuntime30SpecialistCorpusProfiles } from "../dist/runtime30-specialist-corpus-training.js";
+import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
 
 test("runs the project-owned linguistic runtime and abstains without reviewed resources",async()=>{
  const engine=new Runtime30LanguageDocumentSpecialistEngine();
@@ -16,6 +17,20 @@ test("runs the project-owned linguistic runtime and abstains without reviewed re
  assert.deepEqual(result.evidence.map(item=>item.layer),["morphology","syntax","grammatical-relations","semantics","semantic-relations","pragmatics","ambiguity","idioms","cultural-pragmatics"]);
  assert.ok(result.diagnostics.some(item=>item.includes("explicit abstentions are preserved")));
  assert.ok(result.diagnostics.length>0);
+});
+
+test("safely abstains for all 30 base languages when no reviewed linguistic resources exist", async () => {
+ const engine = new Runtime30LanguageDocumentSpecialistEngine();
+ for (const language of LANGUAGE_CATALOG) {
+  const result = await engine.analyze({
+   text: "A short neutral sentence for coverage.",
+   languageTag: language.tag,
+   requestedLayers: ["morphology", "syntax", "semantics", "pragmatics"],
+  });
+  assert.equal(result.engine, "linguistic-specialist", language.tag);
+  assert.ok(result.evidence.every(item => item.status === "unavailable"), language.tag);
+  assert.ok(result.evidence.length > 0, language.tag);
+ }
 });
 
 test("maps only requested layers from the actual runtime result to candidate evidence",async()=>{

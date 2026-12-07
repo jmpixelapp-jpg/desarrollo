@@ -31,6 +31,13 @@ const RECORD_CHUNK_CODE_POINTS=1000;
 const MIN_CODE_POINTS=4000;
 const MIN_SOURCE_CODE_POINTS=16;
 const NEURAL_MAX_CUMULATIVE_EXAMPLES=2_000_000;
+const DEFAULT_NEURAL_EPOCHS=2;
+export function resolveRuntime30NeuralEpochs(rawValue=process.env.RUNTIME30_NEURAL_EPOCHS){
+ if(rawValue===undefined||rawValue===null||rawValue==="")return DEFAULT_NEURAL_EPOCHS;
+ const epochs=Number(rawValue);
+ if(!Number.isInteger(epochs)||epochs<1||epochs>20)fail("RUNTIME30_NEURAL_EPOCHS must be an integer between 1 and 20.","INVALID_NEURAL_EPOCHS");
+ return epochs;
+}
 const NEURAL_INITIAL_EXAMPLE_BUDGET=1_500_000;
 // Reserve substantially more code points per language/script than the original 128-slot pilot.
 const NEURAL_MAX_VOCABULARY=8192;
@@ -366,7 +373,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    authorizedSourceIds:new Set(selectedNeuralDocuments.map(document=>document.sourceId)),
    manifestSha256:provenanceSha256,
    seed:30120626,
-   epochs:1,
+   epochs:resolveRuntime30NeuralEpochs(),
    learningRate:0.02,
    embeddingSize:8,
    maxVocabulary:NEURAL_MAX_VOCABULARY,

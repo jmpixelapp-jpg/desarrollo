@@ -445,7 +445,8 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
     };
   }
   return {
-    status: "HELD_OUT_TEACHER_FORCED_EVALUATION_NOT_PROOF_OF_COMPETENCE",
+    status: "HELD_OUT_TEACHER_FORCED_AND_FREE_RUNNING_EVALUATION_NOT_PROOF_OF_COMPETENCE",
+    evaluationModes: ["teacher-forced", "free-running"],
     split,
     exampleCount: validation.exampleCount,
     activeTasks: Object.keys(perTask),

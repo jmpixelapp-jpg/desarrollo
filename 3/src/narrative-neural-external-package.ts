@@ -39,7 +39,7 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
 }
 const permittedTrainingLicense = (licenseId: string): boolean =>
   licenseId === "CC0-1.0" || licenseId.toLowerCase() === "public-domain";
-const excludedProvider = (value: string): boolean => /common[\\s_-]?voice|mozilla/iu.test(value);
+const excludedProvider = (value: string): boolean => /common[\s_-]?voice|mozilla/iu.test(value);
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
 export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]): readonly NarrativeNeuralExternalExample[] {

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "part": 3,
+  "offset": 16,
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "files": [
+    {
+      "sourceId": "mcm-add-en-9dc6a252",
+      "path": "books/en-AU/Henry Lawson/While the Billy Boils.md",
+      "languageBase": "en",
+      "locale": "en-AU",
+      "gitBlobSha1": "c349ffbc063cc552e1172af765fb445df0facd2b",
+      "sizeBytes": 454644
+    },
+    {
+      "sourceId": "mcm-add-en-f00aa88a",
+      "path": "books/en-CA/E. Pauline Johnson/Flint and Feather.md",
+      "languageBase": "en",
+      "locale": "en-CA",
+      "gitBlobSha1": "a1b63398ac7974dd753aa3582c10540460da7df4",
+      "sizeBytes": 147639
+    },
+    {
+      "sourceId": "mcm-en-anne-of-green-gables",
+      "path": "books/en-CA/L. M. Montgomery/Anne of Green Gables.md",
+      "languageBase": "en",
+      "locale": "en-CA",
+      "gitBlobSha1": "2b05943ff4a9e73e2282e066430ba248f0a0647c",
+      "sizeBytes": 574114
+    },
+    {
+      "sourceId": "mcm-add-en-848f8959",
+      "path": "books/en-CA/Stephen Leacock/Sunshine Sketches of a Little Town.md",
+      "languageBase": "en",
+      "locale": "en-CA",
+      "gitBlobSha1": "c32e487e2989854830fef8ed2a778a70caa22eb6",
+      "sizeBytes": 327864
+    },
+    {
+      "sourceId": "mcm-add-en-cbb12fe3",
+      "path": "books/en-GB/William Shakespeare/Shake-speares Sonnets.md",
+      "languageBase": "en",
+      "locale": "en-GB",
+      "gitBlobSha1": "d5080d12d4090c96de71bd2faf73f56b59789207",
+      "sizeBytes": 102731
+    },
+    {
+      "sourceId": "mcm-add-en-2efc7dc1",
+      "path": "books/en-IE/James Joyce/Dubliners.md",
+      "languageBase": "en",
+      "locale": "en-IE",
+      "gitBlobSha1": "cd0e0ab0428723057439c57ee7a8d0c72b8ef1fd",
+      "sizeBytes": 377708
+    },
+    {
+      "sourceId": "mcm-add-en-75a8b54f",
+      "path": "books/en-IN/Rabindranath Tagore/Gitanjali.md",
+      "languageBase": "en",
+      "locale": "en-IN",
+      "gitBlobSha1": "f331e201d99bfa47026e212dd99a42acf4b515cd",
+      "sizeBytes": 77331
+    },
+    {
+      "sourceId": "mcm-add-en-41f89951",
+      "path": "books/en-IN/Sarojini Naidu/The Golden Threshold.md",
+      "languageBase": "en",
+      "locale": "en-IN",
+      "gitBlobSha1": "1c7b0a740d88c33da89dfc751e7eec5f662647e0",
+      "sizeBytes": 47065
+    }
+  ]
+}

@@ -140,6 +140,34 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     }
   }
   const accepted = validateNarrativeNeuralPdCc0ExternalPackage(examples);
+  const splitWorks = new Map<string, Set<string>>();
+  const chaptersBySplitAndWork = new Map<string, Set<number>>();
+  for (const example of accepted) {
+    const split = example.provenance.split;
+    const workId = example.provenance.workId;
+    const works = splitWorks.get(split) ?? new Set<string>();
+    works.add(workId);
+    splitWorks.set(split, works);
+    const key = split + "\\u001f" + workId;
+    const chapters = chaptersBySplitAndWork.get(key) ?? new Set<number>();
+    chapters.add(example.continuity.sequenceIndex);
+    chaptersBySplitAndWork.set(key, chapters);
+  }
+  for (const split of ["train", "calibration", "test"]) {
+    if (!splitWorks.has(split)) throw new RangeError("Falta la partición narrativa " + split + ".");
+    const incomplete = [...chaptersBySplitAndWork.entries()]
+      .filter(([key, chapters]) => key.startsWith(split + "\\u001f") && chapters.size < 2);
+    if (incomplete.length) throw new RangeError("Cada obra de " + split + " requiere al menos dos fragmentos ordenados.");
+  }
+  const trainWorks = splitWorks.get("train")!;
+  for (const split of ["calibration", "test"]) {
+    for (const workId of splitWorks.get(split)!) {
+      if (trainWorks.has(workId)) throw new RangeError("La obra " + workId + " no puede cruzar particiones.");
+    }
+  }
+  for (const workId of splitWorks.get("calibration")!) {
+    if (splitWorks.get("test")!.has(workId)) throw new RangeError("La obra " + workId + " no puede cruzar particiones.");
+  }
   const trainingLabels = new Map<NarrativeNeuralTask, Set<string>>();
   for (const example of accepted) {
     if (example.provenance.split !== "train") continue;

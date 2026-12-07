@@ -1,0 +1,121 @@
+{
+  "reportId": "DATA30-AUXILIARY-TRAINING-CORPUS-COVERAGE-2026-12-07",
+  "generatedAt": "2026-12-07",
+  "purpose": "aggregate coverage accounting for two separately licensed, privately prepared auxiliary supervised corpora; not DATA-30 owned originals and not neural training",
+  "sources": [
+    {
+      "datasetId": "aya-dataset",
+      "revision": "476abc28e9c61b77c600bd5239a3d007c583887d",
+      "workflowRun": 47947731748,
+      "license": "Apache-2.0",
+      "sourceRows": 202362,
+      "acceptedInstructionPairs": 79918,
+      "rejectedRows": 118720,
+      "duplicateTexts": 3724,
+      "baseLanguageCount": 26,
+      "baseLanguages": {
+        "ar": 11252,
+        "bn": 1530,
+        "da": 97,
+        "de": 237,
+        "el": 621,
+        "en": 3858,
+        "es": 3836,
+        "fa": 1566,
+        "fr": 1417,
+        "hi": 1124,
+        "id": 772,
+        "it": 735,
+        "ja": 6253,
+        "ko": 361,
+        "nl": 1713,
+        "pl": 1470,
+        "pt": 8783,
+        "ru": 421,
+        "sv": 1305,
+        "ta": 13597,
+        "th": 719,
+        "tr": 4021,
+        "uk": 518,
+        "ur": 633,
+        "vi": 8380,
+        "zh": 4699
+      },
+      "explicitRegionalVariantPairs": 0,
+      "excludedPersonalIdentifiers": true,
+      "privateStagingRemoved": true,
+      "neuralTrainingExecuted": false
+    },
+    {
+      "datasetId": "oasst1-dataset",
+      "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+      "workflowRun": 47949116584,
+      "license": "Apache-2.0",
+      "sourceRows": 84437,
+      "acceptedInstructionPairs": 49176,
+      "rejectedPairs": 1419,
+      "duplicatePairs": 80,
+      "baseLanguageCount": 19,
+      "baseLanguages": {
+        "ar": 38,
+        "cs": 7,
+        "da": 33,
+        "de": 1737,
+        "en": 22724,
+        "es": 14795,
+        "fr": 1381,
+        "id": 9,
+        "it": 381,
+        "ja": 220,
+        "ko": 15,
+        "pl": 178,
+        "pt": 708,
+        "ru": 3896,
+        "th": 807,
+        "tr": 25,
+        "uk": 314,
+        "vi": 127,
+        "zh": 1781
+      },
+      "explicitLanguageTags": {
+        "pt-BR": 708,
+        "uk-UA": 314
+      },
+      "explicitRegionalVariantPairs": 1022,
+      "transientMessageIdsPersisted": false,
+      "transientPiiLabelsPersisted": false,
+      "privateStagingRemoved": true,
+      "neuralTrainingExecuted": false
+    }
+  ],
+  "union": {
+    "baseLanguageCount": 27,
+    "missingBaseLanguages": [
+      "he",
+      "no",
+      "ro"
+    ],
+    "explicitlyObservedRegionalTags": [
+      "pt-BR",
+      "uk-UA"
+    ],
+    "regionalTagCount": 2,
+    "targetVariantCoverage": "not certified for 97 variants"
+  },
+  "boundaries": {
+    "crossDatasetDeduplicationExecuted": false,
+    "corporaMerged": false,
+    "data30OwnedInventoryEffect": "none",
+    "productRuntimeIntake": false,
+    "runtime30Intake": false,
+    "runtime30Apache2Admission": false,
+    "neuralTrainingExecuted": false,
+    "semanticComprehensionClaim": false
+  },
+  "nextSteps": [
+    "acquire authorized sources for he, no and ro",
+    "audit cross-source overlap before any combined training batch",
+    "design an Apache-2.0-authorized supervised consumer separate from RUNTIME-30 unless its license policy changes",
+    "run training only with a reproducible receipt, checkpoint hash and disjoint holdout evaluation"
+  ]
+}

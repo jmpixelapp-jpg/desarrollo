@@ -155,6 +155,7 @@ export function assertApprovedTestValidationSource(source) {
       : "";
     if (source.languageBase !== "ro" || source.languageName !== "Romanian" ||
         source.iso6393 !== "ron" || source.locale !== "ro" ||
+        (source.languageTag !== undefined && source.languageTag !== "ro") ||
         source.sourceId !== expectedSourceId ||
         source.sourceRepo !== ELTEC_ROM_REPOSITORY || source.sourceCommit !== ELTEC_ROM_COMMIT ||
         source.sourceUrl !== expectedUrl ||

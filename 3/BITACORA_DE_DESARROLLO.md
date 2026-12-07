@@ -2788,3 +2788,9 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 
 - Seguimiento de validación en PR #439: la primera ejecución reveló una segunda expectativa de compatibilidad, `/licencia no admitida/`, usada por pruebas generales del mismo validador. Se ajustó el único mensaje para preservar ambas expresiones: «licencia no admitida» y «CC0 o dominio público». No se cambió la allowlist ni la lógica.
 - Commit de mensaje compatible: `88310ba1`; documentación actualizada: `bf69c03c`. La siguiente ejecución CI debe confirmar ambas regresiones sobre el merge base actualizado de PR #421.
+
+
+- Segunda y tercera revisión de CI en PR #439: el texto debe preservar exactamente tres contratos de regresión: `licencia no admitida`, `CC0 o dominio público` y `Common Voice/Mozilla excluidos`. Se ajustó el mensaje para satisfacer los tres sin cambiar la decisión de admisión.
+- Commit con las tres expresiones: `5c2353dc`; ficha actualizada: `ba77118a`.
+- La tercera ejecución también evidenció un fallo separado en `narrative-neural-sequence-engine.test.mjs` (la cantidad de fragmentos agrupados no coincide con la expectativa 2); corresponde a la integración de secuencias en PR #421, no a este cambio de diagnóstico. Mantenerlo separado y pedir que se valide/corrija en su rama propietaria.
+- **Estado:** CI de la revisión con las tres expresiones pendiente. No se ha entrenado con corpus externo ni se han cambiado pesos.

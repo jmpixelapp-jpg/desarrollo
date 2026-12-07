@@ -168,12 +168,12 @@ test("does not infer cross-language coverage from independent language and varia
 test("routes external English specialist and project multilingual model by exact variant",()=>{
   const externalExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("ext-"+task+"-a",task,"class-a"),language:"en",variant:"en",
-      provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
+      provenance:{origin:"external-corpus",sourceId:"wikimedia-wikisource",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
         rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",purpose:"training",split:"train"},
       continuity:{continuityId:"ext-"+task,sequenceIndex:0},
       rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()},
     {...example("ext-"+task+"-b",task,"class-b"),language:"en",variant:"en",
-      provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
+      provenance:{origin:"external-corpus",sourceId:"wikimedia-wikisource",workId:"ext-"+task,release:"1.0.0",licenseId:"CC0-1.0",rightsVerified:true,
         rightsEvidenceUrl:"https://example.org/rights/public-domain",jurisdiction:"Brazil",purpose:"training",split:"train"},
       continuity:{continuityId:"ext-"+task,sequenceIndex:1},
       rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()}

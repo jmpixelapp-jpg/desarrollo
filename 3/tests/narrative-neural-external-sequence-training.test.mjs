@@ -14,7 +14,7 @@ function externalExample(id, task, label, split, sequenceIndex = 0) {
     id, task, text: "Fixture externo no publicable: " + task + " " + label,
     label, language: "es", variant: "es-ES",
     provenance: {
-      origin: "external-corpus", sourceId: "test-source-cc0",
+      origin: "external-corpus", sourceId: "wikimedia-wikisource",
       workId, release: "fixture-release-1",
       licenseId: "CC0-1.0", rightsVerified: true,
       rightsEvidenceUrl: "https://example.org/rights",
@@ -24,7 +24,7 @@ function externalExample(id, task, label, split, sequenceIndex = 0) {
     },
     continuity: { continuityId: workId, sequenceIndex, sequenceOffset: chapterIndex + sequenceIndex * 100 },
     rightsManifest: {
-      provider: "fixture-provider", title: "fixture-title", authorOrRightsholder: "fixture-rightsholder",
+      provider: "Wikisource", title: "fixture-title", authorOrRightsholder: "fixture-rightsholder",
       sourceUrl: "https://example.org/source", release: "fixture-release-1",
       retrievedAt: "2026-12-07T00:00:00.000Z", checksumSha256: "a".repeat(64),
       textLicenseId: "CC0-1.0", annotationLicenseId: "CC0-1.0",

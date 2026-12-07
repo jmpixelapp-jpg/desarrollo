@@ -18,7 +18,8 @@ const DATASET_URLS = Object.freeze({
   "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",
   "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/",
   "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
-  "aya-dataset": "https://huggingface.co/datasets/CohereLabs/aya_dataset"
+  "aya-dataset": "https://huggingface.co/datasets/CohereLabs/aya_dataset",
+  "oasst1-dataset": "https://huggingface.co/datasets/OpenAssistant/oasst1"
 });
 const ALIASES = Object.freeze({
   en:"en",eng:"en",english:"en",zh:"zh",zho:"zh",chi:"zh",chinese:"zh",
@@ -323,6 +324,56 @@ export function parseAyaDatasetRows(rows, { datasetVersion, sourceRevision, sour
   });
 }
 
+export function parseOasst1DatasetRows(rows, { datasetVersion, sourceRevision, sourceUrl = null } = {}) {
+  if (!Array.isArray(rows)) throw new TypeError("OASST1 requiere filas de entrenamiento.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion) ||
+      typeof sourceRevision !== "string" || !/^[a-f0-9]{40}$/u.test(sourceRevision) ||
+      datasetVersion !== sourceRevision) {
+    throw new Error("OASST1 requiere datasetVersion igual al SHA completo e inmutable de la revisión.");
+  }
+  const expectedSourceUrl = "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/" +
+    sourceRevision + "/data/train-00000-of-00001-b42a775f407cee45.parquet";
+  const pinnedSourceUrl = sourceUrl ?? expectedSourceUrl;
+  if (!isHttps(pinnedSourceUrl) || pinnedSourceUrl !== expectedSourceUrl) {
+    throw new Error("OASST1 requiere la URL HTTPS exacta del Parquet train fijado.");
+  }
+  const byMessageId = new Map();
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row) ||
+        typeof row.message_id !== "string" || !row.message_id ||
+        byMessageId.has(row.message_id)) continue;
+    byMessageId.set(row.message_id, row);
+  }
+  const pairs = [];
+  for (const [index, assistant] of rows.entries()) {
+    if (!assistant || typeof assistant !== "object" || Array.isArray(assistant) ||
+        assistant.role !== "assistant" || typeof assistant.parent_id !== "string" ||
+        assistant.deleted !== false || assistant.synthetic !== false ||
+        assistant.review_result !== true || typeof assistant.lang !== "string" || !assistant.lang.trim() ||
+        typeof assistant.text !== "string" || !assistant.text.trim()) continue;
+    const prompt = byMessageId.get(assistant.parent_id);
+    if (!prompt || prompt.role !== "prompter" || prompt.deleted !== false ||
+        prompt.synthetic !== false || prompt.lang !== assistant.lang ||
+        typeof prompt.text !== "string" || !prompt.text.trim()) continue;
+    const promptText = prompt.text.trim();
+    const completion = assistant.text.trim();
+    pairs.push({
+      sourceRecordId: "oasst1-train-pair-" + String(index).padStart(8, "0"),
+      sourceUrl: pinnedSourceUrl, sourceRevision, language: assistant.lang,
+      license: "Apache-2.0", creator: "OpenAssistant contributors",
+      title: "OpenAssistant reviewed conversation pair " + String(pairs.length + 1),
+      text: promptText + "\n\n" + completion,
+      prompt: promptText, completion,
+      annotationType: "human-reviewed-conversation-pair",
+      reviewStatus: "positive", rolePair: "prompter-to-assistant",
+      reviewCount: Number.isInteger(assistant.review_count) ? assistant.review_count : 0,
+      preferenceRank: Number.isInteger(assistant.rank) ? assistant.rank : null,
+      collection: "human-feedback-conversation-pairs", datasetVersion
+    });
+  }
+  return pairs;
+}
+
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
@@ -369,6 +420,13 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
          !["original-annotations", "re-annotations"].includes(row.annotationType))) {
       rejected.push({ index, reason: "invalid-aya-instruction-pair" }); continue;
     }
+    if (datasetId === "oasst1-dataset" &&
+        (typeof row.prompt !== "string" || !row.prompt.trim() ||
+         typeof row.completion !== "string" || !row.completion.trim() ||
+         row.annotationType !== "human-reviewed-conversation-pair" ||
+         row.reviewStatus !== "positive" || row.rolePair !== "prompter-to-assistant")) {
+      rejected.push({ index, reason: "invalid-oasst1-reviewed-pair" }); continue;
+    }
     if (Array.from(text).length < 4) { rejected.push({ index, reason: "text-empty-or-too-short" }); continue; }
     if (Buffer.byteLength(text, "utf8") > 1000000) { rejected.push({ index, reason: "document-over-1mb" }); continue; }
     if (hasLikelyDirectPersonalData(text)) { rejected.push({ index, reason: "possible-email-or-phone-in-text" }); continue; }
@@ -399,12 +457,16 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
       sourceLanguageCode: row.language,
       sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
       textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" :
-        (datasetId === "aya-dataset" ? "instruction-pair" : "document"),
+        (["aya-dataset", "oasst1-dataset"].includes(datasetId) ? "instruction-pair" : "document"),
       collection: typeof row.collection === "string" ? row.collection : "",
       title, creator, sourceRecordId, sourceUrl, license: license.licenseId,
       prompt: typeof row.prompt === "string" ? row.prompt : null,
       completion: typeof row.completion === "string" ? row.completion : null,
       annotationType: typeof row.annotationType === "string" ? row.annotationType : null,
+      reviewStatus: typeof row.reviewStatus === "string" ? row.reviewStatus : null,
+      rolePair: typeof row.rolePair === "string" ? row.rolePair : null,
+      reviewCount: Number.isInteger(row.reviewCount) ? row.reviewCount : null,
+      preferenceRank: Number.isInteger(row.preferenceRank) ? row.preferenceRank : null,
       sourceRevision: typeof row.sourceRevision === "string" ? row.sourceRevision : null,
       attributionRequired: license.attributionRequired,
       attribution: license.attributionRequired ? { creator, title, sourceUrl, license: license.licenseId } : null,

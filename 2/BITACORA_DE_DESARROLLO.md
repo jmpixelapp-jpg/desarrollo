@@ -3807,3 +3807,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+## DATA-241 — implementación de adquisición externa rumana (2026-12-07)
+- Rama aislada: `area2/data241-eltec-rom-intake-20261207`; no se modificó `main`.
+- Fijado ELTeC-rom v0.9.0 al commit `d88f336cbe1606d804621f8c7a5d5eb7b1e3176d` y árbol `2b9689ecc258982f43a954222e5f05f27253c738`. El árbol contiene 95 XML TEI de `level1/`, 37.967.143 bytes.
+- Añadidos manifiesto de hashes por archivo, script de adquisición privada, registro de fuente y pruebas adversariales.
+- El README de la fuente declara las obras subyacentes de dominio público y el marcado TEI CC BY 4.0; el importador conserva atribución y licencia. No implica opinión legal independiente por jurisdicción.
+- No se ha ejecutado aún la adquisición real de los 95 archivos ni se declara entrenamiento o mejora neuronal. El test/CI debe pasar antes de promover la rama.
+- Referencia: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).

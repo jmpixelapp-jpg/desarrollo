@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annotateArea2OriginalWriting, hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, hasNarrativeWeakSignal, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 const valid = {
   documentId: "A2-DATA77-en-NOTICE-001", sourceId: "A2-DATA77-en-SOURCE-NOTICE-001",
   baseLanguage: "en", variantTag: "en", partition: "development", genre: "original-public-notice",
@@ -54,4 +54,32 @@ test("recognizes non-Latin narrative cues without ASCII word-boundary failures",
   assert.equal(hasNarrativeWeakSignal("coherence", "然而，他没有离开。"), true);
   assert.equal(hasNarrativeWeakSignal("reference", "هو عاد إلى البيت."), true);
   assert.equal(hasNarrativeWeakSignal("memory", "هو تذكر الرسالة."), true);
+});
+
+test("rebalances development and validation per exact variant while preserving test holdout", () => {
+  const base = Array.from({length:15},(_,i)=>({
+    documentId:"base-"+i,sourceId:"base-source-"+i,baseLanguage:"en",variantTag:"en",partition:"development"
+  }));
+  const baseValidation = Array.from({length:2},(_,i)=>({
+    documentId:"base-val-"+i,sourceId:"base-val-source-"+i,baseLanguage:"en",variantTag:"en",partition:"validation"
+  }));
+  const regionalValidation = Array.from({length:2},(_,i)=>({
+    documentId:"regional-val-"+i,sourceId:"regional-val-source-"+i,baseLanguage:"es",variantTag:"es-MX",partition:"validation"
+  }));
+  const regionalTest = Array.from({length:18},(_,i)=>({
+    documentId:"regional-test-"+i,sourceId:"regional-test-source-"+i,baseLanguage:"es",variantTag:"es-MX",partition:"test"
+  }));
+  const docs=[...base,...baseValidation,...regionalValidation,...regionalTest];
+  const first=rebalanceArea2OriginalWritingSplits(docs);
+  const second=rebalanceArea2OriginalWritingSplits(docs);
+  assert.deepEqual(first,second);
+  const count=(variant,partition)=>first.filter(x=>x.variantTag===variant&&x.partition===partition).length;
+  assert.equal(count("en","development"),13);
+  assert.equal(count("en","validation"),4);
+  assert.equal(count("es-MX","development"),1);
+  assert.equal(count("es-MX","validation"),1);
+  assert.equal(count("es-MX","test"),18);
+  assert.equal(first.length,docs.length);
+  assert.equal(new Set(first.map(x=>x.documentId)).size,first.length);
+  assert.equal(new Set(first.map(x=>x.sourceId)).size,first.length);
 });

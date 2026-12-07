@@ -135,6 +135,14 @@ test("evaluates all active objectives on held-out data without updating model pa
     assert.equal(Number.isFinite(report.perTask[task].meanLoss), true);
     assert.equal(Number.isFinite(report.perTask[task].accuracy), true);
   }
+  for (const task of ["language-recognition", "regional-variant"]) {
+    const diagnostics = report.perTask[task];
+    assert.equal(Number.isFinite(diagnostics.macroF1), true);
+    assert.deepEqual(diagnostics.confusionMatrix.labels, checkpoint.model.classifierLabels[task]);
+    assert.equal(diagnostics.confusionMatrix.counts.length, diagnostics.confusionMatrix.labels.length);
+    assert.ok(diagnostics.confusionMatrix.counts.every(row => row.length === diagnostics.confusionMatrix.labels.length));
+    assert.equal(diagnostics.confusionMatrix.counts.flat().reduce((sum, count) => sum + count, 0), diagnostics.scoredUnits);
+  }
   assert.equal(JSON.stringify(checkpoint.model), before, "evaluation must not update parameters");
 });
 

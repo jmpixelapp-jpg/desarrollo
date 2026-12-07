@@ -361,7 +361,7 @@ export function parseOasst1DatasetRows(rows, { datasetVersion, sourceRevision, s
         typeof assistant.text !== "string" || !assistant.text.trim()) continue;
     const prompt = byMessageId.get(assistant.parent_id);
     if (!prompt || prompt.role !== "prompter" || prompt.deleted !== false ||
-        prompt.synthetic !== false || hasOasst1PositivePiiLabel(prompt) ||
+        prompt.synthetic !== false || prompt.review_result !== true || hasOasst1PositivePiiLabel(prompt) ||
         prompt.lang !== assistant.lang ||
         typeof prompt.text !== "string" || !prompt.text.trim()) continue;
     const promptText = prompt.text.trim();

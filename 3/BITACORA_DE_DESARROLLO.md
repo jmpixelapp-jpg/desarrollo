@@ -2774,3 +2774,17 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Área 3 CI `47652786960`: 2.899/2.899 pruebas aprobadas.
 - El contrato externo ahora exige checksum, release, licencias separadas, permisos de uso, privacidad aprobada, retención, acceso, atribución y revisión específica de variante.
 - No se usó corpus externo: `externalExamples=0`; la adquisición primaria sigue en Área 2.
+
+
+## 2026-12-07 — remediación de checkpoints expuestos en artefactos CI públicos
+
+- Auditoría de permisos: `PROJECT_PERMISSIONS.md` (apartado de checkpoints/artefactos) exige que los checkpoints/pesos permanezcan privados y prohíbe subirlos a artefactos CI públicos; solo permite hashes, metadatos no sensibles y métricas agregadas.
+- Se verificó que el repo es público (`private=false`) y que `.github/workflows/comprension30-neural-training.yml` subía `3/artifacts/comprension30-neural-model.json` y `3/artifacts/comprension30-neural-training-report.json` con retención de 30 días. Por ello, no debían calificarse como privados.
+- Se identificaron siete artefactos de esa familia que siguen marcados como no expirados al momento de la auditoría: IDs `15989081073`, `16031076231`, `16031236670`, `16030904171`, `16031635715`, `16030448726` y `16030264912`. La tabla de runs/expiración/tamaño está en `docs/COMPRENSION30_PUBLIC_CI_CHECKPOINT_ARTIFACT_REMEDIATION_2026-12-07.md`. El artefacto histórico `15989081073` (run 47652319162) también continúa no expirado; por tanto, la lista comprobada incluye siete, no seis.
+- Remediación del workflow: se quitó `actions/upload-artifact@v4` para checkpoint e informe; se agregó limpieza `if: always()` del runner para ambos JSON. Los logs existentes conservan métricas agregadas, no el archivo de pesos.
+- Se añadió `tests/neural-training-workflow-privacy.test.mjs`, que falla si se reintroduce el uploader público y comprueba el paso de limpieza.
+- Commits: workflow `e2743bdf`; test corregido `97d600d8`; ficha inicial `df923401`; inventario ampliado de artefactos `db867b51`; enlace README `02e4f5cb`.
+- **Limitación operativa:** las herramientas disponibles para esta sesión permiten listar/descargar artefactos, pero no eliminarlos. No se ha borrado ninguno de los siete artefactos antiguos. Un responsable con permiso de escritura debe eliminarlos manualmente desde **Actions → run → Artifacts → Delete artifact** siguiendo los IDs de la ficha. No basta con quitar el uploader para revocar los ZIP ya emitidos.
+- Los siete fueron devueltos como no expirados en los listados consultados; vencimientos registrados: seis el 2027-01-06 y uno el 2027-01-05. La caducidad automática no sustituye la eliminación inmediata.
+- **Validación pendiente:** build, prueba focal, suite completa, nuevo entrenamiento y control interáreas deben pasar en el HEAD final de esta rama. No se declara remediación completamente verificada hasta que CI demuestre que el workflow no vuelve a crear artefactos con pesos y la limpieza local se ejecuta incluso tras fallos.
+- No se alteró ningún corpus, no se publicó un checkpoint nuevo desde esta rama todavía, no se modificaron pesos ya entrenados y no se adquirieron datos externos en esta tarea.

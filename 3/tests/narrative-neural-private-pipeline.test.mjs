@@ -24,8 +24,8 @@ function rightsLayer(layer, licenseId) {
   };
 }
 
-function fragment(id, split, sequenceIndex, text) {
-  const workId = split + "-story";
+function fragment(id, split, sequenceIndex, text, workIndex = 0) {
+  const workId = split + "-story-" + workIndex;
   return {
     id, text, genre: "fiction", language: "es", variant: "es",
     provenance: {
@@ -63,10 +63,20 @@ function fragment(id, split, sequenceIndex, text) {
 function fragments() {
   const positive = "Mr. Vega said yesterday that he remembered the key because the door opened; however, she returned.";
   const negative = "The blue vessel rests beside a silent mountain.";
-  return ["train", "calibration", "test"].flatMap(split => [
-    fragment(split + "-opening", split, 0, positive),
-    fragment(split + "-quiet", split, 1, negative)
-  ]);
+  return [
+    ...Array.from({ length: 8 }, (_, work) => [
+      fragment("train-" + work + "-opening", "train", 0, positive, work),
+      fragment("train-" + work + "-quiet", "train", 1, negative, work)
+    ]).flat(),
+    ...Array.from({ length: 2 }, (_, work) => [
+      fragment("calibration-" + work + "-opening", "calibration", 0, positive, work),
+      fragment("calibration-" + work + "-quiet", "calibration", 1, negative, work)
+    ]).flat(),
+    ...Array.from({ length: 2 }, (_, work) => [
+      fragment("test-" + work + "-opening", "test", 0, positive, work),
+      fragment("test-" + work + "-quiet", "test", 1, negative, work)
+    ]).flat()
+  ];
 }
 
 test("runs the private Area-2-fragments to eight-task RNN pipeline without exposing source text", async () => {
@@ -84,8 +94,8 @@ test("runs the private Area-2-fragments to eight-task RNN pipeline without expos
       config: { tokenSize: 16, hiddenSize: 8, maxTokens: 16, epochs: 1, seed: 7401 }
     });
     assert.equal(result.status, "private-external-narrative-training-completed");
-    assert.equal(result.sourceFragments, 6);
-    assert.equal(result.examples, 48);
+    assert.equal(result.sourceFragments, 24);
+    assert.equal(result.examples, 192);
     assert.equal(result.sourceCount, 1);
     assert.deepEqual(result.languages, ["es"]);
     assert.deepEqual(result.variants, ["es"]);
@@ -97,7 +107,7 @@ test("runs the private Area-2-fragments to eight-task RNN pipeline without expos
     const report = await readFile(reportPath, "utf8");
     const checkpoint = await readFile(checkpointPath, "utf8");
     const weakPackage = await readFile(weakPackagePath, "utf8");
-    assert.deepEqual(JSON.parse(report).examples, { total: 48, train: 16, calibration: 16, test: 16 });
+    assert.deepEqual(JSON.parse(report).examples, { total: 192, train: 128, calibration: 32, test: 32 });
     assert.doesNotMatch(report, new RegExp(sourceText.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
     assert.doesNotMatch(checkpoint, /Mr\. Vega said yesterday/u);
     assert.match(weakPackage, /Mr\. Vega said yesterday/u);

@@ -800,3 +800,12 @@ test("handles very large sentence collections without argument-spread overflow",
  assert.equal(result.relations.length,0);
  assert.equal(result.unresolvedCueCount,0);
 });
+
+
+test("rejects malformed event candidates before reading negation or modality state",()=>{
+ const report=analyze("Mara abrió la puerta. Después, Mara salió.");
+ const missingNegation={...report,eventCandidates:report.eventCandidates.map((event,index)=>index===0?{...event,negationSignals:undefined}:event)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(missingNegation),/estado, tipo, señales/u);
+ const invalidStatus={...report,eventCandidates:report.eventCandidates.map((event,index)=>index===0?{...event,status:"confirmed"}:event)};
+ assert.throws(()=>identifyNarrativeTemporalRelationCandidates(invalidStatus),/estado, tipo, señales/u);
+});

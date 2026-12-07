@@ -554,9 +554,7 @@ function validateWikisourcePrivateRecord(record,datasetVersion,targetByTag,lineN
     record.datasetId!=="wikimedia-wikisource"||record.datasetVersion!==datasetVersion||
     record.textType!=="document"||record.collection!=="wikisource-page-html-extract"||
     record.languageTagWasExplicit!==true||record.speakerMetadataIncluded!==false||
-    record.audioIncluded!==false||record.attributionRequired!==(
-      ["cc-by-3.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(record.license)
-    )){
+    record.audioIncluded!==false||record.attributionRequired!==false){
   fail("Wikisource contiene un registro fuera del esquema de preparación privada (línea "+lineNumber+").");
  }
  const target=targetByTag.get(record.languageTag);

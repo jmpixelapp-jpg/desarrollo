@@ -2849,6 +2849,7 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - La salida se limita a 512 puntos de código, usa solo los ocho puntos de contexto finales y descarta el token desconocido.
 - Se exige idioma canónico exacto presente en el checkpoint; no se atribuye a un locale regional el embedding del idioma base.
 - Se agregaron pruebas para repetibilidad, límites, modo greedy y abstención ante idioma/variante sin embedding exacto.
+- Primera CI: 2.416/2.417 pruebas de Área 1 aprobadas; una regresión probó que el normalizador no descartaba un prompt formado solo por espacios. La guarda ahora rechaza también cadenas cuyo `trim()` queda vacío; la corrección requiere reejecución CI.
 - No se cambiaron pesos, arquitectura ni corpus. Esta capacidad sigue siendo ortográfica: no demuestra sintaxis, semántica ni generación fluida.
 - CI y entrenamiento real de esta revisión quedan pendientes hasta que finalicen los workflows disparados desde la rama de trabajo.
 

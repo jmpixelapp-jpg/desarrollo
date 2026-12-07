@@ -11,9 +11,28 @@ El importador `2/scripts/import-un-parallel-translation.mjs` pasa de una muestra
 
 El workflow `.github/workflows/data30-acquire-un-corpus.yml` admite `workflow_dispatch.sample_size` y utiliza 1.200 como valor predeterminado. El test de importación verifica el límite predeterminado y la acotación.
 
-## Volumen esperado, no resultado medido
+## Resultado real verificado — workflow #47799617310
 
-Con 1.200 filas y 30 direcciones se esperan aproximadamente 32.400 ejemplos train, 1.800 dev y 1.800 test bajo el reparto hash 90/5/5. El reparto y el número real de ejemplos se deben tomar del manifiesto generado por la ejecución; estas cifras son una proyección, no un resultado ya observado.
+El workflow terminó con éxito y publicó el artefacto `data30-un-parallel-corpus-v1-47799617310` (ID `16050918067`). El ZIP tiene SHA-256 `357ba858a06ca447b822fb61133e28c5bf26ee44dc8fca144460bfe67b2f0f9d`.
+
+El manifiesto confirma:
+- 1.200 filas alineadas muestreadas de 11.365.709 observadas.
+- 1.087 filas train, 54 dev y 59 test, separadas por ID alineado.
+- 30 direcciones entre `ar`, `zh`, `en`, `fr`, `ru` y `es`.
+- 32.610 ejemplos de entrenamiento, 1.620 de desarrollo y 1.770 de prueba.
+
+El resultado de entrenamiento confirma:
+- Motor `DATA30-SHARED-MULTITASK-NEURAL-ENGINE` versión `0.6.0-position-aware-pooled-encoder`.
+- 1 época y 32.610 actualizaciones reales, únicamente en la tarea `translation`.
+- Loss medio de entrenamiento: **2,353602**.
+- Dev: loss **2,797896**, token accuracy **55,5394%**, exact match **0%**.
+- Test: loss **2,765348**, token accuracy **56,3581%**, exact match **0%**.
+- Datos no sintéticos, sin proxies derivados de máquina y sin pesos preentrenados.
+- 6 idiomas base observados, 0 variantes regionales observadas.
+
+Comparación orientativa con el piloto anterior de 120 filas: dev token accuracy era 52,9730% y test 57,3219%. La muestra ampliada sube dev unos 2,57 puntos porcentuales, pero baja test unos 0,96 puntos. El aumento de volumen multiplicó las actualizaciones, pero **no demuestra una mejora general de calidad**. Exact match continúa en cero.
+
+El artefacto informa evaluación teacher-forced; no mide calidad de generación libre. La red es un prototipo CPU compacto con embedding 8 y vocabulario 256, no un modelo de producción.
 
 ## Controles mantenidos
 

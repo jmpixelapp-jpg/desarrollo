@@ -47,3 +47,12 @@ No se presenta ninguna de esas ejecuciones como exitosa hasta que finalice y se 
 3. Añadir gradient checking numérico para cabezas clasificadoras y decodificadores autoregresivos.
 4. Diseñar tareas expertas para semántica, traducción y comprensión a partir de corpus con licencia y anotaciones/p pares verificables; no reutilizar proxies como etiquetas gold.
 5. Mantener el split por documento y medir posible fuga de fuente/estilo.
+
+
+## Resultado de validación — 2026-12-07
+
+El primer CI tras introducir las cabezas clasificadoras detectó dos tests que todavía usaban texto libre (`casa azul`) como etiqueta de idioma. Se corrigieron los fixtures para usar las etiquetas de catálogo (`es`) en las dos tareas clasificadoras; no se relajó la validación de etiquetas.
+
+La ejecución posterior [47758230189](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47758230189) terminó SUCCESS: syntax-check correcto y **1.340 tests PASS, 0 FAIL**. El test nuevo cubre dos idiomas y tres tags exactos, matrices clasificadoras, inferencia y rechazo de etiqueta desconocida.
+
+La adquisición de corpus real también avanzó en paralelo y queda auditada en [DATA-230](DATA_230_TATOEBA_AND_PLEIAS_ACQUISITION_RESULTS_2026-12-07.md): Tatoeba CC0 86.963 frases en 20 idiomas base y PleIAs 18 documentos PD en alemán, ambos con artefactos publicados.

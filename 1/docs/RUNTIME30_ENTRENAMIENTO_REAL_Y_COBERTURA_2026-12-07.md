@@ -81,3 +81,16 @@ La medición del vocabulario 4.096 reveló cobertura de caracteres distintos inf
 4. **Integración/evaluación IA:** ampliar casos contrastivos y adversariales por fenómeno; registrar resultados exactos por idioma/variante y regresiones; preservar conflictos y alternativas.
 
 No se declara ninguna capacidad terminada por este informe salvo las ejecuciones técnicas y el ciclo de entrenamiento que están respaldados por el workflow citado.
+
+
+## Corrección de resolución regional — 2026-12-07
+
+Se corrigió el fallback del motor lingüístico especialista. Antes, si una variante solicitada no tenía perfil exacto, podía seleccionar el primer perfil con el mismo idioma primario, aunque fuera otra variante regional (por ejemplo, usar `pt-PT` como sustituto de `pt-BR`). Aunque se etiquetaba como fallback, esa selección podía mezclar diferencias regionales.
+
+Ahora el runtime solo admite:
+1. perfil de la etiqueta exacta solicitada; o
+2. perfil de la etiqueta base exacta (por ejemplo, `pt` para `pt-BR`).
+
+Si solo existe un perfil de una variante hermana, el motor especialista se abstiene de usarlo. Se añadieron regresiones que comprueban la selección de `pt` cuando también existe `pt-PT`, y la abstención cuando solo existe `pt-PT` para una solicitud `pt-BR`.
+
+Esto mejora la seguridad de atribución para las 97 etiquetas objetivo, pero no convierte la variante en entrenada ni aceptada. La validación CI y la ejecución de entrenamiento activadas por los commits quedan pendientes.

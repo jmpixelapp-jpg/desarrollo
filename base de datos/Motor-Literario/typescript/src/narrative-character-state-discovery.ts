@@ -329,7 +329,7 @@ export function discoverNarrativeCharacterStateCandidates(
           entityEvidence: evidence(input, nameStart, nameEnd, sentence.slice(match.index, match.end)),
           stateEvidence: evidence(input, stateStart, stateEnd, adjective),
           predicateEvidence: evidence(input, predicateStart, predicateEnd, predicateText),
-          evidence: evidence(input, nameStart, assertionEnd, sentence.slice(match.index, assertionEnd - span.start))
+          evidence: evidence(input, span.start, span.end, sentence)
         });
       }
     }

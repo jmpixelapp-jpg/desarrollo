@@ -35,6 +35,8 @@ async function fakeValidation(_options,dependencies){
  return {
   languagesRuntimeValidated:30,
   languagesWithTemporaryText:30,
+  worksAcquired:registry.sources.length,
+  sourceFailures:[],
   trainingPerformed:false,
   layerCoverage:{morphosyntax:{executedLanguages:0}}
  };

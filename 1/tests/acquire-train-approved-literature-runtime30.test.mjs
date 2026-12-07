@@ -232,6 +232,28 @@ test("unknown or malformed layer states never inflate executed coverage",()=>{
  assert.equal(syntax.unknownLanguages,0);
 });
 
+test("transient HTTP 5xx source failures are quarantined without dropping 30-language coverage",async()=>{
+ const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
+ const skipped=registry.sources.find(source=>source.languageBase==="en");
+ const progress=[];
+ const report=await validateApprovedLiteratureRuntime30({maxCodePoints:8000},{
+  registry,cc0Proof:{manifest:{books:[]}},onProgress:event=>progress.push(event),
+  acquireImpl:async source=>{
+   if(source.sourceId===skipped.sourceId)throw Object.assign(new Error("upstream unavailable"),{code:"SOURCE_HTTP_504"});
+   const text=("Approved sample "+source.languageBase+" — 真实文本🙂. ").repeat(1200);
+   return {text,rawSha256:"a".repeat(64),textSha256:"b".repeat(64),rawBytes:1234,license:source.collectionLicense??source.workLicense,sourceUrl:"https://example.invalid/test",proofUrl:"https://example.invalid/rights",ocr:null};
+  },
+  runtimeImpl:(_languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
+ });
+ assert.equal(report.languagesRuntimeValidated,30);
+ assert.equal(report.worksAcquired,registry.sources.length-1);
+ assert.equal(report.sources.length,registry.sources.length-1);
+ assert.deepEqual(report.sourceFailures,[{sourceId:skipped.sourceId,languageBase:"en",errorCode:"SOURCE_HTTP_504"}]);
+ assert.equal(report.runtime.length,30);
+ assert.ok(report.runtime.find(row=>row.languageBase==="en").sourceCount>0);
+ assert.equal(progress.filter(event=>event.event==="source-acquisition-or-validation-failed").length,1);
+});
+
 test("real-text validation exercises every allowlisted language without training or persistence",async()=>{
  const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
  const sourceTextByLanguage=new Map();

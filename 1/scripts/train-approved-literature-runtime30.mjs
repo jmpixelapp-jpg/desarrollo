@@ -287,7 +287,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   onAcquiredSample:runtimeOptions.onAcquiredSample
  });
  if(validation.languagesRuntimeValidated!==30||validation.trainingPerformed!==false)fail("Source ingestion did not complete the 30-language validation pass.","RUNTIME30_ACQUISITION_INCOMPLETE");
- if(languageSeen.size!==30||sourceRows.length!==ownerRegistry.sources.length)fail("Training input coverage does not match the complete authorized source registry.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
+ if(languageSeen.size!==30||sourceRows.length!==validation.worksAcquired||sourceRows.some(row=>!allowedSources.has(row.sourceId)))fail("Training input coverage does not match the successfully acquired authorized source set.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
+ if(!Array.isArray(validation.sourceFailures)||validation.sourceFailures.some(item=>!allowedSources.has(item.sourceId)||!/^SOURCE_HTTP_5\d\d$/u.test(item.errorCode)))fail("Acquisition quarantine contains an unapproved source or failure class.","RUNTIME30_SOURCE_FAILURE_REPORT_INVALID");
  const currentSourceVersionIds=new Set(sourceRows.map(row=>{
   const source=allowedSources.get(row.sourceId);
   const license=source?.collectionLicense??source?.workLicense??"";
@@ -328,7 +329,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   if((languageSampleCodePoints.get(languageBase)??0)<MIN_CODE_POINTS)fail("Combined training text is insufficient for "+languageBase,"LANGUAGE_TEXT_TOO_SHORT");
  }
  const observedSourceIds=new Set(sourceRows.map(row=>row.sourceId));
- if(observedSourceIds.size!==ownerRegistry.sources.length||ownerRegistry.sources.some(source=>!observedSourceIds.has(source.sourceId)))fail("Not every authorized source contributed to training.","RUNTIME30_TRAINING_SOURCE_COVERAGE_INCOMPLETE");
+ if(observedSourceIds.size!==sourceRows.length||sourceRows.some(row=>!allowedSources.has(row.sourceId)))fail("Training contains a duplicate or non-allowlisted source.","RUNTIME30_TRAINING_SOURCE_COVERAGE_INCOMPLETE");
  if(EXPECTED_LANGUAGES.some(language=>!languageSeen.has(language)))fail("One or more target languages have no acquired training source.","RUNTIME30_TRAINING_COVERAGE_INCOMPLETE");
  const metadataCanonical=JSON.stringify(sourceRows);
  const provenanceSha256=sha256(metadataCanonical);

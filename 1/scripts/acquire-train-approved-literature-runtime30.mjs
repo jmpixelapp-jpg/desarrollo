@@ -21,26 +21,35 @@ const LANGS=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","b
 const HOSTS=new Set(["raw.githubusercontent.com","www.gutenberg.org","gutenberg.org","upload.wikimedia.org","commons.wikimedia.org","id.wikisource.org","www.wipo.int","commonvoice.mozilla.org"]);
 function fail(message,code="RUNTIME30_TEXT_VALIDATION_FAILED"){throw Object.assign(new Error(message),{code});}
 
-/** Run independent source acquisitions with a small bounded worker pool.
- * Results and reports remain in registry order; raw text is cleared by each
- * worker before it takes another source. A failed source stops new work. */
+/** Run independent source acquisitions with a bounded worker pool.
+ * Only transient upstream HTTP 5xx failures are quarantined per source; rights,
+ * integrity, parsing and runtime-validation failures remain fatal. */
 async function mapSourcesWithConcurrency(sources,concurrency,worker){
  if(!Number.isInteger(concurrency)||concurrency<1||concurrency>4){
   fail("maxConcurrentSources must be an integer between 1 and 4.","INVALID_ARGUMENT");
  }
- const results=new Array(sources.length);
- let nextIndex=0,firstError=null;
+ const results=new Array(sources.length),failures=[];
+ let nextIndex=0,firstFatalError=null;
  const workers=Array.from({length:Math.min(concurrency,sources.length)},async()=>{
-  while(firstError===null){
+  while(firstFatalError===null){
    const index=nextIndex++;
    if(index>=sources.length)return;
    try{results[index]=await worker(sources[index],index);}
-   catch(error){firstError??=error;return;}
+   catch(error){
+    const code=String(error?.code??"");
+    if(/^SOURCE_HTTP_5\d\d$/u.test(code)){
+     failures.push({sourceId:sources[index].sourceId,languageBase:sources[index].languageBase,errorCode:code});
+     continue;
+    }
+    firstFatalError??=error;
+    return;
+   }
   }
  });
  await Promise.all(workers);
- if(firstError!==null)throw firstError;
- return results;
+ if(firstFatalError!==null)throw firstFatalError;
+ failures.sort((a,b)=>sources.findIndex(s=>s.sourceId===a.sourceId)-sources.findIndex(s=>s.sourceId===b.sourceId));
+ return {results,failures};
 }
 function hash(value){return createHash("sha256").update(value).digest("hex");}
 function nameTokens(value){return String(value).normalize("NFC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+/gu)??[];}
@@ -551,7 +560,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
  const runtimeByLanguage=new Map();
  const sampledCodePointsByLanguage=new Map();
- await mapSourcesWithConcurrency(registry.sources,maxConcurrentSources,async (source,sourceIndex)=>{
+ const acquisition=await mapSourcesWithConcurrency(registry.sources,maxConcurrentSources,async (source,sourceIndex)=>{
   let acquired=null,sample="";
   const acquisitionStartedAt=Date.now();
   deps.onProgress?.(Object.freeze({
@@ -642,7 +651,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
   independentGoldValidation:false,independentHumanReview:false,
   trainingPerformed:false,externalModelCreated:false,derivedProfileCreated:false,productIncorporation:false,
   rawTextPersisted:false,rawTextPrinted:false,rawTextUploaded:false,rawTextCommitted:false,
-  sources,runtime,
+  sources:sources.filter(Boolean),runtime,
   limitations:["This workflow performs functional runtime tests only; it does not train or create models/profiles.","The literary texts are not annotated gold and do not certify linguistic correctness, idiom coverage or cultural competence.","The Indonesian scan is OCR-derived and unreviewed.","Independent human validation and adjudication remain separate requirements."]
  };
 }

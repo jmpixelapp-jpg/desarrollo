@@ -128,9 +128,13 @@ export async function acquireMultilingualClassics({ fetchImpl = globalThis.fetch
   }
   assert(docs.length > 0, "no source-verified target-language books survived filtering");
   const examples = { train: [], dev: [], test: [] }, taskCounts = {};
+  const recordById = new Map(records.map(record => [record.documentId, record]));
   for (const doc of docs) {
     const derived = createExamplesForDocument(doc);
     assert(derived.length > 0, "no weakly supervised examples derived for " + doc.documentId);
+    const record = recordById.get(doc.documentId);
+    record.exampleCount = derived.length;
+    record.objectives = [...new Set(derived.map(item => item.objective))];
     for (const { objective, ...example } of derived) {
       examples[doc.split].push(example);
       taskCounts[example.task] = (taskCounts[example.task] ?? 0) + 1;

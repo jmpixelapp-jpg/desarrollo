@@ -1,3 +1,13 @@
+## 2026-12-07 — DATA-185: ampliación de fuente portuguesa en allowlist
+
+- Se añadió Project Gutenberg #74475, *A escrava Isaura : romance*, de Bernardo Guimarães (1825–1884), publicación original de 1875, portugués, con ficha oficial que declara dominio público en EE. UU.
+- La allowlist versionada pasa de 141 a 142 entradas: 8 obras Gutenberg, 31 Common Voice CC0, 102 archivos CC0/PD del repositorio fijado y 1 escaneo indonesio.
+- El adaptador source-specific y las pruebas ahora reconocen identidad exacta, autor, idioma y eBook ID. No se modificó el motor ni se incorporaron datos al checkpoint todavía.
+- **Adquisición y entrenamiento de la nueva obra pendientes** de una ejecución posterior del workflow RUNTIME-30. La última evidencia #47754018866 corresponde a 141 fuentes y no se atribuye a esta ampliación.
+- Documento: [DATA-185](docs/DATA_185_PORTUGUESE_GUTENBERG_74475_INTAKE.md).
+
+---
+
 ## 2026-12-07 — evaluación neuronal explícita de cobertura por idioma
 
 - En `1/src/runtime30-neural-engine.ts`, el informe de evaluación del motor neuronal ahora publica `missingLanguages` y `completeLanguageCoverage`. Esto impide interpretar un promedio calculado sobre dos o tres idiomas como si representara los 30.

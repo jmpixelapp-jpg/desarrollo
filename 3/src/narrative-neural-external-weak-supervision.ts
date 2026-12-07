@@ -6,6 +6,7 @@ import {
 import { hasNarrativeWeakSignal } from "./narrative-neural-corpus-supervision.js";
 import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "./narrative-neural-sequence-engine.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 const PROJECT_RIGHTS_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/PROJECT_PERMISSIONS.md";
 const PROJECT_ANNOTATION_LICENSE = "project-owned-internal" as const;
@@ -37,6 +38,13 @@ export interface NarrativeNeuralWeakPackageReport {
   readonly examplesByTask: Readonly<Record<NarrativeNeuralTask, number>>;
   readonly labelDistributionByTask: Readonly<Record<NarrativeNeuralTask, { readonly signalPresent: number; readonly signalAbsent: number }>>;
   /** Aggregate weak-label balance for each exact locale; contains no source text or work IDs. */
+  readonly targetLocaleCoverage: {
+    readonly targetLanguageCount: number;
+    readonly targetVariantCount: number;
+    readonly observedLanguageVariantCount: number;
+    readonly observedLanguageVariants: readonly string[];
+    readonly missingLanguageVariants: readonly string[];
+  };
   readonly coverageByLanguageVariant: Readonly<Record<string, {
     readonly sourceFragments: number;
     readonly byTask: Readonly<Record<NarrativeNeuralTask, { readonly signalPresent: number; readonly signalAbsent: number }>>;
@@ -183,6 +191,12 @@ export function prepareNarrativeNeuralWeakExternalPackage(
     }
   }
   const accepted = validateNarrativeNeuralRightsReviewedExternalPackage(examples);
+  const targetLanguageVariants = Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+    .flatMap(([language, variants]) => variants.map(variant => language + "/" + variant))
+    .sort((left, right) => left.localeCompare(right));
+  const observedLanguageVariants = [...coverageByLanguageVariant.keys()].sort((left, right) => left.localeCompare(right));
+  const observedLocaleSet = new Set(observedLanguageVariants);
+  const missingLanguageVariants = targetLanguageVariants.filter(locale => !observedLocaleSet.has(locale));
   const splitWorks = new Map<string, Set<string>>();
   const chaptersBySplitAndWork = new Map<string, Map<string, Set<number>>>();
   for (const example of accepted) {
@@ -233,6 +247,13 @@ export function prepareNarrativeNeuralWeakExternalPackage(
       labelDistributionByTask: Object.freeze(Object.fromEntries(
         Object.entries(labelDistribution).map(([task, distribution]) => [task, Object.freeze(distribution)])
       ) as Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }>),
+      targetLocaleCoverage: Object.freeze({
+        targetLanguageCount: Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).length,
+        targetVariantCount: targetLanguageVariants.length,
+        observedLanguageVariantCount: observedLanguageVariants.length,
+        observedLanguageVariants: Object.freeze(observedLanguageVariants),
+        missingLanguageVariants: Object.freeze(missingLanguageVariants)
+      }),
       coverageByLanguageVariant: Object.freeze(Object.fromEntries(
         [...coverageByLanguageVariant.entries()].sort(([left], [right]) => left.localeCompare(right))
           .map(([locale, coverage]) => {

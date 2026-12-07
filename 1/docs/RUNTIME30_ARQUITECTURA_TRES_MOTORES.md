@@ -137,3 +137,16 @@ Se añadieron regresiones para tags desconocidos/no canónicos, variantes exacta
 El orquestador admite ahora un plazo independiente por motor (5.000 ms por defecto; rango configurable de 1 a 60.000 ms). Si un motor no responde dentro del plazo, se registra como fallo `ENGINE_TIMEOUT`; los resultados de los otros motores se conservan y el resultado global queda `partial`, sin bloquear indefinidamente el análisis del editor. La cancelación física del trabajo interno no se promete: el deadline limita la espera del orquestador, no aborta una operación que no implemente cancelación.
 
 Se añadieron pruebas con un motor que nunca resuelve, comprobando que los otros dos motores devuelven evidencia y que los límites de configuración se validan.
+
+## Actualización de estado tras el primer entrenamiento autorizado — 2026-12-07
+
+Esta sección **sustituye los estados iniciales históricos** de los apartados anteriores que indicaban que el motor neuronal no estaba implementado o que faltaba autorización para entrenar. La autorización del propietario está vigente y el primer ciclo real terminó correctamente en GitHub Actions run [47754018866](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47754018866).
+
+- **Estadístico:** reconstrucción real completada con 141 fuentes validadas y 30 perfiles de idioma base. El perfil sigue siendo ortográfico/distribucional; no es un analizador sintáctico o semántico.
+- **Neuronal:** arquitectura propia v0.4.0 entrenada realmente con 1.430.846 ejemplos, una época y 30 embeddings de idioma base. Holdout de 3.057.068 ejemplos, NLL 3.408183061272604. La tarea es predicción del siguiente punto de código; no es un LLM ni un parser.
+- **Especialista:** preentrenamiento completado con 1.692 documentos y nueve capas distribucionales en 30 idiomas base. Las capas no equivalen a análisis lingüístico gold y deben seguir conectándose a recursos exactos y salidas del runtime.
+- **Integración/evaluación:** orquestador y ledger existen, pero la matriz lingüística IA de 97 tags × 6 dimensiones × 5 escenarios no está completa. Las pruebas de contratos/CI no se contabilizan como evaluación lingüística.
+- **Variantes:** ninguna variante se declara entrenada independientemente por herencia del idioma base. El informe de entrenamiento marca expresamente variantTrainingStatus: not-trained-separately.
+- **Persistencia:** el transporte cifrado de checkpoints existe, pero el almacenamiento remoto no estaba configurado en ese ciclo. Los artefactos se mantuvieron en temporales privados y se eliminaron al terminar; por tanto, no hay todavía checkpoint persistente recuperable ni entrenamiento incremental acreditado.
+
+Los siguientes desarrollos se ejecutan en paralelo: (A) ampliar entrenamiento estadístico/neuronal con controles por idioma y cobertura de escritura; (B) mejorar el objetivo neuronal más allá del siguiente carácter, sin exagerar capacidades; (C) convertir perfiles especialistas en evidencia runtime respaldada por recursos revisados; (D) ejecutar la evaluación IA y las regresiones por tag exacto. Toda promoción requiere evidencia reproducible, no solo pérdida de entrenamiento o compilación.

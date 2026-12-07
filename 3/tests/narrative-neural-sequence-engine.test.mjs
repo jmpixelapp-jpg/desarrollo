@@ -17,7 +17,7 @@ function externalRightsFixture(textLicenseId="CC0-1.0"){
       method:"fixture layer review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+name},
     attributionRequired:requiresAttribution,
     ...(requiresAttribution?{attributionText:"Author, title, source URL, "+textLicenseId}:{}),
-    ...(name==="transcription" && textLicenseId.startsWith("CC-BY-SA-")?{shareAlikeRequired:true}:{})
+    ...(licenseId.startsWith("CC-BY-SA-")?{shareAlikeRequired:true}:{})
   });
   return {
     provider:"Wikisource",title:"Licensed narrative work",authorOrRightsholder:"Example author",

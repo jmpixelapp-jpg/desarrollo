@@ -59,6 +59,7 @@ export interface NarrativeNeuralExternalRightsLayer {
   };
   readonly attributionRequired: boolean;
   readonly attributionText?: string;
+  readonly shareAlikeRequired?: boolean;
 }
 const normalizeLicenseId = (licenseId: string): string =>
   licenseId.trim().toUpperCase().replace(/[\\s_]+/gu, "-");

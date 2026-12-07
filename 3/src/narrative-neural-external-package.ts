@@ -293,8 +293,8 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
           Number.isSafeInteger(platform.revisionId) && platform.revisionId > 0 &&
           platform.licenseId === layer.licenseId && https(platform.evidenceUrl) ||
          platform.method === "textgrid-repository-object-metadata" &&
-          typeof platform.pid === "string" && /^hdl:21\\.11113\\//u.test(platform.pid) &&
-          typeof platform.textgridUri === "string" && /^textgrid:[a-z0-9]+\\.\\d+$/u.test(platform.textgridUri) &&
+          typeof platform.pid === "string" && /^hdl:21\.11113\//u.test(platform.pid) &&
+          typeof platform.textgridUri === "string" && /^textgrid:[a-z0-9]+\.\d+$/u.test(platform.textgridUri) &&
           Number.isSafeInteger(platform.revision) && platform.revision >= 0 &&
           platform.licenseId === layer.licenseId &&
           /^[0-9a-f]{64}$/u.test(platform.checksumSha256) && https(platform.evidenceUrl));

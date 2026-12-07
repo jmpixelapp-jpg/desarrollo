@@ -307,3 +307,20 @@ Fuentes oficiales:
 ## 15. Aclaración sobre ejecuciones MDC en la rama DATA-30
 
 Se revisaron los logs de los workflows de adquisición MDC que corren en la rama separada `work/data30-neural-engine-main-20261206`: los runs #3 (corpus CC0) y #9 (Common Voice LID) terminaron `success` únicamente porque detectaron que `MDC_API_KEY` no estaba configurada y salieron sin ejecutar la descarga. Los pasos de artefactos confirmaron que no había archivos que publicar. Por tanto, **no se cuentan como adquisiciones ni como entrenamiento** y no se han incorporado a la allowlist de RUNTIME-30 en `main`. El acceso MDC, si se necesita para audio o corpus adicional, requiere una cuenta con acceso aprobado y un secreto configurado de forma segura en GitHub Actions; nunca enviar la clave por chat ni versionarla.
+
+
+## Addendum de corrección — 2026-12-07
+
+Este addendum prevalece sobre los estados operativos anteriores de este documento que describían Common Voice como candidato no integrado.
+
+La revisión del registro y del validador vigentes en `main` confirma que la allowlist `authorized-literature-sources-v1.json` contiene 136 entradas para 30 idiomas base, incluidas 31 entradas de tipo `common-voice-sentence-collector`. El adaptador dedicado ya está implementado en `external-corpus-policy.mjs`: exige repositorio y commit fijados, ruta exacta `server/data/{locale}/sentence-collector.txt`, locale mapeado al idioma base, declaración CC0-1.0, identificadores y enlaces de prueba de derechos/política de frases. No admite otros archivos de Common Voice ni colecciones genéricas.
+
+La ejecución [#47723769826](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47723769826) adquirió y validó las 136 entradas del registro y completó el entrenamiento privado de los motores para 30/30 idiomas base. El log de la ejecución registra 136 fuentes estadísticas y neuronales nuevas, 1.632 documentos/secuencias especialistas y eliminación de los datos temporales. Por tanto, Common Voice no debe seguir descrito como «pendiente de integración» en el estado actual de RUNTIME-30; su alcance sigue estrictamente limitado al recolector de frases CC0 fijado y validado.
+
+**No confundir estos hitos:** las 136 entradas son recursos del registro, no 136 libros; 31 son recolectores de frases y una entrada es el escaneo indonesio con OCR. El estado de adquisición/entrenamiento corresponde al ciclo #47723769826, no implica que cada nueva ejecución haya terminado ni que las 97 variantes regionales estén entrenadas.
+
+La misma ejecución produjo perfiles estadísticos y checkpoints neuronales/especialistas en un directorio temporal privado. El log confirma que no había configurado un almacén remoto cifrado; los artefactos se eliminaron al finalizar. Existe evidencia de creación y uso durante el job, pero no de persistencia duradera entre ejecuciones. No afirmar continuidad/checkpoint persistente hasta configurar y verificar el almacén privado.
+
+La métrica de cobertura de vocabulario del checkpoint neuronal anterior reveló huecos importantes en escrituras de gran inventario de caracteres (especialmente chino, japonés y coreano). En main se elevó el límite del vocabulario del pipeline de 128 a 4.096 entradas; la nueva configuración está pendiente de CI y de un ciclo real antes de validar la mejora.
+
+La evaluación del entrenamiento es autosupervisada y de predicción de siguiente grafema. No constituye validación lingüística humana, comprensión semántica gold ni aceptación de variantes regionales.

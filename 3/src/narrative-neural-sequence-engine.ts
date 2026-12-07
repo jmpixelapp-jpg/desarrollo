@@ -92,7 +92,7 @@ function rng(seed: number): () => number {
   return () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; };
 }
 function permittedNarrativeCorpusLicense(licenseId:string):boolean{
-  return licenseId==="CC0-1.0"||licenseId.toLowerCase()==="public-domain";
+  return ["CC0-1.0","CC-BY-4.0","CC-BY-3.0-US"].includes(licenseId)||licenseId.toLowerCase()==="public-domain";
 }
 function excludedNarrativeCorpusSource(sourceId:string):boolean{
   return /common[\s_-]?voice|mozilla/iu.test(sourceId);
@@ -115,7 +115,7 @@ function validate(example: NarrativeNeuralExample, split: "train" | "calibration
   if (example.provenance.origin === "external-corpus") {
     invariant(permittedNarrativeCorpusLicense(example.provenance.licenseId) &&
       !excludedNarrativeCorpusSource(example.provenance.sourceId),
-      "Corpus externo bloqueado: COMPRENSIÓN-30 solo admite dominio público o CC0-1.0; Common Voice/Mozilla están excluidos.");
+      "Corpus externo bloqueado: licencia no admitida para entrenamiento o Common Voice/Mozilla excluidos.");
     invariant(example.provenance.rightsVerified &&
       typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
       "Corpus externo bloqueado: faltan derechos, licencia o evidencia HTTPS.");

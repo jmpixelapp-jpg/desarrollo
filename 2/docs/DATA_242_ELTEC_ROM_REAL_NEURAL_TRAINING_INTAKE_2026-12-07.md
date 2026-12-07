@@ -10,7 +10,7 @@
 Se fija ELTeC-rom v0.9.0, DOI `10.5281/zenodo.4662599`, en el commit Git:
 `d88f336cbe1606d804621f8c7a5d5eb7b1e3176d`.
 
-El README del release declara que todos los textos incluidos son de dominio público y distingue el marcado textual TEI bajo CC BY 4.0. La política de adquisición admite únicamente el texto extraído del cuerpo narrativo; el marcado TEI no se utiliza como contenido de entrenamiento. Se conserva la atribución al editor/colección y el enlace DOI.
+El README del release declara que todos los textos incluidos son de dominio público y distingue el marcado textual TEI bajo CC BY 4.0. No especifica la jurisdicción de esa declaración; el registro la conserva como `not-specified-by-release` y no inventa una conclusión bajo derecho rumano o estadounidense. La política de adquisición admite únicamente el texto extraído del cuerpo narrativo; el marcado TEI no se utiliza como contenido de entrenamiento. Se conserva la atribución al editor/colección y el enlace DOI.
 
 Fuentes de evidencia:
 - README fijado: https://github.com/COST-ELTeC/ELTeC-rom/blob/d88f336cbe1606d804621f8c7a5d5eb7b1e3176d/README.md

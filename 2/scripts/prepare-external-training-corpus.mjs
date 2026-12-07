@@ -309,7 +309,7 @@ export function parseAyaDatasetRows(rows, { datasetVersion, sourceRevision, sour
     const annotationType = typeof row.annotation_type === "string" ? row.annotation_type.trim() : "";
     return {
       sourceRecordId: "aya-train-" + String(index).padStart(8, "0"),
-      sourceUrl, sourceRevision, language: languageCode || language,
+      sourceUrl, sourceRevision, language: languageCode,
       sourceLanguageName: language, license: "Apache-2.0",
       creator: "Cohere Labs and Aya Dataset contributors",
       title: "Aya human-annotated instruction pair " + String(index + 1),

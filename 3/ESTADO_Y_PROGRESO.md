@@ -798,3 +798,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Nueva regresión directa para el preparador: cambia un ID de edición en calibration, conserva el canonicalWorkId de train y exige rechazo antes de entrenar.
 - Commits: `75b970c` (validación en preparador) y `02e7f4c` (regresión).
 - No se han descargado ni añadido textos de corpus. Fixtures sintéticos solo prueban el gate. CI pendiente.
+
+
+## 2026-12-07 — evaluación del motor base protegida por obra canónica
+
+- La comprobación de fuga del propio `NarrativeNeuralEngine` ahora calcula y compara los hashes de entrenamiento/evaluación con `canonicalWorkId` cuando está disponible; usa `workId` como fallback solo para datos internos antiguos/proyecto sin identidad canónica.
+- Esto cierra el camino de evaluación directa del motor, que antes seguía comprobando únicamente `workId` aunque el pipeline externo ya aislara particiones por obra canónica.
+- Nueva regresión: una edición/traducción con `workId` distinto y `canonicalWorkId` igual al de train debe rechazarse en `evaluate()`.
+- Commits: `523cbbb` (motor) y `5519f5d` (prueba). La ejecución local de tests/CI no está disponible en esta sesión; no se declara validación aprobada.

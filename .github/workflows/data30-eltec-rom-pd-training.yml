@@ -1,18 +1,18 @@
-name: DATA-30 Romanian and Tamil public-domain acquisition and pilot training # Run on every source-adapter and fixture revision
+name: DATA-30 Romanian + eight-language MOT public-domain acquisition and generation pilot # Run on every source-adapter and fixture revision
 
 on:
   pull_request:
     paths:
       - "2/scripts/acquire-eltec-rom-pd.mjs"
-      - "2/scripts/acquire-project-madurai-pd.mjs"
+      - "2/scripts/acquire-mot-pd-multilingual.mjs"
       - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
       - "2/scripts/data30-multitask-neural-engine.mjs"
       - "2/tests/acquire-eltec-rom-pd.test.mjs"
-      - "2/tests/acquire-project-madurai-pd.test.mjs"
+      - "2/tests/acquire-mot-pd-multilingual.test.mjs"
       - "2/tests/build-data30-mixed-nine-task-eltec.integration.test.mjs"
       - "2/package.json"
       - "2/docs/DATA_241_ELTEC_ROM_PD_ACQUISITION_ADAPTER_2026-12-07.md"
-      - "2/docs/DATA_242_PROJECT_MADURAI_TAMIL_PD_ACQUISITION_2026-12-07.md"
+      - "2/docs/DATA_243_MOT_EIGHT_LANGUAGE_PD_ACQUISITION_2026-12-07.md"
       - ".github/workflows/data30-eltec-rom-pd-training.yml"
   workflow_dispatch:
 
@@ -25,9 +25,9 @@ concurrency:
 
 jobs:
   acquire-and-train:
-    name: Acquire Romanian and Tamil PD texts and train a bilingual generation-only pilot
+    name: Acquire Romanian and eight MOT languages and train a multilingual generation-only pilot
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,23 +49,26 @@ jobs:
       - name: Acquire curated Project Madurai Tamil PD texts
         run: npm run acquire:project-madurai-pd --prefix 2 -- .private-training-corpus/external/project-madurai
 
-      - name: Combine Romanian and Tamil continuation examples
+      - name: Combine Romanian + eight MOT language continuation examples
         run: |
           mkdir -p 2/.private-training-corpus/external/data30-generation-pilot
           for split in train dev test; do
-            cat "2/.private-training-corpus/external/eltec-rom/$split.jsonl" "2/.private-training-corpus/external/project-madurai/$split.jsonl" > "2/.private-training-corpus/external/data30-generation-pilot/$split.jsonl"
+            cat "2/.private-training-corpus/external/eltec-rom/$split.jsonl" > "2/.private-training-corpus/external/data30-generation-pilot/$split.jsonl"
+            for tag in el fa id ko th tr ur vi; do
+              cat "2/.private-training-corpus/external/mot-v1.11/$tag-$split.jsonl" >> "2/.private-training-corpus/external/data30-generation-pilot/$split.jsonl"
+            done
           done
 
-      - name: Train and evaluate Romanian + Tamil continuation pilot
+      - name: Train and evaluate Romanian + eight-language MOT continuation pilot
         run: |
           node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/external/data30-generation-pilot/train.jsonl \
             --allow-task-subset \
             --epochs=8 \
             --dev-file=2/.private-training-corpus/external/data30-generation-pilot/dev.jsonl \
             --test-file=2/.private-training-corpus/external/data30-generation-pilot/test.jsonl \
-            --seed=DATA30-ELTEC-ROM-PROJECT-MADURAI-20261207 \
-            --provenance=ELTeC-rom-commit-418e9a9e-plus-Project-Madurai-classical-Tamil-PD \
-            --supervision-profile=machine-derived-weak-continuation-romanian-and-tamil > "$RUNNER_TEMP/data30-romanian-tamil-training.json"
+            --seed=DATA30-ELTEC-ROM-MOT-V1.11-EIGHT-LANG-20261207 \
+            --provenance=ELTeC-rom-commit-418e9a9e-plus-MOT-v1.11-eight-PD-languages \
+            --supervision-profile=machine-derived-weak-continuation-romanian-and-eight-MOT-languages > "$RUNNER_TEMP/data30-romanian-mot-eight-language-training.json"
 
       - name: Write privacy-safe acquisition and training summary
         if: always()
@@ -74,9 +77,9 @@ jobs:
           import { readFileSync, existsSync, writeFileSync } from "node:fs";
           const path = "2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json";
           const manifest = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {status:"acquisition-not-completed"};
-          const trainingPath = process.env.RUNNER_TEMP + "/data30-romanian-tamil-training.json";
+          const trainingPath = process.env.RUNNER_TEMP + "/data30-romanian-mot-eight-language-training.json";
           const training = existsSync(trainingPath) ? JSON.parse(readFileSync(trainingPath,"utf8")) : null;
-          const tamilPath = "2/.private-training-corpus/external/project-madurai/PROJECT-MADURAI-INTAKE-MANIFEST.json";
+          const tamilPath = "2/.private-training-corpus/external/mot-v1.11/MOT-V1.11-INTAKE-MANIFEST.json";
           const tamil = existsSync(tamilPath) ? JSON.parse(readFileSync(tamilPath,"utf8")) : {status:"acquisition-not-completed"};
           const report = {
             source: manifest.source ?? "ELTeC-rom",
@@ -86,7 +89,7 @@ jobs:
             documentsQuarantined: manifest.documentsQuarantined ?? 0,
             examplesBySplit: manifest.examplesBySplit ?? null,
             selectedExamplesBySplit: manifest.selectedExamplesBySplit ?? null,
-            tamilSource: {documentsAccepted:tamil.documentsAccepted??0,documentsQuarantined:tamil.documentsQuarantined??0,examplesBySplit:tamil.examplesBySplit??null,selectedExamplesBySplit:tamil.selectedExamplesBySplit??null,quarantineReasons:tamil.quarantinedReasons??{}},
+            motSource: {release:mot.release??null,documentsRead:mot.documentsRead??0,documentsUsed:mot.documentsUsed??0,examplesByLanguage:mot.examplesByLanguage??{},languages:mot.languages??{},status:mot.status??"acquisition-not-completed"},
             quarantineReasons: manifest.quarantinedReasons ?? {},
             trainingStatus: training ? "CHECKPOINT_CREATED" : "NOT_COMPLETED",
             trainingTask: "generation",
@@ -98,9 +101,9 @@ jobs:
             checkpointPath: training?.checkpointPath ?? null,
             supervision: "machine-derived weak continuation",
             rawTextIncluded: false,
-            note: "A Romanian+Tamil generation-only pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
+            note: "A Romanian+eight-language MOT generation-only pilot is not DATA-30 30/30, 67-variant, or nine-task completion."
           };
-          writeFileSync(process.env.RUNNER_TEMP + "/data30-romanian-tamil-summary.json", JSON.stringify(report,null,2) + "\n");
+          writeFileSync(process.env.RUNNER_TEMP + "/data30-romanian-mot-summary.json", JSON.stringify(report,null,2) + "\n");
           console.log(JSON.stringify(report,null,2));
           NODE
 
@@ -108,12 +111,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: data30-romanian-tamil-pd-generation-pilot
+          name: data30-romanian-mot-eight-language-pd-generation-pilot
           path: |
             2/.private-training-corpus/neural-engine/data30-multitask-*.json
             2/.private-training-corpus/external/eltec-rom/ELTEC-ROM-INTAKE-MANIFEST.json
             2/.private-training-corpus/external/project-madurai/PROJECT-MADURAI-INTAKE-MANIFEST.json
-            ${{ runner.temp }}/data30-romanian-tamil-summary.json
-            ${{ runner.temp }}/data30-romanian-tamil-training.json
+            ${{ runner.temp }}/data30-romanian-mot-summary.json
+            ${{ runner.temp }}/data30-romanian-mot-eight-language-training.json
           if-no-files-found: warn
           retention-days: 30

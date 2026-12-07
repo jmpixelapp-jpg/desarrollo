@@ -18,9 +18,7 @@ export const DEFAULT_PRIVATE_TRAINING_ROOT=resolve(HERE,"../.private-training-co
 const MAX_WIKISOURCE_PRIVATE_FILE_BYTES=512*1024*1024;
 const MAX_WIKISOURCE_RECORDS=100_000;
 const ALLOWED_WIKISOURCE_WORK_LICENSES=new Set(["public-domain","cc0-1.0"]);
-const ALLOWED_WIKISOURCE_TRANSCRIPTION_LICENSES=new Set([
- "cc0-1.0","cc-by-3.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"
-]);
+const ALLOWED_WIKISOURCE_TRANSCRIPTION_LICENSES=new Set(["cc0-1.0"]);
 const WIKISOURCE_EDITION_BASE_ALIASES=Object.freeze({nb:"no",nn:"no"});
 
 function fail(message){throw new Error("Auditor de cobertura externa: "+message);}

@@ -38,3 +38,13 @@ test("rejects text that is too short or has insufficient Tamil-script content",(
  assert.equal(buildTamilRows({...row,text:"This is English text only and not Tamil at all. ".repeat(5)},"x","b".repeat(64)),null);
  assert.equal(buildTamilRows({...row,text:"தமிழ்."},"x","b".repeat(64)),null);
 });
+
+test("accepts Parquet rows without an id column using a deterministic content hash",()=>{
+ const {id,...rowWithoutId}=row;
+ const first=buildTamilRows(rowWithoutId,"2026-05-01.parquet","b".repeat(64));
+ const second=buildTamilRows(rowWithoutId,"2026-05-01.parquet","b".repeat(64));
+ assert.ok(first);
+ assert.equal(first.rows[0].provenance.documentId,second.rows[0].provenance.documentId);
+ assert.equal(first.rows[0].provenance.sha256,second.rows[0].provenance.sha256);
+ assert.equal(first.rows[0].provenance.documentId,first.rows[0].provenance.sha256);
+});

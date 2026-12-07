@@ -29,6 +29,9 @@ interface SequenceHead {
 }
 export interface NarrativeNeuralSequenceTrainingReport {
   readonly architecture: typeof NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE;
+  readonly continuityGroups: number;
+  readonly continuityExamples: number;
+  readonly maximumContinuityDepth: number;
   readonly version: typeof NARRATIVE_NEURAL_SEQUENCE_VERSION;
   readonly examplesSeen: number;
   readonly epochs: number;
@@ -105,6 +108,13 @@ function validate(example: NarrativeNeuralExample, split: "train" | "evaluation"
   invariant(Array.isArray(tags) && tags.includes(example.variant), "Idioma/variante fuera del catálogo 30/97.");
   invariant(example.provenance.split === (split === "train" ? "train" : "test"), "Partición incorrecta para la operación.");
   invariant(example.provenance.purpose === (split === "train" ? "training" : "evaluation"), "Finalidad incorrecta para la operación.");
+  if (example.continuity !== undefined) {
+    invariant(example.continuity && typeof example.continuity.continuityId === "string" &&
+      example.continuity.continuityId.trim() === example.continuity.continuityId &&
+      example.continuity.continuityId.length > 0 && example.continuity.continuityId === example.provenance.workId &&
+      Number.isSafeInteger(example.continuity.sequenceIndex) && example.continuity.sequenceIndex >= 0,
+      "La continuidad narrativa debe identificar la obra y un índice secuencial entero no negativo.");
+  }
   if (example.provenance.origin === "external-corpus") {
     invariant(example.provenance.rightsVerified && example.provenance.licenseId !== "unknown" &&
       typeof example.provenance.rightsEvidenceUrl === "string" && /^https:\/\//u.test(example.provenance.rightsEvidenceUrl),
@@ -156,6 +166,42 @@ function freeze<T>(value: T): T {
   return value;
 }
 function workHash(workId: string): string { return hash(workId).toString(16).padStart(8,"0"); }
+
+function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
+  readonly textsById: ReadonlyMap<string, string>;
+  readonly groups: number;
+  readonly examples: number;
+  readonly maximumDepth: number;
+} {
+  const groups = new Map<string, Map<number, Map<string, string>>>();
+  for (const example of examples) {
+    if (!example.continuity) continue;
+    let chapters = groups.get(example.continuity.continuityId);
+    if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
+    let chunks = chapters.get(example.continuity.sequenceIndex);
+    if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
+    chunks.set(example.text, example.text);
+  }
+  const textsById = new Map<string, string>();
+  let maximumDepth = 0;
+  for (const example of examples) {
+    if (!example.continuity) { textsById.set(example.id, example.text); continue; }
+    const chapters = groups.get(example.continuity.continuityId)!;
+    const prior = [...chapters.entries()]
+      .filter(([index]) => index < example.continuity!.sequenceIndex)
+      .sort(([a], [b]) => a - b)
+      .flatMap(([, chunks]) => [...chunks.values()]);
+    const depth = prior.length + 1;
+    maximumDepth = Math.max(maximumDepth, depth);
+    textsById.set(example.id, [...prior, example.text].join(" "));
+  }
+  return Object.freeze({
+    textsById,
+    groups: groups.size,
+    examples: examples.filter(example => example.continuity !== undefined).length,
+    maximumDepth
+  });
+}
 
 export class NarrativeNeuralSequenceEngine {
   readonly #artifact: NarrativeNeuralSequenceArtifact;
@@ -212,7 +258,9 @@ export class NarrativeNeuralSequenceEngine {
       const sorted=[...set].sort();
       heads[task]={labels:sorted,weights:sorted.map(()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.04)),bias:new Array<number>(sorted.length).fill(0)};
     }
-    const vectors=examples.map(ex=>tokenize(ex.text,maxTokens).map(token=>tokenVector(token,tokenSize,seed)));
+    const continuityContext=buildContinuityContexts(examples);
+    const vectors=examples.map(ex=>tokenize(continuityContext.textsById.get(ex.id) ?? ex.text,maxTokens)
+      .map(token=>tokenVector(token,tokenSize,seed)));
     let finalLoss=0;
     for(let epoch=0;epoch<epochs;epoch+=1){
       const order=examples.map((_,i)=>i);
@@ -276,6 +324,8 @@ export class NarrativeNeuralSequenceEngine {
     }
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
+      continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
+      maximumContinuityDepth:continuityContext.maximumDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       taskCounts,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
@@ -283,6 +333,7 @@ export class NarrativeNeuralSequenceEngine {
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
         "La muestra uniforme conserva el orden y cubre principio, medio y final; los tokens omitidos aún pueden contener hechos relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
+        "Cuando se aporta continuidad por obra e índice, el entrenamiento despliega BPTT sobre los fragmentos anteriores disponibles; sin esos metadatos cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
@@ -400,6 +451,7 @@ export class NarrativeNeuralSequenceEngine {
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
+    const continuityContext=buildContinuityContexts(examples);
     const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={};
     let correct=0;
     const add=(target:Record<string,Metrics>,key:string,matched:boolean)=>{
@@ -409,7 +461,8 @@ export class NarrativeNeuralSequenceEngine {
       validate(ex,"evaluation");
       invariant(!trainWorks.has(workHash(ex.provenance.workId)),"Fuga train/test por obra: "+ex.provenance.workId);
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
-      const matched=this.predict(ex.task,ex.text,0).label===ex.label;if(matched)correct+=1;
+      const contextualText=continuityContext.textsById.get(ex.id) ?? ex.text;
+      const matched=this.predict(ex.task,contextualText,0).label===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
     }

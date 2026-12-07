@@ -181,6 +181,21 @@ function tokenize(text: string, maxTokens: number, locale = "und"): string[] {
   return sampled;
 }
 
+export function sampleNarrativeContextTokens(
+  priorContext: string,
+  currentText: string,
+  maxTokens: number,
+  locale = "und"
+): readonly string[] {
+  invariant(typeof priorContext === "string" && typeof currentText === "string" &&
+    currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
+    maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
+  const current = tokenizeComplete(currentText, locale);
+  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
+  const prior = tokenizeComplete(priorContext, locale);
+  const availablePrior = maxTokens - current.length;
+  return Object.freeze([...prior.slice(-availablePrior), ...current]);
+}
 function languageConditionTokens(language: string, variant: string): readonly string[] {
   return Object.freeze(["<language:" + language + ">", "<variant:" + variant + ">"]);
 }

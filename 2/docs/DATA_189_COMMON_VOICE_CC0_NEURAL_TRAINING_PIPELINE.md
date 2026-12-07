@@ -35,7 +35,7 @@ Common Voice v27.0 declara CC0-1.0 por dataset, pero cada locale necesita su pá
 
 ## Límites
 
-Este es entrenamiento neuronal real de parámetros, pero sigue siendo un baseline de bigramas de caracteres. No demuestra comprensión semántica, razonamiento, traducción ni generación de calidad. La evaluación procede del mismo release, no de gold humano independiente. Los datos Common Voice son frases de habla leída, no sustituyen corpus literarios ni escritos originales DATA-30.
+Este pipeline ejecuta entrenamiento neuronal real de parámetros en dos niveles: baseline de bigramas de caracteres y RNN recurrente con BPTT sobre subwords. No demuestra comprensión semántica, razonamiento, traducción ni generación de calidad. La evaluación procede del mismo release, no de gold humano independiente. Los datos Common Voice son frases de habla leída, no sustituyen corpus literarios ni escritos originales DATA-30.
 
 ## Próximos pasos paralelos
 

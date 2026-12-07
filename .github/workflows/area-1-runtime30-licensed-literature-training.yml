@@ -2,7 +2,7 @@ name: RUNTIME-30 — acquire all individually verified CC0/public-domain works a
 
 on:
   push:
-    branches: [main]
+    branches: [main, "work/runtime30-char-continuation-2026-12-06"]
     paths:
       - ".github/workflows/area-1-runtime30-licensed-literature-training.yml"
       - "AGENTS.md"

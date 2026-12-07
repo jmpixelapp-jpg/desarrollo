@@ -462,19 +462,20 @@ test("IndexedDB reabre tras el evento close externo e intacta el checkpoint dura
   }
 });
 
-test("migra IndexedDB v22 a v27 creando stores narrativos y checkpoints sin perder documentos", async () => {
+test("migra IndexedDB v22 a v28 creando stores narrativos, memoria neuronal y checkpoints sin perder documentos", async () => {
   globalThis.indexedDB = new IDBFactory();
   const databaseName = "motor-literario-local";
   const projectId = "monitor-migration-" + randomUUID();
   const documentId = "chapter-" + randomUUID();
-  const mappingUrl = new URL("../../MLDB/storage_mapping_v0.4.2.json", import.meta.url);
+  const mappingUrl = new URL("../../MLDB/storage_mapping_v0.4.3.json", import.meta.url);
   const mapping = JSON.parse(await readFile(mappingUrl, "utf8"));
   const existingStores = mapping.runtime.object_stores.filter(
     descriptor => ![
       "live-author-monitor-checkpoints",
       "live-author-monitor-leases",
       "narrative-reference-repair-audits",
-      "narrative-reference-repair-pending"
+      "narrative-reference-repair-pending",
+      "narrative-neural-sequence-memories"
     ].includes(descriptor.name)
   );
 
@@ -529,9 +530,14 @@ test("migra IndexedDB v22 a v27 creando stores narrativos y checkpoints sin perd
       request.onerror = () => reject(request.error);
     });
     try {
-      assert.equal(migratedDatabase.version, 27);
+      assert.equal(migratedDatabase.version, 28);
       assert.equal(migratedDatabase.objectStoreNames.contains("live-author-monitor-checkpoints"), true);
       assert.equal(migratedDatabase.objectStoreNames.contains("live-author-monitor-leases"), true);
+      assert.equal(migratedDatabase.objectStoreNames.contains("narrative-neural-sequence-memories"), true);
+      const neuralMemoryStore = migratedDatabase.transaction(
+        "narrative-neural-sequence-memories", "readonly"
+      ).objectStore("narrative-neural-sequence-memories");
+      assert.deepEqual(neuralMemoryStore.keyPath, ["projectId", "narrativeId", "modelVersion", "language", "variant"]);
       for (const storeName of [
         "narrative-reference-repair-audits",
         "narrative-reference-repair-pending"

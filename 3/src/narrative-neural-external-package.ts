@@ -90,7 +90,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         typeof manifest.attributionRequired !== "boolean" ||
         manifest.attributionRequired !== layerAttributionRequired ||
         (manifest.attributionRequired && !manifest.attributionText?.trim())) {
-      throw new TypeError("Manifiesto de derechos, privacidad o uso incompleto en línea " + (i + 1) + ".");
+      throw new TypeError("Manifiesto de derechos por capas, privacidad o uso incompleto en línea " + (i + 1) + ".");
     }
     if (item.variant !== item.language) {
       const review = item.variantReview;

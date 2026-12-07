@@ -71,7 +71,7 @@ test("rejects an unreviewed or non-canonical external example",async()=>{
   await assert.rejects(()=>loadRightsReviewedNarrativePackage(filename,{repositoryRoot:REPOSITORY_ROOT}),/derechos por capa|rights-layer|rights review|derechos/i);
   const invalidTag=validItem();invalidTag.variant="en-ZZ";
   await writeFile(filename,JSON.stringify(invalidTag)+"\n",{encoding:"utf8",mode:0o600});
-  await assert.rejects(()=>loadRightsReviewedNarrativePackage(filename,{repositoryRoot:REPOSITORY_ROOT}),/tag de idioma\/variante/u);
+  await assert.rejects(()=>loadRightsReviewedNarrativePackage(filename,{repositoryRoot:REPOSITORY_ROOT}),/tag de idioma\/variante/iu);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
 test("missing external package is an explicit empty admission, not an implicit source claim",async()=>{

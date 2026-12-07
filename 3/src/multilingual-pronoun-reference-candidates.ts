@@ -94,6 +94,25 @@ function evidence(snapshot:DocumentSnapshot,start:number,end:number):TextEvidenc
   return Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
     start,end,excerpt:snapshot.text.slice(start,end)});
 }
+function normalizeWithSourceOffsets(text:string):{text:string;starts:number[];ends:number[]} {
+  let normalized="";
+  const starts:number[]=[];
+  const ends:number[]=[];
+  for(let offset=0;offset<text.length;) {
+    const point=text.codePointAt(offset);
+    if(point===undefined)break;
+    const original=String.fromCodePoint(point);
+    const end=offset+original.length;
+    const decomposed=original.normalize("NFD");
+    normalized+=decomposed;
+    for(let index=0;index<decomposed.length;index++) {
+      starts.push(offset);
+      ends.push(end);
+    }
+    offset=end;
+  }
+  return {text:normalized,starts,ends};
+}
 function codePointBefore(text:string,index:number):string|undefined {
   if(index<=0)return undefined;
   let start=index-1;const last=text.charCodeAt(start);
@@ -170,15 +189,18 @@ export function scanMultilingualPronounReferenceCandidates(
   validatePreparedUnits(snapshot,units);
   const language=snapshot.language;
   const allowSubword=NO_SPACE_BOUNDARIES.has(language);
+  const normalized=normalizeWithSourceOffsets(snapshot.text);
   const raw:Array<{kind:PronounReferenceKind;form:string;start:number;end:number;attachedKoreanParticle:boolean}>=[];
   const distinctForms=new Set<string>();
   for(const entry of LEXICON[language]) {
     for(const form of new Set(entry.forms)) {
       distinctForms.add(form);
-      const regex=new RegExp(escapeRegex(form),"giu");
+      const regex=new RegExp(escapeRegex(form.normalize("NFD")),"giu");
       let match:RegExpExecArray|null;
-      while((match=regex.exec(snapshot.text))!==null) {
-        const start=match.index,end=start+match[0].length;
+      while((match=regex.exec(normalized.text))!==null) {
+        const start=normalized.starts[match.index];
+        const end=normalized.ends[match.index+match[0].length-1];
+        if(start===undefined||end===undefined)continue;
         const leftWordLike=wordLike(codePointBefore(snapshot.text,start));
         const rightWordLike=wordLike(codePointAt(snapshot.text,end));
         const attachedKoreanParticle=language==="ko"&&!leftWordLike&&rightWordLike&&

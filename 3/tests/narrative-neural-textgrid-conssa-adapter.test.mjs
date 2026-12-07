@@ -15,15 +15,17 @@ function review(name) {
 }
 function record() {
   const text = "Fortunata walked through the crowded room and remembered the promise made the previous evening. Jacinta watched from the doorway.";
+  const teiXml = "<TEI><text><body><p>" + text + "</p></body></text></TEI>";
   return {
     datasetId: "textgrid-conssa", datasetVersion: "2.0.0", textType: "document",
     languageTagWasExplicit: true, speakerMetadataIncluded: false, audioIncluded: false,
     baseLanguage: "es", languageTag: "es", title: "Fortunata y Jacinta",
     creator: "Benito Pérez Galdós", sourceRecordId: "tg-record-1", documentId: "textgrid-40wrh",
     sourceUrl: evidence, text, textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
+    teiXml,
     textgrid: {
       pid: "hdl:21.11113/0000-000F-793C-7", textgridUri: "textgrid:40wrh.0",
-      revision: 0, teiSha256: "a".repeat(64), objectUrl: evidence,
+      revision: 0, teiSha256: createHash("sha256").update(teiXml, "utf8").digest("hex"), objectUrl: evidence,
       metadataEvidenceUrl: evidence, textLicenseId: "PDM-1.0",
       teiLicenseId: "CC-BY-4.0", metadataLicenseId: "CC-BY-4.0",
       workLicenseId: "PUBLIC-DOMAIN", workRightsEvidenceUrl: evidence,

@@ -55,7 +55,7 @@ export function validateBrazilPublicDomainReview(review, expectedPath) {
       review.jurisdiction !== "Brazil" || typeof review.reviewId !== "string" ||
       !review.reviewId.trim() || typeof review.reviewerReference !== "string" ||
       !review.reviewerReference.trim() || typeof review.reviewedAt !== "string" ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/u.test(review.reviewedAt) ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt) ||
       typeof review.method !== "string" || !review.method.trim()) return false;
   if (!review.layers || typeof review.layers !== "object" || Array.isArray(review.layers)) return false;
   return REQUIRED_BRAZIL_RIGHTS_LAYERS.every(layerName => {
@@ -92,7 +92,7 @@ export function selectEligibleBooks(manifest, targetTags, brazilRightsReviews = 
     book.language === book.locale && book.license === "Public domain in the United States" &&
     approvedPaths.has(book.path) &&
     !Object.hasOwn(book, "text_quality") && !Object.hasOwn(book, "sacred_text") &&
-    !/CC\\s*BY|CC-BY|Creative Commons Attribution|Old Tibetan Documents Online|editorial layer may subsist|twentieth-century scholarly edition/iu.test(String(book.source_note ?? "") + " " + String(book.source ?? ""))
+    !/CC\s*BY|CC-BY|Creative Commons Attribution|Old Tibetan Documents Online|editorial layer may subsist|twentieth-century scholarly edition/iu.test(String(book.source_note ?? "") + " " + String(book.source ?? ""))
   ).map(book => ({ ...book, path: safePath(book.path) }));
 }
 async function fetchText(path, fetchImpl) {

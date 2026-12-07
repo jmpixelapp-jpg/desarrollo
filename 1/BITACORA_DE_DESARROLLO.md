@@ -2840,3 +2840,13 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 **Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
 
 **Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.
+
+
+## 2026-12-06 — robustez de adquisición externa RUNTIME-30
+
+- Se revisaron los logs del entrenamiento real: el ciclo llegó a adquirir y validar fuentes de **23 de los 30 idiomas**, pero se detuvo al agotarse tres intentos de red para una obra indonesia (commons-id-si-djamin-dan-si-djohan-1918). No se trató de un fallo de licencia ni se contabilizó como entrenamiento completo; la ejecución anterior #47723769826 había terminado correctamente en su revisión de código anterior.
+- Se amplió la política de reintentos transitorios de descarga de 3 a **5 intentos acotados**, con esperas de 250, 500, 1000 y 2000 ms. Las respuestas HTTP permanentes (por ejemplo 404), hosts, redirecciones, licencias, tamaños y hashes mantienen sus validaciones estrictas.
+- Se actualizó la prueba de agotamiento para exigir exactamente cinco intentos y el backoff esperado.
+- Commits en main: 760ae693285ac082aeee36a19e76a74c80dc6469 (adquisición) y 9f8cb7ad29fcac4ba38ac82554f630e4b9434bc3 (regresión).
+- Se solicitó además reintentar el job de adquisición que falló por red; esa nueva tentativa seguía ejecutándose al registrar esta entrada. La nueva política debe pasar CI y un ciclo completo antes de considerarse validada.
+- Alcance: mejora la resiliencia de adquisición; no relaja la allowlist ni permite omitir obras fallidas. El entrenamiento solo se declara completo si todas las fuentes exigidas pasan validación y los motores terminan sus métricas.

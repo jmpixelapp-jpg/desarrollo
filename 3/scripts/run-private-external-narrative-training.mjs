@@ -61,6 +61,10 @@ export async function runPrivateExternalNarrativeTraining({
   const inputPath = await assertOutsideRepository(
     await realpath(path.join(privateCorpusDir, "fragments.jsonl")), "El paquete real de fragmentos"
   );
+  const inputRelative = path.relative(privateCorpusDir, inputPath);
+  if (inputRelative === ".." || inputRelative.startsWith(".." + path.sep) || path.isAbsolute(inputRelative)) {
+    throw new TypeError("fragments.jsonl debe resolverse dentro del montaje privado de corpus.");
+  }
   const inputStat = await stat(inputPath);
   if (!inputStat.isFile() || inputStat.size < 2 || inputStat.size > MAX_PRIVATE_FRAGMENT_BYTES) {
     throw new RangeError("fragments.jsonl debe ser un archivo privado de hasta 512 MiB.");

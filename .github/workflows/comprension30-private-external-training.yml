@@ -58,7 +58,7 @@ jobs:
             --max-pages "$MAX_PAGES"
           AREA2_JSONL="$GITHUB_WORKSPACE/2/.private-training-corpus/wikimedia-wikisource/$DATASET_VERSION/prepared-training.jsonl"
           test -s "$AREA2_JSONL"
-          printf 'AREA2_JSONL=%s\\n' "$AREA2_JSONL" >> "$GITHUB_ENV"
+          printf 'AREA2_JSONL=%s\n' "$AREA2_JSONL" >> "$GITHUB_ENV"
       - name: Build private Area2-to-COMPRENSIÓN-30 package
         env:
           SEQUENCE_MANIFEST: ${{ inputs.sequence_manifest_path }}

@@ -78,6 +78,8 @@ test("uses dedicated softmax classification heads for base language and exact lo
   };
   const rows = [
     { task: "language-recognition", languageTag: "es-MX", inputText: "buenos días mundo", targetText: "es" },
+    { task: "language-recognition", languageTag: "es", inputText: "la casa es grande", targetText: "es" },
+    { task: "language-recognition", languageTag: "es", inputText: "el libro está aquí", targetText: "es" },
     { task: "language-recognition", languageTag: "en", inputText: "good morning world", targetText: "en" },
     { task: "regional-variant", languageTag: "es-MX", inputText: "buenos días mundo", targetText: "es-MX" },
     { task: "regional-variant", languageTag: "en", inputText: "good morning world", targetText: "en" },
@@ -92,6 +94,10 @@ test("uses dedicated softmax classification heads for base language and exact lo
   assert.deepEqual(checkpoint.model.classifierLabels["regional-variant"], ["en", "es-MX"]);
   assert.equal(checkpoint.model.classifierWeights["language-recognition"].length, 2);
   assert.equal(checkpoint.model.classifierWeights["regional-variant"].length, 2);
+  assert.deepEqual(checkpoint.model.classifierLabelCounts["language-recognition"], { en: 1, es: 3 });
+  assert.ok(checkpoint.model.classifierClassWeights["language-recognition"].es < checkpoint.model.classifierClassWeights["language-recognition"].en);
+  assert.ok(Math.abs(checkpoint.model.classifierClassWeights["language-recognition"].es - (4 / 6)) < 1e-12);
+  assert.ok(Math.abs(checkpoint.model.classifierClassWeights["language-recognition"].en - 2) < 1e-12);
   assert.equal(generateData30Text(checkpoint, {
     task: "language-recognition", languageTag: "es", inputText: "good morning world"
   }).length > 0, true);

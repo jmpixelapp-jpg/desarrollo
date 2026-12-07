@@ -62,7 +62,7 @@ export interface NarrativeNeuralExternalRightsLayer {
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
-  const licenseTokens = normalized.split(/[-_\\s]+/u);
+  const licenseTokens = normalized.split(/[-_\s]+/u);
   // A reviewer attestation cannot override a license's explicit NC/ND restriction.
   // Training requires commercial use and processing/adaptation, so known NC/ND
   // Creative Commons variants remain blocked even if a manifest misstates permissions.

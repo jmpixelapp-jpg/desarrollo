@@ -4,6 +4,7 @@ on:
     branches:
       - work/data30-neural-engine-main-20261206
       - experiment/data30-char-ngram-language-head-20261207
+      - experiment/data30-un-corpus-scale-20261207
     paths:
       - "2/scripts/acquire-un-parallel-corpus.mjs"
       - "2/scripts/import-un-parallel-translation.mjs"
@@ -12,6 +13,12 @@ on:
       - "2/tests/data30-multitask-neural-engine.test.mjs"
       - ".github/workflows/data30-acquire-un-corpus.yml"
   workflow_dispatch:
+    inputs:
+      sample_size:
+        description: "Number of six-way aligned UN rows to sample (120-10000)"
+        required: false
+        default: "1200"
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -33,6 +40,8 @@ jobs:
       - name: Test deterministic held-out translation split and source provenance
         run: node --test 2/tests/import-un-parallel-translation.test.mjs
       - name: Import reproducible source-annotated sample with document-level train-dev-test separation
+        env:
+          DATA30_UN_MAX_ALIGNED_SENTENCES: ${{ inputs.sample_size || '1200' }}
         run: node 2/scripts/import-un-parallel-translation.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/six-way-source
       - name: Train translation objective on authorized parallel sentences and evaluate held-out splits
         run: |

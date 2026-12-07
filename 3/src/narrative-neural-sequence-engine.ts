@@ -166,7 +166,7 @@ export function sampleNarrativeContextTokens(
 ): readonly string[] {
   invariant(typeof priorContext === "string" && typeof currentText === "string" &&
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
-    maxTokens >= 8 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
+    maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText);
   if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens));
   const prior = tokenizeComplete(priorContext);

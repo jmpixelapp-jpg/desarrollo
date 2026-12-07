@@ -3,7 +3,7 @@
 **Fecha:** 7 de diciembre de 2026  
 **Área:** 2 — DATA-30  
 **Rama:** \`area2/data242-runtime30-approved-corpus-bridge-20261207\`  
-**Estado:** importador, pruebas y workflow dedicados incorporados; la adquisición integral está en CI.
+**Estado:** adquisición completa 102/102 validada en CI; preparación privada y trazable completada para el subconjunto MCM aprobado por Área 1.
 
 ## 1. Decisión y alcance
 
@@ -87,10 +87,30 @@ Workflow: \`.github/workflows/area2-data242-runtime30-approved-mcm.yml\`.
 - No hay gold humano ni evaluación semántica independiente derivada de estos libros.
 - El importador no afirma por sí solo entrenamiento ni mejora del modelo neuronal.
 
-## 8. Próximos pasos
+## 8. Resultado de la adquisición real (7 de diciembre de 2026)
 
-- [ ] Completar CI y corregir cualquier discrepancia real de source/hash/frontmatter.
-- [ ] Registrar bytes, documentos, puntos de código, párrafos, idiomas base y tags exactos de la adquisición real.
+**Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47921941870  
+**Commit ejecutado:** `e17496fa4aa1ea38e2697307fe32af0f43dcf843`  
+**Resultado:** éxito; 8/8 pruebas adversariales, adquisición completa, recibo agregado y limpieza temporal terminaron correctamente.
+
+- Documentos adquiridos y preparados: **102/102**.
+- Bytes fuente verificados: **20.709.490**.
+- Puntos de código extraídos: **16.781.355**.
+- Párrafos preparados: **75.407**.
+- Idiomas base representados en este subconjunto: **27/30**.
+- Tags exactos del catálogo 30/97 representados: **35**.
+- Idiomas ausentes en esta fuente concreta: `da`, `id` y `ro`.
+- Los siete documentos de locales no objetivo conservan su locale de origen y no se adjudican a una variante del proyecto.
+- Staging privado: **eliminado** al finalizar el job; no hay retención persistente procedente de esta ejecución.
+- Entrenamiento neuronal realizado por DATA-242: **no**. La adquisición no actualiza pesos ni checkpoint.
+- Validación gold independiente: **no**.
+
+El recibo se obtuvo sin publicar texto, JSONL, hashes individuales ni artefactos privados. El workflow verificó el manifiesto de 102 paths, los tres documentos de licencia, los Git blob SHA-1 y tamaños por archivo, UTF-8 y frontmatter contra la allowlist exacta de Área 1.
+
+## 9. Próximos pasos
+
+- [x] Completar CI y corregir discrepancias de source/hash/frontmatter.
+- [x] Registrar bytes, documentos, puntos de código, párrafos, idiomas base y tags exactos de la adquisición real.
 - [ ] Comparar la distribución MCM por idioma con el registro completo de 141 fuentes sin duplicar ni mezclar el inventario externo con los originales propios.
 - [ ] Mantener el entrenamiento canónico de RUNTIME-30 como vía única de actualización de pesos; acreditar su run por separado.
 - [ ] Incorporar otras fuentes CC0/PD verificadas para los tres idiomas ausentes y las variantes aún sin evidencia exacta.

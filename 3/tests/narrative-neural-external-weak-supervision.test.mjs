@@ -59,6 +59,8 @@ test("creates eight project-owned weak labels from each licensed external fragme
   );
   assert.equal(result.examples.length,48);
   assert.deepEqual(Object.values(result.report.examplesByTask),[6,6,6,6,6,6,6,6]);
+  assert.equal(result.report.labelDistributionByTask.dialogue.signalPresent,3);
+  assert.equal(result.report.labelDistributionByTask.dialogue.signalAbsent,3);
   assert.equal(result.report.labelQuality,"weak-not-human-gold");
   assert.equal(result.report.sourceTextPersistedByThisFunction,false);
   assert.ok(result.examples.every(example=>example.annotationProvenance.status==="weak"));

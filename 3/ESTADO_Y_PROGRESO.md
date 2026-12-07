@@ -1,3 +1,13 @@
+## 2026-12-07 — progresión de conocimiento entre capítulos
+
+- Nuevo módulo `src/character-knowledge-work-audit.ts` con `auditCharacterKnowledgeAcrossDocuments`: acepta snapshots de varios capítulos y eventos de conocimiento anclados a sus revisiones exactas; ejecuta primero el auditor local existente y añade comparaciones longitudinales por personaje, knowledgeId y timelineId.
+- Detecta como candidatos de revisión: uso anterior a la primera adquisición anotada en otro capítulo, uso apoyado después de olvido/rechazo declarado y adquisición por un receptor anterior al primer conocimiento anotado de la fuente inmediata.
+- Los empates cronológicos se excluyen; los eventos ambiguos no generan conclusiones; se validan IDs globales, pertenencia de documentos, offsets, revisiones y texto exacto. La cronología sigue siendo aportada por el analizador narrativo, nunca inferida del orden editorial.
+- Pruebas nuevas: casos positivos/negativos entre capítulos, olvido, transmisión, empates y evidencias inválidas; se añadieron regresiones para evitar falsos positivos cuando hay órdenes empatados.
+- Commits: `01db8cf` módulo, `2f82020` exportación, `7057043` pruebas iniciales, `74acc44` protección de empates, `738e2d7` regresiones de ambigüedad.
+- Validación CI del nuevo módulo pendiente: no hay run asociado al último commit al momento de esta anotación. No declarar este módulo compilado o probado hasta que la suite lo confirme.
+- El entrenamiento con corpus externo real sigue pendiente del paquete privado DATA-148; los candidatos Wikisource documentados en el issue #405 aún no equivalen a obras revisadas ni a un paquete admitido.
+
 ## 2026-12-07 — integración funcional Área 2→3 verificada
 
 - Run `47813819535` completó con cancelación del workflow después de los pasos de validación: typecheck/build de Áreas 2 y 3 PASS; preparación del espacio privado y auditoría de disponibilidad/integridad PASS; auditoría de calidad del corpus original PASS; suite de Área 2 PASS; auditoría de QA asistido PASS; suite de Área 3 PASS; pruebas reales de integración Área 2→3 PASS.

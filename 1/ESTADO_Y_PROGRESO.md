@@ -3670,3 +3670,11 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - El reintento `#47652248635` ya pasó la preparación del runner, checkout, Node.js, instalación de herramientas OCR e instalación de dependencias.
 - El job `146313661379` se encuentra ejecutando el paso **“Compile and verify the owner allowlist and trainer”**. La adquisición/entrenamiento todavía está pendiente; no hay aún resultados de build/test de ese paso.
 - Esta ejecución corresponde al commit `ddbd42b1b7c7b4e018de0bea5fd46056aada5936`. No atribuir sus resultados a los commits posteriores.
+
+### Regresión exhaustiva de las etiquetas regionales — 2026-12-06
+
+- Añadida prueba a `1/tests/language-catalog.test.mjs` para recorrer cada etiqueta base y cada variante explícita del catálogo.
+- La prueba exige exactamente **97 etiquetas únicas**: 30 idiomas base + 67 variantes explícitas; verifica resolución canónica, idioma base y ausencia de duplicados sin distinguir mayúsculas.
+- Commit: `044897c2c67267ac08c42ec5ad77604b0177e444`.
+- La prueba está implementada, pero queda pendiente de ejecución CI; no se declara PASS hasta ver el resultado.
+- El workflow de adquisición/entrenamiento iniciado sobre el commit anterior sigue separado de esta prueba y no incorpora el test nuevo en su checkout. Esta mejora cubre exhaustividad del catálogo, no demuestra que los motores comprendan las 97 variantes.

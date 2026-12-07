@@ -51,7 +51,7 @@ test("selects only exact target locales with per-book public-domain metadata and
 });
 test("rejects non-target locales and unexpected manifest shapes", () => {
   assert.deepEqual(selectEligibleBooks({ corpus:"multilingual-classics-markdown", books:books.filter(x=>!x.path.includes("..")) }, new Set(["en-US"]), []), []);
-  assert.throws(()=>selectEligibleBooks({ corpus:"multilingual-classics-markdown", books }, new Set(["fr-FR"]), []), /manifest book path is unsafe/);
+  assert.throws(()=>selectEligibleBooks({ corpus:"multilingual-classics-markdown", books }, new Set(["fr-FR"]), [brazilReview("books/fr-FR/../escape.md")]), /manifest book path is unsafe/);
   assert.throws(()=>selectEligibleBooks({ corpus:"other", books }, new Set(["es-ES"]), []), /unexpected source manifest/);
   assert.deepEqual(selectEligibleBooks({ corpus:"multilingual-classics-markdown", books:books.filter(x=>!x.path.includes("..")) }, new Set(["es-ES"]), []), [],
     "a US public-domain declaration and repository CC0 label alone do not prove Brazilian public-domain status");

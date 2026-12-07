@@ -103,6 +103,35 @@ function assertTrainingWorkDiversity(examples) {
   }
 }
 
+function assertTrainingClassWorkDiversity(examples) {
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    const taskRows = examples.filter(example => example.task === task);
+    const labels = new Set(taskRows.map(example => example.label));
+    for (const label of labels) {
+      const works = new Set(taskRows.filter(example => example.label === label)
+        .map(example => example.provenance.workId));
+      if (works.size < 2) {
+        throw new RangeError("La clase " + label + " de " + task +
+          " requiere ejemplos de al menos dos obras distintas en train.");
+      }
+    }
+  }
+}
+
+function assertEvaluationClassCoverage(examples, training, split) {
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    const expected = new Set(training.filter(example => example.task === task).map(example => example.label));
+    const actualRows = examples.filter(example => example.task === task);
+    const actual = new Set(actualRows.map(example => example.label));
+    const missing = [...expected].filter(label => !actual.has(label));
+    const unexpected = [...actual].filter(label => !expected.has(label));
+    if (missing.length || unexpected.length) {
+      throw new RangeError("La partición " + split + " no cubre exactamente las clases de " + task +
+        "; faltan: " + missing.join(", ") + "; inesperadas: " + unexpected.join(", ") + ".");
+    }
+  }
+}
+
 function assertNoWorkOverlap(left, right, label) {
   const leftWorks = new Set(left.map(example => example.provenance.workId));
   const overlap = [...new Set(right.map(example => example.provenance.workId))]
@@ -127,11 +156,14 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertAllTasks(countTasks(training, "train"), "train");
   assertAllTasks(countTasks(calibration, "calibration"), "calibration");
   assertAllTasks(countTasks(holdout, "test"), "test");
+  assertEvaluationClassCoverage(calibration, training, "calibration");
+  assertEvaluationClassCoverage(holdout, training, "test");
   assertNoWorkOverlap(training, calibration, "train/calibration");
   assertNoWorkOverlap(training, holdout, "train/test");
   assertNoWorkOverlap(calibration, holdout, "calibration/test");
   assertNarrativeSequences(training, "train");
   assertTrainingWorkDiversity(training);
+  assertTrainingClassWorkDiversity(training);
   assertNarrativeSequences(calibration, "calibration");
   assertNarrativeSequences(holdout, "test");
 

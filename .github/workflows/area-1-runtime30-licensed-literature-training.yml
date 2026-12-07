@@ -2,7 +2,7 @@ name: RUNTIME-30 — acquire all individually verified CC0/public-domain works a
 
 on:
   push:
-    branches: [main]
+    branches: [main, area2/data184-common-voice-exact-tag-training-guard-20261207]
     paths:
       - ".github/workflows/area-1-runtime30-licensed-literature-training.yml"
       - "AGENTS.md"
@@ -65,6 +65,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

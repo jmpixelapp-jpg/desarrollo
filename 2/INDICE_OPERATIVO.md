@@ -410,3 +410,47 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+
+## DATA-184 — guardia de tags exactos en entrenamiento Common Voice (2026-12-07)
+
+- El límite de entrenamiento exige la allowlist completa de exactamente 97 tags únicos del catálogo DATA-30 (30 idiomas base).
+- Rechaza tags fuera del catálogo, fallback no explícito, discrepancia entre `sourceLanguageCode` y `languageTag`, y allowlists ausentes o parciales.
+- Regresiones: tag válido, tag inventado, fallback, ausencia de allowlist y allowlist parcial.
+- Implementación y límites: [DATA-184](docs/DATA_184_COMMON_VOICE_EXACT_TAG_TRAINING_GUARD.md).
+- CI pendiente; no contar como integrado ni como adquisición/entrenamiento ejecutado.
+
+
+## DATA-185 — evidencia adicional Common Voice v27.0 (2026-12-07; registro histórico supersedido)
+
+- Esta anotación inicial de 5 tags fue ampliada posteriormente en la misma fecha.
+- Estado vigente: **13 tags con evidencia de publicación**, 11 páginas individuales y 2 entradas de catálogo; ocho fichas individuales nuevas `pt`, `ru`, `ja`, `it`, `fa`, `ta`, `ur`, `cs`.
+- Los 13 registros conservan `imported=false`: esta ampliación no descarga paquetes Common Voice ni declara entrenamiento derivado de ellos.
+- Ficha vigente: [DATA-185](docs/DATA_185_COMMON_VOICE_V27_ADDITIONAL_LOCALE_EVIDENCE_2026-12-07.md).
+
+
+## DATA-186 — allowlist canónica 30/97 en frontera de entrenamiento (2026-12-07)
+
+- El guard ya no confía en una lista arbitraria de 97 tags suministrada por el llamador.
+- Lee el registro canónico local, comprueba sus dimensiones declaradas y exige igualdad exacta y ordenada de los 97 tags.
+- Nueva regresión contra una allowlist artificial de 97 tags manipulada.
+- Ficha: [DATA-186](docs/DATA_186_CANONICAL_97_TAG_TRAINING_GUARD_2026-12-07.md).
+- CI del nuevo head pendiente; no declarar integración hasta su resultado.
+
+
+## DATA-185 — ampliación de evidencia Common Voice v27.0 (2026-12-07)
+
+- Se amplió el registro de 5 a **13 tags con evidencia de publicación**: 11 fichas individuales y 2 entradas de catálogo.
+- Ocho fichas individuales nuevas: `pt`, `ru`, `ja`, `it`, `fa`, `ta`, `ur`, `cs`; todas CC0-1.0 y `imported=false`.
+- La evidencia se refiere a paquetes completos que contienen audio; el pipeline solo debe extraer `validated_sentences.tsv`, excluyendo audio y metadatos personales.
+- No se han descargado estos ocho paquetes ni se cuenta su contenido como corpus adquirido o entrenado.
+- Detalle e IDs oficiales: [DATA-185](docs/DATA_185_COMMON_VOICE_V27_ADDITIONAL_LOCALE_EVIDENCE_2026-12-07.md).
+
+
+## DATA-188 — corrección de contratos detectada por CI (2026-12-07)
+
+- Se corrigió la prueba de entrenamiento Common Voice para usar la allowlist real de 97 tags y todos los campos de procedencia exigidos por DATA-184/186.
+- Se corrigió la clasificación del perfil distributivo de corpus autorizado en RUNTIME-30; permanece provisional y no equivale a un parse revisado.
+- Las suites anteriores detectaron estos dos contratos rotos; la CI del nuevo head debe confirmar que las correcciones los resuelven.
+- Ficha: [DATA-188](docs/DATA_188_CI_CONTRACT_FIXES_2026-12-07.md).
+- No se descargó ni entrenó corpus externo en esta corrección.

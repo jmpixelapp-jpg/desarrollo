@@ -2,7 +2,7 @@ name: COMPRENSIÓN-30 neural multitask training
 
 on:
   push:
-    branches: [main]
+    branches: [main, area2/data184-common-voice-exact-tag-training-guard-20261207]
     paths:
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-engine.ts"
@@ -10,6 +10,8 @@ on:
       - "3/src/narrative-neural-corpus-supervision.ts"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/scripts/narrative-external-package-loader.mjs"
+      - "3/tests/narrative-external-package-loader.test.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:
 
@@ -23,6 +25,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

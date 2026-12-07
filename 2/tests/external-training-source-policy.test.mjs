@@ -1,6 +1,7 @@
 import test from "node:test";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   AREA2_EXTERNAL_DATA_POLICY_ID,
   assertArea2ExternalDatasetAllowed,
@@ -45,6 +46,8 @@ test("Common Voice requires an exact official per-locale CC0 v27.0 attestation",
 
 test("Common Voice training rechecks release, exact source page, text-only fields and SHA-256 at the trainer boundary", () => {
   const text = "A short verified sentence.";
+  const targetRegistry = JSON.parse(readFileSync(new URL("../data/source-corpus-intake/target-registry.json", import.meta.url), "utf8"));
+  const allowedTags = targetRegistry.languages.flatMap(language => language.targetVariantTags ?? []);
   const record = {
     datasetId: "mozilla-common-voice",
     datasetVersion: "v27.0",
@@ -53,13 +56,16 @@ test("Common Voice training rechecks release, exact source page, text-only field
     audioIncluded: false,
     speakerMetadataIncluded: false,
     languageTag: "th",
+    baseLanguage: "th",
+    languageTagWasExplicit: true,
+    sourceLanguageCode: "th",
     sourceUrl: "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
     text,
     textSha256: createHash("sha256").update(text, "utf8").digest("hex")
   };
-  assert.equal(assertArea2CommonVoicePreparedRecords([record]), true);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,textSha256:"0".repeat(64)}]), /SHA-256/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,datasetVersion:"v26.0"}]), /schema/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,sourceUrl:"https://example.org/datasets/id"}]), /official dataset page/u);
-  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,audioIncluded:true}]), /schema/u);
+  assert.equal(assertArea2CommonVoicePreparedRecords([record], { allowedTags }), true);
+  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,textSha256:"0".repeat(64)}], { allowedTags }), /SHA-256/u);
+  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,datasetVersion:"v26.0"}], { allowedTags }), /schema/u);
+  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,sourceUrl:"https://example.org/datasets/id"}], { allowedTags }), /official dataset page/u);
+  assert.throws(() => assertArea2CommonVoicePreparedRecords([{...record,audioIncluded:true}], { allowedTags }), /schema/u);
 });

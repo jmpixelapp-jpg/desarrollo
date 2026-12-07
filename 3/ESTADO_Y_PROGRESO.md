@@ -553,3 +553,67 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - CI Área 3: 2.899/2.899 pruebas aprobadas. Entrenamiento y checkpoint privados disponibles en run `47652658755`, artefacto `15988724139`.
 - MLP ordenado v0.2.0 mantiene 92,13% de concordancia débil; la RNN no lo supera todavía.
 - Contrato externo reforzado con revisión por obra, release, checksum, licencias separadas, permisos comerciales, privacidad y revisión de variante. No se adquirió ni entrenó corpus externo en esta ejecución.
+
+
+## Entrenamiento paralelo de COMPRENSIÓN-30 — 2026-12-07
+
+- Se habilitó el workflow propio de entrenamiento narrativo también en la rama aislada de desarrollo y se ajustó el checkout para usar el ref que origina el evento; `main` permanece intacta.
+- El workflow ejecuta la suite completa y entrena la RNN multitarea de ocho capacidades usando los 1.940 documentos de DATA-77. Este corpus es el original asistido por IA del proyecto, no un corpus externo ni gold humano.
+- El script actual declara `externalExamples=[]`; por tanto, esta ejecución no debe contabilizarse como entrenamiento con fuentes externas. Su función es avanzar el motor narrativo y la evaluación mientras RUNTIME-30 procesa la allowlist externa.
+- El entrenamiento debe mantener separación por obra entre train/calibration/test y reportar resultados débiles por tarea, idioma y variante; no es evidencia de comprensión general ni elegibilidad de producción.
+- La ejecución se activó por el cambio del workflow en la rama; el resultado final y el artefacto agregado se documentarán cuando CI termine.
+
+
+## Resultado verificable de entrenamiento RNN 0.3.0 — 2026-12-07
+
+- Workflow [47805636483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805636483) terminó con `success`: suite completa 2.941/2.941 y entrenamiento/calibración/evaluación de RNN Elman Unicode con BPTT y ocho cabezas multitarea.
+- Corpus: 1.940 documentos DATA-77; 3.656 ejemplos train, 1.496 calibration y 10.368 evaluación; separación por obra conservada. Datos externos: **0 ejemplos** en esta ejecución.
+- Arquitectura: `unicode-token-elman-rnn-bptt-multitask-v1`, versión 0.3.0; hiperparámetros elegidos por calibración: tokenSize 24, hiddenSize 16, maxTokens 53, 6 epochs, learningRate 0.025, seed 3012026.
+- Pérdida de entrenamiento 0,3391; exactitud de train frente a etiquetas débiles 86,46%; calibración frente a etiquetas débiles 84,63%; evaluación frente a etiquetas débiles **87,74%**.
+- Evaluación cubre 30/30 idiomas y 97/97 tags (100% del conjunto de evaluación). Exactitud débil por tarea: character 95,60%; memory 95,60%; event 89,66%; dialogue 87,73%; reference 62,73%; temporal 83,56%; causal 95,76%; coherence 91,28%.
+- Interpretación: estas métricas miden concordancia con etiquetas heurísticas débiles generadas por el corpus del proyecto, no comprensión validada por expertos ni calidad gold. `reference` sigue siendo la debilidad más clara; no se declara elegibilidad de producción ni memoria narrativa persistente.
+- Reporte agregado no sensible: artifact ID `16053960475`, [descarga desde la ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805636483/artifacts/16053960475), retención 14 días.
+- Próximo paso: aumentar ejemplos externos narrativos admitidos en Área 2, con anotaciones/licencias verificadas separadamente, y repetir holdout por obra/fuente; priorizar resolución de referencias y memoria entre capítulos.
+
+
+## Puente de admisión de narrativas externas — 2026-12-07
+
+- Se añadió `scripts/narrative-external-package-loader.mjs`: carga solo JSONL privado fuera del repositorio, con límite de 128 MiB/100.000 registros, UTF-8 estricto, archivo regular sin symlink, validación de derechos por obra/capa y validación exacta de los tags del catálogo 30/97.
+- `train-narrative-neural-multitask.mjs` ya consume opcionalmente `COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL`; el informe publica únicamente agregados de fuentes, obras, tareas, particiones y licencias, nunca texto.
+- Se añadieron pruebas de admisión válida, rechazo de archivo dentro del repositorio, rechazo de capa no revisada, rechazo de tag inventado y ausencia explícita de paquete.
+- El workflow incluye ahora loader y pruebas como triggers. Ejecución pendiente: [47807081324](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807081324).
+- Esta mejora prepara la ruta de integración, pero no descarga corpus por sí sola. Si la variable no está configurada, el entrenador informa `externalExamples=0`; no se afirma uso de corpus narrativo externo hasta que se entregue un paquete que supere el gate estricto.
+- No se rebajan los requisitos legales: las obras PD deben contar con revisión de derechos aplicable a Brasil por capa; Common Voice/Mozilla sigue excluido de COMPRENSIÓN-30 por ser corpus de frases de voz, no narrativa.
+
+
+### Corrección de prueba del loader externo — 2026-12-07
+
+- La primera CI del nuevo loader validó correctamente la admisión positiva y el rechazo de paquetes dentro del repositorio. Un assert negativo falló únicamente por sensibilidad a mayúsculas del mensaje español (`Tag` frente a `tag`), no por admisión de datos.
+- Se ajustó la expresión regular de esa aserción a comparación insensible a mayúsculas. Nueva ejecución [47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312) en curso; todavía no se declara PASS.
+
+
+### Revalidación del loader externo — 2026-12-07
+
+- En la nueva ejecución [47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312), la etapa **Build and run the complete COMPRENSIÓN-30 test suite** terminó con `success`; el entrenamiento de la RNN 0.3.0 ya comenzó.
+- La ejecución independiente de Área 3 [47807286357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807286357) también está ejecutando build y pruebas automatizadas.
+- El paquete externo sigue siendo opcional y no está configurado en el workflow actual; el entrenamiento que se ejecute sin ese archivo seguirá informando `externalExamples=0`. La admisión estricta no se rebaja para fabricar ejemplos.
+
+
+### Resultado del reentrenamiento con loader integrado — 2026-12-07
+
+- Workflow [47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312) terminó `success`: **2.945/2.945 pruebas** y entrenamiento/calibración/evaluación RNN 0.3.0 completados.
+- Métricas idénticas al ciclo anterior porque no se configuró un paquete externo: 3.656 train, 1.496 calibration, 10.368 evaluación; `externalExamples=0`; evaluación débil 87,7411%; cobertura de evaluación 30/30 idiomas y 97/97 tags.
+- Nuevo reporte agregado: artifact ID `16054397298`, [descarga desde la ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312/artifacts/16054397298), retención 14 días.
+- La CI independiente de Área 3 [47807286357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807286357) terminó `success`.
+- Resultado: loader externo y sus defensas están probados; el entrenamiento narrativo sigue sin corpus externo real hasta que exista un paquete que supere el gate estricto y sea entregado al runner.
+## 2026-12-07 — integración transversal aprobada; admisión de corpus narrativo externo sigue pendiente
+
+- La integración transversal de Áreas 1, 2 y 3 [#47808337077](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47808337077) terminó **SUCCESS** sobre el HEAD `9e90e7ae53dc268d3a6334c43d6997ca9d07fa35`: build/typecheck independiente de las tres áreas, auditorías de 30 idiomas/97 variantes, suites unitarias y pruebas de integración cruzada completadas.
+- La integración específica DATA-30 → COMPRENSIÓN-30 [#47808336876](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47808336876) también terminó **SUCCESS**. El intake auditado comprueba disponibilidad, integridad y estado de revisión de 30 idiomas/97 tags/194 slots; no convierte slots pendientes en corpus adquirido.
+- El entrenamiento RNN multitarea anterior [#47807231312](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807231312) terminó **SUCCESS** con 2.945 pruebas; evaluó 30 idiomas y 97 tags mediante etiquetas heurísticas débiles. En ese entrenamiento `externalExamples=0`: no se afirma que haya aprendido de corpus narrativos externos.
+- El loader privado `3/scripts/narrative-external-package-loader.mjs` exige JSONL fuera del repositorio, archivo regular no-symlink, límite de 128 MiB/100.000 registros, UTF-8 estricto, tags exactos del catálogo, derechos revisados por obra y por capa de anotación, y particiones por obra. Si no se configura `COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL`, la admisión es explícitamente cero.
+- El entrenamiento admite un paquete externo únicamente después de revisión real de derechos del texto, transcripción, obra subyacente y anotaciones; además exige split por obra sin fuga. No se reutiliza Common Voice como corpus narrativo: sus frases son datos de voz/texto, no anotaciones de personajes, eventos, causalidad o continuidad.
+- La ejecución RUNTIME-30 [#47808268438](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47808268438), intento 2, continúa ejecutándose sobre el commit `3a36d9904ec97dc8a75d62820d0b24b7f8b76998`: allowlist/trainer, creación del espacio temporal privado y OCR terminaron correctamente; adquisición/entrenamiento aún está `in_progress`. Los logs de GitHub no están disponibles mientras el paso sigue activo (BlobNotFound); no se inventan recuentos ni métricas.
+- El workflow de validación multiplataforma [#47808336879](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47808336879) completó QA principal, Ubuntu y Windows; macOS sigue en cola en la última consulta.
+- **Siguiente trabajo simultáneo:** (1) esperar y auditar el reporte de adquisición/entrenamiento RUNTIME-30, incluida limpieza; (2) preparar un paquete narrativo privado con derechos de anotación verificados y gold/weak-label claramente separados; (3) ampliar evaluación longitudinal de personajes, conocimiento, diálogo, cronología, causalidad y coherencia con particiones por obra; (4) mantener pruebas por variante sin transferir cobertura del idioma base.
+- Estado honesto: integración de software aprobada; entrenamiento RUNTIME-30 de la nueva tanda no finalizado; corpus narrativo externo COMPRENSIÓN-30 todavía no admitido. No declarar comprensión literaria ni 97 variantes entrenadas independientemente.

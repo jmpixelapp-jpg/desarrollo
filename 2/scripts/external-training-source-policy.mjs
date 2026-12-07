@@ -61,19 +61,48 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
 }
 
 /** Validate private prepared records again at the training boundary. */
-export function assertArea2CommonVoicePreparedRecords(records) {
+export function assertArea2CommonVoicePreparedRecords(records, { allowedTags } = {}) {
   assertArea2ExternalDatasetAllowed("mozilla-common-voice", "training");
   if (!Array.isArray(records) || records.length === 0) {
     throw new Error("Common Voice training requires a non-empty private prepared-record set.");
   }
+  if (!Array.isArray(allowedTags) || allowedTags.length !== 97 ||
+      allowedTags.some(tag => typeof tag !== "string" ||
+        !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/iu.test(tag)) ||
+      new Set(allowedTags).size !== 97) {
+    throw new Error("Common Voice training requires the complete, exact, unique 97-tag DATA-30 allowlist.");
+  }
+  const targetRegistryPath = resolve(dirname(fileURLToPath(import.meta.url)), "../data/source-corpus-intake/target-registry.json");
+  const targetRegistry = JSON.parse(readFileSync(targetRegistryPath, "utf8"));
+  if (targetRegistry?.schemaVersion !== "1.0.0" ||
+      targetRegistry?.registryId !== "AREA2-OWN-SOURCE-CORPUS-TARGETS-30-97" ||
+      targetRegistry?.purpose !== "target-configuration-only-no-corpus" ||
+      targetRegistry?.requiredLanguageCount !== 30 ||
+      targetRegistry?.requiredVariantCount !== 97 ||
+      !Array.isArray(targetRegistry.languages) || targetRegistry.languages.length !== 30) {
+    throw new Error("Common Voice training cannot verify the canonical DATA-30 target registry.");
+  }
+  const canonicalTags = targetRegistry.languages.flatMap(language => language.targetVariantTags ?? []);
+  if (canonicalTags.length !== 97 || new Set(canonicalTags).size !== 97 ||
+      canonicalTags.some(tag => typeof tag !== "string" || !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/iu.test(tag)) ||
+      canonicalTags.some((tag, index) => tag !== allowedTags[index])) {
+    throw new Error("Common Voice training allowlist does not exactly match the canonical DATA-30 97-tag registry.");
+  }
+  const allowedTagSet = new Set(canonicalTags);
   for (const record of records) {
+    const primaryLanguage = typeof record?.languageTag === "string"
+      ? record.languageTag.split("-")[0].toLowerCase() : "";
+    const expectedBaseLanguage = primaryLanguage === "nb" || primaryLanguage === "nn"
+      ? "no" : primaryLanguage;
     if (!record || record.datasetId !== "mozilla-common-voice" ||
         record.datasetVersion !== "v27.0" || record.license !== "cc0-1.0" ||
         record.textType !== "sentence" || record.audioIncluded !== false ||
         record.speakerMetadataIncluded !== false ||
-        typeof record.languageTag !== "string" || !record.languageTag.trim() ||
+        typeof record.languageTag !== "string" || !allowedTagSet.has(record.languageTag) ||
+        record.languageTagWasExplicit !== true || record.sourceLanguageCode !== record.languageTag ||
+        record.baseLanguage !== expectedBaseLanguage ||
         typeof record.text !== "string" || record.text.length === 0) {
-      throw new Error("Prepared record is outside the approved Common Voice v27.0 CC0 sentence-only schema.");
+      throw new Error("Prepared record is outside the approved Common Voice v27.0 CC0 exact-tag sentence-only schema.");
     }
     let url;
     try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Common Voice record has no valid source URL."); }

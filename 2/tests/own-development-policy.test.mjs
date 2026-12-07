@@ -16,7 +16,11 @@ import {
   evaluateCharacterNgramHoldout,
   main as prepareExternalTrainingMain
 } from "../scripts/prepare-external-training-corpus.mjs";
-import { assertArea2ExternalDatasetAllowed } from "../scripts/external-training-source-policy.mjs";
+import {
+  assertArea2ExternalDatasetAllowed,
+  assertArea2CommonVoicePreparedRecords
+} from "../scripts/external-training-source-policy.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 import {
   auditCommonVoiceLocaleIntake,
   runCommonVoiceLocaleIntakeCli
@@ -117,6 +121,50 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
   for (const retiredFile of RETIRED_EXTERNAL_CORPUS_TEST_FILES) {
     assert.equal(names.has(retiredFile), false, retiredFile + " no debe ejecutarse en la suite global");
   }
+});
+
+test("Common Voice training requires the complete 97-tag catalog and rejects non-target tags", async () => {
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const allowedTags = catalog.targets.map(target => target.languageTag);
+  assert.equal(allowedTags.length, 97);
+  const valid = {
+    datasetId: "mozilla-common-voice",
+    datasetVersion: "v27.0",
+    license: "cc0-1.0",
+    textType: "sentence",
+    audioIncluded: false,
+    speakerMetadataIncluded: false,
+    languageTag: "en-US",
+    languageTagWasExplicit: true,
+    sourceLanguageCode: "en-US",
+    baseLanguage: "en",
+    text: "sample text",
+    sourceUrl: "https://mozilladatacollective.com/datasets/example",
+    textSha256: "bc658c641ef71739fb9995bded59b21150bbff4367f6e4e4c7934b489b9d2c00"
+  };
+  assert.equal(assertArea2CommonVoicePreparedRecords([valid], { allowedTags }), true);
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([{ ...valid, languageTag: "en-XX", sourceLanguageCode: "en-XX" }], { allowedTags }),
+    /exact-tag sentence-only schema/u
+  );
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([{ ...valid, languageTagWasExplicit: false }], { allowedTags }),
+    /exact-tag sentence-only schema/u
+  );
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([valid]),
+    /complete, exact, unique 97-tag DATA-30 allowlist/u
+  );
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([valid], { allowedTags: ["en-US"] }),
+    /complete, exact, unique 97-tag DATA-30 allowlist/u
+  );
+  const forgedAllowlist = [...allowedTags];
+  forgedAllowlist[0] = "xx-ZZ";
+  assert.throws(
+    () => assertArea2CommonVoicePreparedRecords([valid], { allowedTags: forgedAllowlist }),
+    /does not exactly match the canonical DATA-30 97-tag registry/u
+  );
 });
 
 test("DATA-30 permits only the source-specific Common Voice and Wikisource intake paths", async () => {

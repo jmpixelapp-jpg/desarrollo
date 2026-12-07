@@ -3966,3 +3966,40 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La integración transversal #47759418803 seguía ejecutándose: las áreas 1 y 2, auditoría de paquetes de 30 idiomas, muestras originales e ingestión de recursos ya habían pasado; el build y las pruebas restantes de Área 3 e integración seguían pendientes.
 - El ciclo de adquisición y entrenamiento #47759372765 permanecía en estado pending sin job asignado al último chequeo. Por ello **no** se afirma que el entrenamiento de dos épocas haya ocurrido. El último entrenamiento real demostrado continúa siendo el ciclo de una época #47754018866.
 - El evaluador neuronal ya genera métricas de holdout por idioma en el reporte; la próxima lectura del ciclo nuevo debe revisar esas métricas, no solo el promedio global.
+
+
+### Entrenamiento real paralelo — activación desde la rama de trabajo (2026-12-07)
+
+- Se activó el workflow canónico de adquisición y entrenamiento privado RUNTIME-30 también para la rama de trabajo `area2/data184-common-voice-exact-tag-training-guard-20261207`, sin modificar ni escribir sobre `main`.
+- El workflow ahora hace checkout del ref que originó el evento. Conserva la allowlist versionada de 141 fuentes individuales, sus verificaciones por obra y el pipeline de entrenamiento de los tres motores propios.
+- La ejecución disparada por el commit `892d07be5d487820a3a5bcbab98b79abd80cb971` es [run 47805365436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805365436). En la primera consulta estaba `in_progress`; no se declara adquisición ni entrenamiento completado hasta revisar el reporte final.
+- El proceso usa almacenamiento temporal privado del runner y elimina textos/OCR/perfiles temporales al finalizar. La persistencia incremental depende de los tres secretos de almacenamiento cifrado; la última auditoría disponible mostró que estaban vacíos, por lo que no se afirma persistencia remota.
+- El ciclo entrenará los datos autorizados que pasen los guards por obra; el registro de 141 entradas no equivale a 141 adquisiciones exitosas en esta ejecución. El resultado debe confirmar fuentes adquiridas, idiomas, registros, métricas por idioma, cobertura neuronal y limitaciones del motor especialista.
+- Esta activación es independiente de la nueva CI de contratos de DATA-30/RUNTIME-30 y no altera el PR draft ni fusiona cambios a `main`.
+
+
+### RUNTIME-30 — corrección del contrato de evidencia y reintento de corpus externo (2026-12-07)
+
+- La suite completa de Área 1 encontró un fallo en `runtime30-engine-bundle.test.mjs`: el adaptador de perfil especialista emitía `sourceKind=authorized-statistical-profile`, mientras el contrato de inferencia de la prueba espera `runtime-observation` para las observaciones calculadas durante la petición. La prueba comprobaba 3 evidencias y recibió 0.
+- Se restauró `sourceKind=runtime-observation` exclusivamente para la evidencia inferida en tiempo de ejecución; la procedencia del checkpoint sigue enlazada por SHA-256 y los perfiles preentrenados permanecen candidatos distributivos, no parses revisados.
+- El reintento del workflow de adquisición/entrenamiento de fuentes autorizadas está activo: [47806045461](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47806045461). Compilación y validación de la allowlist en curso; no se contabilizan todavía descargas ni entrenamiento externo.
+- La ejecución anterior [47805365436](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47805365436) fue cancelada al iniciar el nuevo reintento; sus fuentes/entrenamiento no se cuentan como completados.
+- La matriz de Node 26 en Windows y Ubuntu pasó. La suite integrada del job de preflight falló únicamente en la prueba indicada; el macOS quedó pendiente en la última consulta. La corrección se encuentra en el commit `acaf99a03616ddf84791a51899a16968865b9acd` y requiere nueva validación.
+- Próximos pasos: confirmar suites completas tras la corrección; dejar terminar adquisición, entrenamiento y limpieza; publicar solo reportes agregados privados y verificar 30 idiomas/97 variantes sin afirmar cobertura de datos no adquiridos.
+
+
+## RUNTIME-30 — inventario verificable de adquisición y ciclo externo (2026-12-07)
+
+- El registro dedicado contiene **141 entradas** distribuidas en 30 idiomas base: 102 obras Markdown del repositorio CC0 con declaración de dominio público de EE. UU.; 31 sentence collectors Common Voice CC0; 7 obras Project Gutenberg con dominio público de EE. UU.; y 1 escaneo histórico con dominio público declarado en Indonesia.
+- La allowlist y el trainer compilaron y pasaron su verificación en workflow [47806045461](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47806045461). En la última consulta, la etapa de adquisición/entrenamiento privado seguía ejecutándose; no hay aún reporte final verificable de obras adquiridas, idiomas procesados ni métricas.
+- La función de adquisición procesa texto transitorio, valida SHA/host/licencia y ejecuta los tres motores. El reporte funcional separado no equivale por sí solo a entrenamiento; el ciclo de entrenamiento es el paso posterior del workflow.
+- Limitación de alcance: las 102 obras del repositorio y las 7 de Gutenberg declaran dominio público de EE. UU., no universal; el escaneo indonesio se limita a su jurisdicción indicada. No se deben describir como dominio público mundial ni redistribuir. Common Voice se limita al archivo CC0 sentence-collector exacto; no se adquiere audio ni datos de hablantes.
+- Próximo paso: obtener el resultado final del workflow y revisar `worksAcquired`, `languagesRuntimeValidated`, `statisticalNewSourceCount`, `neuralNewSourceCount`, métricas holdout y estados de capas; si falla o no concluye, informar el bloqueo sin atribuir entrenamiento completado.
+
+
+### Corrección de regresión del contrato de evidencia — 2026-12-07
+
+- La integración transversal [47807499209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47807499209) detectó tres aserciones obsoletas en `runtime30-language-specialist-engine.test.mjs`: los tests filtraban `sourceKind=authorized-statistical-profile`, pero el contrato vigente etiqueta observaciones calculadas en inferencia como `runtime-observation` y conserva la procedencia de preentrenamiento en `provenance`.
+- Se actualizaron las cuatro comprobaciones del test para exigir simultáneamente `runtime-observation` y la marca de procedencia `authorized-CC0-or-public-domain-corpus-pretraining`; no se cambió ni se debilitó el contrato de producción.
+- La nueva revisión de tests está en el commit `3a36d9904ec97dc8a75d62820d0b24b7f8b76998`; CI del nuevo HEAD pendiente.
+- La integración anterior pasó builds de las tres áreas, 1.316 pruebas de Área 2, 2.945 de Área 3 e integración real entre áreas; falló únicamente la suite de Área 1 con 3 asserts obsoletos (2.442 pass). No declarar integración completa hasta revalidar Área 1.

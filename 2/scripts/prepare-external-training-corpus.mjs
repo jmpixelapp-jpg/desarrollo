@@ -709,7 +709,7 @@ function parseArguments(argv) {
   if (args.help) return args;
   if (!["prepare", "train", "download-tatoeba-cc0", "prepare-common-voice-directory"].includes(args.mode) || !safeId(args.runId)) throw new Error("Modo o run-id inválido.");
   if (args.mode === "download-tatoeba-cc0") {
-    if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
+    if (args.inputs.length || !/^\\d{4}-\\d{2}-\\d{2}$/u.test(args.datasetVersion ?? "") || new Date(args.datasetVersion + "T00:00:00.000Z").toISOString().slice(0, 10) !== args.datasetVersion) throw new Error("Tatoeba exige --dataset-version con fecha ISO YYYY-MM-DD válida y no acepta --input.");
     return args;
   }
   if (args.mode === "prepare-common-voice-directory") {

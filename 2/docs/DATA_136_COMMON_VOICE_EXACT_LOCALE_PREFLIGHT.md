@@ -3,6 +3,8 @@
 > **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
 
 
+**Estado de autorización — 6 de diciembre de 2026:** la política vigente [DATA-159](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y `PROJECT_PERMISSIONS.md` autoriza adquisición y uso de corpus externos cuando la licencia concreta lo permite. Common Voice v27.0 está admitido en el registro de fuentes de DATA-30 exclusivamente para texto de frases CC0-1.0, con manifiesto de licencia por locale exacto. Esta ficha es un preflight local de solo lectura; no es una descarga ni un recibo de importación. La autorización no sustituye la comprobación de la página/licencia de cada locale ni convierte estas frases en narrativa, originales propios o gold.
+
 **Área:** 2 — adquisición y preparación de fuentes auxiliares.  
 **Fecha:** 3 de diciembre de 2026.  
 **Estado:** implementado en rama; pendiente de CI sobre este HEAD y de ejecución con paquetes reales de Mozilla Data Collective.  

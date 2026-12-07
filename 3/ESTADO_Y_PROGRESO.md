@@ -1,3 +1,13 @@
+## 2026-12-07 — resultados RNN v0.6.0 y ajuste v0.7.0
+
+- Workflow #47813573614 completado correctamente; suite completa aprobada y entrenamiento RNN v0.6.0 finalizado.
+- DATA-77: 1.940 documentos, 3.656 ejemplos train, 1.496 calibration y 10.368 test; 0 ejemplos externos.
+- Evaluación weak-label v0.6.0: accuracy 58,401%, macro balanced accuracy 51,542%, macro-F1 36,373%. Recall positivo: character 10,53%, memory 17,54%, event 100%, dialogue 5,42%, reference 0%, temporal 100%, causal 0%, coherence 97,35%.
+- La ponderación completa con límite 32:1 sobrecorrigió varias cabezas: event y temporal predijeron demasiados positivos; F1 cayó. No es una mejora aceptable aunque la balanced accuracy subió ligeramente.
+- Nueva iteración v0.7.0: exponente 0,85 y límite 12:1, para equilibrar recall y precisión. Reporte schema 2.4.0. Se mantiene selección por macro balanced accuracy y macro-F1 sobre calibration.
+- Próximo paso: CI y nuevo entrenamiento. Comparar las ocho matrices de confusión, recall positivo y F1; no desplegar si la ganancia de recall viene acompañada de colapso de precisión.
+- Persisten 0 ejemplos externos en COMPRENSIÓN-30; el run externo de RUNTIME-30 es una línea separada. No se afirma gold humano ni producción.
+
 ## 2026-12-07 — RNN v0.6.0: ponderación inversa de clase limitada
 
 - El entrenamiento RNN v0.5.0 (#47813039535) terminó y pasó todas las pruebas. Sobre DATA-77: 1.940 documentos, 3.656 ejemplos train, 1.496 calibration y 10.368 test; 0 ejemplos externos.

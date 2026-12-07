@@ -213,15 +213,15 @@ test("admits CC0 with layer reviews and blocks CC-BY, NC/ND or excluded sources"
   assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([cc0,...train.slice(1)],{allowSyntheticTestData:true}));
   const ccBy=makeExternal("CC-BY-4.0");
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([ccBy,...train.slice(1)],{allowSyntheticTestData:true}),
-    /licencia no admitida/u);
+    /Corpus externo bloqueado/u);
   const nonCommercial=makeExternal("CC-BY-NC-4.0");
   nonCommercial.rightsManifest.rightsLayers[0].licenseId="CC-BY-NC-4.0";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([nonCommercial,...train.slice(1)],{allowSyntheticTestData:true}),
-    /licencia no admitida/u);
+    /Corpus externo bloqueado/u);
   const noDerivatives=makeExternal("CC-BY-ND-4.0");
   noDerivatives.rightsManifest.rightsLayers[0].licenseId="CC-BY-ND-4.0";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([noDerivatives,...train.slice(1)],{allowSyntheticTestData:true}),
-    /licencia no admitida/u);
+    /Corpus externo bloqueado/u);
   const mozilla=makeExternal();mozilla.provenance.sourceId="mozilla-common-voice";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /Corpus externo bloqueado/u);

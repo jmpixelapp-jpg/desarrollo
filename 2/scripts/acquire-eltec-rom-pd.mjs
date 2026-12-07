@@ -106,6 +106,20 @@ async function fetchText(url) {
   return Buffer.from(bytes);
 }
 
+async function mapLimit(items, limit, mapper) {
+  const results = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({length:Math.min(limit,items.length)},async()=>{
+    while (true) {
+      const index = next++;
+      if (index >= items.length) return;
+      results[index] = await mapper(items[index]);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const outputArg = args.find(value=>!value.startsWith("--"));
@@ -125,25 +139,30 @@ async function main() {
   const selected=metadataRows.filter(row=>Number.isInteger(row.firstEditionYear)&&row.firstEditionYear<=1928);
   const state=Object.fromEntries(SPLITS.map(split=>[split,[]]));
   const report={schemaVersion:"1.0.0",source:"ELTeC-rom-v0.9.0",pinnedCommit:ELTEC_COMMIT,collectionLicense:"CC-BY-4.0",rightsBasis:"public-domain",metadataRows:metadataRows.length,eligibleByYear:selected.length,documentsFetched:0,documentsAccepted:0,documentsQuarantined:0,examplesBySplit:{train:0,dev:0,test:0},quarantinedReasons:{},rawTextIncluded:false};
-  for (const row of selected) {
+  const documentResults = await mapLimit(selected,4,async row => {
     const url=ELTEC_BASE+"/level1/"+row.filename+".xml";
     try {
       const bytes=await fetchText(url);
       if (bytes.byteLength>MAX_XML_BYTES) throw new Error("XML exceeds 12 MiB");
       const xml=bytes.toString("utf8");
-      if (!/<TEI\b[\s\S]*?xml:lang="ro"/iu.test(xml)) throw new Error("TEI language is not Romanian");
+      if (!/<TEI\\b[\\s\\S]*?xml:lang="ro"/iu.test(xml)) throw new Error("TEI language is not Romanian");
       const rows=buildContinuationRows({xml,metadata:row});
-      report.documentsFetched++;
       if (!rows.length) throw new Error("No usable public-domain paragraphs after extraction");
-      const split=rows[0].provenance.split;
-      state[split].push(...rows);
-      report.documentsAccepted++;
-      report.examplesBySplit[split]+=rows.length;
+      return {row,rows,split:rows[0].provenance.split};
     } catch (error) {
-      report.documentsQuarantined++;
-      const reason=error?.message??String(error);
-      report.quarantinedReasons[reason]=(report.quarantinedReasons[reason]??0)+1;
+      return {row,error:error?.message??String(error)};
     }
+  });
+  for (const result of documentResults) {
+    if (result.error) {
+      report.documentsQuarantined++;
+      report.quarantinedReasons[result.error]=(report.quarantinedReasons[result.error]??0)+1;
+      continue;
+    }
+    report.documentsFetched++;
+    report.documentsAccepted++;
+    state[result.split].push(...result.rows);
+    report.examplesBySplit[result.split]+=result.rows.length;
   }
   if (!report.documentsAccepted) throw new Error("No ELTeC-rom documents passed the PD/TEI gate.");
   await mkdir(outputDir,{recursive:true,mode:0o700});

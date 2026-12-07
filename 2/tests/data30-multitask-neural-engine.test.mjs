@@ -166,6 +166,19 @@ test("evaluates all active objectives on held-out data without updating model pa
   assert.equal(JSON.stringify(checkpoint.model), before, "evaluation must not update parameters");
 });
 
+test("shuffles examples deterministically per epoch and task for reproducible training", () => {
+  const rows = [
+    ...examples,
+    ...examples.map((row, index) => ({ ...row, inputText: row.inputText + " extra-" + index }))
+  ];
+  const options = { epochs: 3, embeddingSize: 8, seed: "DATA30-shuffle-reproducibility" };
+  const first = trainData30MultiTask(rows, catalog, options);
+  const second = trainData30MultiTask(rows, catalog, options);
+  assert.equal(first.metadata.samplingStrategy, "deterministic-per-epoch-per-task-shuffle-with-cyclic-balancing");
+  assert.deepEqual(first.model, second.model);
+  assert.deepEqual(first.metrics, second.metrics);
+});
+
 test("updates shared neural parameters and emits a checkpoint with per-task losses", () => {
   const checkpoint = trainData30MultiTask(examples, catalog, {
     epochs: 12, embeddingSize: 12, learningRate: 0.04,

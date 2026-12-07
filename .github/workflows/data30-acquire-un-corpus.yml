@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - fix/data30-source-intake-20261206
     paths:
       - "2/scripts/acquire-un-parallel-corpus.mjs"
       - "2/scripts/import-un-parallel-translation.mjs"

@@ -87,10 +87,16 @@ async function writePrivate(path, value) {
 export async function acquireMultilingualClassics({ fetchImpl = globalThis.fetch, outputRoot = PRIVATE_ROOT } = {}) {
   assert(typeof fetchImpl === "function", "fetch implementation required");
   const catalog = await loadArea2SourceCorpusTargetCatalog();
-  const manifestBytes = await fetchText("manifest.json", fetchImpl);
-  const licenseBytes = await fetchText("LICENSE", fetchImpl);
+  const [manifestBytes, licenseBytes, readmeBytes, corpusBytes] = await Promise.all([
+    fetchText("manifest.json", fetchImpl), fetchText("LICENSE", fetchImpl),
+    fetchText("README.md", fetchImpl), fetchText("CORPUS.md", fetchImpl)
+  ]);
   const licenseText = new TextDecoder("utf-8", { fatal: true }).decode(licenseBytes);
-  assert(licenseText.includes("CC0 1.0 Universal") && licenseText.includes("all territories worldwide"), "pinned repository CC0 declaration could not be verified");
+  assert(licenseText.includes("CC0 1.0 Universal") && licenseText.includes("all territories worldwide"), "pinned repository CC0 legal text could not be verified");
+  const readmeText = new TextDecoder("utf-8", { fatal: true }).decode(readmeBytes);
+  const corpusText = new TextDecoder("utf-8", { fatal: true }).decode(corpusBytes);
+  assert(readmeText.includes("Content: CC0") && readmeText.includes("CC0%201.0"), "README does not explicitly declare the book content CC0");
+  assert(corpusText.includes("Each `.md` file") && corpusText.includes("US public-domain license declaration"), "corpus inventory does not declare per-book public-domain status");
   const manifestText = new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes);
   const manifest = JSON.parse(manifestText);
   const selected = selectEligibleBooks(manifest, new Set(catalog.targets.map(x => x.languageTag)));
@@ -142,6 +148,7 @@ export async function acquireMultilingualClassics({ fetchImpl = globalThis.fetch
     schemaVersion: "1.0.0", status: "ACQUIRED_SOURCE_PINNED_CC0_PD_LITERARY_DOCUMENTS",
     sourceRepository: SOURCE_REPOSITORY, sourceRevision: SOURCE_REVISION,
     sourceLicense: SOURCE_LICENSE, sourceManifestSha256: sha256(manifestBytes), sourceLicenseSha256: sha256(licenseBytes),
+    sourceReadmeSha256: sha256(readmeBytes), sourceCorpusInventorySha256: sha256(corpusBytes),
     targetRegistryId: catalog.catalogSource, targetBaseLanguageCount: 30, targetVariantCount: 97,
     manifestBooks: manifest.bookCount, manifestLocales: manifest.localeCount,
     selectedEligibleBooks: selected.length, acceptedDocuments: docs.length,

@@ -254,6 +254,27 @@ test("DATA-244 rejects invalid UTF-8 source bytes", async () => {
   );
 });
 
+test("DATA-244 handles a large collector without argument-stack overflow", async () => {
+  const fixture = makeFixture();
+  const lines = Array.from(
+    { length: 120000 },
+    (_, index) => "Sentence number " + index + " is distinct and ready for language training."
+  );
+  const content = lines.join("\n") + "\n";
+  const largeFixture = makeFixture(content);
+  const report = await prepareRuntime30ApprovedCommonVoiceCollectors({
+    allowlist: largeFixture.allowlist,
+    targetRegistry: TARGET_REGISTRY,
+    manifest: largeFixture.manifest,
+    limit: 1,
+    concurrency: 1
+  }, { fetchImpl: largeFixture.fetchImpl, strictCounts: true });
+  assert.equal(report.acceptedSentences, 120000);
+  assert.equal(report.sourceFilesPrepared, 1);
+  assert.equal(report.byExactLocale.en, 120000);
+  assert.equal(report.neuralTrainingPerformedByAdapter, false);
+});
+
 test("DATA-244 refuses to overwrite existing private staging", async t => {
   const fixture = makeFixture();
   const root = await mkdtemp(join(tmpdir(), "data244-existing-"));

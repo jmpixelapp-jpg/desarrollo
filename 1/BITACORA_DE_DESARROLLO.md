@@ -2875,3 +2875,13 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Validación de esta corrección: pendiente del CI y del siguiente ciclo de entrenamiento real; no atribuir al checkpoint anterior la nueva capacidad de vocabulario.
 - Privacidad y persistencia: el bundle de 68.909.204 bytes se creó en el directorio temporal privado y fue eliminado al finalizar el job; el log confirma que los secretos de almacenamiento privado no estaban configurados. Por tanto, el ciclo demostró entrenamiento y creación de checkpoints privados efímeros, pero **no persistencia remota duradera ni continuación entre ejecuciones**. Mantener esta limitación visible hasta configurar y probar el almacén cifrado.
 - Los 30 idiomas base no equivalen a las 97 variantes: la ejecución no certifica entrenamiento por variante regional. La validación gold independiente sigue ausente.
+
+
+## 2026-12-07 — vocabulario neuronal adaptativo por diversidad Unicode
+
+- A partir de la cobertura baja de caracteres distintos del entrenamiento real, se sustituyó el reparto fijo igualitario de plazas por un reparto determinista con cuota mínima por idioma y asignación adicional ponderada por raíz cuadrada de la diversidad de puntos de código observados.
+- El algoritmo limita cada cuota al inventario observado, mantiene la reserva `<unk>` y rellena plazas sobrantes por frecuencia global. No cambia todavía el esquema del checkpoint ni aumenta el máximo configurado.
+- Se agregó una prueba sintética con inglés, árabe y 200 caracteres CJK únicos: exige más plazas CJK que para alfabetos de menor cardinalidad y mantiene representación de los otros dos idiomas.
+- Se actualizó `docs/RUNTIME30_NEURAL_VOCABULARY_COVERAGE.md` con la motivación y los límites.
+- Commits: `fa83e32123944bd850a3ebd2336296aaae6afd0f` (motor), `ef5662ebaa46c71186201246666113aace40a562` (prueba), `aa556410315fc067fa498c546438d55936ed3e52` (documentación).
+- Pendiente: CI, revisión de compatibilidad y un nuevo ciclo real para comparar cobertura por idioma antes/después. No se cambia `main` ni se declara resuelta la brecha CJK.

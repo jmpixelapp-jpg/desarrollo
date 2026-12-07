@@ -225,8 +225,8 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.allThreeEnginesExecuted&&item.failureCount===0));
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses.idioms?.unavailable===1));
  assert.ok(report.runtimeEngineBundleChecks.every(item=>item.specialistLayerStatuses["cultural-pragmatics"]?.unavailable===1));
- assert.equal(report.withinWorkHoldoutEvaluation.method,"interleaved-16-contiguous-blocks-reserving-every-fourth-block-with-boundary-preservation");
- assert.equal(report.withinWorkHoldoutEvaluation.scope,"same-source interleaved internal holdout; not independent external gold");
+ assert.equal(report.withinWorkHoldoutEvaluation.method,"source-specific holdout: interleaved blocks for legacy sources and four contiguous evaluation-only segments per whole-work ELTeC holdout novel");
+ assert.equal(report.withinWorkHoldoutEvaluation.scope,"ELTeC Romanian holdout novels are excluded entirely from training; legacy sources retain internal block holdout; not independent human gold");
  assert.equal(report.neuralModel.holdoutScope,"interleaved 25 percent of each same allowlisted literary work per language; each contiguous block evaluated as a separate sequence; internal diagnostic, not independent gold");
  assert.equal(report.withinWorkHoldoutEvaluation.status,"complete");
  assert.ok(report.limitations.some(item=>item.includes("every fourth block across 16 contiguous blocks")));

@@ -105,6 +105,53 @@ function codePointAt(text:string,index:number):string|undefined {
   const point=text.codePointAt(index);return point===undefined?undefined:String.fromCodePoint(point);
 }
 function wordLike(value:string|undefined):boolean { return !!value&&LETTER_MARK_NUMBER.test(value); }
+function validatePreparedUnits(snapshot:DocumentSnapshot,units:MultilingualSentenceSegmentationReport):void {
+  if(!units||units.version!=="0.1.0"||units.projectId!==snapshot.projectId||
+    units.documentId!==snapshot.documentId||units.revision!==snapshot.revision||
+    units.language!==snapshot.language||!Array.isArray(units.units)||!units.counts||
+    units.counts.units!==units.units.length||units.counts.utf16Units!==snapshot.text.length) {
+    throw new RangeError("La segmentación preparada debe pertenecer al snapshot exacto y conservar sus contadores.");
+  }
+  let previousEnd=0;
+  let terminal=0,lineBreak=0,documentEnd=0;
+  for(let index=0;index<units.units.length;index++) {
+    const unit=units.units[index];
+    const e=unit?.evidence;
+    if(!unit||unit.ordinal!==index||unit.language!==snapshot.language||
+      unit.unitId!==snapshot.language+":"+e?.start+":"+e?.end||
+      unit.status!=="orthographic-unit-not-proposition"||
+      !["terminal-punctuation","line-break","document-end"].includes(unit.boundaryKind)||
+      !e||e.projectId!==snapshot.projectId||e.documentId!==snapshot.documentId||
+      e.revision!==snapshot.revision||!Number.isSafeInteger(e.start)||
+      !Number.isSafeInteger(e.end)||e.start<previousEnd||e.end<=e.start||
+      e.end>snapshot.text.length||e.excerpt!==snapshot.text.slice(e.start,e.end)) {
+      throw new RangeError("La segmentación preparada contiene unidades fuera de orden o evidencia que no coincide con el snapshot exacto.");
+    }
+    const splits=(offset:number)=>offset>0&&offset<snapshot.text.length&&
+      snapshot.text.charCodeAt(offset-1)>=0xd800&&snapshot.text.charCodeAt(offset-1)<=0xdbff&&
+      snapshot.text.charCodeAt(offset)>=0xdc00&&snapshot.text.charCodeAt(offset)<=0xdfff;
+    if(splits(e.start)||splits(e.end))throw new RangeError("La segmentación preparada divide un par sustituto Unicode.");
+    previousEnd=e.end;
+    if(unit.boundaryAfter) {
+      const b=unit.boundaryAfter;
+      if(b.projectId!==snapshot.projectId||b.documentId!==snapshot.documentId||
+        b.revision!==snapshot.revision||!Number.isSafeInteger(b.start)||
+        !Number.isSafeInteger(b.end)||b.start<e.end||b.end<=b.start||
+        b.end>snapshot.text.length||b.excerpt!==snapshot.text.slice(b.start,b.end)||
+        splits(b.start)||splits(b.end)) {
+        throw new RangeError("El límite de segmento no coincide con el snapshot exacto.");
+      }
+    }
+    if(unit.boundaryKind==="terminal-punctuation")terminal++;
+    else if(unit.boundaryKind==="line-break")lineBreak++;
+    else documentEnd++;
+  }
+  if(units.counts.terminalPunctuationBoundaries!==terminal||
+    units.counts.lineBreakBoundaries!==lineBreak||
+    units.counts.documentEndBoundaries!==documentEnd) {
+    throw new RangeError("Los contadores de límites no coinciden con las unidades preparadas.");
+  }
+}
 function validate(snapshot:DocumentSnapshot):asserts snapshot is DocumentSnapshot&{language:Language} {
   if(!snapshot||typeof snapshot!=="object"||typeof snapshot.text!=="string"||
     typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||
@@ -120,10 +167,7 @@ export function scanMultilingualPronounReferenceCandidates(
 ):MultilingualPronounReferenceReport {
   validate(snapshot);
   const units=preparedUnits??segmentMultilingualSentenceUnits(snapshot);
-  if(units.projectId!==snapshot.projectId||units.documentId!==snapshot.documentId||
-    units.revision!==snapshot.revision||units.language!==snapshot.language) {
-    throw new RangeError("La segmentación preparada debe pertenecer al snapshot exacto.");
-  }
+  validatePreparedUnits(snapshot,units);
   const language=snapshot.language;
   const allowSubword=NO_SPACE_BOUNDARIES.has(language);
   const raw:Array<{kind:PronounReferenceKind;form:string;start:number;end:number;attachedKoreanParticle:boolean}>=[];

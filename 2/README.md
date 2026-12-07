@@ -26,6 +26,7 @@
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
 - [DATA-184 — adquisición fijada de pares de instrucción Aya](docs/DATA_184_AYA_PINNED_MULTILINGUAL_INSTRUCTION_INTAKE.md)
+- [DATA-186 — adquisición OASST1 train-only para pares humanos](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md)
 
 **Adquisición real DATA-184:** CI #47947731748 SUCCESS; 79.918 pares preparados en 26/30 idiomas base. Sin entrenamiento neuronal ni cobertura regional demostrada.
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)

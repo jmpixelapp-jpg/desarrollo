@@ -51,10 +51,29 @@ Solo se cuentan filas cuyo `language_code` se puede mapear a un idioma base exis
 
 La salida es un paquete privado de instrucción supervisada, no un checkpoint neuronal. La autorización específica vigente de RUNTIME-30 admite para entrenamiento externo únicamente CC0-1.0 o dominio público verificable por obra; por ello **Apache-2.0 de Aya no está admitida actualmente en el motor neuronal**. Aya queda en el ámbito DATA-30 como fuente auxiliar de desarrollo/preparación hasta que exista una modificación expresa de la política de licencias de RUNTIME-30. No se transfiere al motor ni se declara entrenamiento neuronal con Aya. El adaptador consumidor y su recibo siguen pendientes. El permiso transversal del proyecto no elimina los límites más específicos de cada pipeline.
 
+## Validación real — workflow #47947731748
+
+**Estado:** <badge>success</badge> — 7 de diciembre de 2026. Ejecución sobre el merge ref de PR #504; job privado completado y limpieza ejecutada.
+
+- Archivo descargado: 137.195.800 bytes.
+- SHA-256: `51baa85043b569ba117f41516b32d1b0e4e2647fb203a08933f98a556fb1fb06` — coincidencia exacta.
+- Revisión: `476abc28e9c61b77c600bd5239a3d007c583887d` — fijada.
+- Filas leídas: 202.362.
+- Pares preparados: **79.918**.
+- Rechazos: 118.720; duplicados de texto: 3.724.
+- Idiomas base observados: **26/30**.
+- Idiomas ausentes en esta fuente: `cs`, `he`, `no`, `ro`.
+- Variantes regionales explícitas: 0. Las 79.918 filas usan fallback de idioma base; no acreditan ninguna de las 97 variantes.
+- Rechazos por causa: 118.005 idioma fuera del catálogo; 704 posibles emails/teléfonos; 10 pares/esquemas inválidos; 1 documento superior a 1 MB.
+- Privacidad: `user_id` y demográficos no fueron leídos ni persistidos; filtro de emails/teléfonos aplicado.
+- El job terminó con éxito y eliminó `2/.private-training-corpus/aya-dataset`. No se subió corpus, texto, checkpoint ni artefacto público.
+
+**Interpretación:** se ha demostrado la descarga, verificación y preparación real de un corpus auxiliar Apache-2.0. No se ha ejecutado entrenamiento neuronal ni estadístico con estos pares, y no se ha integrado Aya en RUNTIME-30. La licencia Apache-2.0 sigue excluida por la política específica del motor.
+
 ## Validación y próximos pasos
 
-1. Esperar el workflow de adquisición real activado por la PR; confirmar SHA, filas, pares aceptados, distribución real de idiomas y exclusiones de privacidad.
-2. Ejecutar `npm --prefix 2 test` en CI y revisar las pruebas DATA-184.
+1. Ejecutar `npm --prefix 2 test` y confirmar el cierre de todas las suites de PR #504.
+2. Adquirir fuentes autorizadas adicionales que cubran `cs`, `he`, `no` y `ro`; no imputar estos cuatro idiomas a Aya.
 3. Si se desea integrar Aya en RUNTIME-30, primero debe cambiarse expresamente la política de licencias del motor; hoy Apache-2.0 está excluida.
 4. Desarrollar y validar un consumidor de pares supervisados en un motor que esté autorizado para Apache-2.0; no confundir preparación con entrenamiento.
 5. Mantener Aya separado de originales propios, corpus gold y runtime del producto.

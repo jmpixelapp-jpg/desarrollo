@@ -2381,3 +2381,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Descarga inicial sugerida: tags `he,nb-NO,nn-NO`, 235.13 MB en total según páginas oficiales.
 - No se ha ejecutado: no hay API key/consentimiento de cuenta disponibles en esta sesión. No declarar corpus adquirido hasta tener recibos.
 - Ficha: [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).
+
+## DATA-192 — downloader oficial MDC
+
+- Código: `scripts/download-common-voice-v27.mjs`; comando `npm run download:common-voice-27`.
+- Descarga vía API oficial MDC con clave del titular y aceptación de términos. Máximo 7 descargas por organización/día; SHA-256 y recibos privados.
+- No se ha ejecutado en esta sesión por falta de credenciales/consentimiento de cuenta. No contar descargas ni corpus hasta verificar recibos.
+- [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).

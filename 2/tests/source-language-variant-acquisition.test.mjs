@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   assessSourceLanguageVariant,
   resolveSourceLanguageVariantProfile,
-  SOURCE_LANGUAGE_VARIANT_ACQUISITION_VERSION
+  SOURCE_LANGUAGE_VARIANT_ACQUISITION_VERSION,
+  SOURCE_LANGUAGE_VARIANT_MIN_DISTINCT_CONTRAST_PAIRS
 } from "../dist/index.js";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 
@@ -92,6 +93,24 @@ test("no afirma una variante cuando el texto no contiene caracteres discriminant
   assert.equal(result.observedMarkerCount, 0);
 });
 
+test("requires two distinct contrast pairs before classifying Chinese regional orthography", () => {
+  assert.equal(SOURCE_LANGUAGE_VARIANT_MIN_DISTINCT_CONTRAST_PAIRS, 2);
+  for (const text of ["汉", "汉汉汉汉", "漢", "漢漢漢", "汉漢"]) {
+    const result = assessSourceLanguageVariant("zh", "zh-Hans-CN", text);
+    assert.equal(result.distinctContrastPairCount, 1, text);
+    assert.equal(result.status, "unverifiable", text);
+  }
+  const repeated = assessSourceLanguageVariant("zh", "zh-Hans-CN", "汉".repeat(40));
+  assert.equal(repeated.observedMarkerCount, 40);
+  assert.equal(repeated.distinctContrastPairCount, 1);
+  assert.equal(repeated.status, "unverifiable");
+  const simplified = assessSourceLanguageVariant("zh", "zh-Hans-CN", "汉语");
+  assert.equal(simplified.distinctContrastPairCount, 2);
+  assert.equal(simplified.status, "consistent");
+  const mixed = assessSourceLanguageVariant("zh", "zh-Hans-CN", "汉語");
+  assert.equal(mixed.distinctContrastPairCount, 2);
+  assert.equal(mixed.status, "mixed");
+});
 test("no inventa reglas regionales para las otras lenguas ni para aliases noruegos", () => {
   const english = resolveSourceLanguageVariantProfile("en", "en-GB");
   assert.equal(english.variantKind, "region");

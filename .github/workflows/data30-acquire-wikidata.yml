@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - work/data30-classifier-source-tag-consistency-20261207
     paths:
       - "2/scripts/acquire-wikidata-cc0.mjs"
       - "2/scripts/prepare-wikidata-semantic-relations.mjs"

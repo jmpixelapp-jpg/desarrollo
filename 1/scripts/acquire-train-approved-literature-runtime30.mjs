@@ -116,7 +116,7 @@ export async function getBytes(url,label,max=12*1024*1024,deps={}){
  // while the exact file remains reachable. Use curl only for that one pinned
  // host, with HTTPS-only redirects, a hard byte cap, final-host verification,
  // private temporary storage and unconditional cleanup.
- if(url.hostname==="upload.wikimedia.org"){
+ if(new URL(url).hostname==="upload.wikimedia.org"){
   let temporaryDirectory=null;
   try{
    let bytes,finalUrl;

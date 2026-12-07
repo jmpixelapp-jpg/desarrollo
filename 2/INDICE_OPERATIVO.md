@@ -445,3 +445,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - La evidencia se refiere a paquetes completos que contienen audio; el pipeline solo debe extraer `validated_sentences.tsv`, excluyendo audio y metadatos personales.
 - No se han descargado estos ocho paquetes ni se cuenta su contenido como corpus adquirido o entrenado.
 - Detalle e IDs oficiales: [DATA-185](docs/DATA_185_COMMON_VOICE_V27_ADDITIONAL_LOCALE_EVIDENCE_2026-12-07.md).
+
+
+## DATA-188 — corrección de contratos detectada por CI (2026-12-07)
+
+- Se corrigió la prueba de entrenamiento Common Voice para usar la allowlist real de 97 tags y todos los campos de procedencia exigidos por DATA-184/186.
+- Se corrigió la clasificación del perfil distributivo de corpus autorizado en RUNTIME-30; permanece provisional y no equivale a un parse revisado.
+- Las suites anteriores detectaron estos dos contratos rotos; la CI del nuevo head debe confirmar que las correcciones los resuelven.
+- Ficha: [DATA-188](docs/DATA_188_CI_CONTRACT_FIXES_2026-12-07.md).
+- No se descargó ni entrenó corpus externo en esta corrección.

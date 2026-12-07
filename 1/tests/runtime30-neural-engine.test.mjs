@@ -188,6 +188,18 @@ test("predicts Unicode code points and round-trips a private checkpoint", () => 
   assert.deepEqual(restored, checkpoint);
 });
 
+test("rejects invalid topK at neural engine construction rather than first inference", () => {
+  const checkpoint = trainRuntime30NeuralModel(docs, options);
+  for (const topK of [0, -1, 1.5, 33, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.throws(
+      () => new Runtime30NeuralEngine({ checkpoint, topK }),
+      /topK must be an integer between 1 and 32/,
+    );
+  }
+  assert.doesNotThrow(() => new Runtime30NeuralEngine({ checkpoint, topK: 1 }));
+  assert.doesNotThrow(() => new Runtime30NeuralEngine({ checkpoint, topK: 32 }));
+});
+
 test("exposes neural evidence to the common runtime contract without claiming semantic parsing", async () => {
   const checkpoint = trainRuntime30NeuralModel(docs, options);
   const engine = new Runtime30NeuralEngine({ checkpoint });

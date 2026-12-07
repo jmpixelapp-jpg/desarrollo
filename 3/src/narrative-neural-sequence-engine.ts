@@ -213,6 +213,16 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       throw new TypeError("Un offset de origen no puede identificar dos spans narrativos distintos.");
     }
   }
+  // Never infer within-chapter chronology from input array order. Dataset
+  // shuffling, shard concatenation, or parallel ingestion can change that order.
+  // If a chapter has multiple distinct spans, every span needs a source offset.
+  for (const chapters of groups.values()) {
+    for (const chunks of chapters.values()) {
+      if (chunks.size > 1 && [...chunks.values()].some(chunk => chunk.offset === undefined)) {
+        throw new TypeError("Los fragmentos múltiples de un capítulo requieren sequenceOffset para preservar el orden narrativo.");
+      }
+    }
+  }
   const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
     a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();

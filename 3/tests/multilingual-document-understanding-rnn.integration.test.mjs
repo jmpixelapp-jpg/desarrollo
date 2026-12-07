@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
+import { understandMultilingualProject } from "../dist/multilingual-project-understanding.js";
 
 const labels={
   character:["person","place"],memory:["first","recurring"],event:["event","non-event"],
@@ -99,6 +100,45 @@ test("connects all eight RNN heads to full-document analysis and returns persist
   assert.ok(next.neuralMemoryState);
   assert.ok(next.neuralMemoryState.processedChunks>report.neuralMemoryState.processedChunks);
 });
+test("carries recurrent state only across ordered chapters of the same narrative and exact locale",()=>{
+  const engine=trainedEngine();
+  const first=snapshot("es","Mara llegó al pueblo al amanecer. La plaza estaba vacía.");
+  first.documentId="chapter-1";
+  const second=snapshot("es","Mara recordó la conversación anterior y volvió a casa.");
+  second.documentId="chapter-2";
+  second.revision=2;
+  const report=understandMultilingualProject({
+    projectId:"rnn-integration",
+    neuralEngine:engine,
+    documents:[
+      {snapshot:first,narrativeId:"story-main",chapterOrder:1},
+      {snapshot:second,narrativeId:"story-main",chapterOrder:2}
+    ]
+  });
+  assert.equal(report.documents.length,2);
+  assert.equal(report.documents[0].neuralMemoryState?.chaptersSeen,1);
+  assert.equal(report.documents[1].neuralMemoryState?.chaptersSeen,2);
+  assert.ok(report.documents[1].neuralMemoryState.processedChunks>
+    report.documents[0].neuralMemoryState.processedChunks);
+});
+
+test("rejects ambiguous or out-of-order narrative memory assignments",()=>{
+  const engine=trainedEngine();
+  const first=snapshot("es","Mara llegó al pueblo.");
+  first.documentId="chapter-a";
+  const second=snapshot("es","Mara regresó a casa.");
+  second.documentId="chapter-b";
+  second.revision=2;
+  assert.throws(()=>understandMultilingualProject({
+    projectId:"rnn-integration",neuralEngine:engine,
+    documents:[{snapshot:first,narrativeId:"story-main"},{snapshot:second,narrativeId:"story-main",chapterOrder:2}]
+  }),/narrativeId y chapterOrder deben proporcionarse juntos/u);
+  assert.throws(()=>understandMultilingualProject({
+    projectId:"rnn-integration",neuralEngine:engine,
+    documents:[{snapshot:first,narrativeId:"story-main",chapterOrder:2},{snapshot:second,narrativeId:"story-main",chapterOrder:1}]
+  }),/orden editorial estrictamente creciente/u);
+});
+
 test("abstains when exact language or variant is absent from the training checkpoint",()=>{
   const report=understandMultilingualDocument(snapshot("en",'Mara said: “I will return because it is safe.” Later, she left.'),{
     neuralEngine:trainedEngine()

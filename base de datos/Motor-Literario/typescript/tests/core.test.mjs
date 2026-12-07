@@ -2476,6 +2476,8 @@ test("IndexedDB repara índices ausentes en object stores de una base anterior",
     const expected = [
       ["narrative-reference-repair-audits", "by-project"],
       ["narrative-reference-repair-pending", "by-project"],
+      ["narrative-neural-sequence-memory", "by-project"],
+      ["narrative-neural-sequence-memory", "by-project-narrative"],
       ["project-settings", "by-project"],
       ["language-profiles", "by-project"],
       ["language-profiles", "by-project-language"],

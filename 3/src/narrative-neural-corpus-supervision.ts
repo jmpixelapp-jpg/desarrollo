@@ -20,9 +20,8 @@ const SIGNALS: Readonly<Record<NarrativeNeuralTask, RegExp>> = Object.freeze({
   causal: /\b(?:because|therefore|since|so that|as a result|consequently|thus|hence|because of|due to|porque|por eso|por lo tanto|ya que|debido a|pues|car|donc|parce que|deshalb|weil|daher|perché|quindi|poiché|потому что|поэтому|так как|因为|因此|所以|由于|なぜなら|だから|ので|때문에|그러므로|क्योंकि|इसलिए|चूंकि|لأن|لذلك|بسبب|ஏனெனில்|ஆகவே)\b/iu,
   coherence: /\b(?:however|although|meanwhile|first|next|then|finally|also|in addition|on the other hand|nevertheless|but|yet|sin embargo|aunque|mientras|primero|después|luego|finalmente|además|por otra parte|mais|cependant|ensuite|toutefois|jedoch|währenddessen|zunächst|danach|allerdings|tuttavia|mentre|infine|inoltre|однако|затем|наконец|кроме того|但是|然而|与此同时|首先|接着|最后|また|しかし|その後|最後に|하지만|한편|먼저|그다음|फिर|हालांकि|इसके अलावा|لكن|ومع ذلك|ثم|أخيرا|இருப்பினும்|பின்னர்|முதலில்)\b/iu
 });
-function hasSignal(task: NarrativeNeuralTask, text: string, genre: string): boolean {
-  const dialogueGenre = /dialogue|dialog|conversation|diálogo|conversación|会話|对话|대화|حوار|உரையாடல்/iu.test(genre);
-  if ((task === "dialogue" || task === "character") && dialogueGenre) return true;
+function hasSignal(task: NarrativeNeuralTask, text: string, _genre: string): boolean {
+  // Genre metadata is not evidence that a character or dialogue occurs in this unit.
   return SIGNALS[task].test(text);
 }
 /** Explainable weak labels from project-owned original writing; never human/gold annotations. */

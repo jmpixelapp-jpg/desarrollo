@@ -54,10 +54,10 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
     !Number.isSafeInteger(s.revision)||s.revision<0||s.language==="und")throw new RangeError("Snapshot inválido.");
   const threshold=input.threshold??0.55;
   if(!Number.isFinite(threshold)||threshold<0||threshold>1)throw new RangeError("Umbral fuera de rango.");
-  const languageVariantSupported=!!s.variantTag&&input.engine.supportsLanguageVariant(s.language,s.variantTag);
-  const languageSupported=languageVariantSupported;
-  const variantSupported=languageVariantSupported;
-  const nextMemoryState=languageSupported&&variantSupported
+  const languageSupported=input.engine.supportsLanguage(s.language);
+  const variantSupported=!!s.variantTag&&input.engine.supportsLanguageVariant(s.language,s.variantTag);
+  const exactModelCoverage=languageSupported&&variantSupported;
+  const nextMemoryState=exactModelCoverage
     ? input.engine.advanceMemory(s.text,s.language,s.variantTag!,input.memoryState) : undefined;
   const ids=new Set<string>();
   const results=input.units.map(unit=>{
@@ -67,10 +67,10 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
     const evidence=Object.freeze({...unit.evidence});
     // Classify each evidence span with the narrative prefix up to that span.
     // This prevents later text from leaking into an earlier character/reference/event decision.
-    const evidenceMemoryState=languageSupported&&variantSupported
+    const evidenceMemoryState=exactModelCoverage
       ? input.engine.advanceMemory(s.text.slice(0,evidence.end),s.language,s.variantTag!,input.memoryState)
       : undefined;
-    const prediction=languageSupported&&variantSupported&&evidenceMemoryState
+    const prediction=exactModelCoverage&&evidenceMemoryState
       ? input.engine.predictFromMemoryState(unit.task,evidenceMemoryState,threshold)
       : Object.freeze({task:unit.task,label:"",confidence:0,alternatives:Object.freeze([]),
           modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:true});
@@ -80,7 +80,7 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
   const artifact=input.engine.exportArtifact();
   return Object.freeze({
     version:"0.2.0",projectId:s.projectId,documentId:s.documentId,revision:s.revision,
-    modelVersion:"sequence-"+artifact.version,languageSupported,variantSupported,
+    modelVersion:input.engine.memoryModelVersion,languageSupported,variantSupported,
     modelTrainingExamples:artifact.training.examplesSeen,modelProvenanceCounts:artifact.training.provenanceCounts,
     ...(nextMemoryState?{nextMemoryState}:{}),candidateCount:results.length,
     abstainedCount:results.filter(x=>x.prediction.abstained).length,productionEligible:false as const,

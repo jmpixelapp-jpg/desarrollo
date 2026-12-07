@@ -13,7 +13,6 @@ import {pipeline} from "node:stream/promises";
 import {Readable} from "node:stream";
 
 const RELEASE="v1.11";
-const RELEASE_API="https://api.github.com/repos/bltlab/mot/releases/tags/"+RELEASE;
 const README_URL="https://github.com/bltlab/mot/blob/main/README.md";
 const PAPER_URL="https://aclanthology.org/2022.lrec-1.224/";
 export const MOT_SOURCES=[
@@ -112,7 +111,7 @@ async function main(){
    report.documentsRead+=documentsRead;report.documentsUsed+=documentsUsed;report.examplesByLanguage[source.tag]={available:examples,selectedBySplit:selected};
    await rm(archive,{force:true});
    await rm(dest,{recursive:true,force:true});
-  }catch(error){report.languages[source.tag]={status:"quarantined",asset:source.asset,error:error?.message??String(error)};throw new Error("MOT acquisition failed for "+source.tag+": "+(error?.message??String(error)));}
+  }catch(error){report.languages[source.tag]={status:"quarantined",asset:source.asset,error:error?.message??String(error)};await writeFile(join(out,"MOT-V1.11-INTAKE-MANIFEST.json"),JSON.stringify(report,null,2)+"\n",{mode:0o600});throw new Error("MOT acquisition failed for "+source.tag+": "+(error?.message??String(error)));}
  }
  await writeFile(join(out,"MOT-V1.11-INTAKE-MANIFEST.json"),JSON.stringify(report,null,2)+"\n",{mode:0o600});
  process.stdout.write(JSON.stringify({status:"MOT_PD_CC_BY_4_0_MULTILINGUAL_ACQUISITION_READY",release:RELEASE,documentsRead:report.documentsRead,documentsUsed:report.documentsUsed,examplesByLanguage:report.examplesByLanguage,outputDirectory:out},null,2)+"\n");

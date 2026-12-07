@@ -496,3 +496,15 @@ test("reports actual locale-aware token coverage after reserving language and va
   assert.equal(report.sampledExamples,16);
   assert.ok(Math.abs(report.averageTokenCoverage-(30/64))<1e-12);
 });
+
+test("threads the exact locale through recurrent memory chunking",()=>{
+  const cjkTrain=train.map((item,index)=>({
+    ...item,text:"他走进房间然后关上门".repeat(4),language:"zh",variant:"zh-Hans",
+    provenance:{...item.provenance,workId:"cjk-memory-work-"+index}
+  }));
+  const model=NarrativeNeuralSequenceEngine.train(cjkTrain,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:7402
+  });
+  const state=model.advanceMemory("他走进房间然后关上门".repeat(8),"zh","zh-Hans");
+  assert.ok(state.processedChunks>1,"locale-aware segmentation must retain recurrent chunk boundaries");
+});

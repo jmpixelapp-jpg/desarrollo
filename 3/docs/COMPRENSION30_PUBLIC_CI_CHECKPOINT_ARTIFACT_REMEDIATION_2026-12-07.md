@@ -16,18 +16,19 @@ GitHub permite descargar artefactos de workflow a cualquier persona con acceso d
 
 ## Artefactos anteriores identificados
 
-Los siguientes seis artefactos están marcados por GitHub como no expirados, con vencimiento registrado el 6 de enero de 2027:
+Se verificaron siete artefactos descargables del workflow, marcados por GitHub como no expirados. Seis vencen el 6 de enero de 2027 y uno vence el 5 de enero de 2027:
 
 | Run | Artifact ID | Tamaño |
 |---|---:|---:|
 | [47752490093](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47752490093) | 16031076231 | 17.602 bytes |
+| [47652319162](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47652319162) | 15989081073 | 18.053 bytes |
 | [47753698906](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753698906) | 16031236670 | 17.600 bytes |
 | [47753736315](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753736315) | 16030904171 | 17.600 bytes |
 | [47753769939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753769939) | 16031635715 | 17.600 bytes |
 | [47753930540](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47753930540) | 16030448726 | 17.600 bytes |
 | [47754160958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47754160958) | 16030264912 | 17.600 bytes |
 
-Los seis artefactos se llaman `comprension30-neural-multitask` y corresponden al mismo workflow. Esta lista es la que devolvió el listado de artefactos para las ejecuciones exitosas localizadas en la rama activa; no se interpreta como inventario histórico universal de todo el repositorio.
+Los seis artefactos se llaman `comprension30-neural-multitask` y corresponden al mismo workflow. El artefacto 15989081073 pertenece a una ejecución anterior y también aparece como no expirado. Esta lista recoge siete IDs verificados en las ejecuciones inspeccionadas; no se interpreta como inventario histórico universal de todo el repositorio.
 
 ## Remediación implementada
 

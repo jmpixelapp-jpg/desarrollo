@@ -72,8 +72,10 @@ export function prepareNarrativeNeuralWeakExternalPackage(
   if (!Array.isArray(fragments) || fragments.length < 6 || fragments.length > 12500) {
     throw new RangeError("Se requieren entre 6 y 12.500 fragmentos narrativos externos.");
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/u.test(generatedAt) || !Number.isFinite(Date.parse(generatedAt))) {
-    throw new TypeError("generatedAt debe ser una fecha ISO válida.");
+  const generatedDate = typeof generatedAt === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(generatedAt)
+    ? new Date(generatedAt + "T00:00:00.000Z") : new Date(Number.NaN);
+  if (!Number.isFinite(generatedDate.getTime()) || generatedDate.toISOString().slice(0, 10) !== generatedAt) {
+    throw new TypeError("generatedAt debe ser una fecha ISO calendárica real (YYYY-MM-DD).");
   }
   const examples: NarrativeNeuralExternalExample[] = [];
   const counts: Record<NarrativeNeuralTask, number> = {

@@ -9,10 +9,7 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const registry = JSON.parse(await readFile(resolve(projectRoot, "data/source-corpus-intake/target-registry.json"), "utf8"));
 const catalog = {
   targets: registry.languages.flatMap(language =>
-    language.targetVariantTags.map(languageTag => ({
-      languageTag,
-      baseLanguage: language.baseLanguage
-    }))
+    language.targetVariantTags.map(languageTag => ({ languageTag, baseLanguage: language.baseLanguage }))
   )
 };
 const baseTag = base => catalog.targets.find(target =>
@@ -26,17 +23,22 @@ const regionalTag = catalog.targets.find(target =>
 if (!enTag || !esTag || !regionalTag) throw new Error("El catálogo DATA-30 real no tiene tags base/regionales requeridos para el fixture.");
 
 function fixtureRows() {
-  return TASKS.map((task, index) => {
-    const sourceLanguageTag = task === "regional-variant" ? regionalTag : (index % 2 ? enTag : esTag);
-    const targetLanguageTag = task === "regional-variant" ? regionalTag : (index % 2 ? enTag : esTag);
+  return TASKS.flatMap((task, index) => [0, 1].map((languageIndex) => {
+    const sourceLanguageTag = task === "regional-variant"
+      ? regionalTag
+      : (languageIndex === 0 ? enTag : esTag);
+    const targetLanguageTag = task === "regional-variant"
+      ? regionalTag
+      : (languageIndex === 0 ? enTag : esTag);
+    const id = index * 2 + languageIndex;
     return {
       task, sourceLanguageTag, targetLanguageTag,
-      inputText: "Entrada de fixture separada por objetivo " + index,
-      targetText: "Objetivo supervisado de fixture " + index,
+      inputText: "Entrada de fixture separada por objetivo " + id,
+      targetText: "Objetivo supervisado de fixture " + id,
       provenance: {
         rightsBasis: "CC0-1.0", sourceUrl: "https://example.org/source",
-        sourceId: "source-" + index, documentId: "document-" + index,
-        sha256: String(index + 1).padStart(64, "0"), rightsEvidence: "CC0 manifest",
+        sourceId: "source-" + id, documentId: "document-" + id,
+        sha256: String(id + 1).padStart(64, "0"), rightsEvidence: "CC0 manifest",
         split: "train"
       },
       supervision: {
@@ -46,7 +48,7 @@ function fixtureRows() {
         annotationSource: "Pinned source manifest"
       }
     };
-  });
+  }));
 }
 
 test("partial experimental mode requires all nine tasks and reports exact missing base/tag coverage", () => {
@@ -55,11 +57,11 @@ test("partial experimental mode requires all nine tasks and reports exact missin
   });
   assert.equal(result.status, "READY_FOR_EXPERIMENTAL_PARTIAL_TRAINING_NOT_FINAL");
   assert.equal(result.finalCompletion, false);
-  assert.equal(result.taskCounts["language-recognition"], 1);
+  assert.equal(result.taskCounts["language-recognition"], 2);
   assert.equal(result.missingBaseLanguages["language-recognition"].source.length, 28);
   assert.ok(result.missingExactTags["language-recognition"].source.includes(regionalTag));
   assert.equal(result.regionalVariantExactTagCount, 1);
-  assert.equal(result.supervisionStatusCounts["machine-derived"], 1);
+  assert.equal(result.supervisionStatusCounts["machine-derived"], 2);
 });
 
 test("strict mode rejects the same incomplete 30-language coverage", () => {

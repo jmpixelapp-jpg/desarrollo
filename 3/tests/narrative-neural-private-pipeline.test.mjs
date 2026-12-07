@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, stat, chmod, rm, readdir } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runPrivateExternalNarrativeTraining } from "../scripts/run-private-external-narrative-training.mjs";
+import { preparePrivateWeakPackage } from "../scripts/prepare-narrative-neural-weak-external-package.mjs";
 
 const permissions = {
   download: true, storage: true, processing: true, training: true,
@@ -119,6 +120,58 @@ test("runs the private Area-2-fragments to eight-task RNN pipeline without expos
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("uses human-reviewed annotations for calibration and test without persisting examples", async t => {
+  const root = await mkdtemp(join(tmpdir(), "comprension30-human-gold-"));
+  const corpusDir = join(root, "corpus");
+  const outputDir = join(root, "output");
+  const fixtureWeakDir = join(root, "fixture-weak");
+  await mkdir(corpusDir, { recursive: true, mode: 0o700 });
+  await mkdir(outputDir, { recursive: true, mode: 0o700 });
+  await mkdir(fixtureWeakDir, { recursive: true, mode: 0o700 });
+  t.after(() => rm(root, { recursive: true, force: true }));
+
+  const rows = fragments();
+  const sourceText = rows[0].text;
+  const fragmentsPath = join(corpusDir, "fragments.jsonl");
+  await writeFile(fragmentsPath, rows.map(row => JSON.stringify(row)).join("\n") + "\n", {
+    encoding: "utf8", mode: 0o600, flag: "wx"
+  });
+  const weakFixturePath = join(fixtureWeakDir, "weak-examples.jsonl");
+  const weakFixtureReport = join(fixtureWeakDir, "weak-report.json");
+  await preparePrivateWeakPackage(fragmentsPath, weakFixturePath, weakFixtureReport, "2026-12-07");
+  const examples = (await readFile(weakFixturePath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  for (const example of examples) {
+    if (example.provenance.split !== "train") {
+      example.annotationProvenance = {
+        ...example.annotationProvenance,
+        status: "source-annotation",
+        method: "human-native-speaker-annotation-review",
+        reviewerReference: "human-reviewer-" + example.provenance.split,
+        reviewedAt: "2026-12-07"
+      };
+    }
+  }
+  await writeFile(join(corpusDir, "examples.jsonl"), examples.map(example => JSON.stringify(example)).join("\n") + "\n", {
+    encoding: "utf8", mode: 0o600, flag: "wx"
+  });
+
+  const result = await runPrivateExternalNarrativeTraining({
+    corpusDir, outputDir, runId: "human-gold-001", generatedAt: "2026-12-07",
+    inputKind: "reviewed-examples",
+    config: { epochs: 1, hiddenSize: 12, tokenSize: 24, maxTokens: 64 }
+  });
+  assert.equal(result.labelQuality, "human-source-annotations-in-calibration-and-test");
+  assert.equal(result.goldCalibrationExamples, 32);
+  assert.equal(result.goldTestExamples, 32);
+  assert.equal(result.weakTrainExamples, 128);
+  assert.equal(result.productionEligible, false);
+  assert.equal(result.weakPackagePersisted, false);
+  assert.equal(result.files.weakPackage, "not-generated");
+  const reviewReport = await readFile(join(outputDir, result.files.weakReport), "utf8");
+  assert.equal(reviewReport.includes(sourceText), false);
+  assert.equal((await readdir(outputDir)).some(name => name.endsWith("examples.jsonl")), false);
 });
 
 test("rejects private corpus files readable by group or other users", async () => {

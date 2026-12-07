@@ -108,9 +108,8 @@ export function compareNarrativeActionClaims(
         typeof item.id !== "string" || !item.id.trim() || ids.has(item.id) ||
         item.kind !== "action" || typeof item.action !== "string" || !item.action.trim() ||
         !["affirmed", "negated"].includes(item.polarity) ||
-        !validEvidence(item.evidence) || !validEvidence(item.actionEvidence) ||
-        item.evidence.documentId !== item.actionEvidence.documentId ||
-        item.evidence.revision !== item.actionEvidence.revision ||
+        !validEvidence(item.evidence) ||
+        !evidenceMatchesObservation(item.actionEvidence, item) ||
         (item.grammaticalSubjectCandidate !== undefined &&
           !evidenceMatchesObservation(item.grammaticalSubjectCandidate.evidence, item)) ||
         (item.grammaticalObjectCandidate !== undefined &&

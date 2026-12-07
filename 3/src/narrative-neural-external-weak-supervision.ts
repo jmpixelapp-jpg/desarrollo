@@ -1,0 +1,205 @@
+import {
+  NarrativeNeuralExternalExample,
+  NarrativeNeuralExternalRightsLayer,
+  validateNarrativeNeuralRightsReviewedExternalPackage
+} from "./narrative-neural-external-package.js";
+import { hasNarrativeWeakSignal } from "./narrative-neural-corpus-supervision.js";
+import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
+import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "./narrative-neural-sequence-engine.js";
+
+const PROJECT_RIGHTS_URL = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/PROJECT_PERMISSIONS.md";
+const PROJECT_ANNOTATION_LICENSE = "project-owned-internal" as const;
+const WEAK_LABEL_METHOD = "COMPRENSION-30 deterministic multilingual lexical/structural weak supervision v1; automated, not human-reviewed, never gold";
+
+type SourceRightsManifest = Omit<
+  NarrativeNeuralExternalExample["rightsManifest"],
+  "annotationLicenseId" | "rightsLayers"
+> & {
+  readonly rightsLayers: readonly NarrativeNeuralExternalRightsLayer[];
+};
+
+export interface NarrativeNeuralExternalRawFragment {
+  readonly id: string;
+  readonly text: string;
+  readonly genre: string;
+  readonly language: string;
+  readonly variant: string;
+  readonly provenance: NarrativeNeuralExternalExample["provenance"];
+  readonly continuity: NonNullable<NarrativeNeuralExternalExample["continuity"]>;
+  readonly rightsManifest: SourceRightsManifest;
+  readonly variantReview?: NarrativeNeuralExternalExample["variantReview"];
+}
+
+export interface NarrativeNeuralWeakPackageReport {
+  readonly status: "weak-package-prepared";
+  readonly sourceFragments: number;
+  readonly examples: number;
+  readonly examplesByTask: Readonly<Record<NarrativeNeuralTask, number>>;
+  readonly labelDistributionByTask: Readonly<Record<NarrativeNeuralTask, { readonly signalPresent: number; readonly signalAbsent: number }>>;
+  readonly labelQuality: "weak-not-human-gold";
+  readonly sourceTextPersistedByThisFunction: false;
+  readonly limitations: readonly string[];
+}
+
+/** Builds eight explicitly weak, project-owned labels per licensed source fragment. */
+export function prepareNarrativeNeuralWeakExternalPackage(
+  fragments: readonly NarrativeNeuralExternalRawFragment[],
+  generatedAt: string
+): {
+  readonly examples: readonly NarrativeNeuralExternalExample[];
+  readonly report: NarrativeNeuralWeakPackageReport;
+} {
+  if (!Array.isArray(fragments) || fragments.length < 6 || fragments.length > 12500) {
+    throw new RangeError("Se requieren entre 6 y 12.500 fragmentos narrativos externos.");
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(generatedAt) || !Number.isFinite(Date.parse(generatedAt))) {
+    throw new TypeError("generatedAt debe ser una fecha ISO válida.");
+  }
+  const examples: NarrativeNeuralExternalExample[] = [];
+  const counts: Record<NarrativeNeuralTask, number> = {
+    character: 0, memory: 0, event: 0, dialogue: 0,
+    reference: 0, temporal: 0, causal: 0, coherence: 0
+  };
+  const labelDistribution: Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }> = {
+    character: { signalPresent: 0, signalAbsent: 0 }, memory: { signalPresent: 0, signalAbsent: 0 },
+    event: { signalPresent: 0, signalAbsent: 0 }, dialogue: { signalPresent: 0, signalAbsent: 0 },
+    reference: { signalPresent: 0, signalAbsent: 0 }, temporal: { signalPresent: 0, signalAbsent: 0 },
+    causal: { signalPresent: 0, signalAbsent: 0 }, coherence: { signalPresent: 0, signalAbsent: 0 }
+  };
+  const fragmentIds = new Set<string>();
+  for (let index = 0; index < fragments.length; index += 1) {
+    const fragment = fragments[index]!;
+    if (!fragment || typeof fragment.id !== "string" || !fragment.id.trim() ||
+        fragmentIds.has(fragment.id) || typeof fragment.text !== "string" || !fragment.text.trim() ||
+        typeof fragment.genre !== "string" || typeof fragment.language !== "string" || !fragment.language.trim() ||
+        typeof fragment.variant !== "string" || !fragment.variant.trim() ||
+        !fragment.provenance || fragment.provenance.origin !== "external-corpus" ||
+        fragment.provenance.rightsVerified !== true ||
+        fragment.continuity?.continuityId !== fragment.provenance.workId ||
+        !Number.isSafeInteger(fragment.continuity.sequenceIndex) || fragment.continuity.sequenceIndex < 0 ||
+        (fragment.continuity.sequenceOffset !== undefined &&
+          (!Number.isSafeInteger(fragment.continuity.sequenceOffset) || fragment.continuity.sequenceOffset < 0)) ||
+        !fragment.rightsManifest || !Array.isArray(fragment.rightsManifest.rightsLayers) ||
+        fragment.rightsManifest.rightsLayers.some((layer: NarrativeNeuralExternalRightsLayer) => layer.layer === "annotation")) {
+      throw new TypeError("Fragmento externo o procedencia/continuidad inválidos en índice " + index + ".");
+    }
+    fragmentIds.add(fragment.id);
+    const purpose = fragment.provenance.split === "train" ? "training" :
+      fragment.provenance.split === "calibration" ? "calibration" :
+      fragment.provenance.split === "test" ? "evaluation" : undefined;
+    if (!purpose) throw new TypeError("Partición train/calibration/test requerida por fragmento.");
+    const annotationLayer: NarrativeNeuralExternalRightsLayer = Object.freeze({
+      layer: "annotation",
+      licenseId: PROJECT_ANNOTATION_LICENSE,
+      evidenceUrl: PROJECT_RIGHTS_URL,
+      rightsReview: Object.freeze({
+        status: "approved",
+        reviewerReference: "project-owner-authorized-weak-supervision",
+        reviewedAt: generatedAt,
+        method: "Project-owned automated annotation rights review under repository permissions",
+        jurisdiction: fragment.rightsManifest.jurisdiction,
+        evidenceUrl: PROJECT_RIGHTS_URL
+      }),
+      permissions: Object.freeze({
+        download: true, storage: true, processing: true, training: true,
+        evaluation: true, commercialUse: true, redistribution: false
+      }),
+      attributionRequired: false
+    });
+    const rightsManifest = Object.freeze({
+      ...fragment.rightsManifest,
+      annotationLicenseId: PROJECT_ANNOTATION_LICENSE,
+      rightsLayers: Object.freeze([...fragment.rightsManifest.rightsLayers, annotationLayer])
+    });
+    for (const task of Object.keys(counts) as NarrativeNeuralTask[]) {
+      const signalPresent = hasNarrativeWeakSignal(task, fragment.text, fragment.genre);
+      const label = signalPresent ? "signal-present" : "signal-absent";
+      if (signalPresent) labelDistribution[task].signalPresent += 1;
+      else labelDistribution[task].signalAbsent += 1;
+      const example: NarrativeNeuralExternalExample = Object.freeze({
+        id: fragment.id + ":" + task,
+        task,
+        text: fragment.text,
+        label,
+        language: fragment.language,
+        variant: fragment.variant,
+        provenance: Object.freeze({ ...fragment.provenance, purpose }),
+        continuity: Object.freeze({ ...fragment.continuity }),
+        rightsManifest,
+        ...(fragment.variantReview ? { variantReview: fragment.variantReview } : {}),
+        annotationProvenance: Object.freeze({
+          status: "weak",
+          method: WEAK_LABEL_METHOD,
+          licenseId: PROJECT_ANNOTATION_LICENSE,
+          rightsVerified: true,
+          rightsEvidenceUrl: PROJECT_RIGHTS_URL,
+          reviewerReference: "automated-weak-supervision-v1",
+          reviewedAt: generatedAt
+        })
+      });
+      examples.push(example);
+      counts[task] += 1;
+    }
+  }
+  const accepted = validateNarrativeNeuralRightsReviewedExternalPackage(examples);
+  const splitWorks = new Map<string, Set<string>>();
+  const chaptersBySplitAndWork = new Map<string, Map<string, Set<number>>>();
+  for (const example of accepted) {
+    const split = example.provenance.split;
+    const workId = example.provenance.workId;
+    const works = splitWorks.get(split) ?? new Set<string>();
+    works.add(workId);
+    splitWorks.set(split, works);
+    const byWork = chaptersBySplitAndWork.get(split) ?? new Map<string, Set<number>>();
+    const chapters = byWork.get(workId) ?? new Set<number>();
+    chapters.add(example.continuity!.sequenceIndex);
+    byWork.set(workId, chapters);
+    chaptersBySplitAndWork.set(split, byWork);
+  }
+  for (const split of ["train", "calibration", "test"]) {
+    if (!splitWorks.has(split)) throw new RangeError("Falta la partición narrativa " + split + ".");
+    const incomplete = [...chaptersBySplitAndWork.get(split)!.values()].filter(chapters => chapters.size < 2);
+    if (incomplete.length) throw new RangeError("Cada obra de " + split + " requiere al menos dos fragmentos ordenados.");
+  }
+  const trainWorks = splitWorks.get("train")!;
+  for (const split of ["calibration", "test"]) {
+    for (const workId of splitWorks.get(split)!) {
+      if (trainWorks.has(workId)) throw new RangeError("La obra " + workId + " no puede cruzar particiones.");
+    }
+  }
+  for (const workId of splitWorks.get("calibration")!) {
+    if (splitWorks.get("test")!.has(workId)) throw new RangeError("La obra " + workId + " no puede cruzar particiones.");
+  }
+  const trainingLabels = new Map<NarrativeNeuralTask, Set<string>>();
+  for (const example of accepted) {
+    if (example.provenance.split !== "train") continue;
+    const labels = trainingLabels.get(example.task) ?? new Set<string>();
+    labels.add(example.label);
+    trainingLabels.set(example.task, labels);
+  }
+  const underdetermined = NARRATIVE_NEURAL_SEQUENCE_TASKS.filter((task: NarrativeNeuralTask) =>
+    (trainingLabels.get(task)?.size ?? 0) < 2);
+  if (underdetermined.length) {
+    throw new RangeError("La supervisión débil no produce dos clases en train para: " + underdetermined.join(", ") + ".");
+  }
+  return Object.freeze({
+    examples: accepted,
+    report: Object.freeze({
+      status: "weak-package-prepared",
+      sourceFragments: fragments.length,
+      examples: accepted.length,
+      examplesByTask: Object.freeze(counts),
+      labelDistributionByTask: Object.freeze(Object.fromEntries(
+        Object.entries(labelDistribution).map(([task, distribution]) => [task, Object.freeze(distribution)])
+      ) as Record<NarrativeNeuralTask, { signalPresent: number; signalAbsent: number }>),
+      labelQuality: "weak-not-human-gold",
+      sourceTextPersistedByThisFunction: false,
+      limitations: Object.freeze([
+        "Las etiquetas se generan mediante señales léxicas/estructurales débiles y no son anotaciones humanas gold.",
+        "El validador exige una licencia que permita explícitamente entrenamiento, evaluación y uso comercial, con revisión jurídica independiente por capa.",
+        "Los fragmentos deben proceder de un corpus privado autorizado y llevar particiones por obra completas.",
+        "Las métricas obtenidas con estas etiquetas miden concordancia weak-label, no comprensión narrativa humana."
+      ])
+    })
+  });
+}

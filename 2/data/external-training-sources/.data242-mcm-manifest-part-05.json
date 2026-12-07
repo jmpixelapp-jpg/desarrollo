@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "runtime30-approved-mcm",
+  "part": 5,
+  "offset": 32,
+  "repository": "tideswellgroup/multilingual-classics-markdown",
+  "commitSha": "9b46e42725b2a7409d057eed93498682a3801099",
+  "treeSha": "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4",
+  "files": [
+    {
+      "sourceId": "mcm-add-es-a59ce3ce",
+      "path": "books/es-MX/Amado Nervo/Perlas negras.md",
+      "languageBase": "es",
+      "locale": "es-MX",
+      "gitBlobSha1": "8143141e1c92a9e62a9cdd0914af3a0e50a9ede4",
+      "sizeBytes": 34687
+    },
+    {
+      "sourceId": "mcm-add-es-486a12c2",
+      "path": "books/es-MX/Heriberto Frías/Tomóchic.md",
+      "languageBase": "es",
+      "locale": "es-MX",
+      "gitBlobSha1": "062f848938d9872d0e398fd7a157bcb1990e290b",
+      "sizeBytes": 401029
+    },
+    {
+      "sourceId": "mcm-add-es-229df25f",
+      "path": "books/es-MX/Ignacio Manuel Altamirano/El Zarco.md",
+      "languageBase": "es",
+      "locale": "es-MX",
+      "gitBlobSha1": "1090d0156dbdc76cbbb29a627a057139347a2c18",
+      "sizeBytes": 305070
+    },
+    {
+      "sourceId": "mcm-add-fa-a93db48a",
+      "path": "books/fa/حافظ شیرازی/غزلیات.md",
+      "languageBase": "fa",
+      "locale": "fa",
+      "gitBlobSha1": "5409409e1c45bb2f3bf76dd9d2b667cf128d9edd",
+      "sizeBytes": 58367
+    },
+    {
+      "sourceId": "mcm-fa--",
+      "path": "books/fa/سعدی شیرازی/گلستان.md",
+      "languageBase": "fa",
+      "locale": "fa",
+      "gitBlobSha1": "bd503540a935bd3010930215d1a039acb7e57543",
+      "sizeBytes": 300900
+    },
+    {
+      "sourceId": "mcm-add-fa-b48321f6",
+      "path": "books/fa/عمر خیام/رباعیات.md",
+      "languageBase": "fa",
+      "locale": "fa",
+      "gitBlobSha1": "e7632780d1c5e21eba4c378a470f29ea312172c7",
+      "sizeBytes": 45736
+    },
+    {
+      "sourceId": "mcm-add-fr-776344f9",
+      "path": "books/fr-CA/Laure Conan/Angéline de Montbrun.md",
+      "languageBase": "fr",
+      "locale": "fr-CA",
+      "gitBlobSha1": "e301e904bfbfcef0b57d8aa2998d592d8d116486",
+      "sizeBytes": 273104
+    },
+    {
+      "sourceId": "mcm-add-fr-f803a136",
+      "path": "books/fr-CA/Philippe Aubert de Gaspé/Les Anciens Canadiens.md",
+      "languageBase": "fr",
+      "locale": "fr-CA",
+      "gitBlobSha1": "cc0c6bc66979d1cf2c1b343d12c935e2b37b2560",
+      "sizeBytes": 738652
+    }
+  ]
+}

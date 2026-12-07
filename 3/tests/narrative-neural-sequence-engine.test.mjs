@@ -8,6 +8,26 @@ function example(id,task,label,split="train",workId=id){
     provenance:{origin:"synthetic-test",sourceId:"sequence-fixture-v1",workId,release:"1.0.0",licenseId:"project-fixture",
       rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}};
 }
+function externalRightsFixture(){
+  const layer=(name)=>({
+    layer:name,licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/"+name,
+    permissions:{training:true,evaluation:true,commercialUse:true},
+    rightsReview:{status:"approved",reviewerReference:"fixture-reviewer",reviewedAt:"2026-12-07",
+      method:"fixture layer review",jurisdiction:"Brazil",evidenceUrl:"https://example.org/review/"+name}
+  });
+  return {
+    provider:"approved-pd-fixture",textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",
+    jurisdiction:"Brazil",permissions:{training:true,evaluation:true,commercialUse:true},
+    privacyReview:{status:"approved"},
+    rightsLayers:[{...layer("text"),licenseId:"public-domain"},{...layer("underlying-work"),licenseId:"public-domain"},
+      layer("transcription"),layer("annotation")]
+  };
+}
+function externalAnnotationFixture(){
+  return {status:"source-annotation",method:"fixture annotation",reviewerReference:"fixture-annotator",
+    reviewedAt:"2026-12-07",licenseId:"CC0-1.0",rightsVerified:true,
+    rightsEvidenceUrl:"https://example.org/rights/annotations"};
+}
 const train=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
   example(task+"-a",task,"class-a"),example(task+"-b",task,"class-b")
 ]);
@@ -126,10 +146,12 @@ test("routes external English specialist and project multilingual model by exact
   const externalExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("ext-"+task+"-a",task,"class-a"),language:"en",variant:"en",
       provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task+"-a",release:"1.0.0",licenseId:"public-domain",rightsVerified:true,
-        rightsEvidenceUrl:"https://example.org/rights/public-domain",purpose:"training",split:"train"}},
+        rightsEvidenceUrl:"https://example.org/rights/public-domain",purpose:"training",split:"train"},
+      rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()},
     {...example("ext-"+task+"-b",task,"class-b"),language:"en",variant:"en",
       provenance:{origin:"external-corpus",sourceId:"approved-pd-fixture",workId:"ext-"+task+"-b",release:"1.0.0",licenseId:"public-domain",rightsVerified:true,
-        rightsEvidenceUrl:"https://example.org/rights/public-domain",purpose:"training",split:"train"}}
+        rightsEvidenceUrl:"https://example.org/rights/public-domain",purpose:"training",split:"train"},
+      rightsManifest:externalRightsFixture(),annotationProvenance:externalAnnotationFixture()}
   ]);
   const projectExamples=[...train,...NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("project-es-"+task+"-a",task,"class-a"),language:"es",variant:"es-ES"},

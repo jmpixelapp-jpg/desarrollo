@@ -58,3 +58,23 @@ Al registrar este documento, la adquisición oficial y extracción seguían en c
 - El split dev/test de este piloto es interno por ID de alineación; después se debe añadir evaluación separada sobre el paquete oficial test/dev, con protocolo explícito y sin mezclarlo con entrenamiento.
 - Tras medir este piloto, aumentar gradualmente el tamaño de muestra y capacidad solo si tiempo, memoria y calidad retenida lo justifican.
 - Mantener en paralelo los flujos Tatoeba, literatura CC0, ELTeC/MOT/tamil, el motor de nueve objetivos y la validación de integración.
+
+## Resultado medido — run #47794917015
+
+<badge>CI SUCCESS</badge>
+
+La adquisición oficial y la ejecución completa del primer piloto finalizaron correctamente.
+
+- Filas alineadas examinadas: 11.365.709.
+- Muestra determinista: 120 filas alineadas.
+- Partición por ID alineado: 107 train, 5 dev, 8 test.
+- Ejemplos de traducción: 3.210 train, 150 dev, 240 test (30 direcciones entre seis idiomas).
+- Entrenamiento: una época, 3.210 actualizaciones, embedding 8, vocabulario 256.
+- Loss media de entrenamiento: 2,620476.
+- Dev: token accuracy 52,973 %, loss 3,017216, exact match 0 %.
+- Test: token accuracy 57,322 %, loss 2,767754, exact match 0 %.
+- Sin etiquetas no observadas en los splits.
+
+El resultado acredita adquisición real, preparación con pares paralelos source-annotated y actualización real de pesos para la tarea `translation`. **No acredita traducción correcta de frases completas**: exact match es 0 %, la evaluación es teacher-forced y el piloto es pequeño. Tampoco acredita comprensión semántica o razonamiento.
+
+El artefacto de la ejecución contiene manifiesto, hashes, splits, resultado de entrenamiento y checkpoint. El corpus original y los textos permanecen en el workspace privado del runner y no se publicaron como artefacto.

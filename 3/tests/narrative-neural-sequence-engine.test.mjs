@@ -295,3 +295,16 @@ test("retains repeated identical quotations at distinct offsets in narrative ord
   assert.equal(report.maximumContinuityDepth,16);
   assert.equal(report.meanContinuityDepth,8.5);
 });
+
+test("conditions the shared recurrent state on exact language and variant tags",()=>{
+  const multilingual=train.map((item,index)=>index===0?{...item,variant:"es-MX"}:item);
+  const model=NarrativeNeuralSequenceEngine.train(multilingual,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7301
+  });
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("es","es-MX"),true);
+  const text="Mara recordó la promesa y regresó al pueblo.";
+  const esEs=model.advanceMemory(text,"es","es-ES");
+  const esMx=model.advanceMemory(text,"es","es-MX");
+  assert.notDeepEqual(esEs.hiddenState,esMx.hiddenState);
+});

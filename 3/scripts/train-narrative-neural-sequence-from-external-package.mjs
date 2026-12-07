@@ -81,23 +81,40 @@ function assertNarrativeSequences(examples, split) {
   }
 }
 
+function assertNoWorkOverlap(left, right, label) {
+  const leftWorks = new Set(left.map(example => example.provenance.workId));
+  const overlap = [...new Set(right.map(example => example.provenance.workId))]
+    .filter(workId => leftWorks.has(workId));
+  if (overlap.length) throw new RangeError("Fuga " + label + " por obra: " + overlap.join(", ") + ".");
+}
+
 export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   const accepted = validateNarrativeNeuralPdCc0ExternalPackage(rows);
   const training = accepted.filter(example => example.provenance.split === "train");
+  const calibration = accepted.filter(example => example.provenance.split === "calibration");
   const holdout = accepted.filter(example => example.provenance.split === "test");
   if (training.length < 16 || training.length > 25000) {
     throw new RangeError("Se requieren entre 16 y 25.000 ejemplos externos de entrenamiento.");
+  }
+  if (calibration.length === 0 || calibration.length > 25000) {
+    throw new RangeError("Se requiere una partición de calibración independiente de entre 1 y 25.000 ejemplos.");
   }
   if (holdout.length === 0 || holdout.length > 25000) {
     throw new RangeError("Se requiere un holdout externo independiente de entre 1 y 25.000 ejemplos.");
   }
   assertAllTasks(countTasks(training, "train"), "train");
+  assertAllTasks(countTasks(calibration, "calibration"), "calibration");
   assertAllTasks(countTasks(holdout, "test"), "test");
   assertNarrativeSequences(training, "train");
+  assertNarrativeSequences(calibration, "calibration");
   assertNarrativeSequences(holdout, "test");
+  assertNoWorkOverlap(training, calibration, "train/calibration");
+  assertNoWorkOverlap(training, holdout, "train/test");
+  assertNoWorkOverlap(calibration, holdout, "calibration/test");
 
   const model = NarrativeNeuralSequenceEngine.train(training, config);
-  const evaluation = model.evaluate(holdout);
+  const calibrationMetrics = model.evaluate(calibration, "calibration");
+  const evaluation = model.evaluate(holdout, "test");
   const sourceSummaries = new Map();
   for (const example of accepted) {
     const manifest = example.rightsManifest;
@@ -129,11 +146,13 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
       languages: new Set(),
       variants: new Set(),
       trainExamples: 0,
+      calibrationExamples: 0,
       testExamples: 0
     };
     item.languages.add(example.language);
     item.variants.add(example.variant);
     if (example.provenance.split === "train") item.trainExamples += 1;
+    if (example.provenance.split === "calibration") item.calibrationExamples += 1;
     if (example.provenance.split === "test") item.testExamples += 1;
     sourceSummaries.set(key, item);
   }
@@ -147,13 +166,18 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
     schemaVersion: "comprension30-external-sequence-training-report-0.1.0",
     architecture: model.exportArtifact().architecture,
     modelVersion: model.exportArtifact().version,
-    examples: { total: accepted.length, train: training.length, test: holdout.length },
-    tasks: { train: countTasks(training, "train"), test: countTasks(holdout, "test") },
+    examples: { total: accepted.length, train: training.length, calibration: calibration.length, test: holdout.length },
+    tasks: {
+      train: countTasks(training, "train"),
+      calibration: countTasks(calibration, "calibration"),
+      test: countTasks(holdout, "test")
+    },
     languages: [...new Set(accepted.map(item => item.language))].sort(),
     variants: [...new Set(accepted.map(item => item.variant))].sort(),
     sourceCount: sources.length,
     sources,
     training: model.exportArtifact().training,
+    calibration: calibrationMetrics,
     evaluation,
     labelQuality: "external-weak-or-source-annotation-not-project-gold",
     productionEligible: false,

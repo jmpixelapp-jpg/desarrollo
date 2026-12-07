@@ -125,7 +125,7 @@ function sourceMetadata(source,acquired){
 }
 export function classifyRuntime30WorkSplit(source){
  if(source?.sourceType!=="eltec-rom-xml")return "within-work";
- const match=/^eltec-rom-rom(\\d{3})$/u.exec(String(source.sourceId??""));
+ const match=/^eltec-rom-rom(\d{3})$/u.exec(String(source.sourceId??""));
  if(!match)fail("ELTeC Romanian work source ID is not canonical.","SOURCE_MANIFEST_MISMATCH");
  return Number(match[1])%5===0?"whole-work-holdout":"whole-work-training";
 }

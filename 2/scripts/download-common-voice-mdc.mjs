@@ -56,6 +56,23 @@ export function validateCommonVoiceLocaleRecord(source, languageTag, datasetVers
   });
 }
 
+export function validateMdcDatasetDetails(details, attestation) {
+  if (!details || typeof details !== "object" || Array.isArray(details)) throw new TypeError("Ficha pública MDC inválida.");
+  if (details.id !== attestation.datasetId || details.datasetUrl !== attestation.datasetUrl ||
+      details.locale !== attestation.languageTag || details.licenseAbbreviation !== "CC0-1.0" ||
+      details.pricing?.isPaid !== false) {
+    throw new Error("La ficha MDC no coincide exactamente con locale, ID, URL, licencia CC0 o condición gratuita del registro DATA-30.");
+  }
+  const description = [details.name, details.shortDescription, details.longDescription, details.slug, details.version]
+    .filter(value => typeof value === "string").join(" ");
+  if (!/27\.0/u.test(description)) throw new Error("La ficha MDC no confirma el release v27.0.");
+  if (details.visibility && details.visibility !== "public") throw new Error("El dataset MDC no es público.");
+  return Object.freeze({
+    id: details.id, name: details.name, locale: details.locale,
+    licenseAbbreviation: details.licenseAbbreviation, isPaid: false
+  });
+}
+
 export function parseMdcDownloadMetadata(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError("Respuesta de descarga MDC inválida.");
   const url = new URL(value.downloadUrl);
@@ -71,12 +88,15 @@ export function parseMdcDownloadMetadata(value) {
       !/^[A-Za-z0-9._ -]+\.(?:tar\.gz|tgz)$/iu.test(value.filename)) {
     throw new Error("Nombre de archivo MDC no válido.");
   }
+  if (!["application/gzip", "application/x-gzip", "application/octet-stream"].includes(value.contentType)) {
+    throw new Error("MDC no entregó un contentType gzip reconocido.");
+  }
   if (typeof value.accessRecordId !== "string" || !value.accessRecordId.trim()) {
     throw new Error("MDC no devolvió accessRecordId.");
   }
   return Object.freeze({
     downloadUrl: url.href, sizeBytes, checksum: value.checksum.toLowerCase(),
-    filename: value.filename, accessRecordId: value.accessRecordId
+    filename: value.filename, contentType: value.contentType, accessRecordId: value.accessRecordId
   });
 }
 
@@ -176,6 +196,14 @@ async function downloadToFile(url, targetPath, expectedBytes) {
   if (info.size !== expectedBytes) throw new Error("El tamaño descargado no coincide con el tamaño publicado por MDC.");
 }
 
+async function requestDatasetDetails(attestation) {
+  const response = await fetch(MDC_API_BASE + "/datasets/" + encodeURIComponent(attestation.datasetId), {
+    method: "GET", headers: { Accept: "application/json" }
+  });
+  if (!response.ok) throw new Error("No se pudo verificar la ficha pública MDC (HTTP " + response.status + ").");
+  return validateMdcDatasetDetails(await response.json(), attestation);
+}
+
 async function requestDownloadMetadata(datasetId, apiKey) {
   const response = await fetch(MDC_API_BASE + "/datasets/" + encodeURIComponent(datasetId) + "/download", {
     method: "POST",
@@ -221,6 +249,7 @@ export async function acquireCommonVoiceLocale({ languageTag, datasetVersion = "
   await assertRegularFileOrAbsent(tsvPath);
   await assertRegularFileOrAbsent(receiptPath);
   await assertRegularFileOrAbsent(manifestPath, true);
+  const publicDataset = await requestDatasetDetails(attestation);
   const metadata = await requestDownloadMetadata(attestation.datasetId, apiKey);
   const archivePath = resolve(archiveDir, languageTag + ".tar.gz");
   const partialPath = archivePath + ".partial";
@@ -254,7 +283,8 @@ export async function acquireCommonVoiceLocale({ languageTag, datasetVersion = "
       datasetId: attestation.datasetId, datasetUrl: attestation.datasetUrl,
       languageTag: attestation.languageTag, baseLanguage: attestation.baseLanguage,
       release: attestation.release, license: attestation.license, verifiedAt: attestation.verifiedAt,
-      retrievedAt: new Date().toISOString(), archiveFilename: metadata.filename,
+      retrievedAt: new Date().toISOString(), datasetTitle: publicDataset.name,
+      publicDatasetVerifiedFree: publicDataset.isPaid === false, archiveFilename: metadata.filename,
       archiveSizeBytes: metadata.sizeBytes, archiveSha256,
       extractedMember: member, extractedTextBytes: extracted.stdout.byteLength, extractedTextSha256: tsvSha256,
       extractedTextPath: tsvPath, licenseManifestPath: manifestPath,

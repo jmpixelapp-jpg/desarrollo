@@ -31,7 +31,8 @@ permissions:
 
 concurrency:
   group: data30-eltec-rom-pd-${{ github.ref }}
-  cancel-in-progress: true
+  # Do not cancel expensive acquisition/training jobs when documentation or follow-up commits arrive.
+  cancel-in-progress: false
 
 jobs:
   acquire-and-train:

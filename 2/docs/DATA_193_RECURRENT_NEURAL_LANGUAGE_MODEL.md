@@ -31,3 +31,11 @@ Es un RNN pequeño de siguiente token, no un Transformer. Puede aprender regular
 2. Añadir minibatches, optimizador Adam, checkpoints y reanudación.
 3. Implementar atención causal y comparar contra el RNN en los mismos splits.
 4. Añadir evaluación humana nativa y pruebas semánticas/narrativas independientes.
+
+
+## Incidencia detectada y corregida en CI
+
+- Primera ejecución de la suite: falló la prueba de predicción/generación porque la validación del prompt rechazaba el token interno `<bos>` que el propio RNN inserta al iniciar el estado.
+- Corrección: ahora `runPrefix` permite `<bos>` únicamente en la posición inicial y sigue rechazando IDs reservados/invalidos dentro del prompt.
+- La compilación de TypeScript había pasado; la corrección se envió en el commit `0be5a319a1e4ab40c2b9b3c9292fcadaa4431616`.
+- Reejecución de CI: pendiente de resultado. No marcar la prueba como aprobada hasta ver la suite completa en verde.

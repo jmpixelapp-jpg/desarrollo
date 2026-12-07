@@ -90,20 +90,20 @@ export function assertArea2TatoebaCc0PreparedRecords(records) {
   const versions = new Set();
   for (const record of records) {
     if (!record || record.datasetId !== "tatoeba-cc0" ||
-        typeof record.datasetVersion !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/u.test(record.datasetVersion) ||
+        typeof record.datasetVersion !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u.test(record.datasetVersion) ||
         record.license !== "cc0-1.0" || record.textType !== "sentence" ||
         record.audioIncluded !== false || record.speakerMetadataIncluded !== false ||
         record.languageTagWasExplicit !== false ||
         typeof record.languageTag !== "string" || !record.languageTag ||
         record.languageTag !== record.baseLanguage ||
-        typeof record.sourceRecordId !== "string" || !/^\\d+$/u.test(record.sourceRecordId) ||
+        typeof record.sourceRecordId !== "string" || !/^[0-9]+$/u.test(record.sourceRecordId) ||
         typeof record.text !== "string" || !record.text.trim()) {
       throw new Error("Prepared Tatoeba record is outside the exact base-language CC0-only sentence schema.");
     }
     let url;
     try { url = new URL(record.sourceUrl); } catch { throw new Error("Prepared Tatoeba record has no valid sentence URL."); }
     if (url.protocol !== "https:" || url.hostname !== "tatoeba.org" ||
-        !/^\\/en\\/sentences\\/show\\/\\d+$/u.test(url.pathname) || url.search || url.hash ||
+        !(url.pathname.split("/").length === 5 && url.pathname.split("/")[1] === "en" && url.pathname.split("/")[2] === "sentences" && url.pathname.split("/")[3] === "show" && /^[0-9]+$/u.test(url.pathname.split("/")[4])) || url.search || url.hash ||
         url.pathname.split("/").at(-1) !== record.sourceRecordId) {
       throw new Error("Prepared Tatoeba sentence URL does not match its source sentence ID.");
     }

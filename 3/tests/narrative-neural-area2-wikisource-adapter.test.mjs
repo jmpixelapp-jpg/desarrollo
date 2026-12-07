@@ -88,6 +88,11 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.ok(prepared.examples.every(item=>item.annotationProvenance.status==="weak"));
   assert.ok(prepared.examples.every(item=>item.annotationProvenance.licenseId==="project-owned-internal"));
   assert.ok(prepared.examples.every(item=>item.rightsManifest.privacyReview.status==="approved"));
+  const layers=prepared.examples[0].rightsManifest.rightsLayers;
+  assert.ok(layers.some(layer=>layer.layer==="text"&&layer.platformVerification?.status==="exact-match"));
+  assert.ok(layers.some(layer=>layer.layer==="transcription"&&layer.platformVerification?.revisionId===200));
+  assert.ok(layers.some(layer=>layer.layer==="annotation"&&layer.ownershipAttestation?.project==="COMPRENSION-30"));
+  assert.ok(layers.some(layer=>layer.layer==="underlying-work"&&layer.rightsReview?.status==="approved"));
   assert.ok(prepared.examples.every(item=>item.continuity.continuityId==="the-old-bridge"));
   assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
   assert.equal(prepared.report.sourceRecords,records.length);

@@ -31,6 +31,15 @@ const seed=value=>Number.parseInt(hash(value).slice(0,8),16)>>>0;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const fail=message=>{throw new Error("DATA-30 Tatoeba CC0: "+message);};
 
+export function validateTatoebaArchiveListing(nameListing,verboseListing){
+ const names=String(nameListing).split(/\r?\n/u).filter(Boolean);
+ const details=String(verboseListing).split(/\r?\n/u).filter(Boolean);
+ if(names.length!==1||names[0]!==EXPORT_NAME)throw new Error("El archivo Tatoeba debe contener exclusivamente "+EXPORT_NAME+".");
+ if(details.length!==1||!details[0].startsWith("-")||!details[0].endsWith(" "+EXPORT_NAME))
+  throw new Error("La entrada Tatoeba debe ser un archivo regular; se rechazan enlaces y tipos especiales.");
+ return true;
+}
+
 function splitForId(id){const bucket=seed(id)%100;return bucket<90?"train":bucket<95?"dev":"test";}
 function wordSegments(text,tag){return [...new Intl.Segmenter(tag,{granularity:"word"}).segment(text)].filter(item=>item.isWordLike);}
 function shuffle(items,seedText){
@@ -124,8 +133,9 @@ async function main(){
  try{
   const archivePath=join(temp,"sentences_CC0.tar.bz2");
   await writeFile(archivePath,archive,{mode:0o600});
-  const entries=execFileSync("tar",["-tjf",archivePath],{encoding:"utf8",maxBuffer:1024*1024}).trim().split(/\r?\n/u).filter(Boolean);
-  if(entries.length!==1||entries[0]!==EXPORT_NAME)fail("archive must contain only "+EXPORT_NAME+"; received "+entries.join(", "));
+  const names=execFileSync("tar",["--quoting-style=escape","-tjf",archivePath],{encoding:"utf8",maxBuffer:1024*1024});
+  const details=execFileSync("tar",["--quoting-style=escape","-tvjf",archivePath],{encoding:"utf8",maxBuffer:1024*1024});
+  try{validateTatoebaArchiveListing(names,details);}catch(error){fail(error.message+" Listing: "+details.trim());}
   execFileSync("tar",["-xjf",archivePath,"-C",temp,"--no-same-owner","--no-same-permissions"],{stdio:"pipe"});
   const csvPath=join(temp,EXPORT_NAME),info=await stat(csvPath);
   if(!info.isFile()||info.size<=0||info.size>MAX_EXPORT_BYTES)fail("extracted CC0 export size is invalid.");

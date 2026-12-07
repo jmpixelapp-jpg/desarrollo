@@ -114,7 +114,7 @@ test("strict training admission accepts only PD/CC0 rights for every applicable 
  const valid=item("strict-valid");
  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([valid]).length,1);
  const missingLayers=item("strict-no-layers");delete missingLayers.rightsManifest.rightsLayers;
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missingLayers]),/derechos por capa/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([missingLayers]),/paquete estricto requiere licencia autorizada|derechos por capa/u);
  const ccBy=item("strict-cc-by");
  ccBy.provenance.licenseId="CC-BY-4.0";
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";

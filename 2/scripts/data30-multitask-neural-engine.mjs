@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const ENGINE_ID = "DATA30-SHARED-MULTITASK-NEURAL-ENGINE";
-export const ENGINE_VERSION = "0.3.0-dual-classification-heads-experimental";
+export const ENGINE_VERSION = "0.4.0-script-aware-character-ngram-classification-experimental";
 export const TASKS = Object.freeze([
   "language-recognition", "morphology", "syntax", "semantics", "context",
   "comprehension", "generation", "translation", "regional-variant"
@@ -31,6 +31,36 @@ export function tokenize(text, languageTag) {
     return [...segmenter.segment(text.normalize("NFC"))].filter(x => x.isWordLike || !/^\s+$/u.test(x.segment)).map(x => x.segment.toLocaleLowerCase(languageTag));
   }
   return text.normalize("NFC").match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu)?.map(x => x.toLocaleLowerCase(languageTag)) ?? [];
+}
+
+// Character n-grams preserve script and orthographic cues across languages that
+// do not use whitespace-delimited words (e.g. Chinese, Japanese and Thai).
+export function tokenizeClassification(text, languageTag = "und") {
+  if (typeof text !== "string" || !text.trim()) throw new Error("Cada ejemplo de clasificación requiere texto no vacío.");
+  const normalized = text.normalize("NFC").toLocaleLowerCase(languageTag);
+  const graphemes = typeof Intl.Segmenter === "function"
+    ? [...new Intl.Segmenter(languageTag, {granularity:"grapheme"}).segment(normalized)].map(x=>x.segment)
+    : Array.from(normalized);
+  const padded = ["^", ...graphemes, "$"];
+  const features = [];
+  for (let n=2;n<=4;n++) {
+    for (let i=0;i+n<=padded.length;i++) {
+      const gram=padded.slice(i,i+n).join("");
+      if (!/^\s+$/u.test(gram)) features.push("char"+n+":"+gram);
+    }
+  }
+  // Script indicators provide a robust low-data cue without claiming language identity.
+  const scripts = [
+    ["Latin",/\p{Script=Latin}/u],["Cyrillic",/\p{Script=Cyrillic}/u],
+    ["Arabic",/\p{Script=Arabic}/u],["Devanagari",/\p{Script=Devanagari}/u],
+    ["Bengali",/\p{Script=Bengali}/u],["Han",/\p{Script=Han}/u],
+    ["Hiragana",/\p{Script=Hiragana}/u],["Katakana",/\p{Script=Katakana}/u],
+    ["Hangul",/\p{Script=Hangul}/u],["Thai",/\p{Script=Thai}/u],
+    ["Tamil",/\p{Script=Tamil}/u],["Hebrew",/\p{Script=Hebrew}/u],
+    ["Greek",/\p{Script=Greek}/u]
+  ];
+  for (const [name,re] of scripts) if (re.test(normalized)) features.push("script:"+name);
+  return features;
 }
 function seeded(seed) {
   let state = Number.parseInt(hash(seed).slice(0, 8), 16) || 1;
@@ -53,9 +83,12 @@ function softmax(logits) {
 function buildVocabulary(examples, options) {
   const counts = new Map();
   for (const ex of examples) {
-    for (const token of [...tokenize(ex.inputText, ex.sourceLanguageTag ?? ex.languageTag), ...tokenize(ex.targetText, ex.targetLanguageTag ?? ex.languageTag)]) {
-      counts.set(token, (counts.get(token) ?? 0) + 1);
-    }
+    const classification = ex.task === "language-recognition" || ex.task === "regional-variant";
+    const inputTokens = classification
+      ? tokenizeClassification(ex.inputText, ex.sourceLanguageTag ?? ex.languageTag)
+      : tokenize(ex.inputText, ex.sourceLanguageTag ?? ex.languageTag);
+    const targetTokens = classification ? [] : tokenize(ex.targetText, ex.targetLanguageTag ?? ex.languageTag);
+    for (const token of [...inputTokens, ...targetTokens]) counts.set(token, (counts.get(token) ?? 0) + 1);
   }
   const ordered = [...counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0], "und")).slice(0, options.maxVocabulary - SPECIAL_TOKENS.length).map(x => x[0]);
   const tokens = [...SPECIAL_TOKENS, ...ordered];
@@ -97,7 +130,7 @@ function trainClassificationOne(model, vocab, example, options, taskIndex) {
   const expected = labels.indexOf(label);
   if (expected < 0) throw new Error("Etiqueta de clasificación fuera del catálogo para " + task + ": " + label);
   const sourceLanguageTag = example.sourceLanguageTag ?? example.languageTag;
-  const source = tokenize(example.inputText, sourceLanguageTag).map(t => vocab.ids.get(t) ?? 1);
+  const source = tokenizeClassification(example.inputText, sourceLanguageTag).map(t => vocab.ids.get(t) ?? 1);
   if (!source.length) throw new Error("Ejemplo de clasificación sin tokens de entrada.");
   const { combined, hidden } = forwardEncoder(model, source, taskIndex);
   const weights = model.classifierWeights[task], bias = model.classifierBias[task];
@@ -329,6 +362,9 @@ export function generateData30Text(checkpoint, { task, languageTag, sourceLangua
   const source = tokenize(inputText, sourceLanguageTag).map(t=>ids.get(t)??1);
   if (!source.length) throw new Error("Entrada vacía.");
   const taskIndex=TASKS.indexOf(task), model=checkpoint.model, d=model.embeddingSize, v=model.vocabularySize;
+  const classification = task === "language-recognition" || task === "regional-variant";
+  const source = (classification ? tokenizeClassification(inputText, languageTag) : tokenize(inputText, languageTag)).map(token=>ids.get(token)??1);
+  if (!source.length) throw new Error("Entrada vacía.");
   const {hidden}=forwardEncoder(model,source,taskIndex);
   if (task === "language-recognition" || task === "regional-variant") {
     const labels=model.classifierLabels[task], weights=model.classifierWeights[task], bias=model.classifierBias[task];
@@ -356,7 +392,8 @@ export function evaluateData30MultiTask(checkpoint, examples, catalog, { split =
   for (const example of validation.examples) {
     const task = example.task;
     if (!checkpoint.metadata?.activeTasks?.includes(task)) throw new Error("No se puede evaluar una tarea ausente del checkpoint: " + task);
-    const taskIndex = TASKS.indexOf(task), source = tokenize(example.inputText, example.sourceLanguageTag).map(token => ids.get(token) ?? 1);
+    const taskIndex = TASKS.indexOf(task), classification = task === "language-recognition" || task === "regional-variant";
+    const source = (classification ? tokenizeClassification(example.inputText, example.sourceLanguageTag) : tokenize(example.inputText, example.sourceLanguageTag)).map(token => ids.get(token) ?? 1);
     if (!source.length) throw new Error("Ejemplo de evaluación sin tokens de entrada.");
     const { hidden } = forwardEncoder(model, source, taskIndex);
     const stats = accumulators[task];

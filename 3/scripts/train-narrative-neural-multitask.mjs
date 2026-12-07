@@ -3,7 +3,6 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { annotateArea2OriginalWriting } from "../dist/narrative-neural-corpus-supervision.js";
-import { validateNarrativeNeuralExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"../..");
@@ -18,23 +17,8 @@ for(const shard of shards){
 }
 if(docs.length!==1940||new Set(docs.map(d=>d.documentId)).size!==1940)throw new Error("DATA-77 debe contener exactamente 1.940 escritos únicos; no se inicia el entrenamiento.");
 const projectExamples=docs.flatMap(annotateArea2OriginalWriting);
-const externalPath=process.env.COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL;
-let externalExamples=[];
-let externalAdmissionReport=null;
-if(externalPath){
-  const raw=await readFile(resolve(externalPath),"utf8");
-  externalExamples=validateNarrativeNeuralExternalPackage(raw.split(/\r?\n/u).filter(x=>x.trim()).map(x=>JSON.parse(x)));
-  const admissionReportPath=process.env.COMPRENSION30_EXTERNAL_ADMISSION_REPORT_JSON??join(dirname(resolve(externalPath)),"admission-report.json");
-  externalAdmissionReport=JSON.parse(await readFile(admissionReportPath,"utf8"));
-  if(!externalAdmissionReport||!Array.isArray(externalAdmissionReport.limitations)||
-    externalAdmissionReport.trainingExamples!==externalExamples.length){
-    throw new Error("El informe de admisión externo no coincide con los ejemplos normalizados.");
-  }
-  if(externalExamples.some(x=>x.rightsManifest.permissions.commercialUse!==true||
-    x.rightsManifest.permissions.redistribution!==true)){
-    throw new Error("El entrenamiento integrado exige permiso comercial y de redistribución explícitos.");
-  }
-}
+const externalExamples=[];
+const externalAdmissionReport=null;
 const examples=[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");

@@ -3,10 +3,19 @@ name: COMPRENSIÓN-30 private external corpus training
 on:
   workflow_dispatch:
     inputs:
-      area2_jsonl_path:
-        description: Absolute path to the private DATA-148 Wikisource JSONL package mounted on the private runner
+      wikisource_manifest_path:
+        description: Absolute path to the human-reviewed DATA-148 page manifest inside 2/.private-training-corpus
         required: true
         type: string
+      dataset_version:
+        description: Safe DATA-148 snapshot identifier used for the private prepared JSONL path
+        required: true
+        type: string
+      max_pages:
+        description: Maximum number of reviewed Wikisource pages to acquire
+        required: true
+        default: 1000
+        type: number
       sequence_manifest_path:
         description: Absolute path to the private per-work chapter/split and human privacy-review manifest
         required: true
@@ -36,9 +45,22 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm test
+      - name: Acquire and prepare reviewed DATA-148 Wikisource pages privately
+        env:
+          WIKISOURCE_MANIFEST: ${{ inputs.wikisource_manifest_path }}
+          DATASET_VERSION: ${{ inputs.dataset_version }}
+          MAX_PAGES: ${{ inputs.max_pages }}
+        run: |
+          set -euo pipefail
+          node 2/scripts/prepare-wikisource-training-corpus.mjs \
+            --manifest "$WIKISOURCE_MANIFEST" \
+            --dataset-version "$DATASET_VERSION" \
+            --max-pages "$MAX_PAGES"
+          AREA2_JSONL="$GITHUB_WORKSPACE/2/.private-training-corpus/wikimedia-wikisource/$DATASET_VERSION/prepared-training.jsonl"
+          test -s "$AREA2_JSONL"
+          printf 'AREA2_JSONL=%s\\n' "$AREA2_JSONL" >> "$GITHUB_ENV"
       - name: Build private Area2-to-COMPRENSIÓN-30 package
         env:
-          AREA2_JSONL: ${{ inputs.area2_jsonl_path }}
           SEQUENCE_MANIFEST: ${{ inputs.sequence_manifest_path }}
           PRIVATE_DIR: ${{ inputs.private_training_directory }}/comprension30-run-${{ github.run_id }}
         run: |

@@ -22,7 +22,7 @@ const LICENSE_CONTENT = [
 const README = "This repository contains public domain literary texts and a CC0 content collection.";
 const LICENSE_CODE = "MIT License\nPermission is hereby granted...";
 const TARGET_REGISTRY = JSON.parse(
-  await readFile(DEFAULT_TARGET_REGISTRY_PATH, "utf8")
+  await readFile(TARGETS_PATH, "utf8")
 );
 
 function makeSource(overrides = {}) {

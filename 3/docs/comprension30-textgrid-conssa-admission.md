@@ -21,7 +21,7 @@ References:
 ## Area 2 exact-object acquisition
 
 The private acquisition command is `npm --prefix 2 run prepare:textgrid-conssa-training-corpus -- <manifest-path> <dataset-version>`. The rights manifest must already be inside `2/.private-training-corpus/textgrid-conssa/` and include one exact record per reviewed object:
-- `sourceRecordId`, `documentId`, `canonicalWorkId`, `pid`, exact revision URI `textgridUri`, and numeric `revision`;
+- `sourceRecordId`, `documentId`, `canonicalWorkId`, the PID of the exact TEI data object (not the collection or edition PID), exact revision URI `textgridUri`, and numeric `revision`;
 - `expectedTeiSha256` and `expectedMetadataSha256` for the exact revision bytes independently reviewed by Area 2;
 - title, creator, Spanish language tag, source/object/metadata URLs;
 - exact layer license IDs and the three independent rights-review attestations;
@@ -49,7 +49,7 @@ Input: one JSON object per line, in `2/.private-training-corpus/textgrid-conssa/
   - `objectUrl`, `metadataEvidenceUrl`;
   - `textLicenseId: "PDM-1.0"`, `teiLicenseId: "CC-BY-4.0"`, `metadataLicenseId: "CC-BY-4.0"`;
   - `workLicenseId: "PUBLIC-DOMAIN"`, `workRightsEvidenceUrl`;
-  - separate `workRightsReview`, `teiRightsReview`, `metadataRightsReview` attestations, each with `status: "approved"`, reviewer reference, real ISO date, method, evidence URL. All must name the same `Brazil` jurisdiction;
+  - separate `workRightsReview`, `textRightsReview`, `teiRightsReview`, `metadataRightsReview` attestations, each with `status: "approved"`, reviewer reference, real ISO date, method, evidence URL, and explicit permissions for download, storage, processing, training, evaluation, commercial use and redistribution. All must name the same `Brazil` jurisdiction;
   - `variantReview` when `languageTag !== baseLanguage`.
 
 The adapter rejects DTD/external entity declarations, verifies the TEI and extracted-text hashes, screens email/phone patterns, and never puts raw TEI into the derived package or report.

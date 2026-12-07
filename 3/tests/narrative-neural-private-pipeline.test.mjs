@@ -168,6 +168,19 @@ test("rejects impossible calendar dates in independent rights, privacy and local
   }
 });
 
+test("weak package preparation rejects canonical work aliases across splits", () => {
+  const rows = fragments();
+  const calibrationAlias = rows.find(row => row.provenance.split === "calibration");
+  assert.ok(calibrationAlias);
+  calibrationAlias.provenance.workId = "calibration-edition-alias";
+  calibrationAlias.continuity.continuityId = "calibration-edition-alias";
+  calibrationAlias.provenance.canonicalWorkId = "train-story-0";
+  assert.throws(
+    () => prepareNarrativeNeuralWeakExternalPackage(rows, "2026-12-07"),
+    /obra canónica .*no puede cruzar particiones/u
+  );
+});
+
 test("rejects edition or translation aliases of one canonical work across splits", async () => {
   const root = await mkdtemp(join(tmpdir(), "comprension30-canonical-work-leakage-"));
   const corpusDir = join(root, "corpus");

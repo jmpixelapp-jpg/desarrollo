@@ -227,6 +227,24 @@ export function identifyNarrativeTemporalRelationCandidates(
       throw new RangeError("La evidencia del acontecimiento no coincide con su oración fuente.");
     }
     requireCanonicalId(event.id, "event.id");
+    const expectedSignalGroups: readonly [readonly NarrativeSignal[], readonly string[]][] = [
+      [event.predicateSignals, ["action", "speech"]],
+      [event.temporalSignals, ["temporal"]],
+      [event.negationSignals, ["negation"]],
+      [event.modalitySignals, ["modality"]],
+      [event.participantReferenceSignals, ["pronoun"]],
+      [event.dialogueSignals, ["dialogue"]]
+    ];
+    for (const [group, allowedKinds] of expectedSignalGroups) {
+      const expected = sentences.get(event.sentenceIndex)!.signals
+        .filter(signal => allowedKinds.includes(signal.kind)).map(signal => signal.id);
+      const actual = group.map(signal => signal?.id);
+      if (actual.length !== expected.length ||
+          actual.some((id, index) => id !== expected[index]) ||
+          group.some(signal => !globalSignals.has(signal.id))) {
+        throw new RangeError("Las colecciones de señales del acontecimiento no coinciden con las señales de su oración fuente.");
+      }
+    }
     eventIds.add(event.id);
     if (bySentence.has(event.sentenceIndex)) {
       throw new RangeError("El informe contiene más de un candidato de acontecimiento por oración.");

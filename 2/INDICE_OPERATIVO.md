@@ -410,3 +410,23 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+## DATA-242 — adquisición real de las 102 obras MCM ya aprobadas por RUNTIME-30 (2026-12-07)
+
+- Workflow #47921941870: **success**, 8/8 pruebas adversariales, adquisición completa y borrado de staging.
+- Manifiesto fijado: commit `9b46e42725b2a7409d057eed93498682a3801099`, tree `6247b3fae4607aeadf2a13d43e0cd4e90c230ba4`; exactamente 102 obras de la allowlist de Área 1, no el repositorio completo.
+- Métricas verificadas: 20.709.490 bytes; 16.781.355 puntos de código; 75.407 párrafos; 27 idiomas base; 35 tags exactos.
+- En este subconjunto faltan `da`, `id` y `ro`; las variantes se cuentan por locale exacto, sin inferencia.
+- Los textos estuvieron solo en staging privado temporal y fueron eliminados. DATA-242 prepara datos; no entrena pesos neuronales ni genera checkpoint. Entrenamiento real debe acreditarse en el workflow canónico de Área 1.
+- Ficha: [DATA-242](docs/DATA_242_RUNTIME30_APPROVED_MCM_PRIVATE_INGESTION.md). 
+## DATA-243 — cobertura de locales exactos en la allowlist RUNTIME-30 (2026-12-07)
+- Auditor: `scripts/audit-runtime30-allowlist-exact-locales.mjs`; comando `npm --prefix 2 run audit:runtime30-allowlist-locales`.
+- CI combinada: [#47923749509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47923749509) — **success**; pruebas DATA-242 8/8 y DATA-243 5/5, auditoría y adquisición privada completas.
+- Datos medidos de allowlist: 141 fuentes, 30/30 idiomas base; 126 registros con locale exacto del catálogo; 47/97 tags con al menos una fuente exacta y 50 sin evidencia exacta.
+- En el mismo workflow, DATA-242 verificó 102/102 obras MCM: 20.709.490 bytes, 16.781.355 puntos de código, 75.407 párrafos; staging eliminado.
+- El auditor es metadata-only y no prueba entrenamiento independiente ni aceptación de variantes. El entrenamiento canónico #47754018866 sí acredita el motor neuronal en 30/30 bases, pero declara explícitamente que no entrenó 97 variantes por separado ni tuvo gold independiente.
+- Check de integración general: los runs iniciados durante sucesivos commits fueron cancelados; no se contabilizan como aprobados. Se requiere una ejecución final sobre el commit estable de la PR.
+- Documento: [DATA-243](docs/DATA_243_RUNTIME30_ALLOWLIST_EXACT_LOCALE_COVERAGE_30_97.md).
+### Integración 1–2–3 — resultado final y bloqueo (2026-12-07)
+- [#47924074081](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47924074081): builds A1/A2/A3, ingesta original, auditoría QA 30/97, suite A2 1.328/1.328, suite A3 e integración real 1→2→3 aprobadas.
+- Único paso fallido: suite A1, 2.442/2.445; 3 fallos en `runtime30-language-specialist-engine.test.mjs` porque las pruebas buscan `sourceKind="authorized-statistical-profile"` mientras la implementación emite `sourceKind="runtime-observation"`. Esto requiere reconciliación de contrato en A1; Área 2 no modificó su código.
+- No declarar la integración global verde hasta que Área 1 corrija/reconcilie el identificador y la suite completa vuelva a pasar.

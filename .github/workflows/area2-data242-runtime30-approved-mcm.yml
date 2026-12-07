@@ -1,0 +1,184 @@
+name: DATA-242 — prepare RUNTIME-30 approved MCM literature privately
+
+on:
+  push:
+    branches:
+      - "area2/data242-runtime30-approved-corpus-bridge-20261207"
+    paths:
+      - "2/scripts/prepare-runtime30-approved-mcm-corpus.mjs"
+      - "2/scripts/prepare-runtime30-approved-common-voice.mjs"
+      - "2/tests/runtime30-approved-common-voice.test.mjs"
+      - "2/data/external-training-sources/runtime30-approved-common-voice-sentence-collectors-v1.manifest.json"
+      - "2/scripts/audit-runtime30-allowlist-exact-locales.mjs"
+      - "2/tests/audit-runtime30-allowlist-exact-locales.test.mjs"
+      - "2/tests/runtime30-approved-mcm-corpus.test.mjs"
+      - "2/data/source-corpus-intake/target-registry.json"
+      - "1/data/external-corpus/authorized-literature-sources-v1.json"
+      - ".github/workflows/area2-data242-runtime30-approved-mcm.yml"
+  pull_request:
+    paths:
+      - "2/scripts/prepare-runtime30-approved-mcm-corpus.mjs"
+      - "2/tests/runtime30-approved-mcm-corpus.test.mjs"
+      - "2/data/source-corpus-intake/target-registry.json"
+      - "1/data/external-corpus/authorized-literature-sources-v1.json"
+      - ".github/workflows/area2-data242-runtime30-approved-mcm.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data242-runtime30-approved-mcm-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-verify:
+    name: Acquire and verify 102 allowlisted MCM source works
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run DATA-242 adversarial tests
+        run: node --test 2/tests/runtime30-approved-mcm-corpus.test.mjs
+
+      - name: Run DATA-243 adversarial tests
+        run: node --test 2/tests/audit-runtime30-allowlist-exact-locales.test.mjs
+
+      - name: Audit exact locale availability in the current Area 1 owner allowlist
+        env:
+          AUDIT_REPORT: ${{ runner.temp }}/data243-exact-locale-coverage.json
+        run: |
+          node 2/scripts/audit-runtime30-allowlist-exact-locales.mjs > "$AUDIT_REPORT"
+
+      - name: Assert exact 30/97 allowlist evidence without source identifiers
+        env:
+          AUDIT_REPORT: ${{ runner.temp }}/data243-exact-locale-coverage.json
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.env.AUDIT_REPORT, "utf8"));
+          assert.equal(report.allowlistedSourceCount, 141);
+          assert.equal(report.allowlistedBaseLanguageCount, 30);
+          assert.equal(report.sourceRecordsWithExactTargetLocale, 126);
+          assert.equal(report.exactTargetTagCountWithAtLeastOneSource, 47);
+          assert.equal(report.exactTargetTagCountMissing, 50);
+          assert.equal(report.byTargetTag.length, 97);
+          assert.equal(report.evidenceBoundary.metadataOnly, true);
+          assert.equal(report.evidenceBoundary.noInferenceFromBaseLanguage, true);
+          assert.equal(report.evidenceBoundary.separateVariantTrainingProven, false);
+          console.log(JSON.stringify({
+            allowlistedSourceCount: report.allowlistedSourceCount,
+            allowlistedBaseLanguageCount: report.allowlistedBaseLanguageCount,
+            exactLocaleSourceRecords: report.sourceRecordsWithExactTargetLocale,
+            exactTargetTagsWithEvidence: report.exactTargetTagCountWithAtLeastOneSource,
+            exactTargetTagsMissing: report.exactTargetTagCountMissing,
+            metadataOnly: report.evidenceBoundary.metadataOnly,
+            separateVariantTrainingProven: report.evidenceBoundary.separateVariantTrainingProven
+          }, null, 2));
+          NODE
+
+      - name: Acquire only Area 1 allowlisted MCM books into private ephemeral staging
+        env:
+          OUTPUT_ROOT: ${{ runner.temp }}/data242-runtime30-approved-mcm
+        run: |
+          set -euo pipefail
+          node 2/scripts/prepare-runtime30-approved-mcm-corpus.mjs --output="$OUTPUT_ROOT" --concurrency=4 --retries=2
+
+      - name: Assert aggregate receipt without printing source text
+        env:
+          REPORT_PATH: ${{ runner.temp }}/data242-runtime30-approved-mcm/aggregate-report.json
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.env.REPORT_PATH, "utf8"));
+          assert.equal(report.status, "prepared-external-training-candidate");
+          assert.equal(report.documentsPrepared, 102);
+          assert.equal(report.sourceDocumentsApproved, 102);
+          assert.equal(report.sourceCommit, "9b46e42725b2a7409d057eed93498682a3801099");
+          assert.equal(report.sourceTreeSha, "6247b3fae4607aeadf2a13d43e0cd4e90c230ba4");
+          assert.equal(report.bytesAcquired, 20709490);
+          assert.equal(report.baseLanguagesInSubset, 27);
+          assert.deepEqual(report.missingBaseLanguagesInThisSubset, ["da", "id", "ro"]);
+          assert.equal(report.exactProjectTargetTagsInSubset, 35);
+          assert.equal(report.targetVariantCount, 97);
+          assert.equal(report.runtime30TrainingEligibility, "approved-by-area1-owner-allowlist-for-private-training");
+          assert.equal(report.neuralTrainingPerformedByAdapter, false);
+          assert.equal(report.independentGoldValidation, false);
+          console.log(JSON.stringify({
+            datasetId: report.datasetId,
+            documentsPrepared: report.documentsPrepared,
+            bytesAcquired: report.bytesAcquired,
+            baseLanguagesInSubset: report.baseLanguagesInSubset,
+            exactProjectTargetTagsInSubset: report.exactProjectTargetTagsInSubset,
+            missingBaseLanguagesInThisSubset: report.missingBaseLanguagesInThisSubset,
+            extractedCodePoints: report.totalCodePoints,
+            paragraphCount: report.paragraphCount,
+            runtime30TrainingEligibility: report.runtime30TrainingEligibility,
+            neuralTrainingPerformedByAdapter: report.neuralTrainingPerformedByAdapter
+          }, null, 2));
+          NODE
+
+      - name: Run DATA-244 adversarial tests
+        run: node --test 2/tests/runtime30-approved-common-voice.test.mjs
+
+      - name: Acquire the 31 Area 1 approved Common Voice CC0 sentence collectors privately
+        env:
+          COMMON_VOICE_OUTPUT: ${{ runner.temp }}/data244-common-voice-sentence-collectors
+        run: |
+          set -euo pipefail
+          node 2/scripts/prepare-runtime30-approved-common-voice.mjs --output="$COMMON_VOICE_OUTPUT" --concurrency=4 --retries=2
+
+      - name: Assert Common Voice aggregate receipt without printing sentence text
+        env:
+          COMMON_VOICE_REPORT: ${{ runner.temp }}/data244-common-voice-sentence-collectors/aggregate-report.json
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.env.COMMON_VOICE_REPORT, "utf8"));
+          assert.equal(report.status, "prepared-external-sentence-data-candidate");
+          assert.equal(report.approvedSourceFiles, 31);
+          assert.equal(report.sourceFilesPrepared, 31);
+          assert.equal(report.bytesAcquired, 108035184);
+          assert.equal(report.baseLanguagesRepresented, 30);
+          assert.equal(report.targetBaseLanguageCount, 30);
+          assert.equal(report.exactTargetLocalesRepresented, 31);
+          assert.equal(report.exactTargetTagsRepresented, 31);
+          assert.equal(report.targetVariantCount, 97);
+          assert.ok(report.acceptedSentences > 0);
+          assert.ok(report.acceptedCodePoints > 0);
+          assert.equal(report.data30OwnedCorpusEffect, "none-external-source-only");
+          assert.equal(report.productRuntimeIntake, false);
+          assert.equal(report.neuralTrainingPerformedByAdapter, false);
+          assert.equal(report.independentGoldValidation, false);
+          assert.equal(report.rawTextIncludedInAggregateReport, false);
+          console.log(JSON.stringify({
+            datasetId: report.datasetId,
+            sourceFilesPrepared: report.sourceFilesPrepared,
+            bytesAcquired: report.bytesAcquired,
+            acceptedSentences: report.acceptedSentences,
+            acceptedCodePoints: report.acceptedCodePoints,
+            baseLanguagesRepresented: report.baseLanguagesRepresented,
+            exactTargetLocalesRepresented: report.exactTargetLocalesRepresented,
+            exactTargetTagsRepresented: report.exactTargetTagsRepresented,
+            potentialPersonalDataLines: report.potentialPersonalDataLines,
+            duplicateLines: report.duplicateLines,
+            neuralTrainingPerformedByAdapter: report.neuralTrainingPerformedByAdapter
+          }, null, 2));
+          NODE
+
+      - name: Delete all private literary text and temporary audit reports
+        if: always()
+        env:
+          OUTPUT_ROOT: ${{ runner.temp }}/data242-runtime30-approved-mcm
+          AUDIT_REPORT: ${{ runner.temp }}/data243-exact-locale-coverage.json
+          COMMON_VOICE_OUTPUT: ${{ runner.temp }}/data244-common-voice-sentence-collectors
+        run: rm -rf "$OUTPUT_ROOT" "$AUDIT_REPORT" "$COMMON_VOICE_OUTPUT"

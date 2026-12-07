@@ -3825,3 +3825,9 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - DATA-241 se reclasifica como **corpus externo adquirido y preparado para control de calidad**, no como entrada de entrenamiento aprobada del motor.
 - Se añadió `runtime30TrainingEligibility=blocked-by-area1-cc-by-4.0-denylist-and-pending-per-work-public-domain-review` a los registros y al informe.
 - No modificaré la allowlist de Área 1 ni saltaré la política. La admisión requeriría prueba de dominio público obra por obra y autorización explícita coherente con la política vigente.
+### DATA-241 — integración de Áreas 2–3 y validación cruzada (2026-12-07)
+- Commit evaluado: `de905487d69a94895aa4f65f71e74f8a41887b5c`.
+- Área 2–3: [#47916189448](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189448) **success**; builds, suite completa de Área 2 y Área 3 e integración real A2→A3 aprobadas.
+- Integración 1–2–3: [#47916189548](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47916189548) **failure global**: build de las tres áreas, suites A2/A3, QA 30/97 e integración cruzada completadas; la suite A1 aparece fallida y el log no contiene resumen/error recuperable tras 434 pruebas marcadas `ok`. Causa exacta no determinada; la PR no modificó Área 1.
+- CI específica de adquisición completa anterior: [#47915414613](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613), 95/95; los nuevos estados y el gate de entrenamiento pasan en la suite completa de A2.
+- La ejecución PR dedicada más reciente quedó `pending` sin jobs; no se contabiliza como validación aprobada.

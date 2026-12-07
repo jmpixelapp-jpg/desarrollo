@@ -116,7 +116,7 @@ jobs:
             epochs: training?.metadata?.epochs ?? 0,
             metrics: training?.metrics ?? [],
             heldOutEvaluation: training?.evaluation ?? {},
-            checkpointPath: training?.checkpointPath ?? null,
+            checkpointCreated: Boolean(training?.checkpointPath),
             supervision: "machine-derived weak continuation",
             rawTextIncluded: false,
             note: "A Romanian+eight-MOT+Tamil generation-only pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
@@ -125,7 +125,7 @@ jobs:
           console.log(JSON.stringify(report,null,2));
           NODE
 
-      - name: Upload checkpoint and privacy-safe report
+      - name: Upload aggregate report only
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -213,7 +213,7 @@ jobs:
           console.log(JSON.stringify(report, null, 2));
           NODE
 
-      - name: Upload Tatoeba checkpoint and privacy-safe report
+      - name: Upload Tatoeba aggregate report only
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -301,7 +301,7 @@ jobs:
             trainingExampleCount:t?.metadata?.trainingExampleCount??0,
             metrics:t?.metrics??[],
             heldOutEvaluation:t?.evaluation??{},
-            checkpointPath:t?.checkpointPath??null,
+            checkpointCreated:Boolean(t?.checkpointPath),
             rawTextIncluded:false,
             limitations:[
               "The source requires a private, independently approved Brazil rights review for every applicable layer; missing evidence blocks acquisition and training.",
@@ -313,7 +313,7 @@ jobs:
           console.log(JSON.stringify(report,null,2));
           NODE
 
-      - name: Upload private checkpoint and privacy-safe multilingual report
+      - name: Upload multilingual aggregate report only
         if: always()
         uses: actions/upload-artifact@v4
         with:

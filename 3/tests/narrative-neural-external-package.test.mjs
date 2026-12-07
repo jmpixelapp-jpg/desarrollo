@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validateNarrativeNeuralExternalPackage, validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
+function requireAttribution(value, layerIndex, attributionText) {
+ value.rightsManifest.attributionRequired=true;
+ value.rightsManifest.attributionText=attributionText;
+ value.rightsManifest.rightsLayers[layerIndex].attributionRequired=true;
+ value.rightsManifest.rightsLayers[layerIndex].attributionText=attributionText;
+}
 function item(id,status="weak"){
  return {id,task:"event",text:"The traveller opened the gate and entered the city.",label:"event",language:"en",variant:"en-US",
   provenance:{origin:"external-corpus",sourceId:"wikisource-work-001",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
@@ -46,22 +52,25 @@ test("accepts separately licensed external text and annotations",()=>{
  assert.equal(values.length,2);assert.equal(values[0].provenance.origin,"external-corpus");
  assert.equal(values[1].annotationProvenance.status,"source-annotation");
 });
-test("keeps this cycle CC0/PD-only despite source-specific review and blocks NC/ND and excluded sources",()=>{
+test("accepts source-specific commercial licenses after per-layer review and blocks NC/ND and excluded sources",()=>{
  const ccBy=item("cc-by");
  ccBy.provenance.licenseId="CC-BY-4.0";
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/Corpus externo bloqueado/u);
- const masc=item("masc-because");
- masc.provenance.licenseId="CC-BY-3.0-US";
- masc.rightsManifest.textLicenseId="CC-BY-3.0-US";
- masc.rightsManifest.rightsLayers[0].licenseId="CC-BY-3.0-US";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([masc]),/Corpus externo bloqueado/u);
+ requireAttribution(ccBy,0,"Author, title, source URL, CC BY 4.0");
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]).length,1);
+ const ccBySa=item("cc-by-sa");
+ ccBySa.provenance.licenseId="CC-BY-SA-4.0";
+ ccBySa.rightsManifest.textLicenseId="CC-BY-SA-4.0";
+ ccBySa.rightsManifest.rightsLayers[0].licenseId="CC-BY-SA-4.0";
+ requireAttribution(ccBySa,0,"Author, title, source URL, CC BY-SA 4.0");
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBySa]).length,1);
  const mit=item("mit-annotations");
  mit.rightsManifest.annotationLicenseId="MIT";
  mit.annotationProvenance.licenseId="MIT";
  mit.rightsManifest.rightsLayers[3].licenseId="MIT";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([mit]),/Corpus externo bloqueado/u);
+ requireAttribution(mit,3,"Copyright holder and MIT permission notice");
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([mit]).length,1);
  const nonCommercial=item("cc-by-nc");
  nonCommercial.provenance.licenseId="CC-BY-NC-4.0";
  nonCommercial.rightsManifest.textLicenseId="CC-BY-NC-4.0";
@@ -110,7 +119,7 @@ test("rejects invalid task names, empty content and mismatched split-purpose met
 });
 
 
-test("strict training admission accepts only PD/CC0 rights for every applicable layer and ordered continuity",()=>{
+test("strict training admission accepts rights-reviewed source licenses and ordered continuity",()=>{
  const valid=item("strict-valid");
  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([valid]).length,1);
  const missingLayers=item("strict-no-layers");delete missingLayers.rightsManifest.rightsLayers;
@@ -119,7 +128,8 @@ test("strict training admission accepts only PD/CC0 rights for every applicable 
  ccBy.provenance.licenseId="CC-BY-4.0";
  ccBy.rightsManifest.textLicenseId="CC-BY-4.0";
  ccBy.rightsManifest.rightsLayers[0].licenseId="CC-BY-4.0";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]),/Corpus externo bloqueado|paquete estricto requiere licencia autorizada|CC0 o dominio público/u);
+ requireAttribution(ccBy,0,"Author, title, source URL, CC BY 4.0");
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([ccBy]).length,1);
  const noContinuity=item("strict-no-continuity");delete noContinuity.continuity;
  assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([noContinuity]),/continuidad narrativa/u);
  const outsideBrazil=item("strict-outside-brazil");outsideBrazil.rightsManifest.jurisdiction="US";

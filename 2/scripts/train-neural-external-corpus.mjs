@@ -215,6 +215,8 @@ export async function verifyTatoebaAcquisitionReceipt(inputPath, datasetVersion)
       receipt.license !== "CC0-1.0" ||
       receipt.downloadUrl !== "https://downloads.tatoeba.org/exports/sentences_CC0.csv" ||
       receipt.finalDownloadHost !== "downloads.tatoeba.org" ||
+      typeof receipt.sourceLastModified !== "string" ||
+      new Date(receipt.sourceLastModified).toISOString().slice(0, 10) !== datasetVersion ||
       !Number.isSafeInteger(receipt.sourceBytes) || receipt.sourceBytes < 1 ||
       typeof receipt.sourceSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(receipt.sourceSha256) ||
       !Number.isSafeInteger(receipt.acceptedDocuments) || receipt.acceptedDocuments < 1 ||

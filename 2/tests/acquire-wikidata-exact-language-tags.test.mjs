@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { queryTag } from "../scripts/acquire-wikidata-exact-language-tags.mjs";
+import { classificationTargets, queryTag } from "../scripts/acquire-wikidata-exact-language-tags.mjs";
 
 test("Wikidata acquisition queries receive the exact BCP-47 string", async () => {
   const originalFetch = globalThis.fetch;
@@ -29,4 +29,16 @@ test("Wikidata acquisition rejects non-string language targets before network ac
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("Wikidata language recognition uses base language while regional recognition keeps the exact tag", () => {
+  assert.deepEqual(classificationTargets({ baseLanguage: "pt", languageTag: "pt-BR" }), {
+    languageRecognition: "pt",
+    regionalVariant: "pt-BR"
+  });
+  assert.deepEqual(classificationTargets({ baseLanguage: "en", languageTag: "en-GB" }), {
+    languageRecognition: "en",
+    regionalVariant: "en-GB"
+  });
+  assert.throws(() => classificationTargets({ baseLanguage: "pt" }), /target DATA-30 incompleto/u);
 });

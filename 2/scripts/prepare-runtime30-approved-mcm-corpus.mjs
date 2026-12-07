@@ -207,7 +207,7 @@ function decodeUtf8(bytes, label) {
   catch { fail(label + " no es UTF-8 válido.", "DATA242_SOURCE_ENCODING_INVALID"); }
 }
 function validateTree(tree) {
-  if (!isObject(tree) || tree.sha !== MCM_TREE_SHA || tree.truncated === true || !Array.isArray(tree.tree)) {
+  if (!isObject(tree) || tree.sha !== MCM_COMMIT || tree.truncated === true || !Array.isArray(tree.tree)) {
     fail("Git tree no coincide con el árbol fijado o viene truncado.", "DATA242_SOURCE_TREE_INVALID");
   }
   const files = new Map();

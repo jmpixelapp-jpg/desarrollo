@@ -73,7 +73,7 @@ test("project memory requires an explicit stable narrativeId", async () => {
     understandMultilingualProjectWithNeuralMemory({
       projectId: "project-a", documents: [{ snapshot: withoutNarrativeId, chapterOrder: 1 }]
     }, session),
-    /narrativeId y chapterOrder explícitos/u
+    /narrativeId explícito/u
   );
 });
 

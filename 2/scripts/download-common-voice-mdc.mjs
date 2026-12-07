@@ -41,7 +41,7 @@ export function validateCommonVoiceLocaleRecord(source, languageTag, datasetVers
   if (!safeTag(languageTag)) throw new Error("Tag de idioma inválido.");
   const item = source.releaseDiscovery?.verifiedPublishedLocales?.find(entry => entry.languageTag === languageTag);
   if (!item || item.license !== "CC0-1.0" || item.release !== datasetVersion ||
-      !safeDatasetId(item.datasetId) || item.baseLanguage !== languageTag.split("-")[0] ||
+      !safeDatasetId(item.datasetId) || !safeTag(item.baseLanguage) ||
       !Number.isFinite(Date.parse(item.verifiedAt + "T00:00:00Z"))) {
     throw new Error("No existe una atestación CC0 exacta para el tag " + languageTag + ".");
   }
@@ -190,6 +190,7 @@ export async function acquireCommonVoiceLocale({ languageTag, datasetVersion = "
   const partialPath = archivePath + ".partial";
   await mkdir(archiveDir, { recursive: true, mode: 0o700 });
   await rm(partialPath, { force: true });
+  let textWritten = false;
   try {
     await downloadToFile(metadata.downloadUrl, partialPath, metadata.sizeBytes);
     const archiveSha256 = await hashFile(partialPath);
@@ -204,6 +205,7 @@ export async function acquireCommonVoiceLocale({ languageTag, datasetVersion = "
     validateCommonVoiceTsvHeader(extracted.stdout);
     await mkdir(sourceDir, { recursive: true, mode: 0o700 });
     await writeFile(tsvPath, extracted.stdout, { flag: "wx", mode: 0o600 });
+    textWritten = true;
     const tsvSha256 = sha256(extracted.stdout);
     const existingManifest = await readFile(manifestPath, "utf8").then(text => JSON.parse(text)).catch(error => {
       if (error.code === "ENOENT") return null;
@@ -225,7 +227,7 @@ export async function acquireCommonVoiceLocale({ languageTag, datasetVersion = "
     };
     await writePrivate(receiptPath, JSON.stringify(receipt, null, 2) + "\n");
     await rm(archivePath, { force: true });
-    await process.stdout.write(JSON.stringify({
+    process.stdout.write(JSON.stringify({
       languageTag, datasetId: attestation.datasetId, release: attestation.release,
       license: attestation.license, extractedTextBytes: receipt.extractedTextBytes,
       extractedTextSha256: tsvSha256, extractedTextPath: tsvPath,
@@ -237,6 +239,7 @@ export async function acquireCommonVoiceLocale({ languageTag, datasetVersion = "
     return receipt;
   } catch (error) {
     await rm(partialPath, { force: true });
+    if (textWritten) await rm(tsvPath, { force: true });
     throw error;
   } finally {
     await rm(archivePath, { force: true });

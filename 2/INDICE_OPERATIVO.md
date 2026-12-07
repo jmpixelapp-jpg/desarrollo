@@ -7,6 +7,15 @@
 
 ---
 
+## DATA-30 — robustez de adquisición MDC y reintentos seguros (2026-12-07)
+
+- El descargador aplica hasta tres intentos únicamente a errores transitorios de red y HTTP 500/502/503/504, respeta `Retry-After` con espera limitada y no reintenta 401/402/403/429.
+- Se añadieron regresiones para secuencia 503→502→200, límite de espera y no reintentar cuota HTTP 429.
+- La documentación MDC incluye el presupuesto de siete descargas diarias por organización y el plan secuencial. No se afirma adquisición real hasta que exista recibo privado y reporte de preparación.
+- El cambio está en la rama de la PR #489. Las suites que habían pasado en una ejecución anterior fueron canceladas por una actualización posterior; el nuevo código aún requiere CI verde en su HEAD exacto antes de considerarlo validado.
+
+---
+
 ## DATA-30 — descarga privada Common Voice v27 mediante API MDC (2026-12-07)
 
 - Implementado `scripts/download-common-voice-mdc.mjs`: usa solo API oficial autenticada, exige locale exacto CC0-1.0, verifica tamaño/SHA-256, extrae solo `validated_sentences.tsv` y elimina el tar con audio.

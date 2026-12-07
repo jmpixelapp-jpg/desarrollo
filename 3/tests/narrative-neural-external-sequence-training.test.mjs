@@ -6,10 +6,10 @@ import {
 } from "../scripts/train-narrative-neural-sequence-from-external-package.mjs";
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "../dist/index.js";
 
-function externalExample(id, task, label, split, sequenceIndex = 0) {
+function externalExample(id, task, label, split, sequenceIndex = 0, workSuffix = "") {
   const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
   const chapterIndex = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(task);
-  const workId = split + "-story-" + task + "-" + label.slice(-1);
+  const workId = split + "-story-" + task + "-" + label.slice(-1) + (workSuffix ? "-" + workSuffix : "");
   return {
     id, task, text: "Fixture externo no publicable: " + task + " " + label,
     label, language: "es", variant: "es-ES",
@@ -108,6 +108,10 @@ const packageRows = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
   externalExample("train-" + task + "-a-1", task, "class-a", "train", 1),
   externalExample("train-" + task + "-b-0", task, "class-b", "train", 0),
   externalExample("train-" + task + "-b-1", task, "class-b", "train", 1),
+  externalExample("train-" + task + "-a-2", task, "class-a", "train", 0, "second"),
+  externalExample("train-" + task + "-a-3", task, "class-a", "train", 1, "second"),
+  externalExample("train-" + task + "-b-2", task, "class-b", "train", 0, "second"),
+  externalExample("train-" + task + "-b-3", task, "class-b", "train", 1, "second"),
   externalExample("cal-" + task + "-a-0", task, "class-a", "calibration", 0),
   externalExample("cal-" + task + "-a-1", task, "class-a", "calibration", 1),
   externalExample("cal-" + task + "-b-0", task, "class-b", "calibration", 0),
@@ -122,13 +126,13 @@ test("trains and evaluates the recurrent model from a rights-verified external p
   const result = trainNarrativeSequenceFromExternalPackage(packageRows, {
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 2, seed: 301207
   });
-  assert.equal(result.report.examples.train, 32);
+  assert.equal(result.report.examples.train, 64);
   assert.equal(result.report.examples.calibration, 32);
   assert.equal(result.report.examples.test, 32);
   assert.equal(result.report.sourceCount, 1);
   assert.equal(result.report.productionEligible, false);
   assert.equal(result.report.labelQuality, "external-weak-or-source-annotation-not-project-gold");
-  assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 32);
+  assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 64);
   assert.equal(result.report.calibration.examples, 32);
   assert.equal(result.report.evaluation.examples, 32);
   assert.equal(result.report.privacy.rawTextWritten, false);
@@ -209,4 +213,22 @@ test("requires eight distinct training works and two works per narrative task", 
     row.continuity.sequenceOffset = index * 10 + row.continuity.sequenceIndex;
   }
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(oneWorkForTask), /al menos dos obras distintas/u);
+});
+
+test("requires each training class to span multiple works and every evaluation split to cover all classes",()=>{
+  const oneWorkPerClass=packageRows.map(row=>({
+    ...row,provenance:{...row.provenance},continuity:{...row.continuity}
+  }));
+  for(const row of oneWorkPerClass.filter(item=>item.provenance.split==="train")){
+    if(row.provenance.workId.endsWith("-second")){
+      row.provenance.workId=row.provenance.workId.replace(/-second$/u,"");
+      row.continuity.continuityId=row.provenance.workId;
+    }
+  }
+  assert.throws(()=>trainNarrativeSequenceFromExternalPackage(oneWorkPerClass),/clase .* requiere ejemplos de al menos dos obras/u);
+
+  const missingHoldoutClass=packageRows.filter(row=>!(
+    row.provenance.split==="test"&&row.task==="causal"&&row.label==="class-b"
+  ));
+  assert.throws(()=>trainNarrativeSequenceFromExternalPackage(missingHoldoutClass),/no cubre exactamente las clases de causal/u);
 });

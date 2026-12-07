@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annotateArea2OriginalWriting } from "../dist/narrative-neural-corpus-supervision.js";
+import { annotateArea2OriginalWriting, hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
 const valid = {
   documentId: "A2-DATA77-en-NOTICE-001", sourceId: "A2-DATA77-en-SOURCE-NOTICE-001",
   baseLanguage: "en", variantTag: "en", partition: "development", genre: "original-public-notice",
@@ -31,4 +31,16 @@ test("rejects non-project, human-mislabeled, or third-party source material", ()
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, thirdPartyContentUsed: true }), /Solo se admite/u);
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, humanAuthored: true }), /Solo se admite/u);
   assert.throws(() => annotateArea2OriginalWriting({ ...valid, origin: "external-corpus" }), /Solo se admite/u);
+});
+
+test("does not leak genre metadata into character or dialogue weak labels", () => {
+  const plain = "The lantern stood beside the empty road. No one entered the garden.";
+  assert.equal(hasNarrativeWeakSignal("character", plain, "original-dialogue"), false);
+  assert.equal(hasNarrativeWeakSignal("dialogue", plain, "original-dialogue"), false);
+  const exchange = "—Did you leave the lantern on? asked Mara.\\n—No. I put it out before sunset.";
+  assert.equal(hasNarrativeWeakSignal("dialogue", exchange, "original-short-prose"), true);
+  assert.equal(hasNarrativeWeakSignal("character", exchange, "original-short-prose"), true);
+  const cjkExchange = "「你听见楼上有脚步声了吗？」林问。\\n「听见了。」阿青回答。";
+  assert.equal(hasNarrativeWeakSignal("dialogue", cjkExchange), true);
+  assert.equal(hasNarrativeWeakSignal("character", cjkExchange), true);
 });

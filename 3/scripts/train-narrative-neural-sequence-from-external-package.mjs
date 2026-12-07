@@ -142,8 +142,8 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   const sourceSummaries = new Map();
   for (const example of accepted) {
     const manifest = example.rightsManifest;
-    const key = [example.provenance.sourceId, manifest.provider, manifest.title, manifest.release,
-      manifest.textLicenseId, manifest.annotationLicenseId, manifest.jurisdiction].join("|");
+    const key = [example.provenance.sourceId, example.provenance.workId, manifest.provider, manifest.title,
+      manifest.release, manifest.textLicenseId, manifest.annotationLicenseId, manifest.jurisdiction].join("|");
     const item = sourceSummaries.get(key) ?? {
       sourceId: example.provenance.sourceId,
       provider: manifest.provider,

@@ -20,7 +20,7 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
       readonly commercialUse: boolean;
       readonly redistribution: boolean;
     };
-    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string };
+    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string; readonly method: string };
     readonly retention: string;
     readonly accessControl: string;
     readonly attributionRequired: boolean;
@@ -72,6 +72,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         typeof manifest.permissions.redistribution !== "boolean" ||
         manifest.privacyReview?.status !== "approved" || !manifest.privacyReview.reviewerReference?.trim() ||
         !datePattern.test(manifest.privacyReview.reviewedAt) || !https(manifest.privacyReview.evidenceUrl) ||
+        !manifest.privacyReview.method?.trim() ||
         !manifest.retention?.trim() || !manifest.accessControl?.trim() ||
         typeof manifest.attributionRequired !== "boolean" ||
         (manifest.attributionRequired && !manifest.attributionText?.trim())) {

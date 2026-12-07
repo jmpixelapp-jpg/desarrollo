@@ -10,7 +10,7 @@ Pull request: https://github.com/jmpixelapp-jpg/desarrollo/pull/422
 - Licencia declarada por la fuente: CC0 1.0 Universal.
 - Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47726357872
 - Resultado: `success`; descarga, preparación de perfiles auxiliares y publicación del artefacto completadas.
-- Registros aceptados por el preparador: **86.954** en **20 idiomas base** (no 30). Distribución: en 41.515; ru 23.127; fr 14.202; bn 7.151; uk 393; sv 208; es 37; pl 57; nl 50; de 46; pt 17; da 34; it 19; ar 2; no 5; he 27; ja 2; zh 1; hi 57; más los recuentos restantes reflejados en el manifiesto del artefacto.
+- Registros aceptados por el preparador: **86.954** en **20 idiomas base** (no 30). Distribución: en 41.515; ru 23.127; fr 14.202; bn 7.151; uk 393; sv 208; es 37; pl 57; nl 50; de 46; pt 17; da 34; it 19; ar 2; no 5; he 27; ja 2; zh 1; hi 57
 - Registros rechazados: **475.361**.
 - Registros elegibles para holdout: **8.715**.
 - Documentos evaluados en holdout: **8.651**.

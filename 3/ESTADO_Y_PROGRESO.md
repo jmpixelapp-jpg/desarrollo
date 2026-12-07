@@ -789,3 +789,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 
 - Endurecimiento adicional del contrato: el tipo TypeScript de `NarrativeNeuralExternalExample` ahora exige `provenance.canonicalWorkId` en compilación, además de la comprobación de runtime. Los tests también serializan JSONL con saltos de línea reales y verifican explícitamente la fuga train/calibration.
 - Commits finales de esta iteración: `1f6c74d` (diversidad por obra canónica), `718f96a` (corrección y cierre de regresión), `0c37693` (campo obligatorio en tipo externo).
+
+
+## 2026-12-07 — aislamiento canónico aplicado también al preparador weak
+
+- La preparación del paquete de supervisión débil ahora detecta cruces train/calibration/test por `canonicalWorkId`, antes de emitir el paquete privado. Antes, esta fase temprana todavía comparaba `workId` y podía dejar pasar aliases de edición/traducción hasta el entrenador.
+- La validación de continuidad (mínimo de dos fragmentos ordenados) permanece correctamente ligada a `workId`, que identifica la edición/transcripción concreta; el aislamiento de particiones usa la identidad de la obra subyacente.
+- Nueva regresión directa para el preparador: cambia un ID de edición en calibration, conserva el canonicalWorkId de train y exige rechazo antes de entrenar.
+- Commits: `75b970c` (validación en preparador) y `02e7f4c` (regresión).
+- No se han descargado ni añadido textos de corpus. Fixtures sintéticos solo prueban el gate. CI pendiente.

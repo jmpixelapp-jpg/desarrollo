@@ -1401,3 +1401,4 @@ export type {
   Runtime30SpecialistLanguageTrainingSummary,
   Runtime30SpecialistCorpusTrainingResult
 } from "./runtime30-specialist-corpus-training.js";
+export * from "./runtime30-neural-generation.js";

@@ -75,6 +75,9 @@ test("Area 3 admits only the private CC0/public-domain multi-chapter runner", as
   const validator = await read("src/narrative-neural-external-package.ts");
   const engine = await read("src/narrative-neural-sequence-engine.ts");
   const runner = await read("scripts/train-narrative-neural-sequence-from-external-package.mjs");
+  const baselineTrainer = await read("scripts/train-narrative-neural-multitask.mjs");
+  assert.doesNotMatch(baselineTrainer, /COMPRENSION30_EXTERNAL_NARRATIVE_EXAMPLES_JSONL/u);
+  assert.match(baselineTrainer, /const externalExamples=\[\]/u);
   assert.match(validator, /validateNarrativeNeuralPdCc0ExternalPackage/u);
   assert.match(validator, /rightsLayers/u);
   assert.match(validator, /CC0-1\.0/u);

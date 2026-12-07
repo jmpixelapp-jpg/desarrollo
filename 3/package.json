@@ -17,7 +17,7 @@
     "corpus:public-domain-audit": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-audit",
     "corpus:public-domain-analyze": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-analyze",
     "eval:litbank": "node scripts/evaluate-litbank-sample.mjs",
-    "eval:storysparkqa": "node ../1/scripts/external-corpus-policy-block.mjs --operation=eval:storysparkqa",
+    "eval:storysparkqa": "npm run build && node scripts/evaluate-storysparkqa-sample.mjs",
     "train:neural-rnn": "npm run build && node scripts/train-narrative-neural-multitask.mjs",
     "train:external-specialist": "npm run build && node scripts/train-narrative-external-specialist.mjs"
   },

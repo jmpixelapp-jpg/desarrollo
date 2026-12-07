@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, realpath } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
@@ -9,12 +9,28 @@ import {
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-function assertOutsideRepository(filename, label) {
+async function assertOutsideRepository(filename, label) {
   const absolute = path.resolve(filename);
-  const relative = path.relative(REPO_ROOT, absolute);
-  const insideRepository = relative === "" || (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+  const repositoryRealPath = await realpath(REPO_ROOT);
+  let ancestor = path.dirname(absolute);
+  let canonicalTarget;
+  while (true) {
+    try {
+      const realAncestor = await realpath(ancestor);
+      canonicalTarget = path.resolve(realAncestor, path.relative(ancestor, absolute));
+      break;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      const parent = path.dirname(ancestor);
+      if (parent === ancestor) throw error;
+      ancestor = parent;
+    }
+  }
+  const relative = path.relative(repositoryRealPath, canonicalTarget);
+  const insideRepository = relative === "" || (relative !== ".." &&
+    !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
   if (insideRepository) {
-    throw new TypeError(label + " debe quedar fuera del repositorio para mantener privados los corpus y checkpoints.");
+    throw new TypeError(label + " debe quedar fuera del repositorio, incluso a través de enlaces simbólicos.");
   }
   return absolute;
 }
@@ -146,8 +162,8 @@ export async function runNarrativeExternalSequenceTraining({
   if (!inputPath || !checkpointPath || !reportPath) {
     throw new TypeError("Se requieren rutas de entrada JSONL, checkpoint privado e informe privado.");
   }
-  const checkpoint = assertOutsideRepository(checkpointPath, "El checkpoint");
-  const reportFile = assertOutsideRepository(reportPath, "El informe");
+  const checkpoint = await assertOutsideRepository(checkpointPath, "El checkpoint");
+  const reportFile = await assertOutsideRepository(reportPath, "El informe");
   if (checkpoint === reportFile) throw new TypeError("Checkpoint e informe deben usar rutas distintas.");
   const bytes = await readFile(path.resolve(inputPath));
   const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);

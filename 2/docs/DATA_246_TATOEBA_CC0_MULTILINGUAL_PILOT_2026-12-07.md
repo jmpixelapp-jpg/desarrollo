@@ -40,3 +40,11 @@ El workflow entrena un checkpoint piloto de cinco tareas con los splits de docum
 - Primera ejecución del job paralelo: falló antes de la descarga porque el workflow apuntaba a un archivo de test inexistente (`acquire-tatoeba-cc0-original-sentences.test.mjs`). No se descargó ni entrenó ningún dato en ese intento.
 - Corrección: el job ahora ejecuta la suite completa existente de Área 2 (`npm test --prefix 2`), que también valida el importador Tatoeba.
 - Nueva ejecución del workflow #47767413620: pruebas de Área 2 en curso; la adquisición y el entrenamiento Tatoeba aún no se consideran completados.
+
+## Endurecimiento de extracción del archivo
+
+- Antes de extraer, el importador inspecciona tanto el listado de nombres como el listado verbose del TAR.
+- Solo admite exactamente una entrada, `sentences_CC0.csv`, cuyo tipo sea archivo regular.
+- Rechaza symlinks, hardlinks, FIFO, dispositivos, directorios, entradas adicionales y cualquier otro tipo especial.
+- Pruebas unitarias específicas cubren archivo regular, symlink, hardlink, FIFO y entradas adicionales.
+- El workflow de adquisición se activa también cuando cambia esta batería de seguridad.

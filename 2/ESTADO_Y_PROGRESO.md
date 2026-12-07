@@ -2368,3 +2368,7 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Siguiente brecha: almacenamiento privado persistente compatible con la política y contrato de consumo/entrenamiento de RUNTIME-30.
 ### DATA-241 — gate RUNTIME-30
 La adquisición de ELTeC-ROM 95/95 está probada, pero no se entrena el motor con ella: la política actual de Área 1 deniega CC-BY-4.0 y no se ha completado la revisión jurídica del dominio público por obra. El source candidate remains external, not owned or gold.
+### DATA-241 — estado de integración
+- Área 2 y Área 3: compilación, suites completas e integración real aprobadas en #47916189448.
+- Integración general 1–2–3: la prueba real de integración terminó en éxito y los builds A1/A2/A3, suite A2, suite A3 y QA 30/97 pasaron; el job termina con fallo global porque la suite de Área 1 consta como fallida. Los logs disponibles no identifican la causa exacta. #47916189548.
+- No se declara aceptación global ni cierre del proyecto.

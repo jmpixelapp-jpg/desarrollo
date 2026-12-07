@@ -238,7 +238,7 @@ test("admits PD/CC0 external sources and blocks other licenses or excluded provi
     restricted.rightsManifest.permissions[permission]=false;
     restricted.rightsManifest.rightsLayers[0].permissions[permission]=false;
     assert.throws(()=>NarrativeNeuralSequenceEngine.train([restricted,...train.slice(1)],{allowSyntheticTestData:true}),
-      /Derechos por capa incompletos|Corpus externo bloqueado/u);
+      /Derechos por capa incompletos|Corpus externo bloqueado|El paquete estricto requiere licencia autorizada/u);
   }
   const mit=makeExternal();
   mit.rightsManifest.annotationLicenseId="MIT";

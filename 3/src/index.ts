@@ -314,4 +314,3 @@ export * from "./narrative-neural-sequence-multitask-training.js";
 
 export * from "./narrative-neural-calibration-scoring.js";
 
-export * from "./character-knowledge-work-audit.js";

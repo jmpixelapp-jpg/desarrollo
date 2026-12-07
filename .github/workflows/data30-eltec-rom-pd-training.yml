@@ -106,7 +106,7 @@ jobs:
             documentsQuarantined: manifest.documentsQuarantined ?? 0,
             examplesBySplit: manifest.examplesBySplit ?? null,
             selectedExamplesBySplit: manifest.selectedExamplesBySplit ?? null,
-            motSource: {release:mot.release??null,documentsRead:mot.documentsRead??0,documentsUsed:mot.documentsUsed??0,examplesByLanguage:mot.examplesByLanguage??{},languages:mot.languages??{},status:mot.status??"acquisition-not-completed"},
+            motSource: {release:mot.release??null,documentsRead:mot.documentsRead??0,documentsUsed:mot.documentsUsed??0,examplesByLanguage:mot.examplesByLanguage??{},languages:mot.languages??{},status:mot.error?"acquisition-failed":(mot.documentsUsed>0?"acquired":"acquisition-not-completed")},
             tamilSource: {dataset:tamil.dataset??null,revision:tamil.revision??null,shardsFound:tamil.shardsFound??0,rowsRead:tamil.rowsRead??0,documentsEligible:tamil.documentsEligible??0,examplesSelected:tamil.examplesSelected??{},status:tamil.error?"acquisition-failed":(tamil.documentsEligible?"acquired":"acquisition-not-completed")},
             quarantineReasons: manifest.quarantinedReasons ?? {},
             trainingStatus: training ? "CHECKPOINT_CREATED" : "NOT_COMPLETED",

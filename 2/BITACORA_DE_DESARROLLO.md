@@ -1,3 +1,12 @@
+## 2026-12-07 — DATA-261: adquisición y entrenamiento ELTeC-rom + MOT + Tamil CC0
+
+- Job específico de adquisición/entrenamiento del workflow #47790425926 terminó success y publicó artefacto ID 16050523215 (SHA-256 ZIP `4fc1a9b9677d4b13f8a09c79dc6a9d3f3dbebde8abf1c480017ba89a14257e7d`).
+- ELTeC-rom: 88/88 documentos aceptados, 0 cuarentena. MOT v1.11: 1.172.295 documentos leídos, 815.866 usados en ocho idiomas (el, fa, id, ko, th, tr, ur, vi). Tamil IndicCorpV2 CC0: 63 shards, 546.966 filas leídas, 33.201 rechazadas por derechos, 294.651 elegibles.
+- Entrenamiento débil de generación en 10 idiomas base (ro + ocho MOT + ta), 20.000 train / 5.000 dev / 5.000 test, 8 épocas, 160.000 updates. Loss train 3,570424→3,217297; dev accuracy 43,2777%; test 43,5932%; exact match 0%.
+- No hay variantes regionales observadas ni comprensión/competencia acreditada; evaluación teacher-forced y supervisión de continuación débil. Informe: [DATA-261](docs/DATA_261_ELTEC_MOT_TAMIL_TRAINING_EVIDENCE_2026-12-07.md).
+- Corregido el resumen MOT: el manifiesto carece de `mot.status`, por lo que el resumen marcaba acquisition-not-completed pese a los conteos y ejemplos utilizados. Ahora deriva `acquired` de `documentsUsed > 0`, y conserva fallo explícito si `mot.error` existe.
+- Rama aislada `fix/data30-mot-acquisition-status-report-20261207`; próxima validación: repetir workflow y confirmar estado de adquisición correcto; mejorar token accuracy antes de escalar.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

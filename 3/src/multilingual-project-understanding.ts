@@ -192,14 +192,16 @@ export async function understandMultilingualProjectWithNeuralMemory(
   if (!input || typeof input !== "object" || !session || typeof session.analyzeChapter !== "function") {
     throw new TypeError("Se requieren un proyecto y una sesión de memoria neuronal.");
   }
+  canonicalId(input.projectId, "projectId");
   if (!Array.isArray(input.documents) || input.documents.length < 1 ||
       input.documents.length > MAX_MULTILINGUAL_PROJECT_DOCUMENTS) {
     throw new RangeError("documents debe contener entre 1 y 1.000 snapshots.");
   }
   const seenOrders = new Set<string>();
   const ordered = input.documents.map((item, index) => {
-    if (!item?.snapshot || !Number.isSafeInteger(item.chapterOrder) || (item.chapterOrder ?? -1) < 0) {
-      throw new TypeError("documents[" + index + "] requiere snapshot y chapterOrder entero explícito.");
+    if (!item?.snapshot || item.snapshot.projectId !== input.projectId ||
+        !Number.isSafeInteger(item.chapterOrder) || (item.chapterOrder ?? -1) < 0) {
+      throw new TypeError("documents[" + index + "] requiere snapshot del proyecto correcto y chapterOrder entero explícito.");
     }
     const narrativeId = item.snapshot.narrativeId ?? item.snapshot.documentId;
     canonicalId(narrativeId, "snapshot.narrativeId");

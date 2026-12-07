@@ -122,7 +122,7 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
 
   const ticket = await requestJson(
     API_BASE + "/datasets/" + encodeURIComponent(item.datasetId) + "/download",
-    { method: "POST", headers: { authorization: "Bearer " + apiKey, accept: "application/json" } },
+    { method: "POST", headers: { authorization: "Bearer " + apiKey, accept: "application/json", "content-type": "application/json" } },
     "Descarga " + item.languageTag
   );
   let signedUrl;
@@ -180,7 +180,7 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
     if (receivedBytes !== expectedBytes) throw new Error("Tamaño descargado no coincide para " + item.languageTag + ".");
     if (actualHash !== expectedHash) throw new Error("SHA-256 de descarga no coincide para " + item.languageTag + ".");
     await rename(partPath, finalPath);
-    return Object.freeze({
+    const receipt = Object.freeze({
       languageTag: item.languageTag,
       datasetId: item.datasetId,
       filename,
@@ -191,6 +191,8 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
       datasetUrl: item.datasetUrl,
       archivePath: finalPath
     });
+    await writeFile(resolve(canonicalDirectory, "receipt.json"), JSON.stringify(receipt, null, 2) + "\\n", { encoding: "utf8", flag: "wx", mode: 0o600 });
+    return receipt;
   } catch (error) {
     await rm(partPath, { force: true }).catch(() => {});
     throw error;

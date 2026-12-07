@@ -101,13 +101,13 @@ jobs:
         run: npm test
       - name: Train DATA-77 with project-original examples only
         run: node 3/scripts/train-narrative-neural-multitask.mjs
-      - name: Prepare weak annotations and train on a private PD/CC0 narrative package
+      - name: Prepare weak annotations and train on a private rights-reviewed external narrative package
         shell: bash
         run: |
           set -euo pipefail
           examples="$GITHUB_WORKSPACE/2/data/external-narrative-admission/examples.jsonl"
           fragments="$GITHUB_WORKSPACE/2/data/external-narrative-admission/fragments.jsonl"
-          private_dir="$RUNNER_TEMP/comprension30-pd-cc0"
+          private_dir="$RUNNER_TEMP/comprension30-external-rights-reviewed"
           if [ -f "$examples" ] || [ -f "$fragments" ]; then
             mkdir -m 700 -p "$private_dir"
             trap 'rm -rf "$private_dir"' EXIT
@@ -121,7 +121,7 @@ jobs:
             node 3/scripts/train-narrative-neural-sequence-from-external-package.mjs \
               "$training_input" "$private_dir/checkpoint.json" "$private_dir/report.json"
           else
-            echo "PD/CC0 narrative fragments/package not delivered; external training skipped without substituting synthetic data."
+            echo "rights-reviewed external narrative fragments/package not delivered; external training skipped without substituting synthetic data."
           fi
       - name: Upload project-original multilingual model checkpoint and aggregate report
         uses: actions/upload-artifact@v4

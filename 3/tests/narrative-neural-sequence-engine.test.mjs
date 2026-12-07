@@ -64,6 +64,11 @@ test("evaluates holdout by task, language and variant without reusing training w
   assert.equal(metrics.examples,16);
   assert.equal(metrics.byTask.event.examples,2);
   assert.equal(metrics.byLanguageVariant["es/es-ES"].examples,16);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    const exact=metrics.byTaskLanguageVariant[task+"|es|es-ES"];
+    assert.equal(exact.examples,2,task+" must expose exact language/variant evaluation");
+    assert.ok(Number.isFinite(exact.accuracy));
+  }
 });
 
 test("evaluates long holdout documents through the same recurrent memory path used at inference",()=>{

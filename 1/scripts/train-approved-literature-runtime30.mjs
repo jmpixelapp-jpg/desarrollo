@@ -564,6 +564,16 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    return counts;
   },new Map()).entries()].sort(([left],[right])=>left.localeCompare(right))
  );
+ const sourceLocaleUnmappedLabels=Object.fromEntries(
+  [...sourceRows.reduce((counts,row)=>{
+   const declared=row.locale??row.languageBase;
+   const resolution=resolveLanguageTag(declared);
+   if(resolution.status!=="catalogued"&&declared!==row.languageBase){
+    counts.set(declared,(counts.get(declared)??0)+1);
+   }
+   return counts;
+  },new Map()).entries()].sort(([left],[right])=>left.localeCompare(right))
+ );
  const sourceLocaleCoverage=Object.fromEntries(
   [...sourceRows.reduce((counts,row)=>{
    const resolution=resolveLanguageTag(row.locale??row.languageBase);
@@ -579,7 +589,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   })
  ).sort();
  const report={
-  schemaVersion:"runtime30-authorized-literature-training-report/1.8.0",
+  schemaVersion:"runtime30-authorized-literature-training-report/1.9.0",
   status:"trained-and-runtime-verified",
   policyId:EXTERNAL_CORPUS_POLICY_ID,
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
@@ -619,6 +629,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   worksTrained:sourceRows.length,
   sourcesPerLanguage:Object.fromEntries(EXPECTED_LANGUAGES.map(language=>[language,sourceRows.filter(row=>row.languageBase===language).length])),
   sourceLocaleDeclaredLabels,
+  sourceLocaleUnmappedLabels,
   sourceLocaleCoverage,
   sourceLocaleTags:Object.keys(sourceLocaleCoverage),
   variantSourceLocaleTags,
@@ -726,6 +737,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   checkpointBundleSha256,
   checkpointBundleBytes,
   sourceLocaleDeclaredLabels:report.sourceLocaleDeclaredLabels,
+  sourceLocaleUnmappedLabels:report.sourceLocaleUnmappedLabels,
   sourceLocaleCoverage:report.sourceLocaleCoverage,
   sourceLocaleTags:report.sourceLocaleTags,
   variantSourceLocaleTags:report.variantSourceLocaleTags,

@@ -23,7 +23,7 @@ function isPlainRecord(value) {
 }
 function outsideRepository(path) {
   const rel = relative(REPOSITORY_ROOT, resolve(path));
-  if (rel === "" || (!rel.startsWith("..") && !isAbsolute(rel))) {
+  if (rel === "" || (rel !== ".." && !rel.startsWith(".." + (process.platform === "win32" ? "\\\\" : "/")) && !isAbsolute(rel))) {
     fail("el corpus preparado y los fragmentos convertidos deben permanecer fuera del checkout público.");
   }
 }

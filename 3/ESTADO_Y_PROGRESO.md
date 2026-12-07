@@ -760,3 +760,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadida regresión con una misma obra en es-ES y en-US, offsets paralelos idénticos y ocho cabezas; espera dos flujos de continuidad independientes.
 - Commits: `c90b5f9` (corrección) y `fc58edb` (prueba).
 - La prueba está añadida, pero no se declara ejecutada ni aprobada: aún se requiere CI. Este cambio no incorpora corpus externo ni modifica el recuento de ejemplos externos; el paquete narrativo privado admitido de Área 2 sigue siendo requisito para entrenamiento narrativo real.
+
+
+## 2026-12-07 — corrección de resolución de contexto tras aislar locales
+
+- La regresión bilingüe introducida para separar continuidad por `continuityId + language + variant` permitió detectar una referencia interna que todavía consultaba los grupos usando solo `continuityId`. Corregida para resolver el mismo identificador compuesto al construir el contexto previo de cada fragmento.
+- La comprobación de regresión entrena una obra paralela es-ES/en-US y exige dos grupos de continuidad independientes; ahora recorre también la construcción de contexto, no solo la agrupación.
+- Commit: `0cc2958`.
+- Pendiente ejecutar la suite/CI; no se afirma que el cambio haya pasado pruebas. No modifica el estado de admisión de corpus ni cuenta datos sintéticos como entrenamiento externo.

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { validateNarrativeNeuralExternalPackage } from "../dist/index.js";
 function item(id,status="weak"){
  return {id,task:"event",text:"The traveller opened the gate and entered the city.",label:"event",language:"en",variant:"en-US",
-  provenance:{origin:"external-corpus",sourceId:"wikisource-work-001",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
+  provenance:{origin:"external-corpus",sourceId:"wikisource-work-001",workId:"work-001",release:"revision-123",,licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
+  continuity:{continuityId:"work-001",sequenceIndex:0},
   rightsManifest:{provider:"Wikisource",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
    checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",

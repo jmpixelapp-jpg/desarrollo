@@ -70,3 +70,12 @@ Los tres paquetes de menor tamaño entre los locales exactos verificados permite
 | **Total** | **235.13 MB** |
 
 Desde `2/`, descargar primero estos tres paquetes mediante `npm run download:common-voice-27 -- --tags he,nb-NO,nn-NO --run-id cv27-pilot-01 --max-total-bytes 1000000000`. El downloader requiere `MDC_API_KEY` definido localmente y que el titular haya aceptado los términos en Mozilla Data Collective. Después extraerlos dentro de `.private-downloads/cv27/` conservando las carpetas `he`, `nb-NO` y `nn-NO`, y ejecutar la preparación/entrenamiento. El importador solo lee `validated_sentences.tsv`; no usa audio ni metadatos de hablantes. El resultado inicial será una prueba real de tres tags, no cobertura de 30 idiomas/97 variantes. Después se amplía por lotes a los otros once locales del manifiesto.
+
+
+## Cobertura de descubrimiento frente al objetivo 30/97
+
+- 14 tags exactos con ficha CC0 v27.0 verificada.
+- Esos 14 tags representan 13 idiomas base distintos (nb-NO y nn-NO comparten base `no`).
+- Comparado con el catálogo del proyecto: 13/30 idiomas base y 14/97 tags regionales con ficha exacta. Esto es solo cobertura de descubrimiento/licencia, no adquisición ni corpus preparado.
+- Paquetes descargados en esta tanda: 0/14. Registros importados nuevos: 0. Modelos entrenados con esta ampliación: 0.
+- La siguiente adquisición empieza por he, nb-NO y nn-NO (235.13 MB publicados), después amplía en lotes respetando la cuota de MDC.

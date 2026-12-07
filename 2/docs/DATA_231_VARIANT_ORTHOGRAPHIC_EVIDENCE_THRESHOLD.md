@@ -1,0 +1,32 @@
+# DATA-231 — Umbral conservador para señales de variante china
+
+**Fecha:** 7 de diciembre de 2026  
+**Área:** DATA-30 / adquisición de evidencia ortográfica por variante  
+**Estado:** implementación propuesta en una rama independiente; requiere CI antes de integrarse.
+
+## Problema corregido
+
+El evaluador de zh-Hans, zh-Hant y tags regionales relacionados contaba apariciones de caracteres simplificados/tradicionales, pero clasificaba como compatible o incompatible con una sola señal. Repetir el mismo carácter podía aparentar evidencia suficiente, aunque procediera de un nombre propio, una cita o un fragmento demasiado corto.
+
+## Cambio
+
+- Se versiona el contrato como 0.2.0.
+- Se mide distinctContrastPairCount: número de pares ortográficos distintos de la lista interna que aparecen en el texto.
+- Se exige un mínimo de **dos pares distintos** antes de clasificar consistent, mismatch o mixed.
+- Repetir el mismo carácter muchas veces no aumenta ese contador.
+- Con cero o un par distinto, el evaluador devuelve unverifiable y no fuerza una asignación regional.
+- Los contadores totales de ocurrencias se conservan para diagnóstico; los spans y el texto fuente no se modifican.
+
+## Pruebas añadidas
+
+1. Un único carácter simplificado o tradicional: unverifiable.
+2. Repetición del mismo carácter 40 veces: sigue unverifiable.
+3. Dos pares diferentes del lado simplificado: consistent provisional.
+4. Evidencia de dos pares diferentes de ambos sistemas: mixed.
+5. Se mantienen los tests existentes de incompatibilidad, ausencia de señales y cobertura de los 97 tags del catálogo.
+
+## Alcance y límites
+
+El conjunto de 48 pares es una señal interna pequeña, no un conversor ni un diccionario completo. Dos pares distintos permiten una clasificación ortográfica candidata, pero **no prueban por sí solos** dialecto, autoría, naturalidad, calidad lingüística ni procedencia regional. Los otros 89 tags del catálogo continúan usando únicamente reglas del idioma base y deben seguir apareciendo como not-profiled; esta entrega no infiere cobertura regional donde no hay reglas verificadas.
+
+Las pruebas usan fixtures sintéticos de contrato, no corpus humano, y no cambian los contadores de adquisición ni las puertas DATA-30.

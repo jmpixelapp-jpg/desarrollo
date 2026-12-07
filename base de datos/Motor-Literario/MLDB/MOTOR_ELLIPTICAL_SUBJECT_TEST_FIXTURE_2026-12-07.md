@@ -26,3 +26,12 @@ No se modifica la validación de producción ni se rebajan los requisitos epist�
 La misma suite identificó además que `narrative-open-thread-audit.test.mjs` contenía cuatro cadenas de prueba con saltos de párrafo literales dentro de comillas dobles, lo que provocaba `SyntaxError: Invalid or unexpected token` antes de ejecutar las pruebas del archivo. Se sustituyeron por escapes explícitos `\\n\\n`, conservando exactamente el texto y offsets esperados. La validación de producción no se modifica.
 
 Ambas correcciones son de fixtures de prueba; el CI de la rama sigue pendiente. No se afirma que resuelvan las demás fallas del Motor Literario.
+
+## Ajustes de expectativas y offsets tras la segunda CI
+
+La ejecución #47793244217 redujo los fallos de la suite a 52 (1.668 aprobadas), y permitió aislar tres detalles de fixtures adicionales:
+- El validador rechaza la evidencia del sujeto ajena al documento antes de la comprobación posterior; la prueba ahora comprueba el mensaje específico de evidencia de sujeto gramatical.
+- Dos fixtures pronominales tenían offsets UTF-16 desplazados un carácter (30–34 en vez de 29–33); se corrigieron para que el test llegue a validar la identidad/pronombre y no falle antes por span.
+- El módulo de hilos abiertos formula el límite como `no una confirmación automática`; el test ahora comprueba esa redacción conservadora sin cambiar la lógica.
+
+Estas correcciones son solo expectativas/datos de prueba. La suite del Motor Literario sigue con fallos independientes que no se atribuyen a esta PR.

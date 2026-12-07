@@ -55,7 +55,7 @@ export async function preparePrivateWeakPackage(inputPath, outputPath, reportPat
   await mkdir(dirname(reportFile), { recursive: true, mode: 0o700 });
   const jsonl = prepared.examples.map(example => JSON.stringify(example)).join("\n") + "\n";
   await writeFile(output, jsonl, { encoding: "utf8", mode: 0o600, flag: "wx" });
-  await writeFile(reportFile, JSON.stringify(prepared.report, null, 2) + "\\n", {
+  await writeFile(reportFile, JSON.stringify(prepared.report, null, 2) + "\n", {
     encoding: "utf8", mode: 0o600, flag: "wx"
   });
   return prepared.report;
@@ -72,5 +72,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     examplesByTask: report.examplesByTask,
     labelQuality: report.labelQuality,
     labelDistributionByTask: report.labelDistributionByTask
-  }) + "\\n");
+  }) + "\n");
 }

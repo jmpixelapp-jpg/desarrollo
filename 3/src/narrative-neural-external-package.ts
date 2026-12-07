@@ -60,12 +60,20 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly attributionRequired: boolean;
   readonly attributionText?: string;
 }
+const hasNonCommercialOrNoDerivativesRestriction = (licenseId: string): boolean => {
+  const tokens = licenseId.trim().toUpperCase().split(/[^A-Z0-9]+/u);
+  // NC and ND are substantive license restrictions, not permissions that a
+  // manifest can override. Check every rights layer, including annotations.
+  return tokens.includes("NC") || tokens.includes("ND");
+};
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
-  // COMPRENSIÓN-30 accepts any individually reviewed license whose evidence
-  // grants download, storage, processing, training, evaluation and commercial use.
-  // Public-domain works additionally require the project's Brazil jurisdiction proof.
-  return normalized.length > 0 && !["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized);
+  // COMPRENSIÓN-30 accepts individually reviewed licenses only when the
+  // license itself does not prohibit commercial use or derivative works.
+  // Manifest booleans cannot override NC/ND terms in a known license ID.
+  return normalized.length > 0 &&
+    !["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized) &&
+    !hasNonCommercialOrNoDerivativesRestriction(normalized);
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";

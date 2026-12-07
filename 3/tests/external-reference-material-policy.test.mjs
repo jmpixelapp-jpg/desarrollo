@@ -89,5 +89,5 @@ test("Area 3 scripts enable only the specifically admitted LitBank source", asyn
     assert.match(pkg.scripts[scriptName], /external-corpus-policy-block\.mjs/u, scriptName);
   }
   assert.equal(pkg.scripts["eval:litbank"], "node scripts/evaluate-litbank-sample.mjs");
-  assert.equal(pkg.scripts["eval:storysparkqa"], "node scripts/evaluate-storysparkqa-sample.mjs");
+  assert.equal(pkg.scripts["eval:storysparkqa"], "npm run build && node scripts/evaluate-storysparkqa-sample.mjs");
 });

@@ -16,7 +16,7 @@ const RELEASE="v1.11";
 const RELEASE_API="https://api.github.com/repos/bltlab/mot/releases/tags/"+RELEASE;
 const README_URL="https://github.com/bltlab/mot/blob/main/README.md";
 const PAPER_URL="https://aclanthology.org/2022.lrec-1.224/";
-export const MOT_MOT_SOURCES=[
+export const MOT_SOURCES=[
  {tag:"el",iso3:"ell",asset:"ell_gr_voanews.tgz",size:43205160},
  {tag:"fa",iso3:"fas",asset:"fas_ir_voanews.tgz",size:384135156},
  {tag:"id",iso3:"ind",asset:"ind_voaindonesia.tgz",size:287744924},
@@ -26,7 +26,7 @@ export const MOT_MOT_SOURCES=[
  {tag:"ur",iso3:"urd",asset:"urd_urduvoa.tgz",size:267439194},
  {tag:"vi",iso3:"vie",asset:"vie_voatiengviet.tgz",size:356287673}
 ];
-export const MOT_MOT_SPLITS=["train","dev","test"],MOT_MOT_CAPS={train:2000,dev:500,test:500};
+export const MOT_SPLITS=["train","dev","test"],MOT_CAPS={train:2000,dev:500,test:500};
 const MAX_ARCHIVE=450*1024*1024,MAX_JSON=16*1024*1024,MAX_FILES=250000;
 const sha=b=>createHash("sha256").update(b).digest("hex");
 function rng(seed){let n=Number.parseInt(sha(seed).slice(0,8),16)>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/0x100000000;};}

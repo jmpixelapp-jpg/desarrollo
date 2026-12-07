@@ -1,3 +1,11 @@
+## 2026-12-07 — corrección de evaluación para calibración balanceada
+
+- La primera ejecución del nuevo selector (47812156434) completó 2.947/2.947 pruebas, pero el paso de entrenamiento falló porque la rama base de PR #490 aún tenía una versión del RNN cuyo evaluador solo exponía accuracy por tarea.
+- Corregido el productor de métricas: el RNN calcula ahora matriz de confusión por cabeza y entrega macro-F1, balanced accuracy y soporte/precisión/recall/F1 por clase. Las métricas de idioma/variante mantienen su esquema anterior.
+- Añadida prueba que recalcula macro-F1 y balanced accuracy directamente desde los conteos de confusión.
+- El selector de checkpoints ya exige esas métricas; por tanto, la ejecución anterior no se considera entrenamiento nuevo válido y no se publica ningún checkpoint derivado.
+- Próximo paso: repetir CI y entrenamiento, revisar recall positivo por cada una de las ocho cabezas y no usar accuracy global como criterio único.
+
 ## 2026-12-07 — calibración del motor neuronal con métricas resistentes al desequilibrio
 
 - Entrenamiento real CI #47811512134: éxito; RNN Elman multitarea v0.4.0 entrenada con 1.940 documentos DATA-77 (457 train, 187 calibration, 1.296 test), 3.656 ejemplos train y 10.368 test.

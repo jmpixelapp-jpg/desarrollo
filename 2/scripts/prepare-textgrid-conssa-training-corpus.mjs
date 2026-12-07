@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PRIVATE_ROOT = path.resolve(REPO_ROOT, ".private-training-corpus/textgrid-conssa");
+const PRIVATE_ROOT = path.resolve(REPO_ROOT, "2/.private-training-corpus/textgrid-conssa");
 const TEXTGRID_API = "https://textgridlab.org/1.0/tgcrud/rest";
 const TASK_PROVIDER = "CoNSSA / TextGrid Repository";
 function fail(message) { throw new TypeError("DATA-148 CoNSSA acquisition: " + message); }
@@ -101,7 +101,7 @@ function validateManifest(manifest, datasetVersion) {
   if (privacy.size !== works.size) fail("cada obra canónica requiere una revisión de privacidad.");
   return manifest;
 }
-async function fetchPinnedObject(entry, fetchImpl) {
+async function fetchPinnedObject(entry, fetchImpl, datasetVersion) {
   const base = TEXTGRID_API + "/" + entry.textgridUri;
   const [metadataResponse, dataResponse] = await Promise.all([
     fetchImpl(base + "/metadata", { method: "GET", redirect: "error" }),
@@ -124,8 +124,8 @@ async function fetchPinnedObject(entry, fetchImpl) {
   }
   const metadataXml = new TextDecoder("utf-8", { fatal: true }).decode(metadataBytes);
   const teiXml = new TextDecoder("utf-8", { fatal: true }).decode(teiBytes);
-  if (!metadataXml.includes(entry.textgridUri) || !metadataXml.includes(entry.pid)) {
-    fail("metadata descargada no contiene el URI/PID exactos del manifiesto.");
+  if (!metadataXml.includes(entry.textgridUri)) {
+    fail("metadata descargada no contiene el URI exacto del manifiesto.");
   }
   const text = extractTextGridTeiText(teiXml);
   const hasEmail = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/iu.test(text);
@@ -134,7 +134,7 @@ async function fetchPinnedObject(entry, fetchImpl) {
     fail("texto con posible correo o teléfono personal; se requiere revisión manual antes de admisión.");
   }
   return {
-    datasetId: "textgrid-conssa", datasetVersion: entry.datasetVersion,
+    datasetId: "textgrid-conssa", datasetVersion,
     textType: "document", languageTagWasExplicit: true,
     speakerMetadataIncluded: false, audioIncluded: false,
     baseLanguage: entry.baseLanguage, languageTag: entry.languageTag,
@@ -160,7 +160,7 @@ export async function acquireCoNSSATextGridRecords(manifest, {
   if (typeof fetchImpl !== "function") throw new TypeError("Se requiere fetch para consultar TextGrid.");
   validateManifest(manifest, manifest?.datasetVersion);
   const records = [];
-  for (const entry of manifest.records) records.push(await fetchPinnedObject(entry, fetchImpl));
+  for (const entry of manifest.records) records.push(await fetchPinnedObject(entry, fetchImpl, manifest.datasetVersion));
   const sequenceManifest = {
     schemaVersion: "1.0.0", datasetId: "textgrid-conssa",
     datasetVersion: manifest.datasetVersion, provider: TASK_PROVIDER,

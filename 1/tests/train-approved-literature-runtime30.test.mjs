@@ -288,6 +288,7 @@ test("multi-source allowlisted training aggregates works across 30 languages and
  assert.equal(bundle.schema,"runtime30-private-checkpoint-bundle/1");
  assert.equal(bundle.sourceLedger.length,registry.sources.length-19);
  const sourceVersionIds=bundle.sourceLedger.map(item=>item.sourceVersionId);
+ assert.ok(report.eltecRomDocumentHoldout.holdoutSourceIds.every(sourceId=>!bundle.sourceLedger.some(item=>item.sourceId===sourceId)));
  assert.deepEqual(sourceVersionIds,[...sourceVersionIds].sort((a,b)=>a<b?-1:a>b?1:0));
  assert.equal(bundle.statisticalProfile.languageCount,30);
  assert.equal(bundle.specialistCheckpoint.languagesTrained,30);

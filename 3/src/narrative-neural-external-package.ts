@@ -1,6 +1,8 @@
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
+  readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number };
   readonly rightsManifest: {
+    readonly rightsLayers?: readonly NarrativeNeuralExternalRightsLayer[];
     readonly provider: string;
     readonly title: string;
     readonly authorOrRightsholder: string;
@@ -36,6 +38,18 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
     readonly reviewerReference: string;
     readonly reviewedAt: string;
   };
+}
+export interface NarrativeNeuralExternalRightsLayer {
+  readonly layer: "text" | "underlying-work" | "edition" | "translation" | "transcription" | "dataset" | "compilation" | "metadata" | "annotation";
+  readonly licenseId: string;
+  readonly evidenceUrl: string;
+  readonly permissions: {
+    readonly download: boolean; readonly storage: boolean; readonly processing: boolean;
+    readonly training: boolean; readonly evaluation: boolean;
+    readonly commercialUse: boolean; readonly redistribution: boolean;
+  };
+  readonly attributionRequired: boolean;
+  readonly attributionText?: string;
 }
 const permittedTrainingLicense = (licenseId: string): boolean =>
   ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0-US", "MIT"].includes(licenseId) || licenseId.toLowerCase() === "public-domain";
@@ -117,4 +131,53 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     ids.add(item.id); accepted.push(item);
   }
   return Object.freeze(accepted);
+}
+
+
+/**
+ * Strict gate for the project's PD/CC0 narrative-training cycle. The legacy
+ * validator remains available for already-admitted historical source records;
+ * this function additionally requires per-layer rights and ordered story data.
+ */
+export function validateNarrativeNeuralPdCc0ExternalPackage(
+  input: readonly unknown[]
+): readonly NarrativeNeuralExternalExample[] {
+  const accepted = validateNarrativeNeuralExternalPackage(input);
+  const allowed = (licenseId: unknown): licenseId is string =>
+    licenseId === "CC0-1.0" || typeof licenseId === "string" && licenseId.toLowerCase() === "public-domain";
+  const https = (value: unknown): value is string =>
+    typeof value === "string" && /^https:\/\//u.test(value);
+  for (let index = 0; index < accepted.length; index += 1) {
+    const item = accepted[index]!;
+    const manifest = item.rightsManifest;
+    const layers = manifest.rightsLayers;
+    if (!item.continuity || item.continuity.continuityId !== item.provenance.workId ||
+        !Number.isSafeInteger(item.continuity.sequenceIndex) || item.continuity.sequenceIndex < 0) {
+      throw new TypeError("Falta continuidad narrativa por obra e índice secuencial en línea " + (index + 1) + ".");
+    }
+    if (!allowed(manifest.textLicenseId) || !allowed(manifest.annotationLicenseId) ||
+        !allowed(item.annotationProvenance.licenseId) || manifest.permissions.commercialUse !== true ||
+        !Array.isArray(layers) || layers.length === 0) {
+      throw new TypeError("El paquete estricto requiere CC0 o dominio público y derechos por capa en línea " + (index + 1) + ".");
+    }
+    const validLayers = layers.every(layer => layer && allowed(layer.licenseId) && https(layer.evidenceUrl) &&
+      layer.permissions?.download === true && layer.permissions?.storage === true &&
+      layer.permissions?.processing === true && layer.permissions?.training === true &&
+      layer.permissions?.evaluation === true && layer.permissions?.commercialUse === true &&
+      typeof layer.permissions.redistribution === "boolean" &&
+      typeof layer.attributionRequired === "boolean" &&
+      (!layer.attributionRequired || typeof layer.attributionText === "string" && layer.attributionText.trim()));
+    const textLayers = layers.filter(layer => layer.layer === "text");
+    const annotationLayers = layers.filter(layer => layer.layer === "annotation");
+    const attributionRequired = layers.some(layer => layer.attributionRequired);
+    const wikisourceComplete = !/wikisource/iu.test(manifest.provider) ||
+      layers.some(layer => layer.layer === "underlying-work") &&
+      layers.some(layer => layer.layer === "transcription");
+    if (!validLayers || textLayers.length !== 1 || textLayers[0]!.licenseId !== manifest.textLicenseId ||
+        annotationLayers.length !== 1 || annotationLayers[0]!.licenseId !== manifest.annotationLicenseId ||
+        !wikisourceComplete || attributionRequired !== manifest.attributionRequired) {
+      throw new TypeError("Derechos por capa incompletos o incompatibles en línea " + (index + 1) + ".");
+    }
+  }
+  return accepted;
 }

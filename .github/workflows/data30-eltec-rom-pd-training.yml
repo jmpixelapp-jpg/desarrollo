@@ -101,7 +101,7 @@ jobs:
             checkpointPath: training?.checkpointPath ?? null,
             supervision: "machine-derived weak continuation",
             rawTextIncluded: false,
-            note: "A Romanian+eight-language MOT generation-only pilot is not DATA-30 30/30, 67-variant, or nine-task completion."
+            note: "A Romanian+eight-language MOT generation-only pilot is not DATA-30 30/30, 97-variant, or nine-task completion."
           };
           writeFileSync(process.env.RUNNER_TEMP + "/data30-romanian-mot-summary.json", JSON.stringify(report,null,2) + "\n");
           console.log(JSON.stringify(report,null,2));

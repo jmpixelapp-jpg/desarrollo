@@ -510,40 +510,51 @@ export function discoverNarrativeObservationCandidates(
         const localStart = baseOffset + segment.start + match.index;
         const start = baseOffset + segment.start;
         const end = baseOffset + segment.end;
-        const subjectCandidates = characters.filter(entity =>
-          [entity.canonicalName, ...entity.aliases].some(name =>
-            sentence.toLocaleLowerCase("es").startsWith(name.toLocaleLowerCase("es")) &&
-            (sentence.length === name.length || !/[\p{L}\p{M}\p{N}_]/u.test(sentence[name.length]!))
-          )
-        );
-        const subjectCandidate = subjectCandidates.length === 1
-          ? (() => {
-              const entity = subjectCandidates[0]!;
-              const names = [entity.canonicalName, ...entity.aliases]
-                .filter(name => name.trim().length > 0)
-                .sort((a, b) => b.length - a.length);
-              for (const name of names) {
-                if (!sentence.toLocaleLowerCase("es").startsWith(name.toLocaleLowerCase("es"))) continue;
-                const afterName = sentence.slice(name.length, match.index);
-                const activePattern = /^\s*(?:(?:no|nunca|jamás)\s+)?(?:(?:ha|han|había|habían|habrá|habrán|habría|habrían|está|están|estaba|estaban|estuvo|estuvieron|puede|pueden|podía|podían|pudo|pudieron|quiere|quieren|quería|querían)\s+){0,3}$/iu;
-                const passivePattern = /^\s+(?:(?:no|nunca|jamás)\s+)?(?:fue|fueron|era|eran|es|son|será|serán|ha sido|han sido|había sido|habían sido)\s+$/iu;
-                const voice = activePattern.test(afterName) ? "active" as const
-                  : passivePattern.test(afterName) && classifyGrammaticalTense(surface) === "participle"
-                    ? "passive" as const : undefined;
-                if (!voice) continue;
-                return {
-                  entityId: entity.id,
-                  voice,
-                  evidence: {
-                    documentId: input.documentId,
-                    revision: input.revision,
-                    start: baseOffset + segment.start,
-                    end: baseOffset + segment.start + name.length,
-                    excerpt: sentence.slice(0, name.length)
-                  }
-                };
+        const activePattern = /^\s*(?:(?:no|nunca|jamás)\s+)?(?:(?:ha|han|había|habían|habrá|habrán|habría|habrían|está|están|estaba|estaban|estuvo|estuvieron|puede|pueden|podía|podían|pudo|pudieron|quiere|quieren|quería|querían)\s+){0,3}$/iu;
+        const passivePattern = /^\s+(?:(?:no|nunca|jamás)\s+)?(?:fue|fueron|era|eran|es|son|será|serán|ha sido|han sido|había sido)\s+$/iu;
+        const subjectMentions = characters.flatMap(entity =>
+          [...new Set([entity.canonicalName, ...entity.aliases])]
+            .filter(name => typeof name === "string" && name.trim().length > 0)
+            .flatMap(name => {
+              const matches: { entity: NarrativeEntity; start: number; end: number; excerpt: string }[] = [];
+              let cursor = 0;
+              while (cursor < match.index) {
+                const found = findNameMatch(sentence.slice(cursor, match.index), name);
+                if (!found) break;
+                const start = cursor + found.start;
+                const end = cursor + found.end;
+                matches.push({ entity, start, end, excerpt: found.excerpt });
+                cursor = Math.max(end, cursor + 1);
               }
-              return undefined;
+              return matches;
+            })
+        );
+        const eligibleSubjects = subjectMentions.flatMap(mention => {
+          const afterName = sentence.slice(mention.end, match.index);
+          const voice = activePattern.test(afterName) ? "active" as const
+            : passivePattern.test(afterName) && classifyGrammaticalTense(surface) === "participle"
+              ? "passive" as const : undefined;
+          return voice ? [{ ...mention, voice }] : [];
+        }).sort((a, b) => b.end - a.end || b.start - a.start ||
+          a.entity.id.localeCompare(b.entity.id));
+        const nearestSubjectEnd = eligibleSubjects[0]?.end;
+        const nearestSubjects = nearestSubjectEnd === undefined ? []
+          : eligibleSubjects.filter(item => item.end === nearestSubjectEnd);
+        const nearestSubjectEntityIds = new Set(nearestSubjects.map(item => item.entity.id));
+        const subjectCandidate = nearestSubjectEntityIds.size === 1 && nearestSubjects.length > 0
+          ? (() => {
+              const selected = nearestSubjects.sort((a, b) => b.excerpt.length - a.excerpt.length)[0]!;
+              return {
+                entityId: selected.entity.id,
+                voice: selected.voice,
+                evidence: {
+                  documentId: input.documentId,
+                  revision: input.revision,
+                  start: baseOffset + segment.start + selected.start,
+                  end: baseOffset + segment.start + selected.end,
+                  excerpt: selected.excerpt
+                }
+              };
             })()
           : undefined;
         const passiveAgentCandidate = subjectCandidate?.voice === "passive"

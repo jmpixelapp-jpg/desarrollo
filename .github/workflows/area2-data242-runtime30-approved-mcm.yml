@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: data242-runtime30-approved-mcm-${ github.ref }
+  group: data242-runtime30-approved-mcm-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,14 +44,14 @@ jobs:
 
       - name: Acquire only Area 1 allowlisted MCM books into private ephemeral staging
         env:
-          OUTPUT_ROOT: ${ runner.temp }/data242-runtime30-approved-mcm
+          OUTPUT_ROOT: ${{ runner.temp }}/data242-runtime30-approved-mcm
         run: |
           set -euo pipefail
           node 2/scripts/prepare-runtime30-approved-mcm-corpus.mjs --output="$OUTPUT_ROOT" --concurrency=4 --retries=2
 
       - name: Assert aggregate receipt without printing source text
         env:
-          REPORT_PATH: ${ runner.temp }/data242-runtime30-approved-mcm/aggregate-report.json
+          REPORT_PATH: ${{ runner.temp }}/data242-runtime30-approved-mcm/aggregate-report.json
         run: |
           node --input-type=module <<'NODE'
           import assert from "node:assert/strict";
@@ -87,5 +87,5 @@ jobs:
       - name: Delete all private literary text and staging reports
         if: always()
         env:
-          OUTPUT_ROOT: ${ runner.temp }/data242-runtime30-approved-mcm
+          OUTPUT_ROOT: ${{ runner.temp }}/data242-runtime30-approved-mcm
         run: rm -rf "$OUTPUT_ROOT"

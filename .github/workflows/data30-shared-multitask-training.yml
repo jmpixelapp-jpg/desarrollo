@@ -67,15 +67,17 @@ jobs:
           for task in language-recognition morphology syntax semantics context comprehension generation translation regional-variant; do
             grep -q "\"$task\"" "$RUNNER_TEMP/data30/training.log"
           done
-          cp "$CHECKPOINT" "$RUNNER_TEMP/data30/"
-          echo "Verified checkpoint: $CHECKPOINT"
+          echo "Checkpoint exists on the ephemeral runner and will not be published."
+          echo "Checkpoint SHA256: $(sha256sum "$CHECKPOINT" | cut -d' ' -f1)"
+          cp "$RUNNER_TEMP/data30/training.log" "$RUNNER_TEMP/data30/training-summary.log"
 
-      - name: Publish private checkpoint and aggregate evidence
+      - name: Publish aggregate training evidence only
         uses: actions/upload-artifact@v4
         with:
-          name: data30-shared-neural-nine-objectives-${{ github.run_id }}
+          name: data30-shared-neural-nine-objectives-aggregate-report-${{ github.run_id }}
           path: |
-            ${{ runner.temp }}/data30/*
+            ${{ runner.temp }}/data30/readiness.json
+            ${{ runner.temp }}/data30/training.log
           if-no-files-found: error
           retention-days: 14
 

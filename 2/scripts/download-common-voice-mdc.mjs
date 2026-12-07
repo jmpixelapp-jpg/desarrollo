@@ -206,7 +206,7 @@ export async function fetchWithTransientRetry(url, options = {}, { fetchImpl = f
     const delay = Number.isFinite(retryAfter) && retryAfter > 0
       ? Math.min(5000, retryAfter * 1000)
       : attempt * 500;
-    await response.body?.cancel?.().catch?.(() => {});
+    try { await response.body?.cancel?.(); } catch { /* transient response body is discarded */ }
     await sleep(delay);
   }
   throw lastError ?? new Error("Solicitud temporal fallida.");

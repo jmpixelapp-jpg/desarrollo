@@ -93,6 +93,13 @@ test("runs the private external narrative pipeline through weak labels, eight-he
     assert.deepEqual(result.languages, ["es"]);
     assert.deepEqual(result.variants, ["es-ES"]);
     assert.equal(result.productionEligible, false);
+    assert.equal(result.targetLocaleCoverage.targetLanguageCount, 30);
+    assert.equal(result.targetLocaleCoverage.targetVariantCount, 97);
+    assert.equal(result.targetLocaleCoverage.observedLanguageVariantCount, 1);
+    assert.deepEqual(result.targetLocaleCoverage.missingLanguageVariants.length, 96);
+    assert.deepEqual(Object.keys(result.localeTrainingReadiness), ["es/es-ES"]);
+    assert.equal(typeof result.localeTrainingReadiness["es/es-ES"].trainReadyForAllTasks, "boolean");
+    assert.ok(Array.isArray(result.localeTrainingReadiness["es/es-ES"].trainTasksMissingClassCoverage));
     const reportPath = join(outputDir, result.files.trainingReport);
     const checkpointPath = join(outputDir, result.files.checkpoint);
     const weakPackagePath = join(outputDir, result.files.weakPackage);

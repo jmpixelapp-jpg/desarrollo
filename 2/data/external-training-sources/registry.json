@@ -508,6 +508,110 @@
       "currentAcquisition": {
         "status": "pending"
       }
+    },
+    {
+      "datasetId": "eltec-rom-public-domain",
+      "datasetUrl": "https://github.com/COST-ELTeC/ELTeC-rom",
+      "use": "Romanian long-form text generation training only; public-domain underlying works",
+      "status": "approved-pinned-adapter-added; real-acquisition-verified-88-documents",
+      "textRights": "public-domain underlying texts with verifiable first-edition year 1700-1928",
+      "markupLicense": "CC-BY-4.0",
+      "pinnedRevision": "418e9a9e",
+      "requires": [
+        "TEI language tag must be ro",
+        "first-edition year must be 1700-1928",
+        "preserve author/title/edition metadata",
+        "hash each document and retain source URL",
+        "split by document into train/dev/test",
+        "do not treat weak continuation examples as expert annotations"
+      ],
+      "restrictions": [
+        "exclude unclear or later copyrighted editions",
+        "no synthetic or generated text counted as external corpus",
+        "do not claim 30-language or 97-variant completion from Romanian alone"
+      ],
+      "data30InventoryEffect": "training-only-no-owned-corpus-inventory-effect",
+      "productRuntimeIntake": false
+    },
+    {
+      "datasetId": "mot-v1.11-voa-public-domain-news",
+      "datasetUrl": "https://github.com/bltlab/mot",
+      "use": "multilingual long-form generation training only",
+      "status": "approved-public-domain-source-cc-by-4.0-collection; acquisition-adapter-added; eight-language-run-pending",
+      "pinnedRevision": "v1.11",
+      "collectionLicense": "CC-BY-4.0",
+      "sourceTextRights": "Voice of America source material is public domain per MOT README",
+      "targetBaseLanguages": [
+        "el",
+        "fa",
+        "id",
+        "ko",
+        "th",
+        "tr",
+        "ur",
+        "vi"
+      ],
+      "requires": [
+        "download only pinned release assets for the eight target languages",
+        "validate archive sizes and safe TAR paths",
+        "accept only JSON content_type article and exact ISO 639-3 site_language",
+        "retain source URL where present, source archive SHA-256, document SHA-256 and release provenance",
+        "split by document and cap each language independently"
+      ],
+      "restrictions": [
+        "exclude audio/video/photo and short snippets",
+        "do not infer regional tags from base-language labels",
+        "do not claim acquisition until per-language manifests contain accepted documents and nonempty train/dev/test",
+        "never publish raw text or document identifiers in public artifacts"
+      ],
+      "data30InventoryEffect": "training-only-no-owned-corpus-inventory-effect",
+      "productRuntimeIntake": false
+    },
+    {
+      "datasetId": "mozhi-tamil-indiccorpv2-cc0-only",
+      "datasetUrl": "https://huggingface.co/datasets/mozhi-ai/tamil-corpus",
+      "use": "Tamil long-form generation training only; individual CC0 records",
+      "status": "approved-strict-per-row-cc0-filter; acquisition-adapter-added; real-acquisition-pending",
+      "pinnedRevision": "a800e57",
+      "datasetLicense": "CC-BY-SA-4.0",
+      "upstreamDataset": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2",
+      "upstreamLicense": "CC0-1.0",
+      "requires": [
+        "source must equal hf:ai4bharat/IndicCorpV2",
+        "individual row license must equal CC-0/CC0-1.0",
+        "retain row ID, URL, date/shard, shard SHA-256 and text SHA-256",
+        "reject all Wikipedia CC-BY-SA, Project Madurai, ODC-BY and unknown-license rows",
+        "split by document and keep train/dev/test separate"
+      ],
+      "restrictions": [
+        "repository-level CC-BY-SA license does not authorize use of other rows",
+        "only row-level CC0 IndicCorpV2 records are admitted",
+        "no CC-BY-SA, ODC-BY or Project Madurai rows enter training",
+        "do not claim Tamil acquisition until manifests show accepted CC0 documents and nonempty splits"
+      ],
+      "rightsEvidence": [
+        "https://huggingface.co/datasets/mozhi-ai/tamil-corpus",
+        "https://huggingface.co/datasets/ai4bharat/IndicCorpV2",
+        "https://github.com/AI4Bharat/IndicBERT"
+      ],
+      "data30InventoryEffect": "training-only-no-owned-corpus-inventory-effect",
+      "productRuntimeIntake": false
+    },
+    {
+      "datasetId": "project-madurai-classical-tamil",
+      "datasetUrl": "https://projectmadurai.org/",
+      "use": "research candidate only; not currently admitted to training",
+      "status": "hold-derivative-use-rights-not-explicit",
+      "requires": [
+        "obtain explicit confirmation that the electronic edition may be adapted for machine-learning training",
+        "retain original header and attribution if use is later approved"
+      ],
+      "restrictions": [
+        "free redistribution of a file with its header intact is not treated as a derivative-use grant",
+        "no Project Madurai text enters DATA-30 training until explicit rights are verified"
+      ],
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
     }
   ],
   "storage": {

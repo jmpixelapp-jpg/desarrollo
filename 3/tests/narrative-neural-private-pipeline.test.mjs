@@ -97,9 +97,7 @@ test("runs the private Area-2-fragments to eight-task RNN pipeline without expos
     const report = await readFile(reportPath, "utf8");
     const checkpoint = await readFile(checkpointPath, "utf8");
     const weakPackage = await readFile(weakPackagePath, "utf8");
-    assert.match(report, /"train":\\s*16/u);
-    assert.match(report, /"calibration":\\s*16/u);
-    assert.match(report, /"test":\\s*16/u);
+    assert.deepEqual(JSON.parse(report).examples, { total: 48, train: 16, calibration: 16, test: 16 });
     assert.doesNotMatch(report, new RegExp(sourceText.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
     assert.doesNotMatch(checkpoint, /Mr\. Vega said yesterday/u);
     assert.match(weakPackage, /Mr\. Vega said yesterday/u);

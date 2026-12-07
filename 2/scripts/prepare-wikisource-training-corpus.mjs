@@ -183,6 +183,8 @@ function validateNarrativeTrainingSpec(value, index, page, sourceEdition) {
   const layers = manifest.rightsLayers;
   if (layers.some(layer => !isPlainRecord(layer) || layer.layer === "annotation" ||
       typeof layer.licenseId !== "string" || !layer.licenseId.trim() ||
+      ["NC", "ND", "NONCOMMERCIAL", "NODERIVATIVES"].some(token =>
+        layer.licenseId.toUpperCase().split(/[-_\\s]+/u).includes(token)) ||
       !isHttps(layer.evidenceUrl) || !isPlainRecord(layer.rightsReview) ||
       layer.rightsReview.status !== "approved" ||
       typeof layer.rightsReview.reviewerReference !== "string" || !layer.rightsReview.reviewerReference.trim() ||

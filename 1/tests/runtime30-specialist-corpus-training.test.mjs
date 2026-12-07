@@ -39,7 +39,7 @@ test("all nine specialist objectives receive language-specific corpus signals in
   assert.equal(result.languagesTrained,30);
   assert.equal(result.documentsTrained,30);
   assert.deepEqual(result.layersTrained,RUNTIME30_SPECIALIST_TRAINING_LAYERS);
-  assert.equal(result.schema,"runtime30-specialist-corpus-pretraining/1.2.0");
+  assert.equal(result.schema,"runtime30-specialist-corpus-pretraining/1.3.0");
   assert.equal(result.trainingMode,"self-supervised-distributional-pretraining");
   assert.equal(result.privacy.rawTextStored,false);
   assert.equal(result.privacy.literalFeaturesStored,false);
@@ -52,11 +52,9 @@ test("all nine specialist objectives receive language-specific corpus signals in
       assert.ok(language.sentenceCount>=2,"CJK/Thai sentence boundaries must not depend on spaces");
     }
     assert.equal(language.tokenizationStrategy,
-      typeof Intl.Segmenter === "function"
-        ? "icu-word-segmentation"
-        : ["zh","ja","th"].includes(language.languageTag)
-          ? "unicode-codepoint-fallback"
-          : "unicode-letter-number-runs",
+      ["zh","ja","th"].includes(language.languageTag)
+        ? "project-deterministic-codepoint-fallback"
+        : "project-deterministic-letter-number-runs",
       language.languageTag + ": tokenizer strategy must reflect actual locale-aware segmentation availability");
     assert.ok(language.tokenCount>0);
     for(const layer of Object.values(language.layers)){
@@ -70,20 +68,22 @@ test("all nine specialist objectives receive language-specific corpus signals in
   }
 });
 
-test("ICU word segmentation is enabled for every supported locale, not only CJK/Thai",()=>{
-  if(typeof Intl.Segmenter !== "function") return;
+test("specialist pretraining uses deterministic project-owned tokenization instead of host ICU",()=>{
   const samples=[
-    ["ar","هذا اختبار لغوي باللغة العربية."],
-    ["hi","यह हिंदी भाषा का परीक्षण है।"],
-    ["bn","এটি বাংলা ভাষার একটি পরীক্ষা।"],
-    ["ur","یہ اردو زبان کا ایک امتحان ہے۔"],
-    ["ta","இது தமிழ் மொழி சோதனை."],
-    ["ru","Это проверка русского языка."]
+    ["ar","هذا اختبار لغوي باللغة العربية.","project-deterministic-letter-number-runs"],
+    ["hi","यह हिंदी भाषा का परीक्षण है।","project-deterministic-letter-number-runs"],
+    ["bn","এটি বাংলা ভাষার একটি পরীক্ষা।","project-deterministic-letter-number-runs"],
+    ["ur","یہ اردو زبان کا ایک امتحان ہے۔","project-deterministic-letter-number-runs"],
+    ["ta","இது தமிழ் மொழி சோதனை.","project-deterministic-letter-number-runs"],
+    ["ru","Это проверка русского языка.","project-deterministic-letter-number-runs"],
+    ["zh","语言结构和上下文。","project-deterministic-codepoint-fallback"],
+    ["ja","これは日本語の文章です。","project-deterministic-codepoint-fallback"],
+    ["th","นี่คือข้อความภาษาไทย","project-deterministic-codepoint-fallback"]
   ];
-  for(const [languageTag,text] of samples){
-    const result=trainRuntime30SpecialistCorpusProfiles([{sourceId:"icu-"+languageTag,languageTag,text}]);
-    assert.equal(result.languages[0].tokenizationStrategy,"icu-word-segmentation",languageTag);
-    assert.ok(result.languages[0].tokenCount>1,languageTag+": ICU should split multi-word text");
+  for(const [languageTag,text,strategy] of samples){
+    const result=trainRuntime30SpecialistCorpusProfiles([{sourceId:"deterministic-"+languageTag,languageTag,text}]);
+    assert.equal(result.languages[0].tokenizationStrategy,strategy,languageTag);
+    assert.ok(result.languages[0].tokenCount>1,languageTag+": deterministic training units must be produced");
   }
 });
 

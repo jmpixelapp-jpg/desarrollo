@@ -44,9 +44,11 @@ function assertBalancedElements(xml) {
       if (stack.pop() !== closing[1]) fail("Estructura XML TEI desequilibrada.");
       continue;
     }
-    const opening = /^<([\w:.-]+)(?:\s[^>]*)?\s*(\/?)>$/u.exec(token);
+    const opening = /^<([\w:.-]+)/u.exec(token);
     if (!opening) fail("Etiqueta XML TEI mal formada.");
-    if (opening[2] !== "/") stack.push(opening[1]);
+    // Detect self-closing syntax independently: a greedy attribute matcher
+    // can otherwise consume the slash and misclassify <licence .../>.
+    if (!/\/\s*>$/u.test(token)) stack.push(opening[1]);
   }
   if (stack.length) fail("XML TEI termina con elementos abiertos.");
 }

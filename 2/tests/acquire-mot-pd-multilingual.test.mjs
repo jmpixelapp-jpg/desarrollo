@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildRows,splitFor,MOT_SOURCES,MOT_SPLITS,validateTarListing} from "../scripts/acquire-mot-pd-multilingual.mjs";
+import {createHash} from "node:crypto";
+import {buildRows,splitFor,MOT_SOURCES,MOT_SPLITS,validateTarListing,parseAndHashDocumentBytes} from "../scripts/acquire-mot-pd-multilingual.mjs";
 
 const source=MOT_SOURCES.find(x=>x.tag==="el");
 const doc={
@@ -40,6 +41,19 @@ test("creates Greek article-continuation examples with public-domain and CC BY 4
   assert.equal(row.provenance.sourceUrl,doc.url);
   assert.equal(row.supervision.reviewStatus,"machine-derived");
  }
+});
+
+test("raw document SHA-256 is computed over exact source bytes, not reserialized JSON",()=>{
+ const raw=Buffer.from('{\n  "content_type": "article",\n  "site_language": "ell"\n}\n',"utf8");
+ const parsed=parseAndHashDocumentBytes(raw);
+ assert.deepEqual(parsed.document,{content_type:"article",site_language:"ell"});
+ assert.equal(parsed.sha256,createHash("sha256").update(raw).digest("hex"));
+ assert.notEqual(parsed.sha256,createHash("sha256").update(JSON.stringify(parsed.document)).digest("hex"));
+});
+
+test("rejects malformed UTF-8 and invalid JSON at the raw document boundary",()=>{
+ assert.throws(()=>parseAndHashDocumentBytes(Buffer.from([0x7b,0x22,0x78,0x22,0x3a,0xff,0x7d])),/invalid UTF-8/u);
+ assert.throws(()=>parseAndHashDocumentBytes(Buffer.from("{not-json","utf8")),/JSON/u);
 });
 
 test("rejects non-article, wrong-language, and short documents",()=>{

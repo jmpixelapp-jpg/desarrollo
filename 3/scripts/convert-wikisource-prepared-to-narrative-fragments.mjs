@@ -5,7 +5,7 @@
  * No descarga fuentes, no aprueba derechos y no escribe datos en el checkout.
  */
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { chmod, lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -211,9 +211,11 @@ export async function convertWikisourcePreparedFile(inputPath, outputPath) {
   }
   const outputParent = dirname(output);
   await mkdir(outputParent, { recursive: true, mode: 0o700 });
+  await chmod(outputParent, 0o700);
   const parentReal = await realpath(outputParent);
   outsideRepository(parentReal);
-  if (parentReal === inputReal || parentReal.startsWith(inputReal + "/")) {
+  const inputDirectory = dirname(inputReal);
+  if (parentReal === inputDirectory || parentReal.startsWith(inputDirectory + "/")) {
     fail("la salida no puede estar dentro del archivo de entrada.");
   }
   const outputReal = resolve(parentReal, basename(output));

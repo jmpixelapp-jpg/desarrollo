@@ -3714,3 +3714,10 @@ Commits de la mejora de fronteras y métricas: `837ac2e472eec20579e8486dbe5504cb
 - La ejecución `#47723337057` seguía en `in_progress` sin avanzar desde la adquisición; el siguiente ciclo estaba `pending` por el grupo de concurrencia compartido.
 - Para no cancelar ni alterar la ejecución anterior, el workflow pasó del grupo `v6` al grupo `v7`. Esto permite que un nuevo ciclo, con la adquisición limitada a cuatro trabajadores y las pruebas de holdout reforzadas, pueda iniciar de forma independiente.
 - El cambio no acredita adquisición ni entrenamiento; se esperará el estado y los pasos del nuevo job antes de reportar métricas.
+
+### Resiliencia de descarga de corpus autorizados — 2026-12-07
+
+- El descargador de obras aprobadas ahora reintenta hasta tres veces los fallos de red y respuestas HTTP transitorias (408, 425, 429 y 5xx), con espera incremental acotada de 250/500 ms.
+- Errores permanentes (por ejemplo 404), URL fuera de los hosts permitidos, hashes incorrectos, metadatos/licencias no coincidentes y archivos fuera del límite siguen fallando inmediatamente; los reintentos no relajan la política de autorización.
+- Se agregaron pruebas para recuperación ante 503, rechazo inmediato de 404 y agotamiento de tres intentos por fallo de red.
+- Commits: `eaaa7458d3f81dc83fe833c5d0b2c19408b1b578` (descargador) y `f3927a6ddef8754734d7e9dde56c91e52a52d9fa` (pruebas). Aún falta confirmación CI.

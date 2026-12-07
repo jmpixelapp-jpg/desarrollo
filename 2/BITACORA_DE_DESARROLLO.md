@@ -4,7 +4,7 @@
 - Se fijó la revisión `fdf72ae0827c1cda404aff25b6603abec9e3399b`, archivo train de 39.516.251 bytes y SHA-256 `bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e`.
 - Se añadió política source-specific, importador Parquet, reconstrucción de pares prompter→assistant, conservación de rank/review_count y filtros: ambos mensajes no eliminados/no sintéticos, review_result positivo, mismo código de idioma, etiquetas PII consultadas transitoriamente y emails/teléfonos filtrados. user_id nunca se proyecta; message_id/parent_id y labels no se persisten.
 - El split validation, spam exports y prompt-only exports quedan excluidos. Apache-2.0 se usa solo en DATA-30 auxiliar, nunca en RUNTIME-30 ni producto.
-- Job privado de adquisición y reporte real pendiente; no se cuenta cobertura OASST1 hasta que termine. Especificación: [DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
+- **Adquisición real completada:** workflow #47949116584 SUCCESS; 84.437 filas Parquet verificadas, 49.176 pares preparados, 1.419 rechazos, 80 duplicados, 19/30 idiomas base. Aporta cs (7 pares), pero no he/no/ro; unión Aya+OASST1: 27/30 y siguen faltando he/no/ro. Tags regionales explícitos: pt-BR 708 y uk-UA 314 (1.022 total), no 97/97. user_id no leído; IDs de mensaje y labels descartados tras join/filtro PII; staging eliminado. No se entrenó ningún motor. Especificación: [DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
 
 ## 2026-12-07 — DATA-184: nuevo intake multilingüe Aya
 

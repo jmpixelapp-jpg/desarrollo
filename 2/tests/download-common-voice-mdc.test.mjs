@@ -1,4 +1,7 @@
 import test from "node:test";
+import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import {
   validateCommonVoiceLocaleRecord,
@@ -7,6 +10,7 @@ import {
   selectValidatedSentencesMember,
   validateCommonVoiceTsvHeader,
   mergeCommonVoiceLicenseManifest,
+  writePrivate,
   MAX_ARCHIVE_BYTES
 } from "../scripts/download-common-voice-mdc.mjs";
 
@@ -106,4 +110,38 @@ test("creates a private manifest from verified exact locale attestations only", 
   const second = mergeCommonVoiceLicenseManifest(first, {...locale,languageTag:"el",datasetUrl:"https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc"});
   assert.deepEqual(second.datasets.map(x=>x.languageTag),["el","nl"]);
   assert.equal(second.datasets.find(x=>x.languageTag==="nl").datasetUrl,locale.datasetUrl);
+});
+
+
+test("updates the existing private locale manifest when a second locale is acquired", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data30-cv-manifest-"));
+  const target = join(directory, "cv-v27-licenses.json");
+  try {
+    await writeFile(target, JSON.stringify({schemaVersion:"1.0.0",provider:"Mozilla Data Collective",release:"v27.0",datasets:[{languageTag:"nl"}]}), {mode:0o600});
+    const manifest = mergeCommonVoiceLicenseManifest(
+      JSON.parse(await readFile(target, "utf8")),
+      {...locale, languageTag:"el", baseLanguage:"el",
+        datasetId:"cmu62fru800nko107kvyi4hrc",
+        datasetUrl:"https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc"}
+    );
+    await writePrivate(target, JSON.stringify(manifest, null, 2) + "\\n", true);
+    const persisted = JSON.parse(await readFile(target, "utf8"));
+    assert.deepEqual(persisted.datasets.map(item => item.languageTag), ["el", "nl"]);
+  } finally {
+    await rm(directory, {recursive:true, force:true});
+  }
+});
+
+test("refuses to update a symlink as a private manifest", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "data30-cv-symlink-"));
+  const target = join(directory, "manifest.json");
+  const link = join(directory, "link.json");
+  try {
+    await writeFile(target, "{}", {mode:0o600});
+    await symlink(target, link);
+    await assert.rejects(writePrivate(link, "{ }", true), /inseguro/u);
+    assert.equal(await readFile(target, "utf8"), "{}");
+  } finally {
+    await rm(directory, {recursive:true, force:true});
+  }
 });

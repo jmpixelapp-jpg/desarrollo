@@ -207,10 +207,13 @@ export function prepareNarrativeNeuralWeakExternalPackage(
   const chaptersBySplitAndWork = new Map<string, Map<string, Set<number>>>();
   for (const example of accepted) {
     const split = example.provenance.split;
+    const canonicalWorkId = example.provenance.canonicalWorkId;
+    const canonicalWorks = splitWorks.get(split) ?? new Set<string>();
+    canonicalWorks.add(canonicalWorkId);
+    splitWorks.set(split, canonicalWorks);
+    // Chapter ordering remains scoped to a concrete edition/translation (workId);
+    // leakage prevention is scoped to the canonical underlying work.
     const workId = example.provenance.workId;
-    const works = splitWorks.get(split) ?? new Set<string>();
-    works.add(workId);
-    splitWorks.set(split, works);
     const byWork = chaptersBySplitAndWork.get(split) ?? new Map<string, Set<number>>();
     const chapters = byWork.get(workId) ?? new Set<number>();
     chapters.add(example.continuity!.sequenceIndex);
@@ -224,12 +227,12 @@ export function prepareNarrativeNeuralWeakExternalPackage(
   }
   const trainWorks = splitWorks.get("train")!;
   for (const split of ["calibration", "test"]) {
-    for (const workId of splitWorks.get(split)!) {
-      if (trainWorks.has(workId)) throw new RangeError("La obra " + workId + " no puede cruzar particiones.");
+    for (const canonicalWorkId of splitWorks.get(split)!) {
+      if (trainWorks.has(canonicalWorkId)) throw new RangeError("La obra canónica " + canonicalWorkId + " (incluidas ediciones/traducciones) no puede cruzar particiones.");
     }
   }
-  for (const workId of splitWorks.get("calibration")!) {
-    if (splitWorks.get("test")!.has(workId)) throw new RangeError("La obra " + workId + " no puede cruzar particiones.");
+  for (const canonicalWorkId of splitWorks.get("calibration")!) {
+    if (splitWorks.get("test")!.has(canonicalWorkId)) throw new RangeError("La obra canónica " + canonicalWorkId + " (incluidas ediciones/traducciones) no puede cruzar particiones.");
   }
   const trainingLabels = new Map<NarrativeNeuralTask, Set<string>>();
   for (const example of accepted) {

@@ -1,3 +1,13 @@
+## 2026-12-07 — evaluación neuronal explícita de cobertura por idioma
+
+- En `1/src/runtime30-neural-engine.ts`, el informe de evaluación del motor neuronal ahora publica `missingLanguages` y `completeLanguageCoverage`. Esto impide interpretar un promedio calculado sobre dos o tres idiomas como si representara los 30.
+- La cobertura completa se calcula contra el catálogo de idiomas del checkpoint; los idiomas sin ejemplos de evaluación quedan enumerados explícitamente. No se imputan resultados ni se inventan métricas.
+- Se añadieron pruebas para los dos casos: holdout disjunto con los 30 idiomas y evaluación parcial en inglés/español que debe marcar los otros 28 como ausentes.
+- Commits de implementación y pruebas: `999e48a388c0fb7d9a12af15404c0f6f299c6256` y `4c24354d625e76569e448b04bef3f93238a15be6`.
+- La CI y la nueva ejecución de entrenamiento que se disparen por estos cambios deben terminar antes de atribuirles resultados de compilación o entrenamiento.
+
+---
+
 ## 2026-12-07 — integración transversal aprobada; nueva tanda de corpus aún en cola
 
 - La integración [#47760379021](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760379021), sobre `8f3f548ed8ae53cd394fdc48cf9e6fb4a537a080`, terminó **SUCCESS**. Se completaron build/typecheck de las tres áreas, auditoría de los 30 paquetes, verificación de muestras originales 30/30, ingestión local al Área 2, interpretación de borradores sintéticos 30/30, suites unitarias de Áreas 1/2/3, auditoría QA de 30 idiomas/97 variantes y pruebas reales de integración cruzada.

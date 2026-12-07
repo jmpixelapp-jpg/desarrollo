@@ -73,6 +73,28 @@ test("carries recurrent memory state across chapters and rejects incompatible st
   assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
 });
+test("does not infer cross-language coverage from independent language and variant sets",()=>{
+  const portuguese=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("pt-"+task+"-a",task,"class-a"),language:"pt",variant:"pt-BR"},
+    {...example("pt-"+task+"-b",task,"class-b"),language:"pt",variant:"pt-BR"}
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train([...train,...portuguese],{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:551
+  });
+  assert.equal(model.supportsLanguage("es"),true);
+  assert.equal(model.supportsVariant("pt-BR"),true);
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("pt","pt-BR"),true);
+  assert.equal(model.supportsLanguageVariant("es","pt-BR"),false);
+  assert.equal(model.supportsLanguageVariant("pt","es-ES"),false);
+  assert.equal(model.predictForDocument("event","Texto en español.","es","pt-BR",0).abstained,true);
+  assert.throws(()=>model.createInitialMemoryState("es","pt-BR"),/par idioma\/variante/u);
+  const corrupted=JSON.parse(JSON.stringify(model.exportArtifact()));
+  corrupted.training.languageVariants.push("es/pt-BR");
+  corrupted.training.languageVariants.sort();
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(corrupted),/Par idioma\/variante/u);
+});
+
 test("routes external English specialist and project multilingual model by exact variant",()=>{
   const externalExamples=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
     {...example("ext-"+task+"-a",task,"class-a"),language:"en",variant:"en",

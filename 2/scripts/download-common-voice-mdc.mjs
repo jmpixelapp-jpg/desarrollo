@@ -5,7 +5,7 @@
  */
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { lstat, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFile as execFileCallback } from "node:child_process";
@@ -130,9 +130,31 @@ async function hashFile(path) {
   return hash.digest("hex");
 }
 
-async function writePrivate(path, content) {
+async function ensurePrivateDirectory(path, privateRootReal) {
+  await mkdir(path, { recursive: true, mode: 0o700 });
+  const info = await lstat(path);
+  if (info.isSymbolicLink() || !info.isDirectory()) throw new Error("Directorio privado inseguro: " + path);
+  const real = await realpath(path);
+  if (!within(privateRootReal, real)) throw new Error("Directorio privado fuera del almacén DATA-30.");
+  return real;
+}
+
+async function assertRegularFileOrAbsent(path, allowExisting = false) {
+  try {
+    const info = await lstat(path);
+    if (info.isSymbolicLink() || !info.isFile()) throw new Error("Destino de archivo privado inseguro: " + path);
+    if (!allowExisting) throw new Error("El destino privado ya existe y no se sobrescribe: " + path);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+async function writePrivate(path, content, allowExisting = false) {
+  await assertRegularFileOrAbsent(path, allowExisting);
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
-  await writeFile(path, content, { encoding: "utf8", mode: 0o600 });
+  await writeFile(path, content, { encoding: "utf8", mode: 0o600, flag: allowExisting ? "w" : "wx" });
 }
 
 async function loadLocaleAttestation(languageTag, datasetVersion) {
@@ -174,17 +196,31 @@ export async function acquireCommonVoiceLocale({ languageTag, datasetVersion = "
   const attestation = await loadLocaleAttestation(languageTag, datasetVersion);
   const root = resolve(outputRoot);
   if (!within(PRIVATE_ROOT, root)) throw new Error("La salida debe permanecer dentro de 2/.private-training-corpus.");
-  await mkdir(root, { recursive: true, mode: 0o700 });
-  const sourceDir = resolve(root, "mozilla-common-voice", datasetVersion, "source", languageTag);
-  const archiveDir = resolve(root, "mozilla-common-voice", datasetVersion, "temporary-downloads");
-  const receiptDir = resolve(root, "mozilla-common-voice", datasetVersion, "receipts");
+  await mkdir(PRIVATE_ROOT, { recursive: true, mode: 0o700 });
+  const privateInfo = await lstat(PRIVATE_ROOT);
+  if (privateInfo.isSymbolicLink() || !privateInfo.isDirectory()) throw new Error("El almacén privado DATA-30 no puede ser un enlace simbólico.");
+  const privateRootReal = await realpath(PRIVATE_ROOT);
+  const projectRootReal = await realpath(resolve(HERE, ".."));
+  if (dirname(privateRootReal) !== projectRootReal || basename(privateRootReal) !== ".private-training-corpus") {
+    throw new Error("El almacén privado DATA-30 debe ser un directorio local dentro de Folder 2.");
+  }
+  await ensurePrivateDirectory(root, privateRootReal);
+  const commonRoot = resolve(root, "mozilla-common-voice");
+  const versionRoot = resolve(commonRoot, datasetVersion);
+  const sourceRoot = resolve(versionRoot, "source");
+  const sourceDir = resolve(sourceRoot, languageTag);
+  const archiveDir = resolve(versionRoot, "temporary-downloads");
+  const receiptDir = resolve(versionRoot, "receipts");
   const tsvPath = resolve(sourceDir, "validated_sentences.tsv");
   const receiptPath = resolve(receiptDir, languageTag + ".acquisition-receipt.json");
-  const manifestPath = resolve(root, "mozilla-common-voice", datasetVersion, "cv-v27-licenses.json");
-  if (!within(PRIVATE_ROOT, sourceDir) || !within(PRIVATE_ROOT, receiptPath)) throw new Error("Ruta privada de adquisición inválida.");
-  try { await lstat(tsvPath); throw new Error("El TSV ya existe; no se sobrescribe una adquisición anterior."); } catch (error) {
-    if (error.code !== "ENOENT") throw error;
+  const manifestPath = resolve(versionRoot, "cv-v27-licenses.json");
+  for (const directory of [commonRoot, versionRoot, sourceRoot, sourceDir, archiveDir, receiptDir]) {
+    if (!within(privateRootReal, directory)) throw new Error("Ruta privada de adquisición inválida.");
+    await ensurePrivateDirectory(directory, privateRootReal);
   }
+  await assertRegularFileOrAbsent(tsvPath);
+  await assertRegularFileOrAbsent(receiptPath);
+  await assertRegularFileOrAbsent(manifestPath, true);
   const metadata = await requestDownloadMetadata(attestation.datasetId, apiKey);
   const archivePath = resolve(archiveDir, languageTag + ".tar.gz");
   const partialPath = archivePath + ".partial";

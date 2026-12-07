@@ -2353,8 +2353,6 @@ test("IndexedDB crea el esquema completo al inicializar una base nueva", async (
       ["narrative-reference-repair-audits", "by-project"],
       ["narrative-reference-repair-pending", "by-project"],
       ["narrative-neural-sequence-memory", "by-project"],
-      ["narrative-neural-sequence-memory", "by-project-narrative"],
-      ["narrative-neural-sequence-memory", "by-project"],
       ["narrative-neural-sequence-memory", "by-project-narrative"]
     ]);
     assert.equal(createdIndexes.find(index => index.name === "by-document-sequence")?.unique, true);

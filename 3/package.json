@@ -20,7 +20,8 @@
     "eval:storysparkqa": "node ../1/scripts/external-corpus-policy-block.mjs --operation=eval:storysparkqa",
     "neural:train-external-sequence": "npm run build && node scripts/train-narrative-neural-sequence-from-external-package.mjs",
     "neural:prepare-external-weak-package": "npm run build && node scripts/prepare-narrative-neural-weak-external-package.mjs",
-    "neural:train-private-external": "npm run build && node scripts/run-private-external-narrative-training.mjs"
+    "neural:train-private-external": "npm run build && node scripts/run-private-external-narrative-training.mjs",
+    "neural:convert-wikisource-prepared": "npm run build && node scripts/convert-wikisource-prepared-to-narrative-fragments.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

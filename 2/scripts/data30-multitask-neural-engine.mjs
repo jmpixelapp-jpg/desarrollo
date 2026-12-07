@@ -323,7 +323,7 @@ export function trainData30MultiTask(examples, catalog, options = {}) {
     const cursors = Object.fromEntries(TASKS.map(task => [task, 0]));
     const examplesByTask = Object.fromEntries(TASKS.map(task => {
       const items = validation.examples.filter(item=>item.task===task);
-      return [task, task === "language-recognition" || task === "regional-variant"
+      return [task, items.length && (task === "language-recognition" || task === "regional-variant")
         ? createClassBalancedQueue(items, plan.updatesPerTaskPerEpoch)
         : items];
     }));

@@ -3814,3 +3814,9 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El README de la fuente declara las obras subyacentes de dominio público y el marcado TEI CC BY 4.0; el importador conserva atribución y licencia. No implica opinión legal independiente por jurisdicción.
 - No se ha ejecutado aún la adquisición real de los 95 archivos ni se declara entrenamiento o mejora neuronal. El test/CI debe pasar antes de promover la rama.
 - Referencia: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).
+### DATA-241 — evidencia de adquisición completa (2026-12-07)
+- Workflow 47915414613: éxito; 7/7 pruebas y adquisición completa.
+- ELTeC-ROM v0.9.0: 95/95 documentos; 37.967.143 bytes; 175.786 párrafos; 30.486.354 puntos de código.
+- Se verificaron los pins Git, tamaños/blob hashes, UTF-8, idioma `ro`, licencia CC BY 4.0 declarada en TEI y SHA-256 de archivos/textos.
+- El runner eliminó el staging al terminar. No declarar corpus persistente, entrenamiento ni integración neuronal por este resultado.
+- PR: https://github.com/jmpixelapp-jpg/desarrollo/pull/496.

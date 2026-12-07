@@ -3,7 +3,7 @@
 **Identificador:** `OWNER-RUNTIME30-NEURAL-TRAINING-2026-12-06`  
 **Fecha de aprobación:** 2026-12-06  
 **Ámbito exclusivo:** RUNTIME-30, carpeta `1/`, repositorio `jmpixelapp-jpg/desarrollo`.  
-**Estado:** autorización concedida por el propietario; primer entrenamiento privado v0.4.0 completado con corpus CC0/dominio público verificado en CI #47754018866. La configuración de entrenamiento del siguiente ciclo ahora usa dos épocas por defecto, ajustables mediante `RUNTIME30_NEURAL_EPOCHS` (1–20); esta modificación de configuración y su prueba están pendientes de CI y de una nueva ejecución real de entrenamiento. La retención persistente del checkpoint sigue pendiente.
+**Estado (2026-12-07):** autorización concedida; entrenamiento privado v0.4.0 completado con corpus CC0/dominio público verificado en CI #47754018866. El entrenador admite reanudación incremental del bundle de los tres motores y el workflow contempla pull/push cifrado mediante secretos. Sin embargo, los logs de #47754018866 confirman que los tres secretos de almacenamiento estaban vacíos: esa ejecución entrenó desde cero y eliminó los checkpoints temporales. La persistencia remota real sigue pendiente de configurar y verificar. El almacén AES-256-GCM ahora comprueba que un repositorio GitHub de destino sea efectivamente privado antes de descargar o subir; las nuevas pruebas/CI están en curso.
 
 ## 1. Autorización
 
@@ -48,6 +48,13 @@ Se pueden usar herramientas generales de desarrollo y bibliotecas matemáticas/d
 - Antes de distribuir o publicar pesos, checkpoints, vocabularios o cualquier artefacto neuronal, realizar una auditoría específica de licencia, privacidad, memorización/regurgitación y posible reconstrucción de contenido. Esta autorización no implica permiso automático de publicación.
 - Incluir pruebas de memorización/regurgitación y extracción de secuencias; si aparecen fragmentos reconocibles de fuentes, bloquear distribución y corregir el pipeline/modelo.
 - Borrar temporales de corpus al finalizar cada trabajo, salvo que el almacenamiento privado de entrenamiento haya sido explícitamente configurado y protegido; nunca versionarlos.
+
+### Control técnico adicional de retención privada — 2026-12-07
+
+- El workflow `area-1-runtime30-licensed-literature-training.yml` solo intenta reanudar/publicar el bundle cuando están configurados conjuntamente `RUNTIME30_CHECKPOINT_STORE_URL`, `RUNTIME30_CHECKPOINT_STORE_TOKEN` y `RUNTIME30_CHECKPOINT_ENCRYPTION_KEY`; si falta alguno de los tres, falla ante configuración parcial o entrena temporalmente desde cero si faltan todos.
+- Para endpoints GitHub Contents API, `runtime30-private-checkpoint-store.mjs` consulta primero los metadatos del repositorio y exige `private: true`. Si el repositorio es público, no puede verificarse o la consulta falla, se bloquea la transferencia antes de leer/escribir el blob.
+- El contenido transportado sigue cifrado con AES-256-GCM; el archivo descifrado se escribe con permisos privados fuera del repositorio. Esta protección no demuestra que el secreto/endpoint esté configurado: la ejecución #47754018866 mostró los tres secretos vacíos y no persistió checkpoints.
+- Commit de implementación: `5153c5641ae69b720c93872448955a690af868d3`; prueba de rechazo de repositorios públicos: `123c7c9cdd298a13e93a5fb0b7780be2a97de04e`. CI posterior todavía en ejecución.
 
 ## 5. Reproducibilidad y evaluación obligatoria
 

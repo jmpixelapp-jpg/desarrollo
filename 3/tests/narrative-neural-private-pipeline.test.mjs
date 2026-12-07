@@ -180,14 +180,14 @@ test("rejects edition or translation aliases of one canonical work across splits
   calibrationAlias.continuity.continuityId = "calibration-edition-alias";
   calibrationAlias.provenance.canonicalWorkId = "train-story-0";
   await writeFile(join(corpusDir, "fragments.jsonl"),
-    rows.map(row => JSON.stringify(row)).join("\\n") + "\\n", { mode: 0o600 });
+    rows.map(row => JSON.stringify(row)).join("\n") + "\n", { mode: 0o600 });
   try {
     await assert.rejects(
       runPrivateExternalNarrativeTraining({
         corpusDir, outputDir, runId: "canonical-work-leakage", generatedAt: "2026-12-07",
         config: { tokenSize: 16, hiddenSize: 8, maxTokens: 16, epochs: 1, seed: 7401 }
       }),
-      /Fuga train\\/calibration por obra canónica/u
+      /Fuga train\/calibration por obra canónica/u
     );
   } finally {
     await rm(root, { recursive: true, force: true });

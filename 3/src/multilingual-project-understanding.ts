@@ -199,10 +199,14 @@ export async function understandMultilingualProjectWithNeuralMemory(
   }
   const seenOrders = new Set<string>();
   const ordered = input.documents.map((item, index) => {
-    if (!item?.snapshot || item.snapshot.projectId !== input.projectId ||
-        typeof item.snapshot.narrativeId !== "string" || !item.snapshot.narrativeId.trim() ||
-        !Number.isSafeInteger(item.chapterOrder) || (item.chapterOrder ?? -1) < 0) {
-      throw new TypeError("documents[" + index + "] requiere snapshot del proyecto correcto, narrativeId y chapterOrder explícitos.");
+    if (!item?.snapshot || item.snapshot.projectId !== input.projectId) {
+      throw new TypeError("documents[" + index + "] requiere un snapshot del proyecto correcto.");
+    }
+    if (typeof item.snapshot.narrativeId !== "string" || !item.snapshot.narrativeId.trim()) {
+      throw new TypeError("documents[" + index + "] requiere narrativeId explícito.");
+    }
+    if (!Number.isSafeInteger(item.chapterOrder) || (item.chapterOrder ?? -1) < 0) {
+      throw new TypeError("documents[" + index + "] requiere chapterOrder entero explícito.");
     }
     const narrativeId = item.snapshot.narrativeId;
     canonicalId(narrativeId, "snapshot.narrativeId");

@@ -1,3 +1,16 @@
+## 2026-12-07 — integración transversal aprobada; nueva tanda de corpus aún en cola
+
+- La integración [#47760379021](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760379021), sobre `8f3f548ed8ae53cd394fdc48cf9e6fb4a537a080`, terminó **SUCCESS**. Se completaron build/typecheck de las tres áreas, auditoría de los 30 paquetes, verificación de muestras originales 30/30, ingestión local al Área 2, interpretación de borradores sintéticos 30/30, suites unitarias de Áreas 1/2/3, auditoría QA de 30 idiomas/97 variantes y pruebas reales de integración cruzada.
+- La validación de regresiones y política [#47760378837](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760378837) terminó **SUCCESS**.
+- La nueva ejecución de adquisición y entrenamiento autorizado [#47760082097](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082097), para el commit `ad899909c6f725c447f882171e48af62351560ea`, sigue **pending y sin jobs asignados** en la última consulta. No se atribuye adquisición, entrenamiento ni métricas nuevas a esa ejecución.
+- La tanda anterior [#47754018866](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47754018866) sí finalizó **SUCCESS** y mantiene su evidencia histórica: 141 fuentes autorizadas procesadas en 30 idiomas; 1.430.846 ejemplos neuronales; 1.692 documentos para las nueve capas lingüísticas; entrenamiento estadístico y evaluación holdout registrados. No confundir esa tanda anterior con la ejecución pendiente.
+- El motor neuronal sigue siendo un predictor ortográfico de siguiente punto de código con contexto acotado, no un LLM ni un parser de comprensión general. Los perfiles especialistas son señales auto-supervisadas; falta validación lingüística independiente de referencia.
+- No se ha demostrado persistencia/recuperación de checkpoints: el almacenamiento privado cifrado continúa sin credenciales configuradas. Los checkpoints de la tanda anterior fueron temporales y eliminados al terminar.
+- La cobertura auditada de 30 idiomas base y 97 etiquetas/variantes no significa que las 97 variantes hayan sido entrenadas independientemente.
+- Siguiente prioridad: desbloquear la ejecución de entrenamiento que está en cola; después medir por idioma y capa con conjuntos de evaluación separados, y habilitar recuperación cifrada de checkpoints. Se mantienen simultáneos los frentes estadístico, neuronal, lingüístico especializado e integración/evaluación; no se declara completitud por aprobar CI de integración.
+
+---
+
 ## Actualización de CI — matriz completa de plataformas
 
 - La ejecución [#47760082078](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47760082078) terminó **SUCCESS**, con los cuatro jobs en success: Windows, Ubuntu, macOS y QA de 30 idiomas.

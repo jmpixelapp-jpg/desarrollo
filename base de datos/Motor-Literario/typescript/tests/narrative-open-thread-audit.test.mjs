@@ -35,7 +35,7 @@ test("marca una resolución explícita como posible, no definitiva", () => {
   });
   assert.equal(result.assessments[0].status, "possible-resolution");
   assert.equal(result.assessments[0].resolutionEvidence.length, 1);
-  assert.ok(result.assessments[0].conclusion.includes("no es una confirmación"));
+  assert.ok(result.assessments[0].conclusion.includes("no una confirmación automática"));
 });
 
 test("distingue resolución parcial de resolución completa", () => {

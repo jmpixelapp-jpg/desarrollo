@@ -157,8 +157,8 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
   for (const annotation of entities) {
     examples.push(make({
       id: "litbank:character:" + annotation.id, task: "character",
-      text: "Mention: " + annotation.surface + "\nContext: " + contextAround(text, annotation.start, annotation.end),
-      label: annotation.type === "PER" ? "PERSON" : "NON_PERSON"
+      text: "Candidate entity: " + annotation.surface + "\nContext: " + contextAround(text, annotation.start, annotation.end),
+      label: annotation.type === "PER" ? "signal-present" : "signal-absent"
     }));
   }
 
@@ -166,8 +166,8 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
   for (const annotation of events) {
     examples.push(make({
       id: "litbank:event:" + annotation.id, task: "event",
-      text: "Event mention: " + annotation.surface + "\nContext: " + contextAround(text, annotation.start, annotation.end),
-      label: "EVENT"
+      text: "Candidate event: " + annotation.surface + "\nContext: " + contextAround(text, annotation.start, annotation.end),
+      label: "signal-present"
     }));
   }
   for (const annotation of entities.filter(entity =>
@@ -175,22 +175,37 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
     examples.push(make({
       id: "litbank:event-negative:" + annotation.id, task: "event",
       text: "Candidate mention: " + annotation.surface + "\nContext: " + contextAround(text, annotation.start, annotation.end),
-      label: "NON_EVENT", annotationStatus: "weak",
+      label: "signal-absent", annotationStatus: "weak",
       annotationMethod: "deterministic-negative-controls-from-non-overlapping-entity-spans; not source gold"
     }));
   }
 
   const clusterRows = coreference.map(annotation => {
-    const match = annotation.type.match(/^(.+)-(\d+)$/u);
+    const match = annotation.type.match(/^(.+)-(\\d+)$/u);
     return match ? { ...annotation, cluster: match[1].replace(/_/gu, " ") } : null;
   }).filter(Boolean);
   const clusterBySpan = new Map(clusterRows.map(annotation => [annotation.start + ":" + annotation.end, annotation.cluster]));
-  for (const annotation of coreference.filter(item => !/^.+-\d+$/u.test(item.type))) {
-    const cluster = clusterBySpan.get(annotation.start + ":" + annotation.end);
+  const coreferenceMentions = coreference.filter(item => !/^.+-\\d+$/u.test(item.type));
+  let referenceIndex = 0;
+  for (const mention of coreferenceMentions.filter(item => item.type.startsWith("PRON_"))) {
+    const cluster = clusterBySpan.get(mention.start + ":" + mention.end);
+    if (!cluster) continue;
+    const priorSame = clusterRows.filter(row => row.cluster === cluster && row.start < mention.start)
+      .sort((a, b) => b.start - a.start)[0];
+    const priorOther = clusterRows.filter(row => row.cluster !== cluster && row.start < mention.start)
+      .sort((a, b) => b.start - a.start)[0];
+    if (!priorSame || !priorOther) continue;
+    const pairText = (candidate) => "Candidate antecedent: " + candidate.surface +
+      "\nAnaphoric mention: " + mention.surface +
+      "\nContext: " + contextAround(text, mention.start, mention.end);
     examples.push(make({
-      id: "litbank:reference:" + annotation.id, task: "reference",
-      text: "Mention: " + annotation.surface + "\nContext: " + contextAround(text, annotation.start, annotation.end),
-      label: cluster ?? "UNRESOLVED"
+      id: "litbank:reference:positive:" + referenceIndex, task: "reference",
+      text: pairText(priorSame), label: "signal-present"
+    }));
+    examples.push(make({
+      id: "litbank:reference:negative:" + referenceIndex++, task: "reference",
+      text: pairText(priorOther), label: "signal-absent", annotationStatus: "weak",
+      annotationMethod: "incorrect-antecedent-negative-derived-from-distinct-LitBank-coreference-clusters; not human-adjudicated"
     }));
   }
 
@@ -208,7 +223,7 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
         id: "litbank:memory:positive:" + memoryIndex++, task: "memory",
         text: "Prior mention: " + previous.surface + "\nCurrent mention: " + current.surface +
           "\nCurrent context: " + contextAround(text, current.start, current.end),
-        label: "SAME_ENTITY", annotationStatus: "weak",
+        label: "signal-present", annotationStatus: "weak",
         annotationMethod: "pairwise-memory-label-derived-from-pinned-LitBank-coreference-clusters; not human-adjudicated"
       }));
       const other = orderedClusters.find(([name, candidates]) => name !== clusterName && candidates.length);
@@ -218,18 +233,28 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
           id: "litbank:memory:negative:" + memoryIndex++, task: "memory",
           text: "Prior mention: " + previous.surface + "\nCurrent mention: " + negative.surface +
             "\nCurrent context: " + contextAround(text, negative.start, negative.end),
-          label: "DIFFERENT_ENTITY", annotationStatus: "weak",
+          label: "signal-absent", annotationStatus: "weak",
           annotationMethod: "different-cluster-negative-pair-derived-from-pinned-LitBank-coreference-clusters; not human-adjudicated"
         }));
       }
     }
   }
 
+  const speakers = [...new Set(quotations.map(quote => quote.speaker))];
   for (const quote of quotations) {
+    const quoteText = (candidate) => "Attributed quotation: " + quote.quote + "\nCandidate speaker: " + candidate;
     examples.push(make({
-      id: "litbank:dialogue:" + quote.id, task: "dialogue",
-      text: "Attributed quotation: " + quote.quote, label: quote.speaker
+      id: "litbank:dialogue:positive:" + quote.id, task: "dialogue",
+      text: quoteText(quote.speaker), label: "signal-present"
     }));
+    const otherSpeaker = speakers.find(speaker => speaker !== quote.speaker);
+    if (otherSpeaker) {
+      examples.push(make({
+        id: "litbank:dialogue:negative:" + quote.id, task: "dialogue",
+        text: quoteText(otherSpeaker), label: "signal-absent", annotationStatus: "weak",
+        annotationMethod: "incorrect-speaker-negative-derived-from-distinct-LitBank-attribution-IDs; not human-adjudicated"
+      }));
+    }
   }
 
   const validated = validateNarrativeNeuralExternalPackage(examples);
@@ -255,8 +280,8 @@ export async function buildLitBankExternalExamples({ now = () => new Date() } = 
       limitations: [
         "LitBank is one English literary excerpt and is used only for training, never for external test metrics.",
         "Source annotations are not independently adjudicated by the project.",
-        "Character, event, reference, memory and dialogue labels are explicit source annotations or deterministic conversions from them.",
-        "The memory pair task is derived from source coreference clusters; it is not a human-adjudicated character-knowledge timeline.",
+        "Character and event positives come from source spans; reference and dialogue positives are source-linked pairs; generated negatives and memory pairs are weak conversions, not gold.",
+        "Reference pairs test local pronoun antecedents; memory pairs test mention continuity within one chapter, not a human-adjudicated cross-chapter character-knowledge timeline.",
         "No LitBank labels are mapped to causal or diegetic-temporal relations.",
         "The privacy screen is automated and scope-limited; it is not independent human adjudication."
       ]

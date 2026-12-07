@@ -92,5 +92,9 @@ test("Aya parser requires a full immutable revision and official HTTPS source", 
   assert.throws(() => parseAyaDatasetRows([], { datasetVersion: "v1", sourceRevision: "476abc2" }), /SHA completo/u);
   assert.throws(() => parseAyaDatasetRows([], {
     datasetVersion: "v1", sourceRevision: REVISION, sourceUrl: "http://example.org/data"
-  }), /URL HTTPS oficial/u);
+  }), /SHA completo/u);
+  assert.throws(() => parseAyaDatasetRows([], {
+    datasetVersion: REVISION, sourceRevision: REVISION,
+    sourceUrl: "https://huggingface.co/datasets/other/repo/tree/" + REVISION + "/data"
+  }), /URL HTTPS exacta/u);
 });

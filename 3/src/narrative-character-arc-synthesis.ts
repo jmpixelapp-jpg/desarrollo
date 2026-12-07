@@ -78,9 +78,11 @@ export function synthesizeNarrativeCharacterArcs(input: {
     }
     const related = a.relatedAnnotationIds ?? [];
     if (!Array.isArray(related) || related.some(x => typeof x !== "string" || !x.trim())) throw new TypeError("relatedAnnotationIds inválido.");
+    if (related.includes(a.annotationId)) throw new RangeError("Una anotación de arco no puede relacionarse consigo misma.");
+    if (new Set(related).size !== related.length) throw new RangeError("relatedAnnotationIds no puede contener IDs duplicados.");
     normalized.push(Object.freeze({ annotationId: a.annotationId, kind: a.kind, eventId: a.eventId, chronologyOrder: a.chronologyOrder,
       timelineId: a.timelineId, status: a.status, evidence: Object.freeze({ ...a.evidence }),
-      ...(a.description !== undefined ? { description: a.description } : {}), relatedAnnotationIds: Object.freeze([...new Set(related)].sort()), relationStatus: "unlinked" }));
+      ...(a.description !== undefined ? { description: a.description } : {}), relatedAnnotationIds: Object.freeze([...related].sort()), relationStatus: "unlinked" }));
   }
   const byId = new Map(normalized.map(a => [a.annotationId, a]));
   const characterByAnnotationId = new Map(input.annotations.map(a => [a.annotationId, a.characterId]));

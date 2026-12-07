@@ -163,6 +163,8 @@ test("serializes and reloads a validated private neural checkpoint", () => {
     inputSize: 128, hiddenSize: 24, epochs: 12, seed: 23
   });
   const artifact = JSON.parse(JSON.stringify(trained.exportArtifact()));
+  assert.ok(artifact.trainingWorkHashes.every(hash => /^[0-9a-f]{16}$/u.test(hash)),
+    "los fingerprints de obra del checkpoint deben conservar 64 bits");
   const restored = NarrativeNeuralEngine.fromArtifact(artifact);
   assert.deepEqual(
     restored.predict("dialogue", "—Volveré mañana —dijo Ana.", 0),

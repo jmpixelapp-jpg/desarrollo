@@ -93,6 +93,9 @@ jobs:
       - name: Build COMPRENSIÓN-30
         working-directory: 3
         run: npm run build
+      - name: Verify public CI checkpoint privacy guard
+        working-directory: 3
+        run: node --test tests/neural-training-workflow-privacy.test.mjs
       - name: Test RNN architecture, calibration isolation and narrative integration
         working-directory: 3
         run: node --check scripts/train-narrative-neural-sequence-from-external-package.mjs && node --check scripts/prepare-narrative-neural-weak-external-package.mjs && node --test tests/narrative-neural-sequence-engine.test.mjs tests/narrative-neural-external-package.test.mjs tests/narrative-neural-external-sequence-training.test.mjs tests/narrative-neural-external-weak-supervision.test.mjs tests/narrative-neural-external-weak-package-script.test.mjs tests/narrative-neural-corpus-supervision.test.mjs tests/multilingual-document-understanding-rnn.integration.test.mjs tests/narrative-neural-memory-session.test.mjs tests/narrative-neural-memory-project-store-adapter.test.mjs tests/narrative-neural-project-memory.integration.test.mjs

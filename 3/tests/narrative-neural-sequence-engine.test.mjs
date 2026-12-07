@@ -102,6 +102,15 @@ test("processes full narrative text in ordered recurrent chunks rather than trun
   assert.equal(state.chaptersSeen,1);
 });
 
+test("recurrent memory processes every token instead of silently sampling long chapters",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5201});
+  const tokenCount=20000;
+  const text=Array.from({length:tokenCount},()=>"palabra").join(" ");
+  const state=model.advanceMemory(text,"es","es-ES");
+  assert.equal(state.processedChunks,Math.ceil((tokenCount+2)/8));
+  assert.ok(state.processedChunks>2000);
+});
+
 test("requires exact training language and variant before inference",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:49});
   assert.equal(model.supportsLanguage("es"),true);

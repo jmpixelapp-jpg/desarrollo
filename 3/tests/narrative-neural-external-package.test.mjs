@@ -6,7 +6,13 @@ function item(id,status="weak"){
   provenance:{origin:"external-corpus",sourceId:"wikisource-work-001",workId:"work-001",release:"revision-123",licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/work-001",purpose:"training",split:"train"},
   rightsManifest:{provider:"Wikisource",title:"Example public-domain story",authorOrRightsholder:"Public-domain author",
    sourceUrl:"https://example.org/work-001",release:"revision-123",retrievedAt:"2026-12-06T12:00:00Z",
-   checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",jurisdiction:"US",
+   checksumSha256:"a".repeat(64),textLicenseId:"public-domain",annotationLicenseId:"CC0-1.0",
+   rightsLayers:[
+    {layer:"text",licenseId:"public-domain",evidenceUrl:"https://example.org/rights/work-001",
+     permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false},
+    {layer:"transcription",licenseId:"CC0-1.0",evidenceUrl:"https://example.org/rights/transcription-001",
+     permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},attributionRequired:false}
+   ],jurisdiction:"US",
    permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:false},
    privacyReview:{status:"approved",reviewerReference:"DATA30-PRIVACY-001",reviewedAt:"2026-12-06",evidenceUrl:"https://example.org/privacy-001"},
    retention:"private-90-days",accessControl:"restricted-area2-artifact",attributionRequired:false},
@@ -36,4 +42,12 @@ test("requires per-work source, privacy, commercial-use and variant attestations
  assert.throws(()=>validateNarrativeNeuralExternalPackage([bad]),/Manifiesto de derechos/u);
  const badVariant=item("bad-variant");delete badVariant.variantReview;
  assert.throws(()=>validateNarrativeNeuralExternalPackage([badVariant]),/Revisión de variante/u);
+});
+
+
+test("requires rights evidence for every applicable text and transcription layer",()=>{
+ const missing=item("missing-layers");delete missing.rightsManifest.rightsLayers;
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([missing]),/capas/u);
+ const blocked=item("blocked-layer");blocked.rightsManifest.rightsLayers[1].permissions.training=false;
+ assert.throws(()=>validateNarrativeNeuralExternalPackage([blocked]),/capas/u);
 });

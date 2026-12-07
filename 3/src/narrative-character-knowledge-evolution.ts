@@ -184,8 +184,13 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
     if(memory.sourceEventId===memory.eventId) throw new RangeError("Un evento de memoria no puede referenciarse a sí mismo como origen.");
     if(memory.sourceEventId===undefined) continue;
     const source=sourceEventsById.get(memory.sourceEventId);
-    if(source&&source.status==="supported"&&memory.status==="supported"&&source.timelineId===memory.timelineId&&source.chronologyOrder>=memory.chronologyOrder){
-      throw new RangeError("El acontecimiento de origen debe preceder temporalmente al recuerdo cuando ambos están en la misma línea temporal.");
+    if(source&&source.status==="supported"&&memory.status==="supported"&&source.timelineId===memory.timelineId){
+      const sourceDocumentOrder=orderByDocument.get(source.evidence.documentId);
+      const memoryDocumentOrder=orderByDocument.get(memory.evidence.documentId);
+      if(sourceDocumentOrder===undefined||memoryDocumentOrder===undefined) throw new RangeError("El origen o recuerdo apunta a un documento sin orden editorial.");
+      const sourceIsNotEarlier=sourceDocumentOrder>memoryDocumentOrder||
+        sourceDocumentOrder===memoryDocumentOrder&&source.chronologyOrder>=memory.chronologyOrder;
+      if(sourceIsNotEarlier) throw new RangeError("El acontecimiento de origen debe preceder temporalmente al recuerdo según el orden documental y la cronología interna.");
     }
   }
   for(const e of input.knowledgeEvents) add("knowledge",e,e.knowledgeId,e.eventKind,e.epistemicKind,e.useMode,e.sourceId,undefined,e.sourceChain,e.sourceRelation);

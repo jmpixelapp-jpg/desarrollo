@@ -13,6 +13,7 @@ const catalog=await loadArea2SourceCorpusTargetCatalog();
 const bases=[...catalog.packages.keys()];
 const regional=catalog.targets.filter(x=>x.languageTag!==x.baseLanguage).map(x=>x.languageTag);
 const tasks=["language-recognition","morphology","syntax","semantics","context","comprehension","generation","translation","regional-variant"];
+const supervisionKinds={"language-recognition":"language-label",morphology:"morphological-analysis",syntax:"syntactic-analysis",semantics:"semantic-relation",context:"discourse-context",comprehension:"evidence-grounded-qa",generation:"continuation",translation:"parallel-translation","regional-variant":"regional-attestation"};
 
 function rows({partial=false,badRights=false}={}) {
   const output=[];
@@ -20,11 +21,13 @@ function rows({partial=false,badRights=false}={}) {
     const tags=task==="regional-variant"?[...bases,...regional]:bases;
     for(const [i,tag] of tags.entries()) {
       if(partial&&task==="comprehension"&&tag==="ta") continue;
+      const base=baseByTag.get(tag);
       output.push({
         task,sourceLanguageTag:tag,targetLanguageTag:tag,
-        inputText:"fixture input",targetText:"fixture target",
-        provenance:{rightsBasis:badRights?"CC-BY-4.0":"CC0-1.0",sourceId:"fixture-"+task,documentId:task+"-"+tag,sha256:String(i+1).padStart(64,"0"),split:"train"},
-        supervision:{reviewStatus:"verified"}
+        inputText:"fixture input",
+        targetText:task==="language-recognition"?base:task==="regional-variant"?tag:"fixture target",
+        provenance:{rightsBasis:badRights?"CC-BY-4.0":"CC0-1.0",sourceUrl:"https://example.org/"+task+"/"+tag,rightsEvidence:"Explicit fixture CC0 declaration for test-only data",sourceId:"fixture-"+task,documentId:task+"-"+tag,sha256:String(i+1).padStart(64,"0"),split:"train"},
+        supervision:{kind:supervisionKinds[task],reviewStatus:"verified",definition:"Fixture task definition",annotationSource:"Fixture annotation provenance"}
       });
     }
   }

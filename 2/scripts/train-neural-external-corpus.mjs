@@ -265,9 +265,9 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write([
       "DATA-189 — private neural training from Common Voice Scripted Speech v27.0 CC0 text",
       "First prepare the official release using the approved source-specific intake:",
-      "npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir PATH --license-manifest PATH",
+      "Desde 2/: npm run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./.private-downloads/cv27 --license-manifest ./data/external-training-sources/common-voice-v27-cc0-manifest.json",
       "Then train:",
-      "npm --prefix 2 run train:neural-common-voice -- --input 2/.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl --run-id cv27-neural-01",
+      "Desde 2/: npm run train:neural-common-voice -- --input ./.private-training-corpus/mozilla-common-voice/v27.0-multi/prepared-training.jsonl --run-id cv27-neural-01",
       "Only exact target tags with validated per-locale CC0 attestations are trained."
     ].join("\n") + "\n");
     return 0;
@@ -315,6 +315,7 @@ export async function main(argv = process.argv.slice(2)) {
       rnnEvaluationLoss: item.rnnModel.metrics.at(-1)?.evaluationLoss ?? null,
       rnnTrainingTokens: item.rnnModel.metrics.at(-1)?.trainingTokens ?? 0,
       rnnEvaluationTokens: item.rnnModel.metrics.at(-1)?.evaluationTokens ?? 0,
+      rnnEpochs: item.rnnModel.metrics.length,
       rnnModelPath,
       epochs: item.model.metrics.length,
       trainingLoss: last?.trainingLoss ?? null,
@@ -355,7 +356,7 @@ export async function main(argv = process.argv.slice(2)) {
     languageReports,
     nextLimitations: [
       "Only exact target tags with source-specific CC0 attestations are accepted; no regional variants are inferred.",
-      "This model predicts the next character from the previous character; it does not demonstrate semantic comprehension or reasoning.",
+      "The RNN predicts the next BPE token using a recurrent hidden state; the character bigram is a baseline. Neither demonstrates semantic comprehension or reasoning.",
       "Evaluation is a deterministic holdout from the same source release, not an independent human gold set.",
       "The next architecture step is a context-aware multilingual Transformer and source-separated specialist evaluation."
     ]

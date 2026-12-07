@@ -150,6 +150,23 @@ test("rejects impossible calendar dates instead of accepting Date.parse normaliz
   assert.doesNotThrow(() => prepareNarrativeNeuralWeakExternalPackage(fragments(), "2026-12-07"));
 });
 
+test("rejects impossible calendar dates in independent rights, privacy and locale reviews", () => {
+  const mutations = [
+    ["rights-layer review", rows => { rows[0].rightsManifest.rightsLayers[0].rightsReview.reviewedAt = "2026-02-31"; }],
+    ["privacy review", rows => { rows[0].rightsManifest.privacyReview.reviewedAt = "2026-02-29"; }],
+    ["regional-variant review", rows => { rows[0].variantReview.reviewedAt = "2026-04-31"; }]
+  ];
+  for (const [label, mutate] of mutations) {
+    const rows = structuredClone(fragments());
+    mutate(rows);
+    assert.throws(
+      () => prepareNarrativeNeuralWeakExternalPackage(rows, "2026-12-07"),
+      /manifiesto|variante|derechos|reviewedAt/iu,
+      label
+    );
+  }
+});
+
 test("rejects overlapping corpus and private-output mounts before reading source data", async () => {
   const root = await mkdtemp(join(tmpdir(), "comprension30-private-overlap-"));
   try {

@@ -38,6 +38,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly trainingAccuracy: number;
   readonly trainingAccuracyByTask: Readonly<Record<string, { readonly examples: number; readonly correct: number; readonly accuracy: number }>>;
   readonly taskCounts: Readonly<Record<string, number>>;
+  /** Per-task square-root inverse-frequency weights, normalized to mean 1. */
+  readonly taskLossWeights: Readonly<Record<string, number>>;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -206,6 +208,10 @@ export class NarrativeNeuralSequenceEngine {
     }
     const missing=NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task=>!labels.has(task) || labels.get(task)!.size<2);
     invariant(missing.length===0,"Faltan tareas o clases para: "+missing.join(", "));
+    const totalTaskExamples=Object.values(taskCounts).reduce((sum,count)=>sum+count,0);
+    const rawTaskWeights=Object.fromEntries(Object.entries(taskCounts).map(([task,count])=>[task,Math.sqrt(totalTaskExamples/(labels.size*count))]));
+    const meanTaskWeight=Object.entries(rawTaskWeights).reduce((sum,[task,weight])=>sum+taskCounts[task]!*weight,0)/totalTaskExamples;
+    const taskLossWeights=Object.fromEntries(Object.entries(rawTaskWeights).map(([task,weight])=>[task,weight/meanTaskWeight]));
     const random=rng(seed);
     const inputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
     const recurrentWeights=Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.025));
@@ -237,8 +243,9 @@ export class NarrativeNeuralSequenceEngine {
         const finalState=states[states.length-1]!;
         const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*finalState[h]!,head.bias[i]!)));
         const target=head.labels.indexOf(ex.label);
-        loss-=Math.log(Math.max(probabilities[target]!,1e-12));
-        const outputDelta=probabilities.map((p,i)=>p-(i===target?1:0));
+        const taskWeight=taskLossWeights[ex.task]!;
+        loss-=taskWeight*Math.log(Math.max(probabilities[target]!,1e-12));
+        const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*taskWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
         for(let o=0;o<head.labels.length;o+=1){
           for(let h=0;h<hiddenSize;h+=1){
@@ -285,7 +292,7 @@ export class NarrativeNeuralSequenceEngine {
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
-      trainingAccuracyByTask,taskCounts,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
+      trainingAccuracyByTask,taskCounts,taskLossWeights,labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
@@ -294,6 +301,7 @@ export class NarrativeNeuralSequenceEngine {
         "La muestra uniforme conserva el orden y cubre principio, medio y final; los tokens omitidos aún pueden contener hechos relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
+        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea (raíz cuadrada, normalizada a media 1) para reducir el dominio de las tareas sobrerrepresentadas.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };

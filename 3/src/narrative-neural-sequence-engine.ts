@@ -190,38 +190,43 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
   readonly examples: number;
   readonly maximumDepth: number;
 } {
-  const groups = new Map<string, Map<number, Map<string, { text: string; offset?: number; order: number }>>>();
+  type Chunk = { readonly text: string; readonly offset?: number; readonly order: number };
+  const groups = new Map<string, Map<number, Map<string, Chunk>>>();
   for (const example of examples) {
     if (!example.continuity) continue;
     let chapters = groups.get(example.continuity.continuityId);
     if (!chapters) { chapters = new Map(); groups.set(example.continuity.continuityId, chapters); }
     let chunks = chapters.get(example.continuity.sequenceIndex);
     if (!chunks) { chunks = new Map(); chapters.set(example.continuity.sequenceIndex, chunks); }
-    if (!chunks.has(example.text)) {
+    const prior = chunks.get(example.text);
+    if (!prior) {
       chunks.set(example.text, {
         text: example.text,
         ...(example.continuity.sequenceOffset === undefined ? {} : { offset: example.continuity.sequenceOffset }),
         order: chunks.size
       });
+    } else if (prior.offset !== example.continuity.sequenceOffset) {
+      throw new TypeError("El mismo span narrativo no puede tener offsets contradictorios.");
     }
   }
+  const ordered = (chunks: Map<string, Chunk>): Chunk[] => [...chunks.values()].sort((a, b) =>
+    a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order);
   const textsById = new Map<string, string>();
   let maximumDepth = 0;
   for (const example of examples) {
     if (!example.continuity) { textsById.set(example.id, example.text); continue; }
     const chapters = groups.get(example.continuity.continuityId)!;
-    const prior = [...chapters.entries()]
+    const priorChapters = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)
-      .flatMap(([, chunks]) => [...chunks.values()].sort((a, b) =>
-        a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order))
-      .map(chunk => chunk.text);
-    const currentChapter = [...(chapters.get(example.continuity.sequenceIndex)?.values() ?? [])]
-      .sort((a, b) => a.offset !== undefined && b.offset !== undefined ? a.offset - b.offset : a.order - b.order)
-      .map(chunk => chunk.text);
-    const chapterDepth = [...chapters.keys()].filter(index => index <= example.continuity!.sequenceIndex).length;
-    maximumDepth = Math.max(maximumDepth, chapterDepth);
-    textsById.set(example.id, [...prior, ...currentChapter].join(" "));
+      .flatMap(([, chunks]) => ordered(chunks));
+    const currentChapterPrior = ordered(chapters.get(example.continuity.sequenceIndex)!)
+      .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
+        chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset &&
+        chunk.text !== example.text);
+    const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
+    maximumDepth = Math.max(maximumDepth, context.length + 1);
+    textsById.set(example.id, [...context, example.text].join(" "));
   }
   return Object.freeze({
     textsById,

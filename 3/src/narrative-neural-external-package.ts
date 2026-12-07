@@ -81,6 +81,9 @@ export interface NarrativeNeuralExternalRightsLayer {
 }
 const normalizeLicenseId = (licenseId: string): string =>
   licenseId.trim().toUpperCase().replace(/[\\s_]+/gu, "-");
+const ATTRIBUTION_LICENSES = new Set([
+  "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"
+]);
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
   const licenseTokens = normalized.split(/[-_\s]+/u);

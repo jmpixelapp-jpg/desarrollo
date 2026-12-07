@@ -82,6 +82,14 @@ function assertNarrativeSequences(examples, split) {
   }
 }
 
+function assertMinimumWorkDiversity(examples, split, minimum) {
+  const works = new Set(examples.map(example => example.provenance.workId));
+  if (works.size < minimum) {
+    throw new RangeError("La partición " + split + " requiere al menos " + minimum +
+      " obras independientes; recibidas: " + works.size + ".");
+  }
+}
+
 function assertNoWorkOverlap(left, right, label) {
   const leftWorks = new Set(left.map(example => example.provenance.workId));
   const overlap = [...new Set(right.map(example => example.provenance.workId))]
@@ -106,6 +114,9 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   assertAllTasks(countTasks(training, "train"), "train");
   assertAllTasks(countTasks(calibration, "calibration"), "calibration");
   assertAllTasks(countTasks(holdout, "test"), "test");
+  assertMinimumWorkDiversity(training, "train", 8);
+  assertMinimumWorkDiversity(calibration, "calibration", 2);
+  assertMinimumWorkDiversity(holdout, "test", 2);
   assertNoWorkOverlap(training, calibration, "train/calibration");
   assertNoWorkOverlap(training, holdout, "train/test");
   assertNoWorkOverlap(calibration, holdout, "calibration/test");

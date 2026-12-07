@@ -776,3 +776,13 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadidas regresiones para fechas imposibles en la revisión jurídica, revisión de privacidad y revisión de variante; se conserva el control previo de `generatedAt`.
 - Commits: `71fb3cc` (validador) y `77757cc` (pruebas).
 - Pendiente comprobar CI de esta rama; este cambio refuerza la admisión y no significa que haya llegado corpus narrativo externo ni que se haya ejecutado entrenamiento narrativo real.
+
+
+## 2026-12-07 — aislamiento por identidad canónica de obra
+
+- El paquete narrativo externo estricto ahora exige `provenance.canonicalWorkId`, identificador estable compartido por la obra original, sus ediciones y sus traducciones. `workId` sigue identificando la edición/transcripción concreta y `continuityId` conserva la secuencia de esa representación.
+- Las particiones train/calibration/test se comparan por `canonicalWorkId`, no solo por `workId`; así se rechaza una traducción o edición de la misma obra si aparece en otra partición con un identificador de representación diferente.
+- El informe de entrenamiento contabiliza obras canónicas distintas por partición. Añadida regresión que simula un alias de edición en calibration con identidad canónica de una obra train y exige rechazo.
+- Commits: `60940a9` (tipo de procedencia), `cf9088e` (gate de admisión), `6d57fc5` (aislamiento), `dab7be4` (fixtures), `eec1327` (regresión de fuga), más el reporte y sus aserciones.
+- Área 2 debe proporcionar el mismo `canonicalWorkId` para todas las ediciones y traducciones de una obra; no inferirlo desde títulos ambiguos. Este contrato no admite ni descarga corpus por sí solo.
+- Pendiente CI y paquete narrativo privado real. Los fixtures de prueba son sintéticos y no cuentan como entrenamiento externo.

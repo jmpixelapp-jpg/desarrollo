@@ -92,3 +92,21 @@ test("does not extract a shorter Korean pronoun from a longer pronoun form",()=>
  const report=scanMultilingualPronounReferenceCandidates(snap("ko","그녀가 돌아왔다."));
  assert.deepEqual(report.candidates.map(candidate=>candidate.lexeme),["그녀"]);
 });
+
+test("rejects prepared segmentation with forged evidence even when snapshot identifiers match",()=>{
+ const snapshot=snap("es","Ella volvió.");
+ const units=segmentMultilingualSentenceUnits(snapshot);
+ const forged={...units,units:units.units.map((unit,index)=>index===0?{
+  ...unit,evidence:{...unit.evidence,excerpt:"Otra cosa"}
+ }:unit)};
+ assert.throws(()=>scanMultilingualPronounReferenceCandidates(snapshot,forged),/no coincide con el snapshot exacto/u);
+});
+
+test("rejects prepared segmentation with inconsistent unit order or boundary counters",()=>{
+ const snapshot=snap("es","Ella volvió. Después regresó.");
+ const units=segmentMultilingualSentenceUnits(snapshot);
+ const reversed={...units,units:[...units.units].reverse()};
+ assert.throws(()=>scanMultilingualPronounReferenceCandidates(snapshot,reversed),/fuera de orden/u);
+ const badCounts={...units,counts:{...units.counts,terminalPunctuationBoundaries:units.counts.terminalPunctuationBoundaries+1}};
+ assert.throws(()=>scanMultilingualPronounReferenceCandidates(snapshot,badCounts),/contadores de límites/u);
+});

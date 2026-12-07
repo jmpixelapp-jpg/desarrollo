@@ -1,5 +1,3 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
-
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,8 +5,30 @@ import { auditStorySparkQaSample, parseStorySparkQaCsv } from "../../2/scripts/a
 
 const DATA_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../2/data/external-storysparkqa");
 
+export function assertStorySparkQaSourceVerified(manifest) {
+  const evidence = manifest?.sourceTextVerification;
+  const sections = manifest?.records?.sections;
+  const valid = evidence && typeof evidence === "object" &&
+    evidence.status === "verified-per-section" &&
+    typeof evidence.sourceUrl === "string" && /^https:\/\//u.test(evidence.sourceUrl) &&
+    typeof evidence.method === "string" && evidence.method.trim().length > 0 &&
+    typeof evidence.sourceTextSha256 === "string" && /^[a-f0-9]{64}$/u.test(evidence.sourceTextSha256) &&
+    Number.isSafeInteger(evidence.sectionsTotal) && evidence.sectionsTotal === sections &&
+    Number.isSafeInteger(evidence.sectionsVerified) && evidence.sectionsVerified === sections &&
+    evidence.mismatches === 0 &&
+    typeof evidence.reviewerReference === "string" && evidence.reviewerReference.trim().length > 0 &&
+    typeof evidence.verifiedAt === "string" && !Number.isNaN(Date.parse(evidence.verifiedAt));
+  if (!valid) {
+    const error = new Error("StorySparkQA permanece bloqueado: falta evidencia verificable de alineación de las nueve secciones con la obra fuente exacta.");
+    error.code = "STORYSPARKQA_SOURCE_ALIGNMENT_PENDING";
+    throw error;
+  }
+  return Object.freeze({ ...evidence });
+}
+
 export async function loadStorySparkQaGoldCases() {
-  assertExternalCorpusOperationDisabled("StorySparkQA evaluation");
+  const manifest = JSON.parse(await readFile(path.join(DATA_ROOT, "manifest.json"), "utf8"));
+  const sourceVerification = assertStorySparkQaSourceVerified(manifest);
   const audit = await auditStorySparkQaSample();
   const csv = await readFile(path.join(DATA_ROOT, "peter-rabbit.csv"), "utf8");
   const rows = parseStorySparkQaCsv(csv);
@@ -41,6 +61,7 @@ export async function loadStorySparkQaGoldCases() {
   }));
   return Object.freeze({
     audit,
+    sourceVerification,
     sections: Object.freeze(sections),
     cases: Object.freeze(cases),
     fullStoryText
@@ -48,7 +69,6 @@ export async function loadStorySparkQaGoldCases() {
 }
 
 export async function evaluateStorySparkQaSample() {
-  assertExternalCorpusOperationDisabled("StorySparkQA evaluation");
   const loaded = await loadStorySparkQaGoldCases();
   return Object.freeze({
     status: "storysparkqa-contextual-qa-benchmark-loaded",
@@ -58,6 +78,7 @@ export async function evaluateStorySparkQaSample() {
     sectionCount: loaded.sections.length,
     qaPairCount: loaded.cases.length,
     knowledgeTripleCount: loaded.cases.length,
+    sourceVerification: loaded.sourceVerification,
     predictionScoringReady: true,
     modelPredictionsEvaluated: false,
     limitations: Object.freeze([
@@ -68,13 +89,11 @@ export async function evaluateStorySparkQaSample() {
   });
 }
 
-
-// Reference-only policy: legacy external QA cases remain quarantined.
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file://").href) {
   try {
-    await evaluateStorySparkQaSample();
+    process.stdout.write(JSON.stringify(await evaluateStorySparkQaSample(), null, 2) + "\n");
   } catch (error) {
     process.stderr.write(String(error?.message ?? error) + "\n");
-    process.exitCode = 9;
+    process.exitCode = error?.code === "STORYSPARKQA_SOURCE_ALIGNMENT_PENDING" ? 9 : 1;
   }
 }

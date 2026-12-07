@@ -1,3 +1,11 @@
+## 2026-12-07 — coherencia de permisos y responsabilidad neuronal
+
+- Se corrigió `2/README.md` para marcar como histórico/supersedido el snapshot 2026-12-05 que generalizaba una cuarentena de corpus externos.
+- La autorización actual permite adquisición/preparación/entrenamiento/evaluación cuando la licencia y los términos del recurso cubren el uso; siguen vigentes los bloqueos por fuente y los controles de procedencia. No se liberan retroactivamente los artefactos históricos.
+- Se aclaró que el motor neuronal propio es responsabilidad de RUNTIME-30 (`1/`); DATA-30 suministra corpus y evidencia trazable. No se duplica la implementación del motor en Área 2.
+- No se modifican los conteos de documentos, cobertura, G-DATA-30 ni G-EXTRACT-30. No se ha ejecutado CI para este cambio documental.
+- Rama aislada: `work/data30-policy-coherence-2026-12-07`. Bitácora: [BITACORA_DE_DESARROLLO.md](BITACORA_DE_DESARROLLO.md).
+
 > **PRECEDENCIA OPERATIVA — 2026-12-06:** este archivo es una bitácora acumulativa. Las frases fechadas «interpretación bloqueada» describen el estado y los gates de los cortes históricos que documentan; no son instrucciones vigentes para detener COMPRENSIÓN-30. Las tres áreas trabajan en paralelo. G-DATA-30/G-EXTRACT-30 condicionan aceptación e integración dependiente, no el desarrollo independiente. Los datos externos pueden utilizarse conforme a PROJECT_PERMISSIONS y DATA-159, con derechos y trazabilidad por fuente/release. Las antiguas decisiones «no incorporar contenido de terceros bajo ninguna finalidad» quedan supersedidas como prohibición general; siguen aplicando solo a la clasificación y aceptación de originales humanos propios en DATA-10/DATA-11.
 
 ## 2026-12-05 — búsqueda acotada de antecedentes pronominales

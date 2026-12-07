@@ -239,6 +239,7 @@ export function assessSourceLanguageVariant(
         : "not-profiled",
       observedChineseOrthography: "none",
       observedMarkerCount: 0,
+      distinctContrastPairCount: 0,
       matchingMarkerCount: 0,
       contraryMarkerCount: 0,
       mixedEvidence: false

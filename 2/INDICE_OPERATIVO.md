@@ -410,3 +410,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+## DATA-241 — ELTeC-ROM rumano (2026-12-07)
+- Nueva fuente externa fijada: release v0.9.0, commit `d88f336cbe1606d804621f8c7a5d5eb7b1e3176d`, árbol `2b9689ecc258982f43a954222e5f05f27253c738`, 95 XML TEI.
+- Implementados manifiesto por archivo e importador privado con validación de commit/tree, Git blob SHA-1, UTF-8, idioma `ro`, licencia de marcado CC BY 4.0, extracción de párrafos TEI, Unicode NFC y SHA-256.
+- Registrado como fuente externa; atribución retenida, no cuenta como original propio DATA-30 ni se infieren variantes regionales.
+- Pruebas adversariales añadidas. Ejecución CI y adquisición completa pendientes; no declarar 95 documentos adquiridos ni entrenamiento.
+- Detalle: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).

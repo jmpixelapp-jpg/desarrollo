@@ -7,3 +7,6 @@
 
 # Corpus humano PD/CC0 privado de pruebas; nunca versionar contenido fuente.
 .private-human-test-corpus/
+
+# Paquetes Common Voice y staging temporal de adquisición; nunca versionar.
+.private-downloads/

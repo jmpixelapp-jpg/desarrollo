@@ -241,7 +241,7 @@ export function identifyNarrativeTemporalRelationCandidates(
       const actual = group.map(signal => signal?.id);
       if (actual.length !== expected.length ||
           actual.some((id, index) => id !== expected[index]) ||
-          group.some(signal => !globalSignals.has(signal.id))) {
+          group.some(signal => !signal || typeof signal.id !== "string" || !globalSignals.has(signal.id))) {
         throw new RangeError("Las colecciones de señales del acontecimiento no coinciden con las señales de su oración fuente.");
       }
     }

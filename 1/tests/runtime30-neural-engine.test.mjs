@@ -339,6 +339,15 @@ test("rejects unapproved regional locales before same-base neural fallback", () 
   );
 });
 
+test("rejects non-safe-integer seeds before neural initialization", () => {
+  for (const seed of [Number.NaN, Number.POSITIVE_INFINITY, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(
+      () => trainRuntime30NeuralModel(docs, { ...options, seed }),
+      /seed must be a safe integer/,
+    );
+  }
+});
+
 test("rejects unknown and non-canonical language tags before training", () => {
   assert.throws(
     () => trainRuntime30NeuralModel([{ ...docs[0], languageTag: "EN-us" }], options),

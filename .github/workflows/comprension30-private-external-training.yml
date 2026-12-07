@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       sequence_manifest_path:
-        description: Absolute path to the private per-work chapter/split manifest
+        description: Absolute path to the private per-work chapter/split and human privacy-review manifest
         required: true
         type: string
       private_training_directory:

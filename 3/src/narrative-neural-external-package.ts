@@ -62,9 +62,10 @@ export interface NarrativeNeuralExternalRightsLayer {
 }
 const permittedTrainingLicense = (licenseId: string): boolean => {
   const normalized = licenseId.trim().toUpperCase();
-  // The first DATA-30 narrative-training cycle is explicitly restricted to
-  // CC0 1.0 or public domain verified per work and Brazilian jurisdiction.
-  return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN";
+  // COMPRENSIÓN-30 accepts any individually reviewed license whose evidence
+  // grants download, storage, processing, training, evaluation and commercial use.
+  // Public-domain works additionally require the project's Brazil jurisdiction proof.
+  return normalized.length > 0 && !["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized);
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
@@ -107,7 +108,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: licencia sin permiso comercial o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
+      throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);

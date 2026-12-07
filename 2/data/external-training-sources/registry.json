@@ -204,6 +204,19 @@
             "imported": false
           },
           {
+            "languageTag": "he",
+            "baseLanguage": "he",
+            "title": "Common Voice Scripted Speech 27.0 - Hebrew",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5pryjm010xmi07rcfd1gs1",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5pryjm010xmi07rcfd1gs1",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "143.78 MB",
+            "imported": false
+          },
+          {
             "languageTag": "it",
             "baseLanguage": "it",
             "title": "Common Voice Scripted Speech 27.0 - Italian",
@@ -243,6 +256,19 @@
             "imported": false
           },
           {
+            "languageTag": "nb-NO",
+            "baseLanguage": "no",
+            "title": "Common Voice Scripted Speech 27.0 - Norwegian Bokmål",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5p575y00zkmi07xsde3jep",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5p575y00zkmi07xsde3jep",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "52.40 MB",
+            "imported": false
+          },
+          {
             "languageTag": "nl",
             "baseLanguage": "nl",
             "title": "Common Voice Scripted Speech 27.0 - Dutch",
@@ -265,6 +291,19 @@
             "license": "CC0-1.0",
             "release": "v27.0",
             "verifiedAt": "2026-12-03",
+            "packageSize": "38.95 MB",
+            "imported": false
+          },
+          {
+            "languageTag": "nn-NO",
+            "baseLanguage": "no",
+            "title": "Common Voice Scripted Speech 27.0 - Norwegian Nynorsk",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5ox9rt00ylmh073m7dl7ij",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5ox9rt00ylmh073m7dl7ij",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
             "packageSize": "38.95 MB",
             "imported": false
           },

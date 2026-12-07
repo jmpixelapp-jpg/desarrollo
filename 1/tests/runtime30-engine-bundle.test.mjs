@@ -44,13 +44,22 @@ test("executes the integrated three-engine runtime for all 97 catalogued base an
  const baseTags=new Set(LANGUAGE_CATALOG.map(language=>language.tag));
  let exactNeuralLocales=0,baseFallbackLocales=0;
  for(const languageTag of tags){
+  // Exercise the complete public layer surface for every exact catalogue tag.
+  // This is runtime-contract coverage with synthetic fixtures, not linguistic
+  // acceptance or proof that each regional tag has an independently trained model.
+  const requestedLayers=[
+   "orthography","morphology","syntax","semantics","grammatical-relations",
+   "semantic-relations","pragmatics","idioms","cultural-pragmatics","ambiguity","integration"
+  ];
   const result=await analyzeWithRuntime30Engines(bundle,{
    text:"Unicode sample",
    languageTag,
-   requestedLayers:["orthography"]
+   requestedLayers
   });
   assert.equal(result.status,"complete",languageTag);
   assert.deepEqual(result.executedEngines,["statistical","neural","linguistic-specialist"],languageTag);
+  assert.ok(result.responses.length===3,languageTag);
+  assert.ok(result.evidence.every(item=>requestedLayers.includes(item.layer)),languageTag);
   const neural=result.evidence.find(item=>item.engine==="neural");
   assert.ok(neural,languageTag);
   if(baseTags.has(languageTag)) exactNeuralLocales++;

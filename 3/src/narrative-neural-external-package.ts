@@ -68,7 +68,9 @@ const permittedTrainingLicense = (licenseId: string): boolean => {
   // layer independently confirms training, evaluation and commercial use.
   // Explicitly incompatible or unresolved terms remain blocked.
   return !terms.some(term => ["UNKNOWN", "UNVERIFIED", "PROBLEM", "NC", "ND"].includes(term)) &&
-    !/NON[\\s_-]*COMMERCIAL|NO[\\s_-]*DERIVATIVES/iu.test(normalized);
+  const compact = normalized.replace(/[^A-Z0-9]/gu, "");
+  return !terms.some(term => ["UNKNOWN", "UNVERIFIED", "PROBLEM", "NC", "ND"].includes(term)) &&
+    !compact.includes("NONCOMMERCIAL") && !compact.includes("NODERIVATIVES");
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId);

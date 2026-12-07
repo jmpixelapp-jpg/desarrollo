@@ -148,6 +148,11 @@ export function fuseNarrativePronounContexts(input: {
     }
     canonicalUniqueIds(dialogue.utteranceIds, "dialogue.utteranceIds");
     const dialogueCandidateIds = new Set(canonicalUniqueIds(dialogue.candidateEntityIds, "dialogue.candidateEntityIds"));
+    for (const entityId of dialogueCandidateIds) {
+      if (!candidateIds.includes(entityId)) {
+        throw new RangeError("dialogue.candidateEntityIds debe ser subconjunto de los candidatos de la referencia.");
+      }
+    }
     if (dialogue.participantCandidateMatch) {
       canonicalId(dialogue.participantId, "dialogue.participantId");
       if (!dialogueCandidateIds.has(dialogue.participantId) || !candidateIds.includes(dialogue.participantId)) {
@@ -162,6 +167,9 @@ export function fuseNarrativePronounContexts(input: {
       canonicalId(candidate.entityId, "continuity.candidate.entityId");
       if (continuityEntityIds.has(candidate.entityId)) {
         throw new RangeError("continuity contiene entityId duplicado para el mismo findingId.");
+      }
+      if (!candidateIds.includes(candidate.entityId)) {
+        throw new RangeError("continuity.candidates debe ser subconjunto de los candidatos de la referencia.");
       }
       continuityEntityIds.add(candidate.entityId);
     }

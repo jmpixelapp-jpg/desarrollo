@@ -1,6 +1,6 @@
 import type { NarrativeNeuralExample } from "./narrative-neural-engine.js";
 export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
-  readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number };
+  readonly continuity?: { readonly continuityId: string; readonly sequenceIndex: number; readonly sequenceOffset?: number };
   readonly rightsManifest: {
     readonly rightsLayers?: readonly NarrativeNeuralExternalRightsLayer[];
     readonly provider: string;
@@ -147,14 +147,25 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
     licenseId === "CC0-1.0" || typeof licenseId === "string" && licenseId.toLowerCase() === "public-domain";
   const https = (value: unknown): value is string =>
     typeof value === "string" && /^https:\/\//u.test(value);
+  const chapterSpans = new Map<string, Map<string, number | undefined>>();
   for (let index = 0; index < accepted.length; index += 1) {
     const item = accepted[index]!;
     const manifest = item.rightsManifest;
     const layers = manifest.rightsLayers;
     if (!item.continuity || item.continuity.continuityId !== item.provenance.workId ||
-        !Number.isSafeInteger(item.continuity.sequenceIndex) || item.continuity.sequenceIndex < 0) {
-      throw new TypeError("Falta continuidad narrativa por obra e índice secuencial en línea " + (index + 1) + ".");
+        !Number.isSafeInteger(item.continuity.sequenceIndex) || item.continuity.sequenceIndex < 0 ||
+        (item.continuity.sequenceOffset !== undefined &&
+          (!Number.isSafeInteger(item.continuity.sequenceOffset) || item.continuity.sequenceOffset < 0))) {
+      throw new TypeError("Falta continuidad narrativa por obra, índice y offset secuencial válido en línea " + (index + 1) + ".");
     }
+    const chapterKey = item.provenance.workId + "\\u001f" + item.continuity.sequenceIndex;
+    const spans = chapterSpans.get(chapterKey) ?? new Map<string, number | undefined>();
+    const priorOffset = spans.get(item.text);
+    if (spans.has(item.text) && priorOffset !== item.continuity.sequenceOffset) {
+      throw new TypeError("Offsets contradictorios para el mismo span narrativo en línea " + (index + 1) + ".");
+    }
+    spans.set(item.text, item.continuity.sequenceOffset);
+    chapterSpans.set(chapterKey, spans);
     if (!allowed(manifest.textLicenseId) || !allowed(manifest.annotationLicenseId) ||
         !allowed(item.annotationProvenance.licenseId) || manifest.permissions.commercialUse !== true ||
         !Array.isArray(layers) || layers.length === 0) {
@@ -177,6 +188,14 @@ export function validateNarrativeNeuralPdCc0ExternalPackage(
         annotationLayers.length !== 1 || annotationLayers[0]!.licenseId !== manifest.annotationLicenseId ||
         !wikisourceComplete || attributionRequired !== manifest.attributionRequired) {
       throw new TypeError("Derechos por capa incompletos o incompatibles en línea " + (index + 1) + ".");
+    }
+  }
+  for (const [chapterKey, spans] of chapterSpans) {
+    if (spans.size > 1) {
+      const offsets = [...spans.values()];
+      if (offsets.some(offset => offset === undefined) || new Set(offsets).size !== offsets.length) {
+        throw new TypeError("Los spans distintos del mismo capítulo requieren offsets de origen únicos: " + chapterKey + ".");
+      }
     }
   }
   return accepted;

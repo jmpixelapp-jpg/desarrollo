@@ -427,3 +427,12 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El catálogo de publicación ahora registra 5 tags; solo 3 tienen página individual/ID, y 2 siguen en evidencia de listado.
 - Todos siguen con `imported=false`: no se descargaron paquetes, no hay recibos de adquisición ni entrenamiento derivado de esta actualización.
 - Ficha y próximos pasos: [DATA-185](docs/DATA_185_COMMON_VOICE_V27_ADDITIONAL_LOCALE_EVIDENCE_2026-12-07.md).
+
+
+## DATA-186 — allowlist canónica 30/97 en frontera de entrenamiento (2026-12-07)
+
+- El guard ya no confía en una lista arbitraria de 97 tags suministrada por el llamador.
+- Lee el registro canónico local, comprueba sus dimensiones declaradas y exige igualdad exacta y ordenada de los 97 tags.
+- Nueva regresión contra una allowlist artificial de 97 tags manipulada.
+- Ficha: [DATA-186](docs/DATA_186_CANONICAL_97_TAG_TRAINING_GUARD_2026-12-07.md).
+- CI del nuevo head pendiente; no declarar integración hasta su resultado.

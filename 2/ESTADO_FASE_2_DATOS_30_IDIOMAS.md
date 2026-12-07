@@ -600,3 +600,5 @@ G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
 - 175.786 párrafos y 30.486.354 puntos de código preparados en runner temporal.
 - Pruebas específicas: 7/7 aprobadas. CI: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613.
 - El corpus temporal se eliminó al finalizar el workflow. Sin retención persistente, entrenamiento o inferencia de variantes.
+### Gate de entrenamiento neuronal (DATA-241)
+No enviar ELTeC-ROM a RUNTIME-30 bajo la política actual: CC-BY-4.0 está en la lista de licencias denegadas de Área 1 y falta revisión de dominio público por obra. La adquisición/normalización 95/95 continúa siendo una evidencia de preparación de datos, no de entrenamiento.

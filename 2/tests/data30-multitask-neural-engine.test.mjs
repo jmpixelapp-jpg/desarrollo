@@ -91,7 +91,7 @@ test("uses dedicated softmax classification heads for base language and exact lo
   assert.deepEqual(checkpoint.model.classifierLabels["language-recognition"], ["en", "es"]);
   assert.deepEqual(checkpoint.model.classifierLabels["regional-variant"], ["en", "es-MX"]);
   assert.equal(checkpoint.model.classifierWeights["language-recognition"].length, 2);
-  assert.equal(checkpoint.model.classifierWeights["regional-variant"].length, 3);
+  assert.equal(checkpoint.model.classifierWeights["regional-variant"].length, 2);
   assert.equal(generateData30Text(checkpoint, {
     task: "language-recognition", languageTag: "es", inputText: "good morning world"
   }).length > 0, true);

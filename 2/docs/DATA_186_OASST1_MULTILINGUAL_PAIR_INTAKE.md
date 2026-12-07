@@ -44,13 +44,31 @@ El Parquet proyecta solo `message_id`, `parent_id`, `text`, `role`, `lang`, `rev
 
 OASST1 es Apache-2.0 y queda aprobado solo como material auxiliar de entrenamiento DATA-30 con atribución. No se incorpora al inventario de escritos originales ni al producto. La política específica de RUNTIME-30 no admite actualmente Apache-2.0; por tanto, no se transfiere al motor neuronal RUNTIME-30 ni se afirma que el motor haya aprendido de OASST1. La salida privada no es un checkpoint ni prueba de entrenamiento.
 
+## Validación real — workflow #47949116584
+
+**Estado:** SUCCESS — 7 de diciembre de 2026. Descarga, lectura, preparación y limpieza privada completadas.
+
+- Archivo train: 39.516.251 bytes; SHA-256 `bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e` verificado.
+- Revisión: `fdf72ae0827c1cda404aff25b6603abec9e3399b`.
+- Filas leídas: 84.437.
+- Pares supervisados preparados: **49.176**.
+- Rechazos: 1.419; duplicados: 80.
+- Idiomas base representados: **19/30**: ar, cs, da, de, en, es, fr, id, it, ja, ko, pl, pt, ru, th, tr, uk, vi, zh.
+- Idiomas base ausentes en OASST1: bn, el, fa, he, hi, nl, no, ro, sv, ta, ur.
+- La fuente general declara 35 idiomas, pero el split train fijado solo produjo 19 idiomas del catálogo del proyecto. Los cuatro huecos de Aya se reducen solo parcialmente: OASST1 aporta 7 pares cs; no aporta he/no/ro.
+- Tags regionales explícitos: 1.022 documentos: `pt-BR` 708 y `uk-UA` 314. Esto no demuestra cobertura de las 97 variantes.
+- Rechazos: 1.013 por idioma fuera del catálogo y 406 por posibles emails/teléfonos; PII labels positivas se filtraron de forma transitoria.
+- `user_id` no se leyó; `message_id`/`parent_id` solo se usaron para reconstruir pares en memoria y no se persistieron; labels se descartaron tras el filtro. Validation, spam y prompt-only exports no se adquirieron.
+- El job terminó SUCCESS y eliminó el staging privado. No se publicó texto, pares ni artefactos.
+
+**Cobertura combinada DATA-184 + DATA-186:** la unión de idiomas base representados pasa a **27/30**; siguen faltando **he, no y ro**. Esta unión es solo cobertura de pares auxiliares preparados, no cobertura de originales DATA-30 ni entrenamiento neuronal. Los dos tags regionales explícitos son pt-BR y uk-UA; no se afirma 97/97.
+
 ## Validación y próximos pasos
 
-1. Ejecutar el job privado de adquisición activado por la PR; verificar SHA, tamaño, filas, parejas, cobertura por idioma y filtros.
-2. Comparar los idiomas reales de OASST1 con los cuatro huecos de Aya; no inferir presencia a partir de la tarjeta general.
-3. Si OASST1 cubre los cuatro idiomas, mantener los pares en staging auxiliar privado y medir la cobertura combinada por idioma sin mezclar datasets ni licencias.
-4. Desarrollar un consumidor supervisado en un motor autorizado para Apache-2.0; RUNTIME-30 sigue excluido mientras no cambie su política.
-5. No contar los pares como entrenamiento ejecutado hasta que exista un recibo de entrenamiento con ejemplos consumidos, checkpoint y evaluación holdout.
+1. Adquirir fuentes autorizadas adicionales para he, no y ro, con etiquetas exactas y revisión de derechos.
+2. Medir por separado calidad, duplicación, balance y contaminación entre Aya y OASST1 antes de combinar los lotes.
+3. Desarrollar un consumidor supervisado en un motor autorizado para Apache-2.0; RUNTIME-30 sigue excluido mientras no cambie su política.
+4. No contar los pares como entrenamiento ejecutado hasta que exista un recibo de entrenamiento con ejemplos consumidos, checkpoint y evaluación holdout.
 
 ## Evidencia oficial
 

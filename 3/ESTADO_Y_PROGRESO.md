@@ -710,3 +710,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadidas pruebas de regresión para IDs vacíos, duplicados, ciclos incompletos y estados de cadena contradictorios.
 - La integración sigue tratando estas estructuras como señales pendientes; no las transforma en contradicciones ni confirma correferencias.
 - Este cambio es de integridad de datos/procedencia, no una mejora de precisión lingüística medida. DATA-148 y el entrenamiento externo siguen pendientes de entrega/revisión de Área 2.
+
+## 2026-12-07 — estabilidad numérica del entrenamiento recurrente BPTT
+
+- El motor secuencial propio pasa a versión 0.5.0 e incorpora clipping global L2 de gradientes con umbral 5 en cada actualización BPTT.
+- El clipping se aplica conjuntamente a gradientes de pesos de entrada, pesos recurrentes y sesgos, después de retropropagar toda la secuencia y antes de actualizar parámetros.
+- El reporte del checkpoint registra el umbral, la norma máxima observada y el número de actualizaciones recortadas.
+- Se añadió una regresión con secuencias narrativas largas y tasa de aprendizaje alta; comprueba diagnóstico reproducible y finitud de los pesos.
+- Este cambio mejora estabilidad numérica; no afirma mejora de comprensión, calidad lingüística, entrenamiento con corpus externo ni aceptación gold. Los resultados deben esperar CI.

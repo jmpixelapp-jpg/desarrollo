@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - fix/data30-source-intake-20261206
     paths:
       - ".github/workflows/data30-mixed-nine-objective-training.yml"
       - "2/scripts/build-data30-mixed-nine-task-dataset.mjs"
@@ -54,7 +55,7 @@ jobs:
         run: |
           npm install --prefix 2 --no-package-lock --no-audit --no-fund
           npm test --prefix 2
-      - name: Wait for seven required PD/CC0 source artifacts (UN, Wikidata, Lexemes, exact Wikidata tags and Tatoeba CC0 original sentences; PleIAs is optional until a shard with eligible CC0 rows is found)
+      - name: Wait for seven same-branch PD/CC0 source artifacts (UN, Wikidata structured data, Wikidata Lexemes, exact Wikidata tags, Tatoeba CC0, PD/CC0 Bible, and source-verified Midvash PD Bible; PleIAs remains optional)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -67,7 +68,7 @@ jobs:
           chmod 700 "$RUNNER_TEMP/data30"
           declare -A RUN_IDS
           WORKFLOWS=("data30-acquire-un-corpus.yml" "data30-acquire-wikidata.yml" "data30-acquire-wikidata-lexemes.yml" "data30-acquire-wikidata-language-tags.yml" "data30-acquire-tatoeba-cc0.yml" "data30-acquire-pd-bible-corpus.yml" "data30-acquire-midvash-pd-bible.yml")
-          for attempt in $(seq 1 120); do
+          for attempt in $(seq 1 300); do
             all_ready=true
             for workflow in "${WORKFLOWS[@]}"; do
               response="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=$GITHUB_REF_NAME&per_page=20")"
@@ -90,11 +91,11 @@ jobs:
               RUN_IDS["$workflow"]="$run_id"
             done
             if [[ "$all_ready" == true && "${#RUN_IDS[@]}" -eq 7 ]]; then break; fi
-            if [[ "$attempt" -eq 120 ]]; then
+            if [[ "$attempt" -eq 300 ]]; then
               echo "::error::Timed out waiting for the seven required PD/CC0 source acquisition workflows."
               exit 1
             fi
-            sleep 30
+            sleep 60
           done
           download_artifact() {
             local workflow="$1" run_id="$2" destination="$3"

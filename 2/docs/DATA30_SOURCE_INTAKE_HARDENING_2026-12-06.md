@@ -27,6 +27,9 @@ Correcciones acotadas a dos importadores y sus puertas CI. No se cambia la polí
 - El metadato Midvash acepta diferencias de nombre visible solo si slug, idioma y derechos por versión siguen verificados; rechaza cambios de licencia, fuente, identidad o tag fuera del catálogo.
 - El workflow de Biblia compara exactamente siete ediciones permitidas sin depender del orden.
 
+## Coordinación de fuentes para el entrenamiento
+El entrenamiento mixto se ha habilitado en esta rama solo como una puerta automática: espera hasta cinco horas por los siete artefactos obligatorios de la **misma rama**, evitando mezclar ejecuciones antiguas o de otras ramas. PleIAs permanece opcional y solo se incorpora si hay filas individualmente aptas PD/CC0. El constructor, auditoría de derechos/splits y puerta 30/30 por tarea deben aprobar antes de iniciar los nueve objetivos. Esta preformación inicial no exige 97/97 tags; sus tags observados y variantes reales deben informarse como cobertura parcial hasta superar una puerta específica 97/97.
+
 ## Estado pendiente de confirmar
 Tras incorporar esta rama, CI debe volver a ejecutar las pruebas completas y cada adquisición. Solo una ejecución verde que publique un artefacto descargable confirmará la adquisición de esa fuente. Incluso con las tres fuentes resueltas, eso no acredita por sí solo 30/30 idiomas, 97/97 variantes, nueve tareas entrenadas, comprensión ni razonamiento.
 

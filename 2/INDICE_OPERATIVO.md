@@ -1,3 +1,13 @@
+## DATA-30 — Common Voice v27 Dutch locale evidence (2026-12-07)
+
+- Se registra la ficha oficial CC0-1.0 de Common Voice Scripted Speech 27.0 para neerlandés (`nl`), con ID y URL exactos.
+- La ficha publica 260.921 frases validadas de 271.439; el número importable queda pendiente de aplicar `is_used=true`, `clips_count>=1` y texto no vacío.
+- La ficha menciona acentos regionales, pero no certifica tags regionales del catálogo DATA-30; no se infieren `nl-BE` ni `nl-NL` como datasets independientes.
+- El registro mantiene `imported=false`; no hay descarga, importación ni entrenamiento atribuibles a este cambio.
+- Evidencia: [Common Voice v27 — Dutch](docs/COMMON_VOICE_DUTCH_V27_LOCALE_EVIDENCE_2026-12-07.md).
+
+---
+
 ## DATA-30 — Common Voice v27 Arabic locale evidence (2026-12-07)
 
 - Se incorpora la ficha oficial CC0-1.0 del dataset Common Voice v27.0 Arabic (`ar`), con ID y URL exactos.

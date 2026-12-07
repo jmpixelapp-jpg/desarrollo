@@ -143,3 +143,12 @@ Ejecuciones: [matriz y QA #47763075665](https://github.com/jmpixelapp-jpg/desarr
 - El workflow Área 3 #47765140493 terminó correctamente. La integración Área 2→3 #47765140430 seguía activa en la última consulta.
 - El ciclo externo RUNTIME-30 #47763891282 sigue sin resultado final visible; no se suman nuevos documentos ni pesos a las métricas hasta que termine.
 
+
+### Resiliencia de adquisición CC0/dominio público — 2026-12-07 06:46 UTC
+
+- El ciclo anterior #47763891282 alcanzó muestras válidas en los 30 idiomas, pero tres fuentes Gutenberg devolvieron HTTP 504 (francés, rumano y danés) después de los reintentos acotados. El job terminó antes del entrenamiento; esa adquisición parcial no se contabiliza como modelo entrenado.
+- En los commits `5789d6bc` y `d0d2f355`, el colector ahora pone en cuarentena únicamente fallos transitorios HTTP 5xx por fuente y continúa con las demás. No se omiten fallos de licencia, procedencia, hash, parsing ni reconstrucción del runtime.
+- El entrenamiento admite el subconjunto efectivamente descargado solo si conserva las 30 lenguas y el mínimo agregado de 4.000 puntos de código por lengua. Cada muestra sigue vinculada a una entrada exacta de la allowlist; el informe registra IDs y códigos de las fuentes temporalmente fallidas. Si una fuente previamente entrenada deja de estar presente, el control de versiones de checkpoint fuerza el reinicio seguro del agregado afectado.
+- Se añadió una regresión que simula un 504 en una fuente inglesa y verifica que el resto puede completar la validación 30/30 sin rebajar derechos.
+- La verificación sintética y de política RUNTIME-30 #47766312977 terminó en success. La nueva adquisición/entrenamiento privado #47766313100 superó compilación y allowlist y estaba en la etapa de adquisición/entrenamiento al registrar esta actualización; todavía no se publican cifras nuevas de entrenamiento.
+- No se habilitaron Tatoeba, UD ni Common Voice genérico: sus pasos continúan deshabilitados por la política vigente. La ruta externa activa sigue limitada a las obras individualmente verificadas CC0/dominio público de la allowlist.

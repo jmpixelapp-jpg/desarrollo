@@ -10,6 +10,18 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
     readonly checksumSha256: string;
     readonly textLicenseId: string;
     readonly annotationLicenseId: string;
+    readonly rightsLayers: readonly {
+      readonly layer: "text" | "underlying-work" | "edition" | "translation" | "transcription" | "dataset" | "compilation" | "metadata";
+      readonly licenseId: string;
+      readonly evidenceUrl: string;
+      readonly permissions: {
+        readonly download: boolean; readonly storage: boolean; readonly processing: boolean;
+        readonly training: boolean; readonly evaluation: boolean;
+        readonly commercialUse: boolean; readonly redistribution: boolean;
+      };
+      readonly attributionRequired: boolean;
+      readonly attributionText?: string;
+    }[];
     readonly jurisdiction: string;
     readonly permissions: {
       readonly download: boolean;
@@ -52,10 +64,22 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
     const manifest = item.rightsManifest;
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
+    const validRightsLayers = Array.isArray(manifest?.rightsLayers) && manifest.rightsLayers.length > 0 &&
+      manifest.rightsLayers.every(layer => layer && typeof layer === "object" &&
+        ["text", "underlying-work", "edition", "translation", "transcription", "dataset", "compilation", "metadata"].includes(layer.layer) &&
+        typeof layer.licenseId === "string" && layer.licenseId.trim() && layer.licenseId !== "unknown" &&
+        https(layer.evidenceUrl) && layer.permissions?.download === true && layer.permissions?.storage === true &&
+        layer.permissions?.processing === true && layer.permissions?.training === true && layer.permissions?.evaluation === true &&
+        typeof layer.permissions?.commercialUse === "boolean" && typeof layer.permissions?.redistribution === "boolean" &&
+        typeof layer.attributionRequired === "boolean" &&
+        (!layer.attributionRequired || typeof layer.attributionText === "string" && layer.attributionText.trim()));
+    const textLayers = validRightsLayers ? manifest.rightsLayers.filter(layer => layer.layer === "text") : [];
+    const layerAttributionRequired = validRightsLayers && manifest.rightsLayers.some(layer => layer.attributionRequired);
     if (!manifest || !manifest.provider?.trim() || !manifest.title?.trim() || !manifest.authorOrRightsholder?.trim() ||
         !https(manifest.sourceUrl) || manifest.release !== item.provenance.release ||
         !Number.isFinite(Date.parse(manifest.retrievedAt)) || !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256) ||
         manifest.textLicenseId !== item.provenance.licenseId || !manifest.jurisdiction?.trim() ||
+        !validRightsLayers || textLayers.length !== 1 || textLayers[0].licenseId !== manifest.textLicenseId ||
         !manifest.permissions || manifest.permissions.download !== true || manifest.permissions.storage !== true ||
         manifest.permissions.processing !== true || manifest.permissions.training !== true ||
         manifest.permissions.evaluation !== true || typeof manifest.permissions.commercialUse !== "boolean" ||
@@ -64,6 +88,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !datePattern.test(manifest.privacyReview.reviewedAt) || !https(manifest.privacyReview.evidenceUrl) ||
         !manifest.retention?.trim() || !manifest.accessControl?.trim() ||
         typeof manifest.attributionRequired !== "boolean" ||
+        manifest.attributionRequired !== layerAttributionRequired ||
         (manifest.attributionRequired && !manifest.attributionText?.trim())) {
       throw new TypeError("Manifiesto de derechos, privacidad o uso incompleto en línea " + (i + 1) + ".");
     }

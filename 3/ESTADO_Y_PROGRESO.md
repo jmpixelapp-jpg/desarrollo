@@ -727,3 +727,10 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La regresión del pipeline verifica que el runner devuelva la auditoría 30/97 y el estado de preparación del locale del fixture.
 - Commits: `f3bd4c6` (salida del runner), `a5e4a41` (prueba).
 - Los fixtures siguen siendo sintéticos; no son corpus externo. El paquete narrativo privado y la CI del HEAD actual siguen pendientes; no se declara entrenamiento narrativo real ni pruebas ejecutadas.
+
+## 2026-12-07 — admisión estricta de idioma/variante en corpus narrativo
+
+- El preparador privado ahora rechaza cualquier fragmento cuyo par exacto `language/variant` no esté registrado en el catálogo autoritativo de 30 idiomas y 97 variantes. Un código parecido o una variante inventada ya no puede inflar la cobertura observada ni entrar inadvertidamente al entrenamiento.
+- Se añadió regresión que intenta admitir `es-MX-UNREVIEWED` y exige rechazo antes del entrenamiento.
+- Commits: `2eb51ee` (gate del catálogo), `57e1c56` (prueba inicial), `abf6860` (corrección de fixture).
+- La prueba se añadió al pipeline; no se declara ejecutada hasta que exista resultado de CI. No hay paquete narrativo privado admitido disponible en esta rama y no se ha ejecutado entrenamiento externo real.

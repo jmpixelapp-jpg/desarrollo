@@ -422,3 +422,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47915414613.
 - El corpus se preparó en almacenamiento temporal y fue eliminado al finalizar. No hay aún retención privada persistente ni entrenamiento neuronal asociado.
 - Se mantiene como fuente externa rumana base `ro`; no aumenta DATA-30 propio ni cobertura regional. Detalle: [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).
+- DATA-241 también queda explícitamente excluido del intake de RUNTIME-30 mientras Área 1 mantenga CC-BY-4.0 en su lista de licencias denegadas; véase [DATA-241](docs/DATA_241_ELTEC_ROMANIAN_PRIVATE_INTAKE.md).

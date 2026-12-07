@@ -12,6 +12,8 @@ export interface DocumentSnapshot {
   readonly documentId: string;
   readonly revision: number;
   readonly language: EngineLanguage;
+  /** Exact BCP-47 locale tag, when known; never inferred from the base language. */
+  readonly variantTag?: string;
   readonly title?: string;
   readonly text: string;
   readonly sourceFormat: "txt" | "md" | "epub" | "pdf" | "docx" | "html" | "unknown";

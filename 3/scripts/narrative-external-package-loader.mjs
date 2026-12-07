@@ -19,6 +19,9 @@ export async function loadRightsReviewedNarrativePackage(filename,options={}){
  if(typeof filename!=="string"||!filename.trim())return Object.freeze({examples:Object.freeze([]),report:null});
  const repositoryRoot=await realpath(path.resolve(options.repositoryRoot??REPOSITORY_ROOT));
  const resolved=path.resolve(filename);
+ // Reject lexical in-repository paths even when the target does not exist;
+ // the canonical check below additionally blocks symlinked parent directories.
+ if(isWithin(repositoryRoot,resolved))throw new Error("El paquete narrativo externo debe permanecer fuera del repositorio.");
  let canonical;
  try{canonical=await realpath(resolved);}
  catch(error){throw error;}

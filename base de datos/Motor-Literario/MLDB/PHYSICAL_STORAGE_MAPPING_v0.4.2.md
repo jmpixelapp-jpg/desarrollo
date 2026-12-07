@@ -2,7 +2,7 @@
 
 ## Modelo de almacenamiento vigente
 
-La implementación de ejecución es TypeScript/JavaScript puro sobre IndexedDB nativo. No se emplea SQL ni se incorporan motores externos. La base local se denomina `motor-literario-local`, actualmente en versión IndexedDB `22` (manifiesto físico, mapping version `12`).
+La implementación de ejecución es TypeScript/JavaScript puro sobre IndexedDB nativo. No se emplea SQL ni se incorporan motores externos. La base local se denomina `motor-literario-local`, actualmente en versión IndexedDB `28` (manifiesto físico, mapping version `12`).
 
 El almacenamiento es journal-first: el snapshot durable del documento se conserva en `documents`; las operaciones aceptadas se escriben como deltas ordenados en `changes`. La confirmación de snapshot y compactación usa una misma transacción cuando el adaptador ofrece `saveDocumentAndCompactChanges`. La identidad del libro siempre incluye `projectId`; la biblioteca personal incluye además `writerId`.
 
@@ -75,7 +75,7 @@ Los almacenes y sus índices se crean/migran desde `IndexedDbProjectStore.open()
 | `writer_library_ideas` | `personal-idea-library` | Implementado con transacción de transferencia |
 | `writer_library_finalization_receipts` | `writer-library-finalization-receipts` | Implementado; recibo idempotente con checksum y transferencia en la misma transacción |
 
-Las 25 tablas lógicas propiedad del motor están implementadas. `projects` permanece bajo propiedad del anfitrión. Los vínculos de diccionario se materializan por separado y DB21 conserva las asociaciones heredadas indicando expresamente que su procedencia es MIGRATION y que su fecha corresponde a la migración, no a una fecha histórica reconstruida.
+Las tablas lógicas propiedad del motor están implementadas; la memoria neuronal recurrente de COMPRENSIÓN-30 se conserva en un almacén técnico separado. `projects` permanece bajo propiedad del anfitrión. Los vínculos de diccionario se materializan por separado y DB21 conserva las asociaciones heredadas indicando expresamente que su procedencia es MIGRATION y que su fecha corresponde a la migración, no a una fecha histórica reconstruida.
 
 El archivo `storage_mapping_v0.4.2.json` es la fuente verificable del mapeo: contiene todas las tablas, el ámbito lógico, el ámbito físico, prefijos, representación, contrato TypeScript y estado de implementación. El validador falla cuando falta una tabla, hay una tabla extra, se repite una entrada o el ámbito/contrato/representación es inválido.
 
@@ -87,6 +87,7 @@ El manifiesto físico vigente usa mapping version 16 y `database_version: 27`. D
 |---|---|---|---|
 | `narrative-reference-repair-audits` | `[projectId, operationId]` | `by-project` (`projectId`) | Auditoría append-only de referencias reparadas |
 | `narrative-reference-repair-pending` | `[projectId, operationId]` | `by-project` (`projectId`) | Intenciones durables para recuperar interrupciones |
+| `narrative-neural-sequence-memory` | `[projectId, narrativeId, modelVersion, language, variant]` | `by-project`, `by-project-narrative` | Estado recurrente privado del RNN y generación CAS; no guarda texto de capítulos |
 
 Los índices se crean y verifican mediante el mismo helper `ensureIndex` que utiliza la migración para el resto de almacenes. La auditoría física compara nombre, keyPath y unicidad con el manifiesto. La prueba de migración parte de una base v22, deja ausentes estos almacenes y verifica que DB27 los cree, conserve el documento anterior y exponga ambos índices.
 

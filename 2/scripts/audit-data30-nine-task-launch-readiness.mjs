@@ -82,6 +82,12 @@ async function main() {
     splits.set(splitKey, p.split);
     counts[row.task]++;
     const sourceBase = baseByTag.get(sourceTag), targetBase = baseByTag.get(targetTag);
+    if (row.task === "language-recognition" && row.targetText.trim() !== sourceBase) {
+      fail("Etiqueta de reconocimiento no coincide con el idioma base en línea " + line + ".");
+    }
+    if (row.task === "regional-variant" && row.targetText.trim() !== sourceTag) {
+      fail("Etiqueta regional no coincide con el tag exacto en línea " + line + ".");
+    }
     sourceBasesByTask.get(row.task).add(sourceBase);
     targetBasesByTask.get(row.task).add(targetBase);
     if (row.task === "regional-variant") {

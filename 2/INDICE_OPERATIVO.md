@@ -1,3 +1,12 @@
+## Evidencia transversal — RUNTIME-30 adquisición y entrenamiento externo real (2026-12-07)
+
+- Workflow #47808268438 completado: 134/141 fuentes adquiridas y validadas, 7 errores HTTP 504, 1.608 documentos y 1.157.268 ejemplos neuronales; 30/30 idiomas base entrenados.
+- No se entrenaron las 97 variantes por separado (18 tags de variante observados, asignados a perfiles base); no hubo evaluación gold independiente.
+- Almacén privado cifrado de checkpoints sin configurar; los modelos temporales se eliminaron tras la ejecución. No hay persistencia incremental demostrada.
+- Informe completo y siguientes acciones: [RUNTIME-30 external training run](docs/RUNTIME30_EXTERNAL_CORPUS_TRAINING_RUN_2026-12-07.md).
+
+---
+
 ## DATA-30 — descarga privada Common Voice v27 mediante API MDC (2026-12-07)
 
 - Implementado `scripts/download-common-voice-mdc.mjs`: usa solo API oficial autenticada, exige locale exacto CC0-1.0, verifica tamaño/SHA-256, extrae solo `validated_sentences.tsv` y elimina el tar con audio.

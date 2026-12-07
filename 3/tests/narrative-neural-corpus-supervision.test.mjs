@@ -51,3 +51,13 @@ test("uses weak labels rather than asserting confirmed narrative facts", () => {
   assert.ok(examples.every(x => x.label === "weak-signal-present" || x.label === "unresolved"));
   assert.ok(examples.every(x => !["true", "false", "signal-absent", "signal-present"].includes(x.label)));
 });
+
+test("does not treat genre metadata alone as evidence of a character or dialogue", () => {
+  const examples = annotateArea2OriginalWriting({
+    ...valid,
+    text: "The empty room contained a table and two chairs.",
+    genre: "dialogue"
+  });
+  assert.equal(examples.find(x => x.task === "dialogue").label, "unresolved");
+  assert.equal(examples.find(x => x.task === "character").label, "unresolved");
+});

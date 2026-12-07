@@ -743,3 +743,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadidas regresiones para un holdout completo de ocho cabezas y otro parcial que solo contiene `event`; este último debe enumerar las otras siete como ausentes.
 - Cambio de código y prueba registrados en la rama de trabajo. Pendiente ejecución de typecheck/suite CI; no se afirma que las pruebas hayan pasado.
 - El entrenamiento narrativo externo real continúa bloqueado hasta la entrega y admisión del paquete privado revisado de Área 2. Esta mejora es de auditoría del motor, no incorpora corpus ni cambia `externalExamples`.
+
+
+## 2026-12-07 — validación calendárica estricta del paquete narrativo
+
+- La fecha `generatedAt` de la supervisión externa ya no se valida solo con `Date.parse`, que puede normalizar días imposibles. Se exige que la fecha ISO `YYYY-MM-DD` sobreviva una conversión UTC de ida y vuelta sin cambios.
+- Añadidas regresiones para fechas no existentes (29/31 de febrero, 31 de abril y mes 13) y para una fecha válida.
+- El cambio protege la trazabilidad temporal del paquete y evita que metadatos inválidos entren al entrenamiento. No incorpora corpus, no eleva etiquetas débiles a gold y no altera métricas de ejemplos externos.
+- Pendiente ejecutar la suite y CI; no se declara validación aprobada.

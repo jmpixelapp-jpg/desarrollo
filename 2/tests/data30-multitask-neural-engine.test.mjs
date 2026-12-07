@@ -221,7 +221,21 @@ test("equilibra actualizaciones por tarea sin descartar ejemplos minoritarios", 
 
 
 test("allocates independent task-specific output heads and uses the selected head for inference", () => {
-  const checkpoint = trainData30MultiTask(examples, catalog, {
+  const multiCatalog = {
+    packages: new Map([["es", {}], ["en", {}]]),
+    targets: [{ baseLanguage:"es", languageTag:"es" }, { baseLanguage:"en", languageTag:"en" }]
+  };
+  const multiExamples = [];
+  for (const task of TASKS) {
+    if (task === "language-recognition" || task === "regional-variant") {
+      for (const tag of ["es", "en"]) multiExamples.push({
+        task, languageTag:tag, inputText:"la casa azul " + tag, targetText:tag
+      });
+    } else {
+      multiExamples.push({ task, languageTag:"es", inputText:"la casa azul", targetText:"casa azul" });
+    }
+  }
+  const checkpoint = trainData30MultiTask(multiExamples, multiCatalog, {
     epochs: 2, embeddingSize: 8, maxVocabulary: 64,
     seed: "DATA30-task-head-isolation"
   });

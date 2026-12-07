@@ -117,12 +117,19 @@ export function convertWikisourcePreparedRecords(records) {
     const source = record.wikisource;
     const pin = source.reviewedSourcePin;
     const training = source.narrativeTraining;
-    if (!Number.isSafeInteger(source.pageId) || !Number.isSafeInteger(source.revisionId) ||
+    if (!Number.isSafeInteger(source.pageId) || source.pageId < 1 ||
+        !Number.isSafeInteger(source.revisionId) || source.revisionId < 1 ||
         !pin || pin.status !== "exact-match" || pin.expectedPageId !== source.pageId ||
         pin.expectedRevisionId !== source.revisionId ||
         pin.expectedTranscriptionLicenseId !== source.transcriptionLicense ||
+        !["public-domain", "cc0-1.0"].includes(source.workLicense) ||
+        !["cc-by-sa-3.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-4.0", "cc0-1.0"].includes(source.transcriptionLicense) ||
         typeof source.retrievedAt !== "string" || !Number.isFinite(Date.parse(source.retrievedAt)) ||
         !source.rightsReview || source.rightsReview.status !== "approved" ||
+        typeof source.rightsReview.reviewerReference !== "string" || !source.rightsReview.reviewerReference.trim() ||
+        typeof source.rightsReview.reviewedAt !== "string" || !source.rightsReview.reviewedAt.trim() ||
+        typeof source.rightsReview.jurisdiction !== "string" || !source.rightsReview.jurisdiction.trim() ||
+        typeof source.rightsReview.evidenceUrl !== "string" || !source.rightsReview.evidenceUrl.startsWith("https://") ||
         typeof source.workLicenseEvidenceUrl !== "string" || !source.workLicenseEvidenceUrl.startsWith("https://") ||
         !isPlainRecord(training) || typeof training.workId !== "string" || !training.workId.trim() ||
         !["train", "calibration", "test"].includes(training.split) ||
@@ -132,7 +139,11 @@ export function convertWikisourcePreparedRecords(records) {
       fail("faltan pins de revisión, continuidad o derechos para la página " + record.documentId + ".");
     }
     if (record.languageTag !== record.baseLanguage &&
-        (!source.variantReview || source.variantReview.status !== "approved")) {
+        (!source.variantReview || source.variantReview.status !== "approved" ||
+         typeof source.variantReview.reviewerReference !== "string" || !source.variantReview.reviewerReference.trim() ||
+         typeof source.variantReview.reviewedAt !== "string" || !source.variantReview.reviewedAt.trim() ||
+         typeof source.variantReview.method !== "string" || !source.variantReview.method.trim() ||
+         typeof source.variantReview.evidenceUrl !== "string" || !source.variantReview.evidenceUrl.startsWith("https://"))) {
       fail("la variante regional requiere revisión humana exacta: " + record.languageTag + ".");
     }
     const priorSplit = workSplits.get(training.workId);

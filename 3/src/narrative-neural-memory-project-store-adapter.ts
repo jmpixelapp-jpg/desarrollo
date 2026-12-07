@@ -6,20 +6,20 @@ import type { NarrativeNeuralSequenceMemoryState } from "./narrative-neural-sequ
 
 /** Subconjunto del ProjectStore durable expuesto por MLDB/IndexedDB. */
 export interface NarrativeNeuralMemoryProjectStore {
-  loadNarrativeNeuralSequenceMemory(
+  loadNarrativeNeuralSequenceMemory?(
     key: NarrativeNeuralMemoryKey
   ): Promise<Readonly<{
     projectId:string;narrativeId:string;modelVersion:string;language:string;variant:string;
     generation:number;hiddenState:readonly number[];processedChunks:number;chaptersSeen:number;updatedAt:number
   }>|undefined>;
-  saveNarrativeNeuralSequenceMemoryIfUnchanged(
+  saveNarrativeNeuralSequenceMemoryIfUnchanged?(
     record: Readonly<{
       projectId:string;narrativeId:string;modelVersion:string;language:string;variant:string;
       generation:number;hiddenState:readonly number[];processedChunks:number;chaptersSeen:number;updatedAt:number
     }>,
     expectedGeneration?:number
   ):Promise<void>;
-  deleteNarrativeNeuralSequenceMemoryIfUnchanged(
+  deleteNarrativeNeuralSequenceMemoryIfUnchanged?(
     key:NarrativeNeuralMemoryKey,expectedGeneration?:number
   ):Promise<void>;
 }
@@ -63,7 +63,7 @@ export class ProjectStoreNarrativeNeuralSequenceMemoryRepository implements Narr
 
   async load(key:NarrativeNeuralMemoryKey):Promise<NarrativeNeuralSequenceMemoryState|undefined>{
     validateKey(key);
-    const record=await this.store.loadNarrativeNeuralSequenceMemory(key);
+    const record=await this.store.loadNarrativeNeuralSequenceMemory!(key);
     if(!record)return undefined;
     if(record.projectId!==key.projectId||record.narrativeId!==key.narrativeId||
       record.modelVersion!==key.modelVersion||record.language!==key.language||record.variant!==key.variant||
@@ -97,7 +97,7 @@ export class ProjectStoreNarrativeNeuralSequenceMemoryRepository implements Narr
     const expectedGeneration=expectedState?.generation;
     const updatedAt=this.now();
     if(!Number.isFinite(updatedAt)||updatedAt<0)throw new RangeError("Marca temporal inválida para memoria neuronal.");
-    await this.store.saveNarrativeNeuralSequenceMemoryIfUnchanged({
+    await this.store.saveNarrativeNeuralSequenceMemoryIfUnchanged!({
       ...key,generation:(expectedGeneration??0)+1,hiddenState:[...state.hiddenState],
       processedChunks:state.processedChunks,chaptersSeen:state.chaptersSeen,updatedAt
     },expectedGeneration);
@@ -109,7 +109,7 @@ export class ProjectStoreNarrativeNeuralSequenceMemoryRepository implements Narr
       validateState(expectedState,key);
       if(!Number.isSafeInteger(expectedState.generation)||expectedState.generation!<1)
         throw new RangeError("La generación anterior de memoria neuronal es obligatoria para borrar.");
-      await this.store.deleteNarrativeNeuralSequenceMemoryIfUnchanged(key,expectedState.generation);
+      await this.store.deleteNarrativeNeuralSequenceMemoryIfUnchanged!(key,expectedState.generation);
       return;
     }
     const current=await this.load(key);

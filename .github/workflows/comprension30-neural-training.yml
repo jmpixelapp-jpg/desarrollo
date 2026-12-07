@@ -9,7 +9,6 @@ on:
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/src/narrative-neural-corpus-supervision.ts"
-      - "3/tests/narrative-neural-sequence-engine.test.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - ".github/workflows/comprension30-neural-training.yml"
   workflow_dispatch:

@@ -24,3 +24,15 @@ test("rejects non-target locales and unexpected manifest shapes", () => {
   assert.throws(()=>selectEligibleBooks({ corpus:"multilingual-classics-markdown", books }, new Set(["fr-FR"])), /manifest book path is unsafe/);
   assert.throws(()=>selectEligibleBooks({ corpus:"other", books }, new Set(["es-ES"])), /unexpected source manifest/);
 });
+
+test("rejects a disclosed twentieth-century scholarly editorial layer despite repository CC0", () => {
+  const swahili = {
+    path:"books/sw/Mwana Kupona binti Msham/Utendi wa Mwana Kupona.md",
+    locale:"sw", language:"sw", title:"Utendi wa Mwana Kupona", author:"Mwana Kupona",
+    license:"Public domain in the United States", source:"africanpoems.net",
+    source_url:"https://africanpoems.net/", 
+    source_note:"The transmission base is a twentieth-century scholarly edition. Allen's text is an edited transcription involving orthographic normalisation and stanza division, so an editorial layer may subsist in it."
+  };
+  const selected=selectEligibleBooks({corpus:"multilingual-classics-markdown",books:[swahili]},new Set(["sw"]));
+  assert.deepEqual(selected,[]);
+});

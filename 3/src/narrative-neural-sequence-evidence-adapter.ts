@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 import { NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+import type { NarrativeNeuralSequenceState } from "./narrative-neural-sequence-engine.js";
 import type { NarrativeNeuralTask } from "./narrative-neural-engine.js";
 
 export interface NarrativeNeuralSequenceEvidenceUnit {
@@ -64,6 +65,62 @@ export function classifyNarrativeEvidenceWithSequenceEngine(input:{
       "La memoria recurrente se limita a la ventana maxTokens del checkpoint.",
       "Las salidas son candidatas y no modifican texto, canon, identidad o cronología.",
       "El modelo solo está validado en las distribuciones e idiomas presentes en su entrenamiento."
+    ])
+  });
+}
+
+
+export interface NarrativeNeuralSequenceContextReport extends NarrativeNeuralSequenceEvidenceReport {
+  readonly state: NarrativeNeuralSequenceState;
+}
+
+/**
+ * Analiza spans en orden narrativo y propaga el estado recurrente. El estado
+ * devuelto puede pasarse al siguiente capítulo/documento con el mismo checkpoint.
+ */
+export function classifyNarrativeEvidenceWithSequenceContext(input:{
+  readonly snapshot:DocumentSnapshot;
+  readonly engine:NarrativeNeuralSequenceEngine;
+  readonly units:readonly NarrativeNeuralSequenceEvidenceUnit[];
+  readonly initialState?:NarrativeNeuralSequenceState;
+  readonly threshold?:number;
+}):NarrativeNeuralSequenceContextReport{
+  if(!input||!input.snapshot||!(input.engine instanceof NarrativeNeuralSequenceEngine)||
+    !Array.isArray(input.units)||input.units.length>20000)
+    throw new TypeError("Se requieren snapshot, motor secuencial propio y unidades acotadas.");
+  const snapshot=input.snapshot;
+  if(typeof snapshot.text!=="string"||snapshot.text.length>2000000||
+    !snapshot.projectId.trim()||!snapshot.documentId.trim()||
+    !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||snapshot.language==="und")
+    throw new RangeError("Snapshot inválido.");
+  const threshold=input.threshold??0.55;
+  if(!Number.isFinite(threshold)||threshold<0||threshold>1)throw new RangeError("Umbral fuera de rango.");
+  let state=input.initialState??input.engine.createInitialState();
+  const ids=new Set<string>();
+  let previousStart=-1;
+  const results=input.units.map(unit=>{
+    if(!unit||!unit.unitId||unit.unitId!==unit.unitId.trim()||ids.has(unit.unitId))
+      throw new TypeError("unitId vacío o duplicado.");
+    ids.add(unit.unitId);
+    if(!exactEvidence(unit.evidence,snapshot))throw new RangeError("Evidencia fuera del snapshot exacto.");
+    if(unit.evidence.start<previousStart)throw new RangeError("Las unidades deben llegar en orden narrativo ascendente.");
+    previousStart=unit.evidence.start;
+    const evidence=Object.freeze({...unit.evidence});
+    const output=input.engine.predictWithState(unit.task,evidence.excerpt,state,threshold);
+    state=output.state;
+    return Object.freeze({unitId:unit.unitId,task:unit.task,evidence,prediction:output.prediction,
+      status:output.prediction.abstained?"insufficient-evidence" as const:"candidate" as const});
+  });
+  return Object.freeze({
+    version:"0.1.0",projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,
+    modelVersion:"sequence-"+input.engine.exportArtifact().version,candidateCount:results.length,
+    abstainedCount:results.filter(item=>item.prediction.abstained).length,
+    productionEligible:false as const,results:Object.freeze(results),state,
+    limitations:Object.freeze([
+      "El estado recurrente se propaga entre spans y puede continuarse entre capítulos mediante el mismo checkpoint.",
+      "El estado es una representación numérica opaca, no memoria semántica explícita ni un registro de hechos.",
+      "La propagación de estado entre capítulos aún requiere entrenamiento y evaluación específicos con secuencias narrativas completas.",
+      "Las salidas siguen siendo candidatas y no modifican identidad, cronología, causalidad ni canon."
     ])
   });
 }

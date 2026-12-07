@@ -197,3 +197,13 @@ test("balances shared recurrent gradients across unevenly represented narrative 
     sum+model.exportArtifact().training.taskCounts[task]*weight,0)/imbalanced.length;
   assert.ok(Math.abs(weightedMean-1)<1e-12);
 });
+
+
+test("binds persistent narrative memory to the exact trained checkpoint, not only its semantic version",()=>{
+  const first=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6101});
+  const second=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:6102});
+  const state=first.advanceMemory("Mara recordó la promesa.","es","es-ES");
+  assert.notEqual(first.memoryModelVersion,second.memoryModelVersion);
+  assert.throws(()=>second.advanceMemory("Mara volvió a casa.","es","es-ES",state),/no corresponde a este modelo/u);
+  assert.throws(()=>second.predictFromMemoryState("memory",state),/incompatible con el checkpoint/u);
+});

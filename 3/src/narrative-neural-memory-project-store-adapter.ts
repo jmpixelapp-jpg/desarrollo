@@ -65,7 +65,10 @@ export class ProjectStoreNarrativeNeuralSequenceMemoryRepository implements Narr
     validateKey(key);
     const record=await this.store.loadNarrativeNeuralSequenceMemory!(key);
     if(!record)return undefined;
-    if(record.projectId!==key.projectId||record.narrativeId!==key.narrativeId||
+    const allowedFields = new Set(["projectId","narrativeId","modelVersion","language","variant",
+      "generation","hiddenState","processedChunks","chaptersSeen","updatedAt"]);
+    if(Object.keys(record).some(field=>!allowedFields.has(field))||
+      record.projectId!==key.projectId||record.narrativeId!==key.narrativeId||
       record.modelVersion!==key.modelVersion||record.language!==key.language||record.variant!==key.variant||
       !Number.isSafeInteger(record.generation)||record.generation<1||
       !Array.isArray(record.hiddenState)||record.hiddenState.length<1||record.hiddenState.length>4096||

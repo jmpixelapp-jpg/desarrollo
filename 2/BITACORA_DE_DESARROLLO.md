@@ -3828,3 +3828,7 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El auditor es metadata-only y no prueba entrenamiento independiente ni aceptación de variantes. El entrenamiento canónico #47754018866 sí acredita el motor neuronal en 30/30 bases, pero declara explícitamente que no entrenó 97 variantes por separado ni tuvo gold independiente.
 - Check de integración general: los runs iniciados durante sucesivos commits fueron cancelados; no se contabilizan como aprobados. Se requiere una ejecución final sobre el commit estable de la PR.
 - Documento: [DATA-243](docs/DATA_243_RUNTIME30_ALLOWLIST_EXACT_LOCALE_COVERAGE_30_97.md).
+### Integración 1–2–3 — resultado final y bloqueo (2026-12-07)
+- [#47924074081](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47924074081): builds A1/A2/A3, ingesta original, auditoría QA 30/97, suite A2 1.328/1.328, suite A3 e integración real 1→2→3 aprobadas.
+- Único paso fallido: suite A1, 2.442/2.445; 3 fallos en `runtime30-language-specialist-engine.test.mjs` porque las pruebas buscan `sourceKind="authorized-statistical-profile"` mientras la implementación emite `sourceKind="runtime-observation"`. Esto requiere reconciliación de contrato en A1; Área 2 no modificó su código.
+- No declarar la integración global verde hasta que Área 1 corrija/reconcilie el identificador y la suite completa vuelva a pasar.

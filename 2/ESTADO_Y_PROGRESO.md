@@ -2355,7 +2355,7 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - La suite no acredita que se haya descargado Common Voice en esta tanda. El código de adquisición está habilitado bajo sus guards source-specific, pero aún requiere el release local y el manifiesto CC0 exacto por locale. Los corpus externos no cuentan como originales propios ni cobertura de los 194 slots.
 
 
-## 2026-12-07 — baseline neuronal y ampliación de fuentes CC0
+## 2026-12-05 — baseline neuronal y ampliación de fuentes CC0
 
 - Se añadió una red neuronal de bigramas de caracteres con embeddings entrenables, softmax, SGD y pérdida de entropía cruzada; vocabulario acotado por frecuencia para mantener un presupuesto reproducible.
 - Se implementó la ruta de entrenamiento privado desde Common Voice v27.0 CC0, por tag exacto, con deduplicación NFC, holdout determinista, revalidación de licencia/procedencia y exclusión de audio/identificadores/demografía.
@@ -2366,7 +2366,7 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Próximos pasos: obtener paquetes v27.0 de los 14 locales, ejecutar importador text-only, comprobar conteos por tag, entrenar especialistas, registrar métricas privadas; en paralelo, avanzar tokenizer subword, atención causal, checkpoints y evaluación independiente.
 
 
-## DATA-191 — tokenizador subword BPE propio (2026-12-07)
+## DATA-191 — tokenizador subword BPE propio (2026-12-05)
 
 - Se añadió `src/byte-pair-tokenizer.ts`: BPE determinista, Unicode NFC por puntos de código, vocabulario por frecuencia, `<unk>`, límites de memoria y funciones encode/decode.
 - El pipeline neuronal Common Voice entrena un tokenizer BPE por tag exacto solo con documentos de train y lo guarda en staging privado junto al modelo de caracteres. No se filtra evaluación al vocabulario.
@@ -2374,7 +2374,7 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Ficha: [DATA-191](docs/DATA_191_MULTILINGUAL_BPE_TOKENIZER.md).
 
 
-## DATA-192 — adquisición oficial automatizada (2026-12-07)
+## DATA-192 — adquisición oficial automatizada (2026-12-05)
 
 - Se añadió downloader vía API oficial MDC con lista explícita de tags, verificación de metadata/licencia/locale/release, presupuesto de bytes, checksum SHA-256 y recibos privados.
 - Requiere que el propietario de la cuenta cree API key y acepte los términos en la interfaz; la clave se pasa solo por `MDC_API_KEY`. El sistema no elude 401/403 ni pagos.
@@ -2389,14 +2389,14 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - No se ha ejecutado en esta sesión por falta de credenciales/consentimiento de cuenta. No contar descargas ni corpus hasta verificar recibos.
 - [DATA-192](docs/DATA_192_COMMON_VOICE_OFFICIAL_DOWNLOADER.md).
 
-## DATA-193 — arquitectura recurrente entrenable (2026-12-07)
+## DATA-193 — arquitectura recurrente entrenable (2026-12-05)
 
 - Se incorporó un RNN vanilla con BPTT, embeddings, estado recurrente, softmax y generación greedy del siguiente token.
 - El entrenamiento Common Voice conecta BPE train-only → IDs → RNN por locale, guardando checkpoints en el staging privado.
 - El modelo es una base contextual funcional, no un Transformer ni una demostración de razonamiento. No hay métricas de corpus real aún porque no se ha ejecutado la descarga MDC.
 - Pruebas y compilación pendientes de CI del PR #499.
 
-## Validación integral y bloqueo externo — 2026-12-07
+## Validación integral y bloqueo externo — 2026-12-05
 
 - CI Área 2–3, run `47928498135`: build, suite Área 2, auditoría de adquisición, suite Área 3 e integración real Área 2→3 aprobados.
 - CI transversal, run `47928498086`: suite Área 2 aprobada, suite Área 3 aprobada e integración real transversal aprobada.
@@ -2404,7 +2404,7 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Common Voice v27.0: 14 tags exactos con metadata CC0 (13 idiomas base), pero 0 paquetes descargados/importados y 0 modelos entrenados con esta ampliación. El downloader requiere API key MDC y aceptación de términos del titular.
 - Próximo paso operativo: ejecutar lote `he,nb-NO,nn-NO` con `MDC_API_KEY` configurada localmente; extraer solo `validated_sentences.tsv`; importar y entrenar BPE + RNN; guardar métricas privadas.
 
-## DATA-194 — nueva fuente CC0 y entrenamiento neuronal (2026-12-07)
+## DATA-194 — nueva fuente CC0 y entrenamiento neuronal (2026-12-05)
 
 - Registro Tatoeba actualizado para autorizar solo la exportación CC0 actual, no el export general CC BY ni receipts históricos.
 - Se habilitó la importación fresca, trazabilidad por frase, mapeo base-only y entrenamiento BPE/RNN por fuente y versión.

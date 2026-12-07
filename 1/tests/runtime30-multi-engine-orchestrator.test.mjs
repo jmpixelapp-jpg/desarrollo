@@ -301,6 +301,7 @@ test("redacts exact manuscript and adjacent-context echoes from engine diagnosti
   const serialized=JSON.stringify(result);
   assert.doesNotMatch(serialized,new RegExp(secret));
   assert.doesNotMatch(serialized,new RegExp(context));
-  assert.equal(result.responses[0]?.diagnostics.length,2);
-  assert.ok(result.responses[0]?.diagnostics.every(item=>item==="Engine diagnostic withheld because it echoed private source text."));
+  const specialist=result.responses.find(item=>item.engine==="linguistic-specialist");
+  assert.equal(specialist?.diagnostics.length,2);
+  assert.ok(specialist?.diagnostics.every(item=>item==="Engine diagnostic withheld because it echoed private source text."));
 });

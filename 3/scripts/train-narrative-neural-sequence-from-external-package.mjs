@@ -65,6 +65,22 @@ function assertAllTasks(counts, split) {
   if (missing.length) throw new RangeError("La partición " + split + " no cubre las ocho tareas: " + missing.join(", ") + ".");
 }
 
+function assertNarrativeSequences(examples, split) {
+  const chaptersByWork = new Map();
+  for (const example of examples) {
+    const workId = example.provenance.workId;
+    const chapters = chaptersByWork.get(workId) ?? new Set();
+    chapters.add(example.continuity.sequenceIndex);
+    chaptersByWork.set(workId, chapters);
+  }
+  const incomplete = [...chaptersByWork.entries()]
+    .filter(([, chapters]) => chapters.size < 2)
+    .map(([workId]) => workId);
+  if (incomplete.length) {
+    throw new RangeError("La partición " + split + " requiere al menos dos fragmentos ordenados por obra: " + incomplete.join(", ") + ".");
+  }
+}
+
 export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   const accepted = validateNarrativeNeuralExternalPackage(rows);
   const training = accepted.filter(example => example.provenance.split === "train");
@@ -77,6 +93,8 @@ export function trainNarrativeSequenceFromExternalPackage(rows, config = {}) {
   }
   assertAllTasks(countTasks(training, "train"), "train");
   assertAllTasks(countTasks(holdout, "test"), "test");
+  assertNarrativeSequences(training, "train");
+  assertNarrativeSequences(holdout, "test");
 
   const model = NarrativeNeuralSequenceEngine.train(training, config);
   const evaluation = model.evaluate(holdout);

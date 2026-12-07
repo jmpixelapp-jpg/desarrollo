@@ -165,17 +165,17 @@
         "coverageSemantics": "catalog-evidence-only-not-import-receipt",
         "verifiedPublishedLocales": [
           {
-            "languageTag": "th",
-            "baseLanguage": "th",
-            "title": "Common Voice Scripted Speech 27.0 - Thai",
+            "languageTag": "en",
+            "baseLanguage": "en",
+            "title": "Common Voice Scripted Speech 27.0 - English",
             "evidenceKind": "dataset-detail",
-            "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
-            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+            "datasetId": "cmu5jplf300nwmh07iqvk9leo",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5jplf300nwmh07iqvk9leo",
             "license": "CC0-1.0",
             "release": "v27.0",
-            "verifiedAt": "2026-12-03",
-            "packageSize": "8.38 GB",
-            "validatedSentenceCount": 64491,
+            "verifiedAt": "2026-12-07",
+            "packageSize": "88.43 GB",
+            "validatedSentenceCount": 1682617,
             "imported": false
           },
           {
@@ -202,6 +202,34 @@
             "release": "v27.0",
             "verifiedAt": "2026-12-03",
             "packageSize": "38.95 MB",
+            "imported": false
+          },
+          {
+            "languageTag": "th",
+            "baseLanguage": "th",
+            "title": "Common Voice Scripted Speech 27.0 - Thai",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-03",
+            "packageSize": "8.38 GB",
+            "validatedSentenceCount": 64491,
+            "imported": false
+          },
+          {
+            "languageTag": "zh-TW",
+            "baseLanguage": "zh",
+            "title": "Common Voice Scripted Speech 27.0 - Chinese (Taiwan)",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5wkw5i00c6o107jnm3t51u",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5wkw5i00c6o107jnm3t51u",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-07",
+            "packageSize": "2.96 GB",
+            "validatedSentenceCount": 20866,
             "imported": false
           }
         ],

@@ -83,3 +83,46 @@ test("ProjectStore adapter rejects stale generations and requires read-before-re
   await repository.delete(key,current);
   assert.equal(await repository.load(key),undefined);
 });
+
+
+test("durable repository rejects impossible recurrent vectors and inconsistent progress counters", async () => {
+  const store = makeStore();
+  const trainedModel = model();
+  const key = { ...keyBase, modelVersion: trainedModel.memoryModelVersion };
+  const repository = new ProjectStoreNarrativeNeuralSequenceMemoryRepository(store, () => 400);
+  const valid = {
+    modelVersion:key.modelVersion,language:key.language,variant:key.variant,
+    hiddenState:[0.1,0.2],processedChunks:2,chaptersSeen:1
+  };
+  for (const invalid of [
+    {...valid,hiddenState:[1.01,0.2]},
+    {...valid,hiddenState:[Number.NaN,0.2]},
+    {...valid,processedChunks:0},
+    {...valid,processedChunks:1,chaptersSeen:2},
+    {...valid,chaptersSeen:Number.MAX_SAFE_INTEGER},
+    {...valid,generation:0}
+  ]) {
+    await assert.rejects(repository.save(key,invalid),RangeError);
+  }
+  await repository.save(key,valid);
+  assert.equal((await repository.load(key)).processedChunks,2);
+});
+
+test("durable repository rejects corrupted records returned by the backing store", async () => {
+  const trainedModel = model();
+  const key = { ...keyBase, modelVersion: trainedModel.memoryModelVersion };
+  for (const patch of [
+    {hiddenState:[-1.2,0.1]},
+    {processedChunks:0},
+    {processedChunks:1,chaptersSeen:2},
+    {updatedAt:Number.NaN}
+  ]) {
+    const store = makeStore();
+    const id = JSON.stringify([key.projectId,key.narrativeId,key.modelVersion,key.language,key.variant]);
+    store.records.set(id,{
+      ...key,generation:1,hiddenState:[0.1,0.2],processedChunks:2,chaptersSeen:1,updatedAt:100,...patch
+    });
+    const repository = new ProjectStoreNarrativeNeuralSequenceMemoryRepository(store);
+    await assert.rejects(repository.load(key),RangeError);
+  }
+});

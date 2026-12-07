@@ -15,7 +15,7 @@ const examples = TASKS.map((task, index) => ({
   task,
   languageTag: "es",
   inputText: "la casa azul " + index,
-  targetText: "casa azul"
+  targetText: task === "language-recognition" || task === "regional-variant" ? "es" : "casa azul"
 }));
 
 test("tokenizes source and target using their explicit locale tags", () => {

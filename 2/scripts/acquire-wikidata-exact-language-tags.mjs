@@ -134,5 +134,5 @@ async function main(){
  process.stdout.write(JSON.stringify({...manifest,outputDirectory:"private"},null,2)+"\n");
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- main().catch(error=>{process.stderr.write("DATA-30 WIKIDATA TAG ACQUISITION FAILED: "+(error?.stack??String(error))+"\\n");process.exitCode=1;});
+ main().catch(error=>{process.stderr.write("DATA-30 WIKIDATA TAG ACQUISITION FAILED: "+(error?.stack??String(error))+ "\n");process.exitCode=1;});
 }

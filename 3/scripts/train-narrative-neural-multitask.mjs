@@ -132,6 +132,20 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
+  trainingInputCoverage:{
+    sampledExamples:model.training.sampledExamples,
+    averageTokenCoverage:model.training.averageTokenCoverage,
+    maxTokens:selected.config.maxTokens
+  },
+  weakLabelReadiness:{
+    evaluationIsGold:false,
+    humanAnnotated:false,
+    reference:{
+      evaluationAccuracy:metrics.byTask.reference.accuracy,
+      status:metrics.byTask.reference.accuracy<0.7?"needs-human-supervision":"weak-label-only"
+    },
+    note:"La concordancia con etiquetas débiles no acredita comprensión; ninguna cabeza se considera validada por humanos."
+  },
   hyperparameterSelectionObjective:"equal-weight-macro-accuracy-across-eight-narrative-heads; micro-accuracy-breaks-ties",
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask})),
@@ -190,5 +204,5 @@ console.log(JSON.stringify({
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
-  trainingCoverage:report.trainingCoverage,trainingPairSufficiency:report.trainingPairSufficiency,robustTrainingCoverage:report.robustTrainingCoverage,evaluationCoverage:report.evaluationCoverage
+  trainingCoverage:report.trainingCoverage,trainingPairSufficiency:report.trainingPairSufficiency,trainingInputCoverage:report.trainingInputCoverage,weakLabelReadiness:report.weakLabelReadiness,robustTrainingCoverage:report.robustTrainingCoverage,evaluationCoverage:report.evaluationCoverage
 },null,2));

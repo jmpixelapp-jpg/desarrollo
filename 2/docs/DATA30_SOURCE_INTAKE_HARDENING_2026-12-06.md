@@ -46,3 +46,10 @@ Tras incorporar esta rama, CI debe volver a ejecutar las pruebas completas y cad
 ## Evidencia de ejecuciones reales posteriores (2026-12-06, hora local)
 
 La bitácora consolidada con runs, artefactos, hashes, contadores, ausencias y estado de entrenamiento se encuentra en `DATA30_EXTERNAL_ACQUISITIONS_PROGRESS_2026-12-06.md`. Esta ficha de correcciones no sustituye las métricas por fuente. El resumen confirmado es: 86.963 oraciones Tatoeba CC0 (20/30 idiomas base); 10.568 ejemplos Wikidata Lexemes CC0 de entrenamiento (30 idiomas); 870 relaciones estructuradas Wikidata CC0 (29/30 idiomas, consulta noruega con HTTP 502); y 60.000 ejemplos de traducción derivados de 2.000 alineaciones ONU muestreadas en 30 direcciones de seis idiomas. Las importaciones PD Text Corpus, Midvash y tags exactos seguían en curso al último control. El workflow conjunto seguía esperando los siete artefactos y todavía no había actualizado pesos ni producido checkpoint.
+
+
+## Actualización de publicación y validación de motor — 2026-12-07 UTC
+
+Se identificó que los workflows PD Text Corpus y Midvash habían escapado las expresiones `${{ ... }}` en `concurrency.group`, nombre de artefacto y `path`, por lo que `upload-artifact` buscaba una ruta con barra invertida literal. El importador PD Text Corpus había generado y verificado su manifiesto y splits, pero el job terminó sin artefacto y limpió los archivos del runner. Se corrigieron ambos YAML y se añadieron pruebas. La repetición PD run `47724838958` y Midvash `47724838988` estaban activas al último control. El preentrenamiento que usaba el run fallido `47724838882` no llegó a entrenar.
+
+La arquitectura experimental v0.2 se añadió en `DATA30_ENGINE_V2_SEQUENCE_AWARE_TASK_HEADS_2026-12-06.md`; el run estricto `47724975791` pasó con 1.344 tests y cero fallos. v0.2 no está conectada aún al pretraining real ni al checkpoint v0.1. No afirmar 9 habilidades, comprensión, razonamiento, 30/30 idiomas o 97/97 tags por esta validación.

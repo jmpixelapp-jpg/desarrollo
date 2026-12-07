@@ -92,3 +92,12 @@ Las ediciones están restringidas a sus allowlists fijadas por commit. El cambio
 - El run conjunto [47723327295](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47723327295) terminó `failure` en la espera de fuentes porque el proveedor PD Text Corpus quedó marcado fallido; no alcanzó el paso de construcción de dataset, auditoría ni actualización de pesos. No hubo entrenamiento ni checkpoint en esa corrida.
 - Wikidata exact language tags [47722927975](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927975) y Midvash [47722927961](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927961) permanecían en curso al último control; no se afirma que hayan publicado artefactos.
 
+
+
+## Estado tras corregir publicación bíblica (2026-12-07 UTC)
+
+- Corrección en commit `c8d15ff732072d9e7f4dc3e7f7fb0d5ec4829c4e`: eliminadas las barras invertidas delante de expresiones GitHub Actions y sustituidos los globs de archivos por los directorios reales de salida en los workflows de PD Text Corpus y Midvash. La suite contiene una prueba para detectar regresiones en estos contratos de subida.
+- PD Text Corpus nuevo run [47724838958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724838958) y Midvash nuevo run [47724838988](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724838988) estaban procesando/importando a las 00:50Z; no había artefacto publicado todavía.
+- Exact BCP-47 tags run [47722927975](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927975) y primer Midvash run [47722927961](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47722927961) aún activos al último control. Se conservan como ejecuciones en curso; no se cuentan como artefactos.
+- Entrenamiento conjunto anterior [47724838882](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724838882) falló porque el proveedor PD Text Corpus no había publicado artefacto. No construyó dataset mixto ni actualizó pesos.
+- Nueva validación estricta [47724975791](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724975791): **1.344/1.344 tests**. El resultado de código es independiente del estado de entrenamiento.

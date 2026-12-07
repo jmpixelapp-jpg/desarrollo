@@ -45,3 +45,8 @@ Las pruebas dedicadas están en `scripts/tests/data30-multitask-neural-engine-v2
 ## Primer pase CI y correcciones de integración de pruebas
 
 El run inicial [47724647770](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724647770) detectó dos problemas de pruebas: la función pura `validateExamplesV2` no estaba exportada para la suite, y la prueba del contrato de subida resolvía la raíz del repositorio desde `2/` en vez de desde la raíz Git. Se exportó la función y se corrigió la ruta del fixture en `data30-source-artifact-workflow.test.mjs`. La suite anterior registró 1.337 aprobadas y 2 fallidas; ambas eran fallos de carga/ubicación de tests. Se requiere un nuevo run verde para aceptar la v0.2.
+
+
+## Revalidación CI — motor v0.2
+
+El commit `72d529f78a275702ef48e26165457ddb9ec8db93` pasó [DATA-30 strict validation run 47724975791](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724975791): sintaxis aprobada y suite estándar **1.344 pruebas aprobadas, 0 fallidas**. Esto valida ejecución de la suite y el ciclo de entrenamiento sobre fixtures unitarios; los fixtures se marcan explícitamente `trainingDataIsSynthetic=true` y no se integran en ningún corpus. No demuestra aprendizaje multilingüe, razonamiento ni comprensión. La integración Área 2→3 del mismo commit seguía en ejecución al último control; el workflow transversal estaba en cola/ejecución.

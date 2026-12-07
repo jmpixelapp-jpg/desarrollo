@@ -184,3 +184,8 @@ La sección histórica que informa que no había adquisición ni entrenamiento c
 La importación de tags BCP-47 exactos, PD Text Corpus y Midvash estaba en curso. El run experimental de preentrenamiento conjunto [47723327295](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47723327295) seguía esperando siete artefactos same-branch. No se confirmó construcción del dataset mixto, actualización de pesos ni checkpoint. Los resultados no demuestran aún 30/30 cobertura de tareas ni 97/97 variantes.
 
 Se confirma además que la limitación arquitectónica descrita en DATA-223 sigue vigente: la pérdida del motor v0.1 continúa siendo genérica; no hay evidencia de nueve objetivos especializados ni evaluación independiente de comprensión/razonamiento.
+
+
+## Revalidación tras nueva arquitectura experimental v0.2
+
+La corrida estricta [47724975791](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47724975791) terminó en `success`: 1.344 pruebas aprobadas, 0 fallidas, incluyendo v0.2 y la regresión de rutas de publicación. Esta suite prueba código y entrenamiento unitario con fixtures sintéticos explícitamente segregados; no demuestra aprendizaje del corpus ni produce un checkpoint real de DATA-30. El entrenamiento mixto de datos seguía bloqueado por el artefacto PD Text Corpus ausente, y no se confirmó actualización de pesos.

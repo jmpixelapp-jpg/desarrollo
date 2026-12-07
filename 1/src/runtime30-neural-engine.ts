@@ -4,7 +4,7 @@
  * No es un LLM ni un parser. No escribe archivos ni conserva textos fuente.
  */
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
-import { resolveLanguageTag } from "./language-catalog.js";
+import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
 import type {
   Runtime30EngineRequest,
   Runtime30EngineResponse,
@@ -744,7 +744,7 @@ export function evaluateRuntime30NeuralModel(
   const totalCorrect=rows.reduce((sum,row)=>sum+row.nextCodePointTop1Accuracy*row.examples,0);
   if(examples===0)throw new Error("Neural holdout evaluation requires at least one next-code-point example.");
   const evaluatedLanguages=new Set(rows.map(row=>row.languageTag));
-  const missingLanguages=checkpoint.languageTags.filter(languageTag=>!evaluatedLanguages.has(languageTag));
+  const missingLanguages=LANGUAGE_CATALOG.map(language=>language.tag).filter(languageTag=>!evaluatedLanguages.has(languageTag));
   return Object.freeze({
     examples,meanNegativeLogLikelihood:totalLoss/examples,
     nextCodePointTop1Accuracy:totalCorrect/examples,

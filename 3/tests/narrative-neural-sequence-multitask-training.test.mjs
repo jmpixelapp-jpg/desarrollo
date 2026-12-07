@@ -38,7 +38,7 @@ test("rejects a missing task or a single-class holdout before training", () => {
     () => trainNarrativeSequenceEngineAcrossAllTasks(training.slice(0, 14), holdout, config),
     /al menos 16 ejemplos/u
   );
-  const oneClass = holdout.filter(item => !(item.task === "coherence" && item.label === "class-b"));
+  const oneClass = holdout.map(item => item.task === "coherence" ? { ...item, label: "class-a" } : item);
   assert.throws(
     () => trainNarrativeSequenceEngineAcrossAllTasks(training, oneClass, config),
     /dos clases en train y test/u

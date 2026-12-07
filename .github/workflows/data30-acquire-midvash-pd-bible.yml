@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: data30-midvash-pd-bible-\${{ github.ref }}
+  group: data30-midvash-pd-bible-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -100,8 +100,8 @@ jobs:
       - name: Publish source-verified PD Bible task examples
         uses: actions/upload-artifact@v4
         with:
-          name: data30-midvash-pd-bible-task-examples-\${{ github.run_id }}
-          path: \${{ runner.temp }}/data30/midvash-bible/*
+          name: data30-midvash-pd-bible-task-examples-${{ github.run_id }}
+          path: ${{ runner.temp }}/data30/midvash-bible/*
           if-no-files-found: error
           retention-days: 14
 

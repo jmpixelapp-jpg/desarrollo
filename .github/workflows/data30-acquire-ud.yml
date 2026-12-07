@@ -33,15 +33,7 @@ jobs:
         run: node 2/scripts/acquire-ud-2.19.mjs
       - name: Audit source-annotated PD/CC0-only examples and preserved splits
         run: node 2/scripts/audit-ud-source-annotated-import.mjs 2/.private-training-corpus/sources/ud-v2.19/source-annotated
-      - name: Publish compact inventory, source annotations, checkpoint and evidence
-        uses: actions/upload-artifact@v4
-        with:
-          name: data30-ud-2.19-source-annotated-data-${{ github.run_id }}
-          path: |
-            2/.private-training-corpus/sources/ud-v2.19/UD-2.19-INVENTORY.json
-            2/.private-training-corpus/sources/ud-v2.19/source-annotated/*.jsonl
-          if-no-files-found: error
-          retention-days: 30
+
       - name: Remove private downloaded source files
         if: always()
         run: rm -rf 2/.private-training-corpus

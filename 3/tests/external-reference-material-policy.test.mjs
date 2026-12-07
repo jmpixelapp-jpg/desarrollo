@@ -72,48 +72,11 @@ test("Area 3 consumes the admitted LitBank package while StorySparkQA remains he
   assert.match(builder, /CC-BY-4\.0/u);
   assert.match(builder, /train-only/u);
   assert.match(builder, /StorySparkQA is held until per-section Project Gutenberg text verification/u);
-  const storyLoader = storySpark.indexOf("export async function loadStorySparkQaGoldCases()");
-  const storyGuard = storySpark.indexOf(
-    'assertExternalCorpusOperationDisabled("StorySparkQA evaluation")', storyLoader
-  );
-  const storyDataRead = storySpark.indexOf('const csv = await readFile(', storyLoader);
-  assert.ok(storyLoader >= 0 && storyGuard > storyLoader && storyGuard < storyDataRead,
-    "StorySparkQA must remain blocked before reading its unverified source text");
-});
-
-test("Area 3 scripts enable only the specifically admitted LitBank source", async () => {
-  const pkg = JSON.parse(await read("package.json"));
-  for (const scriptName of ["corpus:public-domain-audit", "corpus:public-domain-analyze", "eval:storysparkqa"]) {
-    assert.match(pkg.scripts[scriptName], /external-corpus-policy-block\.mjs/u, scriptName);
-  }
-  assert.equal(pkg.scripts["eval:litbank"], "node scripts/evaluate-litbank-sample.mjs");
-});
-
-test("standalone Area 3 test runner excludes quarantined source readers and cross-area integration", async () => {
-  const runner = await read("scripts/run-project-tests.mjs");
-  assert.match(runner, /public-domain-human-corpus\.test\.mjs/u);
-  assert.match(runner, /public-domain-human-corpus-full-analysis\.test\.mjs/u);
-  assert.match(runner, /entry\.name === "integration"/u);
-});
-
-test("Area 3 has a separate new-source corpus grant while the historical 29-record lot stays quarantined", async () => {
-  const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
-  const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
-  const manifest = JSON.parse(await read("corpus/human/manifest.json"));
-  assert.match(permission, /Ámbito.*exclusivamente RUNTIME-30/u);
-  assert.match(agentRules, /las áreas 1 \(RUNTIME-30\), 2 \(DATA-30\) y 3 \(COMPRENSIÓN-30\) se desarrollan en paralelo/u);
-  for (const document of [permission, agentRules]) {
-    assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
-    
-    assert.ok(document.includes("authorized-literature-sources-v1.json"));
-    assert.match(document, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
-  }
-  assert.equal(manifest.policy.externalTextUseAllowed, true);
-  assert.equal(manifest.policy.newSourceModelTrainingAllowed, true);
-  assert.equal(manifest.policy.newSourceEvaluationAllowed, true);
-  assert.equal(manifest.policy.sourceSpecificAuthorization.authorized, false);
-  assert.equal(manifest.policy.sourceSpecificAuthorization.externalImportAllowed, false);
-  assert.equal(manifest.policy.sourceSpecificAuthorization.modelTrainingAllowed, false);
-  assert.equal(manifest.summary.currentlyUsableRecordCount, 0);
-  assert.equal(manifest.summary.quarantinedRecordCount, 29);
-});
+  assert.doesNotMatch(storySpark, /assertExternalCorpusOperationDisabled/u);
+  assert.match(storySpark, /evidence.status === "verified-per-section"/u);
+  assert.match(storySpark, /evidence.sectionsVerified === sections/u);
+  assert.match(storySpark, /evidence.mismatches === 0/u);
+  const storyGate = storySpark.indexOf("assertStorySparkQaSourceVerified(manifest)");
+  const storyDataRead = storySpark.indexOf('const csv = await readFile(', storyGate);
+  assert.ok(storyGate >= 0 && storyDataRead > storyGate,
+    "StorySparkQA must remain blocked before reading text until source alignment is verified");

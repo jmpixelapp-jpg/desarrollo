@@ -2395,3 +2395,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - El entrenamiento Common Voice conecta BPE train-only → IDs → RNN por locale, guardando checkpoints en el staging privado.
 - El modelo es una base contextual funcional, no un Transformer ni una demostración de razonamiento. No hay métricas de corpus real aún porque no se ha ejecutado la descarga MDC.
 - Pruebas y compilación pendientes de CI del PR #499.
+
+## Validación integral y bloqueo externo — 2026-12-07
+
+- CI Área 2–3, run `47928498135`: build, suite Área 2, auditoría de adquisición, suite Área 3 e integración real Área 2→3 aprobados.
+- CI transversal, run `47928498086`: suite Área 2 aprobada, suite Área 3 aprobada e integración real transversal aprobada.
+- El resultado transversal global queda en fallo por tres pruebas del Área 1 (`runtime30-language-specialist-engine.test.mjs`): pretraining provisional esperado 9/obtenido 0; falta metadato `base-language-fallback`; alias noruegos `nb` esperado 2/obtenido 0. Área 1 no se tocó para no interferir con otros colaboradores.
+- Common Voice v27.0: 14 tags exactos con metadata CC0 (13 idiomas base), pero 0 paquetes descargados/importados y 0 modelos entrenados con esta ampliación. El downloader requiere API key MDC y aceptación de términos del titular.
+- Próximo paso operativo: ejecutar lote `he,nb-NO,nn-NO` con `MDC_API_KEY` configurada localmente; extraer solo `validated_sentences.tsv`; importar y entrenar BPE + RNN; guardar métricas privadas.

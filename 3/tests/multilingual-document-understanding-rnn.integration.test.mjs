@@ -28,16 +28,16 @@ function sourceModel(origin,variants){
   for(const [language,variant] of variants){
     for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
       for(let i=0;i<2;i+=1){
-        const provenance={origin,sourceId:origin==="external-corpus"?"litbank-fixture":"project-fixture",
+        const provenance={origin,sourceId:origin==="external-corpus"?"approved-pd-fixture":"project-fixture",
           workId:origin+"-"+language+"-"+task+"-"+i,release:"1.0.0",
-          licenseId:origin==="external-corpus"?"CC-BY-4.0":"project-created-internal",rightsVerified:true,
-          ...(origin==="external-corpus"?{rightsEvidenceUrl:"https://creativecommons.org/licenses/by/4.0/"}:{}),
+          licenseId:origin==="external-corpus"?"public-domain":"project-created-internal",rightsVerified:true,
+          ...(origin==="external-corpus"?{rightsEvidenceUrl:"https://example.org/rights/public-domain"}:{}),
           purpose:"training",split:"train"};
         examples.push({id:origin+":"+language+":"+task+":"+i,task,
           text:"Narrative sequence training example "+task+" "+i,label:i===0?"label-a":"label-b",
           language,variant,provenance,
           ...(origin==="external-corpus"?{annotationProvenance:{status:"source-annotation",method:"fixture annotation",
-            licenseId:"CC-BY-4.0",rightsVerified:true,rightsEvidenceUrl:"https://creativecommons.org/licenses/by/4.0/"}}:{})});
+            licenseId:"public-domain",rightsVerified:true,rightsEvidenceUrl:"https://example.org/rights/public-domain"}}:{})});
       }
     }
   }

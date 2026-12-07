@@ -1,3 +1,11 @@
+## 2026-12-07 — DATA-186: OASST1 para cubrir brechas de idiomas
+
+- La adquisición DATA-184 de Aya midió 79.918 pares en 26/30 idiomas base; faltan cs/he/no/ro y 0 variantes regionales explícitas. Se investigó OpenAssistant OASST1: la ficha Apache-2.0 declara 35 idiomas y el split train Parquet tiene 84.437 mensajes; el card incluye recuentos para los cuatro huecos, pero el split real aún debe medirse.
+- Se fijó la revisión `fdf72ae0827c1cda404aff25b6603abec9e3399b`, archivo train de 39.516.251 bytes y SHA-256 `bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e`.
+- Se añadió política source-specific, importador Parquet, reconstrucción de pares prompter→assistant, conservación de rank/review_count y filtros: ambos mensajes no eliminados/no sintéticos, review_result positivo, mismo código de idioma, etiquetas PII consultadas transitoriamente y emails/teléfonos filtrados. user_id nunca se proyecta; message_id/parent_id y labels no se persisten.
+- El split validation, spam exports y prompt-only exports quedan excluidos. Apache-2.0 se usa solo en DATA-30 auxiliar, nunca en RUNTIME-30 ni producto.
+- Job privado de adquisición y reporte real pendiente; no se cuenta cobertura OASST1 hasta que termine. Especificación: [DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).
+
 ## 2026-12-07 — DATA-184: nuevo intake multilingüe Aya
 
 - Se revisó la tarjeta oficial CohereLabs/Aya Dataset y el archivo de entrenamiento Parquet; se fijaron revisión `476abc28e9c61b77c600bd5239a3d007c583887d`, tamaño 137.195.800 bytes y SHA-256 `51baa85043b569ba117f41516b32d1b0e4e2647fb203a08933f98a556fb1fb06`. La tarjeta declara Apache-2.0 y 65 idiomas/71 etiquetas con dialectos/escrituras.

@@ -7,7 +7,7 @@ import {
 import { NARRATIVE_NEURAL_SEQUENCE_TASKS } from "../dist/index.js";
 
 function externalExample(id, task, label, split) {
-  const isTrain = split === "train";
+  const purpose = split === "train" ? "training" : split === "calibration" ? "calibration" : "evaluation";
   const chapterIndex = NARRATIVE_NEURAL_SEQUENCE_TASKS.indexOf(task);
   const workId = split + "-story-" + label.slice(-1);
   return {
@@ -19,7 +19,7 @@ function externalExample(id, task, label, split) {
       licenseId: "CC0-1.0", rightsVerified: true,
       rightsEvidenceUrl: "https://example.org/rights",
       jurisdiction: "test-jurisdiction",
-      purpose: isTrain ? "training" : "evaluation",
+      purpose,
       split
     },
     continuity: { continuityId: workId, sequenceIndex: chapterIndex, sequenceOffset: chapterIndex },
@@ -70,6 +70,8 @@ function externalExample(id, task, label, split) {
 const packageRows = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
   externalExample("train-" + task + "-a", task, "class-a", "train"),
   externalExample("train-" + task + "-b", task, "class-b", "train"),
+  externalExample("cal-" + task + "-a", task, "class-a", "calibration"),
+  externalExample("cal-" + task + "-b", task, "class-b", "calibration"),
   externalExample("test-" + task + "-a", task, "class-a", "test"),
   externalExample("test-" + task + "-b", task, "class-b", "test")
 ]);
@@ -79,11 +81,13 @@ test("trains and evaluates the recurrent model from a rights-verified external p
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 2, seed: 301207
   });
   assert.equal(result.report.examples.train, 16);
+  assert.equal(result.report.examples.calibration, 16);
   assert.equal(result.report.examples.test, 16);
   assert.equal(result.report.sourceCount, 1);
   assert.equal(result.report.productionEligible, false);
   assert.equal(result.report.labelQuality, "external-weak-or-source-annotation-not-project-gold");
   assert.equal(result.model.exportArtifact().training.provenanceCounts["external-corpus"], 16);
+  assert.equal(result.report.calibration.examples, 16);
   assert.equal(result.report.evaluation.examples, 16);
   assert.equal(result.report.privacy.rawTextWritten, false);
   assert.doesNotMatch(JSON.stringify(result.report), /Fixture externo no publicable/u);
@@ -95,13 +99,18 @@ test("rejects an external package with missing annotation rights", () => {
 });
 
 test("rejects train/test contamination by narrative work", () => {
-  const contaminated = packageRows.map(row => ({ ...row }));
-  contaminated[2].provenance.workId = contaminated[0].provenance.workId;
-  contaminated[2].continuity.continuityId = contaminated[0].continuity.continuityId;
-  contaminated[2].continuity.sequenceIndex = 8;
-  contaminated[3].provenance.workId = contaminated[0].provenance.workId;
-  contaminated[3].continuity.continuityId = contaminated[0].continuity.continuityId;
-  contaminated[3].continuity.sequenceIndex = 9;
+  const contaminated = packageRows.map(row => ({
+    ...row, provenance: { ...row.provenance }, continuity: { ...row.continuity }
+  }));
+  const trainingStory = contaminated.find(row => row.id === "train-character-a");
+  const testStoryA = contaminated.find(row => row.id === "test-character-a");
+  const testStoryB = contaminated.find(row => row.id === "test-character-b");
+  testStoryA.provenance.workId = trainingStory.provenance.workId;
+  testStoryA.continuity.continuityId = trainingStory.continuity.continuityId;
+  testStoryA.continuity.sequenceIndex = 8;
+  testStoryB.provenance.workId = trainingStory.provenance.workId;
+  testStoryB.continuity.continuityId = trainingStory.continuity.continuityId;
+  testStoryB.continuity.sequenceIndex = 9;
   assert.throws(() => trainNarrativeSequenceFromExternalPackage(contaminated, {
     tokenSize: 24, hiddenSize: 12, maxTokens: 32, epochs: 1, seed: 301208
   }), /Fuga train\/test por obra/u);
@@ -111,4 +120,19 @@ test("parses strict JSONL and rejects malformed or blank rows", () => {
   assert.deepEqual(parseNarrativeExternalPackageJsonl('{"id":"one"}\n{"id":"two"}\n'), [{ id: "one" }, { id: "two" }]);
   assert.throws(() => parseNarrativeExternalPackageJsonl('{"id":"one"}\n\n'), /Línea vacía/u);
   assert.throws(() => parseNarrativeExternalPackageJsonl('{"id":\n'), /JSON inválido/u);
+});
+
+
+test("rejects calibration/test work overlap before fitting or scoring",()=>{
+  const contaminated=packageRows.map(row=>({
+    ...row,provenance:{...row.provenance},continuity:{...row.continuity}
+  }));
+  const calibrationStory=contaminated.find(row=>row.id==="cal-character-a");
+  const testStory=contaminated.find(row=>row.id==="test-character-a");
+  calibrationStory.provenance.workId=testStory.provenance.workId;
+  calibrationStory.continuity.continuityId=testStory.continuity.continuityId;
+  calibrationStory.continuity.sequenceIndex=8;
+  assert.throws(()=>trainNarrativeSequenceFromExternalPackage(contaminated,{
+    tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:301209
+  }),/Fuga calibration\/test por obra/u);
 });

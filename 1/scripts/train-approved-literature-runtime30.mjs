@@ -4,7 +4,7 @@ import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
-import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,evaluateRuntime30NeuralVocabularyCoverage,parseRuntime30NeuralCheckpoint,serializeRuntime30NeuralCheckpoint,trainRuntime30SpecialistCorpusProfiles,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest} from "../dist/index.js";
+import {processLanguageDocument,trainRuntime30NeuralModel,evaluateRuntime30NeuralModel,evaluateRuntime30NeuralVocabularyCoverage,parseRuntime30NeuralCheckpoint,serializeRuntime30NeuralCheckpoint,trainRuntime30SpecialistCorpusProfiles,createRuntime30EngineBundle,analyzeWithRuntime30Engines,createRuntime30EngineRequest,resolveLanguageTag} from "../dist/index.js";
 import {
   createCharacterNgramAccumulator,
   addCharacterNgramRecord,
@@ -557,18 +557,29 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  if(profile.languageCount!==30||profile.totalRecords<sourceRows.length*3||!profile.languages.every(item=>item.recordCount>=3))fail("Derived profile coverage or record counts are invalid.","RUNTIME_PROFILE_SHAPE_INVALID");
  const runtimeEngineBundleLanguagesVerified=runtimeEngineBundleChecks.filter(item=>item.allThreeEnginesExecuted&&item.failureCount===0).length;
  if(profileBytes>64*1024*1024)fail("Derived profile exceeds the runtime's 64 MiB validation limit.","RUNTIME_PROFILE_TOO_LARGE");
+ const sourceLocaleDeclaredLabels=Object.fromEntries(
+  [...sourceRows.reduce((counts,row)=>{
+   const label=row.locale??row.languageBase;
+   counts.set(label,(counts.get(label)??0)+1);
+   return counts;
+  },new Map()).entries()].sort(([left],[right])=>left.localeCompare(right))
+ );
  const sourceLocaleCoverage=Object.fromEntries(
   [...sourceRows.reduce((counts,row)=>{
-   const locale=row.locale??row.languageBase;
+   const resolution=resolveLanguageTag(row.locale??row.languageBase);
+   const locale=resolution.status==="catalogued"?resolution.canonicalTag:row.languageBase;
    counts.set(locale,(counts.get(locale)??0)+1);
    return counts;
   },new Map()).entries()].sort(([left],[right])=>left.localeCompare(right))
  );
  const variantSourceLocaleTags=Object.keys(sourceLocaleCoverage).filter(tag=>
-  sourceRows.some(row=>(row.locale??row.languageBase)===tag&&tag!==row.languageBase)
+  sourceRows.some(row=>{
+   const resolution=resolveLanguageTag(row.locale??row.languageBase);
+   return (resolution.status==="catalogued"?resolution.canonicalTag:row.languageBase)===tag&&tag!==row.languageBase;
+  })
  ).sort();
  const report={
-  schemaVersion:"runtime30-authorized-literature-training-report/1.7.0",
+  schemaVersion:"runtime30-authorized-literature-training-report/1.8.0",
   status:"trained-and-runtime-verified",
   policyId:EXTERNAL_CORPUS_POLICY_ID,
   registryId:"RUNTIME-30-LITERATURE-TRAINING-2026-12-05",
@@ -607,6 +618,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   authorizedSourceCount:ownerRegistry.sources.length,
   worksTrained:sourceRows.length,
   sourcesPerLanguage:Object.fromEntries(EXPECTED_LANGUAGES.map(language=>[language,sourceRows.filter(row=>row.languageBase===language).length])),
+  sourceLocaleDeclaredLabels,
   sourceLocaleCoverage,
   sourceLocaleTags:Object.keys(sourceLocaleCoverage),
   variantSourceLocaleTags,
@@ -713,6 +725,7 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
   checkpointBundlePath,
   checkpointBundleSha256,
   checkpointBundleBytes,
+  sourceLocaleDeclaredLabels:report.sourceLocaleDeclaredLabels,
   sourceLocaleCoverage:report.sourceLocaleCoverage,
   sourceLocaleTags:report.sourceLocaleTags,
   variantSourceLocaleTags:report.variantSourceLocaleTags,

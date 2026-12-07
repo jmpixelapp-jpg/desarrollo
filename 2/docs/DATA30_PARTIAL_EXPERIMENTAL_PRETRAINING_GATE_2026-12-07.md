@@ -1,7 +1,7 @@
 # DATA-30 — separación entre preentrenamiento parcial experimental y cobertura final
 
 Fecha: 2026-12-07  
-Rama: `fix/data30-source-intake-20261206`
+Rama: \`fix/data30-source-intake-20261206\`
 
 ## Decisión
 
@@ -17,11 +17,11 @@ Se puede continuar solo si:
 - auditoría mixta anterior pasa: duplicados exactos cero, documento sin fuga entre train/dev/test, todos los artefactos con procedencia;
 - las etiquetas de variante regional proceden de tags exactos no-base; no se infieren dialectos.
 
-La salida se llama `READY_FOR_EXPERIMENTAL_PARTIAL_TRAINING_NOT_FINAL`, informa las ausencias de idiomas/tags por tarea, cantidad de ejemplos y mezcla de supervisión. Se elimina únicamente la exigencia 30/30 para esta ejecución experimental. No se cambia el registro de 30 idiomas/97 tags.
+La salida se llama \`READY_FOR_EXPERIMENTAL_PARTIAL_TRAINING_NOT_FINAL\`, informa las ausencias de idiomas/tags por tarea, cantidad de ejemplos y mezcla de supervisión. Se elimina únicamente la exigencia 30/30 para esta ejecución experimental. No se cambia el registro de 30 idiomas/97 tags.
 
 ## Puerta final que permanece estricta
 
-La modalidad normal de `audit-data30-nine-task-launch-readiness.mjs` sigue exigiendo 30/30 idiomas base por tarea. La cobertura exacta 97/97 permanece como requisito de finalización independiente y no se relaja. El modo parcial no puede publicar un estado final, ni sustituir evaluación de test, ni validar comprensión o razonamiento.
+La modalidad normal de \`audit-data30-nine-task-launch-readiness.mjs\` sigue exigiendo 30/30 idiomas base por tarea. La cobertura exacta 97/97 permanece como requisito de finalización independiente y no se relaja. El modo parcial no puede publicar un estado final, ni sustituir evaluación de test, ni validar comprensión o razonamiento.
 
 ## Fuentes lentas
 

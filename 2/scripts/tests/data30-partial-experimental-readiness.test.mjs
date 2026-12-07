@@ -1,41 +1,63 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { evaluateTrainingReadiness, TASKS, SUPERVISION } from "../audit-data30-nine-task-launch-readiness.mjs";
 
-const catalog = { targets: [
-  { languageTag: "en", baseLanguage: "en" },
-  { languageTag: "es", baseLanguage: "es" },
-  { languageTag: "es-MX", baseLanguage: "es" }
-]};
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const registry = JSON.parse(await readFile(resolve(projectRoot, "data/source-corpus-intake/target-registry.json"), "utf8"));
+const catalog = {
+  targets: registry.languages.flatMap(language =>
+    language.targetVariantTags.map(languageTag => ({
+      languageTag,
+      baseLanguage: language.baseLanguage
+    }))
+  )
+};
+const baseTag = base => catalog.targets.find(target =>
+  target.baseLanguage === base && target.languageTag === base
+)?.languageTag ?? catalog.targets.find(target => target.baseLanguage === base)?.languageTag;
+const enTag = baseTag("en");
+const esTag = baseTag("es");
+const regionalTag = catalog.targets.find(target =>
+  target.baseLanguage === "es" && target.languageTag !== "es"
+)?.languageTag;
+if (!enTag || !esTag || !regionalTag) throw new Error("El catálogo DATA-30 real no tiene tags base/regionales requeridos para el fixture.");
+
 function fixtureRows() {
-  return TASKS.map((task, index) => ({
-    task,
-    sourceLanguageTag: task === "regional-variant" ? "es-MX" : (index % 2 ? "en" : "es"),
-    targetLanguageTag: task === "regional-variant" ? "es-MX" : (index % 2 ? "en" : "es"),
-    inputText: "Entrada real representada " + index,
-    targetText: "Objetivo supervisado " + index,
-    provenance: {
-      rightsBasis: "CC0-1.0", sourceUrl: "https://example.org/source",
-      sourceId: "source-" + index, documentId: "document-" + index,
-      sha256: String(index + 1).padStart(64, "0"), rightsEvidence: "CC0 manifest",
-      split: "train"
-    },
-    supervision: {
-      kind: SUPERVISION[task], reviewStatus: task === "regional-variant" ? "machine-derived" : "source-annotated",
-      definition: "Explicit task definition", annotationSource: "Pinned source manifest"
-    }
-  }));
+  return TASKS.map((task, index) => {
+    const sourceLanguageTag = task === "regional-variant" ? regionalTag : (index % 2 ? enTag : esTag);
+    const targetLanguageTag = task === "regional-variant" ? regionalTag : (index % 2 ? enTag : esTag);
+    return {
+      task, sourceLanguageTag, targetLanguageTag,
+      inputText: "Entrada de fixture separada por objetivo " + index,
+      targetText: "Objetivo supervisado de fixture " + index,
+      provenance: {
+        rightsBasis: "CC0-1.0", sourceUrl: "https://example.org/source",
+        sourceId: "source-" + index, documentId: "document-" + index,
+        sha256: String(index + 1).padStart(64, "0"), rightsEvidence: "CC0 manifest",
+        split: "train"
+      },
+      supervision: {
+        kind: SUPERVISION[task],
+        reviewStatus: task === "regional-variant" ? "machine-derived" : "source-annotated",
+        definition: "Explicit task definition",
+        annotationSource: "Pinned source manifest"
+      }
+    };
+  });
 }
 
-test("partial experimental mode requires all nine tasks and reports exact missing base/variant coverage", () => {
+test("partial experimental mode requires all nine tasks and reports exact missing base/tag coverage", () => {
   const result = evaluateTrainingReadiness(fixtureRows(), catalog, {
     allowPartialExperimental: true, minExamplesPerTask: 1
   });
   assert.equal(result.status, "READY_FOR_EXPERIMENTAL_PARTIAL_TRAINING_NOT_FINAL");
   assert.equal(result.finalCompletion, false);
   assert.equal(result.taskCounts["language-recognition"], 1);
-  assert.deepEqual(result.missingBaseLanguages["language-recognition"].source.sort(), ["en"]);
-  assert.ok(result.missingExactTags["language-recognition"].source.includes("es-MX"));
+  assert.equal(result.missingBaseLanguages["language-recognition"].source.length, 28);
+  assert.ok(result.missingExactTags["language-recognition"].source.includes(regionalTag));
   assert.equal(result.regionalVariantExactTagCount, 1);
   assert.equal(result.supervisionStatusCounts["machine-derived"], 1);
 });

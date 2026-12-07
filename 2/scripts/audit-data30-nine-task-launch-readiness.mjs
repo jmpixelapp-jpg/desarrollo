@@ -8,6 +8,7 @@
  */
 import { lstat, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 export const TASKS = Object.freeze([
@@ -186,7 +187,9 @@ async function main() {
   const summary = evaluateTrainingReadiness(rows, catalog, { allowPartialExperimental, minExamplesPerTask });
   process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
 }
-main().catch(error => {
-  process.stderr.write("DATA-30 LAUNCH GATE BLOCKED: " + (error?.message ?? String(error)) + "\n");
-  process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => {
+    process.stderr.write("DATA-30 LAUNCH GATE BLOCKED: " + (error?.message ?? String(error)) + "\n");
+    process.exitCode = 1;
+  });
+}

@@ -229,8 +229,7 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       .flatMap(([, chunks]) => ordered(chunks));
     const currentChapterPrior = ordered(chapters.get(example.continuity.sequenceIndex)!)
       .filter(chunk => example.continuity!.sequenceOffset !== undefined &&
-        chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset &&
-        chunk.text !== example.text);
+        chunk.offset !== undefined && chunk.offset < example.continuity!.sequenceOffset);
     const context = [...priorChapters, ...currentChapterPrior].map(chunk => chunk.text);
     const depth = context.length + 1;
     maximumDepth = Math.max(maximumDepth, depth);

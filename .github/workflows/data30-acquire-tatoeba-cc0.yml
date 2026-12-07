@@ -44,14 +44,6 @@ jobs:
           for(const split of ['train','dev','test']) if((await stat(root+'/'+split+'.jsonl')).size<1) throw new Error('Empty '+split+' split');
           console.log(JSON.stringify({status:m.status,accepted:m.acceptedOriginalSentences,baseLanguages:m.baseLanguageCount,missingBaseLanguages:m.missingBaseLanguages,taskCounts:m.taskCounts},null,2));
           NODE
-      - uses: actions/upload-artifact@v4
-        with:
-          name: data30-tatoeba-cc0-original-sentences-${{ github.run_id }}
-          path: |
-            2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/ACQUISITION-MANIFEST.json
-            2/.private-training-corpus/sources/tatoeba-cc0-original-sentences/*.jsonl
-          if-no-files-found: error
-          retention-days: 30
       - name: Remove private staging
         if: always()
         run: rm -rf 2/.private-training-corpus

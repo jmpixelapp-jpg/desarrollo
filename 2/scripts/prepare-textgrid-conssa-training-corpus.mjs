@@ -16,7 +16,11 @@ function validDate(value) {
   const date = new Date(value + "T00:00:00Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
-function normalizeText(value) { return value.replace(/\s+/gu, " ").trim(); }
+function normalizeText(value) {
+  return value.replace(/\r\n?/gu, "\n").split(/\n{2,}/u)
+    .map(paragraph => paragraph.replace(/\s+/gu, " ").trim())
+    .filter(Boolean).join("\n\n");
+}
 export function extractTextGridTeiText(xml) {
   if (typeof xml !== "string" || !xml.trim() || /<!DOCTYPE|<!ENTITY/iu.test(xml)) {
     fail("TEI vacío o con DTD/entidades externas.");
@@ -26,7 +30,7 @@ export function extractTextGridTeiText(xml) {
   if (!match) fail("el objeto no contiene un elemento TEI text.");
   const content = match[1]
     .replace(/<(?:[A-Za-z0-9_.-]+:)?(?:lb|pb)\b[^>]*\/?\s*>/giu, " ")
-    .replace(/<\/(?:[A-Za-z0-9_.-]+:)?(?:p|div|head|l|lg|sp|ab|quote)\s*>/giu, " ")
+    .replace(/<\/(?:[A-Za-z0-9_.-]+:)?(?:p|div|head|l|lg|sp|ab|quote)\s*>/giu, "\n\n")
     .replace(/<[^>]+>/gu, " ")
     .replace(/&amp;/gu, "&").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">")
     .replace(/&quot;/gu, '"').replace(/&apos;/gu, "'")

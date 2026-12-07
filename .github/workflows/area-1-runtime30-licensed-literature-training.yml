@@ -58,7 +58,7 @@ jobs:
   train-real-text-runtime-30:
     name: Acquire all allowlisted works, train private statistical/neural/specialist engines and verify 30 languages
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,7 +66,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          package-manager-cache: false
       - name: Install OCR tooling for the original Indonesian scan
         run: |
           sudo apt-get update

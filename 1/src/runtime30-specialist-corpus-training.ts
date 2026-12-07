@@ -7,6 +7,7 @@
  * annotations and MUST NOT be promoted to production parses without review.
  */
 import { Sha256 } from "./sha256.js";
+import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 import { resolveLanguageTag } from "./language-catalog.js";
 
 export const RUNTIME30_SPECIALIST_CORPUS_SCHEMA = "runtime30-specialist-corpus-pretraining/1.2.0" as const;
@@ -280,7 +281,7 @@ export function trainRuntime30SpecialistCorpusProfiles(
     // segments. Identify a document by source, language and exact text digest:
     // this preserves distinct segments while rejecting a repeated segment.
     const documentId = document.sourceId + ":" + document.languageTag + ":" +
-      hashFeature(document.text.normalize("NFC"));
+      hashFeature(normalizeUnicodeCanonical(document.text, "NFC"));
     if (seenDocuments.has(documentId)) throw new TypeError("Duplicate specialist training document.");
     seenDocuments.add(documentId);
     let language: MutableLanguage | undefined = languages.get(document.languageTag);

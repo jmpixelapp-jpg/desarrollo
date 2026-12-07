@@ -49,7 +49,10 @@ export function selectEligibleBooks(manifest, targetTags) {
     book && typeof book.path === "string" && targets.has(book.locale) &&
     book.language === book.locale && book.license === "Public domain in the United States" &&
     !Object.hasOwn(book, "text_quality") && !Object.hasOwn(book, "sacred_text") &&
-    !/CC\s*BY|CC-BY|Creative Commons Attribution|Old Tibetan Documents Online/iu.test(String(book.source_note ?? "") + " " + String(book.source ?? ""))
+    // A repository-wide CC0 declaration must not silently erase an explicitly
+    // disclosed third-party scholarly/editorial layer. Exclude records whose
+    // own provenance says such a layer may subsist until that layer is cleared.
+    !/CC\s*BY|CC-BY|Creative Commons Attribution|Old Tibetan Documents Online|editorial layer may subsist|twentieth-century scholarly edition/iu.test(String(book.source_note ?? "") + " " + String(book.source ?? ""))
   ).map(book => ({ ...book, path: safePath(book.path) }));
 }
 async function fetchText(path, fetchImpl) {

@@ -69,6 +69,8 @@ export interface NarrativeNeuralSequenceMemoryState {
   readonly hiddenState: readonly number[];
   readonly processedChunks: number;
   readonly chaptersSeen: number;
+  /** Generación CAS del repositorio durable; no interviene en el cálculo neuronal. */
+  readonly generation?: number;
 }
 export interface NarrativeNeuralSequencePrediction {
   readonly task: NarrativeNeuralTask;

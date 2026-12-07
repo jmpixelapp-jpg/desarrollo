@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, writeFile, mkdir, realpath } from "node:fs/promises";
+import { readFile, writeFile, mkdir, realpath, chmod } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
@@ -377,6 +377,8 @@ export async function runArea2WikisourceNarrativePackagePreparation({
   const reportJson = JSON.stringify(prepared.report, null, 2) + "\n";
   await mkdir(path.dirname(output), { recursive: true, mode: 0o700 });
   await mkdir(path.dirname(reportFile), { recursive: true, mode: 0o700 });
+  await chmod(path.dirname(output), 0o700);
+  await chmod(path.dirname(reportFile), 0o700);
   await writeFile(output, outputJsonl, { encoding: "utf8", flag: "wx", mode: 0o600 });
   await writeFile(reportFile, reportJson, { encoding: "utf8", flag: "wx", mode: 0o600 });
   return Object.freeze({

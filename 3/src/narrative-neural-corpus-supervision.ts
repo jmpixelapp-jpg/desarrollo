@@ -19,10 +19,21 @@ const SIGNALS: Readonly<Record<NarrativeNeuralTask, RegExp>> = Object.freeze({
   causal: /\b(?:because|therefore|since|so that|as a result|consequently|thus|hence|because of|due to|porque|por eso|por lo tanto|ya que|debido a|pues|car|donc|parce que|deshalb|weil|daher|perché|quindi|poiché|потому что|поэтому|так как|因为|因此|所以|由于|なぜなら|だから|ので|때문에|그러므로|क्योंकि|इसलिए|चूंकि|لأن|لذلك|بسبب|ஏனெனில்|ஆகவே)\b/iu,
   coherence: /\b(?:however|although|meanwhile|first|next|then|finally|also|in addition|on the other hand|nevertheless|but|yet|sin embargo|aunque|mientras|primero|después|luego|finalmente|además|por otra parte|mais|cependant|ensuite|toutefois|jedoch|währenddessen|zunächst|danach|allerdings|tuttavia|mentre|infine|inoltre|однако|затем|наконец|кроме того|但是|然而|与此同时|首先|接着|最后|また|しかし|その後|最後に|하지만|한편|먼저|그다음|फिर|हालांकि|इसके अलावा|لكن|ومع ذلك|ثم|أخيرا|இருப்பினும்|பின்னர்|முதலில்)\b/iu
 });
+
+const SCRIPT_SIGNALS: Readonly<Partial<Record<NarrativeNeuralTask, RegExp>>> = Object.freeze({
+  character: /(?:说道|回答|问道|말했다|대답했다|сказал|говорил|قال|قالت|述べた|言った|சொன்னார்)/u,
+  memory: /(?:记得|记忆|忘记|覚え|記憶|忘れ|기억|잊었|स्मरण|याद|भूल|تذكر|ذاكرة|நினைவ|மறந்த)/u,
+  event: /(?:打开|来到|离开|发现|开始|结束|開け|戻っ|始め|찾았|도착|떠났|खोला|आया|गया|دخل|خرج|وصل|عاد|செய்த|வந்த|சென்ற)/u,
+  reference: /(?:他们|她们|它们|这个|那个|这些|那些|他|她|它|彼女|彼|それ|これ|あれ|그녀|그들|그것|उसका|उनका|वह|वे|هو|هي|هم|هذا|ذلك|هذه|تلك|அவன்|அவள்|அவர்கள்)/u,
+  temporal: /(?:今天|昨天|明天|今日|昨日|明日|오늘|어제|내일|कल|आज|غدا|اليوم|நேற்று|இன்று|நாளை)/u,
+  causal: /(?:因为|因此|所以|由于|なぜなら|だから|ので|때문에|그러므로|क्योंकि|इसलिए|चूंकि|لأن|لذلك|بسبب|ஏனெனில்|ஆகவே)/u,
+  coherence: /(?:但是|然而|与此同时|首先|接着|最后|また|しかし|その後|最後に|하지만|한편|먼저|그다음|फिर|हालांकि|इसके अलावा|لكن|ومع ذلك|ثم|أخيرا|இருப்பினும்|பின்னர்|முதலில்)/u
+});
+
 function hasSignal(task: NarrativeNeuralTask, text: string): boolean {
   // Labels must be inferable from model input; genre metadata is not part of the encoder.
   // Using genre here creates label leakage and makes dialogue/character calibration fail.
-  return SIGNALS[task].test(text);
+  return SIGNALS[task].test(text) || (SCRIPT_SIGNALS[task]?.test(text) ?? false);
 }
 
 /** Exposes the deterministic weak-label signal without claiming human annotation. */

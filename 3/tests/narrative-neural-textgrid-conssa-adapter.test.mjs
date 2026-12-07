@@ -8,7 +8,7 @@ const date = "2026-12-07";
 const evidence = "https://textgridrep.org/browse/40wrh.0";
 function review(name) {
   return { status: "approved", reviewerReference: "DATA148-" + name,
-    reviewedAt: date, method: "independent-human-layer-review-v1",
+    reviewedAt: date, method: "independent-human-layer-review-v1", jurisdiction: "Brazil",
     evidenceUrl: "https://example.org/review/" + name };
 }
 function record() {

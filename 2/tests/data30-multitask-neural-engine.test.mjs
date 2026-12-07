@@ -64,6 +64,45 @@ test("creates one shared-parameter round-robin plan for all tasks", () => {
   assert.deepEqual(plan.examplesByTask, Object.fromEntries(TASKS.map(task => [task, 1])));
 });
 
+
+test("uses dedicated softmax classification heads for base language and exact locale recognition", () => {
+  const multiCatalog = {
+    baseLanguageCount: 2,
+    targetVariantCount: 3,
+    packages: new Map([["es", {}], ["en", {}]]),
+    targets: [
+      { baseLanguage: "es", languageTag: "es" },
+      { baseLanguage: "es", languageTag: "es-MX" },
+      { baseLanguage: "en", languageTag: "en" }
+    ]
+  };
+  const rows = [
+    { task: "language-recognition", languageTag: "es-MX", inputText: "buenos días mundo", targetText: "es" },
+    { task: "language-recognition", languageTag: "en", inputText: "good morning world", targetText: "en" },
+    { task: "regional-variant", languageTag: "es-MX", inputText: "buenos días mundo", targetText: "es-MX" },
+    { task: "regional-variant", languageTag: "en", inputText: "good morning world", targetText: "en" },
+    ...TASKS.filter(task => !["language-recognition", "regional-variant"].includes(task)).map(task => ({
+      task, languageTag: "es", inputText: "la casa azul", targetText: "casa azul"
+    }))
+  ];
+  const checkpoint = trainData30MultiTask(rows, multiCatalog, {
+    epochs: 2, embeddingSize: 8, learningRate: 0.02, seed: "DATA30-classifier-heads-test"
+  });
+  assert.deepEqual(checkpoint.model.classifierLabels["language-recognition"], ["en", "es"]);
+  assert.deepEqual(checkpoint.model.classifierLabels["regional-variant"], ["en", "es", "es-MX"]);
+  assert.equal(checkpoint.model.classifierWeights["language-recognition"].length, 2);
+  assert.equal(checkpoint.model.classifierWeights["regional-variant"].length, 3);
+  assert.equal(generateData30Text(checkpoint, {
+    task: "language-recognition", languageTag: "es", inputText: "good morning world"
+  }).length > 0, true);
+  assert.equal(generateData30Text(checkpoint, {
+    task: "regional-variant", languageTag: "es-MX", inputText: "buenos días mundo"
+  }).length > 0, true);
+  assert.throws(() => trainData30MultiTask(rows.map(x => x.task === "language-recognition" ? {...x,targetText:"zz"} : x), multiCatalog, {
+    epochs: 1, embeddingSize: 8
+  }), /Etiqueta de clasificación fuera del catálogo/);
+});
+
 test("updates shared neural parameters and emits a checkpoint with per-task losses", () => {
   const checkpoint = trainData30MultiTask(examples, catalog, {
     epochs: 12, embeddingSize: 12, learningRate: 0.04,

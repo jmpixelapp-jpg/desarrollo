@@ -2,7 +2,7 @@
 
 **Fecha:** 7 de diciembre de 2026  
 **Área:** 1 — RUNTIME-30 / corpus público de entrenamiento  
-**Estado:** dos obras añadidas a la allowlist y al mapa source-specific; adquisición real por CI pendiente.
+**Estado:** dos obras añadidas a la allowlist y al mapa source-specific; las tres obras añadidas en esta rama se adquirieron/verificaron en CI.
 
 ## Obras registradas
 
@@ -34,12 +34,25 @@
 - El verificador de una obra (`verify-one-approved-gutenberg-source.mjs`) descarga la ficha de derechos y el texto en memoria, valida autor/título/idioma/licencia y marcadores, y reporta solo hashes y metadatos. No persiste ni imprime el texto.
 - La allowlist de esta rama pasa a 144 entradas: 102 archivos CC0/PD, 31 Common Voice CC0, 10 obras Gutenberg y 1 escaneo indonesio.
 
+## Adquisición real verificada — workflow #47950165848
+
+**Estado:** SUCCESS — 7 de diciembre de 2026. Build RUNTIME-30, descarga y validación de las tres obras completados.
+
+| Obra | Bytes descargados | Puntos de código | SHA-256 del archivo |
+|---|---:|---:|---|
+| *A escrava Isaura* (#74475) | 348.122 | 321.938 | `b6d2b54ed8fed44044d6c0a4c4f4306f38b7b0cb579e927aedfc3a12b1c444fc` |
+| *Povești* (#62916) | 327.302 | 275.662 | `2f49a227139ef99c4997b757071e7665cb367a1d8fe31fbbca7001ee9fbb07ed` |
+| *Den engelske Lods* (#12844) | 147.011 | 125.020 | `1276e240addd5832ebe045fd38cdf0ac2eb3747532c34a7362ae4b843a374490` |
+
+- Las tres fichas oficiales de derechos, autores, idiomas y marcadores de inicio/fin se verificaron.
+- SHA-256 del texto extraído: *A escrava Isaura* `f1b9067affd85a6270eff75ddb011067d4c405414cb92ab5ba4e422a5d9c8567`; *Povești* `329e74367c608b65f0a9e9f3ebd9f62fdb918a3d85fc2b80d35de280e99dad86`; *Den engelske Lods* `1aec18de8fe04b05bd5e05496062aaab53b88eafc4078c9902715bae4118ab03`.
+- Los textos solo se procesaron en memoria; no se imprimieron ni persistieron en el runner.
+
 ## Límites y próximos pasos
 
-1. El workflow de verificación de fuentes debe adquirir y validar ambas obras en CI, sin persistir texto.
-2. La ejecución histórica #47754018866 entrenó con 141 entradas anteriores; estas dos obras y las entradas portuguesas recientes no se atribuyen a ese entrenamiento.
-3. Tras integrar los cambios, la próxima ejecución autorizada debe reportar 144 fuentes adquiridas, 30 idiomas base y la contribución efectiva por obra.
-4. No se declara entrenamiento, cobertura de variantes ni mejora de comprensión hasta obtener recibo de entrenamiento y evaluación holdout disjunta.
+1. La allowlist de esta rama contiene 144 entradas, pero el último entrenamiento acreditado #47754018866 consumió 141 fuentes anteriores.
+2. Las tres obras nuevas están adquiridas/verificadas, pero **aún no se han consumido en entrenamiento RUNTIME-30**. La próxima ejecución autorizada debe reportar su incorporación y el recuento efectivo de 144 fuentes.
+3. No se declara cobertura independiente de las 97 variantes ni mejora de comprensión hasta obtener recibo de entrenamiento y evaluación holdout disjunta.
 
 ## Evidencia
 

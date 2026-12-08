@@ -1,3 +1,14 @@
+## DATA-189 — adquisición multilingüe y diagnóstico de supervisión neuronal (8 de diciembre de 2026)
+
+- LitBank: 298 ejemplos fuente-anotados, inglés, 4 tareas, train-only.
+- Wikisource: 626 ejemplos débiles positivos, español/checo/ucraniano, 8 tareas, 3 obras, train-only; CC BY-SA 4.0 conservada por capa.
+- CI de adquisición Wikisource: [48045855062](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48045855062), SUCCESS.
+- Integración de ambos feeds con el motor neuronal: [48046247198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48046247198), resultado pendiente al registrar esta entrada.
+- El baseline anterior muestra macro-F1 débil y recall positivo cero en memory, temporal, causal y coherence; no es apto para declararse comprensión demostrada.
+- Ficha: [DATA-189](docs/DATA_189_MULTILINGUAL_NEURAL_FEED_AND_DIAGNOSTIC_2026-12-08.md).
+
+---
+
 ## DATA-188 — contrato de alimentación neuronal verificable (8 de diciembre de 2026)
 
 - Añadido `scripts/export-neural-training-feed.mjs` para validar y exportar anotaciones narrativas ya existentes al contrato `NarrativeNeuralExample`.

@@ -13,7 +13,7 @@ Registrar y operacionalizar la autorización expresa del propietario para usar c
 - Se mantiene el ámbito exclusivo de trabajo en 3/.
 - Los corpus externos se admiten como datos de referencia, investigación, entrenamiento propio cuando exista un protocolo viable y evaluación, siempre con licencia y procedencia por documento.
 - Se mantienen prohibidos el código, las bibliotecas, los modelos preentrenados, los pesos, las APIs, los servicios y las dependencias de terceros.
-- Área 3 consume paquetes de datos entregados por Área 2; no asume adquisición primaria.
+- DATA-30 conserva la adquisición primaria de paquetes compartidos. Área 3 puede investigar, seleccionar y utilizar corpus externos admitidos; realiza adquisición directa solo si el contrato/ficha de la fuente y la política aplicable se lo asignan expresamente. La solicitud a Área 2 registrada en esta sesión fue una ruta concreta de coordinación, no una prohibición universal de adquisición directa.
 - Los candidatos UD y Common Corpus siguen siendo candidatos; no se consideran descargados, admitidos ni gold.
 
 ## Archivos

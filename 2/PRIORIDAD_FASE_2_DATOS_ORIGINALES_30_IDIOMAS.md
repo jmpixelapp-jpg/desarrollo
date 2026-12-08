@@ -13,7 +13,7 @@ La lista oficial y las reglas completas están en [la prioridad maestra](../PRIO
 - Mantener separadas las categorías: sintético original creado por el proyecto, revisado lingüísticamente y humano auténtico.
 
 ## Honestidad de procedencia
-Los textos que redacta el asistente son datos originales sintéticos de prueba. Son contenido real almacenado y sirven para desarrollar y probar el programa; no son respuestas humanas ni corpus humano auténtico. No atribuirlos a personas, no inventar consentimiento y no incorporar contenido de terceros.
+Los textos que redacta el asistente son datos originales sintéticos de prueba. Son contenido real almacenado y sirven para desarrollar y probar el programa; no son respuestas humanas ni corpus humano auténtico. No atribuirlos a personas ni inventar consentimiento. Esta regla describe el lote sintético propio y no prohíbe adquirir o utilizar corpus externos autorizados: DATA-30 puede usar fuentes externas admitidas conforme a `PROJECT_PERMISSIONS.md` y DATA-159, sujetas a derechos y términos por fuente/release, manteniéndolas separadas de los originales propios y de los 194 slots de intake humano.
 
 ## Criterio de cierre
 Los 30 idiomas tienen archivos con registros originales no vacíos, integridad verificada y cantidades visibles por idioma para declarar DATA-30 aceptado. Carpeta 3 desarrolla COMPRENSIÓN-30 en paralelo con contratos y datos disponibles; incorpora progresivamente estos escritos cuando estén listos. Este criterio no bloquea el inicio ni la continuidad de Área 3.

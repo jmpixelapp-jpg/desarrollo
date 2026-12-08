@@ -1,8 +1,8 @@
-> **DIRECTIVA DEL PROPIETARIO — 2026-12-03:** el trabajo de esta carpeta debe producir cambios reales de código/datos/pruebas directamente en `main`; no basta con planificar ni documentar. Consultar [Directiva de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md). Respetar el reparto de áreas y no declarar terminado lo que no esté validado.
+ > **REGISTRO HISTÓRICO — 2026-12-03:** esta directiva documenta el sprint original. Para el orden operativo vigente prevalecen [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md) y la arquitectura maestra; las tres áreas trabajan en paralelo.
 
-# PRIORIDAD CORREGIDA — FASE 1 / RUNTIME-30
+# REGISTRO HISTÓRICO DE SPRINT — ÁREA 1 / RUNTIME-30
 
-El objetivo prioritario de Carpeta 1 es procesar realmente los 30 idiomas en el runtime principal. La creación de idiomas ficticios, ingesta de corpus y análisis literario no desplazan esta fase. Seguir [plan de Fase 1](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Los registros históricos de CI que siguen abajo son evidencia de sus ejecuciones en ese momento; no demuestran RUNTIME-30.
+Este sprint conserva el objetivo y la evidencia de su fecha original; su plazo del 3 de diciembre de 2026 ya transcurrió. La prioridad de Área 1 es desarrollar RUNTIME-30 en paralelo con DATA-30 y COMPRENSIÓN-30. Ninguna de estas áreas espera el cierre de otra para tareas independientes. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 gobierna integración y aceptación de dependencias, no el inicio del trabajo. Consultar [plan de Área 1](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra vigente](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Los registros de CI que siguen abajo son evidencia histórica y no demuestran por sí solos RUNTIME-30.
 
 ---
 
@@ -19,7 +19,7 @@ La ejecución [#4214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/
 
 # Carpeta 1 — Sprint de entrega de 48 horas
 
-**Fecha límite objetivo global: 3 de diciembre de 2026.** Esta carpeta tiene prioridad inmediata porque bloquea la ingesta de datos de la Carpeta 2.
+**Fecha límite original del sprint: 3 de diciembre de 2026 (transcurrida).** La salida RUNTIME-30 es un gate para aceptar runtime y para integraciones que dependan de capacidades concretas; no bloquea la adquisición ni el desarrollo independiente de Área 2.
 
 ## CI integrada completada — ejecución #4193
 

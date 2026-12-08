@@ -44,14 +44,47 @@ jobs:
           node-version: "22.13"
       - name: Install Area 2 dependencies
         run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+      - name: Record blocked acquisition when the MDC credential is unavailable
+        if: env.MDC_API_KEY == ''
+        env:
+          REPORT_PATH: ${{ runner.temp }}/data30-common-voice-blocked-${{ env.RUN_ID }}.json
+        run: |
+          node --input-type=module <<'NODE'
+          import { writeFile } from "node:fs/promises";
+          const report = {
+            status: "blocked-missing-mozilla-data-collective-secret",
+            provider: "Mozilla Data Collective",
+            release: "v27.0",
+            license: "CC0-1.0",
+            requestedTags: process.env.TARGET_TAGS.split(",").map(value => value.trim()).filter(Boolean),
+            downloadedTags: [],
+            importedTags: [],
+            trainingExecuted: false,
+            requiredSecret: "MDC_API_KEY",
+            rawTextPublished: false,
+            nextAction: "Add MDC_API_KEY in repository Settings > Secrets and variables > Actions, then rerun this workflow."
+          };
+          await writeFile(process.env.REPORT_PATH, JSON.stringify(report, null, 2) + "\\n", { mode: 0o600 });
+          console.log(JSON.stringify(report));
+          NODE
       - name: Run private CC0 text-only acquisition and auxiliary training
+        if: env.MDC_API_KEY != ''
         run: node 2/scripts/acquire-common-voice-v27-private-batch.mjs --tags "$TARGET_TAGS" --run-id "$RUN_ID"
       - name: Publish derived report and model only
+        if: success() && env.MDC_API_KEY != ''
         uses: actions/upload-artifact@v4
         with:
           name: data30-common-voice-v27-private-derived-${{ env.RUN_ID }}
           path: |
             2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/preparation-report.json
             2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/character-ngram-profiles.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish safe missing-credential blocker receipt
+        if: always() && env.MDC_API_KEY == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-common-voice-blocked-${{ env.RUN_ID }}
+          path: ${{ runner.temp }}/data30-common-voice-blocked-${{ env.RUN_ID }}.json
           if-no-files-found: error
           retention-days: 30

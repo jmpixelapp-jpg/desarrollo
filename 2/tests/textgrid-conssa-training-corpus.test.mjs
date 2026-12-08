@@ -118,3 +118,14 @@ test("rejects DTD and external entity declarations", () => {
     '<!DOCTYPE TEI [<!ENTITY x SYSTEM "file:///etc/passwd">]><TEI><text><p>blocked</p></text></TEI>'
   ), /DTD\/entidades externas/u);
 });
+
+test("rejects object and metadata evidence URLs that do not match the pinned TextGrid revision endpoints", async () => {
+  for (const field of ["objectUrl", "metadataEvidenceUrl"]) {
+    const data = manifest();
+    data.records[0][field] = "https://attacker.example/unrelated";
+    const mock = mockFetch();
+    await assert.rejects(() => acquireCoNSSATextGridRecords(data, { fetchImpl: mock.fetchImpl }),
+      /URI\/revision|pin PID/iu);
+    assert.equal(mock.calls.length, 0, field + " mismatch must fail before network access");
+  }
+});

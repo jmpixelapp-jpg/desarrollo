@@ -308,8 +308,14 @@ export async function trainMassiveIntentHead({
   const data=await loadTypedDataset(inputPath,meta);
   let model=initializeModel(meta.intentLabels.length,seed);
   model.locales=meta.locales;
+  model.intentLabels=meta.intentLabels;
   const trainIndices=[];
-  for(let i=0;i<meta.total;i+=1) if(data.splits[i]===0) trainIndices.push(i);
+  const trainClassCounts=Array(meta.intentLabels.length).fill(0);
+  for(let i=0;i<meta.total;i+=1) if(data.splits[i]===0) {
+    trainIndices.push(i);
+    trainClassCounts[data.labels[i]]+=1;
+  }
+  const classWeights=deriveClassWeights(trainClassCounts,0.5,4);
   let bestModel=null, bestValidation=null, bestEpoch=0, staleEpochs=0;
   const validationHistory=[];
   let epochsCompleted=0;

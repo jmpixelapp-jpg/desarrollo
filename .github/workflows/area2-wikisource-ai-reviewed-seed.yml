@@ -21,7 +21,7 @@ concurrency:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 25 # Revalidate Spanish and German public Wikisource works
+    timeout-minutes: 35 # Revalidate six public Wikisource language fragments
     defaults:
       run:
         working-directory: 2
@@ -66,9 +66,44 @@ jobs:
           NODE
           curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-de-revision.html -w "german_revision_http=%{http_code} bytes=%{size_download}\\n" "https://de.wikisource.org/w/rest.php/v1/revision/3790310/html"
           test -s /tmp/wikisource-de-revision.html
+      - name: Verify English, French, Italian and Portuguese metadata and revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-en-metadata.json "https://en.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=Pride_and_Prejudice_%281817%29%2FChapter_1&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general%7Crightsinfo"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-fr-metadata.json "https://fr.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=Les_Mis%C3%A9rables%2FTome_1%2FLivre_1%2F01&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general%7Crightsinfo"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-it-metadata.json "https://it.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=Divina_Commedia%2FInferno%2FCanto_I&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general%7Crightsinfo"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-pt-metadata.json "https://pt.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=Os_Lus%C3%ADadas_%28grafia_atualizada%29%2FCanto_Primeiro&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general%7Crightsinfo"
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const specs = [
+            { file: '/tmp/wikisource-en-metadata.json', language: 'en', pageId: 8987, revisionId: 15399108, license: 'by-sa/4.0' },
+            { file: '/tmp/wikisource-fr-metadata.json', language: 'fr', pageId: 2612296, revisionId: 7060042, license: 'by-sa/4.0' },
+            { file: '/tmp/wikisource-it-metadata.json', language: 'it', pageId: 1352, revisionId: 3857646, license: 'by-sa/3.0' },
+            { file: '/tmp/wikisource-pt-metadata.json', language: 'pt', pageId: 1333, revisionId: 509045, license: 'by-sa/4.0' }
+          ];
+          for (const spec of specs) {
+            const data = JSON.parse(await readFile(spec.file, 'utf8'));
+            const page = data.query?.pages?.[0];
+            const revision = page?.revisions?.[0];
+            const rights = data.query?.rightsinfo;
+            const result = { language: spec.language, pageId: page?.pageid, title: page?.title, revisionId: revision?.revid, timestamp: revision?.timestamp, licenseUrl: rights?.url };
+            console.log(JSON.stringify(result));
+            if (page?.pageid !== spec.pageId || revision?.revid !== spec.revisionId) throw new Error('Pinned ' + spec.language + ' Wikisource page/revision changed; stop for AI re-review');
+            if (!rights?.url?.includes('creativecommons.org/licenses/' + spec.license)) throw new Error('Unexpected ' + spec.language + ' transcription license; stop for AI re-review');
+          }
+          NODE
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-en-revision.html "https://en.wikisource.org/w/rest.php/v1/revision/15399108/html"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-fr-revision.html "https://fr.wikisource.org/w/rest.php/v1/revision/7060042/html"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-it-revision.html "https://it.wikisource.org/w/rest.php/v1/revision/3857646/html"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-pt-revision.html "https://pt.wikisource.org/w/rest.php/v1/revision/509045/html"
+          test -s /tmp/wikisource-en-revision.html
+          test -s /tmp/wikisource-fr-revision.html
+          test -s /tmp/wikisource-it-revision.html
+          test -s /tmp/wikisource-pt-revision.html
       - name: Acquire exact pinned Spanish and German Wikisource revisions after assistant rights review
         run: |
-          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-wikisource-es-de-seed --min-code-points 120 --delay-ms 1000 --max-pages 2 > .private-training-corpus/wikisource-report.json
+          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-wikisource-six-language-seed --min-code-points 120 --delay-ms 1000 --max-pages 6 > .private-training-corpus/wikisource-report.json
       - name: Show aggregate acquisition report (no text)
         run: cat .private-training-corpus/wikisource-report.json
       - name: Verify two real narrative documents and private text boundary
@@ -77,8 +112,8 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile, stat } from 'node:fs/promises';
           const report = JSON.parse(await readFile('.private-training-corpus/wikisource-report.json','utf8'));
-          if (report.pagesPrepared !== 2 || report.languageCount !== 2 || report.byLanguage.es !== 1 || report.byLanguage.de !== 1) throw new Error('Expected one prepared work in Spanish and one in German');
-          if (report.licenseCounts['cc-by-sa-4.0'] !== 2) throw new Error('Expected both platform transcriptions to be CC BY-SA 4.0');
+          if (report.pagesPrepared !== 6 || report.languageCount !== 6 || report.byLanguage.es !== 1 || report.byLanguage.de !== 1 || report.byLanguage.en !== 1 || report.byLanguage.fr !== 1 || report.byLanguage.it !== 1 || report.byLanguage.pt !== 1) throw new Error('Expected one prepared work in Spanish and one in German');
+          if (report.licenseCounts['cc-by-sa-4.0'] !== 5 || report.licenseCounts['cc-by-sa-3.0'] !== 1) throw new Error('Expected five CC BY-SA 4.0 and one CC BY-SA 3.0 transcription');
           if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
           const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-wikisource-es-de-seed/prepared-training.jsonl');
           if (prepared.size <= 46945) throw new Error('Prepared text file is empty');
@@ -88,7 +123,7 @@ jobs:
       - name: Publish aggregate-only acquisition report
         uses: actions/upload-artifact@v4
         with:
-          name: data148-wikisource-es-de-aggregate
+          name: data148-wikisource-six-language-aggregate
           path: 2/.private-training-corpus/wikisource-report.json
           if-no-files-found: error
           retention-days: 30

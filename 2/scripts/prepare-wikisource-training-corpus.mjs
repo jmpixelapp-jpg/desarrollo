@@ -118,8 +118,8 @@ export function resolveWikisourcePrivateOutputRoot(value, repoRoot = resolve(HER
 }
 
 export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
-  maxAttempts = 2,
-  retryDelayMs = 1_000
+  maxAttempts = 4,
+  retryDelayMs = 2_000
 } = {}) {
   const transientCodes = new Set([
     "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",

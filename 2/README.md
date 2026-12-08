@@ -12,7 +12,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Nuevo:** [DATA-188 — consumidor privado de pares Aya/OASST1 y entrenamiento de perfiles auxiliares](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md). Entrenamientos privados completados; se conservan solo reportes agregados. [Métricas](reports/data184-data186-profile-training-2026-12-08.json). El resultado es estadístico, no neuronal ni semántico.
+**Nuevo:** [DATA-188 — consumidor privado de pares Aya/OASST1 y entrenamiento de perfiles auxiliares](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md). Entrenamientos privados completados; se conservan solo reportes agregados. [Métricas](reports/data184-data186-profile-training-2026-12-08.json) · [Cobertura conjunta con HeQ](reports/data184-data186-data189-profile-training-2026-12-08.json). El resultado es estadístico, no neuronal ni semántico.
 
 **Nuevo:** [DATA-189 — corpus HeQ de preguntas/respuestas en hebreo, CC-BY-4.0](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md). CI #47957945197 SUCCESS: 9.667 pares aceptados y perfil he entrenado; la cobertura auxiliar asciende a 28/30. [Reporte conjunto](reports/data184-data186-data189-profile-training-2026-12-08.json).
 

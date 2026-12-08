@@ -63,6 +63,14 @@ jobs:
           if (report.candidates.some(item => !item.status.includes('awaiting-ai-rights-review') && !item.status.includes('license-mismatch-review-required'))) {
             throw new Error('A candidate was incorrectly promoted beyond metadata discovery.');
           }
+          if (report.candidates.some(item => item.pageDeclaredTranscriptionLicenseId &&
+              item.licenseEvidenceKind !== 'page-specific-dc-rights-manually-reviewed')) {
+            throw new Error('Page-specific license evidence was not distinguished from the wiki default.');
+          }
+          if (report.candidates.some(item => !item.pageDeclaredTranscriptionLicenseId &&
+              item.licenseEvidenceKind !== 'wiki-site-default-only')) {
+            throw new Error('Wiki-default license evidence was mislabeled as page-specific.');
+          }
           if (JSON.stringify(report).includes('"text"')) {
             throw new Error('Metadata report must not contain source text fields.');
           }

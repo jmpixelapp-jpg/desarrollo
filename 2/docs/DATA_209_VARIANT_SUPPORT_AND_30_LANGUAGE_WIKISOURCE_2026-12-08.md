@@ -31,7 +31,7 @@ El workflow privado ahora emite un recibo seguro si falta `MDC_API_KEY`, en luga
 
 ## DATA-208 — expansión Wikisource
 
-El manifiesto ahora contiene 32 fragmentos de 30 idiomas base: se agregaron árabe, indonesio y turco con IDs/revisiones fijados y revisión asistida de derechos para Brasil. La transcripción turca `Turan` se marca con confianza media porque su página no identifica un facsímil fuente. La validación CI debe confirmar los metadatos antes de contar esos documentos como adquiridos.
+El manifiesto ahora contiene 32 fragmentos de 30 idiomas base: se agregaron árabe, indonesio y turco con IDs/revisiones fijados y revisión asistida de derechos para Brasil. La revisión de derechos de `Turan` tiene confianza alta por la muerte del autor en 1924 y el plazo brasileño expirado; su procedencia textual conserva confianza media porque la página no identifica un facsímil fuente. La validación CI debe confirmar los metadatos antes de contar esos documentos como adquiridos.
 
 ## Criterios de aceptación
 

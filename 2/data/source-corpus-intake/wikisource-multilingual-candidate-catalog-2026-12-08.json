@@ -244,6 +244,26 @@
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     },
     {
+      "candidateId": "id-azab-sengsara-1920",
+      "workId": "id-azab-dan-sengsara",
+      "baseLanguage": "id",
+      "languageTag": "id",
+      "sourceEdition": "id",
+      "pageTitle": "Azab dan Sengsara/Bab 1",
+      "workTitle": "Azab dan Sengsara",
+      "creator": "Merari Siregar",
+      "publicationYear": 1920,
+      "authorDeathYear": 1941,
+      "sourceWorkEvidenceUrl": "https://id.wikisource.org/wiki/Azab_dan_Sengsara",
+      "authorEvidenceUrl": "https://id.wikisource.org/wiki/Pengarang:Merari_Siregar",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Azab dan Sengsara first appeared in 1920; the author page identifies Merari Siregar (1896–1941). Under Brazil Law 9.610/1998 Article 41, the 70-year post-mortem term ended 31-12-2011, and the underlying work entered the Brazilian public domain on 01-01-2012. The selected chapter page is explicitly Indonesian (id); its transcription is CC BY-SA 4.0 and that layer is retained separately.",
+      "chapterOrder": 1,
+      "reviewStatus": "approved-pinned-exact-page-and-ai-rights-review",
+      "trainingDecision": "train-only",
+      "trainingDecisionReason": "Page 6930 and revision 26589 pinned; underlying work PD in Brazil; transcription CC BY-SA 4.0 retained; exact base language id, no regional variant inferred."
+    },
+    {
       "candidateId": "it-i-promessi-sposi-1840",
       "workId": "it-i-promessi-sposi",
       "baseLanguage": "it",

@@ -31,3 +31,20 @@ La evaluación auxiliar provisional comparó cinco idiomas con 8.651 documentos 
 - Las 97 variantes se evalúan separadamente contra el corpus original DATA-77 y solo reciben crédito externo cuando existe evidencia de tag exacto.
 
 **Fuente de evidencia:** salida JSON del job 147516074682 y artefacto agregado del workflow 48077448322. El artefacto contiene informe y perfil derivado, no el texto fuente.
+
+## Entrenamiento autoregresivo integrado real
+
+El workflow integrado `48077448814` terminó con éxito y ejecutó el modelo autoregresivo propio con DATA-77, Tatoeba CC0 y el paquete Wikisource de derechos revisados:
+
+- Documentos de entrenamiento: **88.705** (457 originales DATA-77 development, 86.954 Tatoeba CC0 y 1.294 textos externos únicos adicionales, derivados de 3.664 ejemplos de entrenamiento Wikisource).
+- Caracteres de entrenamiento: 6.447.949.
+- Muestras de entrenamiento: 16.000; dos épocas; vocabulario de 512 símbolos.
+- Cobertura con muestras: **30 idiomas, 97 variantes y 97 pares idioma-variante**.
+- Evaluación reservada: 5.000 contextos de siguiente carácter; cross-entropy 3,282; perplexity 26,63; exactitud top-1 de siguiente carácter 26,66 %; 688 objetivos desconocidos.
+- Media macro por idioma: perplexity 43,12 y exactitud de siguiente carácter 23,59 %.
+- Media macro por variante: perplexity 37,53 y exactitud de siguiente carácter 27,13 %.
+- Generación produjo continuación no vacía en es/en/ar/ja.
+
+La cobertura de 30/97 es cobertura de muestreo/etiquetado del corpus DATA-77 y los ejemplos admitidos; no es una certificación de competencia lingüística por variante. Las métricas son predicción de caracteres, no comprensión semántica, razonamiento ni generación coherente. El reporte mantuvo `humanGold=false`, `productionEligible=false` y `rawTextPublished=false`.
+
+Los resultados desglosados muestran brechas importantes: por ejemplo, la exactitud de siguiente carácter fue 0,086 en vi, 0,102 en ru y 0,117 en bn, frente a 0,695 en zh. La siguiente iteración debe ampliar corpus para idiomas débiles, aumentar el presupuesto de entrenamiento de forma controlada y comparar contra baselines por idioma sin usar el test para ajustar hiperparámetros.

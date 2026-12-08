@@ -24,7 +24,7 @@ export interface IndependentHumanGoldRecord {
 
 export interface HumanGoldAgreement {
   readonly examples: number;
-  readonly observedAgreement: number;
+  readonly observedAgreement: number | null;
   readonly expectedAgreement: number | null;
   readonly cohenKappa: number | null;
   readonly reviewerPairCount: number;
@@ -99,11 +99,13 @@ function agreementAcrossReviewerPairs(
   records: readonly IndependentHumanGoldRecord[],
   reviewerPairCount: number
 ): HumanGoldAgreement {
-  const observed = records.filter(record =>
-    record.annotations[0]!.label === record.annotations[1]!.label).length;
+  // Different locale-level reviewer pairs do not share stable rater axes.
+  // A pooled raw agreement rate would depend on annotation array order and
+  // would be statistically uninterpretable; retain only the pair count.
+  void records;
   return Object.freeze({
     examples: records.length,
-    observedAgreement: observed / records.length,
+    observedAgreement: null,
     expectedAgreement: null,
     cohenKappa: null,
     reviewerPairCount

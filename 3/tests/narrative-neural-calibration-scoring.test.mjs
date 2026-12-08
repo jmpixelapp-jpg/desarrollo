@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   scoreNarrativeNeuralCalibration,
   compareNarrativeNeuralCalibrationScores,
+  auditNarrativeNeuralWeakLabelQuality,
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/index.js";
 
@@ -106,4 +107,31 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
   const missingPositive = metrics(Array(8).fill(0.5));
   delete missingPositive.byTask.causal.byLabel["signal-present"];
   assert.throws(() => scoreNarrativeNeuralCalibration(missingPositive), /causal/u);
+});
+
+test("audits minimum positive support, recall and precision lift across all eight heads", () => {
+  const strong = metrics(Array(8).fill(0.8), 0.8, Array(8).fill(0.8), Array(8).fill(0.8));
+  for (const item of Object.values(strong.byTask)) item.examples = 100;
+  const passed = auditNarrativeNeuralWeakLabelQuality(strong, 5, 0.5);
+  assert.equal(passed.passed, true);
+  assert.equal(Object.keys(passed.byTask).length, 8);
+  const collapsed = metrics(Array(8).fill(0.2), 0.8, Array(8).fill(0.2), Array(8).fill(0.2));
+  for (const item of Object.values(collapsed.byTask)) item.examples = 100;
+  collapsed.byTask.memory.byLabel["signal-present"].support = 2;
+  const failed = auditNarrativeNeuralWeakLabelQuality(collapsed, 5, 0.5);
+  assert.equal(failed.passed, false);
+  assert.ok(failed.failures.some(value => value.startsWith("memory:")));
+  assert.ok(failed.failures.some(value => value.startsWith("character:")));
+  assert.throws(() => auditNarrativeNeuralWeakLabelQuality(strong, 0, 0.5), /Parámetros/u);
+});
+
+test("selects by the weakest task positive recall so a collapsed head cannot hide in the macro average", () => {
+  const strongAverageButCollapsed = metrics(Array(8).fill(0.9), 0.9, Array(8).fill(0.9), Array(8).fill(0.9));
+  strongAverageButCollapsed.byTask.memory.byLabel["signal-present"].recall = 0;
+  const lowerAverageButNoCollapsedHead = metrics(Array(8).fill(0.3), 0.3, Array(8).fill(0.3), Array(8).fill(0.3));
+  const collapsedScore = scoreNarrativeNeuralCalibration(strongAverageButCollapsed);
+  const balancedScore = scoreNarrativeNeuralCalibration(lowerAverageButNoCollapsedHead);
+  assert.equal(collapsedScore.minimumTaskPositiveRecall, 0);
+  assert.equal(balancedScore.minimumTaskPositiveRecall, 0.3);
+  assert.ok(compareNarrativeNeuralCalibrationScores(balancedScore, collapsedScore) > 0);
 });

@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   acquire-admit-train:
-    name: Acquire, rights-check, weak-label, and train six Wikisource works
+    name: Acquire, rights-check, weak-label, and train three Wikisource works from five page fragments
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -58,8 +58,8 @@ jobs:
         run: |
           node 2/scripts/prepare-wikisource-training-corpus.mjs \
             --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
-            --dataset-version 2026-12-08-wikisource-six-language-seed \
-            --min-code-points 120 --delay-ms 1500 --max-pages 6 \
+            --dataset-version 2026-12-08-es-cs-uk-wikisource-5-pages \
+            --min-code-points 120 --delay-ms 1500 --max-pages 5 \
             > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"
 
       - name: Verify acquisition counts, exact release, and private raw-text boundary
@@ -70,8 +70,8 @@ jobs:
           import { readFile, stat } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
-          if (report.datasetVersion !== "2026-12-08-wikisource-six-language-seed" || report.pagesPrepared !== 6 || report.languageCount !== 6) throw new Error("Expected six exact pinned works in six base languages");
-          if (report.licenseCounts?.["cc-by-sa-4.0"] !== 6) throw new Error("Expected six CC BY-SA 4.0 transcription layers");
+          if (report.datasetVersion !== "2026-12-08-es-cs-uk-wikisource-5-pages" || report.pagesPrepared !== 5 || report.languageCount !== 3) throw new Error("Expected five exact pinned page fragments in three base languages");
+          if (report.licenseCounts?.["cc-by-sa-4.0"] !== 5) throw new Error("Expected six CC BY-SA 4.0 transcription layers");
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false || report.privacy?.individualHashesIncluded !== false) throw new Error("Acquisition report contains private source data");
           const rawPath = "2/.private-training-corpus/" + report.output;
           const raw = await stat(rawPath);
@@ -91,7 +91,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
-          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 6 || report.works !== 6 || report.assignmentsBySplit.train !== 6 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0) throw new Error("Sequence manifest did not pass per-work checks");
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 5 || report.works !== 3 || report.assignmentsBySplit.train !== 3 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0) throw new Error("Sequence manifest did not pass per-work checks");
           console.log(JSON.stringify(report));
           NODE
 
@@ -107,7 +107,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
-          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 6 || report.works !== 6 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
+          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 5 || report.works !== 3 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
           for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) if (!report.tasks?.[task]) throw new Error("External package missing task " + task);
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examples:report.examples,tasks:report.tasks,labels:report.labels,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
@@ -127,7 +127,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
-          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount !== 6 || report.externalEvaluationExamples !== 0 || report.externalSourceManifests?.length !== 6) throw new Error("External train-only source accounting is inconsistent");
+          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount !== 3 || report.externalEvaluationExamples !== 0 || report.externalSourceManifests?.length !== 3) throw new Error("External train-only source accounting is inconsistent");
           if (report.externalExamplesBySplit?.train !== report.externalExamples || report.externalExamplesBySplit?.calibration !== 0 || report.externalExamplesBySplit?.test !== 0) throw new Error("External works must remain train-only.");
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training must not claim gold or production readiness");
           if (!report.externalSourceManifests.every(source => source.textLicenseId === "cc-by-sa-4.0" && source.attributionRequired === true && source.attributionText?.includes("https://creativecommons.org/licenses/by-sa/4.0/") && source.jurisdiction?.includes("Brazil") && source.provider?.toLowerCase().includes("wikisource") && source.rightsLayers?.some(layer => layer.layer === "underlying-work") && source.rightsLayers?.some(layer => layer.layer === "transcription") && source.rightsLayers?.some(layer => layer.layer === "annotation"))) throw new Error("CC BY-SA attribution or layered rights evidence missing from source accounting");

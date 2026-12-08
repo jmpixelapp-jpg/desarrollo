@@ -78,7 +78,7 @@ jobs:
       - name: Publish aggregate-only report
         uses: actions/upload-artifact@v4
         with:
-          name: data148-wikisource-es-cs-uk-aggregate
+          name: data148-wikisource-multilingual-aggregate
           path: 2/.private-training-corpus/wikisource-report.json
           if-no-files-found: error
           retention-days: 30

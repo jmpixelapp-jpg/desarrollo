@@ -70,7 +70,8 @@
     "inspect:pleias-shard-footer": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-footer",
     "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata",
     "acquire:aya-dataset-training": "node scripts/acquire-aya-dataset-training.mjs",
-    "acquire:oasst1-dataset-training": "node scripts/acquire-oasst1-dataset-training.mjs"
+    "acquire:oasst1-dataset-training": "node scripts/acquire-oasst1-dataset-training.mjs",
+    "acquire:heq-dataset-training": "node scripts/acquire-heq-dataset-training.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

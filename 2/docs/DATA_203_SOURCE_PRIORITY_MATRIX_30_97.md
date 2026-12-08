@@ -1,7 +1,7 @@
 # DATA-203 — matriz accionable de brechas de fuentes 30/97
 
 **Fecha:** 2026-12-08  
-**Estado:** implementación inicial; pendiente de ejecución CI en esta rama.
+**Estado:** implementación validada por workflow dedicado; integración general de Área 2–3 en curso.
 
 ## Objetivo
 
@@ -40,3 +40,17 @@ La cola se ordena por prioridad y código base, y agrega candidatos Common Voice
 ## Próximo paso
 
 Usar la cola para seleccionar lotes Common Voice pequeños dentro de los límites del importador, adquirirlos con `MDC_API_KEY` en el workflow privado y actualizar la matriz únicamente desde recibos verificados. En paralelo, ampliar fuentes narrativas licenciadas para `cs` y `uk`.
+
+
+## Ejecución CI — 2026-12-08
+
+- Workflow DATA-203 #48081186040: **success**.
+- Pruebas específicas: **3/3 pass**.
+- Matriz 30/97 generada y validada; artifact agregado #16177507080, 2.946 bytes, retención hasta 2027-01-07.
+- MASSIVE: 29 tags objetivo con locale exacto de clasificación de intención; no equivale a comprensión narrativa.
+- Common Voice v27: 33 candidatos exactos en catálogo, **0 descargados y 0 importados** en esta ejecución.
+- Tatoeba: 20 idiomas representados, 10 ausentes; los registros no demuestran cobertura regional.
+- Sin evidencia exacta de locale de clasificación de intención: 68/97 tags.
+- Prioridad calculada: cs=P0; uk=P1; el/fa/id/ko/ro/ta/th/tr/ur/vi=P2.
+
+La generación del informe terminó correctamente. La adquisición Common Voice sigue siendo un paso privado separado que requiere el secreto MDC_API_KEY y un lote de tags autorizado por el importador; no se cuenta como realizado en este workflow.

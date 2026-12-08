@@ -2,7 +2,7 @@
 
 **Fecha:** 8 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** adquisición y entrenamiento estadístico privado completados en CI #47957945197 SUCCESS; reporte agregado retenido y staging/modelo temporal eliminados.
+**Estado:** adquisición, pruebas enfocadas y entrenamiento estadístico privado completados en CI #47958519373 SUCCESS; reporte agregado retenido y staging/modelo temporal eliminados.
 
 ## Fuente y licencia
 
@@ -45,14 +45,14 @@ El importador proyecta únicamente título, colección Geektime, pregunta, prime
 
 ## Adquisición y entrenamiento real verificados
 
-**Workflow:** [#47957945197](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47957945197) — **SUCCESS**.
+**Workflow final con pruebas:** [#47958519373](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47958519373) — **SUCCESS**. El job ejecutó primero los cuatro tests específicos de HeQ; todos pasaron antes de adquirir y entrenar.
 
 - Fuente descargada: 14.245.767 bytes; SHA-256 coincide exactamente con el pin.
 - Subconjunto Geektime: 2.317 artículos, 13.622 preguntas; 9.667 answerable aceptadas, 3.955 unanswerable excluidas.
 - Preparación: 9.667 pares aceptados; 0 rechazados; 0 duplicados. Solo idioma base he.
 - Perfil: 8.701 documentos de entrenamiento + 965 holdout; idioma entrenado he; 0 idiomas de bajo volumen.
 - La evaluación de identificación de idioma devolvió `insufficient-trained-language-profiles` y accuracy null porque este perfil contiene un solo idioma y no hay perfiles competidores. No es un fallo de adquisición ni una métrica de QA.
-- Artefacto agregado: [16122091197](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47957945197). El workflow eliminó JSONL, atribuciones y perfil temporal después de publicarlo.
+- Artefacto agregado: [16121597950](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47958519373). El workflow eliminó JSONL, atribuciones y perfil temporal después de publicarlo.
 - Reporte agregado conjunto Aya/OASST1/HeQ: [data184-data186-data189-profile-training-2026-12-08.json](../reports/data184-data186-data189-profile-training-2026-12-08.json).
 
 ## Uso y límites

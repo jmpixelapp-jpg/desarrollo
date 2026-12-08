@@ -69,8 +69,10 @@ export function validateNeuralFeedRows(rows,catalogOrPairs) {
     const row=rows[i], line=i+1;
     if (!obj(row) || row.schemaVersion!=="data30-neural-feed-example/1.0.0" || !obj(row.example) || !obj(row.evidence) || !obj(row.annotationProvenance)) fail("línea "+line+": envelope/schema/evidence/anotación inválidos.");
     const e=row.example,p=e.provenance,a=row.annotationProvenance,v=row.evidence;
-    for (const [value,name] of [[e.id,"id"],[e.text,"text"],[e.label,"label"],[e.language,"language"],[e.variant,"variant"]]) if (!str(value)) fail("línea "+line+": "+name+" vacío/no canónico.");
-    if (name==="text" && value.length>16384) fail("línea "+line+": text supera el límite de 16.384 unidades UTF-16 del motor.");
+    for (const [value,name] of [[e.id,"id"],[e.text,"text"],[e.label,"label"],[e.language,"language"],[e.variant,"variant"]]) {
+      if (!str(value)) fail("línea "+line+": "+name+" vacío/no canónico.");
+      if (name==="text" && value.length>16384) fail("línea "+line+": text supera el límite de 16.384 unidades UTF-16 del motor.");
+    }
     if (ids.has(e.id)) fail("línea "+line+": id duplicado."); ids.add(e.id);
     if (!TASKS.includes(e.task)) fail("línea "+line+": tarea no admitida.");
     if (!pairs.has(e.language+"|"+e.variant)) fail("línea "+line+": par idioma-variante no registrado.");

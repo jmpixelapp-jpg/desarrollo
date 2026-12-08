@@ -23,6 +23,7 @@ EXPECTED_COLUMNS = {
     "identifier", "collection", "license", "date", "title",
     "creator", "language", "text",
 }
+OPTIONAL_METADATA_COLUMNS = {"open_type", "language_type", "curator"}
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 CHUNK_SUFFIX_RE = re.compile(r"#chunk\d+$", re.IGNORECASE)
 
@@ -56,12 +57,13 @@ def audit_parquet(path: Path, expected_sha256: str, revision: str, batch_size: i
     if missing:
         raise ValueError("missing required Parquet columns: " + ", ".join(missing))
 
+    selected_columns = sorted(EXPECTED_COLUMNS | (OPTIONAL_METADATA_COLUMNS & columns))
     accepted = Counter()
     rejected = Counter()
     documents: dict[str, dict] = {}
     rows_seen = 0
     text_codepoints = 0
-    for batch in parquet.iter_batches(batch_size=batch_size, columns=sorted(EXPECTED_COLUMNS)):
+    for batch in parquet.iter_batches(batch_size=batch_size, columns=selected_columns):
         for row in batch.to_pylist():
             rows_seen += 1
             language = str(row.get("language") or "").strip().casefold()
@@ -91,6 +93,9 @@ def audit_parquet(path: Path, expected_sha256: str, revision: str, batch_size: i
                 "title": title,
                 "creator": str(row.get("creator") or "").strip() or None,
                 "collection": str(row.get("collection") or "").strip() or None,
+                "openType": str(row.get("open_type") or "").strip() or None,
+                "languageType": str(row.get("language_type") or "").strip() or None,
+                "curator": str(row.get("curator") or "").strip() or None,
                 "language": "Japanese",
                 "license": "Public Domain",
                 "date": row.get("date"),

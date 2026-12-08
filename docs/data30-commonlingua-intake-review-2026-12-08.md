@@ -175,3 +175,17 @@ Fuentes oficiales consultadas:
 - Ficha y README: https://huggingface.co/datasets/PleIAs/Japanese-PD
 - Vista de archivo: https://huggingface.co/datasets/PleIAs/Japanese-PD/blob/main/japan_pd_029.parquet
 - Búsqueda del dataset y archivos: https://huggingface.co/datasets/PleIAs/Japanese-PD/tree/main
+
+
+## 11. Adaptador Japanese-PD: corrección CI verificada — 2026-12-08
+
+La PR #512 (`DATA-30: add streaming Japanese-PD Parquet admission adapter`) recibió una corrección después de que su primer workflow fallara al importar `scripts.audit_japanese_pd_parquet` durante `unittest discover`. El problema era que el runner ejecutaba desde la raíz del repositorio y no tenía `1/` en `sys.path`.
+
+- Corrección: añadir explícitamente `Path(__file__).resolve().parents[1]` al inicio de `1/tests/test_japanese_pd_parquet.py`.
+- Commit correctivo: `f9ee798e42a31bb8e8aeeafeefe402079176251c`.
+- Workflow `DATA-30 Japanese-PD adapter tests`, run `47967237218`, job `parquet-adapter`: **completed / success**.
+- Instalación fijada `pyarrow==23.0.1`: correcta.
+- Pruebas sintéticas del adaptador: correctas; cubren filtros de idioma/licencia, agrupación de fragmentos por obra, hash incorrecto y rechazo de revisión abreviada.
+- La PR #512 permanece abierta y en draft. El CI valida el código y fixtures sintéticos, no valida el corpus real.
+
+**Límite operativo sin cambios:** no se descargó `japan_pd_029.parquet`, no se incorporó Japanese-PD a la allowlist y no se ejecutó entrenamiento con ese corpus. Sigue pendiente obtener el SHA completo de la revisión Hugging Face, descargar solo el shard aprobado, verificar SHA-256 real y calidad OCR/duplicados/procedencia por obra, y conectar el texto validado al pipeline de entrenamiento privado.

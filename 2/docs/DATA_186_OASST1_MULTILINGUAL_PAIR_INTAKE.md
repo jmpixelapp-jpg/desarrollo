@@ -42,7 +42,7 @@ El Parquet proyecta solo `message_id`, `parent_id`, `text`, `role`, `lang`, `rev
 
 ## Uso y límites
 
-OASST1 es Apache-2.0 y queda aprobado solo como material auxiliar de entrenamiento DATA-30 con atribución. No se incorpora al inventario de escritos originales ni al producto. La política específica de RUNTIME-30 no admite actualmente Apache-2.0; por tanto, no se transfiere al motor neuronal RUNTIME-30 ni se afirma que el motor haya aprendido de OASST1. La salida privada no es un checkpoint ni prueba de entrenamiento.
+OASST1 es Apache-2.0 y queda aprobado solo como material auxiliar de entrenamiento DATA-30 con atribución. El entrenador propio de perfiles de n-gramas de caracteres ahora valida cada par y conserva el límite de licencia/privacidad antes de crear un perfil estadístico provisional. Ese perfil no es un modelo neuronal ni aprende la relación semántica pregunta-respuesta. No se incorpora al inventario de escritos originales ni al producto. La política específica de RUNTIME-30 no admite Apache-2.0; por tanto, no se transfiere al motor neuronal RUNTIME-30. El workflow de entrenamiento privado y su recibo están añadidos y esperan CI.
 
 ## Validación real — workflow #47949116584
 

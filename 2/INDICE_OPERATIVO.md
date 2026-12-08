@@ -1,3 +1,9 @@
+## DATA-188 — consumidor de pares y entrenamiento auxiliar privado
+- Se añadieron validadores de frontera para los pares Aya/OASST1 y se amplió el trainer de perfiles para aceptar cada fuente por separado, con revisión/versión, Apache-2.0, atribución y privacidad revalidadas.
+- Los workflows ahora adquieren los pares, entrenan perfiles de n-gramas de caracteres y publican únicamente el reporte agregado; JSONL y perfil se eliminan al finalizar. CI de este nuevo consumidor pendiente.
+- **Límite:** perfil estadístico superficial, no modelo neuronal ni aprendizaje semántico pregunta-respuesta; no entra en RUNTIME-30 ni en el producto.
+- Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
+
 ## DATA-186 — OASST1, corpus de pares humanos en preparación
 - Workflow #47949116584 SUCCESS: 49.176 pares OASST1 preparados en 19/30 idiomas; aporta cs (7) pero no he/no/ro. Unión auxiliar Aya+OASST1 27/30; faltan he/no/ro. pt-BR 708 y uk-UA 314 explícitos. No se entrenó RUNTIME-30.
 - [Ficha DATA-186](docs/DATA_186_OASST1_MULTILINGUAL_PAIR_INTAKE.md).

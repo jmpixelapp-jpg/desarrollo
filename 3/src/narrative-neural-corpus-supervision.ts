@@ -122,6 +122,9 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
   }
 
   const totalCalibration = plans.reduce((sum, plan) => sum + plan.remaining, 0);
+  if (pool.length === 0 || totalCalibration === 0) {
+    throw new RangeError("Se requieren documentos de desarrollo/calibración para estratificar.");
+  }
   const totalPositive = Object.fromEntries(TASKS.map(task => [
     task, pool.filter(document => typeof document.text === "string" && hasSignal(task, document.text)).length
   ])) as Record<NarrativeNeuralTask, number>;

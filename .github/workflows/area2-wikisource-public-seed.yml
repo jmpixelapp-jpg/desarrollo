@@ -56,21 +56,13 @@ jobs:
         env:
           MOT_RAW: .private-training-corpus/mot-voa-news/v1.11/raw-training.jsonl
           MOT_ACQUISITION_REPORT: ${{ runner.temp }}/mot-acquisition-report.json
-        run: |
-          python3 scripts/acquire-mot-public-domain-news.py \
-            --languages "bn,el,fr,ko,th" \
-            --output "$MOT_RAW" \
-            --report "$MOT_ACQUISITION_REPORT"
+        run: python3 scripts/acquire-mot-public-domain-news.py --languages "bn,el,fr,ko,th" --output "$MOT_RAW" --report "$MOT_ACQUISITION_REPORT"
       - name: Prepare CC BY records and train private MOT auxiliary profiles
         env:
           MOT_RAW: .private-training-corpus/mot-voa-news/v1.11/raw-training.jsonl
           MOT_ACQUISITION_REPORT: ${{ runner.temp }}/mot-acquisition-report.json
           MOT_TRAINING_REPORT: ${{ runner.temp }}/mot-training-report.json
-        run: |
-          node scripts/train-mot-voa-profiles.mjs \
-            --input "$MOT_RAW" \
-            --acquisition-report "$MOT_ACQUISITION_REPORT" \
-            --report-output "$MOT_TRAINING_REPORT"
+        run: node scripts/train-mot-voa-profiles.mjs --input "$MOT_RAW" --acquisition-report "$MOT_ACQUISITION_REPORT" --report-output "$MOT_TRAINING_REPORT"
       - name: Publish aggregate-only MOT acquisition and training report
         uses: actions/upload-artifact@v4
         with:

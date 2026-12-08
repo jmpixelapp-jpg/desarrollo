@@ -3,9 +3,8 @@
  * DATA-148 — adquisición auxiliar de obras Wikisource con licencia por obra.
  *
  * La salida queda en .private-training-corpus; nunca entra en DATA-30 propio.
- * El manifiesto debe declarar y referenciar la revisión de derechos por obra y
- * jurisdicción. Admite revisión asistida por IA con evidencia, sin presentarla
- * como revisión humana independiente ni certificación legal. El programa conserva la atestación, pero no verifica
+ * Un manifiesto humano debe declarar y referenciar la revisión de derechos por
+ * obra y jurisdicción. El programa conserva esa atestación, pero no verifica
  * identidad, competencia jurídica ni exactitud de la licencia declarada.
  */
 import { createHash } from "node:crypto";
@@ -48,13 +47,13 @@ export function validateWikisourceSourceAuthorization(registry) {
   const requiredPhrases = [
     "exact Wikisource edition declared per page and mapped to the target base language",
     "per-work license evidence URL",
-    "per-work rights review by jurisdiction with human or assistant-AI evidence review",
+    "human rights review by jurisdiction",
     "reviewer reference and review date",
     "MediaWiki page ID, revision ID and transcription-license ID pinned in the reviewed manifest and matched against API metadata before HTML retrieval",
     "source URL and SHA-256 of extracted text",
     "transcription license reported by the MediaWiki page API",
     "one exact 30/97 target languageTag for every prepared page",
-    "for regional tags, a separate per-work variant review for the exact target tag with reviewer reference, method, date and HTTPS evidence; assistant-AI review is permitted with explicit non-human assurance"
+    "for regional tags, a separate per-work human native-language variant review with reviewer reference, method, date and HTTPS evidence"
   ];
   if (registry?.schemaVersion !== "1.0.0" ||
       registry?.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES" ||
@@ -296,13 +295,20 @@ async function readResponseText(response, maxBytes, label) {
   if (Buffer.byteLength(text, "utf8") > maxBytes) fail(label + " supera el límite de bytes.");
   return text;
 }
-function apiUrl(languageTag, pageTitle, representation) {
-  const host = languageTag + ".wikisource.org";
-  return new URL("/w/rest.php/v1/page/" + encodeURIComponent(pageTitle) + "/" + representation, "https://" + host).toString();
+function encodeWikisourceTitlePath(pageTitle) {
+  return pageTitle.replace(/ /gu, "_").split("/").map(segment => encodeURIComponent(segment)).join("/");
+}
+function apiUrl(languageTag, pageTitle) {
+  const url = new URL("/w/api.php", "https://" + languageTag + ".wikisource.org");
+  url.search = new URLSearchParams({
+    action: "query", format: "json", formatversion: "2", titles: pageTitle,
+    prop: "info|revisions", inprop: "url", rvprop: "ids|timestamp", rvlimit: "1",
+    meta: "siteinfo", siprop: "general|rightsinfo"
+  }).toString();
+  return url.toString();
 }
 function sourcePageUrl(languageTag, pageTitle) {
-  const encoded = encodeURIComponent(pageTitle.replace(/ /gu, "_"));
-  return "https://" + languageTag + ".wikisource.org/wiki/" + encoded;
+  return "https://" + languageTag + ".wikisource.org/wiki/" + encodeWikisourceTitlePath(pageTitle);
 }
 function revisionHtmlUrl(languageTag, revisionId) {
   const host = languageTag + ".wikisource.org";
@@ -314,7 +320,9 @@ function platformLicenseInfo(metadataLicense) {
   let url;
   try { url = new URL(metadataLicense.url, "https://creativecommons.org"); } catch { return null; }
   if (url.protocol !== "https:" || url.hostname !== "creativecommons.org") return null;
-  const path = url.pathname.replace(/\/deed\.[a-z-]+$/iu, "").replace(/\/+$/u, "");
+  const path = url.pathname
+    .replace(/\/deed\.[a-z-]+$/iu, "")
+    .replace(/\/+$/u, "");
   const licenses = new Map([
     ["/licenses/by-sa/4.0", "cc-by-sa-4.0"],
     ["/licenses/by-sa/3.0", "cc-by-sa-3.0"],
@@ -327,6 +335,18 @@ function platformLicenseInfo(metadataLicense) {
 }
 
 function validatePageMetadata(metadata, spec, index) {
+  const actionPage = metadata?.query?.pages?.[0];
+  const actionRevision = actionPage?.revisions?.[0];
+  const actionRights = metadata?.query?.rightsinfo;
+  if (actionPage && actionRevision && actionRights) {
+    metadata = {
+      id: actionPage.pageid,
+      title: actionPage.title,
+      latest: { id: actionRevision.revid, timestamp: actionRevision.timestamp },
+      content_model: actionPage.contentmodel,
+      license: { title: actionRights.text, url: actionRights.url }
+    };
+  }
   const license = platformLicenseInfo(metadata?.license);
   if (!isPlainRecord(metadata) || !Number.isSafeInteger(metadata.id) || metadata.id <= 0 ||
       typeof metadata.title !== "string" || !metadata.title.trim() ||
@@ -400,10 +420,10 @@ export async function prepareWikisourceTrainingCorpus({
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
-    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
+    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(30_000)
     });
     assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");
@@ -562,7 +582,7 @@ export async function prepareWikisourceTrainingCorpus({
     byLanguage,
     byTargetTag,
     regionalVariantCoverage: {
-      status: "exact-tag-per-work-human-attestation",
+      status: "exact-tag-per-work-human-or-assistant-ai-evidence-review",
       targetTagCount: catalog.targets.length,
       representedTargetTagCount: representedTargetTags.length,
       representedTargetTags: representedTargetTags.sort(),
@@ -606,7 +626,7 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write(
       "DATA-148 Wikisource — solo entrenamiento externo auxiliar\n" +
       "--manifest ./wikisource-reviewed-pages.json --dataset-version SNAPSHOT [--min-code-points 120] [--delay-ms 1000]\n" +
-      "Cada obra exige licencia, revisión humana y pin exacto de pageId, revisionId y licencia de transcripción. No modifica DATA-30.\n"
+      "Cada obra requiere revisión de derechos humana o asistida por IA con evidencia y pin exacto de pageId, revisionId y licencia de transcripción. No modifica DATA-30.\n"
     );
     return null;
   }

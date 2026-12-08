@@ -1,0 +1,80 @@
+name: DATA-148 — assistant-reviewed public Wikisource seed
+
+on:
+  push:
+    branches:
+      - main
+      - feature/area2-wikisource-ai-seed-mainline-20261208
+    paths:
+      - ".github/workflows/area2-wikisource-ai-reviewed-seed.yml"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-wikisource-ai-reviewed-seed-mainline
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22 # Revalidate test fixture newline repair and public acquisition
+    defaults:
+      run:
+        working-directory: 2
+    steps:
+      - name: Checkout public project
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Create private ephemeral staging
+        run: |
+          mkdir -p .private-training-corpus
+          chmod 700 .private-training-corpus
+      - name: Verify public MediaWiki metadata and pinned revision endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_%281842%29%2FTomo_I&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general%7Crightsinfo"
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const data = JSON.parse(await readFile('/tmp/wikisource-metadata.json','utf8'));
+          const page = data.query?.pages?.[0];
+          const revision = page?.revisions?.[0];
+          const rights = data.query?.rightsinfo;
+          console.log(JSON.stringify({pageId:page?.pageid,title:page?.title,revisionId:revision?.revid,timestamp:revision?.timestamp,contentModel:page?.contentmodel,rightsText:rights?.text,rightsUrl:rights?.url},null,2));
+          if (page?.pageid !== 130629 || revision?.revid !== 1264639) throw new Error('Pinned Wikisource page/revision changed; stop for AI re-review');
+          if (!rights?.url?.includes('creativecommons.org/licenses/by-sa/4.0')) throw new Error('Unexpected transcription license; stop for AI re-review');
+          NODE
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"
+          test -s /tmp/wikisource-revision.html
+      - name: Acquire exact pinned Spanish Wikisource revision after assistant rights review
+        run: |
+          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 1 > .private-training-corpus/wikisource-report.json
+      - name: Show aggregate acquisition report (no text)
+        run: cat .private-training-corpus/wikisource-report.json
+      - name: Verify one real Spanish document and private text boundary
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, stat } from 'node:fs/promises';
+          const report = JSON.parse(await readFile('.private-training-corpus/wikisource-report.json','utf8'));
+          if (report.pagesPrepared !== 1 || report.languageCount !== 1 || report.byLanguage.es !== 1) throw new Error('Expected one prepared Spanish Wikisource page');
+          if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
+          const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl');
+          if (prepared.size <= 0) throw new Error('Prepared text file is empty');
+          if (report.privacy.sourceTextIncluded !== false || report.privacy.individualDocumentIdsIncluded !== false || report.privacy.individualHashesIncluded !== false) throw new Error('Private text leaked into aggregate report');
+          console.log(JSON.stringify({status:report.status,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:prepared.size,output:report.output},null,2));
+          NODE
+      - name: Publish aggregate-only acquisition report
+        uses: actions/upload-artifact@v4
+        with:
+          name: data148-wikisource-es-cervantes-1842-aggregate
+          path: 2/.private-training-corpus/wikisource-report.json
+          if-no-files-found: error
+          retention-days: 30

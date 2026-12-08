@@ -4,9 +4,27 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  prepareLitBankNeuralPackage
+  prepareLitBankNeuralPackage,
+  parseLitBankQuotationAttributions
 } from "../scripts/prepare-litbank-neural-package.mjs";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/index.js";
+
+test("rejects quotation speakers that are not verified person coreference clusters", () => {
+  const text = "“Hello.”";
+  const valid = "QUOTE\\tQ1\\t0\\t0\\t0\\t0\\t“Hello.”\\nATTRIB\\tQ1\\tAlice-1";
+  const parsed = parseLitBankQuotationAttributions(valid, text, new Set(["Alice-1"]));
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].speakerId, "Alice-1");
+  const unknown = valid.replace("Alice-1", "Unknown-99");
+  assert.throws(
+    () => parseLitBankQuotationAttributions(unknown, text, new Set(["Alice-1"])),
+    /cluster de personaje verificado/u
+  );
+  assert.throws(
+    () => parseLitBankQuotationAttributions(valid, text, new Set()),
+    /clusters de personajes verificados/u
+  );
+});
 
 test("prepares private train-only examples from pinned, rights-reviewed LitBank annotations", async()=>{
   const directory=await mkdtemp(path.join(os.tmpdir(),"comprension30-litbank-"));

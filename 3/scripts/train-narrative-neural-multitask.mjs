@@ -139,16 +139,23 @@ for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.spli
 const model=engine.exportArtifact();
 const positiveRecallByTask=Object.fromEntries(tasks.map(task=>{
   const positive=metrics.byTask[task]?.byLabel["signal-present"];
+  const taskMetrics=metrics.byTask[task];
+  const majorityBaselineAccuracy=Math.max(...Object.values(taskMetrics.byLabel).map(item=>item.support))/taskMetrics.examples;
   return [task,{support:positive?.support??0,predicted:positive?.predicted??0,
-    truePositive:positive?.truePositive??0,recall:positive?.recall??null}];
+    truePositive:positive?.truePositive??0,recall:positive?.recall??null,
+    modelAccuracy:taskMetrics.accuracy,majorityBaselineAccuracy,
+    accuracyGainVsMajorityBaseline:taskMetrics.accuracy-majorityBaselineAccuracy,
+    macroF1:taskMetrics.macroF1,balancedAccuracy:taskMetrics.balancedAccuracy}];
 }));
 const failedPositiveRecallTasks=tasks.filter(task=>{
   const item=positiveRecallByTask[task];
-  return item.support>0&&(item.predicted===0||item.truePositive===0||item.recall===0);
+  return item.support>0&&(item.predicted===0||item.truePositive===0||item.recall===0||
+    item.accuracyGainVsMajorityBaseline<=0);
 });
 const positiveRecallQualityGate=Object.freeze({
   status:failedPositiveRecallTasks.length?"failed":"passed",
   minimumPositiveRecallExclusive:0,
+  minimumAccuracyGainOverMajorityBaselineExclusive:0,
   failedTasks:failedPositiveRecallTasks,
   byTask:positiveRecallByTask
 });
@@ -241,7 +248,7 @@ console.log(JSON.stringify({
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage
 },null,2));
 if(failedPositiveRecallTasks.length){
-  process.stderr.write("QUALITY GATE FAILED: no positive true positives for tasks: "+
+  process.stderr.write("QUALITY GATE FAILED: zero positive true positives or no gain over majority baseline for tasks: "+
     failedPositiveRecallTasks.join(", ")+". The checkpoint is research-only; improve supervision before acceptance.\\n");
   process.exitCode=10;
 }

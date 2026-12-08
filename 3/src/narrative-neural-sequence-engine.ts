@@ -987,11 +987,14 @@ export class NarrativeNeuralSequenceEngine {
     previousState?:NarrativeNeuralSequenceMemoryState):Readonly<{
       predictions:Readonly<Record<NarrativeNeuralTask,NarrativeNeuralSequencePrediction>>;
       memoryState?:NarrativeNeuralSequenceMemoryState;
+      evidenceWindows?:number;
+      aggregation?:"global-plus-window-max-v1";
     }>{
     const policy=this.#artifact.training.inferencePolicy;
     if(policy){
       const pooled=this.predictAllForDocumentWithEvidencePooling(text,language,variant,threshold,previousState,policy);
-      return Object.freeze({predictions:pooled.predictions,...(pooled.memoryState?{memoryState:pooled.memoryState}:{})});
+      return Object.freeze({predictions:pooled.predictions,...(pooled.memoryState?{memoryState:pooled.memoryState}:{}),
+        evidenceWindows:pooled.evidenceWindows,aggregation:pooled.aggregation});
     }
     invariant(typeof text==="string"&&text.trim().length>0&&
       text.length<=NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS,"Texto de inferencia vacío o demasiado largo.");

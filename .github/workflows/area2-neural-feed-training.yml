@@ -1,0 +1,104 @@
+name: DATA-30 — export and train COMPRENSIÓN-30 from DATA-30 feed
+
+on:
+  push:
+    branches:
+      - feature/data30-neural-feed-contract-20261208
+    paths:
+      - "2/scripts/prepare-litbank-neural-feed-input.mjs"
+      - "2/scripts/export-neural-training-feed.mjs"
+      - "2/tests/prepare-litbank-neural-feed-input.test.mjs"
+      - "2/data/external-litbank/**"
+      - "2/data/original-written-corpus-30/**"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - ".github/workflows/area2-neural-feed-training.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/scripts/prepare-litbank-neural-feed-input.mjs"
+      - "2/scripts/export-neural-training-feed.mjs"
+      - "2/tests/prepare-litbank-neural-feed-input.test.mjs"
+      - "2/data/external-litbank/**"
+      - "2/data/original-written-corpus-30/**"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - ".github/workflows/area2-neural-feed-training.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-feed-neural-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install COMPRENSIÓN-30 TypeScript dependency
+        working-directory: 3
+        run: npm install --no-audit --no-fund
+      - name: Build and run COMPRENSIÓN-30 tests
+        working-directory: 3
+        run: npm test
+      - name: Validate DATA-30 feed regressions
+        run: node --test 2/tests/export-neural-training-feed.test.mjs 2/tests/prepare-litbank-neural-feed-input.test.mjs
+      - name: Prepare source-annotated LitBank data through DATA-30
+        run: node 2/scripts/prepare-litbank-neural-feed-input.mjs --output 2/.private-training-corpus/litbank-neural-feed-input.jsonl
+      - name: Export the strict neural contract through DATA-30
+        run: node 2/scripts/export-neural-training-feed.mjs --input 2/.private-training-corpus/litbank-neural-feed-input.jsonl --output 2/.private-training-corpus/litbank-neural-feed
+      - name: Move ephemeral training package outside the repository
+        run: install -m 600 2/.private-training-corpus/litbank-neural-feed/narrative-neural-examples.jsonl "$RUNNER_TEMP/data30-neural-feed.jsonl"
+      - name: Train, calibrate and evaluate the recurrent model with the DATA-30 feed
+        env:
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/data30-neural-feed.jsonl
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/data30-neural-artifacts
+        run: node 3/scripts/train-narrative-neural-multitask.mjs
+      - name: Verify actual training provenance and report diagnostics
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile } from 'node:fs/promises';
+          const path = process.env.RUNNER_TEMP + '/data30-neural-artifacts/comprension30-neural-training-report.json';
+          const report = JSON.parse(await readFile(path, 'utf8'));
+          assert.equal(report.externalExamples, 298);
+          assert.equal(report.externalSourceCount, 1);
+          assert.equal(report.externalWorkCount, 1);
+          assert.equal(report.externalExamplesBySplit.train, 298);
+          assert.equal(report.externalEvaluationExamples, 0);
+          assert.equal(report.trainingCoverage.languages, 30);
+          assert.equal(report.trainingCoverage.variants, 97);
+          assert.equal(report.evaluationCoverage.languages, 30);
+          assert.equal(report.evaluationCoverage.variants, 97);
+          console.log(JSON.stringify({
+            status: 'trained-with-weak-label-diagnostics-not-production-approval',
+            model: report.model,
+            examples: report.trainingExamples,
+            calibrationExamples: report.calibrationExamples,
+            evaluationExamples: report.evaluationExamples,
+            externalExamples: report.externalExamples,
+            trainingCoverage: report.trainingCoverage.coveragePercent,
+            calibrationCoverage: report.calibrationCoverage.coveragePercent,
+            evaluationCoverage: report.evaluationCoverage.coveragePercent,
+            evaluationAccuracyWeakLabels: report.evaluationAccuracyWeakLabels,
+            evaluationByTaskWeakLabels: report.evaluationByTaskWeakLabels,
+            limitations: report.limitations
+          }, null, 2));
+          NODE
+      - name: Publish aggregate report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-feed-comprension30-neural-report
+          path: ${{ runner.temp }}/data30-neural-artifacts/comprension30-neural-training-report.json
+          if-no-files-found: error
+          retention-days: 14

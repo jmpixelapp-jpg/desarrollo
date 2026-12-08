@@ -448,6 +448,24 @@ test("DATA-148 bloquea una licencia de transcripción ausente o no reconocida po
   assert.equal(calls.length, 1);
 });
 
+test("DATA-148 normalizes localized CC BY-SA 4.0 rightsinfo URL", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-cc-by-sa-4-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec()]);
+  const { fetchImpl } = createFetch({
+    metadataLicense: {
+      title: "Creative Commons Attribution-ShareAlike 4.0 International",
+      url: "https://creativecommons.org/licenses/by-sa/4.0/deed.es"
+    }
+  });
+  const report = await prepareWikisourceTrainingCorpus({
+    manifestPath, datasetVersion: "2026-12-08", outputRoot: join(root, "private"),
+    catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+  });
+  assert.equal(report.pagesPrepared, 1);
+  assert.equal(report.licenseCounts["cc-by-sa-4.0"], 1);
+});
+
 test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por MediaWiki", async t => {
   const root = await mkdtemp(join(tmpdir(), "data148-cc-by-sa-3-"));
   t.after(() => rm(root, { recursive: true, force: true }));

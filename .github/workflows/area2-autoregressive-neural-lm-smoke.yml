@@ -9,7 +9,6 @@ on:
       - "2/tests/neural-character-language-model.test.mjs"
       - "2/data/original-written-corpus-30/**"
       - "3/src/narrative-neural-corpus-supervision.ts"
-      - ".github/workflows/area2-autoregressive-neural-lm-smoke.yml"
   push:
     branches: [main]
     paths:

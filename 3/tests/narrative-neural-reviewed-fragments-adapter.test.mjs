@@ -102,7 +102,7 @@ test("keeps private fragments and reports outside the repository and never copie
     const sequence=path.join(root,"sequence-manifest.json");
     const output=path.join(root,"narrative-package.jsonl");
     const report=path.join(root,"adapter-report.json");
-    await writeFile(input,records.map(item=>JSON.stringify(item)).join("\\n")+"\\n",{mode:0o600});
+    await writeFile(input,records.map(item=>JSON.stringify(item)).join("\n")+"\n",{mode:0o600});
     await writeFile(sequence,JSON.stringify(manifestValue),{mode:0o600});
     const result=await runReviewedFragmentsPreparation({inputPath:input,sequenceManifestPath:sequence,outputPath:output,reportPath:report});
     const reportText=await readFile(report,"utf8");

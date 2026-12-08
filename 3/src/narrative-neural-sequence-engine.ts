@@ -810,6 +810,45 @@ export class NarrativeNeuralSequenceEngine {
       byLanguage,byVariant,byLanguageVariant});
   }
 
+  withPosteriorCorrectionStrength(
+    strength:number,
+    trainingExamples:readonly NarrativeNeuralExample[]
+  ):NarrativeNeuralSequenceEngine{
+    invariant(Number.isFinite(strength)&&strength>=0&&strength<=1,
+      "Fuerza de corrección posterior inválida.");
+    invariant(Array.isArray(trainingExamples)&&trainingExamples.length>0,
+      "Se requieren ejemplos de entrenamiento para recalcular sus métricas.");
+    const allowedWorks=new Set(this.#artifact.trainingWorkHashes);
+    for(const example of trainingExamples){
+      validate(example,"train");
+      invariant(allowedWorks.has(workHash(example.provenance.workId)),
+        "El ajuste de corrección contiene una obra ajena al checkpoint.");
+    }
+    const continuity=buildContinuityContexts(trainingExamples);
+    const byTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
+    let correct=0;
+    for(const example of trainingExamples){
+      const text=continuity.textsById.get(example.id)??example.text;
+      const state=this.advanceMemory(text,example.language,example.variant);
+      const prediction=this.predictFromMemoryState(example.task,state,0,strength);
+      const matched=prediction.label===example.label;
+      if(matched)correct+=1;
+      const stats=byTask[example.task]??{examples:0,correct:0,accuracy:0};
+      stats.examples+=1;if(matched)stats.correct+=1;stats.accuracy=stats.correct/stats.examples;
+      byTask[example.task]=stats;
+    }
+    const artifact={
+      ...this.#artifact,
+      training:{
+        ...this.#artifact.training,
+        posteriorCorrectionStrength:strength,
+        trainingAccuracy:correct/trainingExamples.length,
+        trainingAccuracyByTask:byTask
+      }
+    } as NarrativeNeuralSequenceArtifact;
+    return new NarrativeNeuralSequenceEngine(artifact);
+  }
+
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}
 }
 

@@ -58,7 +58,7 @@ function privacyFor(manifest,assignments) {
 }
 function validateRecord(record,assignment,manifest) {
   if(!record||!safeId(record.sourceRecordId)||typeof record.text!=="string"||record.text.trim()!==record.text||
-    Array.from(record.text).length<40||!safeId(record.sourceId)||!safeId(record.title)||!safeId(record.creator)||
+    Array.from(record.text).length<40||!safeId(record.sourceId)||typeof record.title!=="string"||!record.title.trim()||typeof record.creator!=="string"||!record.creator.trim()||
     !https(record.sourceUrl)||!safeId(record.release)||!safeId(record.licenseId)||!https(record.rightsEvidenceUrl)||
     typeof record.jurisdiction!=="string"||!record.jurisdiction.trim()||!/^[a-f0-9]{64}$/u.test(record.textSha256??"")||hash(record.text)!==record.textSha256||
     !/^[a-z]{2,3}$/u.test(record.language??"")||!Array.isArray(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language])||

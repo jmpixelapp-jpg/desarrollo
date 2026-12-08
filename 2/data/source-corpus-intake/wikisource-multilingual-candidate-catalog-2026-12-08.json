@@ -527,6 +527,24 @@
       "rightsBasisSummary": "Candidate only. Thai Wikisource provides the full text of Nirat Phukhao Thong. The biographical source records that Sunthorn Phu died in 1855; the work is dated around 1830 in the source biography. The underlying work is long within Brazil's 70-years-after-death term. Exact edition/revision and transcription license must be pinned before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "no-norske-folkeeventyr-1852-1",
+      "workId": "no-norske-folkeeventyr-1852",
+      "baseLanguage": "no",
+      "languageTag": "no",
+      "sourceEdition": "no",
+      "pageTitle": "Norske Folkeeventyr (1852)/1",
+      "workTitle": "Norske Folkeeventyr (1852) — Om Askeladden, som stjal Troldets Sølvænder, Sengetæppe og Guldharpe",
+      "creator": "Peter Christen Asbjørnsen; Jørgen Moe",
+      "publicationYear": 1852,
+      "authorDeathYear": 1885,
+      "sourceWorkEvidenceUrl": "https://no.wikisource.org/wiki/Norske_Folkeeventyr_(1852)/1",
+      "authorEvidenceUrl": "https://no.wikisource.org/wiki/Forfatter:Peter_Christen_Asbj%C3%B8rnsen",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The 1852 Norwegian folk-tale collection is attributed to Peter Christen Asbjørnsen (died 1885) and Jørgen Moe (died 1882); using the later death year is conservative for the joint work. The selected story is a full text page. Its spelling is historical Dano-Norwegian, not modern Bokmål; it must be retained as a historical variant and cannot alone demonstrate modern Norwegian competence. Exact revision and transcription license must be pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

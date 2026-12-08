@@ -10,6 +10,7 @@ on:
       - "3/scripts/create-wikisource-sequence-manifest.mjs"
       - "3/scripts/prepare-narrative-neural-external-package.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/src/narrative-neural-engine.ts"
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/**"

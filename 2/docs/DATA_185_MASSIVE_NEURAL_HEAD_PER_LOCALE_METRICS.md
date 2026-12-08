@@ -1,0 +1,41 @@
+# DATA-185 — métricas de clasificación neuronal MASSIVE por locale
+
+**Fecha:** 2026-12-08  
+**Área:** DATA-30 / motor neuronal auxiliar  
+**Estado de implementación:** código integrado en `main`; pruebas unitarias añadidas; ejecución de entrenamiento real no acreditada por esta ficha.
+
+## Cambio implementado
+
+El entrenador `scripts/train-massive-intent-neural-head.mjs` ya calculaba exactitud por locale, pero no mostraba F1 macro por locale. Esto podía ocultar desequilibrios entre clases y diferencias importantes entre idiomas dentro de una evaluación global.
+
+Se añadió:
+
+- `summarizeConfusionMatrix(confusion)`, función exportada que valida la matriz y calcula precisión, recall, F1 por clase, F1 macro y número de clases activas.
+- Una matriz de confusión independiente para cada locale durante cada evaluación.
+- Campos `macroF1` y `evaluatedClasses` en `validation.byLocale` y `test.byLocale`, junto a ejemplos y exactitud.
+- Pruebas específicas para el cálculo de F1 macro con clases ausentes y para matrices mal formadas: `tests/massive-intent-neural-head.test.mjs`.
+
+## Alcance del modelo
+
+El componente actual es un MLP supervisado auxiliar de clasificación de intención, con embeddings de n-gramas de caracteres, una capa oculta y salida softmax. El entrenamiento conserva las particiones MASSIVE train/validation/test, selección de checkpoint por validación y reporte de test sin usarlo para optimización.
+
+MASSIVE 1.1 está bajo CC BY 4.0 y exige atribución. Su mapa de datos cubre 29 locales exactos y 28 idiomas base; no contiene los 30 idiomas objetivo completos. Es adecuado para intención y escenarios conversacionales con etiquetas, no para afirmar comprensión narrativa, memoria de personajes, causalidad, cronología o coherencia literaria. No se amplía su cobertura por inferencia.
+
+## Datos y privacidad
+
+El corpus preparado y los artefactos del modelo se mantienen en staging privado. No se publican utterances, identificadores de trabajadores ni juicios de anotadores. El informe conserva atribución, versión, hash del archivo de origen, particiones y métricas agregadas. La modificación no añade texto de entrenamiento al repositorio ni cambia DATA-30 propio, G-DATA-30, G-EXTRACT-30 o la admisión al runtime.
+
+## Validación y límites
+
+- Pruebas añadidas: 2 casos de regresión de la función de métricas.
+- CI posterior a estos commits: pendiente de ejecución/confirmación; no declarar tests aprobados hasta observar un workflow completado.
+- Adquisición MASSIVE real y entrenamiento del MLP: no declarados como ejecutados por esta modificación.
+- Common Voice: no se inicia descarga ni se solicita clave/API key; la vía actual del importador requiere `MDC_API_KEY`, por lo que no se usa como dependencia de esta entrega.
+
+## Próximos pasos
+
+1. Ejecutar la suite de Área 2 y corregir cualquier regresión.
+2. Ejecutar adquisición MASSIVE 1.1 desde la fuente oficial y comprobar checksum, licencia y conteos por locale.
+3. Entrenar el MLP en el entorno privado y revisar F1 macro global y por locale, recall de clases minoritarias y baseline.
+4. Añadir cabezas independientes para slots/entidades/eventos solo cuando haya corpus y etiquetas compatibles; no extrapolar las etiquetas de intención a comprensión narrativa.
+5. Ampliar corpus narrativos licenciados en los idiomas deficitarios mediante manifiestos por obra, edición, jurisdicción y tag exacto; conservar datos externos separados de originales asistidos por IA.

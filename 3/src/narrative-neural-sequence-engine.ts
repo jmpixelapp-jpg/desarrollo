@@ -743,8 +743,9 @@ export class NarrativeNeuralSequenceEngine {
         }
         predictionCache.set(cacheKey,predictions);
       }
-      const positiveProbability=predictions[example.task]!.alternatives.find(item=>item.label==="signal-present")?.probability??0;
-      scores.get(example.task)!.push({ probability: positiveProbability, positive: example.label === "signal-present" });
+      const task=example.task as NarrativeNeuralTask;
+      const positiveProbability=predictions[task]!.alternatives.find((item:{readonly label:string;readonly probability:number})=>item.label==="signal-present")?.probability??0;
+      scores.get(task)!.push({ probability: positiveProbability, positive: example.label === "signal-present" });
     }
     const selectedThresholds: Record<string, number> = { ...this.#artifact.training.positiveDecisionThresholds };
     const byTask: Record<string, {
@@ -1098,7 +1099,8 @@ export class NarrativeNeuralSequenceEngine {
         }
         predictionCache.set(cacheKey,predictions);
       }
-      const predicted=predictions[ex.task]!.label;
+      const task=ex.task as NarrativeNeuralTask;
+      const predicted=predictions[task]!.label;
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);

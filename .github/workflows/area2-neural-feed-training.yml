@@ -1,26 +1,6 @@
 name: DATA-30 — export and train COMPRENSIÓN-30 from DATA-30 feed
 
 on:
-  push:
-    branches:
-      - feature/data30-neural-feed-contract-20261208
-    paths:
-      - "2/scripts/prepare-litbank-neural-feed-input.mjs"
-      - "2/scripts/prepare-wikisource-neural-feed-input.mjs"
-      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
-      - "2/scripts/prepare-wikisource-training-corpus.mjs"
-      - "2/scripts/source-corpus-target-catalog.mjs"
-      - "2/tests/prepare-wikisource-neural-feed-input.test.mjs"
-      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
-      - "2/data/external-training-sources/registry.json"
-      - "2/scripts/export-neural-training-feed.mjs"
-      - "2/tests/prepare-litbank-neural-feed-input.test.mjs"
-      - "2/data/external-litbank/**"
-      - "2/data/original-written-corpus-30/**"
-      - "3/src/narrative-neural-sequence-engine.ts"
-      - "3/src/narrative-neural-external-package.ts"
-      - "3/scripts/train-narrative-neural-multitask.mjs"
-      - ".github/workflows/area2-neural-feed-training.yml"
   pull_request:
     branches: [main]
     paths:
@@ -32,6 +12,7 @@ on:
       - "2/scripts/export-neural-training-feed.mjs"
       - "2/tests/prepare-litbank-neural-feed-input.test.mjs"
       - "2/tests/prepare-wikisource-neural-feed-input.test.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
       - "2/data/external-litbank/**"
       - "2/data/original-written-corpus-30/**"
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"

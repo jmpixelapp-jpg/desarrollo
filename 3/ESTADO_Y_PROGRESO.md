@@ -4,7 +4,7 @@
 - La inferencia ahora utiliza los logits aprendidos sin deshacer la ponderación de la pérdida.
 - Añadida regresión de entrenamiento desbalanceado (40 ejemplos de clase mayoritaria frente a 4 de clase minoritaria) para verificar que la clase minoritaria no vuelva a perderse en la predicción.
 - Commits en `main`: `2dd61e5` (motor) y `f8eb5cf` (regresión).
-- **Validación CI pendiente**: no hay ejecución de workflow asociada visible todavía; no se declara la prueba aprobada hasta obtener resultado de Actions.
+- **Validación CI Área 3 aprobada**: workflow #48002527529 terminó SUCCESS; type-check, build y suite completa **3.019/3.019 PASS, 0 fallos, 0 omitidas**. La regresión nueva se ejecutó dentro de esa suite. Esto valida el código y el fixture desbalanceado, no demuestra recuperación de positivos en corpus real ni comprensión narrativa.
 - Alcance: corrige una ruta específica de relaciones causales/temporales/coherencia por pares. No convierte el codificador actual en comprensión de historias completas, no acredita mejora multilingüe y no sustituye el motor secuencial de ocho tareas ni la evaluación gold independiente.
 - Corpus: no se descargó ni procesó texto externo en este incremento. El manifiesto LitBank disponible en Área 2 autoriza solo el trabajo anotado exacto de *Alice's Adventures in Wonderland*, capítulo 1, bajo CC BY 4.0 y revisión de obra para Brasil/EE. UU.; el entrenamiento figura expresamente como no ejecutado y Área 3 debe consumir el paquete mediante su contrato privado. No se modificó la cuarentena histórica.
 

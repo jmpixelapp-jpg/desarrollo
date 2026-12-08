@@ -157,7 +157,11 @@ jobs:
             const positive = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-present"];
             if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
             const calibration = report.positiveThresholdCalibration?.byTask?.[task];
-            console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted + " thresholdStatus=" + (calibration?.status ?? "unreported"));
+            console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted +
+              " calibration F2=" + (calibration?.positiveF2 ?? "unreported") +
+              " max positive probability=" + (calibration?.positiveProbabilityMax ?? "unreported") +
+              " threshold=" + (calibration?.selectedThreshold ?? "unreported") +
+              " thresholdStatus=" + (calibration?.status ?? "unreported"));
           }
           console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesBySplit:report.externalExamplesBySplit,externalEvaluationExamples:report.externalEvaluationExamples,trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
           NODE

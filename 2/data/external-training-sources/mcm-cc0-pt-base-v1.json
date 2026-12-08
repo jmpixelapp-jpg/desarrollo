@@ -1,0 +1,573 @@
+{
+  "schemaVersion": "mcm-cc0-private-narrative-source-manifest-1.0.0",
+  "datasetId": "mcm-cc0-pt-base-v1",
+  "sourceRepository": "tideswellgroup/multilingual-classics-markdown",
+  "sourceCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+  "sourceManifestPath": "manifest.json",
+  "sourceManifestBlobSha": "0b9990527dbcce9a55ca2a84542506c7fc6aece5",
+  "sourceContentLicensePath": "LICENSE-CONTENT.md",
+  "sourceContentLicenseBlobSha": "cefc7453da8b50fa89b0cd82074373aa694f5f64",
+  "sourceContentLicenseId": "CC0-1.0",
+  "sourceContentLicenseEvidence": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+  "sourceManifestEvidence": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json",
+  "brazilianCopyrightLawEvidence": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+  "rightsPolicy": {
+    "jurisdiction": "Brazil",
+    "term": "70 years counted from January 1 following the author's death (Law 9.610/1998 Article 41)",
+    "currentCycleRequires": [
+      "CC0-1.0",
+      "PUBLIC-DOMAIN"
+    ],
+    "excludedProviders": [
+      "Common Voice",
+      "Mozilla",
+      "LitBank",
+      "StorySparkQA"
+    ],
+    "excludedMcmExceptions": [
+      "books/sw/Utendi wa Mwana Kupona",
+      "books/bo/Old Tibetan Chronicle"
+    ],
+    "noCorpusTextCommitted": true
+  },
+  "languageNormalization": {
+    "sourceLocale": "pt-BR",
+    "trainingLanguage": "pt",
+    "trainingVariant": "pt",
+    "rationale": "Collapse the explicitly tagged pt-BR source to the target base tag pt; this batch does not claim pt-BR-specific competence or train the pt-BR variant head."
+  },
+  "privacyPolicy": "Private-runner-only; no source text, excerpts, or checkpoints committed or uploaded.",
+  "works": [
+    {
+      "workId": "mcm-pt-machado-memorias-1881",
+      "sourceRecordId": "mcm-pt-machado-memorias-1881",
+      "title": "Memorias Posthumas de Braz Cubas",
+      "author": "Machado de Assis",
+      "authorDeathYear": 1908,
+      "originalPublicationYear": 1881,
+      "sourceEditionYear": 1881,
+      "sourceLocale": "pt-BR",
+      "baseLanguage": "pt",
+      "baseVariant": "pt",
+      "sourcePath": "books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md",
+      "sourceBlobSha": "70039b0e754ea265459c557957eebd9ea9e76201",
+      "expectedWordCount": 61705,
+      "sourceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/books/pt-BR/Machado%20de%20Assis/Memorias%20Posthumas%20de%20Braz%20Cubas.md",
+      "split": "train",
+      "optional": false,
+      "frontMatterPolicy": "strip-yaml-frontmatter-only",
+      "fragmentationMode": "context-windows-v1",
+      "maxSpansPerRecord": 250,
+      "textLicenseId": "CC0-1.0",
+      "workStatus": "approved-for-private-training",
+      "rightsJurisdiction": "Brazil",
+      "rightsEvidenceUrls": [
+        "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "https://www.academia.org.br/academicos/machado-de-assis/biografia",
+        "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+        "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+      ],
+      "rightsLayers": [
+        {
+          "layer": "text",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM content license confirms CC0 1.0 dedication for its markdown rendition; selected work is not one of the two documented modern-transcription exceptions.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "underlying-work",
+          "licenseId": "PUBLIC-DOMAIN",
+          "evidenceUrl": "https://www.academia.org.br/academicos/machado-de-assis/biografia",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Per-work author death date cross-checked against Academia Brasileira de Letras; Brazilian Law 9.610/1998 Article 41 grants 70 years from January 1 after death.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://www.academia.org.br/academicos/machado-de-assis/biografia"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "edition",
+          "licenseId": "PUBLIC-DOMAIN",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Source edition year 1881; original work 1881; source front matter policy: strip-yaml-frontmatter-only. Only the public-domain narrative body is retained.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "transcription",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM LICENSE-CONTENT.md dedicates the repository's markdown rendition to CC0 1.0; source file is not a listed exception.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "dataset",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM content-collection dedication is CC0 1.0.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "metadata",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM manifest metadata is included within the repository's CC0 content collection.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        }
+      ],
+      "privacyReview": {
+        "status": "approved",
+        "reviewerReference": "COMPRENSION30-AI-privacy-review-2026-12-08",
+        "reviewedAt": "2026-12-08",
+        "method": "Historical published literary text; no living-person data expected; downstream contact-details screen remains mandatory.",
+        "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+      }
+    },
+    {
+      "workId": "mcm-pt-bernardo-isaura-1875",
+      "sourceRecordId": "mcm-pt-bernardo-isaura-1875",
+      "title": "A Escrava Isaura",
+      "author": "Bernardo Guimarães",
+      "authorDeathYear": 1884,
+      "originalPublicationYear": 1875,
+      "sourceEditionYear": 1875,
+      "sourceLocale": "pt-BR",
+      "baseLanguage": "pt",
+      "baseVariant": "pt",
+      "sourcePath": "books/pt-BR/Bernardo Guimarães/A Escrava Isaura.md",
+      "sourceBlobSha": "c07b276a4952d3e9ff7aae630dd752fb2d8062b5",
+      "expectedWordCount": 51540,
+      "sourceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/books/pt-BR/Bernardo%20Guimar%C3%A3es/A%20Escrava%20Isaura.md",
+      "split": "test",
+      "optional": false,
+      "frontMatterPolicy": "strip-yaml-frontmatter-only",
+      "fragmentationMode": "context-windows-v1",
+      "maxSpansPerRecord": 250,
+      "textLicenseId": "CC0-1.0",
+      "workStatus": "approved-for-private-training",
+      "rightsJurisdiction": "Brazil",
+      "rightsEvidenceUrls": [
+        "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "https://www.academia.org.br/academicos/bernardo-guimaraes/biografia",
+        "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+        "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+      ],
+      "rightsLayers": [
+        {
+          "layer": "text",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM content license confirms CC0 1.0 dedication for its markdown rendition; selected work is not one of the two documented modern-transcription exceptions.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "underlying-work",
+          "licenseId": "PUBLIC-DOMAIN",
+          "evidenceUrl": "https://www.academia.org.br/academicos/bernardo-guimaraes/biografia",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Per-work author death date cross-checked against Academia Brasileira de Letras; Brazilian Law 9.610/1998 Article 41 grants 70 years from January 1 after death.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://www.academia.org.br/academicos/bernardo-guimaraes/biografia"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "edition",
+          "licenseId": "PUBLIC-DOMAIN",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Source edition year 1875; original work 1875; source front matter policy: strip-yaml-frontmatter-only. Only the public-domain narrative body is retained.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "transcription",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM LICENSE-CONTENT.md dedicates the repository's markdown rendition to CC0 1.0; source file is not a listed exception.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "dataset",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM content-collection dedication is CC0 1.0.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "metadata",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM manifest metadata is included within the repository's CC0 content collection.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        }
+      ],
+      "privacyReview": {
+        "status": "approved",
+        "reviewerReference": "COMPRENSION30-AI-privacy-review-2026-12-08",
+        "reviewedAt": "2026-12-08",
+        "method": "Historical published literary text; no living-person data expected; downstream contact-details screen remains mandatory.",
+        "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+      }
+    },
+    {
+      "workId": "mcm-pt-jose-iracema-1865",
+      "sourceRecordId": "mcm-pt-jose-iracema-1865",
+      "title": "Iracema",
+      "author": "José de Alencar",
+      "authorDeathYear": 1877,
+      "originalPublicationYear": 1865,
+      "sourceEditionYear": 1890,
+      "sourceLocale": "pt-BR",
+      "baseLanguage": "pt",
+      "baseVariant": "pt",
+      "sourcePath": "books/pt-BR/José de Alencar/Iracema.md",
+      "sourceBlobSha": "e8efe78e5c58e078930105eb9945fb4df15d566c",
+      "expectedWordCount": 30925,
+      "sourceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/books/pt-BR/Jos%C3%A9%20de%20Alencar/Iracema.md",
+      "split": "train",
+      "optional": true,
+      "frontMatterPolicy": "strip-yaml-frontmatter-and-all-content-before-first-chapter-heading",
+      "fragmentationMode": "context-windows-v1",
+      "maxSpansPerRecord": 250,
+      "textLicenseId": "CC0-1.0",
+      "workStatus": "approved-for-private-training",
+      "rightsJurisdiction": "Brazil",
+      "rightsEvidenceUrls": [
+        "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "https://www.academia.org.br/academicos/jose-de-alencar/biografia",
+        "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+        "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+      ],
+      "rightsLayers": [
+        {
+          "layer": "text",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM content license confirms CC0 1.0 dedication for its markdown rendition; selected work is not one of the two documented modern-transcription exceptions.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "underlying-work",
+          "licenseId": "PUBLIC-DOMAIN",
+          "evidenceUrl": "https://www.academia.org.br/academicos/jose-de-alencar/biografia",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Per-work author death date cross-checked against Academia Brasileira de Letras; Brazilian Law 9.610/1998 Article 41 grants 70 years from January 1 after death.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://www.academia.org.br/academicos/jose-de-alencar/biografia"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "edition",
+          "licenseId": "PUBLIC-DOMAIN",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Source edition year 1890; original work 1865; source front matter policy: strip-yaml-frontmatter-and-all-content-before-first-chapter-heading. Only the public-domain narrative body is retained.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "transcription",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM LICENSE-CONTENT.md dedicates the repository's markdown rendition to CC0 1.0; source file is not a listed exception.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "dataset",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM content-collection dedication is CC0 1.0.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        },
+        {
+          "layer": "metadata",
+          "licenseId": "CC0-1.0",
+          "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json",
+          "rightsReview": {
+            "status": "approved",
+            "reviewerReference": "COMPRENSION30-AI-rights-audit-2026-12-08",
+            "reviewedAt": "2026-12-08",
+            "method": "Pinned MCM manifest metadata is included within the repository's CC0 content collection.",
+            "jurisdiction": "Brazil",
+            "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+          },
+          "permissions": {
+            "download": true,
+            "storage": true,
+            "processing": true,
+            "training": true,
+            "evaluation": true,
+            "commercialUse": true,
+            "redistribution": false
+          },
+          "attributionRequired": false
+        }
+      ],
+      "privacyReview": {
+        "status": "approved",
+        "reviewerReference": "COMPRENSION30-AI-privacy-review-2026-12-08",
+        "reviewedAt": "2026-12-08",
+        "method": "Historical published literary text; no living-person data expected; downstream contact-details screen remains mandatory.",
+        "evidenceUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/manifest.json"
+      }
+    }
+  ]
+}

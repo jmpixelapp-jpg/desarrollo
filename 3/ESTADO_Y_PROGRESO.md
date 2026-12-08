@@ -1,3 +1,11 @@
+## 2026-12-08 — calibración secuencial orientada a recuperación positiva
+
+- Se sustituyó el objetivo de umbral binario basado solo en macro-F1 + exactitud balanceada por un criterio que añade F2 de la clase positiva; F2 pondera más el recall que la precisión. Macro-F1 y exactitud balanceada permanecen en el objetivo para vigilar la clase negativa.
+- La selección usa exclusivamente las puntuaciones del conjunto calibration; no consulta test ni cambia pesos entrenados. Si la calibración contiene una sola clase, conserva el umbral neutral 0,5.
+- Añadida función pura y pruebas sintéticas que verifican que el umbral elegido conserva los positivos minoritarios del ejemplo de calibración, además de los casos de una sola clase y entradas inválidas.
+- **Límite explícito:** esta regresión demuestra la regla de selección, no una mejora medida en corpus real. La mejora de recall debe confirmarse con test gold humano independiente, por tarea, idioma y variante.
+- El cambio no incorpora corpus, textos externos ni dependencias; respeta el desarrollo propio y el aislamiento de datos.
+
 ## 2026-12-08 — integración técnica transversal ejecutada
 
 - Área 2→3 workflow #48002527507: builds/type-checks de ambas áreas, auditoría de intake, suite de Área 2, auditoría QA 30/97, suite de Área 3 y pruebas reales de integración finalizaron SUCCESS en sus pasos. El workflow quedó globalmente CANCELLED; no se registra como SUCCESS global.

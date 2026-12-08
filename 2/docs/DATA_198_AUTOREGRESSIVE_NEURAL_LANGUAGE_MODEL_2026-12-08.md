@@ -1,0 +1,53 @@
+# DATA-198 — modelo neuronal autoregresivo multilingüe
+
+Fecha: 2026-12-08  
+Estado: implementación publicada; validación completa y entrenamiento externo en ejecución automática.
+
+## Trabajo implementado
+
+Se incorporó en Carpeta 2 un modelo neuronal generativo de caracteres Unicode, independiente del clasificador narrativo multitarea:
+
+- Embeddings de caracteres Unicode y codificador Elman con activación tanh.
+- Cabeza softmax sobre el vocabulario de caracteres.
+- Entrenamiento supervisado por el siguiente carácter con retropropagación.
+- Generación autoregresiva condicionada por prompt, temperatura y semilla reproducible.
+- Vocabulario compartido multilingüe; los textos se normalizan a NFC y las unidades de entrenamiento son puntos de código Unicode.
+- Evaluación en textos reservados de DATA-77 con entropía cruzada, perplexity, exactitud del siguiente carácter y recuento de caracteres desconocidos.
+
+El entrenador combina:
+1. Escritura original de DATA-77, únicamente documentos de la partición development reequilibrada a train.
+2. Fragmentos externos Wikisource que hayan superado el validador estricto de derechos por capa. Solo se aceptan ejemplos externos con purpose=training y split=train.
+
+Los documentos test de DATA-77 quedan reservados para evaluación. Los textos externos no se trasladan a calibration ni test. El modelo y sus pesos se escriben fuera del repositorio, en un directorio privado de ejecución; solo se publica un informe agregado sin texto ni identificadores de obra.
+
+## Límites explícitos
+
+Este primer generador es un modelo neuronal pequeño de predicción de caracteres, no un LLM ni un modelo de razonamiento. La generación demuestra que el motor aprende una distribución de siguiente carácter; no demuestra comprensión semántica, factualidad, calidad literaria ni competencia nativa en 30 idiomas/97 variantes. El tamaño del vocabulario y el muestreo de contextos son límites de esta versión experimental.
+
+## Corrección de calibración del clasificador de ocho tareas
+
+El baseline DATA-77 #48070953662 había producido 15,24% de exactitud global de etiquetas débiles y un colapso claro hacia la clase positiva (recall positivo 1,00 con precisión de 4–16% en varias tareas). Se corrigió el objetivo de umbral para optimizar una combinación de macro-F1, balanced accuracy y F2 positivo, evitando premiar una predicción positiva indiscriminada. También se cambió la selección de checkpoints para priorizar el F1 balanceado y se redujeron los exponentes de peso de clase a 0,25/0,50/0,75.
+
+Baseline reentrenado #48071932081: 3.656 train, 1.496 calibration y 10.368 test; sin ejemplos externos en esa ejecución. Exactitud global de test 78,33%, pero esa cifra está dominada por el desequilibrio de clases. Resultados por tarea en test (etiquetas débiles, no gold):
+- character: macro-F1 0,579; balanced accuracy 0,551; precisión positiva 0,600; recall positivo 0,105.
+- memory: macro-F1 0,488; balanced accuracy 0,500; recall positivo 0.
+- event: macro-F1 0,472; balanced accuracy 0,499; recall positivo 0.
+- dialogue: macro-F1 0,420; balanced accuracy 0,515; precisión positiva 0,135; recall positivo 0,548.
+- reference: macro-F1 0,534; balanced accuracy 0,597; precisión positiva 0,437; recall positivo 0,834.
+- temporal: macro-F1 0,482; balanced accuracy 0,512; precisión positiva 0,600; recall positivo 0,028.
+- causal: macro-F1 0,482; balanced accuracy 0,500; recall positivo 0.
+- coherence: macro-F1 0,444; balanced accuracy 0,442; precisión positiva 0,065; recall positivo 0,156.
+
+Conclusión: la corrección reduce el colapso hacia la clase positiva, pero aún no existe discriminación útil suficiente en seis tareas; reference es la cabeza con mejor señal en este test. No se promueve el checkpoint a producción.
+
+## Verificación automática pendiente
+
+La ejecución #48072353859 debe:
+- ejecutar build y suite de Carpeta 3;
+- repetir adquisición Wikisource con metadatos de página/revisión exactos;
+- crear el paquete externo train-only;
+- entrenar el generador autoregresivo y el RNN multitarea;
+- medir perplexity y exactitud de siguiente carácter en el test DATA-77;
+- publicar únicamente reportes agregados y eliminar textos y checkpoints privados.
+
+Las pruebas unitarias del generador están en `2/tests/neural-character-language-model.test.mjs`. El workflow se activa con cambios del modelo, su entrenador o sus pruebas.

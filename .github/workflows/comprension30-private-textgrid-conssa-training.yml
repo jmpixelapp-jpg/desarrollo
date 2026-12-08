@@ -1,0 +1,104 @@
+name: COMPRENSIÓN-30 private CoNSSA TextGrid training
+
+on:
+  workflow_dispatch:
+    inputs:
+      rights_manifest_path:
+        description: Absolute path to the DATA-148 per-object and per-layer reviewed manifest inside 2/.private-training-corpus/textgrid-conssa
+        required: true
+        type: string
+      dataset_version:
+        description: Safe version identifier for this exact CoNSSA/TextGrid snapshot
+        required: true
+        type: string
+      private_training_directory:
+        description: Absolute directory outside the repository for private package, model and reports
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  train-private-conssa-engine:
+    name: Acquire reviewed CoNSSA objects, prepare and train the recurrent engine
+    runs-on: [self-hosted, linux, comprension30-private]
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies and run Area 2 source-rights tests
+        working-directory: 2
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+      - name: Install dependencies and run all COMPRENSIÓN-30 tests
+        working-directory: 3
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+      - name: Acquire exact, rights-reviewed TextGrid revisions privately
+        env:
+          RIGHTS_MANIFEST: ${{ inputs.rights_manifest_path }}
+          DATASET_VERSION: ${{ inputs.dataset_version }}
+        run: |
+          set -euo pipefail
+          node 2/scripts/prepare-textgrid-conssa-training-corpus.mjs \
+            "$RIGHTS_MANIFEST" "$DATASET_VERSION"
+          AREA2_DIR="$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa/$DATASET_VERSION"
+          test -s "$AREA2_DIR/prepared-training.jsonl"
+          test -s "$AREA2_DIR/sequence-manifest.json"
+          printf 'AREA2_JSONL=%s\n' "$AREA2_DIR/prepared-training.jsonl" >> "$GITHUB_ENV"
+          printf 'SEQUENCE_MANIFEST=%s\n' "$AREA2_DIR/sequence-manifest.json" >> "$GITHUB_ENV"
+      - name: Build private Area2-to-COMPRENSIÓN-30 package
+        env:
+          PRIVATE_ROOT: ${{ inputs.private_training_directory }}
+        run: |
+          set -euo pipefail
+          : "${PRIVATE_ROOT:?A private output directory is required}"
+          mkdir -p "$PRIVATE_ROOT"
+          PRIVATE_ROOT="$(realpath "$PRIVATE_ROOT")"
+          WORKSPACE_ROOT="$(realpath "$GITHUB_WORKSPACE")"
+          case "$PRIVATE_ROOT/" in
+            "$WORKSPACE_ROOT/"*) echo "Private training outputs must remain outside the repository workspace" >&2; exit 1 ;;
+          esac
+          PRIVATE_DIR="$PRIVATE_ROOT/comprension30-conssa-run-${{ github.run_id }}"
+          mkdir -p "$PRIVATE_DIR"
+          chmod 700 "$PRIVATE_DIR"
+          node 3/scripts/prepare-narrative-neural-textgrid-package.mjs \
+            "$AREA2_JSONL" "$SEQUENCE_MANIFEST" \
+            "$PRIVATE_DIR/comprension30-external-package.jsonl" \
+            "$PRIVATE_DIR/comprension30-adapter-report.json"
+          printf 'PRIVATE_DIR=%s\n' "$PRIVATE_DIR" >> "$GITHUB_ENV"
+      - name: Train, calibrate and evaluate all eight narrative heads
+        run: |
+          set -euo pipefail
+          node 3/scripts/train-narrative-neural-sequence-from-external-package.mjs \
+            "$PRIVATE_DIR/comprension30-external-package.jsonl" \
+            "$PRIVATE_DIR/comprension30-external-model.json" \
+            "$PRIVATE_DIR/comprension30-external-training-report.json"
+      - name: Verify private outputs without printing source data
+        run: |
+          set -euo pipefail
+          test -s "$PRIVATE_DIR/comprension30-external-package.jsonl"
+          test -s "$PRIVATE_DIR/comprension30-adapter-report.json"
+          test -s "$PRIVATE_DIR/comprension30-external-model.json"
+          test -s "$PRIVATE_DIR/comprension30-external-training-report.json"
+          git status --short
+      - name: Remove acquired source text and intermediate Area 2 package from runner workspace
+        if: always()
+        env:
+          DATASET_VERSION: ${{ inputs.dataset_version }}
+        run: |
+          set -euo pipefail
+          case "$DATASET_VERSION" in
+            ""|*[!a-zA-Z0-9._-]*) echo "Unsafe dataset version; refusing cleanup path" >&2; exit 1 ;;
+          esac
+          AREA2_DIR="$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa/$DATASET_VERSION"
+          if [ -d "$AREA2_DIR" ] && [ ! -L "$AREA2_DIR" ]; then
+            rm -rf -- "$AREA2_DIR"
+          fi

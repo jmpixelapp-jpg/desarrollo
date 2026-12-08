@@ -1,3 +1,10 @@
+## 2026-12-08 — DATA-245: auditoría Wikidata Lexemes CC0
+
+- Inspeccionado artefacto real: 11.579 filas (10.137 train, 686 dev, 756 test); 27/30 idiomas con al menos una fila (90 %), tres sin filas: `hi`, `ur`, `no`. Tope de 500 por idioma; los splits de algunos idiomas son insuficientes.
+- Detectado que `completedLanguages` representaba consultas completadas, no cobertura real. Corregido el manifiesto para separar idiomas consultados, idiomas con datos, ausentes, porcentaje y contrato 30/97 sin inferir variantes. Estado completo solo si los 30 tienen filas.
+- Nueva ejecución: [47981834914](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981834914), pendiente al momento del registro.
+- Informe: [DATA-245](docs/DATA_245_WIKIDATA_LEXEME_COVERAGE_AUDIT.md).
+
 ## 2026-12-08 — Corrección CI DATA-244
 
 - La validación del manifiesto Tatoeba falló por un `\\n` literal en el bloque Node inline del workflow; la adquisición y la creación del manifiesto sí habían terminado. Se corrigió a un salto de línea real en el commit `0cdc6f97b57b7976c033bfe7c6e851e98e7229ef`.

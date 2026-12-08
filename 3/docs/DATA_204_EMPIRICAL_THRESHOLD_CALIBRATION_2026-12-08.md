@@ -30,3 +30,11 @@ El workflow debe volver a entrenar el RNN y mostrar, por tarea:
 La corrección del umbral no garantiza por sí sola que el modelo aprenda señales útiles. Si el ranking de probabilidades tampoco separa positivos y negativos, se necesitarán más ejemplos positivos revisados y/o mejoras de representación y BPTT.
 
 Las etiquetas actuales son weak supervision, no gold humano. No se declara comprensión narrativa ni aptitud de producción a partir de esta corrección.
+
+## Evidencia integrada posterior
+
+El workflow `48077448814` terminó correctamente con adquisición de 3.664 ejemplos Wikisource train-only (27 obras, 29 páginas, 27 idiomas), 7.358 ejemplos de entrenamiento total, 1.496 de calibración y 10.368 de evaluación reservada. La cobertura de inventario reportada fue 30 idiomas y 97 tags, procedente de DATA-77; esto no convierte las etiquetas en gold.
+
+El test weak-label obtuvo recall positivo por tarea: character 0,105; memory 0; event 0,194; dialogue 0,753; reference 0,609; temporal 0,465; causal 0,318; coherence 0. La exactitud balanceada fue 0,50 en memory y coherence y cercana a 0,50 en varias tareas adicionales. Esto confirma que el problema es real y que la mejora de calibración necesita reentrenamiento integrado antes de aceptarse.
+
+El job terminó con `goldEvaluation=false` y `productionEligible=false`. La salida de test no se reutiliza para seleccionar el umbral; el siguiente workflow debe volver a entrenar y calibrar con los mismos splits, y evaluar test una sola vez.

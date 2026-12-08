@@ -2,7 +2,7 @@
 
 > **ACTUALIZACIÓN DE FUENTES — 2026-12-07:** la allowlist de RUNTIME-30 contiene 144 entradas, incluidas 10 obras Project Gutenberg. Las obras portuguesa #74475, rumana #62916 y noruega #12844 fueron adquiridas/verificadas en CI #47950165848; aún no han entrado en entrenamiento. Detalles: [DATA-185](docs/DATA_185_PORTUGUESE_GUTENBERG_74475_INTAKE.md) y [DATA-187](docs/DATA_187_ROMANIAN_NORWEGIAN_GUTENBERG_INTAKE.md).
 
-> **POLÍTICA VIGENTE — 2026-12-06:** RUNTIME-30 no requiere validación humana externa. El asistente asume evaluación lingüística por IA, revisión adversarial, corrección y regresiones. Fuente de verdad: [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Los contadores humanos históricos 0/30 y 0/97 no son métricas de progreso AI-evaluated. Los dos usos autorizados (estadístico y neuronal propio) se limitan a las mismas 30 fuentes exactas de la allowlist; ver [autorización neuronal](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md).
+> **POLÍTICA VIGENTE — 2026-12-07:** RUNTIME-30 no requiere validación humana externa; la evaluación lingüística por IA, la revisión adversarial y las regresiones son obligatorias. Fuente de verdad: [RUNTIME30_AI_EVALUATION_POLICY.md](docs/RUNTIME30_AI_EVALUATION_POLICY.md). Los contadores humanos históricos 0/30 y 0/97 no son métricas de progreso de evaluación IA. La allowlist de esta rama contiene 144 fuentes CC0/dominio público individualmente registradas para entrenamiento estadístico y neuronal propio; las nuevas obras solo se cuentan como entrenadas después de una ejecución de entrenamiento que las consuma. Ver [autorización neuronal](docs/RUNTIME30_NEURAL_ENGINE_AUTHORIZATION.md).
 
 ---
 

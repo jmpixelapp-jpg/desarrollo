@@ -1,3 +1,10 @@
+## 2026-12-08 — primera ejecución RNN con corpus externo autorizado
+
+- El run `48072353859` validó y adquirió en staging privado 29 páginas de Wikisource, 27 obras y 27 idiomas. Las obras subyacentes se verificaron como PD/CC0 en Brasil; las transcripciones son CC BY-SA 3.0/4.0, con atribución y share-alike registrados. La revisión es de evidencia asistida por IA, no una certificación legal o gold humana.
+- El RNN multitarea propio terminó entrenamiento con 3.664 ejemplos externos train-only (458 por tarea), 7.393 ejemplos totales de entrenamiento, 1.496 de calibración y 10.368 de evaluación DATA-77. El corpus externo no se usó en calibration ni test.
+- Recall/precisión weak-label test: character 10,5%/33,3%; memory 0%/0%; event 17,2%/13,0%; dialogue 47,6%/13,6%; reference 68,5%/38,3%; temporal 14,6%/19,3%; causal 12,5%/8,8%; coherence 0%/0%. Event, temporal y causal recuperan más positivos que en el baseline, pero la precisión y el recall siguen insuficientes para declarar comprensión.
+- El modelo auxiliar autoregresivo de caracteres no entrenó por un import incorrecto de `rebalanceArea2OriginalWritingSplits`; el import se corrigió en Area2. El workflow ahora publicará el informe RNN aunque falle el auxiliar y ejecutará la limpieza privada siempre.
+
 ## 2026-12-08 — ventanas locales de evidencia débil solo en train
 
 - Se integró `augmentTrainingExamplesWithWeakEvidenceWindows` al entrenamiento propio. Añade como máximo dos ventanas de 480 caracteres por ejemplo positivo de DATA-77 que tenga evidencia léxica local; mantiene el texto original, IDs derivados, workId y procedencia. No genera texto sintético.

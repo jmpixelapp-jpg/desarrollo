@@ -404,7 +404,7 @@ export async function prepareWikisourceTrainingCorpus({
     const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(30_000)
     });
     assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");

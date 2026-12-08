@@ -168,6 +168,7 @@ const externalWorkSummaries=[...new Map(externalExamples.map(example=>[
     privacyReviewAssurance:first.rightsManifest.privacyReview.assurance??null,
     privacyReviewConfidence:first.rightsManifest.privacyReview.confidence??null,
     privacyReviewBasis:first.rightsManifest.privacyReview.reviewBasis??null,
+    annotationMethod:first.annotationProvenance.method,
     rightsLayers:first.rightsManifest.rightsLayers.map(layer=>({
       layer:layer.layer,licenseId:layer.licenseId,attributionRequired:layer.attributionRequired===true,
       shareAlikeRequired:layer.shareAlikeRequired===true,evidenceUrl:layer.evidenceUrl??null,

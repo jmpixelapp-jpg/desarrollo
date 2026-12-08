@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-08  
 **Área:** DATA-30 / motor neuronal generativo  
-**Estado:** smoke training DATA-77-only ejecutado correctamente en GitHub Actions (`48109073862`, commit `8493d3106598b5dbcfefa71c70d8ac36333287b1`); falta la siguiente ejecución completa con corpus externo.
+**Estado:** smoke training DATA-77-only ejecutado correctamente en GitHub Actions (`48109955416`, commit `55adf011bbdc9a937e942f64efe83f2632a2b91a`); el entrenamiento completo con corpus externo está en ejecución (`48109955179`).
 
 ## Problema medido en el baseline
 
@@ -47,7 +47,7 @@ La versión del artefacto pasa a `0.3.0` y el identificador de arquitectura a `u
 
 ## Resultado del smoke training — 2026-12-08
 
-El workflow `.github/workflows/area2-autoregressive-neural-lm-smoke.yml` ejecutó ambos candidatos con DATA-77 original únicamente:
+El workflow `.github/workflows/area2-autoregressive-neural-lm-smoke.yml` ejecutó ambos candidatos con DATA-77 original únicamente tanto en la PR como en `main`; la ejecución de `main` terminó correctamente (48109955416):
 
 | Métrica | Baseline v0.2 | Vocabulario 4.096 / contexto 12 |
 |---|---:|---:|

@@ -165,8 +165,11 @@ for (const config of candidateConfigs) {
   const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
   const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
   const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
-  if (Object.keys(calibrationByLanguage).length !== 30 || Object.keys(calibrationByVariant).length !== 97) {
-    throw new Error("La calibración autoregresiva debe cubrir exactamente 30 idiomas y 97 variantes.");
+  if (Object.keys(calibrationByLanguage).length !== 30 || Object.keys(calibrationByVariant).length !== 97 ||
+      [...Object.values(calibrationByLanguage), ...Object.values(calibrationByVariant)].some(item =>
+        item.samples <= 0 || !Number.isFinite(item.crossEntropy) || !Number.isFinite(item.perplexity) ||
+        !Number.isFinite(item.nextCharacterAccuracy))) {
+    throw new Error("La calibración autoregresiva debe cubrir 30 idiomas y 97 variantes con métricas finitas y muestras positivas.");
   }
   const languageMacro = macroEvaluation(calibrationByLanguage);
   const variantMacro = macroEvaluation(calibrationByVariant);

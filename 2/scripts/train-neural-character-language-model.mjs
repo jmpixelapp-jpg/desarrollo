@@ -13,7 +13,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  evaluateNeuralCharacterGenerationCoverage
 } from "./neural-character-language-model.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -124,8 +125,8 @@ if (externalPackagePath) {
 const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 const model = trainNeuralCharacterLanguageModel(trainingDocuments, {
-  maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-  learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+  maxVocabulary: 2048, embeddingSize: 12, hiddenSize: 24, contextLength: 8, epochs: 3,
+  learningRate: 0.02, maxSamples: 20000, perDocumentLimit: 96, seed: 30120826
 });
 const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
 function evaluateGroups(documents, keyFor, maxSamples) {
@@ -152,22 +153,24 @@ const evaluationByVariant = evaluateGroups(heldOut, item => item.variant, 64);
 const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(model, heldOut);
 const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabularyCoverageByLanguage).filter(([key]) => key.includes("/")));
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
-const generationChecks = ["es", "en", "ar", "ja"].map(language => {
-  const source = trainingDocuments.find(item => item.language === language);
-  return {
-    language,
-    trained: Boolean(source),
-    generated: source ? Array.from(generateNeuralCharacterText(model, Array.from(source.text).slice(0, 24).join(""), {
-      maxCharacters: 48, temperature: 0.85, seed: 30120826
-    })).length > 24 : false
-  };
+const generationCoverage = evaluateNeuralCharacterGenerationCoverage(model, trainingDocuments, {
+  languages: expectedLanguages,
+  variants: expectedVariants,
+  promptCharacters: 24,
+  maxCharacters: 48,
+  temperature: 0.85,
+  seed: 30120826
 });
+const generationChecks = Object.values(generationCoverage.byLanguage);
+const generationVariantChecks = Object.values(generationCoverage.byVariant);
 if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
     Object.keys(evaluationByLanguage).length !== 30 ||
     Object.keys(evaluationByVariant).length !== 97 || evaluationLocalePairs !== 97 ||
     [...Object.values(evaluationByLanguage), ...Object.values(evaluationByVariant)].some(item =>
       item.samples <= 0 || !Number.isFinite(item.perplexity) || !Number.isFinite(item.nextCharacterAccuracy)) ||
-    generationChecks.some(check => check.trained && !check.generated)) {
+    generationChecks.length !== 30 || generationVariantChecks.length !== 97 ||
+    generationChecks.some(check => !check.trained || !check.generated) ||
+    generationVariantChecks.some(check => !check.trained || !check.generated)) {
   throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
 }
 const report = {
@@ -212,6 +215,8 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
+  generationChecksByLanguage: generationCoverage.byLanguage,
+  generationChecksByVariant: generationCoverage.byVariant,
   dataSplit: "DATA-77 development=train; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
   humanGold: false,
   productionEligible: false,

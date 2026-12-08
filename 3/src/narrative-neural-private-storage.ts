@@ -1,4 +1,4 @@
-import { chmod, mkdir, realpath, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
 function isInside(parent: string, candidate: string): boolean {
@@ -29,8 +29,8 @@ export async function resolvePrivateNarrativeCorpusFile(
   if (isInside(root, canonical)) {
     throw new TypeError("El paquete narrativo externo debe permanecer fuera del repositorio.");
   }
-  const metadata = await stat(canonical);
-  if (!metadata.isFile() || metadata.size < 2 || metadata.size > maximumBytes) {
+  const [linkMetadata, metadata] = await Promise.all([lstat(resolve(filename)), stat(canonical)]);
+  if (linkMetadata.isSymbolicLink() || !linkMetadata.isFile() || !metadata.isFile() || metadata.size < 2 || metadata.size > maximumBytes) {
     throw new RangeError("El paquete narrativo externo debe ser un archivo de hasta 512 MiB.");
   }
   if (process.platform !== "win32" && (metadata.mode & 0o077) !== 0) {

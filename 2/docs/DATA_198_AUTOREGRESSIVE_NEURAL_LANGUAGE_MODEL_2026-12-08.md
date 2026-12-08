@@ -69,3 +69,17 @@ La ejecución de integración Área 2–3 #48072230185 terminó con éxito:
 - Build independiente de ambas carpetas: success.
 
 La adquisición externa y el entrenamiento conjunto se verifican en la ejecución #48072353859; al registrar esta actualización todavía estaba en el paso de descarga de las páginas Wikisource. No se declara aún un resultado de entrenamiento generativo externo.
+
+
+## DATA-199 — incorporación de Tatoeba CC0 como fuente auxiliar
+
+Se amplió el entrenamiento generativo para combinar tres entradas sin mezclar sus funciones:
+- DATA-77: escritos originales del proyecto, train por obra y test reservado.
+- Wikisource: fragmentos narrativos con revisión por obra, transcripción y metadatos exactos de página; exclusivamente train.
+- Tatoeba: frases CC0-1.0, exclusivamente train y únicamente como señal superficial de caracteres; no se infieren tags regionales.
+
+El workflow descarga nuevamente el export oficial `sentences_CC0.csv` a un directorio temporal privado fuera del repositorio, mediante el importador existente. Se fija la versión `2026-12-08`, SHA-256 `93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f`, 86.954 filas aceptadas y 20 idiomas. Cada fila preparada vuelve a comprobar dataset, versión, licencia CC0, URL HTTPS, hash del texto y asignación exacta al código base; no se asignan variantes regionales. Se limitan las muestras de entrenamiento por frase para que 86.954 frases no saturen memoria ni presupuesto.
+
+El importador permite ahora ubicar su staging privado mediante `AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT`; el workflow lo fija en `$RUNNER_TEMP` y elimina los archivos al finalizar. El modelo generativo usa las frases CC0 solo para aprender patrones de caracteres, no como etiquetas narrativas ni gold.
+
+La nueva ejecución de entrenamiento debe confirmar el recibo CC0, las 86.954 frases, las 20 lenguas, el corpus Wikisource y la evaluación reservada DATA-77 antes de publicar métricas. La adquisición Tatoeba de DATA-187 anterior informó 86.954 filas CC0, 20/30 idiomas y 20/97 tags; esos números describen la fuente, no el desempeño generativo.

@@ -84,6 +84,25 @@ test("validates exact pinned page, revision, title, content model and license", 
   assert.equal(result.licenseId, "cc-by-sa-4.0");
 });
 
+test("accepts the exact page-declared CC BY-SA 3.0 license while preserving the REST site default", () => {
+  const page = {
+    ...pages[0],
+    expectedTranscriptionLicenseId: "cc-by-sa-3.0",
+    declaredTranscriptionLicenseId: "cc-by-sa-3.0",
+    licenseEvidenceUrl: "https://it.wikisource.org/wiki/I_promessi_sposi_(1840)"
+  };
+  const result = validateWikisourcePinnedMetadata(page, metadata(page));
+  assert.equal(result.licenseId, "cc-by-sa-3.0");
+  assert.equal(result.siteDefaultLicenseId, "cc-by-sa-4.0");
+  assert.equal(result.licenseEvidenceKind, "page-specific-dublin-core-license");
+  assert.equal(result.licenseEvidenceUrl, page.licenseEvidenceUrl);
+  assert.equal(validateWikisourceSeedManifest({ ...manifest, pages: [page] }).pages.length, 1);
+  assert.throws(
+    () => validateWikisourceSeedManifest({ ...manifest, pages: [{ ...page, licenseEvidenceUrl: "http://example.org" }] }),
+    /evidencia HTTPS/u
+  );
+});
+
 test("rejects changed page/revision/license before HTML is downloaded", () => {
   assert.throws(
     () => validateWikisourcePinnedMetadata(pages[0], metadata(pages[0], { latest: { id: 999, timestamp: "2024-04-14T12:37:00Z" } })),
@@ -137,6 +156,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
           : "<html><body><p>private source text for test only</p></body></html>";
       },
       catalogLoader: async () => ({ fixture: true }),
+      delayMs: 0,
       prepareImpl: async options => {
         prepareCalls += 1;
         for (const page of pages) {

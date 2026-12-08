@@ -116,6 +116,37 @@ test("recurrent memory processes every token instead of silently sampling long c
   assert.ok(state.processedChunks>2000);
 });
 
+test("predicts all eight narrative tasks from one shared recurrent chapter state",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5301
+  });
+  const chapter=Array.from({length:35},(_,index)=>"Mara recuerda la carta y el acontecimiento "+index+".").join(" ");
+  const batch=model.predictAllForDocument(chapter,"es","es-ES",0);
+  assert.deepEqual(Object.keys(batch.predictions).sort(),[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort());
+  assert.equal(batch.memoryState.chaptersSeen,1);
+  assert.equal(batch.memoryState.processedChunks,Math.ceil((chapter.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu)??[]).length+2)/8));
+  const independent=model.advanceMemory(chapter,"es","es-ES");
+  assert.deepEqual(batch.memoryState,independent);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    assert.deepEqual(batch.predictions[task],model.predictFromMemoryState(task,batch.memoryState,0));
+  }
+  assert.ok(Object.isFrozen(batch.predictions));
+});
+
+test("abstains consistently across all eight tasks for an untrained language-variant pair",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5302
+  });
+  const batch=model.predictAllForDocument("A complete chapter.","pt","pt-BR",0);
+  assert.equal(batch.memoryState,undefined);
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    assert.equal(batch.predictions[task].task,task);
+    assert.equal(batch.predictions[task].abstained,true);
+    assert.equal(batch.predictions[task].confidence,0);
+    assert.equal(batch.predictions[task].label,"");
+  }
+});
+
 test("requires exact training language and variant before inference",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:49});
   assert.equal(model.supportsLanguage("es"),true);

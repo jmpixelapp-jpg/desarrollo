@@ -493,6 +493,30 @@ test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por Me
   assert.equal(record.wikisource.platformLicenseUrl, "https://creativecommons.org/licenses/by-sa/3.0/");
 });
 
+test("DATA-148 normaliza el enlace localizado CC BY-SA 4.0 devuelto por siteinfo rightsinfo", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-cc-by-sa-4-deed-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec({
+    expectedTranscriptionLicenseId: "cc-by-sa-4.0"
+  })]);
+  const { fetchImpl } = createFetch({
+    metadataLicense: {
+      title: "Creative Commons Attribution-Share Alike 4.0",
+      url: "https://creativecommons.org/licenses/by-sa/4.0/deed.es"
+    }
+  });
+  const report = await prepareWikisourceTrainingCorpus({
+    manifestPath, datasetVersion: "2026-12-08", outputRoot: join(root, "private"),
+    catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+  });
+  assert.equal(report.pagesPrepared, 1);
+  const path = join(root, "private", "wikimedia-wikisource", "2026-12-08", "prepared-training.jsonl");
+  const record = JSON.parse((await readFile(path, "utf8")).trim());
+  assert.equal(record.license, "cc-by-sa-4.0");
+  assert.equal(record.attributionRequired, true);
+  assert.equal(record.wikisource.platformLicenseUrl, "https://creativecommons.org/licenses/by-sa/4.0/");
+});
+
 test("DATA-148 CLI rejects custom output roots and keeps production output private", async () => {
   await assert.rejects(
     main(["--manifest", "/tmp/manifest.json", "--dataset-version", "2026-12-03", "--output-root", "/tmp/public"]),

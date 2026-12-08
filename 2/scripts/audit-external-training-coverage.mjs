@@ -8,7 +8,6 @@ import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/pr
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 
 const HERE=dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_EXTERNAL_REGISTRY=resolve(HERE,"../data/external-training-sources/registry.json");
@@ -1034,7 +1033,6 @@ export async function auditExternalTrainingCoverage({
  writeReport=false,
  catalog=null
 }={}){
- assertExternalCorpusOperationDisabled("audit-external-training-coverage.mjs");
  const targetCatalog=catalog??await loadArea2SourceCorpusTargetCatalog();
  const expectedLanguages=[...targetCatalog.packages.keys()].sort();
  const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();

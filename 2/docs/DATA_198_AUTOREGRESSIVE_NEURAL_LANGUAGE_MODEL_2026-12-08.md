@@ -110,3 +110,45 @@ Conclusión: el RNN ya entrena con la unión de datos propios y Wikisource y con
 En esa misma ejecución, el paso generativo falló al validar Tatoeba: el validador exigía 20 caracteres UTF-16 por documento, pero el corpus de frases CC0 contiene sentencias válidas más cortas. Se cambió el mínimo a cuatro puntos de código Unicode, coherente con el filtro de admisión de Tatoeba. El nuevo entrenamiento también reserva muestras por idioma/variante, reserva vocabulario por idioma para evitar que lenguas de alto volumen excluyan escrituras minoritarias y medirá perplexity/accuracy por 30 idiomas y 97 tags.
 
 Para acelerar el ciclo sin entrenar dos veces el mismo tipo de modelo, el importador Tatoeba añade `--skip-profile`: conserva descarga, hash, licencia, procedencia y preparado privado, pero omite el perfil n-gram auxiliar. El generador neuronal propio será quien aprenda de esas frases. Los ficheros raw/preparados/checkpoints siguen en staging privado y se eliminan al terminar.
+
+
+## Entrenamiento generativo completado — ejecución #48077448814
+
+<https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48077448814>
+
+La adquisición, entrenamiento generativo, evaluación por idioma/variante, RNN multitarea, publicación de informes agregados y limpieza privada terminaron con éxito.
+
+### Generador autoregresivo
+
+- Datos: 457 documentos originales DATA-77 de entrenamiento, 86.954 frases Tatoeba CC0-1.0 y 1.294 textos únicos derivados de 3.664 ejemplos weak-label Wikisource.
+- Total: 88.705 documentos, 6.447.949 puntos de código de entrenamiento y 16.000 contextos muestreados.
+- Fuentes externas: `tatoeba-cc0` y `wikimedia-wikisource`; todas las filas externas train-only.
+- Configuración: 2 épocas, vocabulario 512, embeddings 8, hidden size 16.
+- Loss por época: 4,108 → 3,426.
+- Test reservado DATA-77: 5.000 contextos, cross-entropy 3,282, perplexity 26,63, exactitud del siguiente carácter 26,66%; 688 objetivos fuera del vocabulario.
+- Evaluación macro por 30 idiomas: perplexity 43,12 y exactitud 23,59%.
+- Evaluación macro por 97 variantes: perplexity 37,53 y exactitud 27,13%.
+- Se ejecutaron generación condicionada en español, inglés, árabe y japonés; las cuatro comprobaciones produjeron salida.
+- Cobertura de entrenamiento y evaluación: 30 idiomas, 97 variantes y 97 pares idioma/variante.
+
+El entrenamiento y la generación son reales y reproducibles, pero estos resultados son modestos. El modelo usa solo dos caracteres de contexto y no demuestra comprensión semántica ni razonamiento. Las métricas no equivalen a evaluación humana nativa; el modelo permanece experimental y no apto para producción.
+
+### RNN multitarea de ocho cabezas
+
+- Train: 7.358 ejemplos, incluidos 3.664 externos Wikisource train-only.
+- Calibration: 1.496 ejemplos; test reservado: 10.368 ejemplos, procedentes de DATA-77.
+- Cobertura del train: 30/30 idiomas y 97/97 variantes.
+- Configuración seleccionada: 2 épocas, token size 24, hidden size 16, max tokens 53, learning rate 0,025 y class-loss exponent 0,75.
+- Macro-F1 / balanced accuracy por tarea: character 0,566/0,547; memory 0,488/0,500; event 0,525/0,530; dialogue 0,333/0,521; reference 0,468/0,497; temporal 0,456/0,508; causal 0,460/0,510; coherence 0,471/0,500.
+- Memory y coherence no recuperaron positivos; dialogue tiene recall alto con precisión baja. Ninguna cabeza se declara validada para producción.
+- `goldEvaluation=false`, `productionEligible=false`.
+
+### Verificación
+
+- Workflow de entrenamiento externo #48077448814: success en todos los pasos.
+- Integración Área 2–3 #48077448757: success; Carpeta 2 1.395 pruebas, Carpeta 3 3.043 pruebas y 19 pruebas de integración.
+- Los artefactos públicos contienen únicamente métricas agregadas; el staging raw de Tatoeba/Wikisource, paquetes derivados y checkpoints se eliminaron al finalizar.
+
+### Siguiente mejora prioritaria
+
+La siguiente iteración debe ampliar el contexto del generador más allá de dos caracteres (preferiblemente GRU/RNN con BPTT o una arquitectura subword), mantener la reserva de muestras por variante y medir por separado cada idioma/tag. En paralelo, el clasificador necesita corregir el desequilibrio de clases y mejorar las etiquetas débiles de memory, coherence, dialogue y causal. La cobertura 30/97 es cobertura de datos y evaluación, no una afirmación de competencia equivalente entre idiomas.

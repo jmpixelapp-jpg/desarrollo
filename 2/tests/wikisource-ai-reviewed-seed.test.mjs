@@ -33,7 +33,7 @@ test("DATA-148 Spanish seed is pinned to one exact assistant-reviewed public-dom
   const expected = [
     { language: "en", pageId: 8987, revisionId: 15399108, license: "cc-by-sa-4.0" },
     { language: "fr", pageId: 2612296, revisionId: 7060042, license: "cc-by-sa-4.0" },
-    { language: "it", pageId: 1352, revisionId: 3857646, license: "cc-by-sa-3.0" },
+    { language: "it", pageId: 1352, revisionId: 3857646, license: "cc-by-sa-4.0" },
     { language: "pt", pageId: 1333, revisionId: 509045, license: "cc-by-sa-4.0" }
   ];
   for (const [index, spec] of expected.entries()) {

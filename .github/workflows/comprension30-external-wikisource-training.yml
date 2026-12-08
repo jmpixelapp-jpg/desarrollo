@@ -92,7 +92,7 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
-          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 5 || report.works !== 3 || report.assignmentsBySplit.train !== 3 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0) throw new Error("Sequence manifest did not pass per-work checks");
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 5 || report.works !== 3 || report.assignmentsBySplit.train !== 5 || report.worksBySplit.train !== 3 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0) throw new Error("Sequence manifest did not pass per-work checks");
           console.log(JSON.stringify(report));
           NODE
 

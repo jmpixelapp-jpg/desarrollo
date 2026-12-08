@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySampleWeightToSoftmaxGradient, deriveClassWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -47,4 +47,28 @@ test("class weights scale every softmax gradient component, including the target
 test("weighted softmax gradient rejects invalid targets and weights", () => {
   assert.throws(() => applySampleWeightToSoftmaxGradient(new Float32Array([0.4, 0.6]), 2, 1), /gradiente softmax/u);
   assert.throws(() => applySampleWeightToSoftmaxGradient(new Float32Array([0.4, 0.6]), 0, 0), /gradiente softmax/u);
+});
+
+test("corrects weighted posteriors using class weights without touching the held-out test", () => {
+  const labels = ["class-a", "class-b"];
+  const weighted = new Float32Array([0.5, 0.5]);
+  const corrected = correctClassWeightedProbabilities(
+    labels, weighted, { "class-a": 0.5, "class-b": 2 }, 1
+  );
+  assert.ok(Math.abs(corrected[0] - 0.8) < 1e-12);
+  assert.ok(Math.abs(corrected[1] - 0.2) < 1e-12);
+  const unchanged = correctClassWeightedProbabilities(
+    labels, weighted, { "class-a": 0.5, "class-b": 2 }, 0
+  );
+  assert.ok(Math.abs(unchanged[0] - 0.5) < 1e-12);
+  assert.ok(Math.abs(unchanged[1] - 0.5) < 1e-12);
+});
+
+test("posterior correction rejects invalid class weights and exponents", () => {
+  assert.throws(() => correctClassWeightedProbabilities(
+    ["class-a", "class-b"], new Float32Array([0.5, 0.5]), { "class-a": 0, "class-b": 1 }, 1
+  ), /peso o probabilidad/u);
+  assert.throws(() => correctClassWeightedProbabilities(
+    ["class-a", "class-b"], new Float32Array([0.5, 0.5]), { "class-a": 1, "class-b": 1 }, 2
+  ), /parámetros de corrección/u);
 });

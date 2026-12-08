@@ -76,6 +76,7 @@ export interface NarrativeNeuralSequenceArtifact {
   readonly recurrentWeights: number[][];
   readonly recurrentBias: number[];
   readonly heads: Readonly<Record<string, SequenceHead>>;
+  readonly decisionThresholds?: Readonly<Partial<Record<NarrativeNeuralTask, number>>>;
   readonly training: NarrativeNeuralSequenceTrainingReport;
 }
 export interface NarrativeNeuralSequenceMemoryState {
@@ -318,7 +319,7 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads, decisionThresholds: artifact.decisionThresholds
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -510,6 +511,9 @@ export class NarrativeNeuralSequenceEngine {
       Number.isSafeInteger(artifact.maxTokens)&&artifact.maxTokens>=8&&artifact.maxTokens<=256,"Dimensiones secuenciales inválidas.");
     invariant(Array.isArray(artifact.trainingWorkHashes)&&artifact.trainingWorkHashes.every(x=>/^[0-9a-f]{8}$/u.test(x))&&
       new Set(artifact.trainingWorkHashes).size===artifact.trainingWorkHashes.length,"Hashes de obras inválidos.");
+    invariant(artifact.decisionThresholds===undefined || Object.entries(artifact.decisionThresholds).every(([task,value])=>
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&Number.isFinite(value)&&value>=0&&value<=1),
+      "Umbrales de decisión del checkpoint inválidos.");
     invariant(Array.isArray(artifact.training?.languageVariants)&&artifact.training.languageVariants.length>0&&
       artifact.training.languageVariants.every((pair,index,array)=>typeof pair==="string"&&pair.includes("/")&&
         (index===0||array[index-1]!<pair)), "Pares de idioma/variante del checkpoint inválidos.");
@@ -610,8 +614,16 @@ export class NarrativeNeuralSequenceEngine {
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
-    return Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
-      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
+    const decisionThreshold=this.#artifact.decisionThresholds?.[task] ?? 0.5;
+    const positiveIndex=head.labels.indexOf("signal-present");
+    const negativeIndex=head.labels.indexOf("signal-absent");
+    const selected=positiveIndex>=0&&negativeIndex>=0
+      ? (probabilities[positiveIndex]!>=decisionThreshold
+          ? alternatives.find(item=>item.label==="signal-present")!
+          : alternatives.find(item=>item.label==="signal-absent")!)
+      : best;
+    return Object.freeze({task,label:selected.label,confidence:selected.probability,alternatives:Object.freeze(alternatives),
+      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:selected.probability<threshold});
   }
 
   predictWithMemory(task:NarrativeNeuralTask,text:string,language:string,variant:string,
@@ -673,6 +685,86 @@ export class NarrativeNeuralSequenceEngine {
     const best=alternatives[0]!;
     return Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
+  }
+
+  calibrateDecisionThresholds(examples: readonly NarrativeNeuralExample[]): NarrativeNeuralSequenceEngine {
+    invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
+    validateExternalExamples(examples);
+    const trainWorks = new Set(this.#artifact.trainingWorkHashes);
+    const ids = new Set<string>();
+    const context = buildContinuityContexts(examples);
+    const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean }>>();
+    for (const example of examples) {
+      validate(example, "calibration");
+      invariant(this.supportsLanguageVariant(example.language, example.variant),
+        "Calibración incluye variante no entrenada: " + example.language + "/" + example.variant);
+      invariant(!trainWorks.has(workHash(example.provenance.workId)),
+        "Fuga train/calibration por obra: " + example.provenance.workId);
+      invariant(!ids.has(example.id), "ID de calibración duplicado: " + example.id);
+      ids.add(example.id);
+      const head = this.#artifact.heads[example.task];
+      invariant(head, "No existe cabeza entrenada para " + example.task + ".");
+      const positiveIndex = head.labels.indexOf("signal-present");
+      const negativeIndex = head.labels.indexOf("signal-absent");
+      invariant(positiveIndex >= 0 && negativeIndex >= 0, "Cabeza binaria incompleta: " + example.task);
+      const memoryText = context.textsById.get(example.id) ?? example.text;
+      const state = this.advanceMemory(memoryText, example.language, example.variant);
+      const probabilities = softmax(head.weights.map((row, index) =>
+        row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)));
+      const taskScores = scores.get(example.task) ?? [];
+      taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === "signal-present" });
+      scores.set(example.task, taskScores);
+    }
+    const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
+    for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+      const rows = scores.get(task) ?? [];
+      const positives = rows.filter(row => row.positive).length;
+      const negatives = rows.length - positives;
+      if (positives === 0 || negatives === 0) {
+        thresholds[task] = 0.5;
+        continue;
+      }
+      let bestThreshold = 0.5;
+      let bestScore = -1;
+      let bestBalanced = -1;
+      let bestMacroF1 = -1;
+      for (let step = 1; step <= 99; step += 1) {
+        const threshold = step / 100;
+        let tp = 0, fp = 0, tn = 0, fn = 0;
+        for (const row of rows) {
+          const predictedPositive = row.probability >= threshold;
+          if (row.positive && predictedPositive) tp += 1;
+          else if (row.positive) fn += 1;
+          else if (predictedPositive) fp += 1;
+          else tn += 1;
+        }
+        const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
+        const recallPositive = tp + fn ? tp / (tp + fn) : 0;
+        const precisionNegative = tn + fn ? tn / (tn + fn) : 0;
+        const recallNegative = tn + fp ? tn / (tn + fp) : 0;
+        const f1Positive = precisionPositive + recallPositive
+          ? 2 * precisionPositive * recallPositive / (precisionPositive + recallPositive) : 0;
+        const f1Negative = precisionNegative + recallNegative
+          ? 2 * precisionNegative * recallNegative / (precisionNegative + recallNegative) : 0;
+        const macroF1 = (f1Positive + f1Negative) / 2;
+        const balancedAccuracy = (recallPositive + recallNegative) / 2;
+        const score = macroF1 + balancedAccuracy;
+        if (score > bestScore + 1e-12 ||
+            (Math.abs(score - bestScore) <= 1e-12 && balancedAccuracy > bestBalanced + 1e-12) ||
+            (Math.abs(score - bestScore) <= 1e-12 && Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
+              Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
+          bestScore = score;
+          bestBalanced = balancedAccuracy;
+          bestMacroF1 = macroF1;
+          bestThreshold = threshold;
+        }
+      }
+      thresholds[task] = bestThreshold;
+    }
+    return new NarrativeNeuralSequenceEngine({
+      ...this.#artifact,
+      decisionThresholds: Object.freeze(thresholds)
+    });
   }
 
   evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{

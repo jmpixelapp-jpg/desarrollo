@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-08-multilingual-wikisource-8-pages",
+  "datasetVersion": "2026-12-08-multilingual-wikisource-9-pages",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -195,6 +195,30 @@
       },
       "expectedPageId": 4420,
       "expectedRevisionId": 499134,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "el",
+      "languageTag": "el",
+      "sourceEdition": "el",
+      "pageTitle": "Η Φόνισσα/Κεφάλαιο Α",
+      "title": "Η Φόνισσα, Κεφάλαιο Α (1903)",
+      "creator": "Αλέξανδρος Παπαδιαμάντης",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://el.wikisource.org/wiki/Η_Φόνισσα",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The exact Greek Wikisource work page identifies Η Φόνισσα, its author Alexandros Papadiamantis, and publication year 1903. The Deutsche Biographie authority record identifies the author as 1851–1911. Under Brazil Law 9.610/1998 Article 41, economic rights last 70 years from 1 January after the author's death; the term expired 31 December 1981 and the underlying work entered the Brazilian public domain on 1 January 1982. The exact chapter page and revision are pinned separately. The MediaWiki API confirms a CC BY-SA 4.0 transcription layer; attribution and share-alike obligations are preserved. This is assistant-AI evidence review, not human independent review or legal certification.",
+        "reviewBasis": "AI review of the exact Greek chapter Η Φόνισσα/Κεφάλαιο Α. The Greek Wikisource parent work page identifies the work and its 1903 publication date. The Deutsche Biographie authority record identifies Alexandros Papadiamantis as 1851–1911. Applying Brazil Law 9.610/1998 Article 41, the 70-year term counted from 1 January 1912 expired on 31 December 1981; the underlying work is public domain in Brazil from 1 January 1982. The exact MediaWiki metadata pins page 1569, revision 164923, and confirms the transcription layer as CC BY-SA 4.0. Attribution and share-alike obligations are retained. This is assistant-AI evidence review, not human independent review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1569,
+      "expectedRevisionId": 164923,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]

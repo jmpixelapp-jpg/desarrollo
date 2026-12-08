@@ -47,7 +47,7 @@ Después se incorporaron dos páginas nuevas al manifiesto de revisión asistida
 - Bengali: `দুর্গেশনন্দিনী/প্রথম খণ্ড/প্রথম পরিচ্ছেদ`, Bankim Chandra Chattopadhyay (1838–1894), edición 1924.
 - Hindi: `गो-दान`, Premchand (1880–1936), primera edición 1936.
 
-La revisión de derechos se limita a Brasil y queda marcada explícitamente como AI evidence review, no como revisión humana independiente ni certificación legal. Se conservan por separado el dominio público de la obra subyacente y la licencia CC BY-SA 4.0 de la transcripción.
+La revisión de derechos de Bengali, Hindi y Tamil se limita a Brasil y queda marcada explícitamente como assistant-AI evidence review, no como revisión humana independiente ni certificación legal. Se conservan por separado el dominio público de la obra subyacente y la licencia CC BY-SA 4.0 de cada transcripción.
 
 El primer workflow de adquisición terminó correctamente:
 - 7 páginas preparadas;
@@ -56,9 +56,9 @@ El primer workflow de adquisición terminó correctamente:
 - texto fuente fuera del repositorio y del informe público;
 - informe agregado con privacidad verificada.
 
-**Inconsistencia de versión del primer run:** el checkout de esa ejecución todavía llevaba el identificador anterior `2026-12-08-es-cs-uk-wikisource-5-pages`, aunque preparó las siete páginas. El manifiesto de `main` ya está corregido a `2026-12-08-multilingual-wikisource-7-pages`; el siguiente run debe dejar alineados el identificador y los conteos.
+**Inconsistencia de versión del primer run:** el checkout de esa ejecución todavía llevaba el identificador anterior `2026-12-08-es-cs-uk-wikisource-5-pages`, aunque preparó las siete páginas. El manifiesto de `main` se actualizó a `2026-12-08-multilingual-wikisource-8-pages` tras sumar Tamil; ahora declara ocho páginas en seis idiomas. El siguiente run debe dejar alineados el identificador y los conteos.
 
-El workflow COMPRENSIÓN-30 se actualizó para aceptar únicamente obras PD/CC0 con revisión IA de evidencia por obra, licencias de transcripción permitidas con atribución conservada y anotaciones weak-label exclusivamente para entrenamiento. No permite presentar estas etiquetas como gold humano ni como elegibilidad de producción.
+El workflow COMPRENSIÓN-30 se actualizó para aceptar únicamente obras PD/CC0 con revisión IA de evidencia por obra, licencias de transcripción permitidas con atribución conservada y anotaciones weak-label exclusivamente para entrenamiento. La primera adquisición de entrenamiento falló por respuestas transitorias de Wikisource; se aumentó la política de reintentos y el intervalo entre páginas, y se relanzó con el manifiesto de ocho páginas. No permite presentar estas etiquetas como gold humano ni como elegibilidad de producción.
 
 ## Próxima ejecución
 

@@ -314,7 +314,7 @@ function platformLicenseInfo(metadataLicense) {
   let url;
   try { url = new URL(metadataLicense.url, "https://creativecommons.org"); } catch { return null; }
   if (url.protocol !== "https:" || url.hostname !== "creativecommons.org") return null;
-  const path = url.pathname.replace(/\/+$/u, "");
+  const path = url.pathname.replace(/\/deed\.[a-z-]+$/iu, "").replace(/\/+$/u, "");
   const licenses = new Map([
     ["/licenses/by-sa/4.0", "cc-by-sa-4.0"],
     ["/licenses/by-sa/3.0", "cc-by-sa-3.0"],
@@ -323,7 +323,7 @@ function platformLicenseInfo(metadataLicense) {
     ["/publicdomain/zero/1.0", "cc0-1.0"]
   ]);
   const id = licenses.get(path);
-  return id ? { id, url: url.origin + url.pathname } : null;
+  return id ? { id, url: url.origin + path + "/" } : null;
 }
 
 function validatePageMetadata(metadata, spec, index) {

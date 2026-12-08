@@ -122,7 +122,7 @@ test("writes sequence manifests inside an explicitly configured private runner w
     const inputPath = join(privateRoot, "prepared-training.jsonl");
     const outputPath = join(privateRoot, "sequence-manifest.json");
     const reportPath = join(privateRoot, "sequence-report.json");
-    await writeFile(inputPath, [JSON.stringify(first), JSON.stringify(second)].join("\\n") + "\\n", "utf8");
+    await writeFile(inputPath, [JSON.stringify(first), JSON.stringify(second)].join("\n") + "\n", "utf8");
     const report = await runCreateWikisourceSequenceManifest({
       inputPath, outputPath, reportPath, privateRoot, retrievedAt: "2026-12-08"
     });

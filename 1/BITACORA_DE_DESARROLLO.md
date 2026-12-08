@@ -2875,3 +2875,16 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Validación de esta corrección: pendiente del CI y del siguiente ciclo de entrenamiento real; no atribuir al checkpoint anterior la nueva capacidad de vocabulario.
 - Privacidad y persistencia: el bundle de 68.909.204 bytes se creó en el directorio temporal privado y fue eliminado al finalizar el job; el log confirma que los secretos de almacenamiento privado no estaban configurados. Por tanto, el ciclo demostró entrenamiento y creación de checkpoints privados efímeros, pero **no persistencia remota duradera ni continuación entre ejecuciones**. Mantener esta limitación visible hasta configurar y probar el almacén cifrado.
 - Los 30 idiomas base no equivalen a las 97 variantes: la ejecución no certifica entrenamiento por variante regional. La validación gold independiente sigue ausente.
+
+
+## 2026-12-07 — cierre verificado del ciclo de entrenamiento privado RUNTIME-30
+
+- Workflow `47733994670`, job `146350321297`: `success`; estado de reporte `trained-and-runtime-verified`.
+- Se adquirieron y validaron 136 fuentes autorizadas en los 30 idiomas base. Motor estadístico: 9.564 registros y 11.629.783 puntos de código muestreados; holdout de identificación de idioma top-1/top-3 = 100% en 30 idiomas (solo identificación de idioma en segmentos de obras conocidas, no comprensión semántica).
+- Motor neuronal de siguiente punto de código: 1.426.353 ejemplos, una época, ventana de 8; holdout 2.907.088 ejemplos, NLL media 2,637634. El reporte confirma entrenamiento y ejecución para 30 idiomas.
+- Preentrenamiento especialista autosupervisado: 30 idiomas, nueve capas, 206.824 oraciones y 1.637.919 tokens según los resúmenes por idioma. Las señales siguen siendo distributivas y provisionales, no anotaciones gold.
+- Integración: los tres motores ejecutados por idioma en 30/30 sin fallos técnicos. Esto no certifica cobertura suficiente de variantes regionales.
+- Brecha medida: cobertura de ocurrencias del vocabulario neuronal 81,46%, pero cobertura de caracteres distintos solo 10,49%. Casos críticos: chino 0,35%, japonés 0,80%, coreano 0,65%, griego 6,59%, tailandés 13,33% y tamil 15,07%. Se prioriza un fallback Unicode/subword y una asignación adaptativa por escritura; no aumentar la softmax sin medir coste.
+- Persistencia: se generó un bundle temporal de 68.909.597 bytes (SHA-256 `a934fcb7a3030579453ed643a2d0bea6378c01ebba9e0fd6ba3febf06fea334f`), pero el almacén remoto no estaba configurado y el runner eliminó el directorio temporal. No hay checkpoint duradero ni reanudación incremental confirmada. Texto crudo no persistido ni subido.
+- Informe detallado: `1/docs/RUNTIME30_ENTRENAMIENTO_REAL_Y_BRECHAS_2026-12-07.md`.
+- Próximos pasos: mejorar cobertura por escritura; validar cada capa con gold independiente; revisar recursos lingüísticos exactos por locale; configurar almacenamiento privado cifrado; continuar adquisición DATA-30 y supervisión COMPRENSIÓN-30 en paralelo.

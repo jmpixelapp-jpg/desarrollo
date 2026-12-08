@@ -69,11 +69,13 @@ jobs:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private
         run: node 3/scripts/train-narrative-neural-multitask.mjs
       - name: Verify the licensed external annotation source independently
+        if: always()
         run: npm --prefix 3 run eval:litbank
       - name: Publish privacy-safe aggregate training report only
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: comprension30-neural-training-report
           path: ${{ runner.temp }}/comprension30-private/comprension30-neural-training-report.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14

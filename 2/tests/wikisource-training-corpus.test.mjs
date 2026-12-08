@@ -127,9 +127,9 @@ function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense =
       pageCounter += 1;
       const metadata = {
         query: {
-          general: {
-            rights: metadataLicense?.title ?? "Creative Commons Attribution-ShareAlike 4.0 International",
-            rightsurl: metadataLicense?.url ?? "https://creativecommons.org/licenses/by-sa/4.0/"
+          rightsinfo: {
+            text: metadataLicense?.title ?? "Creative Commons Attribution-ShareAlike 4.0 International",
+            url: metadataLicense?.url ?? "https://creativecommons.org/licenses/by-sa/4.0/"
           },
           pages: [{
             pageid: pageCounter,

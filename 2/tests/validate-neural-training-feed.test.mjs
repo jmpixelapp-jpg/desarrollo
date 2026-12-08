@@ -28,6 +28,15 @@ test("reports task, label, exact locale and split support without conflating cov
  assert.equal(result.counts.byTaskLanguageVariantSplit[JSON.stringify(["dialogue","pt","pt-BR","test"])],1);
  assert.equal(result.counts.byTaskSplit[JSON.stringify(["event","test"])],undefined);
 });
+test("counts independent works for every task, locale, label and split",()=>{
+ const sameWork=row({example:{id:"ex-2",provenance:{workId:"work-1"}}});
+ const secondWork=row({example:{id:"ex-3",provenance:{workId:"work-2"}}});
+ const result=validateNeuralFeedRows([row(),sameWork,secondWork],pairs);
+ const support=result.counts.byTaskLanguageVariantLabelSplit[
+  JSON.stringify(["event","en","en","signal-present","train"])
+ ];
+ assert.deepEqual(support,{examples:3,independentWorks:2});
+});
 test("retains external rights and variant attestations on examples for the neural engine",()=>{
  const external=row({example:{language:"en",variant:"en-US",provenance:{origin:"external-corpus",sourceId:"litbank",workId:"litbank-work",release:"v1",licenseId:"CC-BY-4.0",rightsVerified:true,rightsEvidenceUrl:"https://example.org/work-rights"}}});
  external.rightsManifest={

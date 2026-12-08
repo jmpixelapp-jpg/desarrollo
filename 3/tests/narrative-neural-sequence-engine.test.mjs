@@ -255,6 +255,12 @@ test("round-trips a private recurrent checkpoint and rejects corrupted weights",
   assert.deepEqual(restored.predict("memory","Mara recordó la promesa.",0),model.predict("memory","Mara recordó la promesa.",0));
   artifact.recurrentWeights=[[NaN]];
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(artifact),/Pesos recurrentes inválidos/u);
+  const extreme=JSON.parse(JSON.stringify(model.exportArtifact()));
+  extreme.heads.event.bias[0]=1e308;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extreme),/cabeza neuronal secuencial inválida/iu);
+  const extremeInput=JSON.parse(JSON.stringify(model.exportArtifact()));
+  extremeInput.inputWeights[0][0]=1e7;
+  assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extremeInput),/Pesos de entrada inválidos/u);
 });
 test("rejects checkpoints that omit a narrative head or contain non-canonical labels",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{

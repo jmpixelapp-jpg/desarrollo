@@ -1,0 +1,101 @@
+name: DATA-30 — all 30 base languages experimental proxy pretraining
+
+on:
+  push:
+    branches:
+      - fix/data30-source-artifact-readiness-wait-20261208
+    paths:
+      - ".github/workflows/data30-all-30-languages-proxy-pretraining.yml"
+      - "2/scripts/data30-multitask-neural-engine.mjs"
+      - "2/scripts/prepare-owned-multitask-proxies.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/data/original-written-corpus-30/**"
+      - "2/tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-all-30-languages-proxy-pretraining
+  cancel-in-progress: false
+
+jobs:
+  prepare-and-train:
+    name: Prepare and train the shared engine across 30 base languages / 97 exact tags
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies and run the full DATA-30 test suite
+        run: |
+          npm install --prefix 2 --no-package-lock --no-audit --no-fund
+          npm test --prefix 2
+      - name: Prepare original project-authored proxy examples for every exact tag
+        run: node 2/scripts/prepare-owned-multitask-proxies.mjs
+      - name: Verify prepared partitions and 30/30 + 97/97 coverage before training
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const path = '2/.private-training-corpus/neural-engine/multitask-proxies/manifest.json';
+          const m = JSON.parse(fs.readFileSync(path, 'utf8'));
+          if (m.documentCount !== 1940 || m.tagCount !== 97) throw new Error('Expected 1,940 original project documents across 97 exact tags.');
+          if (m.humanAuthored !== false || m.goldStatus !== 'not-gold') throw new Error('Synthetic/non-gold provenance must remain explicit.');
+          for (const split of ['development','validation','test']) {
+            if (!m.partitions[split] || m.partitions[split].examples <= 0) throw new Error('Missing non-empty ' + split + ' partition.');
+          }
+          for (const task of ['language-recognition','morphology','syntax','context','comprehension','generation','regional-variant']) {
+            if (!m.partitions.development.tasks[task]) throw new Error('No development examples for ' + task);
+          }
+          if (m.blockedObjectives.includes('semantics') === false || m.blockedObjectives.includes('translation') === false) throw new Error('Semantics and translation must remain blocked in this proxy run.');
+          console.log(JSON.stringify({documents:m.documentCount, exactTags:m.tagCount, trainedObjectives:m.trainedObjectives, blockedObjectives:m.blockedObjectives}, null, 2));
+          NODE
+          mkdir -p "$RUNNER_TEMP/data30"
+          chmod 700 "$RUNNER_TEMP/data30"
+      - name: Train one shared model across all 30 base languages and 97 exact tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          node 2/scripts/data30-multitask-neural-engine.mjs 2/.private-training-corpus/neural-engine/multitask-proxies/development.jsonl \
+            --allow-task-subset --require-all-tags --epochs=2 --embedding-size=16 --max-vocabulary=512 \
+            --max-target-tokens=32 --learning-rate=0.01 --seed=DATA30-ALL-30-LANGUAGES-PROXY-v1 \
+            --provenance=AREA2-original-project-authored-AI-assisted-drafts-not-human-corpus \
+            --training-data-is-synthetic --includes-machine-derived-proxies \
+            --supervision-profile=synthetic-metadata-labels-and-weak-denoising-proxies \
+            --dev-file=2/.private-training-corpus/neural-engine/multitask-proxies/validation.jsonl \
+            --test-file=2/.private-training-corpus/neural-engine/multitask-proxies/test.jsonl \
+            2>&1 | tee "$RUNNER_TEMP/data30/training.log"
+          CHECKPOINT="$(find 2/.private-training-corpus/neural-engine -maxdepth 1 -type f -name 'data30-multitask-*.json' -size +0c | sort | tail -n 1)"
+          test -n "$CHECKPOINT"
+          node - "$CHECKPOINT" <<'NODE'
+          const fs = require('node:fs');
+          const c = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          const m = c.metadata;
+          if (m.trainingDataIsSynthetic !== true) throw new Error('Checkpoint does not mark synthetic data.');
+          if (m.observedBaseLanguages !== 30 || m.observedTrainingTags !== 97) throw new Error('Checkpoint did not train on all 30 base languages / 97 exact tags.');
+          if (m.trainingDataIncludesMachineDerivedProxies !== true) throw new Error('Checkpoint does not mark weak proxy objectives.');
+          for (const task of ['language-recognition','morphology','syntax','context','comprehension','generation','regional-variant']) {
+            if (!m.activeTasks.includes(task)) throw new Error('Missing active task ' + task);
+          }
+          if (m.activeTasks.includes('semantics') || m.activeTasks.includes('translation')) throw new Error('Blocked proxy tasks must not be reported as trained.');
+          console.log(JSON.stringify({checkpoint:process.argv[2],trainingMode:m.trainingMode,baseLanguages:m.observedBaseLanguages,exactTags:m.observedTrainingTags,activeTasks:m.activeTasks,synthetic:m.trainingDataIsSynthetic,weakProxies:m.trainingDataIncludesMachineDerivedProxies,epochs:m.epochs},null,2));
+          NODE
+          cp "$CHECKPOINT" "$RUNNER_TEMP/data30/"
+          cp 2/.private-training-corpus/neural-engine/multitask-proxies/manifest.json "$RUNNER_TEMP/data30/"
+      - name: Publish checkpoint and audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-all-30-languages-experimental-proxy-checkpoint-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/data30/*
+            ${{ runner.temp }}/data30/training.log
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove private training data and checkpoints
+        if: always()
+        run: rm -rf 2/.private-training-corpus "${{ runner.temp }}/data30"

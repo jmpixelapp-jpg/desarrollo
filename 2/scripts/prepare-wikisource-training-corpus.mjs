@@ -30,8 +30,8 @@ const ALLOWED_WORK_LICENSES = new Set(["public-domain", "cc0-1.0"]);
 const ALLOWED_TRANSCRIPTION_LICENSES = new Set([
   "cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"
 ]);
-const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/giu;
-const PHONE_LIKE_PATTERN = /\\+?[0-9][0-9 ().-]{8,}[0-9]/gu;
+const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/giu;
+const PHONE_LIKE_PATTERN = /\+?[0-9][0-9 ().-]{8,}[0-9]/gu;
 
 export function sanitizeDirectContactDetails(value) {
   let text = String(value ?? "");
@@ -47,13 +47,13 @@ export function sanitizeDirectContactDetails(value) {
     return " ";
   });
   return {
-    text: text.replace(/[ \\t]{2,}/gu, " ").replace(/ *\\n */gu, "\\n").trim(),
+    text: text.replace(/[ \t]{2,}/gu, " ").replace(/ *\n */gu, "\n").trim(),
     redactions: { emailMatches, phoneLikeMatches, totalMatches: emailMatches + phoneLikeMatches }
   };
 }
 
 function normalizeLicenseId(value) {
-  return String(value ?? "").trim().toLowerCase().replace(/[\\s_]+/gu, "-");
+  return String(value ?? "").trim().toLowerCase().replace(/[\s_]+/gu, "-");
 }
 
 export function resolveTranscriptionLicense(pageMeta, spec) {

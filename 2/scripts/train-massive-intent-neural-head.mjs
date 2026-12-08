@@ -16,9 +16,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_INPUT = resolve(HERE, "../.private-training-corpus/massive-1.1/prepared-intent-slot-training.jsonl");
 export const DEFAULT_OUTPUT = resolve(HERE, "../.private-training-corpus/massive-1.1");
 export const VOCAB_SIZE = 8192;
-export const FEATURE_LIMIT = 16;
-export const EMBEDDING_DIM = 16;
-export const HIDDEN_DIM = 32;
+export const FEATURE_LIMIT = 24;
+export const EMBEDDING_DIM = 24;
+export const HIDDEN_DIM = 48;
 export const MAX_CLASSES = 128;
 export const SOURCE_LICENSE = "CC-BY-4.0";
 export const SOURCE_ATTRIBUTION = "FitzGerald et al. (2023), MASSIVE, ACL 2023; Amazon.com Inc. or its affiliates; CC BY 4.0.";
@@ -44,14 +44,18 @@ export function extractCharacterFeatures(text, { vocabSize = VOCAB_SIZE, maxFeat
   invariant(Number.isInteger(vocabSize) && vocabSize > 1 && Number.isInteger(maxFeatures) && maxFeatures > 0,
     "parámetros de vectorización inválidos.");
   const chars = Array.from(("^" + text.normalize("NFKC").toLocaleLowerCase() + "$"));
-  const unique = new Set();
+  const frequencies = new Map();
   for (let n = 2; n <= 5; n += 1) {
     for (let i = 0; i + n <= chars.length; i += 1) {
       const gram = chars.slice(i, i + n).join("");
-      unique.add(fnv1a(gram) % vocabSize);
+      const id = fnv1a(gram) % vocabSize;
+      frequencies.set(id, (frequencies.get(id) || 0) + 1);
     }
   }
-  const result = [...unique].slice(0, maxFeatures);
+  const result = [...frequencies.entries()]
+    .sort((a,b) => b[1] - a[1] || a[0] - b[0])
+    .slice(0, maxFeatures)
+    .map(([id]) => id);
   return result.length ? result : [fnv1a(chars.join("")) % vocabSize];
 }
 
@@ -258,26 +262,47 @@ function evaluate(data, model, splitCode, localeCount) {
 }
 
 export async function trainMassiveIntentHead({
-  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.025, seed=30082026
+  inputPath=DEFAULT_INPUT, outputRoot=DEFAULT_OUTPUT, learningRate=0.02, epochs=3, seed=30082026
 }={}) {
   invariant(Number.isFinite(learningRate)&&learningRate>0&&learningRate<=0.2,"learningRate fuera de rango.");
+  invariant(Number.isInteger(epochs)&&epochs>=1&&epochs<=10,"epochs debe estar entre 1 y 10.");
   const meta=await scanDataset(inputPath);
   const data=await loadTypedDataset(inputPath,meta);
-  const model=initializeModel(meta.intentLabels.length,seed);
+  let model=initializeModel(meta.intentLabels.length,seed);
   model.locales=meta.locales;
   const trainIndices=[];
   for(let i=0;i<meta.total;i+=1) if(data.splits[i]===0) trainIndices.push(i);
-  const rand=seededRandom(seed+1);
-  for(let i=trainIndices.length-1;i>0;i-=1){
-    const j=Math.floor(rand()*(i+1));
-    [trainIndices[i],trainIndices[j]]=[trainIndices[j],trainIndices[i]];
+  let bestModel=null, bestValidation=null, bestEpoch=0, staleEpochs=0;
+  const validationHistory=[];
+  let epochsCompleted=0;
+  for(let epoch=0;epoch<epochs;epoch+=1){
+    const rand=seededRandom(seed+1+epoch);
+    for(let i=trainIndices.length-1;i>0;i-=1){
+      const j=Math.floor(rand()*(i+1));
+      [trainIndices[i],trainIndices[j]]=[trainIndices[j],trainIndices[i]];
+    }
+    const epochRate=learningRate/Math.sqrt(epoch+1);
+    for(const index of trainIndices){
+      trainOne(rowFeatures(data,index),data.labels[index],model,epochRate);
+    }
+    epochsCompleted=epoch+1;
+    const validationAtEpoch=evaluate(data,model,1,meta.locales.length);
+    validationHistory.push({epoch:epoch+1,accuracy:validationAtEpoch.accuracy,macroF1:validationAtEpoch.macroF1,crossEntropy:validationAtEpoch.crossEntropy});
+    const improved=!bestValidation || validationAtEpoch.macroF1>bestValidation.macroF1 ||
+      (validationAtEpoch.macroF1===bestValidation.macroF1 && validationAtEpoch.crossEntropy<bestValidation.crossEntropy);
+    if(improved){
+      bestValidation=validationAtEpoch;
+      bestEpoch=epoch+1;
+      bestModel={embed:model.embed.slice(),w1:model.w1.slice(),b1:model.b1.slice(),w2:model.w2.slice(),b2:model.b2.slice(),classCount:model.classCount,locales:meta.locales};
+      staleEpochs=0;
+    }else{
+      staleEpochs+=1;
+      if(staleEpochs>=2) break;
+    }
   }
-  let seen=0;
-  for(const index of trainIndices){
-    trainOne(rowFeatures(data,index),data.labels[index],model,learningRate);
-    seen+=1;
-  }
-  const validation=evaluate(data,model,1,meta.locales.length);
+  invariant(bestModel!==null&&bestValidation!==null,"no se produjo checkpoint de validación.");
+  model=bestModel;
+  const validation=bestValidation;
   const test=evaluate(data,model,2,meta.locales.length);
   const root=resolve(outputRoot);
   await mkdir(root,{recursive:true,mode:0o700});
@@ -299,12 +324,12 @@ export async function trainMassiveIntentHead({
     status:"trained-from-real-public-supervised-data",
     sourceDataset:"amazon-massive",sourceVersion:"1.1",sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
-    trainingExamples:seen,trainingEpochs:1,validation,test,intentClassCount:meta.intentLabels.length,
+    trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
     localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:28,
     sourceSplits:meta.counts,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),
-    limitations:["auxiliary intent classification only","not a narrative comprehension model","one epoch experimental baseline","no slot head trained in this run"]
+    limitations:["auxiliary intent classification only","not a narrative comprehension model","experimental one-hidden-layer baseline","no slot head trained in this run"]
   };
   await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{flag:"wx",mode:0o600});
   return {modelPath,reportPath,report};

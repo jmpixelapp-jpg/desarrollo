@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/area2-public-massive-acquisition-20261208
+      - fix/area2-massive-neural-training-20261208
     paths:
       - ".github/workflows/area2-massive-1.1-public-acquisition.yml"
       - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
@@ -27,7 +28,7 @@ concurrency:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 90 # Re-run the full held-out experiment after class-balanced training changes
+    timeout-minutes: 90 # Full acquisition and held-out neural training run
     defaults:
       run:
         working-directory: 2

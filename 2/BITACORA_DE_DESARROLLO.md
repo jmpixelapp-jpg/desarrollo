@@ -3917,3 +3917,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Ajusté la búsqueda de calibración a dos exponentes de ponderación de clase (`0.5` y `1.0`), con dos épocas por candidato. El presupuesto de operaciones sigue siendo un límite duro; no se aumenta artificialmente ni se desactiva para forzar una ejecución.
 - La selección continúa realizándose solo sobre calibración; el holdout de DATA-77 permanece reservado para evaluación final. El nuevo modelo conserva las ocho cabezas y el etiquetado weak-label de fuentes externas se mantiene separado de gold humano.
 - La ejecución que validará este ajuste se disparó con el commit `3eb2fb617df64dd836f8c23bd1a05de114bf1e9d`; no se atribuyen métricas hasta completar entrenamiento y evaluación.
+
+
+## 2026-12-08 — Primer entrenamiento RNN completado y corrección de clases minoritarias
+
+- El workflow `48052199386` terminó correctamente: motor RNN propio v0.5.0, arquitectura `locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2`, 1.940 documentos originales del proyecto, 3.954 ejemplos train, 1.496 calibration, 10.368 test y 298 ejemplos externos LitBank CC BY 4.0. Ocho cabezas entrenadas/evaluadas; checkpoint privado e informe agregado publicado.
+- Métricas globales sobre weak labels: accuracy train 84,45%, calibration 80,88%, test 81,77%. **No equivalen a comprensión narrativa**: el macro-F1 por tarea estuvo aproximadamente entre 0,423 y 0,513, balanced accuracy entre 0,449 y 0,526, y la recuperación de la clase `signal-present` fue 0 en varias tareas. El modelo estaba aprendiendo principalmente la clase mayoritaria.
+- La selección de hiperparámetros ya utiliza macro balanced-F1 como criterio primario, pero el límite de pesos minoritarios 12:1 seguía siendo insuficiente para la fuerte desproporción observada. Se amplió el tope a 50:1 y la búsqueda a exponentes `1.0`, `1.5`, `2.0`, manteniendo dos épocas por candidato y el presupuesto duro de operaciones. La calibración independiente elige; el test no participa en selección.
+- La nueva búsqueda no se declara mejor hasta comparar macro-F1, balanced accuracy y recall minoritario en el holdout. La accuracy bruta se reporta como métrica secundaria para evitar conclusiones engañosas.
+- Validación automática disparada por commits `83f10a74`, `fffeb6a3` y `89686507`; workflows de neural training y COMPRENSIÓN-30 deben producir nuevos informes antes de considerar mejorada la capacidad.

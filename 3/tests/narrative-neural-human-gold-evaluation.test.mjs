@@ -181,3 +181,54 @@ test("requires a third human adjudicator and forbids inventing an unannotated la
     }
   }]), /no presente/u);
 });
+
+
+test("reports class-level recall and blocks readiness when any class lacks support", () => {
+  const engine = trainedEngine();
+  const records = NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task => ({
+    documentId: "one-class-only-narrative",
+    example: example("only-" + task, task, "class-a", "test", "one-class-work"),
+    annotations: annotationPair("class-a", "class-a")
+  }));
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
+  assert.equal(report.recallAudit.ready, false);
+  assert.equal(report.recallAudit.missingTasks.length, 0);
+  assert.deepEqual(report.recallAudit.byTask.event.missingClasses, ["class-b"]);
+  assert.equal(report.recallAudit.byTask.event.byLabel["class-a"].support, 1);
+  assert.equal(report.recallAudit.byTask.event.byLabel["class-a"].computable, true);
+  assert.deepEqual(report.recallAudit.byTask.event.lowSupportClasses, ["class-a", "class-b"]);
+});
+
+test("marks recall audit ready only when all eight tasks, all trained classes, and complete narratives meet the support floor", () => {
+  const engine = trainedEngine();
+  const records = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
+    {
+      documentId: "balanced-complete-narrative",
+      example: example("gold-" + task + "-a1", task, "class-a", "test", "balanced-gold-work"),
+      annotations: annotationPair("class-a", "class-a")
+    },
+    {
+      documentId: "balanced-complete-narrative",
+      example: example("gold-" + task + "-a2", task, "class-a", "test", "balanced-gold-work"),
+      annotations: annotationPair("class-a", "class-a")
+    },
+    {
+      documentId: "balanced-complete-narrative",
+      example: example("gold-" + task + "-b1", task, "class-b", "test", "balanced-gold-work"),
+      annotations: annotationPair("class-b", "class-b")
+    },
+    {
+      documentId: "balanced-complete-narrative",
+      example: example("gold-" + task + "-b2", task, "class-b", "test", "balanced-gold-work"),
+      annotations: annotationPair("class-b", "class-b")
+    }
+  ]);
+  const report = evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records);
+  assert.equal(report.recallAudit.ready, true);
+  assert.equal(report.recallAudit.minimumClassSupport, 2);
+  assert.equal(report.recallAudit.completeNarratives, 1);
+  assert.equal(report.recallAudit.incompleteNarratives, 0);
+  assert.equal(report.recallAudit.byTask.causal.byLabel["class-a"].support, 2);
+  assert.equal(report.recallAudit.byTask.causal.byLabel["class-b"].support, 2);
+  assert.equal(report.recallAudit.byTask.causal.complete, true);
+});

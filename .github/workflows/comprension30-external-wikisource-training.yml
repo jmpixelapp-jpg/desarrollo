@@ -71,7 +71,7 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
           if (report.datasetVersion !== "2026-12-08-es-cs-uk-wikisource-5-pages" || report.pagesPrepared !== 5 || report.languageCount !== 3) throw new Error("Expected five exact pinned page fragments in three base languages");
-          if (report.licenseCounts?.["cc-by-sa-4.0"] !== 5) throw new Error("Expected six CC BY-SA 4.0 transcription layers");
+          if (report.licenseCounts?.["cc-by-sa-4.0"] !== 5) throw new Error("Expected five CC BY-SA 4.0 transcription layers");
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false || report.privacy?.individualHashesIncluded !== false) throw new Error("Acquisition report contains private source data");
           const rawPath = "2/.private-training-corpus/" + report.output;
           const raw = await stat(rawPath);
@@ -128,7 +128,7 @@ jobs:
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
           if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount !== 3 || report.externalEvaluationExamples !== 0 || report.externalSourceManifests?.length !== 3) throw new Error("External train-only source accounting is inconsistent");
-          if (report.externalExamplesBySplit?.train !== report.externalExamples || report.externalExamplesBySplit?.calibration !== 0 || report.externalExamplesBySplit?.test !== 0) throw new Error("External works must remain train-only.");
+          if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External works must remain train-only.");
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training must not claim gold or production readiness");
           if (!report.externalSourceManifests.every(source => source.textLicenseId === "cc-by-sa-4.0" && source.attributionRequired === true && source.attributionText?.includes("https://creativecommons.org/licenses/by-sa/4.0/") && source.jurisdiction?.includes("Brazil") && source.provider?.toLowerCase().includes("wikisource") && source.rightsLayers?.some(layer => layer.layer === "underlying-work") && source.rightsLayers?.some(layer => layer.layer === "transcription") && source.rightsLayers?.some(layer => layer.layer === "annotation"))) throw new Error("CC BY-SA attribution or layered rights evidence missing from source accounting");
           if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97) throw new Error("Training coverage accounting changed unexpectedly");

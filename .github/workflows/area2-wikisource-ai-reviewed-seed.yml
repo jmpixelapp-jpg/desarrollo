@@ -21,7 +21,7 @@ concurrency:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 22 # Revalidate test fixture newline repair and public acquisition
+    timeout-minutes: 25 # Revalidate Spanish and German public Wikisource works
     defaults:
       run:
         working-directory: 2
@@ -53,9 +53,22 @@ jobs:
           NODE
           curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"
           test -s /tmp/wikisource-revision.html
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-de-metadata.json -w "german_metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://de.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=Faust_-_Der_Trag%C3%B6die_erster_Teil&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general%7Crightsinfo"
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const data = JSON.parse(await readFile('/tmp/wikisource-de-metadata.json','utf8'));
+          const page = data.query?.pages?.[0];
+          const revision = page?.revisions?.[0];
+          const rights = data.query?.rightsinfo;
+          console.log(JSON.stringify({pageId:page?.pageid,title:page?.title,revisionId:revision?.revid,timestamp:revision?.timestamp,contentModel:page?.contentmodel,rightsText:rights?.text,rightsUrl:rights?.url},null,2));
+          if (page?.pageid !== 1543 || revision?.revid !== 3790310) throw new Error('Pinned German Wikisource page/revision changed; stop for AI re-review');
+          if (!rights?.url?.includes('creativecommons.org/licenses/by-sa/4.0')) throw new Error('Unexpected German transcription license; stop for AI re-review');
+          NODE
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-de-revision.html -w "german_revision_http=%{http_code} bytes=%{size_download}\\n" "https://de.wikisource.org/w/rest.php/v1/revision/3790310/html"
+          test -s /tmp/wikisource-de-revision.html
       - name: Acquire exact pinned Spanish Wikisource revision after assistant rights review
         run: |
-          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 1 > .private-training-corpus/wikisource-report.json
+          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 2 > .private-training-corpus/wikisource-report.json
       - name: Show aggregate acquisition report (no text)
         run: cat .private-training-corpus/wikisource-report.json
       - name: Verify one real Spanish document and private text boundary
@@ -64,10 +77,10 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile, stat } from 'node:fs/promises';
           const report = JSON.parse(await readFile('.private-training-corpus/wikisource-report.json','utf8'));
-          if (report.pagesPrepared !== 1 || report.languageCount !== 1 || report.byLanguage.es !== 1) throw new Error('Expected one prepared Spanish Wikisource page');
+          if (report.pagesPrepared !== 2 || report.languageCount !== 2 || report.byLanguage.es !== 1 || report.byLanguage.de !== 1) throw new Error('Expected one prepared Spanish Wikisource page');
           if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
           const prepared = await stat('.private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl');
-          if (prepared.size <= 0) throw new Error('Prepared text file is empty');
+          if (prepared.size <= 46945) throw new Error('Prepared text file is empty');
           if (report.privacy.sourceTextIncluded !== false || report.privacy.individualDocumentIdsIncluded !== false || report.privacy.individualHashesIncluded !== false) throw new Error('Private text leaked into aggregate report');
           console.log(JSON.stringify({status:report.status,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:prepared.size,output:report.output},null,2));
           NODE

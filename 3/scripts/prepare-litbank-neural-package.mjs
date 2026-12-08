@@ -56,7 +56,20 @@ function normalizeWithOffsets(value) {
   }
   return { normalized, offsets };
 }
-function parseQuotes(source, text) {
+function parsePersonCoreferenceClusters(corefSource, entitySource, text) {
+  const personSpans = new Set(parseBrat(entitySource, text, new Set(["PER"]))
+    .map(span => span.start + ":" + span.end));
+  const clusters = new Set();
+  for (const line of corefSource.split(/\r?\n/u).filter(Boolean)) {
+    const fields = line.split("\t");
+    const match = fields[1]?.match(/^(.+?) (\d+) (\d+)$/u);
+    if (!match) continue;
+    if (personSpans.has(Number(match[2]) + ":" + Number(match[3]))) clusters.add(match[1]);
+  }
+  if (!clusters.size) fail("no se pudieron verificar clusters de personajes para atribución de hablantes.");
+  return clusters;
+}
+function parseQuotes(source, text, personClusters) {
   const mapped = normalizeWithOffsets(text);
   const quotes = new Map(), attributions = new Map(), usedStarts = new Set();
   for (const line of source.split(/\r?\n/u).filter(Boolean)) {
@@ -78,11 +91,18 @@ function parseQuotes(source, text) {
       if (fields.length !== 3 || !quotes.has(fields[1]) || attributions.has(fields[1])) {
         fail("atribución de hablante ausente, duplicada o sin cita.");
       }
-      attributions.set(fields[1], fields[2]);
+      const speakerId = fields[2].trim();
+      if (!speakerId || !personClusters.has(speakerId)) {
+        fail("la atribución de hablante no corresponde a un cluster de personaje verificado: " + fields[1] + ".");
+      }
+      attributions.set(fields[1], speakerId);
     }
   }
   if (!quotes.size || quotes.size !== attributions.size) fail("cobertura de atribución de hablantes incompleta.");
-  return [...quotes.values()].sort((a, b) => a.start - b.start);
+  return [...quotes.entries()].map(([quoteId, quote]) => ({
+    ...quote,
+    speakerId: attributions.get(quoteId)
+  })).sort((a, b) => a.start - b.start);
 }
 function hasDirectContactDetails(value) {
   if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/iu.test(value)) return true;
@@ -169,13 +189,16 @@ function makeExamples(text, groups, checksum, retrievedAt) {
   for (const [task, spans] of groups) {
     for (const span of spans) {
       const context = contextFor(text, span);
-      if (!context || usedOffsets.has(context.offset)) continue;
-      usedOffsets.add(context.offset);
+      const offsetKey = task + ":" + (context?.offset ?? "");
+      if (!context || usedOffsets.has(offsetKey)) continue;
+      usedOffsets.add(offsetKey);
       examples.push({
         id: "litbank-alice-ch1-" + task + "-" + span.start + "-" + span.end,
         task,
         text: context.text,
-        label: "signal-present",
+        // Dialogue is supervised by the source's actual speaker cluster, not
+        // merely by the presence of a quotation mark or dialogue span.
+        label: task === "dialogue" ? "speaker:" + span.speakerId : "signal-present",
         language: "en",
         variant: "en",
         provenance: {
@@ -246,11 +269,12 @@ export async function prepareLitBankNeuralPackage(outputPath) {
   }
   const [text, coref, entities, events, quotations] = contents;
   if (hasDirectContactDetails(text)) fail("la revisión de privacidad detectó datos de contacto directos; se bloquea el paquete.");
+  const personClusters = parsePersonCoreferenceClusters(coref, entities, text);
   const groups = [
     ["character", parseBrat(entities, text, new Set(["PER"]))],
     ["reference", parseBrat(coref, text, new Set(["PRON_PER"]))],
     ["event", parseBrat(events, text, new Set(["EVENT"]))],
-    ["dialogue", parseQuotes(quotations, text)]
+    ["dialogue", parseQuotes(quotations, text, personClusters)]
   ];
   const checksum = sha256(files.map(([name], index) => [name, contents[index]]));
   const retrievedAt = new Date().toISOString();

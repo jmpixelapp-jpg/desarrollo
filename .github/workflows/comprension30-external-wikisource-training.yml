@@ -162,7 +162,9 @@ jobs:
             if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
             const calibration = report.positiveThresholdCalibration?.byTask?.[task];
             console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted +
-              " calibration F2=" + (calibration?.positiveF2 ?? "unreported") +
+              " selected F2=" + (calibration?.positiveF2 ?? "unreported") +
+              " best candidate F2=" + (calibration?.bestCandidatePositiveF2 ?? "unreported") +
+              " best candidate threshold=" + (calibration?.bestCandidateThreshold ?? "unreported") +
               " max positive probability=" + (calibration?.positiveProbabilityMax ?? "unreported") +
               " threshold=" + (calibration?.selectedThreshold ?? "unreported") +
               " thresholdStatus=" + (calibration?.status ?? "unreported"));

@@ -147,7 +147,9 @@
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "rightsBasisSummary": "Candidate only. The Arabic Wikisource full-text page identifies Kitab al-Bukhala and al-Jahiz; a separate 1905 Wikisource edition record exists for the work. Encyclopaedia Iranica identifies al-Jahiz as 776–868/869. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for final AI rights review. The exact relationship between the full-text transcription and the 1905 edition, plus the separate transcription license, must be checked before acquisition.",
       "chapterOrder": 1,
-      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
+      "trainingDecision": "hold-editorial-layer-review",
+      "trainingDecisionReason": "La edición de 1905 incorpora un índice de nombres/rimas atribuido a Muhammad Masoud; no se encontró evidencia suficiente de su fecha de fallecimiento. Mantener fuera del manifiesto hasta revisar esa capa editorial o excluirla de la extracción."
     },
     {
       "candidateId": "el-fonissa-1903-chapter-a",
@@ -376,7 +378,7 @@
       "creator": "Alessandro Manzoni",
       "publicationYear": 1827,
       "authorDeathYear": 1873,
-      "expectedTranscriptionLicenseId": "CC-BY-SA-3.0",
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0",
       "sourceWorkEvidenceUrl": "https://it.wikisource.org/wiki/I_promessi_sposi_%281840%29",
       "authorEvidenceUrl": "https://it.wikipedia.org/wiki/Alessandro_Manzoni",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
@@ -474,7 +476,9 @@
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
       "rightsBasisSummary": "Candidate only. Spanish Wikisource identifies a complete 1608 edition in original orthography by Miguel de Cervantes Saavedra, who died in 1616. The underlying work is centuries beyond Brazil's 70-years-after-death term. The exact revision and separate transcription license must be pinned before acquisition.",
       "chapterOrder": 1,
-      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
+      "trainingDecision": "exclude-duplicate-underlying-work",
+      "trainingDecisionReason": "Don Quijote ya está representado en el manifiesto mediante la edición mexicana de 1842; no duplicar el mismo trabajo literario con otra edición en este lote."
     },
     {
       "candidateId": "da-den-lille-havfrue-1837",

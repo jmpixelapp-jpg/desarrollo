@@ -712,15 +712,15 @@ export class NarrativeNeuralSequenceEngine {
       ids.add(example.id);
       const head = this.#artifact.heads[example.task];
       invariant(head, "No existe cabeza entrenada para " + example.task + ".");
-      const positiveIndex = head.labels.indexOf("signal-present");
-      const negativeIndex = head.labels.indexOf("signal-absent");
-      invariant(positiveIndex >= 0 && negativeIndex >= 0, "Cabeza binaria incompleta: " + example.task);
+      invariant(head.labels.length === 2, "La calibración por umbral requiere una cabeza binaria: " + example.task);
+      const positiveIndex = head.labels.indexOf("signal-present") >= 0 ? head.labels.indexOf("signal-present") : 1;
+      const positiveLabel = head.labels[positiveIndex]!;
       const memoryText = context.textsById.get(example.id) ?? example.text;
       const state = this.advanceMemory(memoryText, example.language, example.variant);
       const probabilities = softmax(head.weights.map((row, index) =>
         row.reduce((sum, weight, hiddenIndex) => sum + weight * state.hiddenState[hiddenIndex]!, head.bias[index]!)));
       const taskScores = scores.get(example.task) ?? [];
-      taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === "signal-present" });
+      taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);
     }
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};

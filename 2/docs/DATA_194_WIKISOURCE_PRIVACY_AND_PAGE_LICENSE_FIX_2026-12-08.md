@@ -34,9 +34,13 @@ El preparador ahora acepta una licencia declarada por página únicamente si el 
 
 El manifiesto de secuencias de Área 3 se amplió para aceptar CC BY-SA 3.0 y CC BY-SA 4.0, manteniendo la licencia exacta por registro. Se añadieron contadores agregados de correos/números retirados y se conserva la distinción entre la declaración Dublin Core de página y la licencia por defecto del wiki.
 
-El builder del paquete externo y el contrato TypeScript ahora admiten la evidencia page-specific-dc-rights-manually-reviewed y registran también el valor por defecto del sitio. Se mantienen atribución y compartir-igual. La ejecución de calidad de Área 3 48059903799 pasó type-check y pruebas automatizadas.
+El builder del paquete externo y el contrato TypeScript ahora admiten la evidencia page-specific-dc-rights-manually-reviewed y registran también el valor por defecto del sitio. Se mantienen atribución y compartir-igual. La primera integración completa (workflow 48059903802) adquirió 29 páginas/27 idiomas, generó el manifiesto de secuencias y construyó 41.080 ejemplos weak-label (5.135 por tarea). El entrenamiento no llegó a ejecutarse: el conjunto combinado superó el presupuesto de 1.500 millones de operaciones incluso con ventana de 32 tokens. No se publicó ni conservó checkpoint de esa ejecución.
 
-La ejecución integrada Wikisource 48059903802 pasó compilación y gate de derechos; la descarga exacta continúa en curso. Aún no se declara finalizado el entrenamiento con esas páginas.
+Para resolverlo, el builder aplica ahora muestreo estratificado determinista de hasta 24 ejemplos por obra/tarea, con clases presente/ausente equilibradas y conservación de positivos raros cuando están por debajo del cupo. El máximo esperado es 5.184 ejemplos externos (27 obras × 8 tareas × 24); el informe conserva los recuentos antes/después y las cantidades por clase. Se añadieron pruebas de determinismo, equilibrio y retención de positivos, y el workflow valida el límite y la conciliación de etiquetas.
+
+La ejecución de calidad de Área 3 48059903799 pasó type-check y pruebas automatizadas.
+
+El nuevo workflow integrado Wikisource 48060966042 está repitiendo la adquisición con el límite de cómputo ya incorporado; la descarga sigue en curso y todavía no se declara finalizado el entrenamiento con esas páginas.
 
 ## Próximo paso
 

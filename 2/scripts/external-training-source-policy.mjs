@@ -74,6 +74,32 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: version, license: "CC0-1.0", operation, historicalArtifactsReusable: false });
   }
+  if (datasetId === "mot-voa-news") {
+    if (source.status !== "approved-cc-by-4.0-article-only-training" ||
+        source.verifiedRelease !== "v1.11" || source.releaseId !== 217453338 ||
+        source.license !== "CC BY 4.0" || source.attributionRequired !== true ||
+        source.articleOnly !== true || source.exactAssetAllowlistCount !== 16 ||
+        !source.assetAllowlist || typeof source.assetAllowlist !== "object" ||
+        Object.keys(source.assetAllowlist).length !== 16 ||
+        !Array.isArray(source.allowedBaseLanguages) || source.allowedBaseLanguages.length !== 16 ||
+        source.datasetUrl !== "https://github.com/bltlab/mot/releases/tag/v1.11") {
+      throw new Error("MOT source-specific approval is incomplete or has changed.");
+    }
+    if (!["metadata-review", "text-import", "training", "evaluation"].includes(operation)) {
+      throw new Error("MOT operation is outside its approved article-only CC BY 4.0 scope.");
+    }
+    if (!options || options.datasetVersion !== "v1.11") {
+      throw new Error("MOT requires the exact pinned v1.11 release.");
+    }
+    return Object.freeze({
+      policyId: AREA2_EXTERNAL_DATA_POLICY_ID,
+      datasetId,
+      release: "v1.11",
+      license: "CC BY 4.0",
+      attributionRequired: true,
+      operation
+    });
+  }
   // PleIAs full-text access remains blocked by the verified row-group limit.
   throw new Error("DATA-30 source is not currently admitted for full-text acquisition/training: " + datasetId);
 }

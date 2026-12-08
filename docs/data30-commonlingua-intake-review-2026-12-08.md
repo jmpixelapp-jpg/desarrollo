@@ -272,3 +272,34 @@ Se inspeccionaron los archivos actuales de Área 2 sin modificarlos:
 **Acción tomada en esta continuación:** solo lectura y documentación en esta rama de investigación; no se modificó `2/`, no se ejecutó el intake, no se descargó texto y no se contó ningún documento nuevo. La corrección operativa de esas guardas queda pendiente de la custodia/handoff de Área 2; no se debe sortear el hard-stop mediante otro script o llamada directa.
 
 **Ruta más rápida una vez resuelta la custodia:** revalidar el manifiesto/licencia por fila, ejecutar el workflow de metadatos ya existente, seleccionar únicamente filas elegibles, ejecutar adquisición privada acotada, verificar hashes y calidad, y conectar el lote validado al pipeline de entrenamiento autorizado.
+
+## 15. Verificación de CI del adaptador Japanese-PD y estado del intake — 2026-12-08
+
+Se verificó el HEAD actual de PR #512: `a8c28d322a4d046d3459a0cedd4001587fe3e02d`. Los tres workflows asociados terminaron correctamente:
+
+- DATA-30 Japanese-PD adapter tests — run `47967592921`, job `147145195247`: SUCCESS.
+- Area 1 runtime and corpus preparation — run `47967592900`: TypeScript/30-language corpus preflight, macOS, Ubuntu y Windows: SUCCESS.
+- Cross-area contract integration — run `47967592856`, job `147145450066`: SUCCESS.
+
+Esto valida el código del adaptador, sus pruebas y los contratos de integración. **No demuestra adquisición del shard Japanese-PD, incorporación a la allowlist, entrenamiento ni cobertura lingüística nueva.** Las pruebas del adaptador utilizan fixtures sintéticos.
+
+### Revisión actual de la ficha Common Corpus
+
+La ficha pública consultada el 2026-12-08 mantiene la cifra editorial de 2.267.302.720.836 tokens y declara metadatos por documento, seis colecciones y licencias diversas. Sin embargo, la vista pública de datasets-server muestra actualmente un split train de 69,9 mil filas y no puede abrirlo: informa que un row group requiere 808.219.040 bytes, por encima del límite de 300.000.000 bytes. Por tanto, el visor no es una vía viable para extraer documentos de esa partición en su estado actual. La ficha también indica que el campo de idioma es automáticamente identificado y que la licencia por documento puede ser dominio público o distintas licencias abiertas.
+
+**Decisión técnica:** no usar el contador agregado de tokens como tamaño de la partición accesible ni como corpus disponible para DATA-30. Continuar con el snapshot exacto fijado por el adaptador y su lector Parquet de rangos acotados; inspeccionar metadatos por fila y no solicitar la columna text durante el preflight. Si el row group no admite lectura segura bajo los límites de memoria/rango, detener ese shard y elegir otro; no ampliar límites indiscriminadamente ni descargar TB completos.
+
+Fuentes verificadas:
+- https://huggingface.co/datasets/PleIAs/common_corpus
+- https://universaldependencies.org/download.html
+- https://universaldependencies.org/contributing/licensing.html
+
+### Estado acumulado sin inflar contadores
+
+- Japanese-PD: adaptador y CI aprobados; shard aún no adquirido ni entrenado.
+- Common Corpus: adaptador existente; workflow y ejecución siguen bloqueados por hard-stop heredado de Área 2; no se ha realizado adquisición nueva.
+- UD v2.19: catálogo candidato, no corpus aprobado; cada treebank y texto subyacente necesita revisión individual.
+- RUNTIME-30: el último entrenamiento real documentado sigue siendo el run 47959191464 (144 fuentes). No hay una ejecución posterior de entrenamiento atribuible a las fuentes investigadas en este informe.
+- Checkpoint: el mecanismo de cifrado AES-256-GCM está implementado; la persistencia remota efectiva continúa sin demostrar mientras no estén configurados y verificados endpoint privado, token y clave.
+
+**Próximo paso de menor coste:** mantener los adaptadores en CI y resolver el hard-stop/custodia de Área 2 para que el workflow Common Corpus existente pueda ejecutar primero el escaneo de metadatos. En paralelo, resolver la revisión completa inmutable de Japanese-PD antes de transferir el shard de 571 MB al preflight privado.

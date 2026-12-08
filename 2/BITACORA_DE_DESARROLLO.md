@@ -1,3 +1,12 @@
+## 2026-12-07 — DATA-258: auditoría de entrenamiento externo UN/UD
+
+- Se descargaron y verificaron los artefactos privados de los workflows UN #47796783748 y UD #47796783902; ambos artefactos fueron descargados y examinados, sin incorporar texto fuente al repositorio.
+- **UN:** entrenamiento real de traducción con motor propio, 3.210 ejemplos train, 150 dev, 240 test, seis idiomas base y 30 direcciones. Una época, loss 2,620664; accuracy de token 0,573219 en test y exact match 0. El resultado es experimental, no acredita calidad de traducción ni cobertura de variantes.
+- **UD:** adquisición/inventario de 402 treebanks completados. Solo un treebank superó el filtro automático PD/CC0 y correspondía a Old Turkish, fuera del catálogo objetivo; 0 filas train/dev/test. El artefacto declara `NOT_COMPLETED_MISSING_TRAIN_DEV_OR_TEST_SOURCE_ROWS`; **no hubo entrenamiento UD**.
+- Se documentan hashes de artefactos y archivo fuente, licencias, particiones, métricas y límites en [DATA-258](docs/DATA_258_UN_UD_EXTERNAL_TRAINING_EVIDENCE_2026-12-07.md).
+- Próximos pasos: revisar individualmente treebanks CC BY/CC BY-SA por capa conforme a DATA-159 (sin admisión automática); ampliar la muestra UN y mantener test sellado; medir generación libre; seguir ampliando fuentes y evaluación por idioma/tag.
+- No se modifican gates, inventario de originales propios ni estado de cobertura 30/97. Los experimentos externos permanecen identificados como tales.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

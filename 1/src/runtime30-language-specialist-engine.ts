@@ -105,13 +105,22 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       };
     }
     const requestSequence = ++this.#requestSequence;
-    const language = resolveLanguageTag(request.languageTag);
+    // These two Norwegian written-standard tags are explicit project aliases
+    // for the shared Norwegian base profile; no general locale fallback is allowed.
+    const specialistAliases: Readonly<Record<string, string>> = {
+      "nb": "no",
+      "nb-no": "no",
+      "nn": "no",
+      "nn-no": "no",
+    };
+    const normalizedLanguageTag = specialistAliases[request.languageTag.toLowerCase()] ?? request.languageTag;
+    const language = resolveLanguageTag(normalizedLanguageTag);
     if (language.status !== "catalogued") {
       return {
         engine: "linguistic-specialist",
         engineVersion: "language-document-runtime@not-invoked",
         evidence: [],
-        diagnostics: ["Specialist analysis abstained: requested language tag is not explicitly catalogued."],
+        diagnostics: ["Specialist analysis abstained: requested language tag is not an exact canonical RUNTIME-30 catalogue entry."],
       };
     }
     const contextBefore = request.contextBefore ?? "";
@@ -122,6 +131,9 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     const targetStartUtf16 = contextAccepted ? contextBefore.length : 0;
     const targetEndUtf16 = targetStartUtf16 + request.text.length;
     const bytes = new TextEncoder().encode(analysisText);
+    const distributionalEvidence = this.#corpusPretraining
+      ? this.#buildDistributionalEvidence({...request, languageTag: language.canonicalTag}, requestSequence, "corpus-pretraining")
+      : [];
     const result = this.#runtime({
       ...this.#resources,
       projectId: this.#projectId,
@@ -136,9 +148,10 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       // A parser abstention must not erase independently computed, hash-matched
       // corpus co-occurrence observations. These remain provisional and are
       // explicitly not promoted to reviewed linguistic analyses.
-      const distributional = this.#corpusPretraining
-        ? this.#buildDistributionalEvidence({...request, languageTag: language.canonicalTag}, requestSequence, failure.engineVersion)
-        : [];
+      const distributional = distributionalEvidence.map(item => ({
+        ...item,
+        engineVersion: failure.engineVersion + "+corpus-pretraining@" + (this.#corpusPretraining?.schema ?? "unknown"),
+      }));
       return {
         engine: "linguistic-specialist",
         engineVersion: failure.engineVersion,
@@ -276,10 +289,10 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     // Corpus pretraining is consumed only as hash-matched distributional evidence.
     // It cannot create reviewed parses, resolve contradictions, or become "supported".
     if (this.#corpusPretraining) {
-      const distributional = this.#buildDistributionalEvidence(
-        {...request, languageTag: language.canonicalTag}, requestSequence, complete.engineVersion,
-      );
-      evidence.push(...distributional);
+      evidence.push(...distributionalEvidence.map(item => ({
+        ...item,
+        engineVersion: complete.engineVersion + "+corpus-pretraining@" + (this.#corpusPretraining?.schema ?? "unknown"),
+      })));
     }
     const diagnostics = [
       ...complete.warnings,

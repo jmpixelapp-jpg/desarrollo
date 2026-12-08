@@ -3,7 +3,7 @@
 - Aya: 71.813 entrenamiento + 8.088 holdout; 26 idiomas entrenados; top-1 97,3294 %, macro 98,0838 %.
 - OASST1: 44.189 entrenamiento + 4.974 holdout; 15 idiomas entrenados, cs/id/ko/tr con volumen bajo; top-1 92,2705 %, macro 91,9334 %.
 - Los workflows terminaron SUCCESS y retuvieron solo reportes agregados. La métrica es identificación de idioma por n-gramas, no comprensión ni exactitud de respuestas; no hubo entrenamiento neuronal ni transferencia a RUNTIME-30.
-- Cobertura de pares auxiliar conjunta sigue 27/30 hasta que HeQ supere CI; faltan he/no/ro y no se certifican 97 variantes.
+- Cobertura de pares auxiliar conjunta actual: 28/30 tras HeQ; faltan no/ro y no se certifican 97 variantes.
 - Informe: [reporte de entrenamiento](reports/data184-data186-profile-training-2026-12-08.json).
 
 ## 2026-12-08 — DATA-189: intake de QA hebreo HeQ

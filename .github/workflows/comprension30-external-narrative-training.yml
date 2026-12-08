@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: comprension30-external-narrative-training
+  group: area2-wikisource-public-seed
   cancel-in-progress: false
 
 jobs:

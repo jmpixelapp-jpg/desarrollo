@@ -1,3 +1,12 @@
+## 2026-12-08 — calibración F2, control de licencias y entrenamiento DATA-77
+
+- El motor secuencial selecciona umbrales por tarea con F2 de la clase positiva, macro-F1 y exactitud balanceada; F2=2 prioriza recuperación positiva. La calibración sigue aislada del test y el umbral queda serializado en el checkpoint.
+- CI Área 3 en commit `4fb2d6b`: type-check y suite completa aprobados. La regresión verifica positivos minoritarios, calibración monoclase y entradas inválidas. La suite completa de ese run pasó; la evaluación de esta regla usa puntuaciones sintéticas.
+- La admisión externa identifica Wikisource por proveedor, sourceId y host; exige CC0 1.0 o dominio público en las capas de texto y transcripción. El workflow aplica la misma restricción antes de cualquier acceso de red. Las transcripciones CC BY-SA del manifiesto actual quedan bloqueadas para este ciclo.
+- LitBank permanece excluido por la decisión específica del issue #405; se retiró del workflow automático. El entrenamiento de regresión se ejecuta únicamente sobre DATA-77 del proyecto, con checkpoint y reporte en directorio privado efímero; solo se publica el informe agregado.
+- Tatoeba CC0 es fraseológico y auxiliar (20/30 idiomas, 20/97 tags); no se usa para fabricar ejemplos narrativos ni para afirmar comprensión. PleIAs sigue bloqueado en adquisición full-text por el límite de row-group. No hay paquete narrativo externo CC0/PD admitido en esta ejecución.
+- **Límite:** etiquetas DATA-77 débiles, no gold; no existe todavía evaluación humana independiente completa ni evidencia de competencia 30/97. El entrenamiento DATA-77 no equivale a entrenamiento externo.
+
 ## 2026-12-08 — integración técnica transversal ejecutada
 
 - Área 2→3 workflow #48002527507: builds/type-checks de ambas áreas, auditoría de intake, suite de Área 2, auditoría QA 30/97, suite de Área 3 y pruebas reales de integración finalizaron SUCCESS en sus pasos. El workflow quedó globalmente CANCELLED; no se registra como SUCCESS global.

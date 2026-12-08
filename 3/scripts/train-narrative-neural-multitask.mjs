@@ -1,7 +1,7 @@
 import { readFile, readdir, mkdir, writeFile, chmod } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
+import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
@@ -56,9 +56,10 @@ const externalPackagePath=process.env.COMPRENSION30_EXTERNAL_PACKAGE;
 const externalAdmission=externalPackagePath?await loadRightsReviewedExternalPackage(externalPackagePath):{examples:[],report:null};
 const externalExamples=externalAdmission.examples;
 const externalAdmissionReport=externalAdmission.report;
-const outputDir=externalExamples.length
+const outputDir=externalExamples.length || process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR
   ? await preparePrivateNarrativeArtifactDirectory(process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR,root)
   : artifactDir;
+const privateArtifacts=outputDir!==artifactDir;
 const examples=[...projectExamples,...externalExamples];
 if(new Set(examples.map(x=>x.id)).size!==examples.length)throw new Error("IDs duplicados entre DATA-77 y paquete externo.");
 const training=examples.filter(x=>x.provenance.split==="train");
@@ -176,7 +177,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task macro-F1 plus balanced-accuracy threshold search",split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task F2-positive plus macro-F1 and balanced-accuracy threshold search",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
@@ -205,17 +206,17 @@ const report={
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",
     "Las anotaciones externas requieren manifiesto de derechos por obra y procedencia de anotación independiente.",
     ...(externalAdmissionReport?.limitations??[]),
-    ...(externalExamples.length?["Los ejemplos externos de LitBank son train-only; no se informan métricas de test externo para esa única obra."]:[]),
+    ...(externalExamples.length?["Los ejemplos externos admitidos permanecen separados por obra y conservan procedencia; no se consideran gold humano."]:[]),
     "La arquitectura es una RNN Elman con BPTT y muestreo secuencial de documento; no es un transformer ni memoria ilimitada.",
     "Las métricas miden concordancia con etiquetas disponibles, no comprensión narrativa humana ni preparación para producción."
   ]
 };
-await mkdir(outputDir,{recursive:true,mode:externalExamples.length?0o700:0o755});
+await mkdir(outputDir,{recursive:true,mode:privateArtifacts?0o700:0o755});
 const modelPath=join(outputDir,"comprension30-neural-model.json");
 const reportPath=join(outputDir,"comprension30-neural-training-report.json");
-await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
+await writeFile(modelPath,JSON.stringify(model,null,2)+"\n",{mode:privateArtifacts?0o600:0o644});
 await writeFile(reportPath,JSON.stringify(report,null,2)+"\n",{mode:externalExamples.length?0o600:0o644});
-if(externalExamples.length){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
+if(privateArtifacts){await chmod(modelPath,0o600);await chmod(reportPath,0o600);await chmod(outputDir,0o700);}
 console.log(JSON.stringify({
   status:"trained-calibrated-and-evaluated",modelVersion:report.modelVersion,architecture:report.model,
   documents:docs.length,trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,

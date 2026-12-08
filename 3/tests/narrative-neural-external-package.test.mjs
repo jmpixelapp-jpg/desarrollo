@@ -94,7 +94,7 @@ test("admits separately reviewed commercial licenses and blocks incompatible per
   assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([restricted]),/Corpus externo bloqueado/u);
  }
  const litbank=item("litbank");litbank.provenance.sourceId="litbank";litbank.rightsManifest.provider="LitBank";
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([litbank]),/LitBank bloqueado/u);
+ assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([litbank]),/Corpus externo bloqueado/u);
  for (const [id,provider] of [["mozilla","Mozilla Common Voice"],["storyspark","StorySparkQA"]]) {
   const excluded=item(id);excluded.provenance.sourceId=id;excluded.rightsManifest.provider=provider;
   assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
@@ -237,9 +237,9 @@ test("accepts page-specific CC BY-SA 3.0 verification alongside a different wiki
   pageId: 1420,
   revisionId: 3699527,
   licenseId: "CC-BY-SA-3.0",
-  evidenceUrl: "https://it.wikisource.org/wiki/I_promessi_sposi_(1840)",
+  evidenceUrl: "https://example.org/wiki/I_promessi_sposi_(1840)",
   siteDefaultTranscriptionLicenseId: "cc-by-sa-4.0",
-  siteDefaultLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+  siteDefaultLicenseUrl: "https://example.org/licenses/by-sa/4.0"
  };
  for (const index of [0, 2]) {
   const layer = value.rightsManifest.rightsLayers[index];

@@ -105,8 +105,8 @@ const excludedProvider = (value: string): boolean => {
   const normalized = value.toLowerCase().replace(/[^a-z0-9]/gu, "");
   // LitBank is admitted for COMPRENSIÓN-30 only through its exact CC-BY-4.0
   // per-work manifest; generic providers still need every rights layer reviewed.
-  return normalized.includes("commonvoice") || normalized.includes("mozilla") ||
-    normalized.includes("storysparkqa");
+  return normalized.includes("litbank") || normalized.includes("commonvoice") ||
+    normalized.includes("mozilla") || normalized.includes("storysparkqa");
 };
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
@@ -142,7 +142,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente excluida (Common Voice/Mozilla/StorySparkQA).");
+      throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente excluida (LitBank/Common Voice/Mozilla/StorySparkQA).");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
@@ -239,31 +239,6 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     offsets.add(item.continuity.sequenceOffset);
     spans.set(item.text, offsets);
     chapterSpans.set(chapterKey, spans);
-    const isLitBankSource = /litbank/iu.test(item.provenance.sourceId) || /litbank/iu.test(manifest.provider);
-    if (isLitBankSource) {
-      // LitBank is not a generic provider allowlist entry: only the exact
-      // source/work/revision and four reviewed rights layers may pass intake.
-      const exactLitBankIdentity = item.provenance.sourceId === "litbank" &&
-        item.provenance.workId === "litbank-alice-adventures-in-wonderland" &&
-        item.provenance.release === "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8" &&
-        item.language === "en" && item.variant === "en" &&
-        manifest.provider === "LitBank" &&
-        manifest.title === "LitBank annotations and text: Alice's Adventures in Wonderland, chapter 1" &&
-        manifest.authorOrRightsholder === "David Bamman, Sejal Popat, Sheng Shen, Matthew Sims, Jong Ho Park, Olivia Lewke and Anya Mansoor" &&
-        manifest.sourceUrl === "https://github.com/dbamman/litbank/tree/3e50db0ffc033d7ccbb94f4d88f6b99210328ed8" &&
-        manifest.release === item.provenance.release &&
-        manifest.textLicenseId === "CC-BY-4.0" && manifest.annotationLicenseId === "CC-BY-4.0" &&
-        manifest.jurisdiction === "Brazil and United States" &&
-        manifest.attributionRequired === true &&
-        Array.isArray(layers) && layers.length === 4 &&
-        layers.filter(layer => layer.layer === "text" && layer.licenseId === "CC-BY-4.0").length === 1 &&
-        layers.filter(layer => layer.layer === "underlying-work" && layer.licenseId === "PUBLIC-DOMAIN").length === 1 &&
-        layers.filter(layer => layer.layer === "transcription" && layer.licenseId === "CC-BY-4.0").length === 1 &&
-        layers.filter(layer => layer.layer === "annotation" && layer.licenseId === "CC-BY-4.0").length === 1;
-      if (!exactLitBankIdentity) {
-        throw new TypeError("LitBank bloqueado: solo se admite el manifiesto revisado de Alice, capítulo 1, en la revisión fijada.");
-      }
-    }
     if (!allowed(manifest.textLicenseId) || !allowedAnnotation(manifest.annotationLicenseId) ||
         !allowedAnnotation(item.annotationProvenance.licenseId) || manifest.permissions.commercialUse !== true ||
         !Array.isArray(layers) || layers.length === 0) {
@@ -337,8 +312,10 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       underlyingWorkLayers.length === 1 && isPublicDomainLicense(underlyingWorkLayers[0]!.licenseId);
     const normalizedProvider = manifest.provider.toLowerCase().replace(/[^a-z0-9]/gu, "");
     const normalizedSourceId = item.provenance.sourceId.toLowerCase().replace(/[^a-z0-9]/gu, "");
+    const sourceHost = new URL(manifest.sourceUrl).hostname.toLowerCase();
     const isWikisource = normalizedProvider === "wikisource" ||
-      normalizedSourceId === "wikimediawikisource" || normalizedSourceId.startsWith("wikimediawikisource");
+      normalizedSourceId === "wikimediawikisource" || normalizedSourceId.startsWith("wikimediawikisource") ||
+      sourceHost === "wikisource.org" || sourceHost.endsWith(".wikisource.org");
     const wikisourceContentLayers = layers.filter(layer =>
       layer.layer === "text" || layer.layer === "transcription");
     const wikisourceAdmissibleLicense = (licenseId: string): boolean => {

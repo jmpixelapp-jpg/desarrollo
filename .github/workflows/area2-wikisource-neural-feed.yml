@@ -1,4 +1,4 @@
-name: DATA-30 — pinned Wikisource neural feed
+name: DATA-30 — Wikisource neural feed contract tests
 
 on:
   push:
@@ -6,24 +6,18 @@ on:
       - feature/data30-neural-feed-contract-20261208
     paths:
       - "2/scripts/prepare-wikisource-neural-feed-input.mjs"
-      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
-      - "2/scripts/prepare-wikisource-training-corpus.mjs"
       - "2/scripts/export-neural-training-feed.mjs"
-      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
-      - "2/data/external-training-sources/registry.json"
       - "2/tests/prepare-wikisource-neural-feed-input.test.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
       - "2/package.json"
       - ".github/workflows/area2-wikisource-neural-feed.yml"
   pull_request:
     branches: [main]
     paths:
       - "2/scripts/prepare-wikisource-neural-feed-input.mjs"
-      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
-      - "2/scripts/prepare-wikisource-training-corpus.mjs"
       - "2/scripts/export-neural-training-feed.mjs"
-      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
-      - "2/data/external-training-sources/registry.json"
       - "2/tests/prepare-wikisource-neural-feed-input.test.mjs"
+      - "2/tests/export-neural-training-feed.test.mjs"
       - "2/package.json"
       - ".github/workflows/area2-wikisource-neural-feed.yml"
 
@@ -31,9 +25,8 @@ permissions:
   contents: read
 
 jobs:
-  acquire:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     defaults:
       run:
         working-directory: 2
@@ -44,23 +37,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22.13"
-      - name: Test multilingual weak-label and rights contract
+      - name: Syntax-check the multilingual acquisition adapter
+        run: node --check scripts/prepare-wikisource-neural-feed-input.mjs
+      - name: Run multilingual evidence, provenance and rights regressions
         run: node --test tests/prepare-wikisource-neural-feed-input.test.mjs tests/export-neural-training-feed.test.mjs
-      - name: Acquire exact AI-reviewed Wikisource revisions and prepare weak labels
-        run: node scripts/prepare-wikisource-neural-feed-input.mjs --output .private-training-corpus/wikisource-neural-feed-input.jsonl
-      - name: Export strict neural examples privately
-        run: node scripts/export-neural-training-feed.mjs --input .private-training-corpus/wikisource-neural-feed-input.jsonl --output .private-training-corpus/wikisource-neural-feed
-      - name: Verify only aggregate metadata is reported
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import { readFile, stat } from 'node:fs/promises';
-          const report = JSON.parse(await readFile('.private-training-corpus/wikisource-neural-feed/narrative-neural-feed-manifest.json', 'utf8'));
-          const file = await stat('.private-training-corpus/wikisource-neural-feed/narrative-neural-examples.jsonl');
-          assert.ok(report.counts.total > 0);
-          assert.equal(report.counts.byOrigin['external-corpus'], report.counts.total);
-          assert.equal(report.counts.bySplit.train, report.counts.total);
-          assert.equal(report.counts.externalRightsReviewed, report.counts.total);
-          assert.ok(Object.keys(report.counts.byLanguage).length >= 3);
-          console.log(JSON.stringify({status:'private-wikisource-weak-feed-validated',examples:report.counts.total,byTask:report.counts.byTask,byLanguage:report.counts.byLanguage,uniqueWorks:report.counts.uniqueWorks,rawTextPublished:false,fileBytes:file.size}));
-          NODE

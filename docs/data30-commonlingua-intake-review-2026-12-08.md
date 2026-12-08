@@ -452,3 +452,14 @@ Las tres incidencias se concentran en la ruta de integración de preentrenamient
 **Derechos:** Project Gutenberg indica que sus determinaciones de dominio público se basan en la legislación de EE. UU. y aconseja a las personas fuera de EE. UU. revisar la ley local. Las ocho obras verificadas no se deben tratar como autorización universal por el mero hecho de estar en Gutenberg; la revisión jurisdiccional por obra sigue siendo requisito para el uso previsto. Referencias oficiales: https://www.gutenberg.org/policy/terms_of_use.html y https://www.gutenberg.org/policy/permission.html.
 
 **Límite de cobertura:** que pasen pruebas de catálogo para 30 idiomas/97 variantes no significa que las 97 variantes tengan corpus o entrenamiento separado. El estado de entrenamiento por variante debe informarse desde los resultados reales del trainer, no inferirse del catálogo.
+
+
+## 25. Corrección de pérdida de señales provisionales ante abstención del parser — 2026-12-08
+
+Se confirmó en las pruebas de 1/tests/runtime30-language-specialist-engine.test.mjs que la ruta de retorno temprano del adaptador especialista descartaba todas las evidencias cuando language-document-runtime respondía rejected o unavailable. Esto también descartaba señales de coocurrencia que podían calcularse de forma independiente desde el checkpoint privado y hash-matched.
+
+Se aplicó la corrección en la rama de entrenamiento RUNTIME-30 (commit 4c794f816e7e93ab6fd875d42d42abbaf531b52d): al abstenerse el parser, el adaptador ahora conserva únicamente las observaciones de distribución del corpus, informa el código estable del error y añade un diagnóstico explícito de que el análisis lingüístico revisado no se realizó. Las observaciones siguen etiquetadas como runtime-observation, no calibradas y provisionales; no se promueven a análisis morfológico, sintáctico o semántico ni a evidencia gold. No se cambió el catálogo, no se relajó el rechazo de variantes y no se permite tomar un perfil regional hermano.
+
+La corrección está propuesta de forma aislada en PR #513 (stack sobre PR #505): https://github.com/jmpixelapp-jpg/desarrollo/pull/513. También se aplicó directamente a la rama de PR #505 para que sus workflows completos puedan validarla. En el momento de esta nota aún no se había observado un resultado terminal de CI para el nuevo commit; no se declara que las tres pruebas estén corregidas hasta que el workflow lo confirme.
+
+El entrenamiento RUNTIME-30 run 47969112719 seguía ejecutando el paso de adquisición/entrenamiento; no había artefactos públicos y el paso final de limpieza aún estaba pendiente. No se declara checkpoint persistente ni entrenamiento terminado. Carpeta 2 continúa protegida y sin cambios.

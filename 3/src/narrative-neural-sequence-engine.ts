@@ -8,12 +8,12 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 12 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-posterior-threshold-calibrated-v4" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-balanced-threshold-calibrated-v5" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -600,11 +600,11 @@ export class NarrativeNeuralSequenceEngine {
 
   calibratePositiveDecisionThresholds(
     examples: readonly NarrativeNeuralExample[],
-    options: { readonly beta?: number; readonly minPositiveSupport?: number; readonly thresholds?: readonly number[] } = {}
+    options: { readonly minPositiveSupport?: number; readonly thresholds?: readonly number[] } = {}
   ): Readonly<{
     engine: NarrativeNeuralSequenceEngine;
     report: Readonly<{
-      beta: number;
+      objective: "harmonic-mean-balanced-accuracy-and-macro-F1";
       minPositiveSupport: number;
       byTask: Readonly<Record<string, {
         positiveSupport: number;
@@ -612,16 +612,17 @@ export class NarrativeNeuralSequenceEngine {
         selectedThreshold: number;
         precision: number;
         recall: number;
-        fBeta: number;
+        negativeRecall: number;
+        balancedAccuracy: number;
+        macroF1: number;
+        selectionScore: number;
         status: "calibrated" | "low-positive-support" | "no-positive-class";
       }>>;
     }>;
   }> {
     invariant(Array.isArray(examples) && examples.length > 0, "La calibración de umbrales requiere ejemplos.");
-    const beta = options.beta ?? 2;
     const minPositiveSupport = options.minPositiveSupport ?? 5;
     const thresholds = [...new Set(options.thresholds ?? Array.from({ length: 19 }, (_, index) => (index + 1) * 0.05))].sort((a,b)=>a-b);
-    invariant(Number.isFinite(beta) && beta > 0 && beta <= 5, "beta debe estar entre 0 y 5.");
     invariant(Number.isSafeInteger(minPositiveSupport) && minPositiveSupport >= 1, "minPositiveSupport debe ser un entero positivo.");
     invariant(thresholds.length > 0 && thresholds.every(value=>Number.isFinite(value)&&value>0&&value<=1),
       "La rejilla de umbrales debe contener valores entre 0 y 1.");
@@ -651,46 +652,54 @@ export class NarrativeNeuralSequenceEngine {
     const selectedThresholds: Record<string, number> = { ...this.#artifact.training.positiveDecisionThresholds };
     const byTask: Record<string, {
       positiveSupport:number;negativeSupport:number;selectedThreshold:number;
-      precision:number;recall:number;fBeta:number;
+      precision:number;recall:number;negativeRecall:number;balancedAccuracy:number;macroF1:number;selectionScore:number;
       status:"calibrated"|"low-positive-support"|"no-positive-class";
     }> = {};
-    const betaSquared = beta * beta;
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
       const rows = scores.get(task)!;
       const positiveSupport = rows.filter(row=>row.positive).length;
       const negativeSupport = rows.length - positiveSupport;
       if (rows.length === 0) {
         selectedThresholds[task] = 0.5;
-        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,precision:0,recall:0,fBeta:0,status:"no-positive-class" };
+        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,precision:0,recall:0,
+          negativeRecall:0,balancedAccuracy:0,macroF1:0,selectionScore:0,status:"no-positive-class" };
         continue;
       }
-      if (positiveSupport < minPositiveSupport) {
+      if (positiveSupport < minPositiveSupport || negativeSupport === 0) {
         selectedThresholds[task] = 0.5;
-        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,precision:0,recall:0,fBeta:0,status:"low-positive-support" };
+        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,precision:0,recall:0,
+          negativeRecall:0,balancedAccuracy:0,macroF1:0,selectionScore:0,status:"low-positive-support" };
         continue;
       }
-      let best = { threshold:0.5,precision:0,recall:0,fBeta:-1 };
+      let best = { threshold:0.5,precision:0,recall:0,negativeRecall:0,balancedAccuracy:0,macroF1:0,selectionScore:-1 };
       for (const threshold of thresholds) {
-        let truePositive=0,falsePositive=0,falseNegative=0;
+        let truePositive=0,falsePositive=0,falseNegative=0,trueNegative=0;
         for (const row of rows) {
           const predicted=row.probability>=threshold;
           if(predicted&&row.positive)truePositive+=1;
           else if(predicted&&!row.positive)falsePositive+=1;
           else if(!predicted&&row.positive)falseNegative+=1;
+          else trueNegative+=1;
         }
         const precision=truePositive+falsePositive===0?0:truePositive/(truePositive+falsePositive);
-        const recall=positiveSupport===0?0:truePositive/positiveSupport;
-        const denominator=betaSquared*precision+recall;
-        const fBeta=denominator===0?0:(1+betaSquared)*precision*recall/denominator;
-        if(fBeta>best.fBeta+1e-12 ||
-          Math.abs(fBeta-best.fBeta)<=1e-12 && (recall>best.recall+1e-12 ||
-          Math.abs(recall-best.recall)<=1e-12 && precision>best.precision+1e-12)) {
-          best={threshold,precision,recall,fBeta};
+        const recall=truePositive+falseNegative===0?0:truePositive/(truePositive+falseNegative);
+        const negativePrecision=trueNegative+falseNegative===0?0:trueNegative/(trueNegative+falseNegative);
+        const negativeRecall=trueNegative+falsePositive===0?0:trueNegative/(trueNegative+falsePositive);
+        const positiveF1=precision+recall===0?0:2*precision*recall/(precision+recall);
+        const negativeF1=negativePrecision+negativeRecall===0?0:2*negativePrecision*negativeRecall/(negativePrecision+negativeRecall);
+        const balancedAccuracy=(recall+negativeRecall)/2;
+        const macroF1=(positiveF1+negativeF1)/2;
+        const selectionScore=balancedAccuracy+macroF1===0?0:2*balancedAccuracy*macroF1/(balancedAccuracy+macroF1);
+        if(selectionScore>best.selectionScore+1e-12 ||
+          Math.abs(selectionScore-best.selectionScore)<=1e-12 && (recall>best.recall+1e-12 ||
+          Math.abs(recall-best.recall)<=1e-12 && macroF1>best.macroF1+1e-12)) {
+          best={threshold,precision,recall,negativeRecall,balancedAccuracy,macroF1,selectionScore};
         }
       }
       selectedThresholds[task]=best.threshold;
       byTask[task]={positiveSupport,negativeSupport,selectedThreshold:best.threshold,
-        precision:best.precision,recall:best.recall,fBeta:best.fBeta,status:"calibrated"};
+        precision:best.precision,recall:best.recall,negativeRecall:best.negativeRecall,
+        balancedAccuracy:best.balancedAccuracy,macroF1:best.macroF1,selectionScore:best.selectionScore,status:"calibrated"};
     }
     const artifact = JSON.parse(JSON.stringify(this.#artifact)) as NarrativeNeuralSequenceArtifact;
     const calibratedArtifact = {
@@ -699,7 +708,8 @@ export class NarrativeNeuralSequenceEngine {
     } as NarrativeNeuralSequenceArtifact;
     return Object.freeze({
       engine: NarrativeNeuralSequenceEngine.fromArtifact(calibratedArtifact),
-      report: Object.freeze({ beta,minPositiveSupport,byTask:Object.freeze(byTask) })
+      report: Object.freeze({ objective:"harmonic-mean-balanced-accuracy-and-macro-F1" as const,
+        minPositiveSupport,byTask:Object.freeze(byTask) })
     });
   }
 

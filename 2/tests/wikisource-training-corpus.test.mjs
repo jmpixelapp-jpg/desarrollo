@@ -4,8 +4,10 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import {
+  DEFAULT_PRIVATE_ROOT,
   decodeHtmlEntities,
   extractWikisourceText,
+  resolveWikisourcePrivateOutputRoot,
   main,
   prepareWikisourceTrainingCorpus,
   validateWikisourceSourceAuthorization,
@@ -72,6 +74,15 @@ async function manifestFile(root, pages) {
   await writeFile(path, JSON.stringify(manifest), "utf8");
   return path;
 }
+
+test("DATA-148 supports an isolated private output root outside the repository", () => {
+  assert.equal(resolveWikisourcePrivateOutputRoot(undefined, "/workspace/repo"), DEFAULT_PRIVATE_ROOT);
+  assert.equal(resolveWikisourcePrivateOutputRoot("/tmp/wikisource-private", "/workspace/repo"), "/tmp/wikisource-private");
+  assert.throws(
+    () => resolveWikisourcePrivateOutputRoot("/workspace/repo/2/.private-training-corpus", "/workspace/repo"),
+    /fuera del repositorio/u
+  );
+});
 
 test("DATA-181 habilita solo Wikisource inscrito con revisión por obra y sin efecto en DATA-30", async () => {
   const { readFile } = await import("node:fs/promises");

@@ -75,7 +75,9 @@ function validateManifest(manifest, datasetVersion) {
         typeof entry.languageTag !== "string" || !entry.languageTag.trim() ||
         entry.textLicenseId !== "PDM-1.0" || entry.teiLicenseId !== "CC-BY-4.0" ||
         entry.metadataLicenseId !== "CC-BY-4.0" || entry.workLicenseId !== "PUBLIC-DOMAIN" ||
-        !https(entry.objectUrl) || !https(entry.metadataEvidenceUrl) || !https(entry.workRightsEvidenceUrl) ||
+        entry.objectUrl !== TEXTGRID_API + "/" + entry.textgridUri + "/data" ||
+        entry.metadataEvidenceUrl !== TEXTGRID_API + "/" + entry.textgridUri + "/metadata" ||
+        !https(entry.workRightsEvidenceUrl) ||
         !Number.isSafeInteger(entry.sequenceIndex) || entry.sequenceIndex < 0 ||
         !Number.isSafeInteger(entry.sequenceBaseOffset) || entry.sequenceBaseOffset < 0 ||
         !["train", "calibration", "test"].includes(entry.split)) {

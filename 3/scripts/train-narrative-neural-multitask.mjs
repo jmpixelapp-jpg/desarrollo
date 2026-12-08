@@ -145,7 +145,7 @@ const report={
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalExamplesBySplit:externalExamples.reduce((counts,x)=>{counts[x.provenance.split]=(counts[x.provenance.split]??0)+1;return counts;},{}),
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
-  externalSourceManifests:[...new Map(externalExamples.map(x=>[x.provenance.sourceId+"\\u0000"+x.provenance.workId,{
+  externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId]),{
     sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
     title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,
     sourceUrl:x.rightsManifest.sourceUrl,release:x.rightsManifest.release,

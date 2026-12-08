@@ -4,7 +4,14 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PRIVATE_ROOT = path.resolve(REPO_ROOT, "2/.private-training-corpus");
+const DEFAULT_PRIVATE_ROOT = path.resolve(REPO_ROOT, "2/.private-training-corpus");
+function resolvePrivateRoot(value) {
+  if (value === undefined || value === null || value === "") return DEFAULT_PRIVATE_ROOT;
+  if (typeof value !== "string") fail("DATA148_PRIVATE_ROOT debe ser una ruta absoluta.");
+  const candidate = path.resolve(value);
+  if (within(REPO_ROOT, candidate)) fail("DATA148_PRIVATE_ROOT explícito debe quedar fuera del repositorio.");
+  return candidate;
+}
 const PRIVACY_METHOD = "assistant-ai-privacy-evidence-review";
 const PRIVACY_ASSURANCE = "assistant-ai-reviewed-not-human-or-legal-certification";
 
@@ -33,16 +40,19 @@ function parseJsonl(source) {
     try { return JSON.parse(line); } catch { fail("JSON inválido en JSONL Area2: " + (index + 1)); }
   });
 }
-async function assertPrivateRegularFile(filename, label) {
+async function assertPrivateRegularFile(filename, label, privateRoot = DEFAULT_PRIVATE_ROOT) {
   const absolute = path.resolve(filename);
-  const rootInfo = await lstat(PRIVATE_ROOT).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
+  const root = resolvePrivateRoot(privateRoot);
+  const rootInfo = await lstat(root).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
   if (!rootInfo || !rootInfo.isDirectory() || rootInfo.isSymbolicLink()) {
-    fail("2/.private-training-corpus debe existir como directorio regular.");
+    fail("DATA148_PRIVATE_ROOT debe existir como directorio regular.");
   }
   const repositoryRealPath = await realpath(REPO_ROOT);
-  const privateRealPath = await realpath(PRIVATE_ROOT);
-  if (!within(repositoryRealPath, privateRealPath) || !within(PRIVATE_ROOT, absolute)) {
-    fail(label + " debe estar dentro de 2/.private-training-corpus.");
+  const privateRealPath = await realpath(root);
+  const rootIsDefault = root === DEFAULT_PRIVATE_ROOT;
+  if ((rootIsDefault && !within(repositoryRealPath, privateRealPath)) ||
+      (!rootIsDefault && within(repositoryRealPath, privateRealPath)) || !within(root, absolute)) {
+    fail(label + " debe estar dentro del workspace privado configurado.");
   }
   const info = await lstat(absolute);
   if (!info.isFile() || info.isSymbolicLink()) fail(label + " debe ser un archivo regular sin enlaces simbólicos.");
@@ -50,13 +60,18 @@ async function assertPrivateRegularFile(filename, label) {
   if (!within(privateRealPath, canonical)) fail(label + " resuelve fuera del workspace privado.");
   return absolute;
 }
-async function assertPrivateDestination(filename, label) {
+async function assertPrivateDestination(filename, label, privateRoot = DEFAULT_PRIVATE_ROOT) {
   const absolute = path.resolve(filename);
-  const rootInfo = await lstat(PRIVATE_ROOT).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
-  if (!rootInfo || !rootInfo.isDirectory() || rootInfo.isSymbolicLink()) fail("2/.private-training-corpus debe existir como directorio regular.");
+  const root = resolvePrivateRoot(privateRoot);
+  const rootInfo = await lstat(root).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
+  if (!rootInfo || !rootInfo.isDirectory() || rootInfo.isSymbolicLink()) fail("DATA148_PRIVATE_ROOT debe existir como directorio regular.");
   const repositoryRealPath = await realpath(REPO_ROOT);
-  const privateRealPath = await realpath(PRIVATE_ROOT);
-  if (!within(repositoryRealPath, privateRealPath) || !within(PRIVATE_ROOT, absolute)) fail(label + " debe estar dentro de 2/.private-training-corpus.");
+  const privateRealPath = await realpath(root);
+  const rootIsDefault = root === DEFAULT_PRIVATE_ROOT;
+  if ((rootIsDefault && !within(repositoryRealPath, privateRealPath)) ||
+      (!rootIsDefault && within(repositoryRealPath, privateRealPath)) || !within(root, absolute)) {
+    fail(label + " debe estar dentro del workspace privado configurado.");
+  }
   await mkdir(path.dirname(absolute), { recursive: true, mode: 0o700 });
   const parentRealPath = await realpath(path.dirname(absolute));
   if (!within(privateRealPath, parentRealPath)) fail(label + " resuelve fuera del workspace privado.");
@@ -212,12 +227,12 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
   });
 }
 
-export async function runCreateWikisourceSequenceManifest({ inputPath, outputPath, reportPath, retrievedAt } = {}) {
+export async function runCreateWikisourceSequenceManifest({ inputPath, outputPath, reportPath, retrievedAt, privateRoot = process.env.DATA148_PRIVATE_ROOT ?? DEFAULT_PRIVATE_ROOT } = {}) {
   if (![inputPath, outputPath, reportPath].every(value => typeof value === "string" && value.trim())) {
     throw new TypeError("Se requieren inputPath, outputPath y reportPath.");
   }
-  const input = await assertPrivateRegularFile(inputPath, "JSONL Area2");
-  const output = await assertPrivateDestination(outputPath, "Manifiesto de secuencia");
+  const input = await assertPrivateRegularFile(inputPath, "JSONL Area2", privateRoot);
+  const output = await assertPrivateDestination(outputPath, "Manifiesto de secuencia", privateRoot);
   const report = await assertOutsideRepository(reportPath, "Informe agregado");
   if (new Set([input, output, report]).size !== 3) fail("cada ruta debe ser distinta.");
   const records = parseJsonl(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input)));

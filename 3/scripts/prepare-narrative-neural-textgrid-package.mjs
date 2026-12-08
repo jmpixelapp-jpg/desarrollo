@@ -263,7 +263,7 @@ export function buildNarrativeExternalExamplesFromArea2TextGrid(records, manifes
             reviewedAt: privacyReview.reviewedAt, evidenceUrl: privacyReview.evidenceUrl,
             method: privacyReview.method,
             screening: { status: "passed", directIdentifiersDetected: 0,
-              method: "email-pattern-screen-v1", version: "1.0.0" } },
+              method: "email-and-direct-phone-pattern-screen-v1", version: "1.0.0" } },
           retention: "private-temporary-training-package; delete-after-training",
           accessControl: "outside-repository-restricted-file-mode-0600",
           attributionRequired: true, attributionText },

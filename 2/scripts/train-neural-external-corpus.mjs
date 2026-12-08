@@ -309,7 +309,9 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
       learningRate: 0.08,
       seed
     });
-    const rnnVocabulary = Object.freeze(["<bos>", "<eos>", "<unk>", ...tokenizer.vocabulary]);
+    // BPE already reserves <unk>; filter it before adding the RNN control-token prefix.
+    // This keeps <unk> at ID 2 exactly once, while all ordinary BPE tokens retain stable order.
+    const rnnVocabulary = Object.freeze(["<bos>", "<eos>", "<unk>", ...tokenizer.vocabulary.filter(token => token !== "<unk>")]);
     const tokenToId = new Map(rnnVocabulary.map((token, index) => [token, index]));
     const encodeDocuments = documents =>
       encodeNeuralTokenDocuments(documents, tokenizer, tokenToId);

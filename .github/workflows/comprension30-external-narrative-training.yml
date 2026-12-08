@@ -1,6 +1,22 @@
 name: COMPRENSIÓN-30 Wikisource rights gate and neural training
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/tests/**"
+      - ".github/workflows/comprension30-external-narrative-training.yml"
   push:
     branches: [main]
     paths:
@@ -206,7 +222,7 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
           if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 29 || report.works !== 27 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
           if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
-          if (report.sampling?.method !== "deterministic-per-work-task-stratified-v1" || report.sampling?.capPerWorkTask !== 24 ||
+          if (report.sampling?.method !== "deterministic-per-work-task-global-negative-ratio-v2" || report.sampling?.capPerWorkTask !== 24 || report.sampling?.maxAbsentPerPresent !== 3 ||
               report.examplesBeforeCap < report.examples || report.examples > report.works * 8 * 24 ||
               !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
             throw new Error("External package sampling/compute budget or contact-redaction accounting is invalid");

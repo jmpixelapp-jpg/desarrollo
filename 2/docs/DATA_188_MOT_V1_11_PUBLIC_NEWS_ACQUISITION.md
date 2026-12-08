@@ -79,3 +79,22 @@ No se afirma cobertura adquirida hasta que el workflow termine y el reporte conf
 5. Documentar los resultados reales, los hashes de cada asset y los próximos huecos sin promoverlos al inventario de originales propios.
 
 **Límite:** la revisión de fuente asistida por IA no es revisión humana independiente ni certificación jurídica. La atribución CC BY 4.0 se conserva y cualquier discrepancia en derechos o contenido deja el documento fuera del entrenamiento.
+
+
+## Ejecución real inicial — SUCCESS
+
+Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48001178689  
+Artifact: `data30-mot-v1.11-aggregate-training-report` (ID `16141775620`; SHA-256 `7ecfa7b59b4f740644ff45a07b889414d7ef362cd8e9b8f9839c02d0dc0be8da`).
+
+- Artículos aceptados: **25.000**, 5.000 por idioma; 0 rechazados durante la preparación final y 0 duplicados.
+- Idiomas base con adquisición y perfil: **bn, el, fr, ko, th** (5/30). No se reclaman variantes regionales.
+- Texto procesado en staging privado: 39.050.327 puntos de código. El informe público agregado no incluye texto, IDs ni hashes individuales.
+- Partición determinista: 22.502 documentos de entrenamiento y 2.498 de holdout.
+- Evaluación holdout del perfil auxiliar: **2.497/2.498 correctos; top-1 99,96 %; macro-promedio 99,9594 %**.
+- Por idioma: bn 492/493 (99,80 %); el 476/476; fr 499/499; ko 506/506; th 524/524.
+- Único error: un documento bn clasificado como fr.
+- Perfil: 25.000 n-gramas únicos por idioma. Es un **perfil estadístico de n-gramas de caracteres**, no una red neuronal ni una prueba de comprensión narrativa. La evaluación solo compara cinco idiomas, por lo que no debe generalizarse a los 30.
+- Modelo persistido únicamente en el workspace privado efímero y eliminado al terminar; solo se publicó el informe agregado.
+- Se conserva CC BY 4.0 y atribución requerida en los registros privados preparados.
+
+La ejecución también dejó corriendo la adquisición Wikisource ya existente en el mismo workflow. Para evitar dependencia de Tatoeba, MOT se separó en el workflow de Wikisource; Tatoeba conserva su propio workflow. Las ejecuciones futuras usan comandos de una sola línea y el límite por idioma se aplica antes de analizar más JSON.

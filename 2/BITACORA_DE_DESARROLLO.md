@@ -3807,3 +3807,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+
+
+## DATA-30 — adquisición CC0 y Wikisource en paralelo (2026-12-08)
+
+- Se verificó la nueva adquisición oficial Tatoeba CC0: 86.954 registros aceptados, 20 idiomas base presentes, cinco perfiles de n-gramas con volumen suficiente y cero tags regionales explícitos. Holdout de cinco idiomas: 8.651 documentos, top-1 accuracy 98,3586 %. Este resultado corresponde solo al identificador estadístico de idioma, no al motor neuronal narrativo. Informe: `docs/DATA30_EXTERNAL_CC0_ACQUISITION_PROGRESS_2026-12-08.md`. Run: [47992215208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992215208).
+- Se creó en `main` un flujo independiente de adquisición pública Wikisource para una edición española de 1842, con manifiesto de revisión asistida por IA, pin exacto de página/revisión y licencia de transcripción CC BY-SA 4.0. No usa claves ni secretos; el texto queda en staging privado y el artefacto publicado es solo el informe agregado.
+- La automatización nueva evita los defectos observados en una rama de trabajo independiente: invoca Node directamente (sin mezclar banner npm en JSON) y utiliza la normalización de URL vigente. No se modificó esa rama.
+- Workflow: `.github/workflows/area2-wikisource-public-seed.yml`; manifiesto: `data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`. Run: [47992578516](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992578516), pendiente al documentar.
+- MASSIVE 1.1 se volvió a descargar/preparar y entrenar en CI con 479.109 registros y 333.906 ejemplos de entrenamiento; test accuracy 36,2672 %, macro-F1 29,8805 %. Modelo auxiliar de intención, no comprensión narrativa. Run: [47992215351](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992215351).
+- Próximos pasos paralelos: comprobar el workflow Wikisource; medir y ampliar las brechas de Tatoeba; seguir obteniendo fuentes PD/CC0 sin credenciales; mejorar el contrato de ejemplos narrativos por tarea y la evaluación fuera de muestra; mantener los 30 idiomas y 97 tags como objetivos, no como cobertura ya demostrada.

@@ -639,16 +639,19 @@ export class NarrativeNeuralSequenceEngine {
 
   evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{
     examples:number;correct:number;accuracy:number;
-    byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;byLanguage:Readonly<Record<string,Metrics>>;
-    byVariant:Readonly<Record<string,Metrics>>;byLanguageVariant:Readonly<Record<string,Metrics>>;
+    byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
+    byLanguage:Readonly<Record<string,Metrics>>;byVariant:Readonly<Record<string,Metrics>>;
+    byLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
     validateExternalExamples(examples);
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
     const continuityContext=buildContinuityContexts(examples);
-    const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={};
+    const byTask:Record<string,Metrics>={},byLanguage:Record<string,Metrics>={},byVariant:Record<string,Metrics>={},byLanguageVariant:Record<string,Metrics>={},byTaskLanguageVariant:Record<string,Metrics>={};
     const taskConfusions=new Map<string,Map<string,Map<string,number>>>();
+    const taskLanguageVariantConfusions=new Map<string,Map<string,Map<string,number>>>();
     let correct=0;
     const add=(target:Record<string,Metrics>,key:string,matched:boolean)=>{
       const item=target[key]??{examples:0,correct:0,accuracy:0};item.examples+=1;if(matched)item.correct+=1;item.accuracy=item.correct/item.examples;target[key]=item;
@@ -665,14 +668,18 @@ export class NarrativeNeuralSequenceEngine {
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
+      const groupKey=ex.task+"/"+ex.language+"/"+ex.variant;
+      add(byTaskLanguageVariant,groupKey,matched);
+      const groupMatrix=taskLanguageVariantConfusions.get(groupKey)??new Map<string,Map<string,number>>();
+      const groupGoldRow=groupMatrix.get(ex.label)??new Map<string,number>();
+      groupGoldRow.set(predicted,(groupGoldRow.get(predicted)??0)+1);
+      groupMatrix.set(ex.label,groupGoldRow);taskLanguageVariantConfusions.set(groupKey,groupMatrix);
       const taskMatrix=taskConfusions.get(ex.task)??new Map<string,Map<string,number>>();
       const goldRow=taskMatrix.get(ex.label)??new Map<string,number>();
       goldRow.set(predicted,(goldRow.get(predicted)??0)+1);
       taskMatrix.set(ex.label,goldRow);taskConfusions.set(ex.task,taskMatrix);
     }
-    const detailedByTask:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
-    for(const [task,base] of Object.entries(byTask)){
-      const matrix=taskConfusions.get(task)!;
+    const detail=(base:Metrics,matrix:Map<string,Map<string,number>>):NarrativeNeuralSequenceTaskMetrics=>{
       const goldLabels=[...matrix.keys()].sort();
       const labels=[...new Set([...goldLabels,...[...matrix.values()].flatMap(row=>[...row.keys()])])].sort();
       const byLabel:Record<string,NarrativeNeuralSequenceClassMetrics>={};
@@ -688,10 +695,17 @@ export class NarrativeNeuralSequenceEngine {
       }
       const macroF1=labels.length?labels.reduce((sum,label)=>sum+byLabel[label]!.f1,0)/labels.length:0;
       const balancedAccuracy=goldLabels.length?goldLabels.reduce((sum,label)=>sum+byLabel[label]!.recall,0)/goldLabels.length:0;
-      detailedByTask[task]=Object.freeze({...base,macroF1,balancedAccuracy,byLabel:Object.freeze(byLabel)});
+      return Object.freeze({...base,macroF1,balancedAccuracy,byLabel:Object.freeze(byLabel)});
+    };
+    const detailedByTask:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [task,base] of Object.entries(byTask)) detailedByTask[task]=detail(base,taskConfusions.get(task)!);
+    const detailedByTaskLanguageVariant:Record<string,NarrativeNeuralSequenceTaskMetrics>={};
+    for(const [key,base] of Object.entries(byTaskLanguageVariant)){
+      detailedByTaskLanguageVariant[key]=detail(base,taskLanguageVariantConfusions.get(key)!);
     }
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
-      byTask:detailedByTask,byLanguage,byVariant,byLanguageVariant});
+      byTask:detailedByTask,byTaskLanguageVariant:detailedByTaskLanguageVariant,
+      byLanguage,byVariant,byLanguageVariant});
   }
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}

@@ -7,7 +7,7 @@
  */
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
@@ -17,6 +17,8 @@ const AREA_ROOT = resolve(HERE, "..");
 const PRIVATE_ROOT = resolve(AREA_ROOT, ".private-training-corpus");
 const DEFAULT_CATALOG = resolve(AREA_ROOT, "../3/src/multilingual-corpus-target-variants.ts");
 export const FEED_SCHEMA = "data30-neural-feed-example/v1";
+export const MAX_FEED_EXAMPLES = 25000;
+export const MAX_TOTAL_TEXT_UNITS = 64_000_000;
 export const NARRATIVE_TASKS = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -81,7 +83,7 @@ function validateExternalRights(example, annotation) {
   const provenance = example.provenance;
   if (provenance.rightsVerified !== true || !isHttps(provenance.rightsEvidenceUrl) ||
       !licenseAllowsTraining(provenance.licenseId)) fail("derechos externos no verificados para " + example.id + ".");
-  if (!manifest || !canonical(manifest.provider) || !canonical(manifest.title) ||
+  if (provenance.jurisdiction !== undefined && provenance.jurisdiction !== manifest?.jurisdiction) {\n    fail("la jurisdicción de provenance no coincide con el manifiesto para " + example.id + ".");\n  }\n  if (!manifest || !canonical(manifest.provider) || !canonical(manifest.title) ||
       !canonical(manifest.authorOrRightsholder) || !isHttps(manifest.sourceUrl) ||
       manifest.release !== provenance.release || !Number.isFinite(Date.parse(manifest.retrievedAt)) ||
       !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256 ?? "") ||
@@ -301,7 +303,7 @@ export function validateFeedRecords(rows, { variantCatalog } = {}) {
   return Object.freeze({ examples: Object.freeze(output), counts: Object.freeze(counts) });
 }
 
-export async function readJsonl(path) {
+async function hashFile(path) {\n  const hash = createHash("sha256");\n  for await (const chunk of createReadStream(path)) hash.update(chunk);\n  return hash.digest("hex");\n}\n\nexport async function readJsonl(path) {
   const rows = [];
   const rl = createInterface({ input: createReadStream(path, { encoding: "utf8" }), crlfDelay: Infinity });
   let lineNumber = 0;
@@ -330,7 +332,7 @@ export async function exportNeuralTrainingFeed({ inputPath, outputDirectory, cat
   const manifest = {
     schemaVersion: "data30-neural-feed-manifest/v1",
     generatedAt: new Date().toISOString(),
-    inputSha256: sha256(await readFile(input)),
+    inputSha256: await hashFile(input),
     variantCatalogSha256: sha256(catalogSource),
     exampleFileSha256: sha256(outputJsonl),
     engineContract: "3/src/narrative-neural-engine.ts::NarrativeNeuralExample",

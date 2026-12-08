@@ -1,3 +1,10 @@
+## 2026-12-08 — DATA-243: reducción de consultas Wikidata y control de falso éxito
+
+- La ejecución histórica `47760524724` confirmó timeouts, HTTP 502 y HTTP 429 en las consultas SPARQL exactas. El gate de workflow detectó que no había filas train, aunque el importador había escrito un estado de adquisición completada; se corrigió para no publicar éxito vacío.
+- El importador agrupa los tags exactos por idioma base (hasta 30 consultas en lugar de 97), conserva el matching literal `xml:lang`, aplica límite por tag, reintentos con backoff y timeout renovado.
+- Se añadieron pruebas para `VALUES` de tags exactos y límite de respuesta. El workflow de adquisición ahora se ejecuta también en la rama aislada para validación.
+- Nueva adquisición real [47981070947](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981070947) en ejecución al registrar esta entrada; no se contabiliza todavía ningún corpus nuevo.
+
 ## 2026-12-08 — DATA-243: corrección del gate de artefactos de adquisición
 
 - Se diagnosticó la ejecución `47760863727`: las 1.342 pruebas del Área 2 pasaron; el trabajo falló antes de construir datos/entrenar por ausencia de ejecución exitosa o activa del workflow de etiquetas exactas de Wikidata.

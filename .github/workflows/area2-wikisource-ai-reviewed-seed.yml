@@ -46,10 +46,10 @@ jobs:
           const data = JSON.parse(await readFile('/tmp/wikisource-metadata.json','utf8'));
           const page = data.query?.pages?.[0];
           const revision = page?.revisions?.[0];
-          const rights = data.query?.general;
-          console.log(JSON.stringify({pageId:page?.pageid,title:page?.title,revisionId:revision?.revid,timestamp:revision?.timestamp,contentModel:page?.contentmodel,rights:rights?.rights,rightsUrl:rights?.rightsurl},null,2));
+          const rights = data.query?.rightsinfo;
+          console.log(JSON.stringify({pageId:page?.pageid,title:page?.title,revisionId:revision?.revid,timestamp:revision?.timestamp,contentModel:page?.contentmodel,rightsText:rights?.text,rightsUrl:rights?.url},null,2));
           if (page?.pageid !== 130629 || revision?.revid !== 1264639) throw new Error('Pinned Wikisource page/revision changed; stop for AI re-review');
-          if (!rights?.rightsurl?.includes('creativecommons.org/licenses/by-sa/4.0')) throw new Error('Unexpected transcription license; stop for AI re-review');
+          if (!rights?.url?.includes('creativecommons.org/licenses/by-sa/4.0')) throw new Error('Unexpected transcription license; stop for AI re-review');
           NODE
           curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"
           test -s /tmp/wikisource-revision.html

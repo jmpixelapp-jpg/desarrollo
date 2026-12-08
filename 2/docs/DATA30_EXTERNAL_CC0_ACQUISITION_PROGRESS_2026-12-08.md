@@ -102,3 +102,6 @@ Se actualiza el procedimiento para permitir revisión por obra realizada por el 
 La revisión cubre autoría/identidad, fecha de fallecimiento, fecha de publicación, licencia de la obra y regla de dominio público de la jurisdicción declarada. Si faltan datos, las fechas son contradictorias, la jurisdicción no puede determinarse o la evidencia no sostiene la conclusión, el registro queda en cuarentena y no se importa.
 
 La salida registra expresamente `assistant-ai-reviewed-not-human-or-legal-certification`. No se presenta como revisión humana independiente ni como dictamen jurídico. La admisión se limita inicialmente a tags base exactos; ninguna variante regional se infiere a partir del idioma base. La cobertura regional requiere evidencia específica del tag.
+
+
+La revisión regional también admite `method: assistant-ai-locale-evidence-review` cuando el propio origen es la edición exacta solicitada (por ejemplo, `en-US`, no una edición genérica `en`). Se requiere evidencia por obra, razonamiento de al menos 80 caracteres y confianza alta. La marca resultante es `assistant-ai-locale-reviewed-not-human-native-speaker-certification`; no se atribuye validación a hablantes nativos. Si no existe edición regional exacta o el texto no permite distinguir la variante, no se cuenta ese tag.

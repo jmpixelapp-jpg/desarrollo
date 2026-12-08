@@ -80,7 +80,7 @@ jobs:
       - name: Train private provisional character n-gram profile from prompt/completion pairs
         run: |
           npm run train:external-language-profiles --prefix 2 -- \
-            --input 2/.private-training-corpus/aya-dataset/476abc28e9c61b77c600bd5239a3d007c583887d/prepared-instruction-pairs.jsonl \
+            --input .private-training-corpus/aya-dataset/476abc28e9c61b77c600bd5239a3d007c583887d/prepared-instruction-pairs.jsonl \
             --run-id aya-profile-$GITHUB_RUN_ID
       - name: Publish aggregate-only Aya training report
         uses: actions/upload-artifact@v4

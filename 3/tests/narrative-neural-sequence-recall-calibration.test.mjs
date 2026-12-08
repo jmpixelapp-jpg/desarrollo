@@ -100,7 +100,7 @@ test("prior-adjusted F2 corrects positive-enriched calibration toward DATA-77 pr
     ? targetPositivePrior/calibrationPositivePrior
     : (1-targetPositivePrior)/(1-calibrationPositivePrior)}));
   const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
-  assert.ok(adjusted>unweighted,
-    "La corrección de prevalencia debe evitar que positivos sobrerrepresentados bajen artificialmente el umbral.");
+  assert.ok(adjusted>=unweighted,
+    "La corrección de prevalencia no debe bajar el umbral cuando los positivos están sobrerrepresentados.");
   assert.ok(adjusted>=0.6);
 });

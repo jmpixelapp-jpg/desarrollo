@@ -43,7 +43,7 @@ export interface NarrativeNeuralExternalRightsLayer {
   readonly layer: "text" | "underlying-work" | "edition" | "translation" | "transcription" | "dataset" | "compilation" | "metadata" | "annotation";
   readonly licenseId: string;
   readonly evidenceUrl: string;
-  /** Independent human/legal review when this rights layer requires an attestation. */
+  /** Per-layer rights-review attestation; not, by itself, independent human/legal certification. */
   readonly rightsReview?: {
     readonly status: "approved";
     readonly reviewerReference: string;
@@ -247,7 +247,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       const licenseValid = layer.layer === "annotation"
         ? allowedAnnotation(layer.licenseId) : allowed(layer.licenseId);
       const review = layer.rightsReview;
-      const humanReviewValid = review?.status === "approved" &&
+      const rightsReviewAttestationValid = review?.status === "approved" &&
         typeof review.reviewerReference === "string" && review.reviewerReference.trim().length > 0 &&
         /^\d{4}-\d{2}-\d{2}$/u.test(review.reviewedAt) &&
         typeof review.method === "string" && review.method.trim().length > 0 &&
@@ -266,9 +266,9 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
         https(ownership.evidenceUrl);
       const projectOwnedAnnotation = layer.layer === "annotation" &&
         normalizeLicenseId(layer.licenseId) === "PROJECT-OWNED-INTERNAL";
-      const evidenceValid = layer.layer === "underlying-work" ? humanReviewValid :
-        projectOwnedAnnotation ? ownershipValid || humanReviewValid :
-          humanReviewValid || platformVerificationValid;
+      const evidenceValid = layer.layer === "underlying-work" ? rightsReviewAttestationValid :
+        projectOwnedAnnotation ? ownershipValid || rightsReviewAttestationValid :
+          rightsReviewAttestationValid || platformVerificationValid;
       const permissionsValid = layer.permissions?.download === true && layer.permissions?.storage === true &&
         layer.permissions?.processing === true && layer.permissions?.training === true &&
         layer.permissions?.evaluation === true && layer.permissions?.commercialUse === true &&
@@ -282,7 +282,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
         layer: layer.layer, license: layer.licenseId,
         valid: licenseValid && https(layer.evidenceUrl) && evidenceValid &&
           permissionsValid && attributionValid && shareAlikeValid,
-        licenseValid, evidenceValid, humanReviewValid, platformVerificationValid,
+        licenseValid, evidenceValid, rightsReviewAttestationValid, platformVerificationValid,
         ownershipValid, permissionsValid, attributionValid, shareAlikeValid
       };
     });

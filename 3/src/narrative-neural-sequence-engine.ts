@@ -8,12 +8,12 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.8.1" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 12 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-balanced-threshold-calibrated-v5" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-positive-f2-calibrated-v6" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -26,6 +26,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly learningRate?: number;
   readonly seed?: number;
   readonly allowSyntheticTestData?: boolean;
+  readonly classLossWeightExponent?: number;
+  readonly classLossWeightMaxRatio?: number;
 }
 interface SequenceHead {
   readonly labels: string[];
@@ -51,8 +53,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly classLossWeights: Readonly<Record<string, number>>;
   /** Per-task positive-class decision thresholds selected on calibration only. */
   readonly positiveDecisionThresholds: Readonly<Record<string, number>>;
-  readonly classLossWeightExponent: typeof NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
-  readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+  readonly classLossWeightExponent: number;
+  readonly classLossWeightMaxRatio: number;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -367,6 +369,12 @@ export class NarrativeNeuralSequenceEngine {
     validateExternalExamples(examples);
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
+    const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
+    const classLossWeightMaxRatio=config.classLossWeightMaxRatio ?? NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+    invariant(Number.isFinite(classLossWeightExponent)&&classLossWeightExponent>=0.5&&classLossWeightExponent<=1.25,
+      "classLossWeightExponent fuera de rango.");
+    invariant(Number.isFinite(classLossWeightMaxRatio)&&classLossWeightMaxRatio>=2&&classLossWeightMaxRatio<=128,
+      "classLossWeightMaxRatio fuera de rango.");
     invariant(Number.isSafeInteger(tokenSize) && tokenSize>=16 && tokenSize<=256, "tokenSize fuera de rango.");
     invariant(Number.isSafeInteger(hiddenSize) && hiddenSize>=8 && hiddenSize<=256, "hiddenSize fuera de rango.");
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
@@ -403,10 +411,10 @@ export class NarrativeNeuralSequenceEngine {
     for(const [task,taskLabels] of labels){
       const uncappedRaw=Object.fromEntries([...taskLabels].map(label=>{
         const key=task+":"+label;
-        return [key,Math.pow(taskCounts[task]!/(taskLabels.size*labelCounts[key]!),NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT)];
+        return [key,Math.pow(taskCounts[task]!/(taskLabels.size*labelCounts[key]!),classLossWeightExponent)];
       }));
       const maximumRaw=Math.max(...Object.values(uncappedRaw));
-      const minimumAllowed=maximumRaw/NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+      const minimumAllowed=maximumRaw/classLossWeightMaxRatio;
       const raw=Object.fromEntries(Object.entries(uncappedRaw).map(([key,weight])=>[key,Math.max(weight,minimumAllowed)]));
       const mean=[...taskLabels].reduce((sum,label)=>{
         const key=task+":"+label;
@@ -518,8 +526,8 @@ export class NarrativeNeuralSequenceEngine {
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,positiveDecisionThresholds,
-      classLossWeightExponent:NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT,
-      classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
+      classLossWeightExponent,
+      classLossWeightMaxRatio,
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
@@ -564,6 +572,11 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(artifact.recurrentBias)&&artifact.recurrentBias.length===h&&artifact.recurrentBias.every(Number.isFinite),"Sesgos recurrentes inválidos.");
     invariant(artifact.training.classLossWeights && typeof artifact.training.classLossWeights === "object",
       "El checkpoint carece de pesos de clase para corregir el prior de inferencia.");
+    invariant(Number.isFinite(artifact.training.classLossWeightExponent) &&
+      artifact.training.classLossWeightExponent >= 0.5 && artifact.training.classLossWeightExponent <= 1.25 &&
+      Number.isFinite(artifact.training.classLossWeightMaxRatio) &&
+      artifact.training.classLossWeightMaxRatio >= 2 && artifact.training.classLossWeightMaxRatio <= 128,
+      "Metadatos de ponderación de clases inválidos.");
     invariant(artifact.training.positiveDecisionThresholds && typeof artifact.training.positiveDecisionThresholds === "object",
       "El checkpoint carece de umbrales positivos calibrados.");
     const expectedHeadTasks=[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort();

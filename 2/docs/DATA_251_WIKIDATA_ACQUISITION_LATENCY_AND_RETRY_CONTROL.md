@@ -40,3 +40,7 @@ Se eliminó el límite global compartido que podía dejar sin filas a variantes 
 
 - Prueba actualizada: valida un subquery y límite por tag y los `UNION` esperados.
 - Nueva ejecución de exact-tag tras el cambio: [47984090666](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47984090666), pendiente de runner al documentar.
+
+### Verificación de la adquisición por subconsultas
+
+La ejecución [47984103502](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47984103502) ya superó la suite de tests y está ejecutando la consulta exact-tag con el grupo de concurrencia v5. La validación de artefacto y la cobertura real por tag quedan pendientes hasta que termine.

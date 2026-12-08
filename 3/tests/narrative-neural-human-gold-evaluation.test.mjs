@@ -138,6 +138,29 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
   assert.deepEqual(report.narrativeCoverage.byDocument["same-complete-narrative"].missingTasks, []);
 });
 
+test("rejects mixed annotator pairs within a task before pooling Cohen kappa", () => {
+  const engine = trainedEngine();
+  const records = [
+    {
+      documentId: "gold-rater-pair-a",
+      example: example("gold-rater-pair-a", "memory", "class-a", "test", "gold-rater-work-a"),
+      annotations: annotationPair("class-a", "class-a")
+    },
+    {
+      documentId: "gold-rater-pair-b",
+      example: example("gold-rater-pair-b", "memory", "class-a", "test", "gold-rater-work-b"),
+      annotations: [
+        { annotatorId: "reviewer-c", annotatorType: "human", independent: true, label: "class-a" },
+        { annotatorId: "reviewer-d", annotatorType: "human", independent: true, label: "class-a" }
+      ]
+    }
+  ];
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, records),
+    /mismo par de anotadores/u
+  );
+});
+
 test("requires a third human adjudicator and forbids inventing an unannotated label", () => {
   const engine = trainedEngine();
   const base = {

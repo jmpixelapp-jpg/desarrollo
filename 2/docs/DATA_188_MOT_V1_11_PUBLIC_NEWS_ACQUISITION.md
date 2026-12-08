@@ -62,7 +62,7 @@ Lote inicial automático: bn,el,fr,ko,th (671.521.539 bytes comprimidos). Cada i
 - scripts/acquire-mot-public-domain-news.py: consulta el release oficial, comprueba ID/tag, assets y tamaños, descarga solo los assets solicitados, verifica SHA-256 y procesa tar.gz en streaming sin extraer rutas. Rechaza traversal, symlinks/hardlinks, tipos especiales, JSON excesivo y documentos fuera de los filtros.
 - scripts/train-mot-voa-profiles.mjs: vuelve a comprobar la política source-specific, valida CC BY 4.0, atribución, URL, idioma y catálogo 30; prepara registros privados y ejecuta el perfil auxiliar de caracteres con partición holdout.
 - tests/acquire-mot-public-domain-news.test.mjs: valida la política de release, uso obligatorio de atribución, mapeo ISO-639-3 y esquema de documento.
-- .github/workflows/area2-mot-public-acquisition.yml: ejecuta sin secretos, descarga el primer lote, entrena perfiles privados, publica solo el reporte agregado y elimina el workspace privado.
+- .github/workflows/area2-tatoeba-cc0-acquisition.yml: añade un job MOT paralelo al de Tatoeba en eventos push; descarga sin secretos, entrena perfiles privados, publica solo el reporte agregado y elimina el workspace privado.
 
 ## 6. Interpretación del entrenamiento
 

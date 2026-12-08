@@ -5,7 +5,8 @@ import {
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
   serializeNeuralCharacterLanguageModel,
-  summarizeNeuralCharacterVocabularyCoverage
+  summarizeNeuralCharacterVocabularyCoverage,
+  evaluateNeuralCharacterGenerationCoverage
 } from "../scripts/neural-character-language-model.mjs";
 
 const training = [
@@ -43,6 +44,24 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   const serialized = JSON.parse(serializeNeuralCharacterLanguageModel(model));
   assert.equal(serialized.format, model.format);
   assert.ok(Array.isArray(serialized.outputWeights));
+});
+
+test("checks generation for every requested language and exact locale without returning text", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 99
+  });
+  const coverage = evaluateNeuralCharacterGenerationCoverage(model, training, {
+    languages: ["ar", "en", "es", "ja"],
+    variants: ["ar", "en-GB", "en-US", "es-ES", "es-MX", "ja"],
+    promptCharacters: 12,
+    maxCharacters: 24,
+    seed: 100
+  });
+  assert.equal(Object.keys(coverage.byLanguage).length, 4);
+  assert.equal(Object.keys(coverage.byVariant).length, 6);
+  assert.ok(Object.values(coverage.byLanguage).every(item => item.trained && item.generated));
+  assert.ok(Object.values(coverage.byVariant).every(item => item.trained && item.generated));
+  assert.equal(JSON.stringify(coverage).includes("La niña"), false);
 });
 
 test("allocates shared vocabulary proportionally to CJK character diversity", () => {

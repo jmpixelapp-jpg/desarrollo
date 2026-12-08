@@ -163,7 +163,8 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   inputPath,
   outputDirectory,
   root = repositoryRoot,
-  config = {}
+  config = {},
+  requireCompleteTargetLocaleCoverage = true
 }) {
   const canonicalInput = await resolvePrivateNarrativeCorpusFile(inputPath, root, MAX_PACKAGE_BYTES);
   const bytes = await readFile(canonicalInput);
@@ -197,10 +198,12 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     calibration: auditTargetLocaleCoverage(calibration, "calibration"),
     test: auditTargetLocaleCoverage(evaluation, "test")
   };
-  for (const [split, coverage] of Object.entries(targetLocaleCoverage)) {
-    invariant(coverage.complete,
-      "Cobertura objetivo incompleta en " + split + " (" + coverage.presentLocaleVariants +
-      "/" + coverage.expectedLocaleVariants + " variantes): " + coverage.failures.slice(0, 12).join("; "));
+  if (requireCompleteTargetLocaleCoverage) {
+    for (const [split, coverage] of Object.entries(targetLocaleCoverage)) {
+      invariant(coverage.complete,
+        "Cobertura objetivo incompleta en " + split + " (" + coverage.presentLocaleVariants +
+        "/" + coverage.expectedLocaleVariants + " variantes): " + coverage.failures.slice(0, 12).join("; "));
+    }
   }
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
   const engine = NarrativeNeuralRelationPairEngine.train(training, config);

@@ -16,9 +16,9 @@ import { pipeline } from "node:stream/promises";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import {
   prepareExternalTrainingRecords, trainCharacterNgramProfiles,
-  validateCommonVoiceLicenseManifest, assertArea2CommonVoicePreparedRecords
+  validateCommonVoiceLicenseManifest
 } from "./prepare-external-training-corpus.mjs";
-import { assertArea2ExternalDatasetAllowed } from "./external-training-source-policy.mjs";
+import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoicePreparedRecords } from "./external-training-source-policy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");

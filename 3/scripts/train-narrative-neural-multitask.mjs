@@ -2,7 +2,7 @@ import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
-import { scoreNarrativeNeuralCalibration } from "../dist/narrative-neural-calibration-scoring.js";
+import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 
@@ -84,9 +84,7 @@ for(const config of configs){
   const metrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,calibrationScore});
-  if(!selected||calibrationScore.macroTaskAccuracy>selected.calibrationScore.macroTaskAccuracy||
-    (calibrationScore.macroTaskAccuracy===selected.calibrationScore.macroTaskAccuracy&&
-     calibrationScore.microAccuracy>selected.calibrationScore.microAccuracy)){
+  if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
     selected={engine:candidate,metrics,calibrationScore,config};
   }
 }
@@ -129,7 +127,8 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"equal-weight-macro-accuracy-across-eight-narrative-heads; micro-accuracy-breaks-ties",
+  hyperparameterSelectionObjective:"harmonic-mean-macro-balanced-accuracy-and-macro-F1; balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
+  classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask})),
   calibrationAccuracyWeakLabels:calibrationMetrics.accuracy,calibrationByTaskWeakLabels:calibrationMetrics.byTask,

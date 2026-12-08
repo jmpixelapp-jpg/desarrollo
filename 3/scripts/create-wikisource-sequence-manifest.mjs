@@ -153,7 +153,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
         pin?.status !== "exact-match" || pin.expectedPageId !== record.wikisource.pageId ||
         pin.expectedRevisionId !== record.wikisource.revisionId || pin.expectedTranscriptionLicenseId !== record.license ||
         !Number.isSafeInteger(record.wikisource?.pageId) || !Number.isSafeInteger(record.wikisource?.revisionId)) {
-      fail("registro sin identidad, checksum SHA-256, licencia CC BY-SA, pin de revisión o evidencia de derechos en Brasil verificable.");
+      fail("registro sin identidad, checksum SHA-256, licencia CC BY-SA, pin de revisión o revisión de derechos en Brasil verificable.");
     }
     if (sourceIds.has(record.sourceRecordId) || documentIds.has(record.documentId)) {
       fail("sourceRecordId o documentId duplicado.");

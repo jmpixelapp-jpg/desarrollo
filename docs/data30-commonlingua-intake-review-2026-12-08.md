@@ -189,3 +189,36 @@ La PR #512 (`DATA-30: add streaming Japanese-PD Parquet admission adapter`) reci
 - La PR #512 permanece abierta y en draft. El CI valida el código y fixtures sintéticos, no valida el corpus real.
 
 **Límite operativo sin cambios:** no se descargó `japan_pd_029.parquet`, no se incorporó Japanese-PD a la allowlist y no se ejecutó entrenamiento con ese corpus. Sigue pendiente obtener el SHA completo de la revisión Hugging Face, descargar solo el shard aprobado, verificar SHA-256 real y calidad OCR/duplicados/procedencia por obra, y conectar el texto validado al pipeline de entrenamiento privado.
+
+
+## 12. QA integral y entrenamiento real RUNTIME-30 — 2026-12-08
+
+Se verificó el workflow 47967237220 asociado al trabajo de Área 1. Todos los jobs terminaron en éxito:
+
+- Node.js 26 y conformidad Unicode en Ubuntu (147144151844), macOS (147144152316) y Windows (147144152519).
+- QA ampliado (147144152319): compilación y suite completa correctas; 2.445 pruebas pasaron, 0 fallaron.
+- Auditoría de paquetes: 30/30 paquetes base registrados y alcance del manifiesto completo. Para 97 variantes y 14 familias se requieren 1.358 pares familia-variante; 90 están declarados y con integridad verificada, 1.268 faltan/no están verificados y 0 están aprobados por revisión. Los 30 paquetes siguen en estado PARTIAL, readyOffline=0, gateGData30=BLOCKED.
+- Muestras originales del proyecto: 90 muestras (3 por idioma: prosa descriptiva, micro-narrativa y diálogo de dos turnos), pero allNativeReviewsPending=true y empiricalCorpusCount=0. No contarlas como corpus empírico revisado.
+- Los pasos de adquisición externa en vivo de este workflow de QA figuran como SKIPPED; este workflow fue de QA, no una ejecución de adquisición. No atribuirle descargas ni entrenamiento.
+
+### Confirmación separada de entrenamiento real
+
+Se volvió a inspeccionar el log del job 147116865478, run 47959191464, que sí adquirió y entrenó textos reales desde la allowlist RUNTIME-30. Confirmación explícita en logs:
+
+- 144 fuentes adquiridas, validadas y consumidas; los tres nuevos libros Gutenberg también aparecen en eventos source-acquired-and-validated y source-runtime-validation-completed:
+  - Portugués, A escrava Isaura #74475: SHA-256 b6d2b54ed8fed44044d6c0a4c4f4306f38b7b0cb579e927aedfc3a12b1c444fc.
+  - Rumano, Povești #62916: SHA-256 2f49a227139ef99c4997b757071e7665cb367a1d8fe31fbbca7001ee9fbb07ed.
+  - Noruego, Den engelske Lods #12844: SHA-256 1276e240addd5832ebe045fd38cdf0ac2eb3747532c34a7362ae4b843a374490.
+- Los tres libros aportaron 9.000 puntos de código de entrenamiento y 3.000 de holdout cada uno; los logs muestran validación de runtime para los 30 idiomas.
+- Resultado neuronal del run: neuralModelTrained=true, 30 idiomas base, 1.247.148 ejemplos, 2 épocas, pérdida final 3,4786407450150145 y holdout NLL 3,5936809515946475.
+- independentGoldValidation=false; esto demuestra entrenamiento del predictor de puntos de código, no comprensión narrativa general ni entrenamiento separado de 97 variantes.
+- El checkpoint y bundle fueron temporales; el run no publicó artefactos recuperables. La persistencia cifrada sigue pendiente.
+
+### Próximas acciones prioritarias
+
+1. Resolver el bloqueo de persistencia cifrada del checkpoint y probar pull/train/push/restauración; no repetir el mismo ciclo de 144 fuentes sin aportar mejora.
+2. Continuar ampliando la allowlist solo con obras verificadas por fuente/obra y comprobar que aparecen en los eventos de adquisición y en los contadores de entrenamiento.
+3. Completar las 1.268 parejas familia-variante ausentes/no verificadas, y obtener revisión/aprobación de las 90 declaradas antes de desbloquear los paquetes offline.
+4. Mantener el adaptador Japanese-PD en preflight hasta obtener la revisión completa inmutable; sus pruebas sintéticas no sustituyen la adquisición real.
+
+Separación de evidencia: el run 47959191464 es la prueba de entrenamiento real. El run 47967237220 es la prueba de QA y auditoría de cobertura; sus pasos de adquisición en vivo fueron omitidos. Ambos se documentan por separado para evitar inflar el progreso.

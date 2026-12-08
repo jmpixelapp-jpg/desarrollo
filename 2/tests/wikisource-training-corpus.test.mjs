@@ -13,7 +13,9 @@ import {
   prepareWikisourceTrainingCorpus,
   validateWikisourceSourceAuthorization,
   validateRightsReview,
-  validateVariantReview
+  validateVariantReview,
+  sanitizeDirectContactDetails,
+  resolveTranscriptionLicense
 } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const catalog = Object.freeze({
@@ -504,6 +506,43 @@ test("DATA-148 rechaza obras repetidas dentro del mismo idioma por hash de texto
       catalog, fetchImpl, minCodePoints: 20, delayMs: 0
     }),
     /texto duplicado/
+  );
+});
+
+test("DATA-148 elimina correos y números telefónicos/ISBN antes del staging privado sin cambiar texto restante", () => {
+  const result = sanitizeDirectContactDetails(
+    "Publicado en 1901. Contacto editor@example.org; teléfono +1 (415) 555-0199; ISBN 978-1-2345-6789-0."
+  );
+  assert.doesNotMatch(result.text, /editor@example\\.org/iu);
+  assert.doesNotMatch(result.text, /415/gu);
+  assert.doesNotMatch(result.text, /978-1-2345-6789-0/gu);
+  assert.match(result.text, /1901/u);
+  assert.equal(result.redactions.emailMatches, 1);
+  assert.equal(result.redactions.phoneLikeMatches, 2);
+  assert.equal(result.redactions.totalMatches, 3);
+});
+
+test("DATA-148 respeta la licencia declarada por página frente al valor por defecto del wiki", () => {
+  const resolved = resolveTranscriptionLicense(
+    { platformLicenseId: "cc-by-sa-4.0", platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" },
+    {
+      expectedTranscriptionLicenseId: "cc-by-sa-3.0",
+      declaredTranscriptionLicenseId: "cc-by-sa-3.0",
+      licenseEvidenceUrl: "https://it.wikisource.org/wiki/I_promessi_sposi_(1840)"
+    }
+  );
+  assert.equal(resolved.transcriptionLicense, "cc-by-sa-3.0");
+  assert.equal(resolved.siteDefaultTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(resolved.evidenceKind, "page-specific-dc-rights-manually-reviewed");
+});
+
+test("DATA-148 rechaza una licencia específica por página sin evidencia HTTPS", () => {
+  assert.throws(
+    () => resolveTranscriptionLicense(
+      { platformLicenseId: "cc-by-sa-4.0" },
+      { expectedTranscriptionLicenseId: "cc-by-sa-3.0", declaredTranscriptionLicenseId: "cc-by-sa-3.0" }
+    ),
+    /evidencia HTTPS específica/u
   );
 });
 

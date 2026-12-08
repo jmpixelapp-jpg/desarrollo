@@ -222,21 +222,25 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     const attributionRequired = ATTRIBUTION_LICENSES.has(normalizeLicenseId(licenseId));
     const attributionText = attributionRequired
       ? [record.creator, record.title, record.sourceUrl, licenseId].join(" — ") : undefined;
+    const pinnedRevisionUrl = new URL(record.sourceUrl);
+    pinnedRevisionUrl.searchParams.set("oldid", String(source.revisionId));
     const platformVerification = {
       status: "exact-match",
       method: "mediawiki-rest-page-license-metadata",
       pageId: source.pageId,
       revisionId: source.revisionId,
       licenseId,
-      evidenceUrl: source.platformLicenseUrl
+      evidenceUrl: pinnedRevisionUrl.toString()
     };
     const workReview = {
       status: "approved",
       reviewerReference: source.rightsReview.reviewerReference,
+      reviewerType: "assistant-ai",
       reviewedAt: dateOnly(source.rightsReview.reviewedAt),
       method: "DATA-148-assistant-ai-evidence-review",
       assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
       confidence: source.rightsReview.confidence,
+      reviewBasis: source.rightsReview.reviewBasis ?? null,
       jurisdiction: source.rightsReview.jurisdiction,
       evidenceUrl: source.rightsReview.evidenceUrl
     };
@@ -282,6 +286,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
           },
           provenance: {
             origin: "external-corpus", sourceId: "wikimedia-wikisource",
+            sourceRecordId: record.sourceRecordId,
             workId: assignment.workId, release: record.datasetVersion,
             licenseId, rightsVerified: true,
             rightsEvidenceUrl: source.workLicenseEvidenceUrl,

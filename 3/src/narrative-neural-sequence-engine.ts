@@ -24,7 +24,8 @@ export interface NarrativeNeuralThresholdCalibrationRow {
 /**
  * Select a binary threshold using calibration data only. F2 prioritizes
  * positive recall while macro-F1 and balanced accuracy retain negative-class
- * performance in the objective. Ties prefer recall, then balance, then 0.5.
+ * performance in the objective. Ties prefer macro-F1, balance, positive F2,
+ * precision, then a threshold nearer 0.5.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
   rows: readonly NarrativeNeuralThresholdCalibrationRow[]
@@ -42,8 +43,18 @@ export function selectNarrativeNeuralRecallAwareThreshold(
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
   let bestThreshold = 0.5, bestScore = -1, bestMacroF1 = -1, bestBalanced = -1, bestF2 = -1, bestPrecision = -1;
-  for (let step = 1; step <= 99; step += 1) {
-    const threshold = step / 100;
+  // Search the empirical score boundaries, not a fixed 0.01 grid. Weighted
+  // training plus prior correction can yield calibrated probabilities below
+  // 0.01; a coarse grid then predicts every sample negative and reports a
+  // misleading 50% balanced accuracy despite useful ranking information.
+  const uniqueScores = [...new Set(rows.map(row => row.probability))].sort((a, b) => a - b);
+  const thresholdCandidates = new Set([0, 1, ...uniqueScores]);
+  for (let index = 1; index < uniqueScores.length; index += 1) {
+    const lower = uniqueScores[index - 1]!;
+    const upper = uniqueScores[index]!;
+    thresholdCandidates.add(lower + (upper - lower) / 2);
+  }
+  for (const threshold of [...thresholdCandidates].sort((a, b) => a - b)) {
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
       const predicted = row.probability >= threshold;

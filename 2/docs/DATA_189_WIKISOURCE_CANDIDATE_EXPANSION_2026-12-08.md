@@ -39,6 +39,15 @@
 ## Corrección durante el descubrimiento
 
 La primera ejecución de DATA-148 validó las salvaguardas y resolvió los candidatos anteriores a chino, pero se detuvo al consultar la página china porque el catálogo usaba caracteres simplificados donde el título canónico de Wikisource utiliza caracteres tradicionales. Se corrigió `pageTitle` a `紅樓夢（程甲本）` y se conservó la URL de evidencia. No se descargó texto ni se autorizó entrenamiento durante el intento fallido; la consulta de metadatos se vuelve a ejecutar con el título exacto.
+## Pins exactos obtenidos
+
+La segunda ejecución de DATA-148 terminó correctamente: 30 páginas, 28 idiomas base, 0 discrepancias entre licencia declarada y licencia esperada. Se registraron los `pageId` y `revisionId` exactos en `data/source-corpus-intake/wikisource-multilingual-pins-2026-12-08.json`.
+
+- Workflow: [48056905573](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48056905573)
+- Artefacto original de metadatos: `16165916139` (SHA-256 `3ae9379bd9ddffd65818e0c5fe87bfc5057eb03d5f27afc19c361b265c114fbb`)
+- `sourceTextDownloaded=false`, `sourceRevisionHtmlDownloaded=false`, `trainingAuthorized=false`, `independentRightsCertification=false`.
+- 29 candidatos muestran únicamente la licencia por defecto del wiki; no se consideran todavía verificación de licencia específica de cada página. El caso italiano conserva la declaración Dublin Core específica CC BY-SA 3.0.
+- Los 30 pins quedan disponibles para preparar manifiestos con revisiones inmutables, pero no se promueven automáticamente a adquisición ni entrenamiento.
 ## Revisión de licencia italiana
 
 El informe inicial detectó una diferencia en `I promessi sposi (1840)`: el endpoint REST genérico devuelve la licencia por defecto del wiki (`CC-BY-SA-4.0`), mientras que los metadatos Dublin Core de la página declaran explícitamente `CC BY-SA 3.0` y GFDL. Se comprobó la declaración de página y se incorporaron `declaredTranscriptionLicenseId` y `licenseEvidenceUrl` al candidato. El descubridor ahora conserva por separado `pageDeclaredTranscriptionLicenseId` y `siteDefaultTranscriptionLicenseId`; no interpreta la licencia por defecto del sitio como licencia específica de la obra. La atribución/share-alike CC BY-SA 3.0 sigue siendo obligatoria y la revisión final de derechos permanece pendiente.

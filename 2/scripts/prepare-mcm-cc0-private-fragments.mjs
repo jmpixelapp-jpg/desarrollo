@@ -251,6 +251,7 @@ export async function prepareMcmCc0PrivateFragments({
   }
 
   const sequenceManifest = {
+    schemaVersion: "1.0.0",
     datasetId: "data30-reviewed-narrative",
     datasetVersion: config.datasetId,
     retrievedAt: RETRIEVED_AT,

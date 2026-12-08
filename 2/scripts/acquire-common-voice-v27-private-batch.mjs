@@ -25,7 +25,7 @@ export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
 export const MDC_API_BASE = "https://mozilladatacollective.com/api";
 export const MAX_ARCHIVE_BYTES = 2 * 1024 * 1024 * 1024;
 export const MAX_SENTENCE_TSV_BYTES = 512 * 1024 * 1024;
-export const DEFAULT_TAGS = Object.freeze(["he","ko","da","vi","hi"]);
+export const DEFAULT_TAGS = Object.freeze(["el","id","ko","ro","hi","vi","he"]);
 
 function invariant(value, message) {
   if (!value) throw new Error("DATA-30 Common Voice: " + message);

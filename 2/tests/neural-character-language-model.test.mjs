@@ -36,7 +36,7 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(metrics.nextCharacterAccuracy >= 0 && metrics.nextCharacterAccuracy <= 1);
   const generated = generateNeuralCharacterText(model, "La niña", { maxCharacters: 32, seed: 7 });
   assert.ok(generated.startsWith("La niña"));
-  assert.ok(Array.from(generated).length >= Array.from("La niña").length);
+  assert.ok(Array.from(generated).length > Array.from("La niña").length, "the model must generate at least one continuation codepoint");
   const serialized = JSON.parse(serializeNeuralCharacterLanguageModel(model));
   assert.equal(serialized.format, model.format);
   assert.ok(Array.isArray(serialized.outputWeights));

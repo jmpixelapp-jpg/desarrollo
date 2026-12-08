@@ -153,7 +153,7 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
     retrievedAt: retrievedDate,
     records: Object.freeze(assignments),
     privacyReviews: Object.freeze(privacyReviews),
-    policy: "train-only auxiliary examples; DATA-77 remains the independent project holdout",
+    policy: "train-only auxiliary examples; DATA-77 remains a separate weak-label project evaluation split",
     annotationStatus: "project-generated-weak-labels-not-human-gold"
   });
 }

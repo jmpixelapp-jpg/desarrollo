@@ -60,3 +60,29 @@ test("honors a smaller per-document sample budget for large sentence corpora", (
   });
   assert.equal(model.training.samples, 200);
 });
+
+test("accepts short but valid CC0 sentences as training documents", () => {
+  const shortSentences = Array.from({ length: 50 }, (_, index) => ({
+    text: ["猫は寝る", "بيت كبير", "дом лес", "año nuevo"][index % 4],
+    language: ["ja", "ar", "ru", "es"][index % 4],
+    variant: ["ja", "ar", "ru", "es"][index % 4],
+    split: "train",
+    sampleLimit: 4
+  }));
+  const model = trainNeuralCharacterLanguageModel(shortSentences, {
+    maxVocabulary: 64, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 500, perDocumentLimit: 4, seed: 93
+  });
+  assert.equal(model.training.documents, 50);
+  assert.ok(model.training.samples >= 100);
+  assert.ok(model.training.languages.includes("ja"));
+  assert.ok(model.training.languages.includes("ar"));
+});
+
+test("still rejects empty and fewer-than-three-codepoint documents", () => {
+  for (const text of ["", "  ", "猫", "ab"]) {
+    assert.throws(() => trainNeuralCharacterLanguageModel([
+      { text, language: "ja", variant: "ja", split: "train" }
+    ]), /demasiado corto/u);
+  }
+});

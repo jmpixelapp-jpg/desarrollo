@@ -70,7 +70,7 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   const preparedPath = await resolvePrivateNarrativeCorpusFile(tatoebaPreparedPath, root);
   const reportPath = await resolvePrivateNarrativeCorpusFile(tatoebaReportPath, root);
   const receipt = JSON.parse(await readFile(reportPath, "utf8"));
-  if (receipt.datasetVersion !== "2026-12-08" || receipt.license !== "CC0-1.0" ||
+  if (receipt.datasetId !== "tatoeba-cc0" || receipt.datasetVersion !== "2026-12-08" || receipt.licenses?.["cc0-1.0"] !== 86954 ||
       receipt.sourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
       receipt.acceptedDocuments !== 86954 || receipt.sourceTextIncludedInReport !== false) {
     throw new Error("El recibo Tatoeba no coincide con la exportación CC0 aprobada y fijada del 2026-12-08.");

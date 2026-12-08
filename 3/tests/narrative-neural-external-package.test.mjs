@@ -198,9 +198,14 @@ test("rejects a rights layer without its own independent review", () => {
     /Derechos por capa incompletos o incompatibles/u);
 });
 
-test("keeps LitBank and StorySparkQA quarantined under compact and spaced provider names",()=>{
-  for(const provider of ["LitBank","lit-bank","StorySparkQA","Story Spark QA"]){
-    const candidate=item("quarantined-"+provider);
+test("admits reviewed LitBank source and keeps StorySparkQA provider aliases excluded",()=>{
+  const litbank=item("litbank-source");
+  litbank.provenance.sourceId="litbank";
+  litbank.rightsManifest.provider="LitBank";
+  assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([litbank]).length,1);
+  for(const provider of ["StorySparkQA","Story Spark QA"]){
+    const candidate=item("excluded-"+provider);
+    candidate.provenance.sourceId="storysparkqa";
     candidate.rightsManifest.provider=provider;
     assert.throws(()=>validateNarrativeNeuralExternalPackage([candidate]),/no está admitido|bloqueado|cuarentena/u);
   }

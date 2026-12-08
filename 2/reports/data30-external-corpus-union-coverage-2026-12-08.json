@@ -1,0 +1,495 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "DATA30-EXTERNAL-CORPUS-UNION-COVERAGE",
+  "generatedAt": "2026-12-08T12:03:00Z",
+  "targetBaseLanguageCount": 30,
+  "targetBaseLanguages": [
+    "ar",
+    "bn",
+    "cs",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "fa",
+    "fr",
+    "he",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "no",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "sv",
+    "ta",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "zh"
+  ],
+  "sources": {
+    "amazon-massive": {
+      "datasetVersion": "1.1",
+      "license": "CC-BY-4.0",
+      "workflowRunId": 48055228147,
+      "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48055228147",
+      "artifactId": 16163984309,
+      "artifactName": "data30-massive-1.1-aggregate-report",
+      "sourceArchiveSha256": "4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577",
+      "sourceArchiveBytes": 40251390,
+      "preparedPrivateBytes": 355117899,
+      "totalRecords": 479109,
+      "recordsBySplit": {
+        "train": 333906,
+        "validation": 58957,
+        "test": 86246
+      },
+      "exactLocaleCount": 29,
+      "recordsPerLocale": 16521,
+      "baseLanguageCount": 28,
+      "supportedBaseLanguages": [
+        "ar",
+        "bn",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "fa",
+        "fr",
+        "he",
+        "hi",
+        "id",
+        "it",
+        "ja",
+        "ko",
+        "nl",
+        "no",
+        "pl",
+        "pt",
+        "ro",
+        "ru",
+        "sv",
+        "ta",
+        "th",
+        "tr",
+        "ur",
+        "vi",
+        "zh"
+      ],
+      "unsupportedTargetBaseLanguages": [
+        "cs",
+        "uk"
+      ],
+      "model": {
+        "modelId": "data30-massive-intent-mlp-4",
+        "modelType": "one-hidden-layer-character-ngram-embedding-mlp-v4",
+        "sha256": "cf3e3764d55126cc357219aa7de04853b30269d9b458f3218d520951d163f22c",
+        "bytes": 4068505,
+        "trainingExamples": 333906,
+        "epochs": 10,
+        "bestEpoch": 10,
+        "intentClassCount": 60,
+        "validation": {
+          "examples": 58957,
+          "accuracy": 0.42575097104669507,
+          "macroF1": 0.3904901685211679
+        },
+        "test": {
+          "examples": 86246,
+          "accuracy": 0.4343853627994342,
+          "macroF1": 0.3930172331122692
+        },
+        "perLocaleTest": {
+          "examplesEach": 2974,
+          "accuracyMin": 0.37491593813046403,
+          "accuracyMinLocale": "ar-SA",
+          "accuracyMax": 0.5208473436449227,
+          "accuracyMaxLocale": "da-DK",
+          "macroF1Min": 0.3126525914109499,
+          "macroF1MinLocale": "ta-IN",
+          "macroF1Max": 0.48002170815110407,
+          "macroF1MaxLocale": "da-DK"
+        },
+        "validationZeroSupportIntent": [
+          "audio_volume_other"
+        ],
+        "testZeroSupportIntent": [
+          "cooking_query"
+        ],
+        "rawUtterancesStored": false,
+        "workerIdentifiersUsed": false,
+        "testSetUsedForOptimization": false,
+        "slotHeadTrained": false,
+        "scope": [
+          "intent-classification"
+        ],
+        "limitations": [
+          "auxiliary intent classification only",
+          "not a narrative comprehension model",
+          "experimental one-hidden-layer baseline",
+          "no slot head trained in this run"
+        ]
+      },
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false,
+      "rawTextPublished": false
+    },
+    "tatoeba-cc0": {
+      "datasetVersion": "2026-12-08",
+      "license": "CC0-1.0",
+      "workflowRunId": 48047857789,
+      "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48047857789",
+      "artifactId": 16162121730,
+      "artifactName": "tatoeba-cc0-auxiliary-model-and-report-2026-12-08",
+      "exportSha256": "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f",
+      "sourceBytes": 41873598,
+      "acceptedDocuments": 86954,
+      "acceptedLanguageCount": 20,
+      "representedBaseLanguages": [
+        "ar",
+        "bn",
+        "cs",
+        "da",
+        "de",
+        "en",
+        "es",
+        "fr",
+        "he",
+        "hi",
+        "it",
+        "ja",
+        "nl",
+        "no",
+        "pl",
+        "pt",
+        "ru",
+        "sv",
+        "uk",
+        "zh"
+      ],
+      "trainedBaseLanguages": [
+        "bn",
+        "en",
+        "fr",
+        "ru",
+        "uk"
+      ],
+      "lowVolumeBaseLanguages": [
+        "ar",
+        "cs",
+        "da",
+        "de",
+        "es",
+        "he",
+        "hi",
+        "it",
+        "ja",
+        "nl",
+        "no",
+        "pl",
+        "pt",
+        "sv",
+        "zh"
+      ],
+      "absentBaseLanguages": [
+        "el",
+        "fa",
+        "id",
+        "ko",
+        "ro",
+        "ta",
+        "th",
+        "tr",
+        "ur",
+        "vi"
+      ],
+      "evaluation": {
+        "comparisonLanguageCount": 5,
+        "eligibleHoldoutDocuments": 8715,
+        "evaluatedDocuments": 8651,
+        "correctTop1": 8509,
+        "top1Accuracy": 0.983586,
+        "macroAverageTop1Accuracy": 0.987847,
+        "ruToUkConfusions": 138
+      },
+      "audioIncluded": false,
+      "speakerIdentifiersIncluded": false,
+      "demographicMetadataIncluded": false,
+      "sourceTextIncludedInReport": false,
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
+    }
+  },
+  "union": {
+    "representedBaseLanguageCount": 30,
+    "representedBaseLanguages": [
+      "ar",
+      "bn",
+      "cs",
+      "da",
+      "de",
+      "el",
+      "en",
+      "es",
+      "fa",
+      "fr",
+      "he",
+      "hi",
+      "id",
+      "it",
+      "ja",
+      "ko",
+      "nl",
+      "no",
+      "pl",
+      "pt",
+      "ro",
+      "ru",
+      "sv",
+      "ta",
+      "th",
+      "tr",
+      "uk",
+      "ur",
+      "vi",
+      "zh"
+    ],
+    "missingBaseLanguages": [],
+    "massiveOnlyBaseLanguages": [
+      "el",
+      "fa",
+      "id",
+      "ko",
+      "ro",
+      "ta",
+      "th",
+      "tr",
+      "ur",
+      "vi"
+    ],
+    "tatoebaOnlyBaseLanguages": [
+      "cs",
+      "uk"
+    ],
+    "sharedBaseLanguages": [
+      "ar",
+      "bn",
+      "da",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "he",
+      "hi",
+      "it",
+      "ja",
+      "nl",
+      "no",
+      "pl",
+      "pt",
+      "ru",
+      "sv",
+      "zh"
+    ],
+    "perLanguage": [
+      {
+        "baseLanguage": "ar",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "bn",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "trained-provisional",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "cs",
+        "massiveIntentExamples": 0,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "da",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "de",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "el",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "en",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "trained-provisional",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "es",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "fa",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "fr",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "trained-provisional",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "he",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "hi",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "id",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "it",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "ja",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "ko",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "nl",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "no",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "pl",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "pt",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "ro",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "ru",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "trained-provisional",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "sv",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "ta",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "th",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "tr",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "uk",
+        "massiveIntentExamples": 0,
+        "tatoebaVolumeStatus": "trained-provisional",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "ur",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "vi",
+        "massiveIntentExamples": 16521,
+        "tatoebaVolumeStatus": "absent",
+        "externalSourcePresent": true
+      },
+      {
+        "baseLanguage": "zh",
+        "massiveIntentExamples": 33042,
+        "tatoebaVolumeStatus": "low-volume",
+        "externalSourcePresent": true
+      }
+    ]
+  },
+  "interpretation": {
+    "externalSourcePresenceIsNotProvenCompetence": true,
+    "variantCoverage97Proven": false,
+    "narrativeTrainingCoverageProven": false,
+    "massiveScope": "60-class intent classification",
+    "tatoebaScope": "provisional language identification on five base languages",
+    "baseLanguageGap": "cs has only low-volume Tatoeba data; uk is represented in Tatoeba but absent from MASSIVE",
+    "nextPriority": "increase Czech volume, add Ukrainian narrative/intent supervision, expand exact regional tags, and integrate auxiliary heads only after independent evaluation"
+  }
+}

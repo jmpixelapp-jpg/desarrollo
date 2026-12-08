@@ -72,10 +72,11 @@ jobs:
               mkdir -p "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa"
               chmod 700 "$GITHUB_WORKSPACE/2/.private-training-corpus" "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa"
               test ! -L "$GITHUB_WORKSPACE/2/.private-training-corpus"
-              PRIVATE_ROOT="$(realpath "$GITHUB_WORKSPACE/2/.private-training-corpus")"
+              test ! -L "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa"
+              PRIVATE_ROOT="$(realpath "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa")"
               test -f "$COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH"
               MANIFEST_REAL="$(realpath "$COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH")"
-              case "$MANIFEST_REAL" in "$PRIVATE_ROOT/"*) ;; *) echo "TextGrid rights manifest must remain inside DATA-148 private custody" >&2; exit 1 ;; esac ;;
+              case "$MANIFEST_REAL" in "$PRIVATE_ROOT/"*) ;; *) echo "TextGrid rights manifest must remain inside the TextGrid DATA-148 private custody root" >&2; exit 1 ;; esac ;;
             wikimedia-wikisource)
               test -n "$COMPRENSION30_WIKISOURCE_MANIFEST_PATH"
               test -n "$COMPRENSION30_WIKISOURCE_SEQUENCE_MANIFEST_PATH"

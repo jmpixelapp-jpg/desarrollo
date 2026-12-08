@@ -59,7 +59,6 @@ jobs:
         id: acquire
         if: ${{ hashFiles('2/scripts/prepare-wikisource-training-corpus.mjs', '2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
         env:
-          NODE_OPTIONS: --dns-result-order=ipv4first
           DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
         run: |
           for attempt in 1 2 3; do

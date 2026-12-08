@@ -152,6 +152,9 @@ test("processes full narrative text in ordered recurrent chunks rather than trun
   assert.ok(text.length>8*8);
   assert.ok(state.processedChunks>8);
   assert.equal(state.chaptersSeen,1);
+  assert.equal(state.pooledState.length,model.exportArtifact().hiddenSize);
+  assert.ok(state.pooledTokenCount>state.processedChunks-1);
+  assert.ok(state.pooledState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1));
 });
 
 test("recurrent memory processes every token instead of silently sampling long chapters",()=>{
@@ -160,6 +163,7 @@ test("recurrent memory processes every token instead of silently sampling long c
   const text=Array.from({length:tokenCount},()=>"palabra").join(" ");
   const state=model.advanceMemory(text,"es","es-ES");
   assert.equal(state.processedChunks,Math.ceil((tokenCount+2)/8));
+  assert.equal(state.pooledTokenCount,tokenCount+2);
   assert.ok(state.processedChunks>2000);
 });
 
@@ -206,6 +210,13 @@ test("requires exact training language and variant before inference",()=>{
   assert.equal(model.predictForDocument("event","La reina abrió la puerta.","es","es-ES",0).abstained,false);
   assert.equal(model.predictForDocument("event","The queen opened the door.","en","en-US",0).abstained,true);
 });
+test("rejects corrupted pooled memory state before prediction",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5100});
+  const state=model.advanceMemory("Mara recuerda la carta.","es","es-ES");
+  assert.throws(()=>model.predictFromMemoryState("memory",{...state,pooledTokenCount:-1}),/Estado de memoria incompatible/u);
+  assert.throws(()=>model.predictFromMemoryState("memory",{...state,pooledState:state.pooledState.map((value,index)=>index===0?1.01:value)}),/Estado de memoria incompatible/u);
+});
+
 test("rejects corrupted recurrent memory counters before prediction",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:8,epochs:1,seed:5101});
   const state=model.createInitialMemoryState("es","es-ES");
@@ -222,6 +233,8 @@ test("carries recurrent memory state across chapters and rejects incompatible st
   assert.equal(second.chaptersSeen,2);
   assert.ok(second.processedChunks>first.processedChunks);
   assert.notDeepEqual(second.hiddenState,fresh.hiddenState);
+  assert.notDeepEqual(second.pooledState,fresh.pooledState);
+  assert.ok(second.pooledTokenCount>first.pooledTokenCount);
   assert.throws(()=>model.advanceMemory("Otro capítulo.","es","es-MX",first),/no cubre/u);
   assert.throws(()=>model.predictFromMemoryState("event",{...second,modelVersion:"0.0.0"}),/incompatible/u);
 });

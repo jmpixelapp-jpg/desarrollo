@@ -380,9 +380,11 @@
       "sourceWorkEvidenceUrl": "https://it.wikisource.org/wiki/I_promessi_sposi_%281840%29",
       "authorEvidenceUrl": "https://it.wikipedia.org/wiki/Alessandro_Manzoni",
       "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-      "rightsBasisSummary": "Candidate only. Italian Wikisource identifies the 1840 edition of I promessi sposi by Alessandro Manzoni and reports CC BY-SA 3.0 transcription metadata; Manzoni died in 1873. The underlying work is long within Brazil's 70-years-after-death term. CC BY-SA 3.0 attribution and share-alike obligations must be retained and independently checked before acquisition.",
+      "rightsBasisSummary": "Candidate only. The exact 1840 edition page's Dublin Core metadata explicitly declares CC BY-SA 3.0 and GFDL; the generic MediaWiki REST metadata endpoint reports the wiki-wide default CC BY-SA 4.0, which is not page-specific. The page-specific DC rights declaration is retained as the transcription license evidence. Alessandro Manzoni died in 1873, so the underlying work is long within Brazil's 70-years-after-death term. Preserve CC BY-SA 3.0 attribution/share-alike obligations; exact revision and rights review remain pending.",
       "chapterOrder": 1,
-      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review",
+      "declaredTranscriptionLicenseId": "CC-BY-SA-3.0",
+      "licenseEvidenceUrl": "https://it.wikisource.org/wiki/I_promessi_sposi_(1840)"
     },
     {
       "candidateId": "ko-hong-gildong-jeon-30jang-1920",

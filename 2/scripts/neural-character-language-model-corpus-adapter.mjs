@@ -13,7 +13,7 @@ function https(value) {
   try { return new URL(value).protocol === "https:"; } catch { return false; }
 }
 
-export function adaptCommonVoicePreparedRecords(rows, report, targetVariantsByLanguage) {
+export function adaptCommonVoicePreparedRecords(rows, report, targetVariantsByLanguage, verifiedLocales) {
   if (!Array.isArray(rows) || rows.length < 1 || rows.length > 500000 ||
       !report || report.datasetId !== "mozilla-common-voice" || report.datasetVersion !== "v27.0" ||
       report.trainingOnly !== true || report.audioIncluded !== false ||
@@ -25,17 +25,21 @@ export function adaptCommonVoicePreparedRecords(rows, report, targetVariantsByLa
       new Set(report.selectedTags).size !== report.selectedTags.length ||
       !Array.isArray(report.importedTags) || !Array.isArray(report.sourceFiles) ||
       report.datasetCount !== report.sourceFiles.length || report.sourceFiles.length !== report.selectedTags.length ||
-      !targetVariantsByLanguage || typeof targetVariantsByLanguage !== "object") {
+      !targetVariantsByLanguage || typeof targetVariantsByLanguage !== "object" ||\n      !Array.isArray(verifiedLocales) || verifiedLocales.length < 1) {
     fail("recibo v27.0 incompleto, no train-only o incompatible con los límites de privacidad.");
   }
   const selected = new Set(report.selectedTags);
   const imported = new Set(report.importedTags);
   if ([...imported].some(tag => !selected.has(tag))) fail("el recibo incluye tags no seleccionados.");
-  const sources = new Map();
+  const verifiedByTag = new Map(verifiedLocales.filter(item => item?.release === "v27.0").map(item => [item.languageTag, item]));\n  const sources = new Map();
   for (const source of report.sourceFiles) {
-    if (!source || !selected.has(source.languageTag) ||
+    const verified = source ? verifiedByTag.get(source.languageTag) : null;
+    if (!source || !verified || !selected.has(source.languageTag) ||
         typeof source.baseLanguage !== "string" ||
         !targetVariantsByLanguage[source.baseLanguage]?.includes(source.languageTag) ||
+        source.baseLanguage !== verified.baseLanguage ||
+        source.datasetId !== verified.datasetId || source.datasetUrl !== verified.datasetUrl ||
+        source.license !== verified.license || source.release !== verified.release ||
         !safeId(source.datasetId) ||
         source.datasetUrl !== "https://mozilladatacollective.com/datasets/" + source.datasetId ||
         source.license !== "CC0-1.0" || source.release !== "v27.0" ||

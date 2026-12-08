@@ -28,3 +28,18 @@ Manifiesto: `data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.
 Workflow: `.github/workflows/area2-wikisource-ai-reviewed-seed.yml`. Primero verifica el Action API, pageId, revisionId y licencia; después obtiene el HTML de la revisión exacta. El texto permanece en `.private-training-corpus/wikimedia-wikisource/` del runner efímero. Solo se publica el informe agregado, nunca el JSONL ni el texto.
 
 La adquisición solo se considerará real cuando el workflow termine SUCCESS y confirme una página preparada, tag `es`, licencia observada y staging privado no vacío.
+
+
+## Resultado de adquisición real
+
+**Workflow SUCCESS:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992478764
+
+- 1 página real preparada en español (`es`).
+- Page ID `130629`; revision ID `1264639`; timestamp `2022-11-06T00:48:43Z`.
+- Licencia de transcripción observada: `cc-by-sa-4.0`; coincide con el pin del manifiesto.
+- JSONL privado preparado: 46.945 bytes en `.private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl`.
+- Artefacto publicado: solo informe agregado de 1.528 bytes; no contiene texto, identificadores ni hashes individuales.
+- El texto no se incorporó a Git ni al artefacto; permanece en el runner efímero.
+- Esto confirma adquisición/preparación real de una obra narrativa en español. No equivale a cobertura de los otros 29 idiomas ni a entrenamiento/validación de comprensión narrativa.
+
+Artifact: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992478764 (sección Artifacts: `data148-wikisource-es-cervantes-1842-aggregate`).

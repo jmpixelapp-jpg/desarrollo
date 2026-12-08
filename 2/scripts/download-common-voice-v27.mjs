@@ -100,8 +100,66 @@ export function validateDatasetMetadata(metadata, item) {
   return true;
 }
 
+
+const RETRYABLE_HTTP_STATUSES = new Set([408, 425, 500, 502, 503, 504]);
+const MAX_TRANSIENT_ATTEMPTS = 3;
+
+function retryDelayMs(response, attempt) {
+  const retryAfter = response?.headers?.get?.("retry-after");
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds >= 0) return Math.min(8_000, seconds * 1000);
+    const date = Date.parse(retryAfter);
+    if (Number.isFinite(date)) return Math.min(8_000, Math.max(0, date - Date.now()));
+  }
+  return Math.min(4_000, 500 * (2 ** (attempt - 1)));
+}
+
+/**
+ * Retries only transient transport failures and gateway/server statuses.
+ * Authentication, payment, terms, quota and other client errors fail fast.
+ * The injected fetch/sleep functions make the retry policy deterministic in tests.
+ */
+export async function fetchWithTransientRetries(url, options = {}, {
+  label = "Solicitud externa",
+  fetchImpl = fetch,
+  sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)),
+  attempts = MAX_TRANSIENT_ATTEMPTS
+} = {}) {
+  if (typeof fetchImpl !== "function" || typeof sleep !== "function" ||
+      !Number.isSafeInteger(attempts) || attempts < 1 || attempts > 5) {
+    throw new TypeError("Configuración de reintentos transitorios inválida.");
+  }
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(url, {
+        ...options,
+        signal: options.signal ?? AbortSignal.timeout(60_000)
+      });
+      if (response.ok || !RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === attempts) {
+        return response;
+      }
+      await response.body?.cancel?.().catch(() => {});
+      await sleep(retryDelayMs(response, attempt));
+    } catch (error) {
+      lastError = error;
+      const retryable = error instanceof TypeError ||
+        error?.name === "AbortError" || error?.name === "TimeoutError" ||
+        error?.code === "ECONNRESET" || error?.code === "ETIMEDOUT";
+      if (!retryable || attempt === attempts) {
+        const detail = error instanceof Error ? error.message : "fallo de transporte";
+        throw new Error(label + ": " + detail);
+      }
+      await sleep(Math.min(4_000, 500 * (2 ** (attempt - 1))));
+    }
+  }
+  throw new Error(label + ": se agotaron los reintentos transitorios.", { cause: lastError });
+}
+
 async function requestJson(url, options, label) {
-  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(60_000) });
+  const response = await fetchWithTransientRetries(url, { ...options, signal: AbortSignal.timeout(60_000) }, { label });
   if (!response.ok) {
     if (response.status === 401) throw new Error(label + ": API key MDC ausente o inválida.");
     if (response.status === 402) throw new Error(label + ": el dataset requiere pago; no se continuará.");
@@ -165,7 +223,7 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
   const partInfo = await lstat(partPath).catch(() => null);
   if (finalInfo || partInfo) throw new Error("Ya existe el destino de descarga para " + item.languageTag + "; usa otro --run-id.");
 
-  const response = await fetch(signedUrl, { signal: AbortSignal.timeout(30 * 60_000) });
+  const response = await fetchWithTransientRetries(signedUrl, { signal: AbortSignal.timeout(30 * 60_000) }, { label: "Descarga firmada " + item.languageTag });
   if (!response.ok || !response.body) throw new Error("Descarga firmada falló para " + item.languageTag + " (HTTP " + response.status + ").");
   const hash = createHash("sha256");
   let receivedBytes = 0;

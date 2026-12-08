@@ -107,6 +107,40 @@ test("Wikisource transport fails fast for non-transient errors with the source h
   );
 });
 
+
+test("Wikisource transport follows only bounded same-origin HTTPS redirects", async () => {
+  const calls = [];
+  const result = await fetchWikisourceResponse(async (url, options) => {
+    calls.push({ url, options });
+    if (calls.length === 1) return {
+      status: 302,
+      body: { async cancel() {} },
+      headers: { get(name) { return name.toLowerCase() === "location" ? "/w/rest.php/v1/page/Test/bare" : null; } }
+    };
+    return { status: 200, body: null, url, ok: true };
+  }, "https://es.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+    maxAttempts: 1, retryDelayMs: 0
+  });
+  assert.equal(result.status, 200);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].options.redirect, "manual");
+  assert.equal(calls[1].url, "https://es.wikisource.org/w/rest.php/v1/page/Test/bare");
+});
+
+test("Wikisource transport blocks cross-origin and insecure redirects", async () => {
+  for (const location of ["https://example.org/steal", "http://es.wikisource.org/insecure"]) {
+    await assert.rejects(
+      () => fetchWikisourceResponse(async () => ({
+        status: 302, body: null,
+        headers: { get(name) { return name.toLowerCase() === "location" ? location : null; } }
+      }), "https://es.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+        maxAttempts: 1, retryDelayMs: 0
+      }),
+      /redirect target is outside/u
+    );
+  }
+});
+
 test("DATA-148 supports an isolated private output root outside the repository", () => {
   assert.equal(resolveWikisourcePrivateOutputRoot(undefined, "/workspace/repo"), DEFAULT_PRIVATE_ROOT);
   assert.equal(resolveWikisourcePrivateOutputRoot("/tmp/wikisource-private", "/workspace/repo"), "/tmp/wikisource-private");
@@ -222,9 +256,9 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(calls.length, 2);
   assert.equal(calls[0].options.headers["user-agent"].includes("DATA-148/0.3.0"), true);
   assert.equal(calls[1].options.headers["user-agent"].includes("DATA-148/0.3.0"), true);
-  assert.equal(calls[0].options.redirect, "error");
+  assert.equal(calls[0].options.redirect, "manual");
   assert.equal(calls[1].url, "https://en.wikisource.org/w/rest.php/v1/revision/914/html");
-  assert.equal(calls[1].options.redirect, "error");
+  assert.equal(calls[1].options.redirect, "manual");
 
   const outputPath = join(root, "private", "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl");
   const rows = (await readFile(outputPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));

@@ -1,3 +1,11 @@
+## 2026-12-08 — DATA-246: adquisición y auditoría UN Parallel Corpus
+
+- Adquisición oficial completada: 11.365.709 filas alineadas observadas; muestra reproducible de 2.000 filas; 60.000 ejemplos source-annotated en las 30 direcciones de traducción entre ar/en/es/fr/ru/zh (2.000 por dirección).
+- Inspeccionado artefacto descargado: train JSONL de 79.865.220 bytes, SHA-256 `d4bb0450ef60a4fb12860931ae6b4af5b0b96696740ff87fbd98b64bb757f30a`. Los test/dev oficiales permanecen separados y no se importan.
+- Añadido auditor automatizado de 60.000 filas, balance por dirección, procedencia PD, SHA-256, duplicados, supervisión y aislamiento de evaluación; integrado antes de publicar el artefacto.
+- Límites: solo seis idiomas base; no cubre las 97 variantes ni tareas distintas de traducción. Aún no se afirma entrenamiento conjunto.
+- Informe: [DATA-246](docs/DATA_246_UN_PARALLEL_CORPUS_IMPORT_AUDIT.md). Ejecución de adquisición original: [47981185265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981185265).
+
 ## 2026-12-08 — DATA-245: auditoría Wikidata Lexemes CC0
 
 - Inspeccionado artefacto real: 11.579 filas (10.137 train, 686 dev, 756 test); 27/30 idiomas con al menos una fila (90 %), tres sin filas: `hi`, `ur`, `no`. Tope de 500 por idioma; los splits de algunos idiomas son insuficientes.

@@ -12,26 +12,26 @@
 - Tamaño exacto: 14.245.767 bytes.
 - SHA-256 verificado del archivo en la revisión fijada: b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4.
 - Licencia del repositorio: CC BY 4.0; requiere atribución, enlace de licencia e indicación de cambios.
-- El README identifica como contribuyentes a Hilla Merhav Fine, Roei Shlezinger y Amir David Nissan Cohen; reconoce a Webiks/MAFAT, a los creadores de ParaShoot y a Geektime, que permitió anotar y compartir sus artículos.
+- El README identifica a Hilla Merhav Fine, Roei Shlezinger y Amir David Nissan Cohen como contribuyentes; agradece a Webiks/MAFAT y declara expresamente que Geektime permitió anotar sus artículos y compartir el dataset.
 
 ## Contenido medido en el archivo train
 
 - 3.798 artículos.
 - 27.142 preguntas en train.
-- 19.654 preguntas answerable con al menos una respuesta textual.
-- 7.488 preguntas unanswerable, excluidas del entrenamiento.
-- Fuentes originales declaradas: Hebrew Wikipedia y Geektime.
+- Del total train, 13.622 preguntas provienen de Geektime: 9.667 answerable y 3.955 unanswerable.
+- Solo se importa el subconjunto Geektime, que el README declara compartido con permiso de la fuente.
+- Se excluye por completo el subconjunto Wikipedia (13.520 preguntas; 9.987 answerable y 3.533 unanswerable) para no mezclar términos share-alike y requisitos de atribución por artículo en este importador.
 - No se importan los splits validation/test.
 
 ## Proyección y privacidad
 
-El importador proyecta únicamente título, colección de origen, pregunta, primer answer span y etiqueta de calidad. Conserva prompt/completion separados y genera una clave local estable a partir de índices del archivo, no del UUID original.
+El importador proyecta únicamente título, colección Geektime, pregunta, primer answer span y etiqueta de calidad. Conserva prompt/completion separados y genera una clave local estable a partir de índices del archivo, no del UUID original.
 
 - No persiste el párrafo context.
 - No persiste UUID de pregunta ni wrong_answers.
 - No lee validation/test.
 - Rechaza preguntas sin respuesta válida, emails/teléfonos probables y registros fuera del idioma he.
-- Conserva el campo de procedencia Wikipedia/Geektime para trazabilidad y atribución.
+- Conserva la procedencia Geektime y la atribución a los autores del dataset y a la fuente que autorizó compartir el subconjunto.
 
 ## Implementación
 
@@ -45,7 +45,7 @@ El importador proyecta únicamente título, colección de origen, pregunta, prim
 
 ## Uso y límites
 
-El corpus aporta pares de comprensión lectora en hebreo moderno. El entrenador de Área 2 crea un perfil estadístico provisional de n-gramas de caracteres; no es un modelo neuronal ni demuestra comprensión semántica. El perfil no se incorpora a RUNTIME-30 ni al producto. La licencia CC-BY-4.0 exige atribución y por ello permanece dentro del ámbito auxiliar DATA-30.
+El subconjunto Geektime aporta pares de comprensión lectora en hebreo moderno bajo la licencia CC-BY-4.0 declarada por el dataset y con la autorización de compartir indicada en su README. Se excluye el subconjunto Wikipedia, que requiere tratar por separado términos CC BY-SA y atribución por artículo. El entrenador de Área 2 crea un perfil estadístico provisional de n-gramas de caracteres; no es un modelo neuronal ni demuestra comprensión semántica. El perfil no se incorpora a RUNTIME-30 ni al producto.
 
 ## Cobertura
 

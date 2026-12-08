@@ -115,6 +115,25 @@ test("DATA-206 pins the Indonesian public-domain chapter and CC BY-SA transcript
   assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
 });
 
+test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.baseLanguage === "ar" && page.languageTag === "ar");
+  assert.equal(pages.length, 1);
+  const page = pages[0];
+  assert.equal(page.sourceEdition, "ar");
+  assert.equal(page.pageTitle, "حي بن يقظان");
+  assert.equal(page.expectedPageId, 1987);
+  assert.equal(page.expectedRevisionId, 374590);
+  assert.equal(page.workLicense, "public-domain");
+  assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(page.rightsReview.status, "approved");
+  assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(page.rightsReview.jurisdiction, "Brazil");
+  assert.match(page.rightsReview.reviewBasis, /Ibn Ṭufayl \(1105–1185\)/u);
+  assert.match(page.rightsReview.reviewBasis, /Qatar Digital Library/u);
+  assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
+});
+
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {
   let attempts = 0;
   const response = { status: 200, body: null };

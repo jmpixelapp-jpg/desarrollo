@@ -39,6 +39,27 @@ La exploración pública identificó posibles obras para ampliar la cola de revi
 
 Estos elementos son candidatos de adquisición, no corpus descargado, no conteos de cobertura y no validación lingüística. El importador de Wikisource exige IDs de página y revisión fijados, licencia de transcripción confirmada por API y revisión individual de derechos; se mantiene ese control.
 
+## Ampliación Wikisource — metadatos fijados y primera adquisición
+
+Se amplió el catálogo de candidatos con Bengali y Hindi, y el workflow de descubrimiento confirmó los seis pins exactos (cs×2, uk×2, bn×1, hi×1). Todos los seis reportaron CC BY-SA 4.0 como licencia de transcripción, coincidente con el catálogo esperado; el descubrimiento no descargó texto ni autorizó por sí solo el entrenamiento.
+
+Después se incorporaron dos páginas nuevas al manifiesto de revisión asistida por IA:
+- Bengali: `দুর্গেশনন্দিনী/প্রথম খণ্ড/প্রথম পরিচ্ছেদ`, Bankim Chandra Chattopadhyay (1838–1894), edición 1924.
+- Hindi: `गो-दान`, Premchand (1880–1936), primera edición 1936.
+
+La revisión de derechos se limita a Brasil y queda marcada explícitamente como AI evidence review, no como revisión humana independiente ni certificación legal. Se conservan por separado el dominio público de la obra subyacente y la licencia CC BY-SA 4.0 de la transcripción.
+
+El primer workflow de adquisición terminó correctamente:
+- 7 páginas preparadas;
+- 5 idiomas base: es, cs, uk, bn, hi;
+- 7 capas de transcripción CC BY-SA 4.0;
+- texto fuente fuera del repositorio y del informe público;
+- informe agregado con privacidad verificada.
+
+**Inconsistencia de versión del primer run:** el checkout de esa ejecución todavía llevaba el identificador anterior `2026-12-08-es-cs-uk-wikisource-5-pages`, aunque preparó las siete páginas. El manifiesto de `main` ya está corregido a `2026-12-08-multilingual-wikisource-7-pages`; el siguiente run debe dejar alineados el identificador y los conteos.
+
+El workflow COMPRENSIÓN-30 se actualizó para aceptar únicamente obras PD/CC0 con revisión IA de evidencia por obra, licencias de transcripción permitidas con atribución conservada y anotaciones weak-label exclusivamente para entrenamiento. No permite presentar estas etiquetas como gold humano ni como elegibilidad de producción.
+
 ## Próxima ejecución
 
 1. El workflow Common Voice v27.0 vuelve a ejecutar las pruebas y el descubrimiento de metadatos sin descargar corpus ni requerir API key.

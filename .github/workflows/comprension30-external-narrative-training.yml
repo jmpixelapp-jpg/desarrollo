@@ -21,13 +21,15 @@ on:
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/**"
       - ".github/workflows/comprension30-external-narrative-training.yml"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: comprension30-wikisource-neural-training
+  group: comprension30-wikisource-neural-training-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

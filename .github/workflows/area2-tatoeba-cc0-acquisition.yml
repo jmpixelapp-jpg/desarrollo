@@ -48,6 +48,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22.13"
+      - name: Set up Python for MOT acquisition
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Install project dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Verify external corpus policy and parser tests
@@ -80,48 +84,34 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  mot-acquire-and-train:
-    if: ${{ github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    defaults:
-      run:
-        working-directory: "2"
-    env:
-      MOT_LANGUAGES: bn,el,fr,ko,th
-      MOT_RAW: .private-training-corpus/mot-voa-news/v1.11/raw-training.jsonl
-      MOT_ACQUISITION_REPORT: ${{ runner.temp }}/mot-acquisition-report.json
-      MOT_TRAINING_REPORT: ${{ runner.temp }}/mot-training-report.json
-    steps:
-      - name: Checkout public project code
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22.13"
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install Area 2 dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
-      - name: Test safe MOT tar reader and source-policy fixtures
+      - name: Test MOT tar reader and CC BY source-policy fixtures
         run: |
           python3 scripts/acquire-mot-public-domain-news.py --self-test
           npm run test:mot-v1.11
-      - name: Acquire pinned MOT v1.11 VOA article assets without credentials
+      - name: Acquire pinned MOT v1.11 VOA articles without credentials
+        if: ${{ github.event_name == 'push' }}
+        env:
+          MOT_LANGUAGES: bn,el,fr,ko,th
+          MOT_RAW: .private-training-corpus/mot-voa-news/v1.11/raw-training.jsonl
+          MOT_ACQUISITION_REPORT: ${{ runner.temp }}/mot-acquisition-report.json
         run: |
           python3 scripts/acquire-mot-public-domain-news.py \
             --languages "$MOT_LANGUAGES" \
             --output "$MOT_RAW" \
             --report "$MOT_ACQUISITION_REPORT"
-      - name: Prepare CC BY records and train private auxiliary profiles
+      - name: Prepare CC BY records and train private MOT auxiliary profiles
+        if: ${{ github.event_name == 'push' }}
+        env:
+          MOT_RAW: .private-training-corpus/mot-voa-news/v1.11/raw-training.jsonl
+          MOT_ACQUISITION_REPORT: ${{ runner.temp }}/mot-acquisition-report.json
+          MOT_TRAINING_REPORT: ${{ runner.temp }}/mot-training-report.json
         run: |
           node scripts/train-mot-voa-profiles.mjs \
             --input "$MOT_RAW" \
             --acquisition-report "$MOT_ACQUISITION_REPORT" \
             --report-output "$MOT_TRAINING_REPORT"
       - name: Publish aggregate-only MOT acquisition and training report
+        if: ${{ github.event_name == 'push' }}
         uses: actions/upload-artifact@v4
         with:
           name: data30-mot-v1.11-aggregate-training-report
@@ -130,5 +120,5 @@ jobs:
           retention-days: 14
           compression-level: 6
       - name: Remove private MOT source text, prepared records and model
-        if: always()
+        if: ${{ always() && github.event_name == 'push' }}
         run: rm -rf .private-training-corpus/mot-voa-news

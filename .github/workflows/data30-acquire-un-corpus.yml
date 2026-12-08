@@ -7,6 +7,7 @@ on:
     paths:
       - "2/scripts/acquire-un-parallel-corpus.mjs"
       - "2/scripts/import-un-parallel-translation.mjs"
+      - "2/scripts/audit-un-parallel-translation-import.mjs"
       - ".github/workflows/data30-acquire-un-corpus.yml"
   workflow_dispatch:
 permissions:
@@ -29,6 +30,8 @@ jobs:
         run: node 2/scripts/acquire-un-parallel-corpus.mjs
       - name: Import a reproducible source-annotated sample for all 30 translation directions
         run: node 2/scripts/import-un-parallel-translation.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/six-way-source
+      - name: Audit exact 30-direction sample, provenance, checksums and evaluation isolation
+        run: node 2/scripts/audit-un-parallel-translation-import.mjs 2/.private-training-corpus/sources/un-parallel-corpus-v1/translation-source-annotated
       - name: Publish compact translation examples and provenance manifest
         uses: actions/upload-artifact@v4
         with:

@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 91
     defaults:
       run:
-        working-directory: 2
+        working-directory: "2"
     steps:
       - name: Checkout public project code
         uses: actions/checkout@v4

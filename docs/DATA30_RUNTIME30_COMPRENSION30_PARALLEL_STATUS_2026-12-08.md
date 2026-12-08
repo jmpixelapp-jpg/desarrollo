@@ -40,12 +40,12 @@ La ejecución #47960712393 acabó en `failure` con la matriz macOS cancelada; lo
 
 ## Evidencia que todavía falta
 
-- La ejecución privada RUNTIME-30 #47960493717 continúa reportada `in_progress` desde 01:12 UTC, sin actualización posterior y con `BlobNotFound` al recuperar logs. No se puede confirmar progreso ni resultado final.
+- RUNTIME-30 #47960493717 terminó `completed / success` en `main` a las 01:39:03 UTC. Los logs se recuperaron y confirmaron 141/141 fuentes adquiridas/validadas y 141/141 validaciones de runtime, sin fallos. El checkpoint se generó temporalmente y se eliminó; no se configuró persistencia remota.
 - El workflow transversal #47962780809 fue cancelado por GitHub después de que los logs registraran suites de Área 1 y Área 2 aprobadas y 34/34 pruebas reales de integración aprobadas. No se marca como éxito global. La ejecución #47963465224 terminó `completed / success` en el commit `5e5dcb8`. Los logs reportan Área 1 2.445 + 9 pruebas, Área 2 1.315, Área 3 2.985 y 34 pruebas de integración transversal: 6.788 aprobadas y cero fallos. Las suites validan contratos y código; las fixtures originales/sintéticas permanecen explícitamente diferenciadas de corpus humano externo.
 - La integración Área 2 → Área 3 #47963465169 finalizó `success` el 2026-12-08 01:34:56 UTC.
 - COMPRENSIÓN-30 #47963465091 terminó su entrenamiento multitarea con 3.656 ejemplos de train, 1.496 de calibración y 10.368 de evaluación; el informe declara `externalExamples=0`. Es un entrenamiento técnico con weak labels, no entrenamiento con corpus externo autorizado ni gold humano. El workflow aprobó 2.985 pruebas y publicó un informe agregado.
-- El run #47959191464 sigue siendo la evidencia de entrenamiento externo real: 144 fuentes en 30 idiomas base, pero ocurrió en una rama de trabajo. No prueba que los pesos/modelo estén integrados en `main`.
-- No existe persistencia durable del checkpoint ni recuperación incremental verificada; faltan los tres secretos del almacén privado cifrado.
+- El run #47959191464 es evidencia histórica de entrenamiento externo en una rama de trabajo (144 fuentes). La evidencia más reciente y directamente integrada en `main` es #47960493717 (141 fuentes, 30 idiomas base). Ninguno de los dos runs dejó checkpoints persistentes.
+- No existe persistencia durable del checkpoint ni recuperación incremental verificada. En #47960493717 los tres secretos de almacén privado estaban vacíos; el job completó entrenamiento desde cero y eliminó el directorio temporal.
 - La cobertura de 30 idiomas base en ese entrenamiento no demuestra entrenamiento independiente de las 97 variantes ni validación gold humana independiente.
 - Las pruebas sintéticas, weak labels y auditorías de contratos no se contabilizan como corpus externo real ni como gold humano.
 
@@ -67,9 +67,9 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 
 - #47963465169: `completed / success`; la suite de Área 2→3 terminó sin fallos y la auditoría de 30 idiomas/97 variantes pasó. Esto no equivale a 97 modelos entrenados independientemente.
 - #47963465224: al último sondeo, seguía `in_progress`; el único job había completado compilaciones, auditorías y suites de Áreas 1 y 2, y había avanzado por la suite de Área 3 hasta la limpieza final. El estado de la ejecución no se declara exitoso hasta que GitHub publique `completed / success`.
-- #47960493717: permanece `in_progress` desde 01:12 UTC; el endpoint de logs devuelve `BlobNotFound`. Se mantiene sin cancelar ni reiniciar porque no existe evidencia concluyente de fallo.
+- #47960493717: terminó `completed / success` en `main` a las 01:39:03 UTC; los logs ya son recuperables y confirman adquisición/validación completa de 141 fuentes y entrenamiento real en 30 idiomas. El checkpoint temporal fue borrado por limpieza al no existir secretos de persistencia.
 - COMPRENSIÓN-30 #47963465091: el artefacto `comprension30-neural-training-report` (7.940 bytes) está disponible hasta 2026-12-22; el informe sigue declarando `externalExamples=0`, por lo que sus métricas pertenecen a weak labels y no a corpus externo.
-- La rama de entrenamiento RUNTIME-30 tiene 44 commits exclusivos y está 54 commits detrás de `main`; no se fusiona automáticamente. Requiere una PR de integración revisada por su divergencia.
+- La rama histórica `work/runtime30-add-portuguese-public-domain-work-2026-12-07` tiene 44 commits exclusivos y está 56 commits detrás de `main`; no se fusiona automáticamente. Requiere una PR de integración revisada por su divergencia.
 - Esta actualización solo modifica esta bitácora en la PR documental #509; no modifica `2/` ni datos privados.
 
 
@@ -78,7 +78,7 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 - Run #47963465224: `completed / success`.
 - Suites: Área 1 = 2.445 + 9; Área 2 = 1.315; Área 3 = 2.985; integración transversal = 34. Total agregado = 6.788 aprobadas, 0 fallos, 0 canceladas y 0 omitidas.
 - La suite de integración confirma el paso de textos canónicos de RUNTIME-30 a los analizadores de contexto de COMPRENSIÓN-30 para los 30 idiomas base y preserva el estado de revisión/ambigüedad. No demuestra que se hayan entrenado las 97 variantes ni sustituye una validación gold humana.
-- El pipeline privado RUNTIME-30 #47960493717 sigue independiente y sin conclusión terminal; no se debe atribuir a este run de integración el entrenamiento externo.
+- El pipeline privado RUNTIME-30 #47960493717 es una ejecución separada de entrenamiento real con corpus autorizados, completada en `main`; no debe confundirse con las pruebas de integración transversal.
 
 
 ## Actualización operativa — 2026-12-08 01:39 UTC
@@ -102,3 +102,8 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 - COMPRENSIÓN-30 #47963465091 continúa siendo entrenamiento con weak labels (`externalExamples=0`), aunque sus 2.985 pruebas pasaron. El workflow privado externo ya existe y exige un paquete DATA-30 revisado por derechos/privacidad, manifiesto de secuencias y runner privado; no se activa hasta el handoff de custodia de Área 2.
 - La ejecución transversal #47963465224 terminó `success`: 6.788 pruebas aprobadas y cero fallos.
 - No modificar `2/` hasta el handoff explícito de su responsable. Continuar en paralelo en Áreas 1 y 3 sin invadir su custodia.
+
+
+### Corrección de estado — ejecución #47960493717
+
+La nota anterior de estado `in_progress`/`BlobNotFound` quedó supersedida cuando el job terminó y GitHub publicó los logs. El estado final es `completed / success`; los logs recuperados confirman adquisición y validación de 141 fuentes, entrenamiento neuronal de 1.220.184 ejemplos y nueve capas especialistas sobre 1.692 documentos. La limitación vigente es la ausencia de persistencia remota, no la ausencia de entrenamiento.

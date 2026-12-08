@@ -61,3 +61,10 @@ El workflow verifica el contrato 30/97 y publica esta cobertura en los logs. La 
 - [Validación de preentrenamiento conjunto](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981484305)
 
 No se afirma que DATA-30 esté completo ni que el nuevo preentrenamiento se haya ejecutado.
+
+
+## Incidencia CI y corrección inmediata
+
+La primera validación de los nuevos campos de cobertura falló por un error de sintaxis en el bloque Node inline del workflow: se insertó literalmente la secuencia `\\n` en lugar de un salto de línea. El importador sí produjo el manifiesto con la cobertura; el fallo ocurrió al ejecutar la validación del workflow, no durante la descarga ni la preparación.
+
+Corrección aplicada en commit `0cdc6f97b57b7976c033bfe7c6e851e98e7229ef`: se sustituyó la secuencia literal por un salto de línea real. Se espera la nueva ejecución de CI para acreditar la corrección.

@@ -7,6 +7,7 @@ import {
   DEFAULT_PRIVATE_ROOT,
   decodeHtmlEntities,
   extractWikisourceText,
+  fetchWikisourceResponse,
   resolveWikisourcePrivateOutputRoot,
   main,
   prepareWikisourceTrainingCorpus,
@@ -74,6 +75,37 @@ async function manifestFile(root, pages) {
   await writeFile(path, JSON.stringify(manifest), "utf8");
   return path;
 }
+
+test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {
+  let attempts = 0;
+  const response = { status: 200, body: null };
+  const result = await fetchWikisourceResponse(async () => {
+    attempts += 1;
+    if (attempts === 1) {
+      throw Object.assign(new TypeError("fetch failed"), {
+        cause: Object.assign(new Error("socket hang up"), { code: "ECONNRESET" })
+      });
+    }
+    return response;
+  }, "https://es.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+    maxAttempts: 2, retryDelayMs: 0
+  });
+  assert.equal(result, response);
+  assert.equal(attempts, 2);
+});
+
+test("Wikisource transport fails fast for non-transient errors with the source host", async () => {
+  await assert.rejects(
+    () => fetchWikisourceResponse(async () => {
+      throw Object.assign(new TypeError("invalid redirect"), {
+        cause: Object.assign(new Error("redirect rejected"), { code: "ERR_FR_REDIRECTION_FAILURE" })
+      });
+    }, "https://cs.wikisource.org/w/rest.php/v1/page/Test/bare", {}, "metadata", {
+      maxAttempts: 3, retryDelayMs: 0
+    }),
+    /cs\.wikisource\.org.*ERR_FR_REDIRECTION_FAILURE/u
+  );
+});
 
 test("DATA-148 supports an isolated private output root outside the repository", () => {
   assert.equal(resolveWikisourcePrivateOutputRoot(undefined, "/workspace/repo"), DEFAULT_PRIVATE_ROOT);

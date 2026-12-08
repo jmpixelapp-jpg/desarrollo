@@ -45,6 +45,25 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   assert.ok(Array.isArray(serialized.outputWeights));
 });
 
+test("allocates shared vocabulary proportionally to CJK character diversity", () => {
+  const cjkText = Array.from({ length: 400 }, (_, index) => String.fromCodePoint(0x4E00 + index)).join("");
+  const latinText = "the traveller remembers the river and opens the door repeatedly ";
+  const documents = [
+    { text: cjkText, language: "zh", variant: "zh", split: "train" },
+    ...Array.from({ length: 20 }, (_, index) => ({
+      text: latinText + index, language: "en", variant: "en", split: "train"
+    }))
+  ];
+  const model = trainNeuralCharacterLanguageModel(documents, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 98
+  });
+  const cjkTokens = model.vocabulary.filter(character => /^[\u4E00-\u9FFF]$/u.test(character));
+  const latinTokens = model.vocabulary.filter(character => /^[a-z]$/u.test(character));
+  assert.ok(cjkTokens.length >= 110, "CJK quota should scale with the 400-codepoint inventory");
+  assert.ok(latinTokens.length >= 5, "Latin coverage must remain represented");
+  assert.ok(model.vocabulary.length <= 128);
+});
+
 test("reports exact Unicode vocabulary coverage by base language and target variant", () => {
   const model = trainNeuralCharacterLanguageModel(training, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 97

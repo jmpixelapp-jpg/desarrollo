@@ -312,7 +312,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       underlyingWorkLayers.length === 1 && isPublicDomainLicense(underlyingWorkLayers[0]!.licenseId);
     const normalizedProvider = manifest.provider.toLowerCase().replace(/[^a-z0-9]/gu, "");
     const normalizedSourceId = item.provenance.sourceId.toLowerCase().replace(/[^a-z0-9]/gu, "");
-    const sourceHost = new URL(manifest.sourceUrl).hostname.toLowerCase();
+    const sourceHost = manifest.sourceUrl.toLowerCase().replace(/^https:\/\//u, "").split(/[/?#]/u, 1)[0] ?? "";
     const isWikisource = normalizedProvider === "wikisource" ||
       normalizedSourceId === "wikimediawikisource" || normalizedSourceId.startsWith("wikimediawikisource") ||
       sourceHost === "wikisource.org" || sourceHost.endsWith(".wikisource.org");

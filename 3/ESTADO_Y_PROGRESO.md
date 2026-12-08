@@ -1,3 +1,9 @@
+## 2026-12-08 — corrección de compilación del gate de fuente
+
+- El primer CI posterior al endurecimiento de derechos detectó que el runtime TypeScript del proyecto no declara el tipo global `URL`. El detector de host Wikisource se cambió por extracción de host sobre la URL HTTPS ya validada, sin introducir dependencias ni ampliar APIs.
+- El run `48064559628` terminó SUCCESS con LitBank CC BY 4.0 antes de retirar esa fuente del workflow. **Ese run y su informe no se aceptan como entrenamiento autorizado ni como evidencia de avance** por la exclusión vigente del issue #405. No se reutilizan sus métricas ni su checkpoint. El workflow actual ya no prepara ni entrena LitBank.
+- El run `48064559403` terminó SUCCESS, pero el gate CC0/PD bloqueó la adquisición: todos los candidatos de su manifiesto usan transcripciones CC BY-SA. No descargó ni entrenó textos de Wikisource.
+
 ## 2026-12-08 — calibración F2, control de licencias y entrenamiento DATA-77
 
 - El motor secuencial selecciona umbrales por tarea con F2 de la clase positiva, macro-F1 y exactitud balanceada; F2=2 prioriza recuperación positiva. La calibración sigue aislada del test y el umbral queda serializado en el checkpoint.

@@ -421,3 +421,34 @@ El workflow `47968945597` terminó SUCCESS. Pasaron todos los pasos de verificac
 El entrenamiento completo `47968945743` falló antes de adquisición/entrenamiento en `npm run verify:approved-literature-runtime30`: una aserción en `1/tests/acquire-train-approved-literature-runtime30.test.mjs:140` esperaba 10 registros Gutenberg, mientras la allowlist ya contiene 15. Resultado de esa suite: 47 aprobadas, 1 fallida. El fallo es una expectativa fija obsoleta, no una denegación de licencia ni un error de descarga. Se actualizó únicamente el conteo esperado de 10 a 15 en PR #505, commit `120695c77c4d03adc1503d6171b47204743d5d9a`. Los controles de admisión y las pruebas de rechazo de fuentes no aprobadas permanecen intactos.
 
 El nuevo commit debe volver a disparar los checks y el workflow de entrenamiento. No se debe contar entrenamiento nuevo hasta que el workflow de entrenamiento completo termine SUCCESS y su log confirme la adquisición y el entrenamiento con la allowlist actualizada. El job fallido limpió el directorio temporal; los pasos de entrenamiento se omitieron por el fallo de preflight.
+
+## 24. Auditoría de CI posterior a la corrección y diagnóstico del QA de Área 1 — 2026-12-08
+
+Se consultaron los workflows disparados por el commit 120695c77c4d03adc1503d6171b47204743d5d9a:
+
+- **Entrenamiento RUNTIME-30**, run 47969112719: preflight, compilación y creación del directorio temporal privado pasaron. La etapa de adquisición/entrenamiento seguía en curso al consultar. No se declara todavía que haya terminado ni que las 149 entradas de la allowlist hayan sido procesadas.
+- **Verificación individual**, run 47969112704: SUCCESS para las ocho obras PT/RO/NO/EL/DA/SV. Es una verificación de adquisición en memoria; no entrena ni persiste textos.
+- **RUNTIME-30 Node 26**, run 47969112839: Ubuntu, macOS y Windows pasaron compilación, normalización Unicode, tablas generadas y pruebas de conformidad multilingüe. El job de suite completa de Área 1 falló.
+- **Hard-stop de lanzadores Windows**, run 47969112853: SUCCESS.
+- **Guard de Common Voice heredado**, run 47969112747: SUCCESS.
+
+### Diagnóstico concreto del fallo
+
+El log del job 147150365179 (QA de Área 1) termina con 2.446 pruebas: 2.443 aprobadas y 3 fallidas, todas en 1/tests/runtime30-language-specialist-engine.test.mjs:
+
+1. consumes private corpus pretraining as provisional distributional evidence only: esperaba 9 evidencias de distribución, obtuvo 0.
+2. regional variants use an exact base-language profile, never a sibling regional profile: no recibió el metadato base-language-fallback.
+3. resolves Norwegian Bokmål and Nynorsk aliases to the catalogued Norwegian base profile: esperaba 2 señales para nb y recibió 0.
+
+Las tres incidencias se concentran en la ruta de integración de preentrenamiento especialista/normalización de etiquetas regionales; no son fallos de las pruebas Unicode ni de los lanzadores. La inspección de código detectó que analyze() exige que canonicalTag === request.languageTag antes de procesar, mientras que las pruebas pretenden comprobar alias regionales, y que la evidencia de preentrenamiento se agrega después de obtener un resultado completo del runtime. Esto es una pista de diagnóstico, no una corrección aplicada ni una causa raíz confirmada. No se cambiaron expectativas ni se relajó la política de etiquetas.
+
+### Próxima corrección segura
+
+- Corregir la resolución de alias únicamente para etiquetas explícitamente mapeadas en el catálogo; mantener rechazo de variantes no registradas y no usar perfiles regionales hermanos.
+- Garantizar que la evidencia de coocurrencia del checkpoint pueda reportarse como señal provisional aunque el parser especialista se abstenga, sin convertirla en análisis revisado ni en evidencia gold.
+- Añadir pruebas específicas de pt-BR → pt, nb/nb-NO/nn/nn-NO → no, de rechazo de variantes no registradas y de ausencia de contaminación entre perfiles.
+- Reejecutar la suite completa y verificar las tres pruebas; no cambiar los umbrales ni reducir controles para hacer pasar CI.
+
+**Derechos:** Project Gutenberg indica que sus determinaciones de dominio público se basan en la legislación de EE. UU. y aconseja a las personas fuera de EE. UU. revisar la ley local. Las ocho obras verificadas no se deben tratar como autorización universal por el mero hecho de estar en Gutenberg; la revisión jurisdiccional por obra sigue siendo requisito para el uso previsto. Referencias oficiales: https://www.gutenberg.org/policy/terms_of_use.html y https://www.gutenberg.org/policy/permission.html.
+
+**Límite de cobertura:** que pasen pruebas de catálogo para 30 idiomas/97 variantes no significa que las 97 variantes tengan corpus o entrenamiento separado. El estado de entrenamiento por variante debe informarse desde los resultados reales del trainer, no inferirse del catálogo.

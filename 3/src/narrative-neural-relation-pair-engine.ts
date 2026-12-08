@@ -367,8 +367,7 @@ export class NarrativeNeuralRelationPairEngine {
       pairLocale(language, variant), this.#artifact.featureSize, this.#artifact.seed);
     const hidden = forward(features, this.#artifact.inputWeights, this.#artifact.inputBias);
     const logits = head.weights.map((values, index) =>
-      values.reduce((sum, value, column) => sum + value * hidden[column]!, head.bias[index]!) -
-      Math.log(head.classWeights[head.labels[index]!] ?? 1));
+      values.reduce((sum, value, column) => sum + value * hidden[column]!, head.bias[index]!));
     const probabilities = softmax(logits);
     const alternatives = head.labels.map((label, index) => ({
       label, probability: probabilities[index]!

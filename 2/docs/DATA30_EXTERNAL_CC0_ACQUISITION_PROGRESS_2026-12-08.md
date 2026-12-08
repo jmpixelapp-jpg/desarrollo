@@ -68,6 +68,12 @@ El importador genera un perfil de frecuencias de n-gramas de caracteres con part
 
 La exportación CC0 contiene frases, no anotaciones adjudicadas para character, memory, event, dialogue, reference, temporal, causal o coherence. Por tanto, no se asignan etiquetas narrativas automáticas ni se presenta este material como gold. Para alimentar esas tareas se necesita un corpus con anotaciones compatibles y procedencia verificable, o una capa de anotación interna explícitamente sintética y evaluada como tal.
 
+### Diagnóstico cruzado del motor neuronal (sin modificar otra rama)
+
+Se inspeccionó el resultado [COMPRENSIÓN-30 run 47984870601](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47984870601), ejecutado en la rama de trabajo separada `feature/comprension30-class-prior-correction-20261208` (commit `db31e3d6e04bd17332c59cfb20a3f53355338018`). La compilación y la suite completa de pruebas finalizaron correctamente, pero el entrenamiento no superó el gate de calidad. El informe registró 298 ejemplos externos, una fuente y una obra; varias cabezas no obtuvieron verdaderos positivos de la clase positiva y las restantes no superaron el baseline mayoritario. La cobertura declarada fue 30 idiomas/97 tags, pero esa cobertura no se tradujo en capacidad discriminativa.
+
+Este resultado no se atribuye a `main` ni se modificó esa rama. Se registra como evidencia de riesgo para la integración: añadir frases sin anotaciones narrativas no resuelve el desequilibrio de etiquetas. El motor necesita múltiples obras narrativas independientes, ejemplos positivos y negativos por tarea, separación de obras entre train/calibration/test y anotaciones cuya procedencia y calidad estén explícitas. No se debe convertir Common Voice ni Tatoeba en etiquetas de personaje/memoria/evento/etc. por heurística y luego presentar esas etiquetas como gold.
+
 ## 5. Cobertura y límites
 
 - El registro histórico Tatoeba del 2026-12-03 cubrió 20 idiomas base en la preparación, pero solo 5 alcanzaron el umbral provisional de volumen del perfil estadístico; 10 idiomas estaban ausentes. Ese resultado no se transfiere al snapshot nuevo.

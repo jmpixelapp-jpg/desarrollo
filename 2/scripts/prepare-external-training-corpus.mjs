@@ -8,7 +8,7 @@ import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestat
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
+export const PRIVATE_ROOT = resolve(process.env.AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT || resolve(HERE, "../.private-training-corpus"));
 export const MAX_INPUT_BYTES = 512 * 1024 * 1024;
 export const MAX_RECORDS = 1000000;
 // Official-source allowlist: auxiliary training only; never merged into DATA-30 or product runtime.

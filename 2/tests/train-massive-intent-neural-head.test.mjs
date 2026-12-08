@@ -76,7 +76,7 @@ test("posterior correction rejects invalid class weights and exponents", () => {
   ), /parámetros de corrección/u);
 });
 
-test("end-to-end training consumes train only, selects on validation and reports untouched test", async () => {
+test("end-to-end trainer isolates synthetic fixture, selects on validation and reports untouched test", async () => {
   const root = await mkdtemp(join(tmpdir(), "data30-massive-train-test-"));
   try {
     const inputPath = join(root, "prepared-intent-slot-training.jsonl");
@@ -120,6 +120,8 @@ test("end-to-end training consumes train only, selects on validation and reports
     assert.equal(report.rawUtterancesStoredInModel, false);
     assert.equal(model.parameters.classCount, 2);
     assert.equal(model.locales.length, 29);
+    assert.equal(JSON.stringify(model).includes("find the nearest station"), false);
+    assert.equal(JSON.stringify(model).includes("play the music now"), false);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

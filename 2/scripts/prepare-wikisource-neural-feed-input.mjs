@@ -183,7 +183,7 @@ export function buildWikisourceNeuralFeedRowsFromPreparedRecords({ records, mani
         !isHttps(record.sourceUrl) || !isHttps(record.wikisource.workLicenseEvidenceUrl) ||
         !isHttps(record.wikisource.platformLicenseUrl) ||
         typeof record.text !== "string" || !record.text.trim() ||
-        !/^[0-9a-f]{64}$/u.test(record.textSha256 ?? "")) {
+        !/^[0-9a-f]{64}$/u.test(record.textSha256 ?? "") || sha256(record.text) !== record.textSha256) {
       fail("el texto preparado no coincide con los pins de obra, revisión, idioma o licencia.");
     }
     if (hasDirectContactDetails(record.text)) fail("el texto preparado contiene datos de contacto directos.");

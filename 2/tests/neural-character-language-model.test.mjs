@@ -153,3 +153,20 @@ test("accepts four-codepoint sentences used by the CC0 sentence corpus", () => {
   });
   assert.equal(model.training.samples, 200);
 });
+
+test("excludes BOS probability from the autoregressive sampling range", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 96, embeddingSize: 8, hiddenSize: 8, epochs: 1,
+    maxSamples: 500, seed: 101
+  });
+  const characterId = model.vocabulary.indexOf("a");
+  assert.ok(characterId >= 3, "fixture character must be in the learned vocabulary");
+  model.outputWeights.fill(0);
+  model.outputBias.fill(-1000);
+  model.outputBias[0] = 1000;
+  model.outputBias[characterId] = 999;
+  const generated = generateNeuralCharacterText(model, "test", {
+    maxCharacters: 1, temperature: 0.85, seed: 1
+  });
+  assert.equal(generated, "testa", "BOS must not consume sampling probability or stall generation");
+});

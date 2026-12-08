@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/narrative-neural-sequence-engine.js";
 import { scoreNarrativeNeuralCalibration, compareNarrativeNeuralCalibrationScores } from "../dist/narrative-neural-calibration-scoring.js";
 import { annotateArea2OriginalWriting, rebalanceArea2OriginalWritingSplits } from "../dist/narrative-neural-corpus-supervision.js";
+import { hasNarrativeWeakSignal } from "../dist/narrative-neural-corpus-supervision.js";
+import { augmentTrainingExamplesWithWeakEvidenceWindows } from "./narrative-neural-weak-evidence-windows.mjs";
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 import { validateNarrativeNeuralRightsReviewedExternalPackage } from "../dist/narrative-neural-external-package.js";
 import { resolvePrivateNarrativeCorpusFile, preparePrivateNarrativeArtifactDirectory } from "./narrative-neural-private-storage.mjs";
@@ -66,6 +68,8 @@ const training=examples.filter(x=>x.provenance.split==="train");
 const calibration=examples.filter(x=>x.provenance.split==="calibration");
 const evaluation=examples.filter(x=>x.provenance.split==="test");
 const tasks=["character","memory","event","dialogue","reference","temporal","causal","coherence"];
+const weakEvidenceAugmentation=augmentTrainingExamplesWithWeakEvidenceWindows(training,{windowChars:480,stride:240,maxWindowsPerExample:2,signalDetector:hasNarrativeWeakSignal});
+const trainingForModel=weakEvidenceAugmentation.examples;
 const trainingWorks=new Set(training.map(x=>x.provenance.workId));
 const calibrationWorks=new Set(calibration.map(x=>x.provenance.workId));
 const evaluationWorks=new Set(evaluation.map(x=>x.provenance.workId));
@@ -113,7 +117,7 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 const candidateEpochs=[2,2,2];
 const candidateClassLossWeightExponents=[0.75,1.25,1.75];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
-const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
+const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(trainingForModel.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
 if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
 const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,index)=>({
@@ -122,7 +126,7 @@ const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,ind
 }));
 const candidates=[];let selected;
 for(const config of configs){
-  const candidate=NarrativeNeuralSequenceEngine.train(training,config);
+  const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const metrics=candidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,calibrationScore});
@@ -159,8 +163,9 @@ const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrati
 const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const model=engine.exportArtifact();
 const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
-  trainingPositive:training.filter(x=>x.task===task&&x.label==="signal-present").length,
-  trainingNegative:training.filter(x=>x.task===task&&x.label==="signal-absent").length,
+  trainingPositive:trainingForModel.filter(x=>x.task===task&&x.label==="signal-present").length,
+  trainingPositiveOriginal:training.filter(x=>x.task===task&&x.label==="signal-present").length,
+  trainingNegative:trainingForModel.filter(x=>x.task===task&&x.label==="signal-absent").length,
   calibrationPositive:calibrationSupported.filter(x=>x.task===task&&x.label==="signal-present").length,
   evaluationPositive:evaluationSupported.filter(x=>x.task===task&&x.label==="signal-present").length
 }]));
@@ -185,12 +190,12 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; final test partition preserved unchanged",
-  trainingDocuments:new Set(training.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; train-only original-text weak-evidence windows; calibration/test remain document-level and unchanged",
+  trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
-  trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
+  trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
   positiveClassSupportByTask,calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,

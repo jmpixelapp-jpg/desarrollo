@@ -1,3 +1,10 @@
+## 2026-12-08 — ventanas locales de evidencia débil solo en train
+
+- Se integró `augmentTrainingExamplesWithWeakEvidenceWindows` al entrenamiento propio. Añade como máximo dos ventanas de 480 caracteres por ejemplo positivo de DATA-77 que tenga evidencia léxica local; mantiene el texto original, IDs derivados, workId y procedencia. No genera texto sintético.
+- El aumento solo afecta train; calibration y test siguen siendo ejemplos documentales completos e intactos. El informe distingue `trainingExamplesOriginal`, `trainingExamples`, `weakEvidenceWindowsAdded` y el conteo por tarea.
+- El presupuesto de operaciones se recalcula con el número aumentado de ejemplos, y la suite incluye pruebas de límites, determinismo, Unicode NFC y aislamiento de particiones.
+- Esta técnica puede mejorar la exposición del RNN a evidencia local, pero las etiquetas siguen siendo weak-label; no reemplaza narraciones completas ni anotación humana.
+
 ## 2026-12-08 — cierre del diagnóstico F2 y discriminación
 
 - El run `48068754240` pasó suite completa, entrenamiento DATA-77, verificación de procedencia, publicación del reporte agregado y limpieza privada.

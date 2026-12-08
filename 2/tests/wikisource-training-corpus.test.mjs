@@ -188,8 +188,7 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(calls[1].options.redirect, "follow");
 
   const outputPath = join(root, "private", "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl");
-  const rows = (await readFile(outputPath, "utf8")).trim().split("
-").map(line => JSON.parse(line));
+  const rows = (await readFile(outputPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
   assert.equal(rows.length, 1);
   const record = rows[0];
   assert.equal(record.datasetId, "wikimedia-wikisource");
@@ -425,9 +424,7 @@ test("DATA-148 decodifica entidades numéricas y comunes sin corromper Unicode",
   assert.equal(decodeHtmlEntities("&amp; &nbsp; &#x1F600; &#233;"), "&   😀 é");
   assert.equal(
     extractWikisourceText("<p>Uno &amp; dos.</p><p>Tres &#x1F600;.</p>"),
-    "Uno & dos.
-
-Tres 😀."
+    "Uno & dos.\n\nTres 😀."
   );
 });
 

@@ -119,16 +119,35 @@ export function resolveWikisourcePrivateOutputRoot(value, repoRoot = resolve(HER
 
 export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
   maxAttempts = 4,
-  retryDelayMs = 2_000
+  retryDelayMs = 2_000,
+  maxRedirects = 4
 } = {}) {
   const transientCodes = new Set([
     "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",
     "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT"
   ]);
+  const source = new URL(url);
+  if (source.protocol !== "https:") throw new Error("Wikisource source URL must use HTTPS.");
   let lastError;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      const response = await fetchImpl(url, options);
+      let current = new URL(source);
+      let response;
+      for (let hop = 0; hop <= maxRedirects; hop += 1) {
+        response = await fetchImpl(current.toString(), { ...options, redirect: "manual" });
+        if (![301, 302, 303, 307, 308].includes(response?.status)) break;
+        const location = response.headers?.get?.("location");
+        if (!location) throw Object.assign(new Error("redirect without Location header"), { code: "ERR_FR_REDIRECTION_FAILURE" });
+        const next = new URL(location, current);
+        if (next.protocol !== "https:" || next.origin !== source.origin) {
+          throw Object.assign(new Error("redirect target is outside the approved HTTPS source origin"), { code: "ERR_FR_REDIRECTION_FAILURE" });
+        }
+        await response.body?.cancel?.();
+        if (hop === maxRedirects) {
+          throw Object.assign(new Error("too many same-origin redirects"), { code: "ERR_FR_REDIRECTION_FAILURE" });
+        }
+        current = next;
+      }
       if ([429, 500, 502, 503, 504].includes(response?.status) && attempt < maxAttempts) {
         await response.body?.cancel?.();
         await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
@@ -141,7 +160,7 @@ export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
       const code = cause?.code ?? error?.code;
       const retryable = !code || transientCodes.has(code);
       if (!retryable || attempt === maxAttempts) {
-        const host = new URL(url).hostname;
+        const host = source.hostname;
         const detail = [code, cause?.message].filter(Boolean).join(": ");
         throw new Error(
           "Wikisource " + label + " fetch failed for " + host + ": " +

@@ -64,6 +64,11 @@ export function validateWikisourceSeedManifest(manifest) {
     invariant(typeof page.expectedTranscriptionLicenseId === "string" &&
       /^[a-z0-9.-]{5,40}$/u.test(page.expectedTranscriptionLicenseId),
       "falta licencia de transcripción esperada en la entrada " + (index + 1) + ".");
+    if (page.declaredTranscriptionLicenseId) {
+      invariant(normalizeWikisourceLicenseId(page.declaredTranscriptionLicenseId) ===
+        normalizeWikisourceLicenseId(page.expectedTranscriptionLicenseId) && isHttps(page.licenseEvidenceUrl),
+        "la licencia de transcripción declarada necesita coincidencia y evidencia HTTPS en la entrada " + (index + 1) + ".");
+    }
     invariant(page.workLicense === "public-domain" && isHttps(page.workLicenseEvidenceUrl),
       "falta evidencia HTTPS de dominio público de la obra en la entrada " + (index + 1) + ".");
     const review = page.rightsReview;

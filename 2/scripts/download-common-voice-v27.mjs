@@ -6,7 +6,7 @@
  */
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdir, readFile, lstat, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, lstat, stat, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable, Transform } from "node:stream";
@@ -103,6 +103,62 @@ export function validateDatasetMetadata(metadata, item) {
 
 const RETRYABLE_HTTP_STATUSES = new Set([408, 425, 500, 502, 503, 504]);
 const MAX_TRANSIENT_ATTEMPTS = 3;
+
+export async function reserveCommonVoiceQuotaSlot({
+  ledgerPath, lockPath, now = Date.now(), limit = 7,
+  windowMs = 24 * 60 * 60 * 1000,
+  sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
+} = {}) {
+  if (typeof ledgerPath !== "string" || !ledgerPath ||
+      typeof lockPath !== "string" || !lockPath ||
+      !Number.isSafeInteger(now) || !Number.isSafeInteger(limit) || limit < 1 || limit > 7 ||
+      !Number.isSafeInteger(windowMs) || windowMs < 1000 || typeof sleep !== "function") {
+    throw new TypeError("Configuración del límite local MDC inválida.");
+  }
+  await mkdir(dirname(ledgerPath), { recursive: true, mode: 0o700 });
+  let locked = false;
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    try {
+      await mkdir(lockPath, { mode: 0o700 });
+      locked = true;
+      break;
+    } catch (error) {
+      if (error?.code !== "EEXIST") throw error;
+      const lockInfo = await stat(lockPath).catch(() => null);
+      if (!lockInfo || now - lockInfo.mtimeMs > 120_000) {
+        await rm(lockPath, { recursive: true, force: true }).catch(() => {});
+        continue;
+      }
+      await sleep(100);
+    }
+  }
+  if (!locked) throw new Error("No se pudo obtener el bloqueo del registro de cuota MDC; no se inicia otra descarga.");
+  try {
+    let ledger = { schemaVersion: 1, reservations: [] };
+    try {
+      ledger = JSON.parse(await readFile(ledgerPath, "utf8"));
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw new Error("El registro privado de cuota MDC está dañado; se bloquea la descarga por seguridad.");
+    }
+    if (!ledger || ledger.schemaVersion !== 1 || !Array.isArray(ledger.reservations) ||
+        ledger.reservations.some(value => !Number.isSafeInteger(value) || value > now + 60_000)) {
+      throw new Error("El registro privado de cuota MDC no tiene un formato válido; se bloquea la descarga.");
+    }
+    const recent = ledger.reservations.filter(value => value > now - windowMs);
+    if (recent.length >= limit) {
+      throw new Error("Límite local conservador: ya se reservaron siete paquetes Common Voice en las últimas 24 horas. Espera antes de solicitar más; la cuota oficial MDC sigue siendo la autoridad.");
+    }
+    recent.push(now);
+    const next = JSON.stringify({ schemaVersion: 1, reservations: recent }, null, 2) + "\\n";
+    const tempPath = ledgerPath + "." + process.pid + "." + now + ".tmp";
+    await writeFile(tempPath, next, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await rename(tempPath, ledgerPath);
+    return Object.freeze({ reserved: recent.length, limit, windowMs });
+  } finally {
+    await rm(lockPath, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 
 function retryDelayMs(response, attempt) {
   const retryAfter = response?.headers?.get?.("retry-after");
@@ -243,7 +299,7 @@ export async function downloadResponseToFileWithRetries(url, {
   throw new Error("Se agotaron los reintentos de stream.");
 }
 
-async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes) {
+async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes, reserveQuota) {
   const metadata = await requestJson(
     API_BASE + "/datasets/" + encodeURIComponent(item.datasetId),
     { headers: { accept: "application/json" } },
@@ -251,6 +307,7 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
   );
   validateDatasetMetadata(metadata, item);
 
+  await reserveQuota();
   const ticket = await requestJson(
     API_BASE + "/datasets/" + encodeURIComponent(item.datasetId) + "/download",
     { method: "POST", headers: { authorization: "Bearer " + apiKey, accept: "application/json", "content-type": "application/json" } },
@@ -369,7 +426,13 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const results = [];
   let totalBytes = 0;
   for (const item of plan) {
-    const result = await downloadArchive(item, apiKey, resolve(apiRoot, item.languageTag), maxPerFile - totalBytes);
+    const result = await downloadArchive(
+      item, apiKey, resolve(apiRoot, item.languageTag), maxPerFile - totalBytes,
+      () => reserveCommonVoiceQuotaSlot({
+        ledgerPath: resolve(downloadRoot, "cv27", "quota-ledger.json"),
+        lockPath: resolve(downloadRoot, "cv27", "quota-ledger.lock")
+      })
+    );
     totalBytes += result.sizeBytes;
     if (totalBytes > args.maxTotalBytes) throw new RangeError("Se superó el presupuesto total de descarga.");
     results.push(result);

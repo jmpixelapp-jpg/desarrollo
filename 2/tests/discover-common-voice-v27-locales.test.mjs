@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeCommonVoiceV27CatalogRows } from "../scripts/discover-common-voice-v27-locales.mjs";
+
+const catalog = {
+  targets: [{baseLanguage:"en",languageTag:"en"},{baseLanguage:"en",languageTag:"en-US"},
+    {baseLanguage:"pt",languageTag:"pt"},{baseLanguage:"pt",languageTag:"pt-BR"}],
+  packages: new Map([["en",{targetVariantTags:["en","en-US"]}],["pt",{targetVariantTags:["pt","pt-BR"]}]])
+};
+const row = (id,name,locale,license="CC0-1.0",task="ASR",format="MP3") => ({
+  id, name, locale, licenseAbbreviation:license, task, format,
+  datasetUrl:"https://mozilladatacollective.com/datasets/"+id, sizeBytes:1234
+});
+
+test("discovers only exact Common Voice Scripted Speech v27.0 CC0 target locales",()=>{
+  const report=normalizeCommonVoiceV27CatalogRows([
+    row("cmu12345678901234567890","Common Voice Scripted Speech 27.0 - English","en"),
+    row("cmu12345678901234567891","Common Voice Scripted Speech 27.0 - US English","en-US"),
+    row("cmu12345678901234567892","Common Voice Scripted Speech 27.0 - Brazilian Portuguese","pt-BR"),
+    row("cmu12345678901234567893","Common Voice Scripted Speech 26.0 - Portuguese","pt"),
+    row("cmu12345678901234567894","Common Voice Scripted Speech 27.0 - Portuguese","pt","CC-BY-4.0"),
+    row("cmu12345678901234567895","Common Voice Scripted Speech 27.0 - Portuguese","pt","CC0-1.0","ASR","CSV")
+  ],catalog);
+  assert.equal(report.candidateDatasetCount,3);
+  assert.deepEqual(report.presentTargetTags,["en","en-US","pt-BR"]);
+  assert.deepEqual(report.missingTargetTags,["pt"]);
+  assert.equal(report.metadataOnly,true);
+  assert.equal(report.downloadPerformed,false);
+  assert.equal(report.textOrAudioRead,false);
+  assert.equal(report.exclusions.wrongReleaseOrTitle,1);
+  assert.equal(report.exclusions.wrongLicense,1);
+  assert.equal(report.exclusions.wrongTaskOrFormat,1);
+});
+
+test("rejects non-official dataset URLs and never infers regional tags",()=>{
+  const invalid=row("cmu12345678901234567890","Common Voice Scripted Speech 27.0 - English","en");
+  const wrongUrl={...invalid,datasetUrl:"https://example.org/datasets/cmu12345678901234567890"};
+  const baseOnly=row("cmu12345678901234567891","Common Voice Scripted Speech 27.0 - English","eng");
+  const report=normalizeCommonVoiceV27CatalogRows([wrongUrl,baseOnly],catalog);
+  assert.equal(report.candidateDatasetCount,1);
+  assert.equal(report.candidates[0].exactTargetTag,"en");
+  assert.equal(report.candidates[0].localeMatchesTargetTag,false);
+  assert.equal(report.missingTargetTags.includes("en-US"),true);
+  assert.equal(report.exclusions.invalidDatasetIdentity,1);
+});

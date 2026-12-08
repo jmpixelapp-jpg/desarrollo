@@ -6,9 +6,9 @@
 
 ## Resultado de la modificación
 
-- El catálogo pasó de 10 a 26 candidatos.
-- La cobertura de descubrimiento pasó de 8 a 24 idiomas base.
-- Se incorporaron 16 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh`, `it`, `ko`, `ro`, `fa`, `ur` y `es`.
+- El catálogo pasó de 10 a 27 candidatos.
+- La cobertura de descubrimiento pasó de 8 a 25 idiomas base.
+- Se incorporaron 17 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh`, `it`, `ko`, `ro`, `fa`, `ur`, `es` y `da`.
 - El workflow de descubrimiento dejó de exigir los totales fijos 10/8 y ahora concilia candidatos y conteos por idioma directamente contra el catálogo.
 
 ## Obras candidatas incorporadas
@@ -31,6 +31,7 @@
 | fa | خلاصه شاهنامه (selección incompleta, 1934–1935) | https://fa.wikisource.org/wiki/خلاصه_شاهنامه |
 | ur | دیوان غالب — ghazals 1–15, radif alif | https://ur.wikisource.org/wiki/دیوان_غالب/غزلیات/ردیف_الف/ردیف_الف_غزل_1_تا_15 |
 | es | El ingenioso hidalgo Don Quixote de la Mancha (1608) | https://es.wikisource.org/wiki/El_ingenioso_hidalgo_Don_Quixote_de_la_Mancha_(1608) |
+| da | Den lille Havfrue (1837) | https://da.wikisource.org/wiki/Den_lille_Havfrue |
 
 ## Tratamiento de derechos y licencias
 

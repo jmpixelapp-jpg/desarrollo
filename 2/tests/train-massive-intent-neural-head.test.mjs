@@ -39,7 +39,9 @@ test("class weights scale every softmax gradient component, including the target
   const probabilities = new Float32Array([0.2, 0.3, 0.5]);
   const gradient = applySampleWeightToSoftmaxGradient(probabilities, 2, 2);
   assert.equal(gradient, probabilities);
-  assert.deepEqual([...gradient], [0.4, 0.6, -1]);
+  assert.ok(Math.abs(gradient[0] - 0.4) < 1e-6);
+  assert.ok(Math.abs(gradient[1] - 0.6) < 1e-6);
+  assert.ok(Math.abs(gradient[2] + 1) < 1e-6);
 });
 
 test("weighted softmax gradient rejects invalid targets and weights", () => {

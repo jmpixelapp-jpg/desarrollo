@@ -131,7 +131,7 @@ jobs:
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
           if (report.datasetVersion !== "2026-12-08-multilingual-wikisource-8-pages" || report.pagesPrepared !== 8 || report.languageCount !== 6) throw new Error("Expected eight exact pinned page fragments in six base languages");
           const ccBySaCount = Object.entries(report.licenseCounts ?? {}).reduce((sum,[license,count]) => sum + (String(license).toLowerCase().replace(/[\s_]+/gu,"-") === "cc-by-sa-4.0" ? count : 0),0);
-          if (ccBySaCount !== 8) throw new Error("Expected seven CC BY-SA 4.0 transcription layers with attribution retained");
+          if (ccBySaCount !== 8) throw new Error("Expected eight CC BY-SA 4.0 transcription layers with attribution retained");
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false || report.privacy?.individualHashesIncluded !== false) throw new Error("Acquisition report contains private source data");
           const rawPath = process.env.RUNNER_TEMP + "/area2-wikisource-private/" + report.output;
           const raw = await stat(rawPath);

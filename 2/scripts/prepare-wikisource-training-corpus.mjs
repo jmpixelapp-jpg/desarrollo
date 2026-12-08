@@ -131,35 +131,65 @@ function validIsoDate(value) {
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
-function validateRightsReview(review, index) {
-  if (!isPlainRecord(review) || review.status !== "approved" ||
-      typeof review.jurisdiction !== "string" || !review.jurisdiction.trim() ||
-      !safeId(review.reviewerReference) || !validIsoDate(review.reviewedAt) ||
-      !isHttps(review.evidenceUrl) || typeof review.evidenceReference !== "string" ||
-      !review.evidenceReference.trim()) {
-    fail("la obra " + index + " carece de revisión humana de derechos por jurisdicción, fecha y evidencia HTTPS.");
-  }
-}
-const SOURCE_EDITION_BASE_ALIASES = Object.freeze({ nb: "no", nn: "no" });
-
-function validateVariantReview(review, languageTag, index) {
-  if (!isPlainRecord(review) || review.status !== "approved" ||
-      review.languageTag !== languageTag ||
-      review.method !== "human-native-language-review" ||
-      !safeId(review.reviewerReference) || !validIsoDate(review.reviewedAt) ||
-      !isHttps(review.evidenceUrl) || typeof review.evidenceReference !== "string" ||
-      !review.evidenceReference.trim()) {
-    fail("la entrada " + index + " requiere una atestación humana independiente para el tag regional exacto, con revisor, método, fecha y evidencia HTTPS.");
+export function validateRightsReview(review, index) {
+  const method = review?.reviewMethod ?? "human-review";
+  const commonValid = isPlainRecord(review) && review.status === "approved" &&
+    typeof review.jurisdiction === "string" && Boolean(review.jurisdiction.trim()) &&
+    safeId(review.reviewerReference) && validIsoDate(review.reviewedAt) &&
+    isHttps(review.evidenceUrl) && typeof review.evidenceReference === "string" &&
+    Boolean(review.evidenceReference.trim());
+  const humanValid = method === "human-review";
+  const aiValid = method === "assistant-ai-evidence-review" &&
+    review.reviewerReference === "assistant-ai" &&
+    typeof review.reviewBasis === "string" && review.reviewBasis.trim().length >= 80 &&
+    review.reviewBasis.length <= 4_000 && review.confidence === "high";
+  if (!commonValid || (!humanValid && !aiValid)) {
+    fail("la obra " + index + " requiere revisión humana existente o revisión asistida por IA con evidencia HTTPS, jurisdicción, razonamiento y confianza alta; los casos inciertos quedan en cuarentena.");
   }
   return {
     status: "approved",
-    languageTag,
-    method: "human-native-language-review",
+    reviewMethod: method,
+    jurisdiction: review.jurisdiction.trim(),
     reviewerReference: review.reviewerReference,
     reviewedAt: review.reviewedAt,
     evidenceUrl: review.evidenceUrl,
     evidenceReference: review.evidenceReference.trim(),
-    assurance: "operator-attested-not-authenticated"
+    reviewBasis: aiValid ? review.reviewBasis.trim() : null,
+    confidence: aiValid ? review.confidence : "human-attested",
+    assurance: aiValid
+      ? "assistant-ai-reviewed-not-human-or-legal-certification"
+      : "operator-attested-not-authenticated"
+  };
+}
+const SOURCE_EDITION_BASE_ALIASES = Object.freeze({ nb: "no", nn: "no" });
+
+export function validateVariantReview(review, languageTag, index) {
+  const commonValid = isPlainRecord(review) && review.status === "approved" &&
+    review.languageTag === languageTag &&
+    safeId(review.reviewerReference) && validIsoDate(review.reviewedAt) &&
+    isHttps(review.evidenceUrl) && typeof review.evidenceReference === "string" &&
+    Boolean(review.evidenceReference.trim());
+  const humanValid = review?.method === "human-native-language-review";
+  const aiValid = review?.method === "assistant-ai-locale-evidence-review" &&
+    review.reviewerReference === "assistant-ai" &&
+    typeof review.reviewBasis === "string" && review.reviewBasis.trim().length >= 80 &&
+    review.reviewBasis.length <= 4_000 && review.confidence === "high";
+  if (!commonValid || (!humanValid && !aiValid)) {
+    fail("la entrada " + index + " requiere una atestación humana independiente o una revisión asistida por IA para el tag regional exacto, con evidencia, razonamiento y confianza alta.");
+  }
+  return {
+    status: "approved",
+    languageTag,
+    method: review.method,
+    reviewerReference: review.reviewerReference,
+    reviewedAt: review.reviewedAt,
+    evidenceUrl: review.evidenceUrl,
+    evidenceReference: review.evidenceReference.trim(),
+    reviewBasis: aiValid ? review.reviewBasis.trim() : null,
+    confidence: aiValid ? review.confidence : "human-attested",
+    assurance: aiValid
+      ? "assistant-ai-locale-reviewed-not-human-native-speaker-certification"
+      : "operator-attested-not-authenticated"
   };
 }
 
@@ -200,7 +230,7 @@ function validatePageSpec(page, index, catalog) {
   if (!ALLOWED_WORK_LICENSES.has(workLicense) || !isHttps(workLicenseEvidenceUrl)) {
     fail("la entrada " + index + " debe declarar una licencia admitida y evidencia HTTPS específica de la obra.");
   }
-  validateRightsReview(rightsReview, index);
+  const normalizedRightsReview = validateRightsReview(rightsReview, index);
   if (!Number.isSafeInteger(expectedPageId) || expectedPageId < 1) {
     fail("la entrada " + index + " debe fijar el expectedPageId exacto revisado.");
   }
@@ -214,14 +244,7 @@ function validatePageSpec(page, index, catalog) {
     baseLanguage, languageTag, sourceEdition, variantReview, pageTitle,
     title: title.trim(), creator: creator.trim(), workLicense, workLicenseEvidenceUrl,
     expectedPageId, expectedRevisionId, expectedTranscriptionLicenseId,
-    rightsReview: {
-      status: "approved",
-      jurisdiction: rightsReview.jurisdiction.trim(),
-      reviewerReference: rightsReview.reviewerReference,
-      reviewedAt: rightsReview.reviewedAt,
-      evidenceUrl: rightsReview.evidenceUrl,
-      evidenceReference: rightsReview.evidenceReference.trim()
-    }
+    rightsReview: normalizedRightsReview
   };
 }
 

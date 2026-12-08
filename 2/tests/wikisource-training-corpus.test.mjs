@@ -8,7 +8,9 @@ import {
   extractWikisourceText,
   main,
   prepareWikisourceTrainingCorpus,
-  validateWikisourceSourceAuthorization
+  validateWikisourceSourceAuthorization,
+  validateRightsReview,
+  validateVariantReview
 } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const catalog = Object.freeze({
@@ -471,4 +473,54 @@ test("DATA-148 CLI rejects custom output roots and keeps production output priva
     main(["--manifest", "/tmp/manifest.json", "--dataset-version", "2026-12-03", "--output-root", "/tmp/public"]),
     /opción desconocida/
   );
+});
+
+test("DATA-148 admite revisión asistida por IA con evidencia por obra sin fingir revisión humana", () => {
+  const reviewed = validateRightsReview({
+    status: "approved",
+    reviewMethod: "assistant-ai-evidence-review",
+    jurisdiction: "United States",
+    reviewerReference: "assistant-ai",
+    reviewedAt: "2026-12-08",
+    evidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+    evidenceReference: "La página identifica la obra y enlaza la evidencia bibliográfica y de dominio público; la edición se contrastó con los metadatos de la fuente.",
+    reviewBasis: "La revisión asistida por IA comprueba por obra la identidad del autor, la fecha de fallecimiento, la fecha de publicación y la regla de dominio público aplicable en la jurisdicción declarada. Si cualquiera de estos datos no tiene evidencia verificable, el registro no se aprueba y queda en cuarentena.",
+    confidence: "high"
+  }, 1);
+  assert.equal(reviewed.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(reviewed.reviewerReference, "assistant-ai");
+  assert.equal(reviewed.assurance, "assistant-ai-reviewed-not-human-or-legal-certification");
+  assert.equal(reviewed.confidence, "high");
+  assert.throws(() => validateRightsReview({
+    status:"approved", reviewMethod:"assistant-ai-evidence-review",
+    jurisdiction:"United States", reviewerReference:"assistant-ai", reviewedAt:"2026-12-08",
+    evidenceUrl:"https://en.wikisource.org/wiki/A_sample_work", evidenceReference:"weak",
+    reviewBasis:"not enough", confidence:"medium"
+  }, 1), /revisión asistida por IA/u);
+});
+
+test("DATA-151 admite revisión asistida por IA de una edición regional exacta con evidencia", () => {
+  const reviewed = validateRightsReview({
+    status:"approved", reviewMethod:"assistant-ai-evidence-review",
+    jurisdiction:"United States", reviewerReference:"assistant-ai", reviewedAt:"2026-12-08",
+    evidenceUrl:"https://en.wikisource.org/wiki/A_sample_work",
+    evidenceReference:"La ficha bibliográfica y la evidencia enlazada identifican la obra, autor y fechas relevantes.",
+    reviewBasis:"Se contrastaron autor, fecha de fallecimiento, fecha de publicación y regla de dominio público aplicable en Estados Unidos. La fuente de la obra coincide con la edición declarada y no hay datos contradictorios.",
+    confidence:"high"
+  }, 1);
+  assert.equal(reviewed.assurance, "assistant-ai-reviewed-not-human-or-legal-certification");
+});
+
+test("DATA-151 admite revisión regional asistida por IA y la marca sin certificación nativa humana", () => {
+  const result = validateVariantReview({
+    status:"approved", languageTag:"en-US",
+    method:"assistant-ai-locale-evidence-review", reviewerReference:"assistant-ai",
+    reviewedAt:"2026-12-08", evidenceUrl:"https://en-US.wikisource.org/wiki/A_sample_work",
+    evidenceReference:"La edición fuente es explícitamente en-US y la evidencia de la obra está asociada a esa edición.",
+    reviewBasis:"La página pertenece a la edición regional en-US, se verificó el contenido lingüístico y las convenciones regionales visibles; no se infiere la variante desde una página en inglés genérico. Si el contenido no distingue la variante o la evidencia de edición no coincide, se rechaza.",
+    confidence:"high"
+  }, "en-US", 1);
+  assert.equal(result.method, "assistant-ai-locale-evidence-review");
+  assert.equal(result.assurance, "assistant-ai-locale-reviewed-not-human-native-speaker-certification");
+  assert.equal(result.confidence, "high");
 });

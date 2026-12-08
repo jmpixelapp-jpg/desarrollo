@@ -29,6 +29,18 @@ export interface HumanGoldAgreement {
   readonly cohenKappa: number | null;
 }
 
+export interface NarrativeNeuralHumanGoldNarrativeCoverage {
+  readonly documents: number;
+  readonly completeDocuments: number;
+  readonly incompleteDocuments: number;
+  readonly byDocument: Readonly<Record<string, {
+    readonly submittedTasks: readonly NarrativeNeuralTask[];
+    readonly acceptedTasks: readonly NarrativeNeuralTask[];
+    readonly missingTasks: readonly NarrativeNeuralTask[];
+    readonly complete: boolean;
+  }>>;
+}
+
 export interface NarrativeNeuralHumanGoldReport {
   readonly goldEvaluation: true;
   readonly productionEligible: false;
@@ -38,6 +50,7 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly adjudicatedDisagreements: number;
   readonly excludedRecords: number;
   readonly agreementByTask: Readonly<Record<string, HumanGoldAgreement>>;
+  readonly narrativeCoverage: NarrativeNeuralHumanGoldNarrativeCoverage;
   readonly engineMetrics: ReturnType<NarrativeNeuralSequenceEngine["evaluate"]>;
   readonly limitations: readonly string[];
 }
@@ -95,6 +108,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const trainedLabels = engine.exportArtifact().heads;
   const exampleIds = new Set<string>();
   const accepted: NarrativeNeuralExample[] = [];
+  const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
+  const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const agreementInputs = new Map<NarrativeNeuralTask, IndependentHumanGoldRecord[]>();
   let unresolvedDisagreements = 0;
   let adjudicatedDisagreements = 0;
@@ -130,12 +145,19 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "Par de anotadores duplicado para el mismo documento.");
     annotatorPairs.add(record.documentId + "\u0000" + pair);
 
+    const submittedTasks = submittedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
+    submittedTasks.add(record.example.task);
+    submittedTasksByDocument.set(record.documentId, submittedTasks);
+
     const taskRecords = agreementInputs.get(record.example.task) ?? [];
     taskRecords.push(record);
     agreementInputs.set(record.example.task, taskRecords);
 
     if (left.label === right.label) {
       accepted.push(Object.freeze({ ...record.example, label: left.label }));
+      const acceptedTasks = acceptedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
+      acceptedTasks.add(record.example.task);
+      acceptedTasksByDocument.set(record.documentId, acceptedTasks);
       continue;
     }
 
@@ -153,6 +175,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     invariant(decision.decision === left.label || decision.decision === right.label,
       "La adjudicación debe seleccionar una de las etiquetas anotadas; no puede inventar una clase.");
     accepted.push(Object.freeze({ ...record.example, label: decision.decision }));
+    const acceptedTasks = acceptedTasksByDocument.get(record.documentId) ?? new Set<NarrativeNeuralTask>();
+    acceptedTasks.add(record.example.task);
+    acceptedTasksByDocument.set(record.documentId, acceptedTasks);
     adjudicatedDisagreements += 1;
   }
 
@@ -162,6 +187,31 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   for (const [task, taskRecords] of agreementInputs) {
     agreementByTask[task] = agreement(taskRecords);
   }
+  const byDocument: Record<string, {
+    submittedTasks: readonly NarrativeNeuralTask[];
+    acceptedTasks: readonly NarrativeNeuralTask[];
+    missingTasks: readonly NarrativeNeuralTask[];
+    complete: boolean;
+  }> = {};
+  let completeDocuments = 0;
+  for (const [documentId, submitted] of submittedTasksByDocument) {
+    const acceptedForDocument = acceptedTasksByDocument.get(documentId) ?? new Set<NarrativeNeuralTask>();
+    const missing = NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task => !acceptedForDocument.has(task));
+    const complete = missing.length === 0;
+    if (complete) completeDocuments += 1;
+    byDocument[documentId] = Object.freeze({
+      submittedTasks: Object.freeze(NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task => submitted.has(task))),
+      acceptedTasks: Object.freeze(NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task => acceptedForDocument.has(task))),
+      missingTasks: Object.freeze(missing),
+      complete
+    });
+  }
+  const narrativeCoverage = Object.freeze({
+    documents: submittedTasksByDocument.size,
+    completeDocuments,
+    incompleteDocuments: submittedTasksByDocument.size - completeDocuments,
+    byDocument: Object.freeze(byDocument)
+  });
 
   return Object.freeze({
     goldEvaluation: true as const,
@@ -172,6 +222,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     adjudicatedDisagreements,
     excludedRecords: unresolvedDisagreements,
     agreementByTask: Object.freeze(agreementByTask),
+    narrativeCoverage,
     engineMetrics,
     limitations: Object.freeze([
       "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",

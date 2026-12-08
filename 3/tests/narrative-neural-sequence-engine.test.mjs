@@ -605,8 +605,8 @@ test("checkpoint identity and validation include the exact class-prior weights",
     allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 991
   });
   const artifact = JSON.parse(JSON.stringify(model.exportArtifact()));
-  assert.equal(artifact.version, "0.6.0");
-  assert.match(artifact.architecture, /posterior-corrected-v3/u);
+  assert.equal(artifact.version, "0.7.0");
+  assert.match(artifact.architecture, /posterior-threshold-calibrated-v4/u);
   const missing = JSON.parse(JSON.stringify(artifact));
   delete missing.training.classLossWeights["event:class-a"];
   assert.throws(() => NarrativeNeuralSequenceEngine.fromArtifact(missing), /Peso de clase ausente o inválido/u);
@@ -634,4 +634,64 @@ test("applies corrected posteriors in both text and recurrent-memory inference",
   const memoryPrediction = model.predictFromMemoryState("event", state, 0);
   assert.equal(memoryPrediction.label, "class-a");
   assert.ok(Math.abs(memoryPrediction.confidence - 0.8) < 1e-12);
+});
+
+
+test("calibrates recall-oriented positive thresholds on calibration data and applies them to both inference paths", () => {
+  const training = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    training.push(example(task + "-train-negative", task, "signal-absent", "train"));
+    training.push(example(task + "-train-positive", task, "signal-present", "train"));
+  }
+  const trained = NarrativeNeuralSequenceEngine.train(training, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 993
+  });
+  const artifact = JSON.parse(JSON.stringify(trained.exportArtifact()));
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    artifact.heads[task].weights = artifact.heads[task].weights.map(() => new Array(artifact.hiddenSize).fill(0));
+    artifact.heads[task].bias = [0, -0.2];
+    artifact.training.classLossWeights[task + ":signal-absent"] = 1;
+    artifact.training.classLossWeights[task + ":signal-present"] = 1;
+    artifact.training.positiveDecisionThresholds[task] = 0.5;
+  }
+  const uncalibrated = NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+  assert.equal(uncalibrated.predict("event", "Neutral text.", 0).label, "signal-absent");
+  const calibration = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    for (let index = 0; index < 10; index += 1) {
+      calibration.push(example(task + "-cal-negative-" + index, task, "signal-absent", "calibration"));
+      calibration.push(example(task + "-cal-positive-" + index, task, "signal-present", "calibration"));
+    }
+  }
+  const calibrated = uncalibrated.calibratePositiveDecisionThresholds(calibration, {
+    beta: 2, minPositiveSupport: 5, thresholds: [0.1, 0.3, 0.5, 0.7, 0.9]
+  });
+  assert.equal(calibrated.report.byTask.event.status, "calibrated");
+  assert.equal(calibrated.report.byTask.event.positiveSupport, 10);
+  assert.equal(calibrated.report.byTask.event.recall, 1);
+  assert.ok(calibrated.report.byTask.event.selectedThreshold < 0.5);
+  const textPrediction = calibrated.engine.predict("event", "Neutral text.", 0);
+  assert.equal(textPrediction.label, "signal-present");
+  const state = calibrated.engine.createInitialMemoryState("es", "es-ES");
+  const memoryPrediction = calibrated.engine.predictFromMemoryState("event", state, 0);
+  assert.equal(memoryPrediction.label, "signal-present");
+});
+
+test("keeps the default threshold when calibration has too few positive examples", () => {
+  const training = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    training.push(example(task + "-train-negative", task, "signal-absent", "train"));
+    training.push(example(task + "-train-positive", task, "signal-present", "train"));
+  }
+  const model = NarrativeNeuralSequenceEngine.train(training, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 994
+  });
+  const calibration = [
+    example("memory-low-support-1", "memory", "signal-present", "calibration"),
+    example("memory-low-support-2", "memory", "signal-absent", "calibration")
+  ];
+  const result = model.calibratePositiveDecisionThresholds(calibration, { minPositiveSupport: 5 });
+  assert.equal(result.report.byTask.memory.status, "low-positive-support");
+  assert.equal(result.report.byTask.memory.selectedThreshold, 0.5);
+  assert.equal(result.engine.exportArtifact().training.positiveDecisionThresholds.memory, 0.5);
 });

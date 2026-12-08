@@ -70,12 +70,13 @@ export function validateNeuralFeedRows(rows,catalogOrPairs) {
     if (!obj(row) || row.schemaVersion!=="data30-neural-feed-example/1.0.0" || !obj(row.example) || !obj(row.evidence) || !obj(row.annotationProvenance)) fail("línea "+line+": envelope/schema/evidence/anotación inválidos.");
     const e=row.example,p=e.provenance,a=row.annotationProvenance,v=row.evidence;
     for (const [value,name] of [[e.id,"id"],[e.text,"text"],[e.label,"label"],[e.language,"language"],[e.variant,"variant"]]) if (!str(value)) fail("línea "+line+": "+name+" vacío/no canónico.");
+    if (name==="text" && value.length>16384) fail("línea "+line+": text supera el límite de 16.384 unidades UTF-16 del motor.");
     if (ids.has(e.id)) fail("línea "+line+": id duplicado."); ids.add(e.id);
     if (!TASKS.includes(e.task)) fail("línea "+line+": tarea no admitida.");
     if (!pairs.has(e.language+"|"+e.variant)) fail("línea "+line+": par idioma-variante no registrado.");
     if (!obj(p) || !ORIGINS.has(p.origin) || !SPLITS.includes(p.split) || p.purpose!==PURPOSE[p.split]) fail("línea "+line+": origen/split/purpose inválido.");
     for (const key of ["sourceId","workId","release","licenseId"]) if (!str(p[key])) fail("línea "+line+": provenance."+key+" ausente.");
-    if (p.origin==="external-corpus") validateExternalRights(row,line);
+    if (p.origin==="external-corpus") { validateExternalRights(row,line); if (e.variant!==e.language) { const r=row.variantReview; if (!obj(r) || r.status!=="approved" || !str(r.reviewerReference) || !/^\\d{4}-\\d{2}-\\d{2}$/u.test(r.reviewedAt??"") || !str(r.method) || !https(r.evidenceUrl)) fail("línea "+line+": revisión exacta de variante ausente o incompleta."); } }
     if (p.origin==="project-original" && p.rightsVerified!==true) fail("línea "+line+": original propio sin derechos declarados.");
     if (p.origin==="synthetic-test" && p.split==="calibration") fail("línea "+line+": datos sintéticos no permitidos en calibración.");
     if (!Number.isSafeInteger(v.start) || !Number.isSafeInteger(v.end) || v.start<0 || v.end<=v.start || v.end>e.text.length || typeof v.text!=="string" || e.text.slice(v.start,v.end)!==v.text) fail("línea "+line+": span de evidencia no coincide con text (offsets UTF-16).");
@@ -88,7 +89,7 @@ export function validateNeuralFeedRows(rows,catalogOrPairs) {
     const old=workSplits.get(p.workId);
     if (old && old!==p.split) fail("línea "+line+": fuga entre particiones para la misma obra.");
     workSplits.set(p.workId,p.split);
-    output[p.split].push(e);
+    output[p.split].push({...e,annotationProvenance:a,...(p.origin==="external-corpus"?{rightsManifest:row.rightsManifest,...(row.variantReview?{variantReview:row.variantReview}:{})}:{})});
     inc(counts.byTask,e.task); inc(counts.byLanguage,e.language); inc(counts.byVariant,e.variant); inc(counts.bySplit,p.split); inc(counts.byOrigin,p.origin);
     inc(counts.byTaskLanguageVariant,JSON.stringify([e.task,e.language,e.variant]));
   }

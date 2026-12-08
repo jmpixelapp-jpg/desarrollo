@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_%281842%29%2FTomo_I&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_%281842%29%2FTomo_I&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general%7Crightsinfo"
           node --input-type=module <<'NODE'
           import { readFile } from 'node:fs/promises';
           const data = JSON.parse(await readFile('/tmp/wikisource-metadata.json','utf8'));

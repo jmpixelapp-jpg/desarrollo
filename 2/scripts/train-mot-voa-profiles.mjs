@@ -92,7 +92,9 @@ export async function trainMotBatch({ input, acquisitionReport, reportOutput }) 
       item.languageTag !== item.baseLanguage || item.languageTagWasExplicit !== false)) {
     throw new Error("MOT produjo un registro fuera de la política CC BY / tag base explícito.");
   }
+  const retrievedAt = new Date().toISOString();
   for (const item of result.accepted) {
+    item.retrievedAt = retrievedAt;
     item.attribution = {
       ...item.attribution,
       dataset: "Multilingual Open Text v1.11",

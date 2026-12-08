@@ -19,6 +19,7 @@ export const NARRATIVE_NEURAL_LABELS = Object.freeze({
 });
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REGISTRY_PATH = resolve(ROOT, "data/external-training-sources/registry.json");
+const RIGHTS_REVIEW_PATH = resolve(ROOT, "data/external-training-sources/mot-neural-rights-review.json");
 const MAX_SOURCE_BYTES = 2_000_000_000;
 const MAX_EXAMPLES = 25_000;
 const ENGINE_TEXT_LIMIT = 16_384;
@@ -56,36 +57,103 @@ async function loadRegistry() {
       !Array.isArray(registry.sources)) fail("El registro de fuentes externas no cumple el contrato.");
   return registry;
 }
-function resolveRights(sourceRecord, registry) {
-  if (!canonical(sourceRecord.datasetId) || !canonical(sourceRecord.datasetVersion)) fail("Falta datasetId/datasetVersion.");
+async function loadMotRightsReview() {
+  const bytes = await readFile(RIGHTS_REVIEW_PATH);
+  let review;
+  try { review = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes)); }
+  catch { fail("El manifiesto de revisión de derechos MOT no es JSON válido."); }
+  if (review?.schemaVersion !== "1.0.0" || review.datasetId !== "mot-voa-news" ||
+      review.release !== "v1.11" || review.licenseId !== "cc-by-4.0" ||
+      !review.reviewedAt || !review.reviewerReference || !review.method ||
+      !isHttps(review.evidenceUrl) || !isRecord(review.permissions) ||
+      review.permissions.training !== true || review.permissions.commercialUse !== true) {
+    fail("El manifiesto de revisión de derechos MOT no cumple el contrato.");
+  }
+  return review;
+}
+function rightsReviewLayer(review, evidenceUrl) {
+  return {
+    status:"approved", reviewerReference:review.reviewerReference,
+    reviewedAt:review.reviewedAt, method:review.method,
+    jurisdiction:review.jurisdiction, evidenceUrl
+  };
+}
+function buildRightsManifest(sourceRecord, entry, review) {
+  if (!canonical(sourceRecord.retrievedAt) || !Number.isFinite(Date.parse(sourceRecord.retrievedAt))) {
+    fail("El registro fuente no conserva fecha de adquisición ISO.");
+  }
+  const checksum = sourceRecord.textSha256 ?? sha256(sourceRecord.text);
+  if (!/^[0-9a-f]{64}$/u.test(checksum)) fail("Checksum SHA-256 de texto fuente inválido.");
+  const textLicense = normalizeLicense(sourceRecord.license);
+  const annotationLicense = "project-owned-internal";
+  const annotationEvidenceUrl = "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/2/docs/DATA30_NEURAL_FEED_ANNOTATION_CONTRACT_2026-12-08.md";
+  const permissions = review.permissions;
+  const reviewEvidence = review.evidenceUrl;
+  const layerReview = rightsReviewLayer(review, reviewEvidence);
+  const attributionText = review.attributionText;
+  const rightsLayers = [
+    {layer:"text",licenseId:textLicense,evidenceUrl:reviewEvidence,rightsReview:layerReview,permissions,
+      attributionRequired:true,attributionText},
+    {layer:"underlying-work",licenseId:textLicense,evidenceUrl:reviewEvidence,rightsReview:layerReview,permissions,
+      attributionRequired:true,attributionText},
+    {layer:"edition",licenseId:textLicense,evidenceUrl:reviewEvidence,rightsReview:layerReview,permissions,
+      attributionRequired:true,attributionText},
+    {layer:"annotation",licenseId:annotationLicense,evidenceUrl:annotationEvidenceUrl,
+      ownershipAttestation:{status:"project-owned",project:"COMPRENSION-30",
+        method:"Assistant-reviewed annotations created under the DATA-30 annotation contract",
+        version:"1.0.0",evidenceUrl:annotationEvidenceUrl},
+      permissions:{...permissions,redistribution:false},attributionRequired:false}
+  ];
+  return {
+    provider:review.provider,title:review.title,authorOrRightsholder:review.authorOrRightsholder,
+    sourceUrl:entry.datasetUrl,release:sourceRecord.datasetVersion,retrievedAt:sourceRecord.retrievedAt,
+    checksumSha256:checksum,textLicenseId:textLicense,annotationLicenseId:annotationLicense,
+    jurisdiction:review.jurisdiction,permissions,
+    privacyReview:{status:"approved",reviewerReference:review.privacyReview.reviewerReference,
+      reviewedAt:review.privacyReview.reviewedAt,evidenceUrl:review.privacyReview.evidenceUrl,
+      method:review.privacyReview.method},
+    retention:review.retention,accessControl:review.accessControl,
+    attributionRequired:true,attributionText,rightsLayers
+  };
+}
+function resolveRights(sourceRecord, registry, rightsReview, annotationReview) {
+  if (sourceRecord.datasetId !== "mot-voa-news" || sourceRecord.datasetVersion !== "v1.11") {
+    fail("La primera versión del feed neuronal solo admite MOT v1.11; cada fuente requiere su propio manifiesto por capas.");
+  }
   const entry = registry.sources.find(item => item.datasetId === sourceRecord.datasetId);
   if (!entry) fail("Fuente no registrada: " + sourceRecord.datasetId);
   const policy = assertArea2ExternalDatasetAllowed(sourceRecord.datasetId, "training", {
     datasetVersion: sourceRecord.datasetVersion
   });
   const actualLicense = normalizeLicense(sourceRecord.license);
-  if (actualLicense === "unknown" || actualLicense !== normalizeLicense(policy.license) ||
-      actualLicense !== normalizeLicense(entry.license)) fail("La licencia del registro no coincide con la aprobación vigente.");
-  const evidenceUrl = sourceRecord.rightsEvidenceUrl ?? entry.rightsEvidenceUrl ??
-    entry.datasetEvidence?.paperUrl ?? entry.datasetUrl;
-  if (!isHttps(evidenceUrl) || !String(entry.status ?? "").startsWith("approved-") ||
-      !isHttps(sourceRecord.sourceUrl)) fail("Derechos, aprobación o URLs HTTPS incompletos.");
+  if (actualLicense !== "cc-by-4.0" || actualLicense !== normalizeLicense(policy.license) ||
+      actualLicense !== normalizeLicense(entry.license) || !String(entry.status ?? "").startsWith("approved-") ||
+      !isHttps(sourceRecord.sourceUrl) || !isHttps(entry.datasetUrl)) {
+    fail("La licencia, aprobación o procedencia MOT no coincide con la política vigente.");
+  }
+  const rightsManifest = buildRightsManifest(sourceRecord,entry,rightsReview);
+  if (annotationReview.reviewedAt !== annotationReview.reviewedAt ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(annotationReview.reviewedAt) ||
+      !isHttps(annotationReview.evidenceUrl)) fail("La revisión de anotación no conserva fecha/evidencia HTTPS.");
   return {
-    origin:"external-corpus", sourceId:sourceRecord.datasetId,
-    release:sourceRecord.datasetVersion, licenseId:actualLicense,
-    rightsVerified:true, rightsEvidenceUrl:evidenceUrl,
-    ...(sourceRecord.jurisdiction ?? entry.jurisdiction
-      ? {jurisdiction:sourceRecord.jurisdiction ?? entry.jurisdiction} : {})
+    provenance:{origin:"external-corpus",sourceId:sourceRecord.datasetId,release:sourceRecord.datasetVersion,
+      licenseId:actualLicense,rightsVerified:true,rightsEvidenceUrl:entry.datasetUrl,
+      jurisdiction:rightsReview.jurisdiction},
+    rightsManifest,
+    annotationProvenance:{status:"weak",method:"assistant-reviewed-v1",licenseId:"project-owned-internal",
+      rightsVerified:true,rightsEvidenceUrl:annotationReview.evidenceUrl,
+      reviewerReference:"assistant",reviewedAt:annotationReview.reviewedAt}
   };
 }
 function validateReview(review) {
   if (!isRecord(review) || review.status !== "accepted" || review.method !== "assistant-reviewed" ||
       review.reviewer !== "assistant" || !Number.isFinite(review.confidence) ||
-      review.confidence < 0.8 || review.confidence > 1 || !canonical(review.rationale)) {
+      review.confidence < 0.8 || review.confidence > 1 || !canonical(review.rationale) ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/u.test(review.reviewedAt ?? "") || !isHttps(review.evidenceUrl)) {
     fail("Se exige revisión aceptada del asistente, confianza >=0.8 y justificación.");
   }
 }
-export function buildNarrativeNeuralExample(sourceRecord, annotation, catalog, registry) {
+export function buildNarrativeNeuralExample(sourceRecord, annotation, catalog, registry, rightsReview) {
   if (!isRecord(sourceRecord) || !isRecord(annotation)) fail("Fuente/anotación deben ser objetos.");
   if (!canonical(sourceRecord.sourceRecordId) || !canonical(sourceRecord.text) ||
       !canonical(sourceRecord.datasetId) || !canonical(sourceRecord.datasetVersion)) fail("Registro fuente incompleto.");
@@ -115,7 +183,7 @@ export function buildNarrativeNeuralExample(sourceRecord, annotation, catalog, r
       sourceRecord.text.slice(evidenceStart,evidenceEnd) !== annotation.evidenceText) fail("Evidencia no coincide con substring/offsets.");
   const split = assignWorkSplit(sourceRecord.datasetId,workId);
   if (annotation.split !== undefined && annotation.split !== split) fail("Partición declarada distinta de la partición determinista por obra.");
-  const rights = resolveRights(sourceRecord,registry);
+  const rights = resolveRights(sourceRecord,registry,rightsReview,annotation.review);
   const compositeWorkId = sourceRecord.datasetId + ":" + workId;
   const id = sha256([sourceRecord.datasetId,sourceRecord.datasetVersion,sourceRecord.sourceRecordId,
     annotation.task,annotation.label,segmentStart,segmentEnd,evidenceStart,evidenceEnd].join("|"));
@@ -124,7 +192,9 @@ export function buildNarrativeNeuralExample(sourceRecord, annotation, catalog, r
       id, task:annotation.task, text:sourceRecord.text.slice(segmentStart,segmentEnd),
       label:annotation.label, language, variant,
       continuity:{continuityId:compositeWorkId,sequenceIndex:annotation.sequenceIndex,sequenceOffset:segmentStart},
-      provenance:{...rights,workId:compositeWorkId,purpose:purposeForSplit(split),split}
+      provenance:{...rights.provenance,workId:compositeWorkId,purpose:purposeForSplit(split),split},
+      rightsManifest:rights.rightsManifest,
+      annotationProvenance:rights.annotationProvenance
     },
     audit:{
       annotationId:annotation.annotationId ?? id, sourceRecordId:sourceRecord.sourceRecordId,
@@ -149,6 +219,7 @@ export async function exportNarrativeNeuralFeed({sourceRecords,annotations,outpu
   }
   const resolvedCatalog=catalog??await loadArea2SourceCorpusTargetCatalog();
   const resolvedRegistry=registry??await loadRegistry();
+  const rightsReview=await loadMotRightsReview();
   const sourceMap=new Map();
   for (const source of sourceRecords) {
     if (!canonical(source.sourceRecordId)||sourceMap.has(source.sourceRecordId)) fail("sourceRecordId ausente/duplicado.");
@@ -162,7 +233,7 @@ export async function exportNarrativeNeuralFeed({sourceRecords,annotations,outpu
     const source=sourceMap.get(annotation.sourceRecordId);
     if (!source) { rejected["source-record-not-found"]=(rejected["source-record-not-found"]??0)+1; continue; }
     try {
-      const item=buildNarrativeNeuralExample(source,annotation,resolvedCatalog,resolvedRegistry);
+      const item=buildNarrativeNeuralExample(source,annotation,resolvedCatalog,resolvedRegistry,rightsReview);
       const prior=workSplits.get(item.audit.workId);
       if (prior&&prior!==item.audit.split) fail("Una obra quedó dividida entre particiones.");
       workSplits.set(item.audit.workId,item.audit.split);

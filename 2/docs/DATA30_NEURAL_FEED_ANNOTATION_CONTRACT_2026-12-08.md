@@ -39,3 +39,9 @@ La configuración recomendada (inputSize 128, hiddenSize 32, 8 épocas) se compr
 `npm --prefix 2 run export:narrative-neural-feed -- --sources .private-training-corpus/mot-voa-news/v1.11/prepared-training.jsonl --annotations .private-training-corpus/assistant-review/annotations.jsonl --output-dir .private-training-corpus/narrative-neural-feed/v1`
 
 La ausencia de anotaciones aceptadas es un bloqueo deliberado: no se fabrican etiquetas narrativas para forzar entrenamiento. Las etiquetas débiles o generadas por reglas deben declararse como tales y mantenerse fuera de conjuntos gold.
+
+
+## Manifiesto de derechos por capas
+
+El exportador externo emite también `rightsManifest` y `annotationProvenance`, compatibles con el contrato estricto del motor: capas text, underlying-work, edition y annotation; permisos, privacidad, retención, acceso, atribución, revisión por capa y attestation de propiedad de las anotaciones del proyecto. La primera versión admite solo MOT v1.11 y exige su manifiesto `mot-neural-rights-review.json`; otras fuentes quedan bloqueadas hasta contar con su propio manifiesto por capas. El manifiesto MOT usa la licencia CC BY 4.0 del release y no hace una afirmación adicional de dominio público por jurisdicción.
+

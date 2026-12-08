@@ -10,6 +10,7 @@ import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-tar
 
 const catalog=await loadArea2SourceCorpusTargetCatalog();
 const registry=JSON.parse(await readFile(new URL("../data/external-training-sources/registry.json",import.meta.url),"utf8"));
+const rightsReview=JSON.parse(await readFile(new URL("../data/external-training-sources/mot-neural-rights-review.json",import.meta.url),"utf8"));
 const textA="Η Μαρία είπε: «Θα επιστρέψω αύριο».";
 const textB="Η πόλη ήταν ήσυχη εκείνο το πρωί.";
 function findWork(prefix,split) {
@@ -19,7 +20,7 @@ function findWork(prefix,split) {
 function sourceRecord(id,text,workId) {
   return {sourceRecordId:id,datasetId:"mot-voa-news",datasetVersion:"v1.11",
     baseLanguage:"el",languageTag:"el",language:"el",license:"cc-by-4.0",
-    sourceUrl:"https://www.example.com/article/"+id,text,workId};
+    sourceUrl:"https://www.example.com/article/"+id,text,textSha256:undefined,retrievedAt:"2026-12-08T06:00:00.000Z",workId};
 }
 function annotation(source,label,evidenceText,workId) {
   const evidenceStart=source.text.indexOf(evidenceText);
@@ -27,7 +28,8 @@ function annotation(source,label,evidenceText,workId) {
     workId,sequenceIndex:0,segmentStart:0,segmentEnd:source.text.length,
     evidenceStart,evidenceEnd:evidenceStart+evidenceText.length,evidenceText,
     review:{status:"accepted",method:"assistant-reviewed",reviewer:"assistant",confidence:0.95,
-      rationale:"La evidencia textual citada coincide exactamente con el fragmento y sustenta la etiqueta."}};
+      rationale:"La evidencia textual citada coincide exactamente con el fragmento y sustenta la etiqueta.",
+      reviewedAt:"2026-12-08",evidenceUrl:"https://github.com/jmpixelapp-jpg/desarrollo/blob/main/2/docs/DATA30_NEURAL_FEED_ANNOTATION_CONTRACT_2026-12-08.md"}};
 }
 
 test("declares the eight engine tasks and bounded label vocabularies",()=>{
@@ -38,11 +40,15 @@ test("declares the eight engine tasks and bounded label vocabularies",()=>{
 
 test("builds an engine-compatible external example with verified rights and deterministic work split",()=>{
   const work=findWork("work-a","train"),source=sourceRecord("mot-test-a",textA,work);
-  const built=buildNarrativeNeuralExample(source,annotation(source,"direct-dialogue","«Θα επιστρέψω αύριο»",work),catalog,registry);
+  const built=buildNarrativeNeuralExample(source,annotation(source,"direct-dialogue","«Θα επιστρέψω αύριο»",work),catalog,registry,rightsReview);
   assert.equal(built.example.task,"dialogue");
   assert.equal(built.example.provenance.origin,"external-corpus");
   assert.equal(built.example.provenance.rightsVerified,true);
   assert.equal(built.example.provenance.split,"train");
+  assert.equal(built.example.rightsManifest.textLicenseId,built.example.provenance.licenseId);
+  assert.equal(built.example.rightsManifest.annotationLicenseId,built.example.annotationProvenance.licenseId);
+  assert.equal(built.example.annotationProvenance.status,"weak");
+  assert.equal(built.example.rightsManifest.rightsLayers.length,4);
   assert.equal(built.example.continuity.continuityId,"mot-voa-news:"+work);
 });
 
@@ -74,15 +80,15 @@ test("exports separate private train/calibration/test feeds and excludes evidenc
 test("rejects non-assistant review, low confidence, wrong variant, unsupported label and false evidence",()=>{
   const work=findWork("invalid","train"),source=sourceRecord("mot-invalid",textA,work);
   const base=annotation(source,"direct-dialogue","«Θα επιστρέψω αύριο»",work);
-  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,review:{...base.review,reviewer:"human"}},catalog,registry));
-  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,review:{...base.review,confidence:0.4}},catalog,registry));
-  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,variant:"el-XX"},catalog,registry));
-  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,evidenceText:"texto inventado"},catalog,registry));
-  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,label:"invented-label"},catalog,registry));
+  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,review:{...base.review,reviewer:"human"}},catalog,registry,rightsReview));
+  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,review:{...base.review,confidence:0.4}},catalog,registry,rightsReview));
+  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,variant:"el-XX"},catalog,registry,rightsReview));
+  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,evidenceText:"texto inventado"},catalog,registry,rightsReview));
+  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,label:"invented-label"},catalog,registry,rightsReview));
 });
 
 test("rejects a partition override that would split a work across train/calibration/test",()=>{
   const work=findWork("single-work","train"),source=sourceRecord("mot-split",textA,work);
   const base=annotation(source,"direct-dialogue","«Θα επιστρέψω αύριο»",work);
-  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,split:"test"},catalog,registry));
+  assert.throws(()=>buildNarrativeNeuralExample(source,{...base,split:"test"},catalog,registry,rightsReview));
 });

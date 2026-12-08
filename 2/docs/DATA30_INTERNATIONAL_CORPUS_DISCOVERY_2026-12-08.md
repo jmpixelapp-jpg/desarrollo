@@ -32,10 +32,20 @@ La ficha consultada declara 2,48 millones de párrafos, 351 valores de idioma, 1
 
 No se debe usar como corpus de comprensión narrativa ni convertir las etiquetas de identificación de idioma en etiquetas narrativas.
 
+## Resultado 4 — PleIAs Common Corpus (candidato prioritario, ingestión bloqueada hasta auditoría)
+
+Ficha oficial: https://huggingface.co/datasets/PleIAs/common_corpus
+
+La ficha consultada declara 2.267.302.720.836 tokens, múltiples familias documentales (libros, prensa, artículos científicos, documentos gubernamentales y legales, código y patrimonio cultural), metadatos de procedencia por documento y 33 idiomas con más de mil millones de tokens. La colección contiene documentos de dominio público y licencias abiertas variadas; la licencia no debe tratarse como uniforme para todo el conjunto. La ficha indica que para la mayoría de documentos está disponible la URL de origen y que los campos incluyen licencia, fecha, título, creador, idioma y texto.
+
+**Decisión:** fuente de máxima prioridad para ampliar escala multilingüe, pero no importar en bloque ni saltar el control de derechos. Solo admitir documentos con licencia exacta permitida por la política DATA-30 y metadatos suficientes para conservar atribución, origen, título, creador, fecha, idioma e identificador. Excluir licencias NC/ND/SA no aprobadas, desconocidas, metadatos incompletos y documentos sin procedencia verificable. La autorización declarada a nivel de dataset no sustituye la comprobación por documento. El importador existente de Common Corpus permanece sujeto a su bloqueo de política; esta nota no lo elude ni modifica reglas de la carpeta 1.
+
+La colección puede servir para adquisición de texto multilingüe y, tras segmentación conservadora, para preentrenamiento/continuación de modelos de superficie. No convierte automáticamente sus documentos en ejemplos supervisados de comprensión narrativa. Mantener evaluación por documento y por idioma; no inferir las 97 variantes desde etiquetas de idioma base.
+
 ## Impacto y siguiente acción
 
 - La búsqueda internacional no se limita a Brasil ni a una sola plataforma.
-- BYOB se deriva a auditoría de manifiestos/obras antes de cualquier descarga o entrenamiento.
+- BYOB se deriva a auditoría de manifiestos/obras antes de cualquier descarga o entrenamiento.\n- Common Corpus queda como candidato de alta prioridad, pero sin ingestión masiva hasta superar la auditoría documental y el control de política ya existente.
 - FLORES+ queda restringido a evaluación; no se utiliza para entrenar.\n- CommonLingua queda como candidato de identificación lingüística auxiliar sujeto a filtrado de licencia por fila; no se usa como gold narrativo.
 - MASSIVE continúa como fuente auxiliar CC BY 4.0 para intención/escenario/slots en sus 29 locales exactos.
 - Wikisource continúa con pin de revisión y evaluación de derechos por obra y jurisdicción; la preparación en staging no equivale a certificación legal independiente.
@@ -43,6 +53,6 @@ No se debe usar como corpus de comprensión narrativa ni convertir las etiquetas
 
 ## Fuentes consultadas
 
-- BYOB Public-Domain Book Corpus, ficha y licencia: https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
+- PleIAs Common Corpus, ficha, escala y procedencia documental: https://huggingface.co/datasets/PleIAs/common_corpus\n- BYOB Public-Domain Book Corpus, ficha y licencia: https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
 - FLORES+ Dataset Card, versión, cobertura, licencia y usos: https://huggingface.co/datasets/openlanguagedata/flores_plus
 - Wikisource API y licencia dual de las transcripciones: https://enterprise.wikimedia.com/project-data/wikisource-api/

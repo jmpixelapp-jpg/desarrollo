@@ -40,6 +40,8 @@ jobs:
           node-version: "22.13"
       - name: Verify source-intake unit tests
         run: node --test tests/acquire-massive-1.1-auxiliary.test.mjs
+      - name: Test auxiliary neural head feature extraction
+        run: node --test tests/train-massive-intent-neural-head.test.mjs
       - name: Download public MASSIVE 1.1, prepare exact 29 locales and verify annotations
         run: npm run acquire:massive-1.1
       - name: Train auxiliary neural intent head on the real train split
@@ -60,7 +62,7 @@ jobs:
           if (neural.status !== 'trained-from-real-public-supervised-data' || neural.trainingExamples !== report.counts.bySplit.train || neural.test.examples !== report.counts.bySplit.test || model.size <= 0 || neural.testSetUsedForOptimization !== false) throw new Error('Neural training or held-out test verification failed');
           console.log(JSON.stringify({status:report.status,records:report.counts.total,locales:report.targetExactLocaleCount,baseLanguages:report.targetBaseLanguageCount,bytes:prepared.size,sourceSha256:report.sourceArchiveSha256,license:report.license,neuralTrainingExamples:neural.trainingExamples,validationAccuracy:neural.validation.accuracy,testAccuracy:neural.test.accuracy,testMacroF1:neural.test.macroF1,modelBytes:model.size},null,2));
           NODE
-      - name: Publish aggregate-only report
+      - name: Publish aggregate report and attributed neural model
         uses: actions/upload-artifact@v4
         with:
           name: data30-massive-1.1-aggregate-report

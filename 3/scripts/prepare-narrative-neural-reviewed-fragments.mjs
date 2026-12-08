@@ -164,6 +164,8 @@ export async function runReviewedFragmentsPreparation({inputPath,sequenceManifes
   const [input,manifestFile,output,reportFile]=await Promise.all([privateInput(inputPath,"Fragmentos DATA-30"),
     privateInput(sequenceManifestPath,"Manifiesto DATA-30"),privateOutput(outputPath,"Paquete neuronal"),privateOutput(reportPath,"Informe")]);
   if(new Set([input,manifestFile,output,reportFile]).size!==4)throw new TypeError("Las rutas deben ser distintas.");
+  const [inputInfo,manifestInfo]=await Promise.all([lstat(input),lstat(manifestFile)]);
+  if(inputInfo.size>512*1024*1024||manifestInfo.size>64*1024*1024)throw new RangeError("Los fragmentos superan 512 MiB o el manifiesto supera 64 MiB.");
   const [source,manifestText]=await Promise.all([readFile(input),readFile(manifestFile)]);
   const records=parseJsonl(new TextDecoder("utf-8",{fatal:true}).decode(source));
   const manifest=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(manifestText));

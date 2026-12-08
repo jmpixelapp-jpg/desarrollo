@@ -107,7 +107,9 @@ async function assertOutsideRepository(filename, label) {
 
 function romanToInteger(value) {
   const values = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
-  const upper = value.toUpperCase();
+  const normalized = String(value).replace(/[٠-٩]/gu, digit => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/gu, digit => String(digit.charCodeAt(0) - 0x06f0));
+  const upper = normalized.toUpperCase();
   if (/^\d+$/u.test(upper)) return Number(upper);
   let total = 0;
   for (let index = 0; index < upper.length; index += 1) {
@@ -120,11 +122,12 @@ function romanToInteger(value) {
 }
 function deriveWorkSequence(record) {
   const title = record.title.normalize("NFC");
-  const chapterPattern = /,\s*(?:cap[ií]tulo|chapter|chapitre|capitolo|kapitola|розділ)\s+([IVXLCDM]+|\d+)/iu;
-  const volumePattern = /,\s*(?:tomo|volume|volumen|band|том)\s+([IVXLCDM]+|\d+)/iu;
-  const marker = title.match(chapterPattern) ?? title.match(volumePattern);
+  const chapterPattern = /[,،]\s*(?:cap[ií]tulo|chapter|chapitre|capitolo|kapitola|kapitel|hoofdstuk|luku|κεφάλαιο|अध्याय|bab|bölüm|розділ|глава|rozdział|capitol|الفصل|فصل|باب)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
+  const cjkChapterPattern = /(?:第|제)\s*([0-9]+)\s*(?:章|장)/u;
+  const volumePattern = /[,،]\s*(?:tomo|volume|volumen|band|том)\s+([IVXLCDM]+|[0-9٠-٩۰-۹]+)/iu;
+  const marker = title.match(chapterPattern) ?? title.match(cjkChapterPattern) ?? title.match(volumePattern);
   const workTitle = (marker ? title.replace(marker[0], "") : title)
-    .replace(/\s+/gu, " ").replace(/[,:;]\s*$/u, "").trim();
+    .replace(/\s+/gu, " ").replace(/[,:;،]\s*$/u, "").trim();
   const sequenceIndex = marker ? romanToInteger(marker[1]) : 0;
   if (!workTitle || !Number.isSafeInteger(sequenceIndex) || sequenceIndex < 0) {
     fail("título sin identidad de obra o secuencia reconocible.");

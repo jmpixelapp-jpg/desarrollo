@@ -141,6 +141,18 @@ test("Wikisource transport blocks cross-origin and insecure redirects", async ()
   }
 });
 
+
+test("Wikisource requests identify the API client using Api-User-Agent", async () => {
+  const calls = [];
+  await fetchWikisourceResponse(async (url, options) => {
+    calls.push({ url, options });
+    return { status: 200, ok: true, url, headers: { get() { return "application/json"; } } };
+  }, "https://es.wikisource.org/w/rest.php/v1/page/Test/bare", {
+    headers: { "api-user-agent": "MotorLiterario-DATA-148/0.3.1" }
+  }, "metadata", { maxAttempts: 1, retryDelayMs: 0 });
+  assert.equal(calls[0].options.headers["api-user-agent"], "MotorLiterario-DATA-148/0.3.1");
+});
+
 test("DATA-148 supports an isolated private output root outside the repository", () => {
   assert.equal(resolveWikisourcePrivateOutputRoot(undefined, "/workspace/repo"), DEFAULT_PRIVATE_ROOT);
   assert.equal(resolveWikisourcePrivateOutputRoot("/tmp/wikisource-private", "/workspace/repo"), "/tmp/wikisource-private");

@@ -59,8 +59,8 @@ test("checks generation for every requested language and exact locale without re
   });
   assert.equal(Object.keys(coverage.byLanguage).length, 4);
   assert.equal(Object.keys(coverage.byVariant).length, 6);
-  assert.ok(Object.values(coverage.byLanguage).every(item => item.trained && item.generated));
-  assert.ok(Object.values(coverage.byVariant).every(item => item.trained && item.generated));
+  assert.ok(Object.values(coverage.byLanguage).every(item => item.trained && item.trainingSamples > 0 && item.generated));
+  assert.ok(Object.values(coverage.byVariant).every(item => item.trained && item.trainingSamples > 0 && item.generated));
   assert.equal(JSON.stringify(coverage).includes("La niña"), false);
 });
 

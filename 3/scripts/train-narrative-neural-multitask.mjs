@@ -136,7 +136,10 @@ const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
   const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
-  const calibratedCandidate=candidate.calibrateDecisionThresholds(calibrationSupported);
+  const calibratedCandidate=candidate.calibrateDecisionThresholds(
+    calibrationSupported,
+    training.filter(example=>example.provenance.origin==="project-original")
+  );
   const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
@@ -278,7 +281,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task positive F2 primary (0.55) + macro-F1 safeguard (0.25) + balanced-accuracy safeguard (0.20); reject thresholds with negative-class recall below 0.20; ties prefer macro-F1, balance, F2 and precision",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task prior-adjusted positive F2 primary (0.55) + macro-F1 safeguard (0.25) + balanced-accuracy safeguard (0.20); calibration class weights restore DATA-77 train-only class prevalence; reject thresholds with negative-class recall below 0.20",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,

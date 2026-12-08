@@ -39,9 +39,9 @@ test("fails closed when even one target locale variant is missing", () => {
 test("rejects locale-task-class support coming from only one independent work", () => {
   const rows = rowsForAllLocales();
   const index = rows.findIndex(row => row.language === "es" && row.variant === "es-ES" &&
-    row.task === "memory" && row.relationLabel === "present" && row.provenance.workId.endsWith("-1"));
+    row.task === "causal" && row.relationLabel === "present" && row.provenance.workId.endsWith("-1"));
   rows.splice(index, 1);
   const report = auditTargetLocaleCoverage(rows, "calibration");
   assert.equal(report.complete, false);
-  assert.ok(report.failures.some(failure => failure.startsWith("es/es-ES/memory/present: soporte de 1 obras")));
+  assert.ok(report.failures.some(failure => failure.startsWith("es/es-ES/causal/present: soporte de 1 obras")));
 });

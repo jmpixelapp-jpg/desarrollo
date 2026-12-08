@@ -167,8 +167,14 @@ async function main(){
    const body=output[split].map(row=>JSON.stringify(row)).join("\n")+(output[split].length?"\n":"");
    await writeFile(join(OUT,split+".jsonl"),body,{mode:0o600});
   }
+  const coveredBaseLanguages=[...groups.keys()].sort();
+  const missingBaseLanguages=[...allowed].filter(tag=>!groups.has(tag)).sort();
+  const coveragePercent=Number((coveredBaseLanguages.length/allowed.size*100).toFixed(2));
+  const unmappedRows=Object.values(unmappedCodes).reduce((sum,count)=>sum+count,0);
   const manifest={
    status:"TATOEBA_CC0_ORIGINAL_SENTENCES_ACQUIRED",
+   coverageStatus:missingBaseLanguages.length===0?"COMPLETE_BASE_LANGUAGE_COVERAGE":"PARTIAL_BASE_LANGUAGE_COVERAGE",
+   coverage:{requiredBaseLanguages:allowed.size,coveredBaseLanguages:coveredBaseLanguages.length,missingBaseLanguages,coveragePercent,requiredRegionalVariants:catalog.targetVariantCount,regionalVariantsInferred:false},
    source:"Official Tatoeba CC0-only weekly export",
    indexUrl:INDEX_URL,archiveUrl:ARCHIVE_URL,archiveFile:"sentences_CC0.tar.bz2",
    extractedFile:EXPORT_NAME,archiveBytes:archive.length,archiveSha256:archiveSha,
@@ -176,7 +182,7 @@ async function main(){
    rightsBasis:"CC0-1.0",
    rightsEvidence:["https://tatoeba.org/en/downloads","https://en.wiki.tatoeba.org/articles/show/cc0-contributions"],
    cc0Scope:"Original sentences only; translations are not used; no audio or contributor metadata is used.",
-   sourceRows,headerRows,acceptedOriginalSentences:selected.length,rejectedRows,duplicateRows,
+   sourceRows,headerRows,acceptedOriginalSentences:selected.length,rejectedRows,duplicateRows,unmappedRows,unmappedIso6393CodeCount:Object.keys(unmappedCodes).length,
    baseLanguagesRepresented:[...groups.keys()].sort(),baseLanguageCount:groups.size,
    missingBaseLanguages:[...allowed].filter(tag=>!groups.has(tag)).sort(),
    sentenceCountsByBaseLanguage:languageCounts,unmappedIso6393Codes:unmappedCodes,

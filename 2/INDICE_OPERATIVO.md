@@ -1,3 +1,9 @@
+- [DATA-251 — límites de latencia y reintentos Wikidata](docs/DATA_251_WIKIDATA_ACQUISITION_LATENCY_AND_RETRY_CONTROL.md)
+- [DATA-247 — Wikidata estructurado y diversidad morfológica](docs/DATA_247_WIKIDATA_STRUCTURED_AND_LEXEME_DIVERSITY.md)
+- [DATA-246 — auditoría del corpus paralelo de Naciones Unidas](docs/DATA_246_UN_PARALLEL_CORPUS_IMPORT_AUDIT.md)
+- [DATA-245 — auditoría de cobertura Wikidata Lexemes CC0](docs/DATA_245_WIKIDATA_LEXEME_COVERAGE_AUDIT.md)
+- [DATA-244 — auditoría de cobertura Tatoeba y PleIAs](docs/DATA_244_TATOEBA_AND_PLEIAS_COVERAGE_AUDIT.md)
+- [DATA-243 — espera robusta de artefactos de adquisición](docs/DATA_243_SOURCE_ARTIFACT_READINESS_WAIT.md)
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

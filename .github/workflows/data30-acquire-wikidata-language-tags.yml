@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/data30-neural-engine-main-20261206
+      - fix/data30-source-artifact-readiness-wait-20261208
     paths:
       - "2/scripts/acquire-wikidata-exact-language-tags.mjs"
       - "2/scripts/source-corpus-target-catalog.mjs"
@@ -14,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: data30-wikidata-exact-language-tags-v2
+  group: data30-wikidata-exact-language-tags-v5
   cancel-in-progress: false
 jobs:
   acquire:

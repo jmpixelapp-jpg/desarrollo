@@ -1,3 +1,104 @@
+## 2026-12-08 — Verificación de adquisición exact-tag por subconsultas
+
+- Nueva ejecución [47984103502](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47984103502) usa el query por subconsultas y límite independiente por tag. La suite de tests pasó; consulta WDQS en curso.
+- La adquisición Lexemes con dos workers [47983824617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983824617) superó syntax-check y sigue adquiriendo shards.
+- El entrenamiento conjunto [47983525382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983525382) sigue en la compuerta de los cinco artefactos obligatorios; aún no entrena.
+
+## 2026-12-08 — DATA-252: presupuesto independiente por etiqueta BCP-47
+
+- Corregido el muestreo exact-tag: cada tag ahora usa su propia subconsulta SPARQL con límite de diez resultados y unión `UNION`, evitando que etiquetas base consuman el cupo global y dejen sin muestra a las variantes regionales.
+- Tests verifican un límite por cada tag y las uniones esperadas. Nueva ejecución tras el cambio: [47984090666](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47984090666), pendiente de runner al registrar.
+- La cobertura seguirá dependiendo de que Wikidata contenga etiquetas exactas; no se inferirán variantes.
+- Informe actualizado: [DATA-251](docs/DATA_251_WIKIDATA_ACQUISITION_LATENCY_AND_RETRY_CONTROL.md).
+
+## 2026-12-08 — DATA-251: límites de latencia y paralelismo WDQS
+
+- Wikidata Lexemes ahora consulta dos idiomas en paralelo, con timeout de 25 s, tres intentos y backoff acotado; persiste cada shard y serializa las escrituras del manifiesto. Mantiene hasta 300 entradas únicas y 1.500 filas por idioma, con métricas de diversidad por split. Syntax-check pasó en [47983824617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983824617), adquisición en curso.
+- Etiquetas exactas BCP-47 reducidas a 20 s y tres intentos por consulta; grupo de concurrencia v4. Nueva ejecución [47983870629](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983870629), pendiente de runner.
+- Preentrenamiento conjunto [47983525382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983525382) superó la suite completa y espera los cinco artefactos base; no ha comenzado entrenamiento.
+- Informe: [DATA-251](docs/DATA_251_WIKIDATA_ACQUISITION_LATENCY_AND_RETRY_CONTROL.md).
+
+## 2026-12-08 — DATA-250: corrección de regresión en test BCP-47
+
+- La suite de la primera ejecución conjunta [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) ejecutó 1.340 pruebas: 1.339 pasaron y el módulo de test BCP-47 falló al importarse. La segunda ejecución [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104) identificó la causa concreta: expresiones regulares SPARQL mal escapadas (`SyntaxError: Invalid regular expression`).
+- Sustituidas por aserciones de cadenas literales en [el test BCP-47](tests/acquire-wikidata-exact-language-tags.test.mjs), manteniendo comprobación de tags exactos, límite y ausencia de join de descripciones. Commits de corrección: `33bb65b784b56b5b3d2c225a60b17552f756ef6a` y `0dd3a27ffa992415a9c66a185571a8aec29420ae`.
+- También se eliminó la referencia residual a descripciones en la procedencia de los registros y se alineó el manifiesto a etiquetas RDF únicamente (`4e3a4c1429d5b4c95bbd1980917b8ab6b2cd21f6`, `2700b17af03a6ea9dc9ef027f916e8f23f4c70a5`).
+- La suite corregida aún debe demostrar éxito en la ejecución posterior al último commit. No se afirma que el entrenamiento conjunto haya comenzado.
+- Informe: [DATA-247](docs/DATA_247_WIKIDATA_STRUCTURED_AND_LEXEME_DIVERSITY.md).
+
+## 2026-12-08 — Lanzamiento de preentrenamiento conjunto actualizado
+
+- Liberada la cola antigua del workflow conjunto cambiando su grupo de concurrencia a v3; la ejecución nueva [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) ya está activa.
+- Ha superado checkout inicial y está preparada para verificar scripts/tests; después espera los cinco artefactos base y solo entonces construirá/auditará el dataset mixto y entrenará los nueve objetivos.
+- UN [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465), Tatoeba [47982514100](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514100) y PleIAs [47982514198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514198) completaron adquisición; la auditoría UN pasó. Wikidata Lexemes diversificado [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485) y etiquetas BCP-47 optimizadas [47982561125](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982561125) siguen adquiriendo.
+- No se declara todavía entrenamiento completado: la ejecución conjunta está en espera de las fuentes obligatorias.
+
+## 2026-12-08 — Validación final del importador UN
+
+- La nueva ejecución [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465) terminó correctamente. Pasaron adquisición, importación, auditoría de las 60.000 filas, checksum, 30 direcciones y aislamiento de evaluación; artefacto publicado.
+- La auditoría del artefacto descargado también se ejecutó localmente y pasó.
+
+## 2026-12-08 — Actualización de auditorías y optimización de adquisición
+
+- Revalidado Tatoeba [47982514100](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514100): 86.963 originales, 20/30 idiomas, 10 ausentes, 295.329 train / 16.912 dev / 16.409 test; se mantienen los límites de tareas machine-derived y sin inferir variantes.
+- Revalidado PleIAs [47982514198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514198): 18 documentos Public Domain del shard fijado, solo alemán; ejemplos débiles separados de anotaciones source-annotated.
+- Ejecutado el nuevo auditor UN contra el artefacto descargado: 60.000 ejemplos, 30 direcciones, 2.000 por dirección, SHA-256 correcto y sin contaminación de dev/test. Workflow con auditor integrado: [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465), todavía en curso.
+- Detectada y corregida baja diversidad de Wikidata Lexemes: antes 11.579 filas pero solo 1.208 entradas únicas. Ahora la consulta elige hasta 300 entradas distintas por idioma antes de recuperar formas/features, y valida los conteos únicos por split. Ejecución: [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485), en curso.
+- Simplificada la adquisición de etiquetas BCP-47: se eliminó el join opcional de descripciones y se redujo el límite a diez etiquetas por tag; el workflow pasa a grupo de concurrencia v3 para no quedar detrás de la consulta antigua. Ejecución nueva: [47982514138](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514138), pendiente.
+- Informes actualizados: DATA-244, DATA-246 y DATA-247.
+
+## 2026-12-08 — DATA-247: auditoría Wikidata y corrección de diversidad léxica
+
+- Wikidata estructurado: 870 relaciones CC0, 748/67/55 en train/dev/test, 29 idiomas con datos; noruego falló por timeout. Son relaciones estructuradas, no comprensión contextual.
+- Lexemes anterior: 11.579 filas, 27/30 idiomas, pero solo 1.208 IDs de entrada léxica únicos; la consulta `LIMIT 500` sesgaba el conjunto hacia múltiples formas de pocas entradas.
+- Corregida consulta: seleccionar hasta 300 entradas léxicas únicas por idioma y luego obtener formas/features (hasta 1.500 filas); manifiesto guarda entradas únicas por split/idioma y el workflow recalcula conteos para verificarlo.
+- Nueva adquisición con muestreo diversificado: [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485), en ejecución al registrar.
+- Informe: [DATA-247](docs/DATA_247_WIKIDATA_STRUCTURED_AND_LEXEME_DIVERSITY.md).
+
+## 2026-12-08 — DATA-246: adquisición y auditoría UN Parallel Corpus
+
+- Adquisición oficial completada: 11.365.709 filas alineadas observadas; muestra reproducible de 2.000 filas; 60.000 ejemplos source-annotated en las 30 direcciones de traducción entre ar/en/es/fr/ru/zh (2.000 por dirección).
+- Inspeccionado artefacto descargado: train JSONL de 79.865.220 bytes, SHA-256 `d4bb0450ef60a4fb12860931ae6b4af5b0b96696740ff87fbd98b64bb757f30a`. Los test/dev oficiales permanecen separados y no se importan.
+- Añadido auditor automatizado de 60.000 filas, balance por dirección, procedencia PD, SHA-256, duplicados, supervisión y aislamiento de evaluación; integrado antes de publicar el artefacto.
+- Límites: solo seis idiomas base; no cubre las 97 variantes ni tareas distintas de traducción. Aún no se afirma entrenamiento conjunto.
+- Informe: [DATA-246](docs/DATA_246_UN_PARALLEL_CORPUS_IMPORT_AUDIT.md). Ejecución de adquisición original: [47981185265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981185265).
+
+## 2026-12-08 — DATA-245: auditoría Wikidata Lexemes CC0
+
+- Inspeccionado artefacto real: 11.579 filas (10.137 train, 686 dev, 756 test); 27/30 idiomas con al menos una fila (90 %), tres sin filas: `hi`, `ur`, `no`. Tope de 500 por idioma; los splits de algunos idiomas son insuficientes.
+- Detectado que `completedLanguages` representaba consultas completadas, no cobertura real. Corregido el manifiesto para separar idiomas consultados, idiomas con datos, ausentes, porcentaje y contrato 30/97 sin inferir variantes. Estado completo solo si los 30 tienen filas.
+- Nueva ejecución: [47981834914](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981834914), pendiente al momento del registro.
+- Informe: [DATA-245](docs/DATA_245_WIKIDATA_LEXEME_COVERAGE_AUDIT.md).
+
+## 2026-12-08 — Corrección CI DATA-244
+
+- La validación del manifiesto Tatoeba falló por un `\\n` literal en el bloque Node inline del workflow; la adquisición y la creación del manifiesto sí habían terminado. Se corrigió a un salto de línea real en el commit `0cdc6f97b57b7976c033bfe7c6e851e98e7229ef`.
+- La causa y corrección quedaron documentadas en `docs/DATA_244_TATOEBA_AND_PLEIAS_COVERAGE_AUDIT.md`. Pendiente verificar la siguiente ejecución CI antes de dar por validada la corrección.
+
+## 2026-12-08 — DATA-244: auditoría real de cobertura Tatoeba y PleIAs
+
+- Descargado e inspeccionado el artefacto Tatoeba CC0 de 17.241.180 bytes comprimidos: 86.963 oraciones originales aceptadas, 20/30 idiomas base, 10 ausentes; sin traducciones ni variantes regionales inferidas. Se detectó fuerte desbalance y 475.352 filas ISO 639-3 fuera del mapeo del proyecto, no reasignadas.
+- Descargado e inspeccionado el artefacto PleIAs: un shard fijado, 18 documentos de dominio público, solo alemán, 291 ejemplos derivados en train/dev/test. No se extrapola al dataset completo.
+- Se actualizó el importador Tatoeba para declarar cobertura COMPLETE/PARTIAL, porcentaje 30 idiomas, diez ausentes y contrato 97 variantes sin inferencia; el workflow verifica e imprime estos campos.
+- Corrección de importador y workflow en CI: [47981484340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981484340). Preentrenamiento disparado por el commit: [47981484305](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981484305). Pendientes al registrar.
+- Informe completo: [DATA-244](docs/DATA_244_TATOEBA_AND_PLEIAS_COVERAGE_AUDIT.md).
+- Próximo: inspeccionar artefactos UN/Wikidata/Lexemes, completar idiomas ausentes con fuentes compatibles, integrar solo tras auditoría y entrenar con evaluación held-out. No se afirma cobertura completa ni nuevo entrenamiento.
+
+## 2026-12-08 — DATA-243: reducción de consultas Wikidata y control de falso éxito
+
+- La ejecución histórica `47760524724` confirmó timeouts, HTTP 502 y HTTP 429 en las consultas SPARQL exactas. El gate de workflow detectó que no había filas train, aunque el importador había escrito un estado de adquisición completada; se corrigió para no publicar éxito vacío.
+- El importador agrupa los tags exactos por idioma base (hasta 30 consultas en lugar de 97), conserva el matching literal `xml:lang`, aplica límite por tag, reintentos con backoff y timeout renovado.
+- Se añadieron pruebas para `VALUES` de tags exactos y límite de respuesta. El workflow de adquisición ahora se ejecuta también en la rama aislada para validación.
+- Nueva adquisición real [47981070947](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47981070947) en ejecución al registrar esta entrada; no se contabiliza todavía ningún corpus nuevo.
+
+## 2026-12-08 — DATA-243: corrección del gate de artefactos de adquisición
+
+- Se diagnosticó la ejecución `47760863727`: las 1.342 pruebas del Área 2 pasaron; el trabajo falló antes de construir datos/entrenar por ausencia de ejecución exitosa o activa del workflow de etiquetas exactas de Wikidata.
+- Se corrigió el gate del workflow de preentrenamiento: espera de forma acotada si la fuente todavía no inició y mantiene fallo rápido con ID/conclusión si una ejecución terminó sin éxito.
+- La corrección está aislada en `fix/data30-source-artifact-readiness-wait-20261208`, PR [#517](https://github.com/jmpixelapp-jpg/desarrollo/pull/517), sin tocar `main` ni ramas de otros colaboradores.
+- CI de la corrección [47980737839](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47980737839) en ejecución al registrar esta entrada.
+- No se afirma nueva adquisición, construcción de dataset ni entrenamiento. Próximo paso: verificar CI, resolver cualquier adquisición fuente fallida/ausente, y solo entonces ejecutar construcción, auditoría y entrenamiento de los nueve objetivos.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

@@ -6,15 +6,17 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/index.js";
 
-function metrics(values, accuracy = 0.8, balanced = values, f1 = values) {
+function metrics(values, accuracy = 0.8, balanced = undefined, f1 = undefined) {
+  const balancedValues = balanced ?? values;
+  const f1Values = f1 ?? values;
   return {
     accuracy,
     byTask: Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map((task, index) => [
       task, {
         examples: index === 0 ? 1000 : 10,
         accuracy: values[index],
-        balancedAccuracy: balanced[index],
-        macroF1: f1[index]
+        balancedAccuracy: balancedValues[index],
+        macroF1: f1Values[index]
       }
     ]))
   };

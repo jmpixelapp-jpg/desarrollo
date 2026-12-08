@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.3" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 12 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -598,6 +598,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isFinite(artifact.training.posteriorCorrectionStrength) &&
       artifact.training.posteriorCorrectionStrength >= 0 && artifact.training.posteriorCorrectionStrength <= 1,
       "Fuerza de corrección posterior ausente o inválida en el checkpoint.");
+    invariant(artifact.training.inferencePosteriorCorrection === "subtract-scaled-log-class-loss-weight",
+      "Método de corrección posterior desconocido en el checkpoint.");
     for(const [task,head] of Object.entries(artifact.heads)){
       for(const label of head.labels){
         const weight=artifact.training.classLossWeights[task+":"+label];
@@ -816,8 +818,8 @@ export class NarrativeNeuralSequenceEngine {
   ):NarrativeNeuralSequenceEngine{
     invariant(Number.isFinite(strength)&&strength>=0&&strength<=1,
       "Fuerza de corrección posterior inválida.");
-    invariant(Array.isArray(trainingExamples)&&trainingExamples.length>0,
-      "Se requieren ejemplos de entrenamiento para recalcular sus métricas.");
+    invariant(Array.isArray(trainingExamples)&&trainingExamples.length===this.#artifact.training.examplesSeen,
+      "Se requiere el conjunto completo de entrenamiento para recalcular sus métricas.");
     const allowedWorks=new Set(this.#artifact.trainingWorkHashes);
     for(const example of trainingExamples){
       validate(example,"train");

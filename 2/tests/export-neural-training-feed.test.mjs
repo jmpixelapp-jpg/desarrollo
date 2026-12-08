@@ -41,7 +41,7 @@ assert.equal(Object.values(catalog).reduce((sum, tags) => sum + tags.length, 0),
 
 function makeRow(overrides = {}) {
   const text = "Alice opens the old door.";
-  const example = {
+  const baseExample = {
     id: "ex-1", task: "event", text, label: "opens",
     language: "en", variant: "en",
     continuity: { continuityId: "work-1", sequenceIndex: 0, sequenceOffset: 0 },
@@ -49,8 +49,12 @@ function makeRow(overrides = {}) {
       origin: "project-original", sourceId: "project-original-writing",
       workId: "work-1", release: "v1", licenseId: "project-owned-internal",
       rightsVerified: true, purpose: "training", split: "train"
-    },
-    ...overrides.example
+    }
+  };
+  const example = {
+    ...baseExample, ...overrides.example,
+    continuity: { ...baseExample.continuity, ...overrides.example?.continuity },
+    provenance: { ...baseExample.provenance, ...overrides.example?.provenance }
   };
   const annotation = {
     task: example.task, label: example.label, status: "project-original-weak",

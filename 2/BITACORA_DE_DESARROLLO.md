@@ -3940,3 +3940,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Validación del cambio: motor neural y pruebas de calidad de Área 3 pasan en `48053807510` y `48053807463`; la integración de la revisión anterior encontró fixtures Tatoeba/PleIAs obsoletos, corregidos por el colaborador en commits `1139d71c` y `d2a3261c`. La nueva integración está en `48054156274`.
 - La ejecución de reentrenamiento con las señales ampliadas y corpus Wikisource es `48054020392`; está en la etapa de entrenamiento. No atribuir mejora hasta revisar su informe de calibración y holdout.
 - Common Voice v27: catálogo metadata-only verificado con **30/30 idiomas base**, **33/97 tags regionales**; no se descargaron audio/textos ni se leyó contenido. Se mantiene sin claves ni aceptación automatizada de términos.
+
+
+## 2026-12-08 — DATA-30 MASSIVE 1.1: adquisición y entrenamiento auxiliar completados
+
+- Workflow `48055228147` completó la descarga del archivo público oficial MASSIVE 1.1, verificación SHA-256 y entrenamiento de una cabeza neuronal auxiliar de intención.
+- Licencia: **CC BY 4.0**. Se adquirieron **479.109 registros** distribuidos de forma equilibrada en **29 locales exactos / 28 idiomas base** (incluye zh-CN y zh-TW). Splits: 333.906 train, 58.957 validation, 86.246 test. No se publicaron utterances ni se conservaron identificadores de trabajadores o juicios individuales.
+- Modelo auxiliar: 60 clases de intención; 10 épocas; posterior correction exponent 1.0; test accuracy **43,44%**, macro-F1 **39,30%**, frente a baseline mayoritaria **7,03%**. El test no participó en optimización. Una clase no tiene soporte en el test y los resultados por idioma/clase siguen siendo desiguales.
+- Esto es evidencia de entrenamiento supervisado real para **clasificación de intención**, no comprensión general ni el RNN narrativo. Se conserva como cabeza auxiliar complementaria y se mantiene su atribución CC BY 4.0.
+- Artefacto agregado y modelo atribuido: [ejecución 48055228147](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48055228147).

@@ -100,7 +100,7 @@ test("admits separately reviewed commercial licenses and blocks incompatible per
   assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
  }
 });
-test("blocks Wikisource CC BY-SA transcription under the current CC0/public-domain intake gate",()=>{
+test("admits Wikisource CC BY-SA transcription only with exact page metadata, attribution and share-alike preservation",()=>{
  const wiki=item("wikisource-share-alike");
  wiki.provenance.sourceId="wikimedia-wikisource";
  wiki.rightsManifest.provider="Wikisource";
@@ -112,7 +112,7 @@ test("blocks Wikisource CC BY-SA transcription under the current CC0/public-doma
  requireAttribution(wiki,2,"Author, title, source URL, CC BY-SA 4.0");
  wiki.rightsManifest.rightsLayers[0].shareAlikeRequired=true;
  wiki.rightsManifest.rightsLayers[2].shareAlikeRequired=true;
- assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([wiki]),/Derechos por capa incompletos o incompatibles/u);
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([wiki]).length,1);
 });
 
 test("rejects text without verified rights and evidence",()=>{

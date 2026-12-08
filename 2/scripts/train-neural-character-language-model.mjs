@@ -102,13 +102,31 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
 
 let externalExamples = [];
 let externalDocuments = [];
+let externalPackageExamples = 0;
+let externalCalibrationExamplesReserved = 0;
+let externalTestExamplesRejected = 0;
 if (externalPackagePath) {
   const privatePath = await resolvePrivateNarrativeCorpusFile(externalPackagePath, root);
   const rows = parseJsonl(await readFile(privatePath, "utf8"), "Paquete externo");
-  externalExamples = [...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
-  if (externalExamples.some(item => item.provenance.split !== "train" || item.provenance.purpose !== "training")) {
-    throw new Error("El paquete externo generativo solo puede aportar ejemplos train-only.");
+  const validated = [...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
+  externalPackageExamples = validated.length;
+  externalCalibrationExamplesReserved = validated.filter(item =>
+    item.provenance.split === "calibration" && item.provenance.purpose === "calibration"
+  ).length;
+  externalTestExamplesRejected = validated.filter(item => item.provenance.split === "test").length;
+  if (externalTestExamplesRejected !== 0 || validated.some(item =>
+    !(
+      (item.provenance.split === "train" && item.provenance.purpose === "training") ||
+      (item.provenance.split === "calibration" && item.provenance.purpose === "calibration")
+    )
+  )) {
+    throw new Error("El paquete generativo solo admite obras externas separadas entre train y calibration; test externo prohibido.");
   }
+  // Calibration works are held out for the eight-head RNN; the character LM
+  // consumes only the disjoint external training works.
+  externalExamples = validated.filter(item =>
+    item.provenance.split === "train" && item.provenance.purpose === "training"
+  );
   const seen = new Set();
   for (const item of externalExamples) {
     const key = item.provenance.sourceId + "|" + item.provenance.workId + "|" + sha256(item.text);
@@ -174,6 +192,9 @@ const report = {
   trainingDocuments: trainingDocuments.length,
   projectOriginalTrainingDocuments: ownedTraining.length,
   externalTrainingExamples: externalExamples.length,
+  externalPackageExamples,
+  externalCalibrationExamplesReserved,
+  externalTestExamplesRejected,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,

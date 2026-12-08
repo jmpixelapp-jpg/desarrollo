@@ -161,6 +161,45 @@ test("alcanza el presupuesto de texto sin emitir un segmento parcial", () => {
   assert.equal(result.omissions.length, 1);
 });
 
+
+test("el presupuesto UTF-16 no corta separadores CRLF ni pares sustitutos", () => {
+  const crlfAtLimit = "X\\r\\nY";
+  const crlfLimited = observeNarrativeSourceStructure(
+    snapshot("es", crlfAtLimit),
+    { maxTextUnits: 2 }
+  );
+  assert.equal(crlfLimited.status, "partial");
+  assert.equal(crlfLimited.processedTextUnits, 0);
+  assert.deepEqual(crlfLimited.unprocessedRange, { start: 0, end: crlfAtLimit.length });
+  assert.deepEqual(crlfLimited.lines, []);
+  assert.deepEqual(crlfLimited.lineBreaks, []);
+  assert.ok(crlfLimited.processedTextUnits <= 2);
+
+  const priorCompleteLine = "uno\\nDos\\r\\nTres";
+  const secondBreakLimited = observeNarrativeSourceStructure(
+    snapshot("es", priorCompleteLine),
+    { maxTextUnits: 8 }
+  );
+  assert.equal(secondBreakLimited.status, "partial");
+  assert.equal(secondBreakLimited.processedTextUnits, 4);
+  assert.deepEqual(secondBreakLimited.lines.map(item => item.surface), ["uno"]);
+  assert.deepEqual(secondBreakLimited.lineBreaks.map(item => item.surface), ["\\n"]);
+  assert.deepEqual(secondBreakLimited.unprocessedRange, { start: 4, end: priorCompleteLine.length });
+  assert.ok(secondBreakLimited.processedTextUnits <= 8);
+
+  const splitSurrogate = "A\\n😀B";
+  const surrogateLimited = observeNarrativeSourceStructure(
+    snapshot("es", splitSurrogate),
+    { maxTextUnits: 3 }
+  );
+  assert.equal(surrogateLimited.status, "partial");
+  assert.equal(surrogateLimited.processedTextUnits, 2);
+  assert.deepEqual(surrogateLimited.lines.map(item => item.surface), ["A"]);
+  assert.deepEqual(surrogateLimited.unprocessedRange, { start: 2, end: splitSurrogate.length });
+  assert.equal(splitSurrogate.slice(surrogateLimited.unprocessedRange.start), "😀B");
+  assert.ok(surrogateLimited.processedTextUnits <= 3);
+});
+
 test("el presupuesto de elementos informa el inicio de la línea no procesada", () => {
   const text = "uno\ndos\ntres";
   const result = observeNarrativeSourceStructure(snapshot("es", text), { maxItems: 2 });

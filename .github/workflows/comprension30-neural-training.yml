@@ -224,6 +224,11 @@ jobs:
           NODE
 
 
+      - name: Fail closed if the external rights-reviewed narrative package was not prepared
+        if: ${{ steps.external_package.outcome != 'success' }}
+        run: |
+          echo "No admissible external narrative package was prepared; refusing to claim external training."
+          exit 1
       - name: Train, calibrate and evaluate the original eight-head RNN with DATA-77 and rights-reviewed external narrative examples
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
@@ -241,8 +246,11 @@ jobs:
               report.externalEvaluationExamples !== 0 ||
               report.externalExamplesBySplit?.train !== report.externalExamples ||
               (report.externalExamplesBySplit?.calibration ?? 0) !== 0 ||
-              (report.externalExamplesBySplit?.test ?? 0) !== 0 || report.goldEvaluation !== false ||
-              report.productionEligible !== false) {
+              (report.externalExamplesBySplit?.test ?? 0) !== 0 ||
+              report.targetLocaleEvidenceAudit?.expectedLocaleVariants !== 97 ||
+              !["train","calibration","test"].every(split =>
+                Number.isFinite(report.targetLocaleEvidenceAudit.bySplit?.[split]?.supportedTaskLocalePairs)) ||
+              report.goldEvaluation !== false || report.productionEligible !== false) {
             throw new Error("DATA-77-only training report failed provenance, split, or gold-status checks.");
           }
           console.log("## COMPRENSIÓN-30 — DATA-77 + corpus narrativo externo autorizado");
@@ -252,6 +260,10 @@ jobs:
           console.log("| Escritos de proyecto | " + report.documentsRead + " |");
           console.log("| Ejemplos externos train-only | " + report.externalExamples + " |");
           console.log("| Obras externas | " + report.externalWorkCount + " |");
+          console.log("| Evidencia independiente por variante (train/calibration/test) | " +
+            ["train","calibration","test"].map(split =>
+              report.targetLocaleEvidenceAudit.bySplit[split].supportedTaskLocalePairs + "/" +
+              report.targetLocaleEvidenceAudit.bySplit[split].expectedTaskLocalePairs).join(" / ") + " |");
           console.log("| Ejemplos train / calibration / test | " + report.trainingExamples + " / " + report.calibrationExamples + " / " + report.evaluationExamples + " |");
           console.log("| Tareas neuronales | " + Object.keys(report.evaluationByTaskWeakLabels ?? {}).length + " |");
           console.log("| Recall positivo medio (etiquetas débiles) | " +

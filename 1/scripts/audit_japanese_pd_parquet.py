@@ -24,7 +24,7 @@ EXPECTED_COLUMNS = {
     "creator", "language", "text",
 }
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
-CHUNK_SUFFIX_RE = re.compile(r"#chunk\\d+$", re.IGNORECASE)
+CHUNK_SUFFIX_RE = re.compile(r"#chunk\d+$", re.IGNORECASE)
 
 
 def sha256_file(path: Path) -> str:

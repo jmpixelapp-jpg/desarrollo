@@ -335,6 +335,10 @@ export class NarrativeNeuralSequenceEngine {
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
     const classLossWeightMaxRatio=config.classLossWeightMaxRatio ?? NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+    invariant(Number.isFinite(classLossWeightExponent)&&classLossWeightExponent>=0&&classLossWeightExponent<=2,
+      "classLossWeightExponent debe estar entre 0 y 2.");
+    invariant(Number.isFinite(classLossWeightMaxRatio)&&classLossWeightMaxRatio>=2&&classLossWeightMaxRatio<=128,
+      "classLossWeightMaxRatio debe estar entre 2 y 128.");
     invariant(Number.isSafeInteger(tokenSize) && tokenSize>=16 && tokenSize<=256, "tokenSize fuera de rango.");
     invariant(Number.isSafeInteger(hiddenSize) && hiddenSize>=8 && hiddenSize<=256, "hiddenSize fuera de rango.");
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");

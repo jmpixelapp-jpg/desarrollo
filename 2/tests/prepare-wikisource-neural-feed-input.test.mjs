@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -38,7 +39,7 @@ test("builds eight evidence-backed weak tasks from an exact pinned Spanish Wikis
     title: "Prueba, capítulo I", creator: "Autora",
     sourceUrl: "https://es.wikisource.org/wiki/Prueba/I",
     license: "cc-by-sa-4.0", attributionRequired: true,
-    textSha256: "a".repeat(64), text,
+    textSha256: createHash("sha256").update(text, "utf8").digest("hex"), text,
     wikisource: {
       pageId: 123, revisionId: 456, canonicalTitle: "Prueba/I",
       platformLicenseTitle: "CC BY-SA 4.0", platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",

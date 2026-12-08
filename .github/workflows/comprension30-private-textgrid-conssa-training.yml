@@ -82,3 +82,16 @@ jobs:
           test -s "$PRIVATE_DIR/comprension30-external-model.json"
           test -s "$PRIVATE_DIR/comprension30-external-training-report.json"
           git status --short
+      - name: Remove acquired source text and intermediate Area 2 package from runner workspace
+        if: always()
+        env:
+          DATASET_VERSION: ${{ inputs.dataset_version }}
+        run: |
+          set -euo pipefail
+          case "$DATASET_VERSION" in
+            ""|*[!a-zA-Z0-9._-]*) echo "Unsafe dataset version; refusing cleanup path" >&2; exit 1 ;;
+          esac
+          AREA2_DIR="$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa/$DATASET_VERSION"
+          if [ -d "$AREA2_DIR" ] && [ ! -L "$AREA2_DIR" ]; then
+            rm -rf -- "$AREA2_DIR"
+          fi

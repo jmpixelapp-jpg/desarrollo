@@ -1,3 +1,9 @@
+## 2026-12-08 — integración técnica transversal ejecutada
+
+- Área 2→3 workflow #48002527507: builds/type-checks de ambas áreas, auditoría de intake, suite de Área 2, auditoría QA 30/97, suite de Área 3 y pruebas reales de integración finalizaron SUCCESS en sus pasos. El workflow quedó globalmente CANCELLED; no se registra como SUCCESS global.
+- Cross-area workflow #48002527547: builds/type-checks de Áreas 1, 2 y 3, verificación de paquetes de 30 idiomas, ingesta de recursos originales, interpretación de borradores sintéticos, las tres suites y las pruebas reales de integración finalizaron SUCCESS en sus pasos. El workflow quedó globalmente CANCELLED; no se registra como SUCCESS global.
+- Estas ejecuciones verifican contratos, compilación, pruebas e integración técnica. No prueban entrenamiento con corpus externo, validación gold humana ni comprensión narrativa 30/97. DATA-101, DATA-110 y DATA-149 quedaron omitidos en la ejecución Área 2→3.
+
 ## 2026-12-08 — bloqueo de admisión externa antes de entrenar
 
 - El workflow #48002481753 falló al consultar metadatos de la primera página Wikisource: MediaWiki devolvió HTTP 301 de normalización del título y el cliente con `redirect: "error"` lo rechazó. El intento no llegó a adquirir texto; los pasos de paquete y entrenamiento quedaron omitidos y la limpieza de staging privado terminó correctamente.

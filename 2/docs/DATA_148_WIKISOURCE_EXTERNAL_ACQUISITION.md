@@ -1,6 +1,6 @@
 # DATA-148 — importación privada de escritos Wikisource con revisión por obra
 
-> **ESTADO ACTUAL — habilitado con límites por fuente (5 de diciembre de 2026):** la política OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 autoriza la adquisición/uso externo cuando la licencia cubre la operación exacta. El adaptador Wikisource está permitido solo porque el registro contiene una entrada específica `wikimedia-wikisource` aprobada con revisión por obra/jurisdicción. El importador mantiene archivos externos en staging privado y declara `data30InventoryEffect=none` y `productRuntimeIntake=false`. Cada página requiere su propio expediente de derechos y, si el tag es regional, revisión lingüística humana independiente. Los registros de revisión son atestaciones del operador y no se autentican automáticamente. Esta habilitación no permite usar el importador genérico sin control de licencia.
+> **ESTADO ACTUAL — habilitado con límites por fuente (5 de diciembre de 2026):** la política OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 autoriza la adquisición/uso externo cuando la licencia cubre la operación exacta. El adaptador Wikisource está permitido solo porque el registro contiene una entrada específica `wikimedia-wikisource` aprobada con revisión por obra/jurisdicción. El importador mantiene archivos externos en staging privado y declara `data30InventoryEffect=none` y `productRuntimeIntake=false`. Cada página requiere su propio expediente de derechos. Cuando no hay revisores humanos disponibles, el asistente puede realizar una revisión por obra con evidencia y razonamiento explícitos, marcada como revisión asistida por IA y nunca como aprobación humana o dictamen jurídico. Los tags regionales requieren edición exacta y revisión de evidencia lingüística por IA o humano; no se infieren desde la base. Esta habilitación no permite usar el importador genérico sin control de licencia.
 
 
 **Fecha:** 3 de diciembre de 2026 (America/Sao_Paulo)  
@@ -12,7 +12,7 @@
 
 El comando `npm --prefix 2 run prepare:wikisource-training-corpus` ejecuta `2/scripts/prepare-wikisource-training-corpus.mjs` directamente, pero no abre la vía por defecto: antes lee `2/data/external-training-sources/registry.json` y exige que `wikimedia-wikisource` figure como `approved-with-per-work-license-review`, con `rightsReviewPolicy=per-work-and-jurisdiction-not-site-wide`, licencias de obra `public-domain`/`cc0-1.0`, revisión HTTPS por obra, revisión de edición/tag y límites `data30InventoryEffect=none` / `productRuntimeIntake=false`. Si el registro retira la fuente, amplía indebidamente sus efectos o pierde esos requisitos, el adaptador se bloquea. Los importadores genéricos siguen sin habilitarse por este cambio.
 
-La puerta de la fuente no sustituye el expediente de cada página. Se requiere que el operador/humano complete una revisión de derechos real y verificable para cada obra/jurisdicción; el software valida presencia/estructura, no identidad o competencia jurídica.
+La puerta de la fuente no sustituye el expediente de cada página. El asistente realiza la revisión de derechos por obra/jurisdicción cuando no hay revisor humano; el software exige evidencia HTTPS, razonamiento, fecha y confianza alta, pero no autentica una persona ni convierte el resultado en dictamen jurídico. Los casos ambiguos quedan en cuarentena.
 
 ## Qué incorpora
 
@@ -21,13 +21,13 @@ La puerta de la fuente no sustituye el expediente de cada página. Se requiere q
 - Extrae texto de HTML, elimina elementos de navegación/edición/scripts, conserva párrafos, decodifica entidades Unicode y calcula SHA-256 del texto resultante.
 - Procesa páginas secuencialmente (1 segundo entre páginas por defecto), limita tamaños, tiempo de petición y páginas por manifiesto, no sigue redirecciones y exige `text/html`/XHTML desde el mismo host de la edición.
 - Solo admite tags base exactos del catálogo. Una edición \`en\` no se registra como \`en-US\` y no se inventa cobertura regional.
-- Rechaza una obra que no incluya licencia declarada, evidencia HTTPS específica de esa obra, revisor humano de referencia, jurisdicción, fecha y referencia de evidencia.
+- Rechaza una obra que no incluya licencia declarada, evidencia HTTPS específica de esa obra, revisión asistida por IA o humana, jurisdicción, fecha y referencia de evidencia.
 
 ## Licencias y revisión de derechos
 
-El importador conserva **dos licencias separadas**. `workLicense` describe los derechos de la obra subyacente y solo admite `public-domain` o `cc0-1.0`, con evidencia y revisión humana por obra/jurisdicción. La licencia de transcripción se deriva de `license.title`/`license.url` de la API MediaWiki; se admiten CC0 1.0, CC BY 3.0/4.0 y CC BY-SA 3.0/4.0 reconocibles por URL canónica. Si no se devuelve una licencia compatible, la importación se bloquea. CC BY/CC BY-SA requieren atribución completa; se preserva la atribución correspondiente.
+El importador conserva **dos licencias separadas**. `workLicense` describe los derechos de la obra subyacente y solo admite `public-domain` o `cc0-1.0`, con evidencia y revisión por obra/jurisdicción asistida por IA o humana. La licencia de transcripción se deriva de `license.title`/`license.url` de la API MediaWiki; se admiten CC0 1.0, CC BY 3.0/4.0 y CC BY-SA 3.0/4.0 reconocibles por URL canónica. Si no se devuelve una licencia compatible, la importación se bloquea. CC BY/CC BY-SA requieren atribución completa; se preserva la atribución correspondiente.
 
-No se deduce que una obra sea de dominio público por estar alojada en Wikisource ni por la licencia de contribuciones de la plataforma. La situación jurídica puede variar por país y por obra. El revisor debe acreditar la base legal en la jurisdicción objetivo y guardar un enlace/referencia de evidencia. El manifiesto registra una declaración del operador; el software no autentica la identidad del revisor, no verifica su competencia jurídica ni sustituye asesoramiento legal.
+No se deduce que una obra sea de dominio público por estar alojada en Wikisource ni por la licencia de contribuciones de la plataforma. La situación jurídica puede variar por país y por obra. El asistente contrasta autor, fechas, publicación, jurisdicción y evidencia específica. Solo marca confianza alta cuando la evidencia sostiene la conclusión; si no, mantiene la obra en cuarentena. El manifiesto identifica la revisión como assistant-ai-evidence-review, no como revisión humana ni certificación legal.
 
 Referencias operativas que deben revisarse por edición y obra:
 
@@ -72,7 +72,7 @@ Archivo local fuera del repositorio, por ejemplo \`wikisource-reviewed-pages.jso
 }
 \`\`\`
 
-Los identificadores de revisor y evidencia deben referirse a expedientes reales conservados por el proyecto. No se deben inventar para satisfacer el esquema. El manifiesto también fija el `expectedPageId`, `expectedRevisionId` y `expectedTranscriptionLicenseId` comprobados durante esa revisión. El extractor compara los tres valores con los metadatos actuales de la API y se detiene antes de descargar HTML si alguno cambió. Para usar otra revisión o licencia, hay que actualizar el expediente y volver a revisar la fuente; no se adopta automáticamente la revisión más reciente.
+Para revisión del asistente, usar reviewerReference=assistant-ai, reviewMethod=assistant-ai-evidence-review, reviewBasis con el razonamiento y confidence=high. No inventar fechas, URLs ni evidencia para satisfacer el esquema. El manifiesto también fija el `expectedPageId`, `expectedRevisionId` y `expectedTranscriptionLicenseId` comprobados durante esa revisión. El extractor compara los tres valores con los metadatos actuales de la API y se detiene antes de descargar HTML si alguno cambió. Para usar otra revisión o licencia, hay que actualizar el expediente y volver a revisar la fuente; no se adopta automáticamente la revisión más reciente.
 
 ## Ejecución
 
@@ -107,3 +107,8 @@ El resultado queda en \`2/.private-training-corpus/wikimedia-wikisource/{dataset
 - `tests/wikisource-training-corpus.test.mjs` forma parte de la suite estándar tras DATA-182 y cubre el importador autorizado por fuente. `tests/audit-wikisource-records.test.mjs` conserva casos del auditor de solapamiento, pero permanece fuera de la suite estándar mientras el auditor genérico conserve el hard-stop heredado de Área 1; no declarar esa auditoría como validada.
 
 **Límite operativo al 5 de diciembre de 2026:** el adaptador y sus pruebas ya pueden ejecutar el flujo con un manifiesto; en este corte todavía no se ha descargado ninguna obra Wikisource real. El registro de fuente solo habilita el tipo de pipeline. Para preparar una página real hacen falta un manifiesto con edición/título exactos y revisiones de derechos reales por obra/jurisdicción; los tags regionales exigen además revisión lingüística humana específica. No se inventarán revisores ni atestaciones para superar el esquema.
+
+
+## Revisión realizada por el asistente
+
+No se requiere disponibilidad de revisores humanos. El asistente realiza la revisión por obra y registra método, jurisdicción, evidencia, razonamiento y confianza. El resultado se marca `assistant-ai-reviewed-not-human-or-legal-certification`. La revisión se limita a los datos verificables; dudas sobre autoría, cronología, país, licencia o edición implican cuarentena. No se afirma que una revisión asistida por IA sea equivalente a una revisión humana independiente o asesoría jurídica.

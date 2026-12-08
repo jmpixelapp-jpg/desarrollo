@@ -66,7 +66,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
       throw new Error("Tatoeba fresh CC0 source-specific approval is incomplete or has changed.");
     }
     if (operation !== "text-import") {
-      throw new Error("Tatoeba is admitted only for a fresh official CC0 text import; historical prepared artifacts are not reusable.");
+      throw new Error("Tatoeba historical artifacts are not currently admitted for training; only a fresh official CC0 text import is allowed.");
     }
     const version = options && options.datasetVersion;
     if (typeof version !== "string" || !/^2026-12-(0[8-9]|[12][0-9]|3[01])$/u.test(version)) {

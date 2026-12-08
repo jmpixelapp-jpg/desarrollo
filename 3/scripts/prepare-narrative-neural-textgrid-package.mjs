@@ -186,7 +186,7 @@ export function buildNarrativeExternalExamplesFromArea2TextGrid(records, manifes
     const spans = spansFromText(record.text);
     if (!spans.length) fail("el registro no contiene fragmentos narrativos útiles.");
     const tg = record.textgrid;
-    const attributionText = [record.creator, record.title, record.sourceUrl, "CC BY 4.0"].join(" — ");
+    const attributionText = [record.creator, record.title, record.sourceUrl, "TextGrid TEI markup and metadata: CC BY 4.0"].join(" — ");
     const workReview = {
       status: "approved", reviewerReference: tg.workRightsReview.reviewerReference,
       reviewedAt: tg.workRightsReview.reviewedAt, method: tg.workRightsReview.method,

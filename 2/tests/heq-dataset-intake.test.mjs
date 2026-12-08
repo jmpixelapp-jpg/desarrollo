@@ -10,11 +10,14 @@ const catalog = {
   packages: new Map([["he", {}]])
 };
 const payload = { version: "v1.1", data: [{
-  title: "מאמר לדוגמה", source: "Wikipedia", paragraphs: [{
+  title: "מאמר לדוגמה", source: "Geektime", paragraphs: [{
     context: "טקסט הקשר שאסור לשמור.", qas: [
       { id: "uuid-must-not-persist", question: "מי כתב את המאמר?", answers: [{ text: "המחבר", "answer.start": 0 }], is_impossible: false, "question quality": "good", wrong_answers: [] },
       { id: "uuid-unanswerable", question: "מהו מידע שאינו מופיע?", answers: [], is_impossible: true, "question quality": "unchecked", wrong_answers: [{ text: "לא ידוע" }] }
     ]
+  }]
+}, { title: "Wikipedia source excluded", source: "Wikipedia", paragraphs: [{
+    context: "לא ייכנס.", qas: [{ question: "שאלה מוויקיפדיה?", answers: [{ text: "תשובה" }], is_impossible: false, "question quality": "good" }]
   }]
 }] };
 
@@ -31,7 +34,7 @@ test("HeQ parser projects only answerable Hebrew question/answer spans and exclu
   assert.equal(rows[0].language, "he");
   assert.equal(rows[0].prompt, "מי כתב את המאמר?");
   assert.equal(rows[0].completion, "המחבר");
-  assert.equal(rows[0].collection, "Wikipedia");
+  assert.equal(rows[0].collection, "Geektime");
   assert.equal(rows[0].annotationType, "heq-answerable-reading-comprehension");
   assert.equal(Object.hasOwn(rows[0], "context"), false);
   assert.equal(Object.hasOwn(rows[0], "id"), false);

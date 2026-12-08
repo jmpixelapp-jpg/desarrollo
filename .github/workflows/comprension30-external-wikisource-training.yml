@@ -161,7 +161,9 @@ jobs:
             const positive = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-present"];
             if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
             const calibration = report.positiveThresholdCalibration?.byTask?.[task];
-            console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted +
+            const trainingPositiveSupport = report.taskLabelCounts?.[task + ":signal-present"] ?? "unreported";
+            console.log(task + " weak-label train positives=" + trainingPositiveSupport +
+              " positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted +
               " selected F2=" + (calibration?.positiveF2 ?? "unreported") +
               " best candidate F2=" + (calibration?.bestCandidatePositiveF2 ?? "unreported") +
               " best candidate threshold=" + (calibration?.bestCandidateThreshold ?? "unreported") +

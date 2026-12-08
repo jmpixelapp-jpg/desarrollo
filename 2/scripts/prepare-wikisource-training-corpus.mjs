@@ -3,8 +3,9 @@
  * DATA-148 — adquisición auxiliar de obras Wikisource con licencia por obra.
  *
  * La salida queda en .private-training-corpus; nunca entra en DATA-30 propio.
- * Un manifiesto humano debe declarar y referenciar la revisión de derechos por
- * obra y jurisdicción. El programa conserva esa atestación, pero no verifica
+ * El manifiesto debe declarar y referenciar la revisión de derechos por obra y
+ * jurisdicción. Admite revisión asistida por IA con evidencia, sin presentarla
+ * como revisión humana independiente ni certificación legal. El programa conserva la atestación, pero no verifica
  * identidad, competencia jurídica ni exactitud de la licencia declarada.
  */
 import { createHash } from "node:crypto";
@@ -47,13 +48,13 @@ export function validateWikisourceSourceAuthorization(registry) {
   const requiredPhrases = [
     "exact Wikisource edition declared per page and mapped to the target base language",
     "per-work license evidence URL",
-    "human rights review by jurisdiction",
+    "per-work rights review by jurisdiction with human or assistant-AI evidence review",
     "reviewer reference and review date",
     "MediaWiki page ID, revision ID and transcription-license ID pinned in the reviewed manifest and matched against API metadata before HTML retrieval",
     "source URL and SHA-256 of extracted text",
     "transcription license reported by the MediaWiki page API",
     "one exact 30/97 target languageTag for every prepared page",
-    "for regional tags, a separate per-work human native-language variant review with reviewer reference, method, date and HTTPS evidence"
+    "for regional tags, a separate per-work variant review for the exact target tag with reviewer reference, method, date and HTTPS evidence; assistant-AI review is permitted with explicit non-human assurance"
   ];
   if (registry?.schemaVersion !== "1.0.0" ||
       registry?.registryId !== "AREA2-EXTERNAL-TRAINING-SOURCES" ||

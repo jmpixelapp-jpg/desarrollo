@@ -55,6 +55,14 @@ const GUTENBERG = new Map([
   ["project-gutenberg-pt-a-escrava-isaura-74475", {
     ebookId:74475,title:"A escrava Isaura : romance",author:"Bernardo Guimarães",
     expectedLanguage:"Portuguese",authorDeathYear:1884
+  }],
+  ["project-gutenberg-ro-povesti-62916", {
+    ebookId:62916,title:"Povești",author:"Ioan Slavici",
+    expectedLanguage:"Romanian",authorDeathYear:1925
+  }],
+  ["project-gutenberg-no-den-engelske-lods-12844", {
+    ebookId:12844,title:"Den engelske Lods",author:"Henrik Arnold Wergeland",
+    expectedLanguage:"Norwegian",authorDeathYear:1845
   }]
 ]);
 const INDONESIAN_SOURCE_ID = "commons-id-si-djamin-dan-si-djohan-1918";

@@ -200,25 +200,37 @@ const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap
     }];
   });
 }));
-const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>{
-  const availablePositive=training.concat(calibrationSupported).filter(example=>
+// Calibration support is computed only from project-owned development/validation
+// works. Rights-reviewed external examples are deliberately train-only and must
+// never create a false expectation that they can populate the calibration split.
+const projectCalibrationEligible=projectExamples.filter(example=>
+  example.provenance.split==="train"||example.provenance.split==="calibration");
+const calibrationSupportByTask=Object.fromEntries(tasks.map(task=>{
+  const availablePositive=projectCalibrationEligible.filter(example=>
     example.task===task&&example.label==="signal-present").length;
-  const requiredPositive=Math.min(5,Math.max(0,availablePositive-5));
+  const requiredPositive=availablePositive>=7?Math.min(5,availablePositive-5):0;
   const observedPositive=calibrationSupported.filter(example=>
     example.task===task&&example.label==="signal-present").length;
-  return [task,availablePositive>5&&observedPositive>=requiredPositive];
+  return [task,{availableProjectPositive:availablePositive,requiredPositive,
+    observedCalibrationPositive:observedPositive,
+    status:requiredPositive===0?"uncalibrated-low-positive-support":
+      observedPositive>=requiredPositive?"calibrated-support-satisfied":"calibration-support-deficient"}];
 }));
+const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
+  task,calibrationSupportByTask[task].requiredPositive>0&&
+    calibrationSupportByTask[task].observedCalibrationPositive>=calibrationSupportByTask[task].requiredPositive
+]));
 const criticalCalibrationSupport=Object.fromEntries(["memory","causal"].map(task=>[
   task,{
-    calibration:calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length,
-    available:training.concat(calibrationSupported).filter(example=>example.task===task&&example.label==="signal-present").length,
-    required:Math.min(5,Math.max(0,training.concat(calibrationSupported).filter(example=>
-      example.task===task&&example.label==="signal-present").length-5))
+    calibration:calibrationSupportByTask[task].observedCalibrationPositive,
+    available:calibrationSupportByTask[task].availableProjectPositive,
+    required:calibrationSupportByTask[task].requiredPositive,
+    status:calibrationSupportByTask[task].status
   }
 ]));
 if(Object.values(criticalCalibrationSupport).some(support=>
-  support.available>5&&support.calibration<support.required)){
-  throw new Error("Calibración narrativa insuficiente: memoria y causalidad no alcanzan el mínimo de cinco positivos (o el soporte disponible menos cinco reservados para entrenamiento).");
+  support.required>0&&support.calibration<support.required)){
+  throw new Error("Calibración narrativa insuficiente: soporte de validación de memoria o causalidad por debajo de los positivos disponibles en DATA-77.");
 }
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
@@ -248,7 +260,7 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
-  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,calibrationSupportPolicy:"min(5, availablePositive - 5); five positive examples are retained for training",criticalCalibrationSupport,
+  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationSupportByTask,calibrationMinimumPositiveSupport:5,calibrationSupportPolicy:"min(5, DATA-77 development/validation positive support - 5); external train-only examples never count toward calibration availability; tasks with fewer than seven eligible positives remain explicitly uncalibrated",criticalCalibrationSupport,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,

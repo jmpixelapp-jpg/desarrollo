@@ -154,16 +154,17 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
       for (const document of plan.candidates) {
         if (selected.has(document.documentId)) continue;
         let score = 0;
-        if (typeof document.text === "string") {
+        const text = document.text;
+        if (typeof text === "string") {
           // Never move the last rare positives out of the learning partition:
           // tasks with fewer than seven positives stay train-only; supported
           // tasks retain at least five positive training works.
-          const wouldStarveTraining = TASKS.some(task => hasSignal(task, document.text) &&
+          const wouldStarveTraining = TASKS.some(task => hasSignal(task, text) &&
             (totalPositive[task] < 7 || totalPositive[task] - selectedPositive[task] - 1 < 5));
           if (wouldStarveTraining) continue;
           for (const task of TASKS) {
             const target = targetPositive[task];
-            if (target > selectedPositive[task] && hasSignal(task, document.text)) {
+            if (target > selectedPositive[task] && hasSignal(task, text)) {
               score += (target - selectedPositive[task]) / target / Math.sqrt(totalPositive[task]);
             }
           }

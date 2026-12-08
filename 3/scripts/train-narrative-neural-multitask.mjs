@@ -171,7 +171,7 @@ for(const example of externalExamples){
     const transcription=rights.rightsLayers.find(layer=>layer.layer==="transcription");
     const pin=transcription?.platformVerification;
     summary.sourcePins.push({
-      sourceUrl:rights.sourceUrl,title:rights.title,
+      sourceUrl:rights.sourceUrl,title:rights.title,evidenceUrl:pin?.evidenceUrl,
       pageId:pin?.pageId,revisionId:pin?.revisionId,licenseId:pin?.licenseId,
       status:pin?.status,method:pin?.method
     });

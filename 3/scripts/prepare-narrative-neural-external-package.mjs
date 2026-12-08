@@ -11,6 +11,10 @@ const TEXT_LICENSES = new Set(["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.
 const ATTRIBUTION_LICENSES = new Set(["CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const SHARE_ALIKE_LICENSES = new Set(["CC-BY-SA-3.0", "CC-BY-SA-4.0"]);
 const WORK_LICENSES = new Set(["PUBLIC-DOMAIN", "CC0-1.0"]);
+const TRANSCRIPTION_LICENSE_EVIDENCE_KINDS = new Set([
+  "mediawiki-rest-page-license-metadata",
+  "page-specific-dc-rights-manually-reviewed"
+]);
 const PERMISSIONS = Object.freeze({
   download: true, storage: true, processing: true, training: true,
   evaluation: true, commercialUse: true, redistribution: false
@@ -27,6 +31,27 @@ function dateOnly(value) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : "";
 }
+export function resolveTranscriptionLicenseEvidence(source) {
+  const method = source?.transcriptionLicenseEvidence;
+  const evidenceUrl = source?.transcriptionLicenseEvidenceUrl ?? source?.platformLicenseUrl;
+  const siteDefaultTranscriptionLicenseId = source?.siteDefaultTranscriptionLicenseId ?? source?.transcriptionLicense;
+  if (!TRANSCRIPTION_LICENSE_EVIDENCE_KINDS.has(method) ||
+      !isHttps(evidenceUrl) || !isHttps(source?.platformLicenseUrl)) {
+    fail("la evidencia de licencia de transcripción no es compatible o no tiene URL HTTPS.");
+  }
+  if (method === "page-specific-dc-rights-manually-reviewed" &&
+      (!source.reviewedSourcePin?.declaredTranscriptionLicenseId ||
+       source.reviewedSourcePin.declaredTranscriptionLicenseId !== source.transcriptionLicense)) {
+    fail("la licencia declarada por página no coincide con el pin revisado.");
+  }
+  return {
+    method,
+    evidenceUrl,
+    siteDefaultTranscriptionLicenseId,
+    siteDefaultLicenseUrl: source.platformLicenseUrl
+  };
+}
+
 function hasDirectContactDetails(text) {
   if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/iu.test(text)) return true;
   const candidates = text.match(/\+?[0-9][0-9 ().-]{8,}[0-9]/gu) ?? [];
@@ -99,6 +124,9 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   let sourceHostMatches = false;
   try { sourceHostMatches = new URL(record.sourceUrl).hostname.toLowerCase() === sourceHost.toLowerCase(); }
   catch { sourceHostMatches = false; }
+  let transcriptionLicenseEvidence;
+  try { transcriptionLicenseEvidence = resolveTranscriptionLicenseEvidence(source); }
+  catch (error) { fail(error instanceof Error ? error.message : "evidencia de licencia no válida."); }
   if (!source || !sourceHostMatches ||
       !Number.isSafeInteger(source.pageId) || source.pageId < 1 ||
       !Number.isSafeInteger(source.revisionId) || source.revisionId < 1 ||
@@ -107,8 +135,7 @@ function validateSourceRecord(record, sequenceManifest, retrievedAt) {
       source.revisionId !== source.reviewedSourcePin.expectedRevisionId ||
       source.transcriptionLicense !== record.license ||
       source.reviewedSourcePin.expectedTranscriptionLicenseId !== record.license ||
-      source.transcriptionLicenseEvidence !== "mediawiki-rest-page-license-metadata" ||
-      !isHttps(source.platformLicenseUrl) || !isHttps(source.workLicenseEvidenceUrl) ||
+      !isHttps(source.workLicenseEvidenceUrl) ||
       !WORK_LICENSES.has(normalizeLicenseId(source.workLicense)) || !TEXT_LICENSES.has(normalizeLicenseId(record.license))) {
     fail("pin de página/revisión, licencia de transcripción o licencia de obra no coincide con DATA-148.");
   }
@@ -224,11 +251,13 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
       ? [record.creator, record.title, record.sourceUrl, licenseId].join(" — ") : undefined;
     const platformVerification = {
       status: "exact-match",
-      method: "mediawiki-rest-page-license-metadata",
+      method: transcriptionLicenseEvidence.method,
       pageId: source.pageId,
       revisionId: source.revisionId,
       licenseId,
-      evidenceUrl: source.platformLicenseUrl
+      evidenceUrl: transcriptionLicenseEvidence.evidenceUrl,
+      siteDefaultTranscriptionLicenseId: transcriptionLicenseEvidence.siteDefaultTranscriptionLicenseId,
+      siteDefaultLicenseUrl: transcriptionLicenseEvidence.siteDefaultLicenseUrl
     };
     const workReview = {
       status: "approved",
@@ -242,7 +271,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     };
     const rightsLayers = [
       {
-        layer: "text", licenseId, evidenceUrl: source.platformLicenseUrl,
+        layer: "text", licenseId, evidenceUrl: transcriptionLicenseEvidence.evidenceUrl,
         platformVerification, permissions: PERMISSIONS,
         attributionRequired, ...(attributionRequired ? { attributionText } : {}),
         ...(SHARE_ALIKE_LICENSES.has(normalizeLicenseId(licenseId)) ? { shareAlikeRequired: true } : {})
@@ -253,7 +282,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
         permissions: PERMISSIONS, attributionRequired: false
       },
       {
-        layer: "transcription", licenseId, evidenceUrl: source.platformLicenseUrl,
+        layer: "transcription", licenseId, evidenceUrl: transcriptionLicenseEvidence.evidenceUrl,
         platformVerification, permissions: PERMISSIONS,
         attributionRequired, ...(attributionRequired ? { attributionText } : {}),
         ...(SHARE_ALIKE_LICENSES.has(normalizeLicenseId(licenseId)) ? { shareAlikeRequired: true } : {})

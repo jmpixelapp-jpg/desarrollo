@@ -1,0 +1,174 @@
+import type { NarrativeNeuralExample, NarrativeNeuralTask } from "./narrative-neural-engine.js";
+import { NARRATIVE_NEURAL_SEQUENCE_TASKS, NarrativeNeuralSequenceEngine } from "./narrative-neural-sequence-engine.js";
+
+export interface IndependentHumanNarrativeAnnotation {
+  readonly annotatorId: string;
+  readonly annotatorType: "human";
+  readonly independent: true;
+  readonly label: string;
+}
+
+export interface HumanNarrativeAdjudication {
+  readonly adjudicatorId: string;
+  readonly adjudicatorType: "human";
+  readonly decision: string;
+  readonly rationale: string;
+}
+
+export interface IndependentHumanGoldRecord {
+  readonly documentId: string;
+  readonly example: NarrativeNeuralExample;
+  readonly annotations: readonly IndependentHumanNarrativeAnnotation[];
+  readonly adjudication?: HumanNarrativeAdjudication;
+}
+
+export interface HumanGoldAgreement {
+  readonly examples: number;
+  readonly observedAgreement: number;
+  readonly expectedAgreement: number;
+  readonly cohenKappa: number | null;
+}
+
+export interface NarrativeNeuralHumanGoldReport {
+  readonly goldEvaluation: true;
+  readonly productionEligible: false;
+  readonly submittedRecords: number;
+  readonly acceptedRecords: number;
+  readonly unresolvedDisagreements: number;
+  readonly adjudicatedDisagreements: number;
+  readonly excludedRecords: number;
+  readonly agreementByTask: Readonly<Record<string, HumanGoldAgreement>>;
+  readonly engineMetrics: ReturnType<NarrativeNeuralSequenceEngine["evaluate"]>;
+  readonly limitations: readonly string[];
+}
+
+function invariant(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new TypeError(message);
+}
+
+function canonical(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.trim() === value;
+}
+
+function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgreement {
+  const first = new Map<string, number>();
+  const second = new Map<string, number>();
+  let observed = 0;
+  for (const record of records) {
+    const a = record.annotations[0]!.label;
+    const b = record.annotations[1]!.label;
+    first.set(a, (first.get(a) ?? 0) + 1);
+    second.set(b, (second.get(b) ?? 0) + 1);
+    if (a === b) observed += 1;
+  }
+  const count = records.length;
+  const labels = new Set([...first.keys(), ...second.keys()]);
+  const expected = [...labels].reduce((sum, label) =>
+    sum + ((first.get(label) ?? 0) / count) * ((second.get(label) ?? 0) / count), 0);
+  const observedRate = observed / count;
+  const denominator = 1 - expected;
+  return Object.freeze({
+    examples: count,
+    observedAgreement: observedRate,
+    expectedAgreement: expected,
+    cohenKappa: Math.abs(denominator) < 1e-12 ? null : (observedRate - expected) / denominator
+  });
+}
+
+/**
+ * Evaluates the actual sequence engine against independently declared human
+ * annotations. Weak labels, synthetic examples and unresolved disagreements
+ * are never silently promoted to gold.
+ */
+export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
+  engine: NarrativeNeuralSequenceEngine,
+  records: readonly IndependentHumanGoldRecord[]
+): NarrativeNeuralHumanGoldReport {
+  invariant(engine instanceof NarrativeNeuralSequenceEngine, "Se requiere el motor secuencial COMPRENSIÓN-30.");
+  invariant(Array.isArray(records) && records.length > 0 && records.length <= 100_000,
+    "Se requiere un conjunto gold no vacío y acotado.");
+
+  const documentIds = new Set<string>();
+  const exampleIds = new Set<string>();
+  const annotatorPairs = new Set<string>();
+  const accepted: NarrativeNeuralExample[] = [];
+  const agreementInputs = new Map<NarrativeNeuralTask, IndependentHumanGoldRecord[]>();
+  let unresolvedDisagreements = 0;
+  let adjudicatedDisagreements = 0;
+
+  for (const record of records) {
+    invariant(record && canonical(record.documentId) && record.example &&
+      record.example.provenance?.split === "test" &&
+      record.example.provenance.purpose === "evaluation",
+      "Cada registro gold debe ser una obra de test/evaluation.");
+    invariant(record.example.provenance.origin !== "synthetic-test",
+      "Los datos sintéticos no pueden formar parte del gold humano.");
+    invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(record.example.task),
+      "Tarea narrativa no admitida.");
+    invariant(!documentIds.has(record.documentId) && !exampleIds.has(record.example.id),
+      "Documento o ejemplo gold duplicado.");
+    documentIds.add(record.documentId);
+    exampleIds.add(record.example.id);
+
+    invariant(Array.isArray(record.annotations) && record.annotations.length === 2,
+      "Cada ejemplo requiere exactamente dos anotaciones humanas independientes.");
+    const [left, right] = record.annotations;
+    invariant(left && right && canonical(left.annotatorId) && canonical(right.annotatorId) &&
+      left.annotatorId !== right.annotatorId &&
+      left.annotatorType === "human" && right.annotatorType === "human" &&
+      left.independent === true && right.independent === true &&
+      canonical(left.label) && canonical(right.label),
+      "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
+    const pair = [left.annotatorId, right.annotatorId].sort().join("\u0000");
+    invariant(!annotatorPairs.has(record.documentId + "\u0000" + pair),
+      "Par de anotadores duplicado para el mismo documento.");
+    annotatorPairs.add(record.documentId + "\u0000" + pair);
+
+    const taskRecords = agreementInputs.get(record.example.task) ?? [];
+    taskRecords.push(record);
+    agreementInputs.set(record.example.task, taskRecords);
+
+    if (left.label === right.label) {
+      accepted.push(Object.freeze({ ...record.example, label: left.label }));
+      continue;
+    }
+
+    if (!record.adjudication) {
+      unresolvedDisagreements += 1;
+      continue;
+    }
+    const decision = record.adjudication;
+    invariant(canonical(decision.adjudicatorId) && decision.adjudicatorType === "human" &&
+      decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
+      canonical(decision.decision) && canonical(decision.rationale),
+      "La adjudicación debe identificar a una tercera persona y justificar la decisión.");
+    invariant(decision.decision === left.label || decision.decision === right.label,
+      "La adjudicación debe seleccionar una de las etiquetas anotadas; no puede inventar una clase.");
+    accepted.push(Object.freeze({ ...record.example, label: decision.decision }));
+    adjudicatedDisagreements += 1;
+  }
+
+  invariant(accepted.length > 0, "No hay ejemplos gold aceptados: todo desacuerdo debe adjudicarse por una persona.");
+  const engineMetrics = engine.evaluate(accepted, "test");
+  const agreementByTask: Record<string, HumanGoldAgreement> = {};
+  for (const [task, taskRecords] of agreementInputs) {
+    agreementByTask[task] = agreement(taskRecords);
+  }
+
+  return Object.freeze({
+    goldEvaluation: true as const,
+    productionEligible: false as const,
+    submittedRecords: records.length,
+    acceptedRecords: accepted.length,
+    unresolvedDisagreements,
+    adjudicatedDisagreements,
+    excludedRecords: unresolvedDisagreements,
+    agreementByTask: Object.freeze(agreementByTask),
+    engineMetrics,
+    limitations: Object.freeze([
+      "El reporte solo acredita la evaluación del lote humano suministrado; no acredita por sí mismo la identidad real de los anotadores.",
+      "La aceptación del producto requiere revisión independiente de la custodia, competencia lingüística y protocolo de anotación.",
+      "No demuestra cobertura ni competencia en los 30 idiomas y 97 variantes."
+    ])
+  });
+}

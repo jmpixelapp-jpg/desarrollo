@@ -11,6 +11,14 @@ on:
       - "2/scripts/train-massive-intent-neural-head.mjs"
       - "2/tests/train-massive-intent-neural-head.test.mjs"
       - "2/data/external-training-sources/registry.json"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/area2-massive-1.1-public-acquisition.yml"
+      - "2/scripts/acquire-massive-1.1-auxiliary.mjs"
+      - "2/scripts/train-massive-intent-neural-head.mjs"
+      - "2/tests/train-massive-intent-neural-head.test.mjs"
+      - "2/data/external-training-sources/registry.json"
   workflow_dispatch:
     inputs:
       confirm_public_download:

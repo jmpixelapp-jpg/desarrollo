@@ -1,3 +1,10 @@
+## 2026-12-08 — DATA-251: límites de latencia y paralelismo WDQS
+
+- Wikidata Lexemes ahora consulta dos idiomas en paralelo, con timeout de 25 s, tres intentos y backoff acotado; persiste cada shard y serializa las escrituras del manifiesto. Mantiene hasta 300 entradas únicas y 1.500 filas por idioma, con métricas de diversidad por split. Syntax-check pasó en [47983824617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983824617), adquisición en curso.
+- Etiquetas exactas BCP-47 reducidas a 20 s y tres intentos por consulta; grupo de concurrencia v4. Nueva ejecución [47983870629](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983870629), pendiente de runner.
+- Preentrenamiento conjunto [47983525382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983525382) superó la suite completa y espera los cinco artefactos base; no ha comenzado entrenamiento.
+- Informe: [DATA-251](docs/DATA_251_WIKIDATA_ACQUISITION_LATENCY_AND_RETRY_CONTROL.md).
+
 ## 2026-12-08 — DATA-250: corrección de regresión en test BCP-47
 
 - La suite de la primera ejecución conjunta [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) ejecutó 1.340 pruebas: 1.339 pasaron y el módulo de test BCP-47 falló al importarse. La segunda ejecución [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104) identificó la causa concreta: expresiones regulares SPARQL mal escapadas (`SyntaxError: Invalid regular expression`).

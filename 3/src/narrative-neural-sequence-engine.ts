@@ -716,7 +716,6 @@ export class NarrativeNeuralSequenceEngine {
     }>>;
   }>} >{
     invariant(Array.isArray(examples)&&examples.length>0,"Calibración vacía.");
-    validateExternalExamples(examples);
     const minPositiveSupport=options.minPositiveSupport??5;
     invariant(Number.isSafeInteger(minPositiveSupport)&&minPositiveSupport>=1&&minPositiveSupport<=1000,
       "minPositiveSupport fuera de rango.");

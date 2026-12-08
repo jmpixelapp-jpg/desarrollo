@@ -84,6 +84,11 @@ function parseQuotes(source, text) {
   if (!quotes.size || quotes.size !== attributions.size) fail("cobertura de atribución de hablantes incompleta.");
   return [...quotes.values()].sort((a, b) => a.start - b.start);
 }
+function hasDirectContactDetails(value) {
+  if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/iu.test(value)) return true;
+  const candidates = value.match(/\+?[0-9][0-9 ().-]{8,}[0-9]/gu) ?? [];
+  return candidates.some(candidate => (candidate.match(/[0-9]/gu) ?? []).length >= 10);
+}
 function contextFor(text, span) {
   const start = Math.max(0, span.start - 96);
   const end = Math.min(text.length, span.end + 96);
@@ -240,6 +245,7 @@ export async function prepareLitBankNeuralPackage(outputPath) {
     if (!file || gitBlobSha(contents[index]) !== file.gitBlobSha) fail("Git blob SHA distinto del manifiesto para " + files[index][0] + ".");
   }
   const [text, coref, entities, events, quotations] = contents;
+  if (hasDirectContactDetails(text)) fail("la revisión de privacidad detectó datos de contacto directos; se bloquea el paquete.");
   const groups = [
     ["character", parseBrat(entities, text, new Set(["PER"]))],
     ["reference", parseBrat(coref, text, new Set(["PRON_PER"]))],

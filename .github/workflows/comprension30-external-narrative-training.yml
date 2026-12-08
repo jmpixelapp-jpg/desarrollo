@@ -132,13 +132,20 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
           if (report.datasetVersion !== "2026-12-08-multilingual-wikisource-29-pages-27-languages" || report.pagesPrepared !== 29 || report.languageCount !== 27) throw new Error("Expected 29 exact pinned page fragments in 27 base languages");
-          const ccBySaCount = Object.entries(report.licenseCounts ?? {}).reduce((sum,[license,count]) => sum + (String(license).toLowerCase().replace(/[\s_]+/gu,"-") === "cc-by-sa-4.0" ? count : 0),0);
-          if (ccBySaCount !== 29) throw new Error("Expected ten CC BY-SA 4.0 transcription layers with attribution retained");
-          if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false || report.privacy?.individualHashesIncluded !== false) throw new Error("Acquisition report contains private source data");
+          const licenseCounts = report.licenseCounts ?? {};
+          if (licenseCounts["cc-by-sa-4.0"] !== 28 || licenseCounts["cc-by-sa-3.0"] !== 1 ||
+              Object.keys(licenseCounts).some(license => !["cc-by-sa-4.0", "cc-by-sa-3.0"].includes(license))) {
+            throw new Error("Expected 28 CC BY-SA 4.0 and one page-declared CC BY-SA 3.0 transcription layer");
+          }
+          if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false ||
+              report.privacy?.individualHashesIncluded !== false || report.privacy?.directContactDetailsRetained !== false ||
+              !Number.isSafeInteger(report.privacy?.contactRedactions?.totalMatches)) {
+            throw new Error("Acquisition report contains private source data or lacks contact-redaction accounting");
+          }
           const rawPath = process.env.RUNNER_TEMP + "/area2-wikisource-private/" + report.output;
           const raw = await stat(rawPath);
           if (raw.size <= 0) throw new Error("Private Area 2 training text is empty");
-          console.log(JSON.stringify({status:report.status,datasetVersion:report.datasetVersion,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:raw.size,rawTextIncludedInReport:false}));
+          console.log(JSON.stringify({status:report.status,datasetVersion:report.datasetVersion,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,contactRedactions:report.privacy.contactRedactions,privateTextBytes:raw.size,rawTextIncludedInReport:false}));
           await import("node:fs/promises").then(({appendFile})=>appendFile(process.env.GITHUB_ENV,"COMPRENSION30_AREA2_RAW="+rawPath+"\n"));
           NODE
 

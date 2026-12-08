@@ -455,6 +455,24 @@
       "rightsBasisSummary": "Candidate only. The Urdu Wikisource preface states that the transcription is based on the Nizami Press 1862 edition corrected by Ghalib himself, and documents modern orthographic editing and volunteer compilation. Ghalib died in 1869, so the underlying poems are long within Brazil's 70-years-after-death term. The transcription's CC BY-SA attribution/share-alike obligations must be preserved and its exact version pinned before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "es-don-quixote-1608",
+      "workId": "es-don-quixote-1608",
+      "baseLanguage": "es",
+      "languageTag": "es",
+      "sourceEdition": "es",
+      "pageTitle": "El ingenioso hidalgo Don Quixote de la Mancha (1608)",
+      "workTitle": "El ingenioso hidalgo Don Quixote de la Mancha",
+      "creator": "Miguel de Cervantes Saavedra",
+      "publicationYear": 1608,
+      "authorDeathYear": 1616,
+      "sourceWorkEvidenceUrl": "https://es.wikisource.org/wiki/El_ingenioso_hidalgo_Don_Quixote_de_la_Mancha_(1608)",
+      "authorEvidenceUrl": "https://es.wikipedia.org/wiki/Miguel_de_Cervantes",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. Spanish Wikisource identifies a complete 1608 edition in original orthography by Miguel de Cervantes Saavedra, who died in 1616. The underlying work is centuries beyond Brazil's 70-years-after-death term. The exact revision and separate transcription license must be pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

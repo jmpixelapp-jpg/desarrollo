@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-08  
 **Área:** DATA-30 / motor neuronal generativo  
-**Estado:** implementación en rama; la próxima ejecución de GitHub Actions debe producir la comparación de validación y test.
+**Estado:** smoke training DATA-77-only ejecutado correctamente en GitHub Actions (`48109073862`, commit `8493d3106598b5dbcfefa71c70d8ac36333287b1`); falta la siguiente ejecución completa con corpus externo.
 
 ## Problema medido en el baseline
 
@@ -45,6 +45,22 @@ La versión del artefacto pasa a `0.3.0` y el identificador de arquitectura a `u
 - Los reportes no contienen texto fuente.
 - `humanGold=false` y `productionEligible=false` se mantienen.
 
-## Validación pendiente
+## Resultado del smoke training — 2026-12-08
 
-La suite unitaria comprueba la nueva versión, el límite de vocabulario 4.096 y el rechazo de valores superiores. Tras integrar el cambio, el workflow generativo debe comparar ambos candidatos y publicar el resultado agregado. No se afirmará mejora hasta ver el test reservado de esa ejecución.
+El workflow `.github/workflows/area2-autoregressive-neural-lm-smoke.yml` ejecutó ambos candidatos con DATA-77 original únicamente:
+
+| Métrica | Baseline v0.2 | Vocabulario 4.096 / contexto 12 |
+|---|---:|---:|
+| Macro cross-entropy de calibración | 4,0483 | 4,0730 |
+| Macro tasa de objetivo desconocido | 1,5376 % | 1,5376 % |
+| Macro exactitud siguiente carácter | 17,54 % | 17,16 % |
+
+El selector escogió correctamente el baseline, ya que obtuvo menor cross-entropy de calibración. La ampliación de vocabulario/contexto **no mejoró** en este smoke test; no se fuerza su selección.
+
+El test reservado de este smoke obtuvo 5.000 muestras, cross-entropy 4,1707, perplejidad 64,76, exactitud 17,16 % y 156 objetivos desconocidos. Las comprobaciones de generación produjeron al menos un carácter nuevo en los 30 idiomas. El reporte mantuvo `productionEligible=false`.
+
+**Límite de interpretación:** este smoke utilizó 457 documentos originales DATA-77 y 187 documentos de calibración, sin Tatoeba ni Wikisource. Sus métricas no se comparan directamente con el entrenamiento externo de 89.040 documentos. Sirve para validar la separación de datos, la selección por calibración y la ejecución real del código, no para afirmar mejora de calidad.
+
+## Validación siguiente
+
+Tras integrar DATA-220, ejecutar de nuevo el entrenamiento completo con Tatoeba CC0 y Wikisource, manteniendo las mismas particiones DATA-77. Comparar baseline y candidato en validation y reportar una sola evaluación final en el test reservado. No se afirmará mejora hasta que el entrenamiento completo la demuestre.

@@ -47,6 +47,8 @@ Después se incorporaron dos páginas nuevas al manifiesto de revisión asistida
 - Bengali: `দুর্গেশনন্দিনী/প্রথম খণ্ড/প্রথম পরিচ্ছেদ`, Bankim Chandra Chattopadhyay (1838–1894), edición 1924.
 - Hindi: `गो-दान`, Premchand (1880–1936), primera edición 1936.
 
+También se aprobó para ingestión la página griega `Η Φόνισσα/Κεφάλαιο Α` (1903), Alexandros Papadiamantis (1851–1911), con page ID 1569, revision ID 164923 y CC BY-SA 4.0; la revisión IA calcula dominio público en Brasil desde 1982. El candidato árabe `البخلاء` sigue fuera del manifiesto: aunque la obra de al-Jahiz es inequívocamente antigua, todavía no se ha demostrado que la transcripción completa de Wikisource proceda de la edición de 1905 indicada en el catálogo.
+
 La revisión de derechos de Bengali, Hindi y Tamil se limita a Brasil y queda marcada explícitamente como assistant-AI evidence review, no como revisión humana independiente ni certificación legal. Se conservan por separado el dominio público de la obra subyacente y la licencia CC BY-SA 4.0 de cada transcripción.
 
 El primer workflow de adquisición terminó correctamente:
@@ -56,7 +58,7 @@ El primer workflow de adquisición terminó correctamente:
 - texto fuente fuera del repositorio y del informe público;
 - informe agregado con privacidad verificada.
 
-**Inconsistencia de versión del primer run:** el checkout de esa ejecución todavía llevaba el identificador anterior `2026-12-08-es-cs-uk-wikisource-5-pages`, aunque preparó las siete páginas. El manifiesto de `main` se actualizó a `2026-12-08-multilingual-wikisource-8-pages` tras sumar Tamil; ahora declara ocho páginas en seis idiomas. El siguiente run debe dejar alineados el identificador y los conteos.
+**Inconsistencia de versión del primer run:** el checkout de esa ejecución todavía llevaba el identificador anterior `2026-12-08-es-cs-uk-wikisource-5-pages`, aunque preparó las siete páginas. El manifiesto de `main` se actualizó a `2026-12-08-multilingual-wikisource-9-pages` tras sumar Tamil y Greek; ahora declara nueve páginas en siete idiomas. El siguiente run debe dejar alineados el identificador y los conteos.
 
 El workflow COMPRENSIÓN-30 se actualizó para aceptar únicamente obras PD/CC0 con revisión IA de evidencia por obra, licencias de transcripción permitidas con atribución conservada y anotaciones weak-label exclusivamente para entrenamiento. La primera adquisición de entrenamiento falló por respuestas transitorias de Wikisource; se aumentó la política de reintentos y el intervalo entre páginas, y se relanzó con el manifiesto de ocho páginas. La siguiente ejecución superó adquisición y privacidad, pero detectó que el secuenciador todavía exigía staging dentro del repositorio. Se corrigió para respetar `DATA148_PRIVATE_ROOT` explícito fuera del repositorio y se añadió una prueba de integración; el nuevo run verifica el flujo completo. No permite presentar estas etiquetas como gold humano ni como elegibilidad de producción.
 

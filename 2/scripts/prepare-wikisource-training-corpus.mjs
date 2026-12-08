@@ -281,7 +281,7 @@ export function extractWikisourceText(html) {
 }
 
 function assertResponseOrigin(response, expectedOrigin, label) {
-  if (!response || response.ok !== true) fail(label + " no respondió satisfactoriamente.");
+  if (!response || response.ok !== true) fail(label + " no respondió satisfactoriamente (HTTP " + (response?.status ?? "no-response") + " " + (response?.statusText ?? "") + "; URL " + (response?.url ?? "unknown") + ").");
   if (typeof response.url === "string" && response.url) {
     let actual;
     try { actual = new URL(response.url); } catch { fail(label + " devolvió URL inválida."); }

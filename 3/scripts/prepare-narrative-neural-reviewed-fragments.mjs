@@ -88,7 +88,7 @@ function validateRecord(record,assignment,manifest) {
     rights.attributionRequired!==layers.some(layer=>layer.attributionRequired===true)||
     (rights.attributionRequired&&(typeof rights.attributionText!=="string"||!rights.attributionText.trim())))fail("licencia o atribución inconsistente.");
   if(layers.some(layer=>/PUBLIC-DOMAIN|PDM-1\.0/iu.test(layer.licenseId))&&
-    (!/\bBrazil\b|\bBR\b/iu.test(record.jurisdiction)||! /PUBLIC-DOMAIN|PDM-1\.0/iu.test(layers.find(layer=>layer.layer==="underlying-work").licenseId)))fail("dominio público sin revisión de obra en Brasil.");
+    (!/\bBrazil\b|\bBR\b/iu.test(record.jurisdiction)||! /PUBLIC-DOMAIN|PDM-1\.0/iu.test(layers.find(layer=>layer.layer==="underlying-work").licenseId)))fail("dominio público requiere revisión de obra en Brasil.");
   if(record.variant!==record.language) {
     const review=record.variantReview;
     if(review?.status!=="approved"||review.languageTag!==record.variant||review.method!=="human-native-language-review"||
@@ -103,7 +103,7 @@ export function buildNarrativeExternalExamplesFromReviewedFragments(records,mani
   for(const record of records) {
     const assignment=assignments.get(record.sourceRecordId);validateRecord(record,assignment,manifest);
     const review=privacy.get(assignment.workId),baseLayers=record.rightsManifest.rightsLayers;
-    const rightsManifest={...record.rightsManifest,provider:record.rightsManifest.provider,sourceUrl:record.sourceUrl,
+    const rightsManifest={...record.rightsManifest,provider:record.rightsManifest.provider,title:record.title,authorOrRightsholder:record.creator,sourceUrl:record.sourceUrl,
       release:record.release,retrievedAt:manifest.retrievedAt,checksumSha256:record.textSha256,
       textLicenseId:record.licenseId,annotationLicenseId:"project-owned-internal",
       privacyReview:{status:"approved",reviewerReference:review.reviewerReference,reviewedAt:date(review.reviewedAt),

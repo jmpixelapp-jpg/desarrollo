@@ -33,3 +33,10 @@ La suite completa del workflow [47983525382](https://github.com/jmpixelapp-jpg/d
 - La concurrencia está limitada a dos para no intensificar la presión sobre Wikidata Query Service.
 - No se considera cubierta una lengua sin filas reales.
 - No se infieren las 97 variantes desde los códigos base.
+
+### Equidad de muestreo por tag exacto
+
+Se eliminó el límite global compartido que podía dejar sin filas a variantes regionales cuando una etiqueta base consumía primero el cupo de resultados. Ahora cada tag BCP-47 tiene su propia subconsulta SPARQL con límite de diez etiquetas, unidas mediante `UNION`. Esto garantiza un presupuesto independiente por tag consultado; no garantiza que Wikidata tenga datos para todos ellos.
+
+- Prueba actualizada: valida un subquery y límite por tag y los `UNION` esperados.
+- Nueva ejecución de exact-tag tras el cambio: [47984090666](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47984090666), pendiente de runner al documentar.

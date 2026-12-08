@@ -3954,6 +3954,34 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 ## 2026-12-08 — DATA-148 ampliado: 29 páginas verificadas, 27 idiomas
 
 - Se revisaron los 20 candidatos nuevos del descubrimiento metadata-only. Se admitieron 19 obras nuevas y se fijaron sus revisiones exactas; se excluyó el candidato español de 1608 por duplicar Don Quijote ya presente en la edición de 1842. Se dejó en espera el candidato árabe de 1905 porque la edición incorpora un índice atribuido a Muhammad Masoud cuya fecha de fallecimiento no quedó verificada.
-- El manifiesto ahora contiene **29 páginas exactas, 27 obras y 27 idiomas base**: las 10 páginas ya admitidas más 19 obras nuevas (en, fr, ja, pt, nl, sv, pl, ru, de, zh, it, ko, ro, fa, ur, da, he, th, no). Cada una tiene pageId/revisionId fijados y transcripción CC BY-SA 4.0; la licencia esperada de I promessi sposi se corrigió de 3.0 a 4.0 según metadatos reales.
+- El manifiesto ahora contiene **29 páginas exactas, 27 obras y 27 idiomas base**: las 10 páginas ya admitidas más 19 obras nuevas (en, fr, ja, pt, nl, sv, pl, ru, de, zh, it, ko, ro, fa, ur, da, he, th, no). Cada una tiene pageId/revisionId fijados y transcripción CC BY-SA 4.0; la revisión posterior distinguió la declaración Dublin Core específica de la página (CC BY-SA 3.0 y GFDL) del valor REST 4.0 por defecto del wiki. El manifiesto ahora selecciona CC BY-SA 3.0 y conserva el valor por defecto 4.0 por separado.
 - Revisión de derechos asistida por IA en jurisdicción Brasil: art. 41 de la Ley 9.610/1998, plazo de 70 años desde el 1 de enero siguiente a la muerte del último autor/editor relevante. Se revisaron también las capas editoriales: Cheng Weiyuan (1818) y Gao E (1815) para la edición china; Baek Du-yong (1872–1935) para la edición coreana; Foroughi (1877–1942) para la selección persa; y los dos compiladores noruegos, tomando la muerte más tardía. La página japonesa conserva la atribución de entrada/corrección Aozora y la licencia CC BY-SA 4.0. Esta revisión no se presenta como certificación legal ni humana independiente.
 - El workflow de adquisición/paquete se amplió a 29 páginas/27 idiomas/27 obras. Para mantener el presupuesto de cómputo duro con el paquete externo mayor, la búsqueda del RNN pasa a una época por candidato (tres pesos de clase), y la calibración de umbrales por tarea se hace exclusivamente sobre el split calibration; el holdout sigue intacto.
+
+
+## 2026-12-08 — recibos complementarios y corrección de licencia
+
+### Adquisición externa y cobertura
+- MASSIVE 1.1: 479.109 ejemplos aceptados, 29 locales exactos y 28 idiomas base. El clasificador auxiliar de intención completó 10 épocas; test accuracy 43,44% y macro-F1 39,30%.
+- Tatoeba CC0: 86.954 oraciones aceptadas en 20 idiomas base. Cinco idiomas alcanzaron volumen suficiente para el clasificador inicial; 15 quedan con volumen bajo y 10 sin ejemplos.
+- El auditor de unión externa valida presencia de datos en 30/30 idiomas base al combinar recibos MASSIVE y Tatoeba. Esta cifra no demuestra competencia ni cobertura de las 97 variantes.
+
+### RNN multitarea: recibo de baseline adicional
+- Run 48057049091: RNN v0.5.0 de ocho cabezas, con 3.954 ejemplos de entrenamiento, 1.496 de calibración, 10.368 de evaluación y 298 ejemplos LitBank train-only.
+- En este run concreto, accuracy de evaluación contra weak labels 80,72%, macro-F1 medio 46,82% y balanced accuracy media 50,04%.
+- Este es un recibo de baseline LitBank-only, no sustituye los otros recibos de entrenamiento narrativo registrados en esta bitácora ni debe tratarse como el estado final del motor. No hay gold evaluation ni aptitud de producción.
+- Los positivos de memory y causal en este baseline fueron 16 y 5, respectivamente; la ampliación de supervisión positiva sigue siendo prioritaria.
+
+### Wikisource y correcciones de integración
+- El descubrimiento metadata-only produjo 30 candidatos y 28 idiomas con pageId/revisionId fijados. Es un catálogo de candidatos, distinto del manifiesto de entrenamiento vigente de 29 páginas y 27 idiomas.
+- La página italiana declara CC BY-SA 3.0 y GFDL en sus metadatos específicos; el REST 4.0 es el default del wiki. El manifiesto selecciona 3.0 y conserva la evidencia de ambos niveles.
+- El filtro privado retiró 9 patrones numéricos en un registro y ningún correo en una ejecución previa. El texto y las coincidencias no se publicaron.
+- El adaptador de secuencias admite CC BY-SA 3.0/4.0; el builder y el contrato TypeScript aceptan evidencia DC específica por página y conservan el default del sitio.
+- Calidad de Área 3: workflow 48059903799 completado correctamente con type-check y pruebas.
+- Entrenamiento Wikisource integrado: workflow 48059903802 pasó compilación y gate de derechos; la adquisición exacta continúa en curso. No se contabiliza aún como corpus entrenado.
+
+### Siguientes acciones
+1. Terminar adquisición y construir el paquete externo train-only.
+2. Verificar que la secuencia y el paquete conservan licencias por obra/página y el recuento de redacciones.
+3. Entrenar y comparar métricas por cabeza, especialmente memory y causal.
+4. Mantener métricas independientes por idioma y variante; no convertir presencia de etiquetas en capacidad demostrada.

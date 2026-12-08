@@ -291,27 +291,29 @@ function assertResponseOrigin(response, expectedOrigin, label) {
 async function fetchWikisourceWithRetry(fetchImpl, url, options, expectedOrigin, label) {
   let lastResponse;
   for (let attempt = 0; attempt < 4; attempt += 1) {
+    let response;
     try {
-      const response = await fetchImpl(url, options);
-      lastResponse = response;
-      if (response?.ok === true) {
-        assertResponseOrigin(response, expectedOrigin, label);
-        return response;
-      }
-      const status = response?.status;
-      if ((status === 429 || (status >= 500 && status <= 599)) && attempt < 3) {
-        const retryAfter = Number(response.headers?.get?.("retry-after"));
-        const delay = Number.isFinite(retryAfter) && retryAfter > 0
-          ? Math.min(retryAfter * 1000, 30_000)
-          : Math.min(500 * (2 ** attempt), 8_000);
-        await new Promise(resolve => setTimeout(resolve, delay));
-        continue;
-      }
-      assertResponseOrigin(response, expectedOrigin, label);
+      response = await fetchImpl(url, options);
     } catch (error) {
       if (attempt >= 3) throw error;
       await new Promise(resolve => setTimeout(resolve, Math.min(500 * (2 ** attempt), 8_000)));
+      continue;
     }
+    lastResponse = response;
+    if (response?.ok === true) {
+      assertResponseOrigin(response, expectedOrigin, label);
+      return response;
+    }
+    const status = response?.status;
+    if ((status === 429 || (status >= 500 && status <= 599)) && attempt < 3) {
+      const retryAfter = Number(response.headers?.get?.("retry-after"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 30_000)
+        : Math.min(500 * (2 ** attempt), 8_000);
+      await new Promise(resolve => setTimeout(resolve, delay));
+      continue;
+    }
+    assertResponseOrigin(response, expectedOrigin, label);
   }
   assertResponseOrigin(lastResponse, expectedOrigin, label);
   fail(label + " agotó los reintentos.");

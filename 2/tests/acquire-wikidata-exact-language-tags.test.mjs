@@ -12,7 +12,7 @@ test("Wikidata acquisition queries receive the exact BCP-47 string", async () =>
     };
     await queryTag("pt-BR");
     const sparql = requestedUrl.searchParams.get("query");
-    assert.match(sparql, /VALUES \\?tag \\{ "pt-BR" \}/u);
+    assert.ok(sparql.includes('VALUES ?tag { "pt-BR" }'));
     assert.doesNotMatch(sparql, /\[object Object\]/u);
   } finally {
     globalThis.fetch = originalFetch;
@@ -53,7 +53,7 @@ test("Wikidata batches exact base and regional tags in one bounded SPARQL reques
     };
     await queryTags(["pt", "pt-BR", "pt-PT"]);
     const sparql = requestedUrl.searchParams.get("query");
-    assert.match(sparql, /VALUES \\?tag \\{ "pt" "pt-BR" "pt-PT" \}/u);
+    assert.ok(sparql.includes('VALUES ?tag { "pt" "pt-BR" "pt-PT" }'));
     assert.ok(sparql.includes("LIMIT 30"));
     assert.ok(!sparql.includes("schema:description"));
   } finally {

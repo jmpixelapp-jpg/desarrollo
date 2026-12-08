@@ -48,3 +48,24 @@ La revisión de obras de Wikisource será realizada por el asistente con evidenc
 3. Adaptar el importador Wikisource para admitir revisiones asistidas por IA, con evidencia por obra y separación clara de incertidumbre.
 4. Preparar lotes por idioma base primero; medir tags regionales solo con evidencia exacta.
 5. Continuar la adquisición Tatoeba CC0 y otras fuentes públicas directas sin credenciales.
+
+
+## Resultado de adquisición real — 2026-12-08
+
+**Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47988652508  
+**Resultado:** SUCCESS. Se descargó el archivo oficial desde S3 público, se validó la licencia incluida, se prepararon las 29 ediciones exactas y se publicó solo el informe agregado.
+
+- Archivo fuente: 40.251.390 bytes.
+- SHA-256: `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`.
+- Registros reales preparados: **479.109**.
+- Idiomas base representados: **28 de 30**.
+- Tags exactos representados: **29 de 97**.
+- Registros por tag: 16.521 en cada una de las 29 ediciones.
+- Particiones preservadas: train 333.906; validation 58.957; test 86.246.
+- 60 clases de intención observadas.
+- 18 escenarios observados.
+- Los datos de anotación de slots se conservaron en staging privado; `worker_id` y `judgments` se excluyeron.
+- El archivo preparado quedó en el runner efímero y fue eliminado al terminar el job. No se publicó texto ni JSONL.
+- Artefacto agregado: `data30-massive-1.1-aggregate-report` (1.931 bytes).
+
+El resultado demuestra adquisición/preparación real y cobertura exacta de 29 tags del conjunto. **No demuestra entrenamiento neuronal ni comprensión narrativa**: MASSIVE solo aporta supervisión de intención, escenario y slots. El split test queda separado para evaluación futura y no debe utilizarse para ajustar el entrenamiento.

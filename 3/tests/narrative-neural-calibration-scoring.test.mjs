@@ -6,7 +6,8 @@ import {
   NARRATIVE_NEURAL_SEQUENCE_TASKS
 } from "../dist/index.js";
 
-function metrics(values, accuracy = 0.8, balanced = undefined, f1 = undefined) {
+function metrics(values, accuracy = 0.8, balanced = undefined, f1 = undefined,
+  positiveRecall = Array(8).fill(0.5), positivePrecision = Array(8).fill(0.5), positiveSupport = Array(8).fill(10)) {
   const balancedValues = balanced ?? values;
   const f1Values = f1 ?? values;
   return {
@@ -16,7 +17,10 @@ function metrics(values, accuracy = 0.8, balanced = undefined, f1 = undefined) {
         examples: index === 0 ? 1000 : 10,
         accuracy: values[index],
         balancedAccuracy: balancedValues[index],
-        macroF1: f1Values[index]
+        macroF1: f1Values[index],
+        byLabel: { "signal-present": {
+          support: positiveSupport[index], precision: positivePrecision[index], recall: positiveRecall[index]
+        } }
       }
     ]))
   };
@@ -70,6 +74,28 @@ test("uses the harmonic mean so a small balanced-accuracy gain cannot hide a lar
   assert.ok(higherRecallCollapsed.macroTaskBalancedAccuracy > balancedPrecision.macroTaskBalancedAccuracy);
   assert.ok(balancedPrecision.macroTaskBalancedF1 > higherRecallCollapsed.macroTaskBalancedF1);
   assert.ok(compareNarrativeNeuralCalibrationScores(balancedPrecision, higherRecallCollapsed) > 0);
+});
+
+test("selects for positive-class F2 before raw accuracy or balanced-score tie-breakers", () => {
+  const lowRecall = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.7), 0.7, Array(8).fill(0.7), Array(8).fill(0.7),
+    Array(8).fill(0.2), Array(8).fill(0.8)
+  ));
+  const recoveredRecall = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.65), 0.65, Array(8).fill(0.65), Array(8).fill(0.65),
+    Array(8).fill(0.6), Array(8).fill(0.6)
+  ));
+  assert.ok(recoveredRecall.macroPositiveF2 > lowRecall.macroPositiveF2);
+  assert.ok(compareNarrativeNeuralCalibrationScores(recoveredRecall, lowRecall) > 0);
+});
+
+test("excludes positive-recall estimates with fewer than five calibration positives", () => {
+  const sparse = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.5), 0.5, Array(8).fill(0.5), Array(8).fill(0.5),
+    Array(8).fill(1), Array(8).fill(1), [4,4,4,4,4,4,4,4]
+  ));
+  assert.equal(sparse.positiveRecallTaskCount, 0);
+  assert.equal(sparse.macroPositiveF2, 0);
 });
 
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {

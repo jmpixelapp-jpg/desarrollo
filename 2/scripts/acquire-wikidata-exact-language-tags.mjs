@@ -29,8 +29,8 @@ const fail=message=>{throw new Error("DATA-30 Wikidata language tags: "+message)
 
 export async function queryTags(tags){
  if(!Array.isArray(tags)||tags.length<1||tags.some(tag=>typeof tag!=="string"||!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u.test(tag))) fail("tags BCP-47 inválidos.");
- const values=tags.map(tag=>'"'+tag+'"').join(" ");
- const query='SELECT ?tag ?item ?label WHERE { VALUES ?tag { '+values+' } ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE(STR(?tag))) } LIMIT '+(tags.length*MAX_LABELS_PER_EXACT_TAG);
+ const branches=tags.map(tag=>'{ SELECT ("'+tag+'" AS ?tag) ?item ?label WHERE { ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = "'+tag.toLowerCase()+'") } LIMIT '+MAX_LABELS_PER_EXACT_TAG+' }');
+ const query='SELECT ?tag ?item ?label WHERE { '+branches.join(" UNION ")+' }';
  const url=ENDPOINT+"?query="+encodeURIComponent(query)+"&format=json";
  for(let attempt=0;attempt<3;attempt++){
   let response;

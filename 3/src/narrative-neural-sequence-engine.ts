@@ -16,7 +16,7 @@ export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 
-export interface NarrativeNeuralCalibrationScore {
+export interface NarrativeNeuralThresholdCalibrationRow {
   readonly probability: number;
   readonly positive: boolean;
 }
@@ -27,7 +27,7 @@ export interface NarrativeNeuralCalibrationScore {
  * performance in the objective. Ties prefer recall, then balance, then 0.5.
  */
 export function selectNarrativeNeuralRecallAwareThreshold(
-  rows: readonly NarrativeNeuralCalibrationScore[]
+  rows: readonly NarrativeNeuralThresholdCalibrationRow[]
 ): number {
   invariant(Array.isArray(rows) && rows.length > 0, "Calibración de umbral vacía.");
   for (const row of rows) {

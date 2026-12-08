@@ -185,7 +185,7 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(calls[0].options.redirect, "follow");
   assert.equal(new URL(calls[0].url).pathname, "/w/api.php");
   assert.equal(calls[1].url, "https://en.wikisource.org/w/rest.php/v1/revision/914/html");
-  assert.equal(calls[1].options.redirect, "follow");
+  assert.equal(calls[1].options.redirect, "error");
 
   const outputPath = join(root, "private", "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl");
   const rows = (await readFile(outputPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));

@@ -710,7 +710,7 @@ export class NarrativeNeuralSequenceEngine {
         previousState.variant===variant&&state.length===this.#artifact.hiddenSize&&state.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
         pooledState.length===this.#artifact.hiddenSize&&pooledState.every(value=>Number.isFinite(value)&&value>=-1&&value<=1)&&
         Number.isSafeInteger(pooledTokenCount)&&pooledTokenCount>=0&&pooledTokenCount<Number.MAX_SAFE_INTEGER&&
-        pooledTokenCount>=processedChunks,
+        pooledTokenCount>=processedChunks&&
         Number.isSafeInteger(processedChunks)&&processedChunks>=0&&processedChunks<Number.MAX_SAFE_INTEGER&&
         Number.isSafeInteger(previousState.chaptersSeen)&&previousState.chaptersSeen>=0&&
         previousState.chaptersSeen<Number.MAX_SAFE_INTEGER&&processedChunks>=previousState.chaptersSeen,
@@ -970,6 +970,24 @@ export function selectNarrativeNeuralSequenceEngineForDocument(
   const project=eligible.filter(engine=>(engine.exportArtifact().training.provenanceCounts["project-original"]??0)>0);
   const candidates=external.length?external:project.length?project:eligible;
   return [...candidates].sort((a,b)=>b.exportArtifact().training.examplesSeen-a.exportArtifact().training.examplesSeen)[0];
+}
+function forwardWithPooling(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):{
+  finalState:number[];stateSum:number[];tokenCount:number
+}{
+  let state=initialState?Array.from(initialState):new Array<number>(hiddenSize).fill(0);
+  const stateSum=new Array<number>(hiddenSize).fill(0);
+  for(const x of vectors){
+    const next=new Array<number>(hiddenSize);
+    for(let h=0;h<hiddenSize;h+=1){
+      let z=bias[h]!;
+      for(let i=0;i<x.length;i+=1)z+=input[h]![i]!*x[i]!;
+      for(let j=0;j<hiddenSize;j+=1)z+=recurrent[h]![j]!*state[j]!;
+      next[h]=Math.tanh(z);
+    }
+    state=next;
+    for(let h=0;h<hiddenSize;h+=1)stateSum[h]=stateSum[h]!+state[h]!;
+  }
+  return {finalState:state,stateSum,tokenCount:vectors.length};
 }
 function thisForward(vectors:readonly number[][],input:number[][],recurrent:number[][],bias:number[],hiddenSize:number,initialState?:readonly number[]):number[]{
   let state=initialState?Array.from(initialState):new Array<number>(hiddenSize).fill(0);

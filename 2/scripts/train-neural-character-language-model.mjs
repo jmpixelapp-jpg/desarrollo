@@ -47,13 +47,17 @@ const ownedTraining = splitDocuments.filter(item => item.partition === "developm
   text: item.text, language: item.baseLanguage, variant: item.variantTag, split: "train",
   documentId: item.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
 }));
+const calibrationDocuments = splitDocuments.filter(item => item.partition === "validation").map(item => ({
+  text: item.text, language: item.baseLanguage, variant: item.variantTag, split: "calibration",
+  documentId: item.documentId
+}));
 const heldOut = splitDocuments.filter(item => item.partition === "test").map(item => ({
   text: item.text, language: item.baseLanguage, variant: item.variantTag, split: "test",
   documentId: item.documentId
 }));
 const expectedLanguages = Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
 const expectedVariants = [...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())];
-for (const [label, documents] of [["train", ownedTraining], ["test", heldOut]]) {
+for (const [label, documents] of [["train", ownedTraining], ["calibration", calibrationDocuments], ["test", heldOut]]) {
   const languages = new Set(documents.map(item => item.language));
   const variants = new Set(documents.map(item => item.variant));
   if (languages.size !== 30 || expectedLanguages.some(language => !languages.has(language)) ||
@@ -123,12 +127,7 @@ if (externalPackagePath) {
 }
 const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
-const model = trainNeuralCharacterLanguageModel(trainingDocuments, {
-  maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
-  learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
-});
-const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
-function evaluateGroups(documents, keyFor, maxSamples) {
+function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
   for (const document of documents) {
     const key = keyFor(document);
@@ -136,22 +135,68 @@ function evaluateGroups(documents, keyFor, maxSamples) {
     groups.get(key).push(document);
   }
   return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) =>
-    [key, evaluateNeuralCharacterLanguageModel(model, group, { maxSamples, perDocumentLimit: 64 })]));
+    [key, evaluateNeuralCharacterLanguageModel(modelToEvaluate, group, { maxSamples, perDocumentLimit: 64 })]));
 }
 function macroEvaluation(groups) {
   const values = Object.values(groups);
   return {
     groups: values.length,
+    meanCrossEntropy: values.reduce((sum, item) => sum + item.crossEntropy, 0) / Math.max(1, values.length),
     meanPerplexity: values.reduce((sum, item) => sum + item.perplexity, 0) / Math.max(1, values.length),
     meanNextCharacterAccuracy: values.reduce((sum, item) => sum + item.nextCharacterAccuracy, 0) / Math.max(1, values.length),
     meanUnknownTargetRate: values.reduce((sum, item) => sum + item.unknownTargets / Math.max(1, item.samples), 0) / Math.max(1, values.length)
   };
 }
-const evaluationByLanguage = evaluateGroups(heldOut, item => item.language, 128);
-const evaluationByVariant = evaluateGroups(heldOut, item => item.variant, 64);
+const candidateConfigs = [
+  {
+    candidateId: "baseline-v0.2",
+    maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+    learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+  },
+  {
+    candidateId: "expanded-vocabulary-context-v0.3",
+    maxVocabulary: 4096, embeddingSize: 8, hiddenSize: 16, contextLength: 12, epochs: 2,
+    learningRate: 0.03, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+  }
+];
+const candidateResults = [];
+for (const config of candidateConfigs) {
+  const { candidateId, ...trainingConfig } = config;
+  const candidateModel = trainNeuralCharacterLanguageModel(trainingDocuments, trainingConfig);
+  const calibrationByLanguage = evaluateGroups(candidateModel, calibrationDocuments, item => item.language, 128);
+  const calibrationByVariant = evaluateGroups(candidateModel, calibrationDocuments, item => item.variant, 64);
+  if (Object.keys(calibrationByLanguage).length !== 30 || Object.keys(calibrationByVariant).length !== 97) {
+    throw new Error("La calibración autoregresiva debe cubrir exactamente 30 idiomas y 97 variantes.");
+  }
+  const languageMacro = macroEvaluation(calibrationByLanguage);
+  const variantMacro = macroEvaluation(calibrationByVariant);
+  const score = {
+    macroCrossEntropy: (languageMacro.meanCrossEntropy + variantMacro.meanCrossEntropy) / 2,
+    macroUnknownTargetRate: (languageMacro.meanUnknownTargetRate + variantMacro.meanUnknownTargetRate) / 2,
+    macroNextCharacterAccuracy: (languageMacro.meanNextCharacterAccuracy + variantMacro.meanNextCharacterAccuracy) / 2
+  };
+  candidateResults.push({
+    candidateId, config: trainingConfig, model: candidateModel, score,
+    calibrationByLanguage, calibrationByVariant, languageMacro, variantMacro
+  });
+}
+candidateResults.sort((left, right) =>
+  left.score.macroCrossEntropy - right.score.macroCrossEntropy ||
+  left.score.macroUnknownTargetRate - right.score.macroUnknownTargetRate ||
+  right.score.macroNextCharacterAccuracy - left.score.macroNextCharacterAccuracy ||
+  left.candidateId.localeCompare(right.candidateId)
+);
+const selectedCandidate = candidateResults[0];
+const model = selectedCandidate.model;
+const calibrationByLanguage = selectedCandidate.calibrationByLanguage;
+const calibrationByVariant = selectedCandidate.calibrationByVariant;
+const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
+const evaluationByLanguage = evaluateGroups(model, heldOut, item => item.language, 128);
+const evaluationByVariant = evaluateGroups(model, heldOut, item => item.variant, 64);
 const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(model, heldOut);
 const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabularyCoverageByLanguage).filter(([key]) => key.includes("/")));
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
+const calibrationLocalePairs = new Set(calibrationDocuments.map(item => item.language + "/" + item.variant)).size;
 const generationChecks = ["es", "en", "ar", "ja"].map(language => {
   const source = trainingDocuments.find(item => item.language === language);
   return {
@@ -164,7 +209,7 @@ const generationChecks = ["es", "en", "ar", "ja"].map(language => {
 });
 if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
     Object.keys(evaluationByLanguage).length !== 30 ||
-    Object.keys(evaluationByVariant).length !== 97 || evaluationLocalePairs !== 97 ||
+    Object.keys(evaluationByVariant).length !== 97 || evaluationLocalePairs !== 97 || calibrationLocalePairs !== 97 ||
     [...Object.values(evaluationByLanguage), ...Object.values(evaluationByVariant)].some(item =>
       item.samples <= 0 || !Number.isFinite(item.perplexity) || !Number.isFinite(item.nextCharacterAccuracy)) ||
     generationChecks.some(check => check.trained && !check.generated)) {
@@ -185,6 +230,14 @@ const report = {
   externalUniqueTextDocuments: externalDocuments.length,
   externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
   externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
+  calibrationDocuments: calibrationDocuments.length,
+  calibrationLocalePairs,
+  selectedHyperparameters: selectedCandidate.config,
+  calibrationSelectionObjective: "lowest mean next-character cross-entropy averaged equally across 30 base languages and 97 exact variants; unknown-target rate and next-character accuracy are tie-breakers; held-out test is never used for selection",
+  calibrationScore: selectedCandidate.score,
+  calibrationMacroByLanguage: selectedCandidate.languageMacro,
+  calibrationMacroByVariant: selectedCandidate.variantMacro,
+  candidateModels: candidateResults.map(item => ({candidateId:item.candidateId,config:item.config,calibrationScore:item.score,calibrationMacroByLanguage:item.languageMacro,calibrationMacroByVariant:item.variantMacro})),
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
@@ -212,7 +265,7 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
-  dataSplit: "DATA-77 development=train; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
+  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
   humanGold: false,
   productionEligible: false,
   rawTextPublished: false

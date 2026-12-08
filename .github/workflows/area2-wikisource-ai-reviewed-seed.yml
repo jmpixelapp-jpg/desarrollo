@@ -36,15 +36,14 @@ jobs:
         run: |
           mkdir -p .private-training-corpus
           chmod 700 .private-training-corpus
-      - name: Diagnose public Wikisource API endpoints
+      - name: Diagnose public Wikisource Action API and revision endpoints
         shell: bash
         run: |
           set +e
-          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -L -sS -D /tmp/wikisource-headers.txt -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/page/El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_(1842)/Tomo_I/bare"
-          cat /tmp/wikisource-headers.txt || true
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -L -sS -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_%281842%29%2FTomo_I&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general"
           head -c 1200 /tmp/wikisource-metadata.json || true
           echo
-          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -L -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"
           head -c 200 /tmp/wikisource-revision.html || true
           echo
       - name: Acquire exact pinned Spanish Wikisource revision after assistant rights review

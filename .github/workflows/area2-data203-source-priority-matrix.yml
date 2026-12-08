@@ -1,0 +1,70 @@
+name: DATA-203 — exact 30/97 source priority matrix
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2/scripts/report-data30-source-priority-matrix.mjs"
+      - "2/tests/report-data30-source-priority-matrix.test.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/data/source-corpus-intake/target-registry.json"
+      - "2/data/external-training-sources/registry.json"
+      - "2/reports/data30-external-corpus-union-coverage-2026-12-08.json"
+      - ".github/workflows/area2-data203-source-priority-matrix.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/scripts/report-data30-source-priority-matrix.mjs"
+      - "2/tests/report-data30-source-priority-matrix.test.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/data/source-corpus-intake/target-registry.json"
+      - "2/data/external-training-sources/registry.json"
+      - "2/reports/data30-external-corpus-union-coverage-2026-12-08.json"
+      - ".github/workflows/area2-data203-source-priority-matrix.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data203-source-priority-matrix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: 2
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Test exact locale and source-priority invariants
+        run: node --test tests/report-data30-source-priority-matrix.test.mjs
+      - name: Generate privacy-safe source priority matrix
+        run: node scripts/report-data30-source-priority-matrix.mjs
+      - name: Verify generated 30/97 matrix and non-competence safeguards
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from 'node:fs/promises';
+          const report = JSON.parse(await readFile('reports/data30-source-priority-matrix.json', 'utf8'));
+          if (report.reportId !== 'DATA30-SOURCE-PRIORITY-MATRIX') throw new Error('Report identity mismatch');
+          if (report.counts.targetBaseLanguages !== 30 || report.counts.targetVariants !== 97) throw new Error('Target coverage mismatch');
+          if (report.priorities.length !== 30 || report.variants.length !== 97) throw new Error('Matrix rows are incomplete');
+          if (report.interpretation.exactVariantCoverageProven !== false ||
+              report.interpretation.narrativeTrainingCoverageProven !== false ||
+              report.interpretation.catalogPresenceIsNotAcquisition !== true) throw new Error('Evidence safeguards missing');
+          if (report.counts.commonVoiceCandidatesDownloaded !== 0 || report.counts.commonVoiceCandidatesImported !== 0) throw new Error('Catalog candidates were incorrectly counted as acquired');
+          console.log(JSON.stringify({status:'validated',counts:report.counts,topPriorities:report.priorities.slice(0,5).map(row=>({baseLanguage:row.baseLanguage,priority:row.priority}))},null,2));
+          NODE
+      - name: Publish aggregate matrix only
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-source-priority-matrix
+          path: 2/reports/data30-source-priority-matrix.json
+          if-no-files-found: error
+          retention-days: 30

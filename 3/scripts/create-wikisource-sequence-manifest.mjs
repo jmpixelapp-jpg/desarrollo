@@ -229,7 +229,8 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     sourceRecords: records.length,
     works: manifest.privacyReviews.length,
     languages: [...new Set(records.map(record => record.baseLanguage))].sort(),
-    assignmentsBySplit: { train: manifest.privacyReviews.length, calibration: 0, test: 0 },
+    assignmentsBySplit: { train: manifest.records.length, calibration: 0, test: 0 },
+    worksBySplit: { train: manifest.privacyReviews.length, calibration: 0, test: 0 },
     privacyScreen: { method: "email-and-direct-phone-pattern-screen-v1", recordsScreened: records.length, directIdentifiersDetected: 0 },
     annotationStatus: manifest.annotationStatus,
     rawTextIncluded: false

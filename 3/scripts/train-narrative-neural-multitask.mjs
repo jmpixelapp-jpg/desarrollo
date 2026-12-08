@@ -105,15 +105,16 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-const candidateEpochs=[2,4,6];
+const candidateEpochs=[6,6];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
 if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
 const configs=[
-  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:2,learningRate:0.025,seed:3012026},
-  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:4,learningRate:0.025,seed:3012026},
-  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:6,learningRate:0.025,seed:3012026}
+  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:6,learningRate:0.025,seed:3012026,
+    classLossWeightExponent:0.85,classLossWeightMaxRatio:12},
+  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:6,learningRate:0.025,seed:3012026,
+    classLossWeightExponent:1.0,classLossWeightMaxRatio:64}
 ];
 const candidates=[];let selected;
 for(const config of configs){

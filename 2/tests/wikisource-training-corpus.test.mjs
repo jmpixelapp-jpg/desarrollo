@@ -9,7 +9,8 @@ import {
   main,
   prepareWikisourceTrainingCorpus,
   validateWikisourceSourceAuthorization,
-  validateRightsReview
+  validateRightsReview,
+  validateVariantReview
 } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const catalog = Object.freeze({
@@ -508,4 +509,18 @@ test("DATA-151 admite revisión asistida por IA de una edición regional exacta 
     confidence:"high"
   }, 1);
   assert.equal(reviewed.assurance, "assistant-ai-reviewed-not-human-or-legal-certification");
+});
+
+test("DATA-151 admite revisión regional asistida por IA y la marca sin certificación nativa humana", () => {
+  const result = validateVariantReview({
+    status:"approved", languageTag:"en-US",
+    method:"assistant-ai-locale-evidence-review", reviewerReference:"assistant-ai",
+    reviewedAt:"2026-12-08", evidenceUrl:"https://en-US.wikisource.org/wiki/A_sample_work",
+    evidenceReference:"La edición fuente es explícitamente en-US y la evidencia de la obra está asociada a esa edición.",
+    reviewBasis:"La página pertenece a la edición regional en-US, se verificó el contenido lingüístico y las convenciones regionales visibles; no se infiere la variante desde una página en inglés genérico. Si el contenido no distingue la variante o la evidencia de edición no coincide, se rechaza.",
+    confidence:"high"
+  }, "en-US", 1);
+  assert.equal(result.method, "assistant-ai-locale-evidence-review");
+  assert.equal(result.assurance, "assistant-ai-locale-reviewed-not-human-native-speaker-certification");
+  assert.equal(result.confidence, "high");
 });

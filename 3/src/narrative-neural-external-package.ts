@@ -85,17 +85,13 @@ const ATTRIBUTION_LICENSES = new Set([
   "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"
 ]);
 const permittedTrainingLicense = (licenseId: string): boolean => {
-  const normalized = licenseId.trim().toUpperCase();
-  const licenseTokens = normalized.split(/[-_\s]+/u);
-  // A reviewer attestation cannot override a license's explicit NC/ND restriction.
-  // Training requires commercial use and processing/adaptation, so known NC/ND
-  // Creative Commons variants remain blocked even if a manifest misstates permissions.
-  const explicitlyRestricted = ["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized) ||
-    licenseTokens.includes("NC") || licenseTokens.includes("ND") ||
-    licenseTokens.includes("NONCOMMERCIAL") || licenseTokens.includes("NODERIVATIVES");
-  // Other licenses may proceed only after independent per-layer review and
-  // explicit download, storage, processing, training, evaluation and commercial permissions.
-  return normalized.length > 0 && !explicitlyRestricted;
+  const normalized = normalizeLicenseId(licenseId);
+  // DATA-413 is the active admission policy for this training cycle. A complete
+  // manifest or a permissive commercial license cannot widen its allowlist.
+  // CC BY/CC BY-SA, MIT and other licenses remain out until the policy owner
+  // explicitly changes the cycle's admission decision.
+  return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN" ||
+    normalized === "PUBLIC-DOMAIN-MARK-1.0";
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";

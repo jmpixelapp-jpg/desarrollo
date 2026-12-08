@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 test("DATA-148 Spanish seed is pinned to one exact assistant-reviewed public-domain work", async () => {
   const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
   assert.equal(manifest.datasetId, "wikimedia-wikisource");
-  assert.equal(manifest.pages.length, 2);
+  assert.equal(manifest.pages.length, 6);
   const page = manifest.pages[0];
   assert.equal(page.baseLanguage, "es");
   assert.equal(page.languageTag, "es");
@@ -30,4 +30,21 @@ test("DATA-148 Spanish seed is pinned to one exact assistant-reviewed public-dom
   assert.equal(german.rightsReview.reviewMethod, "assistant-ai-evidence-review");
   assert.equal(german.rightsReview.reviewerReference, "assistant-ai");
   assert.equal(german.rightsReview.confidence, "high");
+  const expected = [
+    { language: "en", pageId: 8987, revisionId: 15399108, license: "cc-by-sa-4.0" },
+    { language: "fr", pageId: 2612296, revisionId: 7060042, license: "cc-by-sa-4.0" },
+    { language: "it", pageId: 1352, revisionId: 3857646, license: "cc-by-sa-3.0" },
+    { language: "pt", pageId: 1333, revisionId: 509045, license: "cc-by-sa-4.0" }
+  ];
+  for (const [index, spec] of expected.entries()) {
+    const page = manifest.pages[index + 2];
+    assert.equal(page.baseLanguage, spec.language);
+    assert.equal(page.languageTag, spec.language);
+    assert.equal(page.expectedPageId, spec.pageId);
+    assert.equal(page.expectedRevisionId, spec.revisionId);
+    assert.equal(page.expectedTranscriptionLicenseId, spec.license);
+    assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+    assert.equal(page.rightsReview.reviewerReference, "assistant-ai");
+    assert.equal(page.rightsReview.confidence, "high");
+  }
 });

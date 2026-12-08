@@ -1,3 +1,11 @@
+## 2026-12-08 — DATA-188: entrenamiento estadístico real Aya/OASST1 completado
+
+- Aya CI #47956504266 SUCCESS: 79.918 pares aceptados, 71.813 documentos de entrenamiento, 8.088 holdout, 26 idiomas entrenados y 0 de bajo volumen; top-1 holdout 97,3294 %, macro 98,0838 %.
+- OASST1 CI #47956504264 SUCCESS: 49.176 pares aceptados, 44.189 documentos de entrenamiento, 4.974 holdout, 15 idiomas entrenados y 4 de bajo volumen (cs/id/ko/tr); top-1 92,2705 %, macro 91,9334 %.
+- Se publicaron solo reportes agregados y se eliminaron JSONL y perfiles temporales. Los scores son identificación de idioma por n-gramas, no QA semántico ni aprendizaje neuronal.
+- Se corrigió la ruta del artefacto y se optimizó la evaluación para reutilizar mapas de n-gramas.
+- Informe: [DATA-184/DATA-186 profile training](reports/data184-data186-profile-training-2026-12-08.json). Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
+
 ## 2026-12-08 — DATA-189: fuente CC-BY-4.0 HeQ para hebreo
 
 - Se fijó NNLP-IL/Hebrew-Question-Answering-Dataset a revisión f46d2ff1b796a95e897530f167ae0d5bed123fe1; train v1.1 de 14.245.767 bytes, SHA-256 b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e.

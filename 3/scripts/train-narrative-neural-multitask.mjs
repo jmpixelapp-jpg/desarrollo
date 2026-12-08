@@ -137,6 +137,21 @@ if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).l
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const model=engine.exportArtifact();
+const positiveRecallByTask=Object.fromEntries(tasks.map(task=>{
+  const positive=metrics.byTask[task]?.byLabel["signal-present"];
+  return [task,{support:positive?.support??0,predicted:positive?.predicted??0,
+    truePositive:positive?.truePositive??0,recall:positive?.recall??null}];
+}));
+const failedPositiveRecallTasks=tasks.filter(task=>{
+  const item=positiveRecallByTask[task];
+  return item.support>0&&(item.predicted===0||item.truePositive===0||item.recall===0);
+});
+const positiveRecallQualityGate=Object.freeze({
+  status:failedPositiveRecallTasks.length?"failed":"passed",
+  minimumPositiveRecallExclusive:0,
+  failedTasks:failedPositiveRecallTasks,
+  byTask:positiveRecallByTask
+});
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
@@ -192,6 +207,7 @@ const report={
   humanAuthored:externalExamples.length?null:false,
   humanAuthorshipDisclosure:externalExamples.length?"not-aggregated-across-mixed-sources":"project-original-ai-assisted",
   goldEvaluation:false,productionEligible:false,
+  positiveRecallQualityGate,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
@@ -220,6 +236,12 @@ console.log(JSON.stringify({
   calibrationAccuracyWeakLabels:report.calibrationAccuracyWeakLabels,
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
+  positiveRecallQualityGate:report.positiveRecallQualityGate,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage
 },null,2));
+if(failedPositiveRecallTasks.length){
+  process.stderr.write("QUALITY GATE FAILED: no positive true positives for tasks: "+
+    failedPositiveRecallTasks.join(", ")+". The checkpoint is research-only; improve supervision before acceptance.\\n");
+  process.exitCode=10;
+}

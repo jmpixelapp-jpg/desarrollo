@@ -49,7 +49,7 @@ Solo se cuentan filas cuyo `language_code` se puede mapear a un idioma base exis
 
 ## Integración neuronal
 
-La salida es un paquete privado de instrucción supervisada, no un checkpoint neuronal. La autorización específica vigente de RUNTIME-30 admite para entrenamiento externo únicamente CC0-1.0 o dominio público verificable por obra; por ello **Apache-2.0 de Aya no está admitida actualmente en el motor neuronal**. Aya queda en el ámbito DATA-30 como fuente auxiliar de desarrollo/preparación hasta que exista una modificación expresa de la política de licencias de RUNTIME-30. No se transfiere al motor ni se declara entrenamiento neuronal con Aya. El adaptador consumidor y su recibo siguen pendientes. El permiso transversal del proyecto no elimina los límites más específicos de cada pipeline.
+La salida es un paquete privado de pares de instrucción, no un checkpoint neuronal. El comando `train:external-language-profiles` ahora consume los pares mediante un entrenador propio de perfiles de n-gramas de caracteres, con validación estricta del pin, licencia, atribución, separación prompt/completion y privacidad. El modelo resultante es un perfil estadístico provisional para puntuación de superficie; **no es un modelo neuronal, no aprende correspondencias semánticas prompt→respuesta y no acredita comprensión**. La autorización específica vigente de RUNTIME-30 admite para entrenamiento externo únicamente CC0-1.0 o dominio público verificable por obra; por ello **Apache-2.0 de Aya no está admitida en RUNTIME-30**. Aya permanece en el ámbito DATA-30 auxiliar, sin transferencia a RUNTIME-30 ni al producto. La ejecución de entrenamiento privada y su recibo están añadidos al workflow y pendientes de CI.
 
 ## Validación real — workflow #47947731748
 

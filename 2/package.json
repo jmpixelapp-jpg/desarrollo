@@ -76,7 +76,9 @@
     "train:massive-intent-neural-head": "node scripts/train-massive-intent-neural-head.mjs",
     "test:mot-v1.11": "node --test tests/acquire-mot-public-domain-news.test.mjs",
     "acquire:mot-v1.11": "python3 scripts/acquire-mot-public-domain-news.py",
-    "train:mot-v1.11": "node scripts/train-mot-voa-profiles.mjs"
+    "train:mot-v1.11": "node scripts/train-mot-voa-profiles.mjs",
+    "export:narrative-neural-feed": "node scripts/export-narrative-neural-feed.mjs",
+    "test:narrative-neural-feed": "node --test tests/narrative-neural-feed.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

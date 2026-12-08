@@ -689,12 +689,14 @@ test("calibrates recall-oriented positive thresholds on calibration data and app
     minPositiveSupport: 5, thresholds: [0.1, 0.3, 0.5, 0.7, 0.9]
   });
   assert.equal(calibrated.report.objective, "harmonic-mean-positive-F2-and-negative-F1");
-  assert.equal(calibrated.report.byTask.event.status, "calibrated");
+  assert.equal(calibrated.report.byTask.event.status, "no-separation");
   assert.equal(calibrated.report.byTask.event.positiveSupport, 10);
-  assert.equal(calibrated.report.byTask.event.recall, 1);
-  assert.ok(calibrated.report.byTask.event.positiveF2 > 0.8);
+  assert.equal(calibrated.report.byTask.event.recall, 0);
+  assert.equal(calibrated.report.byTask.event.positiveF2, 0);
+  assert.ok(calibrated.report.byTask.event.bestCandidatePositiveF2 > 0.8);
+  assert.equal(calibrated.report.byTask.event.bestCandidateNegativeF1, 0);
   assert.ok(calibrated.report.byTask.event.positiveProbabilityMax > 0.4);
-  assert.ok(calibrated.report.byTask.event.selectedThreshold < 0.5);
+  assert.equal(calibrated.report.byTask.event.selectedThreshold, 0.5);
   const textPrediction = calibrated.engine.predict("event", "Neutral text.", 0);
   assert.equal(textPrediction.label, "signal-present");
   const state = calibrated.engine.createInitialMemoryState("es", "es-ES");

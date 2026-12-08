@@ -52,6 +52,7 @@ jobs:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-common-voice-neural-artifacts
         run: node 2/scripts/train-neural-character-language-model.mjs
       - name: Verify Common Voice neural training and privacy-safe report
+        id: verify_neural
         if: ${{ always() && steps.train_neural.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
@@ -94,7 +95,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish autoregressive neural model report and weights only
-        if: ${{ always() && steps.train_neural.outcome == 'success' }}
+        if: ${{ always() && steps.verify_neural.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: data30-common-voice-v27-autoregressive-neural-model-${{ env.RUN_ID }}

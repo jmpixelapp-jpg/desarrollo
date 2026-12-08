@@ -66,8 +66,8 @@
       "acceptedPairs": 9667,
       "rejectedRows": 0,
       "duplicatePairs": 0,
-      "profileTrainingWorkflowRun": 47957945197,
-      "artifactId": 16122091197,
+      "profileTrainingWorkflowRun": 47958519373,
+      "artifactId": 16121597950,
       "trainingDocuments": 8701,
       "holdoutDocuments": 965,
       "trainedBaseLanguages": 1,
@@ -85,7 +85,9 @@
       },
       "workflowConclusion": "success",
       "temporaryPairsAndModelDeleted": true,
-      "rightsNote": "Only the Geektime subset explicitly stated as shared with permission was imported; Wikipedia source records were excluded."
+      "rightsNote": "Only the Geektime subset explicitly stated as shared with permission was imported; Wikipedia source records were excluded.",
+      "focusedTestsRun": true,
+      "focusedTestsWorkflowRun": 47958519373
     }
   ],
   "interpretation": {

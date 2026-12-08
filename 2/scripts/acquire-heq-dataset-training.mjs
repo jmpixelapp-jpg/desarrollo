@@ -16,6 +16,10 @@ export const HEQ_TRAIN_ARTICLES = 3798;
 export const HEQ_TRAIN_QUESTIONS = 27142;
 export const HEQ_ANSWERABLE_QUESTIONS = 19654;
 export const HEQ_UNANSWERABLE_QUESTIONS = 7488;
+export const HEQ_GEEKTIME_ARTICLES = 2317;
+export const HEQ_GEEKTIME_QUESTIONS = 13622;
+export const HEQ_GEEKTIME_ANSWERABLE = 9667;
+export const HEQ_GEEKTIME_UNANSWERABLE = 3955;
 export const HEQ_DOWNLOAD_URL = "https://raw.githubusercontent.com/NNLP-IL/Hebrew-Question-Answering-Dataset/" +
   HEQ_REVISION + "/data/data%20v1.1/train%20v1.1.json";
 export const HEQ_SOURCE_PAGE = "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset/blob/" +
@@ -78,16 +82,21 @@ export async function downloadPinnedHeqJson({ fetchImpl = globalThis.fetch } = {
 }
 
 function countHeqQuestions(payload) {
-  const result = { articles: 0, questions: 0, answerable: 0, unanswerable: 0, collections: {} };
+  const result = { articles: 0, questions: 0, answerable: 0, unanswerable: 0, bySource: {} };
   for (const article of payload.data ?? []) {
     result.articles += 1;
     const source = article?.source ?? "unknown";
+    result.bySource[source] ??= { articles: 0, questions: 0, answerable: 0, unanswerable: 0 };
+    result.bySource[source].articles += 1;
     for (const paragraph of article?.paragraphs ?? []) for (const qa of paragraph?.qas ?? []) {
       result.questions += 1;
-      if (qa?.is_impossible === true) result.unanswerable += 1;
-      else if (qa?.is_impossible === false && Array.isArray(qa.answers) && qa.answers.some(a => typeof a?.text === "string" && a.text.trim())) {
+      result.bySource[source].questions += 1;
+      if (qa?.is_impossible === true) {
+        result.unanswerable += 1;
+        result.bySource[source].unanswerable += 1;
+      } else if (qa?.is_impossible === false && Array.isArray(qa.answers) && qa.answers.some(a => typeof a?.text === "string" && a.text.trim())) {
         result.answerable += 1;
-        result.collections[source] = (result.collections[source] ?? 0) + 1;
+        result.bySource[source].answerable += 1;
       }
     }
   }
@@ -102,15 +111,20 @@ export async function acquireHeqDatasetTraining({ fetchImpl = globalThis.fetch }
   try { payload = JSON.parse(bytes.toString("utf8")); } catch { fail("el archivo fijado no contiene JSON UTF-8 válido."); }
   if (payload?.version !== "v1.1" || !Array.isArray(payload.data)) fail("el esquema del dataset no coincide con v1.1.");
   const sourceCounts = countHeqQuestions(payload);
+  const geektime = sourceCounts.bySource.Geektime;
   if (sourceCounts.articles !== HEQ_TRAIN_ARTICLES || sourceCounts.questions !== HEQ_TRAIN_QUESTIONS ||
-      sourceCounts.answerable !== HEQ_ANSWERABLE_QUESTIONS || sourceCounts.unanswerable !== HEQ_UNANSWERABLE_QUESTIONS) {
-    fail("los recuentos de artículos/preguntas answerable/unanswerable no coinciden con el manifiesto fijado.");
+      sourceCounts.answerable !== HEQ_ANSWERABLE_QUESTIONS || sourceCounts.unanswerable !== HEQ_UNANSWERABLE_QUESTIONS ||
+      !geektime || geektime.articles !== HEQ_GEEKTIME_ARTICLES ||
+      geektime.questions !== HEQ_GEEKTIME_QUESTIONS ||
+      geektime.answerable !== HEQ_GEEKTIME_ANSWERABLE ||
+      geektime.unanswerable !== HEQ_GEEKTIME_UNANSWERABLE) {
+    fail("los recuentos globales y del subconjunto Geektime no coinciden con el manifiesto fijado.");
   }
   const sourceRows = parseHeqDatasetRows(payload, {
     datasetVersion: HEQ_REVISION, sourceRevision: HEQ_REVISION,
     sourceUrl: "https://raw.githubusercontent.com/NNLP-IL/Hebrew-Question-Answering-Dataset/" + HEQ_REVISION + "/data/data%20v1.1/train%20v1.1.json"
   });
-  if (sourceRows.length !== HEQ_ANSWERABLE_QUESTIONS) fail("el parser no produjo todas las preguntas answerable fijadas.");
+  if (sourceRows.length !== HEQ_GEEKTIME_ANSWERABLE || sourceRows.some(row => row.collection !== "Geektime")) fail("el parser no produjo exactamente las preguntas answerable del subconjunto Geektime.");
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const prepared = prepareExternalTrainingRecords(sourceRows, {
     datasetId: "heq-dataset", datasetVersion: HEQ_REVISION, allowAttribution: true, catalog
@@ -129,17 +143,21 @@ export async function acquireHeqDatasetTraining({ fetchImpl = globalThis.fetch }
   await writePrivate(attributionPath, JSON.stringify({
     dataset: "HeQ — Hebrew Question Answering Dataset", revision: HEQ_REVISION, license: "CC-BY-4.0",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-    contributors: ["Hilla Merhav Fine", "Roei Shlezinger", "Amir David Nissan Cohen", "Webiks", "MAFAT"],
-    sourceUrl: HEQ_SOURCE_PAGE, originalCollections: ["Wikipedia", "Geektime"],
-    changes: "Only answerable question and first answer span are retained; context, QA UUIDs, wrong answers, validation and test splits are excluded."
+    contributors: ["Hilla Merhav Fine", "Roei Shlezinger", "Amir David Nissan Cohen", "Webiks", "MAFAT", "Geektime (source articles shared with permission)"],
+    sourceUrl: HEQ_SOURCE_PAGE, originalCollections: ["Geektime"], excludedCollections: ["Wikipedia"],
+    changes: "Only answerable question and first answer span from Geektime are retained; Wikipedia source collection is excluded due distinct share-alike terms; context, QA UUIDs, wrong answers, validation and test splits are excluded."
   }, null, 2) + "\n");
   const report = {
     reportId: "AREA2-DATA189-HEQ-PINNED-HEBREW-QA-INTAKE", datasetId: "heq-dataset",
     datasetVersion: HEQ_REVISION, sourceRevision: HEQ_REVISION, sourceFile: HEQ_TRAIN_FILE,
     sourceFileBytes: bytes.length, sourceFileSha256: sourceSha256, finalDownloadHost: finalHost,
     sourceArticles: sourceCounts.articles, sourceQuestions: sourceCounts.questions,
-    answerableQuestions: sourceCounts.answerable, unanswerableQuestionsExcluded: sourceCounts.unanswerable,
-    sourceCollections: sourceCounts.collections, acceptedQuestionAnswerPairs: prepared.accepted.length,
+    sourceAnswerableQuestions: sourceCounts.answerable, sourceUnanswerableQuestions: sourceCounts.unanswerable,
+    importedCollection: "Geektime", importedArticles: geektime.articles,
+    importedQuestions: geektime.questions, answerableQuestions: geektime.answerable,
+    unanswerableQuestionsExcluded: geektime.unanswerable,
+    excludedWikipedia: sourceCounts.bySource.Wikipedia,
+    acceptedQuestionAnswerPairs: prepared.accepted.length,
     rejectedRows: prepared.rejected.length, duplicatePairs: prepared.duplicates.length,
     languageCount: prepared.report.languageCount, languages: prepared.report.languages,
     languageTags: prepared.report.languageTags, explicitRegionalVariantDocuments: prepared.report.explicitRegionalVariantDocuments,

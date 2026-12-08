@@ -8,6 +8,10 @@ function example(id,task,label,split="train",workId=id){
     provenance:{origin:"synthetic-test",sourceId:"sequence-fixture-v1",workId,release:"1.0.0",licenseId:"project-fixture",
       rightsVerified:false,purpose:split==="train"?"training":split==="calibration"?"calibration":"evaluation",split}};
 }
+function calibrationExample(id,task,label){
+  const item=example(id,task,label,"calibration");
+  return {...item,provenance:{...item.provenance,origin:"project-original"}};
+}
 function externalRightsFixture(textLicenseId="CC0-1.0"){
   const attributionRequired=textLicenseId!=="CC0-1.0"&&textLicenseId!=="public-domain";
   const layer=(name,licenseId,requiresAttribution=false)=>({
@@ -659,8 +663,8 @@ test("calibrates recall-oriented positive thresholds on calibration data and app
   const calibration = [];
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
     for (let index = 0; index < 10; index += 1) {
-      calibration.push(example(task + "-cal-negative-" + index, task, "signal-absent", "calibration"));
-      calibration.push(example(task + "-cal-positive-" + index, task, "signal-present", "calibration"));
+      calibration.push(calibrationExample(task + "-cal-negative-" + index, task, "signal-absent"));
+      calibration.push(calibrationExample(task + "-cal-positive-" + index, task, "signal-present"));
     }
   }
   const calibrated = uncalibrated.calibratePositiveDecisionThresholds(calibration, {
@@ -687,8 +691,8 @@ test("keeps the default threshold when calibration has too few positive examples
     allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 994
   });
   const calibration = [
-    example("memory-low-support-1", "memory", "signal-present", "calibration"),
-    example("memory-low-support-2", "memory", "signal-absent", "calibration")
+    calibrationExample("memory-low-support-1", "memory", "signal-present"),
+    calibrationExample("memory-low-support-2", "memory", "signal-absent")
   ];
   const result = model.calibratePositiveDecisionThresholds(calibration, { minPositiveSupport: 5 });
   assert.equal(result.report.byTask.memory.status, "low-positive-support");

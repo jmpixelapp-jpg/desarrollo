@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 45
     env:
       DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-08' }}
+      AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT: ${{ runner.temp }}/data30-external-corpus
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -55,8 +56,8 @@ jobs:
       - name: Train two neural candidates with DATA-77 plus Tatoeba CC0
         env:
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/data30-tatoeba-neural
-          COMPRENSION30_TATOEBA_PREPARED: ${{ github.workspace }}/2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/prepared-training.jsonl
-          COMPRENSION30_TATOEBA_REPORT: ${{ github.workspace }}/2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
+          COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/data30-external-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/prepared-training.jsonl
+          COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/data30-external-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
         run: |
           mkdir -p "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
           chmod 700 "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
@@ -113,4 +114,4 @@ jobs:
       - name: Remove private raw and prepared corpus
         if: always()
         run: |
-          rm -rf 2/.private-training-corpus/tatoeba-cc0 "$RUNNER_TEMP/data30-tatoeba-neural"
+          rm -rf "$RUNNER_TEMP/data30-external-corpus" "$RUNNER_TEMP/data30-tatoeba-neural"

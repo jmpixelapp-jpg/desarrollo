@@ -14,6 +14,8 @@
 
 **Nuevo:** [DATA-188 — consumidor privado de pares Aya/OASST1 y entrenamiento de perfiles auxiliares](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md). El resultado es un perfil estadístico de n-gramas, no un motor neuronal; la CI de entrenamiento está pendiente.
 
+**Nuevo:** [DATA-189 — corpus HeQ de preguntas/respuestas en hebreo, CC-BY-4.0](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md). El intake privado y su entrenamiento auxiliar esperan CI; no se cuenta aún como adquisición.
+
 **Prioridad DATA-30:** desarrollar en paralelo con RUNTIME-30 y COMPRENSIÓN-30. El propietario autorizó mediante `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` adquirir, procesar y utilizar corpus externos para desarrollo, entrenamiento y evaluación cuando los derechos de cada obra, edición, transcripción, release y anotación cubran la operación concreta. Aplicar [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y el registro [external-training-sources/registry.json](data/external-training-sources/registry.json). Hoy: Common Voice v27 solo texto CC0 con manifiesto exacto por locale; Wikisource con revisión por obra/jurisdicción y pin de revisión/transcripción; PleIAs full-text sigue bloqueado por límite técnico de row-group; los antiguos artefactos/imports Tatoeba no se reutilizan. Los corpus externos se mantienen separados: no cuentan como escritos propios ni cobertura de los 194 slots DATA-30, no son gold y no entran automáticamente al producto. Los 29 registros históricos de Área 3 siguen en cuarentena. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ## Punto de entrada

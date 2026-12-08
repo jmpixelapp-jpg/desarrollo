@@ -79,3 +79,11 @@ Una nueva ejecución de adquisición y entrenamiento Wikisource fue disparada de
 ## 7. Privacidad y reproducibilidad
 
 Los textos completos, paquetes JSONL y checkpoints se mantienen en staging/artefactos privados efímeros. En Git se versionan código, manifiestos de procedencia y métricas agregadas sin texto de origen ni IDs de trabajadores. El workflow de entrenamiento exitoso no usa claves API ni requiere secretos del usuario.
+
+
+## 8. Revalidación tras la corrección
+
+- El workflow [Area 2-3 integration #48064196309](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48064196309) terminó **SUCCESS**. Pasaron TypeScript/build de Área 2, auditoría de unión externa, build de Área 3, suite completa de pruebas de Área 2, suite de Área 3 y pruebas reales de integración Área 2 → Área 3.
+- El workflow [Area 3 quality #48064187710](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48064187710) terminó **SUCCESS**.
+- El workflow Wikisource [#48063873258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48063873258) terminó **SUCCESS** después de la corrección TypeScript. La adquisición de 29 páginas y el entrenamiento RNN se completaron, con 3.664 ejemplos externos weak-label train-only; 7.320 ejemplos train combinados, 1.496 calibration y 10.368 evaluation. La cobertura 30/97 del informe pertenece al conjunto DATA-77 + paquete externo, no a Wikisource.
+- El nuevo barrido de dos épocas y exponentes 0,5/0,75/1,0 quedó activado en el commit `8ceab47445d9cff1d1a4ce21797b1a2ee66ee909`; su ejecución de LitBank #48064496431 sigue en curso al registrar este avance. La ejecución Wikisource correspondiente #48064496231 fue cancelada por la cola/concurrencia, no por fallo de código.

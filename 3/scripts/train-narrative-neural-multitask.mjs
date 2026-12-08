@@ -146,7 +146,7 @@ for(const example of externalExamples){
       sourceId:example.provenance.sourceId,workId:example.provenance.workId,
       provider:rights.provider,title:rights.title,titles:[],
       authorOrRightsholder:rights.authorOrRightsholder,
-      sourceUrl:rights.sourceUrl,sourceUrls:[],sourceRecordCount:0,sourcePins:[],
+      sourceUrl:rights.sourceUrl,sourceUrls:[],sourceRecordIds:[],sourceRecordCount:0,sourcePins:[],
       release:rights.release,textLicenseId:rights.textLicenseId,
       annotationLicenseId:rights.annotationLicenseId,jurisdiction:rights.jurisdiction,
       checksumsSha256:[],attributionRequired:rights.attributionRequired,
@@ -167,21 +167,22 @@ for(const example of externalExamples){
     };
     externalSourceManifestsByWork.set(key,summary);
   }
-  if(!summary.sourceUrls.includes(rights.sourceUrl)){
-    summary.sourceUrls.push(rights.sourceUrl);
+  const sourceRecordId=example.provenance.sourceRecordId;
+  if(typeof sourceRecordId!=="string"||!sourceRecordId)throw new Error("External source record identity missing from report.");
+  if(!summary.sourceRecordIds.includes(sourceRecordId)){
+    summary.sourceRecordIds.push(sourceRecordId);
+    if(!summary.sourceUrls.includes(rights.sourceUrl))summary.sourceUrls.push(rights.sourceUrl);
     summary.titles.push(rights.title);
     summary.checksumsSha256.push(rights.checksumSha256);
     summary.sourceRecordCount+=1;
     const transcription=rights.rightsLayers.find(layer=>layer.layer==="transcription");
     const pin=transcription?.platformVerification;
     summary.sourcePins.push({
-      sourceUrl:rights.sourceUrl,title:rights.title,evidenceUrl:pin?.evidenceUrl,
+      sourceRecordId,sourceUrl:rights.sourceUrl,title:rights.title,evidenceUrl:pin?.evidenceUrl,
       pageId:pin?.pageId,revisionId:pin?.revisionId,licenseId:pin?.licenseId,
       status:pin?.status,method:pin?.method
     });
-  }
-  if(rights.attributionText&&!summary.attributionTexts.includes(rights.attributionText)){
-    summary.attributionTexts.push(rights.attributionText);
+    if(rights.attributionText)summary.attributionTexts.push(rights.attributionText);
     summary.attributionText=summary.attributionTexts.join(" | ");
   }
 }

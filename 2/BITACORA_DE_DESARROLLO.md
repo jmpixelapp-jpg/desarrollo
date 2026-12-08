@@ -1,3 +1,10 @@
+## 2026-12-08 — Lanzamiento de preentrenamiento conjunto actualizado
+
+- Liberada la cola antigua del workflow conjunto cambiando su grupo de concurrencia a v3; la ejecución nueva [47982868740](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982868740) ya está activa.
+- Ha superado checkout inicial y está preparada para verificar scripts/tests; después espera los cinco artefactos base y solo entonces construirá/auditará el dataset mixto y entrenará los nueve objetivos.
+- UN [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465), Tatoeba [47982514100](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514100) y PleIAs [47982514198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514198) completaron adquisición; la auditoría UN pasó. Wikidata Lexemes diversificado [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485) y etiquetas BCP-47 optimizadas [47982561125](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982561125) siguen adquiriendo.
+- No se declara todavía entrenamiento completado: la ejecución conjunta está en espera de las fuentes obligatorias.
+
 ## 2026-12-08 — Validación final del importador UN
 
 - La nueva ejecución [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465) terminó correctamente. Pasaron adquisición, importación, auditoría de las 60.000 filas, checksum, 30 direcciones y aislamiento de evaluación; artefacto publicado.

@@ -18,7 +18,7 @@ const DATASET_URLS = Object.freeze({
   "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",
   "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/",
   "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
-  "mot-voa-news": "https://github.com/bltlab/mot/releases/tag/v1.11",\n  "mot-voa-news": "https://github.com/bltlab/mot/releases/tag/v1.11"
+  "mot-voa-news": "https://github.com/bltlab/mot/releases/tag/v1.11"
 });
 const ALIASES = Object.freeze({
   en:"en",eng:"en",english:"en",zh:"zh",zho:"zh",chi:"zh",chinese:"zh",

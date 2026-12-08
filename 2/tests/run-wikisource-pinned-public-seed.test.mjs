@@ -143,6 +143,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
     const reportPath = join(directory, "report.json");
     await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
     const curlCalls = [];
+    const delays = [];
     let prepareCalls = 0;
     const result = await runWikisourcePinnedPublicSeed({
       manifestPath,
@@ -156,7 +157,8 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
           : "<html><body><p>private source text for test only</p></body></html>";
       },
       catalogLoader: async () => ({ fixture: true }),
-      delayMs: 0,
+      delayMs: 5,
+      sleepImpl: async ms => { delays.push(ms); },
       prepareImpl: async options => {
         prepareCalls += 1;
         for (const page of pages) {
@@ -181,6 +183,7 @@ test("downloads every pinned page, prepares all languages and writes aggregate r
       }
     });
     assert.equal(curlCalls.length, 4);
+    assert.deepEqual(delays, [5, 5, 5]);
     assert.equal(prepareCalls, 1);
     assert.deepEqual(result.expectedByLanguage, { cs: 1, uk: 1 });
     assert.equal(result.report.pagesPrepared, 2);

@@ -6,11 +6,13 @@ on:
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/data/external-training-sources/registry.json"
       - "3/scripts/create-wikisource-sequence-manifest.mjs"
       - "3/scripts/prepare-narrative-neural-external-package.mjs"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - "3/src/narrative-neural-external-package.ts"
       - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/tests/**"
       - ".github/workflows/comprension30-external-wikisource-training.yml"
   workflow_dispatch:
 
@@ -43,7 +45,7 @@ jobs:
       - name: Build both areas independently
         run: |
           npm run build --prefix 2
-          npm run build --prefix 3
+          npm test --prefix 3
 
       - name: Create private ephemeral Area 2 staging
         run: |
@@ -125,9 +127,10 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
-          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount !== 6 || report.externalEvaluationExamples !== 0) throw new Error("External train-only source accounting is inconsistent");
+          if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount !== 6 || report.externalEvaluationExamples !== 0 || report.externalSourceManifests?.length !== 6) throw new Error("External train-only source accounting is inconsistent");
+          if (report.externalExamplesBySplit?.train !== report.externalExamples || report.externalExamplesBySplit?.calibration !== 0 || report.externalExamplesBySplit?.test !== 0) throw new Error("External works must remain train-only.");
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training must not claim gold or production readiness");
-          if (!report.externalSourceManifests.every(source => source.textLicenseId === "cc-by-sa-4.0" && source.attributionRequired === true && source.attributionText)) throw new Error("CC BY-SA attribution missing from source accounting");
+          if (!report.externalSourceManifests.every(source => source.textLicenseId === "cc-by-sa-4.0" && source.attributionRequired === true && source.attributionText?.includes("https://creativecommons.org/licenses/by-sa/4.0/") && source.jurisdiction?.includes("Brazil") && source.provider?.toLowerCase().includes("wikisource") && source.rightsLayers?.some(layer => layer.layer === "underlying-work") && source.rightsLayers?.some(layer => layer.layer === "transcription") && source.rightsLayers?.some(layer => layer.layer === "annotation"))) throw new Error("CC BY-SA attribution or layered rights evidence missing from source accounting");
           if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97) throw new Error("Training coverage accounting changed unexpectedly");
           console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesBySplit:report.externalExamplesBySplit,externalEvaluationExamples:report.externalEvaluationExamples,trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
           NODE

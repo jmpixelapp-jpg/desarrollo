@@ -777,3 +777,54 @@ test("rejects finite-but-extreme checkpoint values before inference",()=>{
   extremeInput.inputWeights[0][0]=1e7;
   assert.throws(()=>NarrativeNeuralSequenceEngine.fromArtifact(extremeInput),/Pesos de entrada inválidos/u);
 });
+
+
+test("pools global recurrent state with bounded overlapping evidence windows and calibrates the same inference policy",()=>{
+  const binaryTraining=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    example("pool-train-positive-"+task,task,"signal-present","train","pool-train-positive-"+task),
+    example("pool-train-negative-"+task,task,"signal-absent","train","pool-train-negative-"+task)
+  ]);
+  const binaryCalibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    example("pool-cal-positive-"+task,task,"signal-present","calibration","pool-calibration-positive-"+task),
+    example("pool-cal-negative-"+task,task,"signal-absent","calibration","pool-calibration-negative-"+task)
+  ].map(item=>({...item,provenance:{...item.provenance,origin:"project-original",licenseId:"project-created-internal",rightsVerified:true}})));
+  const model=NarrativeNeuralSequenceEngine.train(binaryTraining,{
+    allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:2,seed:88123
+  });
+  const policy={inferenceMode:"global-plus-window-max-v1",windowChars:120,windowStride:60,maxWindows:4};
+  const longText=Array.from({length:100},(_,index)=>
+    "A personagem recordou a promessa anterior e alterou o percurso porque o acontecimento "+index+" mudou o plano."
+  ).join(" ");
+  const pooled=model.predictAllForDocumentWithEvidencePooling(longText,"es","es-ES",0,undefined,policy);
+  assert.equal(pooled.aggregation,"global-plus-window-max-v1");
+  assert.equal(pooled.evidenceWindows,4);
+  assert.ok(pooled.memoryState);
+  assert.equal(Object.keys(pooled.predictions).length,8);
+  assert.ok(NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>
+    pooled.predictions[task].alternatives.some(item=>item.label==="signal-present"&&Number.isFinite(item.probability))
+  ));
+
+  const calibrated=model.calibratePositiveDecisionThresholds(binaryCalibration,{
+    minPositiveSupport:1,...policy
+  });
+  const pooledMetrics=calibrated.engine.evaluate(binaryCalibration,"calibration",policy);
+  assert.equal(pooledMetrics.examples,binaryCalibration.length);
+  assert.ok(Number.isFinite(pooledMetrics.byTask.causal.balancedAccuracy));
+
+  const artifact=calibrated.engine.exportArtifact();
+  const policyArtifact={
+    ...artifact,
+    training:{...artifact.training,inferencePolicy:{
+      mode:"global-plus-window-max-v1",windowChars:120,windowStride:60,maxWindows:4
+    }}
+  };
+  const loaded=NarrativeNeuralSequenceEngine.fromArtifact(policyArtifact);
+  const defaultPrediction=loaded.predictAllForDocument(longText,"es","es-ES",0);
+  const explicitPrediction=loaded.predictAllForDocumentWithEvidencePooling(longText,"es","es-ES",0,undefined,{
+    windowChars:120,windowStride:60,maxWindows:4
+  });
+  assert.deepEqual(defaultPrediction.predictions,explicitPrediction.predictions);
+  const defaultMetrics=loaded.evaluate(binaryCalibration,"calibration");
+  const explicitMetrics=loaded.evaluate(binaryCalibration,"calibration",policy);
+  assert.deepEqual(defaultMetrics.byTask,explicitMetrics.byTask);
+});

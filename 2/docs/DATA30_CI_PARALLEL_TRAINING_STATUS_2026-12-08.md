@@ -110,3 +110,21 @@ La ejecución se habilitó en la rama de trabajo mediante el cambio de `.github/
 - Texto, modelo y registros completos permanecieron en staging privado; solo se publicó informe agregado. Se conservaron licencias y atribución CC BY 4.0 en registros privados.
 - El workflow MOT se separó del workflow Tatoeba y se integró en el workflow Wikisource para ejecución independiente/paralela. Las pruebas de política y del lector TAR pasaron.
 
+
+
+## COMPRENSIÓN-30 — entrenamiento real de ocho cabezas SUCCESS (PR check)
+
+Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48002116836  
+Artifact ID: `16141128373`; digest SHA-256 `86f1e6994e1b862880e46c8bcf0638ffec81c03c778713a63fdeb32360aac7d2`.
+
+- Modelo: `locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2`, versión 0.5.0; ocho cabezas: character, memory, event, dialogue, reference, temporal, causal y coherence.
+- DATA-77: 1.940 documentos; train 458 documentos / 3.954 ejemplos; calibration 187 / 1.496; test 1.296 / 10.368. La partición test permaneció aislada por obra/documento.
+- LitBank externo: 298 ejemplos source-annotation, una sola obra (Alice, capítulo 1), todos train-only; character 41, event 93, reference 147, dialogue 17. Cero ejemplos externos en test; no es evaluación independiente del corpus externo.
+- Cobertura declarada por el informe: 30/30 idiomas y 97/97 tags en DATA-77. Son etiquetas débiles léxicas/estructurales, no anotaciones humanas ni gold; no se interpreta como comprensión validada en las 97 variantes.
+- Exactitud con etiquetas débiles: train 85,43 %; calibration 82,02 %; test 84,28 %. Métricas agregadas engañosas por desequilibrio de clases: macro-F1 promedio entre las ocho tareas en test 48,68 % y exactitud balanceada macro por tarea 50,49 % (calculadas desde las métricas por tarea del informe).
+- Test por tarea: character accuracy 88,66 % / macro-F1 51,88 %; memory 95,45 % / 48,84 %; event 81,94 % / 49,29 %; dialogue 80,56 % / 53,57 %; reference 57,56 % / 43,87 %; temporal 83,56 % / 45,52 %; causal 95,14 % / 48,75 %; coherence 91,36 % / 47,74 %.
+- Memory, temporal, causal y coherence no predijeron ningún positivo en test; character, event, dialogue y reference tuvieron recall positivo bajo. La accuracy alta se debe en parte a la clase negativa dominante.
+- Configuración seleccionada por calibration: tokenSize 24, hiddenSize 16, maxTokens 49, 4 épocas, learningRate 0,025, class-loss exponent 0,5; operaciones estimadas 495.989.760, dentro del límite 1.500.000.000.
+- `goldEvaluation=false`, `productionEligible=false`. La arquitectura es RNN Elman con BPTT y muestreo secuencial de documento; no transformer ni memoria ilimitada.
+
+**Acción correctiva prioritaria:** ampliar ejemplos positivos revisados por tarea, equilibrar labels por idioma/variante y añadir más obras anotadas externamente. No optimizar ni seleccionar usando test. El nuevo contrato de exportación DATA-30 en carpeta 2 valida evidencia textual, revisión del asistente, derechos y particiones por obra antes de generar paquetes para el motor.

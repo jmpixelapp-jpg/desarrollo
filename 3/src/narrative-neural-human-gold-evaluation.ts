@@ -25,7 +25,7 @@ export interface IndependentHumanGoldRecord {
 export interface HumanGoldAgreement {
   readonly examples: number;
   readonly observedAgreement: number;
-  readonly expectedAgreement: number;
+  readonly expectedAgreement: number | null;
   readonly cohenKappa: number | null;
   readonly reviewerPairCount: number;
 }

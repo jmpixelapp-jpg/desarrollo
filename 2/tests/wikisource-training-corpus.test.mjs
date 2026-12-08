@@ -96,6 +96,25 @@ test("DATA-206 pins the reviewed Turkish historical chapter and its separate tra
   assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
 });
 
+test("DATA-206 pins the Indonesian public-domain chapter and CC BY-SA transcription", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.baseLanguage === "id" && page.languageTag === "id");
+  assert.equal(pages.length, 1);
+  const page = pages[0];
+  assert.equal(page.sourceEdition, "id");
+  assert.equal(page.pageTitle, "Azab dan Sengsara/Bab 1");
+  assert.equal(page.expectedPageId, 6930);
+  assert.equal(page.expectedRevisionId, 26589);
+  assert.equal(page.workLicense, "public-domain");
+  assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(page.rightsReview.status, "approved");
+  assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(page.rightsReview.jurisdiction, "Brazil");
+  assert.match(page.rightsReview.reviewBasis, /Merari Siregar \(1896–1941\)/u);
+  assert.match(page.rightsReview.reviewBasis, /Bahasa Indonesia \(id\)/u);
+  assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
+});
+
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {
   let attempts = 0;
   const response = { status: 200, body: null };

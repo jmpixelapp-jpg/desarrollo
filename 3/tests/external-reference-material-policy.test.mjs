@@ -66,7 +66,7 @@ test("COMPRENSIÓN-30 consumes the newly authorized LitBank sample without touch
   const litbank = await read("scripts/evaluate-litbank-sample.mjs");
   const manifest = JSON.parse(await readFile(path.join(ROOT, "2/data/external-litbank/manifest.json"), "utf8"));
   assert.doesNotMatch(litbank, /assertExternalCorpusOperationDisabled/u);
-  assert.match(litbank, /readUtf8\\("chapter-1\\.txt"\\)/u);
+  assert.ok(litbank.includes('readUtf8("chapter-1.txt")'));
   assert.equal(manifest.datasetLicense.id, "CC-BY-4.0");
   assert.equal(manifest.datasetLicense.attributionRequired, true);
   assert.equal(manifest.sourceWork.status, "public-domain-reviewed-for-Brazil-and-US");
@@ -76,7 +76,7 @@ test("COMPRENSIÓN-30 consumes the newly authorized LitBank sample without touch
 
 test("Area 3 enables only the specifically admitted LitBank evaluation route", async () => {
   const pkg = JSON.parse(await read("package.json"));
-  assert.match(pkg.scripts["eval:litbank"], /evaluate-litbank-sample\\.mjs/u);
+  assert.ok(pkg.scripts["eval:litbank"].includes("evaluate-litbank-sample.mjs"));
   assert.match(pkg.scripts["eval:storysparkqa"], /external-corpus-policy-block\\.mjs/u);
   assert.match(pkg.scripts["corpus:public-domain-audit"], /external-corpus-policy-block\\.mjs/u);
   assert.match(pkg.scripts["corpus:public-domain-analyze"], /external-corpus-policy-block\\.mjs/u);

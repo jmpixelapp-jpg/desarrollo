@@ -389,3 +389,17 @@ Esta es una corrección de test de inventario, no una relajación de controles d
 El entrenamiento bloqueó correctamente las cinco nuevas obras: el guard `GUTENBERG` mantiene una lista explícita de identidad/ISBN electrónico, título, autor, idioma, año de fallecimiento, licencia, jurisdicción y URL exacta. Añadir solo el registro al manifiesto no es suficiente, como debe ser. El run `47968610038` no descargó ni entrenó estas obras: falló en preflight de tests con `SOURCE_NOT_ALLOWLISTED` para `project-gutenberg-el-o-pentarphanos-35978`; los pasos de adquisición/entrenamiento quedaron omitidos.
 
 Se añadió la identidad exacta de las cinco obras al guard de Área 1 en commit `b85a21ad8f298c35093cf0c54dc375b3329e870e`, conservando los controles estrictos de coincidencia y URL. Se corrigió también la aserción de conteo de familia Gutenberg (10→15). El commit correctivo debe volver a pasar las pruebas antes de que el trainer pueda ejecutarse; no se afirma todavía que la adquisición de los cinco textos haya ocurrido. Los nuevos workflows automáticos quedan como verificación pendiente.
+
+## 21. Verificación de endpoints de texto y ampliación de smoke test a las cinco nuevas obras — 2026-12-08
+
+Se revisaron las cinco fichas oficiales de Project Gutenberg y se siguieron los enlaces "Plain Text" publicados por cada ficha. Los cinco endpoints devuelven texto plano y los metadatos oficiales confirman título, autor, idioma y "Public domain in the USA":
+
+- Griego, *Ο Πεντάρφανος* (#35978): `https://www.gutenberg.org/cache/epub/35978/pg35978.txt`; ficha oficial y autor Alexandros Papadiamantes (1851–1911). <https://www.gutenberg.org/ebooks/35978>
+- Griego, *Διηγήματα, Νέα Σειρά* (#36300): `https://www.gutenberg.org/cache/epub/36300/pg36300.txt`; ficha oficial y autor Pan. Axiotes (1840–1918). <https://www.gutenberg.org/ebooks/36300>
+- Danés, *Stuk* (#12698): `https://www.gutenberg.org/cache/epub/12698/pg12698.txt`; ficha oficial y autor Herman Bang (1857–1912). <https://www.gutenberg.org/ebooks/12698>
+- Sueco, *Samlade arbeten I* (#13100): `https://www.gutenberg.org/cache/epub/13100/pg13100.txt`; ficha oficial y autor Johan Ludvig Runeberg (1804–1877). <https://www.gutenberg.org/ebooks/13100>
+- Sueco, *Skärkarlsliv* (#30079): `https://www.gutenberg.org/cache/epub/30079/pg30079.txt`; ficha oficial y autor August Strindberg (1849–1912). <https://www.gutenberg.org/ebooks/30079>
+
+Se amplió `.github/workflows/runtime30-single-source-verification.yml` en PR #505 (commit `72a5860bd35a5d059c09808f83ad70f35cc7009c`) para ejecutar el verificador en memoria también sobre estas cinco obras, además de las tres verificaciones anteriores. Así se corrige una laguna detectada: el workflow inicial comprobaba PT/RO/NO, pero no ejecutaba el smoke test de los cinco nuevos IDs aunque ya estuvieran admitidos por el guard.
+
+La revisión web confirma la existencia de los endpoints y los metadatos, pero **no equivale** a la ejecución del verificador del proyecto. El workflow nuevo debe completar con éxito antes de contar estas cinco obras como adquiridas. El verificador imprime únicamente metadatos y hashes; no conserva texto crudo y no entrena modelo. Además, las declaraciones de dominio público de Gutenberg son para EE. UU.; la jurisdicción aplicable debe seguir evaluándose para el uso previsto.

@@ -53,7 +53,7 @@ function parseQuotes(source, text) {
       const startLine = Number(fields[2]), startColumn = Number(fields[3]);
       const endLine = Number(fields[4]), endColumn = Number(fields[5]);
       if (![startLine, startColumn, endLine, endColumn].every(Number.isSafeInteger) ||
-          startLine < 0 || endLine < startLine || !lineStarts[startLine] || !lineStarts[endLine]) {
+          startLine < 0 || endLine < startLine || startLine >= lineStarts.length || endLine >= lineStarts.length) {
         fail("coordenadas de cita inválidas.");
       }
       const start = lineStarts[startLine] + startColumn;
@@ -189,7 +189,8 @@ export async function prepareLitBankNeuralPackage(outputPath) {
   const parentReal = await realpath(path.dirname(absolute));
   const canonical = path.resolve(parentReal, path.basename(absolute));
   const relative = path.relative(repoReal, canonical);
-  if (relative === "" || relative === ".." || relative.startsWith(".." + path.sep) === false && path.isAbsolute(relative)) {
+  const insideRepository = relative === "" || (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+  if (insideRepository) {
     fail("el paquete debe escribirse fuera del repositorio.");
   }
   try {

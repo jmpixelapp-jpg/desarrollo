@@ -22,6 +22,32 @@ test("accepts evidence-backed original and preserves the engine example",()=>{
  assert.equal(result.counts.total,1);assert.equal(result.counts.bySplit.train,1);assert.equal(result.workCount,1);
  assert.equal(result.output.train[0].id,"ex-1");
 });
+test("retains external rights and variant attestations on examples for the neural engine",()=>{
+ const external=row({example:{language:"en",variant:"en-US",provenance:{origin:"external-corpus",sourceId:"litbank",workId:"litbank-work",release:"v1",licenseId:"CC-BY-4.0",rightsVerified:true,rightsEvidenceUrl:"https://example.org/work-rights"}}});
+ external.rightsManifest={
+  provider:"LitBank",title:"Sample work",authorOrRightsholder:"Author",sourceUrl:"https://example.org/work",
+  release:"v1",retrievedAt:"2026-12-08T00:00:00Z",checksumSha256:"0".repeat(64),textLicenseId:"CC-BY-4.0",
+  annotationLicenseId:"project-owned-internal",jurisdiction:"US",
+  permissions:{download:true,storage:true,processing:true,training:true,evaluation:true,commercialUse:true,redistribution:true},
+  privacyReview:{status:"approved",reviewerReference:"assistant-ai",reviewedAt:"2026-12-08",evidenceUrl:"https://example.org/privacy",method:"documented-privacy-review"},
+  retention:"90 days",accessControl:"private-runner",attributionRequired:true,attributionText:"Author, Sample work, CC BY 4.0",
+  rightsLayers:[
+   {layer:"underlying-work",licenseId:"CC-BY-4.0",evidenceUrl:"https://example.org/work-rights",permissions:{training:true,processing:true}},
+   {layer:"annotation",licenseId:"project-owned-internal",evidenceUrl:"https://example.org/annotation-rights",permissions:{training:true,processing:true}}
+  ]
+ };
+ external.variantReview={status:"approved",reviewerReference:"assistant-ai-locale-review",reviewedAt:"2026-12-08",method:"assistant-ai-evidence-review-not-human-native-certification",evidenceUrl:"https://example.org/edition"};
+ const result=validateNeuralFeedRows([external],pairs);
+ assert.equal(result.output.train[0].rightsManifest.provider,"LitBank");
+ assert.equal(result.output.train[0].variantReview.reviewerReference,"assistant-ai-locale-review");
+ assert.equal(result.output.train[0].annotationProvenance.reviewerReference,"assistant-ai");
+});
+test("rejects text beyond the neural engine UTF-16 input limit",()=>{
+ const longText="x".repeat(16385);
+ const long=row({example:{text:longText},evidence:{start:0,end:1,text:"x"}});
+ assert.throws(()=>validateNeuralFeedRows([long],pairs),/16.384 unidades UTF-16/u);
+});
+
 test("rejects evidence spans that do not match the exact UTF-16 source slice",()=>{
  assert.throws(()=>validateNeuralFeedRows([row({evidence:{text:"window"}})],pairs),/span de evidencia/u);
 });

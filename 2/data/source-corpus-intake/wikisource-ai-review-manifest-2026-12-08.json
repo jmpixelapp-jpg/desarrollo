@@ -28,6 +28,30 @@
       "expectedPageId": 130629,
       "expectedRevisionId": 1264639,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "de",
+      "languageTag": "de",
+      "sourceEdition": "de",
+      "pageTitle": "Faust - Der Tragödie erster Teil",
+      "title": "Faust: Der Tragödie erster Teil (Tübingen, 1808)",
+      "creator": "Johann Wolfgang von Goethe",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://de.wikisource.org/wiki/Faust_-_Der_Trag%C3%B6die_erster_Teil",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "United States",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://de.wikisource.org/wiki/Johann_Wolfgang_von_Goethe",
+        "evidenceReference": "La página de la obra identifica Faust, la edición de Tübingen de 1808 y la fuente bibliográfica; la página de autor de Wikisource identifica a Johann Wolfgang von Goethe (28-08-1749 a 22-03-1832). La página de la obra informa que el texto está completo y corregido dos veces contra la fuente.",
+        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La edición fuente es Faust. Eine Tragödie, Tübingen, J. G. Cotta, 1808; la página bibliográfica de la obra identifica al autor Johann Wolfgang von Goethe y la edición de 1808. La página oficial de autor en Wikisource indica que Goethe nació el 28 de agosto de 1749 y falleció el 22 de marzo de 1832. Para Estados Unidos, la edición publicada en 1808 es anterior al umbral de publicación de 1 de enero de 1931. La obra original y la edición histórica son de dominio público en la jurisdicción declarada. La transcripción de Wikisource se licencia por separado; se conserva su licencia de plataforma y atribución. La página declara el texto completo y dos correcciones contra la fuente. Solo se extrae texto, no imágenes ni escaneos. La conclusión se limita a Estados Unidos y no constituye dictamen legal universal.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1543,
+      "expectedRevisionId": 3790310,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]
 }

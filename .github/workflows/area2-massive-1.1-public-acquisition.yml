@@ -12,6 +12,8 @@ on:
       - "2/tests/train-massive-intent-neural-head.test.mjs"
       - "2/tests/massive-base-language-metrics.test.mjs"
       - "2/data/external-training-sources/registry.json"
+      - "2/docs/DATA_194_MASSIVE_REAL_NEURAL_TRAINING_2026-12-08.md"
+      - "2/docs/DATA_194_MASSIVE_REAL_NEURAL_TRAINING_2026-12-08.md"
   pull_request:
     branches: [main]
     paths:

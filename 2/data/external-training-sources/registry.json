@@ -142,7 +142,7 @@
         "ko",
         "th"
       ],
-      "initialBatchExpectedCompressedBytes": 671670539,
+      "initialBatchExpectedCompressedBytes": 671521539,
       "datasetEvidence": {
         "readmeUrl": "https://github.com/bltlab/mot/blob/v1.11/README.md",
         "license": "CC BY 4.0",
@@ -1079,4 +1079,4 @@
       "holdReason": "El rótulo ODC-BY de una ficha alojada no prueba los derechos de cada página rastreada ni equivale a una licencia individual para las 86 capturas de Common Crawl. Faltan procedencia por documento, revisión de términos Common Crawl, atribución, auditoría de PII/contenido sensible y curación que demuestre que el material sirve para el corpus previsto."
     }
   ]
-}\n
+}

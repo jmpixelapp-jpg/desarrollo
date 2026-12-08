@@ -269,7 +269,7 @@ test("enforces DATA-413 CC0/public-domain-only admission at the recurrent traini
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|LitBank/u);
   const unreviewed=makeExternal();delete unreviewed.rightsManifest;
-  assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowManifestlessSyntheticTestData:true}),
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([unreviewed,...train.slice(1)],{allowSyntheticTestData:true}),
     /Manifiesto de derechos|revisión independiente|Corpus externo bloqueado/u);
 });
 test("samples tokens across the beginning, middle and end of long narrative documents",()=>{

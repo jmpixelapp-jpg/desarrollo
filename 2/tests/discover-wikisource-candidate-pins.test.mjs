@@ -91,7 +91,7 @@ test("uses manually reviewed page-specific DC rights instead of mistaking the wi
     declaredTranscriptionLicenseId: "CC-BY-SA-3.0",
     licenseEvidenceUrl: "https://it.wikisource.org/wiki/I_promessi_sposi_(1840)"
   };
-  const result = parseWikisourceCandidateMetadata(italian, bare());
+  const result = parseWikisourceCandidateMetadata(italian, bare({ title: "I promessi sposi (1840)" }));
   assert.equal(result.actualTranscriptionLicenseId, "CC-BY-SA-3.0");
   assert.equal(result.siteDefaultTranscriptionLicenseId, "CC-BY-SA-4.0");
   assert.equal(result.licenseEvidenceKind, "page-specific-dc-rights-manually-reviewed");

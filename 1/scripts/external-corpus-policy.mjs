@@ -65,6 +65,28 @@ const GUTENBERG = new Map([
     ebookId:12844,title:"Den engelske Lods",author:"Henrik Arnold Wergeland",
     expectedLanguage:"Norwegian",authorDeathYear:1845,
     sourceUrl:"https://www.gutenberg.org/ebooks/12844.txt.utf-8"
+  }],
+  ["project-gutenberg-el-o-pentarphanos-35978", {
+    ebookId:35978,title:"Ο Πεντάρφανος",author:"Alexandros Papadiamantes",
+    expectedLanguage:"Greek",authorDeathYear:1911,
+    sourceUrl:"https://www.gutenberg.org/ebooks/35978.txt.utf-8"
+  }],
+  ["project-gutenberg-el-dihghmata-nea-seira-36300", {
+    ebookId:36300,title:"Διηγήματα, Νέα Σειρά",author:"Pan. Axiotes (Panagiotes)",
+    expectedLanguage:"Greek",authorDeathYear:1918
+  }],
+  ["project-gutenberg-da-stuk-12698", {
+    ebookId:12698,title:"Stuk",author:"Herman Bang",
+    expectedLanguage:"Danish",authorDeathYear:1912
+  }],
+  ["project-gutenberg-sv-samlade-arbeten-i-13100", {
+    ebookId:13100,title:"Samlade arbeten I",author:"Johan Ludvig Runeberg",
+    expectedLanguage:"Swedish",authorDeathYear:1877,
+    sourceUrl:"https://www.gutenberg.org/ebooks/13100.txt.utf-8"
+  }],
+  ["project-gutenberg-sv-skarkarlsliv-30079", {
+    ebookId:30079,title:"Skärkarlsliv",author:"August Strindberg",
+    expectedLanguage:"Swedish",authorDeathYear:1912
   }]
 ]);
 const INDONESIAN_SOURCE_ID = "commons-id-si-djamin-dan-si-djohan-1918";

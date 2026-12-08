@@ -8,6 +8,9 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   const stride = options.stride ?? 240;
   const maxWindowsPerExample = options.maxWindowsPerExample ?? 2;
   const signalDetector = options.signalDetector;
+  // The caller may opt in only after the strict per-work rights validator has
+  // admitted the external package. Raw/unreviewed external examples stay out.
+  const includeRightsReviewedExternal = options.includeRightsReviewedExternal === true;
   if (!Number.isSafeInteger(windowChars) || windowChars < 64 ||
       !Number.isSafeInteger(stride) || stride < 1 || stride > windowChars ||
       !Number.isSafeInteger(maxWindowsPerExample) || maxWindowsPerExample < 1 || maxWindowsPerExample > 8 ||
@@ -24,8 +27,13 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
   let addedExamples = 0;
   for (const example of examples) {
     output.push(example);
-    if (example.provenance?.origin !== "project-original" ||
-        example.provenance?.split !== "train" ||
+    const projectOriginalTrain = example.provenance?.origin === "project-original" &&
+      example.provenance?.split === "train";
+    const admittedExternalTrain = includeRightsReviewedExternal &&
+      example.provenance?.origin === "external-corpus" &&
+      example.provenance?.rightsVerified === true &&
+      example.provenance?.split === "train";
+    if ((!projectOriginalTrain && !admittedExternalTrain) ||
         example.label !== "signal-present" ||
         typeof example.text !== "string" ||
         example.text.length <= windowChars) continue;
@@ -76,7 +84,9 @@ export function augmentTrainingExamplesWithWeakEvidenceWindows(examples, options
     byTask: Object.freeze({ ...byTask }),
     policy: Object.freeze({
       windowChars, stride, maxWindowsPerExample,
-      scope: "project-original-positive-train-only",
+      scope: includeRightsReviewedExternal
+        ? "project-original-and-rights-reviewed-external-positive-train-only"
+        : "project-original-positive-train-only",
       normalization: "NFC",
       calibrationAndTestModified: false,
       labelsRemainWeak: true

@@ -11,6 +11,7 @@ import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
+import { LOCALE_TO_TARGET } from "./acquire-massive-1.1-auxiliary.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_INPUT = resolve(HERE, "../.private-training-corpus/massive-1.1/prepared-intent-slot-training.jsonl");
@@ -310,6 +311,55 @@ export function summarizeConfusionMatrix(confusion) {
   return { macroF1: activeClasses ? macroF1 / activeClasses : 0, activeClasses, perClass };
 }
 
+export function aggregateLocaleConfusionsByBaseLanguage(localeConfusions, locales, localeToTarget = LOCALE_TO_TARGET) {
+  invariant(Array.isArray(localeConfusions) && Array.isArray(locales) &&
+    localeConfusions.length === locales.length && locales.length > 0,
+    "confusiones y locales deben tener la misma longitud no vacía.");
+  const grouped = new Map();
+  for (let index = 0; index < locales.length; index += 1) {
+    const locale = locales[index];
+    const target = localeToTarget[locale];
+    const matrix = localeConfusions[index];
+    invariant(target && Array.isArray(matrix) && matrix.length >= 2 &&
+      matrix.every(row => row instanceof Uint32Array && row.length === matrix.length),
+      "locale o matriz de confusión inválida: " + locale);
+    const baseLanguage = target[0];
+    let aggregate = grouped.get(baseLanguage);
+    if (!aggregate) {
+      aggregate = { confusion: Array.from({ length: matrix.length }, () => new Uint32Array(matrix.length)), localeTags: [] };
+      grouped.set(baseLanguage, aggregate);
+    }
+    invariant(aggregate.confusion.length === matrix.length, "número de clases inconsistente entre locales.");
+    aggregate.localeTags.push(locale);
+    for (let row = 0; row < matrix.length; row += 1) {
+      for (let column = 0; column < matrix.length; column += 1) {
+        const next = aggregate.confusion[row][column] + matrix[row][column];
+        invariant(Number.isSafeInteger(next) && next <= 0xffff_ffff,
+          "desbordamiento al agregar métricas por idioma.");
+        aggregate.confusion[row][column] = next;
+      }
+    }
+  }
+  return Object.fromEntries([...grouped.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([baseLanguage, value]) => {
+    const metrics = summarizeConfusionMatrix(value.confusion);
+    let examples = 0, correct = 0;
+    for (let row = 0; row < value.confusion.length; row += 1) {
+      for (let column = 0; column < value.confusion.length; column += 1) {
+        const count = value.confusion[row][column];
+        examples += count;
+        if (row === column) correct += count;
+      }
+    }
+    return [baseLanguage, {
+      examples,
+      accuracy: examples ? correct / examples : 0,
+      macroF1: metrics.macroF1,
+      evaluatedClasses: metrics.activeClasses,
+      localeTags: value.localeTags.sort()
+    }];
+  }));
+}
+
 function evaluate(data, model, splitCode, localeCount, classWeights = null, correctionExponent = 0) {
   const classes = model.classCount;
   const confusion = Array.from({length:classes},()=>new Uint32Array(classes));
@@ -358,7 +408,8 @@ function evaluate(data, model, splitCode, localeCount, classWeights = null, corr
         macroF1:metrics.macroF1,
         evaluatedClasses:metrics.activeClasses
       }];
-    }))
+    })),
+    byBaseLanguage: aggregateLocaleConfusionsByBaseLanguage(localeConfusions, model.locales)
   };
 }
 
@@ -444,7 +495,7 @@ export async function trainMassiveIntentHead({
     sourceDataset:"amazon-massive",sourceVersion:"1.1",sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION,sourceArchiveSha256:await hashFileFromReport(root),
     trainingExamples:trainIndices.length,trainingEpochs:epochsCompleted,bestEpoch,validationHistory,validation,test,intentClassCount:meta.intentLabels.length,
-    localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:28,
+    localeCount:meta.locales.length,localeTags:meta.locales,baseLanguageCount:new Set(meta.locales.map(locale => LOCALE_TO_TARGET[locale]?.[0]).filter(Boolean)).size,
     sourceSplits:meta.counts,trainingClassCounts:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,trainClassCounts[index]])),classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),posteriorCorrectionExponent,posteriorCorrectionCalibration,majorityBaseline,rawUtterancesStoredInModel:false,workerIdentifiersUsed:false,
     testSetUsedForOptimization:false,learningRate,seed,modelSha256:sha256(modelBytes),
     modelBytes:Buffer.byteLength(modelBytes,"utf8"),

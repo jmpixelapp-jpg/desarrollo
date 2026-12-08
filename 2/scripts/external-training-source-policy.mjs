@@ -125,6 +125,61 @@ export function assertArea2CommonVoicePreparedRecords(records) {
   return true;
 }
 
+/** Validate every Aya pair again at the private profile-training boundary. */
+export function assertArea2AyaPreparedRecords(records) {
+  const approval = assertArea2ExternalDatasetAllowed("aya-dataset", "training");
+  if (!Array.isArray(records) || records.length === 0) throw new Error("Aya training requires non-empty prepared pairs.");
+  for (const record of records) {
+    if (!record || record.datasetId !== "aya-dataset" ||
+        record.datasetVersion !== approval.revision || record.sourceRevision !== approval.revision ||
+        record.license !== "apache-2.0" || record.textType !== "instruction-pair" ||
+        typeof record.prompt !== "string" || !record.prompt.trim() ||
+        typeof record.completion !== "string" || !record.completion.trim() ||
+        record.text !== record.prompt + "\n\n" + record.completion ||
+        !["original-annotations", "re-annotations"].includes(record.annotationType) ||
+        record.attributionRequired !== true || !record.attribution ||
+        record.attribution.license !== "apache-2.0" ||
+        typeof record.attribution.creator !== "string" || !record.attribution.creator.trim() ||
+        typeof record.attribution.title !== "string" || !record.attribution.title.trim() ||
+        typeof record.attribution.sourceUrl !== "string" || !record.attribution.sourceUrl.startsWith("https://huggingface.co/datasets/CohereLabs/aya_dataset/tree/" + approval.revision + "/data")) {
+      throw new Error("Prepared Aya record is outside the pinned Apache-2.0 instruction-pair contract.");
+    }
+    if (["user_id", "demographics", "age_range", "gender", "country", "languages", "dialects"].some(key => Object.hasOwn(record, key))) {
+      throw new Error("Prepared Aya record contains a prohibited personal or demographic field.");
+    }
+  }
+  return true;
+}
+
+/** Validate every OASST1 pair again at the private profile-training boundary. */
+export function assertArea2Oasst1PreparedRecords(records) {
+  const approval = assertArea2ExternalDatasetAllowed("oasst1-dataset", "training");
+  if (!Array.isArray(records) || records.length === 0) throw new Error("OASST1 training requires non-empty prepared pairs.");
+  for (const record of records) {
+    if (!record || record.datasetId !== "oasst1-dataset" ||
+        record.datasetVersion !== approval.revision || record.sourceRevision !== approval.revision ||
+        record.license !== "apache-2.0" || record.textType !== "instruction-pair" ||
+        typeof record.prompt !== "string" || !record.prompt.trim() ||
+        typeof record.completion !== "string" || !record.completion.trim() ||
+        record.text !== record.prompt + "\n\n" + record.completion ||
+        record.annotationType !== "human-reviewed-conversation-pair" ||
+        record.reviewStatus !== "positive" || record.rolePair !== "prompter-to-assistant" ||
+        !Number.isInteger(record.reviewCount) || record.reviewCount < 0 ||
+        !(record.preferenceRank === null || Number.isInteger(record.preferenceRank)) ||
+        record.attributionRequired !== true || !record.attribution ||
+        record.attribution.license !== "apache-2.0" ||
+        typeof record.attribution.creator !== "string" || !record.attribution.creator.trim() ||
+        typeof record.attribution.title !== "string" || !record.attribution.title.trim() ||
+        typeof record.attribution.sourceUrl !== "string" || !record.attribution.sourceUrl.startsWith("https://huggingface.co/datasets/OpenAssistant/oasst1/blob/" + approval.revision + "/data/")) {
+      throw new Error("Prepared OASST1 record is outside the pinned Apache-2.0 reviewed-pair contract.");
+    }
+    if (["user_id", "message_id", "parent_id", "message_tree_id", "labels", "created_date", "demographics"].some(key => Object.hasOwn(record, key))) {
+      throw new Error("Prepared OASST1 record contains a prohibited identifier, label or demographic field.");
+    }
+  }
+  return true;
+}
+
 /** Validate the exact release and per-locale CC0 declaration before Common Voice text is read. */
 export function assertArea2CommonVoiceLocaleAttestation({ languageTag, datasetUrl, license, release }) {
   assertArea2ExternalDatasetAllowed("mozilla-common-voice", "text-import");

@@ -3985,3 +3985,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 2. Verificar que la secuencia y el paquete conservan licencias por obra/página y el recuento de redacciones.
 3. Entrenar y comparar métricas por cabeza, especialmente memory y causal.
 4. Mantener métricas independientes por idioma y variante; no convertir presencia de etiquetas en capacidad demostrada.
+
+
+## 2026-12-08 — ajuste de presupuesto del paquete narrativo Wikisource
+
+- La ejecución 48059903802 completó adquisición privada de 29 páginas/27 idiomas, verificación de derechos, manifiesto de secuencia y paquete weak-label. El paquete bruto produjo 41.080 ejemplos (5.135 por tarea), pero el entrenamiento no pudo comenzar porque el presupuesto de 1.500 millones de operaciones exigía una ventana inferior al mínimo de 32 tokens. No se publicó ni retuvo checkpoint.
+- Corrección aplicada: muestreo determinista estratificado de hasta 24 ejemplos por obra/tarea, con selección equilibrada de positivos y negativos y conservación de positivos raros cuando no superan el cupo. Máximo teórico: 5.184 ejemplos externos; el informe conserva cantidades anteriores y posteriores al muestreo.
+- Se añadieron pruebas de determinismo, balance y conservación de positivos, y el workflow ahora concilia ejemplos, etiquetas, límite y presupuesto antes de entrenar.
+- Calidad de Área 3 pasó con los cambios del builder; el nuevo workflow 48060966042 está repitiendo la adquisición. Todavía no se registran métricas de entrenamiento de este paquete.

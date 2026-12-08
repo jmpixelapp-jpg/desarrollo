@@ -1,3 +1,11 @@
+## 2026-12-08 — bloqueo de admisión externa antes de entrenar
+
+- El workflow #48002481753 falló al consultar metadatos de la primera página Wikisource: MediaWiki devolvió HTTP 301 de normalización del título y el cliente con `redirect: "error"` lo rechazó. El intento no llegó a adquirir texto; los pasos de paquete y entrenamiento quedaron omitidos y la limpieza de staging privado terminó correctamente.
+- No se debe corregir el redirect para reintentar este manifiesto: las cinco transcripciones están marcadas CC BY-SA 4.0 y la revisión de derechos es asistida por IA. El issue #413 limita el ciclo actual a CC0 1.0 o dominio público verificable y exige la revisión correspondiente; #405 excluye expresamente LitBank CC BY 4.0.
+- Se documentó el bloqueo y el handoff a Área 2 en el comentario #7508606094 del issue #413. No se procesaron ni entrenaron esos textos; no se publicó corpus, checkpoint ni métricas externas.
+- Candidato siguiente: multilingual-classics-markdown, solo como pista CC0. El contraste registrado encontró 35/97 tags exactos en 27/30 idiomas base; faltan `id`, `ro` y `da`, y el archivo `es-MX` *Tomóchic* está marcado como ruidoso. Sigue pendiente verificación por obra/edición/traducción, jurisdicción (incluido Brasil), privacidad, calidad y checksum por Área 2.
+- El motor RNN propio y su adaptador privado están disponibles para consumir un paquete admisible. La ausencia de paquete autorizado sigue siendo bloqueo de adquisición, no evidencia de entrenamiento completado. Señales débiles no son gold; cobertura de tags no es competencia.
+
 ## 2026-12-08 — corrección de ponderación de clases en inferencia relacional
 
 - Se corrigió `NarrativeNeuralRelationPairEngine.predict`: el entrenamiento ya multiplicaba la pérdida por el peso de clase, pero la inferencia restaba `log(classWeight)` a cada logit y cancelaba parte de la corrección, penalizando precisamente a las clases minoritarias.
@@ -6,7 +14,7 @@
 - Commits en `main`: `2dd61e5` (motor) y `f8eb5cf` (regresión).
 - **Validación CI Área 3 aprobada**: workflow #48002527529 terminó SUCCESS; type-check, build y suite completa **3.019/3.019 PASS, 0 fallos, 0 omitidas**. La regresión nueva se ejecutó dentro de esa suite. Esto valida el código y el fixture desbalanceado, no demuestra recuperación de positivos en corpus real ni comprensión narrativa.
 - Alcance: corrige una ruta específica de relaciones causales/temporales/coherencia por pares. No convierte el codificador actual en comprensión de historias completas, no acredita mejora multilingüe y no sustituye el motor secuencial de ocho tareas ni la evaluación gold independiente.
-- Corpus: no se descargó ni procesó texto externo en este incremento. El manifiesto LitBank disponible en Área 2 autoriza solo el trabajo anotado exacto de *Alice's Adventures in Wonderland*, capítulo 1, bajo CC BY 4.0 y revisión de obra para Brasil/EE. UU.; el entrenamiento figura expresamente como no ejecutado y Área 3 debe consumir el paquete mediante su contrato privado. No se modificó la cuarentena histórica.
+- Corpus: no se descargó ni procesó texto externo en este incremento. LitBank CC BY 4.0 está expresamente excluido por el issue #405 y no debe procesarse ni entrenarse en este ciclo. El manifiesto Wikisource actual tampoco es admisible: sus transcripciones son CC BY-SA 4.0 y las revisiones son asistidas por IA, mientras el issue #413 exige CC0 1.0 o dominio público verificable con la revisión requerida. No se descargó ni entrenó ningún corpus externo en este incremento. No se modificó la cuarentena histórica.
 
 ## 2026-12-07 — integridad de contexto en referencias pronominales
 

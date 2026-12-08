@@ -206,7 +206,7 @@ const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>{
   const requiredPositive=Math.min(10,Math.max(0,availablePositive-5));
   const observedPositive=calibrationSupported.filter(example=>
     example.task===task&&example.label==="signal-present").length;
-  return [task,observedPositive>=requiredPositive];
+  return [task,availablePositive>5&&observedPositive>=requiredPositive];
 }));
 const criticalCalibrationSupport=Object.fromEntries(["memory","causal"].map(task=>[
   task,{
@@ -217,7 +217,7 @@ const criticalCalibrationSupport=Object.fromEntries(["memory","causal"].map(task
   }
 ]));
 if(Object.values(criticalCalibrationSupport).some(support=>
-  support.calibration<support.required || support.calibration===0)){
+  support.available>5&&support.calibration<support.required)){
   throw new Error("Calibración narrativa insuficiente: memoria y causalidad no alcanzan el soporte positivo disponible sin consumir los cinco positivos reservados para entrenamiento.");
 }
 const report={

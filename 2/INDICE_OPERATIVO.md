@@ -1,3 +1,4 @@
+- [DATA-243 — espera robusta de artefactos de adquisición](docs/DATA_243_SOURCE_ARTIFACT_READINESS_WAIT.md)
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

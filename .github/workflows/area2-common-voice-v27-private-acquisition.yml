@@ -23,7 +23,6 @@ concurrency:
 
 jobs:
   acquire-private-cc0-text:
-    if: ${{ secrets.MDC_API_KEY != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:

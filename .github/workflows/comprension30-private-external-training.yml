@@ -4,10 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       run_external_training:
-        description: Run the rights-reviewed private external narrative package through the original eight-head model
+        description: Run the rights-reviewed Wikisource package through the original eight-head model
         required: true
         default: false
         type: boolean
+      dataset_version:
+        description: Immutable private acquisition batch identifier, matching the sequence manifest
+        required: true
+        default: "2026-12-08"
+        type: string
 
 permissions:
   contents: read
@@ -22,8 +27,10 @@ jobs:
     runs-on: [self-hosted, linux, comprension30-private]
     timeout-minutes: 240
     env:
-      COMPRENSION30_EXTERNAL_PACKAGE: ${{ secrets.COMPRENSION30_EXTERNAL_PACKAGE_PATH }}
+      COMPRENSION30_WIKISOURCE_MANIFEST_JSON: ${{ secrets.COMPRENSION30_WIKISOURCE_MANIFEST_JSON }}
+      COMPRENSION30_SEQUENCE_MANIFEST_JSON: ${{ secrets.COMPRENSION30_SEQUENCE_MANIFEST_JSON }}
       COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ secrets.COMPRENSION30_PRIVATE_ARTIFACT_DIR }}
+      COMPRENSION30_DATASET_VERSION: ${{ inputs.dataset_version }}
     steps:
       - name: Checkout project code
         uses: actions/checkout@v4
@@ -33,43 +40,90 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install Area 3 dependencies
-        working-directory: 3
-        run: npm install --no-audit --no-fund
-
-      - name: Build and run complete COMPRENSIÓN-30 regression suite
-        working-directory: 3
-        run: npm test
-
-      - name: Verify private runner package and checkpoint destinations
+      - name: Validate private manifests and create runner-only copies
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$COMPRENSION30_EXTERNAL_PACKAGE"
+          [[ "$COMPRENSION30_DATASET_VERSION" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]
+          test -n "$COMPRENSION30_WIKISOURCE_MANIFEST_JSON"
+          test -n "$COMPRENSION30_SEQUENCE_MANIFEST_JSON"
           test -n "$COMPRENSION30_PRIVATE_ARTIFACT_DIR"
-          test -f "$COMPRENSION30_EXTERNAL_PACKAGE"
-          test -d "$(dirname "$COMPRENSION30_EXTERNAL_PACKAGE")"
-          test -d "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")" || mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
-          test "$GITHUB_WORKSPACE" != "$(realpath "$COMPRENSION30_EXTERNAL_PACKAGE")"
-          test "$GITHUB_WORKSPACE" != "$(realpath -m "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
+          umask 077
+          printf '%s' "$COMPRENSION30_WIKISOURCE_MANIFEST_JSON" > "$RUNNER_TEMP/wikisource-reviewed-pages.json"
+          printf '%s' "$COMPRENSION30_SEQUENCE_MANIFEST_JSON" > "$RUNNER_TEMP/wikisource-sequence-manifest.json"
+          chmod 600 "$RUNNER_TEMP/wikisource-reviewed-pages.json" "$RUNNER_TEMP/wikisource-sequence-manifest.json"
+          mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
 
-      - name: Train, calibrate and evaluate all eight heads with the external package
+      - name: Install Area 2 acquisition dependencies
+        run: npm install --prefix 2 --no-audit --no-fund
+
+      - name: Install Area 3 dependencies
+        run: npm install --prefix 3 --no-audit --no-fund
+
+      - name: Build and run complete COMPRENSIÓN-30 regression suite
+        run: npm test --prefix 3
+
+      - name: Acquire only the exact rights-reviewed Wikisource pages
+        run: |
+          npm run prepare:wikisource-training-corpus --prefix 2 -- \
+            --manifest "$RUNNER_TEMP/wikisource-reviewed-pages.json" \
+            --dataset-version "$COMPRENSION30_DATASET_VERSION"
+
+      - name: Convert Area 2 pages into the strict eight-task external package
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_file="2/.private-training-corpus/wikimedia-wikisource/$COMPRENSION30_DATASET_VERSION/prepared-training.jsonl"
+          package_dir="$RUNNER_TEMP/comprension30-external"
+          mkdir -p "$package_dir"
+          chmod 700 "$package_dir"
+          node 3/scripts/prepare-narrative-neural-external-package.mjs \
+            "$source_file" \
+            "$RUNNER_TEMP/wikisource-sequence-manifest.json" \
+            "$package_dir/narrative-package.jsonl" \
+            "$package_dir/adapter-report.json"
+
+      - name: Train, calibrate and evaluate all eight heads with external narrative data
+        env:
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-external/narrative-package.jsonl
         run: node 3/scripts/train-narrative-neural-multitask.mjs
 
-      - name: Remove temporary external training package
-        if: always()
+      - name: Publish aggregate metrics only to the job summary
+        if: success()
         shell: bash
         run: |
-          if [ -n "${COMPRENSION30_EXTERNAL_PACKAGE:-}" ] && [ -f "$COMPRENSION30_EXTERNAL_PACKAGE" ]; then
-            rm -f -- "$COMPRENSION30_EXTERNAL_PACKAGE"
-          fi
+          node --input-type=module - "$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const tasks = Object.values(report.evaluationByTaskWeakLabels ?? {});
+          const mean = key => tasks.length ? tasks.reduce((sum, item) => sum + item[key], 0) / tasks.length : 0;
+          console.log("## COMPRENSIÓN-30 private external training");
+          console.log("");
+          console.log("| Indicador | Resultado |");
+          console.log("|---|---:|");
+          console.log("| Ejemplos externos admitidos | " + report.externalExamples + " |");
+          console.log("| Fuentes / obras externas | " + report.externalSourceCount + " / " + report.externalWorkCount + " |");
+          console.log("| Ejemplos externos de evaluación | " + report.externalEvaluationExamples + " |");
+          console.log("| Exactitud test (etiquetas débiles) | " + (100 * report.evaluationAccuracyWeakLabels).toFixed(2) + "% |");
+          console.log("| Balanced accuracy macro test | " + (100 * mean("balancedAccuracy")).toFixed(2) + "% |");
+          console.log("| Macro-F1 test | " + (100 * mean("macroF1")).toFixed(2) + "% |");
+          console.log("");
+          console.log("Las métricas reflejan concordancia con etiquetas débiles, no gold humano.");
+          console.log("El texto fuente y los checkpoints permanecen fuera de artefactos públicos.");
+          NODE
 
-      - name: Record privacy-safe completion metadata
+      - name: Remove source texts, manifests and temporary package
         if: always()
         shell: bash
         run: |
-          echo "## COMPRENSIÓN-30 private external training" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Private runner: configured label `comprension30-private`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- External text: never uploaded as a workflow artifact" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Checkpoints and detailed report: private directory outside the repository" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Temporary external package: cleanup attempted" >> "$GITHUB_STEP_SUMMARY"
+          rm -f -- "$RUNNER_TEMP/wikisource-reviewed-pages.json" "$RUNNER_TEMP/wikisource-sequence-manifest.json"
+          rm -rf -- "2/.private-training-corpus/wikimedia-wikisource/$COMPRENSION30_DATASET_VERSION"
+          rm -rf -- "$RUNNER_TEMP/comprension30-external"
+
+      - name: Record private checkpoint location
+        if: always()
+        shell: bash
+        run: |
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Checkpoint and detailed report are retained only in the configured private directory outside the repository." >> "$GITHUB_STEP_SUMMARY"
+          echo "- No corpus text, excerpts, source manifests or model weights are uploaded as workflow artifacts." >> "$GITHUB_STEP_SUMMARY"

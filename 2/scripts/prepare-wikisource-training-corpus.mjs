@@ -298,9 +298,22 @@ async function readResponseText(response, maxBytes, label) {
 function encodeWikisourceTitlePath(pageTitle) {
   return pageTitle.replace(/ /gu, "_").split("/").map(segment => encodeURIComponent(segment)).join("/");
 }
-function apiUrl(languageTag, pageTitle, representation) {
+function apiUrl(languageTag, pageTitle) {
   const host = languageTag + ".wikisource.org";
-  return new URL("/w/rest.php/v1/page/" + encodeWikisourceTitlePath(pageTitle) + "/" + representation, "https://" + host).toString();
+  const url = new URL("/w/api.php", "https://" + host);
+  url.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    formatversion: "2",
+    titles: pageTitle,
+    prop: "info|revisions",
+    inprop: "url",
+    rvprop: "ids|timestamp",
+    rvlimit: "1",
+    meta: "siteinfo",
+    siprop: "general"
+  }).toString();
+  return url.toString();
 }
 function sourcePageUrl(languageTag, pageTitle) {
   return "https://" + languageTag + ".wikisource.org/wiki/" + encodeWikisourceTitlePath(pageTitle);
@@ -328,6 +341,18 @@ function platformLicenseInfo(metadataLicense) {
 }
 
 function validatePageMetadata(metadata, spec, index) {
+  const actionPage = metadata?.query?.pages?.[0];
+  const actionRevision = actionPage?.revisions?.[0];
+  const actionGeneral = metadata?.query?.general;
+  if (actionPage && actionRevision && actionGeneral) {
+    metadata = {
+      id: actionPage.pageid,
+      title: actionPage.title,
+      latest: { id: actionRevision.revid, timestamp: actionRevision.timestamp },
+      content_model: actionPage.contentmodel,
+      license: { title: actionGeneral.rights, url: actionGeneral.rightsurl }
+    };
+  }
   const license = platformLicenseInfo(metadata?.license);
   if (!isPlainRecord(metadata) || !Number.isSafeInteger(metadata.id) || metadata.id <= 0 ||
       typeof metadata.title !== "string" || !metadata.title.trim() ||

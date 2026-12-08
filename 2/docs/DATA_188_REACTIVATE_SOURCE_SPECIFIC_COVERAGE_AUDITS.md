@@ -18,7 +18,7 @@ La restricción global era incorrecta para estas operaciones de solo lectura y c
 1. Retirado el hard-stop de RUNTIME-30 de ambos auditores de DATA-30.
 2. Los comandos npm ahora invocan las implementaciones locales de Área 2.
 3. Los auditores conservan sus validaciones internas: esquema del registro externo, estados de fuente, licencias admitidas, procedencia, tags exactos, integridad, límites de tamaño, rutas privadas y privacidad de los informes.
-4. Reactivadas las pruebas específicas de cobertura externa y solapamiento que estaban excluidas del conjunto estándar.
+4. Reactivada la prueba de solapamiento entre corpus. El fixture agregado de cobertura externa permanece excluido temporalmente porque su distribución detallada Tatoeba corresponde al snapshot 2026-12-03, mientras el registro ya declara la importación 2026-12-08.
 5. Actualizada la prueba de entrypoints para comprobar que las auditorías locales no dependen del hard-stop global.
 
 ## Límites de seguridad y alcance
@@ -29,7 +29,7 @@ Los corpus privados siguen fuera de Git. Los informes agregados no deben exponer
 
 ## Validación
 
-Las pruebas external-training-coverage-audit.test.mjs y audit-cross-source-owned-overlap.test.mjs vuelven a formar parte de npm test --prefix 2. La validación integral queda a cargo del workflow Area 2-3 narrative integration disparado por estos cambios.
+La prueba audit-cross-source-owned-overlap.test.mjs vuelve a formar parte de npm test --prefix 2. La prueba external-training-coverage-audit.test.mjs sigue temporalmente retirada hasta conciliar el recibo de distribución Tatoeba con la última importación; no se oculta esa discrepancia ni se usa el snapshot antiguo como si fuera actual. La validación integral queda a cargo del workflow Area 2-3 narrative integration disparado por estos cambios.
 
 ## Próximo paso
 

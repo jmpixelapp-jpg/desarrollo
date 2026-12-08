@@ -311,7 +311,8 @@ test("admits independently reviewed commercial licenses and blocks NC/ND or excl
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([mozilla,...train.slice(1)],{allowSyntheticTestData:true}),
     /fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
   const litbank=makeExternal();litbank.provenance.sourceId="litbank";
-  assert.doesNotThrow(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}));
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train([litbank,...train.slice(1)],{allowSyntheticTestData:true}),
+    /LitBank bloqueado/u);
   const storyspark=makeExternal();storyspark.provenance.sourceId="storysparkqa";
   storyspark.rightsManifest.provider="StorySparkQA";
   assert.throws(()=>NarrativeNeuralSequenceEngine.train([storyspark,...train.slice(1)],{allowSyntheticTestData:true}),

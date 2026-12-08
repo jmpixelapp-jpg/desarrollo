@@ -6,7 +6,7 @@
  * only. It does not infer negative labels or claim human/gold annotations.
  */
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_MANIFEST, runWikisourcePinnedPublicSeed } from "./run-wikisource-pinned-public-seed.mjs";
@@ -271,10 +271,25 @@ export async function prepareWikisourceNeuralFeedInput(outputPath = resolve(PRIV
   const rootReal = await realpath(PRIVATE_ROOT);
   await mkdir(dirname(output), { recursive: true });
   if (!within(rootReal, await realpath(dirname(output)))) fail("la ruta de salida resuelve fuera del workspace privado.");
-  const acquisition = await runWikisourcePinnedPublicSeed({
-    manifestPath: DEFAULT_MANIFEST,
-    reportPath: resolve(PRIVATE_ROOT, "wikisource-neural-acquisition-report.json")
-  });
+  const acquisitionReportPath = resolve(PRIVATE_ROOT, "wikisource-neural-acquisition-report.json");
+  let acquisition;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      acquisition = await runWikisourcePinnedPublicSeed({
+        manifestPath: DEFAULT_MANIFEST,
+        reportPath: acquisitionReportPath
+      });
+      break;
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      const rateLimited = /429|too many requests|rate.?limit/iu.test(message);
+      if (!rateLimited || attempt === 2) throw error;
+      await rm(resolve(PRIVATE_ROOT, "wikimedia-wikisource"), { recursive: true, force: true });
+      await rm(acquisitionReportPath, { force: true });
+      await new Promise(resolveDelay => setTimeout(resolveDelay, 5000 * (attempt + 1)));
+    }
+  }
+  if (!acquisition) fail("la adquisición pinneada no produjo resultado tras los reintentos permitidos.");
   const preparedPath = resolve(acquisition.privateTextPath);
   const preparedRaw = await readFile(preparedPath, "utf8");
   const records = preparedRaw.trimEnd().split(/\r?\n/u).map((line, index) => {

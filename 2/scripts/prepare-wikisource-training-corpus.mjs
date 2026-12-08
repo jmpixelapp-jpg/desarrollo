@@ -426,7 +426,7 @@ export async function prepareWikisourceTrainingCorpus({
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
-    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
+    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "follow",

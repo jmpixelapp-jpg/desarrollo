@@ -3883,3 +3883,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió prueba automatizada para exigir `Api-User-Agent`. No se relajan los controles de origen, HTTPS, IDs/revisiones/licencias fijados, derechos por obra, límites de descarga ni borrado de datos privados.
 - Referencia técnica: documentación oficial MediaWiki REST API, ejemplos de cliente con `Api-User-Agent`: https://www.mediawiki.org/wiki/API:REST_API/Reference.
 - Validación pendiente: ejecución automática posterior a estos commits; solo se considerará entrenamiento completado cuando el workflow adquiera las obras, genere el paquete, entrene y publique métricas agregadas.
+
+
+## 2026-12-08 — DATA-148 adquisición real completada; conexión privada Área 2→3 corregida
+
+- La ejecución `48051258229` completó la adquisición real tras añadir `Api-User-Agent`: **10 páginas**, **862.048 bytes** privados, **8 idiomas base** (es, cs, uk, bn, hi, ta, el, vi), y **10 transcripciones CC BY-SA 4.0**. El informe agregado no incluyó texto fuente ni identificadores individuales.
+- El siguiente paso detectó que `create-wikisource-sequence-manifest.mjs` recibía la ruta del JSONL privado, pero no el valor `DATA148_PRIVATE_ROOT`; por defecto validaba contra el directorio privado local del repositorio y rechazaba correctamente el staging externo de GitHub Actions.
+- Corrección aplicada en `.github/workflows/comprension30-external-narrative-training.yml`: el paso de secuenciación ahora recibe `DATA148_PRIVATE_ROOT=${{ runner.temp }}/area2-wikisource-private`, manteniendo el manifiesto y el texto fuera del repositorio. El adaptador posterior ya acepta rutas privadas externas y mantiene la comprobación de rutas.
+- También se cambió la concurrencia del entrenamiento COMPRENSIÓN-30 a `cancel-in-progress: false`; un nuevo commit ya no cancela un entrenamiento activo antes de que termine.
+- La ejecución `48051414580` corresponde a la revisión anterior sin la ruta privada propagada; la ejecución con la corrección de entorno es `48051563632`. Validar sus resultados antes de afirmar que el RNN fue entrenado.

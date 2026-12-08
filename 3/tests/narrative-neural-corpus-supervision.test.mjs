@@ -118,7 +118,7 @@ test("stratifies rare memory and causal positives into calibration without consu
   const docs=Array.from({length:20},(_,i)=>({
     documentId:"strat-"+i,sourceId:"strat-source-"+i,baseLanguage:"en",variantTag:"en-US",
     partition:"development",
-    text:i===1?"She remembered the promise.":i===7?"Because the bridge collapsed, they turned back.":"The road was quiet."
+    text:i<7?"She remembered the promise.":i<14?"Because the bridge collapsed, they turned back.":"The road was quiet."
   }));
   docs.push({documentId:"strat-test",sourceId:"strat-test-source",baseLanguage:"en",variantTag:"en-US",
     partition:"test",text:"He remembered everything because he was there."});

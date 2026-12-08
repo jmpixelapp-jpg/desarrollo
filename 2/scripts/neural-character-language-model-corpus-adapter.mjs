@@ -41,7 +41,7 @@ export function adaptCommonVoicePreparedRecords(rows, report, targetVariantsByLa
         source.license !== "CC0-1.0" || source.release !== "v27.0" ||
         !Number.isSafeInteger(source.archiveBytes) || source.archiveBytes <= 0 ||
         !/^[a-f0-9]{64}$/u.test(source.archiveSha256 ?? "") ||
-        source.validatedSentencesMember !== "validated_sentences.tsv" ||
+        (typeof source.validatedSentencesMember !== "string" || source.validatedSentencesMember.split("/").at(-1) !== "validated_sentences.tsv" || source.validatedSentencesMember.startsWith("/") || source.validatedSentencesMember.includes("\\\\") || source.validatedSentencesMember.split("/").includes("..")) ||
         !Number.isSafeInteger(source.validatedSentencesBytes) || source.validatedSentencesBytes <= 0 ||
         !Number.isSafeInteger(source.eligibleSentences) || source.eligibleSentences < 0 ||
         source.audioImported !== false || source.speakerMetadataImported !== false ||

@@ -71,6 +71,25 @@ jobs:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-external/narrative-package.jsonl
         run: node 3/scripts/train-narrative-neural-multitask.mjs
 
+      - name: Require real external training and work-separated external evaluation
+        if: success()
+        shell: bash
+        run: |
+          node --input-type=module - "$COMPRENSION30_PRIVATE_ARTIFACT_DIR/comprension30-neural-training-report.json" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          const train = report.externalExamplesBySplit?.train ?? 0;
+          const test = report.externalExamplesBySplit?.test ?? 0;
+          if (!(report.externalExamples > 0 && report.externalSourceCount > 0 &&
+                report.externalWorkCount >= 2 && train > 0 && test > 0 &&
+                report.externalEvaluationExamples > 0)) {
+            throw new Error("External training is not proven: require train and test examples from at least two distinct rights-reviewed works.");
+          }
+          console.log("Verified external train examples:", train);
+          console.log("Verified external test examples:", test);
+          console.log("Verified distinct external works:", report.externalWorkCount);
+          NODE
+
       - name: Publish aggregate metrics only to the job summary
         if: success()
         shell: bash

@@ -40,6 +40,17 @@ La ejecución completa `48046668461` terminó correctamente antes de incorporar 
 
 El clasificador supera claramente el baseline trivial, pero su accuracy de test sigue siendo moderada y no demuestra comprensión general. El nuevo run con balanceo por locale está en ejecución; sus métricas deben compararse contra este baseline antes de afirmar una mejora.
 
+## Resultado de la ejecución con balanceo
+
+El run `48047780656` completó adquisición, entrenamiento, verificación y publicación del artefacto agregado:
+- 333.906 ejemplos de train y 86.246 de test.
+- 29 pesos de locale presentes, todos iguales a 1.
+- Test accuracy: 0,434385.
+- Test macro-F1: 0,393017.
+- 28 matrices agregadas por idioma base.
+
+La inspección confirma que MASSIVE ya distribuye de forma uniforme el soporte de train entre los 29 locales; por eso el nuevo ponderador no alteró las métricas frente al baseline anterior. Su valor es prevenir dominancia de locales si se integran futuras fuentes desbalanceadas. La primera ejecución falló únicamente porque el informe no serializaba los pesos nuevos; se añadió `localeSampleWeights` al informe, se repitió entrenamiento y la ejecución posterior pasó todas las verificaciones.
+
 ## Alcance y límites
 
 Esto mejora la distribución de gradientes del clasificador MASSIVE; no agrega idiomas al corpus, no crea variantes regionales nuevas y no demuestra comprensión ni generación general. MASSIVE sigue limitado a 29 locales de 28 idiomas base. El informe debe confirmar que todos los locales están presentes y el test debe compararse con el baseline antes de juzgar el resultado.

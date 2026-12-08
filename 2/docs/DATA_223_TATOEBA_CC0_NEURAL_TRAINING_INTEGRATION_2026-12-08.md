@@ -38,7 +38,7 @@ El corpus Tatoeba tiene 20 idiomas base representados, no 30; los otros 10 conti
 
 ## Validación y estado
 
-El cambio añade un workflow manual nuevo y no altera el smoke previo. No se ha podido ejecutar desde esta sesión porque el workflow aún no existe en `main`; primero debe integrarse el PR y luego iniciarse `workflow_dispatch`. Por eso **no se afirma que los 86.954 registros ya hayan entrenado el modelo**. La primera ejecución del workflow es el criterio de aceptación y debe conservar su ID, resumen y métricas.
+El cambio añade un workflow manual y automático en `pull_request` cuando se modifican sus entradas; no altera el smoke previo. La ejecución CI asociada al PR será el criterio de aceptación. Si el repositorio no ejecuta workflows de PR por políticas de permisos, se podrá iniciar `workflow_dispatch` después de integrar el archivo en `main`. Hasta observar una ejecución satisfactoria, **no se afirma que los 86.954 registros ya hayan entrenado el modelo**. Deben conservarse el ID, resumen y métricas del primer job.
 
 ## Trabajo paralelo pendiente
 

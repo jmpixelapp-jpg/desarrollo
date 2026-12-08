@@ -131,6 +131,7 @@ async function downloadArchive(detail, apiKey, targetPath) {
 
 async function listValidatedSentenceMembers(archivePath) {
   const child = spawn("tar", ["-tzf", archivePath], { stdio: ["ignore", "pipe", "pipe"] });
+  const closed = once(child, "close");
   let buffer = "";
   const matches = [];
   let stderr = "";
@@ -144,7 +145,7 @@ async function listValidatedSentenceMembers(archivePath) {
     for (const line of lines) if (line && line.split("/").at(-1) === "validated_sentences.tsv") matches.push(line);
   }
   if (buffer && buffer.split("/").at(-1) === "validated_sentences.tsv") matches.push(buffer);
-  const [code] = await once(child, "close");
+  const [code] = await closed;
   invariant(code === 0, "tar no pudo listar el archivo: " + stderr.slice(0, 1000));
   invariant(matches.length === 1, "se esperaba exactamente un validated_sentences.tsv; encontrados: " + matches.length + ".");
   const member = matches[0];
@@ -155,11 +156,12 @@ async function listValidatedSentenceMembers(archivePath) {
 
 async function extractMemberToFile(archivePath, member, outputPath) {
   const child = spawn("tar", ["-xOzf", archivePath, "--", member], { stdio: ["ignore", "pipe", "pipe"] });
+  const closed = once(child, "close");
   let stderr = "";
   child.stderr.setEncoding("utf8");
   child.stderr.on("data", chunk => { stderr += chunk; if (stderr.length > 8192) stderr = stderr.slice(-8192); });
   await pipeline(child.stdout, createWriteStream(outputPath, { flags: "wx", mode: 0o600 }));
-  const [code] = await once(child, "close");
+  const [code] = await closed;
   invariant(code === 0, "tar no pudo leer validated_sentences.tsv: " + stderr.slice(0, 1000));
   const info = await stat(outputPath);
   invariant(info.size > 0 && info.size <= MAX_SENTENCE_TSV_BYTES, "validated_sentences.tsv vacío o mayor de 512 MiB.");

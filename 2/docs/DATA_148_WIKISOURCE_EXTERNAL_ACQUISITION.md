@@ -112,3 +112,16 @@ El resultado queda en \`2/.private-training-corpus/wikimedia-wikisource/{dataset
 ## Revisión realizada por el asistente
 
 No se requiere disponibilidad de revisores humanos. El asistente realiza la revisión por obra y registra método, jurisdicción, evidencia, razonamiento y confianza. El resultado se marca `assistant-ai-reviewed-not-human-or-legal-certification`. La revisión se limita a los datos verificables; dudas sobre autoría, cronología, país, licencia o edición implican cuarentena. No se afirma que una revisión asistida por IA sea equivalente a una revisión humana independiente o asesoría jurídica.
+
+
+## Ejecución pública inicial y corrección de CI — 2026-12-08
+
+Se preparó un manifiesto de revisión asistida por IA para una edición española concreta de *El ingenioso hidalgo Don Quijote de la Mancha*, tomo I, impresa en 1842. El manifiesto identifica autor, edición, jurisdicción, razonamiento, confianza, URL de evidencia y los IDs exactos de página/revisión de MediaWiki. La transcripción se mantiene bajo su licencia CC BY-SA 4.0 separada de la revisión de dominio público de la obra; se conserva la atribución. La conclusión de dominio público se limita a la jurisdicción declarada y no es certificación legal.
+
+Se añadió a `main` el workflow público `.github/workflows/area2-wikisource-public-seed.yml` y el manifiesto `data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`. El workflow no necesita API keys ni secretos; verifica la revisión exacta y licencia mediante MediaWiki, ejecuta el preparador directamente con Node y publica solo el informe agregado. El texto preparado permanece en staging privado efímero y no se sube como artefacto.
+
+La automatización anterior en una rama separada falló por dos defectos operativos: una expresión regular mal formada en una revisión intermedia del preparador y captura de la salida informativa de npm junto al JSON. La versión actual de `main` usa la normalización de URL corregida y la nueva automatización invoca directamente el script para que el JSON sea parseable. No se modificó ni sobrescribió la rama de trabajo separada.
+
+**Nueva ejecución en main:** [#47992578516](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992578516). En el momento de esta actualización está en curso; no se declara adquisición exitosa hasta comprobar su resultado final.
+
+Cobertura inicial prevista por esta obra: un documento español base. No demuestra suficiencia del español, cobertura de otras lenguas ni cobertura regional. El siguiente paso es ampliar a obras verificadas en los idiomas ausentes o con menor cobertura y mantener un registro por obra.

@@ -67,6 +67,16 @@ function seededRandom(seed) {
   };
 }
 
+export function applySampleWeightToSoftmaxGradient(probabilities, target, sampleWeight = 1) {
+  invariant(probabilities instanceof Float32Array && probabilities.length >= 2 &&
+    Number.isInteger(target) && target >= 0 && target < probabilities.length &&
+    Number.isFinite(sampleWeight) && sampleWeight > 0,
+    "gradiente softmax o peso de muestra inválido.");
+  for (let c = 0; c < probabilities.length; c += 1) probabilities[c] *= sampleWeight;
+  probabilities[target] -= sampleWeight;
+  return probabilities;
+}
+
 export function deriveClassWeights(classCounts, exponent = 0.5, maxWeight = 4) {
   invariant(Array.isArray(classCounts) && classCounts.length >= 2 &&
     classCounts.every(value => Number.isSafeInteger(value) && value > 0),
@@ -141,9 +151,7 @@ export function predictIntent(text, model) {
 function trainOne(features, target, model, learningRate, sampleWeight = 1) {
   const out = forward(features, model);
   const { embed, w1, b1, w2, b2, classCount } = model;
-  const delta2 = out.probabilities;
-  for (let c = 0; c < classCount; c += 1) delta2[c] *= sampleWeight;
-  delta2[target] -= sampleWeight;
+  const delta2 = applySampleWeightToSoftmaxGradient(out.probabilities, target, sampleWeight);
   const deltaH = new Float32Array(HIDDEN_DIM);
   for (let j = 0; j < HIDDEN_DIM; j += 1) {
     let sum = 0;

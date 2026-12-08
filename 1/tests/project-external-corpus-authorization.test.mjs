@@ -82,7 +82,7 @@ test("the expandable training registry covers all 30 languages and permitted sou
   assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, registry.sources.length);
   const types = registry.sources.reduce((map,item) => (map[item.sourceType]=(map[item.sourceType]??0)+1,map), {});
   assert.ok(types["cc0-repository-file"] > 75, "the CC0 source family must remain expandable beyond its initial batch");
-  assert.equal(types["project-gutenberg"], 10);
+  assert.equal(types["project-gutenberg"], 15);
   assert.equal(types["commons-public-domain-scan"], 1);
   assert.equal(types["common-voice-sentence-collector"], 31);
   assert.equal(new Set(registry.sources.filter(item=>item.sourceType==="common-voice-sentence-collector").map(item=>item.languageBase)).size, 30);

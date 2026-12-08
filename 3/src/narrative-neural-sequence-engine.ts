@@ -15,6 +15,7 @@ export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
+export const NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT = 10 as const;
 
 export interface NarrativeNeuralThresholdCalibrationRow {
   readonly probability: number;
@@ -38,7 +39,8 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   }
   const positives = rows.filter(row => row.positive).length;
   const negatives = rows.length - positives;
-  if (positives === 0 || negatives === 0) return 0.5;
+  if (positives < NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT ||
+      negatives < NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT) return 0.5;
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
   let bestThreshold = 0.5, bestScore = -1, bestMacroF1 = -1, bestBalanced = -1, bestF2 = -1, bestPrecision = -1;

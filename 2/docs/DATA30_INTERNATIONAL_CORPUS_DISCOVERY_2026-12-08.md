@@ -22,11 +22,21 @@ FLORES+ versión 5.0 declara licencia CC BY-SA 4.0, 231 variedades lingüística
 
 **Decisión:** no incorporar a entrenamiento ni descargar mediante credenciales. Conservar como candidato de evaluación externa futura, sujeto a sus condiciones de acceso y a una política de no contaminar el holdout. Sus tags ISO 639-3/script/glottocode pueden ayudar a mapear cobertura, pero no se deben equiparar automáticamente a las 97 variantes DATA-30.
 
+## Resultado 3 — CommonLingua-Train (candidato para identificación lingüística auxiliar)
+
+Ficha pública: https://huggingface.co/datasets/PleIAs/CommonLingua-Train
+
+La ficha consultada declara 2,48 millones de párrafos, 351 valores de idioma, 120 fuentes y 14 valores de licencia. Incluye ejemplos de filas de dominio público y también muchas filas CC-BY-SA. Su propósito es entrenar identificación de idioma, no comprensión narrativa.
+
+**Decisión:** candidato de alta prioridad para un clasificador auxiliar de identificación/ruteo de idioma, especialmente para descubrir muestras en lenguas de menor disponibilidad. No admitir el conjunto completo. La ingestión debe filtrar por licencia de cada fila y fuente original: aceptar únicamente Public Domain/CC0 y licencias de atribución que el registro y el importador puedan conservar con creador, título, URL e identificador; excluir CC-BY-SA, NC, ND, desconocidas y registros sin URL/procedencia verificable. Debe fijarse el SHA de la revisión y de los shards, comprobar el esquema Parquet y medir por separado los 30 idiomas del catálogo. Los 351 valores de idioma no equivalen a las 97 variantes objetivo.
+
+No se debe usar como corpus de comprensión narrativa ni convertir las etiquetas de identificación de idioma en etiquetas narrativas.
+
 ## Impacto y siguiente acción
 
 - La búsqueda internacional no se limita a Brasil ni a una sola plataforma.
 - BYOB se deriva a auditoría de manifiestos/obras antes de cualquier descarga o entrenamiento.
-- FLORES+ queda restringido a evaluación; no se utiliza para entrenar.
+- FLORES+ queda restringido a evaluación; no se utiliza para entrenar.\n- CommonLingua queda como candidato de identificación lingüística auxiliar sujeto a filtrado de licencia por fila; no se usa como gold narrativo.
 - MASSIVE continúa como fuente auxiliar CC BY 4.0 para intención/escenario/slots en sus 29 locales exactos.
 - Wikisource continúa con pin de revisión y evaluación de derechos por obra y jurisdicción; la preparación en staging no equivale a certificación legal independiente.
 - Priorizar nuevas fuentes que cubran checo, ucraniano y los idiomas con volumen más bajo; no inferir cobertura de variante desde el idioma base.

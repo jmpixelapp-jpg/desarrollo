@@ -710,3 +710,13 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Añadidas pruebas de regresión para IDs vacíos, duplicados, ciclos incompletos y estados de cadena contradictorios.
 - La integración sigue tratando estas estructuras como señales pendientes; no las transforma en contradicciones ni confirma correferencias.
 - Este cambio es de integridad de datos/procedencia, no una mejora de precisión lingüística medida. DATA-148 y el entrenamiento externo siguen pendientes de entrega/revisión de Área 2.
+
+
+## Actualización de integración con corpus externo — 2026-12-08
+
+- RUNTIME-30 completó en `main` la adquisición y validación de 141 fuentes y entrenó perfiles estadísticos, predictor neuronal de siguiente código y nueve capas especialistas en los 30 idiomas base (run [#47960493717](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47960493717)). El checkpoint se generó en almacenamiento temporal y fue eliminado al finalizar: todavía no hay un artefacto durable consumible por COMPRENSIÓN-30.
+- COMPRENSIÓN-30 mantiene una separación estricta: el run [#47963465091](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47963465091) aprobó 2.985 pruebas y entrenó con weak labels, pero declara `externalExamples=0`. Sus métricas no se atribuyen a corpus externo.
+- La ruta de entrenamiento externo real ya está implementada en `.github/workflows/comprension30-private-external-training.yml`: requiere el handoff privado DATA-30 revisado, manifiesto de secuencias con particiones por obra, revisiones de privacidad, runner privado y configuración explícita `COMPRENSION30_PRIVATE_TRAINING_ENABLED=true`. El adaptador rechaza fragmentos sin derechos, checksum, procedencia, idioma/variante exactos o revisión requerida.
+- No se ejecuta ese workflow sin paquete DATA-30 revisado. La custodia de `2/` sigue pendiente; no se extraen ni alteran datos privados de esa área.
+- Próximo paso bloqueante: recibir el handoff DATA-148/DATA-30 privado y comprobar que contiene obras separadas entre train/calibration/test, privacidad por obra, derechos por capa, checksums, idioma explícito y revisión regional cuando corresponda. Después activar el workflow privado y exigir ejemplos externos reales en train y test de al menos dos obras distintas.
+- La cobertura declarada de 30 idiomas y 97 variantes en catálogos/pruebas no implica entrenamiento independiente de cada variante ni validación gold humana.

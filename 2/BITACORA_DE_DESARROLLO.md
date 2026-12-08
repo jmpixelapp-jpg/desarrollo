@@ -3909,3 +3909,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El job falló después de generar el paquete porque el JSON de informe persistido no incluía el campo `status`, aunque el contrato del workflow sí lo exigía. El objeto de retorno CLI incluía el estado, pero el informe agregado escrito a disco no.
 - Se corrigió el contrato añadiendo `status: area2-wikisource-narrative-package-prepared` al informe persistido y una prueba para `status` y `works`. No se relaja ningún gate ni se publican textos.
 - Nueva ejecución COMPRENSIÓN-30 disparada por los cambios de adapter/pruebas; comprobar que llega a entrenamiento RNN y que produce métricas antes de declarar aprendizaje.
+
+
+## 2026-12-08 — RNN: presupuesto de cómputo del entrenamiento integrado
+
+- El primer paquete real contiene 6.088 ejemplos weak-label adicionales a DATA-77. La búsqueda de tres candidatos con cuatro épocas cada uno (12 épocas acumuladas) podía reducir la ventana contextual calculada por debajo del mínimo de 32 tokens y abortar antes del entrenamiento.
+- Ajusté la búsqueda de calibración a dos exponentes de ponderación de clase (`0.5` y `1.0`), con dos épocas por candidato. El presupuesto de operaciones sigue siendo un límite duro; no se aumenta artificialmente ni se desactiva para forzar una ejecución.
+- La selección continúa realizándose solo sobre calibración; el holdout de DATA-77 permanece reservado para evaluación final. El nuevo modelo conserva las ocho cabezas y el etiquetado weak-label de fuentes externas se mantiene separado de gold humano.
+- La ejecución que validará este ajuste se disparó con el commit `3eb2fb617df64dd836f8c23bd1a05de114bf1e9d`; no se atribuyen métricas hasta completar entrenamiento y evaluación.

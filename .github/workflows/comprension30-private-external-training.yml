@@ -70,8 +70,12 @@ jobs:
               test -n "$COMPRENSION30_TEXTGRID_DATASET_VERSION"
               case "$COMPRENSION30_TEXTGRID_DATASET_VERSION" in *[!a-zA-Z0-9._-]*|"") echo "Unsafe TextGrid dataset version" >&2; exit 1 ;; esac
               mkdir -p "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa"
-              chmod 700 "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa"
-              test -f "$COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH" ;;
+              chmod 700 "$GITHUB_WORKSPACE/2/.private-training-corpus" "$GITHUB_WORKSPACE/2/.private-training-corpus/textgrid-conssa"
+              test ! -L "$GITHUB_WORKSPACE/2/.private-training-corpus"
+              PRIVATE_ROOT="$(realpath "$GITHUB_WORKSPACE/2/.private-training-corpus")"
+              test -f "$COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH"
+              MANIFEST_REAL="$(realpath "$COMPRENSION30_TEXTGRID_RIGHTS_MANIFEST_PATH")"
+              case "$MANIFEST_REAL" in "$PRIVATE_ROOT/"*) ;; *) echo "TextGrid rights manifest must remain inside DATA-148 private custody" >&2; exit 1 ;; esac ;;
             wikimedia-wikisource)
               test -n "$COMPRENSION30_WIKISOURCE_MANIFEST_PATH"
               test -n "$COMPRENSION30_WIKISOURCE_SEQUENCE_MANIFEST_PATH"

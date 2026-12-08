@@ -70,7 +70,7 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
     }
     const version = options && options.datasetVersion;
     if (typeof version !== "string" || !/^2026-12-(0[8-9]|[12][0-9]|3[01])$/u.test(version)) {
-      throw new Error("Tatoeba requires a newly retrieved CC0 snapshot labeled with a date from 2026-12-08 onward.");
+      throw new Error("Tatoeba snapshot is not currently admitted: a newly retrieved CC0 snapshot labeled with a date from 2026-12-08 onward is required.");
     }
     return Object.freeze({ policyId: AREA2_EXTERNAL_DATA_POLICY_ID, datasetId, release: version, license: "CC0-1.0", operation, historicalArtifactsReusable: false });
   }

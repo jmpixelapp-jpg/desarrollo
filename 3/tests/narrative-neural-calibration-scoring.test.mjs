@@ -83,3 +83,42 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
   delete missingF1.byTask.reference.macroF1;
   assert.throws(() => scoreNarrativeNeuralCalibration(missingF1), /reference/u);
 });
+
+
+test("prioritizes positive-class F2 and recall when selecting calibration hyperparameters", () => {
+  const lowRecall = metrics(Array(8).fill(0.9), 0.95, Array(8).fill(0.9), Array(8).fill(0.9));
+  const highRecall = metrics(Array(8).fill(0.65), 0.65, Array(8).fill(0.6), Array(8).fill(0.58));
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    lowRecall.byTask[task].byLabel = {
+      "signal-present": {support: 50, precision: 0.9, recall: 0.1}
+    };
+    highRecall.byTask[task].byLabel = {
+      "signal-present": {support: 50, precision: 0.6, recall: 0.4}
+    };
+  }
+  const low = scoreNarrativeNeuralCalibration(lowRecall);
+  const high = scoreNarrativeNeuralCalibration(highRecall);
+  assert.ok(low.macroTaskAccuracy > high.macroTaskAccuracy);
+  assert.ok(high.macroTaskPositiveRecall > low.macroTaskPositiveRecall);
+  assert.ok(high.macroTaskPositiveF2 > low.macroTaskPositiveF2);
+  assert.ok(compareNarrativeNeuralCalibrationScores(high, low) > 0);
+});
+
+
+test("does not select an all-positive collapse when macro positive F1 is lower", () => {
+  const overpredicting = metrics(Array(8).fill(0.9), 0.9, Array(8).fill(0.5), Array(8).fill(0.4));
+  const balanced = metrics(Array(8).fill(0.7), 0.7, Array(8).fill(0.65), Array(8).fill(0.62));
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    overpredicting.byTask[task].byLabel = {
+      "signal-present": {support: 50, precision: 0.13, recall: 1.0}
+    };
+    balanced.byTask[task].byLabel = {
+      "signal-present": {support: 50, precision: 0.22, recall: 0.42}
+    };
+  }
+  const collapsed = scoreNarrativeNeuralCalibration(overpredicting);
+  const selected = scoreNarrativeNeuralCalibration(balanced);
+  assert.ok(collapsed.macroTaskPositiveF2 > selected.macroTaskPositiveF2);
+  assert.ok(selected.macroTaskPositiveF1 > collapsed.macroTaskPositiveF1);
+  assert.ok(compareNarrativeNeuralCalibrationScores(selected, collapsed) > 0);
+});

@@ -50,6 +50,8 @@ export interface Area2SplitDocument {
   readonly baseLanguage: string;
   readonly variantTag: string;
   readonly partition: string;
+  /** Original document text, used only to stratify the calibration split. */
+  readonly text?: string;
 }
 function stableSplitRank(value: string): number {
   let hash = 2166136261;
@@ -99,8 +101,58 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
       .sort((a, b) => stableSplitRank(key + ":validation:" + a.sourceId) - stableSplitRank(key + ":validation:" + b.sourceId));
     const evaluation = group.filter(document => document.partition === "test");
     const calibrationCount = development.length >= 5 ? Math.max(1, Math.floor(development.length * 0.2)) : 0;
-    development.forEach((document, index) => {
-      assigned.set(document.documentId, index < development.length - calibrationCount ? "development" : "validation");
+    // Prevalence-aware multilabel stratification: preserve the positive rate
+    // observed in development while requiring one calibration positive for a
+    // task when at least one such work exists. A pure set-cover split over-
+    // sampled positive-rich documents and shifted calibration prevalence.
+    const calibrationWorks = new Set<T>();
+    if (calibrationCount > 0 && development.some(document => typeof document.text === "string")) {
+      const positiveTargets = new Map<NarrativeNeuralTask, number>();
+      const selectedPositiveCounts = new Map<NarrativeNeuralTask, number>();
+      for (const task of TASKS) {
+        const positives = development.filter(document =>
+          typeof document.text === "string" && hasSignal(task, document.text)).length;
+        positiveTargets.set(task, positives === 0 ? 0 :
+          Math.min(calibrationCount, Math.max(1, positives * calibrationCount / development.length)));
+        selectedPositiveCounts.set(task, 0);
+      }
+      const remaining = new Set(development);
+      while (calibrationWorks.size < calibrationCount && remaining.size > 0) {
+        let best: T | undefined;
+        let bestDelta = Number.POSITIVE_INFINITY;
+        for (const candidate of remaining) {
+          let delta = 0;
+          for (const task of TASKS) {
+            const target = positiveTargets.get(task)!;
+            const current = selectedPositiveCounts.get(task)!;
+            const next = current + (typeof candidate.text === "string" && hasSignal(task, candidate.text) ? 1 : 0);
+            delta += (next - target) ** 2 - (current - target) ** 2;
+          }
+          const rank = stableSplitRank(key + ":calibration:" + candidate.sourceId);
+          const bestRank = best ? stableSplitRank(key + ":calibration:" + best.sourceId) : Number.POSITIVE_INFINITY;
+          if (delta < bestDelta || (delta === bestDelta && rank < bestRank)) {
+            best = candidate;
+            bestDelta = delta;
+          }
+        }
+        if (!best) break;
+        calibrationWorks.add(best);
+        for (const task of TASKS) {
+          if (typeof best.text === "string" && hasSignal(task, best.text)) {
+            selectedPositiveCounts.set(task, selectedPositiveCounts.get(task)! + 1);
+          }
+        }
+        remaining.delete(best);
+      }
+    }
+    // Preserve the fixed holdout size even if some tasks have no detectable
+    // positive signal in this exact language/variant.
+    for (const candidate of development) {
+      if (calibrationWorks.size >= calibrationCount) break;
+      calibrationWorks.add(candidate);
+    }
+    development.forEach(document => {
+      assigned.set(document.documentId, calibrationWorks.has(document) ? "validation" : "development");
     });
     validation.forEach((document, index) => {
       assigned.set(document.documentId, index % 2 === 0 ? "development" : "validation");

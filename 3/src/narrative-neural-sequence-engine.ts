@@ -8,7 +8,7 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.3" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 12 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
@@ -27,6 +27,8 @@ export interface NarrativeNeuralSequenceConfig {
   readonly seed?: number;
   /** Tunable inverse-frequency exponent; selected only against calibration data. */
   readonly classLossWeightExponent?: number;
+  /** Fraction of the class-weight logit correction; selected on calibration only. */
+  readonly posteriorCorrectionStrength?: number;
   readonly allowSyntheticTestData?: boolean;
 }
 interface SequenceHead {
@@ -53,6 +55,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly classLossWeights: Readonly<Record<string, number>>;
   readonly classLossWeightExponent: number;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
+  readonly inferencePosteriorCorrection: "subtract-scaled-log-class-loss-weight";
+  readonly posteriorCorrectionStrength: number;
   readonly labelCounts: Readonly<Record<string, number>>;
   readonly languages: readonly string[];
   readonly variants: readonly string[];
@@ -199,8 +203,18 @@ export function sampleNarrativeContextTokens(
     currentText.trim().length > 0 && Number.isSafeInteger(maxTokens) &&
     maxTokens >= 2 && maxTokens <= 256, "Contexto o límite de muestreo inválido.");
   const current = tokenizeComplete(currentText, locale);
-  if (current.length >= maxTokens) return Object.freeze(tokenize(currentText, maxTokens, locale));
   const prior = tokenizeComplete(priorContext, locale);
+  if (current.length >= maxTokens) {
+    // Long target spans previously consumed the entire window and silently
+    // erased all earlier chapters. Reserve up to 25% for the latest prior
+    // context, then sample the target across its full extent.
+    const contextBudget = Math.min(prior.length, Math.max(0, Math.min(Math.floor(maxTokens / 4), maxTokens - 2)));
+    const currentBudget = maxTokens - contextBudget;
+    return Object.freeze([
+      ...prior.slice(-contextBudget),
+      ...tokenize(currentText, currentBudget, locale)
+    ]);
+  }
   const availablePrior = maxTokens - current.length;
   return Object.freeze([...prior.slice(-availablePrior), ...current]);
 }
@@ -230,6 +244,28 @@ function softmax(logits: readonly number[]): number[] {
   const exps = logits.map(x=>Math.exp(Math.max(-40,Math.min(40,x-max))));
   const sum = exps.reduce((a,b)=>a+b,0) || 1;
   return exps.map(x=>x/sum);
+}
+
+/**
+ * Weighted cross-entropy learns q(y|x) proportional to w_y * p(y|x).
+ * Undo the per-class training weight before exposing probabilities at inference.
+ * Task weights are constant within a head and therefore cancel in softmax.
+ */
+function correctClassWeightedPosterior(
+  task: NarrativeNeuralTask,
+  labels: readonly string[],
+  logits: readonly number[],
+  classLossWeights: Readonly<Record<string, number>>,
+  strength = 1
+): number[] {
+  invariant(labels.length === logits.length && Number.isFinite(strength) && strength >= 0 && strength <= 1,
+    "Logits, etiquetas o fuerza de corrección incompatibles.");
+  const corrected = logits.map((logit, index) => {
+    const weight = classLossWeights[task + ":" + labels[index]] ?? 1;
+    invariant(Number.isFinite(weight) && weight > 0, "Peso de clase inválido para " + task + ".");
+    return logit - strength * Math.log(weight);
+  });
+  return softmax(corrected);
 }
 function freeze<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
@@ -318,7 +354,9 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads,
+      classLossWeights: artifact.training.classLossWeights,
+      posteriorCorrectionStrength: artifact.training.posteriorCorrectionStrength
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -332,6 +370,7 @@ export class NarrativeNeuralSequenceEngine {
     const tokenSize=config.tokenSize ?? 64, hiddenSize=config.hiddenSize ?? 48, maxTokens=config.maxTokens ?? 96;
     const epochs=config.epochs ?? 8, learningRate=config.learningRate ?? 0.025, seed=config.seed ?? 301206;
     const classLossWeightExponent=config.classLossWeightExponent ?? NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
+    const posteriorCorrectionStrength=config.posteriorCorrectionStrength ?? 1;
     invariant(Number.isSafeInteger(tokenSize) && tokenSize>=16 && tokenSize<=256, "tokenSize fuera de rango.");
     invariant(Number.isSafeInteger(hiddenSize) && hiddenSize>=8 && hiddenSize<=256, "hiddenSize fuera de rango.");
     invariant(Number.isSafeInteger(maxTokens) && maxTokens>=8 && maxTokens<=256, "maxTokens fuera de rango.");
@@ -339,6 +378,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Number.isFinite(learningRate) && learningRate>0 && learningRate<=0.5, "learningRate fuera de rango.");
     invariant(Number.isFinite(classLossWeightExponent) && classLossWeightExponent>=0 && classLossWeightExponent<=2,
       "classLossWeightExponent debe estar entre 0 y 2.");
+    invariant(Number.isFinite(posteriorCorrectionStrength) && posteriorCorrectionStrength>=0 && posteriorCorrectionStrength<=1,
+      "posteriorCorrectionStrength debe estar entre 0 y 1.");
     invariant(examples.length*maxTokens*hiddenSize*(tokenSize+hiddenSize)*epochs<=NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS, "Presupuesto computacional excedido.");
     const ids=new Set<string>(), workHashes=new Set<string>(), labels=new Map<string,Set<string>>();
     const taskCounts:Record<string,number>={}, labelCounts:Record<string,number>={};
@@ -467,7 +508,8 @@ export class NarrativeNeuralSequenceEngine {
     for(let i=0;i<examples.length;i+=1){
       const ex=examples[i]!, head=heads[ex.task]!;
       const states=thisForward(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
-      const probs=softmax(head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)));
+      const logits=head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!));
+      const probs=correctClassWeightedPosterior(ex.task,head.labels,logits,classLossWeights,posteriorCorrectionStrength);
       const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
       if(matched) correct+=1;
       const stats=trainingAccuracyByTask[ex.task]??{examples:0,correct:0,accuracy:0};
@@ -483,17 +525,19 @@ export class NarrativeNeuralSequenceEngine {
       trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
       classLossWeightExponent,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
+      inferencePosteriorCorrection:"subtract-scaled-log-class-loss-weight",
+      posteriorCorrectionStrength,
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
       languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
-        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe y prioriza el contexto previo más reciente; si el fragmento objetivo excede la ventana, usa muestreo uniforme de principio, medio y final. Los tokens omitidos aún pueden contener hechos relevantes.",
+        "La ventana de entrenamiento conserva el fragmento objetivo completo cuando cabe; si excede la ventana, reserva hasta el 25% para el contexto previo más reciente y muestrea el objetivo de forma uniforme. Los tokens omitidos aún pueden contener hechos relevantes.",
         "La memoria recurrente y la retropropagación siguen limitadas por maxTokens y pueden sufrir olvido del gradiente.",
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
-        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase; la inferencia resta una fracción calibrable del logaritmo del peso de clase para corregir el prior inducido por la pérdida ponderada.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };
@@ -549,6 +593,20 @@ export class NarrativeNeuralSequenceEngine {
         head.weights.every(r=>r.length===h&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
         "Cabeza neuronal secuencial inválida.");
     }
+    invariant(artifact.training.classLossWeights && typeof artifact.training.classLossWeights === "object",
+      "Pesos de clase ausentes en el checkpoint.");
+    invariant(Number.isFinite(artifact.training.posteriorCorrectionStrength) &&
+      artifact.training.posteriorCorrectionStrength >= 0 && artifact.training.posteriorCorrectionStrength <= 1,
+      "Fuerza de corrección posterior ausente o inválida en el checkpoint.");
+    invariant(artifact.training.inferencePosteriorCorrection === "subtract-scaled-log-class-loss-weight",
+      "Método de corrección posterior desconocido en el checkpoint.");
+    for(const [task,head] of Object.entries(artifact.heads)){
+      for(const label of head.labels){
+        const weight=artifact.training.classLossWeights[task+":"+label];
+        invariant(typeof weight === "number" && Number.isFinite(weight) && weight > 0,
+          "Peso de clase ausente o inválido en checkpoint: "+task+":"+label);
+      }
+    }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }
 
@@ -595,7 +653,8 @@ export class NarrativeNeuralSequenceEngine {
       hiddenState:Object.freeze(state),processedChunks,chaptersSeen});
   }
 
-  predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55):NarrativeNeuralSequencePrediction{
+  predictFromMemoryState(task:NarrativeNeuralTask,state:NarrativeNeuralSequenceMemoryState,threshold=0.55,
+    posteriorCorrectionStrength=this.#artifact.training.posteriorCorrectionStrength):NarrativeNeuralSequencePrediction{
     invariant(state.modelVersion===this.#memoryModelVersion&&this.supportsLanguageVariant(state.language,state.variant)&&
       NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task)&&
       Array.isArray(state.hiddenState)&&state.hiddenState.length===this.#artifact.hiddenSize&&
@@ -605,8 +664,12 @@ export class NarrativeNeuralSequenceEngine {
       state.chaptersSeen<Number.MAX_SAFE_INTEGER&&state.processedChunks>=state.chaptersSeen,
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
+    invariant(Number.isFinite(posteriorCorrectionStrength)&&posteriorCorrectionStrength>=0&&posteriorCorrectionStrength<=1,
+      "Fuerza de corrección posterior inválida.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
-    const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)));
+    const logits=head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!));
+    const probabilities=correctClassWeightedPosterior(task,head.labels,logits,
+      this.#artifact.training.classLossWeights,posteriorCorrectionStrength);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
@@ -675,7 +738,8 @@ export class NarrativeNeuralSequenceEngine {
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
   }
 
-  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test"):Readonly<{
+  evaluate(examples:readonly NarrativeNeuralExample[],split:"calibration"|"test"="test",
+    posteriorCorrectionStrength=this.#artifact.training.posteriorCorrectionStrength):Readonly<{
     examples:number;correct:number;accuracy:number;
     byTask:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
     byTaskLanguageVariant:Readonly<Record<string,NarrativeNeuralSequenceTaskMetrics>>;
@@ -683,6 +747,8 @@ export class NarrativeNeuralSequenceEngine {
     byLanguageVariant:Readonly<Record<string,Metrics>>;
   }>{
     invariant(Array.isArray(examples)&&examples.length>0,"Holdout vacío.");
+    invariant(Number.isFinite(posteriorCorrectionStrength)&&posteriorCorrectionStrength>=0&&posteriorCorrectionStrength<=1,
+      "Fuerza de corrección posterior inválida.");
     validateExternalExamples(examples);
     const trainWorks=new Set(this.#artifact.trainingWorkHashes),ids=new Set<string>();
     for (const ex of examples) validate(ex, split === "calibration" ? "calibration" : "evaluation");
@@ -702,7 +768,7 @@ export class NarrativeNeuralSequenceEngine {
       invariant(!ids.has(ex.id),"ID holdout duplicado: "+ex.id);ids.add(ex.id);
       const memoryText=continuityContext.textsById.get(ex.id) ?? ex.text;
       const memoryState=this.advanceMemory(memoryText,ex.language,ex.variant);
-      const predicted=this.predictFromMemoryState(ex.task,memoryState,0).label;
+      const predicted=this.predictFromMemoryState(ex.task,memoryState,0,posteriorCorrectionStrength).label;
       const matched=predicted===ex.label;if(matched)correct+=1;
       add(byTask,ex.task,matched);add(byLanguage,ex.language,matched);add(byVariant,ex.variant,matched);
       add(byLanguageVariant,ex.language+"/"+ex.variant,matched);
@@ -744,6 +810,45 @@ export class NarrativeNeuralSequenceEngine {
     return freeze({examples:examples.length,correct,accuracy:correct/examples.length,
       byTask:detailedByTask,byTaskLanguageVariant:detailedByTaskLanguageVariant,
       byLanguage,byVariant,byLanguageVariant});
+  }
+
+  withPosteriorCorrectionStrength(
+    strength:number,
+    trainingExamples:readonly NarrativeNeuralExample[]
+  ):NarrativeNeuralSequenceEngine{
+    invariant(Number.isFinite(strength)&&strength>=0&&strength<=1,
+      "Fuerza de corrección posterior inválida.");
+    invariant(Array.isArray(trainingExamples)&&trainingExamples.length===this.#artifact.training.examplesSeen,
+      "Se requiere el conjunto completo de entrenamiento para recalcular sus métricas.");
+    const allowedWorks=new Set(this.#artifact.trainingWorkHashes);
+    for(const example of trainingExamples){
+      validate(example,"train");
+      invariant(allowedWorks.has(workHash(example.provenance.workId)),
+        "El ajuste de corrección contiene una obra ajena al checkpoint.");
+    }
+    const continuity=buildContinuityContexts(trainingExamples);
+    const byTask:Record<string,{examples:number;correct:number;accuracy:number}>={};
+    let correct=0;
+    for(const example of trainingExamples){
+      const text=continuity.textsById.get(example.id)??example.text;
+      const state=this.advanceMemory(text,example.language,example.variant);
+      const prediction=this.predictFromMemoryState(example.task,state,0,strength);
+      const matched=prediction.label===example.label;
+      if(matched)correct+=1;
+      const stats=byTask[example.task]??{examples:0,correct:0,accuracy:0};
+      stats.examples+=1;if(matched)stats.correct+=1;stats.accuracy=stats.correct/stats.examples;
+      byTask[example.task]=stats;
+    }
+    const artifact={
+      ...this.#artifact,
+      training:{
+        ...this.#artifact.training,
+        posteriorCorrectionStrength:strength,
+        trainingAccuracy:correct/trainingExamples.length,
+        trainingAccuracyByTask:byTask
+      }
+    } as NarrativeNeuralSequenceArtifact;
+    return new NarrativeNeuralSequenceEngine(artifact);
   }
 
   exportArtifact():NarrativeNeuralSequenceArtifact{return this.#artifact;}

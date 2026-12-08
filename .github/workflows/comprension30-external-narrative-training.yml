@@ -298,7 +298,16 @@ jobs:
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
           const sources = report.externalSourceManifests ?? [];
           if (sources.length !== report.externalWorkCount || sources.some(source => source.sourceId !== "wikimedia-wikisource")) throw new Error("Only per-work Wikisource manifests admitted by the PD/CC0 and explicit assistant-AI evidence gate may enter this run");
-          if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97) throw new Error("Training coverage accounting changed unexpectedly");
+          if (report.trainingCoverage?.languages !== 30 ||
+              report.trainingCoverage?.observedVariants !== 97 ||
+              report.trainingCoverage?.targetVariants !== 97 ||
+              report.trainingCoverage?.minimumExamplesPerTaskPerVariant !== 2 ||
+              report.trainingCoverage?.variants < 30 ||
+              report.trainingCoverage?.variants > report.trainingCoverage?.observedVariants ||
+              report.trainingCoverage?.missingVariantTags?.length !== 97 - report.trainingCoverage?.variants ||
+              report.untrainedVariantAbstention?.unsupportedVariantTags !== report.trainingCoverage?.missingVariantTags?.length) {
+            throw new Error("Observed 97 tags must be distinguished from exact-tag inference support and sparse-tag abstention");
+          }
           for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
             const positive = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-present"];
             if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);

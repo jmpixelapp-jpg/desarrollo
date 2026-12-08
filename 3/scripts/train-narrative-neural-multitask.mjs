@@ -109,7 +109,7 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // increasing total BPTT operations. Every candidate receives three epochs;
 // the calibration partition selects the exponent, never the held-out test.
 // Keep total BPTT compute fixed while exploring a wider positive-class
-// weighting range; validation selects by macro positive F2/recall first.
+// weighting range; validation balances positive F1, F2 and recall before accuracy.
 const candidateEpochs=[3,3,3,3];
 const candidateClassLossWeightExponents=[0.5,0.85,1.25,2.0];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
@@ -169,7 +169,7 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro-positive-F2-and-positive-recall-first; macro-balanced-F1, macro-balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro-positive-F1-first, then macro-positive-F2-and-recall; macro-balanced-F1, macro-balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),

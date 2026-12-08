@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { deriveClassWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { applySampleWeightToSoftmaxGradient, deriveClassWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -33,4 +33,16 @@ test("class balancing rejects missing or invalid class support", () => {
   assert.throws(() => deriveClassWeights([10, 0]), /conteos positivos/u);
   assert.throws(() => deriveClassWeights([10, -1]), /conteos positivos/u);
   assert.throws(() => deriveClassWeights([10, 2], 2), /balance inválidos/u);
+});
+
+test("class weights scale every softmax gradient component, including the target", () => {
+  const probabilities = new Float32Array([0.2, 0.3, 0.5]);
+  const gradient = applySampleWeightToSoftmaxGradient(probabilities, 2, 2);
+  assert.equal(gradient, probabilities);
+  assert.deepEqual([...gradient], [0.4, 0.6, -1]);
+});
+
+test("weighted softmax gradient rejects invalid targets and weights", () => {
+  assert.throws(() => applySampleWeightToSoftmaxGradient(new Float32Array([0.4, 0.6]), 2, 1), /gradiente softmax/u);
+  assert.throws(() => applySampleWeightToSoftmaxGradient(new Float32Array([0.4, 0.6]), 0, 0), /gradiente softmax/u);
 });

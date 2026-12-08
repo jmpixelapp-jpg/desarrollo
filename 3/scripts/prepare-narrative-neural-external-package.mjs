@@ -244,6 +244,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     if (spans.length === 0) fail("un documento no contiene fragmentos narrativos de longitud útil.");
     const reviewDate = dateOnly(retrievedAt);
     const source = record.wikisource;
+    const transcriptionLicenseEvidence = resolveTranscriptionLicenseEvidence(source);
     const privacyReview = privacyReviews.get(assignment.workId);
     const licenseId = record.license;
     const attributionRequired = ATTRIBUTION_LICENSES.has(normalizeLicenseId(licenseId));

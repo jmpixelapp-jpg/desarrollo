@@ -80,7 +80,7 @@ test("rejects duplicate input IDs and invalid window configuration", () => {
 
 
 test("normalizes sliced evidence windows to NFC without mutating the source narrative", () => {
-  const text = "neutral ".repeat(10) + "CAUSE e\\u0301 relation. " + "neutral ".repeat(60);
+  const text = "neutral ".repeat(10) + "CAUSE e\u0301 relation. " + "neutral ".repeat(60);
   const input = example("decomposed-source", { text });
   const result = augmentTrainingExamplesWithWeakEvidenceWindows([input], {
     windowChars: 120,

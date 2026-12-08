@@ -542,6 +542,24 @@ test("balances minority labels within each recurrent task without changing each 
 });
 
 
+test("supports bounded per-run positive-class weight experiments",()=>{
+  const model=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:2,seed:7405,
+    classLossWeightExponent:1.0,classLossWeightMaxRatio:64
+  });
+  const report=model.exportArtifact().training;
+  assert.equal(report.classLossWeightExponent,1.0);
+  assert.equal(report.classLossWeightMaxRatio,64);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,
+    classLossWeightExponent:1.5
+  }),/classLossWeightExponent/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,
+    classLossWeightMaxRatio:256
+  }),/classLossWeightMaxRatio/u);
+});
+
 test("caps extreme minority-class weights at 12:1 and preserves mean-one normalization",()=>{
   const majority=train.find(item=>item.task==="causal"&&item.label==="class-a");
   const imbalanced=[...train,...Array.from({length:80},(_,index)=>({
@@ -609,8 +627,8 @@ test("checkpoint identity and validation include the exact class-prior weights",
     allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 991
   });
   const artifact = JSON.parse(JSON.stringify(model.exportArtifact()));
-  assert.equal(artifact.version, "0.8.0");
-  assert.match(artifact.architecture, /balanced-threshold-calibrated-v5/u);
+  assert.equal(artifact.version, "0.8.1");
+  assert.match(artifact.architecture, /positive-f2-calibrated-v6/u);
   const missing = JSON.parse(JSON.stringify(artifact));
   delete missing.training.classLossWeights["event:class-a"];
   assert.throws(() => NarrativeNeuralSequenceEngine.fromArtifact(missing), /Peso de clase ausente o inválido/u);

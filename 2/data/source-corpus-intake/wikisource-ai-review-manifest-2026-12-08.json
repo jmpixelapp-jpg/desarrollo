@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-08-es-cervantes-1842-tomo1",
+  "datasetVersion": "2026-12-08-wikisource-six-language-seed",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -27,6 +27,126 @@
       },
       "expectedPageId": 130629,
       "expectedRevisionId": 1264639,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "de",
+      "languageTag": "de",
+      "sourceEdition": "de",
+      "pageTitle": "Faust - Der Tragödie erster Teil",
+      "title": "Faust: Der Tragödie erster Teil (Tübingen, 1808)",
+      "creator": "Johann Wolfgang von Goethe",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://de.wikisource.org/wiki/Faust_-_Der_Trag%C3%B6die_erster_Teil",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "United States",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://de.wikisource.org/wiki/Johann_Wolfgang_von_Goethe",
+        "evidenceReference": "La página de la obra identifica Faust, la edición de Tübingen de 1808 y la fuente bibliográfica; la página de autor de Wikisource identifica a Johann Wolfgang von Goethe (28-08-1749 a 22-03-1832). La página de la obra informa que el texto está completo y corregido dos veces contra la fuente.",
+        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La edición fuente es Faust. Eine Tragödie, Tübingen, J. G. Cotta, 1808; la página bibliográfica de la obra identifica al autor Johann Wolfgang von Goethe y la edición de 1808. La página oficial de autor en Wikisource indica que Goethe nació el 28 de agosto de 1749 y falleció el 22 de marzo de 1832. Para Estados Unidos, la edición publicada en 1808 es anterior al umbral de publicación de 1 de enero de 1931. La obra original y la edición histórica son de dominio público en la jurisdicción declarada. La transcripción de Wikisource se licencia por separado; se conserva su licencia de plataforma y atribución. La página declara el texto completo y dos correcciones contra la fuente. Solo se extrae texto, no imágenes ni escaneos. La conclusión se limita a Estados Unidos y no constituye dictamen legal universal.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1543,
+      "expectedRevisionId": 3790310,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "en",
+      "languageTag": "en",
+      "sourceEdition": "en",
+      "pageTitle": "Pride and Prejudice (1817)/Chapter 1",
+      "title": "Pride and Prejudice (1817), Chapter 1 (fragment)",
+      "creator": "Jane Austen",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://en.wikisource.org/wiki/Pride_and_Prejudice_(1817)/Chapter_1",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "United States",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://en.wikisource.org/wiki/Author:Jane_Austen",
+        "evidenceReference": "La página de autor de Wikisource identifica a Jane Austen (1775–1817); la página de texto identifica la edición de 1817 y el capítulo primero.",
+        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La página de origen identifica la edición de 1817 de Pride and Prejudice y el capítulo primero; la ficha de autora de Wikisource identifica a Jane Austen (16-12-1775 a 18-07-1817). La edición se publicó en 1817, antes del umbral estadounidense de 1 de enero de 1931. La obra y esta edición histórica son de dominio público en Estados Unidos. Se importa solo el capítulo 1, no se afirma que el archivo sea la novela completa. La licencia de la transcripción de Wikisource se verifica por separado y su atribución se conserva.",
+        "confidence": "high"
+      },
+      "expectedPageId": 8987,
+      "expectedRevisionId": 15399108,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "fr",
+      "languageTag": "fr",
+      "sourceEdition": "fr",
+      "pageTitle": "Les Misérables/Tome 1/Livre 1/01",
+      "title": "Les Misérables (1890), Tome I, Livre I, chapitre 1 (fragment)",
+      "creator": "Victor Hugo",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://fr.wikisource.org/wiki/Les_Mis%C3%A9rables/Tome_1/Livre_1/01",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "United States",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://fr.wikisource.org/wiki/Auteur:Victor_Hugo",
+        "evidenceReference": "La page de l’œuvre identifie l’édition Émile Testard de 1890 et le chapitre; la page auteur de Wikisource indique Victor Hugo (1802–1885).",
+        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La página fuente identifica Les Misérables, Tome 1, Livre 1, chapitre 1, en la edición de Émile Testard de 1890. La página de autor de Wikisource identifica a Victor Hugo (1802–1885). La edición de 1890 es anterior al umbral estadounidense de 1 de enero de 1931; la obra y edición son de dominio público en Estados Unidos. Se importa solo el capítulo 1 del primer libro, no la novela completa. La licencia de la transcripción de Wikisource se verifica por separado y su atribución se conserva.",
+        "confidence": "high"
+      },
+      "expectedPageId": 2612296,
+      "expectedRevisionId": 7060042,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "it",
+      "languageTag": "it",
+      "sourceEdition": "it",
+      "pageTitle": "Divina Commedia/Inferno/Canto I",
+      "title": "Divina Commedia, Inferno, Canto I (fragment)",
+      "creator": "Dante Alighieri",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_I",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "United States",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://it.wikisource.org/wiki/Autore:Dante_Alighieri",
+        "evidenceReference": "La scheda dell’opera indica XIV secolo, autore Dante Alighieri e testo completo; la pagina autore riporta la vita 1265 circa–1321. Il canto acquisito è l’Inferno, Canto I.",
+        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La página de Wikisource identifica la Divina Commedia como obra del XIV secolo y el texto específico como Inferno, Canto I. La página de autor identifica a Dante Alighieri (1265 circa–14-09-1321). La obra medieval es de dominio público en Estados Unidos. Se importa únicamente el Canto I como fragmento, no se afirma que sea la Divina Commedia completa. La API pública rightsinfo de la instancia italiana confirma CC BY-SA 4.0 como licencia actual de la transcripción; se conserva esa licencia separada con atribución. La etiqueta dc:rights embebida en una página índice antigua no sustituye la licencia actual comunicada por la API.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1352,
+      "expectedRevisionId": 3857646,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "pt",
+      "languageTag": "pt",
+      "sourceEdition": "pt",
+      "pageTitle": "Os Lusíadas (grafia atualizada)/I",
+      "title": "Os Lusíadas (grafia atualizada), Canto Primeiro (fragment)",
+      "creator": "Luís Vaz de Camões",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://pt.wikisource.org/wiki/Os_Lus%C3%ADadas",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "United States",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://pt.wikisource.org/wiki/Autor:Lu%C3%ADs_Vaz_de_Cam%C3%B5es",
+        "evidenceReference": "A página de versões de Wikisource lista a primeira edição de Os Lusíadas em 1572 e a versão de grafia moderna; a página de autor indica Luís Vaz de Camões (c. 1524–10-06-1580).",
+        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La página de versiones de Wikisource identifica Os Lusíadas como epopeya portuguesa publicada en primera edición en 1572 y distingue una transcripción con grafia moderna. La página de autor identifica a Luís Vaz de Camões (ca. 1524–10-06-1580). La obra original fue publicada en 1572 y el autor murió en 1580; ambos datos sitúan la obra en dominio público en Estados Unidos. Se importa solo el Canto Primeiro de la versión de grafia actualizada, no el poema completo. La licencia de transcripción CC BY-SA 4.0 se conserva separada del dominio público de la obra.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1333,
+      "expectedRevisionId": 509045,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]

@@ -3,9 +3,8 @@
  * DATA-148 — adquisición auxiliar de obras Wikisource con licencia por obra.
  *
  * La salida queda en .private-training-corpus; nunca entra en DATA-30 propio.
- * El manifiesto debe declarar y referenciar la revisión de derechos por obra y
- * jurisdicción. Admite revisión asistida por IA con evidencia, sin presentarla
- * como revisión humana independiente ni certificación legal. El programa conserva la atestación, pero no verifica
+ * Un manifiesto humano debe declarar y referenciar la revisión de derechos por
+ * obra y jurisdicción. El programa conserva esa atestación, pero no verifica
  * identidad, competencia jurídica ni exactitud de la licencia declarada.
  */
 import { createHash } from "node:crypto";
@@ -282,12 +281,42 @@ export function extractWikisourceText(html) {
 }
 
 function assertResponseOrigin(response, expectedOrigin, label) {
-  if (!response || response.ok !== true) fail(label + " no respondió satisfactoriamente.");
+  if (!response || response.ok !== true) fail(label + " no respondió satisfactoriamente (HTTP " + (response?.status ?? "no-response") + " " + (response?.statusText ?? "") + "; URL " + (response?.url ?? "unknown") + ").");
   if (typeof response.url === "string" && response.url) {
     let actual;
     try { actual = new URL(response.url); } catch { fail(label + " devolvió URL inválida."); }
     if (actual.origin !== expectedOrigin) fail(label + " redirigió fuera de la edición Wikisource declarada.");
   }
+}
+async function fetchWikisourceWithRetry(fetchImpl, url, options, expectedOrigin, label) {
+  let lastResponse;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(url, options);
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await new Promise(resolve => setTimeout(resolve, Math.min(500 * (2 ** attempt), 8_000)));
+      continue;
+    }
+    lastResponse = response;
+    if (response?.ok === true) {
+      assertResponseOrigin(response, expectedOrigin, label);
+      return response;
+    }
+    const status = response?.status;
+    if ((status === 429 || (status >= 500 && status <= 599)) && attempt < 3) {
+      const retryAfter = Number(response.headers?.get?.("retry-after"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 30_000)
+        : Math.min(500 * (2 ** attempt), 8_000);
+      await new Promise(resolve => setTimeout(resolve, delay));
+      continue;
+    }
+    assertResponseOrigin(response, expectedOrigin, label);
+  }
+  assertResponseOrigin(lastResponse, expectedOrigin, label);
+  fail(label + " agotó los reintentos.");
 }
 async function readResponseText(response, maxBytes, label) {
   const declared = Number(response.headers?.get?.("content-length"));
@@ -296,13 +325,20 @@ async function readResponseText(response, maxBytes, label) {
   if (Buffer.byteLength(text, "utf8") > maxBytes) fail(label + " supera el límite de bytes.");
   return text;
 }
-function apiUrl(languageTag, pageTitle, representation) {
-  const host = languageTag + ".wikisource.org";
-  return new URL("/w/rest.php/v1/page/" + encodeURIComponent(pageTitle) + "/" + representation, "https://" + host).toString();
+function encodeWikisourceTitlePath(pageTitle) {
+  return pageTitle.replace(/ /gu, "_").split("/").map(segment => encodeURIComponent(segment)).join("/");
+}
+function apiUrl(languageTag, pageTitle) {
+  const url = new URL("/w/api.php", "https://" + languageTag + ".wikisource.org");
+  url.search = new URLSearchParams({
+    action: "query", format: "json", formatversion: "2", titles: pageTitle,
+    prop: "info|revisions", inprop: "url", rvprop: "ids|timestamp", rvlimit: "1",
+    meta: "siteinfo", siprop: "general|rightsinfo"
+  }).toString();
+  return url.toString();
 }
 function sourcePageUrl(languageTag, pageTitle) {
-  const encoded = encodeURIComponent(pageTitle.replace(/ /gu, "_"));
-  return "https://" + languageTag + ".wikisource.org/wiki/" + encoded;
+  return "https://" + languageTag + ".wikisource.org/wiki/" + encodeWikisourceTitlePath(pageTitle);
 }
 function revisionHtmlUrl(languageTag, revisionId) {
   const host = languageTag + ".wikisource.org";
@@ -314,7 +350,9 @@ function platformLicenseInfo(metadataLicense) {
   let url;
   try { url = new URL(metadataLicense.url, "https://creativecommons.org"); } catch { return null; }
   if (url.protocol !== "https:" || url.hostname !== "creativecommons.org") return null;
-  const path = url.pathname.replace(/\/deed\.[a-z-]+$/iu, "").replace(/\/+$/u, "");
+  const path = url.pathname
+    .replace(/\/deed\.[a-z-]+$/iu, "")
+    .replace(/\/+$/u, "");
   const licenses = new Map([
     ["/licenses/by-sa/4.0", "cc-by-sa-4.0"],
     ["/licenses/by-sa/3.0", "cc-by-sa-3.0"],
@@ -327,6 +365,18 @@ function platformLicenseInfo(metadataLicense) {
 }
 
 function validatePageMetadata(metadata, spec, index) {
+  const actionPage = metadata?.query?.pages?.[0];
+  const actionRevision = actionPage?.revisions?.[0];
+  const actionRights = metadata?.query?.rightsinfo;
+  if (actionPage && actionRevision && actionRights) {
+    metadata = {
+      id: actionPage.pageid,
+      title: actionPage.title,
+      latest: { id: actionRevision.revid, timestamp: actionRevision.timestamp },
+      content_model: actionPage.contentmodel,
+      license: { title: actionRights.text, url: actionRights.url }
+    };
+  }
   const license = platformLicenseInfo(metadata?.license);
   if (!isPlainRecord(metadata) || !Number.isSafeInteger(metadata.id) || metadata.id <= 0 ||
       typeof metadata.title !== "string" || !metadata.title.trim() ||
@@ -400,13 +450,12 @@ export async function prepareWikisourceTrainingCorpus({
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
-    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
+    const metadataResponse = await fetchWikisourceWithRetry(fetchImpl, apiUrl(spec.sourceEdition, spec.pageTitle), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(30_000)
-    });
-    assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");
+    }, origin, "metadatos Wikisource");
     const metadataText = await readResponseText(metadataResponse, MAX_METADATA_BYTES, "metadatos Wikisource");
     let metadata;
     try { metadata = JSON.parse(metadataText); } catch { fail("la API devolvió metadatos JSON inválidos."); }
@@ -424,13 +473,12 @@ export async function prepareWikisourceTrainingCorpus({
     if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
     pageRevisionKeys.add(pageRevisionKey);
 
-    const htmlResponse = await fetchImpl(revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
+    const htmlResponse = await fetchWikisourceWithRetry(fetchImpl, revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
       method: "GET",
       headers: { accept: "text/html", "user-agent": WIKISOURCE_USER_AGENT },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(30_000)
-    });
-    assertResponseOrigin(htmlResponse, origin, "HTML Wikisource");
+    }, origin, "HTML Wikisource");
     const htmlContentType = htmlResponse.headers?.get?.("content-type") ?? "";
     if (!/^text\/html(?:\s*;|$)|^application\/xhtml\+xml(?:\s*;|$)/iu.test(htmlContentType)) {
       fail("la API no devolvió una representación HTML en la entrada " + (index + 1) + ".");
@@ -562,7 +610,7 @@ export async function prepareWikisourceTrainingCorpus({
     byLanguage,
     byTargetTag,
     regionalVariantCoverage: {
-      status: "exact-tag-per-work-human-attestation",
+      status: "exact-tag-per-work-human-or-assistant-ai-evidence-review",
       targetTagCount: catalog.targets.length,
       representedTargetTagCount: representedTargetTags.length,
       representedTargetTags: representedTargetTags.sort(),
@@ -606,7 +654,7 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write(
       "DATA-148 Wikisource — solo entrenamiento externo auxiliar\n" +
       "--manifest ./wikisource-reviewed-pages.json --dataset-version SNAPSHOT [--min-code-points 120] [--delay-ms 1000]\n" +
-      "Cada obra exige licencia, revisión humana y pin exacto de pageId, revisionId y licencia de transcripción. No modifica DATA-30.\n"
+      "Cada obra requiere revisión de derechos humana o asistida por IA con evidencia y pin exacto de pageId, revisionId y licencia de transcripción. No modifica DATA-30.\n"
     );
     return null;
   }

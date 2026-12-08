@@ -1,3 +1,10 @@
+## 2026-12-08 — DATA-189: intake de QA hebreo HeQ
+
+- Añadida fuente CC-BY-4.0 fijada, 19.654 preguntas answerable en train; 7.488 unanswerable excluidas. Parser solo proyecta pregunta/primer span, colección original y etiqueta de calidad; no persiste contexto, UUID ni wrong_answers.
+- Importador y workflow privado añadidos para verificar SHA-256, preparar pares y entrenar perfil auxiliar de hebreo. CI pendiente; no se cuenta todavía en cobertura de datos adquiridos.
+- Faltan pares auxiliares no/ro; la fuente no acredita variantes regionales.
+- Documento: [DATA-189](docs/DATA_189_HEQ_HEBREW_QA_INTAKE.md).
+
 ## 2026-12-08 — DATA-188: consumidor de pares y entrenamiento auxiliar
 
 - Validación de frontera añadida para Aya/OASST1: fuente/revisión/licencia/atribución exactas, prompt y completion coherentes, review-status OASST1 y ausencia de IDs/PII persistentes.

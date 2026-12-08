@@ -49,6 +49,10 @@ jobs:
           npm run typecheck --prefix 2
           npm run build --prefix 2
 
+      - name: Audit external corpus union (30 base languages)
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: npm run audit:external-corpus-union --prefix 2
+
       - name: Type-check and build Folder 3 independently
         id: build_area3
         run: |

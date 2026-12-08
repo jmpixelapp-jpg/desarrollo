@@ -1,3 +1,11 @@
+## 2026-12-08 — DATA-188: primer consumidor de entrenamiento de pares Aya/OASST1
+
+- Se implementaron validadores estrictos en la frontera de entrenamiento: pin/revisión exacta, licencia Apache-2.0, atribución, prompt/completion separados y coherentes, y campos prohibidos ausentes. OASST1 exige además pareja revisada positiva y sin IDs/labels persistidos.
+- El trainer privado de Área 2 ahora admite cada dataset de forma independiente y produce perfiles propios de n-gramas 2–4 con deduplicación por idioma y holdout determinista.
+- Los workflows Aya/OASST1 se actualizaron para adquirir, entrenar, guardar solo el reporte agregado como artefacto y borrar JSONL, atribuciones y perfil al terminar.
+- **No se afirma todavía entrenamiento completado:** los jobs nuevos esperan CI. El modelo es estadístico superficial, no neuronal ni semántico; no se transfiere a RUNTIME-30 ni al producto.
+- Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
+
 ## 2026-12-07 — DATA-186: OASST1 para cubrir brechas de idiomas
 
 - La adquisición DATA-184 de Aya midió 79.918 pares en 26/30 idiomas base; faltan cs/he/no/ro y 0 variantes regionales explícitas. Se investigó OpenAssistant OASST1: la ficha Apache-2.0 declara 35 idiomas y el split train Parquet tiene 84.437 mensajes; el card incluye recuentos para los cuatro huecos, pero el split real aún debe medirse.

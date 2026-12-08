@@ -315,3 +315,5 @@ export * from "./narrative-neural-sequence-multitask-training.js";
 
 export * from "./narrative-neural-calibration-scoring.js";
 
+
+export * from "./narrative-neural-relation-pair-engine.js";

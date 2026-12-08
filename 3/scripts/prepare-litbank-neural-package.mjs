@@ -47,7 +47,7 @@ function normalizeWithOffsets(value) {
   const offsets = [];
   for (let index = 0; index < value.length; index += 1) {
     const character = value[index];
-    if (/\\s/u.test(character)) {
+    if (/\s/u.test(character)) {
       if (!inWhitespace) { normalized += " "; offsets.push(index); }
       inWhitespace = true;
     } else {
@@ -59,11 +59,11 @@ function normalizeWithOffsets(value) {
 function parseQuotes(source, text) {
   const mapped = normalizeWithOffsets(text);
   const quotes = new Map(), attributions = new Map(), usedStarts = new Set();
-  for (const line of source.split(/\\r?\\n/u).filter(Boolean)) {
-    const fields = line.split("\\t");
+  for (const line of source.split(/\r?\n/u).filter(Boolean)) {
+    const fields = line.split("\t");
     if (fields[0] === "QUOTE") {
       if (fields.length < 7 || quotes.has(fields[1])) fail("fila de cita duplicada o incompleta.");
-      const normalizedSurface = fields.slice(6).join("\\t").replace(/\\s+/gu, " ").trim();
+      const normalizedSurface = fields.slice(6).join("\t").replace(/\s+/gu, " ").trim();
       let normalizedStart = mapped.normalized.indexOf(normalizedSurface);
       while (normalizedStart >= 0 && usedStarts.has(normalizedStart)) {
         normalizedStart = mapped.normalized.indexOf(normalizedSurface, normalizedStart + 1);

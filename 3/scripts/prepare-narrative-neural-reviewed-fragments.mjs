@@ -25,7 +25,7 @@ function spans(text, limit=1800) {
   const flush=()=>{const leading=current.match(/^\s*/u)?.[0].length??0;const value=current.trim();if(Array.from(value).length>=40)output.push({text:value,offset:start+leading});current="";};
   for(const unit of units.length?units:[{0:text,index:0}]) {
     const sentence=String(unit[0]??""), at=Number(unit.index??0); if(!sentence.trim())continue;
-    if(Array.from(sentence).length>limit){if(current)flush();const chars=Array.from(sentence);for(let i=0;i<chars.length;i+=limit){const piece=chars.slice(i,i+limit).join("");const leading=piece.match(/^\s*/u)?.[0].length??0;const value=piece.trim();if(Array.from(value).length>=40)output.push({text:value,offset:at+Array.from(chars.slice(0,i).join("")).length+leading});}continue;}
+    if(Array.from(sentence).length>limit){if(current)flush();const chars=Array.from(sentence);for(let i=0;i<chars.length;i+=limit){const piece=chars.slice(i,i+limit).join("");const leading=piece.match(/^\s*/u)?.[0].length??0;const value=piece.trim();if(Array.from(value).length>=40)output.push({text:value,offset:at+chars.slice(0,i).join("").length+leading});}continue;}
     if(current&&Array.from(current+sentence).length>limit)flush();if(!current)start=at;current+=sentence;
   }
   if(current)flush();return output;

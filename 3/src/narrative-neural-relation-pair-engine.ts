@@ -132,7 +132,8 @@ function encodeEvent(text: string, locale: string, size: number, seed: number): 
   for (const token of tokens) {
     const add = (feature: string, weight: number) => {
       const value = hash(seed.toString(36) + ":" + feature);
-      output[value % size] += (value & 1) === 0 ? weight : -weight;
+      const index = value % size;
+    output[index] = output[index]! + ((value & 1) === 0 ? weight : -weight);
     };
     add("w:" + token, 1);
     const chars = Array.from("^" + token + "$");
@@ -400,6 +401,6 @@ export class NarrativeNeuralRelationPairEngine {
   }
 
   exportArtifact(): NarrativeNeuralRelationArtifact {
-    return structuredClone(this.#artifact);
+    return JSON.parse(JSON.stringify(this.#artifact)) as NarrativeNeuralRelationArtifact;
   }
 }

@@ -118,12 +118,12 @@
         "reviewedAt": "2026-12-08",
         "evidenceUrl": "https://it.wikisource.org/wiki/Autore:Dante_Alighieri",
         "evidenceReference": "La scheda dell’opera indica XIV secolo, autore Dante Alighieri e testo completo; la pagina autore riporta la vita 1265 circa–1321. Il canto acquisito è l’Inferno, Canto I.",
-        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La página de Wikisource identifica la Divina Commedia como obra del XIV secolo y el texto específico como Inferno, Canto I. La página de autor identifica a Dante Alighieri (1265 circa–14-09-1321). La obra medieval es de dominio público en Estados Unidos. Se importa únicamente el Canto I como fragmento, no se afirma que sea la Divina Commedia completa. La transcripción de esta página está marcada CC BY-SA 3.0 y esa licencia separada se conserva con atribución.",
+        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La página de Wikisource identifica la Divina Commedia como obra del XIV secolo y el texto específico como Inferno, Canto I. La página de autor identifica a Dante Alighieri (1265 circa–14-09-1321). La obra medieval es de dominio público en Estados Unidos. Se importa únicamente el Canto I como fragmento, no se afirma que sea la Divina Commedia completa. La API pública rightsinfo de la instancia italiana confirma CC BY-SA 4.0 como licencia actual de la transcripción; se conserva esa licencia separada con atribución. La etiqueta dc:rights embebida en una página índice antigua no sustituye la licencia actual comunicada por la API.",
         "confidence": "high"
       },
       "expectedPageId": 1352,
       "expectedRevisionId": 3857646,
-      "expectedTranscriptionLicenseId": "cc-by-sa-3.0"
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     },
     {
       "baseLanguage": "pt",

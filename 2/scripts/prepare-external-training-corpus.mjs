@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords, assertArea2AyaPreparedRecords, assertArea2Oasst1PreparedRecords } from "./external-training-source-policy.mjs";
+import { assertArea2ExternalDatasetAllowed, assertArea2CommonVoiceLocaleAttestation, assertArea2CommonVoicePreparedRecords, assertArea2AyaPreparedRecords, assertArea2Oasst1PreparedRecords, assertArea2HeqPreparedRecords } from "./external-training-source-policy.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -19,7 +19,8 @@ const DATASET_URLS = Object.freeze({
   "mozilla-common-voice": "https://common-voice.github.io/common-voice-docs/en/datasets/",
   "tatoeba-cc0": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
   "aya-dataset": "https://huggingface.co/datasets/CohereLabs/aya_dataset",
-  "oasst1-dataset": "https://huggingface.co/datasets/OpenAssistant/oasst1"
+  "oasst1-dataset": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+  "heq-dataset": "https://github.com/NNLP-IL/Hebrew-Question-Answering-Dataset"
 });
 const ALIASES = Object.freeze({
   en:"en",eng:"en",english:"en",zh:"zh",zho:"zh",chi:"zh",chinese:"zh",
@@ -383,6 +384,59 @@ export function parseOasst1DatasetRows(rows, { datasetVersion, sourceRevision, s
   return pairs;
 }
 
+export function parseHeqDatasetRows(payload, { datasetVersion, sourceRevision, sourceUrl = null } = {}) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
+      payload.version !== "v1.1" || !Array.isArray(payload.data)) {
+    throw new TypeError("HeQ requiere el JSON train v1.1 con arreglo data.");
+  }
+  if (typeof sourceRevision !== "string" ||
+      sourceRevision !== "f46d2ff1b796a95e897530f167ae0d5bed123fe1" ||
+      datasetVersion !== sourceRevision) {
+    throw new Error("HeQ requiere su revisión completa e inmutable fijada.");
+  }
+  const expectedUrl = "https://raw.githubusercontent.com/NNLP-IL/Hebrew-Question-Answering-Dataset/" +
+    sourceRevision + "/data/data%20v1.1/train%20v1.1.json";
+  const pinnedSourceUrl = sourceUrl ?? expectedUrl;
+  if (!isHttps(pinnedSourceUrl) || pinnedSourceUrl !== expectedUrl) {
+    throw new Error("HeQ requiere la URL raw HTTPS exacta del train v1.1 fijado.");
+  }
+  const rows = [];
+  for (const [articleIndex, article] of payload.data.entries()) {
+    if (!article || typeof article !== "object" || !["Wikipedia", "Geektime"].includes(article.source) ||
+        typeof article.title !== "string" || !article.title.trim() || !Array.isArray(article.paragraphs)) continue;
+    for (const [paragraphIndex, paragraph] of article.paragraphs.entries()) {
+      if (!paragraph || typeof paragraph !== "object" || !Array.isArray(paragraph.qas)) continue;
+      for (const [questionIndex, qa] of paragraph.qas.entries()) {
+        if (!qa || typeof qa !== "object" || qa.is_impossible !== false ||
+            typeof qa.question !== "string" || !qa.question.trim() ||
+            !Array.isArray(qa.answers) || !qa.answers.length) continue;
+        const answer = qa.answers.find(item => item && typeof item.text === "string" && item.text.trim());
+        if (!answer) continue;
+        const prompt = qa.question.trim();
+        const completion = answer.text.trim();
+        const quality = typeof qa["question quality"] === "string" ? qa["question quality"].trim() : "unchecked";
+        rows.push({
+          sourceRecordId: "heq-" + articleIndex + "-" + paragraphIndex + "-" + questionIndex,
+          sourceUrl: pinnedSourceUrl,
+          sourceRevision,
+          language: "he",
+          license: "CC-BY-4.0",
+          creator: "Hilla Merhav Fine; Roei Shlezinger; Amir David Nissan Cohen; Webiks; MAFAT",
+          title: article.title.trim(),
+          text: prompt + "\n\n" + completion,
+          prompt,
+          completion,
+          annotationType: "heq-answerable-reading-comprehension",
+          reviewStatus: quality || "unchecked",
+          collection: article.source,
+          datasetVersion
+        });
+      }
+    }
+  }
+  return rows;
+}
+
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
@@ -436,6 +490,14 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
          row.reviewStatus !== "positive" || row.rolePair !== "prompter-to-assistant")) {
       rejected.push({ index, reason: "invalid-oasst1-reviewed-pair" }); continue;
     }
+    if (datasetId === "heq-dataset" &&
+        (typeof row.prompt !== "string" || !row.prompt.trim() ||
+         typeof row.completion !== "string" || !row.completion.trim() ||
+         row.annotationType !== "heq-answerable-reading-comprehension" ||
+         !["unchecked", "good", "checked", "verified", "gold", "deixis", "second"].includes(row.reviewStatus) ||
+         !["Wikipedia", "Geektime"].includes(row.collection))) {
+      rejected.push({ index, reason: "invalid-heq-answerable-qa-pair" }); continue;
+    }
     if (Array.from(text).length < 4) { rejected.push({ index, reason: "text-empty-or-too-short" }); continue; }
     if (Buffer.byteLength(text, "utf8") > 1000000) { rejected.push({ index, reason: "document-over-1mb" }); continue; }
     if (hasLikelyDirectPersonalData(text)) { rejected.push({ index, reason: "possible-email-or-phone-in-text" }); continue; }
@@ -466,7 +528,7 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
       sourceLanguageCode: row.language,
       sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
       textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" :
-        (["aya-dataset", "oasst1-dataset"].includes(datasetId) ? "instruction-pair" : "document"),
+        (["aya-dataset", "oasst1-dataset", "heq-dataset"].includes(datasetId) ? "instruction-pair" : "document"),
       collection: typeof row.collection === "string" ? row.collection : "",
       title, creator, sourceRecordId, sourceUrl, license: license.licenseId,
       prompt: typeof row.prompt === "string" ? row.prompt : null,
@@ -1054,6 +1116,8 @@ export async function main(argv = process.argv.slice(2)) {
     assertArea2AyaPreparedRecords(prepared);
   } else if (datasetId === "oasst1-dataset") {
     assertArea2Oasst1PreparedRecords(prepared);
+  } else if (datasetId === "heq-dataset") {
+    assertArea2HeqPreparedRecords(prepared);
   } else {
     throw new Error("This Area 2 trainer only accepts separately pinned Common Voice, Aya or OASST1 datasets.");
   }

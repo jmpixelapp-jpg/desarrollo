@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-08-multilingual-wikisource-7-pages",
+  "datasetVersion": "2026-12-08-multilingual-wikisource-8-pages",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -171,6 +171,30 @@
       },
       "expectedPageId": 9006,
       "expectedRevisionId": 480191,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "ta",
+      "languageTag": "ta",
+      "sourceEdition": "ta",
+      "pageTitle": "பாஞ்சாலி சபதம்/1. பிரம்ம ஸ்துதி",
+      "title": "பாஞ்சாலி சபதம், முதற்பகுதி, பிரம்ம ஸ்துதி (1923 edition)",
+      "creator": "சுப்பிரமணிய பாரதி",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://ta.wikisource.org/wiki/பாஞ்சாலி_சபதம்",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The exact Tamil Wikisource work page identifies Panchali Sapatham and attributes it to Subramania Bharati. The Wikisource index for the 1923 edition identifies the edition and author. India's Press Information Bureau records Bharati as 1882–1921. Under Brazil Law 9.610/1998 Article 41, economic rights last 70 years from 1 January after the author's death; the term expired 31 December 1991 and the underlying work entered the Brazilian public domain on 1 January 1992. MediaWiki pins the exact chapter revision and confirms the separate CC BY-SA 4.0 transcription license. Attribution and share-alike obligations are retained. AI evidence review, not human independent review or legal certification.",
+        "reviewBasis": "AI review of the exact Tamil chapter பாஞ்சாலி சபதம்/1. பிரம்ம ஸ்துதி. The Wikisource work page identifies Subramania Bharati as author, and the Wikisource 1923 edition index identifies the first edition year. The Government of India's Press Information Bureau records Bharati's life as 1882–1921. Applying Brazil Law 9.610/1998 Article 41, the 70-year economic-rights term counted from 1 January 1922 expired on 31 December 1991; the underlying work is public domain in Brazil from 1 January 1992. The exact MediaWiki page/revision metadata confirms the transcription layer as CC BY-SA 4.0, whose attribution and share-alike terms are preserved. This is assistant-AI evidence review, not human independent review or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 4420,
+      "expectedRevisionId": 499134,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]

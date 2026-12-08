@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { LOCALE_TO_TARGET, MASSIVE_LICENSE, normalizeMassiveRecord, validateMassiveLocaleMap } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
+import { LOCALE_TO_TARGET, MASSIVE_LICENSE, normalizeMassiveRecord, validateMassiveLocaleMap, validateMassiveCoverage } from "../scripts/acquire-massive-1.1-auxiliary.mjs";
 
 test("MASSIVE exact locale map covers 29 tags without inventing Czech/Ukrainian", () => {
   assert.equal(validateMassiveLocaleMap(), true);
@@ -10,6 +10,19 @@ test("MASSIVE exact locale map covers 29 tags without inventing Czech/Ukrainian"
   assert.equal(LOCALE_TO_TARGET["zh-TW"][1], "zh-TW");
   assert.equal(Object.hasOwn(LOCALE_TO_TARGET, "cs-CZ"), false);
   assert.equal(Object.hasOwn(LOCALE_TO_TARGET, "uk-UA"), false);
+});
+
+test("MASSIVE requires real records in every exact locale and base language", () => {
+  const complete = Object.fromEntries(Object.keys(LOCALE_TO_TARGET).map(locale => [locale, 1]));
+  const report = validateMassiveCoverage(complete);
+  assert.equal(report.exactLocaleCount, 29);
+  assert.equal(report.baseLanguageCount, 28);
+  assert.deepEqual(report.missingLocales, []);
+  assert.deepEqual(report.missingBaseLanguages, []);
+  const missing = { ...complete };
+  delete missing["id-ID"];
+  assert.throws(() => validateMassiveCoverage(missing), /locales objetivo sin ejemplos reales: id-ID/u);
+  assert.throws(() => validateMassiveCoverage({ ...complete, "cs-CZ": 1 }), /locales fuera del alcance: cs-CZ/u);
 });
 
 test("MASSIVE record retains intent/slot labels and exact source partition but excludes worker data", () => {

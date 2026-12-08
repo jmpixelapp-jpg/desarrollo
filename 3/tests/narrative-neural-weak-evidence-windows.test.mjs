@@ -92,3 +92,23 @@ test("normalizes sliced evidence windows to NFC without mutating the source narr
   assert.ok(windows.every(item => item.text === item.text.normalize("NFC") && item.text === item.text.trim()));
   assert.equal(input.text, text);
 });
+
+
+test("retains up to four short local evidence windows for sparse narrative cues", () => {
+  const text = "CAUSE one. " + "neutral ".repeat(35) +
+    "CAUSE two. " + "neutral ".repeat(35) +
+    "CAUSE three. " + "neutral ".repeat(35) +
+    "CAUSE four. " + "neutral ".repeat(35);
+  const input = [example("sparse-causal-cues", { text })];
+  const result = augmentTrainingExamplesWithWeakEvidenceWindows(input, {
+    windowChars: 240,
+    stride: 120,
+    maxWindowsPerExample: 4,
+    signalDetector: (task, window) => task === "causal" && window.includes("CAUSE")
+  });
+  const windows = result.examples.filter(item => item.id.includes(":weak-window:"));
+  assert.ok(windows.length >= 2);
+  assert.ok(windows.length <= 4);
+  assert.ok(windows.every(item => item.text.length <= 241 && item.text.includes("CAUSE")));
+  assert.equal(result.policy.calibrationAndTestModified, false);
+});

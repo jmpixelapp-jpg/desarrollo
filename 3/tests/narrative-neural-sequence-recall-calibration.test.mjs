@@ -37,3 +37,25 @@ test("invalid calibration scores and empty inputs are rejected",()=>{
     {probability:0.2,positive:"yes"}
   ]),/inválida/u);
 });
+
+test("searches sub-centesimal score boundaries instead of collapsing to all-negative",()=>{
+  const rows=[
+    {probability:0.001,positive:true},
+    {probability:0.002,positive:true},
+    {probability:0.003,positive:true},
+    {probability:0.0001,positive:false},
+    {probability:0.0002,positive:false},
+    {probability:0.0003,positive:false}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  const predicted=rows.map(row=>row.probability>=threshold);
+  const tp=rows.filter((row,index)=>row.positive&&predicted[index]).length;
+  const fp=rows.filter((row,index)=>!row.positive&&predicted[index]).length;
+  const tn=rows.filter((row,index)=>!row.positive&&!predicted[index]).length;
+  const fn=rows.filter((row,index)=>row.positive&&!predicted[index]).length;
+  assert.ok(threshold<=0.001);
+  assert.equal(tp,3);
+  assert.equal(fp,0);
+  assert.equal(tn,3);
+  assert.equal(fn,0);
+});

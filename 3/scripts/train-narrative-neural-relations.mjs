@@ -10,6 +10,7 @@ import {
   resolvePrivateNarrativeCorpusFile,
   preparePrivateNarrativeArtifactDirectory
 } from "./narrative-neural-private-storage.mjs";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "../dist/multilingual-corpus-target-variants.js";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const MAX_PACKAGE_BYTES = 512 * 1024 * 1024;
@@ -78,7 +79,63 @@ function assertMatchingClasses(training, rows, split) {
       "La partición " + split + " no cubre exactamente las clases de " + task + ".");
   }
 }
-function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant) {
+
+/**
+ * Audita el catálogo completo, no solo las variantes que casualmente aparecen
+ * en el paquete. Cada tarea/clase necesita evidencia de dos obras distintas
+ * en cada variante y partición; una variante ausente nunca se cuenta como OK.
+ */
+export function auditTargetLocaleCoverage(rows, split, minimumWorks = 2) {
+  invariant(Array.isArray(rows) && Number.isSafeInteger(minimumWorks) && minimumWorks >= 2,
+    "Filas o soporte mínimo de cobertura inválidos.");
+  const expected = Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+    .flatMap(([language, variants]) => variants.map(variant => language + "/" + variant));
+  const present = new Set(rows.map(row => row.language + "/" + row.variant));
+  const failures = [];
+  // The approved project target is 97. The current checked-in snapshot is
+  // independently counted; never silently redefine the target to match it.
+  if (expected.length !== 97) {
+    failures.push("El catálogo de Área 3 contiene " + expected.length +
+      " variantes, pero el objetivo aprobado exige 97; reconciliar manifiesto antes de entrenar.");
+  }
+  for (const locale of expected) {
+    const [language, variant] = locale.split("/");
+    const localeRows = rows.filter(row => row.language === language && row.variant === variant);
+    if (localeRows.length === 0) {
+      failures.push(locale + ": variante ausente en " + split);
+      continue;
+    }
+    for (const task of NARRATIVE_NEURAL_RELATION_TASKS) {
+      const taskRows = localeRows.filter(row => row.task === task);
+      const labels = new Map();
+      for (const row of taskRows) {
+        const works = labels.get(row.relationLabel) ?? new Set();
+        works.add(row.provenance.workId);
+        labels.set(row.relationLabel, works);
+      }
+      if (labels.size < 2) {
+        failures.push(locale + "/" + task + ": faltan clases en " + split);
+        continue;
+      }
+      for (const [label, works] of labels) {
+        if (works.size < minimumWorks) {
+          failures.push(locale + "/" + task + "/" + label +
+            ": soporte de " + works.size + " obras; se requieren " + minimumWorks + " en " + split);
+        }
+      }
+    }
+  }
+  return Object.freeze({
+    expectedLocaleVariants: 97,
+    catalogLocaleVariants: expected.length,
+    presentLocaleVariants: expected.filter(locale => present.has(locale)).length,
+    complete: failures.length === 0,
+    failures: Object.freeze(failures)
+  });
+}
+function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant, minimumClassRecall = 0.5) {
+  invariant(Number.isFinite(minimumClassRecall) && minimumClassRecall > 0 && minimumClassRecall <= 1,
+    "El recall mínimo por clase debe estar entre 0 y 1.");
   const failures = [];
   const scopes = [["global", metrics, workSupportByLanguageVariant.global ?? {}],
     ...Object.entries(byLanguageVariant).map(([scope, value]) =>
@@ -92,8 +149,9 @@ function qualityGate(metrics, byLanguageVariant, workSupportByLanguageVariant) {
       if (value.support < 2 || independentWorks < 2) {
         failures.push(scope + "/" + task + "/" + label + ": soporte insuficiente; se requieren dos ejemplos de dos obras independientes");
       }
-      if (value.support > 0 && value.truePositive === 0) {
-        failures.push(scope + "/" + task + "/" + label + ": recall positivo cero");
+      if (value.support > 0 && value.recall < minimumClassRecall) {
+        failures.push(scope + "/" + task + "/" + label + ": recall " +
+          value.recall.toFixed(4) + " inferior al mínimo " + minimumClassRecall);
       }
     }
   }
@@ -108,7 +166,8 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   inputPath,
   outputDirectory,
   root = repositoryRoot,
-  config = {}
+  config = {},
+  requireCompleteTargetLocaleCoverage = true
 }) {
   const canonicalInput = await resolvePrivateNarrativeCorpusFile(inputPath, root, MAX_PACKAGE_BYTES);
   const bytes = await readFile(canonicalInput);
@@ -137,6 +196,18 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   assertClassWorkSupport(evaluation, "test");
   assertMatchingClasses(training, calibration, "calibration");
   assertMatchingClasses(training, evaluation, "test");
+  const targetLocaleCoverage = {
+    train: auditTargetLocaleCoverage(training, "train"),
+    calibration: auditTargetLocaleCoverage(calibration, "calibration"),
+    test: auditTargetLocaleCoverage(evaluation, "test")
+  };
+  if (requireCompleteTargetLocaleCoverage) {
+    for (const [split, coverage] of Object.entries(targetLocaleCoverage)) {
+      invariant(coverage.complete,
+        "Cobertura objetivo incompleta en " + split + " (" + coverage.presentLocaleVariants +
+        "/" + coverage.expectedLocaleVariants + " variantes): " + coverage.failures.slice(0, 12).join("; "));
+    }
+  }
   const output = await preparePrivateNarrativeArtifactDirectory(outputDirectory, root);
   const engine = NarrativeNeuralRelationPairEngine.train(training, config);
   const calibrationMetrics = engine.evaluate(calibration, "calibration");
@@ -146,10 +217,11 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   const evaluationWorkSupportByLanguageVariant = classWorkSupport(
     evaluation, row => row.language + "/" + row.variant
   );
+  const minimumClassRecall = 0.5;
   const gate = qualityGate(evaluationMetrics, evaluationByLanguageVariant, {
     global: classWorkSupport(evaluation).global ?? {},
     ...evaluationWorkSupportByLanguageVariant
-  });
+  }, minimumClassRecall);
   const report = {
     schemaVersion: "1.0.0",
     modelVersion: engine.exportArtifact().version,
@@ -163,6 +235,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     },
     examplesByTask: countBy(rows, row => row.task),
     examplesByLanguageVariant: countBy(rows, row => row.language + "/" + row.variant),
+    targetLocaleCoverage,
     trainingProvenance: countBy(training, row => row.provenance.origin + ":" + row.provenance.sourceId),
     calibrationByTask: calibrationMetrics,
     evaluationByTask: evaluationMetrics,
@@ -170,6 +243,7 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     evaluationByLanguageVariant,
     evaluationWorkSupportByLanguageVariant,
     qualityGate: gate,
+    qualityGateMinimumClassRecall: minimumClassRecall,
     rawTextPublished: false,
     checkpointPublic: false,
     limitations: [
@@ -177,7 +251,8 @@ export async function trainNarrativeRelationsFromPrivatePackage({
       "Un resultado de pares no demuestra comprensión de narraciones completas.",
       "El gate exige dos ejemplos de al menos dos obras independientes por clase en evaluación global y por idioma/variante, recall positivo no nulo y superar el baseline mayoritario.",
       "Train, calibration y test deben estar aislados por obra completa; cada clase debe aparecer en al menos dos obras por partición.",
-      "La competencia 30/97 exige soporte y evaluación independiente en cada par idioma/variante."
+      "La competencia 30/97 exige soporte de dos obras independientes por clase, tarea y variante en train, calibration y test; variantes ausentes bloquean el entrenamiento evaluable.",
+      "La cobertura de catálogo no acredita competencia: cada una de las 97 variantes debe superar por separado el gate de las ocho tareas."
     ]
   };
   const checkpointPath = resolve(output, "comprension30-relation-pair-checkpoint.json");

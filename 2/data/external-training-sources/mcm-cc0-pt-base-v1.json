@@ -33,8 +33,8 @@
   "languageNormalization": {
     "sourceLocale": "pt-BR",
     "trainingLanguage": "pt",
-    "trainingVariant": "pt",
-    "rationale": "Collapse the explicitly tagged pt-BR source to the target base tag pt; this batch does not claim pt-BR-specific competence or train the pt-BR variant head."
+    "trainingVariant": "pt-BR",
+    "rationale": "Preserve the explicitly tagged Brazilian Portuguese source and train the pt-BR target variant. A single literary work/source does not establish pt-BR competence or generalization."
   },
   "privacyPolicy": "Private-runner-only; no source text, excerpts, or checkpoints committed or uploaded.",
   "works": [
@@ -48,7 +48,7 @@
       "sourceEditionYear": 1881,
       "sourceLocale": "pt-BR",
       "baseLanguage": "pt",
-      "baseVariant": "pt",
+      "baseVariant": "pt-BR",
       "sourcePath": "books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md",
       "sourceBlobSha": "70039b0e754ea265459c557957eebd9ea9e76201",
       "expectedWordCount": 61705,
@@ -231,7 +231,7 @@
       "sourceEditionYear": 1875,
       "sourceLocale": "pt-BR",
       "baseLanguage": "pt",
-      "baseVariant": "pt",
+      "baseVariant": "pt-BR",
       "sourcePath": "books/pt-BR/Bernardo Guimarães/A Escrava Isaura.md",
       "sourceBlobSha": "c07b276a4952d3e9ff7aae630dd752fb2d8062b5",
       "expectedWordCount": 51540,
@@ -415,7 +415,7 @@
       "sourceEditionYear": 1890,
       "sourceLocale": "pt-BR",
       "baseLanguage": "pt",
-      "baseVariant": "pt",
+      "baseVariant": "pt-BR",
       "sourcePath": "books/pt-BR/José de Alencar/Iracema.md",
       "sourceBlobSha": "e8efe78e5c58e078930105eb9945fb4df15d566c",
       "expectedWordCount": 30925,

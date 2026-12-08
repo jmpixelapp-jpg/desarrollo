@@ -44,6 +44,18 @@ Métricas verificadas en `preparation-report.json`:
 - Evaluación holdout de identificación superficial de idioma: 8.651 registros evaluados, 8.509 top-1 correctos, accuracy 0,983586 y macro promedio 0,987847. Los perfiles que sí se evaluaron fueron cinco; hubo confusiones entre ruso y ucraniano. Esto es un baseline estadístico de n-gramas, no entrenamiento neuronal ni comprensión narrativa.
 - Audio, identificadores de hablantes y metadatos demográficos excluidos. El texto bruto y JSONL preparado permanecieron en el workspace privado; el artefacto publicado contiene solo informe agregado y perfil auxiliar.
 
+### Preparación del intake privado Common Voice v27.0
+
+Se añadió `scripts/acquire-common-voice-v27-private-batch.mjs` y el workflow manual `.github/workflows/area2-common-voice-v27-private-acquisition.yml`. El lote admite hasta siete tags exactos por ejecución, revalida metadatos y CC0 en MDC, descarga solo desde la URL firmada por el API oficial, verifica tamaño y SHA-256, extrae únicamente `validated_sentences.tsv`, descarta el archivo comprimido y excluye audio/identificadores/demografía. El texto preparado y el modelo quedan en el workspace privado; el artefacto solo publica informe agregado y perfil derivado.
+
+La suite enfocada de CI ejecutada en [run 47986556054](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47986556054) pasó las pruebas de selección de tags exactos, límite de siete descargas y manifiesto CC0 por locale. Esta es validación de código/fixtures, no una descarga Common Voice real. El workflow de adquisición todavía no se ejecutó: requiere el secreto `MDC_API_KEY` y que el usuario del proyecto acepte los términos de cada dataset en Mozilla Data Collective.
+
+Para habilitarlo sin exponer credenciales:
+1. En Mozilla Data Collective, crear la API key y aceptar los términos de los datasets que se vayan a descargar.
+2. En GitHub, abrir **Settings → Secrets and variables → Actions → New repository secret** y guardar la clave con nombre `MDC_API_KEY`.
+3. Ejecutar manualmente **DATA-30 — private Common Voice v27 CC0 text acquisition**. El lote inicial propuesto es `he,ko,da,vi,hi` (cinco archivos pequeños dentro de los locales identificados), con un máximo de siete por día.
+4. Nunca pegar la API key en el chat, en código ni en un archivo versionado.
+
 ### Descubrimiento paralelo de Common Voice v27.0
 
 Se implementó `scripts/discover-common-voice-v27-locales.mjs`, sus pruebas y el workflow `.github/workflows/area2-common-voice-v27-catalog.yml`. La ejecución [run 47986192787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47986192787) terminó success: 514 registros de catálogo en seis páginas, 33 datasets CC0 v27.0 candidatos, los 30 idiomas base representados y 33 tags exactos presentes. Faltan 64 de los 97 tags regionales. La evidencia se registró en `data/external-training-sources/registry.json` con IDs, URLs, licencias y tamaños. Es catálogo público, no descarga ni recibo de importación; todos los registros mantienen `downloaded:false` y `imported:false`.

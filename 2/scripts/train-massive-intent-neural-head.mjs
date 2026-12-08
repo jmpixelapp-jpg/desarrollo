@@ -351,6 +351,7 @@ export async function trainMassiveIntentHead({
     trainClassCounts[data.labels[i]]+=1;
   }
   const classWeights=deriveClassWeights(trainClassCounts,0.5,4);
+  const classWeightsByLabel=Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]]));
   let bestModel=null, bestValidation=null, bestEpoch=0, staleEpochs=0;
   const validationHistory=[];
   let epochsCompleted=0;
@@ -383,13 +384,13 @@ export async function trainMassiveIntentHead({
   model=bestModel;
   const calibrationCandidates=[0,0.25,0.5,0.75,1];
   const posteriorCorrectionCalibration=calibrationCandidates.map(exponent=>{
-    const metrics=evaluate(data,model,1,meta.locales.length,classWeights,exponent);
+    const metrics=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,exponent);
     return {exponent,accuracy:metrics.accuracy,macroF1:metrics.macroF1,crossEntropy:metrics.crossEntropy};
   });
   posteriorCorrectionCalibration.sort((a,b)=>b.macroF1-a.macroF1||b.accuracy-a.accuracy||a.crossEntropy-b.crossEntropy||a.exponent-b.exponent);
   const posteriorCorrectionExponent=posteriorCorrectionCalibration[0].exponent;
-  const validation=evaluate(data,model,1,meta.locales.length,classWeights,posteriorCorrectionExponent);
-  const test=evaluate(data,model,2,meta.locales.length,classWeights,posteriorCorrectionExponent);
+  const validation=evaluate(data,model,1,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
+  const test=evaluate(data,model,2,meta.locales.length,classWeightsByLabel,posteriorCorrectionExponent);
   const majorityClass=trainClassCounts.indexOf(Math.max(...trainClassCounts));
   const majorityBaseline=evaluateConstantClass(data,2,model.classCount,model.locales,model.intentLabels,majorityClass);
   const root=resolve(outputRoot);
@@ -403,7 +404,7 @@ export async function trainMassiveIntentHead({
     sourceDataset:"amazon-massive", sourceVersion:"1.1", sourceLicense:SOURCE_LICENSE,
     attribution:SOURCE_ATTRIBUTION, vocabSize:VOCAB_SIZE, featureLimit:FEATURE_LIMIT,
     embeddingDim:EMBEDDING_DIM, hiddenDim:HIDDEN_DIM, intentLabels:meta.intentLabels, locales:meta.locales,
-    classWeights:Object.fromEntries(meta.intentLabels.map((label,index)=>[label,classWeights[index]])),
+    classWeights:classWeightsByLabel,
     posteriorCorrectionExponent,
     parameters:{classCount:model.classCount,embed:Array.from(model.embed),w1:Array.from(model.w1),b1:Array.from(model.b1),w2:Array.from(model.w2),b2:Array.from(model.b2)}
   };

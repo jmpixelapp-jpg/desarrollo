@@ -2,7 +2,7 @@
 
 **Fecha:** 8 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** revisión de derechos/pin, parser, política, importador, pruebas y workflow añadidos; adquisición/entrenamiento privado real pendientes de CI.
+**Estado:** adquisición y entrenamiento estadístico privado completados en CI #47957945197 SUCCESS; reporte agregado retenido y staging/modelo temporal eliminados.
 
 ## Fuente y licencia
 
@@ -38,10 +38,22 @@ El importador proyecta únicamente título, colección Geektime, pregunta, prime
 - Registro source-specific en data/external-training-sources/registry.json, con revisión, bytes, SHA-256, licencia, split, conteos, campos excluidos y atribución.
 - Parser parseHeqDatasetRows en scripts/prepare-external-training-corpus.mjs; solo emite preguntas answerable con su primer span de respuesta.
 - Validador assertArea2HeqPreparedRecords en scripts/external-training-source-policy.mjs; revalida revisión, licencia CC-BY-4.0, atribución, idioma, colección y ausencia de contexto/IDs.
-- Importador scripts/acquire-heq-dataset-training.mjs; verifica host HTTPS raw.githubusercontent.com, ruta, Content-Length, bytes, SHA-256, versión, artículos y recuentos antes de preparar.
+- Importador scripts/acquire-heq-dataset-training.mjs; verifica host HTTPS raw.githubusercontent.com, ruta, Content-Length dentro del límite seguro, bytes decodificados, SHA-256, versión, artículos y recuentos antes de preparar. Content-Length puede describir el cuerpo comprimido; tamaño real y SHA se validan después de decodificar.
 - Comando: npm --prefix 2 run acquire:heq-dataset-training.
 - Pruebas: tests/heq-dataset-intake.test.mjs.
 - Workflow .github/workflows/area2-heq-private-intake.yml: adquiere, prepara, entrena perfil privado, publica solo training-report.json agregado y elimina fuente, pares y perfil temporal.
+
+## Adquisición y entrenamiento real verificados
+
+**Workflow:** [#47957945197](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47957945197) — **SUCCESS**.
+
+- Fuente descargada: 14.245.767 bytes; SHA-256 coincide exactamente con el pin.
+- Subconjunto Geektime: 2.317 artículos, 13.622 preguntas; 9.667 answerable aceptadas, 3.955 unanswerable excluidas.
+- Preparación: 9.667 pares aceptados; 0 rechazados; 0 duplicados. Solo idioma base he.
+- Perfil: 8.701 documentos de entrenamiento + 965 holdout; idioma entrenado he; 0 idiomas de bajo volumen.
+- La evaluación de identificación de idioma devolvió `insufficient-trained-language-profiles` y accuracy null porque este perfil contiene un solo idioma y no hay perfiles competidores. No es un fallo de adquisición ni una métrica de QA.
+- Artefacto agregado: [16122091197](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47957945197). El workflow eliminó JSONL, atribuciones y perfil temporal después de publicarlo.
+- Reporte agregado conjunto Aya/OASST1/HeQ: [data184-data186-data189-profile-training-2026-12-08.json](../reports/data184-data186-data189-profile-training-2026-12-08.json).
 
 ## Uso y límites
 
@@ -49,11 +61,10 @@ El subconjunto Geektime aporta pares de comprensión lectora en hebreo moderno b
 
 ## Cobertura
 
-La adquisición previa Aya+OASST1 cubría 27/30 idiomas base y faltaban he/no/ro. HeQ está diseñado para añadir he; no/no y ro siguen pendientes en los pares auxiliares. No acredita ninguna variante regional ni 97/97.
+La unión de pares auxiliares Aya+OASST1+HeQ ahora cubre **28/30 idiomas base**. HeQ añade he con 9.667 pares aceptados; siguen faltando no y ro. No acredita ninguna variante regional ni 97/97.
 
 ## Próximos pasos
 
-1. Ejecutar CI privado y verificar aceptación efectiva, limpieza y reporte de entrenamiento.
-2. Actualizar la cobertura conjunta solo con el número de pares que sobrevivan los filtros.
-3. Buscar fuentes autorizadas con pares para no y ro; no inferir cobertura a partir de literatura monolingüe de RUNTIME-30.
-4. Auditar solapamiento antes de combinar HeQ con otras fuentes y mantener separado el holdout.
+1. Buscar fuentes autorizadas con pares para no y ro; no inferir cobertura a partir de literatura monolingüe de RUNTIME-30.
+2. Auditar solapamiento antes de combinar HeQ con otras fuentes y mantener separado el holdout.
+3. Diseñar evaluación QA propia para HeQ; su perfil de un solo idioma no puede producir accuracy de identificación de idioma ni prueba de comprensión.

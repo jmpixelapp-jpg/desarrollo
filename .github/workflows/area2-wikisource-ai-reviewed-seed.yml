@@ -40,7 +40,8 @@ jobs:
         shell: bash
         run: |
           set +e
-          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -sS -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/page/El%20ingenioso%20hidalgo%20Don%20Quijote%20de%20la%20Mancha%20%281842%29%2FTomo%20I/bare"
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -L -sS -D /tmp/wikisource-headers.txt -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/page/El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_(1842)/Tomo_I/bare"
+          cat /tmp/wikisource-headers.txt || true
           head -c 1200 /tmp/wikisource-metadata.json || true
           echo
           curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"

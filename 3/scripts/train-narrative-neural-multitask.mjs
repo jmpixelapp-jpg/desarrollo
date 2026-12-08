@@ -118,12 +118,12 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on a small, calibration-selected sweep.
-// Each candidate gets two complete passes; the lower exponents test whether the
-// previous positive-class overprediction came from overly aggressive weighting.
+// Spend the same compute budget on fewer, better-trained candidates.
+// Three full passes per candidate improve learning without shrinking the
+// document window; the sweep compares moderate and strong class weighting.
 // Only calibration selects the candidate; the held-out test is never consulted.
-const candidateEpochs=[2,2,2];
-const candidateClassLossWeightExponents=[0.25,0.5,0.75];
+const candidateEpochs=[3,3];
+const candidateClassLossWeightExponents=[0.5,0.85];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(trainingForModel.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
@@ -201,8 +201,14 @@ const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap
   });
 }));
 const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
-  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
+  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=10
 ]));
+const criticalCalibrationSupport=Object.fromEntries(["memory","causal"].map(task=>[
+  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length
+]));
+if(Object.values(criticalCalibrationSupport).some(count=>count<10)){
+  throw new Error("Calibración narrativa insuficiente: memoria y causalidad requieren al menos diez positivos; no se acepta umbral inestable.");
+}
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
@@ -231,7 +237,7 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
-  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
+  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:10,criticalCalibrationSupport,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,

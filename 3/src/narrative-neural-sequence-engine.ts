@@ -76,10 +76,11 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    // Prevent the calibration objective from collapsing to "predict positive"
-    // on every example. Balance both classes first, while retaining a modest
-    // positive-recall preference for the sparse narrative signals.
-    const score = 0.55 * macroF1 + 0.35 * balancedAccuracy + 0.10 * f2Positive;
+    // Positive F2 is the primary objective: the measured bottleneck is missed
+    // narrative signals. Keep macro-F1 and balanced accuracy as safeguards,
+    // and reject thresholds that erase the negative class almost entirely.
+    if (recallNegative < 0.20) continue;
+    const score = 0.55 * f2Positive + 0.25 * macroF1 + 0.20 * balancedAccuracy;
     if (score > bestScore + 1e-12 ||
         (Math.abs(score - bestScore) <= 1e-12 && macroF1 > bestMacroF1 + 1e-12) ||
         (Math.abs(score - bestScore) <= 1e-12 && Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&

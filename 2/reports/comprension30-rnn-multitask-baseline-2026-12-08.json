@@ -1,0 +1,166 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "DATA30-RNN-MULTITASK-BASELINE",
+  "generatedAt": "2026-12-08T12:12:07Z",
+  "workflowRunId": 48057049091,
+  "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48057049091",
+  "artifactId": 16165927832,
+  "artifactName": "comprension30-neural-training-report",
+  "modelVersion": "0.5.0",
+  "architecture": "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2",
+  "sourceDataset": "DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE",
+  "sourceRelease": "DATA-77-1940 + external-manifest-pinned",
+  "dataset": {
+    "documentsRead": 1940,
+    "trainingExamples": 3954,
+    "calibrationExamples": 1496,
+    "evaluationExamples": 10368
+  },
+  "externalTraining": {
+    "examples": 298,
+    "sourceCount": 1,
+    "workCount": 1,
+    "split": "train-only",
+    "examplesByTask": {
+      "character": 41,
+      "event": 93,
+      "reference": 147,
+      "dialogue": 17
+    },
+    "externalEvaluationExamples": 0
+  },
+  "hyperparameters": {
+    "tokenSize": 24,
+    "hiddenSize": 16,
+    "maxTokens": 96,
+    "epochs": 1,
+    "learningRate": 0.025,
+    "seed": 3012026,
+    "classLossWeightExponent": 1
+  },
+  "metrics": {
+    "trainingLoss": 0.7049678372731881,
+    "trainingAccuracyWeakLabels": 0.6112797167425392,
+    "calibrationAccuracyWeakLabels": 0.5668449197860963,
+    "evaluationAccuracyWeakLabels": 0.8071952160493827,
+    "macroTaskF1": 0.4682141228424804,
+    "macroTaskBalancedAccuracy": 0.5003961279827757,
+    "byTask": {
+      "character": {
+        "examples": 1296,
+        "accuracy": 0.8209876543209876,
+        "macroF1": 0.4827700099086205,
+        "balancedAccuracy": 0.49632555966186653
+      },
+      "memory": {
+        "examples": 1296,
+        "accuracy": 0.9506172839506173,
+        "macroF1": 0.4873417721518987,
+        "balancedAccuracy": 0.49959448499594483
+      },
+      "event": {
+        "examples": 1296,
+        "accuracy": 0.7893518518518519,
+        "macroF1": 0.5040030729244792,
+        "balancedAccuracy": 0.5062103424358415
+      },
+      "dialogue": {
+        "examples": 1296,
+        "accuracy": 0.6126543209876543,
+        "macroF1": 0.4666981438309677,
+        "balancedAccuracy": 0.5003625119948822
+      },
+      "reference": {
+        "examples": 1296,
+        "accuracy": 0.625,
+        "macroF1": 0.396002347498878,
+        "balancedAccuracy": 0.5006761247736701
+      },
+      "temporal": {
+        "examples": 1296,
+        "accuracy": 0.8356481481481481,
+        "macroF1": 0.4552332912988651,
+        "balancedAccuracy": 0.5
+      },
+      "causal": {
+        "examples": 1296,
+        "accuracy": 0.9320987654320988,
+        "macroF1": 0.48242811501597443,
+        "balancedAccuracy": 0.5
+      },
+      "coherence": {
+        "examples": 1296,
+        "accuracy": 0.8912037037037037,
+        "macroF1": 0.47123623011015914,
+        "balancedAccuracy": 0.5
+      }
+    },
+    "positiveWeakLabelCounts": {
+      "character": 91,
+      "memory": 16,
+      "event": 133,
+      "dialogue": 181,
+      "reference": 289,
+      "temporal": 75,
+      "causal": 5,
+      "coherence": 34
+    },
+    "languageAccuracy": {
+      "count": 30,
+      "mean": 0.8323902558890431,
+      "min": 0.6066666666666667,
+      "minLanguage": "en",
+      "minExamples": 600,
+      "max": 0.9464285714285714,
+      "maxLanguage": "pl",
+      "maxExamples": 168
+    },
+    "variantAccuracy": {
+      "count": 97,
+      "mean": 0.7881586483390607,
+      "min": 0.2916666666666667,
+      "minVariant": "en",
+      "minExamples": 24,
+      "max": 0.9583333333333334,
+      "maxVariant": "id-ID",
+      "maxExamples": 144
+    }
+  },
+  "coverage": {
+    "training": {
+      "baseLanguages": 30,
+      "targetBaseLanguages": 30,
+      "variants": 97,
+      "targetVariants": 97
+    },
+    "calibration": {
+      "baseLanguages": 30,
+      "variants": 97,
+      "targetVariants": 97
+    },
+    "evaluation": {
+      "baseLanguages": 30,
+      "variants": 97,
+      "targetVariants": 97
+    },
+    "interpretation": "presence of labeled examples in partitions; not proof of competence"
+  },
+  "validation": {
+    "goldEvaluation": false,
+    "productionEligible": false,
+    "weakLabelsAreHumanGold": false,
+    "evaluationSetHeldOutByDocument": true,
+    "testEvaluatedOnceAfterSelection": true,
+    "modelCheckpointPublished": false,
+    "modelCheckpointLocation": "temporary private runner directory; only aggregate report uploaded"
+  },
+  "limitations": [
+    "DATA-77 labels are lexical/structural weak supervision, not human gold.",
+    "Memory positive labels are only 16 of 457 examples; causal positive labels are only 5 of 457.",
+    "High evaluation accuracy is dominated by the signal-absent majority; macro-F1 averages 46.82% and balanced accuracy averages 50.04%.",
+    "One training epoch and hidden size 16 make this an early baseline.",
+    "LitBank contributes one English work/chapter and is train-only; no independent external test was run.",
+    "The Elman RNN is not a transformer and does not provide unlimited memory.",
+    "Metrics measure agreement with weak labels, not human-verified narrative understanding."
+  ]
+}

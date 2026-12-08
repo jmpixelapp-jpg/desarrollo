@@ -16,6 +16,7 @@ export interface NarrativeNeuralCalibrationMetrics {
   }>>;
 }
 export interface NarrativeNeuralCalibrationScore {
+  readonly macroTaskPositiveF1: number;
   readonly macroTaskPositiveF2: number;
   readonly macroTaskPositiveRecall: number;
   readonly macroTaskBalancedAccuracy: number;
@@ -47,6 +48,7 @@ export function scoreNarrativeNeuralCalibration(
   let accuracySum = 0;
   let balancedAccuracySum = 0;
   let macroF1Sum = 0;
+  let positiveF1Sum = 0;
   let positiveF2Sum = 0;
   let positiveRecallSum = 0;
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
@@ -68,6 +70,7 @@ export function scoreNarrativeNeuralCalibration(
       throw new RangeError("Métricas positivas inválidas para la cabeza " + task + ".");
     }
     positiveRecallSum += recall;
+    positiveF1Sum += precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
     positiveF2Sum += precision * 4 + recall === 0 ? 0 : 5 * precision * recall / (4 * precision + recall);
     accuracySum += item.accuracy;
     balancedAccuracySum += item.balancedAccuracy;
@@ -75,6 +78,7 @@ export function scoreNarrativeNeuralCalibration(
   }
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
+    macroTaskPositiveF1: positiveF1Sum / taskCount,
     macroTaskPositiveF2: positiveF2Sum / taskCount,
     macroTaskPositiveRecall: positiveRecallSum / taskCount,
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,
@@ -95,7 +99,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["macroTaskPositiveF1", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

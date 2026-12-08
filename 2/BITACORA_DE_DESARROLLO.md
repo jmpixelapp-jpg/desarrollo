@@ -1,3 +1,12 @@
+## 2026-12-08 — Actualización de auditorías y optimización de adquisición
+
+- Revalidado Tatoeba [47982514100](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514100): 86.963 originales, 20/30 idiomas, 10 ausentes, 295.329 train / 16.912 dev / 16.409 test; se mantienen los límites de tareas machine-derived y sin inferir variantes.
+- Revalidado PleIAs [47982514198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514198): 18 documentos Public Domain del shard fijado, solo alemán; ejemplos débiles separados de anotaciones source-annotated.
+- Ejecutado el nuevo auditor UN contra el artefacto descargado: 60.000 ejemplos, 30 direcciones, 2.000 por dirección, SHA-256 correcto y sin contaminación de dev/test. Workflow con auditor integrado: [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465), todavía en curso.
+- Detectada y corregida baja diversidad de Wikidata Lexemes: antes 11.579 filas pero solo 1.208 entradas únicas. Ahora la consulta elige hasta 300 entradas distintas por idioma antes de recuperar formas/features, y valida los conteos únicos por split. Ejecución: [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485), en curso.
+- Simplificada la adquisición de etiquetas BCP-47: se eliminó el join opcional de descripciones y se redujo el límite a diez etiquetas por tag; el workflow pasa a grupo de concurrencia v3 para no quedar detrás de la consulta antigua. Ejecución nueva: [47982514138](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514138), pendiente.
+- Informes actualizados: DATA-244, DATA-246 y DATA-247.
+
 ## 2026-12-08 — DATA-247: auditoría Wikidata y corrección de diversidad léxica
 
 - Wikidata estructurado: 870 relaciones CC0, 748/67/55 en train/dev/test, 29 idiomas con datos; noruego falló por timeout. Son relaciones estructuradas, no comprensión contextual.

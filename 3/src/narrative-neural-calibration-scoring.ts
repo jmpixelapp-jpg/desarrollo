@@ -27,8 +27,8 @@ export interface NarrativeNeuralCalibrationScore {
 
 /**
  * Select checkpoints by class-balanced performance, not raw accuracy.
- * Positive-class F2 is primary (only tasks with >=5 gold/weak calibration positives
- * contribute); balanced F1 and positive recall prevent majority-class collapse.
+ * Positive-class F2 is primary (only tasks with at least five positive calibration
+ * examples contribute); balanced F1 and positive recall discourage majority-class collapse.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics

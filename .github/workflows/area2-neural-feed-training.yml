@@ -6,6 +6,13 @@ on:
       - feature/data30-neural-feed-contract-20261208
     paths:
       - "2/scripts/prepare-litbank-neural-feed-input.mjs"
+      - "2/scripts/prepare-wikisource-neural-feed-input.mjs"
+      - "2/scripts/run-wikisource-pinned-public-seed.mjs"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/tests/prepare-wikisource-neural-feed-input.test.mjs"
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/data/external-training-sources/registry.json"
       - "2/scripts/export-neural-training-feed.mjs"
       - "2/tests/prepare-litbank-neural-feed-input.test.mjs"
       - "2/data/external-litbank/**"
@@ -32,7 +39,7 @@ permissions:
 
 concurrency:
   group: data30-feed-neural-training
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   train:
@@ -52,13 +59,21 @@ jobs:
         working-directory: 3
         run: npm test
       - name: Validate DATA-30 feed regressions
-        run: node --test 2/tests/export-neural-training-feed.test.mjs 2/tests/prepare-litbank-neural-feed-input.test.mjs
+        run: node --test 2/tests/export-neural-training-feed.test.mjs 2/tests/prepare-litbank-neural-feed-input.test.mjs 2/tests/prepare-wikisource-neural-feed-input.test.mjs
       - name: Prepare source-annotated LitBank data through DATA-30
         run: node 2/scripts/prepare-litbank-neural-feed-input.mjs --output 2/.private-training-corpus/litbank-neural-feed-input.jsonl
       - name: Export the strict neural contract through DATA-30
         run: node 2/scripts/export-neural-training-feed.mjs --input 2/.private-training-corpus/litbank-neural-feed-input.jsonl --output 2/.private-training-corpus/litbank-neural-feed
-      - name: Move ephemeral training package outside the repository
-        run: install -m 600 2/.private-training-corpus/litbank-neural-feed/narrative-neural-examples.jsonl "$RUNNER_TEMP/data30-neural-feed.jsonl"
+      - name: Prepare pinned Wikisource multilingual weak-label package through DATA-30
+        run: node 2/scripts/prepare-wikisource-neural-feed-input.mjs --output 2/.private-training-corpus/wikisource-neural-feed-input.jsonl
+      - name: Export strict Wikisource neural examples privately
+        run: node 2/scripts/export-neural-training-feed.mjs --input 2/.private-training-corpus/wikisource-neural-feed-input.jsonl --output 2/.private-training-corpus/wikisource-neural-feed
+      - name: Move and combine ephemeral training packages outside the repository
+        run: |
+          install -m 600 2/.private-training-corpus/litbank-neural-feed/narrative-neural-examples.jsonl "$RUNNER_TEMP/litbank-neural-feed.jsonl"
+          install -m 600 2/.private-training-corpus/wikisource-neural-feed/narrative-neural-examples.jsonl "$RUNNER_TEMP/wikisource-neural-feed.jsonl"
+          cat "$RUNNER_TEMP/litbank-neural-feed.jsonl" "$RUNNER_TEMP/wikisource-neural-feed.jsonl" > "$RUNNER_TEMP/data30-neural-feed.jsonl"
+          chmod 600 "$RUNNER_TEMP/data30-neural-feed.jsonl"
       - name: Train, calibrate and evaluate the recurrent model with the DATA-30 feed
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/data30-neural-feed.jsonl
@@ -86,7 +101,7 @@ jobs:
             examples: report.trainingExamples,
             calibrationExamples: report.calibrationExamples,
             evaluationExamples: report.evaluationExamples,
-            externalExamples: report.externalExamples,
+            externalExamples: report.externalExamples,\n            externalExamplesByTask: report.externalExamplesByTask,\n            externalExamplesBySplit: report.externalExamplesBySplit,\n            externalWorkCount: report.externalWorkCount,
             trainingCoverage: report.trainingCoverage.coveragePercent,
             calibrationCoverage: report.calibrationCoverage.coveragePercent,
             evaluationCoverage: report.evaluationCoverage.coveragePercent,

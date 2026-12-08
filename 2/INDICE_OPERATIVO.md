@@ -6,7 +6,7 @@
 
 ## DATA-188 — consumidor de pares y entrenamiento auxiliar privado
 - Se añadieron validadores de frontera para los pares Aya/OASST1 y se amplió el trainer de perfiles para aceptar cada fuente por separado, con revisión/versión, Apache-2.0, atribución y privacidad revalidadas.
-- Los workflows ahora adquieren los pares, entrenan perfiles de n-gramas de caracteres y publican únicamente el reporte agregado; JSONL y perfil se eliminan al finalizar. CI de este nuevo consumidor pendiente.
+- CI #47956504266 (Aya) y #47956504264 (OASST1) SUCCESS: 71.813/44.189 documentos de entrenamiento, 8.088/4.974 holdout; top-1 97,3294 %/92,2705 %. Solo se conservan reportes agregados; JSONL y perfiles se eliminan. [Informe](reports/data184-data186-profile-training-2026-12-08.json).
 - **Límite:** perfil estadístico superficial, no modelo neuronal ni aprendizaje semántico pregunta-respuesta; no entra en RUNTIME-30 ni en el producto.
 - Documento: [DATA-188](docs/DATA_188_EXTERNAL_PAIR_PROFILE_TRAINING.md).
 

@@ -111,10 +111,12 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
 
 test("audits minimum positive support, recall and precision lift across all eight heads", () => {
   const strong = metrics(Array(8).fill(0.8), 0.8, Array(8).fill(0.8), Array(8).fill(0.8));
+  for (const item of Object.values(strong.byTask)) item.examples = 100;
   const passed = auditNarrativeNeuralWeakLabelQuality(strong, 5, 0.5);
   assert.equal(passed.passed, true);
   assert.equal(Object.keys(passed.byTask).length, 8);
   const collapsed = metrics(Array(8).fill(0.2), 0.8, Array(8).fill(0.2), Array(8).fill(0.2));
+  for (const item of Object.values(collapsed.byTask)) item.examples = 100;
   collapsed.byTask.memory.byLabel["signal-present"].support = 2;
   const failed = auditNarrativeNeuralWeakLabelQuality(collapsed, 5, 0.5);
   assert.equal(failed.passed, false);

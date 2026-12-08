@@ -383,6 +383,42 @@
       "rightsBasisSummary": "Candidate only. Italian Wikisource identifies the 1840 edition of I promessi sposi by Alessandro Manzoni and reports CC BY-SA 3.0 transcription metadata; Manzoni died in 1873. The underlying work is long within Brazil's 70-years-after-death term. CC BY-SA 3.0 attribution and share-alike obligations must be retained and independently checked before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "ko-hong-gildong-jeon-30jang-1920",
+      "workId": "ko-hong-gildong-jeon-30jang",
+      "baseLanguage": "ko",
+      "languageTag": "ko",
+      "sourceEdition": "ko",
+      "pageTitle": "홍길동전 (30장 경판본)",
+      "workTitle": "홍길동전 (30장 경판본)",
+      "creator": "허균",
+      "publicationYear": 1920,
+      "authorDeathYear": 1618,
+      "sourceWorkEvidenceUrl": "https://ko.wikisource.org/wiki/홍길동전_(30장_경판본)",
+      "authorEvidenceUrl": "https://ko.wikipedia.org/wiki/허균",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The exact Korean Wikisource transcription contains the historical Hong Gildong narrative and marks the work public domain because the attributed author Heo Gyun died more than 100 years ago. A 1920 printed edition is identified in the related National Library scan record. The exact textual relationship to that edition, page/revision and separate transcription license must be pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "ro-amintiri-din-copilarie-1881",
+      "workId": "ro-amintiri-din-copilarie",
+      "baseLanguage": "ro",
+      "languageTag": "ro",
+      "sourceEdition": "ro",
+      "pageTitle": "Amintiri din copilărie",
+      "workTitle": "Amintiri din copilărie",
+      "creator": "Ion Creangă",
+      "publicationYear": 1881,
+      "authorDeathYear": 1889,
+      "sourceWorkEvidenceUrl": "https://ro.wikisource.org/wiki/Amintiri_din_copil%C4%83rie",
+      "authorEvidenceUrl": "https://ro.wikisource.org/wiki/Autor:Ion_Creang%C4%83",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The Romanian Wikisource author page identifies Ion Creangă as having died on 31 December 1889 and explicitly marks his works public domain; it links to the full autobiographical novel Amintiri din copilărie. The underlying work is long within Brazil's 70-years-after-death term. Exact page/revision and transcription license must be pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

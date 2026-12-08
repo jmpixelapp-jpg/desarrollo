@@ -267,6 +267,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
   const ids = new Set<string>();
   const works = new Set<string>();
   const sourceLanguages = new Set<string>();
+  const languageCounts: Record<string, number> = {};
   const taskCounts: Record<string, number> = Object.fromEntries(TASKS.map(task => [task, 0]));
   const labelCounts: Record<string, number> = { "signal-present": 0, "signal-absent": 0 };
   const licenseCounts: Record<string, number> = {};
@@ -309,6 +310,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
     ids.add(record.sourceRecordId);
     works.add(assignment.workId);
     sourceLanguages.add(record.baseLanguage);
+    languageCounts[record.baseLanguage] = (languageCounts[record.baseLanguage] ?? 0) + 1;
     licenseCounts[record.license] = (licenseCounts[record.license] ?? 0) + 1;
     splitCounts[assignment.split] = (splitCounts[assignment.split] ?? 0) + 1;
     const attributionText = record.creator + ", " + record.title + " — Wikisource (" + record.sourceUrl +
@@ -416,7 +418,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
             sequenceOffset: assignment.sequenceBaseOffset + span.offset
           },
           provenance: {
-            origin: "external-corpus", sourceId: record.sourceRecordId, workId: assignment.workId,
+            origin: "external-corpus", sourceId: WIKISOURCE_DATASET_ID, workId: assignment.workId,
             release: record.datasetVersion, licenseId: record.license, rightsVerified: true,
             rightsEvidenceUrl: record.wikisource.rightsReview.evidenceUrl,
             jurisdiction: WIKISOURCE_JURISDICTION,
@@ -445,8 +447,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
     tasks: Object.freeze(taskCounts),
     labels: Object.freeze(labelCounts),
     licenseCounts: Object.freeze(licenseCounts),
-    byLanguage: Object.freeze(Object.fromEntries([...sourceLanguages].sort().map(language =>
-      [language, records.filter(record => record.baseLanguage === language).length]))),
+    byLanguage: Object.freeze(languageCounts),
     splitCounts: Object.freeze(splitCounts),
     annotationQuality: "project-generated-weak-cue-labels-not-human-gold",
     rightsReviewAssurance: "assistant-ai-evidence-review-not-independent-human-or-legal-certification",

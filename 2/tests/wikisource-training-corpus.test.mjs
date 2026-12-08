@@ -497,3 +497,15 @@ test("DATA-148 admite revisión asistida por IA con evidencia por obra sin fingi
     reviewBasis:"not enough", confidence:"medium"
   }, 1), /revisión asistida por IA/u);
 });
+
+test("DATA-151 admite revisión asistida por IA de una edición regional exacta con evidencia", () => {
+  const reviewed = validateRightsReview({
+    status:"approved", reviewMethod:"assistant-ai-evidence-review",
+    jurisdiction:"United States", reviewerReference:"assistant-ai", reviewedAt:"2026-12-08",
+    evidenceUrl:"https://en.wikisource.org/wiki/A_sample_work",
+    evidenceReference:"La ficha bibliográfica y la evidencia enlazada identifican la obra, autor y fechas relevantes.",
+    reviewBasis:"Se contrastaron autor, fecha de fallecimiento, fecha de publicación y regla de dominio público aplicable en Estados Unidos. La fuente de la obra coincide con la edición declarada y no hay datos contradictorios.",
+    confidence:"high"
+  }, 1);
+  assert.equal(reviewed.assurance, "assistant-ai-reviewed-not-human-or-legal-certification");
+});

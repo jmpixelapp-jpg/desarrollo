@@ -2,7 +2,7 @@
 
 **Fecha:** 7 de diciembre de 2026  
 **Área:** 2 — DATA-30 / corpus auxiliar de entrenamiento supervisado  
-**Estado:** fuente fijada, parser, política, importador y pruebas añadidos; descarga y preparación reales pendientes del job privado de CI.
+**Estado:** fuente fijada, parser, política, importador y pruebas implementados; adquisición real completada en CI #47949116584: 49.176 pares en 19/30 idiomas base. No se ejecutó entrenamiento neuronal.
 
 ## Motivo
 

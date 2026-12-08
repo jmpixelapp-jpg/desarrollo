@@ -135,7 +135,7 @@ async function main(){
  if(trainRows===0) fail("ningún registro de entrenamiento fue adquirido; no se publicará un manifiesto de éxito. Consultas agrupadas completadas: "+queriesCompleted+"/"+groups.length+". Errores por idioma base: "+JSON.stringify(errors));
  const manifest={
   status:"WIKIDATA_CC0_EXACT_LANGUAGE_TAGS_ACQUIRED",
-  source:"Wikidata RDF labels and descriptions",
+  source:"Wikidata RDF labels",
   sourceUrl:ENDPOINT,rightsBasis:"CC0-1.0",rightsEvidence:RIGHTS_URL,
   baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,
   exactTagQueriesCompleted:queriesCompleted,maxLabelsPerExactTag:MAX_LABELS_PER_EXACT_TAG,exactTagsRepresented:exactTags,

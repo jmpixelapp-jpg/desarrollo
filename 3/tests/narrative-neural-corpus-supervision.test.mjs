@@ -100,3 +100,29 @@ test("expands positive memory, causal and coherence cues across major language f
   assert.equal(hasNarrativeWeakSignal("coherence", "No obstante, continuaron; posteriormente volvieron."), true);
   assert.equal(hasNarrativeWeakSignal("coherence", "Тем не менее, они продолжили; впоследствии вернулись."), true);
 });
+
+
+test("stratifies the fixed calibration holdout to recover rare positive narrative tasks", () => {
+  const docs = Array.from({length:10}, (_, index) => ({
+    documentId: "stratified-" + index,
+    sourceId: "stratified-source-" + index,
+    baseLanguage: "en",
+    variantTag: "en",
+    partition: "development",
+    text: index === 0
+      ? "Yesterday Mara remembered the promise because the storm had changed everything."
+      : index === 1
+        ? "However, she returned to the station and found the letter."
+        : "The quiet garden stood beside the old road."
+  }));
+  const first = rebalanceArea2OriginalWritingSplits(docs);
+  const second = rebalanceArea2OriginalWritingSplits(docs);
+  assert.deepEqual(first, second);
+  const calibration = first.filter(document => document.partition === "validation");
+  assert.equal(calibration.length, 2);
+  const calibrationText = calibration.map(document => document.text).join(" ");
+  assert.equal(hasNarrativeWeakSignal("memory", calibrationText), true);
+  assert.equal(hasNarrativeWeakSignal("temporal", calibrationText), true);
+  assert.equal(hasNarrativeWeakSignal("causal", calibrationText), true);
+  assert.equal(first.filter(document => document.partition === "development").length, 8);
+});

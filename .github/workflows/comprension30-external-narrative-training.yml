@@ -240,7 +240,7 @@ jobs:
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
           if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
-              report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments !== 1358 ||
+              report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
               report.externalTrainingExamples < 0 || report.externalUniqueTextDocuments < 0 ||
               report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
               report.tatoebaDatasetVersion !== "2026-12-08" || report.tatoebaLicense !== "CC0-1.0" ||

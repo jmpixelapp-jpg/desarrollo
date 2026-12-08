@@ -520,11 +520,14 @@ export class NarrativeNeuralSequenceEngine {
         artifact.training.variants.includes(variant), "Par idioma/variante no admitido en checkpoint: "+pair);
     }
     const h=artifact.hiddenSize,t=artifact.tokenSize;
-    invariant(Array.isArray(artifact.inputWeights)&&artifact.inputWeights.length===h&&artifact.inputWeights.every(r=>r.length===t&&r.every(Number.isFinite)),
+    // Reject finite-but-extreme checkpoint values too: they can overflow dot products
+    // and turn softmax probabilities into NaN during inference.
+    const boundedWeight=(value:number)=>Number.isFinite(value)&&Math.abs(value)<=1_000_000;
+    invariant(Array.isArray(artifact.inputWeights)&&artifact.inputWeights.length===h&&artifact.inputWeights.every(r=>r.length===t&&r.every(boundedWeight)),
       "Pesos de entrada inválidos.");
-    invariant(Array.isArray(artifact.recurrentWeights)&&artifact.recurrentWeights.length===h&&artifact.recurrentWeights.every(r=>r.length===h&&r.every(Number.isFinite)),
+    invariant(Array.isArray(artifact.recurrentWeights)&&artifact.recurrentWeights.length===h&&artifact.recurrentWeights.every(r=>r.length===h&&r.every(boundedWeight)),
       "Pesos recurrentes inválidos.");
-    invariant(Array.isArray(artifact.recurrentBias)&&artifact.recurrentBias.length===h&&artifact.recurrentBias.every(Number.isFinite),"Sesgos recurrentes inválidos.");
+    invariant(Array.isArray(artifact.recurrentBias)&&artifact.recurrentBias.length===h&&artifact.recurrentBias.every(boundedWeight),"Sesgos recurrentes inválidos.");
     const expectedHeadTasks=[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort();
     invariant(artifact.heads&&typeof artifact.heads==="object"&&
       JSON.stringify(Object.keys(artifact.heads).sort())===JSON.stringify(expectedHeadTasks),

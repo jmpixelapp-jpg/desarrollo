@@ -31,8 +31,12 @@ function makeRecord(sourceRecordId, pageId, revisionId, text) {
       workLicenseEvidenceUrl: rightsUrl, transcriptionLicense: "cc0-1.0",
       transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
       rightsReview: {
-        status: "approved", jurisdiction: "Brazil", reviewerReference: "fixture-rights-reviewer",
-        reviewedAt: "2026-12-06", evidenceUrl: rightsUrl, evidenceReference: "fixture-work-review"
+        status: "approved", reviewMethod: "assistant-ai-evidence-review",
+        assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+        jurisdiction: "Brazil", reviewerReference: "assistant-ai",
+        reviewedAt: "2026-12-06", evidenceUrl: rightsUrl, evidenceReference: "fixture-work-review",
+        reviewBasis: "AI-reviewed the exact historical work, its author, publication evidence, and the Brazilian public-domain term; the source page and work evidence are recorded separately.",
+        confidence: "high"
       },
       reviewedSourcePin: {
         expectedPageId: pageId, expectedRevisionId: revisionId,
@@ -60,8 +64,11 @@ function manifestFor(records) {
     })),
     privacyReviews: [{
       workId: "the-old-bridge", status: "approved",
-      reviewerReference: "fixture-privacy-reviewer", reviewedAt: "2026-12-06",
-      evidenceUrl: rightsUrl, method: "fixture-human-privacy-review"
+      reviewerReference: "assistant-ai", reviewedAt: "2026-12-06",
+      evidenceUrl: rightsUrl, method: "assistant-ai-privacy-evidence-review",
+      assurance: "assistant-ai-reviewed-not-human-or-legal-certification",
+      reviewBasis: "AI reviewed the complete source work for personal contact information and sensitive private details; the automated email and telephone screen is an additional control.",
+      confidence: "high"
     }]
   };
 }
@@ -95,6 +102,10 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   assert.ok(layers.some(layer=>layer.layer==="underlying-work"&&layer.rightsReview?.status==="approved"));
   assert.ok(prepared.examples.every(item=>item.continuity.continuityId==="the-old-bridge"));
   assert.equal(prepared.report.annotationQuality,"project-generated-weak-cue-labels-not-human-gold");
+  assert.equal(prepared.report.privacy.humanReview,"not-required");
+  assert.equal(prepared.examples[0].rightsManifest.rightsLayers.find(layer=>layer.layer==="underlying-work").rightsReview.method,
+    "DATA-148-assistant-ai-evidence-review");
+  assert.equal(prepared.examples[0].rightsManifest.privacyReview.reviewerReference,"assistant-ai");
   assert.equal(prepared.report.sourceRecords,records.length);
   assert.doesNotMatch(JSON.stringify(prepared.report),/Mara remembered/u);
 });
@@ -102,7 +113,7 @@ test("rejects unreviewed work rights, a changed revision pin and a bad content h
   const valid=makeRecord("page-1",100,200,narrative);
   const noRights=makeRecord("page-2",101,201,narrative);
   noRights.wikisource.rightsReview.status="pending";
-  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([valid,noRights],manifestFor([valid,noRights])),/revisión humana de derechos/u);
+  assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([valid,noRights],manifestFor([valid,noRights])),/revisión asistida por IA de derechos/u);
   const wrongPin=makeRecord("page-3",102,202,narrative);
   wrongPin.wikisource.reviewedSourcePin.expectedRevisionId=999;
   assert.throws(()=>buildNarrativeExternalExamplesFromArea2Wikisource([wrongPin],manifestFor([wrongPin])),/pin de página/u);

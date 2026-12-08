@@ -1,0 +1,50 @@
+name: DATA-30 — private Common Voice v27 CC0 text acquisition
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tags:
+        description: "Exact registered tags; maximum seven datasets per day"
+        required: true
+        type: string
+        default: "he,ko,da,vi,hi"
+      run_id:
+        description: "Private output run identifier"
+        required: true
+        type: string
+        default: "pilot-2026-12-08"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data30-common-voice-private-intake
+  cancel-in-progress: false
+
+jobs:
+  acquire-private-cc0-text:
+    if: ${{ secrets.MDC_API_KEY != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MDC_API_KEY: ${{ secrets.MDC_API_KEY }}
+      TARGET_TAGS: ${{ inputs.target_tags }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+      - name: Install Area 2 dependencies
+        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+      - name: Run private CC0 text-only acquisition and auxiliary training
+        run: node 2/scripts/acquire-common-voice-v27-private-batch.mjs --tags "$TARGET_TAGS" --run-id "$RUN_ID"
+      - name: Publish derived report and model only
+        uses: actions/upload-artifact@v4
+        with:
+          name: data30-common-voice-v27-private-derived-${{ env.RUN_ID }}
+          path: |
+            2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/preparation-report.json
+            2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/character-ngram-profiles.json
+          if-no-files-found: error
+          retention-days: 30

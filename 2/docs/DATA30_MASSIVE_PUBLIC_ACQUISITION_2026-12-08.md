@@ -121,3 +121,19 @@ Resultados comprobados en los logs del job:
 **Cobertura y límites:** 29/97 tags exactos es cobertura de la fuente MASSIVE, no cobertura completa de las 97 variantes. Dos idiomas base (checo y ucraniano) no están representados por MASSIVE. No se infieren sus datos desde otros locales. Tatoeba CC0 sigue siendo una fuente auxiliar separada y sus 20 idiomas base / cero variantes regionales exactas no se suman como cobertura supervisada de intención.
 
 **Siguiente trabajo:** mejorar el clasificador auxiliar sin consultar test durante el ajuste; medir matriz de confusión y rendimiento por locale/clase; adquirir fuentes PD/CC0 con etiquetas y cobertura complementarias para los idiomas ausentes o débiles; mantener la supervisión de intención separada de la supervisión narrativa. En paralelo, continuar el contrato de alimentación narrativa solo con etiquetas respaldadas por evidencia verificable. Los textos externos y el modelo permanecen en staging/artefactos privados del runner; no versionar el corpus ni los datos de entrenamiento.
+
+
+## Reentrenamiento neuronal v4 verificado — 2026-12-08
+
+**Run:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47993190383 — SUCCESS. **Artefacto:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47993190383/artifacts/16137128087.
+
+- MASSIVE 1.1 descargado desde el S3 oficial público, sin API key ni credenciales; 479.109 registros, 29 tags exactos y 28 idiomas base.
+- Particiones preservadas: 333.906 train, 58.957 validation y 86.246 test.
+- Modelo propio `data30-massive-intent-mlp-4`, 10 épocas, mejor checkpoint en época 10. Test no intervino en selección ni calibración.
+- Validation accuracy: 0,425751; test accuracy: 0,434385; test macro-F1: 0,393017.
+- Baseline de clase mayoritaria en test: accuracy 0,070276; macro-F1 0,002226.
+- Checkpoint: 4.068.506 bytes; SHA-256 `cf3e3764d55126cc357219aa7de04853b30269d9b458f3218d520951d163f22c`.
+- Artefacto de Actions: 1.834.077 bytes; SHA-256 `204c28b3d5d5e192ed4ff0e53eae8891c1787705bdb47f18490c0f2c64394e97`.
+- Texto de utterances y anotaciones solo en staging privado efímero; el artefacto contiene informe agregado, modelo propio y atribución CC BY 4.0. No conserva worker IDs ni juicios por anotador.
+
+**Alcance:** clasificador auxiliar de intención. No entrena las ocho tareas narrativas ni prueba comprensión de obras. La cobertura MASSIVE no incluye checo ni ucraniano; sus 29 tags no equivalen a 97 variantes regionales. Siguiente mejora de evaluación: publicar métricas desglosadas por locale y clase sin exponer ejemplos fuente, y adquirir corpus narrativos con derechos revisados para ampliar el feed de ocho tareas.

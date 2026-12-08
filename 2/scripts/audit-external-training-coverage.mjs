@@ -366,7 +366,8 @@ export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
  if (!source || source.verifiedRelease !== "v27.0" || !targetCatalog ||
      !Array.isArray(targetCatalog.targets) || !source.releaseDiscovery ||
      source.releaseDiscovery.release !== "v27.0" ||
-     source.releaseDiscovery.verifiedAt !== "2026-12-03" ||
+     typeof source.releaseDiscovery.verifiedAt !== "string" ||
+     !/^\\d{4}-\\d{2}-\\d{2}$/u.test(source.releaseDiscovery.verifiedAt) ||
      !Array.isArray(source.releaseDiscovery.verifiedPublishedLocales)) {
   fail("la evidencia de publicación Common Voice v27 debe incluir un snapshot de catálogo verificable.");
  }
@@ -377,7 +378,8 @@ export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
       !targetByTag.has(item.languageTag) || seen.has(item.languageTag) ||
       item.baseLanguage !== targetByTag.get(item.languageTag) ||
       item.release !== "v27.0" || item.license !== "CC0-1.0" ||
-      item.imported !== false || item.verifiedAt !== "2026-12-03" ||
+      item.imported !== false || typeof item.verifiedAt !== "string" ||
+      !/^\\d{4}-\\d{2}-\\d{2}$/u.test(item.verifiedAt) ||
       typeof item.title !== "string" || !item.title.trim() ||
       typeof item.evidenceKind !== "string") {
    fail("la evidencia Common Voice v27 contiene una locale duplicada, ajena al catálogo o mal declarada (entrada " + index + ").");
@@ -462,7 +464,7 @@ export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
   };
  });
  return {
-  status: "partial-official-catalog-evidence", release: "v27.0", verifiedAt: "2026-12-03",
+  status: "partial-official-catalog-evidence", release: "v27.0", verifiedAt: source.releaseDiscovery.verifiedAt,
   verifiedPublishedTargetTags: tags, verifiedPublishedTargetTagCount: tags.length,
   verifiedBaseLanguages: baseLanguages, verifiedBaseLanguageCount: baseLanguages.length,
   verifiedRegionalTags: entries.filter(item => item.languageTag !== item.baseLanguage).map(item => item.languageTag).sort(),

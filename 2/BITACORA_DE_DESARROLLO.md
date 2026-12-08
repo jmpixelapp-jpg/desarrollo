@@ -3929,3 +3929,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Cobertura medida en el informe RNN v0.5.0: **30/30 idiomas base y 97/97 tags objetivo** tanto en entrenamiento como en evaluación (100% de presencia de pares exactos). Esta cifra acredita que hay ejemplos por idioma/tag en DATA-77; no acredita comprensión semántica, calidad nativa ni dominio de todas las variantes.
+
+
+## 2026-12-08 — Entrenamiento DATA-148 real y refuerzo de señales multilingües
+
+- La ejecución `48052199331` completó adquisición, manifiesto privado, paquete y entrenamiento RNN v0.5.0 con **6.088 ejemplos externos train-only**, **8 obras**, **8 idiomas** (bn, cs, el, es, hi, ta, uk, vi), 1.940 documentos DATA-77 y cobertura de pares exactos de **30/30 idiomas y 97/97 tags**.
+- En ese primer entrenamiento Wikisource, accuracy de test sobre weak labels: **80,34%**; el macro-F1/balanced accuracy y el recall por clase muestran desequilibrio grave. La recuperación positiva fue 0 en memoria, evento, causalidad y coherencia, por lo que no se declara comprensión fiable.
+- La ejecución `48052667594` amplió el entrenamiento a una búsqueda de tres pesos de clase y tope 50:1. Con 9.744 ejemplos de entrenamiento, 1.496 de calibración y 10.368 de evaluación, accuracy weak-label 71,67%; mejoró el recall positivo de evento, referencia, temporal y coherencia (aprox. 0,51–0,53), pero siguió en 0 para memoria, diálogo y causalidad. La accuracy bruta cae al reforzar la clase minoritaria; se prioriza el balance, no una cifra inflada.
+- Se ampliaron los diccionarios de señales débiles para memoria, causalidad y coherencia en los ocho idiomas del corpus Wikisource y se añadieron pruebas por idioma. Se preservaron señales script sin límites ASCII para CJK y se activó comparación sin distinción de mayúsculas para alfabetos no latinos.
+- Validación del cambio: motor neural y pruebas de calidad de Área 3 pasan en `48053807510` y `48053807463`; la integración de la revisión anterior encontró fixtures Tatoeba/PleIAs obsoletos, corregidos por el colaborador en commits `1139d71c` y `d2a3261c`. La nueva integración está en `48054156274`.
+- La ejecución de reentrenamiento con las señales ampliadas y corpus Wikisource es `48054020392`; está en la etapa de entrenamiento. No atribuir mejora hasta revisar su informe de calibración y holdout.
+- Common Voice v27: catálogo metadata-only verificado con **30/30 idiomas base**, **33/97 tags regionales**; no se descargaron audio/textos ni se leyó contenido. Se mantiene sin claves ni aceptación automatizada de términos.

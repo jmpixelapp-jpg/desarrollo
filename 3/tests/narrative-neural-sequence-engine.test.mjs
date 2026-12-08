@@ -58,6 +58,24 @@ test("trains one original recurrent neural model with eight simultaneous task he
   assert.equal(artifact.training.trainingAccuracyByTask.event.examples,2);
   assert.ok(model.predict("event","La reina abrió la puerta y salió.",0).confidence>0);
 });
+test("calibrates inverse-frequency class-loss exponent and rejects invalid values",()=>{
+  const imbalanced=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:7},(_,index)=>example(task+"-absent-"+index,task,"signal-absent")),
+    example(task+"-present",task,"signal-present")
+  ]);
+  const base={allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4401};
+  const mild=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:0.5}).exportArtifact();
+  const strong=NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:1}).exportArtifact();
+  assert.equal(mild.training.classLossWeightExponent,0.5);
+  assert.equal(strong.training.classLossWeightExponent,1);
+  assert.ok(strong.training.classLossWeights["event:signal-present"]>
+    mild.training.classLossWeights["event:signal-present"]);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:-0.1}),
+    /classLossWeightExponent/u);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(imbalanced,{...base,classLossWeightExponent:2.1}),
+    /classLossWeightExponent/u);
+});
+
 test("evaluates holdout by task, language and variant without reusing training works",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:45});
   const metrics=model.evaluate(holdout);

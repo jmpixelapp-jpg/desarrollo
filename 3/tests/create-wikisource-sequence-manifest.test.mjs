@@ -165,7 +165,7 @@ test("assigns whole Wikisource works to disjoint calibration when every task has
     prior.add(assignment.split);splitsByWork.set(assignment.workId,prior);
   }
   assert.ok([...splitsByWork.values()].every(splits=>splits.size===1));
-  assert.ok(manifest.calibrationSupport.calibrationWorkCount>=10);
+  assert.ok(manifest.calibrationSupport.calibrationWorkCount>=10,JSON.stringify(manifest.calibrationSupport));
   assert.ok(manifest.calibrationSupport.trainWorkCount>=15);
   for(const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]){
     assert.ok(manifest.calibrationSupport.examplesByTaskAndClass[task].present>=10,task+" positive calibration support");

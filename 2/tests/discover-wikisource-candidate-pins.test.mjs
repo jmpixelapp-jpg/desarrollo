@@ -59,6 +59,26 @@ test("the committed discovery queue contains only pending candidates, never appr
   assert.equal(committed.candidates.some(item => ["tr-ask-i-memnu-1900", "id-azab-sengsara-1920", "ar-hayy-ibn-yaqzan-medieval"].includes(item.candidateId)), false);
 });
 
+test("queues Bengali and Tamil low-coverage works without granting acquisition or training approval", async () => {
+  const source = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
+  const committed = JSON.parse(source);
+  const expected = [
+    { candidateId: "bn-borodidi-1922-chapter-one", baseLanguage: "bn", pageTitle: "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/প্রথম পরিচ্ছেদ" },
+    { candidateId: "ta-puthiya-aathichudi-1946", baseLanguage: "ta", pageTitle: "புதிய ஆத்திசூடி" }
+  ];
+  for (const item of expected) {
+    const matches = committed.candidates.filter(candidate => candidate.candidateId === item.candidateId);
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].baseLanguage, item.baseLanguage);
+    assert.equal(matches[0].languageTag, item.baseLanguage);
+    assert.equal(matches[0].pageTitle, item.pageTitle);
+    assert.equal(matches[0].reviewStatus, "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review");
+    assert.equal(matches[0].trainingDecision, "hold-until-exact-page-metadata-and-transcription-license-confirmed");
+    assert.match(matches[0].sourceWorkEvidenceUrl, /^https:\/\//u);
+    assert.match(matches[0].rightsEvidenceUrl, /^https:\/\//u);
+  }
+});
+
 test("builds a constrained bare metadata URL without downloading source text", () => {
   assert.equal(
     buildWikisourceBareMetadataUrl(candidate),

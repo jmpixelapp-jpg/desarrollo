@@ -20,6 +20,7 @@ La restricción global era incorrecta para estas operaciones de solo lectura y c
 3. Los auditores conservan sus validaciones internas: esquema del registro externo, estados de fuente, licencias admitidas, procedencia, tags exactos, integridad, límites de tamaño, rutas privadas y privacidad de los informes.
 4. Reactivada la prueba de solapamiento entre corpus. El fixture agregado de cobertura externa permanece excluido temporalmente porque su distribución detallada Tatoeba corresponde al snapshot 2026-12-03, mientras el registro ya declara la importación 2026-12-08.
 5. Actualizada la prueba de entrypoints para comprobar que las auditorías locales no dependen del hard-stop global.
+6. El workflow de integración Área 2–3 ejecuta ahora el auditor de solapamiento de forma explícita; cuando el runner no dispone de staging privado, informa que no pudo evaluar corpus externos en lugar de declarar cero solapamientos.
 
 ## Límites de seguridad y alcance
 

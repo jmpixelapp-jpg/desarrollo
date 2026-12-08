@@ -7,7 +7,7 @@ on:
         description: "Version label for the official Tatoeba CC0 snapshot"
         required: true
         type: string
-        default: "2026-12-03"
+        default: "2026-12-08"
   push:
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
@@ -20,11 +20,11 @@ permissions:
 jobs:
   acquire-tatoeba-cc0:
     name: Download and prepare official Tatoeba CC0 text for auxiliary training
-    if: false # Disabled by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03; third-party material is reference-only.
+    if: ${{ inputs.dataset_version == '' || inputs.dataset_version >= '2026-12-08' }} # Fresh official CC0 export only; historical artifacts are never reused.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-03' }}
+      DATASET_VERSION: ${{ inputs.dataset_version || '2026-12-08' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

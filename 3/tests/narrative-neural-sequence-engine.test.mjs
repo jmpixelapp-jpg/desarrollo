@@ -52,8 +52,8 @@ const holdout=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
 test("calibrates per-task decision thresholds from calibration only and stores them in checkpoint",()=>{
   const model=NarrativeNeuralSequenceEngine.train(train,{allowSyntheticTestData:true,tokenSize:16,hiddenSize:8,maxTokens:16,epochs:1,seed:4477});
   const calibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
-    ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"signal-absent","calibration","calibration-work-"+task+"-absent-"+index)),
-    ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"signal-present","calibration","calibration-work-"+task+"-present-"+index))
+    ...Array.from({length:6},(_,index)=>example("cal-"+task+"-absent-"+index,task,"class-a","calibration","calibration-work-"+task+"-absent-"+index)),
+    ...Array.from({length:2},(_,index)=>example("cal-"+task+"-present-"+index,task,"class-b","calibration","calibration-work-"+task+"-present-"+index))
   ]).map(x=>({...x,provenance:{...x.provenance,origin:"project-original"}}));
   const calibrated=model.calibrateDecisionThresholds(calibration);
   const thresholds=calibrated.exportArtifact().decisionThresholds;

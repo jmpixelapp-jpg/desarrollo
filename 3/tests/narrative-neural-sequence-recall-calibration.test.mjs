@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,
+  selectNarrativeNeuralRecallAwareThreshold
+} from "../dist/narrative-neural-sequence-engine.js";
+
+test("F2 calibration lowers the threshold to retain minority positive examples",()=>{
+  const rows=[
+    {probability:0.21,positive:true},
+    {probability:0.36,positive:true},
+    {probability:0.20,positive:false},
+    {probability:0.35,positive:false},
+    {probability:0.40,positive:false}
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.equal(NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,2);
+  assert.ok(threshold<=0.21);
+  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
+});
+
+test("one-class calibration keeps the neutral threshold",()=>{
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold([
+    {probability:0.9,positive:true},{probability:0.8,positive:true}
+  ]),0.5);
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold([
+    {probability:0.1,positive:false},{probability:0.2,positive:false}
+  ]),0.5);
+});
+
+test("invalid calibration scores and empty inputs are rejected",()=>{
+  assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([]),/vacía/u);
+  assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([
+    {probability:1.1,positive:true}
+  ]),/inválida/u);
+  assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([
+    {probability:0.2,positive:"yes"}
+  ]),/inválida/u);
+});

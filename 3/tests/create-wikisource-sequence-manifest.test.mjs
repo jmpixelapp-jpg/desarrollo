@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { createWikisourceSequenceManifest } from "../scripts/create-wikisource-sequence-manifest.mjs";
+
+function record(index, text = "A historical narrative passage with characters, dialogue, and a sequence of events.") {
+  return {
+    datasetId: "wikimedia-wikisource",
+    datasetVersion: "2026-12-08-es-cs-uk-wikisource-5-pages",
+    sourceRecordId: "ws-en-page-" + index + "-revision-" + index,
+    documentId: "wikimedia-wikisource-seed-page-" + index,
+    title: "Work title " + index,
+    creator: "Author " + index,
+    baseLanguage: "en",
+    sourceUrl: "https://en.wikisource.org/wiki/Example_" + index,
+    license: "cc-by-sa-4.0",
+    text,
+    textSha256: createHash("sha256").update(text, "utf8").digest("hex"),
+    wikisource: {
+      pageId: 100 + index,
+      revisionId: 200 + index,
+      workLicense: "public-domain",
+      workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/Help:Public_domain",
+      transcriptionLicense: "cc-by-sa-4.0",
+      platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+      reviewedSourcePin: {
+        status: "exact-match",
+        expectedPageId: 100 + index,
+        expectedRevisionId: 200 + index,
+        expectedTranscriptionLicenseId: "cc-by-sa-4.0"
+      },
+      rightsReview: {
+        status: "approved",
+        reviewMethod: "assistant-ai-evidence-review",
+        jurisdiction: "United States; Brazil",
+        evidenceUrl: "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        confidence: "high",
+        reviewBasis: "The exact historical work, edition, author, jurisdiction, and source evidence were reviewed separately under the Brazilian 70-year term.",
+        reviewedAt: "2026-12-08"
+      }
+    }
+  };
+}
+
+test("creates a train-only sequence manifest with per-work privacy reviews and no raw text", () => {
+  const records = [record(1), record(2)];
+  const manifest = createWikisourceSequenceManifest(records, "2026-12-08T12:00:00.000Z");
+  assert.equal(manifest.datasetId, "wikimedia-wikisource");
+  assert.equal(manifest.datasetVersion, records[0].datasetVersion);
+  assert.equal(manifest.records.length, 2);
+  assert.ok(manifest.records.every(item => item.split === "train" && item.sequenceIndex === 0));
+  assert.equal(manifest.privacyReviews.length, 2);
+  assert.ok(manifest.privacyReviews.every(item =>
+    item.status === "approved" &&
+    item.method === "assistant-ai-privacy-evidence-review" &&
+    item.assurance === "assistant-ai-reviewed-not-human-or-legal-certification"
+  ));
+  assert.equal(manifest.annotationStatus, "project-generated-weak-labels-not-human-gold");
+  const serialized = JSON.stringify(manifest);
+  assert.equal(serialized.includes(records[0].text), false);
+  assert.equal(serialized.includes(records[1].text), false);
+});
+
+test("rejects a source record containing a direct email address or phone number", () => {
+  assert.throws(() => createWikisourceSequenceManifest([
+    record(1, "Historical text with contact person at reader@example.org and additional narrative context."),
+    record(2)
+  ]), /correo o teléfono directo/u);
+  assert.throws(() => createWikisourceSequenceManifest([
+    record(1, "Historical text lists telephone +1 212 555 0199 in the source passage."),
+    record(2)
+  ]), /correo o teléfono directo/u);
+});
+
+test("rejects checksum mismatches, duplicate source identities, and mixed releases", () => {
+  const checksumMismatch = record(1);
+  checksumMismatch.textSha256 = "0".repeat(64);
+  assert.throws(() => createWikisourceSequenceManifest([checksumMismatch, record(2)]), /checksum/u);
+  const first = record(1);
+  const duplicate = record(2);
+  duplicate.sourceRecordId = first.sourceRecordId;
+  assert.throws(() => createWikisourceSequenceManifest([first, duplicate]), /duplicado/u);
+  const mixed = record(3);
+  mixed.datasetVersion = "another-release";
+  assert.throws(() => createWikisourceSequenceManifest([record(1), mixed]), /más de una versión/u);
+});
+
+test("requires multiple works and a high-confidence per-work rights review", () => {
+  assert.throws(() => createWikisourceSequenceManifest([record(1)]), /entre 2 y 10.000/u);
+  const unreviewed = record(2);
+  unreviewed.wikisource.rightsReview.confidence = "medium";
+  assert.throws(() => createWikisourceSequenceManifest([record(1), unreviewed]), /revisión de derechos/u);
+});
+
+test("groups chapter fragments into one work with ordered continuity and one privacy review", () => {
+  const first = record(1);
+  const second = record(2);
+  first.baseLanguage = "cs";
+  second.baseLanguage = "cs";
+  first.creator = "Božena Němcová";
+  second.creator = "Božena Němcová";
+  first.title = "Babička, capítulo I (edición de Praga de 1924)";
+  second.title = "Babička, capítulo II (edición de Praga de 1924)";
+  const manifest = createWikisourceSequenceManifest([first, second], "2026-12-08");
+  assert.equal(manifest.records[0].workId, manifest.records[1].workId);
+  assert.equal(manifest.privacyReviews.length, 1);
+  assert.equal(manifest.records[0].sequenceIndex, 1);
+  assert.equal(manifest.records[1].sequenceIndex, 2);
+  assert.equal(manifest.records[0].sequenceBaseOffset, 1_000_000_000);
+  assert.equal(manifest.records[1].sequenceBaseOffset, 2_000_000_000);
+});

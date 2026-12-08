@@ -1,0 +1,184 @@
+name: COMPRENSIÓN-30 LitBank + Wikisource external narrative training
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "2/data/external-litbank/**"
+      - "3/scripts/prepare-litbank-neural-package.mjs"
+      - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/tests/**"
+      - ".github/workflows/comprension30-external-narrative-training.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprension30-external-narrative-training
+  cancel-in-progress: false
+
+jobs:
+  acquire-admit-train:
+    name: Admit LitBank and Wikisource, then train eight narrative heads
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Area 2 and Area 3 dependencies
+        run: |
+          npm install --prefix 2 --no-audit --no-fund
+          npm install --prefix 3 --no-audit --no-fund
+
+      - name: Build both areas independently
+        run: |
+          npm run build --prefix 2
+          npm test --prefix 3
+
+      - name: Create private ephemeral Area 2 staging
+        run: |
+          mkdir -p 2/.private-training-corpus
+          chmod 700 2/.private-training-corpus
+
+      - name: Acquire exact pinned Wikisource works after per-work rights review
+        id: acquire
+        if: ${{ hashFiles('2/scripts/prepare-wikisource-training-corpus.mjs', '2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
+        run: |
+          node 2/scripts/prepare-wikisource-training-corpus.mjs \
+            --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
+            --dataset-version 2026-12-08-es-cs-uk-wikisource-5-pages \
+            --min-code-points 120 --delay-ms 1500 --max-pages 5 \
+            > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"
+
+      - name: Verify acquisition counts, exact release, and private raw-text boundary
+        id: verify_acquisition
+        if: ${{ steps.acquire.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, stat } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
+          if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
+          if (report.datasetVersion !== "2026-12-08-es-cs-uk-wikisource-5-pages" || report.pagesPrepared !== 5 || report.languageCount !== 3) throw new Error("Expected five exact pinned page fragments in three base languages");
+          const ccBySaCount = Object.entries(report.licenseCounts ?? {}).reduce((sum,[license,count]) => sum + (String(license).toLowerCase().replace(/[\s_]+/gu,"-") === "cc-by-sa-4.0" ? count : 0),0);
+          if (ccBySaCount !== 5) throw new Error("Expected five CC BY-SA 4.0 transcription layers");
+          if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false || report.privacy?.individualHashesIncluded !== false) throw new Error("Acquisition report contains private source data");
+          const rawPath = "2/.private-training-corpus/" + report.output;
+          const raw = await stat(rawPath);
+          if (raw.size <= 0) throw new Error("Private Area 2 training text is empty");
+          console.log(JSON.stringify({status:report.status,datasetVersion:report.datasetVersion,pagesPrepared:report.pagesPrepared,languageCount:report.languageCount,byLanguage:report.byLanguage,licenseCounts:report.licenseCounts,privateTextBytes:raw.size,rawTextIncludedInReport:false}));
+          await import("node:fs/promises").then(({appendFile})=>appendFile(process.env.GITHUB_ENV,"COMPRENSION30_AREA2_RAW="+rawPath+"\n"));
+          NODE
+
+      - name: Create train-only sequence manifest and per-work contact privacy screens
+        id: sequence_manifest
+        if: ${{ steps.verify_acquisition.outcome == 'success' }}
+        run: |
+          node 3/scripts/create-wikisource-sequence-manifest.mjs \
+            "$COMPRENSION30_AREA2_RAW" \
+            "2/.private-training-corpus/comprension30-wikisource-sequence-manifest.json" \
+            "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-sequence-report.json", "utf8"));
+          if (report.status !== "sequence-manifest-ready-for-rights-reviewed-adapter" || report.sourceRecords !== 5 || report.works !== 3 || report.assignmentsBySplit.train !== 5 || report.worksBySplit.train !== 3 || report.rawTextIncluded !== false || report.privacyScreen.directIdentifiersDetected !== 0) throw new Error("Sequence manifest did not pass per-work checks");
+          console.log(JSON.stringify(report));
+          NODE
+
+      - name: Build the rights-reviewed COMPRENSIÓN-30 weak-label package outside the repository
+        id: external_package
+        if: ${{ steps.sequence_manifest.outcome == 'success' }}
+        run: |
+          node 3/scripts/prepare-narrative-neural-external-package.mjs \
+            "$COMPRENSION30_AREA2_RAW" \
+            "2/.private-training-corpus/comprension30-wikisource-sequence-manifest.json" \
+            "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl" \
+            "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-wikisource-adapter-report.json", "utf8"));
+          if (report.status !== "area2-wikisource-narrative-package-prepared" || report.sourceRecords !== 5 || report.works !== 3 || report.examples <= 0) throw new Error("Area 2→3 adapter did not prepare the expected external package");
+          if (report.annotationQuality !== "project-generated-weak-cue-labels-not-human-gold" || report.privacy?.directIdentifiersDetected !== 0) throw new Error("External annotations/privacy status is not explicit");
+          for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) if (!report.tasks?.[task]) throw new Error("External package missing task " + task);
+          console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examples:report.examples,tasks:report.tasks,labels:report.labels,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
+          NODE
+
+      - name: Prepare private LitBank examples from pinned CC BY 4.0 annotations
+        id: litbank
+        if: ${{ steps.external_package.outcome == 'success' }}
+        run: |
+          node 3/scripts/prepare-litbank-neural-package.mjs --output "$RUNNER_TEMP/comprension30-litbank-training.jsonl"
+          test -s "$RUNNER_TEMP/comprension30-litbank-training.jsonl"
+
+      - name: Combine LitBank and Wikisource train-only packages without publishing source text
+        id: combine
+        if: ${{ steps.litbank.outcome == 'success' }}
+        run: |
+          cat "$RUNNER_TEMP/comprension30-litbank-training.jsonl" "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl" > "$RUNNER_TEMP/comprension30-combined-external-package.jsonl"
+          test -s "$RUNNER_TEMP/comprension30-combined-external-package.jsonl"
+
+      - name: Train and evaluate the integrated own RNN with DATA-77 plus external train-only examples
+        id: train
+        if: ${{ steps.combine.outcome == 'success' }}
+        env:
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-combined-external-package.jsonl
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
+        run: node 3/scripts/train-narrative-neural-multitask.mjs
+
+      - name: Verify combined external source rights, train-only split and weak-label metrics
+        if: ${{ steps.train.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
+          if (report.externalExamples <= 298 || report.externalSourceCount !== 2 || report.externalWorkCount !== 4 || report.externalEvaluationExamples !== 0) throw new Error("Expected both separately admitted sources and four train-only works");
+          if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External examples must remain train-only");
+          if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training cannot claim human gold or production readiness");
+          const sources = report.externalSourceManifests ?? [];
+          const litbank = sources.find(source => source.sourceId === "litbank");
+          const wikisource = sources.find(source => source.sourceId === "wikimedia-wikisource");
+          if (!litbank || !wikisource || sources.length !== 4) throw new Error("Expected per-work manifests for one LitBank and three Wikisource works");
+          if (litbank.textLicenseId !== "CC-BY-4.0" || litbank.annotationLicenseId !== "CC-BY-4.0" || litbank.attributionRequired !== true) throw new Error("LitBank CC BY 4.0 attribution manifest missing");
+          if (wikisource.textLicenseId !== "CC-BY-SA-4.0" || wikisource.attributionRequired !== true || !wikisource.attributionText?.includes("creativecommons.org/licenses/by-sa/4.0/")) throw new Error("Wikisource CC BY-SA 4.0 attribution/share-alike manifest missing");
+          if (report.trainingCoverage?.languages !== 30 || report.trainingCoverage?.variants !== 97) throw new Error("Training coverage accounting changed unexpectedly");
+          for (const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]) {
+            const positive = report.evaluationByTaskWeakLabels?.[task]?.byLabel?.["signal-present"];
+            if (!positive || !Number.isFinite(positive.recall) || !Number.isFinite(positive.support)) throw new Error("Missing weak-label positive-recall metrics for " + task);
+            console.log(task + " weak-label positive recall=" + positive.recall + " support=" + positive.support + " predicted=" + positive.predicted);
+          }
+          console.log(JSON.stringify({modelVersion:report.modelVersion,externalExamples:report.externalExamples,externalSourceCount:report.externalSourceCount,externalWorkCount:report.externalWorkCount,externalExamplesByTask:report.externalExamplesByTask,externalExamplesBySplit:report.externalExamplesBySplit,trainingExamples:report.trainingExamples,calibrationExamples:report.calibrationExamples,evaluationExamples:report.evaluationExamples,trainingCoverage:report.trainingCoverage,selectedHyperparameters:report.selectedHyperparameters,evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,goldEvaluation:report.goldEvaluation,productionEligible:report.productionEligible}));
+          NODE
+
+      - name: Publish privacy-safe aggregate training report only
+        if: ${{ steps.train.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-external-narrative-training-report
+          path: ${{ runner.temp }}/comprension30-private-artifacts/comprension30-neural-training-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Delete private source text, derived package, manifest, and checkpoint
+        if: ${{ always() }}
+        run: |
+          rm -rf 2/.private-training-corpus
+          rm -f "$RUNNER_TEMP/comprension30-wikisource-external-package.jsonl"
+          rm -f "$RUNNER_TEMP/comprension30-litbank-training.jsonl"
+          rm -f "$RUNNER_TEMP/comprension30-combined-external-package.jsonl"
+          rm -f "$RUNNER_TEMP/comprension30-wikisource-sequence-report.json"
+          rm -f "$RUNNER_TEMP/comprension30-wikisource-adapter-report.json"
+          rm -rf "$RUNNER_TEMP/comprension30-private-artifacts"

@@ -240,6 +240,43 @@ async function writePrivate(path, content) {
   await writeFile(absolute, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
 }
 
+/**
+ * Encodes every token from each source document and splits long sequences into
+ * bounded, ordered chunks. No suffix is discarded; chunk IDs retain the source
+ * document ID and remain unique inside the train/evaluation partition.
+ */
+export function encodeNeuralTokenDocuments(documents, tokenizer, tokenToId, maxSequenceTokens = 512) {
+  if (!Array.isArray(documents)) throw new TypeError("documents debe ser una lista.");
+  if (!(tokenToId instanceof Map)) throw new TypeError("tokenToId debe ser un Map.");
+  if (!Number.isSafeInteger(maxSequenceTokens) || maxSequenceTokens < 1 || maxSequenceTokens > 512) {
+    throw new RangeError("maxSequenceTokens debe estar entre 1 y 512.");
+  }
+  const result = [];
+  const seenChunkIds = new Set();
+  for (const document of documents) {
+    if (!document || typeof document.documentId !== "string" || !document.documentId ||
+        typeof document.text !== "string" || !document.text.trim()) {
+      throw new TypeError("Cada documento requiere documentId y text no vacíos.");
+    }
+    const tokenIds = encodeBytePairTokens(tokenizer, document.text)
+      .map(token => tokenToId.get(token) ?? 2);
+    if (tokenIds.length === 0) throw new Error("La tokenización produjo una secuencia vacía.");
+    for (let offset = 0, chunkIndex = 0; offset < tokenIds.length; offset += maxSequenceTokens, chunkIndex += 1) {
+      const chunkId = tokenIds.length <= maxSequenceTokens
+        ? document.documentId
+        : document.documentId + "::chunk-" + chunkIndex;
+      if (chunkId.length > 256) throw new RangeError("El ID de documento más el sufijo de segmento supera 256 caracteres.");
+      if (seenChunkIds.has(chunkId)) throw new Error("ID de segmento duplicado durante la tokenización.");
+      seenChunkIds.add(chunkId);
+      result.push(Object.freeze({
+        documentId: chunkId,
+        tokenIds: Object.freeze(tokenIds.slice(offset, offset + maxSequenceTokens))
+      }));
+    }
+  }
+  return Object.freeze(result);
+}
+
 export async function trainNeuralModelsFromPreparedRecords(records, {
   catalog,
   maxDocumentsPerLanguage = 300,
@@ -272,12 +309,8 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
     });
     const rnnVocabulary = Object.freeze(["<bos>", "<eos>", ...tokenizer.vocabulary]);
     const tokenToId = new Map(rnnVocabulary.map((token, index) => [token, index]));
-    const encodeDocuments = documents => documents.map(document => ({
-      documentId: document.documentId,
-      tokenIds: encodeBytePairTokens(tokenizer, document.text)
-        .map(token => tokenToId.get(token) ?? 2)
-        .slice(0, 512)
-    }));
+    const encodeDocuments = documents =>
+      encodeNeuralTokenDocuments(documents, tokenizer, tokenToId);
     const rnnModel = trainNeuralRecurrentLanguageModel({
       corpusId: datasetId + "-" + datasetVersion + "-" + plan.languageTag + "-rnn",
       corpusVersion: datasetVersion,

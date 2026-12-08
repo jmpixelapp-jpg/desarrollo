@@ -16,6 +16,18 @@ Se corrigió `discover-common-voice-v27-locales.mjs`:
 
 El workflow público de catálogo Common Voice no requiere la clave de descarga: consulta únicamente metadatos del catálogo de Mozilla Data Collective. La adquisición del texto CC0 es un workflow distinto y sí requiere credenciales; no se ha activado ni se debe simular que ocurrió.
 
+## Resultado de catálogo público verificado
+
+El workflow metadata-only terminó correctamente en el run `48047123014`:
+- 514 filas de catálogo inspeccionadas.
+- 33 conjuntos candidatos CC0 v27.0.
+- 30/30 idiomas base presentes en el catálogo.
+- 33/97 tags exactos presentes.
+- 64 tags objetivo ausentes en el catálogo consultado.
+- Ningún archivo de corpus fue descargado y ningún texto/audio fue leído.
+
+La evidencia corresponde únicamente a metadatos de disponibilidad de conjuntos por idioma; no demuestra cantidad de frases descargables ni entrenamiento. Los 33 tags incluyen bases exactas y locales como `nb-NO`, `nn-NO`, `sv-SE`, `zh-CN`, `zh-HK` y `zh-TW`. La adquisición de archivos de Common Voice sigue separada y requiere su mecanismo de acceso; no se usaron claves ni se intentó eludirlo.
+
 ## Candidatos externos para idiomas de baja cobertura
 
 La exploración pública identificó posibles obras para ampliar la cola de revisión, todavía no adquiridas ni incorporadas a DATA-30:

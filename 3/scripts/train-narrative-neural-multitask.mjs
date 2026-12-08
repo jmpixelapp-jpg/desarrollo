@@ -171,6 +171,30 @@ const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   calibrationPositive:calibrationSupported.filter(x=>x.task===task&&x.label==="signal-present").length,
   evaluationPositive:evaluationSupported.filter(x=>x.task===task&&x.label==="signal-present").length
 }]));
+const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap(task=>{
+  const pairs=[...new Set([...training,...calibrationSupported,...evaluationSupported]
+    .filter(example=>example.task===task)
+    .map(example=>example.language+"/"+example.variant))].sort();
+  return pairs.map(pair=>{
+    const [language,variant]=pair.split("/");
+    const summarize=rows=>{
+      const selected=rows.filter(example=>example.task===task&&example.language===language&&example.variant===variant);
+      return {
+        total:selected.length,
+        positive:selected.filter(example=>example.label==="signal-present").length,
+        negative:selected.filter(example=>example.label==="signal-absent").length
+      };
+    };
+    return [task+"/"+pair,{
+      training:summarize(trainingForModel),
+      calibration:summarize(calibrationSupported),
+      evaluation:summarize(evaluationSupported)
+    }];
+  });
+}));
+const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
+  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
+]));
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
@@ -192,14 +216,15 @@ const report={
     annotationMethod:x.annotationProvenance.method
   }])).values()],
   externalAdmissionReport,
-  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; train-only original-text weak-evidence windows; calibration/test remain document-level and unchanged",
+  documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-and-weak-positive-stratified-development-validation-v3; train-only original-text weak-evidence windows; test remains document-level and unchanged",
   trainingDocuments:new Set(trainingForModel.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
-  positiveClassSupportByTask,calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
+  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
+  calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",

@@ -91,7 +91,32 @@ test("preserves all rare positive labels before filling the per-work/task cap wi
     });
   }
   const selected = capExternalExamplesByWorkTask(examples, 24);
-  assert.equal(selected.length, 24);
+  assert.equal(selected.length, 12);
   assert.equal(selected.filter(example => example.label === "signal-present").length, 3);
-  assert.equal(selected.filter(example => example.label === "signal-absent").length, 21);
+  assert.equal(selected.filter(example => example.label === "signal-absent").length, 9);
+});
+
+
+test("caps global weak negatives at three per positive while retaining every sampled positive",()=>{
+  const examples=[];
+  const add=(workId,positive,negative)=>{
+    for(let i=0;i<positive;i++)examples.push({
+      id:workId+":p:"+i,task:"memory",label:"signal-present",
+      provenance:{workId},continuity:{sequenceIndex:0,sequenceOffset:i}
+    });
+    for(let i=0;i<negative;i++)examples.push({
+      id:workId+":n:"+i,task:"memory",label:"signal-absent",
+      provenance:{workId},continuity:{sequenceIndex:0,sequenceOffset:100+i}
+    });
+  };
+  add("work-a",2,30);
+  add("work-b",10,30);
+  add("work-c",0,30);
+  const selected=capExternalExamplesByWorkTask(examples,24);
+  const positives=selected.filter(x=>x.label==="signal-present").length;
+  const negatives=selected.filter(x=>x.label==="signal-absent").length;
+  assert.equal(positives,12);
+  assert.equal(negatives,36);
+  assert.ok(negatives<=positives*3);
+  assert.equal(selected.length,48);
 });

@@ -62,7 +62,7 @@ export function validateWikisourceSeedManifest(manifest) {
       Number.isSafeInteger(page.expectedRevisionId) && page.expectedRevisionId > 0,
       "faltan pins pageId/revisionId en la entrada " + (index + 1) + ".");
     invariant(typeof page.expectedTranscriptionLicenseId === "string" &&
-      /^[a-z0-9-]{5,40}$/u.test(page.expectedTranscriptionLicenseId),
+      /^[a-z0-9.-]{5,40}$/u.test(page.expectedTranscriptionLicenseId),
       "falta licencia de transcripción esperada en la entrada " + (index + 1) + ".");
     invariant(page.workLicense === "public-domain" && isHttps(page.workLicenseEvidenceUrl),
       "falta evidencia HTTPS de dominio público de la obra en la entrada " + (index + 1) + ".");

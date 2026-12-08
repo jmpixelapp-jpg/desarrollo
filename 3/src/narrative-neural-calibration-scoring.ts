@@ -8,9 +8,17 @@ export interface NarrativeNeuralCalibrationMetrics {
     readonly accuracy: number;
     readonly macroF1: number;
     readonly balancedAccuracy: number;
+    readonly byLabel?: Readonly<Record<string, {
+      readonly support: number;
+      readonly precision: number;
+      readonly recall: number;
+    }>>;
   }>>;
 }
 export interface NarrativeNeuralCalibrationScore {
+  readonly macroTaskPositiveF1: number;
+  readonly macroTaskPositiveF2: number;
+  readonly macroTaskPositiveRecall: number;
   readonly macroTaskBalancedAccuracy: number;
   readonly macroTaskBalancedF1: number;
   readonly macroTaskF1: number;
@@ -22,10 +30,9 @@ export interface NarrativeNeuralCalibrationScore {
 }
 
 /**
- * Select checkpoints by class-balanced performance, not raw accuracy.
- * The harmonic mean of macro balanced accuracy and macro-F1 is primary;
- * macro balanced accuracy, macro-F1, macro task accuracy and micro accuracy
- * are deterministic tie-breakers in that order.
+ * Select checkpoints by positive-class F2 and recall before aggregate accuracy.
+ * This directly penalizes the all-negative collapse on sparse narrative tasks;
+ * class-balanced F1 and accuracy remain deterministic secondary criteria.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics
@@ -41,6 +48,9 @@ export function scoreNarrativeNeuralCalibration(
   let accuracySum = 0;
   let balancedAccuracySum = 0;
   let macroF1Sum = 0;
+  let positiveF1Sum = 0;
+  let positiveF2Sum = 0;
+  let positiveRecallSum = 0;
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
     const item = metrics.byTask[task];
     if (!item || !Number.isSafeInteger(item.examples) || item.examples < 1 ||
@@ -52,12 +62,25 @@ export function scoreNarrativeNeuralCalibration(
     taskScores[task] = item.accuracy;
     taskBalancedAccuracy[task] = item.balancedAccuracy;
     taskMacroF1[task] = item.macroF1;
+    const positive = item.byLabel?.["signal-present"];
+    const precision = positive && Number.isFinite(positive.precision) ? positive.precision : 0;
+    const recall = positive && Number.isFinite(positive.recall) ? positive.recall : 0;
+    if (positive && (!Number.isSafeInteger(positive.support) || positive.support < 0 ||
+        precision < 0 || precision > 1 || recall < 0 || recall > 1)) {
+      throw new RangeError("Métricas positivas inválidas para la cabeza " + task + ".");
+    }
+    positiveRecallSum += recall;
+    positiveF1Sum += precision + recall === 0 ? 0 : 2 * precision * recall / (precision + recall);
+    positiveF2Sum += precision * 4 + recall === 0 ? 0 : 5 * precision * recall / (4 * precision + recall);
     accuracySum += item.accuracy;
     balancedAccuracySum += item.balancedAccuracy;
     macroF1Sum += item.macroF1;
   }
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
+    macroTaskPositiveF1: positiveF1Sum / taskCount,
+    macroTaskPositiveF2: positiveF2Sum / taskCount,
+    macroTaskPositiveRecall: positiveRecallSum / taskCount,
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,
     macroTaskBalancedF1: (balancedAccuracySum + macroF1Sum) === 0 ? 0 :
       (2 * (balancedAccuracySum / taskCount) * (macroF1Sum / taskCount)) /
@@ -76,7 +99,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["macroTaskPositiveF1", "macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

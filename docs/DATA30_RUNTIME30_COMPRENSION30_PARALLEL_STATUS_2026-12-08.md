@@ -10,8 +10,8 @@ Continuar en paralelo la adquisición/preparación de corpus autorizados (DATA-3
 |---|---|---|
 | Área 3 — calidad literaria | Éxito | Run 47962780729, commit `5cffdb02e4f637b6d7a098a20b833441ecf03078` |
 | Integración Área 2 → Área 3 | Éxito | Run 47962780711 terminó correctamente |
-| Integración transversal 1–2–3 | Run anterior cancelado tras completar suites y 34 pruebas de integración; sustituido por nueva ejecución | Run 47962780809 cancelado; 34/34 pruebas de integración aprobadas en sus logs. Nueva ejecución #47963465224 activa en commit `5e5dcb8` |
-| Integración Área 2 → Área 3 | En curso | Run #47963465169, commit `5e5dcb8` |
+| Integración transversal 1–2–3 | En curso; suites de las tres áreas aprobadas hasta el inicio de la limpieza final | Run #47963465224, commit `5e5dcb8`: compilación y auditorías de Áreas 1 y 2, suites unitarias de Áreas 1 y 2 y auditoría de 30 idiomas/97 variantes terminaron `success`; suite de Área 3 y pruebas reales transversales completadas en el job, pero el job seguía `in_progress` durante la limpieza final al consultar |
+| Integración Área 2 → Área 3 | Éxito | Run #47963465169, commit `5e5dcb8`; suites de Área 2 y Área 3, auditorías y pruebas reales de integración completadas con `success`; `fail 0` en las suites consultadas |
 | Entrenamiento multitarea COMPRENSIÓN-30 | Éxito técnico con weak labels; sin corpus externo | Run #47963465091: 2.985 pruebas aprobadas; 3.656 ejemplos train, 1.496 calibración, 10.368 evaluación, `externalExamples=0`; informe publicado |
 | Adquisición y entrenamiento privado RUNTIME-30 | Éxito en rama de trabajo; main aún requiere verificación | Run 47959191464, rama `work/runtime30-add-portuguese-public-domain-work-2026-12-07`, commit `6d5890d` |
 
@@ -35,14 +35,14 @@ El run #47960493717 sigue apareciendo `in_progress` sin actualización posterior
 
 La ejecución #47960712393 acabó en `failure` con la matriz macOS cancelada; los jobs Ubuntu y Windows y el preflight de TypeScript terminaron `success`. La causa del estado global requiere revisar el detalle del run, no atribuirla a un error de adquisición.
 
-- La integración Área 2 → Área 3 más reciente (#47962780711) terminó correctamente; su éxito valida contratos/pruebas, no acredita adquisición externa nueva.
+- La integración Área 2 → Área 3 más reciente (#47963465169) terminó correctamente: las suites unitarias de Área 2 y Área 3 y las pruebas reales Área 2 → Área 3 reportaron `success` y `fail 0`. Su éxito valida contratos y comportamiento probado, no acredita adquisición externa nueva.
 - Las pruebas sintéticas y las auditorías de contratos no se contabilizan como corpus real ni como comprensión demostrada.
 
 ## Evidencia que todavía falta
 
 - La ejecución privada RUNTIME-30 #47960493717 continúa reportada `in_progress` desde 01:12 UTC, sin actualización posterior y con `BlobNotFound` al recuperar logs. No se puede confirmar progreso ni resultado final.
-- El workflow transversal #47962780809 fue cancelado por GitHub después de que los logs registraran suites de Área 1 y Área 2 aprobadas y 34/34 pruebas reales de integración aprobadas. No se marca como éxito global. Una nueva ejecución #47963465224 está activa en el commit `5e5dcb8`.
-- La integración Área 2 → Área 3 #47963465169 está activa.
+- El workflow transversal #47962780809 fue cancelado por GitHub después de que los logs registraran suites de Área 1 y Área 2 aprobadas y 34/34 pruebas reales de integración aprobadas. No se marca como éxito global. La nueva ejecución #47963465224 permanece `in_progress` en el commit `5e5dcb8`. Al consultar, las suites unitarias de Áreas 1 y 2 y las auditorías de 30 idiomas/97 variantes estaban aprobadas; la suite de Área 3 ya había avanzado a limpieza final. La conclusión global todavía no estaba disponible.
+- La integración Área 2 → Área 3 #47963465169 finalizó `success` el 2026-12-08 01:34:56 UTC.
 - COMPRENSIÓN-30 #47963465091 terminó su entrenamiento multitarea con 3.656 ejemplos de train, 1.496 de calibración y 10.368 de evaluación; el informe declara `externalExamples=0`. Es un entrenamiento técnico con weak labels, no entrenamiento con corpus externo autorizado ni gold humano. El workflow aprobó 2.985 pruebas y publicó un informe agregado.
 - El run #47959191464 sigue siendo la evidencia de entrenamiento externo real: 144 fuentes en 30 idiomas base, pero ocurrió en una rama de trabajo. No prueba que los pesos/modelo estén integrados en `main`.
 - No existe persistencia durable del checkpoint ni recuperación incremental verificada; faltan los tres secretos del almacén privado cifrado.
@@ -57,7 +57,17 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 
 1. Configurar los tres secretos del almacén privado cifrado y ejecutar pull → entrenamiento → push → pull de verificación, sin exponer claves ni checkpoints.
 2. Integrar el entrenamiento real exitoso desde la rama de trabajo mediante PR revisada, sin sobrescribir cambios ajenos.
-3. Diagnosticar el run #47960493717 estancado y comprobar la nueva integración transversal #47963465224 y Área 2→3 #47963465169.
+3. Diagnosticar el run #47960493717 estancado; esperar la conclusión formal de #47963465224, cuya suite principal había completado las pruebas y estaba en limpieza final.
 4. Incorporar corpus externo autorizado y validación independiente gold a COMPRENSIÓN-30; completar métricas por idioma y particiones separadas para las 97 variantes.
 5. Resolver la persistencia con los secretos de almacenamiento configurados por el propietario y verificar pull → entrenamiento → push → pull.
 6. Mantener corpus reales, sintéticos, weak-label y gold humano separados; documentar cada resultado medido.
+
+
+## Actualización de seguimiento — 2026-12-08 01:37 UTC
+
+- #47963465169: `completed / success`; la suite de Área 2→3 terminó sin fallos y la auditoría de 30 idiomas/97 variantes pasó. Esto no equivale a 97 modelos entrenados independientemente.
+- #47963465224: al último sondeo, seguía `in_progress`; el único job había completado compilaciones, auditorías y suites de Áreas 1 y 2, y había avanzado por la suite de Área 3 hasta la limpieza final. El estado de la ejecución no se declara exitoso hasta que GitHub publique `completed / success`.
+- #47960493717: permanece `in_progress` desde 01:12 UTC; el endpoint de logs devuelve `BlobNotFound`. Se mantiene sin cancelar ni reiniciar porque no existe evidencia concluyente de fallo.
+- COMPRENSIÓN-30 #47963465091: el artefacto `comprension30-neural-training-report` (7.940 bytes) está disponible hasta 2026-12-22; el informe sigue declarando `externalExamples=0`, por lo que sus métricas pertenecen a weak labels y no a corpus externo.
+- La rama de entrenamiento RUNTIME-30 tiene 44 commits exclusivos y está 52 commits detrás de `main`; no se fusiona automáticamente. Requiere una PR de integración revisada por su divergencia.
+- Esta actualización solo modifica esta bitácora en la PR documental #509; no modifica `2/` ni datos privados.

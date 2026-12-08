@@ -1,3 +1,14 @@
+## DATA-188 — contrato de alimentación neuronal verificable (8 de diciembre de 2026)
+
+- Añadido `scripts/export-neural-training-feed.mjs` para validar y exportar anotaciones narrativas ya existentes al contrato `NarrativeNeuralExample`.
+- Añadidas pruebas de evidencia exacta, catálogo 30/97, fuga por obra, datos sintéticos, tareas e IDs.
+- Se mantiene la salida privada bajo `2/.private-training-corpus/`; no se crean etiquetas ni se declara entrenamiento ejecutado.
+- Rama: `feature/data30-neural-feed-contract-20261208`; commits: `f0f2848`, `3279f00`, `feab7c2`, `325e6e9`.
+- CI de contrato: [run 48042384099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48042384099), pendiente de resultado.
+- Ficha: [DATA-188](docs/DATA_188_NEURAL_TRAINING_FEED_CONTRACT.md).
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

@@ -83,3 +83,16 @@ Métricas verificadas del snapshot 2026-12-08:
 - Holdout de identificación de idioma: 8.651 casos; 8.509 correctos; accuracy 0,983586. Es un baseline de identificación superficial de idioma, no comprensión ni entrenamiento neuronal.
 
 Tatoeba CC0 y MASSIVE se mantienen como fuentes auxiliares distintas: Tatoeba aporta frases sin etiquetas narrativas; MASSIVE aporta etiquetas de intención/slots/escenario.
+
+
+## Entrenamiento neuronal auxiliar: primera medición y corrección
+
+La primera ejecución de la cabeza neuronal MLP con 333.906 ejemplos reales terminó correctamente, pero la evaluación no fue suficiente para considerarla utilizable:
+- validation: accuracy 0,3292; macro-F1 0,2050 (58.957 ejemplos).
+- test reservado: accuracy 0,3335; macro-F1 0,2087 (86.246 ejemplos).
+
+**Diagnóstico:** la vectorización inicial tomaba los primeros 16 n-gramas distintos y representaba principalmente el prefijo de cada utterance, ignorando buena parte de las frases. No se promueve ese checkpoint como modelo válido.
+
+**Corrección implementada:** ahora la extracción cuenta n-gramas a lo largo de toda la utterance, selecciona las características más frecuentes, usa 24 características, embedding de 24 dimensiones y capa oculta de 48 neuronas. Se amplía a tres épocas con selección/early stopping únicamente sobre validation; test permanece reservado y se evalúa una sola vez después de seleccionar el checkpoint. La nueva versión se identifica como `data30-massive-intent-mlp-2`.
+
+La siguiente ejecución debe demostrar una mejora real en validation y test. Si no mejora, se mantiene como experimento fallido y se continúa ajustando sin promocionarlo. El modelo sigue limitado a clasificación auxiliar de intención; no es COMPRENSIÓN-30.

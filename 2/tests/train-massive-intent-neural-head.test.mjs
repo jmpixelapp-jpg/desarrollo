@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
+import { applySampleWeightToSoftmaxGradient, correctClassWeightedProbabilities, deriveClassWeights, deriveLocaleSampleWeights, extractCharacterFeatures } from "../scripts/train-massive-intent-neural-head.mjs";
 
 test("character feature extraction is deterministic, bounded and Unicode-aware", () => {
   const a = extractCharacterFeatures("¿Dónde está la estación?", { vocabSize: 1024, maxFeatures: 12 });
@@ -71,4 +71,19 @@ test("posterior correction rejects invalid class weights and exponents", () => {
   assert.throws(() => correctClassWeightedProbabilities(
     ["class-a", "class-b"], new Float32Array([0.5, 0.5]), { "class-a": 1, "class-b": 1 }, 2
   ), /parámetros de corrección/u);
+});
+
+
+test("locale balancing gives greater contribution to underrepresented locales", () => {
+  const weights = deriveLocaleSampleWeights([1000, 100, 10]);
+  assert.equal(weights.length, 3);
+  assert.ok(weights.every(value => Number.isFinite(value) && value > 0 && value <= 4));
+  assert.ok(weights[2] > weights[1] && weights[1] > weights[0]);
+  assert.ok(Math.abs(weights.reduce((sum, value) => sum + value, 0) / weights.length - 1) < 1e-12);
+  assert.deepEqual(weights, deriveLocaleSampleWeights([1000, 100, 10]));
+});
+
+test("locale balancing rejects missing and zero locale support", () => {
+  assert.throws(() => deriveLocaleSampleWeights([]), /conteos por locale/u);
+  assert.throws(() => deriveLocaleSampleWeights([20, 0]), /conteos por locale/u);
 });

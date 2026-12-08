@@ -1,3 +1,10 @@
+## 2026-12-08 — cierre del diagnóstico F2 y discriminación
+
+- El run `48068754240` pasó suite completa, entrenamiento DATA-77, verificación de procedencia, publicación del reporte agregado y limpieza privada.
+- Lift de precisión positiva en test frente a la prevalencia base: character +0,5 pp; memory −0,2 pp; event ≈0 pp; dialogue 0 pp; reference +6,4 pp; temporal 0 pp; causal 0 pp; coherence +1,8 pp. La mayoría de cabezas no separan positivos de negativos; reference es la única con lift claro.
+- En calibration, precision lift: character +2,1 pp; memory +0,1 pp; event +0,4 pp; dialogue 0 pp; reference +5,4 pp; temporal 0 pp; causal 0 pp; coherence +1,2 pp. F2 produce recall alto al precio de casi clasificar todo como positivo. El informe ahora muestra recall, precision, prevalencia y lift por tarea para que no se confunda recall con comprensión.
+- Estado: 8 cabezas entrenadas desde cero e integradas en el flujo de evaluación; **ninguna certificada para producción**. No existe gold humano independiente suficiente, no hay corpus narrativo externo admitido en esta ejecución y la cobertura 30/97 sigue siendo solo presencia de ejemplos.
+
 ## 2026-12-08 — diagnóstico de discriminación después de F2 primario
 
 - El run DATA-77 `48067948388` pasó la suite completa y completó entrenamiento, calibración, evaluación, verificación de procedencia, publicación del informe agregado y limpieza del checkpoint privado.

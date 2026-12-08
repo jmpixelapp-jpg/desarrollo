@@ -2,8 +2,8 @@
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
   "datasetVersion": "2026-12-08-es-cervantes-1842-tomo1",
-  "reviewPolicy": "assistant-ai-evidence-review",
-  "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
+  "reviewPolicy": "assistant-ai-candidate-screening-human-approval-required",
+  "reviewAssurance": "candidate-only-not-human-or-legal-approval",
   "pages": [
     {
       "baseLanguage": "es",
@@ -15,7 +15,7 @@
       "workLicense": "public-domain",
       "workLicenseEvidenceUrl": "https://es.wikisource.org/wiki/El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_(1842)/Tomo_I",
       "rightsReview": {
-        "status": "approved",
+        "status": "pending-human-review",
         "reviewMethod": "assistant-ai-evidence-review",
         "jurisdiction": "United States",
         "reviewerReference": "assistant-ai",

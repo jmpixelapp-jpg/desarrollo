@@ -507,3 +507,12 @@ El run 47970444176 terminó con 2.442/2.446 pruebas: los cuatro fallos siguen co
 Se añadió un nuevo endurecimiento en commit aa8bf94a1a1d42ff7602f580b3ca3ed1f9c387a3: se exige igualdad con `canonicalTag` para las etiquetas normales y solo se exceptúan los cuatro alias noruegos expresamente listados. El resolvedor estadístico conserva la búsqueda por etiqueta exacta y perfil base; nunca toma un perfil regional hermano. Nueva tanda CI iniciada para ese commit: entrenamiento run 47970820397, Área 1 run 47970820379 y verificación individual run 47970820430. El run previo de entrenamiento 47970444194 seguía activo en adquisición/entrenamiento al actualizarse; no se cuenta como finalizado.
 
 **Investigación pendiente del fallo de señales:** el log confirma 0 señales para el fixture inglés y ausencia de `profileResolution` para pt-BR, aunque el trainer produce un perfil `languages[]`. El siguiente paso es inspeccionar la ejecución del método de selección del perfil y su objeto de checkpoint con una prueba de diagnóstico dirigida; no se debe forzar evidencia ni debilitar la procedencia para hacer pasar los tests.
+
+
+## 31. Control de ejecuciones y congelación temporal de la rama — 2026-12-08
+
+El run de entrenamiento 47970444194 terminó como `cancelled`, no por un error del trainer: la actualización de código a aa8bf94a1a1d42ff7602f580b3ca3ed1f9c387a3 canceló automáticamente el workflow del commit anterior. Su job había llegado a la fase de adquisición/entrenamiento, pero no completó; no hay artefactos ni métricas nuevas que contabilizar.
+
+La ejecución sustituta 47970820397 está activa sobre aa8bf94a1a1d42ff7602f580b3ca3ed1f9c387a3. En la última consulta se encontraba instalando OCR, antes de verificar allowlist, adquirir corpus y entrenar. Se congela temporalmente la rama de código #505 durante esta ejecución para evitar volver a cancelar el entrenamiento por cambios consecutivos. Las mejoras adicionales se harán después de recopilar el resultado completo y revisar los logs; documentación separada en esta PR no modifica la rama de entrenamiento.
+
+El QA 47970444176 permanece registrado como 2442/2446, cuatro fallos del adaptador especialista; el commit aa8bf94a1a1d42ff7602f580b3ca3ed1f9c387a3 endurece la validación canónica. La nueva suite de este commit debe confirmar el arreglo antes de considerar cerrado el defecto. Las ocho obras Gutenberg siguen verificadas individualmente en run 47970444303 SUCCESS, pero aún no se consideran entrenadas por el run cancelado.

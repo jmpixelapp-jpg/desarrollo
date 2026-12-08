@@ -36,7 +36,7 @@ El registro mantiene `data30InventoryEffect: none` y `productRuntimeIntake: fals
 <details>
 <summary>Execution record</summary>
 
-- Workflow: [48055228147](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48055228147)
+- Workflow: [48055246953](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48055246953)
 - Estado: **success**
 - Archivo oficial: 40,251,390 bytes; SHA-256 `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`
 - Registros aceptados: **479,109**
@@ -49,13 +49,13 @@ El registro mantiene `data30InventoryEffect: none` y `productRuntimeIntake: fals
 - Test por locale: 2,974 ejemplos por locale; accuracy entre 37.49% (ar-SA) y 52.08% (da-DK); macro-F1 entre 31.27% (ta-IN) y 48.00% (da-DK).
 - La validación no contiene soporte para `audio_volume_other`; el test no contiene soporte para `cooking_query`. No se reescribieron los splits originales para ocultar esa limitación.
 - El test no se usó para optimización. El modelo no almacena utterances y no usa worker IDs.
-- Artefacto agregado: ID `16163984309`, incluye informe de adquisición, informe de entrenamiento y modelo, sin publicar el corpus de texto.
+- Artefacto agregado: ID `16165851596`, incluye informe de adquisición, informe de entrenamiento y modelo, sin publicar el corpus de texto.
 
 </details>
 
 La primera ejecución demuestra adquisición y entrenamiento reales de una cabeza auxiliar de clasificación de intenciones. El resultado es un baseline experimental, no una capacidad de comprensión general: 43.44% de accuracy y 39.30% de macro-F1 en 60 clases sigue siendo modesto. No se entrenó una cabeza de slots en esta ejecución.
 
-Una segunda ejecución está en cola para comprobar además la nueva prueba unitaria de cobertura y la aserción final de los 29 locales. No se presenta como un segundo resultado hasta que termine.
+La segunda ejecución, que incorpora la nueva prueba unitaria de cobertura y la aserción final de los 29 locales, también terminó correctamente. Confirmó los mismos recuentos y métricas, y produjo el artefacto canónico indicado arriba.
 
 ## Próximo paso
 

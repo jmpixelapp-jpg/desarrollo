@@ -44,7 +44,7 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
 
 test("rejects evaluation leakage into the training split and invalid generation limits", () => {
   assert.throws(() => trainNeuralCharacterLanguageModel([{ ...training[0], split: "test" }]), /Partición/u);
-  const model = trainNeuralCharacterLanguageModel(training, { maxVocabulary: 64, maxSamples: 200, epochs: 1 });
+  const model = trainNeuralCharacterLanguageModel(training, { maxVocabulary: 64, maxSamples: 400, epochs: 1 });
   assert.throws(() => generateNeuralCharacterText(model, "", { maxCharacters: 0 }), /maxCharacters/u);
   assert.throws(() => evaluateNeuralCharacterLanguageModel(model, []), /documentos/u);
 });

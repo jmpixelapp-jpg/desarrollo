@@ -35,25 +35,51 @@ jobs:
         run: |
           mkdir -p .private-training-corpus
           chmod 700 .private-training-corpus
-      - name: Verify exact public MediaWiki metadata and pinned revision
+      - name: Download exact public MediaWiki revision with curl
         shell: bash
         run: |
           set -euo pipefail
-          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 45 -L -sS -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} bytes=%{size_download}\n" "https://es.wikisource.org/w/api.php?action=query&format=json&formatversion=2&titles=El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_%281842%29%2FTomo_I&prop=info%7Crevisions&inprop=url&rvprop=ids%7Ctimestamp&rvlimit=1&meta=siteinfo&siprop=general%7Crightsinfo"
+          PAGE_PATH="El%20ingenioso%20hidalgo%20Don%20Quijote%20de%20la%20Mancha%20%281842%29%2FTomo%20I"
+          curl --retry 3 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 60 -L -sS -o /tmp/wikisource-bare.json -w "metadata_http=%{http_code} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/page/${PAGE_PATH}/bare"
+          curl --retry 3 --retry-all-errors --retry-delay 2 --connect-timeout 15 --max-time 90 -L -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
-          const data = JSON.parse(await readFile("/tmp/wikisource-metadata.json", "utf8"));
-          const page = data.query?.pages?.[0];
-          const revision = page?.revisions?.[0];
-          const rights = data.query?.rightsinfo;
-          const result = {pageId:page?.pageid,title:page?.title,revisionId:revision?.revid,timestamp:revision?.timestamp,contentModel:page?.contentmodel,rightsText:rights?.text,rightsUrl:rights?.url};
+          const data = JSON.parse(await readFile("/tmp/wikisource-bare.json", "utf8"));
+          const result = {pageId:data.id,title:data.title,revisionId:data.latest?.id,timestamp:data.latest?.timestamp,contentModel:data.content_model,license:data.license};
           console.log(JSON.stringify(result, null, 2));
-          if (page?.pageid !== 130629 || revision?.revid !== 1264639) throw new Error("Pinned Wikisource page/revision changed; stop for re-review");
-          if (!rights?.url?.includes("creativecommons.org/licenses/by-sa/4.0")) throw new Error("Unexpected transcription license; stop for re-review");
+          if (data.id !== 130629 || data.latest?.id !== 1264639) throw new Error("Pinned Wikisource page/revision changed; stop for re-review");
+          if (!data.license?.url?.includes("creativecommons.org/licenses/by-sa/4.0")) throw new Error("Unexpected transcription license; stop for re-review");
           NODE
-      - name: Acquire exact reviewed Spanish Wikisource revision
+          test -s /tmp/wikisource-revision.html
+      - name: Prepare pinned revision from verified local snapshot
         run: |
-          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 1 > .private-training-corpus/wikisource-report.json
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          import { prepareWikisourceTrainingCorpus } from "./scripts/prepare-wikisource-training-corpus.mjs";
+          import { loadArea2SourceCorpusTargetCatalog } from "./scripts/source-corpus-target-catalog.mjs";
+          const metadata = await readFile("/tmp/wikisource-bare.json", "utf8");
+          const html = await readFile("/tmp/wikisource-revision.html", "utf8");
+          const fetchImpl = async (url) => {
+            const isMetadata = url.endsWith("/bare");
+            const isHtml = url.endsWith("/html");
+            if (!isMetadata && !isHtml) throw new Error("Unexpected Wikisource request URL");
+            const body = isMetadata ? metadata : html;
+            return {
+              ok: true, status: 200, url,
+              headers: { get(name) { return name.toLowerCase() === "content-type" ? (isMetadata ? "application/json" : "text/html; charset=utf-8") : null; } },
+              async text() { return body; }
+            };
+          };
+          const result = await prepareWikisourceTrainingCorpus({
+            manifestPath: "data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json",
+            datasetVersion: "2026-12-08-es-cervantes-1842-tomo1",
+            minCodePoints: 120, delayMs: 0, maxPages: 1,
+            catalog: await loadArea2SourceCorpusTargetCatalog(),
+            fetchImpl
+          });
+          await writeFile(".private-training-corpus/wikisource-report.json", JSON.stringify(result, null, 2) + "\\n", { mode: 0o600 });
+          console.log(JSON.stringify({status:result.status,pagesPrepared:result.pagesPrepared,languageCount:result.languageCount,byLanguage:result.byLanguage,licenseCounts:result.licenseCounts}, null, 2));
+          NODE
       - name: Verify prepared corpus and privacy boundary
         shell: bash
         run: |

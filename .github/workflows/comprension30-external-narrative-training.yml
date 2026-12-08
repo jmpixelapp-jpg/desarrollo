@@ -1,4 +1,4 @@
-name: COMPRENSIÓN-30 Wikisource CC0/PD rights gate
+name: COMPRENSIÓN-30 Wikisource rights gate and neural training
 
 on:
   push:
@@ -6,6 +6,9 @@ on:
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/neural-character-language-model.mjs"
+      - "2/scripts/train-neural-character-language-model.mjs"
+      - "2/tests/neural-character-language-model.test.mjs"
       - "2/tests/wikisource-training-corpus.test.mjs"
       - "2/data/external-training-sources/registry.json"
       - "3/scripts/create-wikisource-sequence-manifest.mjs"
@@ -28,7 +31,7 @@ concurrency:
 
 jobs:
   acquire-admit-train:
-    name: Verify per-work CC0/PD eligibility; acquire and train only if every rights gate passes
+    name: Verify PD/CC0 works and reviewed transcription licenses; acquire and train
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -197,16 +200,56 @@ jobs:
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examplesBeforeCap:report.examplesBeforeCap,examples:report.examples,sampling:report.sampling,tasks:report.tasks,labels:report.labels,contactRedactions:report.privacy.contactRedactions,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
           NODE
 
-      - name: Train the integrated own RNN with DATA-77 plus the rights-reviewed CC0/PD-only train-only package
+      - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
+        id: train_language_model
+        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        env:
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
+        run: node 2/scripts/train-neural-character-language-model.mjs
+
+      - name: Verify generative training and held-out next-character evaluation
+        if: ${{ always() && steps.train_language_model.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
+          if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
+              report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
+              report.externalTrainingExamples <= 0 || report.externalUniqueTextDocuments <= 0 ||
+              report.evaluationDocuments <= 0 || report.trainingLanguages !== 30 ||
+              report.trainingVariants !== 97 || report.evaluation.samples <= 0 ||
+              !Number.isFinite(report.evaluation.perplexity) || report.evaluation.perplexity < 1 ||
+              report.rawTextPublished !== false || report.humanGold !== false || report.productionEligible !== false) {
+            throw new Error("Autoregressive neural model failed provenance, coverage or held-out evaluation checks");
+          }
+          console.log(JSON.stringify({modelVersion:report.modelVersion,architecture:report.architecture,
+            projectOriginalTrainingDocuments:report.projectOriginalTrainingDocuments,
+            externalTrainingExamples:report.externalTrainingExamples,
+            externalUniqueTextDocuments:report.externalUniqueTextDocuments,
+            trainingSamples:report.trainingSamples,trainingLanguages:report.trainingLanguages,
+            trainingVariants:report.trainingVariants,evaluation:report.evaluation,generationChecks:report.generationChecks}));
+          NODE
+
+      - name: Publish privacy-safe generative model report
+        if: ${{ always() && steps.train_language_model.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-neural-character-language-model-report
+          path: ${{ runner.temp }}/comprension30-private-artifacts/comprension30-neural-char-lm-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Train the integrated own RNN with DATA-77 plus rights-reviewed external train-only text
         id: train
-        if: ${{ steps.external_package.outcome == 'success' }}
+        if: ${{ always() && steps.external_package.outcome == 'success' }}
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
         run: node 3/scripts/train-narrative-neural-multitask.mjs
 
       - name: Verify combined external source rights, train-only split and weak-label metrics
-        if: ${{ steps.train.outcome == 'success' }}
+        if: ${{ always() && steps.train.outcome == 'success' }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";

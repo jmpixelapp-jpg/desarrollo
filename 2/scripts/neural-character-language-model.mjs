@@ -1,0 +1,247 @@
+import { randomBytes } from "node:crypto";
+
+const BOS = 0;
+const UNK = 1;
+const EOS = 2;
+
+function assert(condition, message) {
+  if (!condition) throw new TypeError(message);
+}
+function makeRandom(seed) {
+  let state = (seed >>> 0) || 1;
+  return () => {
+    state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
+}
+function softmax(logits) {
+  let max = -Infinity;
+  for (const value of logits) if (value > max) max = value;
+  const result = new Float64Array(logits.length);
+  let total = 0;
+  for (let i = 0; i < logits.length; i += 1) {
+    result[i] = Math.exp(Math.max(-40, logits[i] - max));
+    total += result[i];
+  }
+  for (let i = 0; i < result.length; i += 1) result[i] /= total;
+  return result;
+}
+function validateDocuments(documents, split) {
+  assert(Array.isArray(documents) && documents.length > 0, "Se requieren documentos para el modelo de caracteres.");
+  for (const document of documents) {
+    assert(document && typeof document.text === "string" && document.text.trim().length >= 20,
+      "Documento de lenguaje vacío o demasiado corto.");
+    assert(typeof document.language === "string" && typeof document.variant === "string",
+      "Falta idioma o variante exacta.");
+    if (split) assert(document.split === split, "Partición de documento incorrecta: " + split + ".");
+  }
+}
+function codepoints(text) { return Array.from(text.normalize("NFC")); }
+function buildVocabulary(documents, maximum) {
+  const counts = new Map();
+  for (const document of documents) {
+    for (const character of codepoints(document.text)) counts.set(character, (counts.get(character) ?? 0) + 1);
+  }
+  const ranked = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return ["<BOS>", "<UNK>", "<EOS>", ...ranked.slice(0, maximum - 3).map(([character]) => character)];
+}
+function makeSamples(documents, vocabulary, limit, perDocumentLimit) {
+  const ids = new Map(vocabulary.map((character, index) => [character, index]));
+  const candidates = [];
+  for (const document of documents) {
+    const chars = codepoints(document.text);
+    if (chars.length < 3) continue;
+    const count = Math.min(perDocumentLimit, chars.length + 1);
+    for (let sample = 0; sample < count; sample += 1) {
+      const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
+      const previous2 = position >= 2 ? (ids.get(chars[position - 2]) ?? UNK) : BOS;
+      const previous1 = position >= 1 ? (ids.get(chars[position - 1]) ?? UNK) : BOS;
+      const target = position === chars.length ? EOS : (ids.get(chars[position]) ?? UNK);
+      candidates.push([previous2, previous1, target]);
+    }
+  }
+  if (candidates.length <= limit) return candidates;
+  const selected = [];
+  for (let i = 0; i < limit; i += 1) selected.push(candidates[Math.floor(i * candidates.length / limit)]);
+  return selected;
+}
+function initMatrix(rows, columns, random, scale) {
+  const matrix = new Float64Array(rows * columns);
+  for (let i = 0; i < matrix.length; i += 1) matrix[i] = (random() * 2 - 1) * scale;
+  return matrix;
+}
+function forward(model, previous2, previous1) {
+  const { vocabularySize, embeddingSize, hiddenSize, embeddings, inputWeights, inputBias, outputWeights, outputBias } = model;
+  const hidden = new Float64Array(hiddenSize);
+  const features = new Float64Array(embeddingSize * 2);
+  for (let i = 0; i < embeddingSize; i += 1) {
+    features[i] = embeddings[previous2 * embeddingSize + i];
+    features[embeddingSize + i] = embeddings[previous1 * embeddingSize + i];
+  }
+  for (let h = 0; h < hiddenSize; h += 1) {
+    let sum = inputBias[h];
+    const offset = h * features.length;
+    for (let j = 0; j < features.length; j += 1) sum += inputWeights[offset + j] * features[j];
+    hidden[h] = Math.tanh(sum);
+  }
+  const logits = new Float64Array(vocabularySize);
+  for (let token = 0; token < vocabularySize; token += 1) {
+    let sum = outputBias[token];
+    const offset = token * hiddenSize;
+    for (let h = 0; h < hiddenSize; h += 1) sum += outputWeights[offset + h] * hidden[h];
+    logits[token] = sum;
+  }
+  return { features, hidden, probabilities: softmax(logits) };
+}
+function update(model, sample, learningRate) {
+  const [previous2, previous1, target] = sample;
+  const { features, hidden, probabilities } = forward(model, previous2, previous1);
+  const error = new Float64Array(model.vocabularySize);
+  for (let token = 0; token < model.vocabularySize; token += 1) error[token] = probabilities[token];
+  error[target] -= 1;
+  const hiddenGradient = new Float64Array(model.hiddenSize);
+  let loss = -Math.log(Math.max(1e-12, probabilities[target]));
+  for (let token = 0; token < model.vocabularySize; token += 1) {
+    const gradient = error[token];
+    const offset = token * model.hiddenSize;
+    for (let h = 0; h < model.hiddenSize; h += 1) {
+      hiddenGradient[h] += model.outputWeights[offset + h] * gradient;
+      model.outputWeights[offset + h] -= learningRate * gradient * hidden[h];
+    }
+    model.outputBias[token] -= learningRate * gradient;
+  }
+  const featureGradient = new Float64Array(features.length);
+  for (let h = 0; h < model.hiddenSize; h += 1) {
+    const gradient = Math.max(-5, Math.min(5, hiddenGradient[h] * (1 - hidden[h] * hidden[h])));
+    const offset = h * features.length;
+    for (let j = 0; j < features.length; j += 1) {
+      featureGradient[j] += model.inputWeights[offset + j] * gradient;
+      model.inputWeights[offset + j] -= learningRate * gradient * features[j];
+    }
+    model.inputBias[h] -= learningRate * gradient;
+  }
+  for (let i = 0; i < model.embeddingSize; i += 1) {
+    model.embeddings[previous2 * model.embeddingSize + i] -= learningRate * featureGradient[i];
+    model.embeddings[previous1 * model.embeddingSize + i] -= learningRate * featureGradient[model.embeddingSize + i];
+  }
+  return loss;
+}
+function scoreSamples(model, samples) {
+  let loss = 0, correct = 0, unknownTargets = 0;
+  for (const [previous2, previous1, target] of samples) {
+    const probabilities = forward(model, previous2, previous1).probabilities;
+    let best = 0;
+    for (let i = 1; i < probabilities.length; i += 1) if (probabilities[i] > probabilities[best]) best = i;
+    if (best === target) correct += 1;
+    if (target === UNK) unknownTargets += 1;
+    loss -= Math.log(Math.max(1e-12, probabilities[target]));
+  }
+  const meanLoss = samples.length ? loss / samples.length : 0;
+  return { samples: samples.length, crossEntropy: meanLoss, perplexity: Math.exp(Math.min(20, meanLoss)),
+    nextCharacterAccuracy: samples.length ? correct / samples.length : 0, unknownTargets };
+}
+
+/** Small trainable Elman-style character predictor; autoregressive generation uses its learned next-codepoint distribution. */
+export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {}) {
+  validateDocuments(trainingDocuments, "train");
+  const config = {
+    maxVocabulary: options.maxVocabulary ?? 512,
+    embeddingSize: options.embeddingSize ?? 8,
+    hiddenSize: options.hiddenSize ?? 16,
+    epochs: options.epochs ?? 2,
+    learningRate: options.learningRate ?? 0.035,
+    maxSamples: options.maxSamples ?? 12000,
+    perDocumentLimit: options.perDocumentLimit ?? 96,
+    seed: options.seed ?? 30120826
+  };
+  assert(Number.isSafeInteger(config.maxVocabulary) && config.maxVocabulary >= 32 && config.maxVocabulary <= 2048, "maxVocabulary fuera de rango.");
+  assert(Number.isSafeInteger(config.embeddingSize) && config.embeddingSize >= 4 && config.embeddingSize <= 64, "embeddingSize fuera de rango.");
+  assert(Number.isSafeInteger(config.hiddenSize) && config.hiddenSize >= 8 && config.hiddenSize <= 128, "hiddenSize fuera de rango.");
+  assert(Number.isSafeInteger(config.epochs) && config.epochs >= 1 && config.epochs <= 10, "epochs fuera de rango.");
+  assert(Number.isFinite(config.learningRate) && config.learningRate > 0 && config.learningRate <= 0.2, "learningRate fuera de rango.");
+  assert(Number.isSafeInteger(config.maxSamples) && config.maxSamples >= 100 && config.maxSamples <= 100000, "maxSamples fuera de rango.");
+  const vocabulary = buildVocabulary(trainingDocuments, config.maxVocabulary);
+  const samples = makeSamples(trainingDocuments, vocabulary, config.maxSamples, config.perDocumentLimit);
+  assert(samples.length >= 100, "No hay suficientes contextos de caracteres para entrenar.");
+  const random = makeRandom(config.seed);
+  const model = {
+    format: "comprension30-neural-character-language-model",
+    version: "0.1.0",
+    architecture: "unicode-character-embedding-elman-tanh-softmax-autoregressive-v1",
+    vocabulary,
+    vocabularySize: vocabulary.length,
+    embeddingSize: config.embeddingSize,
+    hiddenSize: config.hiddenSize,
+    embeddings: initMatrix(vocabulary.length, config.embeddingSize, random, 0.08),
+    inputWeights: initMatrix(config.hiddenSize, config.embeddingSize * 2, random, 0.08),
+    inputBias: new Float64Array(config.hiddenSize),
+    outputWeights: initMatrix(vocabulary.length, config.hiddenSize, random, 0.04),
+    outputBias: new Float64Array(vocabulary.length),
+    config,
+    training: { documents: trainingDocuments.length, samples: samples.length, epochs: config.epochs, lossByEpoch: [] }
+  };
+  for (let epoch = 0; epoch < config.epochs; epoch += 1) {
+    // Deterministic Fisher-Yates shuffle keeps runs reproducible.
+    const order = samples.map((_, index) => index);
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    let loss = 0;
+    for (const index of order) loss += update(model, samples[index], config.learningRate);
+    model.training.lossByEpoch.push(loss / samples.length);
+  }
+  model.training.languages = [...new Set(trainingDocuments.map(item => item.language))].sort();
+  model.training.variants = [...new Set(trainingDocuments.map(item => item.variant))].sort();
+  model.training.totalCharacters = trainingDocuments.reduce((sum, item) => sum + codepoints(item.text).length, 0);
+  return model;
+}
+
+export function evaluateNeuralCharacterLanguageModel(model, documents, options = {}) {
+  assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
+  validateDocuments(documents);
+  const samples = makeSamples(documents, model.vocabulary, options.maxSamples ?? 5000, options.perDocumentLimit ?? 96);
+  return scoreSamples(model, samples);
+}
+
+export function generateNeuralCharacterText(model, prompt, options = {}) {
+  assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
+  assert(typeof prompt === "string", "El prompt debe ser texto.");
+  const maxCharacters = options.maxCharacters ?? 240;
+  const temperature = options.temperature ?? 0.85;
+  assert(Number.isSafeInteger(maxCharacters) && maxCharacters >= 1 && maxCharacters <= 2000, "maxCharacters fuera de rango.");
+  assert(Number.isFinite(temperature) && temperature >= 0.1 && temperature <= 2, "temperature fuera de rango.");
+  const ids = new Map(model.vocabulary.map((character, index) => [character, index]));
+  const reverse = model.vocabulary;
+  const chars = codepoints(prompt);
+  let previous2 = chars.length >= 2 ? (ids.get(chars.at(-2)) ?? UNK) : BOS;
+  let previous1 = chars.length >= 1 ? (ids.get(chars.at(-1)) ?? UNK) : BOS;
+  const random = makeRandom(options.seed ?? 30120826);
+  let generated = "";
+  for (let step = 0; step < maxCharacters; step += 1) {
+    const probabilities = forward(model, previous2, previous1).probabilities;
+    const scaled = new Float64Array(probabilities.length);
+    let total = 0;
+    for (let i = 0; i < probabilities.length; i += 1) {
+      scaled[i] = Math.pow(probabilities[i], 1 / temperature);
+      total += scaled[i];
+    }
+    let sample = random() * total, selected = 0;
+    for (let i = 0; i < scaled.length; i += 1) {
+      sample -= scaled[i];
+      if (sample <= 0) { selected = i; break; }
+    }
+    if (selected === EOS) break;
+    const character = reverse[selected] ?? "";
+    if (selected >= 3) generated += character;
+    previous2 = previous1;
+    previous1 = selected;
+  }
+  return prompt + generated;
+}
+
+export function serializeNeuralCharacterLanguageModel(model) {
+  assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
+  return JSON.stringify({ ...model, embeddings: Array.from(model.embeddings), inputWeights: Array.from(model.inputWeights),
+    inputBias: Array.from(model.inputBias), outputWeights: Array.from(model.outputWeights), outputBias: Array.from(model.outputBias) });
+}

@@ -6,6 +6,7 @@
  * origen*destino] y optimiza cabezas softmax por tarea con BPTT-free SGD.
  * No colapsa las relaciones a una señal léxica de presencia.
  */
+import { createHash } from "node:crypto";
 import type {
   NarrativeNeuralRelationPairInput,
   NarrativeNeuralRelationTask
@@ -162,8 +163,8 @@ function workKey(pair: NarrativeNeuralRelationPairInput): string {
   return pair.provenance.workId;
 }
 function workHash(workId: string): string {
-  return hash("work-a:" + workId).toString(16).padStart(8, "0") +
-    hash("work-b:" + Array.from(workId).reverse().join("")).toString(16).padStart(8, "0");
+  // Cryptographic pseudonym: collision-resistant split isolation without storing raw work IDs.
+  return createHash("sha256").update("comprension30-work-id\\0" + workId, "utf8").digest("hex");
 }
 function validateRights(pairs: readonly PairInputWithRights[]): void {
   const external = pairs.filter(pair => pair.provenance.origin === "external-corpus");

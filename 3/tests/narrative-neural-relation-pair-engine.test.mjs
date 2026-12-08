@@ -49,6 +49,8 @@ test("trains three directed relation heads and exposes class-level metrics",()=>
   assert.equal(artifact.version,NARRATIVE_NEURAL_RELATION_MODEL_VERSION);
   assert.equal(artifact.trainingExamples,72);
   assert.equal(artifact.trainingWorkCount,72);
+  assert.ok(artifact.trainingWorkHashes.every(value=>/^[a-f0-9]{64}$/u.test(value)));
+  assert.equal(new Set(artifact.trainingWorkHashes).size,72);
   for(const task of ["causal","temporal","coherence"]) assert.ok(artifact.heads[task]);
   const prediction=engine.predict("causal","La lluvia comenzó.","El camino se mojó.","es","es");
   assert.ok(prediction.alternatives.length===2);

@@ -60,3 +60,20 @@ test("honors a smaller per-document sample budget for large sentence corpora", (
   });
   assert.equal(model.training.samples, 200);
 });
+
+
+test("accepts short authentic sentence-level CC0 examples while rejecting unusable fragments",()=>{
+  const shortSentences=[
+    {text:"Oui.",language:"fr",variant:"fr",split:"train",sampleLimit:2},
+    {text:"是的。",language:"zh",variant:"zh",split:"train",sampleLimit:2},
+    {text:"はい。",language:"ja",variant:"ja",split:"train",sampleLimit:2}
+  ];
+  const model=trainNeuralCharacterLanguageModel(shortSentences,{
+    maxVocabulary:32,embeddingSize:8,hiddenSize:8,epochs:1,maxSamples:100,seed:93
+  });
+  assert.ok(model.training.samples>0);
+  assert.deepEqual(model.training.languages,["fr","ja","zh"]);
+  assert.throws(()=>trainNeuralCharacterLanguageModel([
+    {text:"ab",language:"en",variant:"en",split:"train"}
+  ]),/tres puntos de código/u);
+});

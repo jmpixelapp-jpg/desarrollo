@@ -331,11 +331,12 @@ export function extractWikisourceText(html) {
 
 function assertResponseOrigin(response, expectedOrigin, label) {
   if (!response || response.ok !== true) fail(label + " no respondió satisfactoriamente.");
-  if (typeof response.url === "string" && response.url) {
-    let actual;
-    try { actual = new URL(response.url); } catch { fail(label + " devolvió URL inválida."); }
-    if (actual.origin !== expectedOrigin) fail(label + " redirigió fuera de la edición Wikisource declarada.");
+  if (typeof response.url !== "string" || !response.url) {
+    fail(label + " no declaró la URL final de la respuesta.");
   }
+  let actual;
+  try { actual = new URL(response.url); } catch { fail(label + " devolvió URL inválida."); }
+  if (actual.origin !== expectedOrigin) fail(label + " redirigió fuera de la edición Wikisource declarada.");
 }
 async function readResponseText(response, maxBytes, label) {
   const declared = Number(response.headers?.get?.("content-length"));
@@ -451,7 +452,7 @@ export async function prepareWikisourceTrainingCorpus({
     const metadataResponse = await fetchWikisourceResponse(fetchImpl, apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(30_000)
     }, "metadata");
     assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");
@@ -475,7 +476,7 @@ export async function prepareWikisourceTrainingCorpus({
     const htmlResponse = await fetchWikisourceResponse(fetchImpl, revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
       method: "GET",
       headers: { accept: "text/html", "user-agent": WIKISOURCE_USER_AGENT },
-      redirect: "error",
+      redirect: "follow",
       signal: AbortSignal.timeout(30_000)
     }, "HTML");
     assertResponseOrigin(htmlResponse, origin, "HTML Wikisource");

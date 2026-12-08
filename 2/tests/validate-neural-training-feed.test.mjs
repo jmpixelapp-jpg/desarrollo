@@ -1,13 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { validateNeuralFeedRows, validateNeuralFeedCatalog } from "../scripts/validate-neural-training-feed.mjs";
 
-const languages=["ar","bn","cs","da","de","el","en","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","pt","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"];
-const languageVariants={};
-for(let i=0;i<languages.length;i++){
-  const language=languages[i], count=i<7?4:i<20?3:0;
-  languageVariants[language]=[language,...["US","GB","CA","AU"].slice(0,count).map(region=>language+"-"+region)];
-}
+const canonicalTargets=JSON.parse(await readFile(new URL("../data/source-corpus-intake/target-registry.json",import.meta.url),"utf8"));
+const languageVariants=Object.fromEntries(canonicalTargets.languages.map(item=>[item.baseLanguage,item.targetVariantTags]));
 const catalog={languageVariants};
 const pairs=validateNeuralFeedCatalog(catalog);
 assert.equal(pairs.size,97);

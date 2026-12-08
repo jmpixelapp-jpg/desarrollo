@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   verify-portuguese-gutenberg-work:
-    name: Verify Portuguese, Romanian and Norwegian Gutenberg works without retaining text
+    name: Verify individually allowlisted Gutenberg works without retaining text
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,3 +40,13 @@ jobs:
         run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-ro-povesti-62916
       - name: Acquire and verify exact allowlisted Norwegian work in memory
         run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-no-den-engelske-lods-12844
+      - name: Acquire and verify exact allowlisted Greek work in memory (Papadiamantes)
+        run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-el-o-pentarphanos-35978
+      - name: Acquire and verify exact allowlisted Greek work in memory (Axiotes)
+        run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-el-dihghmata-nea-seira-36300
+      - name: Acquire and verify exact allowlisted Danish work in memory
+        run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-da-stuk-12698
+      - name: Acquire and verify exact allowlisted Swedish work in memory (Runeberg)
+        run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-sv-samlade-arbeten-i-13100
+      - name: Acquire and verify exact allowlisted Swedish work in memory (Strindberg)
+        run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-sv-skarkarlsliv-30079

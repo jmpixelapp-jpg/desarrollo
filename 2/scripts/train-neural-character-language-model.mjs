@@ -124,7 +124,7 @@ if (externalPackagePath) {
 const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 const model = trainNeuralCharacterLanguageModel(trainingDocuments, {
-  maxVocabulary: 512, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
+  maxVocabulary: 2048, embeddingSize: 8, hiddenSize: 16, contextLength: 8, epochs: 2,
   learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
 });
 const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });

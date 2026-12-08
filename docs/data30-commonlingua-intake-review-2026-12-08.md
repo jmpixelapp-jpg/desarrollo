@@ -473,3 +473,12 @@ Se revisaron también los checks de PR #506 y PR #512 para mantener el trabajo p
 - PR #512 (adaptador streaming Japanese-PD): tests del adaptador Parquet SUCCESS; QA RUNTIME-30 Ubuntu/macOS/Windows SUCCESS; corpus preflight SUCCESS; contrato compartido SUCCESS. El adaptador sigue sin descargar el shard grande, sin admitir filas a la allowlist y sin alimentar al trainer. El SHA completo de revisión y la revisión OCR/derechos siguen siendo bloqueantes.
 
 Estas verificaciones paralelas no modifican ni autorizan cambios en la carpeta 2. El foco inmediato continúa siendo terminar la ejecución de entrenamiento de PR #505 y comprobar el nuevo QA de Área 1 con la corrección de abstención del parser.
+
+
+## 27. Segunda corrección de alias regionales y revalidación — 2026-12-08
+
+La suite completa del commit 4c794f816e7e93ab6fd875d42d42abbaf531b52d confirmó que la primera corrección no bastaba: persistieron tres fallos en los casos de preentrenamiento provisional, fallback pt-BR → pt y alias noruegos nb/nn. El hard-stop de perfil regional hermano sí pasó. No se alteraron las expectativas ni se desactivó el control.
+
+Se inspeccionó el flujo y se aplicó una segunda corrección en el mismo archivo `1/src/runtime30-language-specialist-engine.ts`, commit c0381e88451c6ba51317df8fa36db983567b56a1: la secuencia de solicitud se asigna antes de la validación de etiqueta; las etiquetas explícitamente registradas se normalizan mediante `resolveLanguageTag` y se pasa el tag canónico al runtime y a la comparación de perfiles; se conserva el rechazo de cualquier tag no catalogado. Las observaciones de corpus continúan separadas de los resultados del parser y solo se emiten para perfiles exactos o base-language permitidos, nunca desde un perfil regional hermano.
+
+Checks del nuevo commit: QA de Área 1 run 47970025204 está ejecutando type-check/build y después la suite completa; verificación individual Gutenberg run 47970025110 está ejecutando; entrenamiento completo run 47970025267 está en cola. Aún no hay resultados terminales para esta segunda corrección ni para el entrenamiento. La ejecución anterior 47969741026 todavía aparecía en curso en el último sondeo; se comprobará si el sistema de concurrencia la cancela al iniciar la nueva ejecución.

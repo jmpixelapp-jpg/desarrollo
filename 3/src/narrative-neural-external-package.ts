@@ -22,7 +22,7 @@ export interface NarrativeNeuralExternalExample extends NarrativeNeuralExample {
       readonly commercialUse: boolean;
       readonly redistribution: boolean;
     };
-    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string; readonly method: string };
+    readonly privacyReview: { readonly status: "approved"; readonly reviewerReference: string; readonly reviewedAt: string; readonly evidenceUrl: string; readonly method: string; readonly assurance?: string; readonly confidence?: "high" | "medium" | "low"; readonly reviewBasis?: string };
     readonly retention: string;
     readonly accessControl: string;
     readonly attributionRequired: boolean;
@@ -51,6 +51,10 @@ export interface NarrativeNeuralExternalRightsLayer {
     readonly method: string;
     readonly jurisdiction: string;
     readonly evidenceUrl: string;
+    readonly reviewerType?: "human" | "assistant-ai";
+    readonly assurance?: string;
+    readonly confidence?: "high" | "medium" | "low";
+    readonly reviewBasis?: string;
   };
   /** Exact platform metadata pin for a source-issued transcription license. */
   readonly platformVerification?: {

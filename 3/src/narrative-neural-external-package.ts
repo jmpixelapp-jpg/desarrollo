@@ -335,8 +335,10 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     const brazilPublicDomain = !publicDomainClaimed ||
       /\bBrazil\b|\bBR\b/iu.test(manifest.jurisdiction) &&
       underlyingWorkLayers.length === 1 && isPublicDomainLicense(underlyingWorkLayers[0]!.licenseId);
-    const isWikisource = /wikisource/iu.test(manifest.provider) ||
-      /wikisource/iu.test(item.provenance.sourceId);
+    const normalizedProvider = manifest.provider.toLowerCase().replace(/[^a-z0-9]/gu, "");
+    const normalizedSourceId = item.provenance.sourceId.toLowerCase().replace(/[^a-z0-9]/gu, "");
+    const isWikisource = normalizedProvider === "wikisource" ||
+      normalizedSourceId === "wikimediawikisource" || normalizedSourceId.startsWith("wikimediawikisource");
     const wikisourceContentLayers = layers.filter(layer =>
       layer.layer === "text" || layer.layer === "transcription");
     const wikisourceAdmissibleLicense = (licenseId: string): boolean => {
@@ -357,7 +359,7 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
       throw new TypeError("Derechos por capa incompletos o incompatibles en línea " + (index + 1) +
         ": " + JSON.stringify({ layerDiagnostics, textLayerCount: textLayers.length,
           annotationLayerCount: annotationLayers.length, underlyingWorkLayerCount: underlyingWorkLayers.length,
-          representationLayerCount: representationLayers.length, brazilPublicDomain, wikisourceComplete, wikisourceCycleLicenseValid,
+          representationLayerCount: representationLayers.length, brazilPublicDomain, isWikisource, wikisourceComplete, wikisourceCycleLicenseValid,
           attributionRequired, manifestAttributionRequired: manifest.attributionRequired }) + ".");
     }
   }

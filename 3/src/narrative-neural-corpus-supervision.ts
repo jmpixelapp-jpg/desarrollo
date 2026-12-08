@@ -50,6 +50,7 @@ export interface Area2SplitDocument {
   readonly baseLanguage: string;
   readonly variantTag: string;
   readonly partition: string;
+  /** Original project text is inspected only for deterministic weak-label stratification. */
   readonly text?: string;
 }
 function stableSplitRank(value: string): number {
@@ -60,55 +61,10 @@ function stableSplitRank(value: string): number {
   }
   return hash >>> 0;
 }
-function selectCalibrationDocuments<T extends Area2SplitDocument>(
-  groupKey: string,
-  development: readonly T[],
-  calibrationCount: number
-): ReadonlySet<string> {
-  const rank = (document: T) => stableSplitRank(groupKey + ":" + document.sourceId);
-  const ordered = [...development].sort((a,b)=>rank(a)-rank(b));
-  const positiveCounts = new Map<NarrativeNeuralTask,number>();
-  for (const task of TASKS) {
-    positiveCounts.set(task,ordered.filter(document =>
-      typeof document.text === "string" && hasSignal(task,document.text)
-    ).length);
-  }
-  const remainingCounts = new Map(positiveCounts);
-  const calibrationCovered = new Set<NarrativeNeuralTask>();
-  const selected = new Set<string>();
-  for (let slot=0;slot<calibrationCount;slot+=1) {
-    const candidates=ordered.filter(document=>!selected.has(document.documentId));
-    const ranked=candidates.map(document=>{
-      const signals=TASKS.filter(task=>typeof document.text==="string"&&hasSignal(task,document.text!));
-      const safe=signals.every(task=>(positiveCounts.get(task)??0)>=2&&(remainingCounts.get(task)??0)>1);
-      const gain=signals.reduce((sum,task)=>{
-        const count=positiveCounts.get(task)??0;
-        return count>=2&&!calibrationCovered.has(task)?sum+1/count:sum;
-      },0);
-      return {document,signals,safe,gain,rank:rank(document)};
-    }).filter(candidate=>candidate.safe)
-      .sort((a,b)=>b.gain-a.gain||a.rank-b.rank);
-    const fallback=candidates.map(document=>{
-      const signals=TASKS.filter(task=>typeof document.text==="string"&&hasSignal(task,document.text!));
-      const risk=signals.filter(task=>(positiveCounts.get(task)??0)<2||(remainingCounts.get(task)??0)<=1).length;
-      return {document,signals,risk,rank:rank(document)};
-    }).sort((a,b)=>a.risk-b.risk||a.rank-b.rank)[0];
-    const chosen=ranked[0]??fallback;
-    if(!chosen)break;
-    selected.add(chosen.document.documentId);
-    const signals="signals" in chosen?chosen.signals:[];
-    for(const task of signals){
-      const count=remainingCounts.get(task)??0;
-      remainingCounts.set(task,Math.max(0,count-1));
-      if((positiveCounts.get(task)??0)>=2)calibrationCovered.add(task);
-    }
-  }
-  return selected;
-}
 /**
- * Rebalances only original development/validation material by exact
- * language+variant and, when original text is available, weak-positive task
- * evidence. The existing test partition is immutable; every work stays in one split.
+ * Rebalances only the original development/validation material by exact
+ * language+variant. The existing test partition is immutable and never enters
+ * training or calibration. Every source work remains in exactly one split.
  */
 export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument>(
   documents: readonly T[]
@@ -124,7 +80,8 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
         typeof document.sourceId !== "string" || !document.sourceId.trim() ||
         typeof document.baseLanguage !== "string" || !document.baseLanguage.trim() ||
         typeof document.variantTag !== "string" || !document.variantTag.trim() ||
-        !["development", "validation", "test"].includes(document.partition)) {
+        !["development", "validation", "test"].includes(document.partition) ||
+        (document.text !== undefined && typeof document.text !== "string")) {
       throw new TypeError("Documento original o partición inválidos.");
     }
     if (documentIds.has(document.documentId) || sourceIds.has(document.sourceId)) {
@@ -137,26 +94,107 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     group.push(document);
     groups.set(key, group);
   }
-  const assigned = new Map<string, "development" | "validation" | "test">();
+
+  type GroupPlan = { key: string; candidates: T[]; remaining: number };
+  const plans: GroupPlan[] = [];
+  const pool: T[] = [];
   for (const [key, group] of groups) {
-    const development = group.filter(document => document.partition === "development")
-      .sort((a, b) => stableSplitRank(key + ":" + a.sourceId) - stableSplitRank(key + ":" + b.sourceId));
-    const validation = group.filter(document => document.partition === "validation")
-      .sort((a, b) => stableSplitRank(key + ":validation:" + a.sourceId) - stableSplitRank(key + ":validation:" + b.sourceId));
+    const development = group.filter(document => document.partition === "development");
+    const validation = group.filter(document => document.partition === "validation");
     const evaluation = group.filter(document => document.partition === "test");
-    const calibrationCount = development.length >= 5 ? Math.max(1, Math.floor(development.length * 0.2)) : 0;
-    const calibrationIds=selectCalibrationDocuments(key,development,calibrationCount);
-    development.forEach(document => {
-      assigned.set(document.documentId,calibrationIds.has(document.documentId)?"validation":"development");
-    });
-    validation.forEach((document, index) => {
-      assigned.set(document.documentId, index % 2 === 0 ? "development" : "validation");
-    });
-    evaluation.forEach(document => assigned.set(document.documentId, "test"));
+    // Preserve the established per-variant holdout size; only choose *which*
+    // original development/validation works enter calibration.
+    const developmentCalibration = development.length >= 5
+      ? Math.max(1, Math.floor(development.length * 0.2)) : 0;
+    const validationCalibration = Math.floor(validation.length / 2);
+    const candidates = [...development, ...validation].sort((a, b) =>
+      stableSplitRank(key + ":" + a.sourceId) - stableSplitRank(key + ":" + b.sourceId));
+    const remaining = developmentCalibration + validationCalibration;
+    if (remaining > candidates.length || evaluation.length !== group.filter(x => x.partition === "test").length) {
+      throw new RangeError("Cuota de calibración inválida para " + key + ".");
+    }
+    plans.push({ key, candidates, remaining });
+    pool.push(...candidates);
+    for (const document of evaluation) {
+      // Test is immutable and never participates in the calibration selection.
+      void document;
+    }
+  }
+
+  const totalCalibration = plans.reduce((sum, plan) => sum + plan.remaining, 0);
+  if (pool.length === 0 || totalCalibration === 0) {
+    throw new RangeError("Se requieren documentos de desarrollo/calibración para estratificar.");
+  }
+  const totalPositive = Object.fromEntries(TASKS.map(task => [
+    task, pool.filter(document => typeof document.text === "string" && hasSignal(task, document.text)).length
+  ])) as Record<NarrativeNeuralTask, number>;
+  const targetPositive = Object.fromEntries(TASKS.map(task => {
+    const total = totalPositive[task];
+    if (total < 7) return [task, 0]; // Keep very sparse signals in training.
+    const proportional = Math.round(total * totalCalibration / pool.length);
+    // Rare tasks with 7–11 positives get four calibration cases; all supported
+    // tasks retain at least five positive training works where the pool allows.
+    const minimumCalibrationSupport = total >= 12 ? 5 : 4;
+    return [task, Math.min(total - 5, Math.max(minimumCalibrationSupport, proportional))];
+  })) as Record<NarrativeNeuralTask, number>;
+  const selectedPositive = Object.fromEntries(TASKS.map(task => [task, 0])) as Record<NarrativeNeuralTask, number>;
+  const assigned = new Map<string, "development" | "validation">();
+  const selected = new Set<string>();
+
+  // Deterministic iterative stratification: spend calibration slots first on
+  // rare positive narrative signals (memory/causality included), while keeping
+  // exact locale quotas and the entire test partition untouched.
+  while (plans.some(plan => plan.remaining > 0)) {
+    let bestPlan: GroupPlan | undefined;
+    let bestDocument: T | undefined;
+    let bestScore = -1;
+    let bestTie = Number.MAX_SAFE_INTEGER;
+    for (const plan of plans) {
+      if (plan.remaining <= 0) continue;
+      for (const document of plan.candidates) {
+        if (selected.has(document.documentId)) continue;
+        let score = 0;
+        const text = document.text;
+        if (typeof text === "string") {
+          // Never move the last rare positives out of the learning partition:
+          // tasks with fewer than seven positives stay train-only; supported
+          // tasks retain at least five positive training works.
+          const wouldStarveTraining = TASKS.some(task => hasSignal(task, text) &&
+            (totalPositive[task] < 7 || totalPositive[task] - selectedPositive[task] - 1 < 5));
+          if (wouldStarveTraining) continue;
+          for (const task of TASKS) {
+            const target = targetPositive[task];
+            if (target > selectedPositive[task] && hasSignal(task, text)) {
+              score += (target - selectedPositive[task]) / target / Math.sqrt(totalPositive[task]);
+            }
+          }
+        }
+        const tie = stableSplitRank(plan.key + ":calibration:" + document.sourceId);
+        if (score > bestScore + 1e-12 || (Math.abs(score - bestScore) <= 1e-12 && tie < bestTie)) {
+          bestPlan = plan;
+          bestDocument = document;
+          bestScore = score;
+          bestTie = tie;
+        }
+      }
+    }
+    if (!bestPlan || !bestDocument) throw new Error("No se pudo completar la estratificación de calibración.");
+    selected.add(bestDocument.documentId);
+    assigned.set(bestDocument.documentId, "validation");
+    bestPlan.remaining -= 1;
+    if (typeof bestDocument.text === "string") {
+      for (const task of TASKS) if (hasSignal(task, bestDocument.text)) selectedPositive[task] += 1;
+    }
+  }
+
+  for (const plan of plans) {
+    for (const document of plan.candidates) {
+      if (!selected.has(document.documentId)) assigned.set(document.documentId, "development");
+    }
   }
   return Object.freeze(documents.map(document => Object.freeze({
     ...document,
-    partition: assigned.get(document.documentId)!
+    partition: document.partition === "test" ? "test" : assigned.get(document.documentId)!
   })));
 }
 

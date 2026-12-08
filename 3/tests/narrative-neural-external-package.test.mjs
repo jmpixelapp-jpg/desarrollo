@@ -212,6 +212,33 @@ test("admits reviewed LitBank source and keeps StorySparkQA provider aliases exc
 });
 
 
+test("accepts page-specific CC BY-SA 3.0 verification alongside a different wiki default", () => {
+ const value = item("wikisource-page-license-3");
+ value.provenance.licenseId = "CC-BY-SA-3.0";
+ value.rightsManifest.textLicenseId = "CC-BY-SA-3.0";
+ const evidence = {
+  status: "exact-match",
+  method: "page-specific-dc-rights-manually-reviewed",
+  pageId: 1420,
+  revisionId: 3699527,
+  licenseId: "CC-BY-SA-3.0",
+  evidenceUrl: "https://it.wikisource.org/wiki/I_promessi_sposi_(1840)",
+  siteDefaultTranscriptionLicenseId: "cc-by-sa-4.0",
+  siteDefaultLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+ };
+ for (const index of [0, 2]) {
+  const layer = value.rightsManifest.rightsLayers[index];
+  layer.licenseId = "CC-BY-SA-3.0";
+  layer.evidenceUrl = evidence.evidenceUrl;
+  layer.rightsReview = undefined;
+  layer.platformVerification = structuredClone(evidence);
+  layer.shareAlikeRequired = true;
+ }
+ requireAttribution(value, 0, "Alessandro Manzoni, I promessi sposi, source URL, CC BY-SA 3.0");
+ requireAttribution(value, 2, "Alessandro Manzoni, I promessi sposi, source URL, CC BY-SA 3.0");
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([value]).length, 1);
+});
+
 test("requires explicit share-alike tracking for CC BY-SA text layers",()=>{
  const admitted=item("strict-cc-by-sa");
  admitted.provenance.licenseId="CC-BY-SA-4.0";

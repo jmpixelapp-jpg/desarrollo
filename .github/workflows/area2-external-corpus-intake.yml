@@ -1,4 +1,4 @@
-name: Area 2 external CC0 corpus intake
+name: Area 2 licensed external corpus intake
 
 on:
   workflow_dispatch:
@@ -12,9 +12,11 @@ on:
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
       - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/scripts/external-training-source-policy.mjs"
+      - "2/tests/aya-dataset-intake.test.mjs"
       - "2/data/external-training-sources/registry.json"
   pull_request:
-    types: [opened]
+    types: [opened, synchronize]
     paths:
       - ".github/workflows/area2-external-corpus-intake.yml"
       - "2/scripts/acquire-aya-dataset-training.mjs"
@@ -61,7 +63,7 @@ jobs:
 
   acquire-aya-dataset-training:
     name: Acquire and verify pinned Aya Apache-2.0 training records privately
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -73,8 +75,22 @@ jobs:
           node-version: "22"
       - name: Install Area 2 dependencies
         run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
-      - name: Download, verify, prepare and report pinned Aya training rows
+      - name: Download, verify and prepare pinned Aya instruction pairs
         run: npm --prefix 2 run acquire:aya-dataset-training
-      - name: Remove private source and prepared training rows
+      - name: Train private provisional character n-gram profile from prompt/completion pairs
+        run: |
+          npm run train:external-language-profiles --prefix 2 -- \
+            --input 2/.private-training-corpus/aya-dataset/476abc28e9c61b77c600bd5239a3d007c583887d/prepared-instruction-pairs.jsonl \
+            --run-id aya-profile-$GITHUB_RUN_ID
+      - name: Publish aggregate-only Aya training report
+        uses: actions/upload-artifact@v4
+        with:
+          name: area2-aya-profile-training-report-$GITHUB_RUN_ID
+          path: 2/.private-training-corpus/models/aya-profile-$GITHUB_RUN_ID/training-report.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private Aya source, pairs and model weights
         if: always()
-        run: rm -rf 2/.private-training-corpus/aya-dataset
+        run: |
+          rm -rf 2/.private-training-corpus/aya-dataset
+          rm -rf 2/.private-training-corpus/models/aya-profile-$GITHUB_RUN_ID

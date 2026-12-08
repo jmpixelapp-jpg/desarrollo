@@ -47,8 +47,15 @@ jobs:
           if (report.sourceTextDownloaded !== false || report.sourceRevisionHtmlDownloaded !== false || report.trainingAuthorized !== false) {
             throw new Error('Candidate discovery must not download text or authorize training.');
           }
-          if (report.candidateCount !== 10 || report.candidates.length !== 10 || report.languageCount !== 8) {
-            throw new Error('Expected ten Czech/Ukrainian/Bengali/Hindi/Tamil/Arabic/Greek/Vietnamese candidates.');
+          const catalog = JSON.parse(readFileSync('2/data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json', 'utf8'));
+          const expectedByLanguage = {};
+          for (const candidate of catalog.candidates) expectedByLanguage[candidate.baseLanguage] = (expectedByLanguage[candidate.baseLanguage] || 0) + 1;
+          if (report.candidateCount !== catalog.candidates.length || report.candidates.length !== catalog.candidates.length ||
+              report.languageCount !== Object.keys(expectedByLanguage).length) {
+            throw new Error('Candidate counts differ from the reviewed metadata catalog.');
+          }
+          for (const [language, count] of Object.entries(expectedByLanguage)) {
+            if (report.byLanguage?.[language] !== count) throw new Error('Candidate count mismatch for ' + language);
           }
           if (report.candidates.some(item => !Number.isSafeInteger(item.pageId) || !Number.isSafeInteger(item.revisionId))) {
             throw new Error('Every candidate must have exact page and revision pins.');

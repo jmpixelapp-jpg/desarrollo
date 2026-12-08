@@ -8,13 +8,16 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 50 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
 /** F-beta calibration objective; beta=2 explicitly prioritizes positive-class recall. */
 export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
+export const NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT = 10 as const;
+/** Minimum exact-tag support in every task before inference routing is allowed. */
+export const NARRATIVE_NEURAL_MIN_VARIANT_EXAMPLES_PER_TASK = 2 as const;
 
 export interface NarrativeNeuralThresholdCalibrationRow {
   readonly probability: number;
@@ -38,7 +41,8 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   }
   const positives = rows.filter(row => row.positive).length;
   const negatives = rows.length - positives;
-  if (positives === 0 || negatives === 0) return 0.5;
+  if (positives < NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT ||
+      negatives < NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT) return 0.5;
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
   let bestThreshold = 0.5, bestScore = -1, bestMacroF1 = -1, bestBalanced = -1, bestF2 = -1, bestPrecision = -1;
@@ -140,6 +144,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly variants: readonly string[];
   /** Exact trained language/variant pairs; independent sets are not sufficient. */
   readonly languageVariants: readonly string[];
+  /** Exact pair/task counts; observed tags alone never imply inference support. */
+  readonly languageVariantTaskExampleCounts: Readonly<Record<string, Readonly<Record<string, number>>>>;
   readonly provenanceCounts: Readonly<Record<string, number>>;
   readonly sampledExamples: number;
   readonly averageTokenCoverage: number;
@@ -584,6 +590,13 @@ export class NarrativeNeuralSequenceEngine {
       stats.examples+=1;if(matched)stats.correct+=1;stats.accuracy=stats.correct/stats.examples;
       trainingAccuracyByTask[ex.task]=stats;
     }
+    const languageVariants=[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort();
+    const languageVariantTaskExampleCounts=Object.fromEntries(languageVariants.map(pair=>{
+      const [language,variant]=pair.split("/");
+      return [pair,Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>[
+        task,examples.filter(example=>example.language===language&&example.variant===variant&&example.task===task).length
+      ]))];
+    }));
     const report:NarrativeNeuralSequenceTrainingReport={
       architecture:NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE,version:NARRATIVE_NEURAL_SEQUENCE_VERSION,
       continuityGroups:continuityContext.groups,continuityExamples:continuityContext.examples,
@@ -595,7 +608,7 @@ export class NarrativeNeuralSequenceEngine {
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
       variants:[...new Set(examples.map(x=>x.variant))].sort(),
-      languageVariants:[...new Set(examples.map(x=>x.language+"/"+x.variant))].sort(),
+      languageVariants,languageVariantTaskExampleCounts,
       provenanceCounts,sampledExamples,averageTokenCoverage:totalTokens?retainedTokens/totalTokens:1,
       limitations:[
         "Codificador recurrente Elman entrenado con BPTT y contexto dentro de una ventana máxima de tokens.",
@@ -632,6 +645,17 @@ export class NarrativeNeuralSequenceEngine {
       invariant(Array.isArray(allowed)&&allowed.includes(variant)&&artifact.training.languages.includes(language)&&
         artifact.training.variants.includes(variant), "Par idioma/variante no admitido en checkpoint: "+pair);
     }
+    const pairCounts=artifact.training.languageVariantTaskExampleCounts;
+    invariant(pairCounts!==null&&typeof pairCounts==="object"&&!Array.isArray(pairCounts)&&
+      Object.keys(pairCounts).length===artifact.training.languageVariants.length&&
+      artifact.training.languageVariants.every(pair=>{
+        const counts=pairCounts[pair];
+        if(!counts||typeof counts!=="object"||Array.isArray(counts))return false;
+        return NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>{
+          const count=counts[task]??-1;
+          return Number.isSafeInteger(count)&&count>=0;
+        });
+      }),"Conteos de soporte por tarea/variante inválidos.");
     const h=artifact.hiddenSize,t=artifact.tokenSize;
     // Reject finite-but-extreme checkpoint values too: they can overflow dot products
     // and turn softmax probabilities into NaN during inference.
@@ -668,7 +692,11 @@ export class NarrativeNeuralSequenceEngine {
   supportsLanguage(language:string):boolean{return this.#artifact.training.languages.includes(language);}
   supportsVariant(variant:string):boolean{return this.#artifact.training.variants.includes(variant);}
   supportsLanguageVariant(language:string,variant:string):boolean{
-    return this.#artifact.training.languageVariants.includes(language+"/"+variant);
+    const pair=language+"/"+variant;
+    const counts=this.#artifact.training.languageVariantTaskExampleCounts[pair];
+    return this.#artifact.training.languageVariants.includes(pair)&&
+      NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>
+        (counts?.[task]??0)>=NARRATIVE_NEURAL_MIN_VARIANT_EXAMPLES_PER_TASK);
   }
 
   createInitialMemoryState(language:string,variant:string):NarrativeNeuralSequenceMemoryState{

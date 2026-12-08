@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument, selectNarrativeNeuralRecallAwareThreshold, NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -492,9 +492,12 @@ test("retains repeated identical quotations at distinct offsets in narrative ord
   assert.equal(report.meanContinuityDepth,8.5);
 });
 
-test("conditions the shared recurrent state on exact language and variant tags",()=>{
-  const multilingual=train.map((item,index)=>index===0?{...item,variant:"es-MX"}:item);
-  const model=NarrativeNeuralSequenceEngine.train(multilingual,{
+test("conditions the shared recurrent state on exact language and variant tags with minimum per-task support",()=>{
+  const regional=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("mx-"+task+"-a",task,"class-a"),variant:"es-MX"},
+    {...example("mx-"+task+"-b",task,"class-b"),variant:"es-MX"}
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train([...train,...regional],{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7301
   });
   assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
@@ -503,6 +506,19 @@ test("conditions the shared recurrent state on exact language and variant tags",
   const esEs=model.advanceMemory(text,"es","es-ES");
   const esMx=model.advanceMemory(text,"es","es-MX");
   assert.notDeepEqual(esEs.hiddenState,esMx.hiddenState);
+});
+
+test("abstains on a regional variant with only one example per task",()=>{
+  const sparse=NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>({
+    ...example("sparse-mx-"+task,task,"class-a"),variant:"es-MX"
+  }));
+  const model=NarrativeNeuralSequenceEngine.train([...train,...sparse],{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:7302
+  });
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("es","es-MX"),false);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([model],"es","es-MX"),undefined);
+  assert.throws(()=>model.createInitialMemoryState("es","es-MX"),/par idioma\/variante/u);
 });
 
 
@@ -663,4 +679,18 @@ test("threads the exact locale through recurrent memory chunking",()=>{
 test("uses Unicode property escapes in the deterministic fallback when Intl.Segmenter rejects a locale",()=>{
   const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
+});
+
+test("does not fit a fragile decision threshold when either calibration class has fewer than ten examples",()=>{
+  assert.equal(NARRATIVE_NEURAL_CALIBRATION_MIN_CLASS_SUPPORT,10);
+  const lowSupport=[
+    ...Array.from({length:24},()=>({probability:0.1,positive:false})),
+    ...Array.from({length:4},()=>({probability:0.95,positive:true}))
+  ];
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(lowSupport),0.5);
+  const negativeLowSupport=[
+    ...Array.from({length:4},()=>({probability:0.1,positive:false})),
+    ...Array.from({length:24},()=>({probability:0.95,positive:true}))
+  ];
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(negativeLowSupport),0.5);
 });

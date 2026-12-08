@@ -152,3 +152,25 @@ test("writes sequence manifests inside an explicitly configured private runner w
     await rm(privateRoot, { recursive: true, force: true });
   }
 });
+
+
+test("assigns whole Wikisource works to disjoint calibration when every task has positive and negative support",()=>{
+  const positive="Yesterday, Mara remembered the promise because the letter arrived at dawn. — Where are you going? she asked. Their dialogue continued. The old house, also known as the manor, remained silent; however, the door opened.";
+  const negative="A plain wooden table stood beside a blue window in the quiet room.";
+  const records=Array.from({length:30},(_,index)=>record(index+100,index<15?positive+"\n\n"+negative:negative+"\n\n"+negative));
+  const manifest=createWikisourceSequenceManifest(records,"2026-12-08T12:00:00.000Z");
+  const splitsByWork=new Map();
+  for(const assignment of manifest.records){
+    const prior=splitsByWork.get(assignment.workId)??new Set();
+    prior.add(assignment.split);splitsByWork.set(assignment.workId,prior);
+  }
+  assert.ok([...splitsByWork.values()].every(splits=>splits.size===1));
+  assert.ok(manifest.calibrationSupport.calibrationWorkCount>=10,JSON.stringify(manifest.calibrationSupport));
+  assert.ok(manifest.calibrationSupport.trainWorkCount>=15);
+  for(const task of ["character","memory","event","dialogue","reference","temporal","causal","coherence"]){
+    assert.ok(manifest.calibrationSupport.examplesByTaskAndClass[task].present>=10,task+" positive calibration support");
+    assert.ok(manifest.calibrationSupport.examplesByTaskAndClass[task].absent>=10,task+" negative calibration support");
+  }
+  assert.ok(manifest.records.some(assignment=>assignment.split==="calibration"));
+  assert.ok(manifest.records.some(assignment=>assignment.split==="train"));
+});

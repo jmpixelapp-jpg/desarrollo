@@ -7,16 +7,13 @@ import {
 
 test("F2 calibration lowers the threshold to retain minority positive examples",()=>{
   const rows=[
-    {probability:0.21,positive:true},
-    {probability:0.36,positive:true},
-    {probability:0.20,positive:false},
-    {probability:0.35,positive:false},
-    {probability:0.40,positive:false}
+    ...Array.from({length:10},()=>({probability:0.21,positive:true})),
+    ...Array.from({length:10},()=>({probability:0.20,positive:false}))
   ];
   const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
   assert.equal(NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,2);
   assert.ok(threshold<=0.21);
-  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
+  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,10);
 });
 
 test("one-class calibration keeps the neutral threshold",()=>{

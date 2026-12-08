@@ -7,7 +7,7 @@
 
 ## 1. Decisión de admisión
 
-Se admite MOT v1.11 para adquisición privada y entrenamiento auxiliar de DATA-30 bajo **CC BY 4.0**, conservando atribución. La ficha del proyecto y el paper LREC 2022 describen los artículos como material noticioso de Voice of America de dominio público y la colección distribuida bajo CC BY 4.0. La licencia de la colección se conserva como CC BY 4.0 de forma conservadora.
+Se admite MOT v1.11 para adquisición privada y entrenamiento auxiliar de DATA-30 bajo **CC BY 4.0**, conservando atribución. El paper LREC 2022 explica que el contenido original de VOA es de dominio público conforme a 17 U.S.C. §105 y a los términos de uso de VOA; también declara que los documentos no pertenecientes al dominio público fueron filtrados y que se excluyeron mediante métodos automáticos los artículos de Associated Press, AFP y Reuters. El mismo paper declara que la colección se distribuye bajo CC BY 4.0. La licencia de la colección se conserva como CC BY 4.0 de forma conservadora. La implementación de DATA-30 consume únicamente content_type=article, no las páginas de audio, video o foto que también aparecen en el release.
 
 La autorización del propietario para usar fuentes externas está documentada en PROJECT_PERMISSIONS.md y DATA-159. Esta entrada es source-specific: fija release, assets, idiomas, uso, atribución, privacidad y límites. No se reutiliza el código de MOT ni sus herramientas; el importador y entrenador son implementación propia en DATA-30.
 
@@ -20,7 +20,7 @@ Fuentes:
 ## 2. Alcance y exclusiones
 
 - Solo se admiten los 16 assets listados en la allowlist del registro DATA-30.
-- Solo registros JSON con content_type === article; se excluyen foto, audio, video y snippets.
+- Solo registros JSON con content_type === article; se excluyen foto, audio, video y snippets. La revisión de fuente se apoya en la exclusión de material no-PD y de AP/AFP/Reuters descrita por los autores del corpus; DATA-30 no incorpora software de extracción del proyecto MOT.
 - El site_language debe coincidir exactamente con el ISO-639-3 del asset y mapear a un idioma base del catálogo 30. El origen no contiene evidencia regional fiable; no se infieren tags regionales.
 - Se exige URL HTTPS de VOA, título, párrafos, texto útil, tamaño acotado y ausencia de indicadores directos de email/teléfono.
 - Se conserva autor/byline, título, URL, fecha, asset, hash del archivo fuente y atribución al conjunto.
@@ -68,7 +68,7 @@ Lote inicial automático: bn,el,fr,ko,th (671.521.539 bytes comprimidos). Cada i
 
 El primer entrenador conectado es un perfil estadístico de n-gramas de caracteres para superficie/identificación lingüística. Es entrenamiento real con artículos, pero no es un motor neuronal ni una prueba de comprensión narrativa. Los artículos MOT no traen anotaciones de personaje, memoria, evento, diálogo, referencia, temporalidad, causalidad o coherencia; no se inventan etiquetas ni se convierten en gold. El texto largo queda preparado como evidencia de adquisición y como fuente no anotada para futuros objetivos autosupervisados compatibles.
 
-No se afirma cobertura adquirida hasta que el workflow termine y el reporte confirme artículos válidos por idioma. No se infiere cobertura de las 97 variantes desde los 16 idiomas base.
+No se afirma cobertura adquirida hasta que el workflow termine y el reporte confirme artículos válidos por idioma. La allowlist cubre 16 de los 30 idiomas base de DATA-30: bn, zh, el, en, fa, fr, id, ko, pt, ru, es, th, tr, uk, ur y vi. No se infiere cobertura de las 97 variantes desde los 16 idiomas base.
 
 ## 7. Próximos pasos
 

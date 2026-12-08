@@ -107,3 +107,11 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 ### Corrección de estado — ejecución #47960493717
 
 La nota anterior de estado `in_progress`/`BlobNotFound` quedó supersedida cuando el job terminó y GitHub publicó los logs. El estado final es `completed / success`; los logs recuperados confirman adquisición y validación de 141 fuentes, entrenamiento neuronal de 1.220.184 ejemplos y nueve capas especialistas sobre 1.692 documentos. La limitación vigente es la ausencia de persistencia remota, no la ausencia de entrenamiento.
+
+
+## Verificación posterior a la documentación — 2026-12-08 01:41 UTC
+
+- Tras registrar el resultado en `1/ESTADO_Y_PROGRESO.md`, el workflow [#47964549121](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47964549121) terminó `completed / success`.
+- La suite de Área 1 reportó 358 pruebas aprobadas y 0 fallos; las guardas de política/licencias reportaron 9 aprobadas y 0 fallos. No se abrió una nueva ejecución de entrenamiento, por lo que estas pruebas no alteran las métricas del run #47960493717.
+- COMPRENSIÓN-30 conserva el workflow privado externo con gates de handoff DATA-30, privacidad, secuencias y runner privado. La ruta no se activa a partir del simple inventario de fuentes de RUNTIME-30 ni convierte sus checkpoints temporales en paquete narrativo.
+- PR documental #509 permanece abierta y en borrador; el último commit de esta actualización es el que contiene esta bitácora.

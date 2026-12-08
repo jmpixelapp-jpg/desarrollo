@@ -4,10 +4,18 @@ on:
   workflow_dispatch:
     inputs:
       run_external_training:
-        description: Consume the Area 2 rights-reviewed private package and train the original eight-head model
+        description: Consume a rights-reviewed private narrative package and train the original eight-head model
         required: true
-        default: false
+        default: true
         type: boolean
+      source_batch:
+        description: Private source handoff to use for this run
+        required: true
+        default: mcm-cc0-pt-base-v1
+        type: choice
+        options:
+          - area2-private-handoff
+          - mcm-cc0-pt-base-v1
 
 permissions:
   contents: read
@@ -34,6 +42,17 @@ jobs:
         with:
           node-version: 22
 
+      - name: Acquire pinned MCM CC0 Portuguese narratives into private runner storage
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.source_batch == 'mcm-cc0-pt-base-v1' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          fragments="$RUNNER_TEMP/mcm-cc0-pt-base-v1-fragments.jsonl"
+          sequence="$RUNNER_TEMP/mcm-cc0-pt-base-v1-sequence-manifest.json"
+          node 2/scripts/prepare-mcm-cc0-private-fragments.mjs "$fragments" "$sequence"
+          echo "COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH=$fragments" >> "$GITHUB_ENV"
+          echo "COMPRENSION30_SEQUENCE_MANIFEST_PATH=$sequence" >> "$GITHUB_ENV"
+
       - name: Validate the Area 2 private handoff and checkpoint destination
         shell: bash
         run: |
@@ -45,6 +64,55 @@ jobs:
           test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
 
+      - name: Enforce current DATA-413 CC0/public-domain intake before processing source text
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const path = process.env.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH;
+          const raw = await readFile(path, "utf8");
+          const lines = raw.split(/\r?\n/u).filter(line => line.trim());
+          if (!lines.length) throw new Error("DATA-413 intake is empty.");
+          const allowed = new Set(["CC0-1.0", "PUBLIC-DOMAIN", "PUBLIC-DOMAIN-MARK-1.0"]);
+          const normalize = value => String(value ?? "").trim().toUpperCase().replace(/[\s_]+/gu, "-");
+          const excluded = value => /common.?voice|mozilla|lit.?bank|story.?spark.?qa/iu.test(String(value ?? ""));
+          const requiredPermissions = ["download", "storage", "processing", "training", "evaluation", "commercialUse"];
+          let count = 0;
+          for (const [index, line] of lines.entries()) {
+            let record;
+            try { record = JSON.parse(line); } catch { throw new Error("Invalid DATA-413 JSONL row " + (index + 1)); }
+            const manifest = record.rightsManifest ?? {};
+            if (excluded(record.sourceId) || excluded(record.sourceRecordId) || excluded(manifest.provider)) {
+              throw new Error("Explicitly excluded provider in DATA-413 row " + (index + 1));
+            }
+            if (!allowed.has(normalize(record.licenseId)) || !allowed.has(normalize(manifest.textLicenseId))) {
+              throw new Error("Current cycle admits only CC0-1.0 or verified public-domain text in row " + (index + 1));
+            }
+            if (!Array.isArray(manifest.rightsLayers) || !manifest.rightsLayers.length) {
+              throw new Error("Missing per-layer rights manifest in row " + (index + 1));
+            }
+            for (const layer of manifest.rightsLayers) {
+              if (!allowed.has(normalize(layer.licenseId))) {
+                throw new Error("Non-CC0/PD rights layer " + String(layer.layer) + " in row " + (index + 1));
+              }
+              const review = layer.rightsReview;
+              if (review?.status !== "approved" || !review.reviewerReference ||
+                  !/^\\d{4}-\\d{2}-\\d{2}$/u.test(String(review.reviewedAt ?? "")) ||
+                  !review.method || !String(review.jurisdiction ?? "").trim() ||
+                  !String(review.jurisdiction).toLowerCase().includes("brazil") ||
+                  !String(review.evidenceUrl ?? "").startsWith("https://")) {
+                throw new Error("Missing approved Brazil per-layer rights review in row " + (index + 1));
+              }
+              for (const permission of requiredPermissions) {
+                if (layer.permissions?.[permission] !== true) {
+                  throw new Error("Missing " + permission + " permission for " + String(layer.layer) + " in row " + (index + 1));
+                }
+              }
+            }
+            count++;
+          }
+          console.log(JSON.stringify({status:"DATA-413-CC0-PD-preflight-passed",records:count,sourceTextPrinted:false}));
+          NODE
       - name: Install Area 3 dependencies
         working-directory: 3
         run: npm install --no-audit --no-fund
@@ -113,6 +181,12 @@ jobs:
           console.log("Las métricas reflejan concordancia con etiquetas débiles, no gold humano.");
           console.log("El texto fuente y los checkpoints permanecen fuera de artefactos públicos.");
           NODE
+
+      - name: Remove temporary MCM source text and sequence manifest
+        if: always() && inputs.source_batch == 'mcm-cc0-pt-base-v1'
+        shell: bash
+        run: |
+          rm -f -- "$RUNNER_TEMP/mcm-cc0-pt-base-v1-fragments.jsonl" "$RUNNER_TEMP/mcm-cc0-pt-base-v1-sequence-manifest.json"
 
       - name: Remove temporary Area 3 package and adapter report
         if: always()

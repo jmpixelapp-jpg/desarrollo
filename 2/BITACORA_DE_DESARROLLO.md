@@ -3828,3 +3828,19 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Workflow: `.github/workflows/area2-wikisource-public-seed.yml`; manifiesto: `data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json`.
 - Artefacto agregado: [16137492531](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992901091/artifacts/16137492531).
 - Límite: una sola obra `es`; no representa cobertura de 30 idiomas ni de 97 variantes. Próximo paso: adquirir más obras PD/CC0/licenciadas compatibles para idiomas de menor cobertura y mantener el split por obra.
+
+
+## 2026-12-08 — MASSIVE v4, DATA-148 IA y ampliación de Wikisource
+
+- **Entrenamiento real auxiliar MASSIVE 1.1:** run [47993190383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47993190383) SUCCESS. 479.109 registros reales, 29 tags exactos/28 idiomas base; 333.906 train, 58.957 validation y 86.246 test. MLP v4: validation accuracy 0,425751; test accuracy 0,434385; test macro-F1 0,393017. Baseline mayoritario test: accuracy 0,070276 y macro-F1 0,002226. Checkpoint 4.068.506 bytes, SHA-256 `cf3e3764d55126cc357219aa7de04853b30269d9b458f3218d520951d163f22c`. Es clasificador auxiliar de intención, no comprensión narrativa ni entrenamiento de las ocho tareas.
+- **Corrección DATA-148 → COMPRENSIÓN-30:** PR [#544](https://github.com/jmpixelapp-jpg/desarrollo/pull/544) fusionado en main, commit `204ec9268061f7a930fd4ac0f501ccdf6c438c5d`. El adaptador admite revisión IA explícita de derechos, privacidad y tags regionales, con evidencia, jurisdicción, razonamiento y confianza alta; no exige revisores humanos inexistentes ni etiqueta la revisión como humana. La revisión no se presenta como dictamen jurídico ni como certificación de hablante nativo.
+- **Adquisición Wikisource repetida:** run [47994192835](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47994192835) SUCCESS con revisión de la edición de Cervantes fundamentada para Brasil. 47.031 bytes preparados en staging privado; solo informe agregado de 1.517 bytes publicado. Sigue siendo una obra en español; no equivale a cobertura 30/97.
+- **Integración:** run [47994192772](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47994192772) SUCCESS: suite Área 2 2.998/2.998 y pruebas de integración 19/19. Run [47994192722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47994192722) SUCCESS: build y contratos entre Áreas 1–2–3, 34/34 pruebas de contrato.
+- **Nueva ampliación de adquisición:** PR [#545](https://github.com/jmpixelapp-jpg/desarrollo/pull/545) agrega candidatos de capítulos checos de Babička (1924) y ucranianos de Микола Джеря (1926). El script consulta solo metadatos /bare y descubre pageId/revisionId/licencia; no descarga texto, no autoriza entrenamiento y mantiene la revisión IA final pendiente. Los pins exactos y licencias deben validarse en Actions antes de crear manifiestos de adquisición.
+
+### Próximos pasos
+1. Validar CI de PR #545 y ejecutar el descubrimiento de los cuatro pins exactos de cs/uk.
+2. Revisar cada edición y licencia de transcripción; generar manifiestos por obra con derechos y privacidad asistidos por IA, sin certificación humana.
+3. Ampliar fuentes a los demás idiomas base y tags regionales solo con evidencia exacta.
+4. Añadir métricas MASSIVE por locale/clase y ampliar las cabezas auxiliares sin usar MASSIVE como supervisión narrativa.
+5. Alimentar las ocho tareas del motor recurrente solo con paquetes narrativos externos con evidencia y particiones por obra suficientes; no entrenar ni evaluar con fuga entre capítulos de la misma obra.

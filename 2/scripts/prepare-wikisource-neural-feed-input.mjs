@@ -287,11 +287,13 @@ export async function prepareWikisourceNeuralFeedInput(outputPath = resolve(PRIV
     try {
       acquisition = await runWikisourcePinnedPublicSeed({
         manifestPath: DEFAULT_MANIFEST,
-        reportPath: acquisitionReportPath
+        reportPath: acquisitionReportPath,
+        curlImpl: resilientCurl
       });
       break;
     } catch (error) {
-      const stderr = Buffer.isBuffer(error?.stderr) ? error.stderr.toString("utf8") : String(error?.stderr ?? "");\n      const message = [String(error?.message ?? error), stderr].join(" ");
+      const stderr = Buffer.isBuffer(error?.stderr) ? error.stderr.toString("utf8") : String(error?.stderr ?? "");
+      const message = [String(error?.message ?? error), stderr].join(" ");
       const rateLimited = /429|too many requests|rate.?limit/iu.test(message);
       if (!rateLimited || attempt === 2) throw error;
       await rm(resolve(PRIVATE_ROOT, "wikimedia-wikisource"), { recursive: true, force: true });

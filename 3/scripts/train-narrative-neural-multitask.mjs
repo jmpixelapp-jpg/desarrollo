@@ -108,7 +108,7 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // Spend the existing compute budget on class-imbalance experiments rather than
 // confounding epoch count with loss weighting. Every candidate gets four epochs;
 // the calibration partition selects the exponent, never the held-out test.
-const candidateEpochs=[2,2,2];
+const candidateEpochs=[1,1,1];
 const candidateClassLossWeightExponents=[1.0,1.5,2.0];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));

@@ -106,7 +106,7 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
 // Spend the existing compute budget on class-imbalance experiments rather than
-// confounding epoch count with loss weighting. Every candidate gets four epochs;
+// increasing total BPTT operations. Every candidate receives three epochs;
 // the calibration partition selects the exponent, never the held-out test.
 // Keep total BPTT compute fixed while exploring a wider positive-class
 // weighting range; validation selects by macro positive F2/recall first.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   classifyExternalLicense, parseOasst1DatasetRows, prepareExternalTrainingRecords
 } from "../scripts/prepare-external-training-corpus.mjs";
-import { assertArea2ExternalDatasetAllowed } from "../scripts/external-training-source-policy.mjs";
+import { assertArea2ExternalDatasetAllowed, assertArea2Oasst1PreparedRecords } from "../scripts/external-training-source-policy.mjs";
 
 const REVISION = "fdf72ae0827c1cda404aff25b6603abec9e3399b";
 const SOURCE_URL = "https://huggingface.co/datasets/OpenAssistant/oasst1/blob/" +
@@ -84,6 +84,8 @@ test("OASST1 prepared records map only exact source codes and retain pair proven
   assert.equal(prepared.accepted[0].completion, "Start with a small, testable step.");
   assert.equal(prepared.accepted[0].annotationType, "human-reviewed-conversation-pair");
   assert.equal(prepared.accepted[0].preferenceRank, 0);
+  assert.equal(assertArea2Oasst1PreparedRecords(prepared.accepted), true);
+  assert.throws(() => assertArea2Oasst1PreparedRecords([{ ...prepared.accepted[0], message_id: "must-not-persist" }]), /prohibited identifier/u);
   assert.equal(prepared.accepted[0].reviewCount, 3);
   assert.equal(prepared.accepted[0].license, "apache-2.0");
   assert.equal(prepared.accepted[0].attributionRequired, true);

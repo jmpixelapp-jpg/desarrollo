@@ -650,8 +650,11 @@ export class NarrativeNeuralSequenceEngine {
       Object.keys(pairCounts).length===artifact.training.languageVariants.length&&
       artifact.training.languageVariants.every(pair=>{
         const counts=pairCounts[pair];
-        return counts!==null&&typeof counts==="object"&&!Array.isArray(counts)&&
-          NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>{const count=counts[task];return Number.isSafeInteger(count)&&count!>=0;});
+        if(!counts||typeof counts!=="object"||Array.isArray(counts))return false;
+        return NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>{
+          const count=counts[task]??-1;
+          return Number.isSafeInteger(count)&&count>=0;
+        });
       }),"Conteos de soporte por tarea/variante inválidos.");
     const h=artifact.hiddenSize,t=artifact.tokenSize;
     // Reject finite-but-extreme checkpoint values too: they can overflow dot products

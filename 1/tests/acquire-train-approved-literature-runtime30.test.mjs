@@ -149,7 +149,7 @@ test("unlisted, CC-BY, unpinned and generic external-training operations are rej
 });
 test("new Portuguese Gutenberg work is rights-checked and acquired without returning or persisting source text",async()=>{
  const rights="<html><title>A escrava Isaura : romance</title><p>Bernardo Guimarães</p><p>Portuguese</p><p>Public domain in the USA</p></html>";
- const body="*** START OF THE PROJECT GUTENBERG EBOOK A ESCRAVA ISAURA ***\\n"+("Texto público de teste. ".repeat(300))+"\\n*** END OF THE PROJECT GUTENBERG EBOOK A ESCRAVA ISAURA ***";
+ const body="*** START OF THE PROJECT GUTENBERG EBOOK A ESCRAVA ISAURA ***\n"+("Texto público de teste. ".repeat(300))+"\n*** END OF THE PROJECT GUTENBERG EBOOK A ESCRAVA ISAURA ***";
  const payloads=[rights,body];
  let calls=0;
  const fetchImpl=async()=>{

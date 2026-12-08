@@ -19,14 +19,14 @@ function makeWork(id,split,text,options={}) {
   const sourcePath=`books/pt-BR/Test/${id}.md`;
   const bytes=Buffer.from(text,"utf8");
   const evidenceUrl=options.authorEvidence??"https://www.academia.org.br/academicos/machado-de-assis/biografia";
-  const review=(method,url=licenseUrl)=>({status:"approved",reviewerReference:"MCM-rights-review-"+id,
+  const review=(method,url=licenseUrl)=>({status:"approved",reviewerReference:"mcm-rights-review-"+id,
     reviewedAt:"2026-12-08",method,jurisdiction:"Brazil",evidenceUrl:url});
   const layer=(name,licenseId,url,method)=>({layer:name,licenseId,evidenceUrl:url,
     rightsReview:review(method,url),permissions,attributionRequired:false});
   return {
     workId:id,sourceRecordId:id,title:"Test Narrative "+id,author:"Machado de Assis",
     authorDeathYear:1908,originalPublicationYear:1881,sourceEditionYear:1881,
-    sourceLocale:"pt-BR",baseLanguage:"pt",baseVariant:"pt",sourcePath,
+    sourceLocale:"pt-BR",baseLanguage:"pt",baseVariant:"pt-BR",sourcePath,
     sourceBlobSha:gitBlobSha(bytes),expectedWordCount:1000,
     sourceUrl:`https://github.com/${repository}/blob/${commit}/${sourcePath}`,
     split,optional:options.optional??false,
@@ -41,7 +41,7 @@ function makeWork(id,split,text,options={}) {
       layer("dataset","CC0-1.0",licenseUrl,"MCM content collection CC0 1.0."),
       layer("metadata","CC0-1.0",manifestUrl,"MCM metadata layer CC0 1.0.")
     ],
-    privacyReview:{status:"approved",reviewerReference:"MCM-privacy-review-"+id,
+    privacyReview:{status:"approved",reviewerReference:"mcm-privacy-review-"+id,
       reviewedAt:"2026-12-08",method:"Historical literary text; downstream contact-details screen remains mandatory.",
       evidenceUrl:manifestUrl}
   };
@@ -121,7 +121,7 @@ test("verifies pinned metadata and rights before acquiring private CC0/public-do
     assert.ok(records.every(record=>record.text.startsWith("The character remembered")));
     assert.ok(records.every(record=>record.rightsManifest.rightsLayers.every(layer=>layer.rightsReview.status==="approved")));
     assert.equal(records[0].language,"pt");
-    assert.equal(records[0].variant,"pt");
+    assert.equal(records[0].variant,"pt-BR");
     assert.equal(records[0].rightsManifest.sourceLocale,"pt-BR");
     assert.equal(manifest.records.length,2);
     assert.equal((await stat(output)).mode&0o777,0o600);
@@ -139,7 +139,7 @@ test("fails closed before fetching book text when any rights layer is not approv
   await assert.rejects(prepareMcmCc0PrivateFragments({
     manifest:fixture.config,outputFragmentsPath:"/tmp/mcm-blocked.jsonl",
     outputSequenceManifestPath:"/tmp/mcm-blocked-manifest.json",fetchImpl:mockFetch(fixture,calls)
-  }),/Gate de derechos por obra fallido/u);
+  }),/Capa sin revisión\/licencia\/permisos completos/u);
   assert.equal(calls.length,2);
   assert.ok(calls.every(url=>url.endsWith("manifest.json")||url.endsWith("LICENSE-CONTENT.md")));
 });

@@ -30,6 +30,7 @@ La cola se ordena por prioridad y código base, y agrega candidatos Common Voice
 
 - Pruebas unitarias: `tests/report-data30-source-priority-matrix.test.mjs`.
 - Ejecución manual: `node 2/scripts/report-data30-source-priority-matrix.mjs`.
+- Workflow de CI: `.github/workflows/area2-data203-source-priority-matrix.yml`; genera y publica solo el informe agregado con retención de 30 días.
 - La matriz informa 97 tags registrados, no 97 variantes entrenadas.
 - MASSIVE no se presenta como corpus narrativo ni como comprensión.
 - Tatoeba no proporciona etiquetas regionales.

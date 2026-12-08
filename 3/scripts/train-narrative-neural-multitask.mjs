@@ -127,17 +127,19 @@ const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,ind
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(trainingForModel,config);
-  const metrics=candidate.evaluate(calibrationSupported,"calibration");
+  const preThresholdMetrics=candidate.evaluate(calibrationSupported,"calibration");
+  const calibratedCandidate=candidate.calibrateDecisionThresholds(calibrationSupported);
+  const metrics=calibratedCandidate.evaluate(calibrationSupported,"calibration");
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,metrics,calibrationScore});
+  candidates.push({config,metrics,preThresholdMetrics,calibrationScore});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
-    selected={engine:candidate,metrics,calibrationScore,config};
+    selected={engine:calibratedCandidate,metrics,preThresholdMetrics,calibrationScore,config};
   }
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
-const preThresholdCalibrationMetrics=selected.metrics;
-const engine=selected.engine.calibrateDecisionThresholds(calibrationSupported);
-const thresholdFitCalibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
+const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
+const engine=selected.engine;
+const thresholdFitCalibrationMetrics=selected.metrics;
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
@@ -204,6 +206,7 @@ const report={
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
+    preThresholdCalibrationAccuracyWeakLabels:x.preThresholdMetrics.accuracy,
     calibrationMacroTaskPositiveF2:x.calibrationScore.macroTaskPositiveF2,
     calibrationMacroTaskPositiveRecall:x.calibrationScore.macroTaskPositiveRecall,
     calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,

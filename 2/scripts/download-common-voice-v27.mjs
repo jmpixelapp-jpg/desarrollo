@@ -149,7 +149,7 @@ export async function reserveCommonVoiceQuotaSlot({
       throw new Error("Límite local conservador: ya se reservaron siete paquetes Common Voice en las últimas 24 horas. Espera antes de solicitar más; la cuota oficial MDC sigue siendo la autoridad.");
     }
     recent.push(now);
-    const next = JSON.stringify({ schemaVersion: 1, reservations: recent }, null, 2) + "\\n";
+    const next = JSON.stringify({ schemaVersion: 1, reservations: recent }, null, 2) + "\n";
     const tempPath = ledgerPath + "." + process.pid + "." + now + ".tmp";
     await writeFile(tempPath, next, { encoding: "utf8", flag: "wx", mode: 0o600 });
     await rename(tempPath, ledgerPath);

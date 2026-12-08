@@ -9,11 +9,9 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // must run in the standard suite; generic cross-source overlap stays held while
 // its shared Area 1 policy guard is being migrated.
 export const RETIRED_EXTERNAL_CORPUS_TEST_FILES = Object.freeze([
-  "audit-cross-source-owned-overlap.test.mjs",
   "audit-wikisource-records.test.mjs",
   "data136-common-voice-locale-intake.test.mjs",
   "external-training-corpus.test.mjs",
-  "external-training-coverage-audit.test.mjs",
   "external-training-release-discovery.test.mjs",
 ]);
 

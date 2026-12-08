@@ -56,6 +56,19 @@ test("recognizes non-Latin narrative cues without ASCII word-boundary failures",
   assert.equal(hasNarrativeWeakSignal("memory", "هو تذكر الرسالة."), true);
 });
 
+
+test("recognizes memory, causal and coherence cues in the exact Wikisource training languages", () => {
+  for (const text of ["Он згадав листа.", "Ona si vzpomněla na dopis.", "उसे पुरानी बात याद आई।", "সে চিঠির কথা মনে করল।", "அவருக்கு அந்த நினைவு வந்தது.", "Θυμήθηκε το γράμμα.", "Anh ấy nhớ lại lời hứa."]) {
+    assert.equal(hasNarrativeWeakSignal("memory", text), true, text);
+  }
+  for (const text of ["Protože pršelo, zůstali doma.", "Оскільки почався дощ, вони залишилися.", "যেহেতু বৃষ্টি হচ্ছিল, তারা রইল।", "बारिश हुई, इसलिए वे रुके।", "மழை பெய்ததால் அவர்கள் தங்கினர்.", "Επειδή έβρεχε, έμειναν.", "Vì trời mưa nên họ ở lại."]) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+  for (const text of ["Nicméně pokračovali.", "Однак вони продовжили.", "তবে তারা এগিয়ে গেল।", "हालाँकि वे आगे बढ़े।", "இருப்பினும் அவர்கள் தொடர்ந்தனர்.", "Ωστόσο συνέχισαν.", "Tuy nhiên, họ vẫn tiếp tục."]) {
+    assert.equal(hasNarrativeWeakSignal("coherence", text), true, text);
+  }
+});
+
 test("rebalances development and validation per exact variant while preserving test holdout", () => {
   const base = Array.from({length:15},(_,i)=>({
     documentId:"base-"+i,sourceId:"base-source-"+i,baseLanguage:"en",variantTag:"en",partition:"development"

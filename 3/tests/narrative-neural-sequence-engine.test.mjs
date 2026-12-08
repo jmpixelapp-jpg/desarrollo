@@ -559,3 +559,8 @@ test("threads the exact locale through recurrent memory chunking",()=>{
   const state=model.advanceMemory("他走进房间然后关上门".repeat(8),"zh","zh-Hans");
   assert.ok(state.processedChunks>1,"locale-aware segmentation must retain recurrent chunk boundaries");
 });
+
+test("uses Unicode property escapes in the deterministic fallback when Intl.Segmenter rejects a locale",()=>{
+  const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
+  assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
+});

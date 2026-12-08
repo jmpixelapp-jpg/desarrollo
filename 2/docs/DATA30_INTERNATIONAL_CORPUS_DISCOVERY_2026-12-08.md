@@ -56,3 +56,21 @@ La colección puede servir para adquisición de texto multilingüe y, tras segme
 - PleIAs Common Corpus, ficha, escala y procedencia documental: https://huggingface.co/datasets/PleIAs/common_corpus\n- BYOB Public-Domain Book Corpus, ficha y licencia: https://huggingface.co/datasets/disco-jack-basement/byob-pd-book-corpus
 - FLORES+ Dataset Card, versión, cobertura, licencia y usos: https://huggingface.co/datasets/openlanguagedata/flores_plus
 - Wikisource API y licencia dual de las transcripciones: https://enterprise.wikimedia.com/project-data/wikisource-api/
+
+## Global Voices — candidato multilingüe de alta prioridad (pendiente de auditoría por artículo)
+
+Fuentes oficiales:
+- Política de republicación: https://globalvoices.org/about/global-voices-attribution-policy/
+- Política editorial de IA: https://globalvoices.org/about/global-voices-policy-on-ai/
+- Lista de ediciones y subdominios: https://globalvoices.org/
+
+La política de republicación indica que, salvo indicación contraria, el contenido creado por Global Voices se publica bajo CC BY 3.0, permite compartir y adaptar con atribución, enlace a la licencia e indicación de cambios. Exige acreditar tanto al autor como a Global Voices y enlazar el artículo original. Advierte que fotos, videos y audio de terceros pueden tener licencias diferentes; la ingestión propuesta se limita al texto del artículo y excluye medios.
+
+La lista oficial de ediciones incluye 26 idiomas base del catálogo DATA-30: ar, bn, cs, da, de, el, en, es, fa, fr, he, hi, id, it, ja, ko, nl, pl, pt, ro, ru, sv, tr, uk, ur y zh. Además existen ediciones explícitas en chino simplificado (zhs) y tradicional (zht); solo podrán mapearse a zh-Hans y zh-Hant si el subdominio y el idioma declarado en cada artículo lo confirman. No hay edición listada para vi, th, no ni ta. Esta lista demuestra disponibilidad editorial, no volumen ni cobertura de corpus.
+
+La política de IA de Global Voices (actualizada el 9 de septiembre de 2026) enfatiza la escritura y traducción humanas y expresa preocupaciones sobre el uso de obras sin permiso. No se interpreta como una prohibición expresa de la reutilización licenciada: CC BY 3.0 sigue siendo la licencia declarada para el contenido creado por Global Voices. Sin embargo, no se afirma respaldo de Global Voices al entrenamiento de DATA-30. La admisión requiere conservar atribución y comprobar que cada artículo no indique una excepción de licencia.
+
+**Estado:** candidato de alta prioridad; todavía no descargado, preparado ni contado como entrenamiento.
+
+**Plan de ingestión propio:** sondear RSS público por subdominio; comprobar HTTP, dominio, idioma, autor, fecha y URL; recuperar el artículo completo; validar que no exista una licencia o aviso de excepción; extraer únicamente texto editorial, excluyendo imágenes, captions de terceros, audio, video, embeds y scripts; conservar autor, título, URL original, subdominio, fecha, licencia CC BY 3.0, URL de evidencia y declaración de cambios; almacenar el texto solo en staging privado; publicar métricas agregadas. No asignar variantes regionales a partir de la mera existencia de una edición.
+

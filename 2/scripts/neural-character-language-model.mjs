@@ -49,7 +49,8 @@ function makeSamples(documents, vocabulary, limit, perDocumentLimit) {
   for (const document of documents) {
     const chars = codepoints(document.text);
     if (chars.length < 3) continue;
-    const count = Math.min(perDocumentLimit, chars.length + 1);
+    const documentLimit = Number.isSafeInteger(document.sampleLimit) && document.sampleLimit > 0 ? document.sampleLimit : perDocumentLimit;
+    const count = Math.min(documentLimit, chars.length + 1);
     for (let sample = 0; sample < count; sample += 1) {
       const position = Math.min(chars.length, Math.floor((sample + 0.5) * chars.length / count));
       const previous2 = position >= 2 ? (ids.get(chars[position - 2]) ?? UNK) : BOS;

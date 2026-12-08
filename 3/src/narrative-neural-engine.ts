@@ -29,6 +29,7 @@ export type NarrativeDataOrigin = "external-corpus" | "project-original" | "synt
 export interface NarrativeNeuralProvenance {
   readonly origin: NarrativeDataOrigin;
   readonly sourceId: string;
+  readonly sourceRecordId?: string;
   /** Stable work-level identity used to keep chapters/segments in one split. */
   readonly workId: string;
   readonly release: string;

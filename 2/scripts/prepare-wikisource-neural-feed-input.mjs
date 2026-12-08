@@ -56,6 +56,10 @@ const RULES = Object.freeze({
 });
 
 const fail = message => { throw new TypeError("DATA-30 Wikisource neural feed: " + message); };
+const within = (root, path) => {
+  const rel = relative(root, path);
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
+};
 const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
 const isHttps = value => typeof value === "string" && /^https:\/\//u.test(value);
 const isPlainDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(value);

@@ -8,12 +8,12 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.7.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 12 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-posterior-corrected-v3" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-posterior-threshold-calibrated-v4" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -49,6 +49,8 @@ export interface NarrativeNeuralSequenceTrainingReport {
   readonly taskLossWeights: Readonly<Record<string, number>>;
   /** Per-class inverse-frequency^0.85 weights, capped at 12:1 and normalized to mean 1 within each task. */
   readonly classLossWeights: Readonly<Record<string, number>>;
+  /** Per-task positive-class decision thresholds selected on calibration only. */
+  readonly positiveDecisionThresholds: Readonly<Record<string, number>>;
   readonly classLossWeightExponent: typeof NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT;
   readonly classLossWeightMaxRatio: typeof NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO;
   readonly labelCounts: Readonly<Record<string, number>>;
@@ -254,6 +256,15 @@ export function correctClassWeightedProbabilities(
   });
   return Object.freeze(softmax(corrected));
 }
+function selectPredictionIndex(labels: readonly string[], probabilities: readonly number[], positiveThreshold: number): number {
+  const positiveIndex = labels.indexOf("signal-present");
+  if (labels.length === 2 && positiveIndex >= 0) {
+    if (probabilities[positiveIndex]! >= positiveThreshold) return positiveIndex;
+    return positiveIndex === 0 ? 1 : 0;
+  }
+  return probabilities.indexOf(Math.max(...probabilities));
+}
+
 function freeze<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
     Object.freeze(value);
@@ -342,7 +353,8 @@ export class NarrativeNeuralSequenceEngine {
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
       recurrentBias: artifact.recurrentBias, heads: artifact.heads,
-      classLossWeights: artifact.training.classLossWeights
+      classLossWeights: artifact.training.classLossWeights,
+      positiveDecisionThresholds: artifact.training.positiveDecisionThresholds
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -405,6 +417,7 @@ export class NarrativeNeuralSequenceEngine {
         classLossWeights[key]=raw[key]!/mean;
       }
     }
+    const positiveDecisionThresholds=Object.fromEntries(NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>[task,0.5]));
     const random=rng(seed);
     const inputWeights=Array.from({length:hiddenSize},()=>Array.from({length:tokenSize},()=> (random()*2-1)*0.08));
     const recurrentWeights=Array.from({length:hiddenSize},()=>Array.from({length:hiddenSize},()=> (random()*2-1)*0.025));
@@ -491,7 +504,8 @@ export class NarrativeNeuralSequenceEngine {
       const probs=correctClassWeightedProbabilities(head.labels,
         head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)),
         ex.task,classLossWeights);
-      const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
+      const predictedIndex=selectPredictionIndex(head.labels,probs,positiveDecisionThresholds[ex.task]??0.5);
+      const matched=head.labels[predictedIndex]===ex.label;
       if(matched) correct+=1;
       const stats=trainingAccuracyByTask[ex.task]??{examples:0,correct:0,accuracy:0};
       stats.examples+=1;if(matched)stats.correct+=1;stats.accuracy=stats.correct/stats.examples;
@@ -503,7 +517,7 @@ export class NarrativeNeuralSequenceEngine {
       maximumContinuityDepth:continuityContext.maximumDepth,
       meanContinuityDepth:continuityContext.meanDepth,
       examplesSeen:examples.length,epochs,finalTrainingLoss:finalLoss,trainingAccuracy:correct/examples.length,
-      trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,
+      trainingAccuracyByTask,taskCounts,taskLossWeights,classLossWeights,positiveDecisionThresholds,
       classLossWeightExponent:NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT,
       classLossWeightMaxRatio:NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO,
       labelCounts,languages:[...new Set(examples.map(x=>x.language))].sort(),
@@ -550,6 +564,8 @@ export class NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(artifact.recurrentBias)&&artifact.recurrentBias.length===h&&artifact.recurrentBias.every(Number.isFinite),"Sesgos recurrentes inválidos.");
     invariant(artifact.training.classLossWeights && typeof artifact.training.classLossWeights === "object",
       "El checkpoint carece de pesos de clase para corregir el prior de inferencia.");
+    invariant(artifact.training.positiveDecisionThresholds && typeof artifact.training.positiveDecisionThresholds === "object",
+      "El checkpoint carece de umbrales positivos calibrados.");
     const expectedHeadTasks=[...NARRATIVE_NEURAL_SEQUENCE_TASKS].sort();
     invariant(artifact.heads&&typeof artifact.heads==="object"&&
       JSON.stringify(Object.keys(artifact.heads).sort())===JSON.stringify(expectedHeadTasks),
@@ -575,8 +591,116 @@ export class NarrativeNeuralSequenceEngine {
         invariant(typeof weight==="number"&&Number.isFinite(weight)&&weight>0,
           "Peso de clase ausente o inválido: "+task+":"+label);
       }
+      const decisionThreshold=artifact.training.positiveDecisionThresholds[task];
+      invariant(typeof decisionThreshold==="number"&&Number.isFinite(decisionThreshold)&&decisionThreshold>=0&&decisionThreshold<=1,
+        "Umbral positivo ausente o inválido: "+task);
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
+  }
+
+  calibratePositiveDecisionThresholds(
+    examples: readonly NarrativeNeuralExample[],
+    options: { readonly beta?: number; readonly minPositiveSupport?: number; readonly thresholds?: readonly number[] } = {}
+  ): Readonly<{
+    engine: NarrativeNeuralSequenceEngine;
+    report: Readonly<{
+      beta: number;
+      minPositiveSupport: number;
+      byTask: Readonly<Record<string, {
+        positiveSupport: number;
+        negativeSupport: number;
+        selectedThreshold: number;
+        precision: number;
+        recall: number;
+        fBeta: number;
+        status: "calibrated" | "low-positive-support" | "no-positive-class";
+      }>>;
+    }>;
+  }> {
+    invariant(Array.isArray(examples) && examples.length > 0, "La calibración de umbrales requiere ejemplos.");
+    const beta = options.beta ?? 2;
+    const minPositiveSupport = options.minPositiveSupport ?? 5;
+    const thresholds = [...new Set(options.thresholds ?? Array.from({ length: 19 }, (_, index) => (index + 1) * 0.05))].sort((a,b)=>a-b);
+    invariant(Number.isFinite(beta) && beta > 0 && beta <= 5, "beta debe estar entre 0 y 5.");
+    invariant(Number.isSafeInteger(minPositiveSupport) && minPositiveSupport >= 1, "minPositiveSupport debe ser un entero positivo.");
+    invariant(thresholds.length > 0 && thresholds.every(value=>Number.isFinite(value)&&value>0&&value<=1),
+      "La rejilla de umbrales debe contener valores entre 0 y 1.");
+    const trainWorks = new Set(this.#artifact.trainingWorkHashes);
+    const ids = new Set<string>();
+    const contexts = buildContinuityContexts(examples);
+    const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean }>>();
+    for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) scores.set(task, []);
+    for (const example of examples) {
+      validate(example, "calibration");
+      invariant(!trainWorks.has(workHash(example.provenance.workId)),
+        "Fuga train/calibration por obra: " + example.provenance.workId);
+      invariant(this.supportsLanguageVariant(example.language, example.variant),
+        "La calibración incluye una variante no entrenada: " + example.language + "/" + example.variant);
+      invariant(!ids.has(example.id), "ID de calibración duplicado: " + example.id);
+      ids.add(example.id);
+      const head = this.#artifact.heads[example.task]!;
+      const positiveIndex = head.labels.indexOf("signal-present");
+      if (head.labels.length !== 2 || positiveIndex < 0) continue;
+      invariant(head.labels.includes(example.label), "Etiqueta de calibración ausente del checkpoint: " + example.task + "/" + example.label);
+      const text = contexts.textsById.get(example.id) ?? example.text;
+      const state = this.advanceMemory(text, example.language, example.variant);
+      const logits = head.weights.map((row,index)=>row.reduce((sum,weight,h)=>sum+weight*state.hiddenState[h]!,head.bias[index]!));
+      const probabilities = correctClassWeightedProbabilities(head.labels,logits,example.task,this.#artifact.training.classLossWeights);
+      scores.get(example.task)!.push({ probability: probabilities[positiveIndex]!, positive: example.label === "signal-present" });
+    }
+    const selectedThresholds: Record<string, number> = { ...this.#artifact.training.positiveDecisionThresholds };
+    const byTask: Record<string, {
+      positiveSupport:number;negativeSupport:number;selectedThreshold:number;
+      precision:number;recall:number;fBeta:number;
+      status:"calibrated"|"low-positive-support"|"no-positive-class";
+    }> = {};
+    const betaSquared = beta * beta;
+    for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+      const rows = scores.get(task)!;
+      const positiveSupport = rows.filter(row=>row.positive).length;
+      const negativeSupport = rows.length - positiveSupport;
+      if (rows.length === 0) {
+        selectedThresholds[task] = 0.5;
+        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,precision:0,recall:0,fBeta:0,status:"no-positive-class" };
+        continue;
+      }
+      if (positiveSupport < minPositiveSupport) {
+        selectedThresholds[task] = 0.5;
+        byTask[task] = { positiveSupport,negativeSupport,selectedThreshold:0.5,precision:0,recall:0,fBeta:0,status:"low-positive-support" };
+        continue;
+      }
+      let best = { threshold:0.5,precision:0,recall:0,fBeta:-1 };
+      for (const threshold of thresholds) {
+        let truePositive=0,falsePositive=0,falseNegative=0;
+        for (const row of rows) {
+          const predicted=row.probability>=threshold;
+          if(predicted&&row.positive)truePositive+=1;
+          else if(predicted&&!row.positive)falsePositive+=1;
+          else if(!predicted&&row.positive)falseNegative+=1;
+        }
+        const precision=truePositive+falsePositive===0?0:truePositive/(truePositive+falsePositive);
+        const recall=positiveSupport===0?0:truePositive/positiveSupport;
+        const denominator=betaSquared*precision+recall;
+        const fBeta=denominator===0?0:(1+betaSquared)*precision*recall/denominator;
+        if(fBeta>best.fBeta+1e-12 ||
+          Math.abs(fBeta-best.fBeta)<=1e-12 && (recall>best.recall+1e-12 ||
+          Math.abs(recall-best.recall)<=1e-12 && precision>best.precision+1e-12)) {
+          best={threshold,precision,recall,fBeta};
+        }
+      }
+      selectedThresholds[task]=best.threshold;
+      byTask[task]={positiveSupport,negativeSupport,selectedThreshold:best.threshold,
+        precision:best.precision,recall:best.recall,fBeta:best.fBeta,status:"calibrated"};
+    }
+    const artifact = JSON.parse(JSON.stringify(this.#artifact)) as NarrativeNeuralSequenceArtifact;
+    const calibratedArtifact = {
+      ...artifact,
+      training: { ...artifact.training, positiveDecisionThresholds: selectedThresholds }
+    } as NarrativeNeuralSequenceArtifact;
+    return Object.freeze({
+      engine: NarrativeNeuralSequenceEngine.fromArtifact(calibratedArtifact),
+      report: Object.freeze({ beta,minPositiveSupport,byTask:Object.freeze(byTask) })
+    });
   }
 
   supportsLanguage(language:string):boolean{return this.#artifact.training.languages.includes(language);}
@@ -638,7 +762,8 @@ export class NarrativeNeuralSequenceEngine {
       task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
-    const best=alternatives[0]!;
+    const predictedIndex=selectPredictionIndex(head.labels,probabilities,this.#artifact.training.positiveDecisionThresholds[task]??0.5);
+    const best=alternatives.find(item=>item.label===head.labels[predictedIndex])!;
     return Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
   }
@@ -671,7 +796,8 @@ export class NarrativeNeuralSequenceEngine {
       head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)),
       task,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
-    const best=alternatives[0]!;
+    const predictedIndex=selectPredictionIndex(head.labels,probabilities,this.#artifact.training.positiveDecisionThresholds[task]??0.5);
+    const best=alternatives.find(item=>item.label===head.labels[predictedIndex])!;
     return Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
   }

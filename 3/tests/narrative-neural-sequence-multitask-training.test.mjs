@@ -75,8 +75,8 @@ test("calibration prior uses unrebalanced DATA-77 development documents, never e
   const calibrationIndex = script.indexOf("candidate.calibrateDecisionThresholds(");
   assert.ok(priorIndex >= 0 && rebalanceIndex > priorIndex);
   assert.ok(calibrationIndex > rebalanceIndex);
-  assert.match(script, /\\.filter\\(doc=>doc\\.partition==="development"\\)\\s*\\.flatMap\\(annotateArea2OriginalWriting\\)/u);
-  assert.match(script, /candidate\\.calibrateDecisionThresholds\\(\\s*calibrationSupported,\\s*projectOriginalTrainingPrior\\s*\\)/u);
+  assert.match(script, /\.filter\(doc=>doc\.partition==="development"\)\s*\.flatMap\(annotateArea2OriginalWriting\)/u);
+  assert.match(script, /candidate\.calibrateDecisionThresholds\(\s*calibrationSupported,\s*projectOriginalTrainingPrior\s*\)/u);
   assert.match(script, /calibrationPriorSource:"unrebalanced DATA-77 original development documents only; validation and test excluded"/u);
-  assert.doesNotMatch(script, /training\\.filter\\(example=>example\\.provenance\\.origin==="project-original"\\)/u);
+  assert.doesNotMatch(script, /training\.filter\(example=>example\.provenance\.origin==="project-original"\)/u);
 });

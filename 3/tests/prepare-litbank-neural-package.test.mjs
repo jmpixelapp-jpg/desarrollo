@@ -19,7 +19,9 @@ function excludedLitBankCandidate(sourceId = "litbank", provider = "LitBank") {
       release: "policy-test-only",
       licenseId: "CC-BY-4.0",
       rightsVerified: true,
-      rightsEvidenceUrl: "https://example.org/policy-sentinel"
+      rightsEvidenceUrl: "https://example.org/policy-sentinel",
+      purpose: "training",
+      split: "train"
     },
     rightsManifest: { provider }
   };

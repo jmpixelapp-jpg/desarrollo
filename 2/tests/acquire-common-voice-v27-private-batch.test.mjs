@@ -10,9 +10,7 @@ const approved = [
   {languageTag:"da",baseLanguage:"da",datasetId:"cmu5unqiw008jnq079btgdfgm",datasetUrl:"https://mozilladatacollective.com/datasets/cmu5unqiw008jnq079btgdfgm",license:"CC0-1.0",release:"v27.0",verifiedAt:"2026-12-08"},
   {languageTag:"vi",baseLanguage:"vi",datasetId:"cmu5vci3w00agnq07hy4nbauv",datasetUrl:"https://mozilladatacollective.com/datasets/cmu5vci3w00agnq07hy4nbauv",license:"CC0-1.0",release:"v27.0",verifiedAt:"2026-12-08"},
   {languageTag:"hi",baseLanguage:"hi",datasetId:"cmu5vlext009to107ev1s9lk8",datasetUrl:"https://mozilladatacollective.com/datasets/cmu5vlext009to107ev1s9lk8",license:"CC0-1.0",release:"v27.0",verifiedAt:"2026-12-08"},
-  {languageTag:"he",baseLanguage:"he",datasetId:"cmu5pryjm010xmi07rcfd1gs1",datasetUrl:"https://mozilladatacollective.com/datasets/cmu5pryjm010xmi07rcfd1gs1",license:"CC0-1.0",release:"v27.0",verifiedAt:"2026-12-08"},
-  {languageTag:"ko",baseLanguage:"ko",datasetId:"cmu5rwtaf003dnq07e7n3q6tf",datasetUrl:"https://mozilladatacollective.com/datasets/cmu5rwtaf003dnq07e7n3q6tf",license:"CC0-1.0",release:"v27.0",verifiedAt:"2026-12-08"}
-];
+ ];
 
 test("private Common Voice batch accepts only exact registered tags and at most seven datasets",()=>{
   assert.deepEqual(parseCommonVoiceTagSelection("he,ko",approved),["he","ko"]);

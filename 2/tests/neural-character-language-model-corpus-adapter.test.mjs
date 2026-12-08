@@ -85,6 +85,15 @@ test("rejects archive member path traversal", () => {
   ), /receipt de fuente/u);
 });
 
+test("rejects a source URL that does not bind to the pinned Mozilla dataset ID", () => {
+  const bad = receipt();
+  bad.sourceFiles = [{ ...sourceFile(), datasetUrl: "https://mozilladatacollective.com/datasets/another-id" }];
+  assert.throws(() => adaptCommonVoicePreparedRecords(
+    [row(1, "Dette er en setning."), row(2, "Her er en annen setning.")],
+    bad, targets
+  ), /receipt de fuente/u);
+});
+
 test("rejects reports that do not preserve train-only and no-audio assurances", () => {
   const badReport = { ...receipt(), trainingOnly: false };
   assert.throws(() => adaptCommonVoicePreparedRecords(

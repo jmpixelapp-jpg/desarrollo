@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { buildDownloadPlan, validateDatasetMetadata, fetchWithTransientRetries, downloadResponseToFileWithRetries } from "../scripts/download-common-voice-v27.mjs";
+import { buildDownloadPlan, validateDatasetMetadata, fetchWithTransientRetries, downloadResponseToFileWithRetries, reserveCommonVoiceQuotaSlot } from "../scripts/download-common-voice-v27.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
 
 const manifest = JSON.parse(await readFile(new URL("../data/external-training-sources/common-voice-v27-cc0-manifest.json", import.meta.url), "utf8"));
@@ -161,6 +161,52 @@ test("rechaza checksum incorrecto sin repetir una descarga completa", async () =
       sleep: async () => {}
     }), /SHA-256 de descarga no coincide/u);
     assert.equal(calls, 1);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test("reserva como máximo siete tickets MDC por ventana móvil de 24 horas", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "cv27-quota-"));
+  const ledgerPath = join(directory, "quota-ledger.json");
+  const lockPath = join(directory, "quota-ledger.lock");
+  const now = 1_800_000_000_000;
+  try {
+    for (let i = 0; i < 7; i += 1) {
+      const result = await reserveCommonVoiceQuotaSlot({
+        ledgerPath, lockPath, now: now + i, sleep: async () => {}
+      });
+      assert.equal(result.reserved, i + 1);
+    }
+    await assert.rejects(reserveCommonVoiceQuotaSlot({
+      ledgerPath, lockPath, now: now + 10, sleep: async () => {}
+    }), /siete paquetes Common Voice/u);
+    const ledger = JSON.parse(await readFile(ledgerPath, "utf8"));
+    assert.equal(ledger.reservations.length, 7);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("descarta reservas antiguas y falla de forma cerrada ante un ledger corrupto", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "cv27-quota-expiry-"));
+  const ledgerPath = join(directory, "quota-ledger.json");
+  const lockPath = join(directory, "quota-ledger.lock");
+  const now = 1_800_000_000_000;
+  try {
+    await writeFile(ledgerPath, JSON.stringify({
+      schemaVersion: 1,
+      reservations: Array.from({ length: 7 }, (_, i) => now - 25 * 60 * 60 * 1000 - i)
+    }));
+    const result = await reserveCommonVoiceQuotaSlot({
+      ledgerPath, lockPath, now, sleep: async () => {}
+    });
+    assert.equal(result.reserved, 1);
+    await writeFile(ledgerPath, "{corrupt");
+    await assert.rejects(reserveCommonVoiceQuotaSlot({
+      ledgerPath, lockPath, now: now + 1, sleep: async () => {}
+    }), /está dañado/u);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

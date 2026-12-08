@@ -55,7 +55,9 @@ jobs:
           test -s /tmp/wikisource-revision.html
       - name: Acquire exact pinned Spanish Wikisource revision after assistant rights review
         run: |
-          npm run prepare:wikisource-training-corpus -- --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 1 > .private-training-corpus/wikisource-report.json
+          node scripts/prepare-wikisource-training-corpus.mjs --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 1 > .private-training-corpus/wikisource-report.json
+      - name: Show aggregate acquisition report (no text)
+        run: cat .private-training-corpus/wikisource-report.json
       - name: Verify one real Spanish document and private text boundary
         shell: bash
         run: |

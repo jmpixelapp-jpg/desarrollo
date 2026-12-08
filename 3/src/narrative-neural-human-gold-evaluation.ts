@@ -110,6 +110,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
+  const raterPairByTask = new Map<NarrativeNeuralTask, string>();
   const agreementInputs = new Map<NarrativeNeuralTask, IndependentHumanGoldRecord[]>();
   let unresolvedDisagreements = 0;
   let adjudicatedDisagreements = 0;
@@ -137,6 +138,13 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       left.independent === true && right.independent === true &&
       canonical(left.label) && canonical(right.label),
       "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
+    const orderedRaters = [left.annotatorId, right.annotatorId].sort();
+    const raterPair = orderedRaters.join("\\u0000");
+    const establishedPair = raterPairByTask.get(record.example.task);
+    invariant(establishedPair === undefined || establishedPair === raterPair,
+      "Cada tarea debe mantener el mismo par de anotadores para calcular kappa agrupado.");
+    raterPairByTask.set(record.example.task, raterPair);
+
     const modelLabels = trainedLabels[record.example.task]?.labels ?? [];
     invariant(modelLabels.includes(left.label) && modelLabels.includes(right.label),
       "El gold contiene una clase que no existe en la cabeza entrenada de la tarea.");

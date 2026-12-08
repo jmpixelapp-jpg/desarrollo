@@ -47,6 +47,20 @@ La revisión queda registrada como `assistant-ai-evidence-review`, con confianza
 4. Controles de conciliación actualizados: 31 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0; 31 registros de secuencia y 29 obras.
 5. Pruebas unitarias nuevas para verificar los tres pins, sus licencias y las advertencias de alcance lingüístico.
 
+## Línea base neuronal anterior a la nueva adquisición
+
+La ejecución CI [48095307398](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48095307398) entrenó el RNN multitarea v0.5.0 exclusivamente con el corpus original DATA-77. El artefacto confirma `externalExamples=0`; por tanto, no se atribuye ningún resultado a los nuevos textos de Wikisource ni a Tatoeba.
+
+- 457 documentos de entrenamiento y 1.296 de evaluación.
+- 3.694 ejemplos de entrenamiento y 10.368 ejemplos de evaluación.
+- Cobertura de presencia: 30/30 idiomas y 97/97 tags en train, calibration y evaluación.
+- Accuracy de evaluación contra weak labels: 70,58%.
+- Macro-F1 medio de las ocho tareas: 45,80%.
+- Balanced accuracy media de las ocho tareas: 52,27%.
+- Recall de positivos por tarea: character 10,5%; memory 0%; event 20,9%; dialogue 98,8%; reference 83,6%; temporal 15,5%; causal 33,0%; coherence 0%.
+
+El patrón confirma que el accuracy global es engañoso por desbalance de etiquetas: memory y coherence no detectan positivos en el test; dialogue sobredetecta positivos. La próxima ejecución debe mostrar `externalExamples > 0` y comparar macro-F1, balanced accuracy y recall positivo por tarea, no solo accuracy. Estas métricas son concordancia con weak labels DATA-77, no evaluación gold humana; el reporte marca `goldEvaluation=false` y `productionEligible=false`.
+
 ## Resultado esperado tras ejecutar el workflow
 
 - 32 páginas Wikisource, 30 idiomas base y 30 obras independientes.

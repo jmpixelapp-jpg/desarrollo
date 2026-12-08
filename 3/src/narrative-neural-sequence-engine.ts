@@ -411,9 +411,18 @@ export class NarrativeNeuralSequenceEngine {
         loss-=sampleWeight*Math.log(Math.max(probabilities[target]!,1e-12));
         const outputDelta=probabilities.map((p,i)=>(p-(i===target?1:0))*sampleWeight);
         const hiddenDelta=new Array<number>(hiddenSize).fill(0);
+        // Backpropagate through the output layer with the pre-update weights.
+        // Updating each row before accumulating the next hidden gradient mixes
+        // parameter versions and is not the gradient of the forward pass.
         for(let o=0;o<head.labels.length;o+=1){
           for(let h=0;h<hiddenSize;h+=1){
             hiddenDelta[h]=hiddenDelta[h]!+outputDelta[o]!*head.weights[o]![h]!;
+          }
+        }
+        // Apply the output-layer update only after the complete hidden gradient
+        // has been computed from one consistent parameter snapshot.
+        for(let o=0;o<head.labels.length;o+=1){
+          for(let h=0;h<hiddenSize;h+=1){
             head.weights[o]![h]=head.weights[o]![h]!-learningRate*outputDelta[o]!*finalState[h]!;
           }
           head.bias[o]=head.bias[o]!-learningRate*outputDelta[o]!;

@@ -1,3 +1,10 @@
+## 2026-12-07 — DATA-187: ampliación rumana y noruega
+
+- Se añadieron *Povești* (#62916, Ioan Slavici, rumano, edición de 1908) y *Den engelske Lods* (#12844, Henrik Wergeland, noruego, primera publicación 1844) con fichas oficiales de dominio público estadounidense y URLs UTF-8.
+- La allowlist pasa de 142 a 144 entradas: 10 Gutenberg, 31 Common Voice, 102 archivos CC0/PD y 1 escaneo indonesio. Se amplió el mapa source-specific y las pruebas.
+- El job de verificación de obras individuales debe validar ambos textos en memoria. No se atribuye entrenamiento ni adquisición real hasta que termine.
+- Documento: [DATA-187](docs/DATA_187_ROMANIAN_NORWEGIAN_GUTENBERG_INTAKE.md).
+
 ## 2026-12-07 — DATA-185: ampliación de fuente portuguesa en allowlist
 
 - Se añadió Project Gutenberg #74475, *A escrava Isaura : romance*, de Bernardo Guimarães (1825–1884), publicación original de 1875, portugués, con ficha oficial que declara dominio público en EE. UU.

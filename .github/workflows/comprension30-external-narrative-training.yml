@@ -83,17 +83,27 @@ jobs:
               page.variantReview.evidenceUrl.startsWith("https://")
             );
             return ["public-domain","cc0-1.0"].includes(workLicense) &&
-              ["cc0-1.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(transcriptionLicense) &&
+              ["public-domain","cc0-1.0"].includes(transcriptionLicense) &&
               assistantEvidenceReview && assistantVariantEvidenceReview;
           });
-          await appendFile(process.env.GITHUB_OUTPUT, "admitted=" + (eligible ? "true" : "false") + "\n");
+          await appendFile(process.env.GITHUB_OUTPUT, "admitted=" + (eligible ? "true" : "false") + "\n" + "pages=" + pages.length + "\n" + "languages=" + new Set(pages.map(page => page.baseLanguage)).size + "\n");
           console.log(JSON.stringify({
             status: eligible ? "eligible-for-source-specific-validation" : "blocked-before-download",
             pages: pages.length,
             reason: eligible ? "all underlying works are PD/CC0 and each work/variant has explicit high-confidence assistant-AI evidence review; attribution licenses remain identified" :
-              "requires PD/CC0 underlying works, an allowed CC0/CC-BY transcription license, and complete assistant-AI per-work plus exact-variant evidence review"
+              "requires every text/transcription layer to be CC0 or public domain, plus complete assistant-AI per-work and exact-variant evidence review"
           }));
           NODE
+
+      - name: Record blocked source admission without downloading excluded licenses
+        if: ${{ steps.policy_gate.outputs.admitted != 'true' }}
+        run: |
+          echo "## External narrative training blocked before download" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- No source text was downloaded or processed." >> "$GITHUB_STEP_SUMMARY"
+          echo "- The current reviewed manifest contains transcription licenses outside the active CC0/public-domain intake gate." >> "$GITHUB_STEP_SUMMARY"
+          echo "- Replace only with individually reviewed CC0/public-domain text and transcription layers before retrying." >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning title=External training not run::The current source manifest did not pass the CC0/public-domain rights gate."
 
       - name: Create isolated private Area 2 staging outside the repository
         if: ${{ steps.policy_gate.outputs.admitted == 'true' }}
@@ -126,14 +136,18 @@ jobs:
       - name: Verify acquisition counts, exact release, and private raw-text boundary
         id: verify_acquisition
         if: ${{ steps.acquire.outcome == 'success' }}
+        env:
+          EXPECTED_PAGES: ${{ steps.policy_gate.outputs.pages }}
+          EXPECTED_LANGUAGES: ${{ steps.policy_gate.outputs.languages }}
         run: |
           node --input-type=module <<'NODE'
           import { readFile, stat } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/area2-wikisource-acquisition-report.json", "utf8"));
           if (report.status !== "prepared-external-candidates-not-independent-rights-certification") throw new Error("Unexpected DATA-148 acquisition status");
-          if (report.datasetVersion !== "2026-12-08-multilingual-wikisource-10-pages" || report.pagesPrepared !== 10 || report.languageCount !== 8) throw new Error("Expected ten exact pinned page fragments in eight base languages");
-          const ccBySaCount = Object.entries(report.licenseCounts ?? {}).reduce((sum,[license,count]) => sum + (String(license).toLowerCase().replace(/[\s_]+/gu,"-") === "cc-by-sa-4.0" ? count : 0),0);
-          if (ccBySaCount !== 10) throw new Error("Expected ten CC BY-SA 4.0 transcription layers with attribution retained");
+          if (report.datasetVersion !== "2026-12-08-multilingual-wikisource-10-pages" || report.pagesPrepared !== Number(process.env.EXPECTED_PAGES) || report.languageCount !== Number(process.env.EXPECTED_LANGUAGES)) throw new Error("Acquisition counts do not match the reviewed manifest");
+          const allowedLicenses = new Set(["public-domain","cc0-1.0"]);
+          const disallowedCount = Object.entries(report.licenseCounts ?? {}).reduce((sum,[license,count]) => sum + (allowedLicenses.has(String(license).toLowerCase().replace(/[\\s_]+/gu,"-")) ? 0 : count),0);
+          if (disallowedCount !== 0) throw new Error("A non-CC0/non-public-domain transcription reached acquisition");
           if (report.privacy?.sourceTextIncluded !== false || report.privacy?.individualDocumentIdsIncluded !== false || report.privacy?.individualHashesIncluded !== false) throw new Error("Acquisition report contains private source data");
           const rawPath = process.env.RUNNER_TEMP + "/area2-wikisource-private/" + report.output;
           const raw = await stat(rawPath);
@@ -177,7 +191,7 @@ jobs:
           console.log(JSON.stringify({status:report.status,sourceRecords:report.sourceRecords,works:report.works,examples:report.examples,tasks:report.tasks,labels:report.labels,annotationQuality:report.annotationQuality,rawTextInReport:report.privacy?.rawTextInReport}));
           NODE
 
-      - name: Train the integrated own RNN with DATA-77 plus the rights-reviewed PD/CC0 and attribution-compatible train-only package
+      - name: Train the integrated own RNN with DATA-77 plus the rights-reviewed CC0/public-domain-only train-only package
         id: train
         if: ${{ steps.external_package.outcome == 'success' }}
         env:

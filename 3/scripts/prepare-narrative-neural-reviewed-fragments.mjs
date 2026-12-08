@@ -30,6 +30,35 @@ function spans(text, limit=1800) {
   }
   if(current)flush();return output;
 }
+function contextWindows(text, maxChars=900, maxSentences=5) {
+  const sentences=spans(text),groups=[];
+  let current=[],start=0,end=0;
+  const flush=()=>{
+    if(!current.length)return;
+    const raw=text.slice(start,end),leading=raw.match(/^\s*/u)?.[0].length??0;
+    const value=raw.trim().normalize("NFC");
+    if(Array.from(value).length>=40)groups.push({text:value,offset:start+leading});
+    current=[];start=0;end=0;
+  };
+  for(const sentence of sentences) {
+    const sentenceEnd=sentence.offset+sentence.text.length;
+    if(current.length&&(sentenceEnd-start>maxChars||current.length>=maxSentences))flush();
+    if(!current.length)start=sentence.offset;
+    current.push(sentence);end=sentenceEnd;
+  }
+  flush();
+  return groups;
+}
+function selectSpans(parts, maxSpans) {
+  if(parts.length<=maxSpans)return parts;
+  if(maxSpans===1)return [parts[Math.floor((parts.length-1)/2)]];
+  const selected=[];
+  for(let index=0;index<maxSpans;index++) {
+    const part=parts[Math.round(index*(parts.length-1)/(maxSpans-1))];
+    if(!selected.some(item=>item.offset===part.offset))selected.push(part);
+  }
+  return selected;
+}
 function assignmentsFor(records,manifest) {
   if(!manifest||manifest.schemaVersion!=="1.0.0"||manifest.datasetId!=="data30-reviewed-narrative"||
     typeof manifest.datasetVersion!=="string"||!manifest.datasetVersion.trim()||!date(manifest.retrievedAt)||
@@ -98,7 +127,7 @@ function validateRecord(record,assignment,manifest) {
 export function buildNarrativeExternalExamplesFromReviewedFragments(records,manifest) {
   if(!Array.isArray(records)||records.length<1||records.length>10000)throw new RangeError("Se requieren entre 1 y 10.000 fragmentos.");
   const assignments=assignmentsFor(records,manifest),privacy=privacyFor(manifest,assignments);
-  const examples=[],works=new Set(),languages=Object.create(null),variants=Object.create(null),sources=Object.create(null);
+  const examples=[],works=new Set(),languages=Object.create(null),variants=Object.create(null),sources=Object.create(null),fragmentation=Object.create(null);
   const taskCounts=Object.fromEntries(TASKS.map(task=>[task,0])),labels=Object.fromEntries(TASKS.map(task=>[task,{present:0,absent:0}]));
   for(const record of records) {
     const assignment=assignments.get(record.sourceRecordId);validateRecord(record,assignment,manifest);
@@ -116,7 +145,16 @@ export function buildNarrativeExternalExamplesFromReviewedFragments(records,mani
           version:"narrative-cue-supervision-v1",evidenceUrl:EVIDENCE},permissions:PERMISSIONS,attributionRequired:false}]};
     works.add(assignment.workId);languages[record.language]=(languages[record.language]??0)+1;
     variants[record.variant]=(variants[record.variant]??0)+1;sources[record.sourceId]=(sources[record.sourceId]??0)+1;
-    const parts=spans(record.text);if(!parts.length)fail("fragmento sin spans narrativos de al menos 40 caracteres.");
+    const mode=record.fragmentationMode??"sentence-spans-v1";
+    let parts=mode==="context-windows-v1"?contextWindows(record.text):mode==="sentence-spans-v1"?spans(record.text):null;
+    if(!parts)fail("modo de fragmentación no admitido.");
+    const availableSpans=parts.length;
+    if(record.maxSpansPerRecord!==undefined) {
+      if(!Number.isSafeInteger(record.maxSpansPerRecord)||record.maxSpansPerRecord<1||record.maxSpansPerRecord>2000)fail("maxSpansPerRecord fuera de rango.");
+      parts=selectSpans(parts,record.maxSpansPerRecord);
+    }
+    if(!parts.length)fail("fragmento sin spans narrativos de al menos 40 caracteres.");
+    fragmentation[record.sourceRecordId]={mode,availableSpans,selectedSpans:parts.length,maxSpansPerRecord:record.maxSpansPerRecord??null};
     for(const part of parts)for(const task of TASKS) {
       const present=hasNarrativeWeakSignal(task,part.text);
       examples.push({id:record.sourceRecordId+":"+part.offset+":"+task,task,text:part.text,
@@ -138,7 +176,7 @@ export function buildNarrativeExternalExamplesFromReviewedFragments(records,mani
   return Object.freeze({examples:Object.freeze(examples),report:Object.freeze({
     schemaVersion:"comprension30-data30-reviewed-fragments-report-1.0.0",datasetId:manifest.datasetId,
     datasetVersion:manifest.datasetVersion,sourceRecords:records.length,works:works.size,examples:examples.length,
-    tasks:taskCounts,labels,languages,variants,sources,annotationQuality:"project-generated-weak-cue-labels-not-human-gold",
+    tasks:taskCounts,labels,languages,variants,sources,fragmentation,annotationQuality:"project-generated-weak-cue-labels-not-human-gold",
     privacy:{rawTextInReport:false,humanReview:"per-work-attested",automatedScreen:"email-and-direct-phone-pattern-screen-v1"},
     limitations:["Etiquetas débiles deterministas; no gold humano.","Separación de train/calibration/test por obra.","Las atestaciones humanas se validan estructuralmente, no se autentica al revisor."]
   })});

@@ -113,3 +113,37 @@ test("expands positive memory, causal and coherence cues across major language f
   assert.equal(hasNarrativeWeakSignal("coherence", "No obstante, continuaron; posteriormente volvieron."), true);
   assert.equal(hasNarrativeWeakSignal("coherence", "Тем не менее, они продолжили; впоследствии вернулись."), true);
 });
+
+
+test("moves rare positive works into calibration to reach five examples while preserving training locale support and the immutable test split", () => {
+  const development = Array.from({length:60}, (_, index) => ({
+    documentId: "rare-positive-" + index,
+    sourceId: "rare-positive-source-" + index,
+    baseLanguage: "en",
+    variantTag: "en",
+    partition: "development",
+    text: index < 16
+      ? "Yesterday Mara remembered the promise because the storm changed everything."
+      : "The quiet garden stood beside the old road."
+  }));
+  const evaluation = Array.from({length:4}, (_, index) => ({
+    documentId: "fixed-test-" + index,
+    sourceId: "fixed-test-source-" + index,
+    baseLanguage: "en",
+    variantTag: "en",
+    partition: "test",
+    text: "The quiet garden stood beside the old road."
+  }));
+  const first = rebalanceArea2OriginalWritingSplits([...development, ...evaluation]);
+  const second = rebalanceArea2OriginalWritingSplits([...development, ...evaluation]);
+  assert.deepEqual(first, second);
+  const calibration = first.filter(document => document.partition === "validation");
+  const training = first.filter(document => document.partition === "development");
+  const test = first.filter(document => document.partition === "test");
+  assert.ok(calibration.filter(document => hasNarrativeWeakSignal("memory", document.text)).length >= 5);
+  assert.ok(calibration.filter(document => hasNarrativeWeakSignal("causal", document.text)).length >= 5);
+  assert.ok(training.some(document => hasNarrativeWeakSignal("memory", document.text)));
+  assert.ok(training.some(document => hasNarrativeWeakSignal("causal", document.text)));
+  assert.equal(test.length, evaluation.length);
+  assert.deepEqual(test.map(document => document.documentId), evaluation.map(document => document.documentId));
+});

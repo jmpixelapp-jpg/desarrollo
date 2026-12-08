@@ -50,6 +50,8 @@ export interface Area2SplitDocument {
   readonly baseLanguage: string;
   readonly variantTag: string;
   readonly partition: string;
+  /** Source text is inspected only for deterministic weak-label stratification. */
+  readonly text?: string;
 }
 function stableSplitRank(value: string): number {
   let hash = 2166136261;
@@ -107,6 +109,61 @@ export function rebalanceArea2OriginalWritingSplits<T extends Area2SplitDocument
     });
     evaluation.forEach(document => assigned.set(document.documentId, "test"));
   }
+
+  // Ensure sparse positive tasks have enough independent calibration support.
+  // Move only development works into calibration; preserve at least one train
+  // work per exact locale and one positive train work per affected task. Test
+  // documents are never candidates and are never modified.
+  const minimumCalibrationPositiveSupport = 5;
+  const calibrationPositiveCounts = new Map<NarrativeNeuralTask, number>();
+  const trainingPositiveCounts = new Map<NarrativeNeuralTask, number>();
+  const trainingCountsByVariant = new Map<string, number>();
+  for (const task of TASKS) {
+    calibrationPositiveCounts.set(task, 0);
+    trainingPositiveCounts.set(task, 0);
+  }
+  for (const document of documents) {
+    const partition = assigned.get(document.documentId)!;
+    const key = document.baseLanguage + "/" + document.variantTag;
+    if (partition === "development") {
+      trainingCountsByVariant.set(key, (trainingCountsByVariant.get(key) ?? 0) + 1);
+    }
+    if (typeof document.text !== "string") continue;
+    for (const task of TASKS) {
+      if (!hasSignal(task, document.text)) continue;
+      if (partition === "development") {
+        trainingPositiveCounts.set(task, trainingPositiveCounts.get(task)! + 1);
+      } else if (partition === "validation") {
+        calibrationPositiveCounts.set(task, calibrationPositiveCounts.get(task)! + 1);
+      }
+    }
+  }
+  for (const task of TASKS) {
+    while (calibrationPositiveCounts.get(task)! < minimumCalibrationPositiveSupport) {
+      const candidates = documents.filter(document => {
+        if (assigned.get(document.documentId) !== "development" ||
+            typeof document.text !== "string" || !hasSignal(task, document.text)) return false;
+        const key = document.baseLanguage + "/" + document.variantTag;
+        if ((trainingCountsByVariant.get(key) ?? 0) <= 1) return false;
+        return TASKS.every(otherTask => !hasSignal(otherTask, document.text!) ||
+          trainingPositiveCounts.get(otherTask)! > 1);
+      }).sort((a, b) =>
+        stableSplitRank("global-calibration:" + task + ":" + a.sourceId) -
+        stableSplitRank("global-calibration:" + task + ":" + b.sourceId)
+      );
+      const candidate = candidates[0];
+      if (!candidate || typeof candidate.text !== "string") break;
+      const key = candidate.baseLanguage + "/" + candidate.variantTag;
+      assigned.set(candidate.documentId, "validation");
+      trainingCountsByVariant.set(key, trainingCountsByVariant.get(key)! - 1);
+      for (const otherTask of TASKS) {
+        if (!hasSignal(otherTask, candidate.text)) continue;
+        trainingPositiveCounts.set(otherTask, trainingPositiveCounts.get(otherTask)! - 1);
+        calibrationPositiveCounts.set(otherTask, calibrationPositiveCounts.get(otherTask)! + 1);
+      }
+    }
+  }
+
   return Object.freeze(documents.map(document => Object.freeze({
     ...document,
     partition: assigned.get(document.documentId)!

@@ -1,3 +1,8 @@
+## 2026-12-08 — Validación final del importador UN
+
+- La nueva ejecución [47982137465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982137465) terminó correctamente. Pasaron adquisición, importación, auditoría de las 60.000 filas, checksum, 30 direcciones y aislamiento de evaluación; artefacto publicado.
+- La auditoría del artefacto descargado también se ejecutó localmente y pasó.
+
 ## 2026-12-08 — Actualización de auditorías y optimización de adquisición
 
 - Revalidado Tatoeba [47982514100](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982514100): 86.963 originales, 20/30 idiomas, 10 ausentes, 295.329 train / 16.912 dev / 16.409 test; se mantienen los límites de tareas machine-derived y sin inferir variantes.

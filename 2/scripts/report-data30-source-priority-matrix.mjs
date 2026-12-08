@@ -7,6 +7,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { MAX_ARCHIVE_BYTES } from "./acquire-common-voice-v27-private-batch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_REGISTRY = resolve(HERE, "../data/external-training-sources/registry.json");
@@ -92,7 +93,9 @@ export function buildData30SourcePriorityMatrix({ catalog, registry, coverageRep
     invariant(targetByTag.has(row.languageTag) && targetByTag.get(row.languageTag).baseLanguage === row.baseLanguage,
       "un locale Common Voice no coincide exactamente con el catálogo DATA-30: " + row.languageTag);
     invariant(!cvByTag.has(row.languageTag), "locale Common Voice duplicado: " + row.languageTag);
-    cvByTag.set(row.languageTag, row);
+    invariant(Number.isSafeInteger(row.packageSizeBytes) && row.packageSizeBytes > 0,
+      "un locale Common Voice carece de tamaño de paquete verificable: " + row.languageTag);
+    cvByTag.set(row.languageTag, { ...row, fitsImporterArchiveLimit: row.packageSizeBytes <= MAX_ARCHIVE_BYTES });
   }
 
   const perLanguage = coverageReport.union?.perLanguage;
@@ -116,8 +119,10 @@ export function buildData30SourcePriorityMatrix({ catalog, registry, coverageRep
     invariant(["trained-provisional", "low-volume", "absent"].includes(tatoebaStatus),
       "estado Tatoeba desconocido para " + baseLanguage);
     const priority = priorityFor({ massiveLocaleCount: massiveLocales.length, tatoebaStatus });
-    const cvTags = [...cvByTag.values()].filter(row => row.baseLanguage === baseLanguage)
-      .map(row => row.languageTag).sort();
+    const cvCandidates = [...cvByTag.values()].filter(row => row.baseLanguage === baseLanguage);
+    const cvTags = cvCandidates.map(row => row.languageTag).sort();
+    const cvWithinLimit = cvCandidates.filter(row => row.fitsImporterArchiveLimit).map(row => row.languageTag).sort();
+    const cvOverLimit = cvCandidates.filter(row => !row.fitsImporterArchiveLimit).map(row => row.languageTag).sort();
     return {
       baseLanguage,
       priority: priority.priority,
@@ -128,6 +133,7 @@ export function buildData30SourcePriorityMatrix({ catalog, registry, coverageRep
       tatoeba: { volumeStatus: tatoebaStatus, exactRegionalTagEvidence: false,
         taskScope: "provisional language identification only" },
       commonVoice: { exactCatalogCandidateCount: cvTags.length, exactCatalogCandidateTags: cvTags,
+        candidatesWithinImporterLimit: cvWithinLimit, candidatesOverImporterLimit: cvOverLimit,
         downloaded: false, imported: false,
         taskScope: "CC0 sentence text; surface-language exposure, not narrative gold" }
     };
@@ -143,9 +149,12 @@ export function buildData30SourcePriorityMatrix({ catalog, registry, coverageRep
       commonVoiceExactCatalogCandidate: Boolean(cv),
       commonVoiceDownloaded: cv?.downloaded ?? false,
       commonVoiceImported: cv?.imported ?? false,
+      commonVoicePackageSizeBytes: cv?.packageSizeBytes ?? null,
+      commonVoiceFitsImporterArchiveLimit: cv?.fitsImporterArchiveLimit ?? false,
       tatoebaExactVariantEvidence: false,
       evidenceStatus: massiveExact ? "exact-locale-intent-data-present" :
-        cv ? "catalog-candidate-not-downloaded" : "no-exact-locale-candidate-in-current-sources"
+        cv?.fitsImporterArchiveLimit ? "catalog-candidate-within-importer-limit-not-downloaded" :
+          cv ? "catalog-candidate-over-importer-limit" : "no-exact-locale-candidate-in-current-sources"
     };
   });
 
@@ -164,6 +173,8 @@ export function buildData30SourcePriorityMatrix({ catalog, registry, coverageRep
       targetVariants: 97,
       massiveExactTargetTags: massiveExactTargetTags.length,
       commonVoiceExactCatalogCandidates: cvByTag.size,
+      commonVoiceCandidatesWithinImporterLimit: [...cvByTag.values()].filter(row => row.fitsImporterArchiveLimit).length,
+      commonVoiceCandidatesOverImporterLimit: [...cvByTag.values()].filter(row => !row.fitsImporterArchiveLimit).length,
       commonVoiceCandidatesDownloaded: 0,
       commonVoiceCandidatesImported: 0,
       tagsWithExactLocaleIntentData: variantRows.filter(row => row.massiveExactLocalePresent).length,
@@ -180,9 +191,9 @@ export function buildData30SourcePriorityMatrix({ catalog, registry, coverageRep
       sourceLocalePresenceIsNotEquivalentToLanguageCompetence: true,
       baseLanguageEvidenceDoesNotSatisfyRegionalVariant: true,
       nextActions: [
-        "Acquire exact Common Voice CC0 catalog candidates in bounded batches; count only validated import receipts.",
-        "Add independently reviewed Czech (cs) material; MASSIVE exact-locale coverage is absent and Tatoeba volume is low.",
-        "Add Ukrainian (uk) intent and narrative material; MASSIVE exact-locale coverage is absent and Tatoeba is only provisional.",
+        "Acquire only Common Voice CC0 candidates whose package size fits the current private importer limit; count only validated import receipts.",
+        "Add independently reviewed Czech (cs) material from an alternative permitted source: MASSIVE exact-locale coverage is absent, Tatoeba volume is low, and its Common Voice archive exceeds the current importer limit.",
+        "Add Ukrainian (uk) intent and narrative material from an alternative permitted source: MASSIVE exact-locale coverage is absent, Tatoeba is only provisional, and its Common Voice archive exceeds the current importer limit.",
         "Expand the ten Tatoeba-absent base languages with licensed text sources; MASSIVE remains intent-only auxiliary data.",
         "Obtain exact-tag human/native evaluation before claiming competence for any of the 97 variants."
       ]

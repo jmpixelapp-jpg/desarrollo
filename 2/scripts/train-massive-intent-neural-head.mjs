@@ -256,7 +256,8 @@ function evaluateConstantClass(data, splitCode, classCount, locales, intentLabel
   });
   return {examples,accuracy:examples?correct/examples:0,macroF1:active?macroF1/active:0,predictedLabel:intentLabels[predictedClass],perClass};
 }
-\nfunction evaluate(data, model, splitCode, localeCount) {
+
+function evaluate(data, model, splitCode, localeCount) {
   const classes = model.classCount;
   const confusion = Array.from({length:classes},()=>new Uint32Array(classes));
   const localeStats = Array.from({length:localeCount},()=>({total:0,correct:0}));

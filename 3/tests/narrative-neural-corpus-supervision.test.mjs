@@ -69,6 +69,27 @@ test("recognizes memory, causal and coherence cues in the exact Wikisource train
   }
 });
 
+test("recognizes memory and causal cues in Turkish, Indonesian, Persian, Hebrew and Thai", () => {
+  for (const text of [
+    "Onu hatırladı ve o günü asla unutmadı.",
+    "Dia teringat janji itu dan tidak pernah lupa.",
+    "او خاطره را به یاد آورد و هرگز فراموش نکرد.",
+    "הוא נזכר במכתב ולא שכח אותו.",
+    "เขาจำได้ถึงคำสัญญาและไม่เคยลืม."
+  ]) {
+    assert.equal(hasNarrativeWeakSignal("memory", text), true, text);
+  }
+  for (const text of [
+    "Yağmur yağdı, bu yüzden evde kaldılar.",
+    "Karena hujan turun, mereka tinggal di rumah.",
+    "چون باران بارید، در خانه ماندند.",
+    "בגלל הגשם, הם נשארו בבית.",
+    "เพราะฝนตก พวกเขาจึงอยู่บ้าน."
+  ]) {
+    assert.equal(hasNarrativeWeakSignal("causal", text), true, text);
+  }
+});
+
 test("rebalances development and validation per exact variant while preserving test holdout", () => {
   const base = Array.from({length:15},(_,i)=>({
     documentId:"base-"+i,sourceId:"base-source-"+i,baseLanguage:"en",variantTag:"en",partition:"development"

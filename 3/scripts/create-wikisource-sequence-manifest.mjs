@@ -49,6 +49,20 @@ async function assertPrivateRegularFile(filename, label) {
   if (!within(privateRealPath, canonical)) fail(label + " resuelve fuera del workspace privado.");
   return absolute;
 }
+async function assertPrivateDestination(filename, label) {
+  const absolute = path.resolve(filename);
+  const rootInfo = await lstat(PRIVATE_ROOT).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
+  if (!rootInfo || !rootInfo.isDirectory() || rootInfo.isSymbolicLink()) fail("2/.private-training-corpus debe existir como directorio regular.");
+  const repositoryRealPath = await realpath(REPO_ROOT);
+  const privateRealPath = await realpath(PRIVATE_ROOT);
+  if (!within(repositoryRealPath, privateRealPath) || !within(PRIVATE_ROOT, absolute)) fail(label + " debe estar dentro de 2/.private-training-corpus.");
+  await mkdir(path.dirname(absolute), { recursive: true, mode: 0o700 });
+  const parentRealPath = await realpath(path.dirname(absolute));
+  if (!within(privateRealPath, parentRealPath)) fail(label + " resuelve fuera del workspace privado.");
+  const existing = await lstat(absolute).catch(error => error?.code === "ENOENT" ? null : Promise.reject(error));
+  if (existing) fail(label + " ya existe; no se sobrescribe.");
+  return absolute;
+}
 async function assertOutsideRepository(filename, label) {
   const absolute = path.resolve(filename);
   const repositoryRealPath = await realpath(REPO_ROOT);
@@ -149,7 +163,7 @@ export async function runCreateWikisourceSequenceManifest({ inputPath, outputPat
     throw new TypeError("Se requieren inputPath, outputPath y reportPath.");
   }
   const input = await assertPrivateRegularFile(inputPath, "JSONL Area2");
-  const output = await assertPrivateRegularFile(outputPath, "Manifiesto de secuencia");
+  const output = await assertPrivateDestination(outputPath, "Manifiesto de secuencia");
   const report = await assertOutsideRepository(reportPath, "Informe agregado");
   if (new Set([input, output, report]).size !== 3) fail("cada ruta debe ser distinta.");
   const records = parseJsonl(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(input)));

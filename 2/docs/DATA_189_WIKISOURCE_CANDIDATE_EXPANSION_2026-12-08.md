@@ -1,0 +1,49 @@
+# DATA-189 — ampliación multilingüe de candidatos Wikisource
+
+**Fecha:** 2026-12-08  
+**Área:** 2 — DATA-30  
+**Catálogo:** `data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json`
+
+## Resultado de la modificación
+
+- El catálogo pasó de 10 a 21 candidatos.
+- La cobertura de descubrimiento pasó de 8 a 19 idiomas base.
+- Se incorporaron 11 idiomas nuevos: `en`, `fr`, `ja`, `pt`, `nl`, `sv`, `pl`, `ru`, `de`, `zh` e `it`.
+- El workflow de descubrimiento dejó de exigir los totales fijos 10/8 y ahora concilia candidatos y conteos por idioma directamente contra el catálogo.
+
+## Obras candidatas incorporadas
+
+| Idioma | Obra / edición candidata | Evidencia de Wikisource |
+|---|---|---|
+| en | Pride and Prejudice (1813) | https://en.wikisource.org/wiki/Pride_and_Prejudice |
+| fr | Les Misérables (1862; edición 1890) | https://fr.wikisource.org/wiki/Les_Mis%C3%A9rables |
+| ja | 吾輩は猫である (1905) | https://ja.wikisource.org/wiki/吾輩は猫である |
+| pt | Os Lvsiadas (1572, grafía original) | https://pt.wikisource.org/wiki/Os_Lvsiadas |
+| nl | Max Havelaar (1860; edición revisada 1881) | https://nl.wikisource.org/wiki/Max_Havelaar |
+| sv | Gösta Berlings saga (1891; edición 1919) | https://sv.wikisource.org/wiki/Gösta_Berlings_saga |
+| pl | Pan Tadeusz (1834) | https://pl.wikisource.org/wiki/Pan_Tadeusz |
+| ru | Война и мир (1863–1869) | https://ru.wikisource.org/wiki/Война_и_мир_(Толстой) |
+| de | Faust — Der Tragödie erster Teil (1808) | https://de.wikisource.org/wiki/Faust |
+| zh | 红楼梦（程甲本） (1791) | https://zh.wikisource.org/zh-hans/紅樓夢（程甲本） |
+| it | I promessi sposi (edición 1840) | https://it.wikisource.org/wiki/I_promessi_sposi_(1840) |
+
+## Tratamiento de derechos y licencias
+
+Todos los registros nuevos permanecen en `candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review`. La inclusión en el catálogo no equivale a autorización de descarga ni de entrenamiento.
+
+- Cada candidato conserva título, autor, año de publicación, año de fallecimiento, URL de evidencia de obra, URL de evidencia de autor y base jurisdiccional de Brasil.
+- La edición italiana declara como expectativa de transcripción `CC-BY-SA-3.0`, distinta de la expectativa general `CC-BY-SA-4.0`; la obligación de atribución y compartir-igual debe preservarse si se confirma.
+- La página japonesa tiene una historia de transcripción vinculada a Aozora Bunko; se exige revisar por separado derechos de obra, fuente de la transcripción y licencia de contribuciones.
+- La edición china identifica una edición impresa histórica y varios responsables editoriales; la atribución y la capa de edición requieren revisión específica.
+- El workflow solo consulta metadatos públicos para obtener `pageId`, `revisionId`, licencia declarada y estado. No descarga texto ni promueve candidatos a entrenamiento.
+
+## Ejecución y validación
+
+- Workflow: `DATA-148 — discover multilingual Wikisource page pins`.
+- Salvaguardas unitarias de descubrimiento: correctas antes de iniciar las consultas.
+- La comprobación posterior compara los conteos del informe con el catálogo vigente y exige identificadores exactos.
+- El informe debe seguir indicando `sourceTextDownloaded=false`, `sourceRevisionHtmlDownloaded=false` y `trainingAuthorized=false`.
+
+## Próximo paso
+
+Revisar el informe de pins candidato por candidato. Solo las páginas con título, revisión, licencia de transcripción y derechos de obra verificados podrán pasar al manifiesto AI-revisado y a la adquisición privada. Los candidatos sin evidencia suficiente permanecen en espera o se descartan.

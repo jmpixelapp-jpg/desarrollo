@@ -132,7 +132,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     const targetEndUtf16 = targetStartUtf16 + request.text.length;
     const bytes = new TextEncoder().encode(analysisText);
     const distributionalEvidence = this.#corpusPretraining
-      ? this.#buildDistributionalEvidence({...request, languageTag: language.canonicalTag}, requestSequence, "corpus-pretraining")
+      ? this.#buildDistributionalEvidence(request, requestSequence, "corpus-pretraining")
       : [];
     const result = this.#runtime({
       ...this.#resources,
@@ -317,10 +317,19 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     const checkpoint = this.#corpusPretraining;
     if (!checkpoint) return [];
     const requested = new Set(request.requestedLayers);
-    const resolution = resolveLanguageTag(request.languageTag);
+    const aliases: Readonly<Record<string, string>> = {
+      "nb": "no",
+      "nb-no": "no",
+      "nn": "no",
+      "nn-no": "no",
+    };
+    const normalizedTag = aliases[request.languageTag.toLowerCase()] ?? request.languageTag;
+    const resolution = resolveLanguageTag(normalizedTag);
     if (resolution.status !== "catalogued") return [];
     const baseLanguageTag = resolution.baseLanguage;
-    const canonicalRequestedTag = resolution.canonicalTag;
+    const canonicalRequestedTag = aliases[request.languageTag.toLowerCase()]
+      ? request.languageTag
+      : resolution.canonicalTag;
     // Resolve aliases through the curated catalogue (e.g. nb/nn -> no).
     // Never borrow a sibling regional profile: only exact locale or canonical base.
     const profile = checkpoint.languages.find(item => item.languageTag === canonicalRequestedTag)

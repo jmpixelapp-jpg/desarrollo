@@ -359,3 +359,21 @@ La cifra "30 idiomas" significa que cada perfil base recibió datos; no signific
 ### Acción y límites de esta revisión
 
 Se hizo una comparación de manifiestos y logs ya existentes; no se descargó texto nuevo ni se lanzó otro entrenamiento. Se mantiene la cifra de 144 como resultado histórico de la ejecución verificada, no como adquisición de este turno. La rama de PR #505 sigue abierta y no fusionada; los nuevos tres títulos no se consideran parte del registro de `main` hasta que se integre la PR.
+
+## 18. Ampliación de literatura pública para los perfiles con menor diversidad — 2026-12-08
+
+Se realizó una búsqueda focalizada en el catálogo oficial de Project Gutenberg para reducir el déficit de fuentes en griego, danés y sueco. Se añadieron cinco registros a la allowlist de la rama de PR #505 (commit `d3c65f5483fce4447f449ebbc1652c3b9b2c1862`), que pasa de 144 a 149 registros:
+
+| Idioma | Obra | eBook | Autor / fallecimiento | Evidencia oficial |
+|---|---|---:|---|---|
+| Griego | Ο Πεντάρφανος | 35978 | Alexandros Papadiamantes / 1911 | [Ficha](https://www.gutenberg.org/ebooks/35978) |
+| Griego | Διηγήματα, Νέα Σειρά | 36300 | Pan. Axiotes / 1918 | [Ficha](https://www.gutenberg.org/ebooks/36300), [texto UTF-8](https://www.gutenberg.org/cache/epub/36300/pg36300.txt) |
+| Danés | Stuk | 12698 | Herman Bang / 1912 | [Ficha](https://www.gutenberg.org/ebooks/12698), [texto UTF-8](https://www.gutenberg.org/cache/epub/12698/pg12698.txt) |
+| Sueco | Samlade arbeten I | 13100 | Johan Ludvig Runeberg / 1877 | [Ficha](https://www.gutenberg.org/ebooks/13100), [texto UTF-8](https://www.gutenberg.org/ebooks/13100.txt.utf-8) |
+| Sueco | Skärkarlsliv | 30079 | August Strindberg / 1912 | [Ficha](https://www.gutenberg.org/ebooks/30079), [texto UTF-8](https://www.gutenberg.org/cache/epub/30079/pg30079.txt) |
+
+Las fichas oficiales identifican idioma y autores; todas muestran “Public domain in the USA”. Para cuatro de los cinco registros se pudo seguir el enlace de texto plano desde la ficha y verificar el endpoint UTF-8. El endpoint de texto de `35978` no pudo confirmarse con la herramienta de lectura en esta revisión; se conserva como candidato de allowlist sujeto a que el adaptador runtime verifique URL, encabezado, marcadores, idioma y contenido antes de contarlo como adquirido o entrenado.
+
+**Límite de derechos:** la ficha de Project Gutenberg declara dominio público estadounidense y advierte que fuera de EE. UU. debe revisarse la ley local. Los autores citados fallecieron entre 1877 y 1918, pero la admisión final sigue sujeta a los controles de derechos del proyecto y a la validación de edición/obra subyacente. No se ha descargado ni entrenado ninguno de estos cinco textos en esta revisión.
+
+**Impacto esperado, no resultado todavía:** si los cinco pasan la validación runtime, griego pasa de 2 a 4 registros, danés de 2 a 3 y sueco de 3 a 5. Esto mejora diversidad de fuentes en esos perfiles, pero no valida variantes regionales ni comprensión semántica. La allowlist de 149 existe en la rama de PR #505; no se cuenta como parte de `main` ni como corpus adquirido hasta que la PR se integre y la ejecución real deje recibos de adquisición/consumo.

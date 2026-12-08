@@ -17,6 +17,7 @@ const OUT=resolve("2/.private-training-corpus/sources/wikidata-language-tags");
 const USER_AGENT="DATA-30-Wikidata-CC0-Language-Tags/1.0 (multilingual corpus research)";
 const RIGHTS_URL="https://www.wikidata.org/wiki/Wikidata:Licensing";
 const TASKS=["language-recognition","regional-variant"];
+const MAX_LABELS_PER_EXACT_TAG=10;
 
 export function classificationTargets(target) {
  if (!target || typeof target.baseLanguage !== "string" || typeof target.languageTag !== "string") fail("target DATA-30 incompleto para clasificación.");
@@ -29,7 +30,7 @@ const fail=message=>{throw new Error("DATA-30 Wikidata language tags: "+message)
 export async function queryTags(tags){
  if(!Array.isArray(tags)||tags.length<1||tags.some(tag=>typeof tag!=="string"||!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u.test(tag))) fail("tags BCP-47 inválidos.");
  const values=tags.map(tag=>'"'+tag+'"').join(" ");
- const query='SELECT ?tag ?item ?label ?description WHERE { VALUES ?tag { '+values+' } ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE(STR(?tag))) OPTIONAL { ?item schema:description ?description . FILTER(LCASE(LANG(?description)) = LCASE(STR(?tag))) } } LIMIT '+(tags.length*30);
+ const query='SELECT ?tag ?item ?label WHERE { VALUES ?tag { '+values+' } ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE(STR(?tag))) } LIMIT '+(tags.length*MAX_LABELS_PER_EXACT_TAG);
  const url=ENDPOINT+"?query="+encodeURIComponent(query)+"&format=json";
  for(let attempt=0;attempt<4;attempt++){
   let response;
@@ -92,7 +93,7 @@ async function main(){
     const target=group.find(candidate=>candidate.languageTag.toLowerCase()===String(rawTag??"").toLowerCase());
     if(!target||typeof item!=="string"||!/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/u.test(item)||
        typeof label!=="string"||!label.trim()||typeof rawTag!=="string")continue;
-    const seen=perTagCounts.get(target.languageTag)??0;if(seen>=30)continue;perTagCounts.set(target.languageTag,seen+1);
+    const seen=perTagCounts.get(target.languageTag)??0;if(seen>=MAX_LABELS_PER_EXACT_TAG)continue;perTagCounts.set(target.languageTag,seen+1);
     const description=binding.description?.value;
     const inputText=(label+(typeof description==="string"&&description.trim()?" — "+description:"")).slice(0,1200);
     const split=splitForEntity(item),documentId=item.split("/").at(-1);
@@ -138,7 +139,7 @@ async function main(){
   source:"Wikidata RDF labels and descriptions",
   sourceUrl:ENDPOINT,rightsBasis:"CC0-1.0",rightsEvidence:RIGHTS_URL,
   baseLanguageCount:catalog.baseLanguageCount,targetVariantCount:catalog.targetVariantCount,
-  exactTagQueriesCompleted:queriesCompleted,maxLabelsPerExactTag:30,exactTagsRepresented:exactTags,
+  exactTagQueriesCompleted:queriesCompleted,maxLabelsPerExactTag:MAX_LABELS_PER_EXACT_TAG,exactTagsRepresented:exactTags,
   exactRegionalTagsRepresented:regionalTags,
   missingExactTags:Object.keys(tagCounts).filter(tag=>tagCounts[tag]===0).sort(),
   recordsByExactTag:tagCounts,taskCounts,queryErrors:errors,

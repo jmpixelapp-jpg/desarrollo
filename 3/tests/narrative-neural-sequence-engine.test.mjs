@@ -611,3 +611,27 @@ test("checkpoint identity and validation include the exact class-prior weights",
   delete missing.training.classLossWeights["event:class-a"];
   assert.throws(() => NarrativeNeuralSequenceEngine.fromArtifact(missing), /Peso de clase ausente o inválido/u);
 });
+
+test("applies corrected posteriors in both text and recurrent-memory inference", () => {
+  const examples = [];
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    examples.push(example(task + "-a", task, "class-a", "train"));
+    examples.push(example(task + "-b", task, "class-b", "train"));
+  }
+  const trained = NarrativeNeuralSequenceEngine.train(examples, {
+    allowSyntheticTestData: true, tokenSize: 16, hiddenSize: 8, maxTokens: 8, epochs: 1, seed: 992
+  });
+  const artifact = JSON.parse(JSON.stringify(trained.exportArtifact()));
+  artifact.heads.event.weights = artifact.heads.event.weights.map(() => new Array(artifact.hiddenSize).fill(0));
+  artifact.heads.event.bias = [0, 0];
+  artifact.training.classLossWeights["event:class-a"] = 0.5;
+  artifact.training.classLossWeights["event:class-b"] = 2.0;
+  const model = NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+  const textPrediction = model.predict("event", "An unrelated neutral passage.", 0);
+  assert.equal(textPrediction.label, "class-a");
+  assert.ok(Math.abs(textPrediction.confidence - 0.8) < 1e-12);
+  const state = model.createInitialMemoryState("es", "es-ES");
+  const memoryPrediction = model.predictFromMemoryState("event", state, 0);
+  assert.equal(memoryPrediction.label, "class-a");
+  assert.ok(Math.abs(memoryPrediction.confidence - 0.8) < 1e-12);
+});

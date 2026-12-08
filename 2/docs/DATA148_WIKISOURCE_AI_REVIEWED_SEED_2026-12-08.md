@@ -43,3 +43,18 @@ La adquisición solo se considerará real cuando el workflow termine SUCCESS y c
 - Esto confirma adquisición/preparación real de una obra narrativa en español. No equivale a cobertura de los otros 29 idiomas ni a entrenamiento/validación de comprensión narrativa.
 
 Artifact: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47992478764 (sección Artifacts: `data148-wikisource-es-cervantes-1842-aggregate`).
+
+
+## Segunda obra revisada: alemán
+
+- *Faust – Der Tragödie erster Teil*, edición Tübingen, J. G. Cotta, 1808.
+- Autor: Johann Wolfgang von Goethe (28-08-1749 a 22-03-1832).
+- Tag exacto: `de`.
+- Página: https://de.wikisource.org/wiki/Faust_-_Der_Trag%C3%B6die_erster_Teil
+- Page ID: `1543`; revision ID: `3790310` (28-05-2021).
+- La página declara el texto completo y corregido dos veces contra la fuente; la ficha de obra identifica la edición de 1808 y enlaza a los escaneos originales.
+- Revisión asistida por IA por obra y jurisdicción: edición de 1808, autor fallecido en 1832, dominio público en la jurisdicción de Estados Unidos. Licencia de transcripción separada fijada como CC BY-SA 4.0, pendiente de confirmación de API en el workflow.
+- Evidencia de autor: https://de.wikisource.org/wiki/Johann_Wolfgang_von_Goethe
+- Evidencia de obra/edición: https://de.wikisource.org/wiki/Faust_-_Der_Trag%C3%B6die_erster_Teil
+
+El workflow ahora intenta adquirir dos obras fijadas, una en `es` y otra en `de`, y verifica por separado pageId, revisionId y licencia antes de preparar el texto. La cobertura solo se actualizará cuando termine SUCCESS.

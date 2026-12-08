@@ -89,3 +89,16 @@ No editar ni fusionar archivos de `2/` mientras siga pendiente el handoff explí
 - La rama `work/runtime30-add-portuguese-public-domain-work-2026-12-07` ahora aparece divergida: 44 commits por delante y 54 por detrás de `main`. Se bloquea la fusión directa; antes se requiere revisión por commit y selección de cambios sin pisar trabajo concurrente.
 - El módulo `runtime30-private-checkpoint-store.mjs` cifra los bundles con AES-256-GCM y verifica que el destino GitHub sea privado, pero la ejecución sigue sin demostrar un ciclo durable pull → train → push → pull. La configuración de secretos no se puede inspeccionar mediante la integración disponible ni inferir a partir de logs vacíos. El propietario debe configurarlos en Settings → Secrets and variables → Actions; GitHub cifra los secretos antes de almacenarlos y exige permisos adecuados para su creación mediante API.
 - Esta actualización es documental en la PR #509; no modifica carpetas `1/`, `2/` o `3/`, ni datos privados.
+
+
+## Actualización crítica de entrenamiento real — 2026-12-08 01:39 UTC (verificación posterior)
+
+- Run #47960493717 terminó `completed / success` en `main` (SHA `35617cd0b31a9e976d8aba3062a581cd6e1156ec`). Los logs contienen 141 eventos de adquisición/validación y 141 validaciones de consumo por runtime; cero fallos en ambos pasos.
+- Se adquirieron las 141 fuentes exactas de la allowlist de `main`, con 30 idiomas base. Entrenamiento estadístico: 1.692 registros/documentos; red neuronal: 1.220.184 ejemplos, 2 épocas, pérdida final 3,4875174424, holdout de 406.778 ejemplos y NLL 3,6203947406; motor especialista: 1.692 documentos en nueve capas y 30 idiomas.
+- El entrenamiento especialista es autosupervisado/distribucional. No se interpreta como etiquetas gold ni como comprensión demostrada.
+- El informe final marca `rawTextPersisted=false`, `rawTextUploaded=false`, `neuralModelTrained=true` e `independentGoldValidation=false`.
+- El job confirma que las tres variables de almacenamiento privado estaban vacías; creó un bundle temporal de 45.695.069 bytes y lo borró durante limpieza. No hay checkpoint durable ni reanudación incremental. Próxima acción: configurar los tres secretos en GitHub y verificar un ciclo completo pull → train → push → pull; no introducir secretos en el repositorio ni en el chat.
+- RUNTIME-30 no entrena por separado las 97 variantes: todos los documentos se asignaron a los 30 perfiles base. Las variantes requieren datos regionales y evaluaciones independientes.
+- COMPRENSIÓN-30 #47963465091 continúa siendo entrenamiento con weak labels (`externalExamples=0`), aunque sus 2.985 pruebas pasaron. El workflow privado externo ya existe y exige un paquete DATA-30 revisado por derechos/privacidad, manifiesto de secuencias y runner privado; no se activa hasta el handoff de custodia de Área 2.
+- La ejecución transversal #47963465224 terminó `success`: 6.788 pruebas aprobadas y cero fallos.
+- No modificar `2/` hasta el handoff explícito de su responsable. Continuar en paralelo en Áreas 1 y 3 sin invadir su custodia.

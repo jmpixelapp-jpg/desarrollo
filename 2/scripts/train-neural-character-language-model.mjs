@@ -1,0 +1,141 @@
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  rebalanceArea2OriginalWritingSplits,
+  validateNarrativeNeuralRightsReviewedExternalPackage,
+  TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE
+} from "../../3/dist/index.js";
+import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
+import {
+  trainNeuralCharacterLanguageModel,
+  evaluateNeuralCharacterLanguageModel,
+  generateNeuralCharacterText,
+  serializeNeuralCharacterLanguageModel
+} from "./neural-character-language-model.mjs";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const dataDirectory = join(root, "2/data/original-written-corpus-30");
+const artifactDirectory = process.env.COMPRENSION30_PRIVATE_ARTIFACT_DIR;
+const externalPackagePath = process.env.COMPRENSION30_EXTERNAL_PACKAGE;
+
+function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
+function parseJsonl(source, label) {
+  const lines = source.split(/\r?\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  if (lines.length === 0 || lines.some(line => !line.trim())) throw new TypeError(label + " está vacío o contiene líneas vacías.");
+  return lines.map((line, index) => {
+    try { return JSON.parse(line); }
+    catch { throw new SyntaxError(label + " tiene JSON inválido en la línea " + (index + 1) + "."); }
+  });
+}
+
+const shards = (await readdir(dataDirectory)).filter(name =>
+  /^written-corpus-30(?:-data\d+)?\.jsonl$/u.test(name)).sort();
+if (shards.length !== 15) throw new Error("DATA-77 requiere exactamente 15 shards.");
+const ownedDocuments = [];
+for (const shard of shards) {
+  ownedDocuments.push(...parseJsonl(await readFile(join(dataDirectory, shard), "utf8"), shard));
+}
+if (ownedDocuments.length !== 1940 || new Set(ownedDocuments.map(item => item.documentId)).size !== 1940) {
+  throw new Error("DATA-77 debe contener 1.940 documentos originales únicos.");
+}
+const splitDocuments = rebalanceArea2OriginalWritingSplits(ownedDocuments);
+const ownedTraining = splitDocuments.filter(item => item.partition === "development").map(item => ({
+  text: item.text, language: item.baseLanguage, variant: item.variantTag, split: "train",
+  documentId: item.documentId, sourceId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS"
+}));
+const heldOut = splitDocuments.filter(item => item.partition === "test").map(item => ({
+  text: item.text, language: item.baseLanguage, variant: item.variantTag, split: "test",
+  documentId: item.documentId
+}));
+const expectedLanguages = Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+const expectedVariants = [...new Set(Object.values(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE).flat())];
+for (const [label, documents] of [["train", ownedTraining], ["test", heldOut]]) {
+  const languages = new Set(documents.map(item => item.language));
+  const variants = new Set(documents.map(item => item.variant));
+  if (languages.size !== 30 || expectedLanguages.some(language => !languages.has(language)) ||
+      variants.size !== 97 || expectedVariants.some(variant => !variants.has(variant))) {
+    throw new Error("La partición DATA-77 " + label + " no cubre los 30 idiomas y 97 tags.");
+  }
+}
+
+let externalExamples = [];
+let externalDocuments = [];
+if (externalPackagePath) {
+  const privatePath = await resolvePrivateNarrativeCorpusFile(externalPackagePath, root);
+  const rows = parseJsonl(await readFile(privatePath, "utf8"), "Paquete externo");
+  externalExamples = [...validateNarrativeNeuralRightsReviewedExternalPackage(rows)];
+  if (externalExamples.some(item => item.provenance.split !== "train" || item.provenance.purpose !== "training")) {
+    throw new Error("El paquete externo generativo solo puede aportar ejemplos train-only.");
+  }
+  const seen = new Set();
+  for (const item of externalExamples) {
+    const key = item.provenance.sourceId + "|" + item.provenance.workId + "|" + sha256(item.text);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    externalDocuments.push({
+      text: item.text, language: item.language, variant: item.variant, split: "train",
+      documentId: item.provenance.workId, sourceId: item.provenance.sourceId
+    });
+  }
+}
+const trainingDocuments = [...ownedTraining, ...externalDocuments];
+const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
+const model = trainNeuralCharacterLanguageModel(trainingDocuments, {
+  maxVocabulary: 512, embeddingSize: 8, hiddenSize: 16, epochs: 2,
+  learningRate: 0.035, maxSamples: 16000, perDocumentLimit: 96, seed: 30120826
+});
+const evaluation = evaluateNeuralCharacterLanguageModel(model, heldOut, { maxSamples: 5000, perDocumentLimit: 96 });
+const generationChecks = ["es", "en", "ar", "ja"].map(language => {
+  const source = trainingDocuments.find(item => item.language === language);
+  return {
+    language,
+    trained: Boolean(source),
+    generated: source ? Array.from(generateNeuralCharacterText(model, source.text.slice(0, 24), {
+      maxCharacters: 48, temperature: 0.85, seed: 30120826
+    })).length > 24 : false
+  };
+});
+if (!Number.isFinite(evaluation.perplexity) || evaluation.samples <= 0 ||
+    generationChecks.some(check => check.trained && !check.generated)) {
+  throw new Error("La evaluación autoregresiva o las pruebas de generación no produjeron resultados válidos.");
+}
+const report = {
+  status: "trained-and-evaluated-experimental-autoregressive-model",
+  modelVersion: model.version,
+  architecture: model.architecture,
+  trainingDocuments: trainingDocuments.length,
+  projectOriginalTrainingDocuments: ownedTraining.length,
+  externalTrainingExamples: externalExamples.length,
+  externalUniqueTextDocuments: externalDocuments.length,
+  externalSources: [...new Set(externalDocuments.map(item => item.sourceId))].length,
+  evaluationDocuments: heldOut.length,
+  trainingCharacters: model.training.totalCharacters,
+  trainingSamples: model.training.samples,
+  epochs: model.training.epochs,
+  lossByEpoch: model.training.lossByEpoch,
+  vocabularySize: model.vocabularySize,
+  embeddingSize: model.embeddingSize,
+  hiddenSize: model.hiddenSize,
+  trainingLanguages: model.training.languages.length,
+  trainingVariants: model.training.variants.length,
+  evaluation: {
+    samples: evaluation.samples,
+    crossEntropy: evaluation.crossEntropy,
+    perplexity: evaluation.perplexity,
+    nextCharacterAccuracy: evaluation.nextCharacterAccuracy,
+    unknownTargets: evaluation.unknownTargets
+  },
+  generationChecks,
+  dataSplit: "DATA-77 development=train; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
+  humanGold: false,
+  productionEligible: false,
+  rawTextPublished: false
+};
+await writeFile(join(outputDirectory, "comprension30-neural-char-lm.json"),
+  serializeNeuralCharacterLanguageModel(model), { mode: 0o600 });
+await writeFile(join(outputDirectory, "comprension30-neural-char-lm-report.json"),
+  JSON.stringify(report, null, 2) + "\n", { mode: 0o600 });
+console.log(JSON.stringify(report));

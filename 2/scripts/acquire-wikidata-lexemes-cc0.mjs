@@ -37,7 +37,7 @@ async function main(){
  try{manifest=JSON.parse(await readFile(manifestPath,"utf8"));}catch{}
  const completed=new Set(manifest.completedLanguages??[]);
  const manifestWriteQueue={current:Promise.resolve()};
- const persistManifest=async()=>{manifestWriteQueue.current=manifestWriteQueue.current.then(()=>atomic(manifestPath,JSON.stringify(manifest,null,2)+"\\n"));await manifestWriteQueue.current;};
+ const persistManifest=async()=>{manifestWriteQueue.current=manifestWriteQueue.current.then(()=>atomic(manifestPath,JSON.stringify(manifest,null,2)+"\n"));await manifestWriteQueue.current;};
  let nextLanguageIndex=0;
  const acquireLanguage=async lang=>{
   const file=join(shardDir,lang+".jsonl");
@@ -49,7 +49,7 @@ async function main(){
     const record={task:"morphology",sourceLanguageTag:lang,targetLanguageTag:lang,inputText:JSON.stringify({lemma:value(x.lemma),lexicalCategory:value(x.category).split("/").at(-1)}),targetText:JSON.stringify({inflectedForm:value(x.representation),grammaticalFeature:value(x.feature).split("/").at(-1)}),provenance:{rightsBasis:"CC0-1.0",rightsEvidence:"Wikidata official licensing policy; Lexeme namespace is CC0.",sourceUrl:"https://www.wikidata.org/wiki/Wikidata:Licensing",sourceId:"Wikidata-CC0-Lexeme",documentId:lexemeId+":"+value(x.form).split("/").at(-1)+":"+value(x.feature).split("/").at(-1),sha256:hash(JSON.stringify(x)),split:splitFor(lexemeId)},supervision:{kind:"morphological-analysis",reviewStatus:"source-annotated",definition:"Predict source-provided inflected lexical form and grammatical feature from lemma and lexical category.",annotationSource:"Wikidata Lexeme namespace: wikibase:lemma, wikibase:lexicalCategory, ontolex:representation, wikibase:grammaticalFeature."}};
     return record;
    });
-   await atomic(file,rows.map(x=>JSON.stringify(x)).join("\\n")+(rows.length?"\\n":""));
+   await atomic(file,rows.map(x=>JSON.stringify(x)).join("\n")+(rows.length?"\n":""));
    completed.add(lang);delete manifest.errors[lang];manifest.completedLanguages=[...completed].sort();
    const uniqueBySplit={train:new Set(),dev:new Set(),test:new Set()};
    for(const row of rows)uniqueBySplit[row.provenance.split].add(row.provenance.documentId.split(":")[0]);

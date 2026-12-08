@@ -651,13 +651,14 @@
         "reviewerReference": "assistant-ai",
         "reviewedAt": "2026-12-08",
         "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
-        "evidenceReference": "La página exacta de Vikikaynak identifica el texto Turan y declara su dominio público conforme a la ley turca; la página de autor https://tr.wikisource.org/wiki/Kişi:Ziya_Gökalp identifica a Ziya Gökalp como 1876–1924. Bajo el art. 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años desde el 1 de enero siguiente al fallecimiento expiró el 31-12-1994; la obra subyacente está en dominio público en Brasil desde el 01-01-1995. La transcripción se publica bajo CC BY-SA 4.0 y se conservarán atribución y compartir-igual. La página no identifica una fuente facsimilar verificable; se limita la admisión a la transcripción existente y se marca confianza media. Revisión asistida por IA, no humana independiente ni dictamen jurídico.",
-        "reviewBasis": "Revisión de https://tr.wikisource.org/wiki/Turan y https://tr.wikisource.org/wiki/Kişi:Ziya_Gökalp. La fuente identifica la autoría y el año de muerte 1924, y declara el dominio público en Turquía; el plazo brasileño vida + 70 años expiró en 1994. La licencia CC BY-SA 4.0 de la transcripción se conserva separada. La propia página advierte que no se conoce el documento fuente, por lo que se reduce la confianza y no se interpreta esta admisión como verificación facsimilar o editorial independiente.",
-        "confidence": "medium"
+        "evidenceReference": "La página exacta de Vikikaynak identifica el texto Turan y declara su dominio público conforme a la ley turca; la página de autor https://tr.wikisource.org/wiki/Kişi:Ziya_Gökalp identifica a Ziya Gökalp como 1876–1924. Bajo el art. 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años desde el 1 de enero siguiente al fallecimiento expiró el 31-12-1994; la obra subyacente está en dominio público en Brasil desde el 01-01-1995. La transcripción se publica bajo CC BY-SA 4.0 y se conservarán atribución y compartir-igual. La página no identifica una fuente facsimilar verificable; se limita la admisión a la transcripción existente y la confianza de derechos es alta. Revisión asistida por IA, no humana independiente ni dictamen jurídico.",
+        "reviewBasis": "Revisión de https://tr.wikisource.org/wiki/Turan y https://tr.wikisource.org/wiki/Kişi:Ziya_Gökalp. La fuente identifica la autoría y el año de muerte 1924, y declara el dominio público en Turquía; el plazo brasileño vida + 70 años expiró en 1994. La licencia CC BY-SA 4.0 de la transcripción se conserva separada. La propia página advierte que no se conoce el documento fuente, por lo que la confianza sobre el plazo de derechos es alta; la procedencia documental del texto permanece de confianza media y no se interpreta esta admisión como verificación facsimilar o editorial independiente.",
+        "confidence": "high"
       },
       "expectedPageId": 6624,
       "expectedRevisionId": 153094,
-      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0",
+      "sourceProvenanceConfidence": "medium"
     },
     {
       "baseLanguage": "uk",

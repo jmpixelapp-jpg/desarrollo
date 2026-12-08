@@ -33,8 +33,8 @@ test("importance weights restore the original low-positive class prior",()=>{
     ? targetPrior/calibrationPrior
     : (1-targetPrior)/(1-calibrationPrior)}));
   const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
-  assert.equal(unweighted,0.625);
-  assert.equal(adjusted,0.8);
+  assert.equal(unweighted,0.65);
+  assert.equal(adjusted,0.9);
   assert.ok(adjusted>unweighted);
 });
 

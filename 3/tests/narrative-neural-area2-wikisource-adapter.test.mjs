@@ -98,6 +98,9 @@ test("converts private Area2 Wikisource pages into eight weakly labelled narrati
   const layers=prepared.examples[0].rightsManifest.rightsLayers;
   assert.ok(layers.some(layer=>layer.layer==="text"&&layer.platformVerification?.status==="exact-match"));
   assert.ok(layers.some(layer=>layer.layer==="transcription"&&layer.platformVerification?.revisionId===200));
+  const transcriptionLayer=layers.find(layer=>layer.layer==="transcription");
+  assert.equal(transcriptionLayer.shareAlikeRequired,true);
+  assert.ok(transcriptionLayer.platformVerification.evidenceUrl.includes("oldid=200"));
   assert.ok(layers.some(layer=>layer.layer==="annotation"&&layer.ownershipAttestation?.project==="COMPRENSION-30"));
   assert.ok(layers.some(layer=>layer.layer==="underlying-work"&&layer.rightsReview?.status==="approved"));
   assert.ok(prepared.examples[0].rightsManifest.attributionText.includes("https://creativecommons.org/licenses/by-sa/4.0/"));

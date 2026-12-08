@@ -35,10 +35,10 @@ export interface NarrativeNeuralCalibrationScore {
 }
 
 /**
- * Select checkpoints by class-balanced performance, not raw accuracy.
- * The harmonic mean of macro-F1 and balanced accuracy is primary. Positive F2
- * and recall remain important secondary signals, but cannot justify predicting
- * every example as positive when that destroys precision and negative recall.
+ * Select checkpoints by the weakest narrative head, not aggregate accuracy.
+ * Minimum positive F2 is primary; minimum positive recall is the immediate
+ * tie-breaker. Macro positive F2 and class-balanced metrics then prevent a
+ * strong average or all-positive predictor from hiding a collapsed task.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics

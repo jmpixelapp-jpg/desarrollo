@@ -36,6 +36,9 @@
 | th | นิราศภูเขาทอง (c. 1830) | https://th.wikisource.org/wiki/นิราศภูเขาทอง |
 | no | Norske Folkeeventyr (1852), cuento 1 — ortografía Dano-Norwegian histórica | https://no.wikisource.org/wiki/Norske_Folkeeventyr_(1852)/1 |
 
+## Corrección durante el descubrimiento
+
+La primera ejecución de DATA-148 validó las salvaguardas y resolvió los candidatos anteriores a chino, pero se detuvo al consultar la página china porque el catálogo usaba caracteres simplificados donde el título canónico de Wikisource utiliza caracteres tradicionales. Se corrigió `pageTitle` a `紅樓夢（程甲本）` y se conservó la URL de evidencia. No se descargó texto ni se autorizó entrenamiento durante el intento fallido; la consulta de metadatos se vuelve a ejecutar con el título exacto.
 ## Tratamiento de derechos y licencias
 
 Todos los registros nuevos permanecen en `candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review`. La inclusión en el catálogo no equivale a autorización de descarga ni de entrenamiento.

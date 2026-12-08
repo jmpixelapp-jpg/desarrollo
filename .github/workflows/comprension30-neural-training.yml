@@ -73,6 +73,12 @@ jobs:
               " threshold=" + calibration.selectedThreshold +
               " calibration status=" + calibration.status);
           }
+          if (!Number.isFinite(report.selectedCalibrationScore?.macroPositiveF2) ||
+              report.selectedCalibrationScore.positiveRecallTaskCount < 1) {
+            throw new Error("Missing positive-F2 checkpoint-selection evidence.");
+          }
+          console.log("Selected macro-positive-F2=" + report.selectedCalibrationScore.macroPositiveF2 +
+            " supported tasks=" + report.selectedCalibrationScore.positiveRecallTaskCount);
           if (report.goldEvaluation !== false || report.productionEligible !== false) {
             throw new Error("Weak-label evaluation must not claim human gold or production readiness.");
           }

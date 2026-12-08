@@ -51,3 +51,14 @@ La ejecución #48072353859 debe:
 - publicar únicamente reportes agregados y eliminar textos y checkpoints privados.
 
 Las pruebas unitarias del generador están en `2/tests/neural-character-language-model.test.mjs`. El workflow se activa con cambios del modelo, su entrenador o sus pruebas.
+
+
+## Pruebas automatizadas de la implementación
+
+La ejecución de integración Área 2–3 #48072230185 terminó con éxito:
+- Carpeta 2: 1.392/1.392 pruebas pass, 0 fallos. Incluye las dos pruebas del modelo autoregresivo Unicode.
+- Carpeta 3: 3.041/3.041 pruebas pass, 0 fallos.
+- Integración real 2→3: 19/19 pass.
+- Build independiente de ambas carpetas: success.
+
+La adquisición externa y el entrenamiento conjunto se verifican en la ejecución #48072353859; al registrar esta actualización todavía estaba en el paso de descarga de las páginas Wikisource. No se declara aún un resultado de entrenamiento generativo externo.

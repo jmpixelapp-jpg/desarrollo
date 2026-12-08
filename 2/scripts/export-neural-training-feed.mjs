@@ -212,7 +212,7 @@ function validateOne(row, index, catalog) {
   if (provenance.origin !== "external-corpus" && row.rightsManifest) {
     fail("un manifiesto externo no puede atribuirse a un origen interno en " + example.id + ".");
   }
-  if (!["source-annotation", "assistant-ai-weak", "project-original-weak"].includes(annotation.status) ||
+  if (!["source-annotation", "assistant-ai-weak", "project-original-weak", "rule-based-weak"].includes(annotation.status) ||
       !canonical(annotation.method) || !canonical(annotation.reviewerReference) ||
       !dateOnly.test(annotation.reviewedAt ?? "") ||
       !Number.isFinite(annotation.confidence) || annotation.confidence < 0 || annotation.confidence > 1 ||
@@ -221,6 +221,9 @@ function validateOne(row, index, catalog) {
   }
   if (annotation.status === "assistant-ai-weak" && annotation.reviewerReference !== "assistant-ai") {
     fail("una anotación IA debe identificarse como assistant-ai, no como revisión humana, en " + example.id + ".");
+  }
+  if (annotation.status === "rule-based-weak" && annotation.reviewerReference !== "DATA-30-rule-engine") {
+    fail("una anotación por reglas debe identificarse como DATA-30-rule-engine, no como revisión humana, en " + example.id + ".");
   }
   if (!Array.isArray(annotation.evidence) || annotation.evidence.length === 0 || annotation.evidence.length > 8) {
     fail("cada etiqueta necesita entre 1 y 8 evidencias explícitas en " + example.id + ".");

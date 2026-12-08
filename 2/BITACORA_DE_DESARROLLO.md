@@ -1,3 +1,10 @@
+## 2026-12-08 — DATA-252: presupuesto independiente por etiqueta BCP-47
+
+- Corregido el muestreo exact-tag: cada tag ahora usa su propia subconsulta SPARQL con límite de diez resultados y unión `UNION`, evitando que etiquetas base consuman el cupo global y dejen sin muestra a las variantes regionales.
+- Tests verifican un límite por cada tag y las uniones esperadas. Nueva ejecución tras el cambio: [47984090666](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47984090666), pendiente de runner al registrar.
+- La cobertura seguirá dependiendo de que Wikidata contenga etiquetas exactas; no se inferirán variantes.
+- Informe actualizado: [DATA-251](docs/DATA_251_WIKIDATA_ACQUISITION_LATENCY_AND_RETRY_CONTROL.md).
+
 ## 2026-12-08 — DATA-251: límites de latencia y paralelismo WDQS
 
 - Wikidata Lexemes ahora consulta dos idiomas en paralelo, con timeout de 25 s, tres intentos y backoff acotado; persiste cada shard y serializa las escrituras del manifiesto. Mantiene hasta 300 entradas únicas y 1.500 filas por idioma, con métricas de diversidad por split. Syntax-check pasó en [47983824617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983824617), adquisición en curso.

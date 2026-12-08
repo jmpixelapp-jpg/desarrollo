@@ -57,6 +57,15 @@ test("trains and evaluates from a private Area 2 package without publishing raw 
     assert.deepEqual(Object.keys(result.report.evaluationByLanguageVariant),["es/es"]);
     assert.equal(result.report.evaluationByLanguageVariant["es/es"].causal.examples,4);
     assert.equal(result.report.evaluationWorkSupportByLanguageVariant["es/es"].causal.cause,2);
+    assert.equal(result.report.qualityGateMinimumClassRecall,0.5);
+    for(const [task,metrics] of Object.entries(result.report.evaluationByLanguageVariant["es/es"])){
+      for(const [label,classMetrics] of Object.entries(metrics.byLabel)){
+        if(classMetrics.support>0&&classMetrics.recall<0.5){
+          assert.ok(result.report.qualityGate.failures.some(failure=>
+            failure.includes("es/es/"+task+"/"+label+": recall ")));
+        }
+      }
+    }
     assert.equal(result.report.rawTextPublished,false);
     assert.equal(result.report.checkpointPublic,false);
     const checkpoint=JSON.parse(await readFile(result.checkpointPath,"utf8"));

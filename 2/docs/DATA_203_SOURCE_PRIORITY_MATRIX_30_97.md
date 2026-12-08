@@ -14,6 +14,7 @@ Convertir los recibos agregados de MASSIVE 1.1 y Tatoeba CC0, junto con el catá
 - Separa MASSIVE (clasificación auxiliar de 60 intenciones), Tatoeba (identificación lingüística provisional) y Common Voice (candidatos de texto CC0).
 - Solo reconoce un locale regional cuando el tag de fuente coincide exactamente con el catálogo DATA-30.
 - Verifica licencia CC0, release v27.0, recibos y consistencia de fuentes antes de construir la matriz.
+- Lee el límite real `MAX_ARCHIVE_BYTES` del importador Common Voice y separa los candidatos de catálogo que caben en el límite de los que exceden el tamaño máximo; no recomienda descargar paquetes imposibles para el pipeline actual.
 - Los estados `downloaded=false` e `imported=false` de Common Voice se conservan; la presencia en el catálogo no se cuenta como adquisición.
 
 ## Prioridad derivada del informe vigente
@@ -24,7 +25,7 @@ Convertir los recibos agregados de MASSIVE 1.1 y Tatoeba CC0, junto con el catá
 4. **P3 — idiomas con Tatoeba de bajo volumen:** ampliar textos y dominios sin convertir el perfil auxiliar en validación narrativa.
 5. **P4 — idiomas con perfil Tatoeba provisional:** ampliar fuentes y exigir evaluación independiente.
 
-La cola se ordena por prioridad y código base, y agrega candidatos Common Voice exactos disponibles en el catálogo. Los paquetes se mantienen sujetos a los límites de tamaño, cuotas y manifiestos del importador.
+La cola se ordena por prioridad y código base, y agrega candidatos Common Voice exactos disponibles en el catálogo. Cada tag indica si el paquete completo cabe en el límite de 2 GiB del importador actual; los candidatos que lo superan requieren una fuente alternativa o un diseño de adquisición distinto, no un reintento del mismo descargador.
 
 ## Validación y límites
 
@@ -54,3 +55,8 @@ Usar la cola para seleccionar lotes Common Voice pequeños dentro de los límite
 - Prioridad calculada: cs=P0; uk=P1; el/fa/id/ko/ro/ta/th/tr/ur/vi=P2.
 
 La generación del informe terminó correctamente. La adquisición Common Voice sigue siendo un paso privado separado que requiere el secreto MDC_API_KEY y un lote de tags autorizado por el importador; no se cuenta como realizado en este workflow.
+
+
+## DATA-203.1 — filtro de tamaño de adquisición Common Voice
+
+El importador privado exporta `MAX_ARCHIVE_BYTES` = 2 GiB. La matriz ahora contrasta el tamaño exacto de cada paquete publicado con ese límite y distingue candidatos descargables de los que lo exceden. En el catálogo v27 auditado hay 33 tags exactos: 11 paquetes dentro del límite y 22 por encima. En particular, los paquetes de `cs` y `uk` exceden el límite actual, por lo que la prioridad P0/P1 de esos idiomas requiere otra fuente licenciada o un mecanismo de adquisición rediseñado; no se afirma que Common Voice pueda descargarlos con el importador vigente.

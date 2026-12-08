@@ -630,11 +630,10 @@ export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage =
   return model;
 }
 
-export function scoreTextAgainstNgramProfile(text, profile) {
-  if (typeof text !== "string" || !profile || !Array.isArray(profile.ngrams) || !profile.totalNgramOccurrences) {
+function scoreTextAgainstNgramProfileWithCounts(text, profile, counts) {
+  if (typeof text !== "string" || !profile || !counts || !(counts instanceof Map) || !profile.totalNgramOccurrences) {
     return { status: "unavailable", score: null, matchedNgramRatio: null };
   }
-  const counts = new Map(profile.ngrams);
   const sequence = ["^", ...Array.from(text.normalize("NFC").toLowerCase()), "$"];
   let logProbability = 0, total = 0, matched = 0;
   for (let n = 2; n <= 4; n += 1) for (let i = 0; i <= sequence.length - n; i += 1) {
@@ -644,6 +643,13 @@ export function scoreTextAgainstNgramProfile(text, profile) {
   }
   return { status: total ? "scored-provisional" : "unavailable",
     score: total ? logProbability / total : null, matchedNgramRatio: total ? matched / total : null };
+}
+
+export function scoreTextAgainstNgramProfile(text, profile) {
+  if (typeof text !== "string" || !profile || !Array.isArray(profile.ngrams) || !profile.totalNgramOccurrences) {
+    return { status: "unavailable", score: null, matchedNgramRatio: null };
+  }
+  return scoreTextAgainstNgramProfileWithCounts(text, profile, new Map(profile.ngrams));
 }
 
 /**
@@ -662,6 +668,10 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
       Array.isArray(profile.ngrams) && Number.isFinite(profile.totalNgramOccurrences) &&
       profile.totalNgramOccurrences > 0)
     .sort(([left], [right]) => left.localeCompare(right));
+  // Build each language count map once. Rebuilding a 25k-entry Map for every
+  // holdout-document/profile comparison caused quadratic allocation pressure.
+  const comparisonCounts = new Map(comparisonProfiles.map(([language, profile]) =>
+    [language, new Map(profile.ngrams)]));
   const seen = new Set();
   const languageStats = new Map();
   const confusionMatrix = {};
@@ -711,7 +721,7 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
 
     const ranked = comparisonProfiles.map(([language, profile]) => ({
       language,
-      ...scoreTextAgainstNgramProfile(record.text, profile)
+      ...scoreTextAgainstNgramProfileWithCounts(record.text, profile, comparisonCounts.get(language))
     })).filter(item => item.status === "scored-provisional" && Number.isFinite(item.score))
       .sort((left, right) => right.score - left.score || left.language.localeCompare(right.language));
     const expected = ranked.find(item => item.language === actualLanguage);

@@ -19,6 +19,8 @@ export const NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA = 2 as const;
 export interface NarrativeNeuralThresholdCalibrationRow {
   readonly probability: number;
   readonly positive: boolean;
+  /** Optional importance weight for restoring the project-original class prior. */
+  readonly weight?: number;
 }
 
 /**
@@ -34,7 +36,8 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   for (const row of rows) {
     invariant(row !== null && typeof row === "object" &&
       Number.isFinite(row.probability) && row.probability >= 0 &&
-      row.probability <= 1 && typeof row.positive === "boolean",
+      row.probability <= 1 && typeof row.positive === "boolean" &&
+      (row.weight === undefined || Number.isFinite(row.weight) && row.weight > 0),
       "Puntuación de calibración inválida.");
   }
   const positives = rows.filter(row => row.positive).length;
@@ -58,10 +61,11 @@ export function selectNarrativeNeuralRecallAwareThreshold(
     let tp = 0, fp = 0, tn = 0, fn = 0;
     for (const row of rows) {
       const predicted = row.probability >= threshold;
-      if (row.positive && predicted) tp += 1;
-      else if (row.positive) fn += 1;
-      else if (predicted) fp += 1;
-      else tn += 1;
+      const weight = row.weight ?? 1;
+      if (row.positive && predicted) tp += weight;
+      else if (row.positive) fn += weight;
+      else if (predicted) fp += weight;
+      else tn += weight;
     }
     const precisionPositive = tp + fp ? tp / (tp + fp) : 0;
     const recallPositive = tp + fn ? tp / (tp + fn) : 0;
@@ -843,13 +847,33 @@ export class NarrativeNeuralSequenceEngine {
       modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:selected.probability<threshold});
   }
 
-  calibrateDecisionThresholds(examples: readonly NarrativeNeuralExample[]): NarrativeNeuralSequenceEngine {
+  calibrateDecisionThresholds(
+    examples: readonly NarrativeNeuralExample[],
+    referenceExamples?: readonly NarrativeNeuralExample[]
+  ): NarrativeNeuralSequenceEngine {
     invariant(Array.isArray(examples) && examples.length > 0, "Calibración de umbrales vacía.");
     validateExternalExamples(examples);
     const trainWorks = new Set(this.#artifact.trainingWorkHashes);
+    const referenceByTask = new Map<NarrativeNeuralTask, { positive: number; total: number }>();
+    if (referenceExamples !== undefined) {
+      invariant(Array.isArray(referenceExamples) && referenceExamples.length > 0,
+        "La referencia de prevalencia de entrenamiento está vacía.");
+      const referenceIds = new Set<string>();
+      for (const example of referenceExamples) {
+        validate(example, "train");
+        invariant(example.provenance.origin === "project-original",
+          "La prevalencia de referencia debe proceder sólo de DATA-77; no se admiten corpus externos.");
+        invariant(!referenceIds.has(example.id), "ID de referencia de entrenamiento duplicado: " + example.id);
+        referenceIds.add(example.id);
+        const stats = referenceByTask.get(example.task) ?? { positive: 0, total: 0 };
+        stats.total += 1;
+        if (example.label === "signal-present") stats.positive += 1;
+        referenceByTask.set(example.task, stats);
+      }
+    }
     const ids = new Set<string>();
     const context = buildContinuityContexts(examples);
-    const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean }>>();
+    const scores = new Map<NarrativeNeuralTask, Array<{ probability: number; positive: boolean; weight?: number }>>();
     for (const example of examples) {
       validate(example, "calibration");
       invariant(this.supportsLanguageVariant(example.language, example.variant),
@@ -873,11 +897,29 @@ export class NarrativeNeuralSequenceEngine {
       taskScores.push({ probability: probabilities[positiveIndex]!, positive: example.label === positiveLabel });
       scores.set(example.task, taskScores);
     }
+    // The calibration partition may be intentionally enriched with rare positives.
+    // Reweight it to the DATA-77 project-original training prior, never to the
+    // externally oversampled weak-label prior. This avoids threshold drift caused
+    // by the external train-only package while preserving the held-out test.
+    if (referenceExamples !== undefined) {
+      for (const [task, taskScores] of scores) {
+        const reference = referenceByTask.get(task);
+        const positiveCount = taskScores.filter(row => row.positive).length;
+        const negativeCount = taskScores.length - positiveCount;
+        if (!reference || reference.total === 0 || reference.positive === 0 ||
+            reference.positive === reference.total || positiveCount === 0 || negativeCount === 0) continue;
+        const targetPositivePrior = reference.positive / reference.total;
+        const calibrationPositivePrior = positiveCount / taskScores.length;
+        const positiveWeight = targetPositivePrior / calibrationPositivePrior;
+        const negativeWeight = (1 - targetPositivePrior) / (1 - calibrationPositivePrior);
+        scores.set(task, taskScores.map(row => ({
+          ...row, weight: row.positive ? positiveWeight : negativeWeight
+        })));
+      }
+    }
     const thresholds: Partial<Record<NarrativeNeuralTask, number>> = {};
     for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
-      const rows = scores.get(task) ?? [];
-      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(rows);
-
+      thresholds[task] = selectNarrativeNeuralRecallAwareThreshold(scores.get(task) ?? []);
     }
     return new NarrativeNeuralSequenceEngine({
       ...this.#artifact,

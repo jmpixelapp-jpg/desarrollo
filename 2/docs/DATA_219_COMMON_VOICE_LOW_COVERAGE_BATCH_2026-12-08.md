@@ -27,6 +27,10 @@ La suma publicada aproximada es 1,85 GB. Son tamaños del paquete, no conteos de
 - El importador sigue validando el ID, nombre, locale, release, licencia CC0, tamaño y SHA-256 actuales de cada paquete antes de extraer exclusivamente `validated_sentences.tsv`.
 - El archivo de origen, el TSV preparado y el perfil permanecen en staging privado; solo se publican informes derivados sin texto.
 
+## Validación del catálogo público
+
+El workflow de descubrimiento público `48109722771` terminó correctamente: 5 pruebas aprobadas y 0 fallidas. Solo consultó metadatos del catálogo; no descargó transcripciones ni audio y no ejecutó entrenamiento. Por tanto, el contador de frases Common Voice adquiridas sigue en cero.
+
 ## Requisito de ejecución
 
 La adquisición necesita `MDC_API_KEY` como secreto configurado en GitHub Actions y debe lanzarse mediante el workflow manual:

@@ -132,6 +132,8 @@ test("stratifies rare memory and causal positives into calibration without consu
   assert.ok(calibration.some(x=>hasNarrativeWeakSignal("causal",x.text)));
   assert.ok(training.some(x=>hasNarrativeWeakSignal("memory",x.text)));
   assert.ok(training.some(x=>hasNarrativeWeakSignal("causal",x.text)));
+  assert.ok(training.filter(x=>hasNarrativeWeakSignal("memory",x.text)).length>=5);
+  assert.ok(training.filter(x=>hasNarrativeWeakSignal("causal",x.text)).length>=5);
   assert.equal(testRows.length,1);
   assert.equal(testRows[0].documentId,"strat-test");
 });

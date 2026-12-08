@@ -116,6 +116,44 @@ export function resolveWikisourcePrivateOutputRoot(value, repoRoot = resolve(HER
   }
   return candidate;
 }
+
+export async function fetchWikisourceResponse(fetchImpl, url, options, label, {
+  maxAttempts = 2,
+  retryDelayMs = 1_000
+} = {}) {
+  const transientCodes = new Set([
+    "ECONNRESET", "ETIMEDOUT", "EAI_AGAIN", "ENOTFOUND",
+    "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_HEADERS_TIMEOUT"
+  ]);
+  let lastError;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const response = await fetchImpl(url, options);
+      if ([429, 500, 502, 503, 504].includes(response?.status) && attempt < maxAttempts) {
+        await response.body?.cancel?.();
+        await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
+        continue;
+      }
+      return response;
+    } catch (error) {
+      lastError = error;
+      const cause = error?.cause;
+      const code = cause?.code ?? error?.code;
+      const retryable = !code || transientCodes.has(code);
+      if (!retryable || attempt === maxAttempts) {
+        const host = new URL(url).hostname;
+        const detail = [code, cause?.message].filter(Boolean).join(": ");
+        throw new Error(
+          "Wikisource " + label + " fetch failed for " + host + ": " +
+          String(error?.message ?? error) + (detail ? " (" + detail + ")" : ""),
+          { cause: error }
+        );
+      }
+      await new Promise(resolvePromise => setTimeout(resolvePromise, retryDelayMs * attempt));
+    }
+  }
+  throw lastError;
+}
 function safeId(value) {
   return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value);
 }
@@ -410,12 +448,12 @@ export async function prepareWikisourceTrainingCorpus({
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
-    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
+    const metadataResponse = await fetchWikisourceResponse(fetchImpl, apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "error",
       signal: AbortSignal.timeout(30_000)
-    });
+    }, "metadata");
     assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");
     const metadataText = await readResponseText(metadataResponse, MAX_METADATA_BYTES, "metadatos Wikisource");
     let metadata;
@@ -434,12 +472,12 @@ export async function prepareWikisourceTrainingCorpus({
     if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
     pageRevisionKeys.add(pageRevisionKey);
 
-    const htmlResponse = await fetchImpl(revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
+    const htmlResponse = await fetchWikisourceResponse(fetchImpl, revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
       method: "GET",
       headers: { accept: "text/html", "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "error",
       signal: AbortSignal.timeout(30_000)
-    });
+    }, "HTML");
     assertResponseOrigin(htmlResponse, origin, "HTML Wikisource");
     const htmlContentType = htmlResponse.headers?.get?.("content-type") ?? "";
     if (!/^text\/html(?:\s*;|$)|^application\/xhtml\+xml(?:\s*;|$)/iu.test(htmlContentType)) {

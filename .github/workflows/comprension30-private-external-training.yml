@@ -45,6 +45,55 @@ jobs:
           test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
 
+      - name: Enforce current DATA-413 CC0/public-domain intake before processing source text
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const path = process.env.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH;
+          const raw = await readFile(path, "utf8");
+          const lines = raw.split(/\r?\n/u).filter(line => line.trim());
+          if (!lines.length) throw new Error("DATA-413 intake is empty.");
+          const allowed = new Set(["CC0-1.0", "PUBLIC-DOMAIN", "PUBLIC-DOMAIN-MARK-1.0"]);
+          const normalize = value => String(value ?? "").trim().toUpperCase().replace(/[\s_]+/gu, "-");
+          const excluded = value => /common.?voice|mozilla|lit.?bank|story.?spark.?qa/iu.test(String(value ?? ""));
+          const requiredPermissions = ["download", "storage", "processing", "training", "evaluation", "commercialUse"];
+          let count = 0;
+          for (const [index, line] of lines.entries()) {
+            let record;
+            try { record = JSON.parse(line); } catch { throw new Error("Invalid DATA-413 JSONL row " + (index + 1)); }
+            const manifest = record.rightsManifest ?? {};
+            if (excluded(record.sourceId) || excluded(record.sourceRecordId) || excluded(manifest.provider)) {
+              throw new Error("Explicitly excluded provider in DATA-413 row " + (index + 1));
+            }
+            if (!allowed.has(normalize(record.licenseId)) || !allowed.has(normalize(manifest.textLicenseId))) {
+              throw new Error("Current cycle admits only CC0-1.0 or verified public-domain text in row " + (index + 1));
+            }
+            if (!Array.isArray(manifest.rightsLayers) || !manifest.rightsLayers.length) {
+              throw new Error("Missing per-layer rights manifest in row " + (index + 1));
+            }
+            for (const layer of manifest.rightsLayers) {
+              if (!allowed.has(normalize(layer.licenseId))) {
+                throw new Error("Non-CC0/PD rights layer " + String(layer.layer) + " in row " + (index + 1));
+              }
+              const review = layer.rightsReview;
+              if (review?.status !== "approved" || !review.reviewerReference ||
+                  !/^\\d{4}-\\d{2}-\\d{2}$/u.test(String(review.reviewedAt ?? "")) ||
+                  !review.method || !String(review.jurisdiction ?? "").trim() ||
+                  !String(review.jurisdiction).toLowerCase().includes("brazil") ||
+                  !String(review.evidenceUrl ?? "").startsWith("https://")) {
+                throw new Error("Missing approved Brazil per-layer rights review in row " + (index + 1));
+              }
+              for (const permission of requiredPermissions) {
+                if (layer.permissions?.[permission] !== true) {
+                  throw new Error("Missing " + permission + " permission for " + String(layer.layer) + " in row " + (index + 1));
+                }
+              }
+            }
+            count++;
+          }
+          console.log(JSON.stringify({status:"DATA-413-CC0-PD-preflight-passed",records:count,sourceTextPrinted:false}));
+          NODE
       - name: Install Area 3 dependencies
         working-directory: 3
         run: npm install --no-audit --no-fund

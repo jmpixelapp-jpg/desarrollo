@@ -1,3 +1,11 @@
+## 2026-12-08 — DATA-243: corrección del gate de artefactos de adquisición
+
+- Se diagnosticó la ejecución `47760863727`: las 1.342 pruebas del Área 2 pasaron; el trabajo falló antes de construir datos/entrenar por ausencia de ejecución exitosa o activa del workflow de etiquetas exactas de Wikidata.
+- Se corrigió el gate del workflow de preentrenamiento: espera de forma acotada si la fuente todavía no inició y mantiene fallo rápido con ID/conclusión si una ejecución terminó sin éxito.
+- La corrección está aislada en `fix/data30-source-artifact-readiness-wait-20261208`, PR [#517](https://github.com/jmpixelapp-jpg/desarrollo/pull/517), sin tocar `main` ni ramas de otros colaboradores.
+- CI de la corrección [47980737839](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47980737839) en ejecución al registrar esta entrada.
+- No se afirma nueva adquisición, construcción de dataset ni entrenamiento. Próximo paso: verificar CI, resolver cualquier adquisición fuente fallida/ausente, y solo entonces ejecutar construcción, auditoría y entrenamiento de los nueve objetivos.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

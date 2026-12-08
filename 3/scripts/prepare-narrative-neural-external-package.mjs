@@ -149,14 +149,31 @@ export function capExternalExamplesByWorkTask(examples, capPerWorkTask = 24) {
       ...deterministicSample(group.absent, absentQuota)
     );
   }
-  selected.sort((a, b) =>
+  // Keep all available positive examples, then cap negatives globally at 3:1.
+  // This prevents sparse memory/event/coherence positives from being drowned
+  // by hundreds of weak negatives while preserving deterministic work diversity.
+  const byTask = new Map();
+  for (const example of selected) {
+    const group = byTask.get(example.task) ?? { present: [], absent: [] };
+    group[example.label === "signal-present" ? "present" : "absent"].push(example);
+    byTask.set(example.task, group);
+  }
+  const balanced = [];
+  for (const [task, group] of byTask) {
+    if (group.present.length === 0 || group.absent.length === 0) {
+      throw new TypeError("La tarea externa " + task + " requiere positivos y negativos weak-label.");
+    }
+    const negativeLimit = Math.min(group.absent.length, group.present.length * 3);
+    balanced.push(...group.present, ...deterministicSample(group.absent, negativeLimit));
+  }
+  balanced.sort((a, b) =>
     a.provenance.workId.localeCompare(b.provenance.workId) ||
     a.task.localeCompare(b.task) ||
     (a.continuity?.sequenceIndex ?? 0) - (b.continuity?.sequenceIndex ?? 0) ||
     (a.continuity?.sequenceOffset ?? 0) - (b.continuity?.sequenceOffset ?? 0) ||
     a.id.localeCompare(b.id)
   );
-  return selected;
+  return balanced;
 }
 function validateSourceRecord(record, sequenceManifest, retrievedAt) {
   if (!record || record.datasetId !== "wikimedia-wikisource" ||
@@ -440,7 +457,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(records, seque
     examplesBeforeCap: examples.length,
     examples: cappedExamples.length,
     sampling: {
-      method: "deterministic-per-work-task-stratified-v1",
+      method: "deterministic-per-work-task-global-negative-ratio-v2",
+      maxAbsentPerPresent: 3,
       capPerWorkTask,
       taskCountsBeforeCap: taskCounts,
       labelCountsBeforeCap: labelCounts

@@ -248,11 +248,11 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   // of statistical power or linguistic competence.
   const minimumClassSupport = 2;
   const recallByTask: Record<string, {
-    examples: number;
-    byLabel: Record<string, { support: number; predicted: number; truePositive: number; recall: number; computable: boolean }>;
-    missingClasses: string[];
-    lowSupportClasses: string[];
-    complete: boolean;
+    readonly examples: number;
+    readonly byLabel: Readonly<Record<string, { readonly support: number; readonly predicted: number; readonly truePositive: number; readonly recall: number; readonly computable: boolean }>>;
+    readonly missingClasses: readonly string[];
+    readonly lowSupportClasses: readonly string[];
+    readonly complete: boolean;
   }> = {};
   const missingTasks = NARRATIVE_NEURAL_SEQUENCE_TASKS.filter(task =>
     !accepted.some(example => example.task === task)

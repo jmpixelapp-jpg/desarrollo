@@ -1,4 +1,4 @@
-# DATA-206 — ampliar adquisición narrativa con capítulos turco e indonesio de dominio público
+# DATA-206 — ampliar adquisición narrativa con capítulos árabe, turco e indonesio de dominio público
 
 **Fecha:** 8 de diciembre de 2026  
 **Área:** 2 — DATA-30 / pipeline COMPRENSIÓN-30  
@@ -28,24 +28,34 @@ La revisión queda registrada como `assistant-ai-evidence-review`, con confianza
 
 **Limitación lingüística explícita:** el capítulo es turco histórico/otomano en transcripción latina. Se registra bajo el tag de fuente `tr` porque así lo declara la edición, pero no debe contarse como validación del turco moderno, de un dialecto regional ni de competencia nativa.
 
-## Segunda incorporación: Indonesia — *Azab dan Sengsara*, capítulo 1\n\n- Fuente: https://id.wikisource.org/wiki/Azab_dan_Sengsara/Bab_1\n- Obra: *Azab dan Sengsara*, Merari Siregar; primera edición 1920.\n- Autor: 1896–1941; bajo el art. 41 de la Ley brasileña 9.610/1998, el plazo de 70 años terminó el 31-12-2011 y la obra subyacente está en dominio público en Brasil desde el 01-01-2012.\n- Page ID: `6930`; revision ID: `26589`; tag exacto `id`.\n- Página de información: 25.467 bytes; idioma de página `id`.\n- Transcripción CC BY-SA 4.0, conservada por separado y con atribución/compartir-igual.\n- No se infieren tags regionales ni se atribuye competencia sobre variantes no observadas.\n\n## Cambios implementados
+## Segunda incorporación: Indonesia — *Azab dan Sengsara*, capítulo 1\n\n- Fuente: https://id.wikisource.org/wiki/Azab_dan_Sengsara/Bab_1\n- Obra: *Azab dan Sengsara*, Merari Siregar; primera edición 1920.\n- Autor: 1896–1941; bajo el art. 41 de la Ley brasileña 9.610/1998, el plazo de 70 años terminó el 31-12-2011 y la obra subyacente está en dominio público en Brasil desde el 01-01-2012.\n- Page ID: `6930`; revision ID: `26589`; tag exacto `id`.\n- Página de información: 25.467 bytes; idioma de página `id`.\n- Transcripción CC BY-SA 4.0, conservada por separado y con atribución/compartir-igual.\n- No se infieren tags regionales ni se atribuye competencia sobre variantes no observadas.\n\n## Tercera incorporación: árabe — *Ḥayy ibn Yaqẓān*
+
+- Fuente: https://ar.wikisource.org/wiki/%D8%AD%D9%8A_%D8%A8%D9%86_%D9%8A%D9%82%D8%B8%D8%A7%D9%86
+- Obra medieval en árabe atribuida a Ibn Ṭufayl (1105–1185).
+- Evidencia bibliográfica: Library of Congress identifica la obra, al autor y el contenido árabe; Qatar Digital Library describe un manuscrito árabe creado en 1182 y atribuido al mismo autor.
+- Page ID: `1987`; revision ID: `374590`; tamaño de página reportado: 175.825 bytes.
+- Tag base exacto: `ar`.
+- La obra subyacente está en dominio público en Brasil; la transcripción de Wikisource declara CC BY-SA 4.0, que se conserva por separado.
+- No se afirma una edición impresa moderna concreta ni se importan traducciones. El pin se refiere a la revisión exacta de la transcripción árabe de Wikisource.
+
+## Cambios implementados
 
 1. Añadida la página revisada al manifiesto de adquisición con pin exacto y revisión de derechos.
 2. Añadida la entrada correspondiente al catálogo de candidatos, con procedencia, fechas y alcance lingüístico.
 3. Workflow COMPRENSIÓN-30 ampliado de 29 a 30 páginas y de 27 a 28 idiomas base.
-4. Controles de conciliación actualizados: 30 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0; 31 registros de secuencia y 29 obras.
-5. Prueba unitaria nueva para verificar página, revisión, licencia y advertencia de alcance histórico.
+4. Controles de conciliación actualizados: 31 transcripciones CC BY-SA 4.0 y una CC BY-SA 3.0; 31 registros de secuencia y 29 obras.
+5. Pruebas unitarias nuevas para verificar los tres pins, sus licencias y las advertencias de alcance lingüístico.
 
 ## Resultado esperado tras ejecutar el workflow
 
-- 31 páginas Wikisource, 29 idiomas base y 29 obras independientes.
+- 32 páginas Wikisource, 30 idiomas base y 30 obras independientes.
 - Los 30 registros permanecen en `train`; ninguna fuente externa entra en calibration/test.
 - El motor neuronal se entrena nuevamente con DATA-77, Tatoeba CC0 y el paquete externo rights-reviewed.
 - Se comparan loss, métricas por tarea/idioma/variante y cobertura efectiva. No se atribuye mejora hasta observar el nuevo reporte.
 
 ## Fuentes de verificación
 
-- Página del capítulo turco y licencia: https://tr.wikisource.org/wiki/A%C5%9Fk-%C4%B1_Memnu/B%C3%B6l%C3%BCm_1\n- Página del capítulo indonesio y licencia: https://id.wikisource.org/wiki/Azab_dan_Sengsara/Bab_1\n- Autor indonesio y fecha de muerte: https://id.wikisource.org/wiki/Pengarang:Merari_Siregar
+- Página del capítulo turco y licencia: https://tr.wikisource.org/wiki/A%C5%9Fk-%C4%B1_Memnu/B%C3%B6l%C3%BCm_1\n- Página del capítulo indonesio y licencia: https://id.wikisource.org/wiki/Azab_dan_Sengsara/Bab_1\n- Autor indonesio y fecha de muerte: https://id.wikisource.org/wiki/Pengarang:Merari_Siregar\n- Autoría y manuscrito árabe: https://www.qdl.qa/archive/81055/vdc_100148048612.0x00000c\n- Registro bibliográfico árabe: https://www.loc.gov/item/2021666166/
 - Información de página: https://tr.wikisource.org/w/index.php?action=info&title=A%C5%9Fk-%C4%B1_Memnu%2FB%C3%B6l%C3%BCm_1
 - Página principal de la obra: https://tr.wikisource.org/wiki/A%C5%9Fk-%C4%B1_Memnu
 - Autor: https://tr.wikisource.org/wiki/Ki%C5%9Fi:Halid_Ziya_U%C5%9Fakl%C4%B1gil

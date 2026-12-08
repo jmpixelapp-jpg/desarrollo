@@ -19,6 +19,15 @@ test("accepts evidence-backed original and preserves the engine example",()=>{
  assert.equal(result.counts.total,1);assert.equal(result.counts.bySplit.train,1);assert.equal(result.workCount,1);
  assert.equal(result.output.train[0].id,"ex-1");
 });
+test("reports task, label, exact locale and split support without conflating coverage",()=>{
+ const second=row({example:{id:"ex-2",task:"dialogue",label:"signal-absent",language:"pt",variant:"pt-BR",provenance:{workId:"work-2",split:"test",purpose:"evaluation"}}});
+ const result=validateNeuralFeedRows([row(),second],pairs);
+ assert.equal(result.counts.byTaskSplit[JSON.stringify(["event","train"])],1);
+ assert.equal(result.counts.byTaskSplit[JSON.stringify(["dialogue","test"])],1);
+ assert.equal(result.counts.byTaskLabel[JSON.stringify(["event","signal-present"])],1);
+ assert.equal(result.counts.byTaskLanguageVariantSplit[JSON.stringify(["dialogue","pt","pt-BR","test"])],1);
+ assert.equal(result.counts.byTaskSplit[JSON.stringify(["event","test"])],undefined);
+});
 test("retains external rights and variant attestations on examples for the neural engine",()=>{
  const external=row({example:{language:"en",variant:"en-US",provenance:{origin:"external-corpus",sourceId:"litbank",workId:"litbank-work",release:"v1",licenseId:"CC-BY-4.0",rightsVerified:true,rightsEvidenceUrl:"https://example.org/work-rights"}}});
  external.rightsManifest={

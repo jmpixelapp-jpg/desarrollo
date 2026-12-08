@@ -113,9 +113,13 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       "nn": "no",
       "nn-no": "no",
     };
-    const normalizedLanguageTag = specialistAliases[request.languageTag.toLowerCase()] ?? request.languageTag;
+    const explicitAlias = specialistAliases[request.languageTag.toLowerCase()];
+    const normalizedLanguageTag = explicitAlias ?? request.languageTag;
     const language = resolveLanguageTag(normalizedLanguageTag);
-    if (language.status !== "catalogued") {
+    // resolveLanguageTag is case-insensitive by design; this engine contract is
+    // stricter and accepts only canonical catalogue spelling, except listed aliases.
+    if (language.status !== "catalogued" ||
+        (!explicitAlias && language.canonicalTag !== request.languageTag)) {
       return {
         engine: "linguistic-specialist",
         engineVersion: "language-document-runtime@not-invoked",
@@ -323,13 +327,13 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       "nn": "no",
       "nn-no": "no",
     };
-    const normalizedTag = aliases[request.languageTag.toLowerCase()] ?? request.languageTag;
+    const explicitAlias = aliases[request.languageTag.toLowerCase()];
+    const normalizedTag = explicitAlias ?? request.languageTag;
     const resolution = resolveLanguageTag(normalizedTag);
-    if (resolution.status !== "catalogued") return [];
+    if (resolution.status !== "catalogued" ||
+        (!explicitAlias && resolution.canonicalTag !== request.languageTag)) return [];
     const baseLanguageTag = resolution.baseLanguage;
-    const canonicalRequestedTag = aliases[request.languageTag.toLowerCase()]
-      ? request.languageTag
-      : resolution.canonicalTag;
+    const canonicalRequestedTag = explicitAlias ? request.languageTag : request.languageTag;
     // Resolve aliases through the curated catalogue (e.g. nb/nn -> no).
     // Never borrow a sibling regional profile: only exact locale or canonical base.
     const profile = checkpoint.languages.find(item => item.languageTag === canonicalRequestedTag)

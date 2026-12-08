@@ -35,3 +35,23 @@ No se declara una mejora por aumento de accuracy bruta. El nuevo experimento deb
 ## Estado
 
 El cambio de configuración quedó publicado en `main` en el commit `8ceab47445d9cff1d1a4ce21797b1a2ee66ee909`. Los workflows de reentrenamiento fueron encolados automáticamente. Los resultados deben añadirse cuando GitHub Actions complete ambos experimentos.
+
+
+## Resultado verificado — ejecución LitBank #48064496431
+
+La ejecución terminó correctamente (commit de entrenamiento `8ceab47445d9cff1d1a4ce21797b1a2ee66ee909`):
+
+- Datos: 3.954 ejemplos de entrenamiento, 1.496 de calibración y 10.368 de test; LitBank aportó 298 ejemplos de un trabajo/capítulo en inglés, exclusivamente train-only.
+- Configuración elegida con calibración: 2 épocas, exponent de peso de clase 0,5, ventana máxima 96 tokens, hidden size 16.
+- Accuracy de entrenamiento sobre etiquetas débiles: 84,04%; calibración: 80,41%; test: 55,02%.
+- Cobertura del corpus DATA-77 evaluado: 30/30 idiomas y 97/97 tags. Esto describe cobertura de ejemplos propios del proyecto, no cobertura lingüística de LitBank.
+- Los resultados por tarea no permiten aceptar el modelo como comprensión narrativa: memory tuvo recall positivo 0; character 0,105; reference 0,959; temporal 0,813; causal 0,738; dialogue 0,867, pero con precisión positiva muy baja en varias tareas. La exactitud global es engañosa por el desequilibrio de clases.
+- Conclusión: la ejecución demuestra entrenamiento recurrente real y pipeline integrado, pero no una mejora aceptable de comprensión. Se mantiene como checkpoint experimental, no como modelo validado.
+
+## Incidencia de concurrencia corregida
+
+La ejecución Wikisource #48064496231 fue cancelada mientras la ejecución LitBank #48064496431 sí completó. El workflow de adquisición pública y el de entrenamiento neuronal compartían el mismo grupo de concurrencia `area2-wikisource-public-seed`, por lo que una ejecución podía cancelar a la otra. Se separó el grupo del entrenamiento neuronal a `comprension30-wikisource-neural-training`. El cambio permite que adquisición y entrenamiento de Wikisource no se cancelen mutuamente; la siguiente ejecución automática verificará la corrección.
+
+## Configuración posterior
+
+El archivo de entrenamiento recibió cambios posteriores en `main`; el estado actual debe leerse desde `3/scripts/train-narrative-neural-multitask.mjs`, no inferirse de la configuración histórica de la ejecución #48064496431. Esta documentación conserva los parámetros exactos de esa ejecución y no atribuye sus métricas a configuraciones posteriores.

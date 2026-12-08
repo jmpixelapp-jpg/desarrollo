@@ -133,12 +133,23 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     });
     if (result.status === "rejected" || result.status === "unavailable") {
       const failure = result as LanguageDocumentRuntimeFailure;
+      // A parser abstention must not erase independently computed, hash-matched
+      // corpus co-occurrence observations. These remain provisional and are
+      // explicitly not promoted to reviewed linguistic analyses.
+      const distributional = this.#corpusPretraining
+        ? this.#buildDistributionalEvidence(request, requestSequence, failure.engineVersion)
+        : [];
       return {
         engine: "linguistic-specialist",
         engineVersion: failure.engineVersion,
-        evidence: [],
+        evidence: distributional,
         // Runtime error messages may echo source fragments; expose only the stable error code.
-        diagnostics: [failure.error.code + ": analysis rejected; details withheld to protect source text."],
+        diagnostics: [
+          failure.error.code + ": analysis rejected; details withheld to protect source text.",
+          ...(distributional.length > 0
+            ? ["Reviewed linguistic parsing abstained; provisional corpus distributional observations are reported separately."]
+            : []),
+        ],
       };
     }
     const complete = result as LanguageDocumentRuntimeComplete;

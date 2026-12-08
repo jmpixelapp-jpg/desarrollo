@@ -124,3 +124,14 @@ test("audits minimum positive support, recall and precision lift across all eigh
   assert.ok(failed.failures.some(value => value.startsWith("character:")));
   assert.throws(() => auditNarrativeNeuralWeakLabelQuality(strong, 0, 0.5), /Parámetros/u);
 });
+
+test("selects by the weakest task positive recall so a collapsed head cannot hide in the macro average", () => {
+  const strongAverageButCollapsed = metrics(Array(8).fill(0.9), 0.9, Array(8).fill(0.9), Array(8).fill(0.9));
+  strongAverageButCollapsed.byTask.memory.byLabel["signal-present"].recall = 0;
+  const lowerAverageButNoCollapsedHead = metrics(Array(8).fill(0.3), 0.3, Array(8).fill(0.3), Array(8).fill(0.3));
+  const collapsedScore = scoreNarrativeNeuralCalibration(strongAverageButCollapsed);
+  const balancedScore = scoreNarrativeNeuralCalibration(lowerAverageButNoCollapsedHead);
+  assert.equal(collapsedScore.minimumTaskPositiveRecall, 0);
+  assert.equal(balancedScore.minimumTaskPositiveRecall, 0.3);
+  assert.ok(compareNarrativeNeuralCalibrationScores(balancedScore, collapsedScore) > 0);
+});

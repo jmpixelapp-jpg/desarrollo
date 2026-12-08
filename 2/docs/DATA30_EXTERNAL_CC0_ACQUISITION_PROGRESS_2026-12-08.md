@@ -93,3 +93,12 @@ Este resultado no se atribuye a `main` ni se modificó esa rama. Se registra com
 ## 7. Integridad y separación
 
 Los corpus externos permanecen separados del inventario de originales DATA-30, de escritos humanos propios, de escritos asistidos por IA y de datos sintéticos. Ninguna ejecución de adquisición cambia automáticamente gates ni cobertura de comprensión. No versionar textos externos brutos, extractos ni paquetes privados.
+
+
+## 7. Revisión DATA-148 asistida por IA (sin revisor humano)
+
+Se actualiza el procedimiento para permitir revisión por obra realizada por el asistente cuando no hay revisores humanos disponibles. El manifiesto debe declarar `reviewMethod: assistant-ai-evidence-review`, `reviewerReference: assistant-ai`, jurisdicción, fecha, URL y referencia de evidencia, razonamiento de al menos 80 caracteres y confianza `high`.
+
+La revisión cubre autoría/identidad, fecha de fallecimiento, fecha de publicación, licencia de la obra y regla de dominio público de la jurisdicción declarada. Si faltan datos, las fechas son contradictorias, la jurisdicción no puede determinarse o la evidencia no sostiene la conclusión, el registro queda en cuarentena y no se importa.
+
+La salida registra expresamente `assistant-ai-reviewed-not-human-or-legal-certification`. No se presenta como revisión humana independiente ni como dictamen jurídico. La admisión se limita inicialmente a tags base exactos; ninguna variante regional se infiere a partir del idioma base. La cobertura regional requiere evidencia específica del tag.

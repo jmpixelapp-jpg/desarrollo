@@ -157,7 +157,7 @@ test("writes sequence manifests inside an explicitly configured private runner w
 test("assigns whole Wikisource works to disjoint calibration when every task has positive and negative support",()=>{
   const positive="Mara remembered the promise because the letter arrived at dawn. \"Where are you going?\" she asked. The old house, also known as the manor, remained silent; however, the door opened.";
   const negative="A plain wooden table stood beside a closed window in the quiet room.";
-  const records=Array.from({length:30},(_,index)=>record(index+100,index<15?positive+"\\n\\n"+negative:negative+"\\n\\n"+negative));
+  const records=Array.from({length:30},(_,index)=>record(index+100,index<15?positive+"\n\n"+negative:negative+"\n\n"+negative));
   const manifest=createWikisourceSequenceManifest(records,"2026-12-08T12:00:00.000Z");
   const splitsByWork=new Map();
   for(const assignment of manifest.records){

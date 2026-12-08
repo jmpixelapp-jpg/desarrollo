@@ -487,3 +487,14 @@ Checks del nuevo commit: QA de Área 1 run 47970025204 está ejecutando type-che
 ## 28. Estado de revalidación posterior al segundo fix — 2026-12-08
 
 Para el commit c0381e88451c6ba51317df8fa36db983567b56a1, el job de QA Área 1 run 47970025204 completó type-check/build, auditoría de normalización Unicode y verificación de tablas generadas; la suite completa sigue en ejecución. Los tres jobs Node 26 de Ubuntu/macOS/Windows están en ejecución. La verificación individual Gutenberg run 47970025110 pasó adquisición/verificación en memoria de PT, RO, NO y las dos obras EL; DA estaba en curso y SV pendiente en el último sondeo. El nuevo entrenamiento completo run 47970025267 empezó instalación de OCR y dependencias; la adquisición y entrenamiento aún no comenzaron. No se declara todavía ninguna de estas etapas como terminada.
+
+
+## 29. Tercer ajuste del motor especialista y nueva ejecución — 2026-12-08
+
+La suite del commit c0381e88451c6ba51317df8fa36db983567b56a1 terminó con 2.442/2.446 pruebas aprobadas y cuatro fallos concretos en el adaptador especialista: (1) texto de diagnóstico no compatible con el contrato; (2) nueve señales provisionales no emitidas en el caso de checkpoint; (3) metadato de fallback base ausente para pt-BR; (4) alias nb/nb-NO/nn/nn-NO no resueltos.
+
+Se aplicaron correcciones en dos commits sucesivos de PR #505: 9db737bbd4181805d486fc0af45d1f23292b93ab y c1a4a12f982f53fda5a4b767cdd782740edda726. El código ahora: (a) restaura el mensaje de abstención contractual para tags no canónicos; (b) calcula señales hash-matched de corpus antes de invocar el parser, para no depender de que el parser complete; (c) mapea explícitamente nb, nb-NO, nn y nn-NO al perfil base no; (d) conserva la etiqueta original para que la evidencia indique base-language-fallback y mantiene el tag canónico no para el runtime; (e) no habilita fallback regional genérico ni perfiles hermanos.
+
+Los checks del commit c1a4a12f982f53fda5a4b767cdd782740edda726 se están iniciando: entrenamiento run 47970444194 (en instalación de OCR al consultar), verificación individual run 47970444303 (en preparación), y suites/contratos de Área 1 en cola. La ejecución anterior 47970025267 se canceló al actualizar el commit antes de llegar a adquisición/entrenamiento; no hay que contarla como entrenamiento real completado. La ejecución de entrenamiento anterior 47969112719 también fue sustituida antes de concluir. El estado real se medirá desde el nuevo run.
+
+**Próxima validación obligatoria:** comprobar las cuatro pruebas específicas y el conjunto completo de Área 1; comprobar que la evidencia provisional conserva provenance SHA-256 y que perfiles regionales hermanos siguen bloqueados; dejar que el entrenamiento complete adquisición, entrenamiento, validación y limpieza privada. No declarar entrenamiento nuevo ni cobertura de 97 variantes antes de tener el log terminal.

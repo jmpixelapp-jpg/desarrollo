@@ -49,3 +49,8 @@ El cambio añade un workflow manual y automático en `pull_request` cuando se mo
 - Añadir pruebas de calidad lingüística y evaluaciones externas independientes antes de afirmar comprensión o producción.
 
 ---
+
+
+## Corrección de aislamiento detectada en CI
+
+La primera ejecución de Actions confirmó que la descarga y preparación de los 86.954 registros Tatoeba CC0 termina correctamente, pero el trainer rechazó el archivo preparado porque estaba ubicado dentro del checkout. Se corrigió el workflow para definir `AREA2_EXTERNAL_TRAINING_PRIVATE_ROOT` en `${{ runner.temp }}/data30-external-corpus` y apuntar `COMPRENSION30_TATOEBA_PREPARED` y `COMPRENSION30_TATOEBA_REPORT` a ese directorio externo al repositorio. El directorio de entrada y sus archivos se crean con permisos privados por el preparador; el paso `always()` elimina tanto el corpus privado como los artefactos temporales. La ejecución corregida aún debe completar el entrenamiento y sus verificaciones antes de considerar aceptada esta integración.

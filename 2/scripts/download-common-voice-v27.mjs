@@ -299,10 +299,7 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
   try {
     const downloaded = await downloadResponseToFileWithRetries(signedUrl.href, {
       partPath, expectedBytes, maxFileBytes, expectedHash, timeoutMs: 30 * 60_000
-    }, { fetchImpl: (url, options) => fetchWithTransientRetries(url, options, {
-      label: "Descarga firmada " + item.languageTag,
-      attempts: 1
-    }) });
+    });
     await rename(partPath, finalPath);
     const receipt = Object.freeze({
       languageTag: item.languageTag,

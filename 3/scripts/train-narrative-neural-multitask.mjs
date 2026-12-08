@@ -120,19 +120,23 @@ const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,ind
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent
 }));
+const posteriorCorrectionStrengths=[0,0.25,0.5,0.75,1];
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(training,config);
-  const metrics=candidate.evaluate(calibrationSupported,"calibration");
-  const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,metrics,calibrationScore});
-  if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
-    selected={engine:candidate,metrics,calibrationScore,config};
+  for(const posteriorCorrectionStrength of posteriorCorrectionStrengths){
+    const metrics=candidate.evaluate(calibrationSupported,"calibration",posteriorCorrectionStrength);
+    const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
+    const candidateConfig={...config,posteriorCorrectionStrength};
+    candidates.push({config:candidateConfig,metrics,calibrationScore});
+    if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
+      selected={engine:candidate,metrics,calibrationScore,config:candidateConfig};
+    }
   }
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
-const engine=selected.engine;
-const calibrationMetrics=selected.metrics;
+const engine=selected.engine.withPosteriorCorrectionStrength(selected.config.posteriorCorrectionStrength,training);
+const calibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
@@ -169,7 +173,7 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro-positive-F1-first, then macro-positive-F2-and-recall; macro-balanced-F1, macro-balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro-positive-F1-first, then macro-positive-F2-and-recall; macro-balanced-F1, macro-balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers; posterior correction strength selected on calibration",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),

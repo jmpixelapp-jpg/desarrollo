@@ -112,6 +112,24 @@
       "rightsBasisSummary": "Candidate only. The Hindi Wikisource page identifies the first edition as 1936 and states the work is public domain in India; the BnF authority record identifies Premchand as 1880–1936. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for later AI rights review. The exact edition and separate transcription license must be checked before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "ta-panchali-sapatham-1923-chapter-1",
+      "workId": "ta-panchali-sapatham-1923",
+      "baseLanguage": "ta",
+      "languageTag": "ta",
+      "sourceEdition": "ta",
+      "pageTitle": "பாஞ்சாலி சபதம்/1. பிரம்ம ஸ்துதி",
+      "workTitle": "பாஞ்சாலி சபதம்",
+      "creator": "சுப்பிரமணிய பாரதி",
+      "publicationYear": 1923,
+      "authorDeathYear": 1921,
+      "sourceWorkEvidenceUrl": "https://ta.wikisource.org/wiki/பாஞ்சாலி_சபதம்",
+      "authorEvidenceUrl": "https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=3&relid=148927",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. Tamil Wikisource identifies Bharati as the author of Panchali Sapatham; the 1923 edition is listed in the Wikisource index page. India's Press Information Bureau records Subramania Bharati as 1882–1921. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for final AI rights review. The exact chapter transcription and its separate CC BY-SA 4.0 license must be verified by pinned MediaWiki metadata before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

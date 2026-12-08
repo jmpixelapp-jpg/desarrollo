@@ -4,7 +4,8 @@ import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
-  serializeNeuralCharacterLanguageModel
+  serializeNeuralCharacterLanguageModel,
+  summarizeNeuralCharacterVocabularyCoverage
 } from "../scripts/neural-character-language-model.mjs";
 
 const training = [
@@ -42,6 +43,29 @@ test("trains a Unicode autoregressive neural model and evaluates held-out text",
   const serialized = JSON.parse(serializeNeuralCharacterLanguageModel(model));
   assert.equal(serialized.format, model.format);
   assert.ok(Array.isArray(serialized.outputWeights));
+});
+
+test("reports exact Unicode vocabulary coverage by base language and target variant", () => {
+  const model = trainNeuralCharacterLanguageModel(training, {
+    maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 97
+  });
+  const held = [
+    { text: "La niña", language: "es", variant: "es-ES" },
+    { text: "日本語の物語", language: "ja", variant: "ja" }
+  ];
+  const coverage = summarizeNeuralCharacterVocabularyCoverage(model, held);
+  assert.equal(coverage.es.documents, 1);
+  assert.equal(coverage["es/es-ES"].documents, 1);
+  assert.equal(coverage.ja.documents, 1);
+  assert.equal(coverage["ja/ja"].documents, 1);
+  for (const entry of Object.values(coverage)) {
+    assert.equal(entry.codePoints, entry.coveredCodePoints + entry.unknownCodePoints);
+    assert.equal(entry.uniqueCodePoints, entry.coveredUniqueCodePoints + entry.unknownUniqueCodePoints);
+    assert.ok(entry.codePointCoverage >= 0 && entry.codePointCoverage <= 1);
+    assert.ok(entry.uniqueCodePointCoverage >= 0 && entry.uniqueCodePointCoverage <= 1);
+  }
+  assert.equal(coverage["ja/ja"].unknownCodePoints, 0);
+  assert.throws(() => summarizeNeuralCharacterVocabularyCoverage(model, []), /documentos/u);
 });
 
 test("supports configurable context windows and rejects unsafe sizes", () => {

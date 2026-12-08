@@ -12,7 +12,8 @@ import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
   generateNeuralCharacterText,
-  serializeNeuralCharacterLanguageModel
+  serializeNeuralCharacterLanguageModel,
+  summarizeNeuralCharacterVocabularyCoverage
 } from "./neural-character-language-model.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -148,6 +149,8 @@ function macroEvaluation(groups) {
 }
 const evaluationByLanguage = evaluateGroups(heldOut, item => item.language, 128);
 const evaluationByVariant = evaluateGroups(heldOut, item => item.variant, 64);
+const vocabularyCoverageByLanguage = summarizeNeuralCharacterVocabularyCoverage(model, heldOut);
+const vocabularyCoverageByVariant = Object.fromEntries(Object.entries(vocabularyCoverageByLanguage).filter(([key]) => key.includes("/")));
 const evaluationLocalePairs = new Set(heldOut.map(item => item.language + "/" + item.variant)).size;
 const generationChecks = ["es", "en", "ar", "ja"].map(language => {
   const source = trainingDocuments.find(item => item.language === language);
@@ -180,8 +183,8 @@ const report = {
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
   externalUniqueTextDocuments: externalDocuments.length,
-  externalSources: [...new Set(["tatoeba-cc0", ...externalDocuments.map(item => item.sourceId)])].sort(),
-  externalSourceCount: new Set(["tatoeba-cc0", ...externalDocuments.map(item => item.sourceId)]).size,
+  externalSources: [...new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)])].sort(),
+  externalSourceCount: new Set([...(tatoebaDocuments.length > 0 ? ["tatoeba-cc0"] : []), ...externalDocuments.map(item => item.sourceId)]).size,
   evaluationDocuments: heldOut.length,
   trainingCharacters: model.training.totalCharacters,
   trainingSamples: model.training.samples,
@@ -203,6 +206,8 @@ const report = {
   },
   evaluationByLanguage,
   evaluationByVariant,
+  vocabularyCoverageByLanguage,
+  vocabularyCoverageByVariant,
   evaluationLocalePairs,
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),

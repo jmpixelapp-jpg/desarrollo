@@ -248,6 +248,51 @@ export function trainNeuralCharacterLanguageModel(trainingDocuments, options = {
   return model;
 }
 
+/**
+ * Reports code-point vocabulary coverage without exposing source text.
+ * Counts both occurrences and distinct Unicode code points per language/variant.
+ */
+export function summarizeNeuralCharacterVocabularyCoverage(model, documents) {
+  assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
+  validateDocuments(documents);
+  const vocabulary = new Set(model.vocabulary);
+  const groups = new Map();
+  for (const document of documents) {
+    const keys = [document.language, document.language + "/" + document.variant];
+    const chars = codepoints(document.text);
+    for (const key of keys) {
+      let group = groups.get(key);
+      if (!group) {
+        group = { documents: 0, codePoints: 0, coveredCodePoints: 0, unique: new Set(), coveredUnique: new Set() };
+        groups.set(key, group);
+      }
+      group.documents += 1;
+      for (const character of chars) {
+        group.codePoints += 1;
+        group.unique.add(character);
+        if (vocabulary.has(character)) {
+          group.coveredCodePoints += 1;
+          group.coveredUnique.add(character);
+        }
+      }
+    }
+  }
+  return Object.fromEntries([...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([key, group]) => [
+    key,
+    {
+      documents: group.documents,
+      codePoints: group.codePoints,
+      coveredCodePoints: group.coveredCodePoints,
+      unknownCodePoints: group.codePoints - group.coveredCodePoints,
+      codePointCoverage: group.codePoints ? group.coveredCodePoints / group.codePoints : 0,
+      uniqueCodePoints: group.unique.size,
+      coveredUniqueCodePoints: group.coveredUnique.size,
+      unknownUniqueCodePoints: group.unique.size - group.coveredUnique.size,
+      uniqueCodePointCoverage: group.unique.size ? group.coveredUnique.size / group.unique.size : 0
+    }
+  ]));
+}
+
 export function evaluateNeuralCharacterLanguageModel(model, documents, options = {}) {
   assert(model?.format === "comprension30-neural-character-language-model", "Checkpoint generativo inválido.");
   validateDocuments(documents);

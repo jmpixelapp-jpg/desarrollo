@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
+import { selectNarrativeNeuralRecallAwareThreshold, correctClassWeightedProbabilities, NarrativeNeuralSequenceEngine, NARRATIVE_NEURAL_SEQUENCE_TASKS, NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE, NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT, NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO, sampleNarrativeSequenceTokens, sampleNarrativeContextTokens, selectNarrativeNeuralSequenceEngineForDocument } from "../dist/index.js";
 
 function example(id,task,label,split="train",workId=id){
   return {id,task,text:"La narración ordena personajes y acontecimientos: "+task+" "+label,
@@ -663,4 +663,30 @@ test("threads the exact locale through recurrent memory chunking",()=>{
 test("uses Unicode property escapes in the deterministic fallback when Intl.Segmenter rejects a locale",()=>{
   const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
+});
+
+
+test("threshold calibration refuses sparse positives and no-lift all-positive collapse", () => {
+  const sparse = [
+    ...Array.from({length: 98}, () => ({probability: 0.9, positive: false})),
+    ...Array.from({length: 2}, () => ({probability: 0.8, positive: true}))
+  ];
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(sparse), 1);
+  const noLift = Array.from({length: 100}, (_, index) => ({
+    probability: 0.7 + (index % 3) * 0.01,
+    positive: index < 20
+  }));
+  assert.equal(selectNarrativeNeuralRecallAwareThreshold(noLift), 1);
+});
+
+test("threshold calibration selects a real precision-lifted separator without test access", () => {
+  const separated = [
+    ...Array.from({length: 20}, (_, index) => ({probability: 0.9 - index * 0.001, positive: true})),
+    ...Array.from({length: 80}, (_, index) => ({probability: 0.2 + index * 0.001, positive: false}))
+  ];
+  const threshold = selectNarrativeNeuralRecallAwareThreshold(separated);
+  assert.ok(threshold > 0.2 && threshold < 0.9);
+  const predicted = separated.filter(row => row.probability >= threshold);
+  const precision = predicted.filter(row => row.positive).length / predicted.length;
+  assert.ok(precision > 0.2);
 });

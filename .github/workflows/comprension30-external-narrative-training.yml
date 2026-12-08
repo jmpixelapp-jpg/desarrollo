@@ -21,6 +21,13 @@ on:
       - "3/src/narrative-neural-sequence-engine.ts"
       - "3/tests/**"
       - ".github/workflows/comprension30-external-narrative-training.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/tests/**"
+      - ".github/workflows/comprension30-external-narrative-training.yml"
   workflow_dispatch:
 
 permissions:

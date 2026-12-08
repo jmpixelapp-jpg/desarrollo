@@ -295,13 +295,15 @@ async function readResponseText(response, maxBytes, label) {
   if (Buffer.byteLength(text, "utf8") > maxBytes) fail(label + " supera el límite de bytes.");
   return text;
 }
+function encodeWikisourceTitlePath(pageTitle) {
+  return pageTitle.replace(/ /gu, "_").split("/").map(segment => encodeURIComponent(segment)).join("/");
+}
 function apiUrl(languageTag, pageTitle, representation) {
   const host = languageTag + ".wikisource.org";
-  return new URL("/w/rest.php/v1/page/" + encodeURIComponent(pageTitle) + "/" + representation, "https://" + host).toString();
+  return new URL("/w/rest.php/v1/page/" + encodeWikisourceTitlePath(pageTitle) + "/" + representation, "https://" + host).toString();
 }
 function sourcePageUrl(languageTag, pageTitle) {
-  const encoded = encodeURIComponent(pageTitle.replace(/ /gu, "_"));
-  return "https://" + languageTag + ".wikisource.org/wiki/" + encoded;
+  return "https://" + languageTag + ".wikisource.org/wiki/" + encodeWikisourceTitlePath(pageTitle);
 }
 function revisionHtmlUrl(languageTag, revisionId) {
   const host = languageTag + ".wikisource.org";

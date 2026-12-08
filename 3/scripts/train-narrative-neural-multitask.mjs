@@ -111,7 +111,7 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
 // previous positive-class overprediction came from overly aggressive weighting.
 // Only calibration selects the candidate; the held-out test is never consulted.
 const candidateEpochs=[2,2,2];
-const candidateClassLossWeightExponents=[0.5,0.75,1.0];
+const candidateClassLossWeightExponents=[0.75,1.25,1.75];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);

@@ -60,7 +60,7 @@ jobs:
           node --input-type=module - "$RUNNER_TEMP/comprension30-private/comprension30-neural-training-report.json" <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          if (report.documents !== 1940 || report.trainingExamples <= 0 ||
+          if (report.documentsRead !== 1940 || report.trainingExamples <= 0 ||
               report.calibrationExamples <= 0 || report.evaluationExamples <= 0 ||
               report.externalExamples !== 0 || report.goldEvaluation !== false ||
               report.productionEligible !== false) {
@@ -70,7 +70,7 @@ jobs:
           console.log("");
           console.log("| Indicador | Resultado |");
           console.log("|---|---:|");
-          console.log("| Escritos de proyecto | " + report.documents + " |");
+          console.log("| Escritos de proyecto | " + report.documentsRead + " |");
           console.log("| Ejemplos train / calibration / test | " + report.trainingExamples + " / " + report.calibrationExamples + " / " + report.evaluationExamples + " |");
           console.log("| Tareas neuronales | " + Object.keys(report.evaluationByTaskWeakLabels ?? {}).length + " |");
           console.log("| Recall positivo medio (etiquetas débiles) | " +

@@ -8,9 +8,17 @@ export interface NarrativeNeuralCalibrationMetrics {
     readonly accuracy: number;
     readonly macroF1: number;
     readonly balancedAccuracy: number;
+    readonly byLabel: Readonly<Record<string, {
+      readonly support: number;
+      readonly precision: number;
+      readonly recall: number;
+      readonly f1: number;
+    }>>;
   }>>;
 }
 export interface NarrativeNeuralCalibrationScore {
+  readonly macroTaskPositiveF2: number;
+  readonly macroTaskPositiveRecall: number;
   readonly macroTaskBalancedAccuracy: number;
   readonly macroTaskBalancedF1: number;
   readonly macroTaskF1: number;
@@ -19,13 +27,15 @@ export interface NarrativeNeuralCalibrationScore {
   readonly taskScores: Readonly<Record<NarrativeNeuralTask, number>>;
   readonly taskBalancedAccuracy: Readonly<Record<NarrativeNeuralTask, number>>;
   readonly taskMacroF1: Readonly<Record<NarrativeNeuralTask, number>>;
+  readonly taskPositiveF2: Readonly<Record<NarrativeNeuralTask, number>>;
+  readonly taskPositiveRecall: Readonly<Record<NarrativeNeuralTask, number>>;
 }
 
 /**
  * Select checkpoints by class-balanced performance, not raw accuracy.
- * The harmonic mean of macro balanced accuracy and macro-F1 is primary;
- * macro balanced accuracy, macro-F1, macro task accuracy and micro accuracy
- * are deterministic tie-breakers in that order.
+ * Macro F2 for the positive class is primary because false negatives are the
+ * current bottleneck. Positive recall breaks F2 ties; balanced F1 and accuracy
+ * remain secondary safeguards against indiscriminate positive predictions.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics
@@ -38,26 +48,48 @@ export function scoreNarrativeNeuralCalibration(
   const taskScores = {} as Record<NarrativeNeuralTask, number>;
   const taskBalancedAccuracy = {} as Record<NarrativeNeuralTask, number>;
   const taskMacroF1 = {} as Record<NarrativeNeuralTask, number>;
+  const taskPositiveF2 = {} as Record<NarrativeNeuralTask, number>;
+  const taskPositiveRecall = {} as Record<NarrativeNeuralTask, number>;
   let accuracySum = 0;
   let balancedAccuracySum = 0;
   let macroF1Sum = 0;
+  let positiveF2Sum = 0;
+  let positiveRecallSum = 0;
   for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
     const item = metrics.byTask[task];
     if (!item || !Number.isSafeInteger(item.examples) || item.examples < 1 ||
         !Number.isFinite(item.accuracy) || item.accuracy < 0 || item.accuracy > 1 ||
         !Number.isFinite(item.balancedAccuracy) || item.balancedAccuracy < 0 || item.balancedAccuracy > 1 ||
-        !Number.isFinite(item.macroF1) || item.macroF1 < 0 || item.macroF1 > 1) {
+        !Number.isFinite(item.macroF1) || item.macroF1 < 0 || item.macroF1 > 1 ||
+        !item.byLabel || !item.byLabel["signal-present"] ||
+        !Number.isSafeInteger(item.byLabel["signal-present"].support) ||
+        item.byLabel["signal-present"].support < 1 ||
+        !Number.isFinite(item.byLabel["signal-present"].precision) ||
+        item.byLabel["signal-present"].precision < 0 || item.byLabel["signal-present"].precision > 1 ||
+        !Number.isFinite(item.byLabel["signal-present"].recall) ||
+        item.byLabel["signal-present"].recall < 0 || item.byLabel["signal-present"].recall > 1) {
       throw new RangeError("Calibración sin métricas válidas para la cabeza " + task + ".");
     }
     taskScores[task] = item.accuracy;
     taskBalancedAccuracy[task] = item.balancedAccuracy;
     taskMacroF1[task] = item.macroF1;
+    const positive = item.byLabel["signal-present"];
+    const positivePrecision = positive.precision;
+    const positiveRecall = positive.recall;
+    const positiveF2 = 4 * positivePrecision + positiveRecall === 0 ? 0 :
+      5 * positivePrecision * positiveRecall / (4 * positivePrecision + positiveRecall);
+    taskPositiveF2[task] = positiveF2;
+    taskPositiveRecall[task] = positiveRecall;
     accuracySum += item.accuracy;
     balancedAccuracySum += item.balancedAccuracy;
     macroF1Sum += item.macroF1;
+    positiveF2Sum += positiveF2;
+    positiveRecallSum += positiveRecall;
   }
   const taskCount = NARRATIVE_NEURAL_SEQUENCE_TASKS.length;
   return Object.freeze({
+    macroTaskPositiveF2: positiveF2Sum / taskCount,
+    macroTaskPositiveRecall: positiveRecallSum / taskCount,
     macroTaskBalancedAccuracy: balancedAccuracySum / taskCount,
     macroTaskBalancedF1: (balancedAccuracySum + macroF1Sum) === 0 ? 0 :
       (2 * (balancedAccuracySum / taskCount) * (macroF1Sum / taskCount)) /
@@ -67,7 +99,9 @@ export function scoreNarrativeNeuralCalibration(
     microAccuracy: metrics.accuracy,
     taskScores: Object.freeze(taskScores),
     taskBalancedAccuracy: Object.freeze(taskBalancedAccuracy),
-    taskMacroF1: Object.freeze(taskMacroF1)
+    taskMacroF1: Object.freeze(taskMacroF1),
+    taskPositiveF2: Object.freeze(taskPositiveF2),
+    taskPositiveRecall: Object.freeze(taskPositiveRecall)
   });
 }
 
@@ -76,7 +110,7 @@ export function compareNarrativeNeuralCalibrationScores(
   left: NarrativeNeuralCalibrationScore,
   right: NarrativeNeuralCalibrationScore
 ): number {
-  for (const key of ["macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
+  for (const key of ["macroTaskPositiveF2", "macroTaskPositiveRecall", "macroTaskBalancedF1", "macroTaskBalancedAccuracy", "macroTaskF1", "macroTaskAccuracy", "microAccuracy"] as const) {
     if (left[key] !== right[key]) return left[key] > right[key] ? 1 : -1;
   }
   return 0;

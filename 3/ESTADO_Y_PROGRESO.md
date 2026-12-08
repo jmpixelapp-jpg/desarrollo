@@ -1,3 +1,11 @@
+## 2026-12-08 — selección de checkpoints con F2 positivo y baseline real
+
+- La ejecución DATA-77 del run `48066489828` completó entrenamiento, calibración y test con 1.940 documentos de proyecto, 3.656 ejemplos train, 1.496 calibration, 10.368 test y cero ejemplos externos. La cobertura del conjunto de evaluación fue 30/30 idiomas y 97/97 tags; esto es cobertura, no competencia.
+- Recall positivo de test (etiquetas débiles): character 10,5%; memory 0%; event 17,2%; dialogue 100% (precisión 12,8%); reference 86,7% (precisión 42,5%); temporal 100% (precisión 16,4%); causal 0%; coherence 92,2% (precisión 13,1%). Macro-recall positivo 50,8%; macro-precision positivo 19,8%. Hay colapso de clases en varias cabezas y sobrepredicción en otras; no se considera mejora suficiente.
+- Se corrigió la selección de hiperparámetros: ahora compara F2 positivo macro por tarea y recall positivo antes de F1 balanceado/accuracy. El barrido conserva tres candidatos y el presupuesto de cómputo, con exponentes 0,75 / 1,25 / 1,75 para probar recuperación de minorías y vigilar precisión.
+- Se corrigió la verificación del workflow: el informe usa `documentsRead`, no un campo inexistente `documents`. El run anterior entrenó con éxito pero falló la verificación por ese nombre; el checkpoint privado se eliminó al finalizar.
+- Las métricas son weak-label, no gold humano; no hubo datos externos en este run ni se afirma comprensión completa.
+
 ## 2026-12-08 — cierre efectivo de rutas LitBank excluidas
 
 - Se añadieron bloqueos de ejecución al preparador y al evaluador LitBank: ambos fallan antes de leer texto, anotaciones o crear paquetes. Las pruebas ahora verifican el bloqueo temprano.

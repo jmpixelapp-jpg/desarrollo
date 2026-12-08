@@ -16,7 +16,15 @@ function metrics(values, accuracy = 0.8, balanced = undefined, f1 = undefined) {
         examples: index === 0 ? 1000 : 10,
         accuracy: values[index],
         balancedAccuracy: balancedValues[index],
-        macroF1: f1Values[index]
+        macroF1: f1Values[index],
+        byLabel: {
+          "signal-present": {
+            support: 10,
+            precision: f1Values[index],
+            recall: balancedValues[index],
+            f1: f1Values[index]
+          }
+        }
       }
     ]))
   };
@@ -72,6 +80,18 @@ test("uses the harmonic mean so a small balanced-accuracy gain cannot hide a lar
   assert.ok(compareNarrativeNeuralCalibrationScores(balancedPrecision, higherRecallCollapsed) > 0);
 });
 
+test("prioritizes positive-class F2 and recall over raw accuracy when selecting a checkpoint", () => {
+  const highAccuracyCollapsed = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.95), 0.95, Array(8).fill(0.5), Array(8).fill(0.2)
+  ));
+  const positiveRecovery = scoreNarrativeNeuralCalibration(metrics(
+    Array(8).fill(0.68), 0.68, Array(8).fill(0.78), Array(8).fill(0.82)
+  ));
+  assert.ok(highAccuracyCollapsed.macroTaskAccuracy > positiveRecovery.macroTaskAccuracy);
+  assert.ok(positiveRecovery.macroTaskPositiveF2 > highAccuracyCollapsed.macroTaskPositiveF2);
+  assert.ok(compareNarrativeNeuralCalibrationScores(positiveRecovery, highAccuracyCollapsed) > 0);
+});
+
 test("rejects missing or invalid task metrics instead of silently reducing the macro score", () => {
   const missing = metrics(Array(8).fill(0.5));
   delete missing.byTask.character;
@@ -82,4 +102,7 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
   const missingF1 = metrics(Array(8).fill(0.5));
   delete missingF1.byTask.reference.macroF1;
   assert.throws(() => scoreNarrativeNeuralCalibration(missingF1), /reference/u);
+  const missingPositive = metrics(Array(8).fill(0.5));
+  delete missingPositive.byTask.causal.byLabel["signal-present"];
+  assert.throws(() => scoreNarrativeNeuralCalibration(missingPositive), /causal/u);
 });

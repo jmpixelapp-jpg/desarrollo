@@ -491,6 +491,42 @@
       "rightsBasisSummary": "Candidate only. Danish Wikisource contains the full original-language text of Den lille Havfrue by Hans Christian Andersen. The story was first published in 1837 and Andersen died in 1875, so the underlying work is long within Brazil's 70-years-after-death term. The page's exact revision and separate transcription license must be pinned before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "he-hamatmid-1898",
+      "workId": "he-hamatmid",
+      "baseLanguage": "he",
+      "languageTag": "he",
+      "sourceEdition": "he",
+      "pageTitle": "המתמיד",
+      "workTitle": "המתמיד",
+      "creator": "חיים נחמן ביאליק",
+      "publicationYear": 1898,
+      "authorDeathYear": 1934,
+      "sourceWorkEvidenceUrl": "https://he.wikisource.org/wiki/המתמיד",
+      "authorEvidenceUrl": "https://he.wikisource.org/wiki/קטגוריה:חיים_נחמן_ביאליק",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. Hebrew Wikisource provides the complete poem HaMatmid by Haim Nahman Bialik; the author authority page records 1873–1934. The underlying poem is beyond Brazil's 70-years-after-death term. The exact page revision and transcription license must be pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "th-nirat-phukhao-thong-1830",
+      "workId": "th-nirat-phukhao-thong",
+      "baseLanguage": "th",
+      "languageTag": "th",
+      "sourceEdition": "th",
+      "pageTitle": "นิราศภูเขาทอง",
+      "workTitle": "นิราศภูเขาทอง",
+      "creator": "สุนทรภู่",
+      "publicationYear": 1830,
+      "authorDeathYear": 1855,
+      "sourceWorkEvidenceUrl": "https://th.wikisource.org/wiki/นิราศภูเขาทอง",
+      "authorEvidenceUrl": "https://th.wikisource.org/wiki/ประวัติสุนทรภู่",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. Thai Wikisource provides the full text of Nirat Phukhao Thong. The biographical source records that Sunthorn Phu died in 1855; the work is dated around 1830 in the source biography. The underlying work is long within Brazil's 70-years-after-death term. Exact edition/revision and transcription license must be pinned before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

@@ -130,6 +130,38 @@ test("groups chapter fragments into one work with ordered continuity and one pri
 });
 
 
+test("groups Turkish, Indonesian, Arabic and CJK chapter titles into stable work sequences", () => {
+  const cases = [
+    { language: "tr", creator: "Halid Ziya Uşaklıgil", titles: ["Aşk-ı Memnu, Bölüm 1", "Aşk-ı Memnu, Bölüm 2"] },
+    { language: "id", creator: "Merari Siregar", titles: ["Azab dan Sengsara, Bab 1", "Azab dan Sengsara, Bab 2"] },
+    { language: "ar", creator: "Ibn Tufayl", titles: ["حي بن يقظان، الفصل ١", "حي بن يقظان، الفصل ٢"] },
+    { language: "ja", creator: "Example Japanese Author", titles: ["作品、第1章", "作品、第2章"] },
+    { language: "ko", creator: "Example Korean Author", titles: ["작품, 제1장", "작품, 제2장"] }
+  ];
+  const records = [];
+  for (const [caseIndex, item] of cases.entries()) {
+    for (const [chapterIndex, title] of item.titles.entries()) {
+      const value = record(100 + caseIndex * 2 + chapterIndex);
+      value.baseLanguage = item.language;
+      value.creator = item.creator;
+      value.title = title;
+      records.push(value);
+    }
+  }
+  const manifest = createWikisourceSequenceManifest(records, "2026-12-08");
+  assert.equal(manifest.records.length, 10);
+  assert.equal(manifest.privacyReviews.length, cases.length);
+  for (let index = 0; index < cases.length; index += 1) {
+    const first = manifest.records[index * 2];
+    const second = manifest.records[index * 2 + 1];
+    assert.equal(first.workId, second.workId, cases[index].language);
+    assert.equal(first.sequenceIndex, 1, cases[index].language);
+    assert.equal(second.sequenceIndex, 2, cases[index].language);
+    assert.equal(first.sequenceBaseOffset, 1_000_000_000, cases[index].language);
+    assert.equal(second.sequenceBaseOffset, 2_000_000_000, cases[index].language);
+  }
+});
+
 test("writes sequence manifests inside an explicitly configured private runner workspace", async () => {
   const privateRoot = await mkdtemp(join(tmpdir(), "comprension30-wikisource-private-"));
   try {

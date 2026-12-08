@@ -5,11 +5,13 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-// DATA-181 re-enables the source-specific Wikisource importer. Its focused tests
-// must run in the standard suite; generic cross-source overlap stays held while
-// its shared Area 1 policy guard is being migrated.
+// DATA-181 re-enables the source-specific Wikisource importer. DATA-188 also
+// re-enables the read-only cross-source overlap audit under Area 2 validation.
+// The aggregate external-coverage fixture remains retired until its Tatoeba
+// receipt is upgraded from the 2026-12-03 detailed snapshot to the 2026-12-08 import.
 export const RETIRED_EXTERNAL_CORPUS_TEST_FILES = Object.freeze([
   "audit-wikisource-records.test.mjs",
+  "external-training-coverage-audit.test.mjs",
   "data136-common-voice-locale-intake.test.mjs",
   "external-training-corpus.test.mjs",
   "external-training-release-discovery.test.mjs",

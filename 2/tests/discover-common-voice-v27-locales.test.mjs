@@ -41,5 +41,8 @@ test("rejects non-official dataset URLs and never infers regional tags",()=>{
   assert.equal(report.candidates[0].exactTargetTag,"en");
   assert.equal(report.candidates[0].localeMatchesTargetTag,false);
   assert.equal(report.missingTargetTags.includes("en-US"),true);
+  assert.deepEqual(report.presentTargetTags, []);
+  assert.deepEqual(report.missingTargetTags, ["en", "en-US", "pt", "pt-BR"]);
+  assert.deepEqual(report.aliasOnlyLanguages, ["en"]);
   assert.equal(report.exclusions.invalidDatasetIdentity,1);
 });

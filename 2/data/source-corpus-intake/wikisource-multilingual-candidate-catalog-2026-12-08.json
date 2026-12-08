@@ -130,6 +130,24 @@
       "rightsBasisSummary": "Candidate only. Tamil Wikisource identifies Bharati as the author of Panchali Sapatham; the 1923 edition is listed in the Wikisource index page. India's Press Information Bureau records Subramania Bharati as 1882–1921. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for final AI rights review. The exact chapter transcription and its separate CC BY-SA 4.0 license must be verified by pinned MediaWiki metadata before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "ar-bukhala-1905",
+      "workId": "ar-bukhala-1905",
+      "baseLanguage": "ar",
+      "languageTag": "ar",
+      "sourceEdition": "ar",
+      "pageTitle": "البخلاء",
+      "workTitle": "كتاب البخلاء",
+      "creator": "الجاحظ",
+      "publicationYear": 1905,
+      "authorDeathYear": 869,
+      "sourceWorkEvidenceUrl": "https://ar.wikisource.org/wiki/البخلاء",
+      "authorEvidenceUrl": "https://www.iranicaonline.org/articles/jahez/",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The Arabic Wikisource full-text page identifies Kitab al-Bukhala and al-Jahiz; a separate 1905 Wikisource edition record exists for the work. Encyclopaedia Iranica identifies al-Jahiz as 776–868/869. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for final AI rights review. The exact relationship between the full-text transcription and the 1905 edition, plus the separate transcription license, must be checked before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

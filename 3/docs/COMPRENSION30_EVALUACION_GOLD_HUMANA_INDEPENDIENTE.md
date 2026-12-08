@@ -25,6 +25,7 @@ La salida fija `goldEvaluation: true` para identificar el protocolo de evaluaci�
 
 - No aporta anotaciones humanas reales ni acredita la identidad o competencia de los anotadores.
 - No produce métricas de rendimiento gold hasta que se entregue un conjunto humano independiente válido.
+- La cobertura de ocho tareas en un documento mide integridad del conjunto de anotaciones; no demuestra por sí sola que el motor comprenda la narración.
 - No demuestra comprensión narrativa integral, ni competencia en los 30 idiomas o las 97 variantes.
 - No sustituye la revisión independiente de custodia, procedencia, consentimiento y protocolo de anotación.
 

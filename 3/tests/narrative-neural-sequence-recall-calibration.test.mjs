@@ -19,6 +19,30 @@ test("F2 calibration lowers the threshold to retain minority positive examples",
   assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
 });
 
+test("importance weights restore the project-original class prior during threshold selection",()=>{
+  const rows=[
+    {probability:0.9,positive:true},{probability:0.65,positive:true},
+    {probability:0.45,positive:true},{probability:0.3,positive:true},
+    {probability:0.7,positive:false},{probability:0.6,positive:false},
+    {probability:0.5,positive:false},{probability:0.4,positive:false},
+    {probability:0.2,positive:false},{probability:0.1,positive:false}
+  ];
+  const unweighted=selectNarrativeNeuralRecallAwareThreshold(rows);
+  const targetPositivePrior=0.1, calibrationPositivePrior=0.4;
+  const weighted=rows.map(row=>({...row,weight:row.positive
+    ? targetPositivePrior/calibrationPositivePrior
+    : (1-targetPositivePrior)/(1-calibrationPositivePrior)}));
+  const adjusted=selectNarrativeNeuralRecallAwareThreshold(weighted);
+  assert.ok(adjusted>=unweighted);
+  assert.ok(adjusted>=0.6);
+});
+
+test("rejects non-positive importance weights",()=>{
+  assert.throws(()=>selectNarrativeNeuralRecallAwareThreshold([
+    {probability:0.2,positive:true,weight:0}
+  ]),/inválida/u);
+});
+
 test("one-class calibration keeps the neutral threshold",()=>{
   assert.equal(selectNarrativeNeuralRecallAwareThreshold([
     {probability:0.9,positive:true},{probability:0.8,positive:true}

@@ -109,10 +109,10 @@ jobs:
           package_dir="$RUNNER_TEMP/comprension30-external"
           mkdir -p "$package_dir"
           chmod 700 "$package_dir"
-          node 3/scripts/prepare-narrative-neural-textgrid-package.mjs \\
-            "$COMPRENSION30_TEXTGRID_AREA2_JSONL" \\
-            "$COMPRENSION30_TEXTGRID_SEQUENCE_MANIFEST" \\
-            "$package_dir/narrative-package.jsonl" \\
+          node 3/scripts/prepare-narrative-neural-textgrid-package.mjs \
+            "$COMPRENSION30_TEXTGRID_AREA2_JSONL" \
+            "$COMPRENSION30_TEXTGRID_SEQUENCE_MANIFEST" \
+            "$package_dir/narrative-package.jsonl" \
             "$package_dir/adapter-report.json"
 
       - name: Train, calibrate and evaluate all eight heads with external narrative data

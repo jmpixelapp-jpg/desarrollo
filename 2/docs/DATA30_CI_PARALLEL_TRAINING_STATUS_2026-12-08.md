@@ -82,3 +82,19 @@ Artifact: `data30-tatoeba-cc0-aggregate-report` (artifact ID `16138749565`; dige
 4. Construir una validación separada para 97 variantes. No asignar variantes por inferencia desde idioma base ni contar los 29 locales MASSIVE como cobertura completa de DATA-30.
 5. Entrenar los siguientes componentes narrativos solo con corpus admisibles y etiquetas válidas; no convertir intención, idioma o n-gramas en etiquetas de personaje, evento, memoria, referencia, temporalidad, causalidad o coherencia.
 
+
+### DATA-148 — Wikisource multilingüe, páginas fijadas SUCCESS
+
+Run: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47998559229  
+Artifact: `data148-wikisource-es-cs-uk-aggregate` (artifact ID `16140571557`; digest SHA-256 `1c6811a881727c4577fb68b4a2b59d4327ed2ea76d5cbe1a2fd9c34623e55c53`).
+
+- Se recuperaron y prepararon cinco revisiones exactas fijadas por `pageId`, `revisionId` y licencia: una página en español, dos en checo y dos en ucraniano.
+- Los cinco documentos están declarados como obras subyacentes de dominio público en Brasil y las transcripciones Wikisource se registraron como CC BY-SA 4.0; se conserva la atribución.
+- Cobertura real de esta adquisición: 3 idiomas base de 30 y 3 tags exactos de 97 (`es`, `cs`, `uk`). No aporta tags regionales.
+- No se publicaron textos, IDs individuales ni hashes de los documentos.
+- Estado explícito: `prepared-external-candidates-not-independent-rights-certification`. La revisión es asistida por IA, no humana independiente ni dictamen jurídico.
+- La salida permanece en staging privado y no cambia el inventario DATA-30 ni habilita COMPRENSIÓN-30.
+- No se contabiliza todavía como entrenamiento neuronal: esta ejecución adquirió/preparó cinco páginas y validó su procedencia; el preparador no entrena un modelo con ellas.
+
+La ejecución se habilitó en la rama de trabajo mediante el cambio de `.github/workflows/area2-wikisource-public-seed.yml`: el workflow ahora admite la rama feature y aísla concurrencia por `github.ref`. No se cambió `main`.
+

@@ -491,6 +491,8 @@
     "massiveScope": "60-class intent classification",
     "tatoebaScope": "provisional language identification on five base languages",
     "baseLanguageGap": "cs has only low-volume Tatoeba data; uk is represented in Tatoeba but absent from MASSIVE",
-    "nextPriority": "increase Czech volume, add Ukrainian narrative/intent supervision, expand exact regional tags, and integrate auxiliary heads only after independent evaluation"
-  }
+    "nextPriority": "increase Czech volume, add Ukrainian narrative/intent supervision, expand exact regional tags, and integrate auxiliary heads only after independent evaluation",
+    "exactVariantCoverageProven": false
+  },
+  "targetVariantCount": 97
 }

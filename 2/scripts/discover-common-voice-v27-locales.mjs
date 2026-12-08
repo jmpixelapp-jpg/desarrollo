@@ -53,12 +53,18 @@ export function normalizeCommonVoiceV27CatalogRows(rows, catalog) {
     });
   }
   candidates.sort((a,b) => a.exactTargetTag.localeCompare(b.exactTargetTag) || a.datasetId.localeCompare(b.datasetId));
+  // Only an exact catalog locale can satisfy an exact DATA-30 tag. ISO aliases
+  // may identify a base language, but must never fabricate a BCP-47 target tag.
   const byTag = {};
-  for (const item of candidates) (byTag[item.exactTargetTag] ??= []).push(item.datasetId);
+  for (const item of candidates) {
+    if (item.localeMatchesTargetTag) (byTag[item.exactTargetTag] ??= []).push(item.datasetId);
+  }
   const expectedTags = catalog.targets.map(item => item.languageTag).sort();
   const expectedLanguages = [...catalog.packages.keys()].sort();
   const presentTags = Object.keys(byTag).sort();
   const presentLanguages = [...new Set(candidates.map(item => item.baseLanguage))].sort();
+  const aliasOnlyLanguages = presentLanguages.filter(language =>
+    !candidates.some(item => item.baseLanguage === language && item.localeMatchesTargetTag));
   return {
     schemaVersion: "1.0.0",
     datasetId: "mozilla-common-voice",
@@ -75,6 +81,7 @@ export function normalizeCommonVoiceV27CatalogRows(rows, catalog) {
     requiredLanguageCount: expectedLanguages.length,
     requiredVariantCount: expectedTags.length,
     presentLanguages,
+    aliasOnlyLanguages,
     missingLanguages: expectedLanguages.filter(value => !presentLanguages.includes(value)),
     presentTargetTags: presentTags,
     missingTargetTags: expectedTags.filter(value => !presentTags.includes(value)),

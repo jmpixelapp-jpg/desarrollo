@@ -413,3 +413,11 @@ Tras ampliar el workflow de verificación individual, GitHub Actions generó los
 - Checks multiplataforma Node 26, políticas de hard-stop y fixtures también se han iniciado para el nuevo HEAD.
 
 **Estado al documentar:** workflows activos, sin resultado terminal. No declarar todavía que las cinco obras fueron adquiridas, que el nuevo entrenamiento terminó ni que se guardó checkpoint. La última ejecución real anterior de 144 fuentes sigue siendo el último resultado de entrenamiento completado y verificado.
+
+## 23. Resultado de adquisición de las ocho obras y corrección del bloqueo de entrenamiento — 2026-12-08
+
+El workflow `47968945597` terminó SUCCESS. Pasaron todos los pasos de verificación individual de las ocho obras Gutenberg registradas para esta tanda: portugués (#74475), rumano (#62916), noruego (#12844), griego (#35978 y #36300), danés (#12698) y sueco (#13100 y #30079). El proceso ejecuta el verificador en memoria, informa hashes/metadatos, no devuelve ni persiste texto crudo y no entrena por sí mismo.
+
+El entrenamiento completo `47968945743` falló antes de adquisición/entrenamiento en `npm run verify:approved-literature-runtime30`: una aserción en `1/tests/acquire-train-approved-literature-runtime30.test.mjs:140` esperaba 10 registros Gutenberg, mientras la allowlist ya contiene 15. Resultado de esa suite: 47 aprobadas, 1 fallida. El fallo es una expectativa fija obsoleta, no una denegación de licencia ni un error de descarga. Se actualizó únicamente el conteo esperado de 10 a 15 en PR #505, commit `120695c77c4d03adc1503d6171b47204743d5d9a`. Los controles de admisión y las pruebas de rechazo de fuentes no aprobadas permanecen intactos.
+
+El nuevo commit debe volver a disparar los checks y el workflow de entrenamiento. No se debe contar entrenamiento nuevo hasta que el workflow de entrenamiento completo termine SUCCESS y su log confirme la adquisición y el entrenamiento con la allowlist actualizada. El job fallido limpió el directorio temporal; los pasos de entrenamiento se omitieron por el fallo de preflight.

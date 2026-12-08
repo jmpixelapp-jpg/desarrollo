@@ -64,7 +64,7 @@ test("queues Bengali and Tamil low-coverage works without granting acquisition o
   const committed = JSON.parse(source);
   const expected = [
     { candidateId: "bn-borodidi-1922-chapter-one", baseLanguage: "bn", pageTitle: "বড়দিদি (শরৎচন্দ্র চট্টোপাধ্যায়)/প্রথম পরিচ্ছেদ" },
-    { candidateId: "ta-puthiya-aathichudi-1946", baseLanguage: "ta", pageTitle: "புதிய ஆத்திசூடி" }
+    { candidateId: "ta-puthiya-aathichudi-1946", baseLanguage: "ta", pageTitle: "புதிய ஆத்திச்சூடி" }
   ];
   for (const item of expected) {
     const matches = committed.candidates.filter(candidate => candidate.candidateId === item.candidateId);

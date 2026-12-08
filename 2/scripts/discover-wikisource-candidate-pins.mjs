@@ -41,6 +41,7 @@ export function validateCandidateCatalog(catalog) {
     catalog.registryId === "DATA-148-WIKISOURCE-MULTILINGUAL-CANDIDATE-DISCOVERY" &&
     catalog.purpose === "Discover exact public MediaWiki page and revision pins only; this catalog does not authorize acquisition or training." &&
     catalog.jurisdictionForRightsReview === "Brazil" &&
+    typeof catalog.expectedTranscriptionLicenseId === "string" && /^CC-(?:BY-SA|BY)-[0-9.]+$/u.test(catalog.expectedTranscriptionLicenseId) &&
     Array.isArray(catalog.candidates) && catalog.candidates.length > 0 && catalog.candidates.length <= 100,
   "catálogo ausente o incompatible.");
   const ids = new Set();
@@ -134,7 +135,7 @@ export function discoverWikisourceCandidatePins({ catalog, curlImpl = defaultCur
   const results = catalog.candidates.map(candidate => {
     const url = buildWikisourceBareMetadataUrl(candidate);
     const raw = curlImpl(url);
-    return parseWikisourceCandidateMetadata(candidate, raw);
+    return parseWikisourceCandidateMetadata({ ...candidate, expectedTranscriptionLicenseId: candidate.expectedTranscriptionLicenseId ?? catalog.expectedTranscriptionLicenseId }, raw);
   });
   const uniquePages = new Set(results.map(item => item.sourceEdition + ":" + item.pageId));
   invariant(uniquePages.size === results.length, "dos candidatos resolvieron a la misma página.");

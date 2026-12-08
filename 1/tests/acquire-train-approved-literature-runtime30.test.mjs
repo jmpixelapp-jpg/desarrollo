@@ -137,7 +137,7 @@ test("registry has the exact 30 base languages and only allowlisted source famil
  assert.equal(new Set(registry.sources.map(source=>source.sourceId)).size,registry.sources.length);
  assert.equal(registry.sources.filter(source=>source.languageBase==="en").length>1,true);
  const types=registry.sources.reduce((counts,source)=>(counts[source.sourceType]=(counts[source.sourceType]??0)+1,counts),{});
- assert.deepEqual(types,{"cc0-repository-file":102,"common-voice-sentence-collector":31,"project-gutenberg":10,"commons-public-domain-scan":1});
+ assert.deepEqual(types,{"cc0-repository-file":102,"common-voice-sentence-collector":31,"project-gutenberg":15,"commons-public-domain-scan":1});
  for(const source of registry.sources)assert.equal(assertApprovedTestValidationSource(source),true,source.languageBase);
 });
 test("unlisted, CC-BY, unpinned and generic external-training operations are rejected",()=>{

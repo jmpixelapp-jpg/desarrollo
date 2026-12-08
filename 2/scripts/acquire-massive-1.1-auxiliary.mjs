@@ -8,6 +8,7 @@
  * judgments and demographic data. Text stays in the ephemeral/private runner.
  */
 import { createHash } from "node:crypto";
+import { once } from "node:events";
 import { createReadStream, createWriteStream } from "node:fs";
 import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -81,6 +82,38 @@ export function validateMassiveLocaleMap(map = LOCALE_TO_TARGET) {
   invariant(!Object.hasOwn(map, "cs-CZ") && !Object.hasOwn(map, "uk-UA"),
     "MASSIVE no debe inventar locales para checo o ucraniano.");
   return true;
+}
+
+export function validateMassiveCoverage(byLocale) {
+  invariant(byLocale && typeof byLocale === "object" && !Array.isArray(byLocale),
+    "el conteo por locale no es válido.");
+  const expectedLocales = Object.keys(LOCALE_TO_TARGET);
+  const unexpectedLocales = Object.keys(byLocale).filter(locale => !Object.hasOwn(LOCALE_TO_TARGET, locale));
+  const missingLocales = expectedLocales.filter(locale =>
+    !Number.isSafeInteger(byLocale[locale]) || byLocale[locale] <= 0
+  );
+  const byBaseLanguage = {};
+  for (const locale of expectedLocales) {
+    const base = LOCALE_TO_TARGET[locale][0];
+    byBaseLanguage[base] = (byBaseLanguage[base] || 0) + (byLocale[locale] || 0);
+  }
+  const missingBaseLanguages = Object.entries(byBaseLanguage)
+    .filter(([, count]) => !Number.isSafeInteger(count) || count <= 0)
+    .map(([language]) => language);
+  invariant(unexpectedLocales.length === 0,
+    "el informe contiene locales fuera del alcance: " + unexpectedLocales.join(", "));
+  invariant(missingLocales.length === 0,
+    "locales objetivo sin ejemplos reales: " + missingLocales.join(", "));
+  invariant(missingBaseLanguages.length === 0,
+    "idiomas base sin ejemplos reales: " + missingBaseLanguages.join(", "));
+  return {
+    exactLocaleCount: expectedLocales.length,
+    baseLanguageCount: Object.keys(byBaseLanguage).length,
+    missingLocales,
+    missingBaseLanguages,
+    recordsByLocale: Object.fromEntries(expectedLocales.map(locale => [locale, byLocale[locale]])),
+    recordsByBaseLanguage: byBaseLanguage
+  };
 }
 
 export function normalizeMassiveRecord(row, locale) {
@@ -164,7 +197,7 @@ async function processLocaleFile(filePath, locale, writer, counts) {
     counts.byBaseLanguage[normalized.baseLanguage] = (counts.byBaseLanguage[normalized.baseLanguage] || 0) + 1;
     counts.total += 1;
     invariant(counts.total <= MAX_RECORDS, "el número de registros supera el límite.");
-    writer.write(JSON.stringify(normalized) + "\n");
+    if (!writer.write(JSON.stringify(normalized) + "\n")) await once(writer, "drain");
   }
 }
 
@@ -213,6 +246,7 @@ export async function acquireMassive11({ fetchImpl = fetch, outputRoot = PRIVATE
       writer.end();
       await new Promise((resolve, reject) => { writer.once("finish", resolve); writer.once("error", reject); });
     }
+    const coverage = validateMassiveCoverage(counts.byLocale);
     const report = {
       schemaVersion: "1.0.0",
       datasetId: "amazon-massive",
@@ -230,7 +264,8 @@ export async function acquireMassive11({ fetchImpl = fetch, outputRoot = PRIVATE
       judgmentsRetained: false,
       targetExactLocaleCount: Object.keys(LOCALE_TO_TARGET).length,
       targetBaseLanguageCount: new Set(Object.values(LOCALE_TO_TARGET).map(value => value[0])).size,
-      targetLocalesMissing: [],
+      targetLocalesMissing: coverage.missingLocales,
+      coverage,
       unsupportedTargetBaseLanguages: ["cs","uk"],
       taskScope: ["intent-classification","slot-annotation","scenario-classification"],
       notSuitableAs: ["narrative-character-gold","narrative-memory-gold","narrative-event-gold","narrative-dialogue-gold","narrative-reference-gold","narrative-temporal-gold","narrative-causal-gold","narrative-coherence-gold"],

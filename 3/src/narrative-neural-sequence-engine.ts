@@ -583,7 +583,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cabeza neuronal secuencial inválida.");
       for(const label of head.labels){
         const weight=artifact.training.classLossWeights[task+":"+label];
-        invariant(Number.isFinite(weight)&&weight>0,"Peso de clase ausente o inválido: "+task+":"+label);
+        invariant(typeof weight==="number"&&Number.isFinite(weight)&&weight>0,"Peso de clase ausente o inválido: "+task+":"+label);
       }
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);

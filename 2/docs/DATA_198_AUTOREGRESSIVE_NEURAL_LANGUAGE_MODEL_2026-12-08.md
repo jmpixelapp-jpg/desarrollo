@@ -1,3 +1,10 @@
+## 2026-12-08 — primera ejecución externa real
+
+- El run `48072353859` superó el intake privado de Wikisource y la validación del paquete: 29 páginas, 27 obras, 27 idiomas; obras subyacentes PD/CC0 en Brasil y capa de transcripción CC BY-SA 3.0/4.0, con atribución y share-alike conservados. La revisión de derechos es una revisión de evidencia asistida por IA, no una certificación legal/humana independiente.
+- El entrenamiento RNN multitarea de COMPRENSIÓN-30 sí terminó con datos externos train-only: 3.664 ejemplos externos (458 por tarea), 7.393 ejemplos totales de entrenamiento, 1.496 de calibración y 10.368 de evaluación DATA-77. Ningún texto externo entró en calibration/test.
+- Recall/precisión weak-label en test: character 10,5%/33,3%; memory 0%/0%; event 17,2%/13,0%; dialogue 47,6%/13,6%; reference 68,5%/38,3%; temporal 14,6%/19,3%; causal 12,5%/8,8%; coherence 0%/0%. Es una primera mejora de cobertura positiva en event/temporal/causal, pero sigue sin demostrar comprensión; memory y coherence siguen sin recuperar positivos.
+- El modelo auxiliar autoregresivo de caracteres falló antes de entrenar por importar `rebalanceArea2OriginalWritingSplits` desde un barrel que no lo exportaba. Corregido en `2/scripts/train-neural-character-language-model.mjs` importándolo directamente desde el módulo de supervisión. El workflow ahora publicará el informe RNN aunque falle ese modelo auxiliar y limpiará siempre los datos privados.
+
 # DATA-198 — modelo neuronal autoregresivo multilingüe
 
 Fecha: 2026-12-08  

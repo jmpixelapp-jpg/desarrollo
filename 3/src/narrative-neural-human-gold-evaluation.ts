@@ -129,6 +129,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const exampleIds = new Set<string>();
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
+  const documentIdentityById = new Map<string, string>();
   const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const raterPairByTaskLocale = new Map<string, string>();
   const raterPairsByTask = new Map<NarrativeNeuralTask, Set<string>>();
@@ -144,6 +145,22 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "Cada registro gold debe ser una obra de test/evaluation.");
     invariant(record.example.provenance.origin !== "synthetic-test",
       "Los datos sintéticos no pueden formar parte del gold humano.");
+    const provenance = record.example.provenance;
+    invariant(canonical(record.example.language) && canonical(record.example.variant) &&
+      canonical(provenance.sourceId) && canonical(provenance.workId) &&
+      canonical(provenance.release),
+      "Cada documento gold requiere idioma, variante, fuente, obra y release verificables.");
+    // Do not let eight task records from unrelated works be stitched together
+    // under one caller-chosen documentId and reported as a complete narrative.
+    const documentIdentity = JSON.stringify([
+      record.example.language, record.example.variant,
+      provenance.sourceId, provenance.workId, provenance.release
+    ]);
+    const establishedDocumentIdentity = documentIdentityById.get(record.documentId);
+    invariant(establishedDocumentIdentity === undefined ||
+      establishedDocumentIdentity === documentIdentity,
+      "Un documentId gold no puede combinar obras, fuentes, releases ni variantes distintas.");
+    documentIdentityById.set(record.documentId, documentIdentity);
     invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(record.example.task),
       "Tarea narrativa no admitida.");
     // A complete narrative must be allowed to contribute multiple task/span

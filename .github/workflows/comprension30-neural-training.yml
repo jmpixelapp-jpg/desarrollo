@@ -229,6 +229,59 @@ jobs:
         run: |
           echo "No admissible external narrative package was prepared; refusing to claim external training."
           exit 1
+      - name: Train the autoregressive neural character language model on DATA-77 and reviewed external text
+        id: train_language_model
+        if: ${{ always() && steps.external_package.outcome == 'success' }}
+        env:
+          COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl
+          COMPRENSION30_TATOEBA_PREPARED: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/prepared-training.jsonl
+          COMPRENSION30_TATOEBA_REPORT: ${{ runner.temp }}/area2-tatoeba-private/tatoeba-cc0/2026-12-08/preparation-report.json
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-private-artifacts
+        run: node 2/scripts/train-neural-character-language-model.mjs
+
+      - name: Verify generative training and held-out next-character evaluation
+        if: ${{ always() && steps.train_language_model.outcome == 'success' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-char-lm-report.json", "utf8"));
+          if (report.status !== "trained-and-evaluated-experimental-autoregressive-model" ||
+              report.trainingDocuments <= 0 || report.projectOriginalTrainingDocuments <= 0 ||
+              report.externalTrainingExamples <= 0 || report.externalUniqueTextDocuments <= 0 ||
+              report.tatoebaTrainingDocuments !== 86954 || report.tatoebaLanguageCount !== 20 ||
+              report.tatoebaDatasetVersion !== "2026-12-08" || report.tatoebaLicense !== "CC0-1.0" ||
+              report.tatoebaSourceSha256 !== "93b98ffd37a3cf122fc7737831bea294c0f0bcee0339ad202a9fb5f43634596f" ||
+              report.evaluationDocuments <= 0 || report.trainingLanguages !== 30 ||
+              report.trainingVariants !== 97 || Object.keys(report.trainingSamplesByLocale || {}).length !== 97 ||
+              Object.keys(report.evaluationByLanguage || {}).length !== 30 ||
+              Object.keys(report.evaluationByVariant || {}).length !== 97 || report.evaluationLocalePairs !== 97 ||
+              [...Object.values(report.evaluationByLanguage), ...Object.values(report.evaluationByVariant)].some(metric =>
+                metric.samples <= 0 || !Number.isFinite(metric.perplexity) || !Number.isFinite(metric.nextCharacterAccuracy)) ||
+              report.evaluation.samples <= 0 || !Number.isFinite(report.evaluation.perplexity) || report.evaluation.perplexity < 1 ||
+              report.rawTextPublished !== false || report.humanGold !== false || report.productionEligible !== false) {
+            throw new Error("Autoregressive neural model failed provenance, coverage or held-out evaluation checks");
+          }
+          console.log(JSON.stringify({modelVersion:report.modelVersion,architecture:report.architecture,
+            projectOriginalTrainingDocuments:report.projectOriginalTrainingDocuments,
+            externalTrainingExamples:report.externalTrainingExamples,
+            externalUniqueTextDocuments:report.externalUniqueTextDocuments,
+            tatoebaTrainingDocuments:report.tatoebaTrainingDocuments,tatoebaLanguageCount:report.tatoebaLanguageCount,
+            tatoebaDatasetVersion:report.tatoebaDatasetVersion,tatoebaSourceSha256:report.tatoebaSourceSha256,
+            trainingSamples:report.trainingSamples,trainingLanguages:report.trainingLanguages,
+            trainingVariants:report.trainingVariants,trainingLocales:Object.keys(report.trainingSamplesByLocale).length,
+            evaluation:report.evaluation,macroEvaluationByLanguage:report.macroEvaluationByLanguage,
+            macroEvaluationByVariant:report.macroEvaluationByVariant,generationChecks:report.generationChecks}));
+          NODE
+
+      - name: Publish privacy-safe generative model report
+        if: ${{ always() && steps.train_language_model.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprension30-neural-character-language-model-report
+          path: ${{ runner.temp }}/comprension30-private-artifacts/comprension30-neural-char-lm-report.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Train, calibrate and evaluate the original eight-head RNN with DATA-77 and rights-reviewed external narrative examples
         env:
           COMPRENSION30_EXTERNAL_PACKAGE: ${{ runner.temp }}/comprension30-wikisource-external-package.jsonl

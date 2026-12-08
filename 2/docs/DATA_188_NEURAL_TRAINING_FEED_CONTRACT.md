@@ -43,7 +43,18 @@ node --test 2/tests/export-neural-training-feed.test.mjs
 
 La ejecución requiere un JSONL de entrada que ya incluya etiquetas y evidencias válidas. No convierte frases de MASSIVE, Tatoeba o Common Voice en etiquetas narrativas; las etiquetas de intención/slots no equivalen a character, memory, event, dialogue, reference, temporal, causal o coherence.
 
-## Validación CI y entrega\n\n- Workflow [48042769651](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48042769651): SUCCESS.\n- Pruebas focalizadas: 8/8 correctas.\n- Catálogo cargado desde la fuente de Área 3: 30 idiomas y 97 tags exactos.\n- PR #552: https://github.com/jmpixelapp-jpg/desarrollo/pull/552 (abierto; no integrado en main).\n\n## Fuentes conectadas después del contrato\n\nEl contrato ya se ejercitó con dos adaptadores: LitBank (298 ejemplos fuente-anotados) y Wikisource (626 señales débiles positivas en español, checo y ucraniano). Los manifiestos y resultados agregados están documentados en [DATA-189](DATA_189_MULTILINGUAL_NEURAL_FEED_AND_DIAGNOSTIC_2026-12-08.md). La integración de ambos paquetes con el motor está siendo evaluada por el workflow de entrenamiento.\n\n## Límites y siguientes pasos
+## Validación CI y entrega
+
+- Workflow [48042769651](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/48042769651): SUCCESS.
+- Pruebas focalizadas: 8/8 correctas.
+- Catálogo cargado desde la fuente de Área 3: 30 idiomas y 97 tags exactos.
+- PR #552: https://github.com/jmpixelapp-jpg/desarrollo/pull/552 (abierto; no integrado en main).
+
+## Fuentes conectadas después del contrato
+
+El contrato ya se ejercitó con dos adaptadores: LitBank (298 ejemplos fuente-anotados) y Wikisource (626 señales débiles positivas en español, checo y ucraniano). Los manifiestos y resultados agregados están documentados en [DATA-189](DATA_189_MULTILINGUAL_NEURAL_FEED_AND_DIAGNOSTIC_2026-12-08.md). La integración de ambos paquetes con el motor está siendo evaluada por el workflow de entrenamiento.
+
+## Límites y siguientes pasos
 
 - El exportador no demuestra calidad semántica ni competencia lingüística.
 - No declara que el motor haya sido entrenado; solo entrega un paquete si hay supervisión válida.

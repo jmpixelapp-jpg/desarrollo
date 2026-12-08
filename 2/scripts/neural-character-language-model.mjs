@@ -27,8 +27,8 @@ function softmax(logits) {
 function validateDocuments(documents, split) {
   assert(Array.isArray(documents) && documents.length > 0, "Se requieren documentos para el modelo de caracteres.");
   for (const document of documents) {
-    assert(document && typeof document.text === "string" && document.text.trim().length >= 20,
-      "Documento de lenguaje vacío o demasiado corto.");
+    assert(document && typeof document.text === "string" && Array.from(document.text.trim()).length >= 3,
+      "Documento de lenguaje vacío o con menos de tres puntos de código.");
     assert(typeof document.language === "string" && typeof document.variant === "string",
       "Falta idioma o variante exacta.");
     if (split) assert(document.split === split, "Partición de documento incorrecta: " + split + ".");

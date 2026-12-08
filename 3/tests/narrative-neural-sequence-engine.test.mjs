@@ -619,6 +619,60 @@ test("caps extreme minority-class weights at 12:1 and preserves mean-one normali
 });
 
 
+test("supports a stronger bounded minority-class loss ratio without changing the default",()=>{
+  const majority=train.find(item=>item.task==="causal"&&item.label==="class-a");
+  const imbalanced=[...train,...Array.from({length:80},(_,index)=>({
+    ...majority,id:"extra-causal-majority-strong-"+index,
+    provenance:{...majority.provenance,workId:"extra-causal-strong-work-"+index}
+  }))];
+  const model=NarrativeNeuralSequenceEngine.train(imbalanced,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:7406,
+    classLossWeightExponent:1.0,classLossWeightMaxRatio:64
+  });
+  const artifact=model.exportArtifact();
+  const weights=artifact.training.classLossWeights;
+  const ratio=Math.max(weights["causal:class-a"],weights["causal:class-b"])/
+    Math.min(weights["causal:class-a"],weights["causal:class-b"]);
+  assert.ok(ratio<=64+1e-10);
+  assert.equal(artifact.training.classLossWeightMaxRatio,64);
+  assert.throws(()=>NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,classLossWeightMaxRatio:256
+  }),/classLossWeightMaxRatio/u);
+});
+
+test("calibrates per-task positive thresholds only with enough held-out positives and reports no separation honestly",()=>{
+  const signalTrain=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    example(task+"-train-positive",task,"signal-present","train",task+"-train-positive-work"),
+    example(task+"-train-negative",task,"signal-absent","train",task+"-train-negative-work")
+  ]);
+  const signalCalibration=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    ...Array.from({length:5},(_,index)=>example(task+"-cal-positive-"+index,task,"signal-present","calibration",task+"-cal-positive-work-"+index)),
+    ...Array.from({length:5},(_,index)=>example(task+"-cal-negative-"+index,task,"signal-absent","calibration",task+"-cal-negative-work-"+index))
+  ]);
+  const trained=NarrativeNeuralSequenceEngine.train(signalTrain,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:16,epochs:1,seed:7407
+  });
+  const neutralArtifact=JSON.parse(JSON.stringify(trained.exportArtifact()));
+  for(const head of Object.values(neutralArtifact.heads)){
+    head.weights=head.weights.map(row=>row.map(()=>0));
+    head.bias=head.bias.map(()=>0);
+  }
+  const neutral=NarrativeNeuralSequenceEngine.fromArtifact(neutralArtifact);
+  const calibrated=neutral.calibratePositiveDecisionThresholds(signalCalibration);
+  assert.equal(calibrated.report.objective,"harmonic-mean-positive-F2-and-negative-F1");
+  for(const task of NARRATIVE_NEURAL_SEQUENCE_TASKS){
+    const taskReport=calibrated.report.byTask[task];
+    assert.equal(taskReport.status,"no-separation");
+    assert.equal(taskReport.positiveSupport,5);
+    assert.ok(taskReport.bestCandidatePositiveF2>0.8);
+    assert.equal(taskReport.bestCandidateNegativeF1,0);
+    assert.equal(taskReport.selectedThreshold,0.5);
+    assert.equal(calibrated.engine.exportArtifact().training.positiveDecisionThresholds[task],0.5);
+  }
+  const sparse=neutral.calibratePositiveDecisionThresholds(signalCalibration.filter(item=>item.label!=="signal-present"));
+  assert.ok(NARRATIVE_NEURAL_SEQUENCE_TASKS.every(task=>sparse.report.byTask[task].status==="no-positive-class"));
+});
+
 test("threads the exact locale through recurrent memory chunking",()=>{
   const cjkTrain=train.map((item,index)=>({
     ...item,text:"他走进房间然后关上门".repeat(4),language:"zh",variant:"zh-Hans",

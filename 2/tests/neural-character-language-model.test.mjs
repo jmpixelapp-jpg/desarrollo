@@ -63,11 +63,11 @@ test("honors a smaller per-document sample budget for large sentence corpora", (
 
 
 test("accepts short authentic sentence-level CC0 examples while rejecting unusable fragments",()=>{
-  const shortSentences=[
-    {text:"Oui.",language:"fr",variant:"fr",split:"train",sampleLimit:2},
-    {text:"是的。",language:"zh",variant:"zh",split:"train",sampleLimit:2},
-    {text:"はい。",language:"ja",variant:"ja",split:"train",sampleLimit:2}
-  ];
+  const shortSentences=Array.from({length:20},(_,index)=>[
+    {text:"Oui.",language:"fr",variant:"fr",split:"train",sampleLimit:2,documentId:"fr-"+index},
+    {text:"是的。",language:"zh",variant:"zh",split:"train",sampleLimit:2,documentId:"zh-"+index},
+    {text:"はい。",language:"ja",variant:"ja",split:"train",sampleLimit:2,documentId:"ja-"+index}
+  ]).flat();
   const model=trainNeuralCharacterLanguageModel(shortSentences,{
     maxVocabulary:32,embeddingSize:8,hiddenSize:8,epochs:1,maxSamples:100,seed:93
   });

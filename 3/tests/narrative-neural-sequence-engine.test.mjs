@@ -61,7 +61,7 @@ test("calibrates per-task decision thresholds from calibration only and stores t
   for(const value of Object.values(thresholds)) assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
   assert.equal(model.exportArtifact().decisionThresholds,undefined);
   assert.notEqual(model.memoryModelVersion,calibrated.memoryModelVersion);
-  assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética/u);
+  assert.throws(()=>model.calibrateDecisionThresholds(holdout),/calibration|Calibración|Fuga|Finalidad sintética|Partición/u);
 });
 
 test("trains one original recurrent neural model with eight simultaneous task heads",()=>{

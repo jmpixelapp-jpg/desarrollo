@@ -683,8 +683,16 @@ export class NarrativeNeuralSequenceEngine {
     const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state[h]!,head.bias[i]!)));
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!})).sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;
-    return Object.freeze({task,label:best.label,confidence:best.probability,alternatives:Object.freeze(alternatives),
-      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:best.probability<threshold});
+    const decisionThreshold=this.#artifact.decisionThresholds?.[task] ?? 0.5;
+    const positiveIndex=head.labels.indexOf("signal-present");
+    const negativeIndex=head.labels.indexOf("signal-absent");
+    const selected=positiveIndex>=0&&negativeIndex>=0
+      ? (probabilities[positiveIndex]!>=decisionThreshold
+          ? alternatives.find(item=>item.label==="signal-present")!
+          : alternatives.find(item=>item.label==="signal-absent")!)
+      : best;
+    return Object.freeze({task,label:selected.label,confidence:selected.probability,alternatives:Object.freeze(alternatives),
+      modelVersion:NARRATIVE_NEURAL_SEQUENCE_VERSION,abstained:selected.probability<threshold});
   }
 
   calibrateDecisionThresholds(examples: readonly NarrativeNeuralExample[]): NarrativeNeuralSequenceEngine {

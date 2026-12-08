@@ -22,7 +22,7 @@ const SIGNALS: Readonly<Record<NarrativeNeuralTask, RegExp>> = Object.freeze({
 
 const SCRIPT_SIGNALS: Readonly<Partial<Record<NarrativeNeuralTask, RegExp>>> = Object.freeze({
   character: /(?:说道|回答|问道|말했다|대답했다|сказал|говорил|قال|قالت|述べた|言った|சொன்னார்)/u,
-  memory: /(?:记得|记忆|想起|回想|忘记|覚え|記憶|思い出|忘れ|기억|잊었|स्मरण|याद|भूल|تذكر|ذاكرة|நினைவ|மறந்த)/u,
+  memory: /(?:evocó|evocaba|rememoró|recuerdo|recuerdos|lembrou|lembrava|recordou|recordava|lembrança|memórias|não esqueceu|вспомн(?:ил|ила|или)|вспоминал|воспоминани(?:е|я)|记得|记忆|想起|回想|忘记|覚え|記憶|思い出|忘れ|기억|잊었|स्मरण|याद|भूल|تذكر|ذاكرة|நினைவ|மறந்த)/iu,
   event: /(?:打开|来到|离开|发现|开始|结束|開け|戻っ|始め|찾았|도착|떠났|खोला|आया|गया|دخل|خرج|وصل|عاد|செய்த|வந்த|சென்ற)/u,
   reference: /(?:他们|她们|它们|这个|那个|这些|那些|他|她|它|彼女|彼|それ|これ|あれ|그녀|그들|그것|उसका|उनका|वह|वे|هو|هي|هم|هذا|ذلك|هذه|تلك|அவன்|அவள்|அவர்கள்)/u,
   temporal: /(?:今天|昨天|明天|今日|昨日|明日|오늘|어제|내일|कल|आज|غدا|اليوم|நேற்று|இன்று|நாளை)/u,

@@ -29,7 +29,8 @@
         "source URL and SHA-256 of extracted text",
         "transcription license reported by the MediaWiki page API",
         "one exact 30/97 target languageTag for every prepared page",
-        "for regional tags, a separate per-work human native-language variant review with reviewer reference, method, date and HTTPS evidence"
+        "for regional tags, a separate per-work human native-language variant review with reviewer reference, method, date and HTTPS evidence",
+        "assistant AI evidence review is accepted when no human reviewer is available; record method, jurisdiction, date, source evidence, reasoning and confidence per work"
       ],
       "restrictions": [
         "no variant inference from a base-language edition; regional tag records require independent human per-work review",
@@ -39,12 +40,29 @@
         "review attestations are operator-declared and are not independently authenticated",
         "the license of the underlying work is recorded separately from the license of the Wikisource transcription",
         "a page imported for a regional tag must declare its exact sourceEdition and a matching variantReview; a missing attestation blocks import",
-        "the coverage auditor counts each target tag only from an exact-tag prepared record with a valid rights review and, for regional tags, a valid variant review"
+        "the coverage auditor counts each target tag only from an exact-tag prepared record with a valid rights review and, for regional tags, a valid variant review",
+        "assistant AI review must never be represented as human independent review or legal certification"
       ],
       "rightsReviewPolicy": "per-work-and-jurisdiction-not-site-wide",
       "privacyPolicy": "no speaker identities or demographic metadata are collected",
       "data30InventoryEffect": "none",
-      "productRuntimeIntake": false
+      "productRuntimeIntake": false,
+      "aiReviewPolicy": {
+        "method": "assistant-ai-evidence-review",
+        "reviewerReference": "assistant-ai",
+        "requiredPerWorkFields": [
+          "jurisdiction",
+          "reviewedAt",
+          "evidenceUrl",
+          "evidenceReference",
+          "reviewBasis",
+          "confidence"
+        ],
+        "approvalThreshold": "high",
+        "uncertainCases": "quarantine",
+        "assurance": "assistant-ai-reviewed-not-human-or-legal-certification",
+        "regionalVariantPolicy": "no regional variant inference; exact source edition and explicit evidence required"
+      }
     },
     {
       "datasetId": "pleias-common-corpus",

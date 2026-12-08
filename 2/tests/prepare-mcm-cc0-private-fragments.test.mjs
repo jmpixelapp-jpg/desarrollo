@@ -123,6 +123,7 @@ test("verifies pinned metadata and rights before acquiring private CC0/public-do
     assert.equal(records[0].language,"pt");
     assert.equal(records[0].variant,"pt-BR");
     assert.equal(records[0].rightsManifest.sourceLocale,"pt-BR");
+    assert.equal(manifest.schemaVersion,"1.0.0");
     assert.equal(manifest.records.length,2);
     assert.equal((await stat(output)).mode&0o777,0o600);
     assert.equal((await stat(sequence)).mode&0o777,0o600);

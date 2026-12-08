@@ -117,7 +117,9 @@ jobs:
         shell: bash
         run: |
           rm -f -- "$RUNNER_TEMP/wikisource-reviewed-pages.json" "$RUNNER_TEMP/wikisource-sequence-manifest.json"
-          rm -rf -- "2/.private-training-corpus/wikimedia-wikisource/$COMPRENSION30_DATASET_VERSION"
+          if [[ "$COMPRENSION30_DATASET_VERSION" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]]; then
+            rm -rf -- "2/.private-training-corpus/wikimedia-wikisource/$COMPRENSION30_DATASET_VERSION"
+          fi
           rm -rf -- "$RUNNER_TEMP/comprension30-external"
 
       - name: Record private checkpoint location

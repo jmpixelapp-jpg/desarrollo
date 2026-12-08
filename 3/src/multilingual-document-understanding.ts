@@ -24,6 +24,7 @@ import type { MultilingualPropositionFrameIntegrationReport } from "./multilingu
 import type { MultilingualEventParticipantBridgeReport } from "./multilingual-event-participant-bridge.js";
 import type { MultilingualEventFrameConcordanceReport } from "./multilingual-event-frame-concordance.js";
 import { buildMultilingualDocumentReadingContext, type MultilingualDocumentReadingContextReport } from "./multilingual-document-reading-context.js";
+import { proposeMultilingualSemanticPropositions, type MultilingualSemanticPropositionCandidateReport } from "./multilingual-semantic-proposition-candidates.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -87,6 +88,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly eventEntityLinks: NarrativeEventEntityLinkReport;
   readonly eventContextGraph: NarrativeEventContextGraphReport;
   readonly readingContext: MultilingualDocumentReadingContextReport;
+  readonly semanticPropositions: MultilingualSemanticPropositionCandidateReport;
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
@@ -275,6 +277,7 @@ export function understandMultilingualDocument(
   const negation = scanMultilingualNegationCandidates(snapshot);
   const modality = scanMultilingualModalityCandidates(snapshot);
   const verbalForms = scanMultilingualVerbalFormCandidates(snapshot);
+  const semanticPropositions = proposeMultilingualSemanticPropositions({ snapshot, sentenceUnits, verbalForms });
   const dialogues = extractQuotedDialogueCandidates(snapshot);
   const dialogueAttribution = scanMultilingualDialogueAttributionCandidates({
     snapshot,
@@ -380,6 +383,7 @@ export function understandMultilingualDocument(
     eventEntityLinks,
     eventContextGraph,
     readingContext,
+    semanticPropositions,
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
@@ -430,6 +434,7 @@ export function understandMultilingualDocument(
       : "surface-evidence-collected-semantic-resolution-pending",
     limitations: Object.freeze([
       "Esta operación inicia desde el escrito completo y produce evidencia superficial trazable; no equivale a comprensión semántica completa.",
+      ...semanticPropositions.limitations,
       "Las unidades ortográficas no son necesariamente oraciones sintácticas; los fragmentos no son cláusulas ni proposiciones confirmadas.",
       "Los conectores, negaciones, modalidades y formas verbales son candidatos léxicos; no se resuelve su función contextual ni alcance.",
       "Las citas delimitadas son candidatos de diálogo; no se determina hablante, destinatario, ironía, voz narrativa ni discurso indirecto.",

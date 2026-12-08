@@ -1,3 +1,9 @@
+## 2026-12-08 — Verificación de adquisición exact-tag por subconsultas
+
+- Nueva ejecución [47984103502](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47984103502) usa el query por subconsultas y límite independiente por tag. La suite de tests pasó; consulta WDQS en curso.
+- La adquisición Lexemes con dos workers [47983824617](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983824617) superó syntax-check y sigue adquiriendo shards.
+- El entrenamiento conjunto [47983525382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983525382) sigue en la compuerta de los cinco artefactos obligatorios; aún no entrena.
+
 ## 2026-12-08 — DATA-252: presupuesto independiente por etiqueta BCP-47
 
 - Corregido el muestreo exact-tag: cada tag ahora usa su propia subconsulta SPARQL con límite de diez resultados y unión `UNION`, evitando que etiquetas base consuman el cupo global y dejen sin muestra a las variantes regionales.

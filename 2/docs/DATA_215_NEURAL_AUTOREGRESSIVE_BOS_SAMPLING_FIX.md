@@ -23,7 +23,7 @@ En `generateNeuralCharacterText`, el bucle sumaba todas las probabilidades escal
 
 ## Validación
 
-La regresión se añadió a la suite Node.js existente. No se declara ejecutada localmente desde esta sesión: el resultado válido será el de GitHub Actions asociado a la rama/PR. No se modificaron corpus, manifiestos de licencia, pesos publicados ni datos de entrenamiento.
+La regresión `excludes BOS probability from the autoregressive sampling range` pasó en GitHub Actions. La suite de Área 2 ejecutó 1.411 pruebas: 1.411 correctas y 0 fallidas. PR #595 quedó integrada en `main` (merge commit `b8463cf1ef9d79c2b79894c811032fb2848657a3`). No se modificaron corpus, manifiestos de licencia, pesos publicados ni datos de entrenamiento.
 
 ## Alcance y limitaciones
 

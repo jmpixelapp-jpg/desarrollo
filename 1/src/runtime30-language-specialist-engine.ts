@@ -104,13 +104,14 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
         diagnostics: ["No linguistic-specialist layer was requested; specialist parsing was skipped."],
       };
     }
+    const requestSequence = ++this.#requestSequence;
     const language = resolveLanguageTag(request.languageTag);
-    if (language.status !== "catalogued" || language.canonicalTag !== request.languageTag) {
+    if (language.status !== "catalogued") {
       return {
         engine: "linguistic-specialist",
         engineVersion: "language-document-runtime@not-invoked",
         evidence: [],
-        diagnostics: ["Specialist analysis abstained: requested language tag is not an exact canonical RUNTIME-30 catalogue entry."],
+        diagnostics: ["Specialist analysis abstained: requested language tag is not explicitly catalogued."],
       };
     }
     const contextBefore = request.contextBefore ?? "";
@@ -121,7 +122,6 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     const targetStartUtf16 = contextAccepted ? contextBefore.length : 0;
     const targetEndUtf16 = targetStartUtf16 + request.text.length;
     const bytes = new TextEncoder().encode(analysisText);
-    const requestSequence = ++this.#requestSequence;
     const result = this.#runtime({
       ...this.#resources,
       projectId: this.#projectId,
@@ -129,7 +129,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       revision: 1,
       fileName: "runtime30-analysis.txt",
       bytes,
-      languageTag: request.languageTag,
+      languageTag: language.canonicalTag,
     });
     if (result.status === "rejected" || result.status === "unavailable") {
       const failure = result as LanguageDocumentRuntimeFailure;
@@ -137,7 +137,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
       // corpus co-occurrence observations. These remain provisional and are
       // explicitly not promoted to reviewed linguistic analyses.
       const distributional = this.#corpusPretraining
-        ? this.#buildDistributionalEvidence(request, requestSequence, failure.engineVersion)
+        ? this.#buildDistributionalEvidence({...request, languageTag: language.canonicalTag}, requestSequence, failure.engineVersion)
         : [];
       return {
         engine: "linguistic-specialist",
@@ -277,7 +277,7 @@ export class Runtime30LanguageDocumentSpecialistEngine implements Runtime30Lingu
     // It cannot create reviewed parses, resolve contradictions, or become "supported".
     if (this.#corpusPretraining) {
       const distributional = this.#buildDistributionalEvidence(
-        request, requestSequence, complete.engineVersion,
+        {...request, languageTag: language.canonicalTag}, requestSequence, complete.engineVersion,
       );
       evidence.push(...distributional);
     }

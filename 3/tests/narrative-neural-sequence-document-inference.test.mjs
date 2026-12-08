@@ -60,8 +60,9 @@ test("carries the shared state into the next chapter without resetting narrative
   });
   assert.equal(first.memoryState.chaptersSeen,1);
   assert.equal(second.memoryState.chaptersSeen,2);
-  assert.notDeepEqual(second.memoryState.hiddenState,
-    engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES").hiddenState);
+  const fresh=engine.advanceMemory("Al amanecer Mara vuelve a la casa y habla con Luis.","es","es-ES");
+  assert.notDeepEqual(second.memoryState.pooledState,fresh.pooledState);
+  assert.ok(second.memoryState.pooledTokenCount>fresh.pooledTokenCount);
 });
 
 test("requires an explicit exact variant and abstains for an untrained pair",()=>{

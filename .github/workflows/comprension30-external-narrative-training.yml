@@ -143,6 +143,8 @@ jobs:
       - name: Create train-only sequence manifest and per-work contact privacy screens
         id: sequence_manifest
         if: ${{ steps.verify_acquisition.outcome == 'success' }}
+        env:
+          DATA148_PRIVATE_ROOT: ${{ runner.temp }}/area2-wikisource-private
         run: |
           node 3/scripts/create-wikisource-sequence-manifest.mjs \
             "$COMPRENSION30_AREA2_RAW" \

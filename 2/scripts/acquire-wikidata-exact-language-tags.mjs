@@ -26,27 +26,32 @@ const hash=value=>createHash("sha256").update(value,"utf8").digest("hex");
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const fail=message=>{throw new Error("DATA-30 Wikidata language tags: "+message);};
 
-export async function queryTag(tag){
- if(typeof tag!=="string"||!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u.test(tag)) fail("tag BCP-47 inválido: "+String(tag));
- const query='SELECT ?item ?label ?description WHERE { ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE("'+tag+'")) OPTIONAL { ?item schema:description ?description . FILTER(LCASE(LANG(?description)) = LCASE("'+tag+'")) } } LIMIT 30';
+export async function queryTags(tags){
+ if(!Array.isArray(tags)||tags.length<1||tags.some(tag=>typeof tag!=="string"||!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/u.test(tag))) fail("tags BCP-47 inválidos.");
+ const values=tags.map(tag=>'"'+tag+'"').join(" ");
+ const query='SELECT ?tag ?item ?label ?description WHERE { VALUES ?tag { '+values+' } ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE(STR(?tag))) OPTIONAL { ?item schema:description ?description . FILTER(LCASE(LANG(?description)) = LCASE(STR(?tag))) } } LIMIT '+(tags.length*30);
  const url=ENDPOINT+"?query="+encodeURIComponent(query)+"&format=json";
- for(let attempt=0;attempt<3;attempt++){
+ for(let attempt=0;attempt<4;attempt++){
   let response;
   try{
-   response=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":USER_AGENT},signal:AbortSignal.timeout(20_000)});
+   response=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":USER_AGENT},signal:AbortSignal.timeout(30_000)});
   }catch(error){
-   if(attempt===2)throw error;
-   await sleep(1500*(attempt+1));continue;
+   if(attempt===3)throw error;
+   await sleep(Math.min(30_000,2500*(attempt+1)*(attempt+1)));continue;
   }
   if(response.ok)return await response.json();
   const detail=(await response.text()).slice(0,300);
-  if(![429,500,502,503,504,509].includes(response.status)||attempt===2){
-   fail("SPARQL HTTP "+response.status+" para "+tag+": "+detail);
+  if(![408,425,429,500,502,503,504,509].includes(response.status)||attempt===3){
+   fail("SPARQL HTTP "+response.status+" para "+tags.join(", ")+": "+detail);
   }
   const retry=Number(response.headers.get("retry-after"));
-  await sleep(Number.isFinite(retry)&&retry>0?Math.min(30_000,retry*1000):3000*(attempt+1));
+  await sleep(Number.isFinite(retry)&&retry>0?Math.min(30_000,retry*1000):Math.min(30_000,2500*(attempt+1)*(attempt+1)));
  }
- fail("se agotaron los reintentos para "+tag);
+ fail("se agotaron los reintentos para "+tags.join(", "));
+}
+export async function queryTag(tag){
+ if(typeof tag!=="string") fail("tag BCP-47 inválido: "+String(tag));
+ return queryTags([tag]);
 }
 
 function splitForEntity(entityId){
@@ -68,20 +73,26 @@ async function main(){
  const errors={};
  let queriesCompleted=0;
  const targets=catalog.targets;
- const CONCURRENCY=3;
- for(let offset=0;offset<targets.length;offset+=CONCURRENCY){
-  const batch=targets.slice(offset,offset+CONCURRENCY);
-  await Promise.all(batch.map(async target=>{
+ const targetsByBase=new Map();
+ for(const target of targets){const group=targetsByBase.get(target.baseLanguage)??[];group.push(target);targetsByBase.set(target.baseLanguage,group);}
+ const groups=[...targetsByBase.values()];
+ const CONCURRENCY=2;
+ for(let offset=0;offset<groups.length;offset+=CONCURRENCY){
+  const batch=groups.slice(offset,offset+CONCURRENCY);
+  await Promise.all(batch.map(async group=>{
+   const tags=group.map(target=>target.languageTag);
    let data;
-   try{data=await queryTag(target.languageTag);}
-   catch(error){errors[target.languageTag]=String(error?.message??error);return;}
+   try{data=await queryTags(tags);}
+   catch(error){errors[group[0].baseLanguage]=String(error?.message??error);return;}
    queriesCompleted++;
    const bindings=data?.results?.bindings??[];
+   const perTagCounts=new Map();
    for(const binding of bindings){
     const item=binding.item?.value,label=binding.label?.value,rawTag=binding.label?.["xml:lang"];
-    if(typeof item!=="string"||!/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/u.test(item)||
-       typeof label!=="string"||!label.trim()||typeof rawTag!=="string"||
-       rawTag.toLowerCase()!==target.languageTag.toLowerCase())continue;
+    const target=group.find(candidate=>candidate.languageTag.toLowerCase()===String(rawTag??"").toLowerCase());
+    if(!target||typeof item!=="string"||!/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/u.test(item)||
+       typeof label!=="string"||!label.trim()||typeof rawTag!=="string")continue;
+    const seen=perTagCounts.get(target.languageTag)??0;if(seen>=30)continue;perTagCounts.set(target.languageTag,seen+1);
     const description=binding.description?.value;
     const inputText=(label+(typeof description==="string"&&description.trim()?" — "+description:"")).slice(0,1200);
     const split=splitForEntity(item),documentId=item.split("/").at(-1);
@@ -111,7 +122,7 @@ async function main(){
     }
    }
   }));
-  await sleep(1000);
+  await sleep(2000);
  }
  await mkdir(OUT,{recursive:true,mode:0o700});
  for(const split of ["train","dev","test"]){
@@ -120,6 +131,8 @@ async function main(){
  }
  const exactTags=Object.entries(tagCounts).filter(([,count])=>count>0).map(([tag])=>tag).sort();
  const regionalTags=exactTags.filter(tag=>catalog.targets.find(target=>target.languageTag===tag)?.baseLanguage!==tag);
+ const trainRows=taskCounts["language-recognition"].train+taskCounts["regional-variant"].train;
+ if(trainRows===0) fail("ningún registro de entrenamiento fue adquirido; no se publicará un manifiesto de éxito. Consultas agrupadas completadas: "+queriesCompleted+"/"+groups.length+". Errores por idioma base: "+JSON.stringify(errors));
  const manifest={
   status:"WIKIDATA_CC0_EXACT_LANGUAGE_TAGS_ACQUIRED",
   source:"Wikidata RDF labels and descriptions",

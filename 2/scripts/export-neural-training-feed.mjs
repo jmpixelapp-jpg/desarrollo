@@ -81,9 +81,19 @@ function validatePermissions(permissions, label) {
 function validateExternalRights(example, annotation) {
   const manifest = example.rightsManifest;
   const provenance = example.provenance;
+  const providerKey = String(manifest?.provider ?? "").toLowerCase().replace(/[^a-z0-9]/gu, "");
+  const sourceKey = String(provenance.sourceId ?? "").toLowerCase().replace(/[^a-z0-9]/gu, "");
+  if (["commonvoice", "mozilla", "storysparkqa"].some(name => providerKey.includes(name) || sourceKey.includes(name))) {
+    fail("la fuente está excluida del consumidor neuronal actual: " + example.id + ".");
+  }
   if (provenance.rightsVerified !== true || !isHttps(provenance.rightsEvidenceUrl) ||
-      !licenseAllowsTraining(provenance.licenseId)) fail("derechos externos no verificados para " + example.id + ".");
-  if (provenance.jurisdiction !== undefined && provenance.jurisdiction !== manifest?.jurisdiction) {\n    fail("la jurisdicción de provenance no coincide con el manifiesto para " + example.id + ".");\n  }\n  if (!manifest || !canonical(manifest.provider) || !canonical(manifest.title) ||
+      !licenseAllowsTraining(provenance.licenseId) || !isHttps(annotation.rightsEvidenceUrl)) {
+    fail("derechos externos o derechos de anotación no verificados para " + example.id + ".");
+  }
+  if (provenance.jurisdiction !== undefined && provenance.jurisdiction !== manifest?.jurisdiction) {
+    fail("la jurisdicción de provenance no coincide con el manifiesto para " + example.id + ".");
+  }
+  if (!manifest || !canonical(manifest.provider) || !canonical(manifest.title) ||
       !canonical(manifest.authorOrRightsholder) || !isHttps(manifest.sourceUrl) ||
       manifest.release !== provenance.release || !Number.isFinite(Date.parse(manifest.retrievedAt)) ||
       !/^[0-9a-f]{64}$/u.test(manifest.checksumSha256 ?? "") ||

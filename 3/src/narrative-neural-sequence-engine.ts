@@ -241,6 +241,26 @@ function softmax(logits: readonly number[]): number[] {
   const sum = exps.reduce((a,b)=>a+b,0) || 1;
   return exps.map(x=>x/sum);
 }
+
+/**
+ * Weighted cross-entropy learns q(y|x) proportional to w_y * p(y|x).
+ * Undo the per-class training weight before exposing probabilities at inference.
+ * Task weights are constant within a head and therefore cancel in softmax.
+ */
+function correctClassWeightedPosterior(
+  task: NarrativeNeuralTask,
+  labels: readonly string[],
+  logits: readonly number[],
+  classLossWeights: Readonly<Record<string, number>>
+): number[] {
+  invariant(labels.length === logits.length, "Logits y etiquetas incompatibles.");
+  const corrected = logits.map((logit, index) => {
+    const weight = classLossWeights[task + ":" + labels[index]] ?? 1;
+    invariant(Number.isFinite(weight) && weight > 0, "Peso de clase inválido para " + task + ".");
+    return logit - Math.log(weight);
+  });
+  return softmax(corrected);
+}
 function freeze<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
     Object.freeze(value);
@@ -477,7 +497,8 @@ export class NarrativeNeuralSequenceEngine {
     for(let i=0;i<examples.length;i+=1){
       const ex=examples[i]!, head=heads[ex.task]!;
       const states=thisForward(vectors[i]!,inputWeights,recurrentWeights,recurrentBias,hiddenSize);
-      const probs=softmax(head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!)));
+      const logits=head.weights.map((row,k)=>row.reduce((sum,w,h)=>sum+w*states[h]!,head.bias[k]!));
+      const probs=correctClassWeightedPosterior(ex.task,head.labels,logits,classLossWeights);
       const matched=head.labels[probs.indexOf(Math.max(...probs))]===ex.label;
       if(matched) correct+=1;
       const stats=trainingAccuracyByTask[ex.task]??{examples:0,correct:0,accuracy:0};
@@ -616,7 +637,8 @@ export class NarrativeNeuralSequenceEngine {
       "Estado de memoria incompatible con el checkpoint.");
     invariant(Number.isFinite(threshold)&&threshold>=0&&threshold<=1,"Umbral inválido.");
     const head=this.#artifact.heads[task];invariant(head,"No existe cabeza entrenada para "+task+".");
-    const probabilities=softmax(head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!)));
+    const logits=head.weights.map((row,i)=>row.reduce((sum,w,h)=>sum+w*state.hiddenState[h]!,head.bias[i]!));
+    const probabilities=correctClassWeightedPosterior(task,head.labels,logits,this.#artifact.training.classLossWeights);
     const alternatives=head.labels.map((label,i)=>({label,probability:probabilities[i]!}))
       .sort((a,b)=>b.probability-a.probability||(a.label<b.label?-1:a.label>b.label?1:0));
     const best=alternatives[0]!;

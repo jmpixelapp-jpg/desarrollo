@@ -59,6 +59,13 @@ jobs:
           PRIVATE_ROOT: ${{ inputs.private_training_directory }}
         run: |
           set -euo pipefail
+          : "${PRIVATE_ROOT:?A private output directory is required}"
+          mkdir -p "$PRIVATE_ROOT"
+          PRIVATE_ROOT="$(realpath "$PRIVATE_ROOT")"
+          WORKSPACE_ROOT="$(realpath "$GITHUB_WORKSPACE")"
+          case "$PRIVATE_ROOT/" in
+            "$WORKSPACE_ROOT/"*) echo "Private training outputs must remain outside the repository workspace" >&2; exit 1 ;;
+          esac
           PRIVATE_DIR="$PRIVATE_ROOT/comprension30-conssa-run-${{ github.run_id }}"
           mkdir -p "$PRIVATE_DIR"
           chmod 700 "$PRIVATE_DIR"

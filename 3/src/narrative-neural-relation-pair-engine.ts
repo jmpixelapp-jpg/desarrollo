@@ -400,6 +400,22 @@ export class NarrativeNeuralRelationPairEngine {
       [task, taskMetrics(rows)])));
   }
 
+  evaluateByLanguageVariant(
+    input: readonly PairInputWithRights[],
+    purpose: "calibration" | "evaluation"
+  ): Readonly<Record<string, Readonly<Record<string, NarrativeNeuralRelationTaskMetrics>>>> {
+    validatePairs(input, purpose);
+    const groups = new Map<string, PairInputWithRights[]>();
+    for (const pair of input) {
+      const key = pair.language + "/" + pair.variant;
+      const rows = groups.get(key) ?? [];
+      rows.push(pair);
+      groups.set(key, rows);
+    }
+    return Object.freeze(Object.fromEntries([...groups.entries()].sort(([left], [right]) =>
+      left.localeCompare(right)).map(([key, rows]) => [key, this.evaluate(rows, purpose)])));
+  }
+
   exportArtifact(): NarrativeNeuralRelationArtifact {
     return JSON.parse(JSON.stringify(this.#artifact)) as NarrativeNeuralRelationArtifact;
   }

@@ -26,15 +26,16 @@ function countBy(rows, selector) {
 function workCount(rows) {
   return new Set(rows.map(row => row.provenance.workId)).size;
 }
-function qualityGate(metrics) {
+function qualityGate(metrics, byLanguageVariant) {
   const failures = [];
-  for (const [task, result] of Object.entries(metrics)) {
+  const scopes = [["global", metrics], ...Object.entries(byLanguageVariant)];
+  for (const [scope, taskMetrics] of scopes) for (const [task, result] of Object.entries(taskMetrics)) {
     const majority = Math.max(...Object.values(result.byLabel).map(value => value.support)) /
       Math.max(1, result.examples);
-    if (result.accuracy <= majority) failures.push(task + ": no supera baseline de clase mayoritaria");
+    if (result.accuracy <= majority) failures.push(scope + "/" + task + ": no supera baseline de clase mayoritaria");
     for (const [label, value] of Object.entries(result.byLabel)) {
       if (value.support > 0 && value.truePositive === 0) {
-        failures.push(task + "/" + label + ": recall positivo cero");
+        failures.push(scope + "/" + task + "/" + label + ": recall positivo cero");
       }
     }
   }
@@ -76,7 +77,9 @@ export async function trainNarrativeRelationsFromPrivatePackage({
   const engine = NarrativeNeuralRelationPairEngine.train(training, config);
   const calibrationMetrics = engine.evaluate(calibration, "calibration");
   const evaluationMetrics = engine.evaluate(evaluation, "evaluation");
-  const gate = qualityGate(evaluationMetrics);
+  const calibrationByLanguageVariant = engine.evaluateByLanguageVariant(calibration, "calibration");
+  const evaluationByLanguageVariant = engine.evaluateByLanguageVariant(evaluation, "evaluation");
+  const gate = qualityGate(evaluationMetrics, evaluationByLanguageVariant);
   const report = {
     schemaVersion: "1.0.0",
     modelVersion: engine.exportArtifact().version,
@@ -93,6 +96,8 @@ export async function trainNarrativeRelationsFromPrivatePackage({
     trainingProvenance: countBy(training, row => row.provenance.origin + ":" + row.provenance.sourceId),
     calibrationByTask: calibrationMetrics,
     evaluationByTask: evaluationMetrics,
+    calibrationByLanguageVariant,
+    evaluationByLanguageVariant,
     qualityGate: gate,
     rawTextPublished: false,
     checkpointPublic: false,

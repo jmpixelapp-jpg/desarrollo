@@ -51,6 +51,8 @@ test("trains and evaluates from a private Area 2 package without publishing raw 
     assert.equal(result.report.examplesBySplit.train,18);
     assert.equal(result.report.examplesBySplit.calibration,6);
     assert.equal(result.report.examplesBySplit.test,6);
+    assert.deepEqual(Object.keys(result.report.evaluationByLanguageVariant),["es/es"]);
+    assert.equal(result.report.evaluationByLanguageVariant["es/es"].causal.examples,2);
     assert.equal(result.report.rawTextPublished,false);
     assert.equal(result.report.checkpointPublic,false);
     const checkpoint=JSON.parse(await readFile(result.checkpointPath,"utf8"));

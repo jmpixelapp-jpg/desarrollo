@@ -38,7 +38,7 @@ jobs:
       - name: Train private provisional character n-gram profile from reviewed pairs
         run: |
           npm run train:external-language-profiles --prefix 2 -- \
-            --input 2/.private-training-corpus/oasst1-dataset/fdf72ae0827c1cda404aff25b6603abec9e3399b/prepared-instruction-pairs.jsonl \
+            --input .private-training-corpus/oasst1-dataset/fdf72ae0827c1cda404aff25b6603abec9e3399b/prepared-instruction-pairs.jsonl \
             --run-id oasst1-profile-$GITHUB_RUN_ID
       - name: Publish aggregate-only OASST1 training report
         uses: actions/upload-artifact@v4

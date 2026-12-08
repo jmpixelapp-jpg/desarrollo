@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "wikimedia-wikisource",
+  "datasetVersion": "2026-12-08-es-cervantes-1842-tomo1",
+  "reviewPolicy": "assistant-ai-evidence-review",
+  "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
+  "pages": [
+    {
+      "baseLanguage": "es",
+      "languageTag": "es",
+      "sourceEdition": "es",
+      "pageTitle": "El ingenioso hidalgo Don Quijote de la Mancha (1842)/Tomo I",
+      "title": "El ingenioso hidalgo Don Quijote de la Mancha (1842), Tomo I",
+      "creator": "Miguel de Cervantes Saavedra",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://es.wikisource.org/wiki/El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_(1842)/Tomo_I",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "United States",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://es.wikisource.org/wiki/Archivo:El_ingenioso_hidalgo_Don_Quijote_de_la_Mancha_-_bdh0000200434.pdf",
+        "evidenceReference": "La página de la edición de Wikisource identifica la impresión de México de 1842, el título y a Miguel de Cervantes. La ficha bibliográfica de Wikimedia Commons de otra edición histórica del mismo texto registra a Cervantes (1547–1616), fecha de publicación anterior a 1931 y marca de dominio público. Se contrasta además la fecha de 1842 en la portada de la edición concreta que se importará.",
+        "reviewBasis": "Revisión asistida por IA por obra y jurisdicción. La página fuente reproduce una edición impresa en México en 1842 y muestra el título, el autor Miguel de Cervantes Saavedra y la fecha M.DCCC.XLII. Cervantes falleció el 22 de abril de 1616; la obra original fue publicada en el siglo XVII. Para la jurisdicción de Estados Unidos, esta edición fue publicada en 1842, mucho antes del umbral de publicación de 1 de enero de 1931 para obras publicadas antes de 1931. La ficha de Wikimedia Commons de otra edición histórica del mismo texto confirma la fecha de fallecimiento del autor y contiene una marca de dominio público; no se usa esa ficha como sustituto de la fecha de la edición concreta, que se comprueba directamente en la página de 1842. La transcripción de Wikisource tiene una licencia de plataforma separada CC BY-SA 4.0, que se conserva y atribuye. Se importará solo texto; no se extraen ni entrenan imágenes/litografías. La conclusión de dominio público se limita a la jurisdicción declarada y no constituye dictamen jurídico universal.",
+        "confidence": "high"
+      },
+      "expectedPageId": 130629,
+      "expectedRevisionId": 1264639,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    }
+  ]
+}

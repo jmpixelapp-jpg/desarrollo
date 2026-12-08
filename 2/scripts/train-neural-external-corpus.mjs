@@ -309,7 +309,7 @@ export async function trainNeuralModelsFromPreparedRecords(records, {
       learningRate: 0.08,
       seed
     });
-    const rnnVocabulary = Object.freeze(["<bos>", "<eos>", ...tokenizer.vocabulary]);
+    const rnnVocabulary = Object.freeze(["<bos>", "<eos>", "<unk>", ...tokenizer.vocabulary]);
     const tokenToId = new Map(rnnVocabulary.map((token, index) => [token, index]));
     const encodeDocuments = documents =>
       encodeNeuralTokenDocuments(documents, tokenizer, tokenToId);

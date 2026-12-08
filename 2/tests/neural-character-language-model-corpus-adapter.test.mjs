@@ -9,7 +9,7 @@ const textHash = value => createHash("sha256").update(value, "utf8").digest("hex
 const sourceFile = () => ({
   languageTag: "nb-NO", baseLanguage: "no", datasetId, datasetUrl,
   license: "CC0-1.0", release: "v27.0", archiveBytes: 1000,
-  archiveSha256: "a".repeat(64), validatedSentencesMember: "validated_sentences.tsv",
+  archiveSha256: "a".repeat(64), validatedSentencesMember: "common_voice/v27.0/validated_sentences.tsv",
   validatedSentencesBytes: 500, eligibleSentences: 3,
   audioImported: false, speakerMetadataImported: false
 });
@@ -74,6 +74,15 @@ test("rejects a regional tag outside the exact 97-tag target catalog", () => {
     [row(1, "Dette er en setning."), row(2, "Her er en annen setning.")],
     receipt(), invalidTargets
   ), /locale exacto/u);
+});
+
+test("rejects archive member path traversal", () => {
+  const bad = receipt();
+  bad.sourceFiles = [{ ...sourceFile(), validatedSentencesMember: "../validated_sentences.tsv" }];
+  assert.throws(() => adaptCommonVoicePreparedRecords(
+    [row(1, "Dette er en setning."), row(2, "Her er en annen setning.")],
+    bad, targets
+  ), /receipt de fuente/u);
 });
 
 test("rejects reports that do not preserve train-only and no-audio assurances", () => {

@@ -10,6 +10,7 @@ const PRIVACY_ASSURANCE = "assistant-ai-reviewed-not-human-or-legal-certificatio
 
 function fail(message) { throw new TypeError("COMPRENSIÓN-30 Wikisource sequence manifest: " + message); }
 function sha256(value) { return createHash("sha256").update(value, "utf8").digest("hex"); }
+function normalizeLicenseId(value) { return String(value ?? "").trim().toLowerCase().replace(/[\s_]+/gu, "-"); }
 function within(root, candidate) {
   const relative = path.relative(root, candidate);
   return relative === "" || (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
@@ -143,15 +144,15 @@ export function createWikisourceSequenceManifest(records, retrievedAt = new Date
         typeof record.sourceUrl !== "string" || !record.sourceUrl.startsWith("https://") ||
         typeof record.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(record.textSha256) ||
         sha256(record.text) !== record.textSha256 ||
-        record.license !== "cc-by-sa-4.0" ||
+        normalizeLicenseId(record.license) !== "cc-by-sa-4.0" ||
         record.wikisource?.workLicense !== "public-domain" ||
-        record.wikisource?.transcriptionLicense !== record.license ||
+        normalizeLicenseId(record.wikisource?.transcriptionLicense) !== normalizeLicenseId(record.license) ||
         rights?.status !== "approved" || rights?.reviewMethod !== "assistant-ai-evidence-review" ||
         rights?.jurisdiction?.toLowerCase().includes("brazil") !== true ||
         rights?.confidence !== "high" || typeof rights?.reviewBasis !== "string" || rights.reviewBasis.length < 80 ||
         !rights?.evidenceUrl?.startsWith("https://") || !dateOnly(rights?.reviewedAt) ||
         pin?.status !== "exact-match" || pin.expectedPageId !== record.wikisource.pageId ||
-        pin.expectedRevisionId !== record.wikisource.revisionId || pin.expectedTranscriptionLicenseId !== record.license ||
+        pin.expectedRevisionId !== record.wikisource.revisionId || normalizeLicenseId(pin.expectedTranscriptionLicenseId) !== normalizeLicenseId(record.license) ||
         !Number.isSafeInteger(record.wikisource?.pageId) || !Number.isSafeInteger(record.wikisource?.revisionId)) {
       fail("registro sin identidad, checksum SHA-256, licencia CC BY-SA, pin de revisión o revisión de derechos en Brasil verificable.");
     }

@@ -67,3 +67,13 @@ El workflow COMPRENSIÓN-30 se actualizó para aceptar únicamente obras PD/CC0 
 1. El workflow Common Voice v27.0 vuelve a ejecutar las pruebas y el descubrimiento de metadatos sin descargar corpus ni requerir API key.
 2. El entrenamiento MASSIVE actualizado incorpora ponderación inversa por soporte de locale, además de ponderación por clase.
 3. El siguiente manifiesto Wikisource debe ampliar primero Tamil, Bengali, Hindi y Arabic con páginas y revisiones exactas, evitando inferir tags regionales desde una edición base.
+
+
+## 2026-12-08 — Vietnamese public-domain work admitted to DATA-148
+
+- Added exact candidate `Truyện Kiều (bản Duy Minh Thị 1872)` to the per-work manifest after metadata-only discovery confirmed **pageId 21488**, **revisionId 95521**, and **CC BY-SA 4.0** transcription license.
+- Evidence reviewed: exact Vietnamese Wikisource work page identifies the 1872 edition; its author page identifies Nguyễn Du as 1766–1820; Brazil Law 9.610/1998 Article 41 applies a 70-year term from 1 January after death. The underlying work is public domain in Brazil from 1 January 1891. The transcription remains CC BY-SA 4.0 and attribution/share-alike obligations are preserved.
+- Review method is explicitly assistant-AI evidence review, not independent human review or legal certification. No raw source text was added to the public repository.
+- Dataset version advanced to `2026-12-08-multilingual-wikisource-10-pages`: 10 exact pinned pages, 8 base languages, 8 distinct works. COMPRENSIÓN-30 workflow gates were updated to require 10 pages/records and 8 languages/works.
+- The Wikisource transport correction now follows only bounded same-origin HTTPS redirects; cross-origin and HTTP downgrade redirects are rejected. It uses manual redirect handling and validates the final response origin.
+- Sources: [Vietnamese Wikisource edition](https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u_(b%E1%BA%A3n_Duy_Minh_Th%E1%BB%8B_1872)), [Nguyễn Du author page](https://vi.wikisource.org/wiki/T%C3%A1c_gia:Nguy%E1%BB%85n_Du), [Brazil Law 9.610/1998](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm).

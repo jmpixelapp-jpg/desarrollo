@@ -27,6 +27,7 @@ export interface HumanGoldAgreement {
   readonly observedAgreement: number;
   readonly expectedAgreement: number;
   readonly cohenKappa: number | null;
+  readonly reviewerPairCount: number;
 }
 
 export interface NarrativeNeuralHumanGoldNarrativeCoverage {
@@ -50,6 +51,7 @@ export interface NarrativeNeuralHumanGoldReport {
   readonly adjudicatedDisagreements: number;
   readonly excludedRecords: number;
   readonly agreementByTask: Readonly<Record<string, HumanGoldAgreement>>;
+  readonly agreementByTaskLanguageVariant: Readonly<Record<string, HumanGoldAgreement>>;
   readonly narrativeCoverage: NarrativeNeuralHumanGoldNarrativeCoverage;
   readonly engineMetrics: ReturnType<NarrativeNeuralSequenceEngine["evaluate"]>;
   readonly limitations: readonly string[];
@@ -88,7 +90,23 @@ function agreement(records: readonly IndependentHumanGoldRecord[]): HumanGoldAgr
     examples: count,
     observedAgreement: observedRate,
     expectedAgreement: expected,
-    cohenKappa: Math.abs(denominator) < 1e-12 ? null : (observedRate - expected) / denominator
+    cohenKappa: Math.abs(denominator) < 1e-12 ? null : (observedRate - expected) / denominator,
+    reviewerPairCount: 1
+  });
+}
+
+function agreementAcrossReviewerPairs(
+  records: readonly IndependentHumanGoldRecord[],
+  reviewerPairCount: number
+): HumanGoldAgreement {
+  const observed = records.filter(record =>
+    record.annotations[0]!.label === record.annotations[1]!.label).length;
+  return Object.freeze({
+    examples: records.length,
+    observedAgreement: observed / records.length,
+    expectedAgreement: null,
+    cohenKappa: null,
+    reviewerPairCount
   });
 }
 
@@ -110,8 +128,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const accepted: NarrativeNeuralExample[] = [];
   const submittedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
   const acceptedTasksByDocument = new Map<string, Set<NarrativeNeuralTask>>();
-  const raterPairByTask = new Map<NarrativeNeuralTask, string>();
+  const raterPairByTaskLocale = new Map<string, string>();
+  const raterPairsByTask = new Map<NarrativeNeuralTask, Set<string>>();
   const agreementInputs = new Map<NarrativeNeuralTask, IndependentHumanGoldRecord[]>();
+  const agreementInputsByTaskLocale = new Map<string, IndependentHumanGoldRecord[]>();
   let unresolvedDisagreements = 0;
   let adjudicatedDisagreements = 0;
 
@@ -140,10 +160,14 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
     const orderedRaters = [left.annotatorId, right.annotatorId].sort();
     const raterPair = orderedRaters.join("\\u0000");
-    const establishedPair = raterPairByTask.get(record.example.task);
+    const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
+    const establishedPair = raterPairByTaskLocale.get(localeKey);
     invariant(establishedPair === undefined || establishedPair === raterPair,
-      "Cada tarea debe mantener el mismo par de anotadores para calcular kappa agrupado.");
-    raterPairByTask.set(record.example.task, raterPair);
+      "Cada tarea y variante debe mantener el mismo par de anotadores para calcular kappa.");
+    raterPairByTaskLocale.set(localeKey, raterPair);
+    const taskPairs = raterPairsByTask.get(record.example.task) ?? new Set<string>();
+    taskPairs.add(raterPair);
+    raterPairsByTask.set(record.example.task, taskPairs);
 
     const modelLabels = trainedLabels[record.example.task]?.labels ?? [];
     invariant(modelLabels.includes(left.label) && modelLabels.includes(right.label),
@@ -155,6 +179,10 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     const taskRecords = agreementInputs.get(record.example.task) ?? [];
     taskRecords.push(record);
     agreementInputs.set(record.example.task, taskRecords);
+    const localeKey = record.example.task + "/" + record.example.language + "/" + record.example.variant;
+    const localeRecords = agreementInputsByTaskLocale.get(localeKey) ?? [];
+    localeRecords.push(record);
+    agreementInputsByTaskLocale.set(localeKey, localeRecords);
 
     if (left.label === right.label) {
       accepted.push(Object.freeze({ ...record.example, label: left.label }));
@@ -188,7 +216,14 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   const engineMetrics = engine.evaluate(accepted, "test");
   const agreementByTask: Record<string, HumanGoldAgreement> = {};
   for (const [task, taskRecords] of agreementInputs) {
-    agreementByTask[task] = agreement(taskRecords);
+    const reviewerPairCount = raterPairsByTask.get(task)?.size ?? 0;
+    agreementByTask[task] = reviewerPairCount === 1
+      ? agreement(taskRecords)
+      : agreementAcrossReviewerPairs(taskRecords, reviewerPairCount);
+  }
+  const agreementByTaskLanguageVariant: Record<string, HumanGoldAgreement> = {};
+  for (const [key, localeRecords] of agreementInputsByTaskLocale) {
+    agreementByTaskLanguageVariant[key] = agreement(localeRecords);
   }
   const byDocument: Record<string, {
     submittedTasks: readonly NarrativeNeuralTask[];
@@ -225,6 +260,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
     adjudicatedDisagreements,
     excludedRecords: unresolvedDisagreements,
     agreementByTask: Object.freeze(agreementByTask),
+    agreementByTaskLanguageVariant: Object.freeze(agreementByTaskLanguageVariant),
     narrativeCoverage,
     engineMetrics,
     limitations: Object.freeze([

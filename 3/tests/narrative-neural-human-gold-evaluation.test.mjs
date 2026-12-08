@@ -161,6 +161,39 @@ test("rejects mixed annotator pairs within a task before pooling Cohen kappa", (
   );
 });
 
+test("calculates independent Cohen kappa per exact language variant without pooling different reviewer pairs", () => {
+  const training = NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task => [
+    ...["class-a","class-b"].map((label,index) => ({
+      ...example("train-en-"+task+"-"+index,task,label,"train","train-en-"+task+"-"+index),
+      language:"en",variant:"en-US"
+    })),
+    ...["class-a","class-b"].map((label,index) => ({
+      ...example("train-es-"+task+"-"+index,task,label,"train","train-es-"+task+"-"+index),
+      language:"es",variant:"es-ES"
+    }))
+  ]);
+  const engine = NarrativeNeuralSequenceEngine.train(training,{tokenSize:16,hiddenSize:8,maxTokens:8,epochs:1,seed:732});
+  const records = [];
+  for (const [language,variant,prefix] of [["en","en-US","english"],["es","es-ES","spanish"]]) {
+    for (const [index,label] of ["class-a","class-b"].entries()) {
+      const base=example("gold-"+prefix+"-"+index,"memory",label,"test","gold-"+prefix+"-work-"+index);
+      records.push({
+        documentId:"gold-"+prefix+"-"+index,
+        example:{...base,language,variant},
+        annotations:[
+          {annotatorId:prefix+"-reviewer-a",annotatorType:"human",independent:true,label},
+          {annotatorId:prefix+"-reviewer-b",annotatorType:"human",independent:true,label}
+        ]
+      });
+    }
+  }
+  const report=evaluateNarrativeNeuralAgainstIndependentHumanGold(engine,records);
+  assert.equal(report.agreementByTask.memory.reviewerPairCount,2);
+  assert.equal(report.agreementByTask.memory.cohenKappa,null);
+  assert.equal(report.agreementByTaskLanguageVariant["memory/en/en-US"].cohenKappa,1);
+  assert.equal(report.agreementByTaskLanguageVariant["memory/es/es-ES"].cohenKappa,1);
+});
+
 test("requires a third human adjudicator and forbids inventing an unannotated label", () => {
   const engine = trainedEngine();
   const base = {

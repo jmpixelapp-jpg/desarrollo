@@ -1,3 +1,10 @@
+## 2026-12-08 — gold humano: acuerdo independiente por variante exacta
+
+- El evaluador ya no exige que las mismas dos personas anoten una tarea en los 30 idiomas/97 variantes. Exige un par estable dentro de cada combinación tarea/idioma/variante, que es la unidad correcta para revisión nativa.
+- Añade `agreementByTaskLanguageVariant` con kappa de Cohen por combinación exacta. Cuando una tarea agrega varios pares de revisores, el agregado informa acuerdo observado y número de pares, pero deja esperado/kappa en `null`; no calcula un kappa estadísticamente inválido mezclando poblaciones de anotadores.
+- Prueba nueva con dos idiomas y pares independientes distintos: kappa por variante = 1 en el fixture controlado; el agregado de tarea no finge un kappa conjunto. Se mantiene la regresión que rechaza pares mezclados dentro de una misma variante.
+- Esto corrige el protocolo de evaluación; no aporta anotaciones humanas reales, no autentica identidades y no cambia el estado 0 de gold humano acreditado.
+
 ## 2026-12-08 — corrección de compilación del gate de fuente
 
 - El primer CI posterior al endurecimiento de derechos detectó que el runtime TypeScript del proyecto no declara el tipo global `URL`. El detector de host Wikisource se cambió por extracción de host sobre la URL HTTPS ya validada, sin introducir dependencias ni ampliar APIs.

@@ -4,10 +4,10 @@
 
 ## Qué hace el código
 
-`src/narrative-neural-human-gold-evaluation.ts` conecta el motor Elman-RNN de ocho tareas con un conjunto de referencia que exige, por ejemplo, dos anotaciones humanas independientes. Para cada registro:
+`src/narrative-neural-human-gold-evaluation.ts` conecta el motor Elman-RNN de ocho tareas con un conjunto de referencia que exige, por ejemplo, dos anotaciones humanas independientes, con kappa calculado por variante exacta y sin mezclar pares de revisores distintos. Para cada registro:
 
 - exige exactamente dos anotadores distintos, declarados humanos e independientes;
-- calcula acuerdo observado, acuerdo esperado y kappa de Cohen por tarea;
+- calcula acuerdo observado, acuerdo esperado y kappa de Cohen por tarea y por par exacto tarea/idioma/variante; si una tarea agrupa pares distintos de revisores, no inventa un kappa agregado y conserva solo el acuerdo observado;
 - acepta el consenso unánime;
 - acepta un desacuerdo solo cuando una tercera persona adjudica y justifica una de las dos etiquetas anotadas;
 - excluye desacuerdos no resueltos, sin convertirlos en negativos;

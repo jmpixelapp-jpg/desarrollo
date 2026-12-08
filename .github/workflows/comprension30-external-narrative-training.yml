@@ -59,11 +59,21 @@ jobs:
         id: acquire
         if: ${{ hashFiles('2/scripts/prepare-wikisource-training-corpus.mjs', '2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json') != '' }}
         run: |
-          node 2/scripts/prepare-wikisource-training-corpus.mjs \
-            --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
-            --dataset-version 2026-12-08-es-cs-uk-wikisource-5-pages \
-            --min-code-points 120 --delay-ms 1500 --max-pages 5 \
-            > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"
+          for attempt in 1 2 3; do
+            if node 2/scripts/prepare-wikisource-training-corpus.mjs \
+              --manifest 2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json \
+              --dataset-version 2026-12-08-es-cs-uk-wikisource-5-pages \
+              --min-code-points 120 --delay-ms 2000 --max-pages 5 \
+              > "$RUNNER_TEMP/area2-wikisource-acquisition-report.json"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Wikisource acquisition transient failure; retry $attempt/3"
+              sleep $((attempt * 15))
+            fi
+          done
+          echo "Wikisource acquisition failed after three attempts"
+          exit 1
 
       - name: Verify acquisition counts, exact release, and private raw-text boundary
         id: verify_acquisition

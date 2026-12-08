@@ -96,3 +96,19 @@ La primera ejecución de la cabeza neuronal MLP con 333.906 ejemplos reales term
 **Corrección implementada:** ahora la extracción cuenta n-gramas a lo largo de toda la utterance, selecciona las características más frecuentes, usa 24 características, embedding de 24 dimensiones y capa oculta de 48 neuronas. Se amplía a tres épocas con selección/early stopping únicamente sobre validation; test permanece reservado y se evalúa una sola vez después de seleccionar el checkpoint. La nueva versión se identifica como `data30-massive-intent-mlp-2`.
 
 La siguiente ejecución debe demostrar una mejora real en validation y test. Si no mejora, se mantiene como experimento fallido y se continúa ajustando sin promocionarlo. El modelo sigue limitado a clasificación auxiliar de intención; no es COMPRENSIÓN-30.
+
+
+## MLP v2 — resultado real con balanceo y calibración
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47990989290 (SUCCESS). Artifact: `data30-massive-1.1-aggregate-report`, incluye informe agregado y pesos del modelo atribuidos CC BY 4.0; no contiene utterances.
+
+- 333.906 ejemplos reales de entrenamiento, 58.957 de validación y 86.246 de test reservado.
+- 60 intents, 29 locales exactos.
+- v2, 3 épocas, mejor checkpoint en época 3.
+- Validation: accuracy 35,64%; macro-F1 29,34%.
+- Test: accuracy 36,27%; macro-F1 29,88%.
+- Baseline de clase mayoritaria: accuracy 7,03%; macro-F1 0,22%.
+- Test no se usó para optimización; calibración posterior seleccionada solo con validation.
+- El resultado mejora claramente el baseline mayoritario, pero sigue siendo experimental y no se acepta como modelo de producción ni como comprensión narrativa.
+
+La curva de validación siguió subiendo hasta la época 3 (macro-F1 0,1199 → 0,2402 → 0,2908). Por eso se prepara v3 con hasta 6 épocas y early stopping sobre validation; el test seguirá reservado para la evaluación final. No se entrena una cabeza de slots en esta iteración.

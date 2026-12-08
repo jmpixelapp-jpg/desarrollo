@@ -43,12 +43,19 @@ jobs:
       - name: Run private CC0 text-only acquisition and auxiliary training
         id: acquire
         run: node 2/scripts/acquire-common-voice-v27-private-batch.mjs --tags "$TARGET_TAGS" --run-id "$RUN_ID"
+      - name: Stage private Common Voice inputs outside the repository
+        if: ${{ always() && steps.acquire.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/area2-common-voice-private"
+          chmod 700 "$RUNNER_TEMP/area2-common-voice-private"
+          install -m 600 "2/.private-training-corpus/mozilla-common-voice/v27.0-$RUN_ID/prepared-training.jsonl" "$RUNNER_TEMP/area2-common-voice-private/prepared-training.jsonl"
+          install -m 600 "2/.private-training-corpus/mozilla-common-voice/v27.0-$RUN_ID/preparation-report.json" "$RUNNER_TEMP/area2-common-voice-private/preparation-report.json"
       - name: Train autoregressive neural character model on DATA-77 plus Common Voice CC0
         id: train_neural
         if: ${{ always() && steps.acquire.outcome == 'success' }}
         env:
-          COMPRENSION30_COMMON_VOICE_PREPARED: 2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/prepared-training.jsonl
-          COMPRENSION30_COMMON_VOICE_REPORT: 2/.private-training-corpus/mozilla-common-voice/v27.0-${{ env.RUN_ID }}/preparation-report.json
+          COMPRENSION30_COMMON_VOICE_PREPARED: ${{ runner.temp }}/area2-common-voice-private/prepared-training.jsonl
+          COMPRENSION30_COMMON_VOICE_REPORT: ${{ runner.temp }}/area2-common-voice-private/preparation-report.json
           COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-common-voice-neural-artifacts
         run: node 2/scripts/train-neural-character-language-model.mjs
       - name: Verify Common Voice neural training and privacy-safe report
@@ -109,3 +116,4 @@ jobs:
         run: |
           rm -rf "2/.private-training-corpus/mozilla-common-voice/v27.0-$RUN_ID"
           rm -rf "$RUNNER_TEMP/comprension30-common-voice-neural-artifacts"
+          rm -rf "$RUNNER_TEMP/area2-common-voice-private"

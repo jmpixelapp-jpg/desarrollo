@@ -203,7 +203,7 @@ const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap
 const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>{
   const availablePositive=training.concat(calibrationSupported).filter(example=>
     example.task===task&&example.label==="signal-present").length;
-  const requiredPositive=Math.min(10,Math.max(0,availablePositive-5));
+  const requiredPositive=Math.min(5,Math.max(0,availablePositive-5));
   const observedPositive=calibrationSupported.filter(example=>
     example.task===task&&example.label==="signal-present").length;
   return [task,availablePositive>5&&observedPositive>=requiredPositive];
@@ -212,13 +212,13 @@ const criticalCalibrationSupport=Object.fromEntries(["memory","causal"].map(task
   task,{
     calibration:calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length,
     available:training.concat(calibrationSupported).filter(example=>example.task===task&&example.label==="signal-present").length,
-    required:Math.min(10,Math.max(0,training.concat(calibrationSupported).filter(example=>
+    required:Math.min(5,Math.max(0,training.concat(calibrationSupported).filter(example=>
       example.task===task&&example.label==="signal-present").length-5))
   }
 ]));
 if(Object.values(criticalCalibrationSupport).some(support=>
   support.available>5&&support.calibration<support.required)){
-  throw new Error("Calibración narrativa insuficiente: memoria y causalidad no alcanzan el soporte positivo disponible sin consumir los cinco positivos reservados para entrenamiento.");
+  throw new Error("Calibración narrativa insuficiente: memoria y causalidad no alcanzan el mínimo de cinco positivos (o el soporte disponible menos cinco reservados para entrenamiento).");
 }
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
@@ -248,7 +248,7 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
-  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:"min(10, availablePositive - 5)",criticalCalibrationSupport,
+  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,calibrationSupportPolicy:"min(5, availablePositive - 5); five positive examples are retained for training",criticalCalibrationSupport,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,

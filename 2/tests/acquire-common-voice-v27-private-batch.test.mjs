@@ -23,7 +23,8 @@ test("default private batch prioritizes seven small exact CC0 locales including 
   assert.deepEqual(DEFAULT_TAGS,["nn-NO","nb-NO","he","ko","da","vi","hi"]);
   assert.deepEqual(parseCommonVoiceTagSelection(DEFAULT_TAGS,approved),DEFAULT_TAGS);
 });
-\ntest("license manifest preserves exact regional tags and official dataset pages",()=>{
+
+test("license manifest preserves exact regional tags and official dataset pages",()=>{
   const manifest=buildCommonVoiceV27LicenseManifest(approved,["he","nb-NO"]);
   assert.equal(manifest.provider,"Mozilla Data Collective");
   assert.equal(manifest.release,"v27.0");

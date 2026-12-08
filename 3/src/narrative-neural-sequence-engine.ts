@@ -8,12 +8,12 @@ import { validateNarrativeNeuralRightsReviewedExternalPackage } from "./narrativ
 import type { CorpusLanguage } from "./multilingual-corpus-readiness.js";
 import type { NarrativeNeuralExample, NarrativeNeuralTask, NarrativeNeuralPrediction } from "./narrative-neural-engine.js";
 
-export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.5.0" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_VERSION = "0.6.0" as const;
 export const NARRATIVE_NEURAL_CLASS_LOSS_WEIGHT_EXPONENT = 0.85 as const;
 export const NARRATIVE_NEURAL_MAX_CLASS_LOSS_WEIGHT_RATIO = 12 as const;
 export const NARRATIVE_NEURAL_SEQUENCE_MAX_DOCUMENT_CHARS = 262_144 as const;
 export const NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS = 1_500_000_000 as const;
-export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-v2" as const;
+export const NARRATIVE_NEURAL_SEQUENCE_ARCHITECTURE = "locale-segmented-unicode-token-elman-rnn-bptt-multitask-posterior-corrected-v3" as const;
 export const NARRATIVE_NEURAL_SEQUENCE_TASKS: readonly NarrativeNeuralTask[] = Object.freeze([
   "character", "memory", "event", "dialogue", "reference", "temporal", "causal", "coherence"
 ]);
@@ -345,7 +345,8 @@ export class NarrativeNeuralSequenceEngine {
       version: artifact.version, architecture: artifact.architecture, tokenSize: artifact.tokenSize,
       hiddenSize: artifact.hiddenSize, maxTokens: artifact.maxTokens, seed: artifact.seed,
       inputWeights: artifact.inputWeights, recurrentWeights: artifact.recurrentWeights,
-      recurrentBias: artifact.recurrentBias, heads: artifact.heads
+      recurrentBias: artifact.recurrentBias, heads: artifact.heads,
+      classLossWeights: artifact.training.classLossWeights
     });
     const forward = hash(identity).toString(16).padStart(8, "0");
     const reverse = hash(identity.split("").reverse().join("") + ":" + identity.length).toString(16).padStart(8, "0");
@@ -523,6 +524,7 @@ export class NarrativeNeuralSequenceEngine {
         "Cuando los ejemplos incluyen continuidad por obra e índice, BPTT incorpora los fragmentos anteriores disponibles; sin esos metadatos, cada ejemplo se procesa de forma independiente.",
         "Las etiquetas débiles no equivalen a anotación narrativa gold ni a comprensión humana.",
         "La pérdida y los gradientes usan ponderación inversa a la frecuencia por tarea y por clase (raíz cuadrada, normalizada a media 1) para reducir el dominio de tareas y clases sobrerrepresentadas.",
+        "La inferencia corrige el prior inducido por la ponderación de clase restando log(weight) a cada logit antes de softmax; así se evita que el balanceo de pérdida se convierta en un sesgo de decisión.",
         "La cobertura real corresponde solo a idiomas y variantes presentes en los ejemplos."
       ]
     };
@@ -569,6 +571,8 @@ export class NarrativeNeuralSequenceEngine {
       artifact.training.variants.every((value,index,array)=>typeof value==="string"&&value.length>0&&
         value.trim()===value&&(index===0||array[index-1]!<value)),
       "Variantes de entrenamiento inválidas o no canónicas.");
+    invariant(artifact.training.classLossWeights && typeof artifact.training.classLossWeights === "object",
+      "El checkpoint carece de pesos de clase para corregir el prior de inferencia.");
     for(const [task,head] of Object.entries(artifact.heads)){
       invariant(NARRATIVE_NEURAL_SEQUENCE_TASKS.includes(task as NarrativeNeuralTask)&&
         Array.isArray(head.labels)&&head.labels.length>=2&&
@@ -577,6 +581,10 @@ export class NarrativeNeuralSequenceEngine {
         new Set(head.labels).size===head.labels.length&&Array.isArray(head.weights)&&head.weights.length===head.labels.length&&
         head.weights.every(r=>r.length===h&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
         "Cabeza neuronal secuencial inválida.");
+      for(const label of head.labels){
+        const weight=artifact.training.classLossWeights[task+":"+label];
+        invariant(Number.isFinite(weight)&&weight>0,"Peso de clase ausente o inválido: "+task+":"+label);
+      }
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);
   }

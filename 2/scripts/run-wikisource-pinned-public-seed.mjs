@@ -112,23 +112,36 @@ export function validateWikisourcePinnedMetadata(page, rawMetadata) {
   invariant(metadata?.content_model === "wikitext", "modelo de contenido no wikitext: " + page.pageTitle);
   invariant(typeof metadata?.latest?.timestamp === "string" &&
     !Number.isNaN(Date.parse(metadata.latest.timestamp)), "timestamp inválido: " + page.pageTitle);
-  const licenseId = normalizeWikisourceLicenseId(metadata?.license?.url);
-  invariant(licenseId === page.expectedTranscriptionLicenseId.toLowerCase(),
-    "licencia de transcripción distinta del pin revisado: " + page.pageTitle);
+  const siteDefaultLicenseId = normalizeWikisourceLicenseId(metadata?.license?.url);
+  const declaredLicenseId = page.declaredTranscriptionLicenseId
+    ? normalizeWikisourceLicenseId(page.declaredTranscriptionLicenseId)
+    : null;
+  const expectedLicenseId = normalizeWikisourceLicenseId(page.expectedTranscriptionLicenseId);
+  if (declaredLicenseId) {
+    invariant(declaredLicenseId === expectedLicenseId && typeof page.licenseEvidenceUrl === "string" &&
+      page.licenseEvidenceUrl.startsWith("https://"),
+      "licencia de transcripción declarada sin evidencia exacta: " + page.pageTitle);
+  } else {
+    invariant(siteDefaultLicenseId === expectedLicenseId,
+      "licencia de transcripción distinta del pin revisado: " + page.pageTitle);
+  }
   return {
     pageId: Number(metadata.id),
     revisionId: Number(metadata.latest.id),
     title: metadata.title,
     timestamp: metadata.latest.timestamp,
-    licenseId,
-    licenseUrl: metadata.license.url
+    licenseId: expectedLicenseId,
+    siteDefaultLicenseId,
+    licenseEvidenceKind: declaredLicenseId ? "page-specific-dublin-core-license" : "mediawiki-rest-page-license",
+    licenseEvidenceUrl: declaredLicenseId ? page.licenseEvidenceUrl : metadata.license.url
   };
 }
 
 function defaultCurl(url, maxBytes) {
   return execFileSync("curl", [
     "--fail", "--silent", "--show-error", "--location",
-    "--retry", "3", "--retry-all-errors", "--retry-delay", "2",
+    "--retry", "3", "--retry-all-errors", "--retry-delay", "8",
+    "--retry-max-time", "180",
     "--connect-timeout", "15", "--max-time", "90",
     "--user-agent", "DATA-30-Wikisource-Pinned-Seed/1.0",
     url
@@ -163,9 +176,13 @@ export async function runWikisourcePinnedPublicSeed({
   reportPath = DEFAULT_REPORT,
   curlImpl = defaultCurl,
   prepareImpl = prepareWikisourceTrainingCorpus,
-  catalogLoader = loadArea2SourceCorpusTargetCatalog
+  catalogLoader = loadArea2SourceCorpusTargetCatalog,
+  delayMs = 3_000,
+  sleepImpl = ms => new Promise(resolveSleep => setTimeout(resolveSleep, ms))
 } = {}) {
-  invariant(typeof curlImpl === "function" && typeof prepareImpl === "function", "dependencias de ejecución inválidas.");
+  invariant(typeof curlImpl === "function" && typeof prepareImpl === "function" &&
+    typeof sleepImpl === "function" && Number.isSafeInteger(delayMs) && delayMs >= 0 && delayMs <= 10_000,
+    "dependencias de ejecución o delay inválidos.");
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = validateWikisourceSeedManifest(JSON.parse(manifestText));
   const snapshots = [];
@@ -176,10 +193,12 @@ export async function runWikisourcePinnedPublicSeed({
     const metadataText = curlImpl(bareUrl, MAX_METADATA_BYTES);
     const metadata = validateWikisourcePinnedMetadata(page, metadataText);
     snapshots.push({ url: bareUrl, body: metadataText, contentType: "application/json" });
+    if (delayMs > 0) await sleepImpl(delayMs);
     const htmlUrl = buildWikisourceRevisionHtmlUrl(page);
     const html = curlImpl(htmlUrl, MAX_HTML_BYTES);
     invariant(typeof html === "string" && html.length > 0, "HTML vacío para " + page.pageTitle);
     snapshots.push({ url: htmlUrl, body: html, contentType: "text/html; charset=utf-8" });
+    if (delayMs > 0 && page !== manifest.pages.at(-1)) await sleepImpl(delayMs);
     metadataSummary.push({
       baseLanguage: page.baseLanguage,
       pageId: metadata.pageId,

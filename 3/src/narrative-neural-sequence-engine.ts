@@ -546,7 +546,7 @@ export class NarrativeNeuralSequenceEngine {
         head.labels.every((label,index,array)=>typeof label==="string"&&label.length>0&&label.trim()===label&&
           (index===0||array[index-1]!<label))&&
         new Set(head.labels).size===head.labels.length&&Array.isArray(head.weights)&&head.weights.length===head.labels.length&&
-        head.weights.every(r=>r.length===h&&r.every(Number.isFinite))&&head.bias.length===head.labels.length&&head.bias.every(Number.isFinite),
+        head.weights.every(r=>r.length===h&&r.every(boundedWeight))&&head.bias.length===head.labels.length&&head.bias.every(boundedWeight),
         "Cabeza neuronal secuencial inválida.");
     }
     return new NarrativeNeuralSequenceEngine(JSON.parse(JSON.stringify(artifact)) as NarrativeNeuralSequenceArtifact);

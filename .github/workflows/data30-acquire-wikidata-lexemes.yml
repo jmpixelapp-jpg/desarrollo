@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: data30-wikidata-lexeme-acquisition
+  group: data30-wikidata-lexeme-acquisition-v2
   cancel-in-progress: false
 jobs:
   acquire-lexemes:

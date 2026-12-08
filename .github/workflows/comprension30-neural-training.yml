@@ -65,7 +65,9 @@ jobs:
                 !calibration || !Number.isFinite(calibration.positiveSupport)) {
               throw new Error("Missing positive-class recovery metrics for " + task);
             }
-            console.log(task + " weak-label eval recall=" + positive.recall +
+            const trainingPositiveSupport = report.taskLabelCounts?.[task + ":signal-present"] ?? "unreported";
+            console.log(task + " weak-label train positives=" + trainingPositiveSupport +
+              " eval recall=" + positive.recall +
               " eval support=" + positive.support +
               " calibration positive support=" + calibration.positiveSupport +
               " selected F2=" + calibration.positiveF2 +

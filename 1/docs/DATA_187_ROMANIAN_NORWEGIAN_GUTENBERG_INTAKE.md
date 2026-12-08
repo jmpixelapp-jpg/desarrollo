@@ -51,7 +51,7 @@
 ## Límites y próximos pasos
 
 1. La allowlist de esta rama contiene 144 entradas, pero el último entrenamiento acreditado #47754018866 consumió 141 fuentes anteriores.
-2. Las tres obras nuevas están adquiridas/verificadas, pero **aún no se han consumido en entrenamiento RUNTIME-30**. La próxima ejecución autorizada debe reportar su incorporación y el recuento efectivo de 144 fuentes.
+2. Las tres obras nuevas están adquiridas/verificadas. El entrenamiento RUNTIME-30 con la allowlist de 144 fuentes comenzó en workflow [#47959029025](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47959029025), activado desde esta PR; aún no hay resultado ni recibo de incorporación. Se actualizará este documento con el recuento efectivo y hashes de checkpoint solo cuando termine.
 3. No se declara cobertura independiente de las 97 variantes ni mejora de comprensión hasta obtener recibo de entrenamiento y evaluación holdout disjunta.
 
 ## Evidencia

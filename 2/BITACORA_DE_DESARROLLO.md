@@ -1,3 +1,8 @@
+## 2026-12-08 — Corrección CI DATA-244
+
+- La validación del manifiesto Tatoeba falló por un `\\n` literal en el bloque Node inline del workflow; la adquisición y la creación del manifiesto sí habían terminado. Se corrigió a un salto de línea real en el commit `0cdc6f97b57b7976c033bfe7c6e851e98e7229ef`.
+- La causa y corrección quedaron documentadas en `docs/DATA_244_TATOEBA_AND_PLEIAS_COVERAGE_AUDIT.md`. Pendiente verificar la siguiente ejecución CI antes de dar por validada la corrección.
+
 ## 2026-12-08 — DATA-244: auditoría real de cobertura Tatoeba y PleIAs
 
 - Descargado e inspeccionado el artefacto Tatoeba CC0 de 17.241.180 bytes comprimidos: 86.963 oraciones originales aceptadas, 20/30 idiomas base, 10 ausentes; sin traducciones ni variantes regionales inferidas. Se detectó fuerte desbalance y 475.352 filas ISO 639-3 fuera del mapeo del proyecto, no reasignadas.

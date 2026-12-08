@@ -36,6 +36,16 @@ jobs:
         run: |
           mkdir -p .private-training-corpus
           chmod 700 .private-training-corpus
+      - name: Diagnose public Wikisource API endpoints
+        shell: bash
+        run: |
+          set +e
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -sS -o /tmp/wikisource-metadata.json -w "metadata_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/page/El%20ingenioso%20hidalgo%20Don%20Quijote%20de%20la%20Mancha%20%281842%29%2FTomo%20I/bare"
+          head -c 1200 /tmp/wikisource-metadata.json || true
+          echo
+          curl --retry 2 --retry-delay 2 --connect-timeout 15 --max-time 30 -sS -o /tmp/wikisource-revision.html -w "revision_http=%{http_code} final_url=%{url_effective} bytes=%{size_download}\\n" "https://es.wikisource.org/w/rest.php/v1/revision/1264639/html"
+          head -c 200 /tmp/wikisource-revision.html || true
+          echo
       - name: Acquire exact pinned Spanish Wikisource revision after assistant rights review
         run: |
           npm run prepare:wikisource-training-corpus -- --manifest data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json --dataset-version 2026-12-08-es-cervantes-1842-tomo1 --min-code-points 120 --delay-ms 1000 --max-pages 1 > .private-training-corpus/wikisource-report.json

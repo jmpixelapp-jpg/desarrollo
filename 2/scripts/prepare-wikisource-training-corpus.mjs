@@ -47,7 +47,7 @@ export function sanitizeDirectContactDetails(value) {
     return " ";
   });
   return {
-    text: text.replace(/[ \t]{2,}/gu, " ").replace(/ *\n */gu, "\n").trim(),
+    text,
     redactions: { emailMatches, phoneLikeMatches, totalMatches: emailMatches + phoneLikeMatches }
   };
 }

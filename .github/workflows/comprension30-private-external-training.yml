@@ -83,6 +83,7 @@ jobs:
               test -n "$COMPRENSION30_WIKISOURCE_DATASET_VERSION"
               case "$COMPRENSION30_WIKISOURCE_DATASET_VERSION" in *[!a-zA-Z0-9._-]*|"") echo "Unsafe Wikisource dataset version" >&2; exit 1 ;; esac
               mkdir -p "$GITHUB_WORKSPACE/2/.private-training-corpus"
+              test ! -L "$GITHUB_WORKSPACE/2/.private-training-corpus"
               chmod 700 "$GITHUB_WORKSPACE/2/.private-training-corpus"
               PRIVATE_ROOT="$(realpath "$GITHUB_WORKSPACE/2/.private-training-corpus")"
               for candidate in "$COMPRENSION30_WIKISOURCE_MANIFEST_PATH" "$COMPRENSION30_WIKISOURCE_SEQUENCE_MANIFEST_PATH"; do

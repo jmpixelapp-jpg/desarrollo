@@ -484,13 +484,13 @@ test("keeps the current narrative span intact and fills the remaining window wit
   assert.deepEqual(sampled,["prior15","prior16","prior17","prior18","prior19","alpha","beta","gamma"]);
 });
 
-test("uses document-wide sampling only when the current narrative span exceeds the window",()=>{
+test("retains recent prior-chapter context when a long target span exceeds the training window",()=>{
+  const prior=Array.from({length:20},(_,index)=>"prior"+index).join(" ");
   const current=Array.from({length:200},(_,index)=>"target"+index).join(" ");
-  const sampled=sampleNarrativeContextTokens("old context",current,8);
+  const sampled=sampleNarrativeContextTokens(prior,current,8);
   assert.equal(sampled.length,8);
-  assert.equal(sampled[0],"target0");
-  assert.equal(sampled.at(-1),"target199");
-  assert.ok(sampled.every(token=>token.startsWith("target")));
+  assert.deepEqual(sampled.slice(0,2),["prior18","prior19"]);
+  assert.deepEqual(sampled.slice(2),["target0","target40","target80","target119","target159","target199"]);
 });
 
 test("rejects empty current spans and invalid context windows",()=>{
@@ -634,4 +634,38 @@ test("threads the exact locale through recurrent memory chunking",()=>{
 test("uses Unicode property escapes in the deterministic fallback when Intl.Segmenter rejects a locale",()=>{
   const tokens=sampleNarrativeSequenceTokens("مرحبا بالعالم 你好世界",32,"not_a_valid_locale");
   assert.deepEqual(tokens,["مرحبا","بالعالم","你好世界"]);
+});
+
+
+test("corrects class-weighted posteriors before returning narrative predictions",()=>{
+  const trained=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7409
+  });
+  const artifact=JSON.parse(JSON.stringify(trained.exportArtifact()));
+  assert.equal(artifact.training.inferencePosteriorCorrection,"subtract-scaled-log-class-loss-weight");
+  const head=artifact.heads.character;
+  const [lowerLabel,higherWeightedLabel]=head.labels;
+  head.weights=head.labels.map(()=>new Array(artifact.hiddenSize).fill(0));
+  head.bias=head.labels.map(label=>label===higherWeightedLabel?1:0);
+  artifact.training.classLossWeights["character:"+lowerLabel]=1;
+  artifact.training.classLossWeights["character:"+higherWeightedLabel]=4;
+  const corrected=NarrativeNeuralSequenceEngine.fromArtifact(artifact);
+  const state=corrected.createInitialMemoryState("es","es-ES");
+  const prediction=corrected.predictFromMemoryState("character",state,0);
+  assert.equal(prediction.label,lowerLabel);
+  assert.ok(prediction.alternatives.find(item=>item.label===higherWeightedLabel).probability<0.5);
+});
+
+
+test("persists a calibration-selected posterior correction strength and recalculates train metrics",()=>{
+  const trained=NarrativeNeuralSequenceEngine.train(train,{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:7410
+  });
+  const calibrated=trained.withPosteriorCorrectionStrength(0.5,train);
+  const artifact=calibrated.exportArtifact();
+  assert.equal(artifact.training.posteriorCorrectionStrength,0.5);
+  assert.equal(artifact.training.inferencePosteriorCorrection,"subtract-scaled-log-class-loss-weight");
+  assert.equal(artifact.training.trainingAccuracyByTask.character.examples,
+    train.filter(item=>item.task==="character").length);
+  assert.ok(Number.isFinite(artifact.training.trainingAccuracy));
 });

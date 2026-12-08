@@ -106,31 +106,37 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
 // Spend the existing compute budget on class-imbalance experiments rather than
-// confounding epoch count with loss weighting. Every candidate gets four epochs;
+// increasing total BPTT operations. Every candidate receives three epochs;
 // the calibration partition selects the exponent, never the held-out test.
-const candidateEpochs=[4,4,4];
-const candidateClassLossWeightExponents=[0.5,0.85,1.0];
+// Keep total BPTT compute fixed while exploring a wider positive-class
+// weighting range; validation balances positive F1, F2 and recall before accuracy.
+const candidateEpochs=[3,3,3,3];
+const candidateClassLossWeightExponents=[0.5,0.85,1.25,2.0];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
 if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
-const configs=candidateClassLossWeightExponents.map(classLossWeightExponent=>({
-  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:4,learningRate:0.025,
+const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,index)=>({
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
   seed:3012026,classLossWeightExponent
 }));
+const posteriorCorrectionStrengths=[0,0.25,0.5,0.75,1];
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(training,config);
-  const metrics=candidate.evaluate(calibrationSupported,"calibration");
-  const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
-  candidates.push({config,metrics,calibrationScore});
-  if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
-    selected={engine:candidate,metrics,calibrationScore,config};
+  for(const posteriorCorrectionStrength of posteriorCorrectionStrengths){
+    const metrics=candidate.evaluate(calibrationSupported,"calibration",posteriorCorrectionStrength);
+    const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
+    const candidateConfig={...config,posteriorCorrectionStrength};
+    candidates.push({config:candidateConfig,metrics,calibrationScore});
+    if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
+      selected={engine:candidate,metrics,calibrationScore,config:candidateConfig};
+    }
   }
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
-const engine=selected.engine;
-const calibrationMetrics=selected.metrics;
+const engine=selected.engine.withPosteriorCorrectionStrength(selected.config.posteriorCorrectionStrength,training);
+const calibrationMetrics=engine.evaluate(calibrationSupported,"calibration");
 const metrics=engine.evaluate(evaluationSupported,"test");
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
@@ -167,7 +173,7 @@ const report={
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"harmonic-mean-macro-balanced-accuracy-and-macro-F1; balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro-positive-F1-first, then macro-positive-F2-and-recall; macro-balanced-F1, macro-balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers; posterior correction strength selected on calibration",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),

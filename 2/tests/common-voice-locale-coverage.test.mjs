@@ -13,6 +13,7 @@ const catalog = {
 const locale = {
   languageTag: "x00",
   baseLanguage: "b00",
+  evidenceKind: "dataset-detail",
   datasetId: "dataset-x00",
   datasetUrl: "https://mozilladatacollective.com/datasets/dataset-x00",
   license: "CC0-1.0",
@@ -25,7 +26,11 @@ const registry = {
     status: "approved-text-only-bulk-directory-import",
     releaseDiscovery: {
       release: "v27.0",
-      verifiedPublishedLocales: [locale, { ...locale }]
+      verifiedPublishedLocales: [
+        { ...locale, evidenceKind: "catalog-listing", datasetId: null, datasetUrl: undefined,
+          catalogUrl: "https://mozilladatacollective.com/datasets?page=1" },
+        locale, { ...locale }
+      ]
     }
   }]
 };
@@ -46,6 +51,11 @@ test("counts unique exact-tag metadata/attestations without claiming corpus impo
   assert.equal(report.targetTagsWithoutPublishedLocaleEvidence.length, 96);
   assert.deepEqual(report.importedCorpusTags, []);
   assert.equal(report.corpusImportStatus, "no-import-receipt-provided; metadata-is-not-imported-corpus");
+});
+
+test("prefers verified dataset detail over preliminary catalog listing evidence", () => {
+  const report = buildCommonVoiceLocaleCoverage({ catalog, registry, manifest });
+  assert.deepEqual(report.publishedAndAttestedLanguageTags, ["x00"]);
 });
 
 test("rejects conflicting duplicate published locale metadata", () => {

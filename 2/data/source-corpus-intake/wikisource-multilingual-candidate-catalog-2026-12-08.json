@@ -166,6 +166,24 @@
       "rightsBasisSummary": "Candidate only. Greek Wikisource identifies The Murderess (Η Φόνισσα), its author Alexandros Papadiamantis, and publication year 1903. Deutsche Biographie authority data identifies the author as 1851–1911. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for final AI rights review. Exact chapter/revision and the separate transcription license must be verified before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "vi-truyen-kieu-duy-minh-thi-1872",
+      "workId": "vi-truyen-kieu-duy-minh-thi-1872",
+      "baseLanguage": "vi",
+      "languageTag": "vi",
+      "sourceEdition": "vi",
+      "pageTitle": "Truyện Kiều (bản Duy Minh Thị 1872)",
+      "workTitle": "Truyện Kiều (Đoạn trường tân thanh)",
+      "creator": "Nguyễn Du",
+      "publicationYear": 1872,
+      "authorDeathYear": 1820,
+      "sourceWorkEvidenceUrl": "https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u_(b%E1%BA%A3n_Duy_Minh_Th%E1%BB%8B_1872)",
+      "authorEvidenceUrl": "https://vi.wikisource.org/wiki/T%C3%A1c_gia:Nguy%E1%BB%85n_Du",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. The exact Vietnamese Wikisource title identifies the Duy Minh Thi 1872 edition of Truyện Kiều. The Wikisource author page identifies Nguyễn Du as 1765–1820 and lists the Duy Minh Thi 1872 text. Under Brazil Law 9.610/1998 Article 41, the economic-rights term expired 31 December 1890; the underlying work is public domain in Brazil from 1 January 1891. Exact MediaWiki page/revision and transcription license must be pinned before admission.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

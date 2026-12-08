@@ -1,6 +1,22 @@
 name: COMPRENSIÓN-30 Wikisource rights gate and neural training
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
+      - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/scripts/prepare-external-training-corpus.mjs"
+      - "2/data/external-training-sources/registry.json"
+      - "3/scripts/create-wikisource-sequence-manifest.mjs"
+      - "3/scripts/prepare-narrative-neural-external-package.mjs"
+      - "3/scripts/train-narrative-neural-multitask.mjs"
+      - "3/src/narrative-neural-sequence-engine.ts"
+      - "3/src/narrative-neural-engine.ts"
+      - "3/src/narrative-neural-external-package.ts"
+      - "3/src/narrative-neural-corpus-supervision.ts"
+      - "3/tests/**"
+      - ".github/workflows/comprension30-external-narrative-training.yml"
   push:
     branches: [main]
     paths:

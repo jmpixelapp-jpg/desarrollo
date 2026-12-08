@@ -1,8 +1,9 @@
 name: DATA-30 — export and train COMPRENSIÓN-30 from DATA-30 feed
 
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches:
+      - feature/data30-neural-feed-contract-20261208
     paths:
       - "2/scripts/prepare-litbank-neural-feed-input.mjs"
       - "2/scripts/prepare-wikisource-neural-feed-input.mjs"
@@ -21,13 +22,12 @@ on:
       - "3/src/narrative-neural-external-package.ts"
       - "3/scripts/train-narrative-neural-multitask.mjs"
       - ".github/workflows/area2-neural-feed-training.yml"
-
 permissions:
   contents: read
 
 concurrency:
   group: data30-feed-neural-training
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   train:

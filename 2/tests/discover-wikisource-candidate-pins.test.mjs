@@ -78,6 +78,27 @@ test("flags an unexpected transcription license instead of approving it", () => 
   assert.equal(result.status, "license-mismatch-review-required");
 });
 
+test("uses manually reviewed page-specific DC rights instead of mistaking the wiki-wide default for the page license", () => {
+  const italian = {
+    ...candidate,
+    candidateId: "it-promessi-sposi",
+    workId: "it-promessi-sposi",
+    baseLanguage: "it",
+    languageTag: "it",
+    sourceEdition: "it",
+    pageTitle: "I promessi sposi (1840)",
+    expectedTranscriptionLicenseId: "CC-BY-SA-3.0",
+    declaredTranscriptionLicenseId: "CC-BY-SA-3.0",
+    licenseEvidenceUrl: "https://it.wikisource.org/wiki/I_promessi_sposi_(1840)"
+  };
+  const result = parseWikisourceCandidateMetadata(italian, bare());
+  assert.equal(result.actualTranscriptionLicenseId, "CC-BY-SA-3.0");
+  assert.equal(result.siteDefaultTranscriptionLicenseId, "CC-BY-SA-4.0");
+  assert.equal(result.licenseEvidenceKind, "page-specific-dc-rights-manually-reviewed");
+  assert.equal(result.licenseMatches, true);
+  assert.equal(result.status, "metadata-discovered-awaiting-ai-rights-review");
+});
+
 test("rejects metadata without an exact revision pin", () => {
   assert.throws(
     () => parseWikisourceCandidateMetadata(candidate, bare({ latest: { timestamp: "2024-04-14T12:37:00Z" } })),

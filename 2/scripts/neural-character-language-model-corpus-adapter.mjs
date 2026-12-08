@@ -36,8 +36,8 @@ export function adaptCommonVoicePreparedRecords(rows, report, targetVariantsByLa
     if (!source || !selected.has(source.languageTag) ||
         typeof source.baseLanguage !== "string" ||
         !targetVariantsByLanguage[source.baseLanguage]?.includes(source.languageTag) ||
-        source.datasetId !== "mozilla-common-voice" ||
-        source.datasetUrl !== "https://mozilladatacollective.com/datasets/" + source.datasetIdForLocale ||
+        !safeId(source.datasetId) ||
+        source.datasetUrl !== "https://mozilladatacollective.com/datasets/" + source.datasetId ||
         source.license !== "CC0-1.0" || source.release !== "v27.0" ||
         !Number.isSafeInteger(source.archiveBytes) || source.archiveBytes <= 0 ||
         !/^[a-f0-9]{64}$/u.test(source.archiveSha256 ?? "") ||
@@ -88,9 +88,9 @@ export function adaptCommonVoicePreparedRecords(rows, report, targetVariantsByLa
   if (rowTags.size !== imported.size || [...imported].some(tag => !rowTags.has(tag))) {
     fail("los tags importados no coinciden exactamente con los registros preparados.");
   }
-  for (const source of sources.values()) {
-    const count = documents.filter(item => item.variant === source.languageTag).length;
-    if (count !== source.eligibleSentences) fail("el conteo de frases por locale no coincide con el recibo.");
+  for (const tag of imported) {
+    const count = documents.filter(item => item.variant === tag).length;
+    if (report.languageTagCounts[tag] !== count) fail("el conteo de frases admitidas por locale no coincide con el recibo.");
   }
   return {
     documents,

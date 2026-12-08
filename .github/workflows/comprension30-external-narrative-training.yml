@@ -6,6 +6,7 @@ on:
     paths:
       - "2/data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json"
       - "2/scripts/prepare-wikisource-training-corpus.mjs"
+      - "2/tests/wikisource-training-corpus.test.mjs"
       - "2/data/external-training-sources/registry.json"
       - "3/scripts/create-wikisource-sequence-manifest.mjs"
       - "3/scripts/prepare-narrative-neural-external-package.mjs"

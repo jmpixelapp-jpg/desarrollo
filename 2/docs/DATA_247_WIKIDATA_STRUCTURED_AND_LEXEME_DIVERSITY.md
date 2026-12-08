@@ -74,3 +74,11 @@ La ejecución de preentrenamiento [47982868740](https://github.com/jmpixelapp-jp
 - La adquisición Lexemes diversificada [47982346485](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47982346485) seguía ejecutando consultas WDQS.
 
 No se atribuye la mejora de diversidad ni la cobertura regional hasta que los nuevos artefactos pasen su auditoría.
+
+### Segunda regresión en el test y corrección
+
+La ejecución posterior [47983349104](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47983349104) volvió a fallar antes de adquisición: el test BCP-47 contenía expresiones regulares mal escapadas (SyntaxError: Invalid regular expression). Se sustituyeron esas aserciones por comprobaciones literales de las cadenas SPARQL, manteniendo la validación del límite y la ausencia del join de descripciones.
+
+- Correcciones de test: commits `33bb65b784b56b5b3d2c225a60b17552f756ef6a` y `0dd3a27ffa992415a9c66a185571a8aec29420ae`.
+- Nueva ejecución automática de tests y preentrenamiento: se espera el workflow disparado por el último commit.
+- No se considera validada la corrección hasta que la suite completa vuelva a pasar.

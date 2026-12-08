@@ -6,7 +6,7 @@
  */
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdir, readFile, lstat, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, lstat, stat, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, relative, resolve, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable, Transform } from "node:stream";
@@ -100,8 +100,124 @@ export function validateDatasetMetadata(metadata, item) {
   return true;
 }
 
+
+const RETRYABLE_HTTP_STATUSES = new Set([408, 425, 500, 502, 503, 504]);
+const MAX_TRANSIENT_ATTEMPTS = 3;
+
+export async function reserveCommonVoiceQuotaSlot({
+  ledgerPath, lockPath, now = Date.now(), limit = 7,
+  windowMs = 24 * 60 * 60 * 1000,
+  sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
+} = {}) {
+  if (typeof ledgerPath !== "string" || !ledgerPath ||
+      typeof lockPath !== "string" || !lockPath ||
+      !Number.isSafeInteger(now) || !Number.isSafeInteger(limit) || limit < 1 || limit > 7 ||
+      !Number.isSafeInteger(windowMs) || windowMs < 1000 || typeof sleep !== "function") {
+    throw new TypeError("Configuración del límite local MDC inválida.");
+  }
+  await mkdir(dirname(ledgerPath), { recursive: true, mode: 0o700 });
+  let locked = false;
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    try {
+      await mkdir(lockPath, { mode: 0o700 });
+      locked = true;
+      break;
+    } catch (error) {
+      if (error?.code !== "EEXIST") throw error;
+      const lockInfo = await stat(lockPath).catch(() => null);
+      if (!lockInfo || now - lockInfo.mtimeMs > 120_000) {
+        await rm(lockPath, { recursive: true, force: true }).catch(() => {});
+        continue;
+      }
+      await sleep(100);
+    }
+  }
+  if (!locked) throw new Error("No se pudo obtener el bloqueo del registro de cuota MDC; no se inicia otra descarga.");
+  try {
+    let ledger = { schemaVersion: 1, reservations: [] };
+    try {
+      ledger = JSON.parse(await readFile(ledgerPath, "utf8"));
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw new Error("El registro privado de cuota MDC está dañado; se bloquea la descarga por seguridad.");
+    }
+    if (!ledger || ledger.schemaVersion !== 1 || !Array.isArray(ledger.reservations) ||
+        ledger.reservations.some(value => !Number.isSafeInteger(value) || value > now + 60_000)) {
+      throw new Error("El registro privado de cuota MDC no tiene un formato válido; se bloquea la descarga.");
+    }
+    const recent = ledger.reservations.filter(value => value > now - windowMs);
+    if (recent.length >= limit) {
+      throw new Error("Límite local conservador: ya se reservaron siete paquetes Common Voice en las últimas 24 horas. Espera antes de solicitar más; la cuota oficial MDC sigue siendo la autoridad.");
+    }
+    recent.push(now);
+    const next = JSON.stringify({ schemaVersion: 1, reservations: recent }, null, 2) + "\n";
+    const tempPath = ledgerPath + "." + process.pid + "." + now + ".tmp";
+    await writeFile(tempPath, next, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await rename(tempPath, ledgerPath);
+    return Object.freeze({ reserved: recent.length, limit, windowMs });
+  } finally {
+    await rm(lockPath, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+
+function retryDelayMs(response, attempt) {
+  const retryAfter = response?.headers?.get?.("retry-after");
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds >= 0) return Math.min(8_000, seconds * 1000);
+    const date = Date.parse(retryAfter);
+    if (Number.isFinite(date)) return Math.min(8_000, Math.max(0, date - Date.now()));
+  }
+  return Math.min(4_000, 500 * (2 ** (attempt - 1)));
+}
+
+/**
+ * Retries only transient transport failures and gateway/server statuses.
+ * Authentication, payment, terms, quota and other client errors fail fast.
+ * The injected fetch/sleep functions make the retry policy deterministic in tests.
+ */
+export async function fetchWithTransientRetries(url, options = {}, {
+  label = "Solicitud externa",
+  fetchImpl = fetch,
+  sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)),
+  attempts = MAX_TRANSIENT_ATTEMPTS
+} = {}) {
+  const { timeoutMs = 60_000, ...requestOptions } = options;
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30 * 60_000 ||
+      typeof fetchImpl !== "function" || typeof sleep !== "function" ||
+      !Number.isSafeInteger(attempts) || attempts < 1 || attempts > 5) {
+    throw new TypeError("Configuración de reintentos transitorios inválida.");
+  }
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(url, {
+        ...requestOptions,
+        signal: requestOptions.signal ?? AbortSignal.timeout(timeoutMs)
+      });
+      if (response.ok || !RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === attempts) {
+        return response;
+      }
+      await response.body?.cancel?.().catch(() => {});
+      await sleep(retryDelayMs(response, attempt));
+    } catch (error) {
+      lastError = error;
+      const retryable = error instanceof TypeError ||
+        error?.name === "AbortError" || error?.name === "TimeoutError" ||
+        error?.code === "ECONNRESET" || error?.code === "ETIMEDOUT";
+      if (!retryable || attempt === attempts) {
+        const detail = error instanceof Error ? error.message : "fallo de transporte";
+        throw new Error(label + ": " + detail);
+      }
+      await sleep(Math.min(4_000, 500 * (2 ** (attempt - 1))));
+    }
+  }
+  throw new Error(label + ": se agotaron los reintentos transitorios.", { cause: lastError });
+}
+
 async function requestJson(url, options, label) {
-  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(60_000) });
+  const response = await fetchWithTransientRetries(url, { ...options, timeoutMs: 60_000 }, { label });
   if (!response.ok) {
     if (response.status === 401) throw new Error(label + ": API key MDC ausente o inválida.");
     if (response.status === 402) throw new Error(label + ": el dataset requiere pago; no se continuará.");
@@ -112,7 +228,78 @@ async function requestJson(url, options, label) {
   return response.json();
 }
 
-async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes) {
+/**
+ * Retries interrupted archive bodies, not just the initial HTTP response.
+ * Every attempt starts a fresh private .part file and a fresh SHA-256 state.
+ */
+export async function downloadResponseToFileWithRetries(url, {
+  partPath, expectedBytes, maxFileBytes, expectedHash, timeoutMs = 30 * 60_000
+}, {
+  fetchImpl = fetch,
+  sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)),
+  attempts = MAX_TRANSIENT_ATTEMPTS
+} = {}) {
+  if (typeof url !== "string" || !url.startsWith("https://") ||
+      typeof partPath !== "string" || !partPath ||
+      !Number.isSafeInteger(expectedBytes) || expectedBytes < 1 ||
+      !Number.isSafeInteger(maxFileBytes) || maxFileBytes < expectedBytes ||
+      !/^[a-f0-9]{64}$/u.test(expectedHash) ||
+      !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 ||
+      !Number.isSafeInteger(attempts) || attempts < 1 || attempts > 5 ||
+      typeof fetchImpl !== "function" || typeof sleep !== "function") {
+    throw new TypeError("Configuración de descarga por stream inválida.");
+  }
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    await rm(partPath, { force: true }).catch(() => {});
+    let response;
+    try {
+      response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
+      if (RETRYABLE_HTTP_STATUSES.has(response.status)) {
+        await response.body?.cancel?.().catch(() => {});
+        if (attempt === attempts) throw new Error("HTTP transitorio agotó los intentos: " + response.status);
+        await sleep(retryDelayMs(response, attempt));
+        continue;
+      }
+      if (!response.ok || !response.body) {
+        throw new Error("Respuesta de archivo no válida (HTTP " + response.status + ").");
+      }
+      const hash = createHash("sha256");
+      let receivedBytes = 0;
+      const meter = new Transform({
+        transform(chunk, encoding, callback) {
+          receivedBytes += chunk.length;
+          if (receivedBytes > expectedBytes || receivedBytes > maxFileBytes) {
+            callback(new RangeError("La descarga superó el tamaño autorizado."));
+            return;
+          }
+          hash.update(chunk);
+          callback(null, chunk);
+        }
+      });
+      await pipeline(Readable.fromWeb(response.body), meter,
+        createWriteStream(partPath, { flags: "wx", mode: 0o600 }));
+      if (receivedBytes < expectedBytes) {
+        throw Object.assign(new Error("El stream terminó antes del tamaño esperado."), { code: "ETIMEDOUT" });
+      }
+      if (receivedBytes !== expectedBytes) throw new RangeError("La descarga superó el tamaño autorizado.");
+      const actualHash = hash.digest("hex");
+      if (actualHash !== expectedHash) throw new Error("SHA-256 de descarga no coincide.");
+      return Object.freeze({ receivedBytes, actualHash });
+    } catch (error) {
+      await response?.body?.cancel?.().catch(() => {});
+      await rm(partPath, { force: true }).catch(() => {});
+      const retryable = error instanceof TypeError ||
+        error?.name === "AbortError" || error?.name === "TimeoutError" ||
+        error?.code === "ECONNRESET" || error?.code === "ETIMEDOUT" ||
+        RETRYABLE_HTTP_STATUSES.has(response?.status);
+      if (!retryable || attempt === attempts) throw error;
+      await sleep(Math.min(4_000, 500 * (2 ** (attempt - 1))));
+    }
+  }
+  throw new Error("Se agotaron los reintentos de stream.");
+}
+
+async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes, reserveQuota) {
   const metadata = await requestJson(
     API_BASE + "/datasets/" + encodeURIComponent(item.datasetId),
     { headers: { accept: "application/json" } },
@@ -120,6 +307,7 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
   );
   validateDatasetMetadata(metadata, item);
 
+  await reserveQuota();
   const ticket = await requestJson(
     API_BASE + "/datasets/" + encodeURIComponent(item.datasetId) + "/download",
     { method: "POST", headers: { authorization: "Bearer " + apiKey, accept: "application/json", "content-type": "application/json" } },
@@ -165,33 +353,17 @@ async function downloadArchive(item, apiKey, destinationDirectory, maxFileBytes)
   const partInfo = await lstat(partPath).catch(() => null);
   if (finalInfo || partInfo) throw new Error("Ya existe el destino de descarga para " + item.languageTag + "; usa otro --run-id.");
 
-  const response = await fetch(signedUrl, { signal: AbortSignal.timeout(30 * 60_000) });
-  if (!response.ok || !response.body) throw new Error("Descarga firmada falló para " + item.languageTag + " (HTTP " + response.status + ").");
-  const hash = createHash("sha256");
-  let receivedBytes = 0;
-  const meter = new Transform({
-    transform(chunk, encoding, callback) {
-      receivedBytes += chunk.length;
-      if (receivedBytes > expectedBytes || receivedBytes > maxFileBytes) {
-        callback(new RangeError("La descarga superó el tamaño autorizado para " + item.languageTag + "."));
-        return;
-      }
-      hash.update(chunk);
-      callback(null, chunk);
-    }
-  });
   try {
-    await pipeline(Readable.fromWeb(response.body), meter, createWriteStream(partPath, { flags: "wx", mode: 0o600 }));
-    const actualHash = hash.digest("hex");
-    if (receivedBytes !== expectedBytes) throw new Error("Tamaño descargado no coincide para " + item.languageTag + ".");
-    if (actualHash !== expectedHash) throw new Error("SHA-256 de descarga no coincide para " + item.languageTag + ".");
+    const downloaded = await downloadResponseToFileWithRetries(signedUrl.href, {
+      partPath, expectedBytes, maxFileBytes, expectedHash, timeoutMs: 30 * 60_000
+    });
     await rename(partPath, finalPath);
     const receipt = Object.freeze({
       languageTag: item.languageTag,
       datasetId: item.datasetId,
       filename,
-      sizeBytes: receivedBytes,
-      sha256: actualHash,
+      sizeBytes: downloaded.receivedBytes,
+      sha256: downloaded.actualHash,
       license: item.license,
       release: item.release,
       datasetUrl: item.datasetUrl,
@@ -254,7 +426,13 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const results = [];
   let totalBytes = 0;
   for (const item of plan) {
-    const result = await downloadArchive(item, apiKey, resolve(apiRoot, item.languageTag), maxPerFile - totalBytes);
+    const result = await downloadArchive(
+      item, apiKey, resolve(apiRoot, item.languageTag), maxPerFile - totalBytes,
+      () => reserveCommonVoiceQuotaSlot({
+        ledgerPath: resolve(downloadRoot, "cv27", "quota-ledger.json"),
+        lockPath: resolve(downloadRoot, "cv27", "quota-ledger.lock")
+      })
+    );
     totalBytes += result.sizeBytes;
     if (totalBytes > args.maxTotalBytes) throw new RangeError("Se superó el presupuesto total de descarga.");
     results.push(result);

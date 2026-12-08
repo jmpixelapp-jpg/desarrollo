@@ -8,6 +8,7 @@ import {
 } from "../../3/dist/index.js";
 import { rebalanceArea2OriginalWritingSplits } from "../../3/dist/narrative-neural-corpus-supervision.js";
 import { preparePrivateNarrativeArtifactDirectory, resolvePrivateNarrativeCorpusFile } from "../../3/scripts/narrative-neural-private-storage.mjs";
+import { adaptCommonVoicePreparedRecords } from "./neural-character-language-model-corpus-adapter.mjs";
 import {
   trainNeuralCharacterLanguageModel,
   evaluateNeuralCharacterLanguageModel,
@@ -105,6 +106,23 @@ if (tatoebaPreparedPath || tatoebaReportPath) {
   };
 }
 
+let commonVoiceDocuments = [];
+let commonVoiceMetadata = null;
+const commonVoicePreparedPath = process.env.COMPRENSION30_COMMON_VOICE_PREPARED;
+const commonVoiceReportPath = process.env.COMPRENSION30_COMMON_VOICE_REPORT;
+if (commonVoicePreparedPath || commonVoiceReportPath) {
+  if (!commonVoicePreparedPath || !commonVoiceReportPath) {
+    throw new Error("Common Voice requiere el JSONL preparado y su recibo agregado.");
+  }
+  const preparedPath = await resolvePrivateNarrativeCorpusFile(commonVoicePreparedPath, root);
+  const reportPath = await resolvePrivateNarrativeCorpusFile(commonVoiceReportPath, root);
+  const receipt = JSON.parse(await readFile(reportPath, "utf8"));
+  const rows = parseJsonl(await readFile(preparedPath, "utf8"), "Common Voice CC0 preparado");
+  const adapted = adaptCommonVoicePreparedRecords(rows, receipt, TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+  commonVoiceDocuments = adapted.documents;
+  commonVoiceMetadata = adapted.metadata;
+}
+
 let externalExamples = [];
 let externalDocuments = [];
 if (externalPackagePath) {
@@ -125,7 +143,7 @@ if (externalPackagePath) {
     });
   }
 }
-const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...externalDocuments];
+const trainingDocuments = [...ownedTraining, ...tatoebaDocuments, ...commonVoiceDocuments, ...externalDocuments];
 const outputDirectory = await preparePrivateNarrativeArtifactDirectory(artifactDirectory, root);
 function evaluateGroups(modelToEvaluate, documents, keyFor, maxSamples) {
   const groups = new Map();
@@ -225,7 +243,11 @@ const report = {
   projectOriginalTrainingDocuments: ownedTraining.length,
   externalTrainingExamples: externalExamples.length,
   tatoebaTrainingDocuments: tatoebaDocuments.length,
+  commonVoiceTrainingDocuments: commonVoiceDocuments.length,
+  commonVoiceMetadata,
   tatoebaLanguageCount: tatoebaMetadata?.languageCount ?? 0,
+  commonVoiceImportedTags: commonVoiceMetadata?.importedTags ?? [],
+  commonVoiceDatasetCount: commonVoiceMetadata?.datasetCount ?? 0,
   tatoebaDatasetVersion: tatoebaMetadata?.datasetVersion ?? null,
   tatoebaLicense: tatoebaMetadata?.license ?? null,
   tatoebaSourceSha256: tatoebaMetadata?.sourceSha256 ?? null,
@@ -269,7 +291,7 @@ const report = {
   macroEvaluationByLanguage: macroEvaluation(evaluationByLanguage),
   macroEvaluationByVariant: macroEvaluation(evaluationByVariant),
   generationChecks,
-  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; external rights-reviewed data=train-only",
+  dataSplit: "DATA-77 development=train; DATA-77 validation=calibration-only hyperparameter selection; DATA-77 test=held-out evaluation; Tatoeba, Common Voice CC0 and rights-reviewed Wikisource data=train-only",
   humanGold: false,
   productionEligible: false,
   rawTextPublished: false

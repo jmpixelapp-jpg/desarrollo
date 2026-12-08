@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "datasetId": "wikimedia-wikisource",
-  "datasetVersion": "2026-12-08-multilingual-wikisource-29-pages-27-languages",
+  "datasetVersion": "2026-12-08-multilingual-wikisource-32-pages-30-languages",
   "reviewPolicy": "assistant-ai-evidence-review",
   "reviewAssurance": "assistant-ai-reviewed-not-human-or-legal-certification",
   "pages": [
@@ -705,6 +705,78 @@
       },
       "expectedPageId": 59,
       "expectedRevisionId": 260352,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "tr",
+      "languageTag": "tr",
+      "sourceEdition": "tr",
+      "pageTitle": "Aşk-ı Memnu/Bölüm 1",
+      "title": "Aşk-ı Memnu, Bölüm 1 (1900 edition)",
+      "creator": "Halid Ziya Uşaklıgil",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://tr.wikisource.org/wiki/A%C5%9Fk-%C4%B1_Memnu",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "Revisión asistida por IA de la obra y edición exactas: https://tr.wikisource.org/wiki/A%C5%9Fk-%C4%B1_Memnu y su capítulo https://tr.wikisource.org/wiki/A%C5%9Fk-%C4%B1_Memnu/B%C3%B6l%C3%BCm_1. La página identifica la edición de 1900 y a Halid Ziya Uşaklıgil; la ficha biográfica de Wikisource lo identifica como autor turco (1866–1945): https://tr.wikisource.org/wiki/Ki%C5%9Fi:Halid_Ziya_U%C5%9Fakl%C4%B1gil. La edición original antecede ampliamente al fallecimiento del autor. Conforme al art. 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años terminó el 31-12-2015 y la obra está en dominio público en Brasil desde el 01-01-2016. La página del capítulo declara que la transcripción está bajo CC BY-SA; se conserva esta capa de licencia, atribución y compartir-igual por separado de los derechos de la obra. La página informa que el texto es una transcripción de una edición de 1900; es turco histórico/otomano en transcripción latina, no una muestra de turco contemporáneo. Esta evaluación es asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "reviewBasis": "Revisión asistida por IA de la obra y edición exactas: https://tr.wikisource.org/wiki/A%C5%9Fk-%C4%B1_Memnu y su capítulo https://tr.wikisource.org/wiki/A%C5%9Fk-%C4%B1_Memnu/B%C3%B6l%C3%BCm_1. La página identifica la edición de 1900 y a Halid Ziya Uşaklıgil; la ficha biográfica de Wikisource lo identifica como autor turco (1866–1945): https://tr.wikisource.org/wiki/Ki%C5%9Fi:Halid_Ziya_U%C5%9Fakl%C4%B1gil. La edición original antecede ampliamente al fallecimiento del autor. Conforme al art. 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años terminó el 31-12-2015 y la obra está en dominio público en Brasil desde el 01-01-2016. La página del capítulo declara que la transcripción está bajo CC BY-SA; se conserva esta capa de licencia, atribución y compartir-igual por separado de los derechos de la obra. La página informa que el texto es una transcripción de una edición de 1900; es turco histórico/otomano en transcripción latina, no una muestra de turco contemporáneo. Esta evaluación es asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "confidence": "high"
+      },
+      "expectedPageId": 18592,
+      "expectedRevisionId": 152077,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "id",
+      "languageTag": "id",
+      "sourceEdition": "id",
+      "pageTitle": "Azab dan Sengsara/Bab 1",
+      "title": "Azab dan Sengsara, Bab 1 (first published 1920)",
+      "creator": "Merari Siregar",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://id.wikisource.org/wiki/Azab_dan_Sengsara",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "Revisión asistida por IA de la obra y el capítulo exactos: https://id.wikisource.org/wiki/Azab_dan_Sengsara y https://id.wikisource.org/wiki/Azab_dan_Sengsara/Bab_1. La página de autor identifica a Merari Siregar (1896–1941) y registra la primera edición de Azab dan Sengsara en 1920: https://id.wikisource.org/wiki/Pengarang:Merari_Siregar. Conforme al art. 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años terminó el 31-12-2011 y la obra subyacente está en dominio público en Brasil desde el 01-01-2012. La página del capítulo declara la transcripción bajo CC BY-SA 4.0; esta licencia se conserva separadamente de los derechos de la obra. La fuente declara el idioma como Bahasa Indonesia (id); la muestra se registra como id, sin extrapolarla a variantes regionales. La revisión es asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "reviewBasis": "Revisión asistida por IA de la obra y el capítulo exactos: https://id.wikisource.org/wiki/Azab_dan_Sengsara y https://id.wikisource.org/wiki/Azab_dan_Sengsara/Bab_1. La página de autor identifica a Merari Siregar (1896–1941) y registra la primera edición de Azab dan Sengsara en 1920: https://id.wikisource.org/wiki/Pengarang:Merari_Siregar. Conforme al art. 41 de la Ley brasileña 9.610/1998, el plazo patrimonial de 70 años terminó el 31-12-2011 y la obra subyacente está en dominio público en Brasil desde el 01-01-2012. La página del capítulo declara la transcripción bajo CC BY-SA 4.0; esta licencia se conserva separadamente de los derechos de la obra. La fuente declara el idioma como Bahasa Indonesia (id); la muestra se registra como id, sin extrapolarla a variantes regionales. La revisión es asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "confidence": "high"
+      },
+      "expectedPageId": 6930,
+      "expectedRevisionId": 26589,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "ar",
+      "languageTag": "ar",
+      "sourceEdition": "ar",
+      "pageTitle": "حي بن يقظان",
+      "title": "Ḥayy ibn Yaqẓān (Arabic text)",
+      "creator": "Ibn Ṭufayl",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://ar.wikisource.org/wiki/%D8%AD%D9%8A_%D8%A8%D9%86_%D9%8A%D9%82%D8%B8%D8%A7%D9%86",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "Revisión asistida por IA de la obra y transcripción árabe exactas: https://ar.wikisource.org/wiki/%D8%AD%D9%8A_%D8%A8%D9%86_%D9%8A%D9%82%D8%B8%D8%A7%D9%86. La Biblioteca del Congreso de EE. UU. cataloga Hayy ibn Yaqzan como obra de Ibn Ṭufayl (1105–1185) y confirma que el recurso está en árabe: https://www.loc.gov/item/2021666166/. Qatar Digital Library describe un manuscrito árabe creado en 1182 y atribuido a Ibn Ṭufayl (fallecido en 1185): https://www.qdl.qa/archive/81055/vdc_100148048612.0x00000c. La obra subyacente es medieval; conforme al art. 41 de la Ley brasileña 9.610/1998, el plazo de 70 años pos mortem terminó hace siglos y la obra está en dominio público en Brasil. La página exacta de Wikisource declara su capa de transcripción bajo CC BY-SA 4.0; se conserva por separado de los derechos de la obra, con atribución y compartir-igual. No se afirma una edición impresa moderna concreta ni se importan traducciones. La revisión es asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "reviewBasis": "Revisión asistida por IA de la obra y transcripción árabe exactas: https://ar.wikisource.org/wiki/%D8%AD%D9%8A_%D8%A8%D9%86_%D9%8A%D9%82%D8%B8%D8%A7%D9%86. La Biblioteca del Congreso de EE. UU. cataloga Hayy ibn Yaqzan como obra de Ibn Ṭufayl (1105–1185) y confirma que el recurso está en árabe: https://www.loc.gov/item/2021666166/. Qatar Digital Library describe un manuscrito árabe creado en 1182 y atribuido a Ibn Ṭufayl (fallecido en 1185): https://www.qdl.qa/archive/81055/vdc_100148048612.0x00000c. La obra subyacente es medieval; conforme al art. 41 de la Ley brasileña 9.610/1998, el plazo de 70 años pos mortem terminó hace siglos y la obra está en dominio público en Brasil. La página exacta de Wikisource declara su capa de transcripción bajo CC BY-SA 4.0; se conserva por separado de los derechos de la obra, con atribución y compartir-igual. No se afirma una edición impresa moderna concreta ni se importan traducciones. La revisión es asistida por IA, no revisión humana independiente ni certificación jurídica.",
+        "confidence": "high"
+      },
+      "expectedPageId": 1987,
+      "expectedRevisionId": 374590,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]

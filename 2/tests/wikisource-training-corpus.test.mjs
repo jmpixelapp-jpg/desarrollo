@@ -78,6 +78,72 @@ async function manifestFile(root, pages) {
   return path;
 }
 
+test("DATA-206 pins the reviewed Turkish historical chapter and its separate transcription license", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.baseLanguage === "tr" && page.languageTag === "tr");
+  assert.equal(pages.length, 1);
+  const page = pages[0];
+  assert.equal(page.sourceEdition, "tr");
+  assert.equal(page.pageTitle, "Aşk-ı Memnu/Bölüm 1");
+  assert.equal(page.expectedPageId, 18592);
+  assert.equal(page.expectedRevisionId, 152077);
+  assert.equal(page.workLicense, "public-domain");
+  assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(page.rightsReview.status, "approved");
+  assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(page.rightsReview.jurisdiction, "Brazil");
+  assert.match(page.rightsReview.reviewBasis, /turco histórico\/otomano/u);
+  assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
+});
+
+test("DATA-206 pins the Indonesian public-domain chapter and CC BY-SA transcription", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.baseLanguage === "id" && page.languageTag === "id");
+  assert.equal(pages.length, 1);
+  const page = pages[0];
+  assert.equal(page.sourceEdition, "id");
+  assert.equal(page.pageTitle, "Azab dan Sengsara/Bab 1");
+  assert.equal(page.expectedPageId, 6930);
+  assert.equal(page.expectedRevisionId, 26589);
+  assert.equal(page.workLicense, "public-domain");
+  assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(page.rightsReview.status, "approved");
+  assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(page.rightsReview.jurisdiction, "Brazil");
+  assert.match(page.rightsReview.reviewBasis, /Merari Siregar \(1896–1941\)/u);
+  assert.match(page.rightsReview.reviewBasis, /Bahasa Indonesia \(id\)/u);
+  assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
+});
+
+test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  const pages = manifest.pages.filter(page => page.baseLanguage === "ar" && page.languageTag === "ar");
+  assert.equal(pages.length, 1);
+  const page = pages[0];
+  assert.equal(page.sourceEdition, "ar");
+  assert.equal(page.pageTitle, "حي بن يقظان");
+  assert.equal(page.expectedPageId, 1987);
+  assert.equal(page.expectedRevisionId, 374590);
+  assert.equal(page.workLicense, "public-domain");
+  assert.equal(page.expectedTranscriptionLicenseId, "cc-by-sa-4.0");
+  assert.equal(page.rightsReview.status, "approved");
+  assert.equal(page.rightsReview.reviewMethod, "assistant-ai-evidence-review");
+  assert.equal(page.rightsReview.jurisdiction, "Brazil");
+  assert.match(page.rightsReview.reviewBasis, /Ibn Ṭufayl \(1105–1185\)/u);
+  assert.match(page.rightsReview.reviewBasis, /Qatar Digital Library/u);
+  assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
+});
+
+test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  assert.equal(manifest.datasetVersion, "2026-12-08-multilingual-wikisource-32-pages-30-languages");
+  assert.equal(manifest.pages.length, 32);
+  assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 31);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
+  assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
+});
+
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {
   let attempts = 0;
   const response = { status: 200, body: null };

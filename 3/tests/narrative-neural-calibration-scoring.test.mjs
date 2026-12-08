@@ -83,3 +83,23 @@ test("rejects missing or invalid task metrics instead of silently reducing the m
   delete missingF1.byTask.reference.macroF1;
   assert.throws(() => scoreNarrativeNeuralCalibration(missingF1), /reference/u);
 });
+
+
+test("prioritizes positive-class F2 and recall when selecting calibration hyperparameters", () => {
+  const lowRecall = metrics(Array(8).fill(0.9), 0.95, Array(8).fill(0.9), Array(8).fill(0.9));
+  const highRecall = metrics(Array(8).fill(0.65), 0.65, Array(8).fill(0.6), Array(8).fill(0.58));
+  for (const task of NARRATIVE_NEURAL_SEQUENCE_TASKS) {
+    lowRecall.byTask[task].byLabel = {
+      "signal-present": {support: 50, precision: 0.9, recall: 0.1}
+    };
+    highRecall.byTask[task].byLabel = {
+      "signal-present": {support: 50, precision: 0.6, recall: 0.4}
+    };
+  }
+  const low = scoreNarrativeNeuralCalibration(lowRecall);
+  const high = scoreNarrativeNeuralCalibration(highRecall);
+  assert.ok(low.macroTaskAccuracy > high.macroTaskAccuracy);
+  assert.ok(high.macroTaskPositiveRecall > low.macroTaskPositiveRecall);
+  assert.ok(high.macroTaskPositiveF2 > low.macroTaskPositiveF2);
+  assert.ok(compareNarrativeNeuralCalibrationScores(high, low) > 0);
+});

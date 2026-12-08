@@ -134,6 +134,16 @@ test("DATA-206 pins the Arabic medieval work and its CC BY-SA transcription", as
   assert.match(page.rightsReview.reviewBasis, /no revisión humana independiente/u);
 });
 
+test("DATA-206 source snapshot contains all 30 base languages without inferred regional tags", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/source-corpus-intake/wikisource-ai-review-manifest-2026-12-08.json", import.meta.url), "utf8"));
+  assert.equal(manifest.datasetVersion, "2026-12-08-multilingual-wikisource-32-pages-30-languages");
+  assert.equal(manifest.pages.length, 32);
+  assert.equal(new Set(manifest.pages.map(page => page.baseLanguage)).size, 30);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-4.0").length, 31);
+  assert.equal(manifest.pages.filter(page => page.expectedTranscriptionLicenseId === "cc-by-sa-3.0").length, 1);
+  assert.equal(manifest.pages.some(page => page.languageTag !== page.baseLanguage), false);
+});
+
 test("Wikisource transport retries transient fetch errors and exposes host diagnostics", async () => {
   let attempts = 0;
   const response = { status: 200, body: null };

@@ -105,16 +105,19 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-const candidateEpochs=[2,4,6];
+// Spend the same compute budget on longer story context instead of three
+// short-window class-weight experiments. Two candidates get three epochs each;
+// calibration selects the class-weight exponent, never the held-out test.
+const candidateEpochs=[3,3];
+const candidateClassLossWeightExponents=[0.5,1.0];
 const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(training.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
 if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
-const configs=[
-  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:2,learningRate:0.025,seed:3012026},
-  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:4,learningRate:0.025,seed:3012026},
-  {tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:6,learningRate:0.025,seed:3012026}
-];
+const configs=candidateClassLossWeightExponents.map((classLossWeightExponent,index)=>({
+  tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:candidateEpochs[index],learningRate:0.025,
+  seed:3012026,classLossWeightExponent
+}));
 const candidates=[];let selected;
 for(const config of configs){
   const candidate=NarrativeNeuralSequenceEngine.train(training,config);
@@ -134,8 +137,30 @@ if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).l
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const model=engine.exportArtifact();
+const positiveRecallByTask=Object.fromEntries(tasks.map(task=>{
+  const positive=metrics.byTask[task]?.byLabel["signal-present"];
+  const taskMetrics=metrics.byTask[task];
+  const majorityBaselineAccuracy=Math.max(...Object.values(taskMetrics.byLabel).map(item=>item.support))/taskMetrics.examples;
+  return [task,{support:positive?.support??0,predicted:positive?.predicted??0,
+    truePositive:positive?.truePositive??0,recall:positive?.recall??null,
+    modelAccuracy:taskMetrics.accuracy,majorityBaselineAccuracy,
+    accuracyGainVsMajorityBaseline:taskMetrics.accuracy-majorityBaselineAccuracy,
+    macroF1:taskMetrics.macroF1,balancedAccuracy:taskMetrics.balancedAccuracy}];
+}));
+const failedPositiveRecallTasks=tasks.filter(task=>{
+  const item=positiveRecallByTask[task];
+  return item.support>0&&(item.predicted===0||item.truePositive===0||item.recall===0||
+    item.accuracyGainVsMajorityBaseline<=0);
+});
+const positiveRecallQualityGate=Object.freeze({
+  status:failedPositiveRecallTasks.length?"failed":"passed",
+  minimumPositiveRecallExclusive:0,
+  minimumAccuracyGainOverMajorityBaselineExclusive:0,
+  failedTasks:failedPositiveRecallTasks,
+  byTask:positiveRecallByTask
+});
 const report={
-  schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
+  schemaVersion:"2.2.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   sourceRelease:externalExamples.length?"DATA-77-1940 + external-manifest-pinned":"DATA-77-1940",
   externalExamples:externalExamples.length,
@@ -160,7 +185,7 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
@@ -189,6 +214,7 @@ const report={
   humanAuthored:externalExamples.length?null:false,
   humanAuthorshipDisclosure:externalExamples.length?"not-aggregated-across-mixed-sources":"project-original-ai-assisted",
   goldEvaluation:false,productionEligible:false,
+  positiveRecallQualityGate,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
@@ -217,6 +243,12 @@ console.log(JSON.stringify({
   calibrationAccuracyWeakLabels:report.calibrationAccuracyWeakLabels,
   calibrationByTaskWeakLabels:report.calibrationByTaskWeakLabels,
   evaluationAccuracyWeakLabels:report.evaluationAccuracyWeakLabels,
+  positiveRecallQualityGate:report.positiveRecallQualityGate,
   evaluationByTaskWeakLabels:report.evaluationByTaskWeakLabels,
   trainingCoverage:report.trainingCoverage,evaluationCoverage:report.evaluationCoverage
 },null,2));
+if(failedPositiveRecallTasks.length){
+  process.stderr.write("QUALITY GATE FAILED: zero positive true positives or no gain over majority baseline for tasks: "+
+    failedPositiveRecallTasks.join(", ")+". The checkpoint is research-only; improve supervision before acceptance.\\n");
+  process.exitCode=10;
+}

@@ -23,8 +23,9 @@ export interface NarrativeNeuralCalibrationScore {
 
 /**
  * Select checkpoints by class-balanced performance, not raw accuracy.
- * Macro balanced accuracy is primary; macro-F1, macro task accuracy and
- * micro accuracy are deterministic tie-breakers in that order.
+ * The harmonic mean of macro balanced accuracy and macro-F1 is primary;
+ * macro balanced accuracy, macro-F1, macro task accuracy and micro accuracy
+ * are deterministic tie-breakers in that order.
  */
 export function scoreNarrativeNeuralCalibration(
   metrics: NarrativeNeuralCalibrationMetrics

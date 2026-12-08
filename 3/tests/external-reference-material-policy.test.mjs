@@ -62,35 +62,24 @@ test("historic reports are explicitly non-reusable and not valid current evaluat
   }
 });
 
-test("Area 3 legacy external evaluators hard-stop before reading quarantined data", async () => {
+test("COMPRENSIÓN-30 consumes the newly authorized LitBank sample without touching the historical quarantine", async () => {
   const litbank = await read("scripts/evaluate-litbank-sample.mjs");
-  const storySpark = await read("scripts/evaluate-storysparkqa-sample.mjs");
-  const litbankEvaluator = litbank.indexOf("export async function evaluateLitBankSample()");
-  const litbankGuard = litbank.indexOf(
-    'assertExternalCorpusOperationDisabled("LitBank evaluation")', litbankEvaluator
-  );
-  const litbankDataRead = litbank.indexOf('const [text, corefRaw', litbankEvaluator);
-  const storyLoader = storySpark.indexOf("export async function loadStorySparkQaGoldCases()");
-  const storyGuard = storySpark.indexOf(
-    'assertExternalCorpusOperationDisabled("StorySparkQA evaluation")', storyLoader
-  );
-  const storyDataRead = storySpark.indexOf('const csv = await readFile(', storyLoader);
-  assert.ok(litbankEvaluator >= 0 && litbankGuard > litbankEvaluator && litbankGuard < litbankDataRead,
-    "LitBank must fail closed before reading any source file");
-  assert.ok(storyLoader >= 0 && storyGuard > storyLoader && storyGuard < storyDataRead,
-    "StorySparkQA must fail closed before reading any source file");
+  const manifest = JSON.parse(await readFile(path.join(ROOT, "2/data/external-litbank/manifest.json"), "utf8"));
+  assert.doesNotMatch(litbank, /assertExternalCorpusOperationDisabled/u);
+  assert.ok(litbank.includes('readUtf8("chapter-1.txt")'));
+  assert.equal(manifest.datasetLicense.id, "CC-BY-4.0");
+  assert.equal(manifest.datasetLicense.attributionRequired, true);
+  assert.equal(manifest.sourceWork.status, "public-domain-reviewed-for-Brazil-and-US");
+  assert.equal(manifest.permittedUses.evaluation, "permitted; alignment evaluator implemented");
+  assert.equal(manifest.evaluationStatus, "pending-CI-and-task-contract-mapping");
 });
 
-test("Area 3 package scripts block all third-party corpus audit, analysis and evaluation", async () => {
+test("Area 3 enables only the specifically admitted LitBank evaluation route", async () => {
   const pkg = JSON.parse(await read("package.json"));
-  for (const scriptName of [
-    "corpus:public-domain-audit",
-    "corpus:public-domain-analyze",
-    "eval:litbank",
-    "eval:storysparkqa"
-  ]) {
-    assert.match(pkg.scripts[scriptName], /external-corpus-policy-block\.mjs/u, scriptName);
-  }
+  assert.ok(pkg.scripts["eval:litbank"].includes("evaluate-litbank-sample.mjs"));
+  assert.ok(pkg.scripts["eval:storysparkqa"].includes("external-corpus-policy-block.mjs"));
+  assert.ok(pkg.scripts["corpus:public-domain-audit"].includes("external-corpus-policy-block.mjs"));
+  assert.ok(pkg.scripts["corpus:public-domain-analyze"].includes("external-corpus-policy-block.mjs"));
 });
 
 test("standalone Area 3 test runner excludes quarantined source readers and cross-area integration", async () => {

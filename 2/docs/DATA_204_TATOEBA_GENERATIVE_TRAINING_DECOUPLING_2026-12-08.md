@@ -1,7 +1,7 @@
 # DATA-204 — desacoplar entrenamiento generativo CC0 de la admisión Wikisource
 
 **Fecha:** 2026-12-08  
-**Estado:** cambio de workflow publicado en rama PR; validación CI pendiente.
+**Estado:** workflow modificado para ejecutar también en pull request; validación CI pendiente.
 
 ## Problema detectado
 
@@ -9,6 +9,7 @@ El workflow `.github/workflows/comprension30-external-narrative-training.yml` de
 
 ## Corrección implementada
 
+- El workflow se activa también en pull requests hacia `main`, sin requerir secretos.
 - El paso de entrenamiento autoregresivo ahora depende del recibo Tatoeba exitoso, no de la admisión Wikisource.
 - El paquete Wikisource es opcional para el modelo generativo: si supera derechos y preparación, se agrega como texto de entrenamiento; si no, el modelo se entrena con DATA-77 + Tatoeba CC0.
 - La integración RNN de ocho tareas sigue condicionada a un paquete Wikisource admitido, porque Tatoeba son frases sin etiquetas narrativas revisadas; no se inventan etiquetas semánticas para esos ejemplos.

@@ -482,6 +482,33 @@ test("DATA-148 CLI rejects custom output roots and keeps production output priva
   );
 });
 
+test("DATA-148 bloquea antes de red toda obra con revisión de derechos solo asistida por IA", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-ai-quarantine-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec({
+    rightsReview: {
+      status: "approved",
+      reviewMethod: "assistant-ai-evidence-review",
+      jurisdiction: "United States",
+      reviewerReference: "assistant-ai",
+      reviewedAt: "2026-12-08",
+      evidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+      evidenceReference: "AI candidate review",
+      reviewBasis: "Candidate evidence review only; human rights approval remains pending.",
+      confidence: "high"
+    }
+  })]);
+  const { fetchImpl, calls } = createFetch();
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-08", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /aprobación humana independiente/u
+  );
+  assert.equal(calls.length, 0, "AI-only candidate review must be rejected before network access");
+});
+
 test("DATA-148 mantiene las revisiones asistidas por IA en cuarentena y exige revisión humana", () => {
   assert.throws(() => validateRightsReview({
     status: "approved",

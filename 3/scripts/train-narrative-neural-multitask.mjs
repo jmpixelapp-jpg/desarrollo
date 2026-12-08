@@ -110,13 +110,15 @@ if(trainingLanguages.size!==30||trainingVariants.size<30||calibrationLanguages.s
   calibrationVariants.size!==97||evaluationLanguages.size!==30||evaluationVariants.size!==97){
   throw new Error("DATA-77 no acredita cobertura train/calibration/test de 30 idiomas y 97 tags.");
 }
-// Spend the existing compute budget on a small, calibration-selected sweep.
-// Each candidate gets two complete passes; the lower exponents test whether the
-// previous positive-class overprediction came from overly aggressive weighting.
-// Only calibration selects the candidate; the held-out test is never consulted.
-const candidateEpochs=[2,2,2];
+// DATA-206: use short calibration-only candidates, then refit the selected
+// class-weight exponent for two full epochs. Reserving compute for the refit
+// permits a longer 63-token context instead of spending the whole budget on
+// three two-epoch candidates with a 53-token context. The held-out test is
+// never consulted during candidate selection or refitting.
+const candidateEpochs=[1,1,1];
+const finalRefitEpochs=2;
 const candidateClassLossWeightExponents=[0.25,0.5,0.75];
-const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0);
+const totalCandidateEpochs=candidateEpochs.reduce((sum,epochs)=>sum+epochs,0)+finalRefitEpochs;
 const maxTokensByBudget=Math.floor(NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS/(trainingForModel.length*16*(24+16)*totalCandidateEpochs));
 const safeMaxTokens=Math.min(96,maxTokensByBudget);
 if(safeMaxTokens<32)throw new Error("El corpus combinado excede el presupuesto incluso con una ventana de 32 tokens; reducir ejemplos externos por obra.");
@@ -137,6 +139,18 @@ for(const config of configs){
   }
 }
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
+const finalConfig={...selected.config,epochs:finalRefitEpochs};
+const finalUncalibrated=NarrativeNeuralSequenceEngine.train(trainingForModel,finalConfig);
+const finalPreThresholdMetrics=finalUncalibrated.evaluate(calibrationSupported,"calibration");
+const finalCalibrated=finalUncalibrated.calibrateDecisionThresholds(calibrationSupported);
+const finalCalibrationMetrics=finalCalibrated.evaluate(calibrationSupported,"calibration");
+selected={
+  engine:finalCalibrated,
+  metrics:finalCalibrationMetrics,
+  preThresholdMetrics:finalPreThresholdMetrics,
+  calibrationScore:scoreNarrativeNeuralCalibration(finalCalibrationMetrics),
+  config:finalConfig
+};
 const preThresholdCalibrationMetrics=selected.preThresholdMetrics;
 const engine=selected.engine;
 const thresholdFitCalibrationMetrics=selected.metrics;
@@ -193,7 +207,8 @@ const positiveClassSupportByTaskLanguageVariant=Object.fromEntries(tasks.flatMap
   });
 }));
 const calibrationPositiveSupportReadyByTask=Object.fromEntries(tasks.map(task=>[
-  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=5
+  task,calibrationSupported.filter(example=>example.task===task&&example.label==="signal-present").length>=10 &&
+    calibrationSupported.filter(example=>example.task===task&&example.label==="signal-absent").length>=10
 ]));
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
@@ -221,13 +236,13 @@ const report={
   evaluationDocuments:new Set(evaluation.map(x=>x.provenance.workId)).size,
   trainingExamples:trainingForModel.length,trainingExamplesOriginal:training.length,weakEvidenceWindowsAdded:weakEvidenceAugmentation.addedExamples,weakEvidenceWindowsByTask:weakEvidenceAugmentation.byTask,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
-  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
+  trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:trainingForModel.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:trainingForModel.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,finalRefitEpochs,candidateClassLossWeightExponents},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
-  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:5,
+  positiveClassSupportByTask,positiveClassSupportByTaskLanguageVariant,calibrationPositiveSupportReadyByTask,calibrationMinimumPositiveSupport:10,calibrationMinimumNegativeSupport:10,
   calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"macro balanced F1; macro balanced accuracy, macro F1, positive-class F2, positive recall, macro-task accuracy and micro accuracy tie-breakers",
+  hyperparameterSelectionObjective:"three one-epoch class-weight candidates selected only on calibration; selected exponent refit for two epochs; thresholds require at least ten positive and ten negative calibration examples per task",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,

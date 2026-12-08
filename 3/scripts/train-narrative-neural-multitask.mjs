@@ -139,6 +139,24 @@ for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples=
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
+const discriminationByTask = evaluation => Object.fromEntries(tasks.map(task => {
+  const item=evaluation.byTask[task];
+  const positive=item.byLabel["signal-present"];
+  const prevalence=positive.support/item.examples;
+  return [task,{
+    examples:item.examples,
+    positiveSupport:positive.support,
+    positivePrevalence:prevalence,
+    positivePrecision:positive.precision,
+    positiveRecall:positive.recall,
+    positiveF2:positive.precision+positive.recall===0?0:
+      5*positive.precision*positive.recall/(4*positive.precision+positive.recall),
+    precisionLift:positive.precision-prevalence,
+    balancedAccuracy:item.balancedAccuracy
+  }];
+}));
+const calibrationDiscriminationByTask=discriminationByTask(thresholdFitCalibrationMetrics);
+const evaluationDiscriminationByTask=discriminationByTask(metrics);
 const model=engine.exportArtifact();
 const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
   trainingPositive:training.filter(x=>x.task===task&&x.label==="signal-present").length,
@@ -174,7 +192,7 @@ const report={
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
   taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
-  positiveClassSupportByTask,trainingLoss:model.training.finalTrainingLoss,
+  positiveClassSupportByTask,calibrationDiscriminationByTask,evaluationDiscriminationByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
   hyperparameterSelectionObjective:"macro positive-class F2; positive recall, macro balanced F1, balanced accuracy, macro F1, macro-task accuracy and micro accuracy tie-breakers",
@@ -188,7 +206,7 @@ const report={
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,
-  decisionThresholdCalibration:{method:"per-task F2-positive plus macro-F1 and balanced-accuracy threshold search",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
+  decisionThresholdCalibration:{method:"per-task F2-positive maximization; recall, balanced accuracy and macro-F1 tie-breakers",positiveClassFbeta:NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA,split:"calibration-only",
     thresholds:model.decisionThresholds,fitAccuracyWeakLabels:thresholdFitCalibrationMetrics.accuracy,
     fitByTaskWeakLabels:thresholdFitCalibrationMetrics.byTask,fitMetricsAreInSample:true},
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,

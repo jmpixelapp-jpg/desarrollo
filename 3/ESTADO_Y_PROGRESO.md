@@ -1,3 +1,12 @@
+## 2026-12-08 — diagnóstico de discriminación después de F2 primario
+
+- El run DATA-77 `48067948388` pasó la suite completa y completó entrenamiento, calibración, evaluación, verificación de procedencia, publicación del informe agregado y limpieza del checkpoint privado.
+- F2 primario elevó el macro-recall positivo de test a 94,7%, pero el macro-precision positivo quedó en 14,0%. Los resultados por tarea: character 100%/4,9%; memory 79,4%/4,6%; event 95,5%/10,3%; dialogue 100%/12,8%; reference 84,5%/43,7%; temporal 100%/16,4%; causal 100%/6,8%; coherence 97,9%/12,6% (recall/precision). Esto es sobrepredicción, no comprensión.
+- La precisión apenas supera la prevalencia positiva de test en la mayoría de tareas; reference es la única con lift claramente mayor. La calibración también predice casi todo como positivo en memory, dialogue, temporal y causal. El F2 aislado no es criterio suficiente de despliegue.
+- Se añadió al informe diagnóstico por tarea de prevalencia, precisión, recall, F2 y lift de precisión, tanto en calibración como en test. El workflow muestra la tabla para impedir que el recall alto oculte falsos positivos.
+- El corpus de entrenamiento sigue siendo DATA-77 interno: 1.940 documentos, cero ejemplos externos. Solo 104 ejemplos de entrenamiento necesitaron muestreo de 96 tokens y la cobertura media de tokens fue 99,3%; el cuello de botella principal es la escasez/diversidad de positivos y la longitud narrativa, no el truncamiento de la mayoría de ejemplos.
+- **Conclusión técnica:** no hay discriminación positiva suficiente para declarar competencia. Se necesitan narraciones más largas y anotaciones positivas diversas, especialmente memoria (16 train positives) y causalidad (5). El test weak-label no sustituye gold humano.
+
 ## 2026-12-08 — F2 como objetivo primario y soporte positivo por tarea
 
 - El run DATA-77 `48067154376` pasó type-check, suite completa, entrenamiento, verificación de procedencia, publicación del informe agregado y limpieza del checkpoint privado. Seleccionó peso de clase 1,25.

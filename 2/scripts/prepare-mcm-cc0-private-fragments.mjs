@@ -118,6 +118,16 @@ function verifyManifestEntry(entry, work) {
       !String(entry.year_note ?? "").includes(String(work.sourceEditionYear))) {
     throw new Error(`La nota de edición no confirma el año fijado: ${work.workId}`);
   }
+  for (const phrase of work.expectedSourceNoteContains ?? []) {
+    if (!String(entry.source_note ?? "").toLowerCase().includes(String(phrase).toLowerCase())) {
+      throw new Error(`La nota de transcripción no confirma la revisión de capas: ${work.workId}`);
+    }
+  }
+  for (const phrase of work.expectedYearNoteContains ?? []) {
+    if (!String(entry.year_note ?? "").toLowerCase().includes(String(phrase).toLowerCase())) {
+      throw new Error(`La nota de edición/front matter no confirma la exclusión prevista: ${work.workId}`);
+    }
+  }
   if (work.sourcePath.startsWith("books/sw/") || work.sourcePath.startsWith("books/bo/")) {
     throw new Error(`Excepción CC BY de MCM no admisible: ${work.sourcePath}`);
   }

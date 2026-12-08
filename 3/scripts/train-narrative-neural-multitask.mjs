@@ -141,6 +141,47 @@ if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).l
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const model=engine.exportArtifact();
+const externalWorkSummaries=[...new Map(externalExamples.map(example=>[
+  JSON.stringify([example.provenance.sourceId,example.provenance.workId]),
+  {sourceId:example.provenance.sourceId,workId:example.provenance.workId}
+])).values()].map(({sourceId,workId})=>{
+  const group=externalExamples.filter(example=>example.provenance.sourceId===sourceId&&example.provenance.workId===workId);
+  const first=group[0];
+  const sourcePins=[...new Map(group.map(example=>{
+    const platform=example.rightsManifest.rightsLayers.find(layer=>layer.layer==="text")?.platformVerification;
+    return [String(platform?.pageId??"")+":"+String(platform?.revisionId??""),{
+      pageId:platform?.pageId??null,revisionId:platform?.revisionId??null,
+      licenseId:platform?.licenseId??null,evidenceUrl:platform?.evidenceUrl??null
+    }];
+  })).values()];
+  return {
+    sourceId,workId,provider:first.rightsManifest.provider,title:first.rightsManifest.title,
+    authorOrRightsholder:first.rightsManifest.authorOrRightsholder,sourceUrl:first.rightsManifest.sourceUrl,
+    release:first.rightsManifest.release,textLicenseId:first.rightsManifest.textLicenseId,
+    annotationLicenseId:first.rightsManifest.annotationLicenseId,checksumSha256:first.rightsManifest.checksumSha256,
+    sourceRecordCount:new Set(group.map(example=>example.provenance.sourceRecordId).filter(Boolean)).size,
+    sourcePins,attributionRequired:first.rightsManifest.attributionRequired,
+    attributionText:first.rightsManifest.attributionText,
+    attributionTexts:[...new Set(group.map(example=>example.rightsManifest.attributionText).filter(Boolean))],
+    privacyReviewMethod:first.rightsManifest.privacyReview.method,
+    privacyReviewAssurance:first.rightsManifest.privacyReview.assurance??null,
+    privacyReviewConfidence:first.rightsManifest.privacyReview.confidence??null,
+    privacyReviewBasis:first.rightsManifest.privacyReview.reviewBasis??null,
+    rightsLayers:first.rightsManifest.rightsLayers.map(layer=>({
+      layer:layer.layer,licenseId:layer.licenseId,attributionRequired:layer.attributionRequired===true,
+      shareAlikeRequired:layer.shareAlikeRequired===true,evidenceUrl:layer.evidenceUrl??null,
+      rightsReviewEvidenceUrl:layer.rightsReview?.evidenceUrl??null,
+      rightsReviewerType:layer.rightsReview?.reviewerType??null,
+      rightsReviewAssurance:layer.rightsReview?.assurance??null,
+      rightsReviewConfidence:layer.rightsReview?.confidence??null,
+      rightsReviewBasis:layer.rightsReview?.reviewBasis??null,
+      platformEvidenceUrl:layer.platformVerification?.evidenceUrl??null,
+      ownershipEvidenceUrl:layer.ownershipAttestation?.evidenceUrl??null,
+      evidenceVerified:layer.platformVerification?.status==="exact-match"||
+        layer.rightsReview?.status==="approved"||layer.ownershipAttestation?.status==="project-owned"
+    }))
+  };
+});
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
@@ -152,15 +193,7 @@ const report={
   externalExamplesByTask:externalExamples.reduce((counts,x)=>{counts[x.task]=(counts[x.task]??0)+1;return counts;},{}),
   externalExamplesBySplit:externalExamples.reduce((counts,x)=>{counts[x.provenance.split]=(counts[x.provenance.split]??0)+1;return counts;},{}),
   externalEvaluationExamples:externalExamples.filter(x=>x.provenance.split==="test").length,
-  externalSourceManifests:[...new Map(externalExamples.map(x=>[JSON.stringify([x.provenance.sourceId,x.provenance.workId]),{
-    sourceId:x.provenance.sourceId,workId:x.provenance.workId,provider:x.rightsManifest.provider,
-    title:x.rightsManifest.title,authorOrRightsholder:x.rightsManifest.authorOrRightsholder,
-    sourceUrl:x.rightsManifest.sourceUrl,release:x.rightsManifest.release,
-    textLicenseId:x.rightsManifest.textLicenseId,annotationLicenseId:x.rightsManifest.annotationLicenseId,
-    checksumSha256:x.rightsManifest.checksumSha256,attributionRequired:x.rightsManifest.attributionRequired,
-    attributionText:x.rightsManifest.attributionText,privacyReviewMethod:x.rightsManifest.privacyReview.method,
-    annotationMethod:x.annotationProvenance.method
-  }])).values()],
+  externalSourceManifests:externalWorkSummaries,
   externalAdmissionReport,
   documentsRead:docs.length,originalPartitionCounts,trainingSplitStrategy:"variant-stratified-development-validation-v2; final test partition preserved unchanged",
   trainingDocuments:new Set(training.map(x=>x.provenance.workId)).size,calibrationDocuments:new Set(calibration.map(x=>x.provenance.workId)).size,

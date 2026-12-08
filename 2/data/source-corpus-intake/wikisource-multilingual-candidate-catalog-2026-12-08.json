@@ -148,6 +148,24 @@
       "rightsBasisSummary": "Candidate only. The Arabic Wikisource full-text page identifies Kitab al-Bukhala and al-Jahiz; a separate 1905 Wikisource edition record exists for the work. Encyclopaedia Iranica identifies al-Jahiz as 776–868/869. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for final AI rights review. The exact relationship between the full-text transcription and the 1905 edition, plus the separate transcription license, must be checked before acquisition.",
       "chapterOrder": 1,
       "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
+    },
+    {
+      "candidateId": "el-fonissa-1903-chapter-a",
+      "workId": "el-fonissa-1903",
+      "baseLanguage": "el",
+      "languageTag": "el",
+      "sourceEdition": "el",
+      "pageTitle": "Η Φόνισσα/Κεφάλαιο Α",
+      "workTitle": "Η Φόνισσα",
+      "creator": "Αλέξανδρος Παπαδιαμάντης",
+      "publicationYear": 1903,
+      "authorDeathYear": 1911,
+      "sourceWorkEvidenceUrl": "https://el.wikisource.org/wiki/Η_Φόνισσα",
+      "authorEvidenceUrl": "https://www.deutsche-biographie.de/119152703.html",
+      "rightsEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBasisSummary": "Candidate only. Greek Wikisource identifies The Murderess (Η Φόνισσα), its author Alexandros Papadiamantis, and publication year 1903. Deutsche Biographie authority data identifies the author as 1851–1911. Brazil Law 9.610/1998 Article 41 is the jurisdictional basis for final AI rights review. Exact chapter/revision and the separate transcription license must be verified before acquisition.",
+      "chapterOrder": 1,
+      "reviewStatus": "candidate-awaiting-pinned-page-metadata-and-final-ai-rights-review"
     }
   ]
 }

@@ -2,7 +2,7 @@ name: DATA-30 OASST1 private train-split acquisition
 
 on:
   pull_request:
-    types: [opened]
+    types: [opened, synchronize]
     paths:
       - "2/data/external-training-sources/registry.json"
       - "2/scripts/external-training-source-policy.mjs"
@@ -35,6 +35,20 @@ jobs:
         run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
       - name: Download, verify, pair and prepare OASST1 train split
         run: npm --prefix 2 run acquire:oasst1-dataset-training
-      - name: Remove private OASST1 source and prepared rows
+      - name: Train private provisional character n-gram profile from reviewed pairs
+        run: |
+          npm run train:external-language-profiles --prefix 2 -- \
+            --input 2/.private-training-corpus/oasst1-dataset/fdf72ae0827c1cda404aff25b6603abec9e3399b/prepared-instruction-pairs.jsonl \
+            --run-id oasst1-profile-$GITHUB_RUN_ID
+      - name: Publish aggregate-only OASST1 training report
+        uses: actions/upload-artifact@v4
+        with:
+          name: area2-oasst1-profile-training-report-$GITHUB_RUN_ID
+          path: 2/.private-training-corpus/models/oasst1-profile-$GITHUB_RUN_ID/training-report.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove private OASST1 source, pairs and model weights
         if: always()
-        run: rm -rf 2/.private-training-corpus/oasst1-dataset
+        run: |
+          rm -rf 2/.private-training-corpus/oasst1-dataset
+          rm -rf 2/.private-training-corpus/models/oasst1-profile-$GITHUB_RUN_ID

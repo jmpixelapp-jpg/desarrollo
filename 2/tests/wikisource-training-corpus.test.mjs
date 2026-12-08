@@ -149,6 +149,34 @@ function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense =
   return { fetchImpl, calls };
 }
 
+test("DATA-148 retries Wikisource HTTP 429 and continues the pinned acquisition", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-wikisource-retry-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec()]);
+  const base = createFetch();
+  let throttled = false;
+  const fetchImpl = async (url, options) => {
+    if (!throttled) {
+      throttled = true;
+      const parsed = new URL(url);
+      return response(parsed.origin + parsed.pathname, "rate limited", { status: 429, contentType: "text/plain" });
+    }
+    return base.fetchImpl(url, options);
+  };
+  const report = await prepareWikisourceTrainingCorpus({
+    manifestPath,
+    datasetVersion: "2026-12-03",
+    outputRoot: join(root, "private"),
+    catalog,
+    fetchImpl,
+    minCodePoints: 40,
+    delayMs: 0
+  });
+  assert.equal(report.pagesPrepared, 1);
+  assert.equal(throttled, true);
+  assert.equal(base.calls.length, 2);
+});
+
 test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SHA-256", async t => {
   const root = await mkdtemp(join(tmpdir(), "data148-wikisource-"));
   t.after(() => rm(root, { recursive: true, force: true }));

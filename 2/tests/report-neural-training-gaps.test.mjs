@@ -36,8 +36,10 @@ test("builds a privacy-safe exact 30/97 task-label-split gap matrix", () => {
   assert.equal(report.support.completeCells, 1);
   assert.equal(report.support.incompleteCells, report.support.expectedCells - 1);
   assert.equal(report.status, "coverage-gaps-found");
-  assert.equal(report.gaps[0].language, "aa");
-  assert.equal(report.gaps[0].task, "event");
+  const eventGap = report.gaps.find(item => item.language === "aa" && item.variant === "aa" &&
+    item.task === "event" && item.label === "signal-absent" && item.split === "train");
+  assert.ok(eventGap);
+  assert.equal(eventGap.examples, 0);
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.recordIdsIncluded, false);
   assert.equal(report.privacy.sourceUrlsIncluded, false);

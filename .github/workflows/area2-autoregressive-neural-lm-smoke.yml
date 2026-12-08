@@ -45,17 +45,13 @@ jobs:
       - name: Build Folder 3 contracts
         run: npm run build --prefix 3
       - name: Train both autoregressive candidates on DATA-77 only
-        env:
-          COMPRENSION30_PRIVATE_ARTIFACT_DIR: ${{ runner.temp }}/comprension30-neural-char-lm-smoke
         run: |
           mkdir -p "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
           chmod 700 "$RUNNER_TEMP/comprension30-neural-char-lm-smoke"
-          node 2/scripts/train-neural-character-language-model.mjs
+          COMPRENSION30_PRIVATE_ARTIFACT_DIR="$RUNNER_TEMP/comprension30-neural-char-lm-smoke" node 2/scripts/train-neural-character-language-model.mjs
       - name: Verify calibration, held-out evaluation and 30-language generation
-        env:
-          REPORT_PATH: ${{ runner.temp }}/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json
         run: |
-          node --input-type=module <<'NODE'
+          REPORT_PATH="$RUNNER_TEMP/comprension30-neural-char-lm-smoke/comprension30-neural-char-lm-report.json" node --input-type=module <<'NODE'
           import { readFile } from "node:fs/promises";
           const report = JSON.parse(await readFile(process.env.REPORT_PATH, "utf8"));
           if (report.calibrationLocalePairs !== 97 || report.evaluationLocalePairs !== 97 ||

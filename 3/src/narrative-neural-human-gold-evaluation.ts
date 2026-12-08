@@ -88,6 +88,7 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
   invariant(Array.isArray(records) && records.length > 0 && records.length <= 100_000,
     "Se requiere un conjunto gold no vacío y acotado.");
 
+  const trainedLabels = engine.exportArtifact().heads;
   const documentIds = new Set<string>();
   const exampleIds = new Set<string>();
   const annotatorPairs = new Set<string>();
@@ -119,6 +120,9 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       left.independent === true && right.independent === true &&
       canonical(left.label) && canonical(right.label),
       "Las dos anotaciones deben proceder de personas distintas y declararse independientes.");
+    const modelLabels = trainedLabels[record.example.task]?.labels ?? [];
+    invariant(modelLabels.includes(left.label) && modelLabels.includes(right.label),
+      "El gold contiene una clase que no existe en la cabeza entrenada de la tarea.");
     const pair = [left.annotatorId, right.annotatorId].sort().join("\u0000");
     invariant(!annotatorPairs.has(record.documentId + "\u0000" + pair),
       "Par de anotadores duplicado para el mismo documento.");
@@ -142,6 +146,8 @@ export function evaluateNarrativeNeuralAgainstIndependentHumanGold(
       decision.adjudicatorId !== left.annotatorId && decision.adjudicatorId !== right.annotatorId &&
       canonical(decision.decision) && canonical(decision.rationale),
       "La adjudicación debe identificar a una tercera persona y justificar la decisión.");
+    invariant(modelLabels.includes(decision.decision),
+      "La adjudicación selecciona una clase no presente en la cabeza entrenada.");
     invariant(decision.decision === left.label || decision.decision === right.label,
       "La adjudicación debe seleccionar una de las etiquetas anotadas; no puede inventar una clase.");
     accepted.push(Object.freeze({ ...record.example, label: decision.decision }));

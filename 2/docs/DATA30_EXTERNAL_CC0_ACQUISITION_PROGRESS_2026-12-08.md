@@ -123,3 +123,36 @@ La revisión regional también admite `method: assistant-ai-locale-evidence-revi
 El artefacto producido es un **perfil estadístico auxiliar de n-gramas**, no una red neuronal ni comprensión narrativa. Su alta accuracy se limita a identificar idioma entre cinco perfiles con volumen suficiente. No se usa para afirmar cobertura de los 30 idiomas o 97 variantes.
 
 **Acción inmediata:** adquirir más fuentes públicas compatibles y material de mayor volumen para los 15 idiomas de bajo volumen; mantener separados los 20 idiomas presentes y los 5 perfiles entrenados. Tatoeba sigue sin proporcionar etiquetas de personaje, memoria, evento, diálogo, referencia, temporalidad, causalidad o coherencia.
+
+
+## 8. Ruta pública sin claves ni revisores humanos — 2026-12-08
+
+La adquisición narrativa de Área 2 continúa con fuentes públicas y gratuitas, sin solicitar API keys, secretos ni cuentas privadas. La revisión por obra y jurisdicción la realiza el asistente IA, dejando evidencia, razonamiento, confianza y pins exactos; no se etiqueta como revisión humana ni como certificación legal universal.
+
+### Wikisource: seis idiomas adquiridos
+
+[Workflow SUCCESS 47995470558](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47995470558)
+
+- 6 páginas/fragments preparados: `de`, `en`, `es`, `fr`, `it`, `pt`.
+- 6/30 idiomas base y 6/97 tags exactos; 24 idiomas base y 91 tags siguen pendientes.
+- 387.843 bytes de JSONL en staging efímero del runner.
+- Las seis transcripciones se verificaron por la API pública como CC BY-SA 4.0; atribución preservada.
+- Artefacto publicado: informe agregado de 1.533 bytes; no contiene texto, IDs individuales ni hashes individuales.
+- El texto no se incorpora a Git ni a artefactos públicos.
+
+### MASSIVE 1.1: clasificador auxiliar real
+
+[Workflow SUCCESS 47991994065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47991994065), PR #539 integrada.
+
+- 479.109 registros públicos, licencia CC BY 4.0, 29 locales exactos y 28 grupos de idioma base.
+- 333.906 train / 58.957 validation / 86.246 test reservado.
+- MLP v3 de seis épocas: 41,56% accuracy y 36,78% macro-F1 en test; macro-F1 de validation 35,01%.
+- Solo clasificación auxiliar de intención; no son etiquetas narrativas ni comprensión de personajes, memoria, eventos, diálogo, referencias, tiempo, causalidad o coherencia.
+
+### Common Voice y secretos
+
+Common Voice v27/Mozilla Data Collective queda como fuente opcional fuera del camino crítico actual. Su descarga privada no es requisito para DATA-30; no se solicitará `MDC_API_KEY` ni ninguna otra clave. La adquisición pública Wikisource y MASSIVE ya funciona sin secretos.
+
+### Límites y siguiente tramo
+
+La adquisición real todavía no demuestra cobertura de los 30 idiomas ni de las 97 variantes. El siguiente objetivo de Área 2 es ampliar el intake público a los otros 24 idiomas base y 91 tags exactos, mantener real/sintético/derivado separado y no iniciar entrenamiento narrativo con un lote de seis páginas como si fuera cobertura completa.

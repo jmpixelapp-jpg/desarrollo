@@ -121,3 +121,22 @@ Resultados comprobados en los logs del job:
 **Cobertura y límites:** 29/97 tags exactos es cobertura de la fuente MASSIVE, no cobertura completa de las 97 variantes. Dos idiomas base (checo y ucraniano) no están representados por MASSIVE. No se infieren sus datos desde otros locales. Tatoeba CC0 sigue siendo una fuente auxiliar separada y sus 20 idiomas base / cero variantes regionales exactas no se suman como cobertura supervisada de intención.
 
 **Siguiente trabajo:** mejorar el clasificador auxiliar sin consultar test durante el ajuste; medir matriz de confusión y rendimiento por locale/clase; adquirir fuentes PD/CC0 con etiquetas y cobertura complementarias para los idiomas ausentes o débiles; mantener la supervisión de intención separada de la supervisión narrativa. En paralelo, continuar el contrato de alimentación narrativa solo con etiquetas respaldadas por evidencia verificable. Los textos externos y el modelo permanecen en staging/artefactos privados del runner; no versionar el corpus ni los datos de entrenamiento.
+
+
+## MLP v3 — six epochs, class-balanced training and validation-only calibration
+
+**Workflow SUCCESS:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47991994065  
+**Integration:** PR #539 merged into main.
+
+The v3 run reused the public MASSIVE 1.1 CC BY 4.0 acquisition and the same pinned train/validation/test partitions:
+- 479.109 source records prepared; 29 exact locales and 28 base-language groups.
+- 333.906 training examples; 58.957 validation examples; 86.246 held-out test examples.
+- 60 intent classes; six epochs; best checkpoint at epoch 6.
+- Validation macro-F1 reached **35,01%**.
+- Held-out test accuracy: **41,56%**; macro-F1: **36,78%**.
+- Low-support class macro-recall: **29,50%**; macro-F1 across those 28 classes: **30,12%**.
+- The test split was not used to select epochs or the calibration exponent; selection/calibration used validation only.
+
+This is a meaningful improvement over v2 (36,27% test accuracy / 29,88% macro-F1), but remains an **auxiliary intent classifier**, not COMPRENSIÓN-30. No slot head was trained, no narrative heads were supervised, and the run does not establish character, event, dialogue, memory, temporal, causal, reference or coherence comprehension. Coverage remains 29/97 exact locale tags for MASSIVE, not full coverage of the project's 97 variants.
+
+Next work: retain the held-out test as sealed; evaluate confusion by intent and locale; add public PD/CC0 auxiliary sources to address weak classes and uncovered languages; keep intent/slot supervision separate from narrative supervision.

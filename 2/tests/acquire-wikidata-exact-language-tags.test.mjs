@@ -12,7 +12,9 @@ test("Wikidata acquisition queries receive the exact BCP-47 string", async () =>
     };
     await queryTag("pt-BR");
     const sparql = requestedUrl.searchParams.get("query");
-    assert.ok(sparql.includes('VALUES ?tag { "pt-BR" }'));
+    assert.ok(sparql.includes('("pt-BR" AS ?tag)'));
+    assert.ok(sparql.includes("LIMIT 10"));
+    assert.ok(sparql.includes('LANG(?label)) = "pt-br"'));
     assert.doesNotMatch(sparql, /\[object Object\]/u);
   } finally {
     globalThis.fetch = originalFetch;
@@ -53,8 +55,12 @@ test("Wikidata batches exact base and regional tags in one bounded SPARQL reques
     };
     await queryTags(["pt", "pt-BR", "pt-PT"]);
     const sparql = requestedUrl.searchParams.get("query");
-    assert.ok(sparql.includes('VALUES ?tag { "pt" "pt-BR" "pt-PT" }'));
-    assert.ok(sparql.includes("LIMIT 30"));
+    assert.ok(sparql.includes('("pt" AS ?tag)'));
+    assert.ok(sparql.includes('("pt-BR" AS ?tag)'));
+    assert.ok(sparql.includes('("pt-PT" AS ?tag)'));
+    assert.equal((sparql.match(/LIMIT 10/gu)??[]).length,3);
+    assert.equal((sparql.match(/ UNION /gu)??[]).length,2);
+    assert.ok(!sparql.includes("VALUES ?tag"));
     assert.ok(!sparql.includes("schema:description"));
   } finally {
     globalThis.fetch = originalFetch;

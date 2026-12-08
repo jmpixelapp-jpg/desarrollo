@@ -75,7 +75,7 @@ function agreement(task: NarrativeNeuralTask, rows: readonly NarrativeHumanGoldR
 }
 
 export function prepareNarrativeHumanGoldExamples(rows: readonly NarrativeHumanGoldRow[]): NarrativeHumanGoldPreparation {
-  invariant(Array.isArray(rows) && rows.length > 0, "El conjunto gold humano está vacío.");
+  invariant(rows.length > 0, "El conjunto gold humano está vacío.");
   const ids = new Set<string>();
   const accepted: NarrativeNeuralExample[] = [];
   const adjudicated = new Set<string>();
@@ -87,7 +87,7 @@ export function prepareNarrativeHumanGoldExamples(rows: readonly NarrativeHumanG
     ids.add(example.id);
     invariant(example.provenance?.purpose === "evaluation" && example.provenance?.split === "test",
       "El gold humano debe pertenecer exclusivamente al split de evaluación.");
-    invariant(Array.isArray(row.annotations) && row.annotations.length >= 2,
+    invariant(row.annotations && row.annotations.length >= 2,
       "Cada ejemplo gold requiere al menos dos anotaciones humanas independientes.");
     const annotators = new Set<string>();
     for (const item of row.annotations) {

@@ -321,7 +321,8 @@ function buildContinuityContexts(examples: readonly NarrativeNeuralExample[]): {
       priorTextsById.set(example.id, "");
       continue;
     }
-    const chapters = groups.get(example.continuity.continuityId)!;
+    const groupKey = JSON.stringify([example.continuity.continuityId, example.language, example.variant]);
+    const chapters = groups.get(groupKey)!;
     const priorChapters = [...chapters.entries()]
       .filter(([index]) => index < example.continuity!.sequenceIndex)
       .sort(([a], [b]) => a - b)

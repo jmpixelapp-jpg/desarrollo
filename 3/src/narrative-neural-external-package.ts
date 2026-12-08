@@ -85,26 +85,22 @@ const ATTRIBUTION_LICENSES = new Set([
   "CC-BY-3.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0"
 ]);
 const permittedTrainingLicense = (licenseId: string): boolean => {
-  const normalized = licenseId.trim().toUpperCase();
-  const licenseTokens = normalized.split(/[-_\s]+/u);
-  // A reviewer attestation cannot override a license's explicit NC/ND restriction.
-  // Training requires commercial use and processing/adaptation, so known NC/ND
-  // Creative Commons variants remain blocked even if a manifest misstates permissions.
-  const explicitlyRestricted = ["UNKNOWN", "UNVERIFIED", "PROBLEM"].includes(normalized) ||
-    licenseTokens.includes("NC") || licenseTokens.includes("ND") ||
-    licenseTokens.includes("NONCOMMERCIAL") || licenseTokens.includes("NODERIVATIVES");
-  // Other licenses may proceed only after independent per-layer review and
-  // explicit download, storage, processing, training, evaluation and commercial permissions.
-  return normalized.length > 0 && !explicitlyRestricted;
+  const normalized = normalizeLicenseId(licenseId);
+  // DATA-413 is the active admission policy for this training cycle. A complete
+  // manifest or a permissive commercial license cannot widen its allowlist.
+  // CC BY/CC BY-SA, MIT and other licenses remain out until the policy owner
+  // explicitly changes the cycle's admission decision.
+  return normalized === "CC0-1.0" || normalized === "PUBLIC-DOMAIN" ||
+    normalized === "PUBLIC-DOMAIN-MARK-1.0";
 };
 const permittedAnnotationLicense = (licenseId: string): boolean =>
   permittedTrainingLicense(licenseId) || licenseId === "project-owned-internal";
 const excludedProvider = (value: string): boolean => {
   const normalized = value.toLowerCase().replace(/[^a-z0-9]/gu, "");
-  // LitBank is admitted for COMPRENSIÓN-30 only through its exact CC-BY-4.0
-  // per-work manifest; generic providers still need every rights layer reviewed.
+  // Owner policy DATA-405 explicitly excludes these providers regardless of
+  // open-license claims or otherwise complete per-work manifests.
   return normalized.includes("commonvoice") || normalized.includes("mozilla") ||
-    normalized.includes("storysparkqa");
+    normalized.includes("litbank") || normalized.includes("storysparkqa");
 };
 
 /** Valida el texto y, por separado, los derechos de sus etiquetas. */
@@ -140,7 +136,7 @@ export function validateNarrativeNeuralExternalPackage(input: readonly unknown[]
         !permittedTrainingLicense(item.provenance.licenseId) ||
         !permittedTrainingLicense(manifest?.textLicenseId ?? "") ||
         !permittedAnnotationLicense(manifest?.annotationLicenseId ?? "")) {
-      throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente excluida (Common Voice/Mozilla/StorySparkQA).");
+      throw new TypeError("Corpus externo bloqueado: licencia sin verificar o fuente expresamente excluida (Common Voice/Mozilla/LitBank/StorySparkQA).");
     }
     const datePattern = /^\d{4}-\d{2}-\d{2}$/u;
     const https = (value: unknown): value is string => typeof value === "string" && /^https:\/\//u.test(value);
@@ -237,31 +233,6 @@ export function validateNarrativeNeuralRightsReviewedExternalPackage(
     offsets.add(item.continuity.sequenceOffset);
     spans.set(item.text, offsets);
     chapterSpans.set(chapterKey, spans);
-    const isLitBankSource = /litbank/iu.test(item.provenance.sourceId) || /litbank/iu.test(manifest.provider);
-    if (isLitBankSource) {
-      // LitBank is not a generic provider allowlist entry: only the exact
-      // source/work/revision and four reviewed rights layers may pass intake.
-      const exactLitBankIdentity = item.provenance.sourceId === "litbank" &&
-        item.provenance.workId === "litbank-alice-adventures-in-wonderland" &&
-        item.provenance.release === "3e50db0ffc033d7ccbb94f4d88f6b99210328ed8" &&
-        item.language === "en" && item.variant === "en" &&
-        manifest.provider === "LitBank" &&
-        manifest.title === "LitBank annotations and text: Alice's Adventures in Wonderland, chapter 1" &&
-        manifest.authorOrRightsholder === "David Bamman, Sejal Popat, Sheng Shen, Matthew Sims, Jong Ho Park, Olivia Lewke and Anya Mansoor" &&
-        manifest.sourceUrl === "https://github.com/dbamman/litbank/tree/3e50db0ffc033d7ccbb94f4d88f6b99210328ed8" &&
-        manifest.release === item.provenance.release &&
-        manifest.textLicenseId === "CC-BY-4.0" && manifest.annotationLicenseId === "CC-BY-4.0" &&
-        manifest.jurisdiction === "Brazil and United States" &&
-        manifest.attributionRequired === true &&
-        Array.isArray(layers) && layers.length === 4 &&
-        layers.filter(layer => layer.layer === "text" && layer.licenseId === "CC-BY-4.0").length === 1 &&
-        layers.filter(layer => layer.layer === "underlying-work" && layer.licenseId === "PUBLIC-DOMAIN").length === 1 &&
-        layers.filter(layer => layer.layer === "transcription" && layer.licenseId === "CC-BY-4.0").length === 1 &&
-        layers.filter(layer => layer.layer === "annotation" && layer.licenseId === "CC-BY-4.0").length === 1;
-      if (!exactLitBankIdentity) {
-        throw new TypeError("LitBank bloqueado: solo se admite el manifiesto revisado de Alice, capítulo 1, en la revisión fijada.");
-      }
-    }
     if (!allowed(manifest.textLicenseId) || !allowedAnnotation(manifest.annotationLicenseId) ||
         !allowedAnnotation(item.annotationProvenance.licenseId) || manifest.permissions.commercialUse !== true ||
         !Array.isArray(layers) || layers.length === 0) {

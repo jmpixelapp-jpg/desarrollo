@@ -45,7 +45,7 @@ jobs:
           test -f "$COMPRENSION30_SEQUENCE_MANIFEST_PATH"
           mkdir -p "$(dirname "$COMPRENSION30_PRIVATE_ARTIFACT_DIR")"
 
-      - name: Enforce current DATA-413 CC0/public-domain intake before reading source text
+      - name: Enforce current DATA-413 CC0/public-domain intake before processing source text
         shell: bash
         run: |
           node --input-type=module <<'NODE'

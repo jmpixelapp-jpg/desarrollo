@@ -73,7 +73,7 @@ test("rejects a regional tag outside the exact 97-tag target catalog", () => {
   const invalidTargets = { no: ["nn-NO"] };
   assert.throws(() => adaptCommonVoicePreparedRecords(
     [row(1, "Dette er en setning."), row(2, "Her er en annen setning.")],
-    receipt(), invalidTargets
+    receipt(), invalidTargets, verifiedLocales
   ), /locale exacto/u);
 });
 
@@ -82,7 +82,7 @@ test("rejects archive member path traversal", () => {
   bad.sourceFiles = [{ ...sourceFile(), validatedSentencesMember: "../validated_sentences.tsv" }];
   assert.throws(() => adaptCommonVoicePreparedRecords(
     [row(1, "Dette er en setning."), row(2, "Her er en annen setning.")],
-    bad, targets
+    bad, targets, verifiedLocales
   ), /receipt de fuente/u);
 });
 
@@ -91,7 +91,7 @@ test("rejects a source URL that does not bind to the pinned Mozilla dataset ID",
   bad.sourceFiles = [{ ...sourceFile(), datasetUrl: "https://mozilladatacollective.com/datasets/another-id" }];
   assert.throws(() => adaptCommonVoicePreparedRecords(
     [row(1, "Dette er en setning."), row(2, "Her er en annen setning.")],
-    bad, targets
+    bad, targets, verifiedLocales
   ), /receipt de fuente/u);
 });
 

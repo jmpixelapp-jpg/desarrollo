@@ -492,9 +492,12 @@ test("retains repeated identical quotations at distinct offsets in narrative ord
   assert.equal(report.meanContinuityDepth,8.5);
 });
 
-test("conditions the shared recurrent state on exact language and variant tags",()=>{
-  const multilingual=train.map((item,index)=>index===0?{...item,variant:"es-MX"}:item);
-  const model=NarrativeNeuralSequenceEngine.train(multilingual,{
+test("conditions the shared recurrent state on exact language and variant tags with minimum per-task support",()=>{
+  const regional=NARRATIVE_NEURAL_SEQUENCE_TASKS.flatMap(task=>[
+    {...example("mx-"+task+"-a",task,"class-a"),variant:"es-MX"},
+    {...example("mx-"+task+"-b",task,"class-b"),variant:"es-MX"}
+  ]);
+  const model=NarrativeNeuralSequenceEngine.train([...train,...regional],{
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7301
   });
   assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
@@ -503,6 +506,19 @@ test("conditions the shared recurrent state on exact language and variant tags",
   const esEs=model.advanceMemory(text,"es","es-ES");
   const esMx=model.advanceMemory(text,"es","es-MX");
   assert.notDeepEqual(esEs.hiddenState,esMx.hiddenState);
+});
+
+test("abstains on a regional variant with only one example per task",()=>{
+  const sparse=NARRATIVE_NEURAL_SEQUENCE_TASKS.map(task=>({
+    ...example("sparse-mx-"+task,task,"class-a"),variant:"es-MX"
+  }));
+  const model=NarrativeNeuralSequenceEngine.train([...train,...sparse],{
+    allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:1,seed:7302
+  });
+  assert.equal(model.supportsLanguageVariant("es","es-ES"),true);
+  assert.equal(model.supportsLanguageVariant("es","es-MX"),false);
+  assert.equal(selectNarrativeNeuralSequenceEngineForDocument([model],"es","es-MX"),undefined);
+  assert.throws(()=>model.createInitialMemoryState("es","es-MX"),/par idioma\/variante/u);
 });
 
 

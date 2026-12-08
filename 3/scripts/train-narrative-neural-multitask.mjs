@@ -139,9 +139,13 @@ for(const config of configs){
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const engine=selected.engine;
 const calibrationMetrics=selected.metrics;
-const calibrationFullDocumentMetrics=engine.evaluate(calibrationSupported,"calibration",{inferenceMode:"full-document"});
+const fullDocumentThresholdCalibration=engine.calibratePositiveDecisionThresholds(calibrationSupported,{
+  minPositiveSupport:5,inferenceMode:"full-document"
+});
+const fullDocumentEngine=fullDocumentThresholdCalibration.engine;
+const calibrationFullDocumentMetrics=fullDocumentEngine.evaluate(calibrationSupported,"calibration",{inferenceMode:"full-document"});
 const metrics=engine.evaluate(evaluationSupported,"test",inferenceOptions);
-const fullDocumentMetrics=engine.evaluate(evaluationSupported,"test",{inferenceMode:"full-document"});
+const fullDocumentMetrics=fullDocumentEngine.evaluate(evaluationSupported,"test",{inferenceMode:"full-document"});
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
@@ -240,6 +244,7 @@ const report={
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant,positiveThresholdCalibration:x.thresholdCalibration.report})),
   inferencePolicy,
+  fullDocumentThresholdCalibration:fullDocumentThresholdCalibration.report,
   calibrationAccuracyWeakLabels:calibrationMetrics.accuracy,calibrationByTaskWeakLabels:calibrationMetrics.byTask,
   calibrationByTaskFullDocumentWeakLabels:calibrationFullDocumentMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:calibrationMetrics.byTaskLanguageVariant,

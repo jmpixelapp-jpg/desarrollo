@@ -179,21 +179,7 @@ function splitWikisourceNarrativeSpans(text: string, language: string): readonly
     }
   }
   if (sentences.length === 0) return Object.freeze([{ text: text.trim(), offset: 0 }]);
-  const spans: Array<{ text: string; offset: number }> = [];
-  let current = "";
-  let currentOffset = 0;
-  for (const sentence of sentences) {
-    const candidate = current ? current + " " + sentence.text : sentence.text;
-    if (current && Array.from(candidate).length > 720) {
-      spans.push({ text: current, offset: currentOffset });
-      current = sentence.text;
-      currentOffset = sentence.offset;
-    } else {
-      if (!current) currentOffset = sentence.offset;
-      current = candidate;
-    }
-  }
-  if (current) spans.push({ text: current, offset: currentOffset });
+  const spans: Array<{ text: string; offset: number }> = sentences;
   const maximum = 120;
   if (spans.length <= maximum) return Object.freeze(spans);
   const sampled: Array<{ text: string; offset: number }> = [];
@@ -225,8 +211,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
   examples: readonly NarrativeNeuralExternalExample[];
   report: Readonly<Record<string, unknown>>;
 }> {
-  if (!Array.isArray(records) || records.length < 2 || records.length > 10000) {
-    throw new RangeError("Se requieren entre 2 y 10.000 registros Wikisource.");
+  if (!Array.isArray(records) || records.length < 1 || records.length > 10000) {
+    throw new RangeError("Se requieren entre 1 y 10.000 registros Wikisource.");
   }
   const manifest = sequenceManifest as {
     schemaVersion?: string; datasetId?: string; datasetVersion?: string; retrievedAt?: string;
@@ -266,6 +252,8 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
   }
   const ids = new Set<string>();
   const works = new Set<string>();
+  const workSplits = new Map<string, string>();
+  const workSequences = new Map<string, Set<number>>();
   const sourceLanguages = new Set<string>();
   const languageCounts: Record<string, number> = {};
   const taskCounts: Record<string, number> = Object.fromEntries(TASKS.map(task => [task, 0]));
@@ -277,7 +265,7 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
   for (const raw of records) {
     const record = raw as Record<string, any>;
     const assignment = assignments.get(record.sourceRecordId);
-    if (!assignment || assignment.workId !== record.documentId ||
+    if (!assignment ||
         record.datasetId !== WIKISOURCE_DATASET_ID || record.datasetVersion !== manifest.datasetVersion ||
         typeof record.text !== "string" || Array.from(record.text).length < 40 ||
         typeof record.textSha256 !== "string" ||
@@ -301,10 +289,17 @@ export function buildNarrativeExternalExamplesFromArea2Wikisource(
         record.wikisource.reviewedSourcePin.expectedRevisionId !== record.wikisource.revisionId ||
         record.wikisource.reviewedSourcePin.expectedTranscriptionLicenseId !== record.license ||
         !/^cc-by-sa-4\.0$/iu.test(record.license ?? "")) {
-      externalFail("registro fuente sin derechos, checksum, pin de revisión o licencia de transcripción verificable.");
+      externalFail("registro fuente sin revisión de derechos, checksum SHA-256, pin de página o licencia de transcripción verificable.");
     }
-    if (directContactDetailsPresent(record.text)) externalFail("texto bloqueado por posible correo/teléfono directo.");
-    if (ids.has(record.sourceRecordId) || works.has(assignment.workId)) externalFail("sourceRecordId o workId duplicado.");
+    if (directContactDetailsPresent(record.text)) externalFail("texto bloqueado por posible correo o teléfono directo.");
+    if (ids.has(record.sourceRecordId)) externalFail("sourceRecordId duplicado.");
+    const priorSplit = workSplits.get(assignment.workId);
+    if (priorSplit && priorSplit !== assignment.split) externalFail("una misma obra aparece en más de una partición.");
+    workSplits.set(assignment.workId, assignment.split);
+    const sequenceIndexes = workSequences.get(assignment.workId) ?? new Set<number>();
+    if (sequenceIndexes.has(assignment.sequenceIndex)) externalFail("sequenceIndex duplicado dentro de una obra.");
+    sequenceIndexes.add(assignment.sequenceIndex);
+    workSequences.set(assignment.workId, sequenceIndexes);
     const privacy = privacyByWork.get(assignment.workId);
     if (!privacy) externalFail("falta privacyReview para " + assignment.workId + ".");
     ids.add(record.sourceRecordId);

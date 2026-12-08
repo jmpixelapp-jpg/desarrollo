@@ -325,7 +325,7 @@ test("DATA-151 adquiere un tag regional solo con edición y atestación explíci
     delayMs: 0
   });
   assert.equal(report.pagesPrepared, 1);
-  assert.equal(report.regionalVariantCoverage.status, "exact-tag-per-work-human-attestation");
+  assert.equal(report.regionalVariantCoverage.status, "exact-tag-per-work-human-or-assistant-ai-evidence-review");
   assert.deepEqual(report.byTargetTag, { en: 0, "en-US": 1, es: 0 });
   assert.deepEqual(report.regionalVariantCoverage.representedTargetTags, ["en-US"]);
   assert.deepEqual(report.regionalVariantCoverage.missingTargetTags, ["en", "es"]);

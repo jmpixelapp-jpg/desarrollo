@@ -2,7 +2,7 @@
 
 - Se añadieron *Povești* (#62916, Ioan Slavici, rumano, edición de 1908) y *Den engelske Lods* (#12844, Henrik Wergeland, noruego, primera publicación 1844) con fichas oficiales de dominio público estadounidense y URLs UTF-8.
 - La allowlist pasa de 142 a 144 entradas: 10 Gutenberg, 31 Common Voice, 102 archivos CC0/PD y 1 escaneo indonesio. Se amplió el mapa source-specific y las pruebas.
-- El job de verificación de obras individuales debe validar ambos textos en memoria. No se atribuye entrenamiento ni adquisición real hasta que termine.
+- **Adquisición real completada:** workflow #47950165848 SUCCESS; #74475 (pt) 348.122 bytes/321.938 puntos de código, #62916 (ro) 327.302 bytes/275.662 puntos, #12844 (no) 147.011 bytes/125.020 puntos. Derechos, idioma y marcadores verificados; textos no persistidos. Entrenamiento de las tres obras sigue pendiente.
 - Documento: [DATA-187](docs/DATA_187_ROMANIAN_NORWEGIAN_GUTENBERG_INTAKE.md).
 
 ## 2026-12-07 — DATA-185: ampliación de fuente portuguesa en allowlist

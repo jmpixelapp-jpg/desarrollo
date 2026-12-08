@@ -642,6 +642,7 @@ test("corrects class-weighted posteriors before returning narrative predictions"
     allowSyntheticTestData:true,tokenSize:24,hiddenSize:12,maxTokens:32,epochs:2,seed:7409
   });
   const artifact=JSON.parse(JSON.stringify(trained.exportArtifact()));
+  assert.equal(artifact.training.inferencePosteriorCorrection,"subtract-log-class-loss-weight");
   const head=artifact.heads.character;
   const [lowerLabel,higherWeightedLabel]=head.labels;
   head.weights=head.labels.map(()=>new Array(artifact.hiddenSize).fill(0));

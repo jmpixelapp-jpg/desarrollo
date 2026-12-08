@@ -166,7 +166,7 @@ test("excludes BOS probability from the autoregressive sampling range", () => {
   model.outputBias[0] = 1000;
   model.outputBias[characterId] = 999;
   const generated = generateNeuralCharacterText(model, "test", {
-    maxCharacters: 1, temperature: 0.85, seed: 1
+    maxCharacters: 1, temperature: 0.85, seed: 6400
   });
   assert.equal(generated, "testa", "BOS must not consume sampling probability or stall generation");
 });

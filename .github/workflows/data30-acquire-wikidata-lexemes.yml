@@ -36,19 +36,28 @@ jobs:
           const root='2/.private-training-corpus/sources/wikidata-lexemes';
           const manifest=JSON.parse(await readFile(join(root,'WIKIDATA-LEXEMES-CC0-MANIFEST.json'),'utf8'));
           if(manifest.rightsBasis!=='CC0-1.0') throw new Error('Wikidata Lexeme rights basis mismatch');
-          const seen=new Map();
+          const seen=new Map(),actual=new Map();
           for(const split of ['train','dev','test']){
             const raw=await readFile(join(root,split+'.jsonl'),'utf8');
             for(const [i,line] of raw.split(/\r?\n/u).entries()){
               if(!line.trim()) continue;
               const row=JSON.parse(line);
               if(row.task!=='morphology'||row.provenance.rightsBasis!=='CC0-1.0'||row.provenance.split!==split||row.supervision.reviewStatus!=='source-annotated') throw new Error('Invalid CC0 Lexeme row '+split+':'+(i+1));
-              const id=row.provenance.documentId.split(':')[0],prior=seen.get(id);
+              const [id]=row.provenance.documentId.split(':'),prior=seen.get(id);
               if(prior&&prior!==split) throw new Error('Lexeme leakage across splits: '+id);
               seen.set(id,split);
+              const lang=row.sourceLanguageTag;
+              if(!actual.has(lang)) actual.set(lang,{rows:0,lexemes:new Set(),bySplit:{train:new Set(),dev:new Set(),test:new Set()}});
+              const bucket=actual.get(lang);bucket.rows++;bucket.lexemes.add(id);bucket.bySplit[split].add(id);
             }
           }
-          console.log(JSON.stringify({status:'CC0_LEXEME_PROVENANCE_AND_SPLITS_VALID',totals:manifest.totals,completedLanguages:manifest.completedLanguages.length,errors:manifest.errors},null,2));
+          if(manifest.coverageSummary?.requiredBaseLanguages!==30||manifest.coverageSummary?.requiredRegionalVariants!==97||manifest.coverageSummary?.regionalVariantsInferred!==false) throw new Error('30/97 coverage contract missing');
+          for(const [lang,counts] of actual){
+            const recorded=manifest.coverage[lang];
+            if(!recorded||recorded.rows!==counts.rows||recorded.uniqueLexemes!==counts.lexemes.size) throw new Error('Per-language unique lexeme audit mismatch: '+lang);
+            for(const split of ['train','dev','test']) if(recorded.uniqueLexemesBySplit?.[split]!==counts.bySplit[split].size) throw new Error('Per-split unique lexeme audit mismatch: '+lang+'/'+split);
+          }
+          console.log(JSON.stringify({status:'CC0_LEXEME_PROVENANCE_DIVERSITY_AND_SPLITS_VALID',totals:manifest.totals,coverage:manifest.coverageSummary,uniqueLexemesByLanguage:Object.fromEntries([...actual].map(([lang,v])=>[lang,v.lexemes.size])),completedLanguages:manifest.completedLanguages.length,errors:manifest.errors},null,2));
           NODE
       - uses: actions/upload-artifact@v4
         with:

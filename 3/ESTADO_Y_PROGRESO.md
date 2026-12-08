@@ -1,3 +1,11 @@
+## 2026-12-08 — F2 como objetivo primario y soporte positivo por tarea
+
+- El run DATA-77 `48067154376` pasó type-check, suite completa, entrenamiento, verificación de procedencia, publicación del informe agregado y limpieza del checkpoint privado. Seleccionó peso de clase 1,25.
+- La evaluación weak-label de test sigue insuficiente: recall positivo character 24,6%, memory 0%, event 8,2%, dialogue 100%, reference 84,5%, temporal 100%, causal 0%, coherence 97,9%; macro-precision positiva 13,2%. La recuperación aparente en dialogue/temporal/coherence viene con demasiados falsos positivos.
+- Soporte positivo train/calibration/test por tarea: character 50/36/57; memory 16/2/63; event 40/14/134; dialogue 164/109/166; reference 142/50/483; temporal 75/21/213; causal 5/4/88; coherence 34/15/141. Memory y causal no tienen ejemplos positivos de entrenamiento suficientes para generalizar; la calibración pequeña además muestra cambio de distribución frente a test.
+- La calibración por umbral ahora maximiza F2 positivo directamente; recall, exactitud balanceada y macro-F1 solo rompen empates. El score de selección y el informe exponen F2/recall por tarea, además de los soportes positivos de cada partición.
+- La nueva evaluación confirma que ajustar umbrales no sustituye la falta de ejemplos positivos diversos. No se declaran comprensión ni competencia; se requiere supervisión humana independiente y más evidencia real por tarea.
+
 ## 2026-12-08 — selección de checkpoints con F2 positivo y baseline real
 
 - La ejecución DATA-77 del run `48066489828` completó entrenamiento, calibración y test con 1.940 documentos de proyecto, 3.656 ejemplos train, 1.496 calibration, 10.368 test y cero ejemplos externos. La cobertura del conjunto de evaluación fue 30/30 idiomas y 97/97 tags; esto es cobertura, no competencia.

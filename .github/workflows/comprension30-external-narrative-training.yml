@@ -1,4 +1,4 @@
-name: COMPRENSIÓN-30 assistant-reviewed Wikisource narrative training
+name: COMPRENSIÓN-30 Wikisource CC0/PD rights gate
 
 on:
   push:
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   acquire-admit-train:
-    name: Admit CC0/PD Wikisource and train eight narrative heads
+    name: Verify per-work CC0/PD eligibility; acquire and train only if every rights gate passes
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

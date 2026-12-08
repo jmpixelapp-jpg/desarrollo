@@ -140,6 +140,12 @@ if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).l
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
 const model=engine.exportArtifact();
+const positiveClassSupportByTask=Object.fromEntries(tasks.map(task=>[task,{
+  trainingPositive:training.filter(x=>x.task===task&&x.label==="signal-present").length,
+  trainingNegative:training.filter(x=>x.task===task&&x.label==="signal-absent").length,
+  calibrationPositive:calibrationSupported.filter(x=>x.task===task&&x.label==="signal-present").length,
+  evaluationPositive:evaluationSupported.filter(x=>x.task===task&&x.label==="signal-present").length
+}]));
 const report={
   schemaVersion:"2.1.0",model:model.architecture,modelVersion:model.version,
   sourceDataset:externalExamples.length?"DATA-77 + AREA2-ADMITTED-EXTERNAL-NARRATIVE":"AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
@@ -167,13 +173,18 @@ const report={
   trainingExamples:training.length,calibrationExamples:calibration.length,evaluationExamples:evaluation.length,
   calibrationScoredExamples:calibrationSupported.length,evaluationScoredExamples:evaluationSupported.length,
   trainingComputeBudget:{maxOperations:NARRATIVE_NEURAL_MAX_TRAINING_OPERATIONS,selectedModelOperations:training.length*selected.config.maxTokens*selected.config.hiddenSize*(selected.config.tokenSize+selected.config.hiddenSize)*selected.config.epochs,hyperparameterSelectionOperations:training.length*selected.config.maxTokens*16*(24+16)*totalCandidateEpochs,maxTokens:selected.config.maxTokens,candidateEpochs,candidateClassLossWeightExponents},
-  taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,trainingLoss:model.training.finalTrainingLoss,
+  taskCounts:model.training.taskCounts,taskLabelCounts:model.training.labelCounts,
+  positiveClassSupportByTask,trainingLoss:model.training.finalTrainingLoss,
   trainingAccuracyWeakLabels:model.training.trainingAccuracy,trainingAccuracyByTaskWeakLabels:model.training.trainingAccuracyByTask,
   selectedHyperparameters:selected.config,
-  hyperparameterSelectionObjective:"harmonic-mean-macro-balanced-accuracy-and-macro-F1; balanced-accuracy, macro-F1, macro-task-accuracy and micro-accuracy tie-breakers",
+  hyperparameterSelectionObjective:"macro positive-class F2; positive recall, macro balanced F1, balanced accuracy, macro F1, macro-task accuracy and micro accuracy tie-breakers",
   classLossWeighting:{exponent:model.training.classLossWeightExponent,maxRatio:model.training.classLossWeightMaxRatio,weights:model.training.classLossWeights},
   selectedCalibrationScore:selected.calibrationScore,
-  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),
+  hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,
+    calibrationMacroTaskPositiveF2:x.calibrationScore.macroTaskPositiveF2,
+    calibrationMacroTaskPositiveRecall:x.calibrationScore.macroTaskPositiveRecall,
+    calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,
+    calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant})),
   calibrationAccuracyWeakLabels:preThresholdCalibrationMetrics.accuracy,
   calibrationByTaskWeakLabels:preThresholdCalibrationMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:preThresholdCalibrationMetrics.byTaskLanguageVariant,

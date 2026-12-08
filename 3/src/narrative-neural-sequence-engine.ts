@@ -41,7 +41,7 @@ export function selectNarrativeNeuralRecallAwareThreshold(
   if (positives === 0 || negatives === 0) return 0.5;
 
   const betaSquared = NARRATIVE_NEURAL_CALIBRATION_POSITIVE_F_BETA ** 2;
-  let bestThreshold = 0.5, bestScore = -1, bestRecall = -1, bestBalanced = -1;
+  let bestThreshold = 0.5, bestScore = -1, bestRecall = -1, bestBalanced = -1, bestMacroF1 = -1;
   for (let step = 1; step <= 99; step += 1) {
     const threshold = step / 100;
     let tp = 0, fp = 0, tn = 0, fn = 0;
@@ -65,18 +65,23 @@ export function selectNarrativeNeuralRecallAwareThreshold(
         (betaSquared * precisionPositive + recallPositive) : 0;
     const macroF1 = (f1Positive + f1Negative) / 2;
     const balancedAccuracy = (recallPositive + recallNegative) / 2;
-    const score = f2Positive + macroF1 + balancedAccuracy;
+    const score = f2Positive;
     if (score > bestScore + 1e-12 ||
         (Math.abs(score - bestScore) <= 1e-12 && recallPositive > bestRecall + 1e-12) ||
         (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
           balancedAccuracy > bestBalanced + 1e-12) ||
         (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
           Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
+          macroF1 > bestMacroF1 + 1e-12) ||
+        (Math.abs(score - bestScore) <= 1e-12 && Math.abs(recallPositive - bestRecall) <= 1e-12 &&
+          Math.abs(balancedAccuracy - bestBalanced) <= 1e-12 &&
+          Math.abs(macroF1 - bestMacroF1) <= 1e-12 &&
           Math.abs(threshold - 0.5) < Math.abs(bestThreshold - 0.5))) {
       bestThreshold = threshold;
       bestScore = score;
       bestRecall = recallPositive;
       bestBalanced = balancedAccuracy;
+      bestMacroF1 = macroF1;
     }
   }
   return bestThreshold;

@@ -131,6 +131,10 @@ jobs:
           const report = JSON.parse(await readFile(process.env.RUNNER_TEMP + "/comprension30-private-artifacts/comprension30-neural-training-report.json", "utf8"));
           if (report.externalExamples <= 0 || report.externalSourceCount !== 1 || report.externalWorkCount !== 3 || report.externalEvaluationExamples !== 0 || report.externalSourceManifests?.length !== 3) throw new Error("External train-only source accounting is inconsistent");
           if (report.externalExamplesBySplit?.train !== report.externalExamples || (report.externalExamplesBySplit?.calibration ?? 0) !== 0 || (report.externalExamplesBySplit?.test ?? 0) !== 0) throw new Error("External works must remain train-only.");
+          if (!Number.isFinite(report.selectedCalibrationScore?.macroPositiveF2) ||
+              report.selectedCalibrationScore.positiveRecallTaskCount < 1) throw new Error("Missing positive-F2 checkpoint-selection evidence.");
+          console.log("Selected macro-positive-F2=" + report.selectedCalibrationScore.macroPositiveF2 +
+            " supported tasks=" + report.selectedCalibrationScore.positiveRecallTaskCount);
           if (report.goldEvaluation !== false || report.productionEligible !== false) throw new Error("Weak-label external training must not claim gold or production readiness");
           if (report.externalSourceManifests.reduce((sum,source)=>sum+source.sourceRecordCount,0) !== 5) throw new Error("The three work manifests must account for all five source page fragments.");
           if (!report.externalSourceManifests.every(source =>

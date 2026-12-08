@@ -172,7 +172,7 @@ function tokenizeComplete(text: string, locale = "und"): string[] {
       .filter(part => part.trim().length > 0);
   } catch {
     // Deterministic fallback when a BCP-47 locale is unavailable.
-    return normalized.match(/[\\p{L}\\p{M}\\p{N}]+|[^\\s]/gu) ?? [];
+    return normalized.match(/[\p{L}\p{M}\p{N}]+|[^\s]/gu) ?? [];
   }
 }
 function tokenize(text: string, maxTokens: number, locale = "und"): string[] {

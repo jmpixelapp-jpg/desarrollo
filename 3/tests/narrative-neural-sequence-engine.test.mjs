@@ -64,6 +64,11 @@ test("evaluates holdout by task, language and variant without reusing training w
   assert.equal(metrics.examples,16);
   assert.equal(metrics.byTask.event.examples,2);
   assert.equal(metrics.byLanguageVariant["es/es-ES"].examples,16);
+  assert.equal(metrics.byTaskLanguageVariant["event/es/es-ES"].examples,2);
+  assert.ok(Number.isFinite(metrics.byTaskLanguageVariant["event/es/es-ES"].macroF1));
+  assert.ok(Number.isFinite(metrics.byTaskLanguageVariant["event/es/es-ES"].balancedAccuracy));
+  assert.equal(metrics.byTaskLanguageVariant["event/es/es-ES"].byLabel["class-a"].support+
+    metrics.byTaskLanguageVariant["event/es/es-ES"].byLabel["class-b"].support,2);
 });
 
 test("evaluates long holdout documents through the same recurrent memory path used at inference",()=>{

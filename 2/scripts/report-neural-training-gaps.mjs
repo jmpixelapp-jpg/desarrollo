@@ -6,6 +6,7 @@
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { validateNeuralFeedCatalog } from "./validate-neural-training-feed.mjs";
 
 export const REQUIRED_TASKS = Object.freeze([
@@ -137,4 +138,4 @@ async function main() {
     sourceTextIncluded: false
   }, null, 2) + "\n");
 }
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) await main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

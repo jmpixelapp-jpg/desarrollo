@@ -186,6 +186,10 @@ test("acepta CC-BY en Common Corpus solo con atribución completa y coherente", 
     ]);
 
     const registry = JSON.parse(await readFile(DEFAULT_EXTERNAL_REGISTRY, "utf8"));
+    // Test-only registry fixture: model the source-specific approved state so
+    // this test isolates attribution validation, not today's Pleias acquisition hold.
+    registry.sources.find(source => source.datasetId === "pleias-common-corpus").status =
+      "approved-with-row-level-license-filter";
     const registryPath = join(folder, "registry.json");
     await writeFile(registryPath, JSON.stringify(registry), "utf8");
 

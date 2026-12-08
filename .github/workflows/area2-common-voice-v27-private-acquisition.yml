@@ -7,7 +7,7 @@ on:
         description: "Exact registered tags; maximum seven datasets per day"
         required: true
         type: string
-        default: "he,ko,da,vi,hi"
+        default: "el,id,ko,ro,hi,vi,he"
       run_id:
         description: "Private output run identifier"
         required: true

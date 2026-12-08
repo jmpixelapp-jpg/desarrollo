@@ -93,7 +93,9 @@ test("admits separately reviewed commercial licenses and blocks incompatible per
   requireAttribution(restricted,0,"Attribution metadata for "+licenseId);
   assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([restricted]),/Corpus externo bloqueado/u);
  }
- for (const [id,provider] of [["mozilla","Mozilla Common Voice"],["litbank","LitBank"],["storyspark","StorySparkQA"]]) {
+ const litbank=item("litbank");litbank.provenance.sourceId="litbank";litbank.rightsManifest.provider="LitBank";
+ assert.equal(validateNarrativeNeuralRightsReviewedExternalPackage([litbank]).length,1);
+ for (const [id,provider] of [["mozilla","Mozilla Common Voice"],["storyspark","StorySparkQA"]]) {
   const excluded=item(id);excluded.provenance.sourceId=id;excluded.rightsManifest.provider=provider;
   assert.throws(()=>validateNarrativeNeuralRightsReviewedExternalPackage([excluded]),/fuente.*excluida|Common Voice\/Mozilla.*excluidos/u);
  }

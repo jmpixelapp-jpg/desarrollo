@@ -103,7 +103,7 @@ export function buildNarrativeExternalExamplesFromReviewedFragments(records,mani
   for(const record of records) {
     const assignment=assignments.get(record.sourceRecordId);validateRecord(record,assignment,manifest);
     const review=privacy.get(assignment.workId),baseLayers=record.rightsManifest.rightsLayers;
-    const rightsManifest={...record.rightsManifest,provider:record.rightsManifest.provider,sourceUrl:record.sourceUrl,
+    const rightsManifest={...record.rightsManifest,provider:record.rightsManifest.provider,title:record.title,\n      authorOrRightsholder:record.creator,sourceUrl:record.sourceUrl,
       release:record.release,retrievedAt:manifest.retrievedAt,checksumSha256:record.textSha256,
       textLicenseId:record.licenseId,annotationLicenseId:"project-owned-internal",
       privacyReview:{status:"approved",reviewerReference:review.reviewerReference,reviewedAt:date(review.reviewedAt),

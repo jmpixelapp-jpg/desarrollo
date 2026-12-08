@@ -32,21 +32,21 @@ export async function queryTags(tags){
  const values=tags.map(tag=>'"'+tag+'"').join(" ");
  const query='SELECT ?tag ?item ?label WHERE { VALUES ?tag { '+values+' } ?item rdfs:label ?label . FILTER(LCASE(LANG(?label)) = LCASE(STR(?tag))) } LIMIT '+(tags.length*MAX_LABELS_PER_EXACT_TAG);
  const url=ENDPOINT+"?query="+encodeURIComponent(query)+"&format=json";
- for(let attempt=0;attempt<4;attempt++){
+ for(let attempt=0;attempt<3;attempt++){
   let response;
   try{
-   response=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":USER_AGENT},signal:AbortSignal.timeout(30_000)});
+   response=await fetch(url,{headers:{accept:"application/sparql-results+json","user-agent":USER_AGENT},signal:AbortSignal.timeout(20_000)});
   }catch(error){
-   if(attempt===3)throw error;
-   await sleep(Math.min(30_000,2500*(attempt+1)*(attempt+1)));continue;
+   if(attempt===2)throw error;
+   await sleep(2500*(attempt+1));continue;
   }
   if(response.ok)return await response.json();
   const detail=(await response.text()).slice(0,300);
-  if(![408,425,429,500,502,503,504,509].includes(response.status)||attempt===3){
+  if(![408,425,429,500,502,503,504,509].includes(response.status)||attempt===2){
    fail("SPARQL HTTP "+response.status+" para "+tags.join(", ")+": "+detail);
   }
   const retry=Number(response.headers.get("retry-after"));
-  await sleep(Number.isFinite(retry)&&retry>0?Math.min(30_000,retry*1000):Math.min(30_000,2500*(attempt+1)*(attempt+1)));
+  await sleep(Number.isFinite(retry)&&retry>0?Math.min(15_000,retry*1000):2500*(attempt+1));
  }
  fail("se agotaron los reintentos para "+tags.join(", "));
 }

@@ -42,6 +42,25 @@ export const LOCALE_TO_TARGET = Object.freeze({
   "vi-VN": ["vi","vi-VN"]
 });
 const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus/massive-1.1");
+const SOURCE_REGISTRY_PATH = resolve(HERE, "../data/external-training-sources/registry.json");
+async function validateRegisteredSource() {
+  const info = await lstat(SOURCE_REGISTRY_PATH);
+  invariant(!info.isSymbolicLink() && info.isFile() && info.size > 0 && info.size <= 8 * 1024 * 1024,
+    "el registro de fuentes no es un archivo regular válido.");
+  const registry = JSON.parse(await readFile(SOURCE_REGISTRY_PATH, "utf8"));
+  const source = registry?.sources?.find(item => item?.datasetId === "amazon-massive");
+  invariant(registry?.schemaVersion === "1.0.0" && registry?.registryId === "AREA2-EXTERNAL-TRAINING-SOURCES" &&
+    source?.status === "approved-auxiliary-with-attribution" &&
+    source?.license === MASSIVE_LICENSE && source?.pinnedRelease === MASSIVE_VERSION &&
+    source?.downloadUrl === MASSIVE_URL && source?.targetExactTagCount === 29 &&
+    source?.targetBaseLanguages === 28 && source?.data30InventoryEffect === "none" &&
+    source?.productRuntimeIntake === false &&
+    Array.isArray(source?.exactLocaleTags) &&
+    source.exactLocaleTags.length === Object.keys(LOCALE_TO_TARGET).length &&
+    source.exactLocaleTags.every(tag => Object.hasOwn(LOCALE_TO_TARGET, tag)),
+    "la fuente MASSIVE no está registrada o su política de uso cambió.");
+  return source;
+}
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const within = (root, path) => {
   const rel = relative(root, path);
@@ -152,6 +171,8 @@ async function processLocaleFile(filePath, locale, writer, counts) {
 export async function acquireMassive11({ fetchImpl = fetch, outputRoot = PRIVATE_ROOT } = {}) {
   invariant(fetchImpl === fetch, "la descarga MASSIVE requiere fetch HTTPS nativo para aplicar el control de origen.");
   validateMassiveLocaleMap();
+  const registeredSource = await validateRegisteredSource();
+  invariant(registeredSource.attribution === MASSIVE_ATTRIBUTION, "la atribución registrada no coincide con la requerida.");
   const tempRoot = await mkdtemp(join(tmpdir(), "data30-massive-"));
   const archive = join(tempRoot, "massive-1.1.tar.gz");
   const extracted = join(tempRoot, "extract");

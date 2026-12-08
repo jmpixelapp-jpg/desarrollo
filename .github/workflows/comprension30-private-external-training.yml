@@ -52,10 +52,10 @@ jobs:
           import { readFile } from "node:fs/promises";
           const path = process.env.COMPRENSION30_AREA2_FRAGMENTS_JSONL_PATH;
           const raw = await readFile(path, "utf8");
-          const lines = raw.split(/\\r?\\n/u).filter(line => line.trim());
+          const lines = raw.split(/\r?\n/u).filter(line => line.trim());
           if (!lines.length) throw new Error("DATA-413 intake is empty.");
           const allowed = new Set(["CC0-1.0", "PUBLIC-DOMAIN", "PUBLIC-DOMAIN-MARK-1.0"]);
-          const normalize = value => String(value ?? "").trim().toUpperCase().replace(/[\\s_]+/gu, "-");
+          const normalize = value => String(value ?? "").trim().toUpperCase().replace(/[\s_]+/gu, "-");
           const excluded = value => /common.?voice|mozilla|lit.?bank|story.?spark.?qa/iu.test(String(value ?? ""));
           const requiredPermissions = ["download", "storage", "processing", "training", "evaluation", "commercialUse"];
           let count = 0;

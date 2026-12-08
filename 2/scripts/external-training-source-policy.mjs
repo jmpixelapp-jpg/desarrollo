@@ -98,8 +98,10 @@ export function assertArea2ExternalDatasetAllowed(datasetId, operation = "traini
         source.pinnedTrainFileBytes !== 14245767 ||
         source.pinnedTrainFileSha256 !== "b0e38250e7428ae44e4738473ef6ad7862d6151c2c7cdea49419ade8664404e4" ||
         source.importSplit !== "train" ||
+        source.expectedTrainArticles !== 3798 ||
         source.expectedTrainQuestions !== 27142 ||
         source.expectedAnswerableQuestions !== 19654 ||
+        source.expectedUnanswerableQuestions !== 7488 ||
         !Array.isArray(source.excludedFields) ||
         !["context", "paragraphs.qas.id", "paragraphs.qas.wrong_answers", "validation", "test"].every(field => source.excludedFields.includes(field))) {
       throw new Error("HeQ source-specific pin, CC-BY-4.0 license, train split or projection exclusions are incomplete.");
@@ -187,7 +189,7 @@ export function assertArea2HeqPreparedRecords(records) {
         record.annotationType !== "heq-answerable-reading-comprehension" ||
         !allowedQuality.has(record.reviewStatus) ||
         !["Wikipedia", "Geektime"].includes(record.collection) ||
-        record.attributionRequired !== true || !record.attribution ||
+        record.sourceUrl !== expectedUrl || record.attributionRequired !== true || !record.attribution ||
         record.attribution.license !== "cc-by-4.0" ||
         typeof record.attribution.creator !== "string" || !record.attribution.creator.trim() ||
         typeof record.attribution.title !== "string" || !record.attribution.title.trim() ||

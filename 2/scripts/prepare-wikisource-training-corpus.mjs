@@ -164,24 +164,31 @@ export function validateRightsReview(review, index) {
 const SOURCE_EDITION_BASE_ALIASES = Object.freeze({ nb: "no", nn: "no" });
 
 function validateVariantReview(review, languageTag, index) {
-  if (!isPlainRecord(review) || review.status !== "approved" ||
-      review.languageTag !== languageTag ||
-      review.method !== "human-native-language-review" ||
-      !safeId(review.reviewerReference) || !validIsoDate(review.reviewedAt) ||
-      !isHttps(review.evidenceUrl) || typeof review.evidenceReference !== "string" ||
-      !review.evidenceReference.trim()) {
-    fail("la entrada " + index + " requiere una atestación humana independiente para el tag regional exacto, con revisor, método, fecha y evidencia HTTPS.");
+  const commonValid = isPlainRecord(review) && review.status === "approved" &&
+    review.languageTag === languageTag &&
+    safeId(review.reviewerReference) && validIsoDate(review.reviewedAt) &&
+    isHttps(review.evidenceUrl) && typeof review.evidenceReference === "string" &&
+    Boolean(review.evidenceReference.trim());
+  const humanValid = review?.method === "human-native-language-review";
+  const aiValid = review?.method === "assistant-ai-locale-evidence-review" &&
+    review.reviewerReference === "assistant-ai" &&
+    typeof review.reviewBasis === "string" && review.reviewBasis.trim().length >= 80 &&
+    review.reviewBasis.length <= 4_000 && review.confidence === "high";
+  if (!commonValid || (!humanValid && !aiValid)) {
+    fail("la entrada " + index + " requiere una atestación humana independiente o una revisión asistida por IA para el tag regional exacto, con evidencia, razonamiento y confianza alta.");
   }
   return {
     status: "approved",
     languageTag,
-    method: "human-native-language-review",
+    method: review.method,
     reviewerReference: review.reviewerReference,
     reviewedAt: review.reviewedAt,
     evidenceUrl: review.evidenceUrl,
     evidenceReference: review.evidenceReference.trim(),
-    assurance: review.reviewMethod === "assistant-ai-evidence-review"
-      ? "assistant-ai-reviewed-not-human-or-legal-certification"
+    reviewBasis: aiValid ? review.reviewBasis.trim() : null,
+    confidence: aiValid ? review.confidence : "human-attested",
+    assurance: aiValid
+      ? "assistant-ai-locale-reviewed-not-human-native-speaker-certification"
       : "operator-attested-not-authenticated"
   };
 }

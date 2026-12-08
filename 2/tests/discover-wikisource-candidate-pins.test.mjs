@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   buildWikisourceBareMetadataUrl,
   discoverWikisourceCandidatePins,
@@ -48,6 +49,15 @@ function bare(overrides = {}) {
     ...overrides
   };
 }
+
+test("the committed discovery queue contains only pending candidates, never approved intake works", async () => {
+  const source = await readFile(new URL("../data/source-corpus-intake/wikisource-multilingual-candidate-catalog-2026-12-08.json", import.meta.url), "utf8");
+  const committed = JSON.parse(source);
+  assert.ok(Array.isArray(committed.candidates));
+  assert.ok(committed.candidates.length > 0);
+  assert.equal(committed.candidates.some(item => String(item.reviewStatus ?? "").startsWith("approved")), false);
+  assert.equal(committed.candidates.some(item => ["tr-ask-i-memnu-1900", "id-azab-sengsara-1920", "ar-hayy-ibn-yaqzan-medieval"].includes(item.candidateId)), false);
+});
 
 test("builds a constrained bare metadata URL without downloading source text", () => {
   assert.equal(

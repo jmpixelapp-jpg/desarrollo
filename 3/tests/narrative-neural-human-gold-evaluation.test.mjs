@@ -138,6 +138,24 @@ test("measures all eight tasks within one complete narrative and stabilizes revi
   assert.deepEqual(report.narrativeCoverage.byDocument["same-complete-narrative"].missingTasks, []);
 });
 
+test("rejects stitching task labels from different works into one complete narrative", () => {
+  const engine = trainedEngine();
+  const first = {
+    documentId: "forged-complete-story",
+    example: example("gold-story-event", "event", "class-a", "test", "gold-work-a"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  const second = {
+    documentId: "forged-complete-story",
+    example: example("gold-story-memory", "memory", "class-a", "test", "gold-work-b"),
+    annotations: annotationPair("class-a", "class-a")
+  };
+  assert.throws(
+    () => evaluateNarrativeNeuralAgainstIndependentHumanGold(engine, [first, second]),
+    /no puede combinar obras/u
+  );
+});
+
 test("rejects mixed annotator pairs within a task before pooling Cohen kappa", () => {
   const engine = trainedEngine();
   const records = [

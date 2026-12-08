@@ -189,6 +189,7 @@ test("calculates independent Cohen kappa per exact language variant without pool
   }
   const report=evaluateNarrativeNeuralAgainstIndependentHumanGold(engine,records);
   assert.equal(report.agreementByTask.memory.reviewerPairCount,2);
+  assert.equal(report.agreementByTask.memory.observedAgreement,null);
   assert.equal(report.agreementByTask.memory.cohenKappa,null);
   assert.equal(report.agreementByTaskLanguageVariant["memory/en/en-US"].cohenKappa,1);
   assert.equal(report.agreementByTaskLanguageVariant["memory/es/es-ES"].cohenKappa,1);

@@ -59,8 +59,8 @@ test("prioritizes absent exact locales and low-volume sources without claiming c
 
 test("a base-language-only record never satisfies a regional tag", () => {
   const data = fixture();
-  data.registry.sources[0].lastImport.exactLocaleTags = ["l00"];
-  data.registry.sources[0].exactLocaleTags = ["l00"];
+  data.registry.sources[0].lastImport.exactLocaleTags = data.registry.sources[0].lastImport.exactLocaleTags.map(tag => tag === "l00-R2" ? "l00" : tag);
+  data.registry.sources[0].exactLocaleTags = [...data.registry.sources[0].lastImport.exactLocaleTags];
   const matrix = buildData30SourcePriorityMatrix(data);
   const regional = matrix.variants.find(row => row.languageTag === "l00-R2");
   assert.equal(regional.massiveExactLocalePresent, false);

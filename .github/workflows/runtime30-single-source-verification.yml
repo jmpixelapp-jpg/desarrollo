@@ -1,4 +1,4 @@
-name: RUNTIME-30 single-work public-domain source verification
+name: RUNTIME-30 individually verified public-domain works
 
 on:
   pull_request:
@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   verify-portuguese-gutenberg-work:
-    name: Verify Project Gutenberg #74475 without retaining text
+    name: Verify Portuguese, Romanian and Norwegian Gutenberg works without retaining text
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,3 +36,7 @@ jobs:
         run: npm run build --prefix 1
       - name: Acquire and verify exact allowlisted Portuguese work in memory
         run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-pt-a-escrava-isaura-74475
+      - name: Acquire and verify exact allowlisted Romanian work in memory
+        run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-ro-povesti-62916
+      - name: Acquire and verify exact allowlisted Norwegian work in memory
+        run: npm --prefix 1 run verify:gutenberg-work -- project-gutenberg-no-den-engelske-lods-12844

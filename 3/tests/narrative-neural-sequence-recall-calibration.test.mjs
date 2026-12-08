@@ -37,3 +37,13 @@ test("invalid calibration scores and empty inputs are rejected",()=>{
     {probability:0.2,positive:"yes"}
   ]),/inválida/u);
 });
+test("searches observed low-probability boundaries and does not collapse sparse positive calibration to all-negative",()=>{
+  const rows=[
+    {probability:0.001,positive:true},
+    {probability:0.002,positive:true},
+    ...Array.from({length:8},(_,index)=>({probability:0.003+index*0.001,positive:false}))
+  ];
+  const threshold=selectNarrativeNeuralRecallAwareThreshold(rows);
+  assert.ok(threshold<=0.001);
+  assert.equal(rows.filter(row=>row.positive&&row.probability>=threshold).length,2);
+});

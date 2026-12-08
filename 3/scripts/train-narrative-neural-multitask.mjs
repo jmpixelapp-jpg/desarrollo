@@ -119,12 +119,17 @@ const configs=[0.85,1.0,1.25].map(classLossWeightExponent=>({
   tokenSize:24,hiddenSize:16,maxTokens:safeMaxTokens,epochs:2,learningRate:0.025,seed:3012026,
   classLossWeightExponent,classLossWeightMaxRatio:50
 }));
+const inferencePolicy={mode:"global-plus-window-max-v1",windowChars:480,windowStride:240,maxWindows:16};
+const inferenceOptions={inferenceMode:inferencePolicy.mode,windowChars:inferencePolicy.windowChars,
+  windowStride:inferencePolicy.windowStride,maxWindows:inferencePolicy.maxWindows};
 const candidates=[];let selected;
 for(const config of configs){
   const trainedCandidate=NarrativeNeuralSequenceEngine.train(training,config);
-  const thresholdCalibration=trainedCandidate.calibratePositiveDecisionThresholds(calibrationSupported,{minPositiveSupport:5});
+  const thresholdCalibration=trainedCandidate.calibratePositiveDecisionThresholds(calibrationSupported,{
+    minPositiveSupport:5,...inferenceOptions
+  });
   const candidate=thresholdCalibration.engine;
-  const metrics=candidate.evaluate(calibrationSupported,"calibration");
+  const metrics=candidate.evaluate(calibrationSupported,"calibration",inferenceOptions);
   const calibrationScore=scoreNarrativeNeuralCalibration(metrics);
   candidates.push({config,metrics,calibrationScore,thresholdCalibration});
   if(!selected||compareNarrativeNeuralCalibrationScores(calibrationScore,selected.calibrationScore)>0){
@@ -134,12 +139,18 @@ for(const config of configs){
 if(!selected)throw new Error("No se pudo seleccionar un RNN mediante la partición validation.");
 const engine=selected.engine;
 const calibrationMetrics=selected.metrics;
-const metrics=engine.evaluate(evaluationSupported,"test");
+const calibrationFullDocumentMetrics=engine.evaluate(calibrationSupported,"calibration",{inferenceMode:"full-document"});
+const metrics=engine.evaluate(evaluationSupported,"test",inferenceOptions);
+const fullDocumentMetrics=engine.evaluate(evaluationSupported,"test",{inferenceMode:"full-document"});
 for(const task of tasks)if(!metrics.byTask[task]||metrics.byTask[task].examples===0)throw new Error("Evaluación vacía para "+task);
 if(Object.keys(metrics.byLanguage).length!==30||Object.keys(metrics.byVariant).length!==trainingVariants.size)throw new Error("El test puntuado no cubre exactamente los pares idioma/variante entrenados.");
 const unsupportedEvaluationPairs=[...new Set(evaluationUnsupported.map(x=>x.language+"/"+x.variant))].sort();
 for(const pair of unsupportedEvaluationPairs){const [language,variant]=pair.split("/");if(selectNarrativeNeuralSequenceEngineForDocument([engine],language,variant)!==undefined)throw new Error("El motor no se abstiene ante la variante no entrenada "+pair);}
-const model=engine.exportArtifact();
+const exportedModel=engine.exportArtifact();
+const model=Object.freeze({
+  ...exportedModel,
+  training:Object.freeze({...exportedModel.training,inferencePolicy:Object.freeze({...inferencePolicy})})
+});
 const externalSourceManifestsByWork=new Map();
 for(const example of externalExamples){
   const rights=example.rightsManifest;
@@ -228,9 +239,13 @@ const report={
   positiveThresholdCalibration:{objective:selected.thresholdCalibration.report.objective,minPositiveSupport:selected.thresholdCalibration.report.minPositiveSupport,byTask:selected.thresholdCalibration.report.byTask,thresholds:model.training.positiveDecisionThresholds},
   selectedCalibrationScore:selected.calibrationScore,
   hyperparameterCandidates:candidates.map(x=>({config:x.config,calibrationAccuracyWeakLabels:x.metrics.accuracy,calibrationMacroTaskAccuracyWeakLabels:x.calibrationScore.macroTaskAccuracy,calibrationByTaskWeakLabels:x.metrics.byTask,calibrationByTaskLanguageVariantWeakLabels:x.metrics.byTaskLanguageVariant,positiveThresholdCalibration:x.thresholdCalibration.report})),
+  inferencePolicy,
   calibrationAccuracyWeakLabels:calibrationMetrics.accuracy,calibrationByTaskWeakLabels:calibrationMetrics.byTask,
+  calibrationByTaskFullDocumentWeakLabels:calibrationFullDocumentMetrics.byTask,
   calibrationByTaskLanguageVariantWeakLabels:calibrationMetrics.byTaskLanguageVariant,
   evaluationAccuracyWeakLabels:metrics.accuracy,evaluationByTaskWeakLabels:metrics.byTask,
+  evaluationAccuracyFullDocumentWeakLabels:fullDocumentMetrics.accuracy,
+  evaluationByTaskFullDocumentWeakLabels:fullDocumentMetrics.byTask,
   evaluationByTaskLanguageVariantWeakLabels:metrics.byTaskLanguageVariant,
   evaluationByLanguageWeakLabels:metrics.byLanguage,evaluationByVariantWeakLabels:metrics.byVariant,
   evaluationByLanguageVariantWeakLabels:metrics.byLanguageVariant,
@@ -242,7 +257,7 @@ const report={
   evaluationScope:"accuracy is scored only on exact language/variant pairs present in the training checkpoint; other variants are not scored",
   untrainedVariantAbstention:{unsupportedVariantTags:unsupportedEvaluationPairs.length,evaluationExamples:evaluationUnsupported.length,pairs:unsupportedEvaluationPairs,policy:"selectNarrativeNeuralSequenceEngineForDocument returns undefined; inference abstains"},
   sequence:{maxTokens:model.maxTokens,sampling:"uniform-ordered-document-wide",samplingVersion:"uniform-stride-v1",
-    sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
+    inferencePolicy, sampledTrainingExamples:model.training.sampledExamples,averageTokenCoverage:model.training.averageTokenCoverage,
     trainingWorkHashes:model.trainingWorkHashes.length},
   provenance:externalExamples.length?"mixed DATA-77 project-original and separately rights-reviewed external examples; annotation provenance remains separate":
     "project-created AI-assisted original writing; weak labels generated by versioned lexical rules",
@@ -251,7 +266,8 @@ const report={
   goldEvaluation:false,productionEligible:false,
   limitations:[
     "Las etiquetas DATA-77 son weak supervision léxica/estructural, no anotación humana ni gold.",
-    "Las ventanas locales de evidencia son augmentación léxica débil solo en train; calibration/test permanecen a nivel de documento y no se presentan como gold.",
+    "Las ventanas locales de evidencia son augmentación léxica débil solo en train; calibration/test siguen siendo etiquetas débiles y no se presentan como gold.",
+    "La inferencia global-plus-window-max combina estado recurrente de documento y evidencia local; el pooling no demuestra comprensión narrativa ni sustituye gold humano.",
     "Validation se usa solo para selección de hiperparámetros; nunca entra al entrenamiento.",
     "Test se mantiene aislado por obra/documento y se evalúa una sola vez después de seleccionar el modelo.",
     "El entrenamiento cubre "+trainingVariants.size+"/"+targetVariantTags.length+" tags objetivo; los tags ausentes se abstienen aunque aparezcan en calibration/test.",

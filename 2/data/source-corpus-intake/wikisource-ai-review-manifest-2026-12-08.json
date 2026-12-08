@@ -124,6 +124,54 @@
       "expectedPageId": 425512,
       "expectedRevisionId": 793304,
       "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "bn",
+      "languageTag": "bn",
+      "sourceEdition": "bn",
+      "pageTitle": "দুর্গেশনন্দিনী/প্রথম খণ্ড/প্রথম পরিচ্ছেদ",
+      "title": "দুর্গেশনন্দিনী, প্রথম খণ্ড, প্রথম পরিচ্ছেদ (1924 edition)",
+      "creator": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://bn.wikisource.org/wiki/রচনা:দুর্গেশনন্দিনী",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The Wikisource work record identifies the Bengali novel Durgeshnandini, first published in 1865, and lists a 1924 edition. The OCLC WorldCat authority record identifies Bankim Chandra Chattopadhyay as 1838–1894. Under Brazil Law 9.610/1998 Article 41, economic rights last 70 years from 1 January after the author's death; the term expired 31 December 1964 and the underlying work entered the Brazilian public domain on 1 January 1965. The exact 1924 edition is identified separately from the original publication. The Wikisource transcription license is separately confirmed as CC BY-SA 4.0 and attribution/share-alike obligations are retained. This is AI evidence review, not human independent review or legal certification.",
+        "reviewBasis": "AI review of the exact Bengali Wikisource chapter page and the 1924 edition of Durgeshnandini. The Wikisource work record identifies Bankim Chandra Chattopadhyay and the novel's original publication in 1865, with a 1924 edition listed. OCLC WorldCat's authority record identifies the author's lifespan as 1838–1894. Applying Brazil Law 9.610/1998 Article 41, the 70-year term calculated from 1 January 1895 expired on 31 December 1964. The underlying novel is therefore public domain in Brazil from 1 January 1965. The digital transcription is a separate CC BY-SA 4.0 layer, confirmed against the MediaWiki API pin; attribution and share-alike obligations are preserved. Review is AI-assisted, not human independent or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 2242,
+      "expectedRevisionId": 1633219,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
+    },
+    {
+      "baseLanguage": "hi",
+      "languageTag": "hi",
+      "sourceEdition": "hi",
+      "pageTitle": "गो-दान",
+      "title": "गोदान (first edition 1936)",
+      "creator": "प्रेमचंद",
+      "workLicense": "public-domain",
+      "workLicenseEvidenceUrl": "https://hi.wikisource.org/wiki/गो-दान",
+      "rightsReview": {
+        "status": "approved",
+        "reviewMethod": "assistant-ai-evidence-review",
+        "jurisdiction": "Brazil",
+        "reviewerReference": "assistant-ai",
+        "reviewedAt": "2026-12-08",
+        "evidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+        "evidenceReference": "The exact Hindi Wikisource page identifies Godaan, its first edition as 1936, and author Premchand (1880–1936); the page states that the work is public domain in India. The Bibliothèque nationale de France authority record confirms Premchand's dates 1880–1936. Under Brazil Law 9.610/1998 Article 41, economic rights last 70 years from 1 January after the author's death; the term expired 31 December 2006 and the underlying work entered the Brazilian public domain on 1 January 2007. The MediaWiki API pin separately confirms the Wikisource transcription as CC BY-SA 4.0; attribution/share-alike obligations are retained. This is AI evidence review, not human independent review or legal certification.",
+        "reviewBasis": "AI review of the exact Hindi Wikisource page गो-दान. The page identifies the novel's first edition as 1936, Premchand as author, and states that it is public domain in India. The Bibliothèque nationale de France authority record independently identifies Premchand as 1880–1936. Under Brazil Law 9.610/1998 Article 41, the 70-year term counted from 1 January 1937 expired on 31 December 2006, placing the underlying work in the Brazilian public domain from 1 January 2007. The MediaWiki API confirms the exact page/revision and a separate CC BY-SA 4.0 transcription license. Attribution and share-alike obligations are preserved. Review is AI-assisted, not human independent or legal certification.",
+        "confidence": "high"
+      },
+      "expectedPageId": 9006,
+      "expectedRevisionId": 480191,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0"
     }
   ]
 }

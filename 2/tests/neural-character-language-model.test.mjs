@@ -57,7 +57,7 @@ test("allocates shared vocabulary proportionally to CJK character diversity", ()
   const model = trainNeuralCharacterLanguageModel(documents, {
     maxVocabulary: 128, embeddingSize: 8, hiddenSize: 8, epochs: 1, maxSamples: 500, seed: 98
   });
-  const cjkTokens = model.vocabulary.filter(character => /^[\\u4E00-\\u9FFF]$/u.test(character));
+  const cjkTokens = model.vocabulary.filter(character => /^[\u4E00-\u9FFF]$/u.test(character));
   const latinTokens = model.vocabulary.filter(character => /^[a-z]$/u.test(character));
   assert.ok(cjkTokens.length >= 110, "CJK quota should scale with the 400-codepoint inventory");
   assert.ok(latinTokens.length >= 5, "Latin coverage must remain represented");

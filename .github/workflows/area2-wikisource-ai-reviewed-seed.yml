@@ -47,7 +47,7 @@ jobs:
           const report = JSON.parse(await readFile('.private-training-corpus/wikisource-report.json', 'utf8'));
           if (report.pagesPrepared !== 1 || report.languageCount !== 1 || report.byLanguage.es !== 1) throw new Error('Expected one prepared Spanish Wikisource page');
           if (report.status !== 'prepared-external-candidates-not-independent-rights-certification') throw new Error('Unexpected acquisition status');
-          const textFile = '.private-training-corpus/wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-wikisource-training.jsonl';
+          const textFile = '.private-training-corpus/wikimedia-wikisource/2026-12-08-es-cervantes-1842-tomo1/prepared-training.jsonl';
           const prepared = await stat(textFile);
           if (prepared.size <= 0) throw new Error('Prepared text file is empty');
           if (report.privacy.sourceTextIncluded !== false || report.privacy.individualDocumentIdsIncluded !== false || report.privacy.individualHashesIncluded !== false) throw new Error('Private text leaked into aggregate report');
